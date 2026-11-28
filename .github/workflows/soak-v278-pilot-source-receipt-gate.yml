@@ -1,0 +1,72 @@
+name: Soak v278 exact pilot source and Windows receipt audit (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v278-pilot-source-receipt-gate.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - name: Exact archive and source lock then fixture tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "8c40c5d958ec05c5d24f456d3b2c72af2728a634"
+          test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
+          test "$(git -C py-original rev-parse HEAD)" = 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          test "$(git -C kt-original rev-parse HEAD)" = 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          mkdir -p evidence original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
+          cp py-original/tests/normative_reference.py original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
+          export PYTHONPATH="$PWD/coordinator/soak/runner:$PWD/qa/soak/pilot_v277:$PWD/qa/soak/pilot_v278"
+          export V278_ARCHIVE="$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          export V278_PYROOT="$PWD/original-sources" V278_KTROOT="$PWD/kt-original"
+          export V278_ADAPTER="$PWD/coordinator/soak/runner/pilot_python_transport_v017.py" V278_JAR="$PWD/original.jar"
+          python3 -B - <<'PY'
+          import os,json
+          from pathlib import Path
+          from evidence_gate import load_archive,source_lock
+          _,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          lock=source_lock(*(os.environ[k] for k in ("V278_ARCHIVE","V278_PYROOT","V278_KTROOT","V278_ADAPTER","V278_JAR")))
+          Path("evidence/source-lock.json").write_text(json.dumps(lock,indent=2)+"\n")
+          PY
+          (ulimit -v 1048576; timeout -k 5s 90s python3 -B qa/soak/pilot_v278/test_evidence_gate.py) 2>&1 | tee evidence/tests.log
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("evidence")
+          log=(p/"tests.log").read_text()
+          assert "Ran 8 tests" in log and log.rstrip().endswith("OK")
+          d={"schema":"SOAK_V278_PILOT_RECEIPT_TEST/1","tests":8,"source_lock":json.loads((p/"source-lock.json").read_text()),"historical_rows_replayed":2,"synthetic_windows_receipts_only":True,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"source_sha256":{x:hashlib.sha256(Path(x).read_bytes()).hexdigest() for x in ("qa/soak/pilot_v278/evidence_gate.py","qa/soak/pilot_v278/test_evidence_gate.py")}}
+          (p/"result.json").write_text(json.dumps(d,indent=2)+"\n")
+          print(json.dumps(d))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v278-pilot-receipt-audit-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
