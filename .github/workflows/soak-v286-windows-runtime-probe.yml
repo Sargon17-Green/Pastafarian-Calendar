@@ -1,0 +1,51 @@
+name: Soak v286 Windows runtime closure and JVM framing probe (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v286-windows-runtime-probe.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify real runtime closure and non-calendar JVM output
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne 'c688fc05f60c006e6a707f76b4463caf3f10b937') { throw 'wrong parent' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator' }
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('qa/soak/pilot_v286/runtime_probe.py','.github/workflows/soak-v286-windows-runtime-probe.yml') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong activation paths' }
+          $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v277;$PWD/qa/soak/pilot_v282"
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          python -B qa/soak/pilot_v286/runtime_probe.py evidence qa/soak/archive/pilot-v053-v273/v272.zip 2>&1 | Tee-Object -FilePath probe.log
+          $code = $LASTEXITCODE
+          Move-Item probe.log evidence/probe.log
+          if ($code -ne 0) { exit $code }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v286-runtime-probe-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
