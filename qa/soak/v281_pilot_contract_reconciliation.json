@@ -1,0 +1,118 @@
+{
+  "schema": "SOAK_V281_PILOT_CONTRACT_RECONCILIATION/1",
+  "status": "READ_ONLY_PREPARATION_NOT_ADMITTED",
+  "contract": "#27 original 2026-11-14 plus R27-A..E 2026-11-27; #29 hold",
+  "pilot": {
+    "c": -15055671,
+    "Y": 5000,
+    "first": -15057702,
+    "last": -15053459,
+    "days": 4244,
+    "source_model_sha256": "b96870f4c48c4a58f42e1c4a18e4fce2b21b7509c461bc60720f1f09accd2199",
+    "status": "PROVISIONAL_ONLY"
+  },
+  "evidence": {
+    "v279": {
+      "run": 46195585712,
+      "status": "FAILURE_REPORTING_ONLY",
+      "artifact": 15283069046,
+      "sha256": "99420fa832700a49a16ea52b3d3a507e5ac9289720d19471b4bf12e5f5a8e095",
+      "tests_passed": 14
+    },
+    "v280": {
+      "run": 46195802823,
+      "status": "FIXTURE_ONLY_PASS",
+      "artifact": 15283064541,
+      "sha256": "61ffb6fe1ab39d7d56b6e56f19261b9f2bdf423b31cc9dc55bdc07117c55e382",
+      "tests_passed": 14
+    },
+    "v053": {
+      "run": 43774977104,
+      "archive_sha256": "f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390",
+      "resource_member": "two-native-day-resources.txt",
+      "historical_two_pairs_wall_seconds": 22.85,
+      "user_seconds": 24.22,
+      "system_seconds": 0.23,
+      "peak_rss_kib": 390268,
+      "platform": "Linux historical nice 19, no equivalent 5% hard CPU cap",
+      "per_engine_elapsed": null,
+      "annual_duration_estimate": null,
+      "compiler_version": "Kotlin 1.9.0",
+      "compiler_archive_sha256": "1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8",
+      "compiler_archive_bytes_retained": false,
+      "compile_wall_seconds": 19.37,
+      "compile_peak_rss_kib": 570896,
+      "jar_sha256": "70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6",
+      "python_linux_executable_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+      "java_linux_executable_sha256": "9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155",
+      "windows_runtime_lock": null
+    }
+  },
+  "contract_conflicts": [
+    {
+      "id": "C1",
+      "component": "v276 paired day dispatch",
+      "requirement": "one converter at a time within each year; complete baseline then compare candidate",
+      "resolution": "retain synthetic atomic comparison and quarantine as components only; official scheduler must stage full reference year first and stream candidate against frozen reference, halt immediately on invalid row or mismatch; never dispatch the two same-year engines concurrently; do not alternate official engines per day without reviewed change",
+      "status": "NATIVE_ORCHESTRATION_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C2",
+      "component": "v277 elapsed wall watchdog 600s",
+      "requirement": "never kill slow in-flight native F solely for duration; slow classification from completed comparable jobs",
+      "resolution": "retain Job Object suspended admission and real resource limits; implement separate non-killing native supervisor with normal/slow lanes and threshold max(30,3*median+6*MAD) after >=5 comparable completed jobs, initial 300s floor; record real failure/resource breaches separately; fixed wall watchdog remains synthetic fixture only",
+      "status": "NATIVE_SUPERVISOR_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "C3",
+      "component": "v277 active limit=1, v278 per-process receipt",
+      "requirement": "at most two lanes total, no third child, real process identity/creation-time adoption and caps",
+      "resolution": "one lane for narrow single-year pilot; full two-lane scheduler and adoption independently qualify before full program",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "C4",
+      "component": "Kotlin bridge returns indices, no localized names from process",
+      "requirement": "raw source outputs retained; separate validation of language canonical mappings",
+      "resolution": "preserve original seven numeric tokens, label catalog-derived names; no fabricated native names; record gap for interface acceptance",
+      "status": "PARTIAL"
+    }
+  ],
+  "lineage": {
+    "python": {
+      "commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+      "parent": "d09d03d5d55736be43202917925cc90bec141c3d",
+      "path": "tests/normative_reference.py",
+      "imports": "standard library only",
+      "entry": "NormativeCalendar.calendar_date_ids"
+    },
+    "kotlin": {
+      "commit": "0c703446d8a3b7435698bd16402ac5fa30e461c9",
+      "parent": "21374ffc6568b13004e1b57693a145b8ca83a884",
+      "entry": "Post55ProductionDateBridge.convert",
+      "note": "separate native classes; year navigator and weaving recreated each call; no Python dispatch in inspected entrypoint"
+    },
+    "assessment": "distinct executable paths and source closures, not historical independent-development proof; provenance audit not complete"
+  },
+  "incident": {
+    "disposition_commit": "429a073bc4a38140c8b9f4495bae1abb1d3bb479",
+    "status": "CORRECTED_VERSION_FOCUSED_REGRESSION_PASS_NOT_SOAK_ADMITTED",
+    "fresh_python_comparisons": 7,
+    "projected_or_archived_reference_cases": 9,
+    "hold_release_authorized": false
+  },
+  "user_host": {
+    "v275_preflight_receipt": null,
+    "availability": "UNKNOWN_NO_RETURNED_RECEIPT"
+  },
+  "next": [
+    "implement official sequential baseline-first streaming supervisor with non-killing slow policy; reuse existing crash store, do not alter source converters",
+    "verify actual Windows preflight and pinned runtime/compiler closure or historical JAR acceptance; no native calls under hold",
+    "document source family audit, authoritative boundary/name mapping status and incident disposition; obtain reviewed release before any native launch",
+    "freeze broad c/year interval only upon explicit owner decision"
+  ],
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "admitted_engines": 0,
+  "whole_year_credit": 0,
+  "independent_new_pairs": 0
+}
