@@ -1,0 +1,47 @@
+name: Soak v293 Windows exact coordinator blobs and v291 replay (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v293-windows-exact-recovery-replay.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Replay existing evidence with narrow isolated Windows compatibility overlay
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne 'd035f0a80dba807919dac88e2f6e0423de466eb8') { throw 'wrong parent' }
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('qa/soak/pilot_v293/replay_windows.py','.github/workflows/soak-v293-windows-exact-recovery-replay.yml') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong activation paths' }
+          python -B qa/soak/pilot_v293/replay_windows.py 2>&1 | Tee-Object -FilePath replay.log
+          $code = $LASTEXITCODE
+          if (Test-Path evidence) { Move-Item replay.log evidence/replay.log }
+          if ($code -ne 0) { exit $code }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v293-recovery-replay-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
