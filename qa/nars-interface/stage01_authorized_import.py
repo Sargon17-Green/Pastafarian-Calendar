@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     (312, 316), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=LINE234+237|SPAN=278-288|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=LINE234+237|SPAN=278-288|PROBE=LINE280|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -59,6 +59,20 @@ LINE237_AFTER = LINE237_ANCHOR.replace("(⊂46)", "(⊂,46)")
 TRACE_PATCHES = ((PATCH_LINE, PATCH_BEFORE, PATCH_AFTER), (237, LINE237_ANCHOR, LINE237_AFTER))
 
 
+# Independent witnesses only; no modification to locked line 280 or acceptance.
+LINE280_ANCHOR = "  w1←WeavingUnrank (⊂1 1 1) 1"
+LINE280_PROBES = (
+    ("original_lengths", "QAS01WeaveArgs←(⊂1 1 1) 1 ⋄ ⊃QAS01WeaveArgs[1]"),
+    ("original_rank", "QAS01WeaveArgs←(⊂1 1 1) 1 ⋄ QAS01WeaveArgs[2]"),
+    ("explicit_lengths", "QAS01WeaveArgs←((⊂1 1 1),(⊂1)) ⋄ ⊃QAS01WeaveArgs[1]"),
+    ("explicit_rank", "QAS01WeaveArgs←((⊂1 1 1),(⊂1)) ⋄ QAS01WeaveArgs[2]"),
+    ("original_unrank", "WeavingUnrank (⊂1 1 1) 1"),
+    ("explicit_unrank", "WeavingUnrank ((⊂1 1 1),(⊂1))"),
+    ("explicit_fixture_match", "FIX_WEAVING_111≡WeavingUnrank ((⊂1 1 1),(⊂1))"),
+)
+LINE280_KEYS = tuple(f"probe_{name}_{slot}" for name, _ in LINE280_PROBES for slot in ("ec", "et", "payload"))
+
+
 def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     if (block["name"], block["path"], block["start_line"], block["end_line"]) != (
         "RunStage01Tests", "test/stage01_tests.apl", 171, 328
@@ -67,6 +81,8 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     original = fx_definition_lines(block)
     if not original[0].startswith("RunStage01Tests;"):
         raise ValueError("TRACE_HEADER_MISMATCH")
+    if original[280 - block["start_line"]] != LINE280_ANCHOR:
+        raise ValueError("LINE280_PROBE_ANCHOR_MISMATCH")
     # The source remains immutable; patch only the transient QA definition.
     patched = original.copy()
     indices = []
@@ -174,7 +190,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                    for name in ("start", "return", "ec", "et", "payload", "done",
                                 "trace_helper_fx", "trace_main_fx", "trace_run_fx",
                                 "trace", "trace_ec", "trace_et", "trace_payload",
-                                "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload") }
+                                "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload", *LINE280_KEYS) }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -233,7 +249,13 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01DiagEC[3]", suite_paths["trace_payload"]),
     ]
     # Prior line237 A/B evidence is retained in history; do not repeat it.
-    receipt_programs += diagnostic_programs + [
+    probe_programs = []
+    for index, (name, expression) in enumerate(LINE280_PROBES):
+        var = f"QAS01Probe280_{index}"
+        probe_programs.append(var + "←⎕EC ⎕UCS " + _codes(expression))
+        for slot, key in enumerate(("ec", "et", "payload"), 1):
+            probe_programs.append(write_expr(f"⊃{var}[{slot}]", suite_paths[f"probe_{name}_{key}"]))
+    receipt_programs += diagnostic_programs + probe_programs + [
         marker_write(f"APL_GERMAN_STAGE01_RECEIPTS_ATTEMPTED|SOURCE={SOURCE_COMMIT}", suite_paths["done"]),
     ]
     programs = chunk_programs + [final_program] + receipt_programs
@@ -294,6 +316,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_assembly_chunks": len(trace_parts),
         "trace_definition_sha256": hashlib.sha256("\n".join(traced).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,
+        "line280_probes": [{"name": name, "expression": expression} for name, expression in LINE280_PROBES],
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
                                "scope": "TRANSIENT_QA_ALIAS_ONLY",

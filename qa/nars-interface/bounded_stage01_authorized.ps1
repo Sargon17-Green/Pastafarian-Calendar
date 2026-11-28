@@ -71,7 +71,7 @@ try {
  $r['candidate_sha256']=$csha
  $r['checkpoint_manifest_sha256']=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
  $r['outer_lx_chars']=[int]$meta.outer_lx_chars
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload')) {
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','probe_original_lengths_ec','probe_original_lengths_et','probe_original_lengths_payload','probe_original_rank_ec','probe_original_rank_et','probe_original_rank_payload','probe_explicit_lengths_ec','probe_explicit_lengths_et','probe_explicit_lengths_payload','probe_explicit_rank_ec','probe_explicit_rank_et','probe_explicit_rank_payload','probe_original_unrank_ec','probe_original_unrank_et','probe_original_unrank_payload','probe_explicit_unrank_ec','probe_explicit_unrank_et','probe_explicit_unrank_payload','probe_explicit_fixture_match_ec','probe_explicit_fixture_match_et','probe_explicit_fixture_match_payload')) {
    $expectedPath=Join-Path $env:RUNNER_TEMP ('apl_german_stage01_chunked_suite_'+$key+'.txt')
    if($meta.suite_paths.$key -cne $expectedPath -or (Test-Path -LiteralPath $expectedPath)){throw 'SUITE_RECEIPT_PATH_INVALID_OR_PREEXISTS'}
  }
@@ -138,7 +138,7 @@ try {
  $finalSha=if($existsFinal){(Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
  $r['final_marker']=@{exists=[bool]$existsFinal;exact=[bool]$matchFinal;bytes=$actualFinal.Length;expected_bytes=$want.Length;sha256=$finalSha}
  $suite=@{}
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload')){
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','probe_original_lengths_ec','probe_original_lengths_et','probe_original_lengths_payload','probe_original_rank_ec','probe_original_rank_et','probe_original_rank_payload','probe_explicit_lengths_ec','probe_explicit_lengths_et','probe_explicit_lengths_payload','probe_explicit_rank_ec','probe_explicit_rank_et','probe_explicit_rank_payload','probe_original_unrank_ec','probe_original_unrank_et','probe_original_unrank_payload','probe_explicit_unrank_ec','probe_explicit_unrank_et','probe_explicit_unrank_payload','probe_explicit_fixture_match_ec','probe_explicit_fixture_match_et','probe_explicit_fixture_match_payload')){
    $path=[string]$meta.suite_paths.$key
    if(Test-Path -LiteralPath $path -PathType Leaf){
      Copy-Item -LiteralPath $path -Destination (Join-Path $Evidence ('suite_'+$key+'.txt')) -Force
@@ -164,7 +164,7 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=LINE234+237|SPAN=278-288|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=LINE234+237|SPAN=278-288|PROBE=LINE280|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'TRANSIENT_QA_ALIAS_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 2){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
  $anchors=@(
