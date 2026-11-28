@@ -1,0 +1,47 @@
+name: Soak v276 paired day ledger synthetic crash tests (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v276-pilot-paired-ledger.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - name: Guard and test paired ledger without any engine calls
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "8bef4e23ed481ccb994b6f69f8b20e1592f12246"
+          test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v276/pair_ledger.py' 'qa/soak/pilot_v276/test_pair_ledger.py' '.github/workflows/soak-v276-pilot-paired-ledger.yml' | sort)"
+          mkdir evidence
+          PYTHONPATH="$PWD/coordinator/soak/runner" timeout -k 5s 150s python3 -B qa/soak/pilot_v276/test_pair_ledger.py 2>&1 | tee evidence/tests.log
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("evidence")
+          log=(p/"tests.log").read_text()
+          assert "Ran 7 tests" in log and log.rstrip().endswith("OK")
+          r={"schema":"SOAK_V276_PAIRED_LEDGER_TESTS/1","synthetic_tests":7,"synthetic_year_coverage_days":4244,"actual_process_crash_tests":2,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"source_sha256":{x:hashlib.sha256(Path(x).read_bytes()).hexdigest() for x in ("qa/soak/pilot_v276/pair_ledger.py","qa/soak/pilot_v276/test_pair_ledger.py")}}
+          (p/"result.json").write_text(json.dumps(r,indent=2)+"\n")
+          print(json.dumps(r))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v276-paired-ledger-test-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
