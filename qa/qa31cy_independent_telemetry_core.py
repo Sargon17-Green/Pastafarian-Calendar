@@ -113,6 +113,21 @@ def command(op, pre, after, stack, result, events):
     need(after==[p,d,o,sm,q,inv] and s==result,"local command post-state")
     return target
 
+def verify_literal_step(pre, opcode, events, post, mem, b):
+    """Finite physical successor oracle for direct decimal literals only.
+
+    No claim for scans, comments, wrap, nested dispatch or stack lineage.
+    A literal cannot halt or change direction/modes; a nonblank, non-comment
+    adjacent cell within the current bounds must be its next physical fetch.
+    """
+    if pre[3] or not 48 <= opcode <= 57:
+        return
+    need(post is not None, "literal cannot halt")
+    need(post[1:] == pre[1:], "literal changes direction/offset/modes")
+    q = add(pre[0], pre[1])
+    if inside(q, *b[:2]) and mem.get(q, 32) not in (32, 59):
+        need(post[0] == q, "literal skips adjacent executable cell")
+
 def audit(raw, trace, receipt, head):
     mem,b=source(raw)
     # Initial notifyrect sets dirty even if source has trailing blanks.
@@ -232,6 +247,7 @@ def audit(raw, trace, receipt, head):
                 need(bool(events) and events[0][0]=="command" and events[0][1]==chr(opcode),
                      "missing direct dispatch")
             prev=state(post) if post is not None else None
+            verify_literal_step(pre, opcode, events, prev, mem, b)
             if prev is not None:
                 need(prev[2]==offset,"unexplained offset transition")
             else:
