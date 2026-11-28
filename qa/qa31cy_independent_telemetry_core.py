@@ -113,20 +113,74 @@ def command(op, pre, after, stack, result, events):
     need(after==[p,d,o,sm,q,inv] and s==result,"local command post-state")
     return target
 
-def verify_literal_step(pre, opcode, events, post, mem, b):
-    """Finite physical successor oracle for direct decimal literals only.
+def literal_walk(mem, p, d, lo, hi):
+    """Independent finite non-string walk after a decimal literal."""
+    p = add(p, d)
+    comment = False
+    seen = set()
+    while True:
+        key = (p, comment)
+        need(key not in seen and len(seen) < 2000000, "literal walk cycle/bound")
+        seen.add(key)
+        cell = mem.get(p, 32)
+        if comment:
+            if cell == 59:
+                comment = False
+                p = add(p, d)  # closing delimiter: raw advance
+            else:
+                p = wrap(add(p, d), d, lo, hi)
+        elif cell == 59:
+            comment = True
+            p = add(p, d)  # first comment cell: raw advance
+        elif cell == 32:
+            p = wrap(add(p, d), d, lo, hi)
+        else:
+            return p
 
-    No claim for scans, comments, wrap, nested dispatch or stack lineage.
-    A literal cannot halt or change direction/modes; a nonblank, non-comment
-    adjacent cell within the current bounds must be its next physical fetch.
-    """
+def verify_literal_step(pre, opcode, events, post, mem, b):
     if pre[3] or not 48 <= opcode <= 57:
         return
     need(post is not None, "literal cannot halt")
     need(post[1:] == pre[1:], "literal changes direction/offset/modes")
-    q = add(pre[0], pre[1])
-    if inside(q, *b[:2]) and mem.get(q, 32) not in (32, 59):
-        need(post[0] == q, "literal skips adjacent executable cell")
+    need(post[0] == literal_walk(mem, pre[0], pre[1], *b[:2]),
+         "literal physical successor mismatch")
+
+def literal_walk_selftest():
+    cases = [
+        ("adjacent", "1@@", 0, 1, 1),
+        ("spaces", "1  @@", 0, 1, 3),
+        ("comment", "1;@;@@", 0, 1, 4),
+        ("space_comment", "1 ;@; @@", 0, 1, 6),
+        ("adjacent_comments", "1;@;;@;@@", 0, 1, 7),
+        ("east_wrap", "@ 1", 2, 1, 0),
+        ("west_wrap", "1 @", 0, -1, 2),
+        ("wrap_comment", ";@@; 1", 5, 1, 5),
+        ("negative_comment", "@@;@;1", 5, -1, 1),
+        ("stride_two", "1 x @", 0, 2, 2),
+    ]
+    good = bad = 0
+    for label, raw, x, dx, target in cases:
+        mem = {(i, 0): ord(c) for i, c in enumerate(raw) if c != " "}
+        b = [(0, 0), (len(raw)-1, 0), True]
+        pre = [(x, 0), (dx, 0), (0, 0), False, False, False]
+        post = [(target, 0), *pre[1:]]
+        verify_literal_step(pre, 49, [], post, mem, b)
+        good += 1
+        for fake in (None, [(target+1, 0), *pre[1:]],
+                     [(target, 0), (-dx, 0), *pre[2:]]):
+            try:
+                verify_literal_step(pre, 49, [], fake, mem, b)
+            except ValueError:
+                bad += 1
+            else:
+                raise ValueError("literal walk hostile survived: "+label)
+    try:
+        literal_walk({(0,0):59, (2,0):59}, (2,0), (1,0), (0,0), (2,0))
+    except ValueError:
+        bad += 1
+    else:
+        raise ValueError("literal walk cycle survived")
+    return good, bad
 
 def audit(raw, trace, receipt, head):
     mem,b=source(raw)
@@ -291,7 +345,10 @@ def selftest():
         try: call()
         except ValueError: hostile+=1
         else: raise ValueError("hostile control survived")
-    print(json.dumps({"synthetic_positive":n,"synthetic_hostile":hostile,"stage1_accepted":False}))
+    walk_positive, walk_hostile = literal_walk_selftest()
+    print(json.dumps({"synthetic_positive":n,"synthetic_hostile":hostile,
+                      "literal_walk_positive":walk_positive,"literal_walk_hostile":walk_hostile,
+                      "stage1_accepted":False}))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
