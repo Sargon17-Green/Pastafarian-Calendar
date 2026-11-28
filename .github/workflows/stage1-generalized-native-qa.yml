@@ -120,6 +120,25 @@ jobs:
             | tee build/generalized-native-qa/native-rank.log
           grep -Fq 'NATIVE_GENERAL_RANK_PASS cases=5 days=20763 FOUNDATION_SKIPPED' \
             build/generalized-native-qa/native-rank.log
+      - name: Bind lexical fixture input to verified Native rank outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          src="$out/rank-fixtures"
+          native="$out/native-rank"
+          linked="$out/native-rank-fixtures"
+          mkdir "$linked"
+          cp "$src/manifest.json" "$linked/manifest.json"
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            cmp "$src/$case_name.rank" "$native/$case_name/native.rank"
+            test "$(wc -c < "$native/$case_name/native.rank")" -eq 4096
+            cp "$src/$case_name.geometry" "$src/$case_name.expected" "$linked/"
+            cp "$native/$case_name/native.rank" "$linked/$case_name.rank"
+            cmp "$native/$case_name/native.rank" "$linked/$case_name.rank"
+            printf 'NATIVE_RANK_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.rank" | cut -d' ' -f1)"
+          done | tee "$out/native-rank-chain-input.log"
+          test "$(grep -c '^NATIVE_RANK_CHAIN_INPUT ' "$out/native-rank-chain-input.log")" -eq 5
       - name: Native generalized H roots, small and maximum geometries
         shell: bash
         run: |
@@ -143,7 +162,7 @@ jobs:
             case_dir="build/generalized-native-qa/general-h-lex/$case_name"
             log="build/generalized-native-qa/general-h-lex-$case_name.log"
             if timeout 650s python3 scripts/verify_general_h_lex_chain.py \
-              build/generalized-native-qa/rank-fixtures "$case_name" "$case_dir" \
+              build/generalized-native-qa/native-rank-fixtures "$case_name" "$case_dir" \
               > "$log" 2>&1; then
               cat "$log"
               rm -f "$case_dir/H.hex" "$case_dir/native.root" "$case_dir/native.word"
