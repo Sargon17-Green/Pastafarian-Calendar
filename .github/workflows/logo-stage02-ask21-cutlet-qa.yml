@@ -1,0 +1,111 @@
+name: Logo ASK21 Cutlet integration (isolated)
+on:
+  push:
+    branches:
+      - 'qa/logo-ido-stage2-ask21-cutlet-20261128'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: minus
+            checks: 16
+            driver_sha: aff99ca7b72f5fc0c9e3333aaa0edf0064cc40e43a194d01addaf3d0b2870ea6
+          - shard: plus
+            checks: 31
+            driver_sha: 8eb99cddfe63a875fb0f9287e86f5b7445ed5f0e66e8ac33990c9dfdd12ba5f7
+          - shard: guard
+            checks: 17
+            driver_sha: 331c37e3e188fd34b155916a2a6d7271656021ef9d81156440c7ea804b147656
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact branch and source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-ask21-cutlet-20261128
+          git merge-base --is-ancestor e171f8b39ed6998990e15677d3efb3a2b2adba78 HEAD
+          test "$(git diff --name-only e171f8b39ed6998990e15677d3efb3a2b2adba78 HEAD | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/logo-stage02-ask21-cutlet-qa.yml qa/logo_ask21_cutlet_driver.py | LC_ALL=C sort)"
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/source_language_catalog.logo)" = 1e1bdde9c0c49cf14f0a51de8e16fb37f69b7625
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_ask21_cutlet_candidate.logo)" = 44e0046bb768c56fe8984e41549b389c64ed0f4e
+          test "$(git hash-object qa/logo_ask21_cutlet_oracle.py)" = 931d00514423c2f4886c115eeb069404824a2070
+          test "$(git hash-object qa/logo_ask21_cutlet_driver.py)" = 95d7d95c546c660ef9f20db13f44f775302394ca
+          test "$(git hash-object QA_STAGE2_ASK21_CUTLET_CONTRACT_20261128.md)" = 36e8ee076cd5d7062ccd1d2fa7cdbe2417bdeec3
+      - name: Exact independent oracle and fixed driver
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          CHECKS: ${{ matrix.checks }}
+          DRIVER_SHA: ${{ matrix.driver_sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ai"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/ai/source-sha.txt"
+          timeout 90s python3 qa/logo_ask21_cutlet_oracle.py > "$RUNNER_TEMP/ai/fixture.json"
+          echo "19d59195b2573d60a7007c51ca737b37c72b4fa7ff975b55a682b671afb6eb8f  $RUNNER_TEMP/ai/fixture.json" | sha256sum -c -
+          timeout 90s python3 qa/logo_ask21_cutlet_driver.py --fixture "$RUNNER_TEMP/ai/fixture.json" --shard "$SHARD" --output "$RUNNER_TEMP/ai/driver.logo" | tee "$RUNNER_TEMP/ai/host.log"
+          grep -Fxq "AI_HOST_CHECKS=$CHECKS" "$RUNNER_TEMP/ai/host.log"
+          echo "$DRIVER_SHA  $RUNNER_TEMP/ai/driver.logo" | sha256sum -c -
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native exact integration
+        shell: bash
+        env:
+          CHECKS: ${{ matrix.checks }}
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/ai/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 900s stdbuf -oL -eL "$LOGO_BIN" "$RUNNER_TEMP/ai/driver.logo" > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/ai/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq "AI_NATIVE_CHECKS $CHECKS" "$log"
+          grep -Fxq 'AI_NATIVE_PASIS' "$log"
+          if grep -Ei 'AI_NATIVE_FAIL|FALIIS|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/ai"; then
+            cd "$RUNNER_TEMP/ai"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ask21-cutlet-${{ matrix.shard }}-evidence
+          path: ${{ runner.temp }}/ai/
+          if-no-files-found: error
+          retention-days: 30
