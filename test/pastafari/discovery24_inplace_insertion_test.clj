@@ -28,7 +28,12 @@
 (def ^:private alternative-chunk-limit-bytes 4096)
 (defn- used-heap-bytes []
   (let [runtime (Runtime/getRuntime)] (- (.totalMemory runtime) (.freeMemory runtime))))
-(defn- integer-bit-length [value] (max 1 (.bitLength (biginteger value))))
+(defn- integer-bit-length [value]
+  ;; BigInteger.bitLength semantics for signed longs, without allocating a BigInteger.
+  (if (instance? Long value)
+    (max 1 (- 64 (Long/numberOfLeadingZeros
+                  (if (neg? (long value)) (bit-not (long value)) (long value)))))
+    (max 1 (.bitLength (biginteger value)))))
 (defn- request-heap-collection! [] (System/gc))
 (defn- watchdog-observe! [context watchdog]
   (let [now (System/nanoTime) used (used-heap-bytes)
@@ -38,7 +43,10 @@
       (throw (ex-info "Alternative C execution interrupted" {:code :alternative-c-interrupted})))
     (when (> now (:deadline-nanos watchdog))
       (throw (ex-info "Alternative C wall-clock watchdog exceeded"
-                      {:code :alternative-c-time-watchdog :elapsed-nanos (- now (:start-nanos watchdog))})))
+                      {:code :alternative-c-time-watchdog :elapsed-nanos (- now (:start-nanos watchdog))
+                       :heap-delta-bytes delta :heap-peak-used-bytes @(:peak-heap-bytes context)
+                       :collection-requests @(:collection-requests context)
+                       :dp-cell-writes @(:writes context)})))
     (when (> delta (:heap-delta-limit-bytes watchdog))
       (throw (ex-info "Alternative C heap-delta watchdog exceeded"
                       {:code :alternative-c-heap-watchdog :heap-delta-bytes delta
@@ -68,19 +76,19 @@
 (defn- ledger-op! [context operation a b result]
   (when-let [ledger (:ledger context)]
     (let [a-bits (integer-bit-length a) b-bits (integer-bit-length b)
-          cost (if (#{:mul :div :mod} operation) (*' a-bits b-bits) (+' (max a-bits b-bits) 1N))
-          arithmetic-count (vswap! (:primitive-count ledger) +' 1N)
+          cost (if (#{:mul :div :mod} operation) (*' a-bits b-bits) (+' (max a-bits b-bits) 1))
+          arithmetic-count (vswap! (:primitive-count ledger) +' 1)
           bit-work (vswap! (:bit-work ledger) +' cost)
-          controls (bigint @(:control-count ledger))
+          controls @(:control-count ledger)
           total-primitives (+' arithmetic-count controls)
-          total-bit-work (+' bit-work (*' 64N controls))
+          total-bit-work (+' bit-work (*' 64 controls))
           result-bits (when (some? result) (integer-bit-length result))]
       (when (or (> a-bits (:word-bits ledger)) (> b-bits (:word-bits ledger)))
         (throw (ex-info "Alternative C operand exceeded W"
                         {:code :alternative-c-word-width :a-bits a-bits :b-bits b-bits
                          :limit (:word-bits ledger)})))
-      (vswap! (:ops ledger) update operation (fnil +' 0N) 1N)
-      (vswap! (:max-word-bits ledger) max a-bits b-bits (or result-bits 1N))
+      (vswap! (:ops ledger) update operation +' 1)
+      (vswap! (:max-word-bits ledger) max a-bits b-bits (or result-bits 1))
       (when (> total-primitives (:scalar-limit ledger))
         (throw (ex-info "Alternative C scalar primitive limit exceeded"
                         {:code :alternative-c-scalar-limit :observed total-primitives :limit (:scalar-limit ledger)})))
@@ -90,14 +98,14 @@
       (when (and result-bits (> result-bits (:word-bits ledger)))
         (throw (ex-info "Alternative C result exceeded W"
                         {:code :alternative-c-word-width :observed result-bits :limit (:word-bits ledger)})))
-      (when (zero? (mod total-primitives 256N)) (watchdog-check! context))))
+      (when (zero? (mod total-primitives 256)) (watchdog-check! context))))
   result)
 (defn- control-op! [context]
   (when-let [ledger (:ledger context)]
     (let [controls (vswap! (:control-count ledger) inc)]
       (when (zero? (mod controls 256))
-        (let [total-primitives (+' @(:primitive-count ledger) (bigint controls))
-              total-bit-work (+' @(:bit-work ledger) (*' 64N (bigint controls)))]
+        (let [total-primitives (+' @(:primitive-count ledger) controls)
+              total-bit-work (+' @(:bit-work ledger) (*' 64 controls))]
           (when (> total-primitives (:scalar-limit ledger))
             (throw (ex-info "Alternative C scalar primitive limit exceeded"
                             {:code :alternative-c-scalar-limit :observed total-primitives :limit (:scalar-limit ledger)})))
@@ -114,16 +122,21 @@
 (defn- alt-mul [context a b] (ledger-op! context :mul a b (*' a b)))
 (defn- alt-div-exact [context a b]
   (when (zero? b) (throw (ex-info "Alternative C division by zero" {:code :alternative-c-division-by-zero})))
-  (let [remainder (rem a b) _ (ledger-op! context :mod a b remainder)]
+  (let [^objects qr (.divideAndRemainder (biginteger a) (biginteger b))
+        remainder (bigint (aget qr 1))]
+    ;; Both logical operations remain charged, even though the JVM shares division work.
+    (ledger-op! context :mod a b remainder)
     (when-not (zero? remainder)
       (throw (ex-info "Alternative C expected exact integer division"
                       {:code :alternative-c-inexact-division :a a :b b :remainder remainder})))
-    (ledger-op! context :div a b (quot a b))))
+    (ledger-op! context :div a b (bigint (aget qr 0)))))
 (defn- alt-gt? [context a b] (ledger-op! context :compare a b nil) (> a b))
 (defn- new-arithmetic-ledger [certificate]
-  {:ops (volatile! {:add 0N :sub 0N :mul 0N :div 0N :mod 0N :compare 0N})
-   :primitive-count (volatile! 0N) :control-count (volatile! 0)
-   :bit-work (volatile! 0N) :max-word-bits (volatile! 1N)
+  ;; Exact promoting arithmetic (+' and *') avoids mandatory BigInt allocation
+  ;; for counters that still fit in a long; overflow promotes rather than wraps.
+  {:ops (volatile! {:add 0 :sub 0 :mul 0 :div 0 :mod 0 :compare 0})
+   :primitive-count (volatile! 0) :control-count (volatile! 0)
+   :bit-work (volatile! 0) :max-word-bits (volatile! 1)
    :word-bits (:W certificate) :scalar-limit alternative-scalar-limit
    :bit-limit alternative-bit-limit :payload-limit alternative-payload-limit
    :live-payload-upper-bound-bits (:payload certificate)})
@@ -364,10 +377,35 @@
 (defn- binomial
   ([n k] (binomial nil n k))
   ([context n k]
-   (loop [i 1 acc 1N]
-     (if (> i k) acc
-         (recur (inc i) (alt-div-exact context (alt-mul context acc (alt-add context (alt-sub context n k) i)) i))))))
+   (if (zero? k)
+     1N
+     (let [offset (alt-sub context n k)]
+       (loop [i 1 acc 1N]
+         (if (> i k) acc
+             (recur (inc i) (alt-div-exact context
+                                          (alt-mul context acc (alt-add context offset i)) i))))))))
 
+(deftest discovery24-exact-ledger-hot-path-regression
+  (doseq [value [Long/MIN_VALUE -2 -1 0 1 2 Long/MAX_VALUE
+                 18446744073709551616N]]
+    (is (= (max 1 (.bitLength (biginteger value))) (integer-bit-length value))))
+  (let [ledger (new-arithmetic-ledger {:W 128N :payload 1024N})
+        context (new-context {:ledger ledger})]
+    (is (= 4N (alt-div-exact context 12N 3N)))
+    (is (= 2 @(:primitive-count ledger)))
+    (is (= 16 @(:bit-work ledger)))
+    (is (= 1 (:mod @(:ops ledger))))
+    (is (= 1 (:div @(:ops ledger))))
+    (is (= :alternative-c-inexact-division
+           (thrown-code #(alt-div-exact context 13N 3N))))
+    (is (= 2 (:mod @(:ops ledger))))
+    (is (= 1 (:div @(:ops ledger))))
+    (is (= 252N (binomial context 10 5)))
+    (is (= 1N (binomial context 10 0)))
+    (vreset! (:bit-work ledger) Long/MAX_VALUE)
+    (alt-add context 1 1)
+    (is (= (+' Long/MAX_VALUE 2) @(:bit-work ledger)))))
+ 
 (defn- tail-factor-inplace [active-days unopened-counts first-constrained? context]
   (watchdog-check! context)
   (let [^LinkedHashMap cache (:tail-cache context)
