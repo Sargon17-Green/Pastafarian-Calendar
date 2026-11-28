@@ -72,6 +72,15 @@ jobs:
               grep -Fxq 'LAST_COMPLETED_STAGE=12' DEVELOPMENT_STAGE.md
               grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY06_STAGE12_ACCEPTED_HOLD_NO_STAGE13' DEVELOPMENT_STAGE.md
             fi
+          elif grep -Fxq 'CURRENT_STAGE=13' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH06' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH06' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=12' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH06_STAGE13_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            else
+              grep -Fxq 'LAST_COMPLETED_STAGE=13' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH06_STAGE13_ACCEPTED_HOLD_NO_STAGE14' DEVELOPMENT_STAGE.md
+            fi
           else
             exit 1
           fi
