@@ -1,0 +1,559 @@
+>>SOURCE FORMAT FREE
+identification division.
+program-id. CALENDAR-WEAVING-RANK.
+data division.
+local-storage section.
+01 cache-vector.
+   02 v occurs 5779 times.
+      03 v-sign pic s9(4) comp-5.
+      03 v-chunks pic 9(18) comp-5.
+      03 v-head usage pointer.
+      03 v-tail usage pointer.
+01 scratch.
+   02 h occurs 14 times.
+      03 h-sign pic s9(4) comp-5.
+      03 h-chunks pic 9(18) comp-5.
+      03 h-head usage pointer.
+      03 h-tail usage pointer.
+01 svc-op pic x(16).
+01 svc-text pic x(8192).
+01 svc-len pic 9(18) comp-5.
+01 svc-cmp pic s9(4) comp-5.
+01 svc-status pic 9(4) comp-5.
+01 total-days binary-long signed.
+01 old-limit binary-long signed.
+01 new-limit binary-long signed.
+01 k binary-long signed.
+01 n binary-long signed.
+01 s binary-long signed.
+01 j binary-long signed.
+01 source-index binary-long signed.
+01 dest-index binary-long signed.
+01 detached pic 9.
+01 active-sum binary-long signed.
+01 prefix-sum binary-long signed.
+01 r-count binary-long signed.
+01 choose-index binary-long signed.
+01 choose-limit binary-long signed.
+
+01 opened binary-long signed.
+01 closed-count binary-long signed.
+01 remaining-counts.
+   05 rem-count occurs 47 times binary-short unsigned.
+01 work-word.
+   05 work-symbol occurs 5778 times binary-short unsigned.
+01 pos-index binary-long signed.
+01 candidate binary-long signed.
+01 candidate-max binary-long signed.
+01 selected-flag pic 9.
+01 p-sum binary-long signed.
+01 factor-index binary-long signed.
+01 numerator-value binary-long signed.
+01 denominator-value binary-long signed.
+linkage section.
+01 lk-op pic x.
+01 lk-m binary-short unsigned.
+01 lk-lengths.
+   05 lk-length occurs 47 times binary-short unsigned.
+01 lk-rank-in.
+   05 ri-sign pic s9(4) comp-5.
+   05 ri-chunks pic 9(18) comp-5.
+   05 ri-head usage pointer.
+   05 ri-tail usage pointer.
+01 lk-word-in.
+   05 lk-in-symbol occurs 5778 times binary-short unsigned.
+01 lk-result.
+   05 lr-sign pic s9(4) comp-5.
+   05 lr-chunks pic 9(18) comp-5.
+   05 lr-head usage pointer.
+   05 lr-tail usage pointer.
+01 lk-word-out.
+   05 lk-out-symbol occurs 5778 times binary-short unsigned.
+01 lk-status binary-short unsigned.
+procedure division using lk-op lk-m lk-lengths lk-rank-in
+    lk-word-in lk-result lk-word-out lk-status.
+main.
+    initialize cache-vector scratch remaining-counts work-word
+    move 0 to lk-status detached total-days opened closed-count active-sum
+    if lk-m < 1 or lk-m > 47 or
+        (lk-op not = "R" and lk-op not = "U") or
+        lr-sign not = 0 or lr-chunks not = 0 or
+        lr-head not = null or lr-tail not = null
+        move 22 to lk-status goback
+    end-if
+    initialize lk-word-out
+    perform varying k from 1 by 1 until k > lk-m
+        if lk-length(k) < 4 or lk-length(k) > 123
+            move 22 to lk-status goback
+        end-if
+        add lk-length(k) to total-days
+        move lk-length(k) to rem-count(k)
+    end-perform
+    if total-days < 252 or total-days > 5778
+        move 22 to lk-status goback
+    end-if
+    perform varying k from lk-m by 1 until k >= 47
+        if lk-length(k + 1) not = 0
+            move 22 to lk-status goback
+        end-if
+    end-perform
+    if lk-op = "R"
+        perform varying k from total-days by 1 until k >= 5778
+            if lk-in-symbol(k + 1) not = 0
+                move 22 to lk-status goback
+            end-if
+        end-perform
+    else
+        if ri-sign not = 1 or ri-chunks = 0
+            move 22 to lk-status goback
+        end-if
+    end-if
+    move "SCOPE-BEGIN" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(6) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status goback
+    end-if
+    perform calculate-word
+    if lk-status = 0 and lk-op = "R"
+        move "ARENA-DETACH" to svc-op
+        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+            h(8) h(6) h(5) h(7) svc-cmp svc-status
+        if svc-status = 0 move 1 to detached
+        else move svc-status to lk-status end-if
+    end-if
+    move "SCOPE-END" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(6) h(6) h(5) h(7) svc-cmp svc-status
+    if lk-status = 0 and svc-status not = 0
+        move svc-status to lk-status
+    end-if
+    if detached = 1
+        if lk-status = 0
+            move h(8) to lk-result
+        else
+            move "FREE-A" to svc-op
+            call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                h(8) h(6) h(5) h(7) svc-cmp svc-status
+        end-if
+    end-if
+    if lk-status = 0 and lk-op = "U"
+        move work-word to lk-word-out
+    end-if
+    goback.
+calculate-word.
+    move "1" to svc-text move 1 to svc-len
+    move "INIT-TEXT" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(6) h(6) h(1) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(1) h(6) h(9) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    if lk-op = "R"
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(1) h(6) h(8) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    else
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        lk-rank-in h(6) h(8) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    end-if
+    perform rebuild-cache
+    if lk-status not = 0 exit paragraph end-if
+    if lk-op = "U"
+    move "CMP" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) v(1) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        if svc-cmp > 0 move 22 to lk-status exit paragraph end-if
+    end-if
+    perform varying pos-index from 1 by 1 until pos-index > total-days
+        compute candidate-max = function min(lk-m, opened + 1)
+        if lk-op = "R" and (lk-in-symbol(pos-index) <= closed-count
+            or lk-in-symbol(pos-index) > candidate-max)
+            move 22 to lk-status exit paragraph
+        end-if
+        move 0 to selected-flag
+        compute candidate = closed-count + 1
+        perform until candidate > candidate-max or selected-flag = 1
+            if candidate > opened or rem-count(candidate) > 1
+                or candidate = closed-count + 1
+                perform child-block
+                if lk-status not = 0 exit paragraph end-if
+                if lk-op = "R"
+                    if candidate = lk-in-symbol(pos-index)
+                        move 1 to selected-flag
+                    else
+                        if candidate > lk-in-symbol(pos-index)
+                            move 22 to lk-status exit paragraph
+                        end-if
+    move "ADD" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(11) h(12) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move h(12) to h(8) initialize h(12)
+                    end-if
+                else
+    move "CMP" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(11) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+                    if svc-cmp <= 0
+                        move 1 to selected-flag
+                    else
+    move "SUB" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(11) h(12) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move h(12) to h(8) initialize h(12)
+                    end-if
+                end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(11) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+                if selected-flag = 1
+                    perform accept-child
+                    if lk-status not = 0 exit paragraph end-if
+                else
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(10) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+                end-if
+            end-if
+            if selected-flag = 0 add 1 to candidate end-if
+        end-perform
+        if selected-flag = 0 move 22 to lk-status exit paragraph end-if
+        move candidate to work-symbol(pos-index)
+    end-perform
+    if closed-count not = lk-m or active-sum not = 0
+        move 22 to lk-status exit paragraph
+    end-if
+    if lk-op = "U"
+    move "CMP" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(8) h(1) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        if svc-cmp not = 0 move 22 to lk-status end-if
+    end-if.
+rebuild-cache.
+    *> Previous row must be released before rebuilding on an opening.
+    move active-sum to old-limit
+    compute k = opened + 1
+    perform until k > lk-m
+        compute old-limit = old-limit + lk-length(k) - 1
+        add 1 to k
+    end-perform
+    perform count-kernel.
+count-kernel.
+    perform varying j from 1 by 1 until j > old-limit + 1
+        move "COPY" to svc-op
+        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+            h(1) h(6) v(j) h(7) svc-cmp svc-status
+        if svc-status not = 0
+            move svc-status to lk-status exit paragraph
+        end-if
+    end-perform
+    perform varying k from lk-m by -1 until k <= opened
+        move lk-length(k) to n
+        compute new-limit = old-limit - n + 1
+        *> coefficient C(n+s-2,s) starts at one, then
+        *> C_s = C_(s-1)*(n+s-2)/s; division is exact.
+        move "COPY" to svc-op
+        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+            h(1) h(6) h(2) h(7) svc-cmp svc-status
+        if svc-status not = 0
+            move svc-status to lk-status exit paragraph
+        end-if
+        perform varying s from 0 by 1 until s > new-limit
+            if s > 0
+                compute svc-len = n + s - 2
+                move "MUL-SMALL-N" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    h(2) h(6) h(3) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+                move "FREE-A" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    h(2) h(6) h(5) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+                move s to svc-len
+                move "DIV-SMALL-N" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    h(3) h(6) h(2) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+                move "FREE-A" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    h(3) h(6) h(5) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+            end-if
+            *> index s+1 is overwritten only after reading index n+s.
+            compute source-index = n + s
+            compute dest-index = s + 1
+            move "MUL" to svc-op
+            call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                h(2) v(source-index) h(3) h(7) svc-cmp svc-status
+            if svc-status not = 0
+                move svc-status to lk-status exit paragraph
+            end-if
+            if s = 0
+                move h(3) to h(4) initialize h(3)
+            else
+                *> Prefix sum from the already rewritten preceding cell.
+                move "ADD" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    v(s) h(3) h(4) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+                move "FREE-A" to svc-op
+                call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                    h(3) h(6) h(5) h(7) svc-cmp svc-status
+                if svc-status not = 0
+                    move svc-status to lk-status exit paragraph
+                end-if
+            end-if
+            move "FREE-A" to svc-op
+            call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                v(dest-index) h(6) h(5) h(7) svc-cmp svc-status
+            if svc-status not = 0
+                move svc-status to lk-status exit paragraph
+            end-if
+            move h(4) to v(dest-index) initialize h(4)
+        end-perform
+        move "FREE-A" to svc-op
+        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+            h(2) h(6) h(5) h(7) svc-cmp svc-status
+        if svc-status not = 0
+            move svc-status to lk-status exit paragraph
+        end-if
+        compute j = new-limit + 2
+        perform until j > old-limit + 1
+            move "FREE-A" to svc-op
+            call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                v(j) h(6) h(5) h(7) svc-cmp svc-status
+            if svc-status not = 0
+                move svc-status to lk-status exit paragraph
+            end-if
+            add 1 to j
+        end-perform
+        move new-limit to old-limit
+    end-perform.
+child-block.
+    *> h(9) is A; h(10) is candidate active factor (active only).
+    *> Opening factor co cancels the exact quotient in the future row:
+    *> A*co*(F[S]-F[S-1])/co = A*(F[S]-F[S-1]).
+    if candidate > opened
+        if active-sum = 0
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        v(1) h(6) h(13) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        else
+    move "SUB" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        v(active-sum + 1) v(active-sum) h(13) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        end-if
+    move "MUL" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(9) h(13) h(11) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(13) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    else
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(9) h(6) h(10) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        move 0 to p-sum
+        compute factor-index = closed-count + 1
+        perform until factor-index > opened
+            add rem-count(factor-index) to p-sum
+            if factor-index >= candidate and not
+                (factor-index = candidate and rem-count(candidate) = 1)
+                compute denominator-value = p-sum - 1
+                if factor-index = candidate
+                    compute numerator-value = rem-count(candidate) - 1
+                else
+                    compute numerator-value = p-sum - rem-count(factor-index)
+                end-if
+                if numerator-value not = denominator-value
+                    move numerator-value to svc-len
+    move "MUL-SMALL-N" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(10) h(6) h(12) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(10) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+                    move denominator-value to svc-len
+    move "DIV-SMALL-N" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(12) h(6) h(10) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(12) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+                end-if
+            end-if
+            add 1 to factor-index
+        end-perform
+    move "MUL" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(10) v(active-sum) h(11) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    end-if.
+accept-child.
+    if candidate > opened
+        *> New active factor = A * C(S+n-2,n-2).
+        compute choose-limit = function min(active-sum, lk-length(candidate) - 2)
+    move "COPY" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(1) h(6) h(14) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        perform varying choose-index from 1 by 1 until choose-index > choose-limit
+            compute svc-len = active-sum + lk-length(candidate) - 2
+                - choose-limit + choose-index
+    move "MUL-SMALL-N" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(14) h(6) h(12) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(14) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+            move choose-index to svc-len
+    move "DIV-SMALL-N" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(12) h(6) h(14) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(12) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        end-perform
+    move "MUL" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(9) h(14) h(12) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(9) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move h(12) to h(9) initialize h(12)
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(14) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        perform varying j from 1 by 1 until j > old-limit + 1
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        v(j) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+        end-perform
+        add 1 to opened
+        subtract 1 from rem-count(candidate)
+        add rem-count(candidate) to active-sum
+        perform rebuild-cache
+        if lk-status not = 0 exit paragraph end-if
+    else
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        h(9) h(6) h(5) h(7) svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    move h(10) to h(9) initialize h(10)
+        subtract 1 from active-sum rem-count(candidate)
+        if rem-count(candidate) = 0 add 1 to closed-count end-if
+    end-if.
+end program CALENDAR-WEAVING-RANK.
