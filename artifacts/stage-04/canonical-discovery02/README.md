@@ -1,0 +1,4 @@
+# கண்டறிதல் 02
+PROJECT_ID=PC-BRANCH-SQL-TAMIL
+Parent: 90e4eac8209de70e3e3e91bc74802cba91e26dd4
+Original 06-implementation-prompt.md sections 10–12, patch 02 (648–665), Appendix A §1.1 and §3. FOUNDATION=-15055671. Legacy = 2*abs(day-FOUNDATION); normative independently derived: 2*(FOUNDATION-day) before foundation, 1 at foundation, 2*(day-FOUNDATION)+1 after. Nine distinct integer offsets including ±10^30, four controls before foundation and five exact one-unit divergences at/after foundation. No PATCH02. Null/fraction/nonfinite rejection, route, original Stage03 regression before loading Stage04, post-load SAVE checks, production isolation. Isolated baseline+accepted deltas only; existing sql/00–27 unchanged. Predicted values, not observed results. PostgreSQL 17.12, same bounded native workflow as Stage03, 17 source locks, original ZIP and hashes. Stage04 NOT ACCEPTED until exact Native evidence independently audited.
