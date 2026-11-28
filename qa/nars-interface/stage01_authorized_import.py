@@ -39,11 +39,11 @@ TRACE_GROUPS = (
     (196, 198), (199, 201), (202, 208), (210, 215), (217, 219),
     (221, 223), (225, 228), (230, 230), (231, 231), *((n, n) for n in range(233, 245)), (246, 250),
     (252, 259), (261, 261), (262, 262), (263, 264), (265, 267),
-    (269, 276), (278, 288), (290, 292), (294, 302), (304, 310),
+    (269, 276), *((n, n) for n in range(278, 289)), (290, 292), (294, 302), (304, 310),
     (312, 316), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=LINE234+237|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=LINE234+237|SPAN=278-288|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
