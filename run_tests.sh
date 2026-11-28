@@ -16,3 +16,7 @@ gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -
 gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build -c src/discovery02_day_tag.f90 -o build/discovery02_day_tag.o
 gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build test/stage04_discovery02.f90 build/big_integer.o build/bootstrap_infrastructure.o build/discovery02_day_tag.o build/normative_oracle_core.o -o build/stage04_discovery02
 ./build/stage04_discovery02
+
+gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build -c src/patch02_day_tag.f90 -o build/patch02_day_tag.o
+gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build test/stage05_patch02.f90 build/big_integer.o build/bootstrap_infrastructure.o build/discovery02_day_tag.o build/patch02_day_tag.o build/normative_oracle_core.o -o build/stage05_patch02
+./build/stage05_patch02

@@ -1,0 +1,5 @@
+# Stage5 Patch02 implementation
+PROJECT_ID: PC-BRANCH-FORTRAN-ENGLISH
+Parent: 95a8764f2ff1d523b00a9fef3ee0fdbff54db7ba
+Contract: test/DISCOVERY02_DAY_TAG_PREIMPLEMENTATION_CONTRACT.md; accepted Stage4 remains unchanged.
+Separate invocation-owned wrapper around the existing Discovery02 dispatcher; raw oldDayTag remains unchanged, corrected tag adds exactly one iff day >= FOUNDATION. No machine-width conversion of days or tags. One raw call and one patch call per invocation; retain bootstrap and raw trace, add patch trace. Expected ranks and raw values are the same branch's previously accepted 17 independent literal cases, also checked by inverse-rank and clean oracle. Require 9 corrected, 8 preserved, 8 mirrored pairs now distinct by one, context reuse/isolation, exact dispatch/validation metrics and zero wrapped errors. Includes foundation and offsets crossing 32, 64, 127 bits and 10^40. Exact-SHA Native workflow reuses existing scroll push caller, checks compile/native exits, timeout, 1GiB cap, logs and manifest. Prior canonical gates and Discovery02 remain unchanged. Native and Stage5 acceptance pending; no manual dispatch or main/merge/release.

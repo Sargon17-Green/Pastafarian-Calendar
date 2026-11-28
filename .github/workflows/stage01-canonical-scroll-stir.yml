@@ -512,3 +512,6 @@ jobs:
   stage04-discovery02:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' }}
     uses: ./.github/workflows/fortran-stage04-discovery02.yml
+  stage05-patch02:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' }}
+    uses: ./.github/workflows/fortran-stage05-patch02.yml
