@@ -1727,3 +1727,81 @@ jobs:
             out/distribution/inverse.json
           if-no-files-found: error
           retention-days: 30
+
+  dart-hebrew-absolute-anchor:
+    if: github.ref == 'refs/heads/Dart+עברית' && contains(github.event.head_commit.message, '[dart-absolute-anchor]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - run: dart pub get
+      - name: Capture source and run independent anchor
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=out/absolute-anchor
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          dart --version 2>&1 | tee "$out/sdk.txt"
+          file=bin/production_absolute_anchor_tests.dart
+          if ! dart format --output=none --set-exit-if-changed "$file"; then
+            dart format "$file"
+            cp "$file" "$out/formatted-source.dart"
+            echo "DART_CAPTURE_BEGIN:$file"
+            base64 -w0 "$file"
+            printf '\n'
+            echo "DART_CAPTURE_END:$file"
+            exit 1
+          fi
+          dart analyze 2>&1 | tee "$out/analyze.log"
+          timeout --kill-after=5s 1000s dart run "$file" 2>&1 | tee "$out/results.log"
+          grep -q '^ABSOLUTE_ORACLE ' "$out/results.log"
+          grep -q '^PRODUCTION_ABSOLUTE_ANCHOR_PASS checks=' "$out/results.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dart-hebrew-absolute-anchor
+          path: out/absolute-anchor/
+          if-no-files-found: error
+
+  dart-hebrew-weave-interior:
+    if: github.ref == 'refs/heads/Dart+עברית' && contains(github.event.head_commit.message, '[dart-weave-interior]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - run: dart pub get
+      - name: Capture source and run independent weave interior oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=out/weave-interior
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          dart --version 2>&1 | tee "$out/sdk.txt"
+          file=bin/production_weave_interior_tests.dart
+          if ! dart format --output=none --set-exit-if-changed "$file"; then
+            dart format "$file"
+            cp "$file" "$out/formatted-source.dart"
+            echo "DART_CAPTURE_BEGIN:$file"
+            base64 -w0 "$file"
+            printf '\n'
+            echo "DART_CAPTURE_END:$file"
+            exit 1
+          fi
+          dart analyze 2>&1 | tee "$out/analyze.log"
+          timeout --kill-after=5s 1000s dart run "$file" 2>&1 | tee "$out/results.log"
+          grep -q '^WEAVE_INTERIOR ' "$out/results.log"
+          grep -q '^PRODUCTION_WEAVE_INTERIOR_PASS checks=' "$out/results.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dart-hebrew-weave-interior
+          path: out/weave-interior/
+          if-no-files-found: error
