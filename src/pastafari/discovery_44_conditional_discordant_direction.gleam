@@ -127,8 +127,7 @@ pub fn dispatch_discovery_44(
                   let counts_match = case l == 0, r == 0 {
                     True, False -> n == 1 && den == 1
                     False, True -> n == 0 && den == 1
-                    False, False ->
-                      n * { l + r - 2 * i } == { r - i } * den
+                    False, False -> n * { l + r - 2 * i } == { r - i } * den
                     _, _ -> False
                   }
                   case valid_fraction(n, den) && counts_match && !zero_case {
