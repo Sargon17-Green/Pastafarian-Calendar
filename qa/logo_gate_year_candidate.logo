@@ -1,0 +1,151 @@
+; PC-BRANCH-LOGO-IDO Stage2 QA only. Parent 67b74e966063fb6a02fd8b7659096166d2328c68.
+; Input: canonical BI dates, table of [small signed index, BI day] ascending.
+; Only tables constructed by seed/extend/cover are trusted; no externally supplied
+; tables qualify as real gate evidence. Budget <=276 new gaps per cover call.
+; [] = invalid/budget exhausted; NONE = covered non-gate; OUTSIDE = not covered.
+; Signed step gap: foundation -> foundation+step; ASK(1,1), choose 922, +41.
+; No calls to nr.gate, nr.year, nr.sauce or nr.ask by candidate.
+; Independent oracle for future differential: frozen normative reference.
+; Test +/-1 and +/-2 gaps, foundation and each boundary +/-1, exhaustion,
+; then actual year 5000 with full calc +/-5778 coverage, ordered candidate
+; count, selected rank and record, structure sauce(calc,openDay+1).
+; Adjacent year walking (ASK 1,11/12) and full native validation remain open.
+; Real sauce is expensive: partition signed expansion into bounded shards
+; and persist exact indexed prefixes with source/fixture locks before long QA.
+
+to qa.gy.seed
+  output (list (list 0 nr.foundation))
+end
+
+to qa.gy.gap :step
+  if not (numberp :step) [output []]
+  if :step <> (int :step) [output []]
+  if :step = 0 [output []]
+  if (abs :step) > 138 [output []]
+  localmake "ctx qa.up.sauce nr.foundation (bi.add nr.foundation (bi.small :step))
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "stream monster.stage02.ask :ctx 1 1
+  localmake "rank monster.stage02.choose.short :stream (bi.small 922)
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if bi.lt :rank (bi.small 1) [output []]
+  if bi.gt :rank (bi.small 922) [output []]
+  output bi.add (bi.small 41) :rank
+end
+
+to qa.gy.extend :table :direction
+  if emptyp :table [output []]
+  if not (memberp :direction [-1 1]) [output []]
+  localmake "edge first :table
+  if :direction = 1 [make "edge last :table]
+  localmake "idx ((first :edge) + :direction)
+  localmake "gap qa.gy.gap :idx
+  if emptyp :gap [output []]
+  localmake "day bi.add (last :edge) :gap
+  if :direction = -1 [make "day bi.sub (last :edge) :gap]
+  localmake "entry (list :idx :day)
+  if :direction = 1 [output lput :entry :table]
+  output fput :entry :table
+end
+
+to qa.gy.cover :table :low :high :budget
+  if emptyp :table [output []]
+  if not (monster.stage02.bi.canonical :low) [output []]
+  if not (monster.stage02.bi.canonical :high) [output []]
+  if bi.gt :low :high [output []]
+  if not (numberp :budget) [output []]
+  if :budget <> (int :budget) [output []]
+  if or (:budget < 0) (:budget > 276) [output []]
+  localmake "direction 0
+  if bi.gt (last (first :table)) :low [make "direction -1]
+  if and (:direction = 0) (bi.lt (last (last :table)) :high) [make "direction 1]
+  if :direction = 0 [output :table]
+  if :budget = 0 [output []]
+  localmake "extended qa.gy.extend :table :direction
+  if emptyp :extended [output []]
+  output qa.gy.cover :extended :low :high (:budget - 1)
+end
+
+to qa.gy.exact :table :day
+  if emptyp :table [output "OUTSIDE]
+  if not (monster.stage02.bi.canonical :day) [output "OUTSIDE]
+  if bi.lt :day (last (first :table)) [output "OUTSIDE]
+  if bi.gt :day (last (last :table)) [output "OUTSIDE]
+  foreach :table [
+    if bi.eq :day (last ?) [output bi.small (first ?)]
+  ]
+  output "NONE
+end
+
+; Candidate row [lengthBI, openIndex, closeIndex, openDayBI, closeDayBI].
+; Enumerate only openings < calculation and closings >= calculation,
+; stopping by monotone closing distance. Ordering length then opening index.
+to qa.gy.pairs :table :calc
+  localmake "result []
+  foreach :table [
+    localmake "opening ?
+    if bi.lt (last :opening) :calc [
+      foreach :table [
+        localmake "closing ?
+        if bi.ge (last :closing) :calc [
+          localmake "span ((first :closing) - (first :opening))
+          localmake "len bi.sub (last :closing) (last :opening)
+          if and (:span >= 6) (and (bi.ge :len (bi.small 252)) (bi.le :len (bi.small 5778))) [
+            make "result lput (list :len (first :opening) (first :closing) (last :opening) (last :closing)) :result
+          ]
+        ]
+      ]
+    ]
+  ]
+  output :result
+end
+
+to qa.gy.less :a :b
+  if bi.lt (first :a) (first :b) [output "true]
+  if bi.gt (first :a) (first :b) [output "false]
+  output (item 2 :a) < (item 2 :b)
+end
+
+; Rank selection by counting strictly earlier rows; avoids copying
+; normative insertion-sort implementation. Unique pair ordering by length/open.
+to qa.gy.rank.select :pairs :rank
+  if or (:rank < 1) (:rank > (count :pairs)) [output []]
+  foreach :pairs [
+    localmake "candidate ?
+    localmake "before 0
+    foreach :pairs [
+      if qa.gy.less ? :candidate [make "before (:before + 1)]
+    ]
+    if (:before + 1) = :rank [output :candidate]
+  ]
+  output []
+end
+
+to qa.gy.anchor :table :calc
+  if emptyp :table [output []]
+  if not (monster.stage02.bi.canonical :calc) [output []]
+  if bi.gt (last (first :table)) (bi.sub :calc (bi.small 5778)) [output []]
+  if bi.lt (last (last :table)) (bi.add :calc (bi.small 5778)) [output []]
+  localmake "pairs qa.gy.pairs :table :calc
+  if emptyp :pairs [output []]
+  localmake "ctx qa.up.sauce :calc :calc
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "stream monster.stage02.ask :ctx 1 10
+  localmake "rank monster.stage02.choose.short :stream (bi.small (count :pairs))
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  localmake "chosen qa.gy.rank.select :pairs (bi.to.small :rank)
+  if emptyp :chosen [output []]
+  localmake "record (list (bi.small 5000) (bi.small (item 2 :chosen)) (bi.small (item 3 :chosen)) (item 4 :chosen) (item 5 :chosen))
+  output (list (count :pairs) :rank :record)
+end
+
+to qa.gy.structure :table :calc :record
+  if not (listp :record) [output []]
+  if (count :record) <> 5 [output []]
+  localmake "openDay item 4 :record
+  localmake "closeDay item 5 :record
+  if not (equalp (qa.gy.exact :table :openDay) (item 2 :record)) [output []]
+  if not (equalp (qa.gy.exact :table :closeDay) (item 3 :record)) [output []]
+  localmake "exact qa.gy.exact :table :calc
+  if equalp :exact "OUTSIDE [output []]
+  output qa.up.report :calc :openDay (item 2 :record) (item 3 :record) :exact
+end
