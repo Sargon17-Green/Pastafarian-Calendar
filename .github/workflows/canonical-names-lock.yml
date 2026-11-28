@@ -74,8 +74,14 @@ jobs:
     permissions:
       contents: read
 
+  wat-stage02-b03-host:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b03-only]')"
+    uses: ./.github/workflows/wat-stage02-b03-host-qa.yml
+    permissions:
+      contents: read
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español'"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
