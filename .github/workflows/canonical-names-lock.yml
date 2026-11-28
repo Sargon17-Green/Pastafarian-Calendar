@@ -1112,6 +1112,33 @@ jobs:
           name: powershell-tagalog-stage44-classifier-regression
           path: stage44-classifier-transcript.txt
           if-no-files-found: error
+      - name: Stage44 isolated candidate acquisition QA (not activation)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 required' }
+          $head = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Stage44 candidate QA checkout mismatch' }
+          Start-Transcript -Path stage44-candidate-acquisition-qa.txt | Out-Null
+          try {
+            Write-Host ('STAGE44_CANDIDATE_QA_SHA=' + $head)
+            Write-Host ('STAGE44_CANDIDATE_QA_RUNTIME=' + $PSVersionTable.PSVersion.ToString())
+            & .\tests\Stage44CandidateAcquisition.Tests.ps1
+            if (-not $?) { throw 'Stage44 isolated candidate acquisition QA failed' }
+          } finally {
+            Stop-Transcript | Out-Null
+          }
+          $lines = @(Get-Content -LiteralPath stage44-candidate-acquisition-qa.txt)
+          foreach ($required in @('STAGE44_CANDIDATE_BOUNDARY_CASES_PASSED=14','STAGE44_CANDIDATE_BOUNDARY_CASES_FAILED=0','STAGE44_CANDIDATE_ZIP_CASES_PASSED=17','STAGE44_CANDIDATE_ZIP_CASES_FAILED=0','STAGE44_CANDIDATE_BOUNDARY_RESULT=PASS_SYNTHETIC_TRANSCRIPT_AND_PROFILE_ONLY','STAGE44_CANDIDATE_ZIP_RESULT=PASS_SYNTHETIC_ONLY')) {
+            if (@($lines | Where-Object { $_ -ceq $required }).Count -ne 1) { throw ('Missing or duplicate isolated QA result: ' + $required) }
+          }
+      - name: Retain Stage44 isolated candidate acquisition QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-candidate-acquisition-qa
+          path: stage44-candidate-acquisition-qa.txt
+          if-no-files-found: error
       - name: Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle
         shell: powershell
         run: |
