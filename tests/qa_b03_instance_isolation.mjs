@@ -118,7 +118,7 @@ function adapter(oracleModule,catalogModule){
 const [oraclePath,catalogPath]=process.argv.slice(2);
 assert(oraclePath&&catalogPath,'usage: node tests/qa_b03_instance_isolation.mjs ORACLE.wasm CATALOG.wasm');
 const oracle=new WebAssembly.Module(readFileSync(oraclePath)),catalog=new WebAssembly.Module(readFileSync(catalogPath));
-for(const [id,o] of [['1',0n],['2',-1n],['3',1n],['4',-2n'],['5',2n],[(2n**100n+1n).toString(),2n**99n]])
+for(const [id,o] of [['1',0n],['2',-1n],['3',1n],['4',-2n],['5',2n],[(2n**100n+1n).toString(),2n**99n]])
   assert.equal(offset(parseDay(id)),o);
 emit('ordered_day_codec_pass');
 const A=['30111342','30111342'],B=['30111342','30111340'];
