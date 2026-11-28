@@ -93,7 +93,15 @@ function makeBaseline(pair,op){
    code+="b;g;!d:b;1+g;!e:\n";
    checkRecord("d",x/M,"S23_OLD_QUOTIENT");
    checkRecord("e",x%M,"S23_OLD_REMAINDER");
-  }else checkRecord("b",op===25?oracle(x):x%M,"S23_OLD_RESULT");
+  }else {
+   // Preserve the independent zero oracle. The actual digits are emitted
+   // before its assertion so the Native artifact can characterize a mismatch.
+   if(op===25&&x===0n){
+    code+='"S23_OLD_ZERO_ACTUAL="b;g;!.32,b;1+g;!.32,\n';
+    code+='b;1+g;!e:0d:[e;d;>][b;2+d;+g;!.32,d;1+d:]#10,\n';
+   }
+   checkRecord("b",op===25?oracle(x):x%M,"S23_OLD_RESULT");
+  }
   for(const [offset,n] of rec(x).entries())code+=assertCell(input+offset,n,"S23_OLD_INPUT");
   for(const [offset,n] of rec(M).entries())code+=assertCell(divisor+offset,n,"S23_OLD_DIVISOR");
   check("k;",-1,"S23_OLD_FRAME");z+=delta;
@@ -117,7 +125,7 @@ function main(){
    const q=makeBaseline(pair,op),oldName="old_"+op+"_"+String(i).padStart(2,"0")+".false";
    const oldBytes=Buffer.concat([source,Buffer.from("\n"),bootstrap,Buffer.from("\n"+q.code)]);
    fs.writeFileSync(path.join(out,oldName),oldBytes);
-   manifest.push({file:oldName,sha256:hash(oldBytes),expectedStdout:"S23_OLD_COUNT_OK\n",rows:q.rows,totalHeapCells:q.totalHeapCells});
+   manifest.push({file:oldName,sha256:hash(oldBytes),expectedStdout:op===25&&pair[0]===0n?"S23_OLD_ZERO_ACTUAL=0 1 0 \nS23_OLD_ZERO_ACTUAL=0 1 0 \nS23_OLD_COUNT_OK\n":"S23_OLD_COUNT_OK\n",rows:q.rows,totalHeapCells:q.totalHeapCells});
   }
  }
  fs.writeFileSync(path.join(out,"manifest.json"),JSON.stringify({sourceBlob:blob(source),bootstrapBlob:blob(bootstrap),runtimePin:"eb3135565a8670cced3f6bbca4dbf7b014c45634",scope:"QA only; Native not run",manifest},null,2)+"\n");
@@ -144,3 +152,8 @@ main();
 // append-only physical peak is final z, no reclamation or aliasing.
 // Old op25 cost 5723 + op15, op16 cost 49+op15 (nonnegative only).
 // Old op15 exact recurrence above is static, pending independent Native count check.
+
+// The independent QA subset interpreter observed a numeric assertion failure on old op25(0)
+// after the exact allocation-count assertion. Source risk: g assumes no other temporary;
+// the final zero/multiple predicate reads y while a prior boolean remains above heap.
+// Keep the oracle zero; characterize actual old output with Native, do not fabricate RED.
