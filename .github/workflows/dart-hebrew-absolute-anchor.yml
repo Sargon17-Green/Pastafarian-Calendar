@@ -1,0 +1,47 @@
+name: Dart Hebrew absolute anchor QA
+
+on:
+  push:
+    branches:
+      - 'Dart+עברית'
+    paths:
+      - 'bin/production_absolute_anchor_tests.dart'
+      - '.github/workflows/dart-hebrew-absolute-anchor.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  absolute-anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - run: dart pub get
+      - name: Capture source and run independent anchor
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=out/absolute-anchor
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          dart --version 2>&1 | tee "$out/sdk.txt"
+          file=bin/production_absolute_anchor_tests.dart
+          if ! dart format --output=none --set-exit-if-changed "$file"; then
+            dart format "$file"
+            cp "$file" "$out/formatted-source.dart"
+            exit 1
+          fi
+          dart analyze 2>&1 | tee "$out/analyze.log"
+          timeout --kill-after=5s 1000s dart run "$file" 2>&1 | tee "$out/results.log"
+          grep -q '^ABSOLUTE_ORACLE ' "$out/results.log"
+          grep -q '^PRODUCTION_ABSOLUTE_ANCHOR_PASS checks=' "$out/results.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dart-hebrew-absolute-anchor
+          path: out/absolute-anchor/
+          if-no-files-found: error
