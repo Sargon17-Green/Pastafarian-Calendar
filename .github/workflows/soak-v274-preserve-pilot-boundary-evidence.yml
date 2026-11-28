@@ -1,0 +1,101 @@
+name: Soak v274 preserve original pilot and boundary model evidence (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v274-preserve-pilot-boundary-evidence.yml
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Guard exact activation and local model bytes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "3fca33d07e015ea8d71cc34aa960f73922536318"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/soak-v274-preserve-pilot-boundary-evidence.yml' 'qa/soak/boundary_v273.py' | sort)"
+          echo '72651aa825ed2615510cde324d3e62eec13a5415d76cfb50b3ed4c023a425084  qa/soak/boundary_v273.py' | sha256sum -c -
+          test ! -e qa/soak/archive/pilot-v053-v273
+      - name: Preserve v272 artifact and nested original process witness
+        run: |
+          set -euo pipefail
+          mkdir -p qa/soak/archive/pilot-v053-v273
+          root=qa/soak/archive/pilot-v053-v273
+          timeout -k 5s 90s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15279969806/zip > "$root/v272.zip"
+          timeout -k 5s 90s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46188177485/attempts/1/logs > "$root/v272-logs.zip"
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46188177485 > "$root/v272-run.json"
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46188177485/attempts/1/jobs?per_page=100 > "$root/v272-jobs.json"
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/43774977104 > "$root/v053-run.json"
+          timeout -k 5s 90s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/43774977104/attempts/1/logs > "$root/v053-logs.zip"
+          (ulimit -v 1048576; timeout -k 5s 30s python3 -B - <<'PY'
+          import hashlib,io,json,runpy,zipfile
+          from pathlib import Path
+          root=Path("qa/soak/archive/pilot-v053-v273")
+          def sha(raw):return hashlib.sha256(raw).hexdigest()
+          raw=(root/"v272.zip").read_bytes()
+          assert len(raw)==4909831 and sha(raw)=="af834ec3584e25b0931192bfb8887cd92dd95b1ecd3576d1dc3651455132c9a0"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              p=json.loads(z.read("result.json"));assert p["source_audit_pass"] and p["native_date_calls"]==0
+              nested=z.read("real-original-v053.zip")
+              assert len(nested)==4902059 and sha(nested)=="f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390"
+              with zipfile.ZipFile(io.BytesIO(nested)) as n:assert n.testzip() is None
+          # Nested original ZIP is already durably stored in v272.zip; no duplicate binary.
+          for name in ("v053","v272"):
+              with zipfile.ZipFile(root/(name+"-logs.zip")) as z:assert z.testzip() is None
+          r=json.loads((root/"v272-run.json").read_text());assert r["head_sha"]=="3fca33d07e015ea8d71cc34aa960f73922536318" and r["conclusion"]=="success"
+          r=json.loads((root/"v053-run.json").read_text());assert r["head_sha"]=="ee7152298c5949866a3058629bbcefcd463169f0" and r["conclusion"]=="success"
+          j=json.loads((root/"v272-jobs.json").read_text());assert j["total_count"]==1 and j["jobs"][0]["id"]==141112699102 and j["jobs"][0]["conclusion"]=="success"
+          model=Path("qa/soak/boundary_v273.py")
+          assert sha(model.read_bytes())=="72651aa825ed2615510cde324d3e62eec13a5415d76cfb50b3ed4c023a425084"
+          result=runpy.run_path(str(model))["derive"]()
+          # Recorded provenance from locally inspected original; source bytes are not uploaded.
+          result["authority"]={"filename":"Pasted text(20261127-150032).txt","sha256":"0add0726ef80f160f73594eba50c246c0bdeb0a5f613e14b6baa23e2f5321aae","bytes":78600,"sections":"Tablets I-XVIII; note 13 fixes 5781 typo to 5778","source_version":"library file_00000000dd388210bb82857e93235e30 version 1"}
+          result["model_sha256"]=sha(model.read_bytes())
+          receipt=(json.dumps(result,ensure_ascii=False,indent=2)+"\n").encode()
+          assert sha(receipt)=="b96870f4c48c4a58f42e1c4a18e4fce2b21b7509c461bc60720f1f09accd2199"
+          assert result["candidate_count"]==43 and len(result["gates"])==23 and result["year_selection"]["rank"]==15
+          interval=p["candidate_interval"];sel=result["selected"]
+          assert (str(sel["first_target_day"]),str(sel["last_target_day"]),sel["days"])==(interval["first"],interval["last"],interval["days"])
+          (root/"boundary_v273.json").write_bytes(receipt)
+          manifest={"schema":"SOAK_V274_PILOT_EVIDENCE_ARCHIVE/1","files":{f.name:{"bytes":f.stat().st_size,"sha256":sha(f.read_bytes())} for f in sorted(root.iterdir())},"nested_v053":{"member":"real-original-v053.zip","sha256":sha(nested),"bytes":len(nested)},"local_result_byte_identical":True,"authority_bytes_in_archive":False,"authority_provenance":"recorded local source digest only; not re-read by CI","native_date_calls":0,"admitted_engines":0,"whole_year_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          (root/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("PILOT_ARCHIVE_AND_MODEL_REPLAY_VERIFIED",len(manifest["files"]),flush=True)
+          PY
+          )
+      - name: Commit only evidence and verify committed bytes
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- qa/soak/archive/pilot-v053-v273/
+          python3 - <<'PY'
+          import json,subprocess
+          p="qa/soak/archive/pilot-v053-v273/"
+          m=json.load(open(p+"manifest.json"))
+          assert set(subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines())=={p+"manifest.json"}|{p+n for n in m["files"]}
+          PY
+          git commit -m "qa(soak): preserve v053 nested process evidence and exact v273 boundary model receipt"
+          timeout -k 5s 90s git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          p="qa/soak/archive/pilot-v053-v273/"
+          m=json.loads(subprocess.check_output(["git","show","HEAD:"+p+"manifest.json"]))
+          for name,info in m["files"].items():
+              raw=subprocess.check_output(["git","show","HEAD:"+p+name])
+              assert len(raw)==info["bytes"] and hashlib.sha256(raw).hexdigest()==info["sha256"]
+          print("V274_DURABLE_ARCHIVE_PASS",len(m["files"]))
+          PY
+          echo "ARCHIVE_COMMIT=$(git rev-parse HEAD)"
