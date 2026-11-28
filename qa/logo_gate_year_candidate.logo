@@ -70,15 +70,19 @@ to qa.gy.exact :table :day
   if not (monster.stage02.bi.canonical :day) [output "OUTSIDE]
   if bi.lt :day (last (first :table)) [output "OUTSIDE]
   if bi.gt :day (last (last :table)) [output "OUTSIDE]
-  foreach :table [
-    if bi.eq :day (last ?) [output bi.small (first ?)]
-  ]
-  output "NONE
+  output qa.gy.exact.scan :table :day
+end
+
+to qa.gy.exact.scan :table :day
+  if emptyp :table [output "NONE]
+  localmake "entry first :table
+  if bi.eq :day (last :entry) [output bi.small (first :entry)]
+  output qa.gy.exact.scan (butfirst :table) :day
 end
 
 ; Candidate row [lengthBI, openIndex, closeIndex, openDayBI, closeDayBI].
 ; Enumerate only openings < calculation and closings >= calculation,
-; stopping by monotone closing distance. Ordering length then opening index.
+; filtering by closing distance. Ordering length then opening index.
 to qa.gy.pairs :table :calc
   localmake "result []
   foreach :table [
@@ -105,19 +109,39 @@ to qa.gy.less :a :b
   output (item 2 :a) < (item 2 :b)
 end
 
-; Rank selection by counting strictly earlier rows; avoids copying
-; normative insertion-sort implementation. Unique pair ordering by length/open.
+; Binary search the integer length bucket; within it retain ascending
+; opening index from enumeration. O(n log 5527), not quadratic sorting.
+to qa.gy.count.le :pairs :len
+  localmake "n 0
+  foreach :pairs [
+    if bi.le (first ?) (bi.small :len) [make "n (:n + 1)]
+  ]
+  output :n
+end
+
+to qa.gy.length.bucket :pairs :rank :lo :hi
+  if :lo = :hi [output :lo]
+  localmake "mid int ((:lo + :hi) / 2)
+  if (qa.gy.count.le :pairs :mid) >= :rank [
+    output qa.gy.length.bucket :pairs :rank :lo :mid
+  ]
+  output qa.gy.length.bucket :pairs :rank (:mid + 1) :hi
+end
+
+to qa.gy.bucket.select :pairs :len :rank
+  if emptyp :pairs [output []]
+  localmake "row first :pairs
+  if bi.eq (first :row) (bi.small :len) [
+    if :rank = 1 [output :row]
+    make "rank (:rank - 1)
+  ]
+  output qa.gy.bucket.select (butfirst :pairs) :len :rank
+end
+
 to qa.gy.rank.select :pairs :rank
   if or (:rank < 1) (:rank > (count :pairs)) [output []]
-  foreach :pairs [
-    localmake "candidate ?
-    localmake "before 0
-    foreach :pairs [
-      if qa.gy.less ? :candidate [make "before (:before + 1)]
-    ]
-    if (:before + 1) = :rank [output :candidate]
-  ]
-  output []
+  localmake "len qa.gy.length.bucket :pairs :rank 252 5778
+  output qa.gy.bucket.select :pairs :len (:rank - (qa.gy.count.le :pairs (:len - 1)))
 end
 
 to qa.gy.anchor :table :calc
