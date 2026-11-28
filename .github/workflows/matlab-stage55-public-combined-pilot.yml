@@ -1,0 +1,139 @@
+name: MATLAB Stage55 Public Combined Candidate Pilot and Warm Profile
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-stage55-public-combined-pilot.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: matlab-stage55-public-combined-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Lock source and independent expected rows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15257835751/zip > audit.zip
+          echo '66a1b65e47f24bb3e20c45c4fb3b7c69c6d92c056a89f18e809b16f52a9d6504  audit.zip' | sha256sum -c -
+          python3 qa/tools/stage55_public_soak_pilot.py prepare source audit.zip pilot-output
+          cp -a source candidate
+          python3 qa/tools/qa_candidates/stage55_gate_mersenne127/apply_mersenne127.py candidate pilot-output/candidate_manifest.json
+          test "$(git -C candidate hash-object src/+pastafari/BigInt.m)" = aa00d1e0aa711dccceb53ff482b6a7ac7553448f
+          echo 'd14b7af55202d5a9f674216442bcd1b16f9fb32c087fa37cdca74373124af83b  candidate/src/+pastafari/BigInt.m' | sha256sum -c -
+          test "$(git -C candidate hash-object src/+pastafari/GateQuestionEngine.m)" = 4b774c90f9a2fcdccaa2baac3ef80b0e8e99489e
+          test "$(git -C qa hash-object tools/qa_candidates/stage55_gate_cache/GateQuestionEngine.m)" = e266f95127e39d21633794a1aaa22a54e8e137a3
+          cp qa/tools/qa_candidates/stage55_gate_cache/GateQuestionEngine.m candidate/src/+pastafari/GateQuestionEngine.m
+          test "$(git -C candidate hash-object src/+pastafari/GateQuestionEngine.m)" = e266f95127e39d21633794a1aaa22a54e8e137a3
+          printf '%s\n' e266f95127e39d21633794a1aaa22a54e8e137a3 > pilot-output/cache_candidate_blob.txt
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C candidate diff --name-only)" = "$(printf '%s\n' src/+pastafari/BigInt.m src/+pastafari/GateQuestionEngine.m)"
+          printf '%s\n' "$GITHUB_SHA" > pilot-output/qa_commit.txt
+          printf '%s\n' 'PC-BRANCH-MATLAB-POLSKI' > pilot-output/project_id.txt
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+      - name: Start independent bounded watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch pilot-output > pilot-output/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f pilot-output/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native public converter six-call differential and separate warm profile
+        id: native
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 167
+        env:
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            out=fullfile(base,'pilot-output');
+            fid=fopen(fullfile(out,'matlab.pid'),'w'); assert(fid>=0);
+            fprintf(fid,'%d',feature('getpid')); fclose(fid);
+            maxNumCompThreads(1);
+            diary(fullfile(out,'session1.log'));
+            addpath(fullfile(base,'qa','tools'));
+            addpath(fullfile(base,'candidate','src'));
+            assert(strcmp(which('pastafari.BigInt'),fullfile(base,'candidate','src','+pastafari','BigInt.m')));
+            assert(strcmp(which('pastafari.GateQuestionEngine'),fullfile(base,'candidate','src','+pastafari','GateQuestionEngine.m')));
+            pastafari.GateQuestionEngine.clearCache();
+            setenv('PASTAFARI_STAGE54_DIAGNOSTICS','1');
+            run_stage55_public_soak_pilot(fullfile(base,'candidate'),fullfile(out,'expected.json'),fullfile(out,'session1.jsonl'));
+            info=pastafari.GateQuestionEngine.cacheInfo();
+            fid=fopen(fullfile(out,'gate_cache_stats.json'),'w'); assert(fid>=0);
+            fprintf(fid,'%s\n',jsonencode(info)); fclose(fid);
+            setenv('PASTAFARI_STAGE54_DIAGNOSTICS','0');
+            diary off;
+            profile clear; profile on;
+            got=calendarDateSpaghetti(pastafari.BigInt(-15055671),pastafari.BigInt(-15057702));
+            profile off;
+            assert(isequal({char(got{1}),got{2},char(got{3}),got{4},char(got{5})},{'5000','Akad','1','wielbłąd','1'}));
+            p=profile('info'); ft=p.FunctionTable;
+            assert(~isempty(ft));
+            [~,idx]=sort([ft.TotalTime],'descend'); idx=idx(1:min(40,numel(idx)));
+            rows=struct('name',{},'calls',{},'total_seconds',{});
+            for k=1:numel(idx), f=ft(idx(k)); rows(k)=struct('name',f.FunctionName,'calls',f.NumCalls,'total_seconds',f.TotalTime); end;
+            fid=fopen(fullfile(out,'warm_profile.json'),'w','n','UTF-8'); assert(fid>=0);
+            fprintf(fid,'%s\n',jsonencode(rows)); fclose(fid);
+            pastafari.GateQuestionEngine.clearCache();
+      - name: Verify differential, resource limits and projected soak feasibility
+        if: always()
+        env:
+          NATIVE_OUTCOME: ${{ steps.native.outcome }}
+        run: |
+          set -euo pipefail
+          if test -f pilot-output/watch_started.json; then
+            touch pilot-output/watch.stop
+          fi
+          python3 qa/tools/stage55_public_soak_pilot.py verify pilot-output "$NATIVE_OUTCOME"
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C candidate diff --name-only)" = "$(printf '%s\n' src/+pastafari/BigInt.m src/+pastafari/GateQuestionEngine.m)"
+          test "$(git -C candidate hash-object src/+pastafari/GateQuestionEngine.m)" = e266f95127e39d21633794a1aaa22a54e8e137a3
+          echo 'd14b7af55202d5a9f674216442bcd1b16f9fb32c087fa37cdca74373124af83b  candidate/src/+pastafari/BigInt.m' | sha256sum -c -
+          python3 - <<'PY'
+          import json, math, pathlib
+          p = pathlib.Path('pilot-output/summary.json')
+          s = json.loads(p.read_text())
+          assert s['stage55_accepted'] is False and s['verified_calls'] == 6
+          assert all(math.isfinite(s[k]) for k in ('cold_seconds','warm_max_seconds','estimated_full_seconds'))
+          assert s['estimated_full_seconds'] == s['cold_seconds'] + 4248*s['warm_max_seconds']
+          assert s['within_budget'] is (s['estimated_full_seconds'] < 10000)
+          cache = json.loads(pathlib.Path('pilot-output/gate_cache_stats.json').read_text())
+          assert cache == {'entries':24,'hits':240,'misses':24}, cache
+          profile = json.loads(pathlib.Path('pilot-output/warm_profile.json').read_text())
+          assert 0 < len(profile) <= 40 and all(r['calls'] > 0 and math.isfinite(r['total_seconds']) and r['total_seconds'] >= 0 for r in profile)
+          s['cache_stats'] = cache
+          s['warm_profile_rows'] = len(profile)
+          s['candidate_public_pilot_accepted'] = s['within_budget']
+          s['production_adopted'] = False
+          s['full_soak_executed'] = False
+          p.write_text(json.dumps(s, indent=2)+'\n')
+          assert s['candidate_public_pilot_accepted'], 'Projected full soak exceeds strict budget'
+          print('COMBINED_PUBLIC_PILOT_FEASIBLE_ONLY')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-stage55-public-combined-pilot-${{ github.run_id }}
+          path: pilot-output/
+          if-no-files-found: warn
+          retention-days: 30
