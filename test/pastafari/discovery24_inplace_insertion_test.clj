@@ -29,20 +29,41 @@
 (defn- used-heap-bytes []
   (let [runtime (Runtime/getRuntime)] (- (.totalMemory runtime) (.freeMemory runtime))))
 (defn- integer-bit-length [value] (max 1 (.bitLength (biginteger value))))
+(defn- request-heap-collection! [] (System/gc))
+(defn- watchdog-observe! [context watchdog]
+  (let [now (System/nanoTime) used (used-heap-bytes)
+        delta (- used (:baseline-heap-bytes watchdog))]
+    (vswap! (:peak-heap-bytes context) max used)
+    (when (.isInterrupted (Thread/currentThread))
+      (throw (ex-info "Alternative C execution interrupted" {:code :alternative-c-interrupted})))
+    (when (> now (:deadline-nanos watchdog))
+      (throw (ex-info "Alternative C wall-clock watchdog exceeded"
+                      {:code :alternative-c-time-watchdog :elapsed-nanos (- now (:start-nanos watchdog))})))
+    (when (> delta (:heap-delta-limit-bytes watchdog))
+      (throw (ex-info "Alternative C heap-delta watchdog exceeded"
+                      {:code :alternative-c-heap-watchdog :heap-delta-bytes delta
+                       :heap-delta-limit-bytes (:heap-delta-limit-bytes watchdog)
+                       :collection-requests @(:collection-requests context)
+                       :heap-baseline-bytes (:baseline-heap-bytes watchdog)
+                       :heap-peak-used-bytes @(:peak-heap-bytes context)
+                       :dp-cell-writes @(:writes context)})))
+    delta))
 (defn- watchdog-check! [context]
   (when-let [watchdog (:watchdog context)]
-    (let [now (System/nanoTime) used (used-heap-bytes)
-          delta (- used (:baseline-heap-bytes watchdog))]
-      (vswap! (:peak-heap-bytes context) max used)
-      (when (.isInterrupted (Thread/currentThread))
-        (throw (ex-info "Alternative C execution interrupted" {:code :alternative-c-interrupted})))
-      (when (> now (:deadline-nanos watchdog))
-        (throw (ex-info "Alternative C wall-clock watchdog exceeded"
-                        {:code :alternative-c-time-watchdog :elapsed-nanos (- now (:start-nanos watchdog))})))
-      (when (> delta (:heap-delta-limit-bytes watchdog))
-        (throw (ex-info "Alternative C heap-delta watchdog exceeded"
-                        {:code :alternative-c-heap-watchdog :heap-delta-bytes delta
-                         :heap-delta-limit-bytes (:heap-delta-limit-bytes watchdog)})))))
+    ;; Check and retain the raw sample before any collection. The hard cap,
+    ;; baseline, and deadline are unchanged; collection time is not excluded.
+    (let [delta (watchdog-observe! context watchdog)
+          limit (:heap-delta-limit-bytes watchdog)
+          high (quot (* 3 limit) 4)
+          low (quot limit 2)
+          armed? (:collection-armed? context)]
+      (when (<= delta low) (vreset! armed? true))
+      (when (and @armed? (>= delta high))
+        (vreset! armed? false)
+        (vswap! (:collection-requests context) inc)
+        (request-heap-collection!)
+        (when (<= (watchdog-observe! context watchdog) low)
+          (vreset! armed? true)))))
   nil)
 (defn- ledger-op! [context operation a b result]
   (when-let [ledger (:ledger context)]
@@ -280,7 +301,42 @@
   ([{:keys [ledger watchdog]}]
    {:suffix-cache (new-lru-cache) :tail-cache (new-lru-cache)
     :writes (volatile! 0) :ledger ledger :watchdog watchdog
+    :collection-armed? (volatile! true) :collection-requests (volatile! 0)
     :peak-heap-bytes (volatile! (or (:baseline-heap-bytes watchdog) (used-heap-bytes)))}))
+
+(deftest discovery24-watchdog-preemptive-collection-preserves-hard-cap
+  ;; Synthetic samples, not a claim about JVM collector effectiveness.
+  (let [start (System/nanoTime)
+        watchdog {:start-nanos start :deadline-nanos (+ start 90000000000)
+                  :baseline-heap-bytes 1000 :heap-delta-limit-bytes 256}
+        context (new-context {:watchdog watchdog})
+        used (atom 1192) after-collection (atom 1100) requests (atom 0)]
+    (with-redefs [used-heap-bytes (fn [] @used)
+                  request-heap-collection! (fn []
+                                             (swap! requests inc)
+                                             (reset! used @after-collection))]
+      (watchdog-check! context)
+      (is (= 1 @requests))
+      (is (= 1192 @(:peak-heap-bytes context)))
+      (reset! used 1257)
+      (is (= :alternative-c-heap-watchdog
+             (thrown-code #(watchdog-check! context))))
+      (is (= 1 @requests) "Hard-cap breach must refuse before collection")
+      (is (= 1257 @(:peak-heap-bytes context)) "No peak reset")
+      (reset! used 1192)
+      (reset! after-collection 1200)
+      (watchdog-check! context)
+      (is (= 2 @requests))
+      (watchdog-check! context)
+      (is (= 2 @requests) "No GC storm while still above low watermark")
+      (reset! used 1128)
+      (watchdog-check! context)
+      (reset! used 1192)
+      (reset! after-collection 1257)
+      (is (= :alternative-c-heap-watchdog
+             (thrown-code #(watchdog-check! context))))
+      (is (= 3 @requests) "Post-collection sample is also checked")
+      (is (= 3 @(:collection-requests context))))))
 
 (defn- hex-bytes [bytes]
   (let [digits "0123456789abcdef"]
@@ -899,6 +955,9 @@
          {:status :passed :elapsed-ms elapsed-ms :wall-limit-ms 90000
           :heap-baseline-bytes heap-before :heap-peak-used-bytes heap-peak
           :heap-delta-bytes heap-delta :heap-delta-limit-bytes alternative-heap-delta-limit-bytes
+          :preemptive-collection-requests @(:collection-requests context)
+          :collection-high-water-bytes (quot (* 3 alternative-heap-delta-limit-bytes) 4)
+          :collection-low-water-bytes (quot alternative-heap-delta-limit-bytes 2)
           :heap-sampled-every-dp-writes 256}
          :small-exhaustive {:profiles (:profiles small)
                             :legal-words (:legal-words small)
