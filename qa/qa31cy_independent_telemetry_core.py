@@ -13,6 +13,7 @@ import json
 from collections import Counter
 from pathlib import Path
 import qa31cy_direct_successor as direct_successor
+import qa31cy_mode_successor as mode_successor
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
@@ -334,6 +335,8 @@ def audit(raw, trace, receipt, head):
             verify_fixed_step(pre, opcode, prev, mem, b)
             direct_successor.verify(pre, opcode, events, prev, mem, b,
                                     state, literal_walk, need)
+            mode_successor.verify(pre, opcode, prev, mem, b,
+                                  literal_walk, scan, need)
             if prev is not None:
                 need(prev[2]==offset,"unexplained offset transition")
             else:
