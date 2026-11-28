@@ -21,7 +21,7 @@ to qa.gy.gap :step
   if not (numberp :step) [output []]
   if :step <> (int :step) [output []]
   if :step = 0 [output []]
-  if (abs :step) > 138 [output []]
+  if or (:step < -138) (:step > 138) [output []]
   localmake "ctx qa.up.sauce nr.foundation (bi.add nr.foundation (bi.small :step))
   if not (qa.ai.context.valid :ctx) [output []]
   localmake "stream monster.stage02.ask :ctx 1 1

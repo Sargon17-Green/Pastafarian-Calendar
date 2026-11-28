@@ -23,7 +23,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-gate-year-20261129
           test "$(git diff --name-status 67b74e966063fb6a02fd8b7659096166d2328c68 HEAD | LC_ALL=C sort)" = "$(printf 'A\t%s\n' .github/workflows/logo-stage02-gate-year-qa.yml qa/logo_gate_year_candidate.logo | LC_ALL=C sort)"
-          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = c1417b2f01368cb9bf2955330e8ef33d04b315e2
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
           mkdir -p "$RUNNER_TEMP/gy"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
           git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
@@ -101,7 +101,7 @@ jobs:
           test "$code" = 0
           grep -Fxq 'GY_NATIVE_CHECKS 10' "$log"
           grep -Fxq 'GY_NATIVE_PASIS' "$log"
-          if grep -Ei 'GY_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          if grep -Ei 'GY_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
       - name: Hash evidence
         if: always()
         shell: bash
