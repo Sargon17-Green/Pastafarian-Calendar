@@ -1,0 +1,406 @@
+(ns pastafari.alternatieve-prefix
+  "Interne opt-in rekenkern; geen datumroute of publieke dispatcher."
+  (:require [pastafari.maandweving :as weving])
+  (:import [java.util LinkedHashMap]))
+
+(def ^:private cache-limit 2048)
+(def ^:private alternative-write-limit 5000000N)
+(def ^:private alternative-scalar-limit 550000000000N)
+(def ^:private alternative-bit-limit 65000000000000000000000N)
+(def ^:private alternative-payload-limit 1000000000N)
+(def ^:private alternative-wall-limit-nanos 90000000000)
+(def ^:private alternative-heap-delta-limit-bytes (* 256 1024 1024))
+(defn- used-heap-bytes []
+  (let [runtime (Runtime/getRuntime)] (- (.totalMemory runtime) (.freeMemory runtime))))
+(defn- integer-bit-length [value]
+  ;; BigInteger.bitLength semantics for signed longs, without allocating a BigInteger.
+  (if (instance? Long value)
+    (max 1 (- 64 (Long/numberOfLeadingZeros
+                  (if (neg? (long value)) (bit-not (long value)) (long value)))))
+    (max 1 (.bitLength (biginteger value)))))
+(defn- request-heap-collection! [] (System/gc))
+(defn- watchdog-observe! [context watchdog]
+  (let [now (System/nanoTime) used (used-heap-bytes)
+        delta (- used (:baseline-heap-bytes watchdog))]
+    (vswap! (:peak-heap-bytes context) max used)
+    (when (.isInterrupted (Thread/currentThread))
+      (throw (ex-info "Alternative C execution interrupted" {:code :alternative-c-interrupted})))
+    (when (> now (:deadline-nanos watchdog))
+      (throw (ex-info "Alternative C wall-clock watchdog exceeded"
+                      {:code :alternative-c-time-watchdog :elapsed-nanos (- now (:start-nanos watchdog))
+                       :heap-delta-bytes delta :heap-peak-used-bytes @(:peak-heap-bytes context)
+                       :collection-requests @(:collection-requests context)
+                       :dp-cell-writes @(:writes context)})))
+    (when (> delta (:heap-delta-limit-bytes watchdog))
+      (throw (ex-info "Alternative C heap-delta watchdog exceeded"
+                      {:code :alternative-c-heap-watchdog :heap-delta-bytes delta
+                       :heap-delta-limit-bytes (:heap-delta-limit-bytes watchdog)
+                       :collection-requests @(:collection-requests context)
+                       :heap-baseline-bytes (:baseline-heap-bytes watchdog)
+                       :heap-peak-used-bytes @(:peak-heap-bytes context)
+                       :dp-cell-writes @(:writes context)})))
+    delta))
+(defn- watchdog-check! [context]
+  (when-let [watchdog (:watchdog context)]
+    ;; Check and retain the raw sample before any collection. The hard cap,
+    ;; baseline, and deadline are unchanged; collection time is not excluded.
+    (let [delta (watchdog-observe! context watchdog)
+          limit (:heap-delta-limit-bytes watchdog)
+          high (quot (* 3 limit) 4)
+          low (quot limit 2)
+          armed? (:collection-armed? context)]
+      (when (<= delta low) (vreset! armed? true))
+      (when (and @armed? (>= delta high))
+        (vreset! armed? false)
+        (vswap! (:collection-requests context) inc)
+        (request-heap-collection!)
+        (when (<= (watchdog-observe! context watchdog) low)
+          (vreset! armed? true)))))
+  nil)
+(defn- ledger-op! [context operation a b result]
+  (when-let [ledger (:ledger context)]
+    (let [a-bits (integer-bit-length a) b-bits (integer-bit-length b)
+          cost (if (#{:mul :div :mod} operation) (*' a-bits b-bits) (+' (max a-bits b-bits) 1))
+          arithmetic-count (vswap! (:primitive-count ledger) +' 1)
+          bit-work (vswap! (:bit-work ledger) +' cost)
+          controls @(:control-count ledger)
+          total-primitives (+' arithmetic-count controls)
+          total-bit-work (+' bit-work (*' 64 controls))
+          result-bits (when (some? result) (integer-bit-length result))]
+      (when (or (> a-bits (:word-bits ledger)) (> b-bits (:word-bits ledger)))
+        (throw (ex-info "Alternative C operand exceeded W"
+                        {:code :alternative-c-word-width :a-bits a-bits :b-bits b-bits
+                         :limit (:word-bits ledger)})))
+      (vswap! (:ops ledger) update operation +' 1)
+      (vswap! (:max-word-bits ledger) max a-bits b-bits (or result-bits 1))
+      (when (> total-primitives (:scalar-limit ledger))
+        (throw (ex-info "Alternative C scalar primitive limit exceeded"
+                        {:code :alternative-c-scalar-limit :observed total-primitives :limit (:scalar-limit ledger)})))
+      (when (> total-bit-work (:bit-limit ledger))
+        (throw (ex-info "Alternative C bit-work limit exceeded"
+                        {:code :alternative-c-bit-limit :observed total-bit-work :limit (:bit-limit ledger)})))
+      (when (and result-bits (> result-bits (:word-bits ledger)))
+        (throw (ex-info "Alternative C result exceeded W"
+                        {:code :alternative-c-word-width :observed result-bits :limit (:word-bits ledger)})))
+      (when (zero? (mod total-primitives 256)) (watchdog-check! context))))
+  result)
+(defn- control-op! [context]
+  (when-let [ledger (:ledger context)]
+    (let [controls (vswap! (:control-count ledger) inc)]
+      (when (zero? (mod controls 256))
+        (let [total-primitives (+' @(:primitive-count ledger) controls)
+              total-bit-work (+' @(:bit-work ledger) (*' 64 controls))]
+          (when (> total-primitives (:scalar-limit ledger))
+            (throw (ex-info "Alternative C scalar primitive limit exceeded"
+                            {:code :alternative-c-scalar-limit :observed total-primitives :limit (:scalar-limit ledger)})))
+          (when (> total-bit-work (:bit-limit ledger))
+            (throw (ex-info "Alternative C bit-work limit exceeded"
+                            {:code :alternative-c-bit-limit :observed total-bit-work :limit (:bit-limit ledger)})))
+          (watchdog-check! context)))))
+  nil)
+(defn- alt-add [context a b] (ledger-op! context :add a b (+' a b)))
+(defn- alt-sub [context a b]
+  (when (< a b) (throw (ex-info "Alternative C negative subtraction"
+                                {:code :alternative-c-negative-subtraction :a a :b b})))
+  (ledger-op! context :sub a b (-' a b)))
+(defn- alt-mul [context a b] (ledger-op! context :mul a b (*' a b)))
+(defn- alt-div-exact [context a b]
+  (when (zero? b) (throw (ex-info "Alternative C division by zero" {:code :alternative-c-division-by-zero})))
+  (let [^objects qr (.divideAndRemainder (biginteger a) (biginteger b))
+        remainder (bigint (aget qr 1))]
+    ;; Both logical operations remain charged, even though the JVM shares division work.
+    (ledger-op! context :mod a b remainder)
+    (when-not (zero? remainder)
+      (throw (ex-info "Alternative C expected exact integer division"
+                      {:code :alternative-c-inexact-division :a a :b b :remainder remainder})))
+    (ledger-op! context :div a b (bigint (aget qr 0)))))
+(defn- alt-gt? [context a b] (ledger-op! context :compare a b nil) (> a b))
+(defn- new-arithmetic-ledger [certificate]
+  ;; Exact promoting arithmetic (+' and *') avoids mandatory BigInt allocation
+  ;; for counters that still fit in a long; overflow promotes rather than wraps.
+  {:ops (volatile! {:add 0 :sub 0 :mul 0 :div 0 :mod 0 :compare 0})
+   :primitive-count (volatile! 0) :control-count (volatile! 0)
+   :bit-work (volatile! 0) :max-word-bits (volatile! 1)
+   :word-bits (:W certificate) :scalar-limit alternative-scalar-limit
+   :bit-limit alternative-bit-limit :payload-limit alternative-payload-limit
+   :live-payload-upper-bound-bits (:payload certificate)})
+(defn- ceil-log2 [value]
+  (loop [power 1N bits 0N] (if (>= power value) bits (recur (*' power 2N) (inc bits)))))
+(defn- alternative-admission-certificate [profile position]
+  (let [m (bigint (count profile)) n (reduce +' 0N profile) p (bigint position)
+        B (+' (*' 2N n (ceil-log2 (inc m))) (*' 2N (ceil-log2 (inc n))) 8N)
+        W (+' (*' 2N B) 2N) Q (+' 1N (*' (dec p) m))
+        scalar (*' 256N (+' (*' Q (+' (*' (inc m) (inc n)) n m 1N))
+                            (*' p (*' (inc m) (inc m))) n p 1N))
+        chars (+' (*' 4N B) (*' 8N m) (*' 8N p) 256N)
+        bit (+' (*' 16N (*' (inc W) (inc W)) scalar)
+                (*' 32N chars (*' (inc W) (inc W))))
+        payload (+' (*' W (+' (*' 3N (inc n)) (*' 4N m) p 128N))
+                    (*' 8N chars) (*' 16N (inc W)))]
+    {:m m :n n :p p :B B :W W :Q Q :scalar scalar :chars chars :bit bit :payload payload}))
+(defn- new-lru-cache []
+  (LinkedHashMap. 16 (float 0.75) true))
+
+(defn- cache-put! [^LinkedHashMap cache key value]
+  (.put cache key value)
+  (when (> (.size cache) cache-limit)
+    (let [iterator (.iterator (.keySet cache))]
+      (.next iterator)
+      (.remove iterator)))
+  value)
+
+(defn- new-context
+  ([] (new-context {}))
+  ([{:keys [ledger watchdog]}]
+   {:suffix-cache (new-lru-cache) :tail-cache (new-lru-cache)
+    :writes (volatile! 0) :ledger ledger :watchdog watchdog
+    :collection-armed? (volatile! true) :collection-requests (volatile! 0)
+    :peak-heap-bytes (volatile! (or (:baseline-heap-bytes watchdog) (used-heap-bytes)))}))
+
+(defn- binomial
+  ([n k] (binomial nil n k))
+  ([context n k]
+   (if (zero? k)
+     1N
+     (let [offset (alt-sub context n k)]
+       (loop [i 1 acc 1N]
+         (if (> i k) acc
+             (recur (inc i) (alt-div-exact context
+                                          (alt-mul context acc (alt-add context offset i)) i))))))))
+
+(defn- tail-factor-inplace [active-days unopened-counts first-constrained? context]
+  (watchdog-check! context)
+  (let [^LinkedHashMap cache (:tail-cache context)
+        key [(int active-days) (vec unopened-counts) (boolean first-constrained?)]]
+    (if (.containsKey cache key)
+      (.get cache key)
+      (let [answer
+            (if (empty? unopened-counts)
+              1N
+              (loop [n (int active-days)
+                     future (seq unopened-counts)
+                     dp nil
+                     total 1N
+                     step 0]
+                (if (nil? future)
+                  total
+                  (let [k (int (first future))
+                        constrained? (or first-constrained? (pos? step))
+                        old-length (if (nil? dp) 0 (alength ^objects dp))
+                        new-length (+ n k 1)
+                        next-dp
+                        (if (nil? dp)
+                          (object-array (repeat new-length 0N))
+                          (let [array (object-array new-length)]
+                            (System/arraycopy dp 0 array 0 old-length)
+                            (doseq [index (range old-length new-length)]
+                              (aset array index 0N))
+                            array))
+                        new-total
+                        (loop [a n weight 1N prefix total subtotal 0N]
+                          (if (neg? a)
+                            subtotal
+                            (let [t (- n a)
+                                  next-weight
+                                  (if (and (>= k 2) (pos? t))
+                                    (alt-div-exact context (alt-mul context weight (+ t k -2)) t)
+                                    weight)
+                                  ways (if (>= k 2)
+                                         next-weight
+                                         (if (zero? t) 1N 0N))
+                                  old (when-not (nil? dp)
+                                        (aget ^objects next-dp a))
+                                  factor
+                                  (if (nil? dp)
+                                    (if constrained?
+                                      (if (pos? a) 1N 0N)
+                                      total)
+                                    (if constrained? prefix total))
+                                  value (alt-mul context factor ways)
+                                  _ (aset ^objects next-dp (inc a) value)
+                                  cell-control (control-op! context)
+                                  next-prefix
+                                  (if (and (some? dp) constrained?)
+                                    (alt-sub context prefix old)
+                                    prefix)]
+                              (recur (dec a) next-weight next-prefix
+                                     (alt-add context subtotal value)))))]
+                    (when-not (nil? dp)
+                      (aset ^objects next-dp 0 0N))
+                    (let [next-writes (+ @(:writes context) (inc n))]
+                      (when (> next-writes alternative-write-limit)
+                        (throw (ex-info "alternative DP cell-write budget exceeded"
+                                        {:code :alternative-dp-cell-write-budget-exceeded
+                                         :writes next-writes})))
+                      (vreset! (:writes context) next-writes)
+                      (when (zero? (mod next-writes 256N)) (watchdog-check! context)))
+                    (recur (+ n k) (next future) next-dp new-total (inc step))))))]
+        (cache-put! cache key answer)))))
+
+(defn- suffix-count-inplace [state context]
+  (watchdog-check! context)
+  (let [^LinkedHashMap cache (:suffix-cache context)]
+    (if (.containsKey cache state)
+      (.get cache state)
+      (let [[counts opened closed] state
+            month-count (count counts)]
+        (when-not (and (integer? closed)
+                       (integer? opened)
+                       (<= 0 closed opened month-count))
+          (throw (ex-info "invalid insertion-state grammar indices"
+                          {:state state})))
+        (when (some #(not (zero? %)) (subvec counts 0 closed))
+          (throw (ex-info "closed month still has remaining days" {:state state})))
+        (when (some #(not (pos? %)) (subvec counts closed))
+          (throw (ex-info "live month has no remaining days" {:state state})))
+        (let [answer
+              (cond
+                (= closed month-count)
+                1N
+
+                (= opened closed)
+                (tail-factor-inplace (nth counts closed)
+                                     (subvec counts (inc closed))
+                                     true
+                                     context)
+
+                :else
+                (let [[active-days base]
+                      (loop [index (inc closed)
+                             active-days (nth counts closed)
+                             base 1N]
+                        (if (>= index opened)
+                          [active-days base]
+                          (let [amount (nth counts index)
+                                next-active (alt-add context active-days amount)
+                                next-base (alt-mul context base
+                                              (binomial context (dec next-active)
+                                                        (dec amount)))]
+                            (recur (inc index) next-active next-base))))]
+                  (alt-mul context base
+                           (tail-factor-inplace active-days (subvec counts opened) false context))))]
+          (cache-put! cache state answer))))))
+
+(defn- legal-moves [state]
+  (let [[counts opened closed] state
+        month-count (count counts)]
+    (vec
+     (for [index (range (min month-count (inc opened)))
+           :let [before (nth counts index)]
+           :when (and (pos? before)
+                      (or (not= before 1) (= index closed)))]
+       [(inc index)
+        [(assoc counts index (dec before))
+         (max opened (inc index))
+         (+ closed (if (= before 1) 1 0))]]))))
+
+
+(defn- weigering [code details]
+  (throw (ex-info "Alternatieve prefix geweigerd." (assoc details :code code))))
+
+(defn- betaal-groep! [context counts opened group budget billed position]
+  (watchdog-check! context)
+  (let [unopened (- (count counts) opened (if (= group :NEW) 1 0))
+        remaining (reduce (fn [a b] (alt-add context a b)) 0N counts)
+        charge (alt-add context 1N (alt-mul context unopened remaining))
+        proposed (alt-add context billed charge)]
+    (when (alt-gt? context proposed budget)
+      (weigering :bounded-prefix-budget-unproven
+                 {:group group :prefix-length position
+                  :billed-before billed :required-next proposed :next-charge charge
+                  :budget budget}))
+    proposed))
+
+(defn- selecteer-blok [context candidates ordinal]
+  (loop [remaining (seq candidates) rank ordinal]
+    (if-not remaining
+      {:rank rank}
+      (let [[month state] (first remaining)
+            block (suffix-count-inplace state context)]
+        (control-op! context)
+        (if (alt-gt? context rank block)
+          (recur (next remaining) (alt-sub context rank block))
+          {:month month :state state :rank rank})))))
+
+(defn- interne-prefix [profile ordinal position budget context]
+  (let [root [profile 0 0]
+        [first-month first-state] (first (legal-moves root))]
+    (when-not (= 1 first-month)
+      (weigering :bounded-prefix-invalid-count {}))
+    (loop [state first-state rank ordinal prefix [1N] billed 0N]
+      (watchdog-check! context)
+      (if (= (count prefix) position)
+        {:month-prefix prefix :month-id (peek prefix)
+         :day-in-month (bigint (count (filter #(= (peek prefix) %) prefix)))
+         :prefix-position (bigint position) :prefix-cell-upper-bound billed
+         :date-proof-scope :bounded-prefix-only :month-weaving-computed? false}
+        (let [[counts opened _] state
+              moves (legal-moves state)
+              active (filterv #(<= (first %) opened) moves)
+              new (filterv #(= (first %) (inc opened)) moves)
+              active-bill (if (seq active)
+                            (betaal-groep! context counts opened :ACTIVE budget billed (count prefix))
+                            billed)
+              active-result (selecteer-blok context active rank)
+              [choice final-bill]
+              (if (:month active-result)
+                [active-result active-bill]
+                (if (seq new)
+                  (let [new-bill (betaal-groep! context counts opened :NEW budget active-bill (count prefix))]
+                    [(selecteer-blok context new (:rank active-result)) new-bill])
+                  (weigering :bounded-prefix-invalid-count {})))]
+          (when-not (:month choice)
+            (weigering :bounded-prefix-invalid-count {}))
+          (recur (:state choice) (:rank choice)
+                 (conj prefix (bigint (:month choice))) final-bill))))))
+
+(defn prefix-kern
+  "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
+   Geen automatische terugval. Legacy validatie en groepskosten blijven behouden."
+  [profile ordinal position budget]
+  (let [start (System/nanoTime)
+        baseline (used-heap-bytes)
+        watchdog {:start-nanos start :deadline-nanos (+ start alternative-wall-limit-nanos)
+                  :baseline-heap-bytes baseline :heap-delta-limit-bytes alternative-heap-delta-limit-bytes}
+        preliminary (new-context {:watchdog watchdog})]
+    (when-not (and (vector? profile) (<= 2 (count profile) 47)
+                   (every? #(and (integer? %) (<= 4N % 123N)) profile))
+      (weigering :invalid-prefix-profile {}))
+    (let [days (reduce +' 0N profile)]
+      (when-not (and (integer? position) (<= 1N position) (< position days))
+        (weigering :invalid-prefix-position {}))
+      (when-not (and (integer? budget) (<= 1N budget 5000000N))
+        (weigering :invalid-weaving-budget {}))
+      (watchdog-check! preliminary)
+      (let [total (weving/aantal-wevingen-groot profile)]
+        (watchdog-check! preliminary)
+        (when-not (and (integer? ordinal) (<= 1N ordinal total))
+          (weigering :invalid-weaving-rank {}))
+        (when-not (and (<= (count profile) 33) (<= days 3569) (<= position 520))
+          (weigering :alternative-c-scope {}))
+        (let [certificate (alternative-admission-certificate profile position)]
+          (when (or (> (:scalar certificate) alternative-scalar-limit)
+                    (> (:bit certificate) alternative-bit-limit)
+                    (> (:payload certificate) alternative-payload-limit))
+            (weigering :alternative-c-resource-bound {:certificate certificate}))
+          (when (> (integer-bit-length ordinal) (:W certificate))
+            (weigering :alternative-c-word-width {}))
+          (let [ledger (new-arithmetic-ledger certificate)
+                context (assoc preliminary :ledger ledger)
+                result (interne-prefix (mapv int profile) ordinal position budget context)
+                scalar (+' @(:primitive-count ledger) @(:control-count ledger))
+                bit-work (+' @(:bit-work ledger) (*' 64 @(:control-count ledger)))]
+            (when (> scalar alternative-scalar-limit)
+              (weigering :alternative-c-scalar-limit {:observed scalar}))
+            (when (> bit-work alternative-bit-limit)
+              (weigering :alternative-c-bit-limit {:observed bit-work}))
+            (watchdog-check! context)
+            (assoc result :alternative-c
+                   {:certificate certificate :scalar-primitives scalar :bit-work bit-work
+                    :dp-cell-writes @(:writes context)
+                    :max-word-bits @(:max-word-bits ledger)
+                    :heap-baseline-bytes baseline
+                    :heap-peak-used-bytes @(:peak-heap-bytes context)
+                    :heap-delta-bytes (- @(:peak-heap-bytes context) baseline)
+                    :collection-requests @(:collection-requests context)
+                    :elapsed-nanos (- (System/nanoTime) start)})))))))
