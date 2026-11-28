@@ -94,6 +94,73 @@ function Assert-Stage44CandidateNumericalTranscript {
     if ($Text -cmatch '(?m)^STAGE44_(PREFLIGHT|ACTIVATION)=') { throw 'STAGE44_CANDIDATE_RESEARCH_LABEL' }
 }
 
+
+# Candidate-only ZIP boundary. Do not change the frozen research reader.
+# Canonical archive paths are slash-separated ASCII file names; directory
+# records, aliases, and non-file entries are never needed for this protocol.
+function Read-Stage44CandidateZipEntries {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    Add-Type -AssemblyName System.IO.Compression
+    if ($Bytes.Length -eq 0 -or $Bytes.Length -gt 10485760) { throw 'STAGE44_CANDIDATE_ZIP_COMPRESSED_SIZE' }
+    $memory = [IO.MemoryStream]::new($Bytes,$false)
+    $archive = $null
+    $entries = [Collections.Generic.Dictionary[string,byte[]]]::new([StringComparer]::Ordinal)
+    $aliases = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    [long]$total = 0
+    try {
+        $archive = [IO.Compression.ZipArchive]::new($memory,[IO.Compression.ZipArchiveMode]::Read,$true)
+        if ($archive.Entries.Count -lt 1 -or $archive.Entries.Count -gt 64) { throw 'STAGE44_CANDIDATE_ZIP_ENTRY_COUNT' }
+        foreach ($entry in $archive.Entries) {
+            $name = $entry.FullName
+            if ($name -cnotmatch '\A[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*\z' -or $name -match '\.(/|$)') {
+                throw 'STAGE44_CANDIDATE_ZIP_NONCANONICAL_PATH'
+            }
+            if (-not $aliases.Add($name)) { throw 'STAGE44_CANDIDATE_ZIP_DUPLICATE_OR_ALIAS' }
+            foreach ($other in $entries.Keys) {
+                if ($name.StartsWith($other + '/', [StringComparison]::OrdinalIgnoreCase) -or $other.StartsWith($name + '/', [StringComparison]::OrdinalIgnoreCase)) {
+                    throw 'STAGE44_CANDIDATE_ZIP_FILE_PREFIX_COLLISION'
+                }
+            }
+            [long]$length = $entry.Length
+            if ($length -lt 0 -or $length -gt 5242880 -or ($total + $length) -gt 10485760) { throw 'STAGE44_CANDIDATE_ZIP_UNCOMPRESSED_SIZE' }
+            $stream = $entry.Open()
+            $buffer = [IO.MemoryStream]::new()
+            try {
+                $chunk = New-Object byte[] 65536
+                while (($read = $stream.Read($chunk,0,$chunk.Length)) -gt 0) {
+                    if (($buffer.Length + $read) -gt $length -or ($total + $buffer.Length + $read) -gt 10485760) { throw 'STAGE44_CANDIDATE_ZIP_ACTUAL_SIZE' }
+                    $buffer.Write($chunk,0,$read)
+                }
+                if ($buffer.Length -ne $length) { throw 'STAGE44_CANDIDATE_ZIP_ACTUAL_SIZE' }
+                $entries.Add($name,$buffer.ToArray())
+                $total += $length
+            } finally {
+                $buffer.Dispose()
+                $stream.Dispose()
+            }
+        }
+    } finally {
+        if ($null -ne $archive) { $archive.Dispose() }
+        $memory.Dispose()
+    }
+    return ,$entries
+}
+
+function Get-Stage44CandidateArtifactPayload {
+    param($Artifact,[string]$Repository,[string]$Token,[scriptblock]$ArtifactDownload)
+    if ([string]$Artifact.digest -cnotmatch '\Asha256:[0-9a-f]{64}\z' -or [long]$Artifact.size_in_bytes -le 0 -or [long]$Artifact.size_in_bytes -gt 10485760) {
+        throw 'STAGE44_CANDIDATE_ARTIFACT_DESCRIPTOR'
+    }
+    $bytes = & $ArtifactDownload $Repository ([long]$Artifact.id) $Token
+    if ($bytes -isnot [byte[]] -or $bytes.Length -ne [long]$Artifact.size_in_bytes) { throw 'STAGE44_CANDIDATE_ARTIFACT_BYTE_COUNT' }
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($hash.ComputeHash($bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $hash.Dispose() }
+    Assert-Stage44EvidenceEqual $digest ([string]$Artifact.digest).Substring(7) 'CANDIDATE_ARTIFACT_ZIP_SHA256'
+    $entries = Read-Stage44CandidateZipEntries $bytes
+    return [pscustomobject]@{ Artifact=$Artifact; Digest=$digest; Entries=$entries }
+}
+
 function Get-Stage44CandidateNumericalReceipt {
     [CmdletBinding()]
     param(
@@ -125,7 +192,7 @@ function Get-Stage44CandidateNumericalReceipt {
     }
     $artifact = Get-Stage44UniqueArtifact $artifacts $profile.Artifact $RunId $ExpectedSha 'PowerShell+Tagalog'
     $manifestArtifact = Get-Stage44UniqueArtifact $artifacts $profile.ManifestArtifact $RunId $ExpectedSha 'PowerShell+Tagalog'
-    $payload = Get-Stage44ArtifactPayload $artifact $Repository $Token $ArtifactDownload
+    $payload = Get-Stage44CandidateArtifactPayload $artifact $Repository $Token $ArtifactDownload
     Assert-Stage44ExactEntrySet $payload.Entries @('stage44-candidate-metadata.txt','stage44-candidate-transcript.txt','DEVELOPMENT_STAGE.md')
     $keys = @('PROJECT_ID','STAGE44_PHASE','STAGE44_ROUTE','STAGE44_CHECKED_OUT_SHA','STAGE44_RUN_ID','STAGE44_RUN_ATTEMPT','STAGE44_RUNTIME','STAGE44_METADATA_BLOB','STAGE44_CANDIDATE_ACCEPTANCE')
     $metadata = ConvertFrom-Stage44EvidenceMetadataBytes $payload.Entries['stage44-candidate-metadata.txt'] $keys
