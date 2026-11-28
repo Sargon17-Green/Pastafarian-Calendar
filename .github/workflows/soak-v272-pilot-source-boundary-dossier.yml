@@ -1,0 +1,151 @@
+name: Soak v272 provisional pilot exact source boundary and catalog audit (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v272-pilot-source-boundary-dossier.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: activation
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact activation and hold
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/qa/issue29-gmp-complete-small-family-v198"
+          test "$(git -C activation rev-parse HEAD^)" = "98a65f6423e6bb19022159fb923ecfd3d064a7aa"
+          test "$(git -C activation diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/soak-v272-pilot-source-boundary-dossier.yml' 'qa/soak/v272_pilot_admission_dossier.json' | sort)"
+          python3 -c 'import json; d=json.load(open("activation/qa/soak/v272_pilot_admission_dossier.json")); assert d["STOP_NEW_NATIVE_SOAK_DISPATCH"] and d["admitted_engines"]==d["whole_year_credit"]==0'
+      - uses: actions/checkout@v4
+        with:
+          path: coordinator
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: original-python
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: original-kotlin
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          persist-credentials: false
+      - name: Verify original frozen source snapshots and download immutable real process artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = Linux
+          test "$(git -C original-python rev-parse HEAD)" = 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          test "$(git -C original-kotlin rev-parse HEAD)" = 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          test -z "$(git -C original-python status --porcelain)"
+          test -z "$(git -C original-kotlin status --porcelain)"
+          mkdir -m 700 evidence
+          mkdir -p original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
+          cp original-python/tests/normative_reference.py \
+            original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
+          echo '75d56765b45892940326f67bd85a2c7c9874c01e43b49ee3553c9f6192d94378  original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/normative_reference.py' \
+            | sha256sum -c -
+          timeout -k 5s 90s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/14186295655/zip \
+            > evidence/real-original-v053.zip
+          printf '%s\n' \
+            'f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390  evidence/real-original-v053.zip' \
+            | sha256sum -c -
+          echo "V055_PINNED_ORIGINAL_2DATE_ARCHIVE_SHA_PASS"
+      - name: Revalidate exact original source, process, raw date rows, and no full-year certification
+        shell: bash
+        run: |
+          set -euo pipefail
+          (ulimit -v 1048576; timeout -k 5s 90s python3 -B coordinator/soak/runner/verify_original_two_day_artifact_v055.py \
+            --artifact evidence/real-original-v053.zip \
+            --sources-root original-sources \
+            --kotlin-original-repo original-kotlin \
+            --expected-sha256 f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390 \
+            ) | tee evidence/v055-audit.jsonl
+          python3 - <<'PY'
+          import json
+          s=json.loads(open('evidence/v055-audit.jsonl').read().split('=',1)[1])
+          assert s['status']=='PINNED_REAL_TWO_NATIVE_DAYS_REVALIDATED_NOT_YEAR_SOAK'
+          assert s['original_native_day_pairs_matched']==2
+          assert s['original_native_five_fields_matched_per_day']==5
+          assert s['original_year_length_days']==4244
+          assert s['official_full_year_soak_passes']==0
+          assert s['kotlin_native_names_output'] is False
+          assert s['source_lineage_certified'] is False
+          assert s['canonical_oracle_certified'] is False
+          assert s['windows_workload_started'] is False
+          print('V055_REPLAY_TWO_ORIGINAL_NATIVE_DATE_PAIRS_PASS_ZERO_YEAR_CREDIT')
+          PY
+      - name: Verify exact source inventory catalogs and candidate bounds
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast,hashlib,json,re,subprocess
+          from pathlib import Path
+          p=Path("evidence")
+          control=Path("coordinator/soak/control")
+          d=json.loads(Path("activation/qa/soak/v272_pilot_admission_dossier.json").read_text())
+          pin=json.loads((control/"supervised_two_original_dates_v054.json").read_text())
+          a=json.loads((control/"foundation_year5000_two_native_candidate_v021.json").read_text())
+          b=json.loads((control/"foundation_year5000_three_native_candidate_v024.json").read_text())
+          c=json.loads((control/"adjacent_three_original_year_boundaries_v030.json").read_text())
+          interval=d["pilot"]; year=next(x for x in c["years"] if x["year"]==5000)
+          assert a["calculation_day"]==b["calculation_day"]==c["calculation_day"]==pin["calculation_day"]==interval["c"]
+          for obj in (a,b,year):
+              assert str(obj["year"])==interval["year"] and obj["first_target_day"]==interval["first"] and obj["last_target_day"]==interval["last"]
+              assert int(obj["open_gate_day"])+1==int(interval["first"]) and obj["close_gate_day"]==interval["last"]
+          assert pin["year_first_target_day"]==interval["first"] and pin["year_last_target_day"]==interval["last"]
+          assert int(interval["last"])-int(interval["first"])+1==interval["days"]==pin["original_year_days"]==4244
+          assert not a["independent_boundary_oracle_proven"] and not b["independent_canonical_oracle_certified"] and not c["oracle_independent"]
+          py=Path("original-python/tests/normative_reference.py")
+          kt=Path("original-kotlin/src/main/kotlin/pastafari/SourceLanguageCatalog.kt")
+          def sha(raw):return hashlib.sha256(raw).hexdigest()
+          def blob(raw):return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+          assert blob(py.read_bytes())==d["engines"][0]["blob"] and sha(py.read_bytes())==d["engines"][0]["sha256"]
+          assert blob(kt.read_bytes())==d["engines"][1]["catalog_blob"]
+          assignments={node.targets[0].id:ast.literal_eval(node.value) for node in ast.parse(py.read_text()).body if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name) and node.targets[0].id in ("FROZEN_CUTLET_NAMES","FROZEN_MONTH_NAMES")}
+          ktext=kt.read_text()
+          names={}
+          for group,sz,pykey in (("cutlets",17,"FROZEN_CUTLET_NAMES"),("months",47,"FROZEN_MONTH_NAMES")):
+              match=re.search(group+r" = FrozenNameTable\.of\((.*?)\n        \)",ktext,re.S)
+              assert match
+              pairs=re.findall(r'CanonicalName\((\d+), "([^"]+)"\)',match.group(1))
+              assert [int(n) for n,_ in pairs]==list(range(1,sz+1))
+              pv=assignments[pykey];kv=[v for _,v in pairs]
+              assert len(pv)==len(set(pv))==len(kv)==len(set(kv))==sz
+              names[group]=[{"index":i+1,"python_catalog":pv[i],"kotlin_catalog":kv[i]} for i in range(sz)]
+          root=Path("original-kotlin")
+          assert subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD^{tree}"],text=True).strip()==d["engines"][1]["tree"]
+          files=sorted(root.glob("src/main/kotlin/pastafari/*.kt"))+[root/"soak/Post55ProductionDateBridge.kt"]
+          inventory=[]
+          for f in files:
+              raw=f.read_bytes();rel=str(f.relative_to(root))
+              expected=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD:"+rel],text=True).strip()
+              assert blob(raw)==expected
+              inventory.append({"path":rel,"bytes":len(raw),"blob":expected,"sha256":sha(raw)})
+          assert inventory[-1]["blob"]==d["engines"][1]["bridge_blob"]
+          audit=json.loads((p/"v055-audit.jsonl").read_text().split("=",1)[1])
+          assert audit["original_native_day_pairs_matched"]==2 and audit["official_full_year_soak_passes"]==0
+          (p/"source-inventory.json").write_text(json.dumps(inventory,indent=2)+"\n")
+          (p/"catalog-crosswalk.json").write_text(json.dumps(names,ensure_ascii=False,indent=2)+"\n")
+          out={"schema":"SOAK_V272_PILOT_SOURCE_BOUNDARY_AUDIT/1","source_audit_pass":True,"historical_pairs_replayed":2,"kotlin_compilation_inputs":len(inventory),"catalog_indices_checked":64,"candidate_interval":interval,"boundary_receipt_agreement":True,"canonical_boundary_oracle_certified":False,"kotlin_names_output":False,"algorithmic_independence_certified":False,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          (p/"result.json").write_text(json.dumps(out,indent=2)+"\n")
+          print(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v272-pilot-source-boundary-audit-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90

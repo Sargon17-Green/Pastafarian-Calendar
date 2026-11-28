@@ -1,0 +1,75 @@
+{
+  "schema": "SOAK_V272_PILOT_ADMISSION_DOSSIER/1",
+  "status": "PROVISIONAL_PAIR_NOT_ADMITTED_NO_DISPATCH",
+  "selection_reason": "Reuse actual supervised original two-day witness v053, independent raw audit v055 and quarantine v057; avoid original JS memory failures. Historical exact versions, not claims about current production.",
+  "reference_readiness_commit": "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda",
+  "pilot": {
+    "c": "-15055671",
+    "year": "5000",
+    "first": "-15057702",
+    "last": "-15053459",
+    "days": 4244,
+    "ordered_source_calls_each": 4244,
+    "boundary_status": "CONCORDANT_ORIGINAL_BOUNDARIES_NOT_INDEPENDENT_CANONICAL_PROOF",
+    "scope": "bounded pilot only; not broad campaign range or calculation-day policy"
+  },
+  "engines": [
+    {
+      "id": "REF-41",
+      "commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+      "path": "tests/normative_reference.py",
+      "blob": "d58298c6b7be58fc1d1e2d64a0d203b7c42e4d53",
+      "sha256": "75d56765b45892940326f67bd85a2c7c9874c01e43b49ee3553c9f6192d94378",
+      "entry": "NormativeCalendar.calendar_date_ids(c,t)",
+      "transport": "soak/runner/pilot_python_transport_v017.py",
+      "names": "native index plus pinned source catalog",
+      "historical_linux_rss_kib": 122748
+    },
+    {
+      "id": "PROD-KT-CY",
+      "commit": "0c703446d8a3b7435698bd16402ac5fa30e461c9",
+      "tree": "dfe5f40371212bb78751dc589d1cae66da041335",
+      "closure_pattern": "src/main/kotlin/pastafari/*.kt + soak/Post55ProductionDateBridge.kt",
+      "bridge_blob": "3c328abfd40b6fc1edf730e6012b05ad7fcb65d6",
+      "catalog_blob": "7082e7e87018ea1d320d10a40b0c77d3daa286bd",
+      "closure_sha256_v054": "d25d71bfeda5ef592162f10b564c9eb49f64176e4dc438ab2424c46a95c44ba7",
+      "entry": "pastafari.Post55ProductionDateBridge",
+      "names": "native indices only; catalog-derived names must be labeled, not described as native returned strings",
+      "historical_linux_rss_kib": 469148,
+      "historical_toolchain": "Kotlin 1.9.0 / Java 21",
+      "gate_cap": 8192
+    }
+  ],
+  "historical_evidence": {
+    "v023_run": 43647140743,
+    "v021_run": 43645077409,
+    "v030_run": 43749803490,
+    "v053_run": 43774977104,
+    "v053_artifact": 14186295655,
+    "v053_sha256": "f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390",
+    "v053_expires": "2026-12-15T23:29:04Z",
+    "v020_windows": {
+      "status": "BLOCKED_RESOURCE_OR_SOURCE",
+      "available_ram_bytes": 1062019072,
+      "threshold_bytes": 2147483648,
+      "observed_date": "2026-11-14",
+      "current_status": "UNKNOWN_NEEDS_READ_ONLY_PREFLIGHT"
+    },
+    "js_status": "REF-24 original JS OOM at heap 256,768,1536 MiB; not omitted from broad roster"
+  },
+  "remaining": [
+    "v272 exact source and archived two-day witness audit; confirm catalog mapping and candidate interval",
+    "independence/provenance review of this pair and independent canonical boundary derivation, not all 91 records before pilot",
+    "updated Windows read-only preflight with exact runtime/toolchain source locks; do not install globally or launch converters",
+    "generalize existing supervised chunk gate to fixed-c incremental complete-year stream with immediate mismatch halt, durable receipts and real names provenance",
+    "formal incident disposition review before authorized native pilot; no broad dispatch"
+  ],
+  "broad_scope": {
+    "first_year": null,
+    "last_year": null,
+    "calculation_day_policy": null
+  },
+  "admitted_engines": 0,
+  "whole_year_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
