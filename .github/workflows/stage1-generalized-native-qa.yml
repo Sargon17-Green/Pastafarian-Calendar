@@ -9,6 +9,7 @@ on:
       - 'scripts/verify_stage1_multivector_join.js'
       - 'scripts/prepare_general_lex_ranks.js'
       - 'scripts/bind_native_general_geometry.js'
+      - 'scripts/bind_native_general_tuples.js'
       - 'scripts/verify_general_rank_host.js'
       - 'scripts/verify_general_rank_native.py'
       - 'scripts/verify_general_h_roots.py'
@@ -64,7 +65,8 @@ jobs:
           check_blob 89b59176033b8b9808f6a5f7d8cc4bbe998fdd1d tests/pcal_stage1_oracle_pkg.sv
           check_blob 9befa35ae6b4c02ff371083057159eb138533746 tests/tb_weave_general_rank.sv
           check_blob c30f08a08dc5ceb680bcac2d64d31cf82b8753ce tests/tb_native_general_year.sv
-          check_blob adb0cfb9e997c2f12b1ce1bcfc0d54352b89aafb tests/tb_native_general_geometry.sv
+          check_blob 5c0cd3ff59e658285164fc243f47ec92270870eb tests/tb_native_general_geometry.sv
+          check_blob 1cb7f7b7d388af3c12d130a36e6c53036d9c8bcb scripts/bind_native_general_tuples.js
           check_blob 0f3ade629be92b0f18dd88793fdbd2cfcb68940c scripts/bind_native_general_geometry.js
           check_blob dea946e1f1e1bca0ffde60acf6f042f88750368b tests/tb_weave_native_general_h.sv
           check_blob 265c61c933bdefe47da93150be00b4271e8fc97e tests/tb_weave_native_general_lex.sv
@@ -201,13 +203,30 @@ jobs:
               build/generalized-native-qa/native-rank-fixtures "$case_name" "$case_dir" \
               > "$log" 2>&1; then
               cat "$log"
-              rm -f "$case_dir/H.hex" "$case_dir/native.root" "$case_dir/native.word"
+              rm -f "$case_dir/H.hex" "$case_dir/native.root"
             else
               rc=$?
               cat "$log"
               rm -f "$case_dir/H.hex" "$case_dir/native.root" "$case_dir/native.word"
               exit "$rc"
             fi
+          done
+      - name: Native linked five-field tuple join (five non-Foundation groups)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          out=build/generalized-native-qa
+          node scripts/bind_native_general_tuples.js --self-test | tee "$out/linked-tuple-selftest.log"
+          /usr/bin/time -v -o "$out/linked-tuple.resources" \
+            timeout -k 5s 150s node --max-old-space-size=128 scripts/bind_native_general_tuples.js \
+            "$out/join" "$out/geometry-runtime.log" "$out/rank-fixtures" "$out/general-h-lex" "$out/linked-tuple" \
+            2>&1 | tee "$out/linked-tuple.log"
+          test "$(grep -c '^LINKED_TUPLE_INPUT ' "$out/linked-tuple.log")" -eq 5
+          test "$(grep -c '^NATIVE_LINKED_TUPLE_GATE_PASS days=20763 groups=5 fields=103815 FOUNDATION_SKIPPED fixtureSHA=[0-9a-f]\{64\}$' "$out/linked-tuple.log")" -eq 1
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            rm -f "$out/general-h-lex/$case_name/native.word"
           done
       - name: Record test-only completion without Stage 1 acceptance
         shell: bash

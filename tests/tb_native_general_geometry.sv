@@ -201,7 +201,7 @@ module tb_native_general_geometry;
             value=gates[gi];
         end
     endtask
-    integer geo_ai,geo_bi,geo_op,geo_cl;
+    integer geo_ai,geo_bi,geo_op,geo_cl,geo_year;
     integer hist[0:5778];
     task automatic select_year(input integer cc,tt,output integer yy,op,cl);
         integer ix,low,ai,bi,ga,gb,total,rr,len,aa,bb,nc,ch,trial;
@@ -254,7 +254,7 @@ module tb_native_general_geometry;
                 bb=aa;aa=aa-5-ch;yy=yy-1;
                 get_gate(aa,op);get_gate(bb,cl);
             end
-            geo_ai=aa; geo_bi=bb; geo_op=op; geo_cl=cl;
+            geo_ai=aa; geo_bi=bb; geo_op=op; geo_cl=cl; geo_year=yy;
             if(!(op<tt && tt<=cl && cl-op<=5778 && bb-aa>=6))
                 $fatal(1,"YEAR_INTERVAL");
         end
@@ -275,7 +275,8 @@ module tb_native_general_geometry;
     typedef logic signed [383:0] wide_t;
     wide_t mdp [0:47][0:5778];
     integer lengths[0:46], month_names[0:46], cut_names[0:16];
-    integer month_count, cut_name, cut_day;
+    integer month_count, cut_name, cut_day, cut_count_native;
+    integer cut_ends_native[0:16];
     function automatic wide_t pick(input integer bowl,seal,input wide_t count);
         wide_t aa,flow,domain,wordv,power,lim,step;
         integer nb,ii,digit;
@@ -378,9 +379,11 @@ module tb_native_general_geometry;
             end
             if(left!=0 || rr!=1 || !hit) $fatal(1,"GEO_CUT_RESIDUAL");
             choose_names(17,K,22);
+            cut_count_native=K;
             gi=geo_ai;cut_name=0;cut_day=0;
             for(idx=0;idx<K;idx=idx+1) begin
                 get_gate(gi,lo);get_gate(gi+parts[idx],hi);
+                cut_ends_native[idx]=hi-op;
                 if(lo<tt && tt<=hi) begin
                     cut_name=cut_names[idx];cut_day=tt-lo;
                 end
@@ -423,6 +426,11 @@ module tb_native_general_geometry;
             // QA evidence: actual computed lengths, not expected literals.
             $write("NATIVE_GEOMETRY_LENGTHS %0d %0d %0d %0d %0d",cc,tt,geo_op,geo_cl,month_count);
             for(ii=0;ii<month_count;ii=ii+1) $write(" %0d",lengths[ii]);
+            $write("\n");
+            // Full actual Native geometry for the downstream tuple join.
+            $write("NATIVE_TUPLE_GEOMETRY %0d %0d %0d %0d %0d %0d %0d",cc,tt,geo_op,geo_cl,geo_year,month_count,cut_count_native);
+            for(ii=0;ii<cut_count_native;ii=ii+1) $write(" %0d %0d",cut_ends_native[ii],cut_names[ii]);
+            for(ii=0;ii<month_count;ii=ii+1) $write(" %0d %0d",lengths[ii],month_names[ii]);
             $write("\n");
         end
     endtask
