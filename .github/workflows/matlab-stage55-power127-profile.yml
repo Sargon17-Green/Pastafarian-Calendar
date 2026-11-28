@@ -1,0 +1,162 @@
+name: MATLAB Stage55 QA Exact Power127 Paired Profile
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-stage55-power127-profile.yml'
+      - 'tools/qa_candidates/stage55_power127/**'
+permissions:
+  contents: read
+concurrency:
+  group: matlab-stage55-power127-profile
+  cancel-in-progress: false
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Prepare four source-locked disposable variants and independent oracle
+        run: |
+          set -euo pipefail
+          python3 qa/tools/qa_candidates/stage55_power127/prepare.py "$GITHUB_WORKSPACE"
+          printf '%s\n' "$GITHUB_SHA" > power-output/qa_commit.txt
+          printf '%s\n' PC-BRANCH-MATLAB-POLSKI > power-output/project_id.txt
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+      - name: Start cache_control watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch power-output/cache_control > power-output/cache_control/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f power-output/cache_control/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native cache_control
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 14
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools/qa_candidates/stage55_power127'));
+            run_power127_variant(fullfile(base,'cache_control'),fullfile(base,'power-output','cache_control'),fullfile(base,'power-output','vectors.json'));
+      - name: Stop cache_control watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f power-output/cache_control/watch_started.json; then
+            touch power-output/cache_control/watch.stop
+            for i in {1..40}; do
+              test ! -f power-output/cache_control/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Start cache_power watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch power-output/cache_power > power-output/cache_power/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f power-output/cache_power/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native cache_power
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 14
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools/qa_candidates/stage55_power127'));
+            run_power127_variant(fullfile(base,'cache_power'),fullfile(base,'power-output','cache_power'),fullfile(base,'power-output','vectors.json'));
+      - name: Stop cache_power watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f power-output/cache_power/watch_started.json; then
+            touch power-output/cache_power/watch.stop
+            for i in {1..40}; do
+              test ! -f power-output/cache_power/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Start combined_power watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch power-output/combined_power > power-output/combined_power/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f power-output/combined_power/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native combined_power
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 14
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools/qa_candidates/stage55_power127'));
+            run_power127_variant(fullfile(base,'combined_power'),fullfile(base,'power-output','combined_power'),fullfile(base,'power-output','vectors.json'));
+      - name: Stop combined_power watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f power-output/combined_power/watch_started.json; then
+            touch power-output/combined_power/watch.stop
+            for i in {1..40}; do
+              test ! -f power-output/combined_power/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Start combined_control watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch power-output/combined_control > power-output/combined_control/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f power-output/combined_control/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native combined_control
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 14
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools/qa_candidates/stage55_power127'));
+            run_power127_variant(fullfile(base,'combined_control'),fullfile(base,'power-output','combined_control'),fullfile(base,'power-output','vectors.json'));
+      - name: Stop combined_control watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f power-output/combined_control/watch_started.json; then
+            touch power-output/combined_control/watch.stop
+            for i in {1..40}; do
+              test ! -f power-output/combined_control/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Verify paired independent arithmetic, route counts and timings
+        run: python3 qa/tools/qa_candidates/stage55_power127/verify.py "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-stage55-power127-profile-${{ github.run_id }}
+          path: power-output/
+          retention-days: 30
+          if-no-files-found: error
