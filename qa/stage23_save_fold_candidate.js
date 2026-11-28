@@ -55,7 +55,7 @@ function makePair(first,second){
   const before=22+heap.length;
   const regs=vars.map((_,i)=>1000+100*index+i);
   for(let j=0;j<vars.length;j++)code+=regs[j]+vars[j]+":";
-  code+="987654c:\n"+arg+"21h;!!";
+  code+="987654c:\n"+arg+" 21h;!!";
   // c is not framed: check it with result still above heap, then store handle.
   code+="c;987654=~["+fail("S23_FOLD_C")+"]?c:\n";
   code+="k;1_=~["+fail("S23_FOLD_K")+"]?\n";
