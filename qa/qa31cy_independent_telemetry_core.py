@@ -12,6 +12,7 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+import qa31cy_direct_successor as direct_successor
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
@@ -331,6 +332,8 @@ def audit(raw, trace, receipt, head):
             prev=state(post) if post is not None else None
             verify_literal_step(pre, opcode, events, prev, mem, b)
             verify_fixed_step(pre, opcode, prev, mem, b)
+            direct_successor.verify(pre, opcode, events, prev, mem, b,
+                                    state, literal_walk, need)
             if prev is not None:
                 need(prev[2]==offset,"unexplained offset transition")
             else:
@@ -375,8 +378,10 @@ def selftest():
         except ValueError: hostile+=1
         else: raise ValueError("hostile control survived")
     walk_positive, walk_hostile = literal_walk_selftest()
+    direct_positive, direct_hostile = direct_successor.selftest(state, literal_walk, need)
     print(json.dumps({"synthetic_positive":n,"synthetic_hostile":hostile,
                       "literal_walk_positive":walk_positive,"literal_walk_hostile":walk_hostile,
+                      "direct_successor_positive":direct_positive,"direct_successor_hostile":direct_hostile,
                       "stage1_accepted":False}))
 
 if __name__=="__main__":
