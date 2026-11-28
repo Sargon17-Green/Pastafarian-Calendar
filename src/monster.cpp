@@ -1003,6 +1003,30 @@ BowlAliasPourComputation poursThroughBowlAlias(const Integer& drop,
 
 // Vitium legacy consulto exponitur: sex crateres eodem obiecto leguntur et statim scribuntur.
 // Post primam scripturam positiones posteriores valores iam mutatos legere possunt; nullum snapshot separatum hic adest.
+namespace {
+// Diagnostic variant: all inputs in [0,M], s <= 9M, x <= 86M^2+276 < 2^261.
+// Fixed 512-bit intermediates cannot wrap. Fold 2^127 == 1 mod M.
+using QaStirWide = boost::multiprecision::uint512_t;
+bool qaStirBounded(const BowlState& bowls,const Integer& drop,
+                   const Stone& stones,const PourTriplet& pours) {
+    auto bounded=[](const Integer& x){return x>=0 && x<=M_OLD;};
+    return accelerationsOn() && !fullHistoricalValidationOn() &&
+        bounded(drop) && std::all_of(bowls.begin(),bowls.end(),bounded) &&
+        std::all_of(stones.begin(),stones.end(),bounded) &&
+        std::all_of(pours.begin(),pours.end(),bounded);
+}
+Integer qaStirFixed(const Integer& id,const Integer& prev,const Integer& next,
+                    const Integer& pour,const Integer& drop,const Integer& stone,
+                    int offset) {
+    static const QaStirWide mask=(QaStirWide{1}<<127)-1;
+    const QaStirWide p(prev), n(next);
+    const QaStirWide sum=QaStirWide(id)+2*p+3*n+QaStirWide(pour)+QaStirWide(drop)+QaStirWide(stone);
+    QaStirWide x=sum*sum+5*p*n+offset;
+    while(x>mask) x=(x&mask)+(x>>127);
+    if(x==0) x=mask;
+    return Integer(x);
+}
+} // namespace
 void legacyStirBowlsInPlace(BowlState& bowls,
                             int index,
                             const Integer& drop,
@@ -1021,6 +1045,7 @@ void legacyStirBowlsInPlace(BowlState& bowls,
         seen[static_cast<std::size_t>(bowlId)] = true;
     }
 
+    const bool qaFixed=qaStirBounded(bowls,drop,stoneRow,firstThreePours);
     const std::array<std::size_t, 6> stoneByPosition{{0, 1, 2, 3, 4, 0}};
     for (std::size_t position = 0; position < order.size(); ++position) {
         const std::size_t prevPosition = (position + order.size() - 1) % order.size();
@@ -1030,6 +1055,13 @@ void legacyStirBowlsInPlace(BowlState& bowls,
         const int next = order[nextPosition];
         const Integer pour = position < firstThreePours.size() ? firstThreePours[position] : Integer{0};
 
+        if (qaFixed) {
+            bowls[static_cast<std::size_t>(id - 1)] = qaStirFixed(
+                bowls[static_cast<std::size_t>(id - 1)], bowls[static_cast<std::size_t>(prev - 1)],
+                bowls[static_cast<std::size_t>(next - 1)], pour, drop, stoneRow[stoneByPosition[position]],
+                index * static_cast<int>(position + 1));
+            continue;
+        }
         const Integer s = bowls[static_cast<std::size_t>(id - 1)]
             + 2 * bowls[static_cast<std::size_t>(prev - 1)]
             + 3 * bowls[static_cast<std::size_t>(next - 1)]
@@ -1067,6 +1099,7 @@ Patch10DeferredBowlComputation stirBowlsThroughVaultOld(const BowlState& bowls,
 
     const BowlState vaultOld = bowls;
     BowlState pending = bowls;
+    const bool qaFixed=qaStirBounded(bowls,drop,stoneRow,firstThreePours);
     const std::array<std::size_t, 6> stoneByPosition{{0, 1, 2, 3, 4, 0}};
 
     for (std::size_t position = 0; position < order.size(); ++position) {
@@ -1077,6 +1110,13 @@ Patch10DeferredBowlComputation stirBowlsThroughVaultOld(const BowlState& bowls,
         const int next = order[nextPosition];
         const Integer pour = position < firstThreePours.size() ? firstThreePours[position] : Integer{0};
 
+        if (qaFixed) {
+            pending[static_cast<std::size_t>(id - 1)] = qaStirFixed(
+                vaultOld[static_cast<std::size_t>(id - 1)], vaultOld[static_cast<std::size_t>(prev - 1)],
+                vaultOld[static_cast<std::size_t>(next - 1)], pour, drop, stoneRow[stoneByPosition[position]],
+                index * static_cast<int>(position + 1));
+            continue;
+        }
         const Integer s = vaultOld[static_cast<std::size_t>(id - 1)]
             + 2 * vaultOld[static_cast<std::size_t>(prev - 1)]
             + 3 * vaultOld[static_cast<std::size_t>(next - 1)]
