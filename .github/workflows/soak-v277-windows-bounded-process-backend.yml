@@ -1,0 +1,40 @@
+name: Soak v277 Windows bounded process backend (synthetic zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v277-windows-bounded-process-backend.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard and run actual Windows synthetic process tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne 'ca80fc6759c8a51d9696b3793a7dffb991a4aed3') { throw 'wrong parent' }
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('qa/soak/pilot_v277/win_job.py','qa/soak/pilot_v277/native_plan.py','qa/soak/pilot_v277/test_backend.py','.github/workflows/soak-v277-windows-bounded-process-backend.yml') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong activation paths' }
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          python -B qa/soak/pilot_v277/test_backend.py 2>&1 | Tee-Object -FilePath evidence/tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pathlib,json,hashlib; p=pathlib.Path('evidence'); log=(p/'tests.log').read_text(encoding='utf-8-sig'); assert 'Ran 6 tests' in log and log.rstrip().endswith('OK'); d={'schema':'SOAK_V277_WINDOWS_BACKEND_TEST/1','synthetic_tests':6,'actual_windows_process_control':True,'native_date_calls':0,'admitted_engines':0,'whole_year_credit':0,'STOP_NEW_NATIVE_SOAK_DISPATCH':True,'source_sha256':{x:hashlib.sha256(pathlib.Path(x).read_bytes()).hexdigest() for x in ['qa/soak/pilot_v277/win_job.py','qa/soak/pilot_v277/native_plan.py','qa/soak/pilot_v277/test_backend.py']}}; (p/'result.json').write_text(json.dumps(d,indent=2),encoding='utf-8'); print(json.dumps(d))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v277-windows-process-backend-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
