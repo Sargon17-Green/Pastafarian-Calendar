@@ -134,10 +134,15 @@ void main() {
     64,
   );
   for (final budget in <int>[-1, 65]) {
-    expectRange(
-      () => converter.toSerialDay(c, expected, maxTransitions: budget),
-      'maxTransitions',
-    );
+    var rejected = false;
+    try {
+      converter.toSerialDay(c, expected, maxTransitions: budget);
+    } on RangeError catch (error) {
+      require(error.invalidValue == budget, 'invalid transition budget');
+      require(error.start == 0 && error.end == 64, 'transition budget bounds');
+      rejected = true;
+    }
+    require(rejected, 'invalid transition budget rejected');
   }
   expectRange(
     () => converter.toSerialDay(

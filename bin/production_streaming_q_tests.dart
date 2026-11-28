@@ -120,7 +120,6 @@ void rejectBudget(BigInt day, int budget) {
   throw StateError('Missing budget rejection');
 }
 
-
 void exactBudgetBoundary() {
   // With c=F=0 and constant gap 42, the strict sentinels are ±5796.
   // Each side requires exactly 138 calls; no production enumeration
