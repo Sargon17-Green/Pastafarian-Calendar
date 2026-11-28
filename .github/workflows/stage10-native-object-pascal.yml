@@ -1,4 +1,4 @@
-name: Stage 10 Native Object Pascal - hidden drop order discovery
+name: Stage 11 Native Object Pascal - hidden drop order patch
 on:
   push:
     branches:
@@ -6,13 +6,15 @@ on:
     paths:
       - 'src/**'
       - 'test/stage10_hidden_drop_order_probe.pas'
-      - 'test/build_and_run_stage10_hidden_drop_order.sh'
+      - 'test/Stage11SeededLegacy.pas'
+      - 'test/stage11_hidden_drop_legacy_probe.pas'
+      - 'test/build_and_run_stage11_hidden_drop_order.sh'
       - 'docs/stage10_hidden_drop_order_oracle.py'
       - '.github/workflows/stage10-native-object-pascal.yml'
 permissions:
   contents: read
 jobs:
-  stage10-native-red:
+  stage11-native-patch:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -21,13 +23,13 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fp-compiler
-      - name: Verify exact seeded RED
-        run: bash test/build_and_run_stage10_hidden_drop_order.sh
+      - name: Verify normative GREEN and isolated seeded RED
+        run: bash test/build_and_run_stage11_hidden_drop_order.sh
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage10-hidden-drop-order-evidence
-          path: evidence/stage10/
+          name: stage11-hidden-drop-order-evidence
+          path: evidence/stage11/
           if-no-files-found: error
           retention-days: 30

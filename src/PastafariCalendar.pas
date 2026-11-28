@@ -28,7 +28,7 @@ function WorkCountsForContext(Context: TMonsterContext): TWorkCounts;
 { Stage09: all cells read the immutable preceding row. }
 function StoneSnapshot: TStoneSnapshotTable;
 
-{ Stage10: caminho ativo para descoberta; ordem cronologica intencionalmente errada. }
+{ Stage11: ordem cronologica normativa; k=1 corresponde a 0. }
 function HiddenDropHistory(const CalculationDay, TargetDay: TBigInt;
   out Trace: THiddenDropTrace): THiddenDropHistory;
 
@@ -114,11 +114,8 @@ begin
       X := BigSave(BigAddInt64(Raw, R));
       Trace[K][R] := X;
     end;
-    { DEFEITO INJETADO INTENCIONALMENTE, Stage10, 2026-11-28.
-      Autorizacao explicita do utilizador. Nao e defeito historico.
-      Guarda k=1 na posicao -6 e k=7 na posicao 0.
-      A regra normativa seria posicao 1-K; Stage11 nao autorizado. }
-    Result[K-7] := X;
+    { Stage11: guarda k=1 em 0 e k=7 em -6. }
+    Result[1-K] := X;
   end;
 end;
 
