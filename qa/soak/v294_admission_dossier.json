@@ -1,0 +1,186 @@
+{
+  "schema": "SOAK_V294_ADMISSION_DOSSIER/1",
+  "as_of": "2026-11-29",
+  "governing_issues": [
+    27,
+    29
+  ],
+  "qa_evidence_head": "2149d4aabfde0a8cc43feb62654896a70260dd22",
+  "decision": "PILOT_NOT_ADMITTED",
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "admitted_engines": 0,
+  "whole_year_credit": 0,
+  "native_date_calls": 0,
+  "new_fixture_processes": 0,
+  "archive_status": "REQUESTED_NOT_YET_VERIFIED",
+  "artifact_pins": [
+    {
+      "version": "v188",
+      "run": 45271645185,
+      "artifact": 14864708206,
+      "bytes": 8672,
+      "sha256": "97931fdf8bc73f8f0a9744a336f14262a807336ba0a3905f89c7e0e93950cf59",
+      "head_sha": "5e45c95e8822486d1a5d0c2b80e6ff4edcfd8288",
+      "conclusion": "success"
+    },
+    {
+      "version": "v193",
+      "run": 45509024124,
+      "artifact": 14974288368,
+      "bytes": 17954,
+      "sha256": "4d0a6054153cad978f162125f0a0e7efc505d5daf5d2ca4513c40faeda903835",
+      "head_sha": "97f71c1b1762b7636a03ecf87f36a38ea9b16cd5",
+      "conclusion": "success"
+    },
+    {
+      "version": "v204",
+      "run": 46024534551,
+      "artifact": 15212166434,
+      "bytes": 72892,
+      "sha256": "cd3f0ac8aec1a84dda5d2cd437b085e86dc04a3d143679f141e479669dfbff2a",
+      "head_sha": "bf16bd60477312ad4acbf5a5d2fe1d418b10b811",
+      "conclusion": "success"
+    },
+    {
+      "version": "v205",
+      "run": 46025266256,
+      "artifact": 15212082304,
+      "bytes": 84417,
+      "sha256": "cda32e923907d7de7fff147fc89b2c61cf1efb5ac39d7a2e5b5959d0967e3cda",
+      "head_sha": "69e3c36d82636002f6a839c19a4a90b0b434eafd",
+      "conclusion": "success"
+    },
+    {
+      "version": "v206",
+      "run": 46028471318,
+      "artifact": 15213451206,
+      "bytes": 174635,
+      "sha256": "a19b2f623af1723e52eb903cb60294949a9623711b711e4b02a9858f02f38e34",
+      "head_sha": "95d8816cdc7386a839f8723ab34d51b22a651aa4",
+      "conclusion": "success"
+    },
+    {
+      "version": "v287",
+      "run": 46199718255,
+      "artifact": 15284978216,
+      "bytes": 632519,
+      "sha256": "edba15f9e6dc6d8cfe15b8940c7c1d1adfbd0f5cc2eceba4aae1e8cec6d54b30",
+      "head_sha": "21fbd4b0cd90ab5d1f4eac5d0a86cf0287c3e4cd",
+      "conclusion": "success"
+    },
+    {
+      "version": "v291",
+      "run": 46201951753,
+      "artifact": 15285976973,
+      "bytes": 42137,
+      "sha256": "3f6cab30a199f2a3d6f043d1e93c8ad6b7271c18fc22d7bab072da2249515806",
+      "head_sha": "1a563651bd9da3c6f1ff47edab66f266dca86bb6",
+      "conclusion": "failure"
+    },
+    {
+      "version": "v293",
+      "run": 46202932392,
+      "artifact": 15286656097,
+      "bytes": 15512,
+      "sha256": "ea9397b7665a76cecf967b7aa00b80ff03dafb3ab60ce261d8f1fc95a2758205",
+      "head_sha": "2149d4aabfde0a8cc43feb62654896a70260dd22",
+      "conclusion": "success"
+    }
+  ],
+  "pilot": {
+    "calculation_day": "-15055671",
+    "year": "5000",
+    "first": "-15057702",
+    "last": "-15053459",
+    "days": 4244,
+    "engines": [
+      {
+        "id": "REF-41",
+        "commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
+      },
+      {
+        "id": "PROD-KT-CY",
+        "commit": "0c703446d8a3b7435698bd16402ac5fa30e461c9"
+      }
+    ],
+    "scope": "provisional fixed-c two-engine pilot only; no automatic launch"
+  },
+  "issue29": {
+    "disposition_commit": "429a073bc4a38140c8b9f4495bae1abb1d3bb479",
+    "historical_mismatch_preserved": true,
+    "corrected_ada_commit": "d10d50383025d73ad2ce11d19d5759221d70f730",
+    "unique_corrected_cases": 16,
+    "fresh_reference_cases": 7,
+    "archived_or_projected_reference_cases": 9,
+    "disposition": "FOCUSED_REGRESSION_PASS_NOT_SOAK_ADMITTED",
+    "hold_release": false
+  },
+  "gates": [
+    {
+      "id": "R27-C-authority",
+      "status": "PARTIAL",
+      "evidence": "v273 source-derived foundation year model; 23 gates; exact bounds and 4244 days; archived v274",
+      "remaining": "formal authority/version review and wider boundary proof; no certified canonical oracle"
+    },
+    {
+      "id": "R27-C-lineage",
+      "status": "PARTIAL",
+      "evidence": "v272 exact Python source and Kotlin 64-input closure, different immediate source histories",
+      "remaining": "audit actual independent algorithmic derivation; shared spec does not itself prove independence; inventory all engines for broad campaign"
+    },
+    {
+      "id": "R27-C-native-names",
+      "status": "NOT_MET",
+      "evidence": "v272 catalog crosswalk; archived Kotlin bridge returns indices only",
+      "remaining": "authentic Welsh names retained at original native entrypoint; catalog lookup alone not native evidence"
+    },
+    {
+      "id": "R27-C-transport",
+      "status": "PARTIAL",
+      "evidence": "v278 exact source locks and historical raw rows; v287 Windows LF probe; v291 exact Git blob staging",
+      "remaining": "actual unchanged converter transport and Windows resource receipt; asymmetric and boundary qualification under authorized focused scope"
+    },
+    {
+      "id": "R27-D-windows-recovery",
+      "status": "QA_PASS",
+      "evidence": "v282 non-killing, v284 detached owner, v285/v288 recovery, v291 three fixture processes, v293 same evidence replay with exact four-module overlay",
+      "remaining": "integrate audited overlay into deployment; actual v289 native controller still disabled and not executed end-to-end; owner death still stops child"
+    },
+    {
+      "id": "R27-D-resources",
+      "status": "PARTIAL",
+      "evidence": "v287 actual CI runtime closure plus Job Object probes",
+      "remaining": "user-host fresh preflight v275 absent; real native resource profile and aggregate bounds not measured; no inference from CI fixtures"
+    },
+    {
+      "id": "R27-D-scheduler",
+      "status": "PARTIAL",
+      "evidence": "existing two-lane scheduler plus v282 history and v289 one-year controller",
+      "remaining": "connect native two-lane scheduling, visible progress, and bounded incremental audit; single-lane provisional pilot only"
+    },
+    {
+      "id": "R27-B-disposition",
+      "status": "PARTIAL",
+      "evidence": "v206 corrected Ada focused regression, 7 fresh pinned Python comparisons and 9 archived/projected reference cases",
+      "remaining": "review disposition and explicit hold release before new native soak; original discrepancy stays recorded; no silent exclusion"
+    },
+    {
+      "id": "R27-D-handoff",
+      "status": "NOT_MET",
+      "evidence": "v275 one-file preflight prepared; user host evidence not returned",
+      "remaining": "verified user host OTR/local launch and logs; package includes pinned tooling and staged exact sources; no global changes"
+    },
+    {
+      "id": "R27-A-self-date",
+      "status": "SEPARATE_INCOMPLETE",
+      "evidence": "V5 historical runs 45777797308 and 45900746952",
+      "remaining": "retain separate coverage ledger; do not credit annual scope"
+    },
+    {
+      "id": "R27-E-broad-plan",
+      "status": "NOT_MET",
+      "evidence": "foundation candidate interval only",
+      "remaining": "explicit 10000-year start/end and ordered c policy; complete dependency inventory, verified boundaries and scope approval"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+name: Soak v294 preserve pilot and Ada disposition evidence (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v294-preserve-admission-evidence.yml
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Guard exact parent and archive only existing evidence
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "2149d4aabfde0a8cc43feb62654896a70260dd22"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/v294_admission_dossier.json' '.github/workflows/soak-v294-preserve-admission-evidence.yml' | sort)"
+          test ! -e qa/soak/archive/v294-admission-evidence
+          (ulimit -v 1048576; timeout -k 5s 300s python3 -B - <<'PY'
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          p=Path("qa/soak/v294_admission_dossier.json")
+          d=json.loads(p.read_bytes())
+          root=Path("qa/soak/archive/v294-admission-evidence");root.mkdir()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          def fetch(name,endpoint):
+              path=root/name
+              with path.open("xb") as f:subprocess.run(["gh","api","repos/Sargon17-Green/Pastafarian-Calendar/"+endpoint],stdout=f,check=True,timeout=45)
+              return path
+          for pin in d["artifact_pins"]:
+              v=pin["version"];run=pin["run"]
+              z=fetch(v+".zip",f"actions/artifacts/{pin['artifact']}/zip")
+              b=z.read_bytes();assert len(b)==pin["bytes"] and sha(b)==pin["sha256"],v
+              with zipfile.ZipFile(z) as q:
+                  assert len(q.namelist())==len(set(q.namelist())) and q.testzip() is None,v
+              r=json.loads(fetch(v+"-run.json",f"actions/runs/{run}").read_bytes())
+              assert r["head_sha"]==pin["head_sha"] and r["status"]=="completed" and r["conclusion"]==pin["conclusion"],v
+              logs=fetch(v+"-logs.zip",f"actions/runs/{run}/attempts/1/logs")
+              with zipfile.ZipFile(logs) as q:assert q.testzip() is None,v
+              print("PRESERVED",v,len(b),sha(b),flush=True)
+          with zipfile.ZipFile(root/"v293.zip") as z:
+              r=json.loads(z.read("result.json"))
+              assert r["schema"]=="SOAK_V293_WINDOWS_RECOVERY_REPLAY/1" and r["recovery"]["verified_existing_chunks"]==3 and r["recovery"]["incident"]["kind"]=="FIRST_DIFFERENCE"
+              assert r["native_date_calls"]==r["new_fixture_processes"]==0 and r["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+              assert r["input_sha256"]==sha((root/"v291.zip").read_bytes())
+          m={"schema":"SOAK_V294_DURABLE_ADMISSION_ARCHIVE/1","dossier_sha256":sha(p.read_bytes()),"files":{x.name:{"bytes":x.stat().st_size,"sha256":sha(x.read_bytes())} for x in sorted(root.iterdir())},"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0}
+          (root/"manifest.json").write_text(json.dumps(m,indent=2)+"\n")
+          print("V294_ARCHIVE_VERIFIED",len(m["files"]),flush=True)
+          PY
+          )
+      - name: Commit only durable evidence and verify all committed bytes
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- qa/soak/archive/v294-admission-evidence/
+          python3 - <<'PY'
+          import json,subprocess
+          p="qa/soak/archive/v294-admission-evidence/"
+          m=json.load(open(p+"manifest.json"))
+          assert len(m["files"])==24
+          assert set(subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines())=={p+"manifest.json"}|{p+n for n in m["files"]}
+          PY
+          git commit -m "qa(soak): preserve v294 pilot runtime recovery and focused Ada receipts"
+          timeout -k 5s 90s git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          p="qa/soak/archive/v294-admission-evidence/"
+          m=json.loads(subprocess.check_output(["git","show","HEAD:"+p+"manifest.json"]))
+          for n,v in m["files"].items():
+              raw=subprocess.check_output(["git","show","HEAD:"+p+n])
+              assert len(raw)==v["bytes"] and hashlib.sha256(raw).hexdigest()==v["sha256"]
+          print("V294_DURABLE_ARCHIVE_PASS",len(m["files"]))
+          PY
+          echo "ARCHIVE_COMMIT=$(git rev-parse HEAD)"
