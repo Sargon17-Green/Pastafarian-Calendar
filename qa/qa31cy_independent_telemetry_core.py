@@ -145,6 +145,34 @@ def verify_literal_step(pre, opcode, events, post, mem, b):
     need(post[0] == literal_walk(mem, pre[0], pre[1], *b[:2]),
          "literal physical successor mismatch")
 
+def verify_fixed_step(pre, opcode, post, mem, b):
+    """Finite successor for standard, non-string, non-fingerprint IP operations.
+
+    Does not prove stack values, conditional branches, scan-event completeness,
+    or nested dispatch. Do not infer unsupported opcodes from recorded post-IP.
+    """
+    if pre[3]:
+        return
+    fixed = "abcdefnz:$\\+-*/%!`"
+    directions = {">": (1, 0), "<": (-1, 0), "^": (0, -1), "v": (0, 1)}
+    op = chr(opcode) if 0 <= opcode <= 127 else ""
+    if not op or (op not in fixed and op not in directions and op not in "r[]"):
+        return
+    p, d, o, sm, q, inv = pre
+    if op in directions:
+        d = directions[op]
+    elif op == "r":
+        d = scale(d, -1)
+    elif op == "[":
+        d = (d[1], -d[0])
+    elif op == "]":
+        d = (-d[1], d[0])
+    need(post is not None, "fixed opcode cannot halt")
+    need(post[1:] == [d, o, sm, q, inv], "fixed opcode IP transition")
+    need(post[0] == literal_walk(mem, p, d, *b[:2]),
+         "fixed opcode physical successor mismatch")
+
+
 def literal_walk_selftest():
     cases = [
         ("adjacent", "1@@", 0, 1, 1),
@@ -302,6 +330,7 @@ def audit(raw, trace, receipt, head):
                      "missing direct dispatch")
             prev=state(post) if post is not None else None
             verify_literal_step(pre, opcode, events, prev, mem, b)
+            verify_fixed_step(pre, opcode, prev, mem, b)
             if prev is not None:
                 need(prev[2]==offset,"unexplained offset transition")
             else:
