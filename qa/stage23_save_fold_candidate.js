@@ -1,5 +1,5 @@
 // Stage23 QA-only native-program generator; never edit or load production bootstrap.
-// node qa/stage23_save_fold_candidate.js /exact/path/bigint.false /new/output/dir
+// node qa/stage23_save_fold_candidate.js /exact/path/bigint.false /exact/path/monster_bootstrap.false /new/output/dir
 // Then run each manifest program with the pinned native interpreter under existing limits.
 // No CI dispatch or Native PASS is claimed by generating these files.
 "use strict";
@@ -76,9 +76,36 @@ const max=(1n<<288n)-1n;
 const pairs=[[0n,0n],[1n,1n],[M-1n,M],[M,M+1n],[2n*M,2n*M+1n],
  [M*M,M*M-1n],[1n<<126n,1n<<127n],[1n<<128n,(1n<<162n)-1n],
  [(1n<<287n),max],[max,max],[(1n<<160n)*M,(1n<<160n)*M-1n]];
+
+function makeBaseline(pair,op){
+ let code="",z=41,rows=[];
+ const push=n=>{code+=literal(n)+"a;!\n";z++;};
+ const check=(expr,value,tag)=>{code+=expr+literal(value)+"=~["+fail(tag)+"]?\n";};
+ const checkRecord=(register,value,tag)=>{const a=rec(value);for(let i=0;i<a.length;i++)check(register+";"+i+"+g;!",a[i],tag+"_"+i);};
+ for(const [index,x] of pair.entries()){
+  const input=z;for(const n of rec(x))push(n);
+  const divisor=z;for(const n of rec(M))push(n);
+  const arg=z;push(input);if(op!==25)push(divisor);
+  const delta=oldDivision(x)+(op===25?5723:op===16?49:0);
+  code+=arg+" "+op+"h;!!b:\n";
+  check("z;",z+delta,"S23_OLD_CELLS_"+op+"_"+index);
+  if(op===15){
+   code+="b;g;!d:b;1+g;!e:\n";
+   checkRecord("d",x/M,"S23_OLD_QUOTIENT");
+   checkRecord("e",x%M,"S23_OLD_REMAINDER");
+  }else checkRecord("b",op===25?oracle(x):x%M,"S23_OLD_RESULT");
+  for(const [offset,n] of rec(x).entries())code+=assertCell(input+offset,n,"S23_OLD_INPUT");
+  for(const [offset,n] of rec(M).entries())code+=assertCell(divisor+offset,n,"S23_OLD_DIVISOR");
+  check("k;",-1,"S23_OLD_FRAME");z+=delta;
+  rows.push({input:x.toString(),op,expectedCells:delta});
+ }
+ code+='"S23_OLD_COUNT_OK"10,\n';return {code,rows,totalHeapCells:z};
+}
+
 function main(){
- const [input,out]=process.argv.slice(2);if(!input||!out)throw Error("usage: source output-new-dir");
+ const [input,bootstrapPath,out]=process.argv.slice(2);if(!input||!bootstrapPath||!out)throw Error("usage: bigint.false monster_bootstrap.false output-new-dir");
  const source=fs.readFileSync(input);if(blob(source)!=="1e8de1147ba46cd0eb75a47f24673bbd9783946f")throw Error("SOURCE_LOCK");
+ const bootstrap=fs.readFileSync(bootstrapPath);if(blob(bootstrap)!=="f3e51dabc3c4afc95ad75ea79c572f5024f75a38")throw Error("BOOTSTRAP_LOCK");
  fs.mkdirSync(out,{recursive:false});
  let manifest=[];
  for(const [i,pair] of pairs.entries()){
@@ -86,8 +113,14 @@ function main(){
   const bytes=Buffer.concat([source,Buffer.from("\n"+p.code)]);
   fs.writeFileSync(path.join(out,name),bytes);
   manifest.push({file:name,sha256:hash(bytes),expectedStdout:"S23_FOLD_PAIR_OK\n",...{rows:p.rows,totalHeapCells:p.totalHeapCells}});
+  for(const op of [15,16,25]){
+   const q=makeBaseline(pair,op),oldName="old_"+op+"_"+String(i).padStart(2,"0")+".false";
+   const oldBytes=Buffer.concat([source,Buffer.from("\n"),bootstrap,Buffer.from("\n"+q.code)]);
+   fs.writeFileSync(path.join(out,oldName),oldBytes);
+   manifest.push({file:oldName,sha256:hash(oldBytes),expectedStdout:"S23_OLD_COUNT_OK\n",rows:q.rows,totalHeapCells:q.totalHeapCells});
+  }
  }
- fs.writeFileSync(path.join(out,"manifest.json"),JSON.stringify({sourceBlob:blob(source),runtimePin:"eb3135565a8670cced3f6bbca4dbf7b014c45634",scope:"QA only; Native not run",manifest},null,2)+"\n");
+ fs.writeFileSync(path.join(out,"manifest.json"),JSON.stringify({sourceBlob:blob(source),bootstrapBlob:blob(bootstrap),runtimePin:"eb3135565a8670cced3f6bbca4dbf7b014c45634",scope:"QA only; Native not run",manifest},null,2)+"\n");
 }
 main();
 
