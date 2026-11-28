@@ -1,0 +1,48 @@
+name: WAT Stage02 B03 isolated host QA
+on:
+  push:
+    branches: ['WAT+Español']
+    paths:
+      - 'tests/qa_b03_instance_isolation.mjs'
+      - '.github/workflows/wat-stage02-b03-host-qa.yml'
+permissions:
+  contents: read
+jobs:
+  b03-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WABT
+        run: sudo apt-get update -qq && sudo apt-get install -y wabt
+      - name: Exact source and compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/b03
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nSHA=%s\nRUN=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > evidence/b03/identity.txt
+          node --version >> evidence/b03/identity.txt
+          wat2wasm --version >> evidence/b03/identity.txt
+          sha256sum oracle/normative_calendar_wide.wat src/source_language_catalog.wat tests/qa_b03_instance_isolation.mjs > evidence/b03/source-sha256.txt
+          node --check tests/qa_b03_instance_isolation.mjs
+          wat2wasm oracle/normative_calendar_wide.wat -o evidence/b03/oracle.wasm
+          wat2wasm src/source_language_catalog.wat -o evidence/b03/catalog.wasm
+          sha256sum evidence/b03/*.wasm > evidence/b03/wasm-sha256.txt
+      - name: Bounded Node WebAssembly execution
+        shell: bash
+        run: |
+          set +e
+          timeout --kill-after=5s 300s node --max-old-space-size=256 tests/qa_b03_instance_isolation.mjs evidence/b03/oracle.wasm evidence/b03/catalog.wasm > evidence/b03/stdout.jsonl 2> evidence/b03/stderr.txt
+          rc=$?
+          printf '%s\n' "$rc" > evidence/b03/exit.txt
+          cat evidence/b03/stdout.jsonl
+          cat evidence/b03/stderr.txt >&2
+          exit "$rc"
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-b03-host-qa
+          path: evidence/b03/
+          if-no-files-found: error
