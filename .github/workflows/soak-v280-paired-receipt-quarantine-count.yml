@@ -1,0 +1,76 @@
+name: Soak v280 durable paired receipt quarantine exact 14-test inventory (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v280-paired-receipt-quarantine-count.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - name: Exact archive and source lock then fixture tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "fbd7c05ea674b86effc5e9be12f496bb6f556e65"
+          test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
+          test "$(git -C py-original rev-parse HEAD)" = 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          test "$(git -C kt-original rev-parse HEAD)" = 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          mkdir -p evidence original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
+          cp py-original/tests/normative_reference.py original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
+          export PYTHONPATH="$PWD/coordinator/soak/runner:$PWD/qa/soak/pilot_v277:$PWD/qa/soak/pilot_v278:$PWD/qa/soak/pilot_v279"
+          export V278_ARCHIVE="$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          export V278_PYROOT="$PWD/original-sources" V278_KTROOT="$PWD/kt-original"
+          export V278_ADAPTER="$PWD/coordinator/soak/runner/pilot_python_transport_v017.py" V278_JAR="$PWD/original.jar"
+          python3 -B - <<'PY'
+          import os,json
+          from pathlib import Path
+          from evidence_gate import load_archive,source_lock
+          _,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          lock=source_lock(*(os.environ[k] for k in ("V278_ARCHIVE","V278_PYROOT","V278_KTROOT","V278_ADAPTER","V278_JAR")))
+          Path("evidence/source-lock.json").write_text(json.dumps(lock,indent=2)+"\n")
+          PY
+          (ulimit -v 1048576; timeout -k 5s 90s python3 -B qa/soak/pilot_v279/test_quarantine.py) 2>&1 | tee evidence/tests.log
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("evidence")
+          log=(p/"tests.log").read_text()
+          expected={"test_both_archived_rows","test_duplicate_json","test_exact_source_lock","test_hold","test_lf_crlf_preserved","test_process_mutations","test_receipt_and_stream_mutations","test_semantic_mismatch_even_with_rehashed_stream","test_crash_after","test_crash_before","test_first_mismatch_persists","test_invalid_not_committed","test_rehash_tamper_detected","test_two_replays_exact_crlf_and_zero_credit"}
+          import re
+          actual=re.findall(r"^(test_\w+) \([^\n]+\) \.\.\. ok$",log,re.M)
+          assert len(actual)==14 and set(actual)==expected and "Ran 14 tests" in log and log.rstrip().endswith("OK")
+          assert (p/"source-lock.json").is_file()
+          d={"schema":"SOAK_V280_QUARANTINE_TEST/1","tests":14,"new_quarantine_tests":6,"inherited_v278_tests":8,"test_inventory":sorted(actual),"actual_process_crashes":2,"historical_fixture_pairs":2,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"source_sha256":{x:hashlib.sha256(Path(x).read_bytes()).hexdigest() for x in ("qa/soak/pilot_v279/quarantine.py","qa/soak/pilot_v279/test_quarantine.py")}}
+          (p/"result.json").write_text(json.dumps(d,indent=2)+"\n")
+          print(json.dumps(d))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v280-quarantine-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
