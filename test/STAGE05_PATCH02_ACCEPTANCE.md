@@ -1,0 +1,13 @@
+# Stage 5 Patch02 acceptance — 2026-11-29
+PROJECT_ID: PC-BRANCH-FORTRAN-ENGLISH
+Tested commit: 4aa9708524d3b2bd5f8f5cf4404fce40f0e471b0
+Tested tree: 2af72c7c2ee1e1af9031e567acb25743b0c491af
+Contract: test/STAGE05_PATCH02_IMPLEMENTATION.md and test/DISCOVERY02_DAY_TAG_PREIMPLEMENTATION_CONTRACT.md.
+Decision: ACCEPTED_NATIVE_PATCH, Stage 5 only. Documentation-only acceptance; Stage 6 not implemented here.
+
+Run 46194881992, job 141133711213, completed success. Exact checkout confirmed in job log. GNU Fortran 13.3.0; compile and native exit 0, empty native stderr, two unused dummy argument warnings in bootstrap. Artifact 15282354739 ZIP SHA256 e915b15cc32bf32ed09f2cd54aa29cce3eedcb99bbac68f748f04a1b3bec3183; downloaded, CRC clean, all 9 manifest entries independently rehashed. Source commit/tree and source-hash receipt present; source files not independently rehashed. Independent integer replay of all 17 printed cases with F=-15055671: raw=2*abs(day-F), rank=raw+(day>=F), inverse via rank parity; 17/17, 9 corrected, 8 preserved, 8 pairs distinct by one. Test source checks independent literal ranks, clean oracle, trace, single raw/patch calls, 2 isolation/reuse checks and 20 dispatch/validation calls with zero wrapped errors. Native summary and PASS marker observed.
+
+Discovery02 job 141133711307 success on same SHA; artifact 15282873596 SHA256 925300102fb5666a305fcf50aa5802ef8b3d2b4b5772351101b4758e0dd33e28; CRC and manifest 9/9 verified. Raw observations unchanged: 17 cases, 9 expected RED, 8 matches, 8 collisions, 2 isolation checks; observation gate only.
+
+Both automatic runs 46194881992 and 46194882055 have all canonical jobs completed success. Eight legacy diagnostic-only jobs failed, excluded by existing canonical policy, not concealed. Downloaded ten canonical regression ZIPs, checked CRC and SHA256 against artifact metadata, and reviewed result files:
+15284222579 (48/48 cache calls, 240 fields); 15283837423 (36/36 full-date, 180 fields); 15283525836 (8/8 month endpoints); 15283132393 (Scroll/Stir); 15282943440 (year neighbors); 15283810523 (corrective Discovery/Patch01, 13/13 manifest); 15283640391 (cache structure); 15283076707 (35 Patch01 cases, 7 corrected/28 preserved); 15283028243 (reverse endpoint); 15282789593 (canonical year). These bounded regression results do not independently claim full Stage1 acceptance. Full test gate job 141133711769 reports 58/58 assertions, exit 0; native-compile job 141133712073 reports 6 boundary passes, 2 expected overflow rejections, 13/13 invalid inputs. No manual rerun; no cross-branch fixtures, main, merge, release, or production change in acceptance.
