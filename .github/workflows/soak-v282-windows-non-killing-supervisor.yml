@@ -1,0 +1,47 @@
+name: Soak v282 Windows non-killing process supervisor (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v282-windows-non-killing-supervisor.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard and test non-killing Windows process supervision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne '144c169e431997cae465c827112411668e9f7c4f') { throw 'wrong parent' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator' }
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('qa/soak/pilot_v282/win_non_killing.py','qa/soak/pilot_v282/test_non_killing.py','.github/workflows/soak-v282-windows-non-killing-supervisor.yml') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong activation paths' }
+          $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v277"
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          python -B qa/soak/pilot_v282/test_non_killing.py 2>&1 | Tee-Object -FilePath evidence/tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pathlib,json,hashlib; p=pathlib.Path('evidence'); log=(p/'tests.log').read_text(encoding='utf-8-sig'); assert 'Ran 4 tests' in log and log.rstrip().endswith('OK'); d={'schema':'SOAK_V282_WINDOWS_NON_KILLING/1','tests':4,'actual_32s_slow_child_test':True,'native_date_calls':0,'admitted_engines':0,'whole_year_credit':0,'STOP_NEW_NATIVE_SOAK_DISPATCH':True,'source_sha256':{x:hashlib.sha256(pathlib.Path(x).read_bytes()).hexdigest() for x in ['qa/soak/pilot_v282/win_non_killing.py','qa/soak/pilot_v282/test_non_killing.py']}}; (p/'result.json').write_text(json.dumps(d,indent=2),encoding='utf-8'); print(json.dumps(d))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v282-non-killing-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
