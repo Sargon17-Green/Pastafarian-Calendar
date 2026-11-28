@@ -344,3 +344,28 @@ $global:LASTEXITCODE = 0
 Write-Host 'STAGE44_RUNTIME_GATE_ASSERTIONS_PASSED=18'
 Write-Host 'STAGE44_RUNTIME_GATE_ASSERTIONS_FAILED=0'
 Write-Host 'STAGE44_RUNTIME_GATE_RESULT=PASS_SYNTHETIC_GIT_ONLY'
+
+# Independent literal output oracle; do not derive expectations from the mapper.
+$completionCases44 = @(
+    @{ Route='RESEARCH_PREFLIGHT'; Expected='STAGE44_PREFLIGHT=BOUNDED_ORACLE_PASS|STAGE44_ACTIVATION=NOT_ACTIVATED' },
+    @{ Route='IMPLEMENTATION_CANDIDATE'; Expected='STAGE44_CANDIDATE_PHASE=IMPLEMENTATION_CANDIDATE|STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS|STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED' },
+    @{ Route='NATIVE_EVIDENCE_CANDIDATE'; Expected='STAGE44_CANDIDATE_PHASE=NATIVE_EVIDENCE_CANDIDATE|STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS|STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED' },
+    @{ Route='SEAL_RECHECK_CANDIDATE'; Expected='STAGE44_CANDIDATE_PHASE=SEAL_RECHECK_CANDIDATE|STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS|STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED' }
+)
+$completionCount44=0
+foreach ($case44 in $completionCases44) {
+    $actual44=@(Get-Stage44NumericalCompletionLines -Route $case44.Route)
+    if (($actual44 -join '|') -cne $case44.Expected) { throw ('Stage44 completion labels mismatch: '+$case44.Route) }
+    $completionCount44++
+}
+foreach ($bad44 in @('','research_preflight','IMPLEMENTATION_CANDIDATE ','UNKNOWN')) {
+    $rejected44=$false
+    $emitted44=[System.Collections.Generic.List[string]]::new()
+    try { Get-Stage44NumericalCompletionLines -Route $bad44 | ForEach-Object { $emitted44.Add([string]$_) } }
+    catch { $rejected44=($_.Exception.Message -ceq 'Unknown Stage44 numerical completion route') }
+    if (-not $rejected44 -or $emitted44.Count -ne 0) { throw ('Stage44 invalid completion route not rejected: '+$bad44) }
+    $completionCount44++
+}
+if ($completionCount44 -ne 8) { throw 'Stage44 completion label count mismatch' }
+Write-Host 'STAGE44_COMPLETION_LABEL_ASSERTIONS_PASSED=8'
+Write-Host 'STAGE44_COMPLETION_LABEL_ASSERTIONS_FAILED=0'

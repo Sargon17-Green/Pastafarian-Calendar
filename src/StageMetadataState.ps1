@@ -502,3 +502,24 @@ function Get-Stage44ExecutionRoute {
         default { throw 'Unknown Stage44 execution profile' }
     }
 }
+
+# Result labels describe numerical completion only, never lifecycle acceptance.
+# Call only after the numerical count gate and route authorization have succeeded.
+function Get-Stage44NumericalCompletionLines {
+    param([Parameter(Mandatory=$true)][AllowEmptyString()][string]$Route)
+    switch -CaseSensitive ($Route) {
+        'RESEARCH_PREFLIGHT' {
+            return @('STAGE44_PREFLIGHT=BOUNDED_ORACLE_PASS','STAGE44_ACTIVATION=NOT_ACTIVATED')
+        }
+        'IMPLEMENTATION_CANDIDATE' {
+            return @('STAGE44_CANDIDATE_PHASE=IMPLEMENTATION_CANDIDATE','STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS','STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED')
+        }
+        'NATIVE_EVIDENCE_CANDIDATE' {
+            return @('STAGE44_CANDIDATE_PHASE=NATIVE_EVIDENCE_CANDIDATE','STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS','STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED')
+        }
+        'SEAL_RECHECK_CANDIDATE' {
+            return @('STAGE44_CANDIDATE_PHASE=SEAL_RECHECK_CANDIDATE','STAGE44_CANDIDATE_NUMERICAL_RESULT=BOUNDED_ORACLE_PASS','STAGE44_CANDIDATE_ACCEPTANCE=NOT_CLAIMED')
+        }
+        default { throw 'Unknown Stage44 numerical completion route' }
+    }
+}

@@ -148,6 +148,5 @@ Write-Host "STAGE44_ASSERTIONS_FAILED=$script:StageTestFailed"
 if ($sourceCount44 -ne 72 -or $oracleCount44 -ne 72 -or $endpointCount44 -ne 720 -or $grid44.Count -ne 720 -or $rectangleCount44 -ne 320 -or $script:GuardCount44 -ne 67 -or $script:StageTestPassed -ne 5027 -or $script:StageTestFailed -ne 0) {
     throw 'Stage44 count gate mismatch'
 }
-Write-Host 'STAGE44_PREFLIGHT=BOUNDED_ORACLE_PASS'
-Write-Host 'STAGE44_ACTIVATION=NOT_ACTIVATED'
+Get-Stage44NumericalCompletionLines -Route $ExecutionRoute | ForEach-Object { Write-Host $_ }
 exit 0
