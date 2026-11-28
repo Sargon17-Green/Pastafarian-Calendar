@@ -3,7 +3,7 @@ import pathlib
 import unittest
 
 from stage01_authorized_import import (
-    PATCH_LINE, PATCH_BEFORE, PATCH_AFTER, LINE237_ANCHOR, LINE237_PROBES, LINE237_KEYS,
+    PATCH_LINE, PATCH_BEFORE, PATCH_AFTER, LINE237_ANCHOR, LINE237_AFTER, TRACE_PATCHES,
     CHUNK_SIZE, TAIL_START, TAIL_CHUNK_SIZE, EXPECTED_CHUNK_BOUNDARIES,
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, build_stage01_chunked, build_trace_definition,
 )
@@ -77,7 +77,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 41 + receipt["trace_assembly_chunks"] + 4 * len(LINE237_PROBES))
+        self.assertEqual(len(programs), 41 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -99,13 +99,13 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(programs[-1].count("⎕NAPPEND"), 1)
         self.assertEqual(set(receipt["suite_paths"]), {"start", "return", "ec", "et", "payload", "done",
             "trace_helper_fx", "trace_main_fx", "trace_run_fx", "trace", "trace_ec", "trace_et", "trace_payload",
-            "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload", *LINE237_KEYS})
+            "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
         self.assertEqual(programs[-1].count(" Stage01PrefixFix "), 0)
 
-    def test_trace_alias_only_monkey_patches_line234_and_preserves_subtests(self):
+    def test_trace_alias_only_monkey_patches_two_lines_and_preserves_subtests(self):
         from stage01_fx_prefix_probe import nested_fx_expression
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
@@ -114,6 +114,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         patched = source.copy()
         self.assertEqual(source[PATCH_LINE - 171], PATCH_BEFORE)
         patched[PATCH_LINE - 171] = PATCH_AFTER
+        self.assertEqual(source[237 - 171], LINE237_ANCHOR)
+        patched[237 - 171] = LINE237_AFTER
+        self.assertEqual([i + 171 for i, (a,b) in enumerate(zip(source, patched)) if a != b], [234,237])
         self.assertEqual([line for line in traced[1:] if not line.startswith("  QAS01T '")], patched[1:])
         self.assertEqual(tokens, [token for a,b in TRACE_GROUPS for token in (f"{a:04d}S", f"{b:04d}E")])
         self.assertEqual(len(tokens), 122)
@@ -130,13 +133,16 @@ class Stage01ChunkedTests(unittest.TestCase):
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         _, _, programs = self.decode(candidate)
         self.assertTrue(receipt["trace_diagnostic_only"])
-        self.assertEqual(receipt["trace_monkey_patch"], {"line": 234, "before": PATCH_BEFORE,
-            "after": PATCH_AFTER, "scope": "TRANSIENT_QA_ALIAS_ONLY", "original_acceptance_unchanged": True})
+        self.assertEqual(receipt["trace_monkey_patch"], {"patches": [
+            {"line": 234, "before": PATCH_BEFORE, "after": PATCH_AFTER},
+            {"line": 237, "before": LINE237_ANCHOR, "after": LINE237_AFTER}],
+            "scope": "TRANSIENT_QA_ALIAS_ONLY", "original_acceptance_unchanged": True})
         import copy
-        invalid = copy.deepcopy(block)
-        invalid["lines"][234 - 171] = PATCH_AFTER
-        with self.assertRaisesRegex(ValueError, "LINE234_MONKEY_PATCH_ANCHOR_MISMATCH"):
-            build_trace_definition(invalid)
+        for line, before, after in TRACE_PATCHES:
+            invalid = copy.deepcopy(block)
+            invalid["lines"][line - 171] = after
+            with self.assertRaisesRegex(ValueError, f"LINE{line}_MONKEY_PATCH_ANCHOR_MISMATCH"):
+                build_trace_definition(invalid)
         self.assertEqual(receipt["trace_tokens"], tokens)
         self.assertEqual(receipt["trace_header"], TRACE_HEADER)
         self.assertEqual(receipt["trace_definition_lines"], len(traced))
@@ -162,30 +168,21 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertNotIn(STAGE01_MARKER, "".join(programs[27:]))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
-    def test_line237_probes_are_independent_and_never_patch_source(self):
+    def test_two_line_reverse_diff_and_no_repeated_witnesses(self):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
-        self.assertEqual(source[237 - 171], LINE237_ANCHOR)
         traced, _ = build_trace_definition(block)
-        self.assertIn(LINE237_ANCHOR, traced)
+        restored = [source[0]] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+        for line, before, after in TRACE_PATCHES:
+            self.assertEqual(restored[line - 171], after)
+            restored[line - 171] = before
+        self.assertEqual(restored, source)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         _, _, programs = self.decode(candidate)
-        self.assertEqual(receipt["line237_probes"], [{"name": n, "expression": e} for n,e in LINE237_PROBES])
-        self.assertEqual(len(LINE237_PROBES), 8)
-        self.assertEqual(len(LINE237_KEYS), 24)
-        start = len(programs) - 1 - 4 * len(LINE237_PROBES)
-        for i, (name, expr) in enumerate(LINE237_PROBES):
-            var = f"QAS01Probe237_{i}"
-            prefix = var + "←⎕EC ⎕UCS "
-            self.assertTrue(programs[start + 4*i].startswith(prefix))
-            decoded = "".join(chr(int(n)) for n in programs[start + 4*i][len(prefix):].split())
-            self.assertEqual(decoded, expr)
-            for slot, key in enumerate(("ec","et","payload"), 1):
-                program = programs[start+4*i+slot]
-                self.assertIn(f"{var}[{slot}]", program)
-                self.assertIn("⎕NAPPEND", program)
-                self.assertIn(f"probe_{name}_{key}", receipt["suite_paths"][f"probe_{name}_{key}"])
-        self.assertNotIn(STAGE01_MARKER, "".join(programs[start:]))
+        self.assertNotIn("line237_probes", receipt)
+        self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
+        self.assertNotIn("QAS01Probe237_", "".join(programs))
+        self.assertIn("PATCH=LINE234+237|", receipt["trace_header"])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):
@@ -214,7 +211,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 40 + receipt["trace_assembly_chunks"] + 4 * len(LINE237_PROBES))
+        self.assertEqual(serialized.count("{diamond}"), 40 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))
