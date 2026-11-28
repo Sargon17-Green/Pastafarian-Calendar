@@ -1,0 +1,45 @@
+{
+  "schema": "SOAK_V274_PILOT_EVIDENCE_ARCHIVE/1",
+  "files": {
+    "boundary_v273.json": {
+      "bytes": 26565,
+      "sha256": "b96870f4c48c4a58f42e1c4a18e4fce2b21b7509c461bc60720f1f09accd2199"
+    },
+    "v053-logs.zip": {
+      "bytes": 10808,
+      "sha256": "d2708a8aca2ebd4cd868d2bc108f0fbb2f03edcb6ee872b7c0ee12b7d21d62c9"
+    },
+    "v053-run.json": {
+      "bytes": 14092,
+      "sha256": "12bf3933318b17c10cb5070e088c767af2c555a0ef11235ebcf6548e5a7de043"
+    },
+    "v272-jobs.json": {
+      "bytes": 3720,
+      "sha256": "b4d11ebd07e438139c6c7f8252a6ba2d70362e5fc157febf491575d62c9db545"
+    },
+    "v272-logs.zip": {
+      "bytes": 32919,
+      "sha256": "20d009aa01c2ae85829f298eba1b860598eff5123b9037224b368d8c630b6012"
+    },
+    "v272-run.json": {
+      "bytes": 14086,
+      "sha256": "f8a3a31f18d8bf5007949382136fd5a691e2af142a41eefdd5d7bec449f081e7"
+    },
+    "v272.zip": {
+      "bytes": 4909831,
+      "sha256": "af834ec3584e25b0931192bfb8887cd92dd95b1ecd3576d1dc3651455132c9a0"
+    }
+  },
+  "nested_v053": {
+    "member": "real-original-v053.zip",
+    "sha256": "f87b2e925b4a400cff2e2469be5b873b66c89ca35498e8fcda1090ab55d5d390",
+    "bytes": 4902059
+  },
+  "local_result_byte_identical": true,
+  "authority_bytes_in_archive": false,
+  "authority_provenance": "recorded local source digest only; not re-read by CI",
+  "native_date_calls": 0,
+  "admitted_engines": 0,
+  "whole_year_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
