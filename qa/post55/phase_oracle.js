@@ -67,3 +67,5 @@ if(encode(sauce(f,f))!==JSON.stringify(expected))throw Error('normative phase ch
 if(encode(sauce(f,f,true).bowls)!==JSON.stringify(mutant))throw Error('historical mutant discriminator mismatch');
 if(encode(sauce(f,f,true).bowls)===encode(sauce(f,f).bowls))throw Error('mutant not killed');
 console.log('POST55_PHASE_ORACLE_PASS canonical=26 mutant_bowls=6; COMPLETE_DATE_EXPECTED=NOT_GENERATED');
+
+module.exports={sauce};
