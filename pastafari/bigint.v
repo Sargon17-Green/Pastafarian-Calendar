@@ -223,7 +223,11 @@ pub fn big_mul_small(a BigInt, factor u32) BigInt {
 		carry = value / bigint_base
 	}
 	if carry > 0 {
-		out[a.limbs.len] = u32(carry)
+		out[a.limbs.len] = u32(carry % bigint_base)
+		carry /= bigint_base
+		if carry > 0 {
+			out << u32(carry)
+		}
 	}
 	return big_normalized(a.sign, out)
 }

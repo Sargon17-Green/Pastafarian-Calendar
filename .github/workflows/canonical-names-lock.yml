@@ -59,6 +59,12 @@ jobs:
           # Diagnostic only: show the exact pinned-formatter hunk; the verify gate below remains mandatory.
           v fmt -diff ./pastafari/normative_oracle_test.v || true
           v fmt -verify ./pastafari
+      - name: Post55 — public BigInt canonical carry regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=5s 120s \
+            v test ./pastafari/patch15_numeric_date_native_smoke_test.v -run-only 'test_post55_*'
       - name: Stage 1 — normative reference (bounded to Stage 1 tests)
         run: v test ./pastafari/normative_oracle_test.v -run-only 'test_stage01_*'
       - name: Stage 31 — independent 46-drop sauce regression
