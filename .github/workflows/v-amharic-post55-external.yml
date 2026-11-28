@@ -22,6 +22,12 @@ jobs:
           git rev-parse HEAD | tee qa/post55/evidence/head.txt
           node --version | tee qa/post55/evidence/node.txt
           timeout --signal=KILL 120s node qa/post55/phase_oracle.js | tee qa/post55/evidence/phase.log
+      - name: Independent complete numeric-index oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=KILL 120s node qa/post55/date_oracle.js | tee qa/post55/evidence/date-oracle.log
+          grep -Fx 'POST55_DATE_ORACLE_PASS AC1=10/10 FIELDS=50/50' qa/post55/evidence/date-oracle.log
       - name: Install exact V release
         shell: bash
         run: |
