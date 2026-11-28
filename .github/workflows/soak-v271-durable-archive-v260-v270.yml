@@ -1,0 +1,133 @@
+name: Soak v271 durable archive and readiness matrix (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v271-durable-archive-v260-v270.yml
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preserve:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Guard activation and archive scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/qa/issue29-gmp-complete-small-family-v198"
+          test "$(git rev-parse HEAD^)" = "5668a782d127b6d06f73c18033703f279b58b2bc"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test ! -e qa/soak/archive/v260-v270
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/soak-v271-durable-archive-v260-v270.yml' 'qa/soak/v271_readiness_matrix.json' | sort)"
+      - name: Verify and preserve completed run metadata raw logs and artifact bytes
+        run: |
+          set -euo pipefail
+          mkdir -p qa/soak/archive/v260-v270
+          ulimit -v 1048576
+          timeout -k 5s 900s python3 - <<'PY'
+          import hashlib,io,json,os,subprocess,zipfile
+          from pathlib import Path,PurePosixPath
+          root=Path("qa/soak/archive/v260-v270")
+          repo=os.environ["GITHUB_REPOSITORY"]
+          specs=json.loads('''[[260,46151396790,null,"2488a702e16c24c6d3f4334a0a40da3683f67b4f","failure",null,"INVALID_WORKFLOW_NO_JOBS"],[261,46178539657,null,"39ebec4c0bf7161ee15f720b3a2fba2cf3e90ae0","failure",null,"INPUT_PIN_FAILURE"],[262,46179684509,15277335474,"39e836ada84c919d1011d565073a8880a054891e","success","f04bae287516c7120dea68cc6a117d7638fa291c17e0e5cc70b9d1fcfbaddc0b","DIAGNOSTIC_PASS"],[263,46180088191,15277970117,"de1812b7a736cd985c96f55a759d4e8bdbd20c70","failure","c0c532518fe3b335d1b38362c0f22cb1923457d490c572d86cef3403062b0f6c","COMPILE_DEPENDENCY_FAILURE"],[264,46182186239,15278400414,"923ad1c8c6272e48d52d228e5207ad4a300a7428","success","f13c72ed3068a66053541e62b55b07b10690fad293b73ec0a8e926368a9f9082","COMPONENT_PASS"],[265,46183763420,null,"e8723ecb2dc258706ec2b28fea28bbde08eb9007","failure",null,"INVALID_WORKFLOW_NO_JOBS"],[266,46183797885,15278662824,"32cc5f0499a1b0a95fe806d335207034855449fa","success","520ac234484841cade08bb702ee034200ca865cf4af84b60c0492b5d47f8aa0c","PUBLIC_AB_PASS"],[267,46184707615,15279211799,"b17d2557b0b90a04b98a0e1dee9e2ff407a769d4","success","ffda5de994b2d53b2ceb05bbdc127bd16325eb1eab65cf84d22006c13fe78151","FOCUSED_VERSIONED_PASS"],[268,46185515209,15279546814,"c1358499b4fd0e80cfb9e6c050a84aaf2d64e875","success","b89ec435bad271f4354da14347a60758c94964cfd190120fcbae54341042e51c","DIAGNOSTIC_PASS"],[269,46186231173,15278919436,"cc5b1da180ff7763dfa76f6102decba458d49846","success","14db4573b261b72abd483320ae9c407edf0a000cc8f8cff427c2329fab5eb380","PUBLIC_AB_PASS"],[270,46186807024,15279094851,"5668a782d127b6d06f73c18033703f279b58b2bc","success","42692c2221db3b2029771dd2ef0d5785c12f87b145f47bbe0e9b08679ddc3cae","FOCUSED_VERSIONED_PASS"]]''')
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def api(path,headers=None):
+              cmd=["gh","api"]
+              if headers:
+                  for h in headers:cmd.extend(["-H",h])
+              cmd.append(f"repos/{repo}/{path}")
+              return subprocess.check_output(cmd,timeout=45)
+          def inspect(raw,label):
+              assert 0<len(raw)<=25*1024*1024,(label,"zip size",len(raw))
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  files=[f for f in z.infolist() if not f.is_dir()]
+                  assert 1<=len(files)<=5000 and sum(f.file_size for f in files)<=80*1024*1024
+                  names=[f.filename for f in files]
+                  assert len(names)==len(set(names)),(label,"duplicate members")
+                  for n in names:
+                      p=PurePosixPath(n)
+                      assert not p.is_absolute() and ".." not in p.parts and "\\" not in n,(label,n)
+                  assert z.testzip() is None,(label,"CRC")
+                  members={f.filename:{"bytes":f.file_size,"crc32":f"{f.CRC:08x}","sha256":sha(z.read(f))} for f in files}
+                  result_members=[n for n in names if PurePosixPath(n).name=="result.json"]
+                  assert len(result_members)<=1,(label,result_members)
+                  result=None
+                  if result_members:
+                      rb=z.read(result_members[0])
+                      try:
+                          parsed=json.loads(rb)
+                          result={"path":result_members[0],"bytes":len(rb),"sha256":sha(rb),"schema":parsed.get("schema")}
+                      except Exception:
+                          result={"path":result_members[0],"bytes":len(rb),"sha256":sha(rb),"schema":"UNPARSEABLE"}
+                  return members,result
+          records={}
+          for v,run,aid,head,conclusion,digest,disposition in specs:
+              label=f"v{v}"
+              meta=json.loads(api(f"actions/runs/{run}"))
+              assert meta["id"]==run and meta["head_sha"]==head and meta["status"]=="completed" and meta["conclusion"]==conclusion and meta["run_attempt"]==1
+              jobs=json.loads(api(f"actions/runs/{run}/attempts/1/jobs?per_page=100"))
+              assert jobs["total_count"]==len(jobs["jobs"]) and all(j["status"]=="completed" for j in jobs["jobs"])
+              artifacts=json.loads(api(f"actions/runs/{run}/artifacts?per_page=100"))
+              assert artifacts["total_count"]==len(artifacts["artifacts"])==(0 if aid is None else 1)
+              r={"run":run,"head":head,"conclusion":conclusion,"disposition":disposition,"files":{}}
+              def save(name,b):
+                  (root/name).write_bytes(b)
+                  r["files"][name]={"bytes":len(b),"sha256":sha(b)}
+              if aid is not None:
+                  artifact=json.loads(api(f"actions/artifacts/{aid}"))
+                  assert artifact["workflow_run"]["id"]==run and artifact["workflow_run"]["head_sha"]==head
+                  assert artifact["digest"]=="sha256:"+digest and not artifact["expired"]
+                  raw=api(f"actions/artifacts/{aid}/zip")
+                  assert len(raw)==artifact["size_in_bytes"] and sha(raw)==digest
+                  r["artifact_members"],r["result_member"]=inspect(raw,label+" artifact")
+                  save(label+".zip",raw)
+              if jobs["jobs"]:
+                  raw=api(f"actions/runs/{run}/attempts/1/logs")
+                  r["log_members"],_=inspect(raw,label+" logs")
+                  save(label+"-logs.zip",raw)
+              else:
+                  assert disposition=="INVALID_WORKFLOW_NO_JOBS"
+                  r["logs_status"]="NO_JOBS_NO_JOB_LOGS"
+              save(label+"-metadata.json",(json.dumps({"run":meta,"jobs":jobs,"artifacts":artifacts},indent=2,sort_keys=True)+"\n").encode())
+              records[label]=r
+              print("VERIFIED",label,disposition,sorted(r["files"]),flush=True)
+          assert len(records)==11
+          manifest={"schema":"SOAK_V271_DURABLE_ARCHIVE/1","records":records,"artifact_count":sum(v[2] is not None for v in specs),"failed_attempts":[v[0] for v in specs if v[4]=="failure"],"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          (root/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n")
+          PY
+      - name: Commit only verified archive payload and re-read bytes
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- qa/soak/archive/v260-v270/
+          python3 - <<'PY'
+          import json,subprocess
+          p="qa/soak/archive/v260-v270/"
+          m=json.load(open(p+"manifest.json"))
+          expected={p+"manifest.json"}|{p+n for r in m["records"].values() for n in r["files"]}
+          assert set(subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines())==expected
+          PY
+          git commit -m "qa(soak): preserve v260-v270 raw evidence and failed attempts"
+          timeout -k 5s 120s git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          p="qa/soak/archive/v260-v270/"
+          m=json.loads(subprocess.check_output(["git","show","HEAD:"+p+"manifest.json"]))
+          for r in m["records"].values():
+              for n,d in r["files"].items():
+                  b=subprocess.check_output(["git","show","HEAD:"+p+n])
+                  assert len(b)==d["bytes"] and hashlib.sha256(b).hexdigest()==d["sha256"]
+          print("DURABLE_ARCHIVE_PASS",len(m["records"]),m["artifact_count"],m["failed_attempts"])
+          PY
+          echo "ARCHIVE_COMMIT=$(git rev-parse HEAD)"

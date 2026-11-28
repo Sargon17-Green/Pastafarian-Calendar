@@ -1,0 +1,117 @@
+{
+  "schema": "SOAK_V271_READINESS_MATRIX/1",
+  "as_of": "2026-11-28",
+  "contract": {
+    "issue": 27,
+    "incident": 29,
+    "requirements": "2026-11-14 master + 2026-11-27 R27-A..E",
+    "target_years": 10000,
+    "self_date_cases": 10365
+  },
+  "current_candidate": {
+    "commit": "c88996ade3587634818eae2c5722819bdeaf2670",
+    "tree": "96ec9bf895d5b934999fc851e40cf08fa6db45fa",
+    "blob": "5b90723f255c2261962d659305b6898ddd4efa70",
+    "sha256": "75c5c1e87be54bf2645aad57c1fb4a1a2cc87ebd073ab4e8bd118ad725e241dd",
+    "run": 46186807024,
+    "scope": "focused regression, not admitted"
+  },
+  "gates": [
+    {
+      "id": "INCIDENT",
+      "state": "FOCUSED_DISPOSITION_PRESENT_HOLD_ACTIVE",
+      "evidence": [
+        "429a073bc4a38140c8b9f4495bae1abb1d3bb479:qa/issue29/v206_disposition.json"
+      ],
+      "remaining": "Reconcile corrected Ada source lock, independent fresh comparison vs projected evidence; formal disposition/hold review before broad dispatch."
+    },
+    {
+      "id": "INVENTORY_LINEAGE",
+      "state": "PARTIAL",
+      "evidence": [
+        "v131 91 records/70 repo-branch pairs",
+        "v224 22/91 partial component index"
+      ],
+      "remaining": "Integrate already-reviewed v227/v228, complete dependency closure and independence map; distinguish all records from admitted engines."
+    },
+    {
+      "id": "SCOPE",
+      "state": "OUTSTANDING",
+      "first_year": null,
+      "last_year": null,
+      "calculation_day_policy": null,
+      "remaining": "Owner decision on exact 10,000-year range and calculation-day policy; no guessed values."
+    },
+    {
+      "id": "CANONICAL_AUTHORITY",
+      "state": "NOT_FULLY_VERIFIED",
+      "remaining": "Pin normative Hebrew specification and each language catalog, day axis, index conventions."
+    },
+    {
+      "id": "SOURCE_BUILD_TRANSPORT",
+      "state": "PARTIAL",
+      "evidence": [
+        "v206 Ada focused",
+        "v270 Celeritas candidate",
+        "v018 raw linkage"
+      ],
+      "remaining": "Exact source/toolchain/build/binary/transport lock and independent output mapping for proposed pilot pair; full roster later."
+    },
+    {
+      "id": "BOUNDARIES",
+      "state": "NOT_FULLY_VERIFIED",
+      "remaining": "Independent B(c,Y) evidence for pilot, then selected interval; no projection credit."
+    },
+    {
+      "id": "WINDOWS_SCHEDULER",
+      "state": "PARTIAL_SYNTHETIC_AND_PREFLIGHT",
+      "evidence": [
+        "issue27 comment 6883598363",
+        "issue27 comment 6883949928",
+        "issue27 comment 6884743714"
+      ],
+      "remaining": "Reverify real source-pinned two-lane admission, memory/disk/progress and crash-safe native process operation."
+    },
+    {
+      "id": "COMPARATOR",
+      "state": "PARTIAL",
+      "evidence": [
+        "v018 raw linkage",
+        "synthetic crash-recovery checks"
+      ],
+      "remaining": "Actual native complete-year stream, invalid/partial and first-difference freeze with real adapters."
+    },
+    {
+      "id": "PILOT",
+      "state": "NOT_RUN",
+      "remaining": "After bounded pilot prerequisites and incident authorization, two original F engines, one fixed-c year; no broad dispatch."
+    },
+    {
+      "id": "SELF_DATE",
+      "state": "PARTIAL",
+      "evidence": [
+        "V5 ledger 404 PASS, 2 timeout/error among 406",
+        "v245 focused JS/C++"
+      ],
+      "remaining": "Immutable 10365 manifest, original native remaining cases and eligible engines; no retroactive credit."
+    },
+    {
+      "id": "ARCHIVE",
+      "state": "PARTIAL",
+      "evidence": [
+        "v259 archived v227-v258; v271 acquisition requested"
+      ],
+      "remaining": "Verify v260-v270 archive commit and prior durable receipts; preserve raw output."
+    }
+  ],
+  "next_actions": [
+    "Freeze further performance-only experiments unless actual pilot resource constraint requires them.",
+    "Verify v271 archive completion and commit bytes.",
+    "Build a two-engine pilot admission dossier from exact source and historical transport/boundary evidence; select only provisionally, do not dispatch.",
+    "Resolve user-owned range and c policy before broad plan; avoid inventing missing values."
+  ],
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "admitted_engines": 0,
+  "whole_year_credit": 0,
+  "independent_new_pairs": 0
+}
