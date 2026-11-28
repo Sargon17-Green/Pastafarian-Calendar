@@ -1,0 +1,66 @@
+name: Soak v290 Windows detached annual fixture chain (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v290-windows-chain-integration.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact parent and Windows fixture chain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne 'ffed140562f30e7c215a864a61be15ff552e6569') { throw 'wrong parent' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator' }
+          if ((git -C py-original rev-parse HEAD) -ne '0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4') { throw 'wrong Python' }
+          if ((git -C kt-original rev-parse HEAD) -ne '0c703446d8a3b7435698bd16402ac5fa30e461c9') { throw 'wrong Kotlin' }
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('qa/soak/pilot_v290/test_windows_chain.py','.github/workflows/soak-v290-windows-chain-integration.yml') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong activation paths' }
+          $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v277;$PWD/qa/soak/pilot_v278;$PWD/qa/soak/pilot_v282;$PWD/qa/soak/pilot_v283;$PWD/qa/soak/pilot_v284;$PWD/qa/soak/pilot_v285;$PWD/qa/soak/pilot_v289"
+          $env:V278_ARCHIVE = "$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          $env:V278_PYROOT = "$PWD/original-sources"
+          $env:V278_KTROOT = "$PWD/kt-original"
+          $env:V278_ADAPTER = "$PWD/coordinator/soak/runner/pilot_python_transport_v017.py"
+          $env:V278_JAR = "$PWD/original.jar"
+          New-Item -ItemType Directory -Path "$env:V278_PYROOT/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests" -Force | Out-Null
+          Copy-Item py-original/tests/normative_reference.py "$env:V278_PYROOT/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/"
+          python -B -c "import os; from pathlib import Path; from evidence_gate import load_archive; _,_,old=load_archive(os.environ['V278_ARCHIVE']); Path(os.environ['V278_JAR']).write_bytes(old['original-kotlin-v053.jar'])"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          python -B qa/soak/pilot_v290/test_windows_chain.py evidence 2>&1 | Tee-Object -FilePath evidence/tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v290-windows-chain-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
