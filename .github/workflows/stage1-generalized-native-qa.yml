@@ -8,6 +8,7 @@ on:
       - 'scripts/stage1_multivector_full_oracle.js'
       - 'scripts/verify_stage1_multivector_join.js'
       - 'scripts/prepare_general_lex_ranks.js'
+      - 'scripts/bind_native_general_geometry.js'
       - 'scripts/verify_general_rank_host.js'
       - 'scripts/verify_general_rank_native.py'
       - 'scripts/verify_general_h_roots.py'
@@ -63,7 +64,8 @@ jobs:
           check_blob 89b59176033b8b9808f6a5f7d8cc4bbe998fdd1d tests/pcal_stage1_oracle_pkg.sv
           check_blob 9befa35ae6b4c02ff371083057159eb138533746 tests/tb_weave_general_rank.sv
           check_blob c30f08a08dc5ceb680bcac2d64d31cf82b8753ce tests/tb_native_general_year.sv
-          check_blob e1dcc8c8059b5a7eb1a8d7c8c6ed05918c9c5bc6 tests/tb_native_general_geometry.sv
+          check_blob adb0cfb9e997c2f12b1ce1bcfc0d54352b89aafb tests/tb_native_general_geometry.sv
+          check_blob 0f3ade629be92b0f18dd88793fdbd2cfcb68940c scripts/bind_native_general_geometry.js
           check_blob dea946e1f1e1bca0ffde60acf6f042f88750368b tests/tb_weave_native_general_h.sv
           check_blob 265c61c933bdefe47da93150be00b4271e8fc97e tests/tb_weave_native_general_lex.sv
           mkdir -p build/generalized-native-qa
@@ -131,6 +133,16 @@ jobs:
             | tee build/generalized-native-qa/rank-fixtures.log
           python3 scripts/verify_general_h_lex_chain.py --self-test \
             | tee build/generalized-native-qa/chain-self-test.log
+      - name: Bind actual Native geometry to pinned host fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          timeout -k 5s 30s node --max-old-space-size=128 scripts/bind_native_general_geometry.js \
+            "$out/geometry-runtime.log" "$out/rank-fixtures" "$out/native-geometry" \
+            | tee "$out/native-geometry-chain.log"
+          test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_INPUT ' "$out/native-geometry-chain.log")" -eq 5
+          test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_PASS cases=5 days=20763 FOUNDATION_SKIPPED$' "$out/native-geometry-chain.log")" -eq 1
       - name: Native generalized Sauce and rank SHA gate (five non-Foundation cases)
         shell: bash
         run: |
@@ -155,7 +167,9 @@ jobs:
           for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
             cmp "$src/$case_name.rank" "$native/$case_name/native.rank"
             test "$(wc -c < "$native/$case_name/native.rank")" -eq 4096
-            cp "$src/$case_name.geometry" "$src/$case_name.expected" "$linked/"
+            cmp "$src/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cp "$out/native-geometry/$case_name.geometry" "$src/$case_name.expected" "$linked/"
+            cmp "$out/native-geometry/$case_name.geometry" "$linked/$case_name.geometry"
             cp "$native/$case_name/native.rank" "$linked/$case_name.rank"
             cmp "$native/$case_name/native.rank" "$linked/$case_name.rank"
             printf 'NATIVE_RANK_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.rank" | cut -d' ' -f1)"

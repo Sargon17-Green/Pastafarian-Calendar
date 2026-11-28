@@ -414,11 +414,16 @@ module tb_native_general_geometry;
         end
     endtask
     task automatic verify_geometry(input integer cc,tt,ey,eo,ec,en,ed,em);
+        integer ii;
         begin
             verify_case(cc,tt,ey,eo,ec);
             select_geometry(cc,tt,geo_op,geo_cl);
             if(cut_name!==en || cut_day!==ed || month_count!==em)
                 $fatal(1,"GEO_HEADER_MISMATCH c=%0d t=%0d",cc,tt);
+            // QA evidence: actual computed lengths, not expected literals.
+            $write("NATIVE_GEOMETRY_LENGTHS %0d %0d %0d %0d %0d",cc,tt,geo_op,geo_cl,month_count);
+            for(ii=0;ii<month_count;ii=ii+1) $write(" %0d",lengths[ii]);
+            $write("\n");
         end
     endtask
 
