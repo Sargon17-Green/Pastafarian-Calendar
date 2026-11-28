@@ -46,8 +46,8 @@ void main() {
   final gates = <BigInt>[reference.NormativeReference.foundationDay];
   final minLength = BigInt.from(252);
   final maxLength = BigInt.from(5778);
-  require(c > gates.first + maxLength * BigInt.from(2),
-      'positive prefix domain');
+  require(
+      c > gates.first + maxLength * BigInt.from(2), 'positive prefix domain');
   // Start at ordinal zero; never seed from a production gate or selector.
   // The first gate strictly beyond c+5778 is a sufficient right sentinel.
   while (gates.last <= c + maxLength) {
@@ -73,8 +73,8 @@ void main() {
     }
   }
   candidates.sort((a, b) {
-    final order = (gates[a.$2] - gates[a.$1])
-        .compareTo(gates[b.$2] - gates[b.$1]);
+    final order =
+        (gates[a.$2] - gates[a.$1]).compareTo(gates[b.$2] - gates[b.$1]);
     return order == 0 ? a.$1.compareTo(b.$1) : order;
   });
   require(candidates.isNotEmpty, 'nonempty anchor family');
