@@ -1,0 +1,72 @@
+name: Logo Stage2 real sauce supplied-boundary QA
+on:
+  push:
+    branches: ['qa/logo-ido-stage2-real-sauce-20261129']
+permissions:
+  contents: read
+jobs:
+  upstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exact parent and source lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-real-sauce-20261129
+          test "$(git rev-parse HEAD^)" = 7644805b443f27a009e1d501b727e9e23afb6b2b
+          test "$(git diff --name-status HEAD^ HEAD | LC_ALL=C sort)" = "$(printf 'A\t%s\n' .github/workflows/logo-stage02-real-sauce-qa.yml QA_STAGE2_REAL_SAUCE_CONTRACT_20261129.md qa/logo_real_sauce_candidate.logo qa/logo_real_sauce_driver.logo | LC_ALL=C sort)"
+          mkdir -p "$RUNNER_TEMP/up"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/up/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/up/source-blobs.txt"
+          cp qa/logo_real_sauce_driver.logo "$RUNNER_TEMP/up/driver.logo"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native real sauce integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/up/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" "$RUNNER_TEMP/up/driver.logo" > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/up/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'UP_NATIVE_CHECKS 19' "$log"
+          grep -Fxq 'UP_NATIVE_PASIS' "$log"
+          if grep -Ei 'UP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/up"; then
+            cd "$RUNNER_TEMP/up"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-sauce-upstream-evidence
+          path: ${{ runner.temp }}/up/
+          if-no-files-found: error
+          retention-days: 30

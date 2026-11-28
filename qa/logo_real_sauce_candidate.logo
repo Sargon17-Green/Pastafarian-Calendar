@@ -1,0 +1,56 @@
+; Izolita QA: reala sauce de kruda dato e liverita yaro-limiti.
+; No gate/year search, no production promotion.
+to qa.up.sauce :calc :firstDay
+  localmake "ctx monster.stage02.workcounts :calc :firstDay
+  if not (equalp (monster.context.get :ctx "status) "INTERMEDIATE_COUNTS_ONLY) [output []]
+  make "ctx monster.stage02.stones :ctx
+  make "ctx monster.stage02.hidden :ctx
+  make "ctx monster.stage02.visible.prefix :ctx
+  make "ctx monster.stage02.visible.ten :ctx
+  make "ctx monster.stage02.visible.fifteen :ctx
+  make "ctx monster.stage02.visible.twenty :ctx
+  make "ctx monster.stage02.visible.twentyfive :ctx
+  make "ctx monster.stage02.visible.thirty :ctx
+  make "ctx monster.stage02.visible.thirtyfive :ctx
+  make "ctx monster.stage02.visible.forty :ctx
+  make "ctx monster.stage02.visible.fortyfive :ctx
+  make "ctx monster.stage02.visible.fortysix :ctx
+  output monster.stage02.sauce :ctx
+end
+
+to qa.up.span :opening :closing
+  if not (monster.stage02.bi.canonical :opening) [output []]
+  if not (monster.stage02.bi.canonical :closing) [output []]
+  localmake "span bi.sub :closing :opening
+  if bi.lt :span (bi.small 6) [output []]
+  if bi.gt :span (bi.small 137) [output []]
+  output bi.to.small :span
+end
+
+to qa.up.from.sauce :ctx :opening :closing :exact
+  localmake "G qa.up.span :opening :closing
+  if emptyp :G [output []]
+  localmake "required qa.ai.required :exact :opening :closing
+  if emptyp :required [output []]
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "maximum :G
+  if :maximum > 17 [make "maximum 17]
+  localmake "stream monster.stage02.ask :ctx 2 20
+  localmake "rank monster.stage02.choose.short :stream (bi.small (:maximum - 5))
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  localmake "K ((bi.to.small :rank) + 5)
+  localmake "partition qa.ai.report :ctx :G :K :required
+  if emptyp :partition [output []]
+  output (list :K :required :partition)
+end
+
+to qa.up.report :calc :openDay :opening :closing :exact
+  if not (monster.stage02.bi.canonical :calc) [output []]
+  if not (monster.stage02.bi.canonical :openDay) [output []]
+  if emptyp (qa.up.span :opening :closing) [output []]
+  if emptyp (qa.ai.required :exact :opening :closing) [output []]
+  localmake "ctx qa.up.sauce :calc (bi.add :openDay (bi.small 1))
+  localmake "answer qa.up.from.sauce :ctx :opening :closing :exact
+  if emptyp :answer [output []]
+  output (list :ctx :answer)
+end

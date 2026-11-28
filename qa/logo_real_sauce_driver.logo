@@ -1,0 +1,83 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+make "UP.N 0
+make "UP.FAIL "false
+
+to up.require :ok :tag
+  make "UP.N (:UP.N + 1)
+  if not :ok [
+    make "UP.FAIL "true
+    print sentence [UP_FAIL] :tag
+  ]
+end
+
+; Independent frozen normative algorithm, no candidate values in expected result.
+to up.expected :s :G :K :required
+  nr.cp.reset
+  localmake "N nr.cp.count :G :K 0 "false :required
+  localmake "stream nr.ask :s 2 21
+  localmake "rank nr.choose.rank :stream :N
+  localmake "parts nr.cp.unrank :G :K :required :rank
+  output (list :K :required (list :N :stream :rank :parts))
+end
+
+to up.run
+  localmake "calc nr.foundation
+  localmake "openDay nr.foundation
+  localmake "firstDay bi.add :openDay (bi.small 1)
+  localmake "opening bi.zero
+  localmake "closing bi.small 8
+  print [UP_STEP REAL_PRODUCTION_SAUCE]
+  localmake "actual qa.up.report :calc :openDay :opening :closing :opening
+  if emptyp :actual [print [UP_FAIL EMPTY_REPORT] stop]
+  localmake "ctx first :actual
+  print [UP_STEP INDEPENDENT_NORMATIVE_SAUCE]
+  localmake "s nr.sauce :calc :firstDay
+  repeat 6 [
+    up.require (equalp (item repcount (monster.context.get :ctx "sauceBowls)) (item repcount (nr.sauce.bowls :s))) (list "bowl repcount)
+  ]
+  up.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :s)) "latch
+  up.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) "status
+  up.require (equalp (monster.context.get :ctx "calculationDay) :calc) "calc
+  up.require (equalp (monster.context.get :ctx "targetDay) :firstDay) "firstday
+  localmake "stream nr.ask :s 2 20
+  up.require (equalp (monster.stage02.ask :ctx 2 20) :stream) "ask20
+  localmake "K ((bi.to.small (nr.choose.rank :stream (bi.small 3))) + 5)
+  up.require ((first (last :actual)) = :K) "K
+  print [UP_STEP PARTITIONS]
+  up.require (equalp (last :actual) (up.expected :s 8 :K -1)) "anchor
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing "NONE) (up.expected :s 8 :K -1)) "none
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing (bi.small 1)) (up.expected :s 8 :K 1)) "interior1
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing (bi.small 7)) (up.expected :s 8 :K 7)) "interior7
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing :closing) (up.expected :s 8 :K -1)) "closing
+  up.require (emptyp (qa.up.from.sauce :ctx :opening :closing "bad)) "bad_exact
+  up.require (emptyp (qa.up.from.sauce :ctx :closing :opening :opening)) "reversed
+  if :UP.FAIL [print [UP_FAIL CHECKS] stop]
+  if :UP.N <> 19 [print [UP_FAIL COUNT] stop]
+  print sentence [UP_NATIVE_CHECKS] :UP.N
+  print [UP_NATIVE_PASIS]
+end
+up.run
