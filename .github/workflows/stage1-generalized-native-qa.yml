@@ -145,6 +145,39 @@ jobs:
             | tee "$out/native-geometry-chain.log"
           test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_INPUT ' "$out/native-geometry-chain.log")" -eq 5
           test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_PASS cases=5 days=20763 FOUNDATION_SKIPPED$' "$out/native-geometry-chain.log")" -eq 1
+      - name: Native generalized H roots, small and maximum geometries
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v -o build/generalized-native-qa/general-h-roots.resources \
+            timeout 3600s python3 scripts/verify_general_h_roots.py --native \
+            build/generalized-native-qa/general-h-roots \
+            2>&1 | tee build/generalized-native-qa/general-h-roots.log
+          grep -Fq 'NATIVE_GENERAL_H_ROOTS_PASS cases=11 negatives=5' \
+            build/generalized-native-qa/general-h-roots.log
+      - name: Bind rank and lexical root inputs to verified Native H roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          src="$out/rank-fixtures"
+          native="$out/general-h-roots"
+          linked="$out/native-root-fixtures"
+          mkdir "$linked"
+          cp "$src/manifest.json" "$linked/manifest.json"
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            cmp "$src/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cmp "$native/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cmp "$src/$case_name.expected" "$native/$case_name.actual"
+            test "$(wc -c < "$native/$case_name.actual")" -eq 4096
+            cp "$out/native-geometry/$case_name.geometry" "$src/$case_name.rank" "$linked/"
+            cp "$native/$case_name.actual" "$linked/$case_name.expected"
+            cmp "$native/$case_name.actual" "$linked/$case_name.expected"
+            printf 'NATIVE_ROOT_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.expected" | cut -d' ' -f1)"
+          done | tee "$out/native-root-chain-input.log"
+          test "$(grep -c '^NATIVE_ROOT_CHAIN_INPUT ' "$out/native-root-chain-input.log")" -eq 5
       - name: Native generalized Sauce and rank SHA gate (five non-Foundation cases)
         shell: bash
         run: |
@@ -152,7 +185,7 @@ jobs:
           ulimit -S -v 3145728
           ulimit -H -v 3145728
           timeout 900s python3 scripts/verify_general_rank_native.py \
-            build/generalized-native-qa/rank-fixtures build/generalized-native-qa/native-rank \
+            build/generalized-native-qa/native-root-fixtures build/generalized-native-qa/native-rank \
             | tee build/generalized-native-qa/native-rank.log
           grep -Fq 'NATIVE_GENERAL_RANK_PASS cases=5 days=20763 FOUNDATION_SKIPPED' \
             build/generalized-native-qa/native-rank.log
@@ -161,7 +194,7 @@ jobs:
         run: |
           set -euo pipefail
           out=build/generalized-native-qa
-          src="$out/rank-fixtures"
+          src="$out/native-root-fixtures"
           native="$out/native-rank"
           linked="$out/native-rank-fixtures"
           mkdir "$linked"
@@ -177,18 +210,6 @@ jobs:
             printf 'NATIVE_RANK_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.rank" | cut -d' ' -f1)"
           done | tee "$out/native-rank-chain-input.log"
           test "$(grep -c '^NATIVE_RANK_CHAIN_INPUT ' "$out/native-rank-chain-input.log")" -eq 5
-      - name: Native generalized H roots, small and maximum geometries
-        shell: bash
-        run: |
-          set -euo pipefail
-          ulimit -S -v 3145728
-          ulimit -H -v 3145728
-          /usr/bin/time -v -o build/generalized-native-qa/general-h-roots.resources \
-            timeout 3600s python3 scripts/verify_general_h_roots.py --native \
-            build/generalized-native-qa/general-h-roots \
-            2>&1 | tee build/generalized-native-qa/general-h-roots.log
-          grep -Fq 'NATIVE_GENERAL_H_ROOTS_PASS cases=11 negatives=5' \
-            build/generalized-native-qa/general-h-roots.log
       - name: Native H-table plus full lexical word chain (five non-Foundation cases)
         shell: bash
         run: |
