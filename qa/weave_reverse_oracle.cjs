@@ -118,7 +118,9 @@ if(require.main===module){
       const fs=require("node:fs"),path=process.argv[2];
       if(fs.statSync(path).size>1000000)throw Error("input too large");
       const input=JSON.parse(fs.readFileSync(path,"utf8"));
-      const o=reverseOracle(input.lengths);
+      const budget=input.maxCells===undefined?50000000:input.maxCells;
+      if(!Number.isInteger(budget)||budget<1||budget>50000000)throw Error("invalid cell budget");
+      const o=reverseOracle(input.lengths,1000000,budget);
       const out={count:o.total.toString()};
       if(input.rank!==undefined){
         if(typeof input.rank!=="string"||!/^[0-9]+$/.test(input.rank))throw Error("rank must be decimal string");

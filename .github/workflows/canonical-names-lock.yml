@@ -1805,3 +1805,46 @@ jobs:
           name: dart-hebrew-weave-interior
           path: out/weave-interior/
           if-no-files-found: error
+
+  dart-hebrew-weave-canonical-differential:
+    if: github.ref == 'refs/heads/Dart+עברית' && contains(github.event.head_commit.message, '[dart-weave-canonical]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: dart pub get
+      - name: Independent canonical count rank and exact word
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=out/weave-canonical
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          dart --version 2>&1 | tee "$out/sdk.txt"
+          node --version | tee "$out/node.txt"
+          file=bin/production_weave_canonical_tests.dart
+          if ! dart format --output=none --set-exit-if-changed "$file"; then
+            dart format "$file"
+            cp "$file" "$out/formatted-source.dart"
+            echo "DART_CAPTURE_BEGIN:$file"
+            base64 -w0 "$file"
+            printf '\n'
+            echo "DART_CAPTURE_END:$file"
+            exit 1
+          fi
+          dart analyze 2>&1 | tee "$out/analyze.log"
+          timeout --kill-after=5s 1000s dart run "$file" "$out" 2>&1 | tee "$out/results.log"
+          grep -q '^CANONICAL_WEAVE_DIFFERENTIAL_PASS checks=' "$out/results.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dart-hebrew-weave-canonical-differential
+          path: out/weave-canonical/
+          if-no-files-found: error
