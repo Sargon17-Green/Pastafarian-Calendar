@@ -62,7 +62,12 @@ TRACE_PATCHES = ((PATCH_LINE, PATCH_BEFORE, PATCH_AFTER), (237, LINE237_ANCHOR, 
 
 
 
-SAUCE_TRACE_HEADER = f"APL_GERMAN_SAUCE_TRACE_V1|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY|FUNCTION=Sauce|"
+SAUCE_TRACE_HEADER = f"APL_GERMAN_SAUCE_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+POSTSTIR_ALIAS|FUNCTION=Sauce|"
+SAUCE_TRACE_SUBSTITUTION = (
+    "  final←PostStir12 after",
+    "  final←QAS01PostStir12Main after",
+    "TRANSIENT_QA_ALIAS_ONLY",
+)
 SAUCE_TRACE_STEPS = (
     ("  counts←c WorkCounts t", "S001S", "S001E"),
     ("  hidden←BuildHidden counts", "S002S", "S002E"),
@@ -78,6 +83,47 @@ SAUCE_TRACE_TOKENS = tuple(
     token for _, start, end in SAUCE_TRACE_STEPS for token in (start, end)
 )
 
+POSTSTIR_TRACE_HEADER = f"APL_GERMAN_POSTSTIR_TRACE_V1|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY|FUNCTION=PostStir12|"
+POSTSTIR_TRACE_HELPER = [
+    "QAS01PT token;unused",
+    "  unused←token ⎕NAPPEND QAS01PostStirTie",
+]
+POSTSTIR_OUTER_STEPS = (
+    ("      old←bowls", "P001S", "P001E"),
+    ("      saved←PostStirSavedSum (⊂old) stir", "P002S", "P002E"),
+    ("      rank←1+(720 RegularMod (saved-1))", "P003S", "P003E"),
+    ("      order←PermutationUnrank1 rank", "P004S", "P004E"),
+    ("      nextBowls←6⍴0x", "P005S", "P005E"),
+)
+POSTSTIR_INNER_STEPS = (
+    ("          id←order[position]", "P007S", "P007E"),
+    ("          prev←order[6 Wrap1 (position-1)]", "P008S", "P008E"),
+    ("          next←order[6 Wrap1 (position+1)]", "P009S", "P009E"),
+    ("          s←old[id]+(3×old[prev])+(5×old[next])+saved+stir+(position×position)", "P010S", "P010E"),
+    ("          nextBowls[id]←Save ((s×s)+(7×old[prev]×old[next]))", "P011S", "P011E"),
+)
+POSTSTIR_TRACE_STEPS = POSTSTIR_OUTER_STEPS + POSTSTIR_INNER_STEPS + (
+    ("      bowls←nextBowls", "P012S", "P012E"),
+    ("  z←bowls", "P013S", "P013E"),
+)
+
+
+def _poststir_trace_tokens() -> tuple[str, ...]:
+    tokens = ["P000S"]
+    for _ in range(12):
+        for _, start, end in POSTSTIR_OUTER_STEPS:
+            tokens.extend((start, end))
+        tokens.append("P006S")
+        for _ in range(6):
+            for _, start, end in POSTSTIR_INNER_STEPS:
+                tokens.extend((start, end))
+        tokens.extend(("P006E", "P012S", "P012E"))
+    tokens.extend(("P000E", "P013S", "P013E"))
+    return tuple(tokens)
+
+
+POSTSTIR_TRACE_TOKENS = _poststir_trace_tokens()
+
 
 def build_sauce_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     if (block["name"], block["path"]) != ("Sauce", "src/normative_oracle.apl"):
@@ -89,14 +135,77 @@ def build_sauce_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     traced = [original[0].replace(" Sauce ", " QAS01SauceMain ", 1)]
     tokens = []
     for line, start, end in SAUCE_TRACE_STEPS:
-        traced.extend((f"  QAS01T '{start}'", line, f"  QAS01T '{end}'"))
+        rendered = SAUCE_TRACE_SUBSTITUTION[1] if line == SAUCE_TRACE_SUBSTITUTION[0] else line
+        traced.extend((f"  QAS01T '{start}'", rendered, f"  QAS01T '{end}'"))
         tokens.extend((start, end))
     restored = [
         traced[0].replace(" QAS01SauceMain ", " Sauce ", 1)
     ] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+    restored = [
+        SAUCE_TRACE_SUBSTITUTION[0] if line == SAUCE_TRACE_SUBSTITUTION[1] else line
+        for line in restored
+    ]
     if restored != original or tokens != list(SAUCE_TRACE_TOKENS):
         raise ValueError("SAUCE_TRACE_REVERSE_DIFF_FAILED")
     return traced, tokens
+
+
+def build_poststir_trace_definition(block: dict) -> tuple[list[str], list[str]]:
+    if (block["name"], block["path"]) != ("PostStir12", "src/normative_oracle.apl"):
+        raise ValueError("POSTSTIR_TRACE_SOURCE_ANCHOR_MISMATCH")
+    original = fx_definition_lines(block)
+    expected_header = "z←PostStir12 bowls;stir;old;saved;rank;order;nextBowls;position;id;prev;next;s"
+    expected_body = [
+        "  :For stir :In ⍳12",
+        "      old←bowls",
+        "      saved←PostStirSavedSum (⊂old) stir",
+        "      rank←1+(720 RegularMod (saved-1))",
+        "      order←PermutationUnrank1 rank",
+        "      nextBowls←6⍴0x",
+        "      :For position :In ⍳6",
+        "          id←order[position]",
+        "          prev←order[6 Wrap1 (position-1)]",
+        "          next←order[6 Wrap1 (position+1)]",
+        "          s←old[id]+(3×old[prev])+(5×old[next])+saved+stir+(position×position)",
+        "          nextBowls[id]←Save ((s×s)+(7×old[prev]×old[next]))",
+        "      :EndFor",
+        "      bowls←nextBowls",
+        "  :EndFor",
+        "  z←bowls",
+    ]
+    if original != [expected_header] + expected_body:
+        raise ValueError("POSTSTIR_TRACE_SOURCE_ANCHOR_MISMATCH")
+    traced = [original[0].replace("PostStir12", "QAS01PostStir12Main", 1)]
+    inner_end_seen = False
+    outer_end_seen = False
+    for line in original[1:]:
+        if line == "  :For stir :In ⍳12":
+            traced.extend(("  QAS01PT 'P000S'", line))
+        elif line == "      :For position :In ⍳6":
+            traced.extend(("      QAS01PT 'P006S'", line))
+        elif line == "      :EndFor" and not inner_end_seen:
+            traced.extend((line, "      QAS01PT 'P006E'"))
+            inner_end_seen = True
+        elif line == "  :EndFor" and not outer_end_seen:
+            traced.extend((line, "  QAS01PT 'P000E'"))
+            outer_end_seen = True
+        else:
+            step = next((item for item in POSTSTIR_OUTER_STEPS + POSTSTIR_INNER_STEPS
+                         if item[0] == line), None)
+            if step is None and line == "      bowls←nextBowls":
+                step = (line, "P012S", "P012E")
+            if step is None and line == "  z←bowls":
+                step = (line, "P013S", "P013E")
+            if step is None:
+                traced.append(line)
+            else:
+                indent = line[:len(line) - len(line.lstrip())]
+                traced.extend((f"{indent}QAS01PT '{step[1]}'", line, f"{indent}QAS01PT '{step[2]}'"))
+    restored = [traced[0].replace("QAS01PostStir12Main", "PostStir12", 1)]
+    restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '")]
+    if restored != original or not inner_end_seen or not outer_end_seen:
+        raise ValueError("POSTSTIR_TRACE_REVERSE_DIFF_FAILED")
+    return traced, list(POSTSTIR_TRACE_TOKENS)
 
 
 def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
@@ -217,7 +326,11 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                                 "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload",
                                 "sauce_trace", "sauce_trace_ec", "sauce_trace_et", "sauce_trace_payload",
                                 "sauce_trace_def_count", "sauce_trace_compile_ec", "sauce_trace_compile_et",
-                                "sauce_trace_compile_payload", "sauce_trace_main_fx") }
+                                "sauce_trace_compile_payload", "sauce_trace_main_fx",
+                                "poststir_trace", "poststir_trace_helper_fx", "poststir_trace_helper_compile_ec",
+                                "poststir_trace_helper_compile_et", "poststir_trace_helper_compile_payload",
+                                "poststir_trace_main_fx", "poststir_trace_def_count", "poststir_trace_compile_ec",
+                                "poststir_trace_compile_et", "poststir_trace_compile_payload") }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -240,6 +353,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     # Its initializers run again; it can never serve as acceptance evidence.
     traced, trace_tokens = build_trace_definition(next(b for b in blocks if b["name"] == "RunStage01Tests"))
     sauce_traced, sauce_tokens = build_sauce_trace_definition(next(b for b in blocks if b["name"] == "Sauce"))
+    poststir_traced, poststir_tokens = build_poststir_trace_definition(next(b for b in blocks if b["name"] == "PostStir12"))
     # Assemble the exact nested vector in bounded fragments. Compile with a
     # short expression and capture compiler EC separately from invocation EC.
     trace_parts = []
@@ -257,6 +371,12 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "  QAS01SauceDef←⍬",
         "  QAS01SauceCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
         "  QAS01SauceDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
+        "  QAS01PostStirHelperName←''",
+        "  QAS01PostStirHelperDef←⍬",
+        "  QAS01PostStirHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
+        "  QAS01PostStirName←''",
+        "  QAS01PostStirDef←⍬",
+        "  QAS01PostStirCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
@@ -266,10 +386,20 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "      :If 0=⊃QAS01DiagEC[1]",
         f"          QAS01TraceTie←(⎕UCS {_codes(suite_paths['sauce_trace'])}) ⎕NCREATE 0",
         f"          QAS01T ⎕UCS {_codes(SAUCE_TRACE_HEADER)}",
-        "          QAS01SauceDef←" + nested_fx_expression(sauce_traced),
-        "          QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
-        "          :If 'QAS01SauceMain'≡QAS01SauceName",
-        "              QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        f"          QAS01PostStirTie←(⎕UCS {_codes(suite_paths['poststir_trace'])}) ⎕NCREATE 0",
+        "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
+        "          QAS01PostStirHelperCompileEC←⎕EC 'QAS01PostStirHelperName←⎕FX QAS01PostStirHelperDef'",
+        "          :If 'QAS01PT'≡QAS01PostStirHelperName",
+        f"              QAS01PT ⎕UCS {_codes(POSTSTIR_TRACE_HEADER)}",
+        "              QAS01PostStirDef←" + nested_fx_expression(poststir_traced),
+        "              QAS01PostStirCompileEC←⎕EC 'QAS01PostStirName←⎕FX QAS01PostStirDef'",
+        "              :If 'QAS01PostStir12Main'≡QAS01PostStirName",
+        "                  QAS01SauceDef←" + nested_fx_expression(sauce_traced),
+        "                  QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
+        "                  :If 'QAS01SauceMain'≡QAS01SauceName",
+        "                      QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        "                  :EndIf",
+        "              :EndIf",
         "          :EndIf",
         "      :EndIf",
         "  :EndIf",
@@ -297,6 +427,15 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SauceDiagEC[1]", suite_paths["sauce_trace_ec"]),
         write_expr("⊃QAS01SauceDiagEC[2]", suite_paths["sauce_trace_et"]),
         write_expr("⊃QAS01SauceDiagEC[3]", suite_paths["sauce_trace_payload"]),
+        write_expr("QAS01PostStirHelperName", suite_paths["poststir_trace_helper_fx"]),
+        write_expr("⊃QAS01PostStirHelperCompileEC[1]", suite_paths["poststir_trace_helper_compile_ec"]),
+        write_expr("⊃QAS01PostStirHelperCompileEC[2]", suite_paths["poststir_trace_helper_compile_et"]),
+        write_expr("⊃QAS01PostStirHelperCompileEC[3]", suite_paths["poststir_trace_helper_compile_payload"]),
+        write_expr("QAS01PostStirName", suite_paths["poststir_trace_main_fx"]),
+        write_expr("⍴QAS01PostStirDef", suite_paths["poststir_trace_def_count"]),
+        write_expr("⊃QAS01PostStirCompileEC[1]", suite_paths["poststir_trace_compile_ec"]),
+        write_expr("⊃QAS01PostStirCompileEC[2]", suite_paths["poststir_trace_compile_et"]),
+        write_expr("⊃QAS01PostStirCompileEC[3]", suite_paths["poststir_trace_compile_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
     receipt_programs += diagnostic_programs + [
@@ -365,6 +504,14 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "sauce_trace_definition_lines": len(sauce_traced),
         "sauce_trace_definition_sha256": hashlib.sha256("\n".join(sauce_traced).encode("utf-8")).hexdigest(),
         "sauce_trace_diagnostic_only": True,
+        "sauce_trace_substitution": {"before": SAUCE_TRACE_SUBSTITUTION[0],
+                                     "after": SAUCE_TRACE_SUBSTITUTION[1],
+                                     "scope": SAUCE_TRACE_SUBSTITUTION[2]},
+        "poststir_trace_header": POSTSTIR_TRACE_HEADER,
+        "poststir_trace_tokens": poststir_tokens,
+        "poststir_trace_definition_lines": len(poststir_traced),
+        "poststir_trace_definition_sha256": hashlib.sha256("\n".join(poststir_traced).encode("utf-8")).hexdigest(),
+        "poststir_trace_diagnostic_only": True,
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
                                "scope": "TRANSIENT_QA_ALIAS_ONLY",
