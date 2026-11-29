@@ -76,8 +76,8 @@ class Tests(unittest.TestCase):
             work=self.root/"attempts"/"PROD-KT-CY"/str(chunk.ordinal)
             cmd=expected_command(chunk,work,self.paths)
             self.assertEqual(cmd["argv"][-1],"pastafari.NamedDateTransport")
-            self.assertIn(self.paths["transport_jar"],cmd["argv"])
-            self.assertIn(self.paths["renderer_jar"],cmd["argv"])
+            cp=cmd["argv"][cmd["argv"].index("-cp")+1]
+            self.assertEqual(cp,os.pathsep.join((self.paths["transport_jar"],self.paths["renderer_jar"],self.paths["jar"])))
             self.assertEqual(cmd["stdin"],f"{C}\t{chunk.first_day}\n".encode("ascii"))
             code={k:"f"*64 for k in ("owner","backend","audit","step","runtime_probe","transport_source","renderer_source")}
             req=build_request(store,chunk,work,self.lock,self.paths,self.hashes,self.closures,[],"e"*32,code)

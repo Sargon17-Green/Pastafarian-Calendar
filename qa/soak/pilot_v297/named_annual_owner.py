@@ -43,12 +43,14 @@ def verify_done(req,work):
     require(d["members"]=={n:file_sha(work/n) for n in names},"DONE member digest mismatch")
     return d
 def current_code_hashes():
-    import named_annual_step,named_attempt_recovery,win_non_killing,runtime_probe
+    import named_annual_step,named_attempt_recovery
+    backend=SELF.parent.parent/"pilot_v282"/"win_non_killing.py"
+    runtime_probe=SELF.parent.parent/"pilot_v287"/"runtime_probe.py"
     transport_source=SELF.with_name("NamedDateTransport.java")
     renderer_source=SELF.parent.parent/"pilot_v295"/"NativeCatalogDateRenderer.kt"
-    return {k:sha(Path(m).read_bytes()) for k,m in (("owner",SELF),("backend",win_non_killing.__file__),
+    return {k:sha(Path(m).read_bytes()) for k,m in (("owner",SELF),("backend",backend),
        ("audit",named_attempt_recovery.__file__),("step",named_annual_step.__file__),
-       ("runtime_probe",runtime_probe.__file__),("transport_source",transport_source),
+       ("runtime_probe",runtime_probe),("transport_source",transport_source),
        ("renderer_source",renderer_source))}
 def inspect_environment(paths,hashes,closures):
     from runtime_probe import inventory,digest
