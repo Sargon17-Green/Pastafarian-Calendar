@@ -273,6 +273,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["saved_sum_ab_header"], SAVED_SUM_AB_HEADER)
         self.assertEqual(receipt["saved_sum_ab_input_values"], [str(value) for value in SAVED_SUM_AB_INPUT])
         self.assertTrue(receipt["saved_sum_ab_diagnostic_only"])
+        self.assertEqual(receipt["saved_sum_ab_execution_scope"], "QAS01TraceRun_ACTIVE_VALUE_TIE")
         embedded = [
             "QAS01SavedSumABDef←" + nested_fx_expression(saved_sum_ab),
             "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
@@ -288,7 +289,10 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
-        self.assertTrue(any("QAS01SavedSumABDiagEC←⎕EC" in program for program in programs))
+        embedded_ab_call = " ".join(str(ord(char)) for char in "QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'")
+        self.assertTrue(any(embedded_ab_call in program for program in programs))
+        self.assertFalse(any("QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'" in program for program in programs))
+        self.assertTrue(any("QAS01SavedSumABDiagEC" in program and "⎕NAPPEND" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):

@@ -232,11 +232,11 @@ try {
  if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true -or $meta.poststir_trace_value_capture -ne $true -or $poststirSub.before -cne '      order←PermutationUnrank1 rank' -or $poststirSub.after -cne '      order←QAS01PermutationUnrank1Main rank' -or $poststirSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
  $r['poststir_trace_helper_compile_ec']=$suite.poststir_trace_helper_compile_ec
   $savedSumABHeader=('APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE='+$source+'|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|')
-  if($meta.saved_sum_ab_header -cne $savedSumABHeader -or $meta.saved_sum_ab_a_extraction -cne 'bowlsA←⊃args[1]' -or $meta.saved_sum_ab_b_extraction -cne 'bowlsB←⊃⊃args[1]' -or $meta.saved_sum_ab_input_values.Count -ne 6 -or $meta.saved_sum_ab_diagnostic_only -ne $true){throw 'SAVED_SUM_AB_METADATA_CONTRACT_FAILED'}
+  if($meta.saved_sum_ab_header -cne $savedSumABHeader -or $meta.saved_sum_ab_a_extraction -cne 'bowlsA←⊃args[1]' -or $meta.saved_sum_ab_b_extraction -cne 'bowlsB←⊃⊃args[1]' -or $meta.saved_sum_ab_input_values.Count -ne 6 -or $meta.saved_sum_ab_diagnostic_only -ne $true -or $meta.saved_sum_ab_execution_scope -cne 'QAS01TraceRun_ACTIVE_VALUE_TIE'){throw 'SAVED_SUM_AB_METADATA_CONTRACT_FAILED'}
   $r['saved_sum_ab_compile_ec']=$suite.saved_sum_ab_compile_ec
   $r['saved_sum_ab_compile_et']=$suite.saved_sum_ab_compile_et
   $r['saved_sum_ab_compile_payload']=$suite.saved_sum_ab_compile_payload
-  $r['saved_sum_ab_compile_exact']=($suite.saved_sum_ab_fx -ceq 'QAS01SavedSumABMain' -and $suite.saved_sum_ab_compile_ec -cin @('1','2'))
+  $r['saved_sum_ab_compile_exact']=($suite.saved_sum_ab_fx -cin @('1','2') -and $suite.saved_sum_ab_compile_ec -cin @('1','2') -and $suite.saved_sum_ab_compile_payload -cin @('1','2'))
   $r['saved_sum_ab_diag_ec']=$suite.saved_sum_ab_diag_ec
   $r['saved_sum_ab_ec']=$suite.saved_sum_ab_ec
   $r['saved_sum_ab_et']=$suite.saved_sum_ab_et

@@ -619,6 +619,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "QAS01TraceRun",
         "  QAS01DiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
         "  QAS01SauceDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
+        "  QAS01SavedSumABDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
@@ -644,6 +645,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "              :If 'QAS01PostStir12Main'≡QAS01PostStirName",
         "                  :If 'QAS01SauceMain'≡QAS01SauceName",
         "                      QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        "                      QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'",
         "                  :EndIf",
         "              :EndIf",
         "          :EndIf",
@@ -733,12 +735,13 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SavedSumABCompileEC[1]", suite_paths["saved_sum_ab_compile_ec"]),
         write_expr("⊃QAS01SavedSumABCompileEC[2]", suite_paths["saved_sum_ab_compile_et"]),
         write_expr("⊃QAS01SavedSumABCompileEC[3]", suite_paths["saved_sum_ab_compile_payload"]),
-        write_expr("QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'", suite_paths["saved_sum_ab_diag_ec"]),
+        write_expr("QAS01SavedSumABDiagEC", suite_paths["saved_sum_ab_diag_ec"]),
         write_expr("⊃QAS01SavedSumABDiagEC[1]", suite_paths["saved_sum_ab_ec"]),
         write_expr("⊃QAS01SavedSumABDiagEC[2]", suite_paths["saved_sum_ab_et"]),
         write_expr("⊃QAS01SavedSumABDiagEC[3]", suite_paths["saved_sum_ab_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
+    # SavedSum A/B runs inside QAS01TraceRun while QAS01PermutationValueTie is live.
     receipt_programs += diagnostic_programs + [
         marker_write(f"APL_GERMAN_STAGE01_RECEIPTS_ATTEMPTED|SOURCE={SOURCE_COMMIT}", suite_paths["done"]),
     ]
@@ -831,6 +834,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "saved_sum_ab_a_extraction": "bowlsA←⊃args[1]",
         "saved_sum_ab_b_extraction": "bowlsB←⊃⊃args[1]",
         "saved_sum_ab_diagnostic_only": True,
+        "saved_sum_ab_execution_scope": "QAS01TraceRun_ACTIVE_VALUE_TIE",
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
                                "scope": "TRANSIENT_QA_ALIAS_ONLY",
