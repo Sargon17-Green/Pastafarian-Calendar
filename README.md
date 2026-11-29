@@ -4,7 +4,7 @@ To jest niezależna implementacja Kalendarza Pastafariańskiego w MATLAB-ie, z t
 
 ## Bieżący stan
 
-Linia doszła do **Etapu 55 z 55 — końcowego audytu**.
+Linia zakończyła **Etap 55 z 55 — końcowy audyt natywny PASS** (2026-11-28; GitHub Actions run 46127812094).
 
 Etap 54 połączył wszystkie 26 historycznych par `DISCOVERY/PATCH` w jedną produkcyjną trasę `pastafari.finalMonsterIntegration`. Publiczna funkcja `calendarDateSpaghetti` nie jest już szkieletem kończącym się `NotImplementedYet`; zwraca pięć pól daty:
 
@@ -14,14 +14,16 @@ Etap 54 połączył wszystkie 26 historycznych par `DISCOVERY/PATCH` w jedną pr
 4. nazwę miesiąca,
 5. dzień miesiąca.
 
-Etap 55 nie zmienia logiki produkcyjnej. Jego zadaniem jest wykonanie pełnej natywnej weryfikacji w MATLAB-ie i zamknięcie linii dopiero po rzeczywistym PASS.
+Etap 55 nie zmienił logiki produkcyjnej. Pełny audyt natywny MATLAB R2026a zakończył się PASS: ciężki Stage 54 differential, regresje etapów 1–54, kontrola repozytorium, izolacja oracle oraz inwentarz PATCH 01–26.
 
-Dlatego przed końcową natywną weryfikacją:
+לאחר האודיט:
 
 - `CURRENT_STAGE=55`,
-- `LAST_COMPLETED_STAGE=54`,
-- Stage 55 pozostaje kandydatem do zamknięcia,
-- nie wolno deklarować `LAST_COMPLETED_STAGE=55` bez logu kończącego się markerem `STAGE_55_FINAL_AUDIT_PASS`.
+- `LAST_COMPLETED_STAGE=55`,
+- `STAGE_55_COMPLETE=YES_NATIVE_PASS`,
+- `MATLAB_RERUN_REQUIRED=NO`.
+
+ההרצה המאמתת: run `46127812094`, job `140926190876`, source SHA `341927541dccc940bfc5e2b4073c21c647261278`. לוג ה־MATLAB נשמר ב־artifact `15257835751`; SHA-256 של הלוג: `e1301f95fc194ee04410fc33b0ae8639def6c38749c06fd10796b9b5eef97e9e`.
 
 ## Końcowa weryfikacja
 
@@ -81,3 +83,8 @@ Końcowy Stage 55 musi ponownie potwierdzić całą obecną linię po wszystkich
 ## Katalog języka źródłowego
 
 `pastafari.sourceLanguageCatalog` zawiera zamrożony katalog 17 nazw kotletów i 47 nazw miesięcy. Semantyka wewnętrzna korzysta z `canonicalIndex`; polski tekst jest rozwiązywany dopiero przy budowaniu wyniku końcowego.
+
+
+## סייגי Stage55 לאחר הסגירה
+
+מועמד האופטימיזציה Mersenne-127 ו־Gate cache נבדק ב־Full Soak כ־QA בלבד ולא אומץ לייצור. אימות ה־Cross-Engine Soak הנוסף מכסה PATCH25 projection בלבד. אין בכך הרשאה למיזוג, שינוי main, פרסום או פתיחת Stage56.
