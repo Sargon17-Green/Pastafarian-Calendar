@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 import qa31cy_direct_successor as direct_successor
 import qa31cy_mode_successor as mode_successor
+import qa31cy_conditional_operands as conditional
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
@@ -215,13 +216,15 @@ def literal_walk_selftest():
 def audit(raw, trace, receipt, head):
     mem,b=source(raw)
     # Initial notifyrect sets dirty even if source has trailing blanks.
-    need(receipt["schema"]=="qa31cy-production-telemetry-v2" and
+    strict_conditional = receipt["schema"] == conditional.SCHEMA
+    need((strict_conditional or (receipt["schema"]=="qa31cy-production-telemetry-v2" and head=="synthetic-only")) and
          receipt["source"]==PIN and receipt["runtime"]==RUNTIME and
          receipt["head"]==head and receipt["stage1_accepted"] is False,"receipt pin")
     with open(trace,"rb") as f:
         need(hashlib.file_digest(f,"sha256").hexdigest()==receipt["trace_sha256"],"trace digest")
     counts=Counter()
     owners=set()
+    conditional_frames=0
     prev=None
     tick=0
     with gzip.open(trace,"rt",encoding="ascii") as f:
@@ -262,6 +265,9 @@ def audit(raw, trace, receipt, head):
                         if op=="j":
                             need(len(pending_wraps)==1,"j normalize event missing")
                             pending_wraps=[]
+                    elif strict_conditional and op in conditional.OPS:
+                        conditional.verify_frame(op,c,e,segment,state,need)
+                        conditional_frames+=1
                     elif op=="{":
                         need(c[5] is not None and e[5] is not None and
                              len(e[5])==len(c[5])+1 and z[2]==add(a[0],a[1]),"begin block offset")
@@ -337,6 +343,8 @@ def audit(raw, trace, receipt, head):
                                     state, literal_walk, need)
             mode_successor.verify(pre, opcode, prev, mem, b,
                                   literal_walk, scan, need)
+            if strict_conditional:
+                conditional.verify_direct(pre,opcode,events,prev,mem,b,state,literal_walk,need)
             if prev is not None:
                 need(prev[2]==offset,"unexplained offset transition")
             else:
@@ -344,6 +352,8 @@ def audit(raw, trace, receipt, head):
     need(tick==receipt["ticks"] and tick>0 and prev is None,"halt/length")
     need(dict(counts)==receipt["event_counts"],"event counts")
     return {"ticks":tick,"counts":dict(counts),"owners":[[list(a),list(b)] for a,b in sorted(owners)],
+            "conditional_frames":conditional_frames,
+            "conditional_snapshot_schema":strict_conditional,
             "scope":"local operands, sparse memory, scan/wrap, offsets; NOT full successor/corpus proof",
             "stage1_accepted":False}
 

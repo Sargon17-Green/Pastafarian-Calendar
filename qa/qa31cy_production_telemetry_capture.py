@@ -112,7 +112,7 @@ def run(index, outdir, runtime):
     def command_hook(op, old):
         def call(current):
             active.append(op)
-            watched=op in "pgxj{}k"
+            watched=op in "pgxj{}k_|w"
             if watched:
                 emit(["command",op,state(current),list(current.stack[-1]),len(current.stack),
                       [list(frame) for frame in current.stack.sstack] if op in "{}" else None])
@@ -167,7 +167,7 @@ def run(index, outdir, runtime):
         need(len(gate)==1,"owner intervention count")
         need(bool(gate[0][1])!=bool(gate[0][2]) if opposite else gate[0][1]==gate[0][2],
              "owner intervention identity")
-    receipt={"schema":"qa31cy-production-telemetry-v2","index":index,"case":label,
+    receipt={"schema":"qa31cy-production-telemetry-v3","index":index,"case":label,
         "fields":list(fields),"valid":valid,"opposite":opposite,"family":family,
         "source":PIN,"runtime":RUNTIME,"head":os.environ.get("QA_HEAD_SHA"),
         "trace_sha256":hashlib.sha256(open(os.path.join(outdir,"%03d.jsonl.gz"%index),"rb").read()).hexdigest(),
