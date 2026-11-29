@@ -111,26 +111,7 @@ jobs:
           echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
           cat "$log"
           test "$code" = 0
-          grep -E '^GP_PREFIX -?[12] [0-9]+ -?2 [0-9]+
-          grep -Fxq 'GP_NATIVE_CHECKS 12' "$log"
-          grep -Fxq 'GP_NATIVE_PASIS' "$log"
-          if grep -Ei 'GP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
-      - name: Hash evidence
-        if: always()
-        shell: bash
-        run: |
-          if test -d "$RUNNER_TEMP/gy"; then
-            cd "$RUNNER_TEMP/gy"
-            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: signed-prefix2-${{ matrix.direction }}-evidence
-          path: ${{ runner.temp }}/gy/
-          if-no-files-found: error
-          retention-days: 30
- "$log" > "$RUNNER_TEMP/gy/prefix.txt"
+          grep -E '^GP_PREFIX -?1 [0-9]+ -?2 [0-9]+$' "$log" > "$RUNNER_TEMP/gy/prefix.txt"
           test "$(wc -l < "$RUNNER_TEMP/gy/prefix.txt")" = 1
           grep -Fxq 'GP_NATIVE_CHECKS 12' "$log"
           grep -Fxq 'GP_NATIVE_PASIS' "$log"
