@@ -46,7 +46,7 @@ def current_code_hashes():
     import named_annual_step,named_attempt_recovery
     backend=SELF.parent.parent/"pilot_v282"/"win_non_killing.py"
     runtime_probe=SELF.parent.parent/"pilot_v287"/"runtime_probe.py"
-    transport_source=SELF.with_name("NamedDateTransport.java")
+    transport_source=SELF.parent.parent/"pilot_v296"/"NamedDateTransport.java"
     renderer_source=SELF.parent.parent/"pilot_v295"/"NativeCatalogDateRenderer.kt"
     return {k:sha(Path(m).read_bytes()) for k,m in (("owner",SELF),("backend",backend),
        ("audit",named_attempt_recovery.__file__),("step",named_annual_step.__file__),
