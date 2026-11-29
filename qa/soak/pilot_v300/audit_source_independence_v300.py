@@ -106,7 +106,7 @@ def run_audit():
     py_constants={n:eval_names(assign(py_tree,n),{}) for n in
         ("M","FOUNDATION_DAY","GATE_GAP_MIN","GATE_GAP_MAX","YEAR_MIN_DAYS","YEAR_MAX_DAYS",
          "MIN_GATE_GAPS_PER_YEAR","MIN_CUTLETS","MAX_CUTLETS","MIN_MONTHS","MAX_MONTHS",
-         "MIN_MONTH_DAY","MAX_MONTH_DAY")}
+         "MIN_MONTH_DAYS","MAX_MONTH_DAYS")}
     require(py_constants["M"]==2**127-1,"Python modulus changed")
     require(str(py_constants["M"]) in sauce,"Kotlin modulus differs")
     require(py_constants["FOUNDATION_DAY"]==-15055671 and "ExactInt.of(-15055671L)" in bridge,
