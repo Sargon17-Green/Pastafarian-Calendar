@@ -107,6 +107,13 @@ function Initialize-E2EGit {
     [void](Invoke-E2EGit $Root @('config','user.email','stage44-e2e@example.invalid'))
     [void](Invoke-E2EGit $Root @('config','commit.gpgsign','false'))
     [void](Invoke-E2EGit $Root @('config','core.autocrlf','false'))
+    [byte[]]$stage42Bytes = Get-FrozenStage42BlobBytes -RepositoryRoot (Split-Path -Parent $PSScriptRoot)
+    $stage42Path = Join-Path $Root '.stage42-frozen-baseline'
+    [IO.File]::WriteAllBytes($stage42Path,$stage42Bytes)
+    $stage42Blob = Invoke-E2EGit $Root @('hash-object','--no-filters','.stage42-frozen-baseline')
+    if ($stage42Blob -cne 'a3f53b67e4445bdc835179cd484fe27b3e2648f7') { throw 'E2E_STAGE42_FROZEN_BLOB_MISMATCH' }
+    [void](Invoke-E2EGit $Root @('add','--','.stage42-frozen-baseline'))
+    [void](Invoke-E2EGit $Root @('commit','-q','-m','frozen Stage42 blob fixture'))
 }
 function Commit-E2EBytes {
     param([string]$Root,[byte[]]$Bytes,[string]$Message)
