@@ -50,7 +50,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(first["status"],"LIVE_OWNER_ADOPTED",first)
         self.assertTrue(first["child_live"],first)
         self.assertEqual(first["new_processes"],0)
-        with self.assertRaises(FileExistsError):start(self.root)
+        with self.assertRaises(ValueError):start(self.root)
+        self.assertFalse((self.root/"request.json.part").exists())
         until=time.monotonic()+45
         while not (self.root/"DONE.json").is_file():
             self.assertLess(time.monotonic(),until,"detached Kotlin renderer owner deadline exceeded")

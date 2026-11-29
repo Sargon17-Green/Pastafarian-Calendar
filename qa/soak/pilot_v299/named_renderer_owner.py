@@ -107,7 +107,11 @@ def worker(root):
       "native_date_calls":0,"whole_year_credit":0})
     return 0
 def start(root):
-    root=Path(root).resolve(strict=True);nonce=uuid.uuid4().hex
+    root=Path(root).resolve(strict=True)
+    state_names=("request.json","request.json.part","owner.json","owner.json.part","GO.json","GO.json.part",
+      "DONE.json","DONE.json.part","blocked.json","blocked.json.part")
+    require(not any((root/n).exists() for n in state_names),"attempt state already exists; no relaunch or staging residue")
+    nonce=uuid.uuid4().hex
     req=request_payload(root,nonce);atomic_publish(root/"request.json",req)
     with (root/"owner-stdout.log").open("xb") as out,(root/"owner-stderr.log").open("xb") as err:
         proc=subprocess.Popen([sys.executable,"-B",str(SELF),"worker",str(root)],stdin=subprocess.DEVNULL,
