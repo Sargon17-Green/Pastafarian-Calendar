@@ -1,0 +1,89 @@
+name: FALSE Arabic Stage23 guarded SAVE overlay QA
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-guarded-overlay.yml'
+      - 'qa/stage23_guarded_overlay.js'
+      - 'tools/stage23_guarded_overlay_native.py'
+      - 'tools/stage23_guarded_overlay_differential.py'
+permissions:
+  contents: read
+jobs:
+  guarded-overlay-native:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: \${{ github.sha }}
+      SOURCE_LOCK_COMMIT: 422874de123623dc262eecc80e3624fc9f02c281
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: Verify exact source lock and compile pinned interpreter
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_guarded_overlay/upstream upstream
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          git -C source_lock rev-parse HEAD HEAD^{tree} > evidence/stage23_guarded_overlay/source_lock_head.txt
+          test "$(git -C source_lock rev-parse HEAD)" = "$SOURCE_LOCK_COMMIT"
+          for blob in 1e8de1147ba46cd0eb75a47f24673bbd9783946f f3e51dabc3c4afc95ad75ea79c572f5024f75a38; do
+            git -C source_lock ls-tree -r "$SOURCE_LOCK_COMMIT" | awk -v blob="$blob" '$3==blob {print}' > "evidence/stage23_guarded_overlay/$blob.tree"
+            test "$(wc -l < "evidence/stage23_guarded_overlay/$blob.tree")" = 1
+            git -C source_lock cat-file blob "$blob" > "evidence/stage23_guarded_overlay/$blob.false"
+            test "$(git hash-object "evidence/stage23_guarded_overlay/$blob.false")" = "$blob"
+          done
+          git init -q evidence/stage23_guarded_overlay/upstream
+          git -C evidence/stage23_guarded_overlay/upstream remote add origin https://github.com/ianjray/false.git
+          git -C evidence/stage23_guarded_overlay/upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_guarded_overlay/runtime_fetch.log 2>&1
+          git -C evidence/stage23_guarded_overlay/upstream rev-parse FETCH_HEAD > evidence/stage23_guarded_overlay/runtime_observed.txt
+          test "$(cat evidence/stage23_guarded_overlay/runtime_observed.txt)" = "$RUNTIME_PIN"
+          git -C evidence/stage23_guarded_overlay/upstream checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C evidence/stage23_guarded_overlay/upstream status --porcelain)"
+          gcc --version > evidence/stage23_guarded_overlay/compiler_version.txt
+          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Ievidence/stage23_guarded_overlay/upstream -Ievidence/stage23_guarded_overlay/upstream/src evidence/stage23_guarded_overlay/upstream/interpreter.c evidence/stage23_guarded_overlay/upstream/src/false.c evidence/stage23_guarded_overlay/upstream/utils/file.c evidence/stage23_guarded_overlay/upstream/src/stack.c evidence/stage23_guarded_overlay/upstream/src/slice.c evidence/stage23_guarded_overlay/upstream/src/storage.c evidence/stage23_guarded_overlay/upstream/src/token.c -o upstream/false_int > evidence/stage23_guarded_overlay/compiler_stdout.txt 2> evidence/stage23_guarded_overlay/compiler_stderr.txt
+          printf '%s' '4 7 1ø.%%' > evidence/stage23_guarded_overlay/unicode_pick.false
+          (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/stage23_guarded_overlay/unicode_pick.false) > evidence/stage23_guarded_overlay/unicode_pick.stdout 2> evidence/stage23_guarded_overlay/unicode_pick.stderr
+          test "$(cat evidence/stage23_guarded_overlay/unicode_pick.stdout)" = '4'
+          test ! -s evidence/stage23_guarded_overlay/unicode_pick.stderr
+          printf '%s' '1 2 §2=~[0 0/]?%§0=~[0 0/]?65,10,' > evidence/stage23_guarded_overlay/qa_frame_probe.false
+          (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/stage23_guarded_overlay/qa_frame_probe.false) > evidence/stage23_guarded_overlay/qa_frame_probe.stdout 2> evidence/stage23_guarded_overlay/qa_frame_probe.stderr
+          printf 'A\n' > evidence/stage23_guarded_overlay/qa_frame_probe.expected
+          cmp evidence/stage23_guarded_overlay/qa_frame_probe.stdout evidence/stage23_guarded_overlay/qa_frame_probe.expected
+          test ! -s evidence/stage23_guarded_overlay/qa_frame_probe.stderr
+      - name: Static validation and generate exact guarded overlay programs
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node --check qa/stage23_guarded_overlay.js
+          python3 -m py_compile tools/stage23_guarded_overlay_native.py tools/stage23_guarded_overlay_differential.py tools/stage23_differential.py tools/stage23_measure.py
+          node qa/stage23_guarded_overlay.js source_lock/src/bigint.false source_lock/src/monster_bootstrap.false evidence/stage23_guarded_overlay
+      - name: Execute guarded dispatch Native tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_guarded_overlay_native.py
+      - name: Execute one bounded integrated op40 differential
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_guarded_overlay_differential.py
+      - name: Preserve exact source, programs, Native receipts, differential and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-guarded-overlay
+          path: evidence/stage23_guarded_overlay/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
