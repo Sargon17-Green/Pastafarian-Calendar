@@ -1,0 +1,126 @@
+name: Soak v299 Windows detached owner + real Kotlin catalog renderer (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v299-windows-kotlin-renderer-owner.yml
+      - qa/soak/pilot_v299/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-kotlin-renderer:
+    runs-on: windows-2025
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify exact sources, retrieve v295 artifact, and run real Windows owner
+        shell: pwsh
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('.github/workflows/soak-v299-windows-kotlin-renderer-owner.yml','qa/soak/pilot_v299/DelayedNativeCatalogReplay.java','qa/soak/pilot_v299/named_renderer_owner.py','qa/soak/pilot_v299/test_windows_kotlin_renderer_owner.py') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong v299 activation paths' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f7dda') { throw 'wrong coordinator source' }
+          if ((git -C py-original rev-parse HEAD) -ne '0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4') { throw 'wrong Python original' }
+          if ((git -C kt-original rev-parse HEAD) -ne '0c703446d8a3b7435698bd16402ac5fa30e461c9') { throw 'wrong Kotlin original' }
+          $env:V278_ARCHIVE = "$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          $env:V278_PYROOT = "$PWD/original-sources"
+          $env:V278_KTROOT = "$PWD/kotlin-sources"
+          $env:V278_ADAPTER = "$PWD/adapter-exact.py"
+          $env:V278_JAR = "$PWD/original.jar"
+          $env:V295_RENDERER_JAR = "$PWD/renderer.jar"
+          $env:V295_RENDERER_SOURCE = "$PWD/NativeCatalogDateRenderer.exact.kt"
+          $env:V299_WRAPPER_CLASSES = "$PWD/fixture-classes"
+          $env:V299_WRAPPER_SOURCE = "$PWD/DelayedNativeCatalogReplay.exact.java"
+          $env:JAVA_EXE = (Get-Command java).Source
+          $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v276;$PWD/qa/soak/pilot_v277;$PWD/qa/soak/pilot_v278;$PWD/qa/soak/pilot_v282;$PWD/qa/soak/pilot_v283;$PWD/qa/soak/pilot_v284;$PWD/qa/soak/pilot_v297;$PWD/qa/soak/pilot_v299"
+          New-Item -ItemType Directory -Force -Path "evidence","fixture-src/pastafari","fixture-classes","original-sources","kotlin-sources" | Out-Null
+          Invoke-WebRequest -Uri 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15301598098/zip' -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' } -OutFile 'v295.zip'
+          $zipHash = (Get-FileHash v295.zip -Algorithm SHA256).Hash.ToLower()
+          if ($zipHash -ne '59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39') { throw 'v295 artifact ZIP SHA mismatch' }
+          @'
+          import os,zipfile,subprocess
+          from pathlib import Path
+          from evidence_gate import load_archive,PY_BLOB,PY_COMMIT
+          z=zipfile.ZipFile("v295.zip");assert z.testzip() is None
+          Path(os.environ["V295_RENDERER_JAR"]).write_bytes(z.read("renderer.jar"))
+          inv,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          pyraw=subprocess.check_output(["git","-C","py-original","cat-file","blob",PY_BLOB])
+          pydest=Path(os.environ["V278_PYROOT"])/"Python-Turkce"/PY_COMMIT/"tests/normative_reference.py"
+          pydest.parent.mkdir(parents=True,exist_ok=True);pydest.write_bytes(pyraw)
+          ktroot=Path(os.environ["V278_KTROOT"])
+          for item in inv:
+              raw=subprocess.check_output(["git","-C","kt-original","cat-file","blob",item["blob"]])
+              dest=ktroot/item["path"];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+          blob=subprocess.check_output(["git","-C","coordinator","rev-parse","1222d2c7a42c1ca7ca40a7d3c0b6647a937f7dda:soak/runner/pilot_python_transport_v017.py"],text=True).strip()
+          Path(os.environ["V278_ADAPTER"]).write_bytes(subprocess.check_output(["git","-C","coordinator","cat-file","blob",blob]))
+          rblob=subprocess.check_output(["git","rev-parse","HEAD:qa/soak/pilot_v295/NativeCatalogDateRenderer.kt"],text=True).strip()
+          Path(os.environ["V295_RENDERER_SOURCE"]).write_bytes(subprocess.check_output(["git","cat-file","blob",rblob]))
+          wblob=subprocess.check_output(["git","rev-parse","HEAD:qa/soak/pilot_v299/DelayedNativeCatalogReplay.java"],text=True).strip()
+          wraw=subprocess.check_output(["git","cat-file","blob",wblob])
+          Path(os.environ["V299_WRAPPER_SOURCE"]).write_bytes(wraw)
+          Path("fixture-src/pastafari/DelayedNativeCatalogReplay.java").write_bytes(wraw)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $rendererHash = (Get-FileHash renderer.jar -Algorithm SHA256).Hash.ToLower()
+          if ($rendererHash -ne '557206029815c5721277cbb7adde3d2aa94a793f13fcbc8c9a8c91f9fde301b3') { throw 'v295 renderer JAR SHA mismatch' }
+          $originalHash = (Get-FileHash original.jar -Algorithm SHA256).Hash.ToLower()
+          if ($originalHash -ne '70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6') { throw 'archived original JAR SHA mismatch' }
+          javac --release 17 -cp "renderer.jar;original.jar" -d fixture-classes fixture-src/pastafari/DelayedNativeCatalogReplay.java
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B qa/soak/pilot_v299/test_windows_kotlin_renderer_owner.py 2>&1 | Tee-Object -FilePath evidence/tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("evidence");log=(p/"tests.log").read_text(encoding="utf-8-sig")
+          assert "Ran 3 tests" in log and log.rstrip().endswith("OK")
+          d={"schema":"SOAK_V299_WINDOWS_KOTLIN_RENDERER_OWNER/1","tests":3,
+             "actual_windows_detached_owner":True,"actual_java_jvm_child":True,
+             "actual_kotlin_catalog_renderer":True,"observer_crash_and_owner_adoption":True,
+             "archived_numeric_rows":2,"named_tsv9_bytes_preserved":True,
+             "v038_receipts_verified":True,"job_object_readback":True,
+             "native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,
+             "STOP_NEW_NATIVE_SOAK_DISPATCH":True,
+             "source_sha256":{x:hashlib.sha256(Path(x).read_bytes()).hexdigest() for x in
+               ("qa/soak/pilot_v299/DelayedNativeCatalogReplay.java","qa/soak/pilot_v299/named_renderer_owner.py","qa/soak/pilot_v299/test_windows_kotlin_renderer_owner.py")}}
+          (p/"result.json").write_text(json.dumps(d,indent=2),encoding="utf-8")
+          print(json.dumps(d))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v299-windows-kotlin-renderer-owner
+          path: evidence/
+          retention-days: 90
