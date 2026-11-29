@@ -5,6 +5,11 @@ on:
       - 'MATLAB\+Polski'
     paths:
       - '.github/workflows/matlab-stage55-public-combined-power127-full-soak.yml'
+      - 'tools/stage55_public_soak_full.py'
+      - 'tools/run_stage55_public_soak_full.m'
+      - 'tools/qa_candidates/stage55_power127/**'
+      - 'tools/qa_candidates/stage55_gate_mersenne127/**'
+      - 'tools/qa_candidates/stage55_gate_cache/**'
 permissions:
   contents: read
   actions: read
