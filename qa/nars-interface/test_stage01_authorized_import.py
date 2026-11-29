@@ -199,11 +199,14 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(tokens, list(SAUCE_TRACE_TOKENS))
         self.assertEqual(len(tokens), 18)
         restored = [traced[0].replace(" QAS01SauceMain ", " Sauce ", 1)]
-        restored += [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+        restored += [line for line in traced[1:] if not line.startswith("  QAS01T '") and not line.strip().startswith("QAS01PV '")]
         restored = [SAUCE_TRACE_SUBSTITUTION[0] if line == SAUCE_TRACE_SUBSTITUTION[1] else line for line in restored]
         self.assertEqual(restored, source)
         self.assertEqual(SAUCE_TRACE_SUBSTITUTION[2], "TRANSIENT_QA_ALIAS_ONLY")
         self.assertIn(SAUCE_TRACE_SUBSTITUTION[1], traced)
+        self.assertIn("  QAS01PV 'PAIR_SHAPE=' , ⍕⍴pair", traced)
+        self.assertIn("  QAS01PV 'AFTER_SHAPE=' , ⍕⍴after", traced)
+        self.assertIn("  QAS01PV 'AFTER_CONTENT_SHAPE=' , ⍕⍴⊃after", traced)
         for line, start, end in SAUCE_TRACE_STEPS:
             rendered = SAUCE_TRACE_SUBSTITUTION[1] if line == SAUCE_TRACE_SUBSTITUTION[0] else line
             index = traced.index(rendered)
@@ -214,6 +217,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["sauce_trace_tokens"], list(SAUCE_TRACE_TOKENS))
         self.assertEqual(receipt["sauce_trace_definition_lines"], len(traced))
         self.assertTrue(receipt["sauce_trace_diagnostic_only"])
+        self.assertTrue(receipt["sauce_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         run = programs.index("QAS01TraceRun")
         encoded_runner_line = "          QAS01SauceDef←" + nested_fx_expression(traced)
@@ -230,10 +234,14 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(tokens, list(POSTSTIR_TRACE_TOKENS))
         self.assertEqual(len(tokens), 892)
         restored = [traced[0].replace("QAS01PostStir12Main", "PostStir12", 1)]
-        restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '")]
+        restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '") and not line.strip().startswith("QAS01PV '")]
         restored = [POSTSTIR_TRACE_SUBSTITUTION[0] if line == POSTSTIR_TRACE_SUBSTITUTION[1] else line for line in restored]
         self.assertEqual(restored, source)
         self.assertEqual(POSTSTIR_TRACE_SUBSTITUTION[2], "TRANSIENT_QA_ALIAS_ONLY")
+        self.assertIn("  QAS01PV 'BOWLS_SHAPE=' , ⍕⍴bowls", traced)
+        self.assertIn("      QAS01PV 'OLD_SHAPE=' , ⍕⍴old", traced)
+        self.assertIn("      QAS01PV 'SAVED_SHAPE=' , ⍕⍴saved", traced)
+        self.assertIn("      QAS01PV 'RANK_SHAPE=' , ⍕⍴rank", traced)
         self.assertIn("  QAS01PT 'P000S'", traced)
         self.assertIn("      QAS01PT 'P006S'", traced)
         self.assertIn("      QAS01PT 'P006E'", traced)
@@ -249,6 +257,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["poststir_trace_tokens"], list(POSTSTIR_TRACE_TOKENS))
         self.assertEqual(receipt["poststir_trace_definition_lines"], len(traced))
         self.assertTrue(receipt["poststir_trace_diagnostic_only"])
+        self.assertTrue(receipt["poststir_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         run = programs.index("QAS01TraceRun")
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
@@ -280,11 +289,14 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIn("  QAS01UT 'U005S'", traced)
         self.assertIn("  QAS01UT 'U005E'", traced)
         self.assertIn("  QAS01PV 'RANK1=' , ⍕rank1", traced)
+        self.assertIn("  QAS01PV 'RANK1_CONTENT_SHAPE=' , ⍕⍴⊃rank1", traced)
+        self.assertIn("  QAS01PV 'RANK1_CONTENT_VALUE=' , ⍕⊃rank1", traced)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         self.assertEqual(receipt["permutation_trace_header"], PERMUTATION_TRACE_HEADER)
         self.assertEqual(receipt["permutation_trace_tokens"], list(PERMUTATION_TRACE_TOKENS))
         self.assertEqual(receipt["permutation_trace_definition_lines"], len(traced))
         self.assertTrue(receipt["permutation_trace_diagnostic_only"])
+        self.assertTrue(receipt["permutation_trace_value_capture"])
         self.assertTrue(receipt["permutation_value_diagnostic_only"])
         _, _, programs = self.decode(candidate)
         run = programs.index("QAS01TraceRun")

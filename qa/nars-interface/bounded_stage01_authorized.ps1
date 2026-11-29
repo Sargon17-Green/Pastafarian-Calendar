@@ -195,9 +195,9 @@ try {
      if($valid -and $n -lt $meta.trace_tokens.Count){$r['trace_next_expected']=$meta.trace_tokens[$n]}
    }
  }
- $sauceTraceHeader=('APL_GERMAN_SAUCE_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY+POSTSTIR_ALIAS|FUNCTION=Sauce|')
+ $sauceTraceHeader=('APL_GERMAN_SAUCE_TRACE_V3|SOURCE='+$source+'|PATCH=TRACE_ONLY+POSTSTIR_ALIAS+SHAPE_CAPTURE|FUNCTION=Sauce|')
  $sauceSub=$meta.sauce_trace_substitution
- if($meta.sauce_trace_header -cne $sauceTraceHeader -or $meta.sauce_trace_tokens.Count -ne 18 -or $meta.sauce_trace_diagnostic_only -ne $true -or $sauceSub.before -cne '  final←PostStir12 after' -or $sauceSub.after -cne '  final←QAS01PostStir12Main after' -or $sauceSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'SAUCE_TRACE_METADATA_CONTRACT_FAILED'}
+ if($meta.sauce_trace_header -cne $sauceTraceHeader -or $meta.sauce_trace_tokens.Count -ne 18 -or $meta.sauce_trace_diagnostic_only -ne $true -or $meta.sauce_trace_value_capture -ne $true -or $sauceSub.before -cne '  final←PostStir12 after' -or $sauceSub.after -cne '  final←QAS01PostStir12Main after' -or $sauceSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'SAUCE_TRACE_METADATA_CONTRACT_FAILED'}
  $r['sauce_trace_definition_count']=$suite.sauce_trace_def_count
  $r['sauce_trace_compile_ec']=$suite.sauce_trace_compile_ec
  $r['sauce_trace_compile_et']=$suite.sauce_trace_compile_et
@@ -227,9 +227,9 @@ try {
  }
  $sauceEcValue=([string]$suite.sauce_trace_ec).Trim()
  $r['sauce_trace_status']=if($sauceEcValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($sauceEcValue -ceq '0'){'RETURNED_ERROR'}else{'NOT_RUN_OR_NO_EC'}
- $poststirTraceHeader=('APL_GERMAN_POSTSTIR_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY+PERMUTATION_ALIAS|FUNCTION=PostStir12|')
+ $poststirTraceHeader=('APL_GERMAN_POSTSTIR_TRACE_V3|SOURCE='+$source+'|PATCH=TRACE_ONLY+PERMUTATION_ALIAS+SHAPE_CAPTURE|FUNCTION=PostStir12|')
  $poststirSub=$meta.poststir_trace_substitution
- if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true -or $poststirSub.before -cne '      order←PermutationUnrank1 rank' -or $poststirSub.after -cne '      order←QAS01PermutationUnrank1Main rank' -or $poststirSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
+ if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true -or $meta.poststir_trace_value_capture -ne $true -or $poststirSub.before -cne '      order←PermutationUnrank1 rank' -or $poststirSub.after -cne '      order←QAS01PermutationUnrank1Main rank' -or $poststirSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
  $r['poststir_trace_helper_compile_ec']=$suite.poststir_trace_helper_compile_ec
  $r['poststir_trace_helper_compile_et']=$suite.poststir_trace_helper_compile_et
  $r['poststir_trace_helper_compile_payload']=$suite.poststir_trace_helper_compile_payload
@@ -261,7 +261,7 @@ try {
  $r['poststir_trace_status']=if(-not $r['poststir_trace_prefix_exact']){'UNVERIFIED'}elseif($r['poststir_trace_events'].Count -eq $meta.poststir_trace_tokens.Count){'COMPLETED'}elseif($r['poststir_trace_events'].Count -gt 0){'INCOMPLETE'}else{'NOT_STARTED'}
  $permutationTraceHeader=('APL_GERMAN_PERMUTATION_TRACE_V1|SOURCE='+$source+'|PATCH=TRACE_ONLY|FUNCTION=PermutationUnrank1|')
  $permutationValueHeader=('APL_GERMAN_PERMUTATION_VALUES_V1|SOURCE='+$source+'|FUNCTION=PermutationUnrank1|')
- if($meta.permutation_trace_header -cne $permutationTraceHeader -or $meta.permutation_trace_tokens.Count -ne 98 -or $meta.permutation_trace_diagnostic_only -ne $true -or $meta.permutation_value_header -cne $permutationValueHeader -or $meta.permutation_value_diagnostic_only -ne $true){throw 'PERMUTATION_TRACE_METADATA_CONTRACT_FAILED'}
+ if($meta.permutation_trace_header -cne $permutationTraceHeader -or $meta.permutation_trace_tokens.Count -ne 98 -or $meta.permutation_trace_diagnostic_only -ne $true -or $meta.permutation_trace_value_capture -ne $true -or $meta.permutation_value_header -cne $permutationValueHeader -or $meta.permutation_value_diagnostic_only -ne $true){throw 'PERMUTATION_TRACE_METADATA_CONTRACT_FAILED'}
  $r['permutation_trace_helper_compile_ec']=$suite.permutation_trace_helper_compile_ec
  $r['permutation_trace_helper_compile_et']=$suite.permutation_trace_helper_compile_et
  $r['permutation_trace_helper_compile_payload']=$suite.permutation_trace_helper_compile_payload

@@ -62,7 +62,7 @@ TRACE_PATCHES = ((PATCH_LINE, PATCH_BEFORE, PATCH_AFTER), (237, LINE237_ANCHOR, 
 
 
 
-SAUCE_TRACE_HEADER = f"APL_GERMAN_SAUCE_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+POSTSTIR_ALIAS|FUNCTION=Sauce|"
+SAUCE_TRACE_HEADER = f"APL_GERMAN_SAUCE_TRACE_V3|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+POSTSTIR_ALIAS+SHAPE_CAPTURE|FUNCTION=Sauce|"
 SAUCE_TRACE_SUBSTITUTION = (
     "  final←PostStir12 after",
     "  final←QAS01PostStir12Main after",
@@ -83,7 +83,7 @@ SAUCE_TRACE_TOKENS = tuple(
     token for _, start, end in SAUCE_TRACE_STEPS for token in (start, end)
 )
 
-POSTSTIR_TRACE_HEADER = f"APL_GERMAN_POSTSTIR_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+PERMUTATION_ALIAS|FUNCTION=PostStir12|"
+POSTSTIR_TRACE_HEADER = f"APL_GERMAN_POSTSTIR_TRACE_V3|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+PERMUTATION_ALIAS+SHAPE_CAPTURE|FUNCTION=PostStir12|"
 POSTSTIR_TRACE_SUBSTITUTION = (
     "      order←PermutationUnrank1 rank",
     "      order←QAS01PermutationUnrank1Main rank",
@@ -182,10 +182,23 @@ def build_sauce_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     for line, start, end in SAUCE_TRACE_STEPS:
         rendered = SAUCE_TRACE_SUBSTITUTION[1] if line == SAUCE_TRACE_SUBSTITUTION[0] else line
         traced.extend((f"  QAS01T '{start}'", rendered, f"  QAS01T '{end}'"))
+        if line == "  pair←bowls ApplyVisible visible":
+            traced.extend((
+                "  QAS01PV 'PAIR_SHAPE=' , ⍕⍴pair",
+                "  QAS01PV 'PAIR_DR=' , ⍕⎕DR pair",
+            ))
+        if line == "  after←⊃pair[1]":
+            traced.extend((
+                "  QAS01PV 'AFTER_SHAPE=' , ⍕⍴after",
+                "  QAS01PV 'AFTER_DR=' , ⍕⎕DR after",
+                "  QAS01PV 'AFTER_CONTENT_SHAPE=' , ⍕⍴⊃after",
+                "  QAS01PV 'AFTER_CONTENT_DR=' , ⍕⎕DR⊃after",
+                "  QAS01PV 'AFTER_VALUE=' , ⍕after",
+            ))
         tokens.extend((start, end))
     restored = [
         traced[0].replace(" QAS01SauceMain ", " Sauce ", 1)
-    ] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+    ] + [line for line in traced[1:] if not line.startswith("  QAS01T '") and not line.strip().startswith("QAS01PV '")]
     restored = [
         SAUCE_TRACE_SUBSTITUTION[0] if line == SAUCE_TRACE_SUBSTITUTION[1] else line
         for line in restored
@@ -220,7 +233,14 @@ def build_poststir_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     ]
     if original != [expected_header] + expected_body:
         raise ValueError("POSTSTIR_TRACE_SOURCE_ANCHOR_MISMATCH")
-    traced = [original[0].replace("PostStir12", "QAS01PostStir12Main", 1)]
+    traced = [
+        original[0].replace("PostStir12", "QAS01PostStir12Main", 1),
+        "  QAS01PV 'BOWLS_SHAPE=' , ⍕⍴bowls",
+        "  QAS01PV 'BOWLS_DR=' , ⍕⎕DR bowls",
+        "  QAS01PV 'BOWLS_CONTENT_SHAPE=' , ⍕⍴⊃bowls",
+        "  QAS01PV 'BOWLS_CONTENT_DR=' , ⍕⎕DR⊃bowls",
+        "  QAS01PV 'BOWLS_VALUE=' , ⍕bowls",
+    ]
     inner_end_seen = False
     outer_end_seen = False
     for line in original[1:]:
@@ -247,8 +267,32 @@ def build_poststir_trace_definition(block: dict) -> tuple[list[str], list[str]]:
                 indent = line[:len(line) - len(line.lstrip())]
                 rendered = POSTSTIR_TRACE_SUBSTITUTION[1] if line == POSTSTIR_TRACE_SUBSTITUTION[0] else line
                 traced.extend((f"{indent}QAS01PT '{step[1]}'", rendered, f"{indent}QAS01PT '{step[2]}'"))
+                captures = {
+                    "      old←bowls": (
+                        "      QAS01PV 'OLD_SHAPE=' , ⍕⍴old",
+                        "      QAS01PV 'OLD_DR=' , ⍕⎕DR old",
+                        "      QAS01PV 'OLD_CONTENT_SHAPE=' , ⍕⍴⊃old",
+                        "      QAS01PV 'OLD_CONTENT_DR=' , ⍕⎕DR⊃old",
+                        "      QAS01PV 'OLD_VALUE=' , ⍕old",
+                    ),
+                    "      saved←PostStirSavedSum (⊂old) stir": (
+                        "      QAS01PV 'SAVED_SHAPE=' , ⍕⍴saved",
+                        "      QAS01PV 'SAVED_DR=' , ⍕⎕DR saved",
+                        "      QAS01PV 'SAVED_CONTENT_SHAPE=' , ⍕⍴⊃saved",
+                        "      QAS01PV 'SAVED_CONTENT_DR=' , ⍕⎕DR⊃saved",
+                        "      QAS01PV 'SAVED_VALUE=' , ⍕saved",
+                    ),
+                    "      rank←1+(720 RegularMod (saved-1))": (
+                        "      QAS01PV 'RANK_SHAPE=' , ⍕⍴rank",
+                        "      QAS01PV 'RANK_DR=' , ⍕⎕DR rank",
+                        "      QAS01PV 'RANK_CONTENT_SHAPE=' , ⍕⍴⊃rank",
+                        "      QAS01PV 'RANK_CONTENT_DR=' , ⍕⎕DR⊃rank",
+                        "      QAS01PV 'RANK_VALUE=' , ⍕rank",
+                    ),
+                }
+                traced.extend(captures.get(line, ()))
     restored = [traced[0].replace("QAS01PostStir12Main", "PostStir12", 1)]
-    restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '")]
+    restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '") and not line.strip().startswith("QAS01PV '")]
     restored = [POSTSTIR_TRACE_SUBSTITUTION[0] if line == POSTSTIR_TRACE_SUBSTITUTION[1] else line for line in restored]
     if restored != original or not inner_end_seen or not outer_end_seen:
         raise ValueError("POSTSTIR_TRACE_REVERSE_DIFF_FAILED")
@@ -285,6 +329,9 @@ def build_permutation_trace_definition(block: dict) -> tuple[list[str], list[str
               "  QAS01PV 'RANK1=' , ⍕rank1",
               "  QAS01PV 'RANK1_SHAPE=' , ⍕⍴rank1",
               "  QAS01PV 'RANK1_DR=' , ⍕⎕DR rank1",
+              "  QAS01PV 'RANK1_CONTENT_SHAPE=' , ⍕⍴⊃rank1",
+              "  QAS01PV 'RANK1_CONTENT_DR=' , ⍕⎕DR⊃rank1",
+              "  QAS01PV 'RANK1_CONTENT_VALUE=' , ⍕⊃rank1",
               "  QAS01PV 'RANGE_OK=' , ⍕(rank1≥1)∧rank1≤720"]
     capture = {
         "  rank0←rank1-1": ("RANK0", "rank0"),
@@ -676,6 +723,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "sauce_trace_definition_lines": len(sauce_traced),
         "sauce_trace_definition_sha256": hashlib.sha256("\n".join(sauce_traced).encode("utf-8")).hexdigest(),
         "sauce_trace_diagnostic_only": True,
+        "sauce_trace_value_capture": True,
         "sauce_trace_substitution": {"before": SAUCE_TRACE_SUBSTITUTION[0],
                                      "after": SAUCE_TRACE_SUBSTITUTION[1],
                                      "scope": SAUCE_TRACE_SUBSTITUTION[2]},
@@ -684,6 +732,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "poststir_trace_definition_lines": len(poststir_traced),
         "poststir_trace_definition_sha256": hashlib.sha256("\n".join(poststir_traced).encode("utf-8")).hexdigest(),
         "poststir_trace_diagnostic_only": True,
+        "poststir_trace_value_capture": True,
         "poststir_trace_substitution": {"before": POSTSTIR_TRACE_SUBSTITUTION[0],
                                         "after": POSTSTIR_TRACE_SUBSTITUTION[1],
                                         "scope": POSTSTIR_TRACE_SUBSTITUTION[2]},
@@ -692,6 +741,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "permutation_trace_definition_lines": len(permutation_traced),
         "permutation_trace_definition_sha256": hashlib.sha256("\n".join(permutation_traced).encode("utf-8")).hexdigest(),
         "permutation_trace_diagnostic_only": True,
+        "permutation_trace_value_capture": True,
         "permutation_value_header": PERMUTATION_VALUE_HEADER,
         "permutation_value_diagnostic_only": True,
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
