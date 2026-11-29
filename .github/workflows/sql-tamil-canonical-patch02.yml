@@ -81,8 +81,8 @@ jobs:
             test "$(git hash-object "$src/$name")" = "$expected"
             printf '%s %s\n' "$expected" "$name"
           done <<'LOCKS' | tee "$out/patch02-git-locks.txt"
-          9b3349fc02358e3d76986006d75a8b62c661b7a6 06_canonical_patch02.sql
-          e07592e7d999476e928f632e6cde86e037869d49 test_patch02.sql
+          cdc1c41b11c399fbfe0da7994c8ff6efab48d041 06_canonical_patch02.sql
+          0b32d200a4d43b64f41d2625d2ec8663eb2997e1 test_patch02.sql
           6f78d5dad77e042086bcf2ba340e6f2458127965 oracle_patch02.sql
           6b8cfe88027775248ed00159a73eaaf487a95564 snapshot_patch02.sql
           LOCKS

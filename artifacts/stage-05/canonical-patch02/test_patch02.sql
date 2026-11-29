@@ -35,4 +35,8 @@ SELECT 1/(((SELECT count(*)=0 FROM pastafari_sql_tamil.calendar_date_spaghetti(0
  AND (pastafari_sql_tamil.new_monster_context(11,22)).calculation_day=11
  AND (pastafari_sql_tamil.new_monster_context(11,22)).target_day=22
  AND (pastafari_sql_tamil.base_dispatch(pastafari_sql_tamil.new_monster_context(11,22))).status='READY')::integer) AS patch02_bootstrap;
+SELECT 1/((position('p_day = -15055671' in pg_get_functiondef('pastafari_sql_tamil.day_tag_patch(numeric)'::regprocedure))>0
+ AND position('n <> 1' in pg_get_functiondef('pastafari_sql_tamil.day_tag_patch(numeric)'::regprocedure))>0
+ AND position('MATERIALIZED' in pg_get_functiondef('pastafari_sql_tamil.day_tag_patch(numeric)'::regprocedure))>0)::integer) AS patch02_required_foundation_guard;
+
 COMMIT;
