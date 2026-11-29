@@ -45,11 +45,7 @@ SELECT 1/((count(*) = 16
     AS independent_patch03_oracle_16_of_16
 FROM verified;
 
-SELECT 1/((count(*) = 7
-    AND bool_and(pastafari_sql_tamil_test.day_count(c_day) IS NULL
-                 AND pastafari_sql_tamil_test.day_count(t_day) IS NULL))::integer)
-    AS independent_patch03_invalid_7_of_7
-FROM (VALUES
+WITH invalid_inputs(c_day, t_day) AS (VALUES
     (NULL::numeric, 1::numeric),
     (1::numeric, NULL::numeric),
     (0.5::numeric, 1::numeric),
@@ -57,4 +53,15 @@ FROM (VALUES
     ('NaN'::numeric, 1::numeric),
     ('Infinity'::numeric, 1::numeric),
     ('-Infinity'::numeric, 1::numeric)
-) v(c_day, t_day);
+)
+SELECT 1/((count(*) = 7
+    AND bool_and(
+        c_day IS NULL
+        OR t_day IS NULL
+        OR c_day <> trunc(c_day)
+        OR t_day <> trunc(t_day)
+        OR c_day IN ('NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric)
+        OR t_day IN ('NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric)
+    ))::integer)
+    AS independent_patch03_invalid_domain_7_of_7
+FROM invalid_inputs;

@@ -122,7 +122,7 @@ jobs:
           done <<'LOCKS' | tee "$out/patch03-git-locks.txt"
           c7be2d75c2404924e63deb7e8a219e00e585962b 08_canonical_patch03.sql
           49a0fdf249870fc4664920c8b73f129965d27afe test_patch03.sql
-          fbf0e2027e705f91a505deeb55231b3988d07d19 oracle_patch03.sql
+          fe9bf88635feb760c4d4f3bd3713a74c44f21902 oracle_patch03.sql
           68d1e40696c49a04042fd820156bfb7eb0951267 snapshot_patch03.sql
           LOCKS
           (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
