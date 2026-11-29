@@ -58,7 +58,7 @@ const GUARD = [
   "{ QA only: op41 dispatches canonical nonnegative 1..32-limb values to op42; valid negative or wider allocated values use unchanged op25. }",
   'z;41=~["S23_GUARD_LAYOUT"0 0/]?',
   "[",
-  " k;\\z;2+z:b;a;!d;a;!e;a;!f;a;!i;a;!j;a;!l;a;!m;a;!n;a;!o;a;!p;a;!q;a;!r;a;!s;a;!t;a;!u;a;!v;a;!w;a;!x;a;!y;22-k:",
+  " k;\\z;2+z:b;a;!d;a;!e;a;!f;a;!i;a;!j;a;!l;a;!m;a;!n;a;!o;a;!p;a;!q;a;!r;a;!s;a;!t;a;!u;a;!v;a;!w;a;!x;a;!y;a;!z;22-k:",
   " k;1+g;!x:x;g;!y:",
   " y;g;!w:y;1+g;!n:",
   " 0q:",
@@ -68,6 +68,8 @@ const GUARD = [
   " r;a;!k;2+g;!b:k;3+g;!d:k;4+g;!e:k;5+g;!f:k;6+g;!i:k;7+g;!j:k;8+g;!l:k;9+g;!m:k;10+g;!n:k;11+g;!o:k;12+g;!p:k;13+g;!q:k;14+g;!r:k;15+g;!s:k;16+g;!t:k;17+g;!u:k;18+g;!v:k;19+g;!w:k;20+g;!x:k;21+g;!y;g;!k;z;1-g;!",
   "]a;!"
 ].join("\n");
+
+if (!GUARD.includes("a;!z;22-k:")) throw Error("GUARD_FRAME_LAYOUT");
 
 function makeGuardPair(program, first, second, index) {
   let code = program + "\nz;43=~[" + fail("S23_GUARD_BASE") + "]?\n";
