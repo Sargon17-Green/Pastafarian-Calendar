@@ -1,0 +1,32 @@
+name: V Amharic Post55 bounded independent numeric freeze
+on:
+  push:
+    branches:
+      - 'V\+አማርኛ'
+    paths:
+      - 'qa/post55/bounded_oracle.py'
+      - '.github/workflows/v-amharic-post55-bounded-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  bounded-numeric-freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prove cgroup limits and freeze numeric expected only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          node --version
+          python3 --version
+          sudo -n python3 qa/post55/bounded_oracle.py "$(id -un)" "$(command -v node)" "$RUNNER_TEMP/post55-bounded-evidence"
+          cd "$RUNNER_TEMP/post55-bounded-evidence"
+          sha256sum -c expected-numeric.sha256
+      - name: Preserve controls and numeric evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post55-bounded-numeric-oracle
+          path: ${{ runner.temp }}/post55-bounded-evidence
