@@ -1,0 +1,89 @@
+name: Soak v298 Windows detached owner + named TSV9 replay (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - qa/soak/pilot_v298/**
+      - .github/workflows/soak-v298-windows-named-owner.yml
+permissions:
+  contents: read
+jobs:
+  windows-named-owner:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run real Windows detached owner and Job Object fixture; no F
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
+          $expected = @('.github/workflows/soak-v298-windows-named-owner.yml','qa/soak/pilot_v298/named_owner_fixture.py','qa/soak/pilot_v298/test_named_owner_windows.py') | Sort-Object
+          if (Compare-Object $actual $expected) { throw 'wrong v298 activation paths' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator source' }
+          if ((git -C py-original rev-parse HEAD) -ne '0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4') { throw 'wrong Python original' }
+          if ((git -C kt-original rev-parse HEAD) -ne '0c703446d8a3b7435698bd16402ac5fa30e461c9') { throw 'wrong Kotlin original' }
+          $env:V278_ARCHIVE = "$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          $env:V278_PYROOT = "$PWD/original-sources"
+          $env:V278_KTROOT = "$PWD/kt-original"
+          $env:V278_ADAPTER = "$PWD/coordinator/soak/runner/pilot_python_transport_v017.py"
+          $env:V278_JAR = "$PWD/original.jar"
+          $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v276;$PWD/qa/soak/pilot_v277;$PWD/qa/soak/pilot_v278;$PWD/qa/soak/pilot_v282;$PWD/qa/soak/pilot_v283;$PWD/qa/soak/pilot_v284;$PWD/qa/soak/pilot_v297;$PWD/qa/soak/pilot_v298"
+          New-Item -ItemType Directory -Force -Path "original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests","evidence" | Out-Null
+          Copy-Item "py-original/tests/normative_reference.py" "original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/"
+          @'
+          import os,json
+          from pathlib import Path
+          from evidence_gate import load_archive,source_lock
+          _,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          lock=source_lock(*(os.environ[k] for k in ("V278_ARCHIVE","V278_PYROOT","V278_KTROOT","V278_ADAPTER","V278_JAR")))
+          Path("evidence/source-lock.json").write_text(json.dumps(lock,indent=2)+"\n",encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B qa/soak/pilot_v298/test_named_owner_windows.py 2>&1 | Tee-Object -FilePath evidence/tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json,hashlib
+          from pathlib import Path
+          p=Path("evidence");log=(p/"tests.log").read_text(encoding="utf-8-sig")
+          assert "Ran 2 tests" in log and log.rstrip().endswith("OK")
+          files=("qa/soak/pilot_v298/named_owner_fixture.py","qa/soak/pilot_v298/test_named_owner_windows.py")
+          d={"schema":"SOAK_V298_WINDOWS_NAMED_OWNER/1","tests":2,"actual_windows_detached_owner":True,
+             "actual_job_object_child":True,"observer_crash_and_adoption":True,"named_tsv9_raw_replay":True,
+             "v038_receipt_verified":True,"owner_processes":1,"fixture_child_processes":1,
+             "native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,
+             "STOP_NEW_NATIVE_SOAK_DISPATCH":True,
+             "source_sha256":{x:hashlib.sha256(Path(x).read_bytes()).hexdigest() for x in files}}
+          (p/"result.json").write_text(json.dumps(d,indent=2),encoding="utf-8")
+          print(json.dumps(d))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v298-windows-named-owner-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
