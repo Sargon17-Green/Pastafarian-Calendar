@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD:src)" = "d04d76694bb1246be5943f1dadd6e9d285e5ce97"
+          test "$(git rev-parse HEAD:src)" = "7bb902bee439808f7d3f33f26ba78b90fc870250"
           test "$(git rev-parse HEAD:tests/fixtures/stage55_year5000_appendix_a_metadata.json)" = "a1383b111a88203b0d652b8f0a0e9af1a8b75f25"
           test "$(git rev-parse HEAD:tools/stage55_full_year_projection_oracle.py)" = "e4f8d1b043467af8cc7baadbbe6e465cc2a27adb"
           test "$(git rev-parse HEAD:tests/fixtures/stage55_year5000_middle_word.json)" = "cb4983bcb15e4840b26b46ef2c0566ab870a111e"
