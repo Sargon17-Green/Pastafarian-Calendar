@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import signal
 import subprocess
 import sys
 import time
@@ -201,12 +202,22 @@ def run_logged(args, dest, timeout, bounded=False):
     started = time.monotonic()
     with dest.open("wb") as out:
         try:
-            code = subprocess.run(args, stdout=out, stderr=subprocess.STDOUT,
-                                  timeout=timeout,
-                                  preexec_fn=limit_memory if bounded else None).returncode
-        except subprocess.TimeoutExpired:
-            out.write(b"\nWATCHDOG_TIMEOUT\n")
-            code = 124
+            with subprocess.Popen(args, stdout=out, stderr=subprocess.STDOUT,
+                                  start_new_session=True,
+                                  preexec_fn=limit_memory if bounded else None) as proc:
+                try:
+                    code = proc.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    proc.wait(timeout=10)
+                    out.write(b"\nWATCHDOG_TIMEOUT\n")
+                    code = 124
+        except OSError as exc:
+            out.write((str(exc)+"\n").encode("utf-8"))
+            code = 127
     print(f"{dest.name} exit={code} wall_seconds={time.monotonic()-started:.3f}", flush=True)
     if code:
         raise RuntimeError(f"{dest.name}: exit {code}")
@@ -228,7 +239,7 @@ def generate(oracle):
         value = value*10**9+chunk
     if hashlib.sha256(str(value).encode("ascii")).hexdigest() != DIGEST:
         raise ValueError("oracle chunk reconstruction mismatch")
-    lines = "\n".join(f'    move "{c:09d}" to chunk-value({i})'
+    lines = "\n".join(f'    move {c} to chunk-value({i})'
                       for i,c in enumerate(chunks,1))
     if DRIVER.count("@CHUNKS@") != 1:
         raise ValueError("template anchor mismatch")
@@ -247,7 +258,10 @@ def main():
     result = {"head": a.head, "project": "PC-BRANCH-COBOL-SIMPLIFIED-CHINESE",
               "verdict": "NOT_ACCEPTED"}
     try:
-        if git("rev-parse", "HEAD") != a.head or git("branch", "--show-current") != BRANCH:
+        branch = git("branch", "--show-current")
+        exact_ci_ref = (not branch and os.environ.get("GITHUB_REF") == "refs/heads/"+BRANCH
+                        and os.environ.get("GITHUB_SHA") == a.head)
+        if git("rev-parse", "HEAD") != a.head or not (branch == BRANCH or exact_ci_ref):
             raise RuntimeError("wrong HEAD or branch")
         for path, sha in LOCK.items():
             if git("rev-parse", f"HEAD:{path}") != sha or git("hash-object", path) != sha:
