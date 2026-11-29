@@ -109,6 +109,61 @@ jobs:
           cmp "$out/geometry-expected.log" "$out/geometry-actual.log"
           test "$(grep -c '^NATIVE_GENERAL_GEOMETRY_PASS cases=18 QA_ONLY$' "$out/geometry-runtime.log")" -eq 1
           rm -f "$out/geometry.vvp"
+      - name: Cross-check actual Native year and geometry outputs (18 cases)
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          timeout -k 5s 30s python3 - "$out/year-runtime.log" "$out/geometry-runtime.log" <<'PY' 2>&1 | tee "$out/year-geometry-chain.log"
+          import re, sys
+          from pathlib import Path
+          
+          def require(ok, msg):
+              if not ok:
+                  raise ValueError(msg)
+          
+          def check(year_log, geometry_log):
+              def rows(log, prefix):
+                  found = [line for line in log.splitlines() if line.startswith(prefix)]
+                  require(len(found) == 18, prefix + ' count')
+                  return found
+              year = {}
+              for line in rows(year_log, 'NATIVE_YEAR_CASE_PASS '):
+                  match = re.fullmatch(r'NATIVE_YEAR_CASE_PASS c=(-?\d+) t=(-?\d+) year=(-?\d+) open=(-?\d+) close=(-?\d+)', line)
+                  require(match is not None, 'year syntax')
+                  c,t,y,op,cl = map(int, match.groups())
+                  require((c,t) not in year and op<t<=cl, 'year duplicate/interval')
+                  year[c,t] = (y,op,cl)
+              def integers(line):
+                  fields = line.split(' ')[1:]
+                  require(all(re.fullmatch(r'-?\d+', x) for x in fields), 'geometry syntax')
+                  return list(map(int, fields))
+              lengths = {}
+              for line in rows(geometry_log, 'NATIVE_GEOMETRY_LENGTHS '):
+                  c,t,op,cl,m,*ls = integers(line)
+                  require((c,t) not in lengths and 1<=m<=47 and len(ls)==m and all(4<=x<=123 for x in ls) and sum(ls)==cl-op<=5778, 'length geometry')
+                  lengths[c,t] = (op,cl,ls)
+              seen = set()
+              for line in rows(geometry_log, 'NATIVE_TUPLE_GEOMETRY '):
+                  c,t,op,cl,y,m,k,*pairs = integers(line)
+                  key = (c,t)
+                  require(key not in seen and year.get(key)==(y,op,cl), 'year/tuple mismatch')
+                  require(1<=m<=47 and 1<=k<=17 and len(pairs)==2*(m+k), 'tuple geometry dimensions')
+                  ends,names = pairs[:2*k:2],pairs[1:2*k:2]
+                  ls,months = pairs[2*k::2],pairs[2*k+1::2]
+                  require(all(a<b for a,b in zip([0]+ends,ends)) and ends[-1]==cl-op and len(set(names))==k and all(1<=x<=17 for x in names), 'cutlet geometry')
+                  require(len(set(months))==m and all(1<=x<=47 for x in months), 'month names')
+                  require(lengths.get(key)==(op,cl,ls), 'length/tuple mismatch')
+                  seen.add(key)
+              require(seen==set(year)==set(lengths), 'case key mismatch')
+              return len(seen)
+          
+          if __name__ == '__main__':
+              print(f'NATIVE_YEAR_GEOMETRY_CHAIN_PASS cases={check(Path(sys.argv[1]).read_text(), Path(sys.argv[2]).read_text())} QA_ONLY')
+          PY
+          test "$(grep -c '^NATIVE_YEAR_GEOMETRY_CHAIN_PASS cases=18 QA_ONLY$' "$out/year-geometry-chain.log")" -eq 1
       - name: Bounded Native multivector join and five tuple mutations
         shell: bash
         run: |
