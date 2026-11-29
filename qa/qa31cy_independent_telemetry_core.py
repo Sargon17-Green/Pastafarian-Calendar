@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QA31CY v2 independent finite audit core. No PyFunge imports.
+"""QA31CY v3.1 independent finite audit core. No PyFunge imports.
 
 Checks source/receipt pins, sparse memory, logical operands, intermediate x/j,
 block offsets, physical trace continuity and scanner geometry. Deliberately
@@ -15,9 +15,11 @@ from pathlib import Path
 import qa31cy_direct_successor as direct_successor
 import qa31cy_mode_successor as mode_successor
 import qa31cy_conditional_operands as conditional
+import qa31cy_gate_receipt as gate_receipt
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
+GATE = gate_receipt.GATE
 
 def need(ok, msg):
     if not ok:
@@ -225,6 +227,7 @@ def audit(raw, trace, receipt, head):
     counts=Counter()
     owners=set()
     conditional_frames=0
+    gate_records=[]
     prev=None
     tick=0
     with gzip.open(trace,"rt",encoding="ascii") as f:
@@ -242,13 +245,24 @@ def audit(raw, trace, receipt, head):
             pending_put=None
             pending_wraps=[]
             offset=pre[2]
+            step_gate=None
             for i,e in enumerate(events):
                 typ=e[0]
                 counts[typ]+=1
-                if typ=="command":
+                if typ=="gate":
+                    need(strict_conditional and step_gate is None and i==0 and not frames,
+                         "gate event order/scope")
+                    summary,after_stack=gate_receipt.verify_event(
+                        e,t,pre,opcode,receipt,expected_gate=GATE)
+                    step_gate=(summary,after_stack,e)
+                    gate_records.append(summary)
+                elif typ=="command":
                     op=e[1]
                     st=state(e[2])
                     need(st[2]==offset,"command offset")
+                    if step_gate is not None:
+                        need(op=="|" and i==1 and e[3]==step_gate[1],
+                             "gate after-stack/dispatch mismatch")
                     frames.append((i,e))
                 elif typ=="return":
                     need(bool(frames),"orphan return")
@@ -332,6 +346,8 @@ def audit(raw, trace, receipt, head):
                     need(bounds(e[2])==b and [xy(v) for v in e[3]]==b[:2],"getrect result")
                 else:
                     raise ValueError("unsupported event "+typ)
+            if step_gate is not None:
+                gate_receipt.verify_step_events(events,opcode,step_gate[2])
             need(not frames and pending_put is None and not pending_wraps,"unclosed events")
             if not pre[3] and chr(opcode) in "pgxj{}k":
                 need(bool(events) and events[0][0]=="command" and events[0][1]==chr(opcode),
@@ -350,6 +366,10 @@ def audit(raw, trace, receipt, head):
             else:
                 need(t==receipt["ticks"],"premature halt")
     need(tick==receipt["ticks"] and tick>0 and prev is None,"halt/length")
+    if strict_conditional:
+        gate_receipt.verify_receipt(receipt,gate_records)
+    else:
+        need(not gate_records,"legacy synthetic receipt cannot carry gate events")
     need(dict(counts)==receipt["event_counts"],"event counts")
     return {"ticks":tick,"counts":dict(counts),"owners":[[list(a),list(b)] for a,b in sorted(owners)],
             "conditional_frames":conditional_frames,

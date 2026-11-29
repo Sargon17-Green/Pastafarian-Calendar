@@ -10,6 +10,7 @@ import stage1_native_diverse_geometry as diverse
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
+SCHEMA = "qa31cy-production-telemetry-v3.1"
 SOURCE = "src/interleaved_work_counts.b98"
 
 def need(ok, msg):
@@ -140,10 +141,14 @@ def run(index, outdir, runtime):
             toss=ip.stack[-1]
             end=0 if ip.queuemode else -1
             need(len(toss)>0,"gate operand absent")
+            before_stack=list(toss)
             prev=toss[end]
             if opposite:
                 toss[end]=0 if prev else 1
+            after_stack=list(toss)
             gate.append([tick[0],prev,toss[end]])
+            emit(["gate", vector(ip.position), pre, bool(ip.queuemode),
+                  before_stack, after_stack])
         try:
             return old_step()
         finally:
@@ -167,7 +172,7 @@ def run(index, outdir, runtime):
         need(len(gate)==1,"owner intervention count")
         need(bool(gate[0][1])!=bool(gate[0][2]) if opposite else gate[0][1]==gate[0][2],
              "owner intervention identity")
-    receipt={"schema":"qa31cy-production-telemetry-v3","index":index,"case":label,
+    receipt={"schema":SCHEMA,"index":index,"case":label,
         "fields":list(fields),"valid":valid,"opposite":opposite,"family":family,
         "source":PIN,"runtime":RUNTIME,"head":os.environ.get("QA_HEAD_SHA"),
         "trace_sha256":hashlib.sha256(open(os.path.join(outdir,"%03d.jsonl.gz"%index),"rb").read()).hexdigest(),

@@ -1,6 +1,6 @@
 """Local conditional dispatch oracle; snapshots are not stack lineage."""
 OPS = "_|w"
-SCHEMA = "qa31cy-production-telemetry-v3"
+SCHEMA = "qa31cy-production-telemetry-v3.1"
 
 
 def verify_frame(op, start, end, segment, state, need):
@@ -39,8 +39,11 @@ def verify_direct(pre, opcode, events, post, mem, bounds, state, walk, need):
     if pre[3] or opcode not in map(ord, OPS):
         return
     op = chr(opcode)
+    prefix = 1 if events and events[0][0] == "gate" else 0
+    need(prefix == 0 or op == "|", "gate prefix on non-vertical conditional")
+    need(len(events) == prefix + 2, "conditional unexpected direct events")
     frames = [(i, e) for i, e in enumerate(events) if e[0] in ("command", "return")]
-    need(len(frames) == 2 and frames[0][0] == 0 and frames[1][0] == 1,
+    need(len(frames) == 2 and frames[0][0] == prefix and frames[1][0] == prefix + 1,
          "conditional missing/extra direct dispatch")
     start, end = frames[0][1], frames[1][1]
     verify_frame(op, start, end, [], state, need)

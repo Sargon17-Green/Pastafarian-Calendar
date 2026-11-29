@@ -16,7 +16,8 @@ def audit(raw, rows):
             path=Path(d)/"trace.gz"
             path.write_bytes(gzip.compress(b"".join(json.dumps(r).encode()+b"\n" for r in rows),mtime=0))
             receipt=dict(schema=SCHEMA,source=core.PIN,runtime=core.RUNTIME,head="synthetic-only",
-                         stage1_accepted=False,trace_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                         stage1_accepted=False,family="geometry",opposite=False,gate=[],
+                         trace_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                          ticks=len(rows),event_counts=dict(Counter(e[0] for r in rows for e in r[3])))
             return core.audit(raw,path,receipt,"synthetic-only")
     finally:
