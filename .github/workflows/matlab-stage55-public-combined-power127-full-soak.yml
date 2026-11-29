@@ -1,0 +1,113 @@
+name: MATLAB Stage55 Public Combined Power127 Full Soak
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-stage55-public-combined-power127-full-soak.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: matlab-stage55-public-combined-power127-full-soak
+  cancel-in-progress: false
+jobs:
+  full-soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Verifier static compile and negative controls
+        run: |
+          python3 -m py_compile qa/tools/stage55_public_soak_full.py
+          python3 qa/tools/stage55_public_soak_full.py selftest
+      - name: Lock source and independent expected rows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15257835751/zip > audit.zip
+          echo '66a1b65e47f24bb3e20c45c4fb3b7c69c6d92c056a89f18e809b16f52a9d6504  audit.zip' | sha256sum -c -
+          python3 qa/tools/stage55_public_soak_full.py prepare source audit.zip full-output
+          python3 qa/tools/qa_candidates/stage55_power127/prepare.py "$GITHUB_WORKSPACE"
+          mv combined_power candidate
+          cp power-output/combined_power/lock.json full-output/power127_lock.json
+          cp power-output/combined_power/mersenne.json full-output/candidate_manifest.json
+          test "$(git -C candidate hash-object src/+pastafari/BigInt.m)" = 646e44d5999164fcbf87d5259e363559f1faf7ac
+          test "$(git -C candidate hash-object src/+pastafari/LegacyRemainderAdapter.m)" = bf7ec0147b9f3492d1e0db311f0f835a48775e85
+          test "$(git -C candidate hash-object src/+pastafari/GateQuestionEngine.m)" = e266f95127e39d21633794a1aaa22a54e8e137a3
+          test "$(git -C candidate hash-object src/+pastafari/LegacyRemainderAdapter.m)" = bf7ec0147b9f3492d1e0db311f0f835a48775e85
+          echo 'a0d50bfb20c305aa84596d7329e08e490f481b4bff9ebea656bb8ae797074516  candidate/src/+pastafari/BigInt.m' | sha256sum -c -
+          printf '%s\n' e266f95127e39d21633794a1aaa22a54e8e137a3 > full-output/cache_candidate_blob.txt
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C candidate diff --name-only)" = "$(printf '%s\n' src/+pastafari/BigInt.m src/+pastafari/GateQuestionEngine.m)"
+          printf '%s\n' "$GITHUB_SHA" > full-output/qa_commit.txt
+          printf '%s\n' 'PC-BRANCH-MATLAB-POLSKI' > full-output/project_id.txt
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+      - name: Start independent bounded watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_full.py watch full-output > full-output/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f full-output/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native public converter 4249-call differential
+        id: native
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 167
+        env:
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            out=fullfile(base,'full-output');
+            fid=fopen(fullfile(out,'matlab.pid'),'w'); assert(fid>=0);
+            fprintf(fid,'%d',feature('getpid')); fclose(fid);
+            maxNumCompThreads(1);
+            diary(fullfile(out,'session1.log'));
+            addpath(fullfile(base,'qa','tools'));
+            addpath(fullfile(base,'candidate','src'));
+            assert(strcmp(which('pastafari.BigInt'),fullfile(base,'candidate','src','+pastafari','BigInt.m')));
+            assert(strcmp(which('pastafari.GateQuestionEngine'),fullfile(base,'candidate','src','+pastafari','GateQuestionEngine.m')));
+            pastafari.GateQuestionEngine.clearCache();
+            setenv('PASTAFARI_STAGE54_DIAGNOSTICS','1');
+            run_stage55_public_soak_full(fullfile(base,'candidate'),fullfile(out,'expected.json'),fullfile(out,'session1.jsonl'));
+            info=pastafari.GateQuestionEngine.cacheInfo();
+            fid=fopen(fullfile(out,'gate_cache_stats.json'),'w'); assert(fid>=0);
+            fprintf(fid,'%s\n',jsonencode(info)); fclose(fid);
+            setenv('PASTAFARI_STAGE54_DIAGNOSTICS','0');
+            diary off;
+      - name: Verify full differential, actual resource limits and source locks
+        if: always()
+        env:
+          NATIVE_OUTCOME: ${{ steps.native.outcome }}
+        run: |
+          set -euo pipefail
+          if test -f full-output/watch_started.json; then
+            touch full-output/watch.stop
+          fi
+          python3 qa/tools/stage55_public_soak_full.py verify full-output "$NATIVE_OUTCOME" source audit.zip "$GITHUB_SHA"
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C candidate diff --name-only)" = "$(printf '%s\n' src/+pastafari/BigInt.m src/+pastafari/GateQuestionEngine.m)"
+          test "$(git -C candidate hash-object src/+pastafari/GateQuestionEngine.m)" = e266f95127e39d21633794a1aaa22a54e8e137a3
+          test "$(git -C candidate hash-object src/+pastafari/LegacyRemainderAdapter.m)" = bf7ec0147b9f3492d1e0db311f0f835a48775e85
+          echo 'a0d50bfb20c305aa84596d7329e08e490f481b4bff9ebea656bb8ae797074516  candidate/src/+pastafari/BigInt.m' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-stage55-public-combined-power127-full-soak-${{ github.run_id }}
+          path: full-output/
+          if-no-files-found: warn
+          retention-days: 30
