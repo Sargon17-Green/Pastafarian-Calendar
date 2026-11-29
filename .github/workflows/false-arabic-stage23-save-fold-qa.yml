@@ -4,6 +4,7 @@ on:
     branches: ['FALSE\+العربية']
     paths:
       - '.github/workflows/false-arabic-stage23-save-fold-qa.yml'
+      - 'qa/stage23_save_fold_candidate.js'
 permissions:
   contents: read
 jobs:
@@ -58,6 +59,11 @@ jobs:
           (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/unicode_pick.false) > evidence/unicode_pick.stdout 2> evidence/unicode_pick.stderr
           test "$(cat evidence/unicode_pick.stdout)" = '4'
           test ! -s evidence/unicode_pick.stderr
+          printf '%s' '1 2 §2=~[0 0/]?%%§0=~[0 0/]?65,10,' > evidence/qa_frame_probe.false
+          (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/qa_frame_probe.false) > evidence/qa_frame_probe.stdout 2> evidence/qa_frame_probe.stderr
+          printf 'A\n' > evidence/qa_frame_probe.expected
+          cmp evidence/qa_frame_probe.stdout evidence/qa_frame_probe.expected
+          test ! -s evidence/qa_frame_probe.stderr
           node --version > evidence/node_version.txt
           cp qa/stage23_save_fold_candidate.js evidence/generator.js
           node qa/stage23_save_fold_candidate.js evidence/1e8de1147ba46cd0eb75a47f24673bbd9783946f.false evidence/f3e51dabc3c4afc95ad75ea79c572f5024f75a38.false evidence/programs

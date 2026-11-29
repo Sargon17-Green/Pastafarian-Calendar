@@ -41,7 +41,9 @@ function foldPlan(x){
 }
 const vars="bdefijlmnopqrstuvwxy".split(""); // frame slots 2..21
 if(vars.length!==20)throw Error("frame registers");
-const fail=tag=>'"'+tag+'"0 0/';
+const ascii=s=>Array.from(s,c=>c.charCodeAt(0)+",").join("");
+const fail=tag=>ascii(tag)+"0 0/";
+const finish=tag=>"§z;=~["+fail("S23_QA_PHYSICAL_DEPTH")+"]?\n[z;0>][%z;1-z:]#\n§0=~["+fail("S23_QA_NONEMPTY")+"]?\n"+ascii(tag+"\n")+"\n";
 const literal=n=>n<0?String(-n)+"_":String(n);
 function assertCell(address,value,tag){return address+"g;!"+literal(value)+"=~["+fail(tag)+"]?\n";}
 function makePair(first,second){
@@ -69,7 +71,7 @@ function makePair(first,second){
   checkPrefix("S23_FOLD_AFTER_"+index);
   rows.push({input:value.toString(),expected:oracle(value).toString(),inputHandle:input,resultHandle,folds:plan.folds,newCells:plan.cells,oldCells:5723+oldDivision(value)});
  }
- code+='"S23_FOLD_PAIR_OK"10,\n';
+ code+=finish("S23_FOLD_PAIR_OK");
  return {code,rows,totalHeapCells:22+heap.length};
 }
 const max=(1n<<288n)-1n;
@@ -97,8 +99,8 @@ function makeBaseline(pair,op){
    // Preserve the independent zero oracle. The actual digits are emitted
    // before its assertion so the Native artifact can characterize a mismatch.
    if(op===25&&x===0n){
-    code+='"S23_OLD_ZERO_ACTUAL="b;g;!.32,b;1+g;!.32,\n';
-    code+='b;1+g;!e:0d:[e;d;>][b;2+d;+g;!.32,d;1+d:]#10,\n';
+    code+=ascii("S23_OLD_ZERO_ACTUAL=")+"b;g;!.32,b;1+g;!.32,\n";
+    code+='b;1+g;!e:e;1<e;32>|['+fail("S23_OLD_ZERO_DIAGNOSTIC_WIDTH")+']?0d:[e;d;>][b;2+d;+g;!.32,d;1+d:]#10,\n';
    }
    checkRecord("b",op===25?oracle(x):x%M,"S23_OLD_RESULT");
   }
@@ -107,7 +109,7 @@ function makeBaseline(pair,op){
   check("k;",-1,"S23_OLD_FRAME");z+=delta;
   rows.push({input:x.toString(),op,expectedCells:delta});
  }
- code+='"S23_OLD_COUNT_OK"10,\n';return {code,rows,totalHeapCells:z};
+ code+=finish("S23_OLD_COUNT_OK");return {code,rows,totalHeapCells:z};
 }
 
 function main(){
