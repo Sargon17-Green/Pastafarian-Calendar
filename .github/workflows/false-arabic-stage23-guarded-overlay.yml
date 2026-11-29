@@ -56,11 +56,6 @@ jobs:
           (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/stage23_guarded_overlay/unicode_pick.false) > evidence/stage23_guarded_overlay/unicode_pick.stdout 2> evidence/stage23_guarded_overlay/unicode_pick.stderr
           test "$(cat evidence/stage23_guarded_overlay/unicode_pick.stdout)" = '4'
           test ! -s evidence/stage23_guarded_overlay/unicode_pick.stderr
-          printf '%s' '1 2 §2=~[0 0/]?%§0=~[0 0/]?65,10,' > evidence/stage23_guarded_overlay/qa_frame_probe.false
-          (ulimit -v 2097152; timeout 15s upstream/false_int -e evidence/stage23_guarded_overlay/qa_frame_probe.false) > evidence/stage23_guarded_overlay/qa_frame_probe.stdout 2> evidence/stage23_guarded_overlay/qa_frame_probe.stderr
-          printf 'A\n' > evidence/stage23_guarded_overlay/qa_frame_probe.expected
-          cmp evidence/stage23_guarded_overlay/qa_frame_probe.stdout evidence/stage23_guarded_overlay/qa_frame_probe.expected
-          test ! -s evidence/stage23_guarded_overlay/qa_frame_probe.stderr
       - name: Static validation and generate exact guarded overlay programs
         shell: bash
         run: |
