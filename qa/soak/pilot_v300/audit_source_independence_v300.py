@@ -119,7 +119,7 @@ def run_audit():
       "year-length bounds differ")
     require((py_constants["MIN_GATE_GAPS_PER_YEAR"],py_constants["MIN_CUTLETS"],py_constants["MAX_CUTLETS"])==(6,6,17)
       and "valid=(6..17)" in cutlet,"cutlet/gate-count bounds differ")
-    require((py_constants["MIN_MONTHS"],py_constants["MAX_MONTHS"],py_constants["MIN_MONTH_DAY"],py_constants["MAX_MONTH_DAY"])==(3,47,4,123)
+    require((py_constants["MIN_MONTHS"],py_constants["MAX_MONTHS"],py_constants["MIN_MONTH_DAYS"],py_constants["MAX_MONTH_DAYS"])==(3,47,4,123)
       and "minMonths=(total+122)/123" in months and "maxMonths=minOf(47,total/4)" in months
       and "lengths.all { it in 4..123 }" in months,"month bounds differ")
     require("def day_count(day: int)" in pysrc and "2 * (day - FOUNDATION_DAY) + 1" in pysrc and
