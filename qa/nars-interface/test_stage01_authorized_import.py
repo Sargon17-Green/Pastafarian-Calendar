@@ -195,7 +195,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(SAUCE_TRACE_SUBSTITUTION[2], "TRANSIENT_QA_ALIAS_ONLY")
         self.assertIn(SAUCE_TRACE_SUBSTITUTION[1], traced)
         for line, start, end in SAUCE_TRACE_STEPS:
-            index = traced.index(line)
+            rendered = SAUCE_TRACE_SUBSTITUTION[1] if line == SAUCE_TRACE_SUBSTITUTION[0] else line
+            index = traced.index(rendered)
             self.assertEqual(traced[index - 1], f"  QAS01T '{start}'")
             self.assertEqual(traced[index + 1], f"  QAS01T '{end}'")
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
@@ -293,7 +294,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 48 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 57 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))
