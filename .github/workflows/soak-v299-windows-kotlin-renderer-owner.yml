@@ -47,9 +47,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
-          $expected = @('.github/workflows/soak-v299-windows-kotlin-renderer-owner.yml','qa/soak/pilot_v299/DelayedNativeCatalogReplay.java','qa/soak/pilot_v299/named_renderer_owner.py','qa/soak/pilot_v299/test_windows_kotlin_renderer_owner.py') | Sort-Object
-          if (Compare-Object $actual $expected) { throw 'wrong v299 activation paths' }
-          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f7dda') { throw 'wrong coordinator source' }
+          $expected = @('.github/workflows/soak-v299-windows-kotlin-renderer-owner.yml')
+          if (Compare-Object $actual $expected) { throw 'wrong v299 workflow repair path' }
+          if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator source' }
           if ((git -C py-original rev-parse HEAD) -ne '0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4') { throw 'wrong Python original' }
           if ((git -C kt-original rev-parse HEAD) -ne '0c703446d8a3b7435698bd16402ac5fa30e461c9') { throw 'wrong Kotlin original' }
           $env:V278_ARCHIVE = "$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
@@ -82,7 +82,7 @@ jobs:
           for item in inv:
               raw=subprocess.check_output(["git","-C","kt-original","cat-file","blob",item["blob"]])
               dest=ktroot/item["path"];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
-          blob=subprocess.check_output(["git","-C","coordinator","rev-parse","1222d2c7a42c1ca7ca40a7d3c0b6647a937f7dda:soak/runner/pilot_python_transport_v017.py"],text=True).strip()
+          blob=subprocess.check_output(["git","-C","coordinator","rev-parse","1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda:soak/runner/pilot_python_transport_v017.py"],text=True).strip()
           Path(os.environ["V278_ADAPTER"]).write_bytes(subprocess.check_output(["git","-C","coordinator","cat-file","blob",blob]))
           rblob=subprocess.check_output(["git","rev-parse","HEAD:qa/soak/pilot_v295/NativeCatalogDateRenderer.kt"],text=True).strip()
           Path(os.environ["V295_RENDERER_SOURCE"]).write_bytes(subprocess.check_output(["git","cat-file","blob",rblob]))
