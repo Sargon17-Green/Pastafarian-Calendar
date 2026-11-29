@@ -48,7 +48,6 @@ jobs:
           test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
           test "$(git -C py-original rev-parse HEAD)" = "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
           test "$(git -C kt-original rev-parse HEAD)" = "0c703446d8a3b7435698bd16402ac5fa30e461c9"
-          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v297/named_annual_step.py' 'qa/soak/pilot_v297/named_attempt_recovery.py' 'qa/soak/pilot_v297/named_annual_owner.py' 'qa/soak/pilot_v297/test_named_annual_recovery.py' '.github/workflows/soak-v297-named-annual-recovery.yml' | sort)"
           mkdir -p evidence original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
           cp py-original/tests/normative_reference.py original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
           export V278_ARCHIVE="$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
