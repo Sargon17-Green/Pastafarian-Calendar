@@ -11,26 +11,21 @@ AS $$
     )
 $$;
 
--- שכבת handler של אותו שלב: שומרת את מסלול ה-legacy ואינה מתקנת את ערכו.
+-- שכבת handler בשפת SQL: MATERIALIZED מבטיח חישוב legacy יחיד ושומר NULL.
 CREATE FUNCTION pastafari_sql_tamil.distance_legacy_handler(p_c_day numeric, p_t_day numeric)
 RETURNS numeric
-LANGUAGE plpgsql
+LANGUAGE SQL
 IMMUTABLE
 STRICT
 AS $$
-DECLARE
-    v_legacy_distance numeric;
-    v_legacy_available boolean;
-BEGIN
-    v_legacy_distance := pastafari_sql_tamil.old_distance(p_c_day, p_t_day);
-    v_legacy_available := v_legacy_distance IS NOT NULL;
-
-    IF NOT v_legacy_available THEN
-        RETURN NULL;
-    END IF;
-
-    RETURN v_legacy_distance;
-END;
+    WITH legacy AS MATERIALIZED (
+        SELECT pastafari_sql_tamil.old_distance(p_c_day, p_t_day) AS legacy_distance
+    )
+    SELECT CASE
+        WHEN legacy_distance IS NULL THEN NULL::numeric
+        ELSE legacy_distance
+    END
+    FROM legacy
 $$;
 
 -- זהו המסלול הנקרא בפועל בשלב הגילוי: distance -> handler -> old_distance -> day_tag.

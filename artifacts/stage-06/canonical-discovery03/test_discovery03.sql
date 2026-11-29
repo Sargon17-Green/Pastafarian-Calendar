@@ -72,10 +72,18 @@ SELECT 1/((position('pastafari_sql_tamil.distance_legacy_handler'
               in pg_get_functiondef('pastafari_sql_tamil.old_distance(numeric,numeric)'::regprocedure))>0
  AND position('abs'
               in pg_get_functiondef('pastafari_sql_tamil.old_distance(numeric,numeric)'::regprocedure))>0
+ AND position('MATERIALIZED'
+              in upper(pg_get_functiondef('pastafari_sql_tamil.distance_legacy_handler(numeric,numeric)'::regprocedure)))>0
  AND position('chronological'
               in lower(pg_get_functiondef('pastafari_sql_tamil.distance(numeric,numeric)'::regprocedure)))=0
  AND position('pastafari_sql_tamil_test'
               in pg_get_functiondef('pastafari_sql_tamil.distance(numeric,numeric)'::regprocedure))=0
+ AND (SELECT count(*)=3 AND bool_and(l.lanname='sql')
+      FROM pg_proc p JOIN pg_language l ON l.oid=p.prolang
+      WHERE p.oid IN (
+        'pastafari_sql_tamil.old_distance(numeric,numeric)'::regprocedure,
+        'pastafari_sql_tamil.distance_legacy_handler(numeric,numeric)'::regprocedure,
+        'pastafari_sql_tamil.distance(numeric,numeric)'::regprocedure))
  AND to_regprocedure('pastafari_sql_tamil.distance_patch(numeric,numeric)') IS NULL
  AND to_regnamespace('pastafari_sql_tamil_test') IS NULL
  AND (SELECT count(*)=0

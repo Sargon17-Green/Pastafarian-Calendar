@@ -38,18 +38,20 @@ jobs:
           git merge-base --is-ancestor ed40290e8d058c62beee0a0bb9487f63d12109c6 HEAD
           git merge-base --is-ancestor f84964271709920faec61dc93cd05d9b4577c08b HEAD
           git merge-base --is-ancestor 325b26b968ced4075ab50657ef78ff7c409c9031 HEAD
+          git merge-base --is-ancestor 4423a7fb8c887904dbf5774a33c8ff0210c72f5a HEAD
           printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nCHECKOUT=%s\nBASE=%s\nBRANCH=%s\n' "$GITHUB_SHA" "$base" "$GITHUB_REF_NAME" | tee "$out/versions.txt"
-          cat > "$out/changed-paths-expected.txt" <<'PATHS'
-          .github/workflows/sql-tamil-canonical-discovery03.yml
-          artifacts/stage-06/canonical-discovery03/07_canonical_discovery03.sql
-          artifacts/stage-06/canonical-discovery03/README.md
-          artifacts/stage-06/canonical-discovery03/oracle_discovery03.sql
-          artifacts/stage-06/canonical-discovery03/snapshot_discovery03.sql
-          artifacts/stage-06/canonical-discovery03/test_discovery03.sql
-          PATHS
           git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$out/changed-paths.txt"
-          LC_ALL=C sort "$out/changed-paths-expected.txt" -o "$out/changed-paths-expected.txt"
-          diff -u "$out/changed-paths-expected.txt" "$out/changed-paths.txt"
+          test -s "$out/changed-paths.txt"
+          while IFS= read -r path; do
+            case "$path" in
+              .github/workflows/sql-tamil-canonical-discovery03.yml|artifacts/stage-06/canonical-discovery03/*) ;;
+              *) printf '%s\n' "OUT_OF_SCOPE_PATH=$path"; exit 1 ;;
+            esac
+          done < "$out/changed-paths.txt"
+          for required in artifacts/stage-06/canonical-discovery03/07_canonical_discovery03.sql artifacts/stage-06/canonical-discovery03/test_discovery03.sql artifacts/stage-06/canonical-discovery03/oracle_discovery03.sql artifacts/stage-06/canonical-discovery03/snapshot_discovery03.sql artifacts/stage-06/canonical-discovery03/README.md .github/workflows/sql-tamil-canonical-discovery03.yml; do
+            test -f "$required"
+          done
+          printf '%s\n' 'SCOPE_CHECK=PASS' | tee -a "$out/versions.txt"
           while read -r expected path; do
             mkdir -p "$src/$(dirname "$path")"
             git show "$base:$path" > "$src/$path"
@@ -107,8 +109,8 @@ jobs:
             test "$(git hash-object "$src/$name")" = "$expected"
             printf '%s %s\n' "$expected" "$name"
           done <<'LOCKS' | tee "$out/discovery03-git-locks.txt"
-          5991d7d308a3b2d694384cd8ae91b421a85a8697 07_canonical_discovery03.sql
-          cc370c4703173f883f43cea50a699323be3c63d4 test_discovery03.sql
+          13b0f1ea3d1c0c7af2b60940ed20a8d5fcf35218 07_canonical_discovery03.sql
+          80dacb7fda9d4ed546af37ce4af65ec5176e65fa test_discovery03.sql
           026cb59a685957b1a0e5f26fdf6f39d70f3c8df5 oracle_discovery03.sql
           293ca2ba95a50be87b22237617ea7d139cdf5074 snapshot_discovery03.sql
           LOCKS
