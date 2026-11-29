@@ -1,0 +1,43 @@
+name: Soak v295 archived original Kotlin native catalog component (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v295-original-kotlin-catalog.yml
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Guard activation and compiler archive
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "d8fc5026b567278e75091c9706b3915824608095"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v295/NativeCatalogDateRenderer.kt' 'qa/soak/pilot_v295/verify_catalog.py' '.github/workflows/soak-v295-original-kotlin-catalog.yml' | sort)"
+          mkdir evidence
+          curl -fsSL --retry 2 --max-time 120 https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip -o "$RUNNER_TEMP/kotlin-1.9.0.zip"
+          echo "1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8  $RUNNER_TEMP/kotlin-1.9.0.zip" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/kotlin-1.9.0.zip" > evidence/compiler.sha256
+          unzip -q "$RUNNER_TEMP/kotlin-1.9.0.zip" -d "$RUNNER_TEMP"
+          java -version > evidence/java-version.log 2>&1
+      - name: Compile separate renderer and check original JVM catalog plus strict UTF8 output
+        run: |
+          set -euo pipefail
+          timeout -k 5s 240s python3 -B qa/soak/pilot_v295/verify_catalog.py evidence "$RUNNER_TEMP/kotlinc/bin/kotlinc" | tee evidence/result.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v295-native-catalog-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
