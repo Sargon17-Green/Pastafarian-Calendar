@@ -145,7 +145,7 @@ SAVED_SUM_AB_HEADER = f"APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE={SOURCE_COMMI
 def build_saved_sum_ab_definition() -> list[str]:
     old = " ".join(f"{value}x" for value in SAVED_SUM_AB_INPUT)
     return [
-        "∇ z←QAS01SavedSumABMain;old;args;bowlsA;bowlsB;stir;savedA;savedB;expectedA;expectedB;rankA;rankB;aUnrankEC;bUnrankEC",
+        "∇ z←QAS01SavedSumABMain token;old;args;bowlsA;bowlsB;stir;savedA;savedB;expectedA;expectedB;rankA;rankB;aUnrankEC;bUnrankEC",
         "  QAS01PV ⎕UCS " + _codes(SAVED_SUM_AB_HEADER),
         f"  old←{old}",
         "  args←(⊂old) 1",
@@ -579,8 +579,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                                 "diagnostic_setup_helpers", "diagnostic_setup_permutation",
                                 "diagnostic_setup_poststir", "diagnostic_setup_sauce",
                                 "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
-                                "saved_sum_ab_compile_payload", "saved_sum_ab_ec", "saved_sum_ab_et",
-                                "saved_sum_ab_payload") }
+                                "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec",
+                                "saved_sum_ab_ec", "saved_sum_ab_et", "saved_sum_ab_payload") }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -733,7 +733,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SavedSumABCompileEC[1]", suite_paths["saved_sum_ab_compile_ec"]),
         write_expr("⊃QAS01SavedSumABCompileEC[2]", suite_paths["saved_sum_ab_compile_et"]),
         write_expr("⊃QAS01SavedSumABCompileEC[3]", suite_paths["saved_sum_ab_compile_payload"]),
-        write_expr("⊃(QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain')[1]", suite_paths["saved_sum_ab_ec"]),
+        write_expr("QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'", suite_paths["saved_sum_ab_diag_ec"]),
+        write_expr("⊃QAS01SavedSumABDiagEC[1]", suite_paths["saved_sum_ab_ec"]),
         write_expr("⊃QAS01SavedSumABDiagEC[2]", suite_paths["saved_sum_ab_et"]),
         write_expr("⊃QAS01SavedSumABDiagEC[3]", suite_paths["saved_sum_ab_payload"]),
     ]
