@@ -69,17 +69,18 @@ function Get-Stage44CompletedCandidateEvidence {
         [Parameter(Mandatory=$true)][string]$RepositoryRoot,
         [Parameter(Mandatory=$true)][string]$Token,
         [scriptblock]$ApiGet = { param($uri,$tokenValue) Invoke-Stage44ApiGet -Uri $uri -Token $tokenValue },
-        [scriptblock]$ArtifactDownload = { param($repo,$id,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repo -ArtifactId $id -Token $tokenValue }
+        [scriptblock]$ArtifactDownload = { param($repo,$id,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repo -ArtifactId $id -Token $tokenValue },
+        [switch]$CurrentRun
     )
     $profile = Get-Stage44CandidateAcquisitionProfile $Phase
-    $receipt = Get-Stage44CandidateNumericalReceipt -Phase $Phase -Repository $Repository -RunId $RunId -ExpectedSha $ExpectedSha -RepositoryRoot $RepositoryRoot -Token $Token -ApiGet $ApiGet -ArtifactDownload $ArtifactDownload
+    $receipt = Get-Stage44CandidateNumericalReceipt -Phase $Phase -Repository $Repository -RunId $RunId -ExpectedSha $ExpectedSha -RepositoryRoot $RepositoryRoot -Token $Token -ApiGet $ApiGet -ArtifactDownload $ArtifactDownload -CurrentRun:$CurrentRun
     $base = 'https://api.github.com/repos/' + $Repository + '/actions/runs/' + $RunId
     $run = & $ApiGet $base $Token
-    Assert-Stage44CandidateRunIdentity $run $RunId $ExpectedSha $Repository
-    $jobs = Get-Stage44CandidateCompletedJobSet (& $ApiGet ($base + '/jobs?per_page=100') $Token) $RunId $ExpectedSha $profile
+    Assert-Stage44CandidateRunIdentity $run $RunId $ExpectedSha $Repository -CurrentRun:$CurrentRun
+    $jobs = Get-Stage44CandidateCompletedJobSet (& $ApiGet ($base + '/jobs?per_page=100') $Token) $RunId $ExpectedSha $profile -CurrentRun:$CurrentRun
     if ([long]$jobs[$profile.NumericalJob].id -ne $receipt.JobId -or [long]$jobs[$profile.Adjudicator].id -ne $receipt.AdjudicatorId) { throw 'STAGE44_CANDIDATE_JOB_CHANGED' }
     $stage43Job = $jobs['Stage43 preflight: independent oracle at neighboring year gates']
-    foreach ($step in @('Run 42-case fail-closed Stage43 metadata-state classifier regression','Retain Stage43 classifier regression evidence','Stage44 strict metadata classifier synthetic regression (not activation)','Retain Stage44 synthetic classifier evidence','Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle','Require Stage43 lifecycle evidence files','Retain Stage43 lifecycle regression evidence')) { Assert-Stage44RequiredStep $stage43Job $step }
+    foreach ($step in @('Run 42-case fail-closed Stage43 metadata-state classifier regression','Retain Stage43 classifier regression evidence','Stage44 strict metadata classifier synthetic regression (not activation)','Retain Stage44 synthetic classifier evidence','Stage44 isolated candidate acquisition QA (not activation)','Retain Stage44 isolated candidate acquisition QA','Stage44 isolated completed candidate helper QA (not activation)','Retain Stage44 isolated completed candidate helper QA','Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle','Require Stage43 lifecycle evidence files','Retain Stage43 lifecycle regression evidence')) { Assert-Stage44RequiredStep $stage43Job $step }
     $finalizerJob = $jobs['Native Windows PowerShell 5.1 Stage29+Stage30 and regressions']
     foreach ($step in @('Verify sealed Stage 23 finalizer idempotency twice','Retain Stage 23 finalizer idempotency evidence')) { Assert-Stage44RequiredStep $finalizerJob $step }
     $response = & $ApiGet ($base + '/artifacts?per_page=100') $Token
@@ -92,8 +93,15 @@ function Get-Stage44CompletedCandidateEvidence {
         Assert-Stage44ArtifactBinding $item $RunId $ExpectedSha 'PowerShell+Tagalog'
     }
     $numerical = Get-Stage44UniqueArtifact $artifacts $profile.Artifact $RunId $ExpectedSha 'PowerShell+Tagalog'
-    $manifestArtifact = Get-Stage44UniqueArtifact $artifacts $profile.ManifestArtifact $RunId $ExpectedSha 'PowerShell+Tagalog'
-    if ([long]$numerical.id -ne $receipt.ArtifactId -or $numerical.digest -cne ('sha256:' + $receipt.ArtifactDigest) -or [long]$manifestArtifact.id -ne $receipt.ManifestArtifactId) { throw 'STAGE44_CANDIDATE_ARTIFACT_CHANGED' }
+    $manifestCandidates = @($artifacts | Where-Object { $_.name -ceq $profile.ManifestArtifact })
+    if ($CurrentRun) {
+        if ($manifestCandidates.Count -ne 0 -or $receipt.ManifestArtifactId -ne 0) { throw 'STAGE44_CANDIDATE_MANIFEST_ALREADY_EXISTS' }
+        $manifestArtifact = $null
+    } else {
+        $manifestArtifact = Get-Stage44UniqueArtifact $artifacts $profile.ManifestArtifact $RunId $ExpectedSha 'PowerShell+Tagalog'
+        if ([long]$manifestArtifact.id -ne $receipt.ManifestArtifactId) { throw 'STAGE44_CANDIDATE_ARTIFACT_CHANGED' }
+    }
+    if ([long]$numerical.id -ne $receipt.ArtifactId -or $numerical.digest -cne ('sha256:' + $receipt.ArtifactDigest)) { throw 'STAGE44_CANDIDATE_ARTIFACT_CHANGED' }
     $stage43Artifact = Get-Stage44UniqueArtifact $artifacts 'powershell-tagalog-stage43-lifecycle-regression' $RunId $ExpectedSha 'PowerShell+Tagalog'
     $classifierArtifact = Get-Stage44UniqueArtifact $artifacts 'powershell-tagalog-stage44-classifier-regression' $RunId $ExpectedSha 'PowerShell+Tagalog'
     $metadataStateArtifact = Get-Stage44UniqueArtifact $artifacts 'powershell-tagalog-stage43-metadata-state-regression' $RunId $ExpectedSha 'PowerShell+Tagalog'
@@ -230,16 +238,100 @@ function Get-Stage44CompletedCandidateEvidence {
     }
     foreach ($k in $header.Keys) { $manifest.Add([string]$k,[string]$header[$k]) }
     foreach ($k in $evidence.Keys) { $manifest.Add($k,$evidence[$k]) }
-    $manifestPayload = Get-Stage44CandidateArtifactPayload $manifestArtifact $Repository $Token $ArtifactDownload
-    Assert-Stage44ExactEntrySet $manifestPayload.Entries @('stage44-candidate-trusted-evidence.txt')
-    Assert-Stage44CompletedCandidateManifest $manifestPayload.Entries['stage44-candidate-trusted-evidence.txt'] $manifest
-    return [pscustomobject]@{Status='COMPLETED_CANDIDATE_EVIDENCE_ONLY'; Phase=$Phase; Evidence=$evidence; ManifestValues=$manifest; Run=$run; HistoricalBytes=$historical; Receipt=$receipt; ArtifactIds=@([long]$numerical.id,[long]$manifestArtifact.id,[long]$stage43Artifact.id,[long]$classifierArtifact.id,[long]$metadataStateArtifact.id,[long]$finalizerArtifact.id)}
+    if ($manifest.Count -ne 33) { throw 'STAGE44_CANDIDATE_MANIFEST_KEY_COUNT' }
+    if ($CurrentRun) {
+        if ($manifestCandidates.Count -ne 0) { throw 'STAGE44_CANDIDATE_MANIFEST_ALREADY_EXISTS' }
+    } else {
+        $manifestPayload = Get-Stage44CandidateArtifactPayload $manifestArtifact $Repository $Token $ArtifactDownload
+        Assert-Stage44ExactEntrySet $manifestPayload.Entries @('stage44-candidate-trusted-evidence.txt')
+        Assert-Stage44CompletedCandidateManifest $manifestPayload.Entries['stage44-candidate-trusted-evidence.txt'] $manifest
+    }
+    $artifactIds = @([long]$numerical.id,[long]$stage43Artifact.id,[long]$classifierArtifact.id,[long]$metadataStateArtifact.id,[long]$finalizerArtifact.id)
+    if ($null -ne $manifestArtifact) { $artifactIds += [long]$manifestArtifact.id }
+    return [pscustomobject]@{Status=$(if ($CurrentRun) { 'CURRENT_RUN_MANIFEST_READY' } else { 'COMPLETED_CANDIDATE_EVIDENCE_ONLY' }); Phase=$Phase; Evidence=$evidence; ManifestValues=$manifest; Run=$run; HistoricalBytes=$historical; Receipt=$receipt; ArtifactIds=$artifactIds}
 }
 
-# Only use externally acquired maps. Metadata values are comparison targets, not evidence.
+# Normalize the immutable preflight result into the same evidence envelope as candidate phases.
+function New-Stage44PreflightPhaseEvidence {
+    param([Parameter(Mandatory=$true)][object]$TrustedResult,[Parameter(Mandatory=$true)][string]$RepositoryRoot)
+    if ($null -eq $TrustedResult.Run -or $null -eq $TrustedResult.Evidence -or $TrustedResult.Evidence.Count -ne 20) {
+        throw 'STAGE44_CANDIDATE_PREFLIGHT_RECEIPT'
+    }
+    $run = $TrustedResult.Run
+    if ([int]$run.run_attempt -ne 1 -or $run.status -cne 'completed' -or $run.conclusion -cne 'success') { throw 'STAGE44_CANDIDATE_PREFLIGHT_RUN_STATE' }
+    Assert-Stage44EvidenceEqual $run.head_branch 'PowerShell+Tagalog' 'PREFLIGHT_RUN_BRANCH'
+    $sha = [string]$run.head_sha
+    $bytes = Get-Stage44HistoricalMetadataBytes $RepositoryRoot $sha $script:Stage44TrustedEvidenceFrozenBlob
+    foreach ($key in $TrustedResult.Evidence.Keys) {
+        if (-not ([string]$key).StartsWith('STAGE44_PREFLIGHT_',[StringComparison]::Ordinal)) { throw 'STAGE44_CANDIDATE_PREFLIGHT_PREFIX' }
+    }
+    return [pscustomobject]@{
+        Status='TRUSTED_PREFLIGHT_EVIDENCE_ONLY'
+        Phase='PREFLIGHT'
+        Evidence=$TrustedResult.Evidence
+        Run=$run
+        HistoricalBytes=$bytes
+    }
+}
+
+# Runs inside the candidate adjudicator job while its acquisition step is current.
+# It writes only the trusted manifest file; it never edits DEVELOPMENT_STAGE.md.
+function Invoke-Stage44CompletedCandidateManifest {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory=$true)][ValidateSet('NATIVE','SEAL')][string]$Phase,
+        [Parameter(Mandatory=$true)][string]$Repository,
+        [Parameter(Mandatory=$true)][long]$RunId,
+        [Parameter(Mandatory=$true)][string]$ExpectedSha,
+        [Parameter(Mandatory=$true)][string]$RepositoryRoot,
+        [Parameter(Mandatory=$true)][string]$Token,
+        [Parameter(Mandatory=$true)][string]$OutputPath,
+        [scriptblock]$ApiGet = { param($uri,$tokenValue) Invoke-Stage44ApiGet -Uri $uri -Token $tokenValue },
+        [scriptblock]$ArtifactDownload = { param($repo,$id,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repo -ArtifactId $id -Token $tokenValue }
+    )
+    if ($Repository -cne 'Sargon17-Green/Pastafarian-Calendar' -or $ExpectedSha -cnotmatch '\A[0-9a-f]{40}\z' -or $RunId -le 0) { throw 'STAGE44_CANDIDATE_ENTRY_SELECTOR' }
+    if (-not [IO.Directory]::Exists($RepositoryRoot) -or [string]::IsNullOrWhiteSpace($OutputPath)) { throw 'STAGE44_CANDIDATE_ENTRY_PATH' }
+    $rootFull = [IO.Path]::GetFullPath($RepositoryRoot).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)
+    $outputFull = [IO.Path]::GetFullPath($OutputPath)
+    $parent = [IO.Path]::GetDirectoryName($outputFull)
+    if (-not $parent.Equals($rootFull,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($outputFull) -cne 'stage44-candidate-trusted-evidence.txt') {
+        throw 'STAGE44_CANDIDATE_ENTRY_OUTPUT_PATH'
+    }
+    if ([IO.Directory]::Exists($outputFull) -or [IO.File]::Exists($outputFull)) { throw 'STAGE44_CANDIDATE_ENTRY_OUTPUT_EXISTS' }
+    $result = Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $Repository -RunId $RunId -ExpectedSha $ExpectedSha -RepositoryRoot $RepositoryRoot -Token $Token -ApiGet $ApiGet -ArtifactDownload $ArtifactDownload -CurrentRun
+    if ($result.Status -cne 'CURRENT_RUN_MANIFEST_READY' -or $result.ManifestValues.Count -ne 33) { throw 'STAGE44_CANDIDATE_ENTRY_MANIFEST_CONTRACT' }
+    $keys = @($result.ManifestValues.Keys)
+    [Array]::Sort($keys,[StringComparer]::Ordinal)
+    $lines = [Collections.Generic.List[string]]::new()
+    foreach ($key in $keys) { $lines.Add(([string]$key + '=' + [string]$result.ManifestValues[$key])) }
+    $bytes = [Text.UTF8Encoding]::new($false).GetBytes(($lines -join [char]10) + [char]10)
+    $stream = [IO.File]::Open($outputFull,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try { $stream.Write($bytes,0,$bytes.Length) } finally { $stream.Dispose() }
+    $readback = [IO.File]::ReadAllBytes($outputFull)
+    Assert-Stage44CompletedCandidateManifest $readback $result.ManifestValues
+    return [pscustomobject]@{
+        Status='CURRENT_RUN_MANIFEST_WRITTEN'
+        Phase=$Phase
+        RunId=$RunId
+        Sha=$ExpectedSha
+        ManifestCount=$result.ManifestValues.Count
+        OutputPath=$outputFull
+        ManifestValues=$result.ManifestValues
+        Evidence=$result.Evidence
+        Receipt=$result.Receipt
+        Run=$result.Run
+    }
+}
+
+# Cross-phase join accepts only independently acquired completed evidence.
+# Every historical metadata byte and finalizer digest is rebound to Git.
 function Join-Stage44CompletedPhaseEvidence {
     param([object[]]$PhaseEvidence,[object]$State,[string]$RepositoryRoot,[string]$ExpectedHead)
-    if ($ExpectedHead -cnotmatch '\A[0-9a-f]{40}\z' -or -not $State.Success) { throw 'STAGE44_CANDIDATE_JOIN_STATE' }
+    if ($ExpectedHead -cnotmatch '\A[0-9a-f]{40}\z' -or -not $State.Success -or -not [IO.Directory]::Exists($RepositoryRoot)) {
+        throw 'STAGE44_CANDIDATE_JOIN_STATE'
+    }
+    $actualHead = ((& git -C $RepositoryRoot rev-parse HEAD) -join '').Trim()
+    if ($LASTEXITCODE -ne 0 -or $actualHead -cne $ExpectedHead) { throw 'STAGE44_CANDIDATE_JOIN_CHECKOUT_HEAD' }
     $phases = switch -CaseSensitive ($State.Profile) {
         'STAGE44_PENDING_SHAPE_ONLY' { @('PREFLIGHT') }
         'STAGE44_IMPLEMENTING_SHAPE_ONLY' { @('PREFLIGHT','NATIVE') }
@@ -248,6 +340,13 @@ function Join-Stage44CompletedPhaseEvidence {
     }
     $phases = @($phases)
     if ($PhaseEvidence.Count -ne $phases.Count) { throw 'STAGE44_CANDIDATE_JOIN_COUNT' }
+    $suffixes = @(
+        'ASSERTIONS_PASSED','ASSERTIONS_FAILED','ENDPOINTS','RECTANGLES','STRUCTURAL_GUARDS',
+        'SOURCE_CONTEXTS','ORACLE_CONTEXTS','CANONICAL_JOBS','STAGE43_ASSERTIONS',
+        'FINALIZER_IDEMPOTENCY','CANONICAL_VERIFY','CI_SHA','DEDICATED_RUN','DEDICATED_JOB',
+        'CANONICAL_RUN','DEDICATED_ARTIFACT','DEDICATED_ARTIFACT_SHA256','FINALIZER_ARTIFACT',
+        'FINALIZER_SHA256','RUNTIME'
+    )
     $combined = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     $shas = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $runs = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -255,28 +354,80 @@ function Join-Stage44CompletedPhaseEvidence {
     $artifacts = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $previous = $null
     for ($i=0; $i -lt $phases.Count; $i++) {
-        $phase = $phases[$i]; $item = $PhaseEvidence[$i]; $map = $item.Evidence
-        if ($map.Count -ne 20) { throw 'STAGE44_CANDIDATE_JOIN_MAP_COUNT' }
-        if ($phase -cne 'PREFLIGHT' -and ($item.Status -cne 'COMPLETED_CANDIDATE_EVIDENCE_ONLY' -or $item.Phase -cne $phase)) { throw 'STAGE44_CANDIDATE_JOIN_RECEIPT' }
+        $phase = $phases[$i]
+        $item = $PhaseEvidence[$i]
+        $map = $item.Evidence
         $prefix = 'STAGE44_' + $phase + '_'
-        foreach ($key in $map.Keys) {
-            if (-not $key.StartsWith($prefix,[StringComparison]::Ordinal)) { throw 'STAGE44_CANDIDATE_JOIN_PREFIX' }
-            $combined.Add($key,[string]$map[$key])
+        if ($map.Count -ne 20) { throw 'STAGE44_CANDIDATE_JOIN_MAP_COUNT' }
+        $expectedKeys = @($suffixes | ForEach-Object { $prefix + $_ })
+        foreach ($key in $expectedKeys) {
+            if (@($map.Keys) -cnotcontains $key) { throw 'STAGE44_CANDIDATE_JOIN_MAP_KEYSET' }
         }
-        $current = [string]$map[$prefix+'CI_SHA']
-        if ($current -cnotmatch '\A[0-9a-f]{40}\z' -or $current -ceq $ExpectedHead -or -not $shas.Add($current)) { throw 'STAGE44_CANDIDATE_JOIN_SHA' }
-        if ($map[$prefix+'DEDICATED_RUN'] -cne $map[$prefix+'CANONICAL_RUN'] -or -not $runs.Add($map[$prefix+'CANONICAL_RUN']) -or -not $jobs.Add($map[$prefix+'DEDICATED_JOB']) -or -not $artifacts.Add($map[$prefix+'DEDICATED_ARTIFACT']) -or -not $artifacts.Add($map[$prefix+'FINALIZER_ARTIFACT'])) { throw 'STAGE44_CANDIDATE_JOIN_IDENTITY' }
+        foreach ($key in $map.Keys) {
+            if ($expectedKeys -cnotcontains [string]$key) { throw 'STAGE44_CANDIDATE_JOIN_MAP_KEYSET' }
+            $combined.Add([string]$key,[string]$map[$key])
+        }
+        if ($phase -ceq 'PREFLIGHT') {
+            if ($item.Status -cne 'TRUSTED_PREFLIGHT_EVIDENCE_ONLY' -or $item.Phase -cne 'PREFLIGHT') { throw 'STAGE44_CANDIDATE_JOIN_RECEIPT' }
+            $run = $item.Run
+            $current = [string]$map[$prefix+'CI_SHA']
+            $expectedBlob = $script:Stage44TrustedEvidenceFrozenBlob
+            if ([long]$run.id -le 0 -or [long]$run.id -ne [long]$map[$prefix+'DEDICATED_RUN'] -or [string]$run.head_sha -cne $current) {
+                throw 'STAGE44_CANDIDATE_JOIN_PREFLIGHT_IDENTITY'
+            }
+        } else {
+            if ($item.Status -cne 'COMPLETED_CANDIDATE_EVIDENCE_ONLY' -or $item.Phase -cne $phase -or $null -eq $item.Receipt) {
+                throw 'STAGE44_CANDIDATE_JOIN_RECEIPT'
+            }
+            $receipt = $item.Receipt
+            $run = $item.Run
+            $current = [string]$map[$prefix+'CI_SHA']
+            $expectedBlob = [string]$receipt.MetadataBlob
+            if ($receipt.Status -cne 'NUMERICAL_RECEIPT_ONLY_NOT_ACCEPTED' -or $receipt.Phase -cne $phase -or
+                [long]$receipt.RunId -le 0 -or [long]$receipt.RunId -ne [long]$map[$prefix+'DEDICATED_RUN'] -or
+                [string]$receipt.Sha -cne $current -or [long]$receipt.JobId -ne [long]$map[$prefix+'DEDICATED_JOB'] -or
+                [long]$receipt.ArtifactId -ne [long]$map[$prefix+'DEDICATED_ARTIFACT'] -or
+                [string]$receipt.ArtifactDigest -cne [string]$map[$prefix+'DEDICATED_ARTIFACT_SHA256'] -or
+                [string]$receipt.Runtime -cne [string]$map[$prefix+'RUNTIME'] -or [int]$receipt.Attempt -ne 1) {
+                throw 'STAGE44_CANDIDATE_JOIN_RECEIPT_BINDING'
+            }
+        }
+        if ([long]$run.id -ne [long]$map[$prefix+'CANONICAL_RUN'] -or [string]$run.head_sha -cne $current -or
+            $run.head_branch -cne 'PowerShell+Tagalog' -or [int]$run.run_attempt -ne 1 -or
+            $run.status -cne 'completed' -or $run.conclusion -cne 'success') {
+            throw 'STAGE44_CANDIDATE_JOIN_RUN_IDENTITY'
+        }
+        if ($current -cnotmatch '\A[0-9a-f]{40}\z' -or $current -ceq $ExpectedHead -or -not $shas.Add($current)) {
+            throw 'STAGE44_CANDIDATE_JOIN_SHA'
+        }
+        if ($map[$prefix+'DEDICATED_RUN'] -cne $map[$prefix+'CANONICAL_RUN'] -or
+            -not $runs.Add([string]$map[$prefix+'CANONICAL_RUN']) -or
+            -not $jobs.Add([string]$map[$prefix+'DEDICATED_JOB']) -or
+            -not $artifacts.Add([string]$map[$prefix+'DEDICATED_ARTIFACT']) -or
+            -not $artifacts.Add([string]$map[$prefix+'FINALIZER_ARTIFACT'])) {
+            throw 'STAGE44_CANDIDATE_JOIN_IDENTITY'
+        }
+        [byte[]]$raw = Get-Stage44HistoricalMetadataBytes $RepositoryRoot $current $expectedBlob
+        if ($item.HistoricalBytes -isnot [byte[]] -or
+            [Convert]::ToBase64String($item.HistoricalBytes) -cne [Convert]::ToBase64String($raw)) {
+            throw 'STAGE44_CANDIDATE_JOIN_HISTORICAL_RAW_BYTES'
+        }
+        $hash = [Security.Cryptography.SHA256]::Create()
+        try { $rawSha256 = [BitConverter]::ToString($hash.ComputeHash($raw)).Replace('-','').ToLowerInvariant() }
+        finally { $hash.Dispose() }
+        Assert-Stage44EvidenceEqual $map[$prefix+'FINALIZER_SHA256'] $rawSha256 'CANDIDATE_JOIN_FINALIZER_RAW_GIT_SHA256'
         & git -C $RepositoryRoot merge-base --is-ancestor $current $ExpectedHead
         if ($LASTEXITCODE -ne 0) { throw 'STAGE44_CANDIDATE_JOIN_NONANCESTOR' }
         if ($null -ne $previous) {
             & git -C $RepositoryRoot merge-base --is-ancestor $previous $current
             if ($LASTEXITCODE -ne 0) { throw 'STAGE44_CANDIDATE_JOIN_PHASE_ORDER' }
         }
-        # Historical candidate metadata must itself bind every preceding independently acquired phase.
         if ($phase -cne 'PREFLIGHT') {
-            $historicalState = Get-Stage44MetadataState $item.HistoricalBytes $RepositoryRoot
+            $historicalState = Get-Stage44MetadataState -Bytes $raw -RepositoryRoot $RepositoryRoot
             $prior = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-            foreach ($key in $combined.Keys) { if (-not $key.StartsWith($prefix,[StringComparison]::Ordinal)) { $prior.Add($key,$combined[$key]) } }
+            foreach ($key in $combined.Keys) {
+                if (-not $key.StartsWith($prefix,[StringComparison]::Ordinal)) { $prior.Add($key,$combined[$key]) }
+            }
             if (-not (Test-Stage44PhaseEvidenceBinding $historicalState $prior)) { throw 'STAGE44_CANDIDATE_JOIN_HISTORICAL_BINDING' }
         }
         $previous = $current

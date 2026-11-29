@@ -38,10 +38,14 @@ function Get-Stage44CandidateAcquisitionProfile {
 }
 
 function Assert-Stage44CandidateRunIdentity {
-    param($Run,[long]$RunId,[string]$Sha,[string]$Repository)
+    param($Run,[long]$RunId,[string]$Sha,[string]$Repository,[switch]$CurrentRun)
     if ($RunId -le 0 -or $Sha -cnotmatch '\A[0-9a-f]{40}\z') { throw 'STAGE44_CANDIDATE_INVALID_SELECTOR' }
     if ([long]$Run.id -ne $RunId -or [int]$Run.run_attempt -ne 1) { throw 'STAGE44_CANDIDATE_RUN_ID_OR_ATTEMPT' }
-    if ($Run.status -cne 'completed' -or $Run.conclusion -cne 'success') { throw 'STAGE44_CANDIDATE_RUN_NOT_SUCCESS' }
+    if ($CurrentRun) {
+        if ($Run.status -cne 'in_progress' -or $null -ne $Run.conclusion) { throw 'STAGE44_CANDIDATE_RUN_NOT_IN_PROGRESS' }
+    } else {
+        if ($Run.status -cne 'completed' -or $Run.conclusion -cne 'success') { throw 'STAGE44_CANDIDATE_RUN_NOT_SUCCESS' }
+    }
     Assert-Stage44EvidenceEqual $Run.head_sha $Sha 'CANDIDATE_RUN_SHA'
     Assert-Stage44EvidenceEqual $Run.head_branch 'PowerShell+Tagalog' 'CANDIDATE_RUN_BRANCH'
     Assert-Stage44EvidenceEqual $Run.event 'push' 'CANDIDATE_RUN_EVENT'
@@ -52,7 +56,7 @@ function Assert-Stage44CandidateRunIdentity {
 }
 
 function Get-Stage44CandidateCompletedJobSet {
-    param($Response,[long]$RunId,[string]$Sha,$Profile)
+    param($Response,[long]$RunId,[string]$Sha,$Profile,[switch]$CurrentRun)
     $jobs = @($Response.jobs)
     if ([int]$Response.total_count -ne 19 -or $jobs.Count -ne 19) { throw 'STAGE44_CANDIDATE_JOB_COUNT' }
     $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' })
@@ -63,16 +67,28 @@ function Get-Stage44CandidateCompletedJobSet {
     foreach ($job in $jobs) {
         if ($required -cnotcontains [string]$job.name -or $byName.ContainsKey([string]$job.name)) { throw 'STAGE44_CANDIDATE_JOB_NAME' }
         if ([long]$job.id -le 0 -or -not $ids.Add([long]$job.id)) { throw 'STAGE44_CANDIDATE_JOB_ID' }
-        if ([long]$job.run_id -ne $RunId -or [int]$job.run_attempt -ne 1 -or $job.head_sha -cne $Sha) { throw 'STAGE44_CANDIDATE_JOB_BINDING' }
-        if ($job.status -cne 'completed' -or $job.conclusion -cne 'success') { throw 'STAGE44_CANDIDATE_JOB_NOT_SUCCESS' }
+        # GitHub's list-jobs response binds jobs to run_id; head_sha and run_attempt belong to the parent run object.
+        if ($Sha -cnotmatch '\A[0-9a-f]{40}\z' -or [long]$job.run_id -ne $RunId) { throw 'STAGE44_CANDIDATE_JOB_BINDING' }
+        if ($CurrentRun -and [string]$job.name -ceq $Profile.Adjudicator) {
+            if ($job.status -cne 'in_progress' -or $null -ne $job.conclusion) { throw 'STAGE44_CANDIDATE_ADJUDICATOR_NOT_CURRENT' }
+        } elseif ($job.status -cne 'completed' -or $job.conclusion -cne 'success') {
+            throw 'STAGE44_CANDIDATE_JOB_NOT_SUCCESS'
+        }
         $byName.Add([string]$job.name,$job)
     }
     Assert-Stage44RequiredStep $byName['verify'] 'Verify canonical names lock'
     Assert-Stage44RequiredStep $byName[$Profile.NumericalJob] $Profile.NumericalStep
     Assert-Stage44RequiredStep $byName[$Profile.NumericalJob] 'Require candidate evidence files'
     Assert-Stage44RequiredStep $byName[$Profile.NumericalJob] $Profile.UploadStep
-    Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Independently acquire candidate evidence'
-    Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Retain candidate trusted manifest'
+    if ($CurrentRun) {
+        $acquire = @($byName[$Profile.Adjudicator].steps | Where-Object { $_.name -ceq 'Independently acquire candidate evidence' })
+        $retain = @($byName[$Profile.Adjudicator].steps | Where-Object { $_.name -ceq 'Retain candidate trusted manifest' })
+        if ($acquire.Count -ne 1 -or $acquire[0].status -cne 'in_progress' -or $null -ne $acquire[0].conclusion) { throw 'STAGE44_CANDIDATE_ACQUISITION_STEP_NOT_CURRENT' }
+        if ($retain.Count -ne 1 -or $retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion) { throw 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED' }
+    } else {
+        Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Independently acquire candidate evidence'
+        Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Retain candidate trusted manifest'
+    }
     return ,$byName
 }
 
@@ -171,15 +187,16 @@ function Get-Stage44CandidateNumericalReceipt {
         [Parameter(Mandatory=$true)][string]$RepositoryRoot,
         [Parameter(Mandatory=$true)][string]$Token,
         [scriptblock]$ApiGet = { param($uri,$tokenValue) Invoke-Stage44ApiGet -Uri $uri -Token $tokenValue },
-        [scriptblock]$ArtifactDownload = { param($repo,$id,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repo -ArtifactId $id -Token $tokenValue }
+        [scriptblock]$ArtifactDownload = { param($repo,$id,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repo -ArtifactId $id -Token $tokenValue },
+        [switch]$CurrentRun
     )
     $profile = Get-Stage44CandidateAcquisitionProfile $Phase
     if ($Repository -cne 'Sargon17-Green/Pastafarian-Calendar') { throw 'STAGE44_CANDIDATE_REPOSITORY_SCOPE' }
     if ($RunId -le 0 -or $ExpectedSha -cnotmatch '\A[0-9a-f]{40}\z') { throw 'STAGE44_CANDIDATE_INVALID_SELECTOR' }
     $base = 'https://api.github.com/repos/' + $Repository + '/actions/runs/' + $RunId
     $run = & $ApiGet $base $Token
-    Assert-Stage44CandidateRunIdentity $run $RunId $ExpectedSha $Repository
-    $jobs = Get-Stage44CandidateCompletedJobSet (& $ApiGet ($base + '/jobs?per_page=100') $Token) $RunId $ExpectedSha $profile
+    Assert-Stage44CandidateRunIdentity $run $RunId $ExpectedSha $Repository -CurrentRun:$CurrentRun
+    $jobs = Get-Stage44CandidateCompletedJobSet (& $ApiGet ($base + '/jobs?per_page=100') $Token) $RunId $ExpectedSha $profile -CurrentRun:$CurrentRun
     $response = & $ApiGet ($base + '/artifacts?per_page=100') $Token
     $artifacts = @($response.artifacts)
     if ([int]$response.total_count -ne $artifacts.Count -or $artifacts.Count -gt 100) { throw 'STAGE44_CANDIDATE_ARTIFACT_PAGINATION' }
@@ -191,7 +208,14 @@ function Get-Stage44CandidateNumericalReceipt {
         Assert-Stage44ArtifactBinding $item $RunId $ExpectedSha 'PowerShell+Tagalog'
     }
     $artifact = Get-Stage44UniqueArtifact $artifacts $profile.Artifact $RunId $ExpectedSha 'PowerShell+Tagalog'
-    $manifestArtifact = Get-Stage44UniqueArtifact $artifacts $profile.ManifestArtifact $RunId $ExpectedSha 'PowerShell+Tagalog'
+    if ($CurrentRun) {
+        $manifestCandidates = @($artifacts | Where-Object { $_.name -ceq $profile.ManifestArtifact })
+        if ($manifestCandidates.Count -ne 0) { throw 'STAGE44_CANDIDATE_MANIFEST_ALREADY_EXISTS' }
+        $manifestArtifactId = 0
+    } else {
+        $manifestArtifact = Get-Stage44UniqueArtifact $artifacts $profile.ManifestArtifact $RunId $ExpectedSha 'PowerShell+Tagalog'
+        $manifestArtifactId = [long]$manifestArtifact.id
+    }
     $payload = Get-Stage44CandidateArtifactPayload $artifact $Repository $Token $ArtifactDownload
     Assert-Stage44ExactEntrySet $payload.Entries @('stage44-candidate-metadata.txt','stage44-candidate-transcript.txt','DEVELOPMENT_STAGE.md')
     $keys = @('PROJECT_ID','STAGE44_PHASE','STAGE44_ROUTE','STAGE44_CHECKED_OUT_SHA','STAGE44_RUN_ID','STAGE44_RUN_ATTEMPT','STAGE44_RUNTIME','STAGE44_METADATA_BLOB','STAGE44_CANDIDATE_ACCEPTANCE')
@@ -219,15 +243,15 @@ function Get-Stage44CandidateNumericalReceipt {
     if (-not $state.Success -or $state.Profile -cne $profile.Shape) { throw 'STAGE44_CANDIDATE_HISTORICAL_SHAPE' }
     Assert-Stage44CandidateNumericalTranscript (Get-Stage44TextFromBytes $payload.Entries['stage44-candidate-transcript.txt']) $profile
 
-    # No evidence dictionary is returned before the outer regression/finalizer
-    # and manifest acquisition boundary has been implemented and independently tested.
+    # This remains a numerical receipt only. The outer adapter independently
+    # verifies lifecycle/finalizer evidence before creating a 33-key manifest.
     return [pscustomobject]@{
         Status='NUMERICAL_RECEIPT_ONLY_NOT_ACCEPTED'; Phase=$Phase; Route=$profile.Route
         RunId=$RunId; Sha=$ExpectedSha; Attempt=1
         JobId=[long]$jobs[$profile.NumericalJob].id
         AdjudicatorId=[long]$jobs[$profile.Adjudicator].id
         ArtifactId=[long]$artifact.id; ArtifactDigest=$payload.Digest
-        ManifestArtifactId=[long]$manifestArtifact.id
+        ManifestArtifactId=$manifestArtifactId
         MetadataBlob=$blob; Runtime=$metadata['STAGE44_RUNTIME']
     }
 }
