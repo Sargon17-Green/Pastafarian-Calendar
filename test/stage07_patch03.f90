@@ -7,7 +7,7 @@ program stage07_patch03
   type(Patch03Dispatcher) :: dispatcher
   type(Patch03Context) :: a,b
   integer :: i,corrected,unchanged
-  type(BigInt) :: c,t,raw,chronological,inclusive
+  type(BigInt) :: c,t,chronological,inclusive
   character(len=48), parameter :: cDays(20) = [character(len=48) :: &
     '-15055671', &
     '-15055672', &
@@ -161,7 +161,6 @@ program stage07_patch03
   do i=1,20
     c=bi_from_string(trim(cDays(i)))
     t=bi_from_string(trim(tDays(i)))
-    raw=bi_from_string(trim(raws(i)))
     chronological=bi_from_string(trim(chronos(i)))
     inclusive=bi_from_string(trim(inclusives(i)))
     if (.not. bi_equal(bi_abs(bi_sub(t,c)),chronological)) error stop 'Chronological oracle'
