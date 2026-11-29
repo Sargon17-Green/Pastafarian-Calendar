@@ -73,7 +73,7 @@ jobs:
             gp.require (bi.eq :candidate :oracle) "candidate_equals_normative
             gp.require (bi.ge :candidate (bi.small 42)) "gap_minimum
             gp.require (bi.le :candidate (bi.small 963)) "gap_maximum
-            gp.require (equalp (bi.small :direction) (bi.small (:step / abs :step))) "direction_sign
+            gp.require (or (and (:direction = -1) (:step < 0)) (and (:direction = 1) (:step > 0))) "direction_sign
             print (sentence [GP_PREFIX_ROW] :direction :step (bi.to.small :candidate))
             if :GP.FAIL [print [GP_FAIL CHECKS] stop]
             if :GP.N <> 6 [print [GP_FAIL COUNT] stop]
