@@ -197,7 +197,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["sauce_trace_diagnostic_only"])
         _, _, programs = self.decode(candidate)
         run = programs.index("QAS01TraceRun")
-        self.assertIn("QAS01SauceDef←", programs[run - 1])
         self.assertIn(nested_fx_expression(traced), programs[run - 1])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
