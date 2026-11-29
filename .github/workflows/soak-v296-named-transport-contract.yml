@@ -1,0 +1,80 @@
+name: Soak v296 compiled disabled named transport and v038 receipt compatibility (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v296-named-transport-contract.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Exact source locks and named transport contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "54b4c31f44601623fb05453f444abd1586e8f7ba"
+          test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
+          test "$(git -C py-original rev-parse HEAD)" = 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          test "$(git -C kt-original rev-parse HEAD)" = 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v296/NamedDateTransport.java' 'qa/soak/pilot_v296/named_transport.py' '.github/workflows/soak-v296-named-transport-contract.yml' | sort)"
+          mkdir -p evidence original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
+          cp py-original/tests/normative_reference.py original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
+          export PYTHONPATH="$PWD/coordinator/soak/runner:$PWD/qa/soak/pilot_v277:$PWD/qa/soak/pilot_v278:$PWD/qa/soak/pilot_v283:$PWD/qa/soak/pilot_v285"
+          export V278_ARCHIVE="$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          export V278_PYROOT="$PWD/original-sources" V278_KTROOT="$PWD/kt-original"
+          export V278_ADAPTER="$PWD/coordinator/soak/runner/pilot_python_transport_v017.py" V278_JAR="$PWD/original.jar"
+          python3 -B - <<'PY'
+          import os,json
+          from pathlib import Path
+          from evidence_gate import load_archive,source_lock
+          _,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          lock=source_lock(*(os.environ[k] for k in ("V278_ARCHIVE","V278_PYROOT","V278_KTROOT","V278_ADAPTER","V278_JAR")))
+          Path("evidence/source-lock.json").write_text(json.dumps(lock,indent=2)+"\n")
+          PY
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15301598098/zip > v295.zip
+          echo '59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39  v295.zip' | sha256sum -c -
+          unzip -p v295.zip renderer.jar > renderer.jar
+          echo '557206029815c5721277cbb7adde3d2aa94a793f13fcbc8c9a8c91f9fde301b3  renderer.jar' | sha256sum -c -
+          echo '169400da900a043c8fa17ecee3fd32464b6d28f24dfd51b814851303e7093b0f  qa/soak/pilot_v296/NamedDateTransport.java' | sha256sum -c -
+          timeout -k 5s 45s javac --release 17 -cp original.jar:renderer.jar -d classes qa/soak/pilot_v296/NamedDateTransport.java
+          jar --create --file transport.jar -C classes .
+          cp transport.jar evidence/
+          javap -c -p -classpath transport.jar pastafari.NamedDateTransport > evidence/transport.javap
+          export JAVA_EXE="$(readlink -f "$(command -v java)")"
+          timeout -k 5s 90s python3 -B qa/soak/pilot_v296/named_transport.py | tee evidence/result.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v296-named-transport-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
