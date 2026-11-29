@@ -1,0 +1,102 @@
+name: Soak v297 named TSV9 annual recovery integration (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - qa/soak/pilot_v297/**
+      - .github/workflows/soak-v297-named-annual-recovery.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  protocol-and-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: coordinator
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pin original sources and execute TSV9 recovery tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "e21d54677074bfe3ccdc90e79586460a50972dbf"
+          test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
+          test "$(git -C py-original rev-parse HEAD)" = "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
+          test "$(git -C kt-original rev-parse HEAD)" = "0c703446d8a3b7435698bd16402ac5fa30e461c9"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v297/named_annual_step.py' 'qa/soak/pilot_v297/named_attempt_recovery.py' 'qa/soak/pilot_v297/named_annual_owner.py' 'qa/soak/pilot_v297/test_named_annual_recovery.py' '.github/workflows/soak-v297-named-annual-recovery.yml' | sort)"
+          mkdir -p evidence original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests
+          cp py-original/tests/normative_reference.py original-sources/Python-Turkce/0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4/tests/
+          export V278_ARCHIVE="$PWD/qa/soak/archive/pilot-v053-v273/v272.zip"
+          export V278_PYROOT="$PWD/original-sources"
+          export V278_KTROOT="$PWD/kt-original"
+          export V278_ADAPTER="$PWD/coordinator/soak/runner/pilot_python_transport_v017.py"
+          export V278_JAR="$PWD/original.jar"
+          python3 -B - <<'PY'
+          import os,json
+          from pathlib import Path
+          from evidence_gate import load_archive,source_lock
+          _,_,old=load_archive(os.environ["V278_ARCHIVE"])
+          Path(os.environ["V278_JAR"]).write_bytes(old["original-kotlin-v053.jar"])
+          lock=source_lock(*(os.environ[k] for k in ("V278_ARCHIVE","V278_PYROOT","V278_KTROOT","V278_ADAPTER","V278_JAR")))
+          Path("evidence/source-lock.json").write_text(json.dumps(lock,indent=2)+"\n")
+          PY
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15301598098/zip > v295.zip
+          echo '59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39  v295.zip' | sha256sum -c -
+          unzip -p v295.zip renderer.jar > renderer.jar
+          echo '557206029815c5721277cbb7adde3d2aa94a793f13fcbc8c9a8c91f9fde301b3  renderer.jar' | sha256sum -c -
+          timeout -k 5s 45s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15302265861/zip > v296.zip
+          echo '907892c81726b8bf398e0452720dd94d1d9bfb005ca52edd99c967cc3df229d2  v296.zip' | sha256sum -c -
+          unzip -p v296.zip transport.jar > transport.jar
+          echo '53a316bae0aeb6090f2fb37a40deb2560de8953110ce326a944f1ebc65713873  transport.jar' | sha256sum -c -
+          export V295_RENDERER_JAR="$PWD/renderer.jar"
+          export V296_TRANSPORT_JAR="$PWD/transport.jar"
+          export V296_TRANSPORT_SOURCE="$PWD/qa/soak/pilot_v296/NamedDateTransport.java"
+          export V295_RENDERER_SOURCE="$PWD/qa/soak/pilot_v295/NativeCatalogDateRenderer.kt"
+          export JAVA_EXE="$(readlink -f "$(command -v java)")"
+          export PYTHONPATH="$PWD/coordinator/soak/runner:$PWD/qa/soak/pilot_v276:$PWD/qa/soak/pilot_v277:$PWD/qa/soak/pilot_v278:$PWD/qa/soak/pilot_v282:$PWD/qa/soak/pilot_v283:$PWD/qa/soak/pilot_v284:$PWD/qa/soak/pilot_v285:$PWD/qa/soak/pilot_v287:$PWD/qa/soak/pilot_v297"
+          timeout -k 5s 150s python3 -B qa/soak/pilot_v297/test_named_annual_recovery.py 2>&1 | tee evidence/tests.log
+          python3 -B - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          log=Path("evidence/tests.log").read_text()
+          assert "Ran 6 tests" in log and log.rstrip().endswith("OK")
+          names=("named_annual_step.py","named_attempt_recovery.py","named_annual_owner.py","test_named_annual_recovery.py")
+          root=Path("qa/soak/pilot_v297")
+          result={"schema":"SOAK_V297_NAMED_ANNUAL_RECOVERY/1","tests":6,
+            "test_source_sha256":{n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in names},
+            "named_tsv9_rows":2,"legacy_tsv7_receipt_substitutions_rejected":2,
+            "malformed_rows_rejected":10,"recovery_status":"COMPLETE_UNCOMMITTED_NO_RELAUNCH",
+            "owner_and_worker_hold":True,"native_date_calls":0,"new_processes":0,
+            "whole_year_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          Path("evidence/result.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v297-named-annual-recovery-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
