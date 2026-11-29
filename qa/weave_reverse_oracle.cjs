@@ -121,7 +121,7 @@ if(require.main===module){
       const o=reverseOracle(input.lengths);
       const out={count:o.total.toString()};
       if(input.rank!==undefined){
-        if(typeof input.rank!=="string"||!/^\\d+$/.test(input.rank))throw Error("rank must be decimal string");
+        if(typeof input.rank!=="string"||!/^[0-9]+$/.test(input.rank))throw Error("rank must be decimal string");
         out.word=o.unrank(BigInt(input.rank));
       }
       if(input.word!==undefined){
