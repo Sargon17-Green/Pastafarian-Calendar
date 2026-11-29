@@ -1,0 +1,128 @@
+name: Fortran Stage07 Patch03 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage07-patch03-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - name: Verify Stage06 acceptance and exact source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          grep -Fxq 'CANONICAL_STAGE06_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE06_TESTED_SHA=655e743cca692757ed0114e204544892aa019ecc' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE06_RECORD=test/STAGE06_DISCOVERY03_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+          grep -Fq 'Decision: ACCEPTED_NATIVE_OBSERVATION, Stage 6 only.' test/STAGE06_DISCOVERY03_ACCEPTANCE.md
+          printf '%s\n' 'STAGE06_ACCEPTANCE_PRECONDITION=PASS' > evidence/acceptance-precondition.txt
+          sha256sum \
+            DEVELOPMENT_STAGE.md \
+            test/STAGE06_DISCOVERY03_ACCEPTANCE.md \
+            src/big_integer.f90 \
+            src/bootstrap_infrastructure.f90 \
+            src/discovery02_day_tag.f90 \
+            src/patch02_day_tag.f90 \
+            src/discovery03_distance.f90 \
+            src/patch03_chronological_distance.f90 \
+            test/normative_oracle_core.f90 \
+            test/stage07_patch03.f90 \
+            test/stage07_patch03_oracle.py \
+            .github/workflows/fortran-stage07-patch03.yml \
+            .github/workflows/stage01-canonical-scroll-stir.yml \
+            > evidence/source-sha256.txt
+      - name: Install GNU Fortran
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+      - name: Compile Patch03 and its Native gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(-std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build)
+          set +e
+          (
+            set -e
+            gfortran "\${flags[@]}" -c src/big_integer.f90 -o build/big_integer.o
+            gfortran "\${flags[@]}" -c src/bootstrap_infrastructure.f90 -o build/bootstrap_infrastructure.o
+            gfortran "\${flags[@]}" -c src/discovery02_day_tag.f90 -o build/discovery02_day_tag.o
+            gfortran "\${flags[@]}" -c src/patch02_day_tag.f90 -o build/patch02_day_tag.o
+            gfortran "\${flags[@]}" -c src/discovery03_distance.f90 -o build/discovery03_distance.o
+            gfortran "\${flags[@]}" -c src/patch03_chronological_distance.f90 -o build/patch03_chronological_distance.o
+            gfortran "\${flags[@]}" -c test/normative_oracle_core.f90 -o build/normative_oracle_core.o
+            gfortran "\${flags[@]}" test/stage07_patch03.f90 \
+              build/big_integer.o build/bootstrap_infrastructure.o \
+              build/discovery02_day_tag.o build/patch02_day_tag.o \
+              build/discovery03_distance.o build/patch03_chronological_distance.o \
+              build/normative_oracle_core.o -o build/stage07_patch03
+          ) > evidence/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/compile-exit.txt
+          cat evidence/compile.log
+          test "$rc" -eq 0
+      - name: Self-test the independent Python oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage07_patch03_oracle.py
+          python3 -u test/stage07_patch03_oracle.py --self-test | tee evidence/oracle-selftest.log
+          grep -Fxq 'STAGE07_PATCH03_ORACLE_SELFTEST=8/8' evidence/oracle-selftest.log
+      - name: Run bounded Native Patch03 gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' \
+            -o evidence/native-resource.log \
+            timeout --signal=TERM --kill-after=3s 30s build/stage07_patch03) \
+            > evidence/native.stdout 2> evidence/native.stderr
+          rc=$?
+          set -e
+          echo "$rc" > evidence/native-exit.txt
+          cat evidence/native.stdout
+          cat evidence/native.stderr
+          test "$rc" -eq 0
+          test ! -s evidence/native.stderr
+          grep -Fxq 'STAGE07_PATCH03 CASES=20 CORRECTED=16 UNCHANGED=4 ISOLATION=2 METRICS=1' evidence/native.stdout
+          grep -Fxq 'STAGE07_PATCH03_NATIVE_GATE_PASS' evidence/native.stdout
+      - name: Independently verify all Native observations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u test/stage07_patch03_oracle.py --native-log evidence/native.stdout | tee evidence/oracle.log
+          grep -Fxq 'STAGE07_PATCH03_INDEPENDENT_ORACLE=20/20 CORRECTED=16 UNCHANGED=4' evidence/oracle.log
+          grep -Fxq 'STAGE07_PATCH03_ORACLE_PASS' evidence/oracle.log
+      - name: Verify evidence manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            cd evidence
+            sha256sum source-commit.txt source-tree.txt source-sha256.txt \
+              acceptance-precondition.txt compiler.txt compile.log compile-exit.txt \
+              oracle-selftest.log native.stdout native.stderr native-exit.txt \
+              native-resource.log oracle.log > manifest.sha256
+            test "$(wc -l < manifest.sha256)" -eq 13
+            sha256sum -c manifest.sha256
+            sha256sum manifest.sha256 > manifest.sha256.sha256
+          )
+      - name: Preserve Stage07 Native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage07-patch03-native-\${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

@@ -518,3 +518,8 @@ jobs:
   stage06-discovery03:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' }}
     uses: ./.github/workflows/fortran-stage06-discovery03.yml
+
+  stage07-patch03:
+    needs: stage06-discovery03
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage06-discovery03.result == 'success' }}
+    uses: ./.github/workflows/fortran-stage07-patch03.yml
