@@ -33,16 +33,14 @@ function hashWord(word) {
 const logPath = process.argv[2];
 assert(logPath, "missing AC.1 tee log path");
 const log = fs.readFileSync(logPath, "utf8");
-const actualAll = [];
+const actual = [];
 for (const line of log.split(/\r?\n/)) {
   const marker = "HOST_AC1_STRUCTURE=";
   const at = line.indexOf(marker);
   if (at < 0) continue;
-  actualAll.push(JSON.parse(line.slice(at + marker.length)));
+  actual.push(JSON.parse(line.slice(at + marker.length)));
 }
-assert(actualAll.length === 10, "expected ten exact AC.1 structures, got " + actualAll.length);
-// Match the six-path whole-word suite and the established full-ring QA scope.
-const actual = actualAll.slice(0, 6);
+assert(actual.length === 6, "expected six exact AC.1 structures, got " + actual.length);
 for (let i = 0; i < actual.length; i++) {
   const a = actual[i];
   assert(Array.isArray(a.monthLengths) && a.monthLengths.length > 0, "missing monthLengths " + i);
@@ -118,6 +116,8 @@ ringSource = replaceExactly(
 );
 const ringModule = new Function(ringSource + "\nreturn {qa,flow};")();
 const ringQA = ringModule.qa(actual, ringModule.flow);
+assert(typeof ringQA.oracle === "function", "ring BigInt oracle not exposed");
+console.log("HOST_V32_RING_QA=PASS checks=" + ringQA.checks + " rejects=" + ringQA.rejections);
 assert(ringQA.checks === 344, "ring QA checks changed: " + ringQA.checks);
 assert(ringQA.rejections === 7, "ring QA rejection count changed: " + ringQA.rejections);
 
@@ -488,14 +488,15 @@ for (let index = 0; index < actual.length; index++) {
   });
 }
 
+console.log("HOST_V32_ACTUAL_FULL_WORDS=PASS paths=" + rows.length + " maxL=" + maxActualL + " maxOutput=" + maxActualOutput + " maxReverseFactoredRowBytes=" + maxReverseFactoredRow);
 const M = (1n << 127n) - 1n;
 const fullN = 47n ** 5778n;
 const fullFirstAccepted = M - 1234567n;
 const fullFirstOther = M / 2n;
 const fullAccepted = runInOneSramBank(fullN, fullFirstAccepted, 1);
 const fullOther = runInOneSramBank(fullN, fullFirstOther, -1);
-assert(fullAccepted.rank === ringModule.oracle(fullN, fullFirstAccepted, 1).rank, "full-bound accepted rank mismatch");
-assert(fullOther.rank === ringModule.oracle(fullN, fullFirstOther, -1).rank, "full-bound second rank mismatch");
+assert(fullAccepted.rank === ringQA.oracle(fullN, fullFirstAccepted, 1).rank, "full-bound accepted rank mismatch");
+assert(fullOther.rank === ringQA.oracle(fullN, fullFirstOther, -1).rank, "full-bound second rank mismatch");
 
 const B = 4012;
 const R = B + 16;
