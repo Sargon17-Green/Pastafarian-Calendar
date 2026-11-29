@@ -64,7 +64,8 @@ jobs:
           $env:JAVA_EXE = (Get-Command java).Source
           $env:PYTHONPATH = "$PWD/coordinator/soak/runner;$PWD/qa/soak/pilot_v276;$PWD/qa/soak/pilot_v277;$PWD/qa/soak/pilot_v278;$PWD/qa/soak/pilot_v282;$PWD/qa/soak/pilot_v283;$PWD/qa/soak/pilot_v284;$PWD/qa/soak/pilot_v297;$PWD/qa/soak/pilot_v299"
           New-Item -ItemType Directory -Force -Path "evidence","fixture-src/pastafari","fixture-classes","original-sources","kotlin-sources" | Out-Null
-          Invoke-WebRequest -Uri 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15301598098/zip' -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' } -OutFile 'v295.zip'
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15301598098/zip > v295.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $zipHash = (Get-FileHash v295.zip -Algorithm SHA256).Hash.ToLower()
           if ($zipHash -ne '59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39') { throw 'v295 artifact ZIP SHA mismatch' }
           @'
