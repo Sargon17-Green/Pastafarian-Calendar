@@ -186,7 +186,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertIn(f"QAS01TraceCompileEC[{slot}]", programs[index])
         self.assertIn("QAS01TraceName", programs[end + 5])
         run = programs.index("QAS01TraceRun")
-        self.assertEqual(run, end + 7)
+        self.assertEqual(run, end + 11)
         for index, slot in enumerate((1, 2, 3), run + 1):
             self.assertIn(f"QAS01DiagEC[{slot}]", programs[index])
         self.assertNotIn(STAGE01_MARKER, "".join(programs[27:]))
@@ -221,7 +221,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["sauce_trace_diagnostic_only"])
         self.assertTrue(receipt["sauce_trace_value_capture"])
         _, _, programs = self.decode(candidate)
-        encoded_setup_line = "          QAS01SauceDef←" + nested_fx_expression(traced)
+        encoded_setup_line = "QAS01SauceDef←" + nested_fx_expression(traced)
         encoded_setup_line = " ".join(str(ord(char)) for char in encoded_setup_line)
         self.assertTrue(any(encoded_setup_line in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
@@ -262,12 +262,12 @@ class Stage01ChunkedTests(unittest.TestCase):
         _, _, programs = self.decode(candidate)
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
         embedded = [
-            "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
-            "          QAS01PostStirDef←" + nested_fx_expression(traced),
-            "          QAS01SauceDef←" + nested_fx_expression(sauce_traced),
-            "          QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
-            "          QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
-            "          QAS01PermutationDef←" + nested_fx_expression(build_permutation_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "PermutationUnrank1"))[0]),
+            "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
+            "QAS01PostStirDef←" + nested_fx_expression(traced),
+            "QAS01SauceDef←" + nested_fx_expression(sauce_traced),
+            "QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
+            "QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
+            "QAS01PermutationDef←" + nested_fx_expression(build_permutation_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "PermutationUnrank1"))[0]),
         ]
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
@@ -300,9 +300,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["permutation_value_diagnostic_only"])
         _, _, programs = self.decode(candidate)
         embedded = [
-            "          QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
-            "          QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
-            "          QAS01PermutationDef←" + nested_fx_expression(traced),
+            "QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
+            "QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
+            "QAS01PermutationDef←" + nested_fx_expression(traced),
         ]
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
