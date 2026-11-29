@@ -26,7 +26,7 @@ Map<String, dynamic> invoke(
   file.writeAsStringSync(jsonEncode(input));
   final result = Process.runSync('node', [
     '--max-old-space-size=512',
-    'qa/weave_reverse_oracle.cjs',
+    'qa/weave_rank_factor_oracle.cjs',
     file.path,
   ]);
   File('${out.path}/$phase-stderr.log').writeAsStringSync(
@@ -64,6 +64,32 @@ void main(List<String> args) {
   );
   final stream = reference.NormativeReference.askBowl(sauce, 4, 32);
 
+  // Cross-check the optimized independent rank oracle against the full
+  // reverse-word DP and brute-force lex order on bounded domains.
+  final selfTest = Process.runSync('node', [
+    '--max-old-space-size=512',
+    'qa/weave_rank_factor_oracle.cjs',
+    '--self-test',
+  ]);
+  File('${out.path}/rank-oracle-self-test-stderr.log').writeAsStringSync(
+    selfTest.stderr.toString(),
+  );
+  File('${out.path}/rank-oracle-self-test-output.json').writeAsStringSync(
+    selfTest.stdout.toString(),
+  );
+  require(selfTest.exitCode == 0, 'independent rank oracle self-test: ${selfTest.stderr}');
+  final selfTestData =
+      jsonDecode(selfTest.stdout as String) as Map<String, dynamic>;
+  require(selfTestData['self_test'] == 'PASS', 'rank oracle self-test marker');
+  require(selfTestData['vectors'] == 46, 'rank oracle exhaustive vectors');
+  require(selfTestData['words'] == 1594, 'rank oracle exhaustive words');
+  require(selfTestData['ranks'] == 1594, 'rank oracle exhaustive ranks');
+  final selfTestCells = selfTestData['cells'] as int;
+  require(
+    selfTestCells >= 0 && selfTestCells < maxCells,
+    'rank oracle self-test cell budget',
+  );
+
   // The candidate word is the only production-derived oracle input. The
   // independent total and normative expected rank are derived separately.
   final year = MonsterTraversedYear.from5000(
@@ -91,20 +117,24 @@ void main(List<String> args) {
     }),
   );
 
-  // Rank identity is an exact lexicographic proof: the independent reverse
-  // oracle validates the candidate word and sums every smaller legal child
-  // block. Equality with the independent normative rank identifies the unique
-  // word at that rank, without materializing it through expensive unranking.
+  // Rank identity is an exact lexicographic proof: the independent oracle
+  // validates the candidate word and sums every smaller legal child block.
+  // Equality with the independent normative rank identifies the unique word
+  // at that rank, without materializing it through expensive unranking.
   final ranked = invoke(out, 'rank', {
     'lengths': lengths,
     'word': actual.monthIds,
-    'maxCells': maxCells,
+    'maxCells': maxCells - selfTestCells,
   });
   final count = BigInt.parse(ranked['count'] as String);
   final independentRank = BigInt.parse(ranked['rank'] as String);
-  final cells = ranked['cells'] as int;
+  final rankCells = ranked['cells'] as int;
+  final cells = selfTestCells + rankCells;
   require(count > BigInt.zero, 'positive independent count');
-  require(cells >= 0 && cells <= maxCells, 'aggregate cell budget');
+  require(
+    rankCells >= 0 && cells <= maxCells,
+    'aggregate self-test plus canonical cell budget',
+  );
   final expectedRank = reference.NormativeReference.chooseRank(stream, count);
   require(
     expectedRank >= BigInt.one && expectedRank <= count,
@@ -122,6 +152,7 @@ void main(List<String> args) {
   );
   require(watch.elapsedMilliseconds <= 1000000, 'total elapsed budget');
   print('CANONICAL_WEAVE_DIFFERENTIAL_PASS checks=$checks '
-      'months=$monthCount days=${actual.monthIds.length} cells=$cells '
+      'months=$monthCount days=${actual.monthIds.length} '
+      'cells=$cells selftest_cells=$selfTestCells rank_cells=$rankCells '
       'elapsed_ms=${watch.elapsedMilliseconds} lex_identity=true');
 }

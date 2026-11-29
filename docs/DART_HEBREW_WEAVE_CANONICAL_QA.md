@@ -2,10 +2,41 @@
 
 PROJECT_ID: PC-BRANCH-DART-HEBREW. QA only; KEEP_A_DEFAULT; no release.
 
-The initial independent reverse-word unrank attempt on source `ed3dd106a252b8a634adf79a1a09742a760f0f5e` completed format and analysis but exceeded the 50,000,000-cell aggregate oracle budget during unrank. This is a real failure, not a PASS; the limit is not raised.
+## Failure history
 
-The exact lexicographic gate is retained through rank identity instead of materializing the expected word. The normative Foundation reference independently selects year 5000, derives §U month count and bounded lengths, and supplies the bowl 4 / seal 32 stream. The reverse-word oracle independently counts the complete legal domain. The production planner then emits its candidate word; that word is passed only as the subject of the oracle's rank operation. The oracle validates every token transition and sums the completion counts of all lexicographically smaller legal children. The normative expected rank is calculated from the independent count and stream, not from the production word.
+On source `ed3dd106a252b8a634adf79a1a09742a760f0f5e`, the original full reverse-word oracle computed the canonical total in 88,440 cells, but expected-word unrank exceeded the 50,000,000-cell aggregate budget. This was a real failure, not a PASS. The first rank-identity version still recomputed a full suffix DP for every lexicographically smaller child and also exceeded the same budget on source `8849719dee59270188f8fe7e34844e9451018289`. The limit was not raised.
 
-For a fixed length vector, the oracle rank is a bijection from legal words to the one-based interval `[1,count]`. Therefore, a legal production word whose independently computed rank equals the independent normative rank is exactly the unique lexicographic word selected by that rank. This preserves the exact-lex gate without the repeated selected-child suffix counts that made unrank exceed budget.
+## Exact lexicographic proof
 
-The single oracle process retains `rank-input.json`, `rank-output.json`, stderr, and the production word. Aggregate oracle cells remain capped at 50,000,000; the outer watchdog remains 1,000 seconds and Node heap remains 512 MiB. Format, analysis, exact count, seal32 rank, rank identity, and resource budgets are all required. No production source changes. This slice covers one canonical year only, not universal arbitrary-domain proof.
+The gate now uses rank identity, not materialized unrank. The normative Foundation reference independently selects year 5000, derives the §U month-count/length vector, and supplies the bowl 4 / seal 32 stream. The production planner emits a candidate word. The independent oracle validates every transition and computes its one-based lexicographic rank. The expected rank is derived only from the independent count and normative stream, never from the candidate word.
+
+For a fixed length vector, legal words are totally ordered and the rank map is bijective onto `[1,count]`. Therefore, a legal production word whose independently calculated rank equals the normative expected rank is exactly the unique word selected by that rank.
+
+## Fast independent rank representation
+
+`qa/weave_rank_factor_oracle.cjs` has no production imports. It combines two independently derived representations:
+
+1. The unopened-label suffix is counted by the reverse-word gap-insertion DP. For a fixed active subsequence of length `L`, one additional unrestricted pseudo-label insertion computes the number of valid interleavings `U(L)`.
+2. For active remaining counts `a_0,...,a_{k-1}`, whose last occurrences must remain ordered, the number of active-only words is
+   `A(a) = product(j=1..k-1, choose(S_j - 1, a_j - 1))`,
+   where `S_j = a_0 + ... + a_j`. The child block for an active choice is `A(child) * U(L-1)`. All smaller active children share the same `U(L-1)`, so their active counts are summed before one multiplication. Exact integer-division assertions guard the derived ratios.
+3. The existing full reverse-word oracle `qa/weave_reverse_oracle.cjs` remains unchanged and is used only as a separate cross-check on bounded domains. The new implementation also compares every bounded-domain rank with brute-force lexicographic enumeration.
+
+The new self-test covers 46 vectors and 1,594 legal words, plus a 13-label interior rank and a 47-label / 5,640-token case. It reports and charges both full-DP and fast-oracle cells to the aggregate budget.
+
+## Local preflight (not CI acceptance)
+
+Using the production word retained in artifact `15332200537`:
+
+- The original full-DP count (88,440 cells), production count, and fast-oracle count are exactly equal.
+- The fast-oracle rank and production normative rank are exactly equal.
+- Exhaustive cross-check: 46 vectors / 1,594 words PASS.
+- Bounded self-test cells: 1,163,728.
+- Canonical rank cells: 3,499,405; local Node time: 7,595 ms.
+- Combined self-test plus canonical rank: 4,663,133 cells.
+
+These are local preflight measurements only. The exact-SHA CI run remains required.
+
+## Acceptance limits and evidence
+
+The aggregate cell budget remains 50,000,000, the outer watchdog remains 1,000 seconds, and Node heap remains 512 MiB. The self-test cell count is deducted before the canonical rank process runs. The harness retains self-test input/output, rank input/output, stderr, and the production word. Format, analysis, normative year/§U vector, independent count, seal32 rank, exact rank identity, cell budget, and elapsed budget are all required. No production source changes. This slice covers one canonical year only, not universal arbitrary-domain proof.
