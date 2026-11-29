@@ -1,0 +1,68 @@
+name: Soak v300 pilot source-separation audit (static only)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v300-pilot-source-separation-audit.yml
+      - qa/soak/pilot_v300/**
+permissions:
+  contents: read
+jobs:
+  source-separation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: python-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kotlin-original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit exact source closures and mathematical fingerprints; static only
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git diff --name-only HEAD^ HEAD | sort)"
+          expected="$(printf '%s\n' '.github/workflows/soak-v300-pilot-source-separation-audit.yml' 'qa/soak/pilot_v300/audit_source_independence_v300.py' 'qa/soak/pilot_v300/test_source_independence_v300.py' | sort)"
+          test "$actual" = "$expected"
+          test "$(git -C python-original rev-parse HEAD)" = "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
+          test "$(git -C kotlin-original rev-parse HEAD)" = "0c703446d8a3b7435698bd16402ac5fa30e461c9"
+          mkdir -p evidence
+          export V300_PY_ROOT="$PWD/python-original"
+          export V300_KT_ROOT="$PWD/kotlin-original"
+          export V300_EVIDENCE_DIR="$PWD/evidence"
+          python -B qa/soak/pilot_v300/audit_source_independence_v300.py | tee evidence/audit-summary.json
+          python -B qa/soak/pilot_v300/test_source_independence_v300.py 2>&1 | tee evidence/tests.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("evidence/source-independence-v300.json")
+          d=json.loads(p.read_text(encoding="utf-8"))
+          assert d["decision"]["independent_engine_credit"] == 0
+          assert d["decision"]["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+          assert d["source_separation"]["shared_blob_count"] == 0
+          print(json.dumps({"status":"STATIC_AUDIT_PASS_NOT_INDEPENDENT_ENGINE_CERTIFICATION",
+            "source_files":d["kotlin_production"]["source_file_count"],
+            "source_bytes":d["kotlin_production"]["source_bytes"],
+            "shared_blobs":d["source_separation"]["shared_blob_count"],
+            "algorithmic_independence":d["decision"]["algorithmic_independence"],
+            "native_date_calls":d["decision"]["native_date_calls"]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v300-pilot-source-separation
+          path: evidence/
+          retention-days: 90
