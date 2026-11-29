@@ -65,3 +65,16 @@ Artifact [15331318702](https://github.com/Sargon17-Green/Pastafarian-Calendar/ac
 ## Acceptance record — kandidato, propra CI atendata
 
 Ĉi tiu commit registras la akceptitajn A–D kaj la kompletan saman-SHA-raporton. La acceptance record mem ankoraŭ bezonas sian propran Native 574/574, read-only format/source-integrity/HEAD kaj Names Lock sur unu preciza SHA. LAST_COMPLETED_STAGE=49 ĝis tiu kontrolo sukcesos.
+
+
+## Acceptance record — akceptita
+
+La acceptance-record commit 9b7c9c50678e8eee81427c483dc529d53901e066 ricevis sian propran saman-SHA CI:
+Native [46316570040](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316570040), job 141514693757: completed/success, 574 passed, no failures; Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8; preciza HEAD kontrolita, read-only format/source-integrity kaj HEAD-kontroloj sukcesis.
+Names Lock [46316570031](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316570031), job 141514693832: completed/success sur la sama SHA.
+Artifact [15332660188](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316570040/artifacts/15332660188): 582 bytes; ZIP SHA-256 66533ae5ad3e8678904b74e1e26e910563d0549e5b9acb2c2bc957168886ff95, egala al GitHub digest; CRC OK. verification.log SHA-256 c1b84d9ec7a374110d1c4298fb52976c2ad21153459cabd45eb3aeb08c647852.
+La acceptance record estas akceptita. Ĉiuj pordegoj A, B, C, D kaj la acceptance record estas akceptitaj per precizaj SHA-oj kaj propraj Native/Names rezultoj.
+
+## Fina stato de Stage50
+
+DISCOVERY46 estas akceptita kiel Stage50. LAST_COMPLETED_STAGE=50. Neniu Stage51, plena datkonverto, main, merge aŭ publikigo estis farita en ĉi tiu Stage50-scope. Ĉi tiu fina reconciliation-commit konservas la kompletan saman-SHA pruvĉenon; ĝia propra Native/Names CI estas la lasta metadata-kontrolo.
