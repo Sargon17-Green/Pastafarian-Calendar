@@ -80,8 +80,41 @@ jobs:
     permissions:
       contents: read
 
+  wat-stage02-b03-traversal:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b03-traversal]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WABT
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends wabt
+      - name: Lock exact source and compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/b03-traversal
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/b03-traversal/identity.txt
+          node --version >> evidence/b03-traversal/identity.txt
+          wat2wasm --version >> evidence/b03-traversal/identity.txt
+          sha256sum oracle/normative_calendar_wide.wat tests/stage02_b03_native_traversal.mjs tests/run_stage02_b03_native_traversal.py .github/workflows/canonical-names-lock.yml > evidence/b03-traversal/source-sha256.txt
+          node --check tests/stage02_b03_native_traversal.mjs
+          python3 -m py_compile tests/run_stage02_b03_native_traversal.py
+          wat2wasm oracle/normative_calendar_wide.wat -o evidence/b03-traversal/oracle.wasm
+          sha256sum evidence/b03-traversal/oracle.wasm > evidence/b03-traversal/wasm-sha256.txt
+      - name: Three fresh bounded Native batches
+        run: python3 tests/run_stage02_b03_native_traversal.py evidence/b03-traversal
+      - name: Preserve all partial and completed evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-b03-native-traversal
+          path: evidence/b03-traversal/
+          if-no-files-found: error
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
