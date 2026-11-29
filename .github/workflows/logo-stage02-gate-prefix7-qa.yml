@@ -1,0 +1,133 @@
+name: Logo Stage2 signed gate prefix shard 4..7 QA
+on:
+  push:
+    branches: ['qa/logo-ido-stage2-gate-prefix7-20261129']
+permissions:
+  contents: read
+jobs:
+  gap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - direction: -1
+            step: -4
+          - direction: -1
+            step: -5
+          - direction: -1
+            step: -6
+          - direction: -1
+            step: -7
+          - direction: 1
+            step: 4
+          - direction: 1
+            step: 5
+          - direction: 1
+            step: 6
+          - direction: 1
+            step: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exact source and predecessor locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-gate-prefix7-20261129
+          test "$(git diff --name-status b3ef759f3da1da86afd54343bd51e8cf22a45ed6 HEAD)" = "$(printf 'A\t%s\n' .github/workflows/logo-stage02-gate-prefix7-qa.yml)"
+          git diff --exit-code b3ef759f3da1da86afd54343bd51e8cf22a45ed6 HEAD -- src qa test/normative_reference.logo
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_driver.logo)" = 0234336d2780b1b08019451f87a3991a96d6c4fc
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = 625171ecd5fd93fb8381686f2b2f6b29ed3649cf
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          printf '%s\n' \
+            'Accepted predecessor commit b3ef759f3da1da86afd54343bd51e8cf22a45ed6 run 46240190663' \
+            'minus artifact 15302471859 sha256 1a50ba44288dad23d7ce8b0062c25de5319193c44187fa8504a9908f6b9a6cbf' \
+            'plus artifact 15301978173 sha256 efc34fa8e409ae73e2944f1f74282cf82d22562782f192fe8fa7eef29239369b' \
+            'accepted negative prefix -1 503 -2 441 -3 329; positive prefix 1 345 2 818 3 831' \
+            'this shard tests only signed steps -4..-7 and +4..+7; no replay of +/-1..3' > "$RUNNER_TEMP/gy/predecessor.txt"
+          grep '^load ' qa/logo_real_sauce_driver.logo > "$RUNNER_TEMP/gy/driver.logo"
+          cat >> "$RUNNER_TEMP/gy/driver.logo" <<'LOGO'
+          load "qa/logo_gate_year_candidate.logo
+          make "GP.N 0
+          make "GP.FAIL "false
+          to gp.require :ok :tag
+            make "GP.N (:GP.N + 1)
+            if not :ok [make "GP.FAIL "true print sentence [GP_FAIL] :tag]
+          end
+          to gp.run :direction :step
+            print [GP_STEP CANDIDATE]
+            localmake "candidate qa.gy.gap :step
+            print [GP_STEP INDEPENDENT_ORACLE]
+            localmake "oracle nr.gate.gap (bi.small :step)
+            gp.require (monster.stage02.bi.canonical :candidate) "candidate_canonical
+            gp.require (monster.stage02.bi.canonical :oracle) "oracle_canonical
+            gp.require (bi.eq :candidate :oracle) "candidate_equals_normative
+            gp.require (bi.ge :candidate (bi.small 42)) "gap_minimum
+            gp.require (bi.le :candidate (bi.small 963)) "gap_maximum
+            gp.require (equalp (bi.small :direction) (bi.small (:step / abs :step))) "direction_sign
+            print (sentence [GP_PREFIX_ROW] :direction :step (bi.to.small :candidate))
+            if :GP.FAIL [print [GP_FAIL CHECKS] stop]
+            if :GP.N <> 6 [print [GP_FAIL COUNT] stop]
+            print sentence [GP_NATIVE_CHECKS] :GP.N
+            print [GP_NATIVE_PASIS]
+          end
+          LOGO
+          printf 'gp.run %s %s\n' '${{ matrix.direction }}' '${{ matrix.step }}' >> "$RUNNER_TEMP/gy/driver.logo"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native single-index signed gate differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" "$RUNNER_TEMP/gy/driver.logo" > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -E '^GP_PREFIX_ROW -?1 -?[0-9]+ [0-9]+$' "$log" > "$RUNNER_TEMP/gy/prefix.txt"
+          test "$(wc -l < "$RUNNER_TEMP/gy/prefix.txt")" = 1
+          grep -Fxq 'GP_NATIVE_CHECKS 6' "$log"
+          grep -Fxq 'GP_NATIVE_PASIS' "$log"
+          if grep -Ei 'GP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          grep -Fxq "GP_PREFIX_ROW ${{ matrix.direction }} ${{ matrix.step }} $(awk '{print $4}' "$RUNNER_TEMP/gy/prefix.txt")" "$RUNNER_TEMP/gy/prefix.txt"
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-gap-${{ matrix.direction }}-${{ matrix.step }}-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
