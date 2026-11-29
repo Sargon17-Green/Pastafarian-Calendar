@@ -1139,6 +1139,33 @@ jobs:
           name: powershell-tagalog-stage44-candidate-acquisition-qa
           path: stage44-candidate-acquisition-qa.txt
           if-no-files-found: error
+      - name: Stage44 isolated completed candidate helper QA (not activation)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 required' }
+          $head = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Stage44 completed helper checkout mismatch' }
+          Start-Transcript -Path stage44-completed-candidate-helper-qa.txt | Out-Null
+          try {
+            Write-Host ('STAGE44_COMPLETED_HELPER_SHA=' + $head)
+            Write-Host ('STAGE44_COMPLETED_HELPER_RUNTIME=' + $PSVersionTable.PSVersion.ToString())
+            & .\tests\Stage44CompletedCandidateEvidence.Tests.ps1
+            if (-not $?) { throw 'Stage44 completed helper QA failed' }
+          } finally {
+            Stop-Transcript | Out-Null
+          }
+          $lines = @(Get-Content -LiteralPath stage44-completed-candidate-helper-qa.txt)
+          foreach ($required in @('STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=16','STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0','STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY')) {
+            if (@($lines | Where-Object { $_ -ceq $required }).Count -ne 1) { throw ('Missing or duplicate isolated completed helper QA result: ' + $required) }
+          }
+      - name: Retain Stage44 isolated completed candidate helper QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-completed-candidate-helper-qa
+          path: stage44-completed-candidate-helper-qa.txt
+          if-no-files-found: error
       - name: Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle
         shell: powershell
         run: |

@@ -1,0 +1,91 @@
+# Isolated synthetic completed-candidate helper QA; no lifecycle acceptance.
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'src/Stage44CompletedCandidateEvidence.ps1')
+$passed=0
+function Reject([scriptblock]$action,[string]$message) {
+    $failed=$false
+    try { & $action | Out-Null } catch { if ($_.Exception.Message -cnotlike ('*'+$message+'*')) { throw }; $failed=$true }
+    if (-not $failed) { throw ('QA unexpectedly accepted '+$message) }
+}
+$receipt=[pscustomobject]@{Status='NUMERICAL_RECEIPT_ONLY_NOT_ACCEPTED';Phase='NATIVE';Route='IMPLEMENTATION_CANDIDATE';Attempt=1;RunId=12;JobId=13;ArtifactId=14;Sha=('a'*40);ArtifactDigest=('b'*64);Runtime='5.1.26100.1'}
+$finalizer=[pscustomobject]@{id=15}
+$map=New-Stage44CompletedCandidateMap $receipt $finalizer ('c'*64)
+if ($map.Count -ne 20 -or $map['STAGE44_NATIVE_CANONICAL_JOBS'] -cne '18_OF_18_SUCCESS' -or $map.ContainsKey('stage44_native_ci_sha') -or $map['STAGE44_NATIVE_DEDICATED_RUN'] -cne '12' -or $map['STAGE44_NATIVE_FINALIZER_SHA256'] -cne ('c'*64)) { throw 'QA native map' }
+$passed++
+$receipt.Phase='SEAL';$receipt.Route='NATIVE_EVIDENCE_CANDIDATE'
+$seal=New-Stage44CompletedCandidateMap $receipt $finalizer ('c'*64)
+if ($seal.Count -ne 20 -or -not $seal.ContainsKey('STAGE44_SEAL_CI_SHA') -or $seal.ContainsKey('STAGE44_NATIVE_CI_SHA')) { throw 'QA seal map' }
+$passed++
+$receipt.Attempt=2
+Reject { New-Stage44CompletedCandidateMap $receipt $finalizer ('c'*64) } 'STAGE44_CANDIDATE_MAP_INPUT'
+$passed++
+$receipt.Attempt=1
+$receipt.Route='IMPLEMENTATION_CANDIDATE'
+Reject { New-Stage44CompletedCandidateMap $receipt $finalizer ('c'*64) } 'STAGE44_CANDIDATE_MAP_INPUT'
+$passed++
+$receipt.Route='NATIVE_EVIDENCE_CANDIDATE'
+$finalizer.id=14
+Reject { New-Stage44CompletedCandidateMap $receipt $finalizer ('c'*64) } 'STAGE44_CANDIDATE_MAP_INPUT'
+$passed++
+$finalizer.id=15
+$lines=@($seal.Keys | ForEach-Object { $_+'='+$seal[$_] })
+$bytes=[Text.Encoding]::UTF8.GetBytes(($lines -join "`n")+"`n")
+Assert-Stage44CompletedCandidateManifest $bytes $seal
+$passed++
+$bad=[Text.Encoding]::UTF8.GetBytes((($lines -join "`n").Replace('STAGE44_SEAL_ASSERTIONS_PASSED=5027','STAGE44_SEAL_ASSERTIONS_PASSED=5026'))+"`n")
+Reject { Assert-Stage44CompletedCandidateManifest $bad $seal } 'MANIFEST_STAGE44_SEAL_ASSERTIONS_PASSED'
+$passed++
+$bad=[Text.Encoding]::UTF8.GetBytes(($lines -join "`n")+"`nEXTRA_KEY=1`n")
+Reject { Assert-Stage44CompletedCandidateManifest $bad $seal } 'STAGE44_EVIDENCE_MANIFEST_KEY_COUNT'
+$passed++
+$bad=[Text.Encoding]::UTF8.GetBytes(($lines -join "`n")+"`nSTAGE44_SEAL_CI_SHA="+('a'*40)+"`n")
+Reject { Assert-Stage44CompletedCandidateManifest $bad $seal } 'STAGE44_EVIDENCE_METADATA_REJECTED'
+$passed++
+# Mock raw GitHub API job objects, not historical CI.
+$profile=Get-Stage44CandidateAcquisitionProfile 'NATIVE'
+$jobNames=@($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' })
+$jobNames+=@($profile.NumericalJob,$profile.Adjudicator)
+$jobs=@()
+$id=100
+foreach ($name in $jobNames) {
+    $steps=@()
+    $required=@()
+    if ($name -ceq 'verify') { $required=@('Verify canonical names lock') }
+    if ($name -ceq $profile.NumericalJob) { $required=@($profile.NumericalStep,'Require candidate evidence files',$profile.UploadStep) }
+    if ($name -ceq $profile.Adjudicator) { $required=@('Independently acquire candidate evidence','Retain candidate trusted manifest') }
+    foreach ($step in $required) { $steps+= [pscustomobject]@{name=$step;status='completed';conclusion='success'} }
+    $jobs+= [pscustomobject]@{name=$name;id=$id;run_id=12;run_attempt=1;head_sha=('a'*40);status='completed';conclusion='success';steps=$steps}
+    $id++
+}
+$response=[pscustomobject]@{total_count=19;jobs=$jobs}
+$jobSet=Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile
+if ($jobSet.Count -ne 19) { throw 'QA job set' }
+$passed++
+$jobs[0].run_attempt=2
+Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_BINDING'
+$passed++
+$jobs[0].run_attempt=1
+$old=$jobs[1].id;$jobs[1].id=$jobs[0].id
+Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_ID'
+$passed++
+$jobs[1].id=$old
+$jobs[0].conclusion='failure'
+Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_NOT_SUCCESS'
+$passed++
+$jobs[0].conclusion='success'
+$jobSet[$profile.NumericalJob].steps[0].conclusion='skipped'
+Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_EVIDENCE_REQUIRED_STEP_NOT_SUCCESS'
+$passed++
+$jobSet[$profile.NumericalJob].steps[0].conclusion='success'
+$entries=[Collections.Generic.Dictionary[string,byte[]]]::new([StringComparer]::Ordinal)
+$entries.Add('stage44-candidate-trusted-evidence.txt',[byte[]]@(1))
+Assert-Stage44ExactEntrySet $entries @('stage44-candidate-trusted-evidence.txt')
+$passed++
+$entries.Add('unexpected.txt',[byte[]]@(2))
+Reject { Assert-Stage44ExactEntrySet $entries @('stage44-candidate-trusted-evidence.txt') } 'STAGE44_EVIDENCE_ZIP_ENTRY_COUNT'
+$passed++
+if ($passed -ne 16) { throw 'QA count' }
+Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=16'
+Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0'
+Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY'
