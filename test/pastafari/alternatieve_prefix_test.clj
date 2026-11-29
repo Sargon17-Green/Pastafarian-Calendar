@@ -221,15 +221,18 @@
           large-frame (ascii (frame-string profile 1 (apply str (repeat capacity "9"))))
           large-parsed (parser [large-frame] context)
           failed (refusal #(rank-parser large-parsed certificate context))]
-      (is (= :word-width (:code failed))))))
+      (is (= :alternative-c-word-width (:code failed))))))
 
 (deftest invalid-profile-and-position-edges
   (doseq [profile [[3 5] [4] (vec (repeat 34 4)) (vec (repeat 33 123))]]
     (let [failed (refusal #(alt/prefix-kern-stream
                             [(ascii (frame-string profile 1 "1"))] profile 1N 1 1N))]
       (is (= :profile-scope (:code failed)))))
-  (doseq [position [0 8]]
-    (let [failed (refusal #(alt/prefix-kern-stream
-                            [(ascii (frame-string [4 4] position "1"))]
-                            [4 4] 1N position 1N))]
-      (is (= :position-scope (:code failed))))))
+  (let [leading-zero (refusal #(alt/prefix-kern-stream
+                                  [(ascii (frame-string [4 4] 0 "1"))]
+                                  [4 4] 1N 0 1N))]
+    (is (= :leading-zero (:code leading-zero))))
+  (let [out-of-range (refusal #(alt/prefix-kern-stream
+                                [(ascii (frame-string [4 4] 8 "1"))]
+                                [4 4] 1N 8 1N))]
+    (is (= :position-scope (:code out-of-range)))))

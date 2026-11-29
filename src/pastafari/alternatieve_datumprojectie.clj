@@ -16,6 +16,30 @@
   (throw (ex-info "De opt-in datumprojectie is niet bewezen binnen de vastgelegde grenzen."
                   (assoc details :code code))))
 
+(defn- geldige-delen? [delen begin einde]
+  (and (vector? delen)
+       (<= 6 (count delen) 17)
+       (every? (fn [deel]
+                 (and (map? deel)
+                      (integer? (:name-index deel))
+                      (<= 1N (:name-index deel) 17N)
+                      (integer? (:first-day deel))
+                      (integer? (:last-day deel))
+                      (<= (:first-day deel) (:last-day deel))))
+               delen)
+       (= (count delen) (count (set (map :name-index delen))))
+       (= begin (:first-day (first delen)))
+       (= einde (:last-day (peek delen)))
+       (every? (fn [[links rechts]]
+                 (= (inc (:last-day links)) (:first-day rechts)))
+               (partition 2 1 delen))))
+
+(defn- geldige-maandnamen? [indices month-count]
+  (and (vector? indices)
+       (= month-count (count indices))
+       (every? #(and (integer? %) (<= 1N % 47N)) indices)
+       (= month-count (count (set indices)))))
+
 (defn- frame-segments [profile position rank]
   (let [profile-segments
         (mapcat (fn [[index value]]
@@ -62,6 +86,8 @@
    (let [context (prefix/begin-call-context)]
      (try
        (prefix/check-call! context)
+       (when-not (integer? doeldag)
+         (weigering :target-not-interior-prefix-day {:target-day doeldag}))
        (let [{:keys [year cutlets month-count month-lengths] :as basis}
              (lengtes/kies-maandlengtes lijn berekeningsdag doeldag zoekbudget)
              open (:open-gate-day year)
@@ -69,13 +95,21 @@
              positie (-' doeldag open)
              dagen (reduce +' 0N month-lengths)]
          (prefix/check-call! context)
-         (when-not (and (integer? doeldag) (< open doeldag) (< doeldag close))
+         (when-not (and (map? year)
+                        (integer? (:number year))
+                        (integer? open)
+                        (integer? close)
+                        (< open doeldag close))
            (weigering :target-not-interior-prefix-day
                       {:open-gate-day open :close-gate-day close :target-day doeldag}))
-         (when-not (and (integer? month-count) (<= 3N month-count 47N)
-                        (vector? month-lengths) (= month-count (count month-lengths))
+         (when-not (and (integer? month-count)
+                        (<= 3N month-count 47N)
+                        (vector? month-lengths)
+                        (= month-count (count month-lengths))
                         (every? #(and (integer? %) (<= 4N % 123N)) month-lengths)
-                        (= (-' close open) dagen) (vector? cutlets))
+                        (<= 252N dagen 3569N)
+                        (= (-' close open) dagen)
+                        (geldige-delen? cutlets (inc open) close))
            (weigering :invalid-date-projection-structure {}))
          (when-not (and (integer? positie) (<= 1N positie) (< positie dagen))
            (weigering :invalid-prefix-position {:position positie :days dagen}))
@@ -83,7 +117,7 @@
            (weigering :invalid-weaving-budget {:budget prefixbudget}))
          (prefix/check-call! context)
          (let [totaal (weving/aantal-wevingen-groot month-lengths)
-               _ (prefix/check-call! context)
+               after-total-check (prefix/check-call! context)
                saus (verdelingen/structuur-saus berekeningsdag year)
                weefrang (keuzes/kies-rang (keuzes/vraag-kom saus 4N 32N) totaal)]
            (when-not (and (integer? weefrang) (<= 1N weefrang totaal))
@@ -95,45 +129,67 @@
            (prefix/check-call! context)
            (let [{:keys [chunks frame-bytes]}
                  (bounded-byte-chunks (frame-segments month-lengths positie weefrang) context)
-                 _ (prefix/check-call! context)
+                 after-frame-check (prefix/check-call! context)
                  prefix-result (prefix/prefix-kern-stream-in-context
                                 context chunks month-lengths weefrang positie prefixbudget)
-                 _ (prefix/check-call! context)
-                 naam-totaal (namen/aantal-maandnaamreeksen 47N month-count)
-                 naamrang (keuzes/kies-rang (keuzes/vraag-kom saus 5N 33N) naam-totaal)
-                 maandnamen (namen/maandnamen-op-rang 47N month-count naamrang)
+                 after-prefix-check (prefix/check-call! context)
                  maand-id (:month-id prefix-result)
-                 kotelet (some #(when (<= (:first-day %) doeldag (:last-day %)) %) cutlets)]
-             (when-not (and (integer? maand-id) (<= 1N maand-id month-count)
-                            (integer? (:day-in-month prefix-result))
-                            (pos? (:day-in-month prefix-result)))
+                 maandprefix (:month-prefix prefix-result)
+                 dag-in-maand (:day-in-month prefix-result)
+                 maanddagen (if (vector? maandprefix)
+                              (count (filter #(= maand-id %) maandprefix))
+                              0)]
+             (when-not (and (integer? maand-id)
+                            (<= 1N maand-id month-count)
+                            (vector? maandprefix)
+                            (= positie (count maandprefix))
+                            (= positie (:prefix-position prefix-result))
+                            (= maand-id (peek maandprefix))
+                            (integer? dag-in-maand)
+                            (<= 1N dag-in-maand (nth month-lengths (dec (int maand-id))))
+                            (= dag-in-maand maanddagen)
+                            (<= (:prefix-cell-upper-bound prefix-result) prefixbudget))
                (weigering :invalid-date-projection-structure
-                          {:month-id maand-id :day-in-month (:day-in-month prefix-result)}))
-             (when-not kotelet
-               (weigering :date-cutlet-not-found {:target-day doeldag}))
-             (let [datumvelden [(:number year) (:name-index kotelet)
-                                (inc (-' doeldag (:first-day kotelet)))
-                                (nth maandnamen (dec (int maand-id)))
-                                (:day-in-month prefix-result)]
-                   _ (prefix/check-call! context)
-                   telemetry (prefix/call-telemetry context)]
-               (when-not (and (= 5 (count datumvelden)) (every? integer? datumvelden))
-                 (weigering :invalid-date-projection-structure {:date-components datumvelden}))
-               (assoc basis
-                      :date-components datumvelden
-                      :month-prefix (:month-prefix prefix-result)
-                      :month-prefix-cell-upper-bound (:prefix-cell-upper-bound prefix-result)
-                      :prefix-position (:prefix-position prefix-result)
-                      :date-proof-scope :bounded-prefix-only
-                      :month-weaving-computed? false
-                      :alternative-c (assoc (:alternative-c prefix-result)
-                                            :whole-call-telemetry telemetry
-                                            :full-frame-buffer-allocated? false)
-                      :whole-call-telemetry telemetry
-                      :streaming-transport (:streaming-transport prefix-result)
-                      :streaming-frame-bytes frame-bytes
-                      :full-frame-buffer-allocated? false
-                      :production-date-selection-invoked? true)))))
+                          {:month-id maand-id :day-in-month dag-in-maand
+                           :prefix-position (:prefix-position prefix-result)}))
+             (let [naam-totaal (namen/aantal-maandnaamreeksen 47N month-count)
+                   naamrang (keuzes/kies-rang (keuzes/vraag-kom saus 5N 33N) naam-totaal)
+                   maandnamen (namen/maandnamen-op-rang 47N month-count naamrang)
+                   kotelet (some #(when (<= (:first-day %) doeldag (:last-day %)) %) cutlets)]
+               (when-not (geldige-maandnamen? maandnamen month-count)
+                 (weigering :invalid-date-projection-structure
+                            {:month-name-indices-count (count maandnamen)}))
+               (when-not kotelet
+                 (weigering :date-cutlet-not-found {:target-day doeldag}))
+               (let [dag-in-kotelet (inc (-' doeldag (:first-day kotelet)))
+                     datumvelden [(:number year) (:name-index kotelet)
+                                  dag-in-kotelet
+                                  (nth maandnamen (dec (int maand-id)))
+                                  dag-in-maand]]
+                 (when-not (and (integer? dag-in-kotelet)
+                                (<= 1N dag-in-kotelet
+                                    (inc (-' (:last-day kotelet) (:first-day kotelet))))
+                                (= 5 (count datumvelden))
+                                (every? integer? datumvelden))
+                   (weigering :invalid-date-projection-structure
+                              {:date-components datumvelden}))
+                 (let [after-date-fields-check (prefix/check-call! context)
+                       telemetry (prefix/call-telemetry context)]
+                   (assoc basis
+                          :date-components datumvelden
+                          :month-prefix maandprefix
+                          :month-prefix-cell-upper-bound (:prefix-cell-upper-bound prefix-result)
+                          :prefix-position (:prefix-position prefix-result)
+                          :date-proof-scope :bounded-prefix-only
+                          :month-weaving-computed? false
+                          :alternative-c (assoc (:alternative-c prefix-result)
+                                                :whole-call-telemetry telemetry
+                                                :full-frame-buffer-allocated? false)
+                          :whole-call-telemetry telemetry
+                          :streaming-transport (:streaming-transport prefix-result)
+                          :streaming-frame-bytes frame-bytes
+                          :full-frame-buffer-allocated? false
+                          :production-date-selection-invoked? true)))))))
        (catch clojure.lang.ExceptionInfo error
          (throw (ex-info (.getMessage error)
                          (assoc (ex-data error)
