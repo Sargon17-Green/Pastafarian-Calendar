@@ -33,14 +33,16 @@ function hashWord(word) {
 const logPath = process.argv[2];
 assert(logPath, "missing AC.1 tee log path");
 const log = fs.readFileSync(logPath, "utf8");
-const actual = [];
+const actualAll = [];
 for (const line of log.split(/\r?\n/)) {
   const marker = "HOST_AC1_STRUCTURE=";
   const at = line.indexOf(marker);
   if (at < 0) continue;
-  actual.push(JSON.parse(line.slice(at + marker.length)));
+  actualAll.push(JSON.parse(line.slice(at + marker.length)));
 }
-assert(actual.length === 6, "expected six exact AC.1 structures, got " + actual.length);
+assert(actualAll.length === 10, "expected ten exact AC.1 structures, got " + actualAll.length);
+// Match the six-path whole-word suite and the established full-ring QA scope.
+const actual = actualAll.slice(0, 6);
 for (let i = 0; i < actual.length; i++) {
   const a = actual[i];
   assert(Array.isArray(a.monthLengths) && a.monthLengths.length > 0, "missing monthLengths " + i);
