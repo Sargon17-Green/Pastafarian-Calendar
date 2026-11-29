@@ -5265,6 +5265,44 @@ BEGIN {
     }
     expect_exact("wide original 136-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
 
+    # 136-digit to 137-digit transition at M=2^127-1 (V137).
+    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
+    # Boundary/backward 5200 decimal digits; rejection rank 1; wrap 5164.
+    WIDE_HUNDRED_THIRTY_SIXTH=bi_mul(WIDE_HUNDRED_THIRTY_FIFTH,M)
+    STREAM_FIRST=bi_sub(M,"136"); STREAM_STEP=1
+    choose_rank_wide(WIDE_HUNDRED_THIRTY_SIXTH)
+    EXPECTED_HUNDRED_THIRTY_SIXTH=WIDE_HUNDRED_THIRTY_SIXTH
+    QA_POWER="1"
+    for (QA_I=0;QA_I<136;QA_I++) {
+        EXPECTED_HUNDRED_THIRTY_SIXTH=bi_sub(EXPECTED_HUNDRED_THIRTY_SIXTH,bi_mul_small(QA_POWER,136-QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("wide original 136-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SIXTH)
+
+    WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_SIXTH,"1")
+    choose_rank_wide(WIDE_N)
+    expect_exact("wide original 137-digit forward rejection", CHOSEN_RANK, "1")
+    STREAM_FIRST=M; STREAM_STEP=-1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_BACK=WIDE_HUNDRED_THIRTY_SIXTH
+    QA_POWER=M
+    for (QA_I=1;QA_I<136;QA_I++) {
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+    EXPECTED_BACK=bi_add(EXPECTED_BACK,"137")
+    expect_exact("wide original 137-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    STREAM_STEP=1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_WRAP=bi_sub(M,"135")
+    QA_POWER=bi_square(M)
+    for (QA_I=2;QA_I<136;QA_I++) {
+        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("wide original 137-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+
     if (FAILURES) {
         printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
         exit 1
