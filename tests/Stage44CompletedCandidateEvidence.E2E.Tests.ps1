@@ -375,7 +375,7 @@ function Test-E2ECandidatePhase {
         $finalizerEntries = Read-Stage44CandidateZipEntries $originalFinalizer
         $summaryPath = 'Stage23-Finalize-Idempotency-fixture/summary.txt'
         $summaryText = Get-Stage44TextFromBytes $finalizerEntries[$summaryPath]
-        $badSummary = [regex]::Replace($summaryText,'(?m)^SHA256_BEFORE=[0-9A-Fa-f]{64}
+        $badSummary = [regex]::Replace($summaryText,'(?m)^SHA256_BEFORE=[0-9A-Fa-f]{64}$',('SHA256_BEFORE=' + ('0'*64)))
         $finalizerEntries[$summaryPath] = Convert-E2ETextBytes $badSummary
         Update-E2EArtifactZip $fixture 1005 (New-E2EZipBytes $finalizerEntries)
         Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'CANDIDATE_FINALIZER_HISTORICAL_BYTES'
