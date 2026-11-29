@@ -20,13 +20,14 @@ void require(bool condition, String label) {
 Map<String, dynamic> invoke(
   Directory out,
   String phase,
-  Map<String, Object> input,
-) {
+  Map<String, Object> input, {
+  String oracleScript = 'qa/weave_rank_factor_oracle.cjs',
+}) {
   final file = File('${out.path}/$phase-input.json');
   file.writeAsStringSync(jsonEncode(input));
   final result = Process.runSync('node', [
     '--max-old-space-size=512',
-    'qa/weave_rank_factor_oracle.cjs',
+    oracleScript,
     file.path,
   ]);
   File('${out.path}/$phase-stderr.log').writeAsStringSync(
@@ -77,7 +78,10 @@ void main(List<String> args) {
   File('${out.path}/rank-oracle-self-test-output.json').writeAsStringSync(
     selfTest.stdout.toString(),
   );
-  require(selfTest.exitCode == 0, 'independent rank oracle self-test: ${selfTest.stderr}');
+  require(
+    selfTest.exitCode == 0,
+    'independent rank oracle self-test: ${selfTest.stderr}',
+  );
   final selfTestData =
       jsonDecode(selfTest.stdout as String) as Map<String, dynamic>;
   require(selfTestData['self_test'] == 'PASS', 'rank oracle self-test marker');
@@ -117,6 +121,26 @@ void main(List<String> args) {
     }),
   );
 
+  // The canonical total is first recomputed by the original full reverse-word
+  // DP. The fast oracle then independently ranks the production candidate;
+  // the two totals must match before the normative rank is accepted.
+  final fullCount = invoke(
+    out,
+    'full-count',
+    {
+      'lengths': lengths,
+      'maxCells': maxCells - selfTestCells,
+    },
+    oracleScript: 'qa/weave_reverse_oracle.cjs',
+  );
+  final count = BigInt.parse(fullCount['count'] as String);
+  final fullCountCells = fullCount['cells'] as int;
+  require(count > BigInt.zero, 'positive full-DP count');
+  require(
+    fullCountCells >= 0 && selfTestCells + fullCountCells < maxCells,
+    'full-DP count cell budget',
+  );
+
   // Rank identity is an exact lexicographic proof: the independent oracle
   // validates the candidate word and sums every smaller legal child block.
   // Equality with the independent normative rank identifies the unique word
@@ -124,16 +148,16 @@ void main(List<String> args) {
   final ranked = invoke(out, 'rank', {
     'lengths': lengths,
     'word': actual.monthIds,
-    'maxCells': maxCells - selfTestCells,
+    'maxCells': maxCells - selfTestCells - fullCountCells,
   });
-  final count = BigInt.parse(ranked['count'] as String);
+  final fastCount = BigInt.parse(ranked['count'] as String);
   final independentRank = BigInt.parse(ranked['rank'] as String);
   final rankCells = ranked['cells'] as int;
-  final cells = selfTestCells + rankCells;
-  require(count > BigInt.zero, 'positive independent count');
+  final cells = selfTestCells + fullCountCells + rankCells;
+  require(fastCount == count, 'fast/full independent count equality');
   require(
     rankCells >= 0 && cells <= maxCells,
-    'aggregate self-test plus canonical cell budget',
+    'aggregate oracle cell budget',
   );
   final expectedRank = reference.NormativeReference.chooseRank(stream, count);
   require(
@@ -153,6 +177,7 @@ void main(List<String> args) {
   require(watch.elapsedMilliseconds <= 1000000, 'total elapsed budget');
   print('CANONICAL_WEAVE_DIFFERENTIAL_PASS checks=$checks '
       'months=$monthCount days=${actual.monthIds.length} '
-      'cells=$cells selftest_cells=$selfTestCells rank_cells=$rankCells '
+      'cells=$cells selftest_cells=$selfTestCells '
+      'full_count_cells=$fullCountCells rank_cells=$rankCells '
       'elapsed_ms=${watch.elapsedMilliseconds} lex_identity=true');
 }
