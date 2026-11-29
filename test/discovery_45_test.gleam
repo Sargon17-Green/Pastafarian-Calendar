@@ -131,9 +131,12 @@ fn verify(
   let right_indicators = indicators(windows, right_bands, left_bands)
   let total_pairs = list.length(left_indicators) * list.length(right_indicators)
   let both = pair_count(left_indicators, right_indicators, fn(a, b) { a && b })
-  let neither = pair_count(left_indicators, right_indicators, fn(a, b) { !a && !b })
-  let forward = pair_count(left_indicators, right_indicators, fn(a, b) { a && !b })
-  let backward = pair_count(left_indicators, right_indicators, fn(a, b) { !a && b })
+  let neither =
+    pair_count(left_indicators, right_indicators, fn(a, b) { !a && !b })
+  let forward =
+    pair_count(left_indicators, right_indicators, fn(a, b) { a && !b })
+  let backward =
+    pair_count(left_indicators, right_indicators, fn(a, b) { !a && b })
   let concordant = both + neither
   let discordant = forward + backward
   let signed_sum = forward - backward
@@ -231,9 +234,7 @@ fn all_unique(values: List(Int)) -> Bool {
   }
 }
 
-fn find_unique_fixture(
-  candidates: List(List(Int)),
-) -> #(List(Int), List(Int)) {
+fn find_unique_fixture(candidates: List(List(Int))) -> #(List(Int), List(Int)) {
   case candidates {
     [] -> panic as "Neniu unika fenestra aro trovita por la ekvilibra fiksaĵo"
     [ids, ..rest] -> {
@@ -301,23 +302,24 @@ pub fn discovery_45_asymmetric_and_balanced_overlap_test() {
     verify([4, 4, 4, 4], [band(gap, 2 * gap)], [band(2 * gap, 3 * gap)])
   asymmetric |> should.equal(score.Fraction(0 - 1, 3))
 
-  let #(ids, windows) = find_unique_fixture([
-    [1, 2, 3, 4],
-    [1, 2, 5, 6],
-    [2, 3, 4, 5],
-    [3, 4, 5, 6],
-    [1, 3, 4, 6],
-    [1, 2, 4, 6],
-    [1, 2, 3, 5],
-    [2, 3, 5, 6],
-    [1, 3, 5, 6],
-    [1, 4, 5, 6],
-    [2, 4, 5, 6],
-    [1, 2, 3, 6],
-    [1, 3, 4, 5],
-    [2, 3, 4, 6],
-    [1, 2, 4, 5],
-  ])
+  let #(ids, windows) =
+    find_unique_fixture([
+      [1, 2, 3, 4],
+      [1, 2, 5, 6],
+      [2, 3, 4, 5],
+      [3, 4, 5, 6],
+      [1, 3, 4, 6],
+      [1, 2, 4, 6],
+      [1, 2, 3, 5],
+      [2, 3, 5, 6],
+      [1, 3, 5, 6],
+      [1, 4, 5, 6],
+      [2, 4, 5, 6],
+      [1, 2, 3, 6],
+      [1, 3, 4, 5],
+      [2, 3, 4, 6],
+      [1, 2, 4, 5],
+    ])
   let left_values = list.take(windows, 5)
   let right_values = [
     value_at(windows, 0),

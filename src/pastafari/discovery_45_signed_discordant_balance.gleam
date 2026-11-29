@@ -153,7 +153,8 @@ pub fn dispatch_discovery_45(
                 score: NoDiscordantPairs,
               ))
             False -> {
-              let divisor = gcd(absolute(signed_numerator), discordant_denominator)
+              let divisor =
+                gcd(absolute(signed_numerator), discordant_denominator)
               let numerator = signed_numerator / divisor
               let denominator = discordant_denominator / divisor
               let counts_match = case l == 0, r == 0 {
