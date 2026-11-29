@@ -1,5 +1,6 @@
 (ns pastafari.jaargrenzen
-  (:require [pastafari.dagfundament :as dagen]
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.dagfundament :as dagen]
             [pastafari.poortposities :as poorten]
             [pastafari.verborgen-druppels :as verborgen]
             [pastafari.zichtbare-druppels :as zichtbaar]
@@ -17,6 +18,9 @@
 (defn- controleer-lijn [lijn]
   (poorten/poortdag lijn 0N)
   lijn)
+
+(defn- poortdag-op-gevalideerde-lijn [lijn index]
+  (nth (:dagen lijn) (int (+' (:straal lijn) index))))
 
 (defn- controleer-dag [dag]
   (when-not (integer? dag) (fout :invalid-day))
@@ -49,8 +53,8 @@
 
 (defn- geldig-paar? [lijn open-index close-index]
   (and (>= (-' close-index open-index) minimum-poorten)
-       (let [duur (-' (poorten/poortdag lijn close-index)
-                      (poorten/poortdag lijn open-index))]
+       (let [duur (-' (poortdag-op-gevalideerde-lijn lijn close-index)
+                      (poortdag-op-gevalideerde-lijn lijn open-index))]
          (<= minimum-jaardagen duur maximum-jaardagen))))
 
 (defn jaar5000-kandidaten [lijn berekeningsdag]
@@ -61,9 +65,10 @@
         kandidaten
         (for [open-index (range (-' r) (inc r))
               close-index (range (+' open-index minimum-poorten) (inc r))
+              :let [_ (watchdog/tick!)]
               :when (geldig-paar? lijn open-index close-index)
-              :let [open-day (poorten/poortdag lijn open-index)
-                    close-day (poorten/poortdag lijn close-index)]
+              :let [open-day (poortdag-op-gevalideerde-lijn lijn open-index)
+                    close-day (poortdag-op-gevalideerde-lijn lijn close-index)]
               :when (and (< open-day berekeningsdag)
                          (<= berekeningsdag close-day))]
           {:open-index open-index
@@ -101,11 +106,11 @@
     (let [r (:straal lijn)
           kandidaten
           (->> (range (inc open-index) (inc r))
-               (filter #(geldig-paar? lijn open-index %))
+               (filter #(do (watchdog/tick!) (geldig-paar? lijn open-index %)))
                (mapv (fn [close-index]
                        {:open-index open-index
                         :close-index close-index
-                        :length (-' (poorten/poortdag lijn close-index) open-day)}))
+                        :length (-' (poortdag-op-gevalideerde-lijn lijn close-index) open-day)}))
                (sort-by :length)
                vec)]
       (kies-jaar lijn berekeningsdag open-day 11N kandidaten
@@ -120,11 +125,11 @@
     (let [r (:straal lijn)
           kandidaten
           (->> (range (dec close-index) (dec (-' r)) -1)
-               (filter #(geldig-paar? lijn % close-index))
+               (filter #(do (watchdog/tick!) (geldig-paar? lijn % close-index)))
                (mapv (fn [open-index]
                        {:open-index open-index
                         :close-index close-index
-                        :length (-' close-day (poorten/poortdag lijn open-index))}))
+                        :length (-' close-day (poortdag-op-gevalideerde-lijn lijn open-index))}))
                (sort-by :length)
                vec)]
       (kies-jaar lijn berekeningsdag close-day 12N kandidaten

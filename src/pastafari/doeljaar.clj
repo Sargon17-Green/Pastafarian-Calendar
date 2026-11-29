@@ -1,5 +1,6 @@
 (ns pastafari.doeljaar
-  (:require [pastafari.jaargrenzen :as jaren]
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.jaargrenzen :as jaren]
             [pastafari.poortposities :as poorten]))
 
 ;; DISCOVERY10. Zoek alleen binnen een bewezen poortlijn; maak geen nieuwe poorten.
@@ -41,6 +42,7 @@
    (controleer-doeldekking lijn doeldag)
    (loop [jaar (jaren/jaar5000 lijn berekeningsdag)
           stappen 0N]
+     (watchdog/tick!)
      (cond
        (and (< (:open-gate-day jaar) doeldag)
             (<= doeldag (:close-gate-day jaar)))

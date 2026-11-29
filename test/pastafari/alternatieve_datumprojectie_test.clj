@@ -4,6 +4,7 @@
             [clojure.string :as string]
             [clojure.test :as test :refer [deftest is]]
             [pastafari.alternatieve-datumprojectie :as adapter]
+            [pastafari.call-watchdog :as watchdog]
             [pastafari.jaargrenzen :as jaren]
             [pastafari.keuzestroom :as keuzes]
             [pastafari.koteletverdeling :as verdelingen]
@@ -110,6 +111,17 @@
      :budget (:budget failure) :alternative-c-telemetry telemetry
      :month-name-selection-called? @name-selection-called
      :date-components-produced? (contains? failure :date-components)}))
+
+(deftest call-watchdog-check-hook-cadence
+  (let [checks (atom 0)]
+    (binding [watchdog/*check!* #(swap! checks inc)
+              watchdog/*ticks!* (atom 0)]
+      (dotimes [_ 63] (watchdog/tick!))
+      (is (zero? @checks))
+      (watchdog/tick!)
+      (is (= 1 @checks))
+      (watchdog/check!)
+      (is (= 2 @checks)))))
 
 (deftest real-production-date-p81-exact-budget
   (let [oracle (read-oracle)

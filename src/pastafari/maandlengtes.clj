@@ -1,5 +1,6 @@
 (ns pastafari.maandlengtes
-  (:require [pastafari.maandaantal :as aantallen]
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.maandaantal :as aantallen]
             [pastafari.koteletverdeling :as verdelingen]
             [pastafari.keuzestroom :as keuzes]))
 
@@ -23,7 +24,8 @@
               (loop [r 0 venster 0N resultaat (transient [])]
                 (if (> r overschot)
                   (persistent! resultaat)
-                  (let [nieuw (-' (+' venster (nth vorig r))
+                  (let [_ (watchdog/tick!)
+                        nieuw (-' (+' venster (nth vorig r))
                                   (if (>= r 120) (nth vorig (- r 120)) 0N))]
                     (recur (inc r) nieuw (conj! resultaat nieuw)))))]
           (recur (inc k) rij (conj rijen rij)))))))
@@ -50,6 +52,7 @@
         (vec antwoord)
         (let [keuze
               (loop [meer 0 r huidige-rang]
+                (watchdog/tick!)
                 (when (> meer 119)
                   (fout :month-length-unrank-failed))
                 (let [volgend (- overschot meer)
@@ -77,6 +80,7 @@
   ([lijn berekeningsdag doeldag budget]
    (let [{:keys [year month-count] :as basis}
          (aantallen/kies-maandaantal lijn berekeningsdag doeldag budget)
+         after-count-selection (watchdog/check!)
          duur (-' (:close-gate-day year) (:open-gate-day year))
          _ (controleer duur month-count)
          tabel (bouw-tabel duur month-count)

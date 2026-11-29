@@ -2,6 +2,7 @@
   "Interne opt-in datumadapter voor de begrensde Alternative C-prefixkern.
    Geen koppeling aan de publieke datumdispatcher en geen fallback."
   (:require [pastafari.alternatieve-prefix :as prefix]
+            [pastafari.call-watchdog :as watchdog]
             [pastafari.keuzestroom :as keuzes]
             [pastafari.koteletverdeling :as verdelingen]
             [pastafari.maandlengtes :as lengtes]
@@ -84,8 +85,10 @@
    (kies-prefixdatum-opt-in lijn berekeningsdag doeldag 128N 5000000N))
   ([lijn berekeningsdag doeldag zoekbudget prefixbudget]
    (let [context (prefix/begin-call-context)]
-     (try
-       (prefix/check-call! context)
+     (binding [watchdog/*check!* #(prefix/check-call! context)
+               watchdog/*ticks!* (atom 0)]
+       (try
+         (watchdog/check!)
        (when-not (integer? doeldag)
          (weigering :target-not-interior-prefix-day {:target-day doeldag}))
        (let [{:keys [year cutlets month-count month-lengths] :as basis}
@@ -152,9 +155,11 @@
                (weigering :invalid-date-projection-structure
                           {:month-id maand-id :day-in-month dag-in-maand
                            :prefix-position (:prefix-position prefix-result)}))
-             (let [naam-totaal (namen/aantal-maandnaamreeksen 47N month-count)
+             (let [before-name-selection (watchdog/check!)
+                   naam-totaal (namen/aantal-maandnaamreeksen 47N month-count)
                    naamrang (keuzes/kies-rang (keuzes/vraag-kom saus 5N 33N) naam-totaal)
                    maandnamen (namen/maandnamen-op-rang 47N month-count naamrang)
+                   after-name-selection (watchdog/check!)
                    kotelet (some #(when (<= (:first-day %) doeldag (:last-day %)) %) cutlets)]
                (when-not (geldige-maandnamen? maandnamen month-count)
                  (weigering :invalid-date-projection-structure
@@ -195,4 +200,4 @@
                          (assoc (ex-data error)
                                 :alternative-c-telemetry (prefix/call-telemetry context)
                                 :full-frame-buffer-allocated? false)
-                         error)))))))
+                         error))))))))

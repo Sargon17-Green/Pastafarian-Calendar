@@ -1,5 +1,6 @@
 (ns pastafari.maandweving
-  (:require [pastafari.maandlengtes :as lengtes]
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.maandlengtes :as lengtes]
             [pastafari.koteletverdeling :as verdelingen]
             [pastafari.keuzestroom :as keuzes]))
 
@@ -136,6 +137,7 @@
   (loop [t 0
          gewicht 1N
          antwoord [1N]]
+    (watchdog/tick!)
     (if (>= t (dec oude-dagen))
       antwoord
       (let [volgende (quot (*' gewicht (+ (dec nieuwe-dagen) t))
@@ -152,6 +154,7 @@
     (loop [u 1
            prefix 0N
            resultaat [0N 0N]]
+      (watchdog/tick!)
       (if (> u oude-dagen)
         resultaat
         (let [nieuw-prefix (+' prefix (get frequenties u 0N))
@@ -169,6 +172,7 @@
     (loop [oude-dagen (first lengtes)
            nog (next lengtes)
            frequenties [0N 1N]]
+      (watchdog/tick!)
       (if (nil? nog)
         (reduce +' 0N frequenties)
         (let [nieuwe-dagen (first nog)]

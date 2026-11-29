@@ -1,5 +1,6 @@
 (ns pastafari.keuzestroom
-  (:require [pastafari.stenen :as stenen]))
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.stenen :as stenen]))
 
 ;; Exacte selectie uit de zes eindkommen; nooit afhankelijk van het testorakel.
 (defn- ongeldig []
@@ -78,6 +79,7 @@
                  (samengesteld-getal stroom ruimte))
         stap (:direction-step stroom)]
     (loop [kandidaat eerste]
+      (watchdog/tick!)
       (if (<= kandidaat grens)
         (inc (mod (dec kandidaat) grootte))
         (recur (inc (mod (+' (dec kandidaat) stap) ruimte)))))))

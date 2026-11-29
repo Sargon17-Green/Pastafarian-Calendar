@@ -1,5 +1,6 @@
 (ns pastafari.koteletverdeling
-  (:require [pastafari.dagfundament :as dagen]
+  (:require [pastafari.call-watchdog :as watchdog]
+            [pastafari.dagfundament :as dagen]
             [pastafari.koteletaantal :as koteletten]
             [pastafari.poortposities :as poorten]
             [pastafari.verborgen-druppels :as verborgen]
@@ -78,6 +79,7 @@
         (vec uitvoer)
         (let [keuze
               (loop [x 1N r huidige-rang]
+                (watchdog/tick!)
                 (when (> x (-' ruimte (dec vakken)))
                   (fout :cutlet-partition-unrank-failed))
                 (let [volgende-grens
