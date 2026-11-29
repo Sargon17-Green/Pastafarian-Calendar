@@ -132,9 +132,10 @@ console.log(JSON.stringify(dateIndices(sauce,partialDate,selection,BigInt(proces
         results = []
         for i, c in enumerate(cases):
             label = "oracle-" + c["id"]
-            rec = run(label, [str(node), "-e", js, c["A"], c["T"]])
+            rec = run(label, [str(node), "-e", js, "--", c["A"], c["T"]])
             if rec["status"] != "PASS":
                 (out / "incomplete.json").write_text(json.dumps({"completed":results,"failure":rec,"remaining_not_run":cases[i+1:]}, indent=2) + "\n")
+                print((out / (label + ".stderr")).read_text()[-4000:], file=sys.stderr, flush=True)
                 raise RuntimeError("oracle stopped at " + label)
             lines = (out / (label + ".stdout")).read_text().splitlines()
             got = json.loads(lines[-1])
