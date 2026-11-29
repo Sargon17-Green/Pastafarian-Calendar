@@ -1,0 +1,49 @@
+# Stadio 50 — DISCOVERY 46: akcepta pruvo por pordegoj A kaj B
+
+PROJECT_ID: PC-BRANCH-GLEAM-ESPERANTO
+Branĉo: Gleam+Esperanto; programo 55 stadioj.
+Baza akceptita SHA: 64ea2c4ef2aeb23565a85d7cf0625a144211911a; LAST_COMPLETED_STAGE=49.
+Rajtigo: Issue #36 komento 7085562104; daŭra rajtigo por transiroj ene de la ekzistanta programo.
+Kontrakto: STAGE50_DISCOVERY46_CONTRACT.md; blob 466e9d2d2707de9299e23af048587ee1a3fe9995.
+Kontrakta/metadata HEAD por Gate A: 34bdbbce136d1eb13de75cc1ba1a7c344028cef4; DEVELOPMENT_STAGE blob deac555435b1d4cc0c2a8b2af996304319fb7cf4.
+
+## Gate A — akceptita
+
+Gate A enhavis nur la kontrakton kaj DEVELOPMENT_STAGE.md-ŝanĝojn; neniu produkta aŭ testa kodo estis ŝanĝita.
+
+Native [46308238985](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46308238985), job 141488445345: completed/success sur preciza HEAD 34bdbbce136d1eb13de75cc1ba1a7c344028cef4; Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8; 562 passed, no failures. La read-only formatter, tracked/untracked source-integrity kaj HEAD-kontroloj sukcesis.
+Names Lock [46308239045](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46308239045), job 141488445461: completed/success sur la sama SHA; checkout kaj Canonical Names Lock-paŝo sukcesis.
+Artifact [15328483199](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46308238985/artifacts/15328483199): 579 bytes; ZIP SHA-256 77ef0c974648fd60611a1af611821fee2f6b66e2f4761b4be9fd5c096b255b6e, egala al GitHub digest. verification.log SHA-256 58bfe8ac23993a58d769c26311cd8d46273bf1d9d4726e180ed8a7f2b6bd8ddb; ĝi konfirmas la precizan HEAD, Gleam/OTP kaj 562/562.
+Gate A estas akceptita sur tiu preciza SHA. La nura kompilila averto estas la antaŭekzista neuzata importo en discovery_13_next_bowl.gleam; ĝi ne kaŭzis malsukceson.
+
+## Gate B — akceptita
+
+La unua produkta/testa commit estis 7edc8c33dbb6edf10b1af47a43de0b0331ed244a kaj enhavis nur:
+- src/pastafari/discovery_46_signed_concordant_balance.gleam
+- test/discovery_46_test.gleam
+
+La unua Native [46315067296](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315067296), job 141509988080: completed/failure ĉe gleam format --check; testoj kaj kompilado ne komenciĝis. La log montris nur precizajn formatter-diferencojn en la du novaj dosieroj. Names Lock [46315067355](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315067355), job 141509988536: completed/success sur la sama SHA.
+Malsukces-run artifact [15331202239](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315067296/artifacts/15331202239): 1170 bytes; ZIP SHA-256 07c4da1fbc610590ecfa7b79d50b6ab4672a2937b39f2be80b31ad72f35a2d9b, egala al GitHub digest; verification.log SHA-256 43b51edbb4ead00f6e6b4101abd4f04f33cdfce37b42702baa9f9a2d197b93c5.
+
+La sola posta ŝanĝo estis formatter-only commit 002e0ecd26c4bb4d8c1490d0d284dcc91e9455af. La fonto kaj testoj estis komparitaj post normaligo de blankspacoj kaj finaj parametro-komoj; neniu semantika, algoritma aŭ fixture-enhava ŝanĝo.
+- Produkta blob: 906085c67b1413e9073b81124f8abcd6efd27d47.
+- Testa blob: 392dcc848ed7febe0abcb683524e2a3a3f511f95.
+- Precize 12 novaj unikaj publikaj testoj: both_empty, left_empty, right_empty, disjoint_nonempty, equal_nonempty, left_subset, right_subset, partial_overlap, asymmetric_and_balanced_overlap, repeated_ids_duplicate_bands, wide_inverted_and_error_priority, deterministic_matrix.
+
+La produkta modulo vokas Stage49 precize unufoje, repropagas antaŭajn erarojn senŝanĝe kaj konservas la kompletan previous-valoron. Ĝi validigas la hereditajn kardinalecojn kaj reduktitajn frakciojn J/Q/X, la rilaton S=J/(J+Q), la rektan TT/FF-kardinalecan identecon kaj C=2S-1 per krucmultipliko. Ĝi uzas ekzaktajn entjerojn kaj lokan gcd; ne enumeras fenestrojn, ne vokas Stage21, ne mutacias staton kaj ne aldonas dependecojn. La nedifiniteco NoConcordantPairs restas aparta de nulo.
+
+La sendependa test-orakolo nur en testoj rekte enumeras Stage21-fenestrojn, kontrolas membrecon kontraŭ la originalaj bandoj, konstruas la indikilajn listojn laŭ la malplena-fonta konvencio kaj eksplicite nombras TT, FF, TF kaj FT per nestitaj bukloj. La minimuma denominatoro estas serĉata per rekta divisibility-kontrolo; la orakolo ne uzas produktan gcd aŭ la produktan kardinalecan formulon. La testoj kontrolas previous, Stage43 S, hereditajn kardinalecojn, simetrion, redukton kaj C=2S-1.
+
+Native [46315236563](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315236563), job 141510531677: completed/success sur preciza HEAD 002e0ecd26c4bb4d8c1490d0d284dcc91e9455af; Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8; 574 passed, no failures. La read-only gleam format --check, tracked/untracked source-integrity kaj HEAD-kontroloj sukcesis.
+Names Lock [46315236530](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315236530), job 141510531427: completed/success sur la sama SHA; checkout kaj Canonical Names Lock-paŝo sukcesis.
+Artifact [15331139871](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315236563/artifacts/15331139871): 582 bytes; ZIP SHA-256 6730b51c4ab9ae7e6752689fa84406605a6f79c0959ee638ce4a2c7558049372, egala al GitHub digest; verification.log SHA-256 733a5144b2d04ddedd55d204a6ca0e5c414e217355c9d3425da223ed2e43037b. La log enhavas la precizan HEAD, Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8 kaj 574/574.
+
+Gate B estas akceptita sur la preciza SHA 002e0ecd26c4bb4d8c1490d0d284dcc91e9455af. La antaŭekzista neuzata-importa averto restas neblokanta.
+
+## Gate C — dokumenta kandidato, CI atendata
+
+Ĉi tiu commit aldonas nur ĉi tiun pruv-dokumenton kaj ĝisdatigas DEVELOPMENT_STAGE.md. Por akcepto necesas propra sama-SHA Native 574/574, read-only format/source-integrity kaj HEAD-kontroloj, Names Lock success, kaj kontrolitaj run/job/log/artifact/digest.
+
+## Gate D — ne komencita
+
+Nur post akcepto de C: fina metadata-markilo kaj propra sama-SHA Native 574/574 + Names + artifact; poste acceptance record kun propra exact-SHA CI. LAST_COMPLETED_STAGE=49 ĝis D kaj la acceptance record. Neniu Stage51, main, merge, publikigo aŭ plena datkonverto.
