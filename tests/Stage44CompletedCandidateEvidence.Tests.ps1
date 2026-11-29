@@ -55,17 +55,17 @@ foreach ($name in $jobNames) {
     if ($name -ceq $profile.NumericalJob) { $required=@($profile.NumericalStep,'Require candidate evidence files',$profile.UploadStep) }
     if ($name -ceq $profile.Adjudicator) { $required=@('Independently acquire candidate evidence','Retain candidate trusted manifest') }
     foreach ($step in $required) { $steps+= [pscustomobject]@{name=$step;status='completed';conclusion='success'} }
-    $jobs+= [pscustomobject]@{name=$name;id=$id;run_id=12;run_attempt=1;head_sha=('a'*40);status='completed';conclusion='success';steps=$steps}
+    $jobs+= [pscustomobject]@{name=$name;id=$id;run_id=12;status='completed';conclusion='success';steps=$steps}
     $id++
 }
 $response=[pscustomobject]@{total_count=19;jobs=$jobs}
 $jobSet=Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile
 if ($jobSet.Count -ne 19) { throw 'QA job set' }
 $passed++
-$jobs[0].run_attempt=2
+$jobs[0].run_id=13
 Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_BINDING'
 $passed++
-$jobs[0].run_attempt=1
+$jobs[0].run_id=12
 $old=$jobs[1].id;$jobs[1].id=$jobs[0].id
 Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_ID'
 $passed++

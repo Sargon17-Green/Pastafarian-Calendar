@@ -58,18 +58,24 @@ function Assert-Stage44CandidateRunIdentity {
 function Get-Stage44CandidateCompletedJobSet {
     param($Response,[long]$RunId,[string]$Sha,$Profile,[switch]$CurrentRun)
     $jobs = @($Response.jobs)
-    if ([int]$Response.total_count -ne 19 -or $jobs.Count -ne 19) { throw 'STAGE44_CANDIDATE_JOB_COUNT' }
-    $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' })
-    if ($required.Count -ne 17) { throw 'STAGE44_CANDIDATE_PREREQUISITE_TOPOLOGY' }
+    $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $preflightJobs = @($jobs | Where-Object { $_.name -ceq $preflightName })
+    $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
+    if ($required.Count -ne 17 -or $preflightJobs.Count -gt 1) { throw 'STAGE44_CANDIDATE_PREREQUISITE_TOPOLOGY' }
     $required += @($Profile.NumericalJob,$Profile.Adjudicator)
+    $allowed = @($required)
+    if ($preflightJobs.Count -eq 1) { $allowed += $preflightName }
+    if ([int]$Response.total_count -ne $jobs.Count -or $jobs.Count -ne $allowed.Count) { throw 'STAGE44_CANDIDATE_JOB_COUNT' }
     $byName = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
     $ids = [Collections.Generic.HashSet[long]]::new()
     foreach ($job in $jobs) {
-        if ($required -cnotcontains [string]$job.name -or $byName.ContainsKey([string]$job.name)) { throw 'STAGE44_CANDIDATE_JOB_NAME' }
+        if ($allowed -cnotcontains [string]$job.name -or $byName.ContainsKey([string]$job.name)) { throw 'STAGE44_CANDIDATE_JOB_NAME' }
         if ([long]$job.id -le 0 -or -not $ids.Add([long]$job.id)) { throw 'STAGE44_CANDIDATE_JOB_ID' }
         # GitHub's list-jobs response binds jobs to run_id; head_sha and run_attempt belong to the parent run object.
         if ($Sha -cnotmatch '\A[0-9a-f]{40}\z' -or [long]$job.run_id -ne $RunId) { throw 'STAGE44_CANDIDATE_JOB_BINDING' }
-        if ($CurrentRun -and [string]$job.name -ceq $Profile.Adjudicator) {
+        if ([string]$job.name -ceq $preflightName) {
+            if ($job.status -cne 'completed' -or $job.conclusion -cne 'skipped') { throw 'STAGE44_CANDIDATE_PREFLIGHT_JOB_NOT_SKIPPED' }
+        } elseif ($CurrentRun -and [string]$job.name -ceq $Profile.Adjudicator) {
             if ($job.status -cne 'in_progress' -or $null -ne $job.conclusion) { throw 'STAGE44_CANDIDATE_ADJUDICATOR_NOT_CURRENT' }
         } elseif ($job.status -cne 'completed' -or $job.conclusion -cne 'success') {
             throw 'STAGE44_CANDIDATE_JOB_NOT_SUCCESS'

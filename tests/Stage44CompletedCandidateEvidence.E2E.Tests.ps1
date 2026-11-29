@@ -147,12 +147,14 @@ function New-E2EStep {
 }
 function New-E2EJobs {
     param($Profile,[long]$RunId)
-    $base = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' })
-    $names = @($base); $names += $Profile.NumericalJob; $names += $Profile.Adjudicator
-    if ($names.Count -ne 19) { throw 'E2E_EXPECTED_19_JOBS' }
+    $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $base = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
+    $names = @($base); $names += $preflightName; $names += $Profile.NumericalJob; $names += $Profile.Adjudicator
+    if ($names.Count -ne 20) { throw 'E2E_EXPECTED_20_JOBS' }
     $jobs = @(); $id = 15000
     foreach ($name in $names) {
         $steps = @(); $status = 'completed'; $conclusion = 'success'
+        if ($name -ceq $preflightName) { $conclusion='skipped' }
         if ($name -ceq 'verify') { $steps += New-E2EStep 'Verify canonical names lock' }
         if ($name -ceq $Profile.NumericalJob) {
             $steps += New-E2EStep $Profile.NumericalStep
@@ -188,6 +190,7 @@ function New-E2EJobs {
     }
     return ,$jobs
 }
+
 function Update-E2EArtifactZip {
     param($Fixture,[long]$Id,[byte[]]$Bytes)
     $Fixture.State.ZipBytes[$Id] = $Bytes
