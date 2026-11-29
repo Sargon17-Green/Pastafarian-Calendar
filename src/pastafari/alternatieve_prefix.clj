@@ -10,6 +10,11 @@
 (def ^:private alternative-scalar-limit 550000000000N)
 (def ^:private alternative-bit-limit 65000000000000000000000N)
 (def ^:private alternative-payload-limit 1000000000N)
+(def ^:private alternative-admission-limits
+  {:scalar alternative-scalar-limit :bit alternative-bit-limit :payload alternative-payload-limit})
+(defn- admission-failure [certificate limits]
+  (some (fn [key] (when (> (get certificate key) (get limits key)) key))
+        [:scalar :bit :payload]))
 (def ^:private alternative-wall-limit-nanos 90000000000)
 (def ^:private alternative-heap-delta-limit-bytes (* 256 1024 1024))
 (defn- used-heap-bytes []
@@ -155,7 +160,7 @@
   ([] (new-context {}))
   ([{:keys [ledger watchdog]}]
    {:suffix-cache (new-lru-cache) :tail-cache (new-lru-cache)
-    :writes (volatile! 0) :ledger ledger :watchdog watchdog
+    :writes (volatile! 0) :ledger ledger :ledger-holder (volatile! ledger) :watchdog watchdog
     :collection-armed? (volatile! true) :collection-requests (volatile! 0)
     :peak-heap-bytes (volatile! (or (:baseline-heap-bytes watchdog) (used-heap-bytes)))}))
 
@@ -378,13 +383,13 @@
         (when-not (and (<= (count profile) 33) (<= days 3569) (<= position 520))
           (weigering :alternative-c-scope {}))
         (let [certificate (alternative-admission-certificate profile position)]
-          (when (or (> (:scalar certificate) alternative-scalar-limit)
-                    (> (:bit certificate) alternative-bit-limit)
-                    (> (:payload certificate) alternative-payload-limit))
-            (weigering :alternative-c-resource-bound {:certificate certificate}))
+          (when-let [dimension (admission-failure certificate alternative-admission-limits)]
+            (weigering :alternative-c-resource-bound
+                       {:certificate certificate :dimension dimension}))
           (when (> (integer-bit-length ordinal) (:W certificate))
             (weigering :alternative-c-word-width {}))
           (let [ledger (or (:ledger preliminary) (new-arithmetic-ledger certificate))
+                _ (when-let [holder (:ledger-holder preliminary)] (vreset! holder ledger))
                 context (assoc preliminary :ledger ledger)
                 result (interne-prefix (mapv int profile) ordinal position budget context)
                 scalar (+' @(:primitive-count ledger) @(:control-count ledger))
@@ -411,6 +416,31 @@
                              :deadline-nanos (+ start alternative-wall-limit-nanos)
                              :baseline-heap-bytes baseline
                              :heap-delta-limit-bytes alternative-heap-delta-limit-bytes}})))
+
+(defn ^:no-doc begin-call-context [] (whole-call-context))
+(defn ^:no-doc check-call! [context] (watchdog-check! context))
+(defn ^:no-doc call-telemetry [context]
+  (let [watchdog (:watchdog context)
+        ledger (or (:ledger context) (when-let [holder (:ledger-holder context)] @holder))
+        baseline (:baseline-heap-bytes watchdog)
+        peak @(:peak-heap-bytes context)
+        controls (if ledger @(:control-count ledger) 0N)
+        primitives (if ledger @(:primitive-count ledger) 0N)
+        bit-work (if ledger @(:bit-work ledger) 0N)]
+    {:elapsed-nanos (- (System/nanoTime) (:start-nanos watchdog))
+     :wall-limit-nanos alternative-wall-limit-nanos
+     :heap-baseline-bytes baseline :heap-peak-used-bytes peak
+     :heap-delta-bytes (- peak baseline)
+     :heap-delta-limit-bytes alternative-heap-delta-limit-bytes
+     :collection-requests @(:collection-requests context)
+     :dp-cell-writes @(:writes context) :dp-cell-write-limit alternative-write-limit
+     :scalar-primitives (+' primitives controls) :scalar-limit alternative-scalar-limit
+     :bit-work (+' bit-work (*' 64N controls)) :bit-limit alternative-bit-limit
+     :payload-limit alternative-payload-limit
+     :word-bits (if ledger (:word-bits ledger) 0N)
+     :max-word-bits (if ledger @(:max-word-bits ledger) 0N)
+     :arithmetic-ops (if ledger @(:ops ledger) {})
+     :live-payload-upper-bound-bits (when ledger (:live-payload-upper-bound-bits ledger))}))
 
 (defn prefix-kern
   "Behoud de getypeerde interne opt-in route en haar validatie."
@@ -516,12 +546,11 @@
               (parser-fail! :word-width {:bits bits :limit (:W certificate)}))
             (recur (inc index) next-value))))))
 
-(defn prefix-kern-stream
-  "Interne transportgrens. De framewaarden moeten gelijk zijn aan de echte
-   geselecteerde waarden; geen extern rankargument voor de datumroute."
-  [chunks expected-profile expected-ordinal expected-position budget]
-  (let [context (whole-call-context)
-        parsed (parse-streamed-frame chunks context)
+(defn ^:no-doc prefix-kern-stream-in-context
+  "Interne transportgrens met een reeds gestart whole-call-watchdog."
+  [context chunks expected-profile expected-ordinal expected-position budget]
+  (watchdog-check! context)
+  (let [parsed (parse-streamed-frame chunks context)
         profile (:profile parsed)
         position (:p parsed)]
     (when-not (and (= profile expected-profile) (= position expected-position))
@@ -529,12 +558,13 @@
     (when-not (and (integer? budget) (<= 1N budget 5000000N))
       (weigering :invalid-weaving-budget {}))
     (let [certificate (alternative-admission-certificate profile position)]
-      (when (or (> (:scalar certificate) alternative-scalar-limit)
-                (> (:bit certificate) alternative-bit-limit)
-                (> (:payload certificate) alternative-payload-limit))
-        (weigering :alternative-c-resource-bound {:certificate certificate}))
+      (when-let [dimension (admission-failure certificate alternative-admission-limits)]
+        (weigering :alternative-c-resource-bound
+                   {:certificate certificate :dimension dimension}))
       (watchdog-check! context)
-      (let [context (assoc context :ledger (new-arithmetic-ledger certificate))
+      (let [ledger (new-arithmetic-ledger certificate)
+            _ (when-let [holder (:ledger-holder context)] (vreset! holder ledger))
+            context (assoc context :ledger ledger)
             ordinal (parse-rank-after-admission parsed certificate context)]
         (when-not (= ordinal expected-ordinal)
           (weigering :alternative-c-frame-mismatch {:field :rank}))
@@ -543,4 +573,13 @@
                :streaming-transport {:frame-bytes (:frame-bytes parsed)
                                      :chunk-count (:chunk-count parsed)
                                      :rank-digits (alength ^bytes (:rank-bytes parsed))
+                                     :rank-capacity (:rank-capacity parsed)
                                      :rank-decoded-after-admission? true})))))
+
+(defn prefix-kern-stream
+  "Interne transportgrens. De framewaarden moeten gelijk zijn aan de echte
+   geselecteerde waarden; geen extern rankargument voor de datumroute."
+  [chunks expected-profile expected-ordinal expected-position budget]
+  (prefix-kern-stream-in-context (whole-call-context)
+                                 chunks expected-profile expected-ordinal
+                                 expected-position budget))

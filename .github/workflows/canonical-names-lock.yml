@@ -45,13 +45,28 @@ jobs:
         run: clojure -Sdescribe
       - name: Native Stage 1 regression and Stage 2 DISCOVERY24 genuine end-to-end bounded numerical differential
         run: clojure -M:test
-      - name: Require exact-SHA p520 and Alternative C evidence
+      - name: Generate independent p81/p82/p520 gap-convolution oracle
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/clojure-dutch/discovery24_inplace_insertion_prefix_qa.py qa/clojure-dutch/discovery24_alternative_date_p81_oracle.py
+          python3 qa/clojure-dutch/discovery24_alternative_date_p81_oracle.py --canonical-input qa/clojure-dutch/discovery24_canonical_dp_input.json --output qa/clojure-dutch/discovery24_alternative_date_p81_oracle.edn
+      - name: Native real-date p81 exact boundary and refusal probes
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=5s 240s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-datumprojectie-test) (pastafari.alternatieve-datumprojectie-test/run-native!)"
+      - name: Require exact-SHA p520 and Alternative C date evidence
         if: success()
         shell: bash
         run: |
           test -s qa/clojure-dutch/discovery24_inplace_five_field.edn
           test -s qa/clojure-dutch/discovery24_alternative_c_native.edn
-      - name: Preserve exact-SHA in-place insertion differential
+          test -s qa/clojure-dutch/discovery24_alternative_date_p81_oracle.edn
+          test -s qa/clojure-dutch/discovery24_alternative_date_p81_native.edn
+      - name: Preserve exact-SHA in-place insertion and real-date differential
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,6 +75,8 @@ jobs:
             qa/clojure-dutch/discovery24_inplace_five_field.edn
             qa/clojure-dutch/discovery24_alternative_c_native.edn
             qa/clojure-dutch/discovery24_canonical_dp_input.json
+            qa/clojure-dutch/discovery24_alternative_date_p81_oracle.edn
+            qa/clojure-dutch/discovery24_alternative_date_p81_native.edn
           if-no-files-found: warn
           retention-days: 90
 

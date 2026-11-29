@@ -1,5 +1,6 @@
 (ns pastafari.alternatieve-prefix-test
-  (:require [clojure.test :refer [deftest is]]
+  (:require [clojure.string :as string]
+            [clojure.test :refer [deftest is]]
             [pastafari.alternatieve-prefix :as alt]
             [pastafari.maandweving :as weving]))
 
@@ -149,3 +150,86 @@
       (let [failed (refusal #(alt/prefix-kern-stream chunks p r position budget))]
         (is (= code (:code failed)))
         (is (not (contains? failed :month-prefix)))))))
+
+
+(defn- private-var [symbol]
+  (or (ns-resolve 'pastafari.alternatieve-prefix symbol)
+      (throw (ex-info "Private test target missing" {:symbol symbol}))))
+
+(defn- frame-string [profile position rank]
+  (str "{\"profile\":[" (string/join "," (map str profile))
+       "],\"p\":" position ",\"rank\":\"" rank "\"}"))
+
+(defn- invalid-frame-chunks [size]
+  (loop [remaining size chunks []]
+    (if (zero? remaining)
+      chunks
+      (let [part (min 4096 remaining)]
+        (recur (- remaining part)
+               (conj chunks (byte-array (repeat part (byte 120)))))))))
+
+(deftest exact-and-one-over-alternative-admission
+  (let [certificate-fn (private-var 'alternative-admission-certificate)
+        failure-fn (private-var 'admission-failure)
+        limits @(private-var 'alternative-admission-limits)
+        profile [103 119 108 107 112 95 116 113 117 70 85 120 111 122 110 75 116
+                 107 121 122 100 93 119 106 80 114 123 117 113 114 117 102 122]
+        certificate (certificate-fn profile 520)]
+    (is (= {:B 42860N :W 85722N :Q 17128N
+            :scalar 548176392704N :bit 64451838941170797954816N :payload 987726308N}
+           (select-keys certificate [:B :W :Q :scalar :bit :payload])))
+    (is (nil? (failure-fn limits limits)))
+    (doseq [dimension [:scalar :bit :payload]]
+      (is (= dimension (failure-fn (update limits dimension inc) limits)))
+      (is (= dimension (failure-fn limits (update limits dimension dec)))))))
+
+(deftest exact-and-one-over-streaming-transport
+  (let [chunk-exact (refusal #(alt/prefix-kern-stream
+                               [(byte-array (repeat 4096 (byte 120)))] [4 4] 1N 1 1N))
+        chunk-over (refusal #(alt/prefix-kern-stream
+                              [(byte-array (repeat 4097 (byte 120)))] [4 4] 1N 1 1N))
+        frame-exact (refusal #(alt/prefix-kern-stream
+                               (invalid-frame-chunks 176120) [4 4] 1N 1 1N))
+        frame-over (refusal #(alt/prefix-kern-stream
+                              (invalid-frame-chunks 176121) [4 4] 1N 1 1N))]
+    (is (= :grammar (:code chunk-exact)))
+    (is (= :chunk-size (:code chunk-over)))
+    (is (= :grammar (:code frame-exact)))
+    (is (= :frame-size (:code frame-over)))))
+
+(deftest rank-buffer-width-and-post-admission-bit-width
+  (let [certificate-fn (private-var 'alternative-admission-certificate)
+        parser (private-var 'parse-streamed-frame)
+        context-fn (private-var 'whole-call-context)
+        rank-parser (private-var 'parse-rank-after-admission)
+        ledger-fn (private-var 'new-arithmetic-ledger)
+        profile [4 4]
+        certificate (certificate-fn profile 1)
+        capacity (int (:B certificate))
+        exact-rank (apply str (repeat capacity "1"))
+        over-rank (str exact-rank "1")
+        exact-frame (ascii (frame-string profile 1 exact-rank))
+        over-frame (ascii (frame-string profile 1 over-rank))
+        parsed (parser [exact-frame] (context-fn))
+        over (refusal #(parser [over-frame] (context-fn)))]
+    (is (= capacity (:rank-capacity parsed)))
+    (is (= capacity (alength ^bytes (:rank-bytes parsed))))
+    (is (= :rank-width (:code over)))
+    (let [context (context-fn)
+          ledger (ledger-fn certificate)
+          context (assoc context :ledger ledger)
+          large-frame (ascii (frame-string profile 1 (apply str (repeat capacity "9"))))
+          large-parsed (parser [large-frame] context)
+          failed (refusal #(rank-parser large-parsed certificate context))]
+      (is (= :word-width (:code failed))))))
+
+(deftest invalid-profile-and-position-edges
+  (doseq [profile [[3 5] [4] (vec (repeat 34 4)) (vec (repeat 33 123))]]
+    (let [failed (refusal #(alt/prefix-kern-stream
+                            [(ascii (frame-string profile 1 "1"))] profile 1N 1 1N))]
+      (is (= :profile-scope (:code failed)))))
+  (doseq [position [0 8]]
+    (let [failed (refusal #(alt/prefix-kern-stream
+                            [(ascii (frame-string [4 4] position "1"))]
+                            [4 4] 1N position 1N))]
+      (is (= :position-scope (:code failed))))))

@@ -315,7 +315,9 @@ def convolution_count(state):
     return active_factor * gap_factor(active_days, rest[opened:], False)
 
 
-def rank_trace_convolution(profile, ordinal, target):
+def rank_trace_convolution(profile, ordinal, target, *, production_budget=None):
+    # Independent gap-convolution suffix oracle. Optional production_budget
+    # replays only the shared-group admission ledger, never the in-place DP.
     root = (tuple(profile), 0, 0)
     total = convolution_count(root)
     state = dict(moves(root))[1]
@@ -323,6 +325,25 @@ def rank_trace_convolution(profile, ordinal, target):
     prefix = [1]
     billed = tested = skipped = active_groups = new_groups = 0
     snapshots = {}
+
+    def refusal(charge, group):
+        return dict(
+            status="PRODUCTION_BUDGET_REFUSAL",
+            prefix=prefix.copy(),
+            prefix_length=len(prefix),
+            prefix_sha256=sha256(",".join(map(str, prefix)).encode("ascii")).hexdigest(),
+            month_id=prefix[-1],
+            day_in_month=prefix.count(prefix[-1]),
+            billed_before=billed,
+            required_next=billed + charge,
+            next_charge=charge,
+            refusal_position=len(prefix) + 1,
+            group=group,
+            budget=production_budget,
+            tested=tested,
+            skipped=skipped,
+        )
+
     while len(prefix) < target:
         counts, opened, closed = state
         legal = list(moves(state))
@@ -330,7 +351,10 @@ def rank_trace_convolution(profile, ordinal, target):
         new = [(letter, child) for letter, child in legal if letter == opened + 1]
         found = False
         if active:
-            billed += production_charge(counts, opened)
+            charge = production_charge(counts, opened)
+            if production_budget is not None and billed + charge > production_budget:
+                return refusal(charge, "ACTIVE")
+            billed += charge
             active_groups += 1
             for letter, child in active:
                 block = convolution_count(child)
@@ -344,7 +368,10 @@ def rank_trace_convolution(profile, ordinal, target):
                     found = True
                     break
         if not found and new:
-            billed += 1 + (len(profile) - opened - 1) * sum(counts)
+            charge = 1 + (len(profile) - opened - 1) * sum(counts)
+            if production_budget is not None and billed + charge > production_budget:
+                return refusal(charge, "NEW")
+            billed += charge
             new_groups += 1
             letter, child = new[0]
             block = convolution_count(child)
@@ -368,7 +395,6 @@ def rank_trace_convolution(profile, ordinal, target):
             )
     return total, snapshots, dict(billed=billed, tested=tested, skipped=skipped,
                                   active_groups=active_groups, new_groups=new_groups)
-
 
 def verify_p520_artifact(path):
     raw = open(path, "rb").read()
