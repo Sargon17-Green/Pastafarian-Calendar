@@ -68,12 +68,13 @@ function limbQA(){
  let seed=0x12345678;const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed};
  const random=bits=>{let x=0n;for(let j=0;j<bits;j+=32)x=(x<<32n)+BigInt(next());return x&((1n<<BigInt(bits))-1n)};
  let checks=0,rej=0;const examples=[];
- function test(N,first,dir,label){let B=Math.ceil(N.toString(2).length/8),n=new Uint8Array(B),mem=new Uint8Array(B+66);mem[0]=165;mem[mem.length-1]=90;let lease=mem.subarray(1,-1);encode(N,n);encode(first-1n,lease.subarray(B+48,B+64));let t=Date.now(),a=run(n,dir,lease),b=oracle(N,first,dir),ms=Date.now()-t;assert(decode(a.r)===b.rank&&a.k===b.k&&a.rejected===b.rejected,"ring "+label);assert(decode(n)===N&&mem[0]===165&&mem[mem.length-1]===90,"guard");assert(lease.subarray(B+16).every(x=>x===0),"scratch zero");checks++;rej+=a.rejected?1:0;if(label)examples.push({label,B,k:a.k,rejected:a.rejected,ms,...a.s});a.r.fill(0);assert(lease.every(x=>x===0),"lease clear after rank consume")}
- for(let i=0;i<120;i++){let N=1n+random(1+next()%600),first=1n+random(127)%M;test(N,first,next()&1?1:-1,"")}
+ function test(N,first,dir,label){let B=Math.ceil(N.toString(2).length/8),n=new Uint8Array(B),mem=new Uint8Array(B+66);mem[0]=165;mem[mem.length-1]=90;let lease=mem.subarray(1,-1);const output=new Uint8Array(4334);output.fill(0x5a);if(label)for(let i=0;i<lease.length;i++)lease[i]=(i*73+19)&255;const backup=label?lease.slice():null;encode(N,n);encode(first-1n,lease.subarray(B+48,B+64));let t=Date.now(),a=run(n,dir,lease),b=oracle(N,first,dir),ms=Date.now()-t;assert(decode(a.r)===b.rank&&a.k===b.k&&a.rejected===b.rejected,"ring "+label);assert(decode(n)===N&&mem[0]===165&&mem[mem.length-1]===90,"guard");assert(lease.subarray(B+16).every(x=>x===0),"scratch zero");checks++;rej+=a.rejected?1:0;if(label)examples.push({label,B,k:a.k,rejected:a.rejected,ms,...a.s});a.r.fill(0);assert(lease.every(x=>x===0),"lease clear after rank consume");if(backup){lease.set(backup);assert(lease.every((v,i)=>v===backup[i])&&output.every(x=>x===0x5a)&&mem[0]===165&&mem[mem.length-1]===90,"external backup restore/output guard")}}
+ for(let i=0;i<120;i++){let N=1n+random(1+next()%600),first=1n+random(127)%M;test(N,first,i%2?1:-1,"")}
  for(const N of [1n,2n,M-1n,M,M+1n,M*M-1n,M*M,M*M+1n])for(const first of [1n,2n,256n,257n,M-1n,M])for(const dir of [-1,1])test(N,first,dir,"");
  test((1n<<4095n)+12345n,M-123n,-1,"4096 bits");
  // Full conservative bound, not an actual AC.1 structure.
  test(47n**5778n,M-1234567n,1,"47^5778");
- return {checks,rej,examples,rawBoundBytes:2*Math.ceil((47n**5778n).toString(2).length/8)+64,packedOutputBytes:Math.ceil(5778*6/8)};
+ test(47n**5778n,M/2n,-1,"47^5778 accepted");
+ return {checks,rej,examples,rawBoundBytes:2*Math.ceil((47n**5778n).toString(2).length/8)+64,packedOutputBytes:Math.ceil(5778*6/8),externalBackupBytes:Math.ceil((47n**5778n).toString(2).length/8)+64};
 }
 console.log('HOST_V32_RING_LIMBS='+JSON.stringify(limbQA()));
