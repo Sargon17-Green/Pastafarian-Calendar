@@ -20,6 +20,13 @@ jobs:
           git rev-parse HEAD^{tree} > evidence/source-tree.txt
           test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
           sha256sum src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery02_day_tag.f90 src/patch02_day_tag.f90 src/discovery03_distance.f90 test/normative_oracle_core.f90 test/stage06_discovery03.f90 > evidence/source-sha256.txt
+      - name: Verify mandatory Patch02 foundation scar
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -F -A2 "    if (bi_compare(day,bi_from_string('-15055671')) == 0 .and. bi_compare(ctx%dayTag,bi_one()) /= 0) then" src/patch02_day_tag.f90 > evidence/patch02-foundation-scar.txt
+          test "$(cat evidence/patch02-foundation-scar.txt)" = "$(printf '%s\n' "    if (bi_compare(day,bi_from_string('-15055671')) == 0 .and. bi_compare(ctx%dayTag,bi_one()) /= 0) then" "      ctx%dayTag = bi_one()" '    end if')"
+          cat evidence/patch02-foundation-scar.txt
       - name: Install GNU Fortran
         run: |
           sudo apt-get update -qq

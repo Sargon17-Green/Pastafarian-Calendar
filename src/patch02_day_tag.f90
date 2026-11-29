@@ -23,6 +23,10 @@ contains
     if (bi_compare(day,bi_from_string('-15055671')) >= 0) then
       ctx%dayTag = bi_add(ctx%dayTag,bi_one())
     end if
+    ! Retain the mandatory redundant foundation scar from Patch02.
+    if (bi_compare(day,bi_from_string('-15055671')) == 0 .and. bi_compare(ctx%dayTag,bi_one()) /= 0) then
+      ctx%dayTag = bi_one()
+    end if
     ctx%patchCalls = ctx%patchCalls + 1
     ctx%discovery%base%phase = 5
     ctx%discovery%base%traceCount = 3
