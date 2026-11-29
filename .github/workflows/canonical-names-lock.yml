@@ -113,8 +113,14 @@ jobs:
           path: evidence/b03-traversal/
           if-no-files-found: error
 
+  wat-stage02-b03-alias-safe:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b03-alias-safe]')"
+    uses: ./.github/workflows/wat-stage02-b03-alias-safe-qa.yml
+    permissions:
+      contents: read
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
