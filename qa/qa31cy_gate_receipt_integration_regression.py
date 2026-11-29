@@ -31,7 +31,7 @@ def run_audit(rows, raw, gate_position, family, opposite, gate_value):
 
 
 def owner_case(queue, opposite):
-    raw = b"q|@\\n @@\\n @@\\n" if queue else b"|@@\\n@@@\\n@@@\\n"
+    raw = b"q|@\n @@\n @@\n" if queue else b"|@@\n@@@\n@@@\n"
     initial = [[0, 0], [1, 0], [0, 0], False, False, False]
     gate_position = [1, 0] if queue else [0, 0]
     pre = [[1, 0], [1, 0], [0, 0], False, True, False] if queue else initial
@@ -76,17 +76,18 @@ def main():
             assert result["conditional_frames"] == 1 and result["stage1_accepted"] is False
             positive += 1
             end = 0 if queue else -1
+            gate_row = 1 if queue else 0
             variants = []
-            bad = copy.deepcopy(rows); bad[0][3][0][1] = [0, 1]; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][0][2][0] = [1, 0]; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][0][3] = not queue; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][0][4][end] = 0 if bad[0][3][0][4][end] else 1; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][0][5][end] += 2; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][1][3].append(99); variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3].pop(0); variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3].insert(1, copy.deepcopy(bad[0][3][0])); variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][3][0], bad[0][3][1] = bad[0][3][1], bad[0][3][0]; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[0][2] = ord("_"); variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][1] = [0, 1]; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][2][0] = [1, 0]; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][3] = not queue; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][4][end] = 0 if bad[gate_row][3][0][4][end] else 1; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][5][end] += 2; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][1][3].append(99); variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3].pop(0); variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3].insert(1, copy.deepcopy(bad[gate_row][3][0])); variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0], bad[gate_row][3][1] = bad[gate_row][3][1], bad[gate_row][3][0]; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][2] = ord("_"); variants.append(bad)
             for bad_rows in variants:
                 must_reject(bad_rows, raw, gate_position, "owner", opposite, gate_value); hostile += 1
             bad_summary = copy.deepcopy(gate_value); bad_summary[0][1] += 1
