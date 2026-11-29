@@ -48,6 +48,8 @@ function Get-Stage44PriorPhaseEvidence {
     if ([string]$ExpectedHead -cnotmatch '^[0-9a-f]{40}$') { throw 'STAGE44_PRIOR_PHASE_EXPECTED_HEAD_INVALID' }
     if ($null -eq $Bytes -or $Bytes.Length -eq 0 -or $Bytes.Length -gt 5242880) { throw 'STAGE44_PRIOR_PHASE_METADATA_BYTES_INVALID' }
     if (-not (Test-Path -LiteralPath $RepositoryRoot -PathType Container)) { throw 'STAGE44_PRIOR_PHASE_REPOSITORY_ROOT_MISSING' }
+    if ($null -eq $ApiGet) { $ApiGet = { param($uri,$tokenValue) Invoke-Stage44ApiGet -Uri $uri -Token $tokenValue } }
+    if ($null -eq $ArtifactDownload) { $ArtifactDownload = { param($repoValue,$artifactId,$tokenValue) Get-Stage44ArtifactZipBytes -Repository $repoValue -ArtifactId $artifactId -Token $tokenValue } }
 
     $headOutput = & git -C $RepositoryRoot rev-parse HEAD 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'STAGE44_PRIOR_PHASE_HEAD_READ_FAILED' }

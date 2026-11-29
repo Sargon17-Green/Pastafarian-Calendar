@@ -678,10 +678,7 @@ function Get-Stage44TrustedEvidence {
         }
     }
 }
-) {
-        throw 'STAGE44_EVIDENCE_ARTIFACT_DIGEST_FORMAT'
-    }
-}
+
 
 function Assert-Stage44RequiredStep {
     param(
