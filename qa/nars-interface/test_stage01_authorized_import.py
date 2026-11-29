@@ -222,7 +222,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["sauce_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         setup_line = "QAS01SauceDef←" + nested_fx_expression(traced)
-        self.assertTrue(any(setup_line in program for program in programs))
+        setup_codes = " ".join(str(ord(char)) for char in setup_line)
+        self.assertTrue(any(setup_codes in program for program in programs))
+        self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_poststir_trace_alias_preserves_locked_loop_and_statement_order(self):
@@ -269,7 +271,11 @@ class Stage01ChunkedTests(unittest.TestCase):
             "QAS01PermutationDef←" + nested_fx_expression(build_permutation_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "PermutationUnrank1"))[0]),
         ]
         for line in embedded:
-            self.assertTrue(any(line in program for program in programs))
+            needle = " ".join(str(ord(char)) for char in line)
+            self.assertTrue(any(needle in program for program in programs))
+        self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
+        self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
+        self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):
@@ -303,7 +309,9 @@ class Stage01ChunkedTests(unittest.TestCase):
             "QAS01PermutationDef←" + nested_fx_expression(traced),
         ]
         for line in embedded:
-            self.assertTrue(any(line in program for program in programs))
+            needle = " ".join(str(ord(char)) for char in line)
+            self.assertTrue(any(needle in program for program in programs))
+        self.assertTrue(any("QAS01SetupPermutationEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_three_line_reverse_diff_and_no_repeated_witnesses(self):
