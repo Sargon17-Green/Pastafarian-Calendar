@@ -81,7 +81,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 75 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 82 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -120,7 +120,10 @@ class Stage01ChunkedTests(unittest.TestCase):
             "permutation_trace_compile_ec", "permutation_trace_compile_et",
             "permutation_trace_compile_payload",
             "diagnostic_setup_helpers", "diagnostic_setup_permutation",
-            "diagnostic_setup_poststir", "diagnostic_setup_sauce"})
+            "diagnostic_setup_poststir", "diagnostic_setup_sauce",
+            "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
+            "saved_sum_ab_compile_payload", "saved_sum_ab_ec", "saved_sum_ab_et",
+            "saved_sum_ab_payload"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -229,6 +232,7 @@ class Stage01ChunkedTests(unittest.TestCase):
 
     def test_poststir_trace_alias_preserves_locked_loop_and_statement_order(self):
         from stage01_fx_prefix_probe import nested_fx_expression
+        from stage01_authorized_import import build_saved_sum_ab_definition, SAVED_SUM_AB_HEADER, SAVED_SUM_AB_INPUT
         block = next(b for b in self.locked["blocks"] if b["name"] == "PostStir12")
         source = fx_definition_lines(block)
         traced, tokens = build_poststir_trace_definition(block)
@@ -262,7 +266,14 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["poststir_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
+        saved_sum_ab = build_saved_sum_ab_definition()
+        self.assertIn("  bowlsA←⊃args[1]", saved_sum_ab)
+        self.assertIn("  bowlsB←⊃⊃args[1]", saved_sum_ab)
+        self.assertEqual(receipt["saved_sum_ab_header"], SAVED_SUM_AB_HEADER)
+        self.assertEqual(receipt["saved_sum_ab_input_values"], [str(value) for value in SAVED_SUM_AB_INPUT])
+        self.assertTrue(receipt["saved_sum_ab_diagnostic_only"])
         embedded = [
+            "QAS01SavedSumABDef←" + nested_fx_expression(saved_sum_ab),
             "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
             "QAS01PostStirDef←" + nested_fx_expression(traced),
             "QAS01SauceDef←" + nested_fx_expression(sauce_traced),
@@ -276,6 +287,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
+        self.assertTrue(any("QAS01SavedSumABDiagEC←⎕EC" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):
@@ -359,7 +371,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 74 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 81 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))
