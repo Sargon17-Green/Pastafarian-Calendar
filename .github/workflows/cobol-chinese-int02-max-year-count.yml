@@ -1,0 +1,69 @@
+name: COBOL Chinese INT02 isolated maximum-year count Native
+on:
+  push:
+    branches:
+      - 'COBOL+简体中文'
+    paths:
+      - '.github/workflows/cobol-chinese-int02-max-year-count.yml'
+permissions:
+  contents: read
+jobs:
+  max-year-count:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact source and one-gate lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\n' "$GITHUB_SHA"
+            test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD^)" = '105914ebaa1fee9cbe3d50e9cdafd5ac43f48566'
+            test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-max-year-count.yml'
+            test "$(git rev-parse HEAD:test/int02_max_year_count_native.py)" = 'd08346549432e41dc86782b9c1b301e9816b1065'
+            echo SOURCE_LOCK=PASS
+          } 2>&1 | tee evidence/source-lock.log
+      - name: Install bounded native toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+            timeout -k 10s 150s sudo apt-get "${opts[@]}" update
+            timeout -k 10s 150s sudo apt-get "${opts[@]}" install -y --no-install-recommends gnucobol3
+            cobc -V
+            python3 --version
+          } 2>&1 | tee evidence/toolchain-install.log
+      - name: Generate exact oracle and run only maximum-year count
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout -k 10s 1250s python3 test/int02_max_year_count_native.py --head "$GITHUB_SHA" --evidence evidence/gate 2>&1 | tee evidence/runner.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("evidence/gate/result.json").read_text())
+          assert r["verdict"] == "PASS_TARGETED_MAX_YEAR_COUNT_ONLY"
+          assert r["strict_compile"] == "PASS"
+          assert 1054 <= r["peak_total_allocations_upper_bound"] <= 2000000
+          PY
+      - name: Hash retained evidence including failures
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: int02-max-year-count-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
