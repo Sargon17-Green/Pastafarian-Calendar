@@ -283,7 +283,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["saved_sum_ab_diagnostic_only"])
         self.assertEqual(receipt["saved_sum_ab_execution_scope"], "QAS01SavedSumABMain_OWN_VALUE_TIE")
         embedded = [
-            "QAS01SavedSumABHelperDef←" + nested_fx_expression(SAVED_SUM_AB_HELPER),
             "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
             "QAS01PostStirDef←" + nested_fx_expression(traced),
             "QAS01SauceDef←" + nested_fx_expression(sauce_traced),
