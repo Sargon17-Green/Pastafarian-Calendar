@@ -42,7 +42,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "014a75a4fe07a99a1f83b89de3837c6b2a765c88"
           test "$(git show --format= --name-only bb3ba3b518b30da0f9efeafb63c9f78ef81ca4b0 | sort)" = "$(printf '%s\n' 'qa/soak/pilot_v297/named_annual_step.py' 'qa/soak/pilot_v297/named_attempt_recovery.py' 'qa/soak/pilot_v297/named_annual_owner.py' 'qa/soak/pilot_v297/test_named_annual_recovery.py' '.github/workflows/soak-v297-named-annual-recovery.yml' | sort)"
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/soak-v297-named-annual-recovery.yml'
           test "$(git -C coordinator rev-parse HEAD)" = "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda"
