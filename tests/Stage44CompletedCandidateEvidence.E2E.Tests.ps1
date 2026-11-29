@@ -3,7 +3,9 @@ Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.IO.Compression
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\Stage44CompletedCandidateEvidence.ps1')
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\StageMetadataState.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\Stage44PriorPhaseAcquisition.ps1')
 $script:Stage44E2ECases = 0
+$script:Stage44PriorPhaseCases = 0
 $script:Stage44E2ERepo = 'Sargon17-Green/Pastafarian-Calendar'
 
 function Assert-E2E {
@@ -409,6 +411,270 @@ function Test-E2ECandidatePhase {
         Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
+
+function New-E2EPreflightFixture {
+    param(
+        [Parameter(Mandatory=$true)][string]$RepositoryRoot,
+        [Parameter(Mandatory=$true)][long]$RunId,
+        [Parameter(Mandatory=$true)][string]$Sha,
+        [long]$ArtifactIdBase = 21000
+    )
+    [byte[]]$frozen = Get-Stage44FrozenBytes -RepositoryRoot $RepositoryRoot
+    $run = [pscustomobject]@{
+        id = $RunId
+        status = 'in_progress'
+        conclusion = $null
+        run_attempt = 1
+        head_sha = $Sha
+        head_branch = 'PowerShell+Tagalog'
+        event = 'push'
+        path = '.github/workflows/canonical-names-lock.yml'
+        repository = [pscustomobject]@{ full_name = $script:Stage44E2ERepo; id = 9001 }
+        head_repository = [pscustomobject]@{ full_name = $script:Stage44E2ERepo; id = 9001 }
+    }
+    $jobs = @()
+    $jobId = [long]($ArtifactIdBase + 100)
+    foreach ($name in $script:Stage44TrustedEvidenceRequiredJobs) {
+        $steps = @()
+        switch -CaseSensitive ([string]$name) {
+            'verify' {
+                $steps += New-E2EStep 'Verify canonical names lock'
+            }
+            'Stage43 preflight: independent oracle at neighboring year gates' {
+                foreach ($stepName in @(
+                    'Run 42-case fail-closed Stage43 metadata-state classifier regression',
+                    'Stage44 strict metadata classifier synthetic regression (not activation)',
+                    'Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle',
+                    'Require Stage43 lifecycle evidence files',
+                    'Retain Stage43 lifecycle regression evidence'
+                )) { $steps += New-E2EStep $stepName }
+            }
+            'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' {
+                foreach ($stepName in @(
+                    'Exact-SHA Stage44 bounded oracle preflight',
+                    'Require evidence files',
+                    'Retain Stage44 evidence'
+                )) { $steps += New-E2EStep $stepName }
+            }
+            'Native Windows PowerShell 5.1 Stage29+Stage30 and regressions' {
+                foreach ($stepName in @(
+                    'Verify sealed Stage 23 finalizer idempotency twice',
+                    'Retain Stage 23 finalizer idempotency evidence'
+                )) { $steps += New-E2EStep $stepName }
+            }
+        }
+        $jobs += [pscustomobject]@{
+            id = $jobId
+            name = [string]$name
+            run_id = $RunId
+            status = 'completed'
+            conclusion = 'success'
+            steps = $steps
+        }
+        $jobId++
+    }
+    $adjudicator = [pscustomobject]@{
+        id = $jobId
+        name = $script:Stage44TrustedEvidenceJobName
+        run_id = $RunId
+        status = 'in_progress'
+        conclusion = $null
+        steps = @()
+    }
+    $jobs += $adjudicator
+    $state = @{ Run = $run; Jobs = $jobs; Artifacts = @(); ZipBytes = @{} }
+
+    $runtime = '5.1.26100.1'
+    $stage44Meta = [ordered]@{
+        PROJECT_ID = 'PC-BRANCH-POWERSHELL-TAGALOG'
+        STAGE44_CHECKED_OUT_SHA = $Sha
+        STAGE44_RUNTIME = $runtime
+        STAGE43_METADATA_BLOB = $script:Stage44TrustedEvidenceFrozenBlob
+        STAGE44_PLANNED_ASSERTIONS = '5027'
+        STAGE44_ACTIVATION = 'NOT_ACTIVATED'
+        STAGE44_PREFLIGHT_RESULT = 'BOUNDED_ORACLE_PASS'
+    }
+    $stage44Transcript = @(
+        'STAGE44_NUMERICAL_EXECUTION_ROUTE=RESEARCH_PREFLIGHT',
+        'STAGE44_SOURCE_CONTEXTS=72',
+        'STAGE44_ORACLE_CONTEXTS=72',
+        'STAGE44_ENDPOINTS=720',
+        'STAGE44_RECTANGLES=320',
+        'STAGE44_STRUCTURAL_GUARDS=67',
+        'STAGE44_ASSERTIONS_PASSED=5027',
+        'STAGE44_ASSERTIONS_FAILED=0',
+        'STAGE44_PREFLIGHT=BOUNDED_ORACLE_PASS',
+        'STAGE44_ACTIVATION=NOT_ACTIVATED'
+    ) -join [char]10
+    $stage44Zip = New-E2EZipBytes ([ordered]@{
+        'stage44-metadata.txt' = (Convert-E2EMapBytes $stage44Meta)
+        'stage44-transcript.txt' = (Convert-E2ETextBytes $stage44Transcript)
+        'DEVELOPMENT_STAGE.md' = $frozen
+    })
+
+    $stage43Meta = [ordered]@{
+        PROJECT_ID = 'PC-BRANCH-POWERSHELL-TAGALOG'
+        STAGE43_CHECKED_OUT_SHA = $Sha
+        STAGE43_RUNTIME = $runtime
+        STAGE43_PLANNED_ASSERTIONS = '2215'
+        STAGE43_METADATA_PROFILE = 'SEALED_SHAPE_ONLY'
+        STAGE43_RUNTIME_VERIFICATION = 'EVIDENCE_ONLY_CONFIRMED'
+        STAGE43_ACTIVATION = 'EVIDENCE_ONLY_CONFIRMED'
+        STAGE43_NATIVE_ACCEPTANCE = 'IMPLEMENTING_SHA_ACCEPTED'
+        STAGE43_STAGE_SEAL = 'CLAIM_RECORDED_NOT_REVALIDATED'
+        STAGE43_SEALED_STATE_REGRESSION = 'PASS'
+    }
+    $stage43Transcript = @(
+        'STAGE43_ENDPOINTS=240',
+        'STAGE43_TARGET_PAIRS=160',
+        'STAGE43_SEAL_PAIRS=216',
+        'STAGE43_STRUCTURAL_GUARDS=23',
+        'STAGE43_ASSERTIONS_PASSED=2215',
+        'STAGE43_ASSERTIONS_FAILED=0',
+        'STAGE43_SEALED_STATE_REGRESSION=PASS',
+        'STAGE43_STAGE_SEAL=CLAIM_RECORDED_NOT_REVALIDATED'
+    ) -join [char]10
+    $stage43Zip = New-E2EZipBytes ([ordered]@{
+        'stage43-lifecycle-metadata.txt' = (Convert-E2EMapBytes $stage43Meta)
+        'stage43-lifecycle-transcript.txt' = (Convert-E2ETextBytes $stage43Transcript)
+        'DEVELOPMENT_STAGE.md' = $frozen
+    })
+
+    $classifierTranscript = @(
+        'STAGE44_BOUNDARY_ASSERTIONS_PASSED=8',
+        'STAGE44_BOUNDARY_ASSERTIONS_FAILED=0',
+        'STAGE44_CLASSIFIER_ASSERTIONS_PASSED=240',
+        'STAGE44_CLASSIFIER_ASSERTIONS_FAILED=0',
+        'STAGE44_CLASSIFIER_RESULT=PASS_SHAPE_ONLY',
+        'STAGE44_TRUSTED_EVIDENCE_CASES_PASSED=32',
+        'STAGE44_TRUSTED_EVIDENCE_CASES_FAILED=0',
+        'STAGE44_TRUSTED_EVIDENCE_RESULT=PASS_SYNTHETIC_GATES'
+    ) -join [char]10
+    $classifierZip = New-E2EZipBytes ([ordered]@{
+        'stage44-classifier-transcript.txt' = (Convert-E2ETextBytes $classifierTranscript)
+    })
+
+    $metadataStateMeta = [ordered]@{
+        PROJECT_ID = 'PC-BRANCH-POWERSHELL-TAGALOG'
+        STAGE_METADATA_STATE_HEAD_SHA = $Sha
+        STAGE_METADATA_STATE_RUNTIME = $runtime
+        STAGE_METADATA_STATE_EXPECTED_CASES = '42'
+        STAGE_METADATA_STATE_REGRESSION = 'PASS'
+    }
+    $metadataStateTranscript = @(
+        'STAGE_METADATA_STATE_CASES_PASSED=42',
+        'STAGE_METADATA_STATE_RESULT=PASS',
+        'STAGE43_ACCEPTANCE=NOT_CLAIMED_BY_SHAPE_TESTS'
+    ) -join [char]10
+    $metadataStateZip = New-E2EZipBytes ([ordered]@{
+        'stage-metadata-state-metadata.txt' = (Convert-E2EMapBytes $metadataStateMeta)
+        'stage-metadata-state-transcript.txt' = (Convert-E2ETextBytes $metadataStateTranscript)
+        'DEVELOPMENT_STAGE.md' = $frozen
+    })
+
+    $frozenHash = (Get-E2ESha256 $frozen).ToUpperInvariant()
+    $finalizerPrefix = 'Stage23-Finalize-Idempotency-fixture/'
+    $finalizerSummary = [ordered]@{
+        TEST = 'STAGE23_FINALIZE_IDEMPOTENCY'
+        PS_VERSION = $runtime
+        BRANCH = 'PowerShell+Tagalog'
+        HEAD = $Sha
+        KNOWN_PATCH11_HEAD = '7e895d374962dbc57a68035eef02f76a365af440'
+        SHA256_BEFORE = $frozenHash
+        RUN_1_EXIT_CODE = '0'
+        RUN_1_ALREADY_FINALIZED = 'True'
+        RUN_1_STDERR_LENGTH = '0'
+        RUN_1_SHA256_AFTER = $frozenHash
+        RUN_2_EXIT_CODE = '0'
+        RUN_2_ALREADY_FINALIZED = 'True'
+        RUN_2_STDERR_LENGTH = '0'
+        RUN_2_SHA256_AFTER = $frozenHash
+        RESULT = 'PASS'
+    }
+    $finalizerZip = New-E2EZipBytes ([ordered]@{
+        ($finalizerPrefix + 'summary.txt') = (Convert-E2EMapBytes $finalizerSummary)
+        ($finalizerPrefix + 'run1-stdout.txt') = (Convert-E2ETextBytes 'already finalized')
+        ($finalizerPrefix + 'run1-stderr.txt') = [byte[]]@()
+        ($finalizerPrefix + 'run1-stage-diff.txt') = [byte[]]@()
+        ($finalizerPrefix + 'run2-stdout.txt') = (Convert-E2ETextBytes 'already finalized')
+        ($finalizerPrefix + 'run2-stderr.txt') = [byte[]]@()
+        ($finalizerPrefix + 'run2-stage-diff.txt') = [byte[]]@()
+    })
+
+    $stage44Id = [long]($ArtifactIdBase + 1)
+    $stage43Id = [long]($ArtifactIdBase + 2)
+    $finalizerId = [long]($ArtifactIdBase + 3)
+    $classifierId = [long]($ArtifactIdBase + 4)
+    $metadataStateId = [long]($ArtifactIdBase + 5)
+    $state.Artifacts += New-E2EArtifact $stage44Id 'powershell-tagalog-stage44-moving-gate-preflight' $stage44Zip $RunId $Sha
+    $state.Artifacts += New-E2EArtifact $stage43Id 'powershell-tagalog-stage43-lifecycle-regression' $stage43Zip $RunId $Sha
+    $state.Artifacts += New-E2EArtifact $finalizerId 'native-powershell-tagalog-stage23-finalizer-idempotency' $finalizerZip $RunId $Sha
+    $state.Artifacts += New-E2EArtifact $classifierId 'powershell-tagalog-stage44-classifier-regression' $classifierZip $RunId $Sha
+    $state.Artifacts += New-E2EArtifact $metadataStateId 'powershell-tagalog-stage43-metadata-state-regression' $metadataStateZip $RunId $Sha
+    $state.ZipBytes[$stage44Id] = $stage44Zip
+    $state.ZipBytes[$stage43Id] = $stage43Zip
+    $state.ZipBytes[$finalizerId] = $finalizerZip
+    $state.ZipBytes[$classifierId] = $classifierZip
+    $state.ZipBytes[$metadataStateId] = $metadataStateZip
+
+    $requested = [Collections.Generic.List[long]]::new()
+    $downloaded = [Collections.Generic.List[long]]::new()
+    $base = 'https://api.github.com/repos/' + $script:Stage44E2ERepo + '/actions/runs/' + $RunId
+    $apiGet = {
+        param($uri, $tokenValue)
+        $requested.Add([long]$RunId)
+        if ($uri -ceq $base) { return $state.Run }
+        if ($uri -ceq ($base + '/jobs?per_page=100')) {
+            return [pscustomobject]@{ total_count = $state.Jobs.Count; jobs = $state.Jobs }
+        }
+        if ($uri -ceq ($base + '/artifacts?per_page=100')) {
+            return [pscustomobject]@{ total_count = $state.Artifacts.Count; artifacts = $state.Artifacts }
+        }
+        throw ('E2E_PREFLIGHT_UNEXPECTED_API_URI:' + $uri)
+    }.GetNewClosure()
+    $artifactDownload = {
+        param($repository, $artifactId, $tokenValue)
+        $key = [long]$artifactId
+        $downloaded.Add($key)
+        if (-not $state.ZipBytes.ContainsKey($key)) {
+            throw ('E2E_PREFLIGHT_UNKNOWN_ARTIFACT:' + $key)
+        }
+        return ,([byte[]]$state.ZipBytes[$key])
+    }.GetNewClosure()
+
+    $current = Get-Stage44TrustedEvidence -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $Sha -ExpectedBranch 'PowerShell+Tagalog' -Token 'fixture-token' -RepositoryRoot $RepositoryRoot -CurrentRun -ApiGet $apiGet -ArtifactDownload $artifactDownload
+    if ($current.Evidence.Count -ne 20 -or $current.ManifestValues.Count -ne 30) {
+        throw 'E2E_PREFLIGHT_CURRENT_EVIDENCE_FIXTURE_INVALID'
+    }
+    $manifestId = [long]($ArtifactIdBase + 6)
+    $manifestZip = New-E2EZipBytes ([ordered]@{
+        'stage44-trusted-evidence.txt' = (Convert-E2EMapBytes $current.ManifestValues)
+    })
+    $state.Artifacts += New-E2EArtifact $manifestId $script:Stage44TrustedEvidenceManifestArtifact $manifestZip $RunId $Sha
+    $state.ZipBytes[$manifestId] = $manifestZip
+    $run.status = 'completed'
+    $run.conclusion = 'success'
+    $adjudicator.status = 'completed'
+    $adjudicator.conclusion = 'success'
+
+    $completed = Get-Stage44TrustedEvidence -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $Sha -ExpectedBranch 'PowerShell+Tagalog' -Token 'fixture-token' -RepositoryRoot $RepositoryRoot -ApiGet $apiGet -ArtifactDownload $artifactDownload
+    if ($completed.Evidence.Count -ne 20 -or $completed.ManifestValues.Count -ne 30) {
+        throw 'E2E_PREFLIGHT_COMPLETED_EVIDENCE_FIXTURE_INVALID'
+    }
+    return [pscustomobject]@{
+        RunId = $RunId
+        Sha = $Sha
+        State = $state
+        ApiGet = $apiGet
+        ArtifactDownload = $artifactDownload
+        Completed = $completed
+        RequestedRunIds = $requested
+        DownloadedArtifactIds = $downloaded
+        ArtifactIdBase = $ArtifactIdBase
+    }
+}
+
+
 function New-E2EJoinFixture {
     param([ValidateSet('VALID','BAD_PRIOR','BAD_ORDER')][string]$Mode)
     $root = Join-Path ([IO.Path]::GetTempPath()) ('stage44-join-e2e-' + [Guid]::NewGuid().ToString('N'))
@@ -537,11 +803,198 @@ function Test-E2ESelectorEntryPoint {
 }
 
 
+
+function Assert-PriorPhase {
+    param([bool]$Condition,[string]$Name)
+    if (-not $Condition) { throw ('STAGE44_PRIOR_PHASE_ASSERT:' + $Name) }
+    $script:Stage44PriorPhaseCases++
+}
+
+function Expect-PriorPhaseThrow {
+    param([scriptblock]$Action,[string]$Expected)
+    $caught = $false
+    try {
+        & $Action | Out-Null
+    } catch {
+        $caught = $true
+        if ($_.Exception.Message -notlike ('*' + $Expected + '*')) {
+            throw ('STAGE44_PRIOR_PHASE_WRONG_REJECTION:' + $Expected + ':' + $_.Exception.Message)
+        }
+    }
+    if (-not $caught) { throw ('STAGE44_PRIOR_PHASE_ACCEPTED_ADVERSARIAL_INPUT:' + $Expected) }
+    $script:Stage44PriorPhaseCases++
+}
+
+function Test-E2EPriorPhaseAcquisition {
+    $script:Stage44PriorPhaseCases = 0
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ('stage44-prior-phase-' + [guid]::NewGuid().ToString('N'))
+    $joinRoot = $null
+    try {
+        Initialize-E2EGit $root
+        [byte[]]$frozen = Get-Stage44FrozenBytes -RepositoryRoot (Split-Path -Parent $PSScriptRoot)
+        $baseSha = Commit-E2EBytes $root $frozen 'frozen Stage43 baseline'
+        $preflight = New-E2EPreflightFixture -RepositoryRoot $root -RunId 5101 -Sha $baseSha -ArtifactIdBase 21000
+        [byte[]]$pendingBytes = New-E2EMetadataStateBytes 'PENDING' $root $preflight.Completed.Evidence $null $null
+        $pendingSha = Commit-E2EBytes $root $pendingBytes 'Stage44 pending metadata fixture'
+
+        $preflight.RequestedRunIds.Clear()
+        $preflight.DownloadedArtifactIds.Clear()
+        $result = Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        Assert-PriorPhase ($result.Status -ceq 'NATIVE_PRIOR_EVIDENCE_READY') 'implementation candidate status'
+        Assert-PriorPhase ($result.Route -ceq 'IMPLEMENTATION_CANDIDATE' -and $result.Profile -ceq 'STAGE44_PENDING_SHAPE_ONLY' -and $result.CandidatePhase -ceq 'NATIVE') 'implementation candidate route mapping'
+        Assert-PriorPhase ($result.PhaseCount -eq 1 -and $result.EvidenceCount -eq 20 -and $result.TrustedEvidence.Count -eq 20) 'completed preflight evidence cardinality'
+        Assert-PriorPhase ($result.PhaseEvidence.Count -eq 1 -and $result.PhaseEvidence[0].Phase -ceq 'PREFLIGHT') 'preflight-only phase set'
+        Assert-PriorPhase (-not $result.CandidateExecutionPerformed -and -not $result.ManifestProduced) 'read-only no activation result'
+        $uniqueRuns = @($preflight.RequestedRunIds | Select-Object -Unique)
+        Assert-PriorPhase ($uniqueRuns.Count -eq 1 -and [long]$uniqueRuns[0] -eq 5101 -and $preflight.RequestedRunIds.Count -eq 3) 'one completed preflight run API lookup'
+        $uniqueArtifacts = @($preflight.DownloadedArtifactIds | Select-Object -Unique)
+        Assert-PriorPhase ($uniqueArtifacts.Count -eq 6 -and $preflight.DownloadedArtifactIds.Count -eq 6) 'exact six preflight artifact ZIP downloads'
+
+        $preflight.State.Run.run_attempt = 2
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'RUN_ATTEMPT_UNSUPPORTED'
+        $preflight.State.Run.run_attempt = 1
+
+        $preflight.State.Run.head_branch = 'main'
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'RUN_BRANCH'
+        $preflight.State.Run.head_branch = 'PowerShell+Tagalog'
+
+        $stage44Artifact = @($preflight.State.Artifacts | Where-Object { $_.name -ceq 'powershell-tagalog-stage44-moving-gate-preflight' })[0]
+        $savedStage44Digest = $stage44Artifact.digest
+        $stage44Artifact.digest = 'sha256:' + ('0' * 64)
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'ARTIFACT_ZIP_SHA256'
+        $stage44Artifact.digest = $savedStage44Digest
+
+        $manifestId = [long]($preflight.ArtifactIdBase + 6)
+        $manifestArtifact = @($preflight.State.Artifacts | Where-Object { [long]$_.id -eq $manifestId })[0]
+        [byte[]]$savedManifestZip = $preflight.State.ZipBytes[$manifestId]
+        $savedManifestDigest = $manifestArtifact.digest
+        $savedManifestSize = $manifestArtifact.size_in_bytes
+        $manifestEntries = Read-Stage44ZipEntries -Bytes $savedManifestZip
+        $manifestText = [System.Text.UTF8Encoding]::new($false).GetString([byte[]]$manifestEntries['stage44-trusted-evidence.txt'])
+        $badManifestText = $manifestText.Replace('STAGE44_PREFLIGHT_ASSERTIONS_PASSED=5027','STAGE44_PREFLIGHT_ASSERTIONS_PASSED=5026')
+        $manifestEntries['stage44-trusted-evidence.txt'] = [System.Text.UTF8Encoding]::new($false).GetBytes($badManifestText)
+        [byte[]]$badManifestZip = New-E2EZipBytes $manifestEntries
+        $preflight.State.ZipBytes[$manifestId] = $badManifestZip
+        $manifestArtifact.digest = 'sha256:' + (Get-E2ESha256 $badManifestZip)
+        $manifestArtifact.size_in_bytes = [long]$badManifestZip.Length
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'MANIFEST_STAGE44_PREFLIGHT_ASSERTIONS_PASSED'
+        $preflight.State.ZipBytes[$manifestId] = $savedManifestZip
+        $manifestArtifact.digest = $savedManifestDigest
+        $manifestArtifact.size_in_bytes = $savedManifestSize
+
+        $extraArtifact = New-E2EArtifact 2199 'powershell-tagalog-stage44-unexpected' ([byte[]]@(1)) 5101 $baseSha
+        $preflight.State.Artifacts += $extraArtifact
+        $preflight.State.ZipBytes[[long]2199] = [byte[]]@(1)
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'ARTIFACT_INVENTORY_UNEXPECTED'
+        $preflight.State.Artifacts = @($preflight.State.Artifacts | Where-Object { [long]$_.id -ne 2199 })
+        [void]$preflight.State.ZipBytes.Remove([long]2199)
+
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead ('0' * 40) -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
+        } 'HEAD_MISMATCH'
+
+        $badValues = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+        $badValues.Add('STAGE44_PREFLIGHT_DEDICATED_RUN','0')
+        $badValues.Add('STAGE44_PREFLIGHT_CI_SHA',('a' * 40))
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseSelector -Values $badValues -Phase 'PREFLIGHT'
+        } 'SELECTOR_RUN_INVALID'
+        $badValues['STAGE44_PREFLIGHT_DEDICATED_RUN'] = '5101'
+        $badValues['STAGE44_PREFLIGHT_CI_SHA'] = 'not-a-sha'
+        Expect-PriorPhaseThrow {
+            Get-Stage44PriorPhaseSelector -Values $badValues -Phase 'PREFLIGHT'
+        } 'SELECTOR_SHA_INVALID'
+    } finally {
+        if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    $joinFixture = New-E2EJoinFixture 'VALID'
+    $joinRoot = $joinFixture.Root
+    $originalTrusted = (Get-Command Get-Stage44TrustedEvidence).ScriptBlock
+    $originalCandidate = (Get-Command Get-Stage44CompletedCandidateEvidence).ScriptBlock
+    $mockFixture = $joinFixture
+    $candidateCalls = [Collections.Generic.List[string]]::new()
+    $trustedCalls = [Collections.Generic.List[long]]::new()
+    $trustedMock = {
+        param([string]$Repository,[long]$RunId,[string]$ExpectedSha,[string]$ExpectedBranch,[string]$Token,[string]$RepositoryRoot,[scriptblock]$ApiGet,[scriptblock]$ArtifactDownload)
+        if ($null -eq $ApiGet -or $null -eq $ArtifactDownload -or $ExpectedBranch -cne 'PowerShell+Tagalog') { throw 'E2E_PRIOR_PHASE_TRUSTED_CALLBACKS_MISSING' }
+        $trustedCalls.Add($RunId)
+        if ($RunId -ne [long]$mockFixture.PreflightItem.Run.id -or $ExpectedSha -cne [string]$mockFixture.PreflightItem.Run.head_sha) {
+            throw 'E2E_PRIOR_PHASE_PREFLIGHT_SELECTOR_MISMATCH'
+        }
+        return [pscustomobject]@{ Run = $mockFixture.PreflightItem.Run; Evidence = $mockFixture.PreflightItem.Evidence }
+    }.GetNewClosure()
+    $candidateMock = {
+        param([string]$Phase,[string]$Repository,[long]$RunId,[string]$ExpectedSha,[string]$RepositoryRoot,[string]$Token,[scriptblock]$ApiGet,[scriptblock]$ArtifactDownload)
+        $candidateCalls.Add($Phase)
+        if ($null -eq $ApiGet -or $null -eq $ArtifactDownload) { throw 'E2E_PRIOR_PHASE_CANDIDATE_CALLBACKS_MISSING' }
+        if ($Phase -ceq 'NATIVE') { $item = $mockFixture.NativeItem }
+        elseif ($Phase -ceq 'SEAL') { $item = $mockFixture.SealItem }
+        else { throw ('E2E_PRIOR_PHASE_UNEXPECTED_CANDIDATE_PHASE:' + $Phase) }
+        if ($RunId -ne [long]$item.Run.id -or $ExpectedSha -cne [string]$item.Run.head_sha) {
+            throw ('E2E_PRIOR_PHASE_CANDIDATE_SELECTOR_MISMATCH:' + $Phase)
+        }
+        return $item
+    }.GetNewClosure()
+    try {
+        Set-Item -Path Function:\script:Get-Stage44TrustedEvidence -Value $trustedMock
+        Set-Item -Path Function:\script:Get-Stage44CompletedCandidateEvidence -Value $candidateMock
+        $unusedApi = { param($uri,$tokenValue) throw 'E2E_PRIOR_PHASE_UNEXPECTED_API_CALL' }
+        $unusedDownload = { param($repository,$artifactId,$tokenValue) throw 'E2E_PRIOR_PHASE_UNEXPECTED_ARTIFACT_DOWNLOAD' }
+
+        [void](Invoke-E2EGit $joinRoot @('checkout','-q','--detach',$joinFixture.PendingSha))
+        $pendingMatrix = Get-Stage44PriorPhaseEvidence -Bytes $joinFixture.PendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $joinRoot -ExpectedHead $joinFixture.PendingSha -Token 'fixture-token' -ApiGet $unusedApi -ArtifactDownload $unusedDownload
+        Assert-PriorPhase ($pendingMatrix.Status -ceq 'NATIVE_PRIOR_EVIDENCE_READY' -and $pendingMatrix.CandidatePhase -ceq 'NATIVE') 'pending route matrix mapping'
+        Assert-PriorPhase ($pendingMatrix.PhaseCount -eq 1 -and $pendingMatrix.EvidenceCount -eq 20 -and $candidateCalls.Count -eq 0 -and $trustedCalls.Count -eq 1) 'pending route matrix acquires only preflight'
+
+        $candidateCalls.Clear()
+        $trustedCalls.Clear()
+        [void](Invoke-E2EGit $joinRoot @('checkout','-q','--detach',$joinFixture.ImplementingSha))
+        $implementingMatrix = Get-Stage44PriorPhaseEvidence -Bytes $joinFixture.ImplementingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $joinRoot -ExpectedHead $joinFixture.ImplementingSha -Token 'fixture-token' -ApiGet $unusedApi -ArtifactDownload $unusedDownload
+        Assert-PriorPhase ($implementingMatrix.Status -ceq 'SEAL_PRIOR_EVIDENCE_READY' -and $implementingMatrix.CandidatePhase -ceq 'SEAL') 'implementing route matrix mapping'
+        Assert-PriorPhase ($implementingMatrix.PhaseCount -eq 2 -and $implementingMatrix.EvidenceCount -eq 40 -and $candidateCalls.Count -eq 1 -and $candidateCalls[0] -ceq 'NATIVE' -and $trustedCalls.Count -eq 1) 'implementing route acquires preflight plus native'
+
+        $candidateCalls.Clear()
+        $trustedCalls.Clear()
+        [void](Invoke-E2EGit $joinRoot @('checkout','-q','--detach',$joinFixture.CurrentHead))
+        [byte[]]$sealedBytes = [System.IO.File]::ReadAllBytes((Join-Path $joinRoot 'DEVELOPMENT_STAGE.md'))
+        $sealedMatrix = Get-Stage44PriorPhaseEvidence -Bytes $sealedBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $joinRoot -ExpectedHead $joinFixture.CurrentHead -Token 'fixture-token' -ApiGet $unusedApi -ArtifactDownload $unusedDownload
+        $phaseNames = @($sealedMatrix.PhaseEvidence | ForEach-Object { $_.Phase })
+        Assert-PriorPhase ($sealedMatrix.Status -ceq 'SEALED_REGRESSION_ONLY' -and $sealedMatrix.CandidatePhase -ceq 'SEALED_REGRESSION') 'sealed route regression-only mapping'
+        Assert-PriorPhase ($sealedMatrix.PhaseCount -eq 3 -and $sealedMatrix.EvidenceCount -eq 60 -and ($phaseNames -join ',') -ceq 'PREFLIGHT,NATIVE,SEAL') 'sealed route strict three-phase order'
+        Assert-PriorPhase ($candidateCalls.Count -eq 2 -and $candidateCalls[0] -ceq 'NATIVE' -and $candidateCalls[1] -ceq 'SEAL' -and $trustedCalls.Count -eq 1) 'sealed route no fourth phase'
+        Assert-PriorPhase (-not $sealedMatrix.CandidateExecutionPerformed -and -not $sealedMatrix.ManifestProduced) 'sealed route remains read-only'
+    } finally {
+        Set-Item -Path Function:\script:Get-Stage44TrustedEvidence -Value $originalTrusted
+        Set-Item -Path Function:\script:Get-Stage44CompletedCandidateEvidence -Value $originalCandidate
+        if (Test-Path -LiteralPath $joinRoot) { Remove-Item -LiteralPath $joinRoot -Recurse -Force }
+    }
+
+    if ($script:Stage44PriorPhaseCases -ne 23) {
+        throw ('STAGE44_PRIOR_PHASE_E2E_CASE_COUNT:' + $script:Stage44PriorPhaseCases)
+    }
+    Write-Host ('STAGE44_PRIOR_PHASE_E2E_CASES_PASSED=' + $script:Stage44PriorPhaseCases)
+    Write-Host 'STAGE44_PRIOR_PHASE_E2E_CASES_FAILED=0'
+    Write-Host 'STAGE44_PRIOR_PHASE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_GIT_FIXTURES_ONLY'
+}
+
+
 try {
     Test-E2ECandidatePhase 'NATIVE' 7100
     Test-E2ECandidatePhase 'SEAL' 8100
     Test-E2EJoin
     Test-E2ESelectorEntryPoint
+    Test-E2EPriorPhaseAcquisition
     $entryScript = Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts\Stage44ProduceCandidateManifest.ps1') -Raw
     Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('GITHUB_WORKSPACE') -and $entryScript.Contains('Get-Stage44ExecutionRoute') -and $entryScript.Contains('Convert-Stage44ExecutionRouteToCandidatePhase') -and $entryScript.Contains('Invoke-Stage44CompletedCandidateManifest')) 'independent_selector_to_acquisition_entrypoint'
     if ($script:Stage44E2ECases -ne 39) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }

@@ -80,19 +80,19 @@ function Get-Stage44PriorPhaseEvidence {
 
     switch -CaseSensitive ($route) {
         'IMPLEMENTATION_CANDIDATE' {
-            $expectedProfile = 'PENDING_SHAPE_ONLY'
+            $expectedProfile = 'STAGE44_PENDING_SHAPE_ONLY'
             $requiredPhases = @('PREFLIGHT')
             $candidatePhase = 'NATIVE'
             $resultStatus = 'NATIVE_PRIOR_EVIDENCE_READY'
         }
         'NATIVE_EVIDENCE_CANDIDATE' {
-            $expectedProfile = 'IMPLEMENTING_SHAPE_ONLY'
+            $expectedProfile = 'STAGE44_IMPLEMENTING_SHAPE_ONLY'
             $requiredPhases = @('PREFLIGHT','NATIVE')
             $candidatePhase = 'SEAL'
             $resultStatus = 'SEAL_PRIOR_EVIDENCE_READY'
         }
         'SEAL_RECHECK_CANDIDATE' {
-            $expectedProfile = 'SEALED_SHAPE_ONLY'
+            $expectedProfile = 'STAGE44_SEALED_SHAPE_ONLY'
             $requiredPhases = @('PREFLIGHT','NATIVE','SEAL')
             $candidatePhase = 'SEALED_REGRESSION'
             $resultStatus = 'SEALED_REGRESSION_ONLY'
