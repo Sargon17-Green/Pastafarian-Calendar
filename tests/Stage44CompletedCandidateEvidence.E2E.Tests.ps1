@@ -996,7 +996,10 @@ try {
     Test-E2ESelectorEntryPoint
     Test-E2EPriorPhaseAcquisition
     $entryScript = Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts\Stage44ProduceCandidateManifest.ps1') -Raw
-    Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('GITHUB_WORKSPACE') -and $entryScript.Contains('Get-Stage44ExecutionRoute') -and $entryScript.Contains('Convert-Stage44ExecutionRouteToCandidatePhase') -and $entryScript.Contains('Invoke-Stage44CompletedCandidateManifest')) 'independent_selector_to_acquisition_entrypoint'
+    $priorAcquisitionIndex = $entryScript.IndexOf('Get-Stage44PriorPhaseEvidence',[StringComparison]::Ordinal)
+    $sealedReturnIndex = $entryScript.IndexOf('STAGE44_CURRENT_RUN_MANIFEST_STATUS=NOT_PRODUCED_SEALED_REGRESSION_ONLY',[StringComparison]::Ordinal)
+    $manifestIndex = $entryScript.IndexOf('Invoke-Stage44CompletedCandidateManifest',[StringComparison]::Ordinal)
+    Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('GITHUB_WORKSPACE') -and $entryScript.Contains('Get-Stage44ExecutionRoute') -and $entryScript.Contains('Get-Stage44PriorPhaseEvidence') -and $entryScript.Contains('Convert-Stage44ExecutionRouteToCandidatePhase') -and $priorAcquisitionIndex -ge 0 -and $sealedReturnIndex -gt $priorAcquisitionIndex -and $manifestIndex -gt $sealedReturnIndex) 'independent_selector_prior_evidence_and_sealed_no_fourth_phase_entrypoint'
     if ($script:Stage44E2ECases -ne 39) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
     Write-Host ('STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=' + $script:Stage44E2ECases)
     Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0'
