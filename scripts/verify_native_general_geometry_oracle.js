@@ -67,7 +67,7 @@ function selfTest(){
  reject(()=>parseNative([...tr,tr[0],...lr,'NATIVE_GENERAL_GEOMETRY_PASS cases=18 QA_ONLY'].join('\n')));
  reject(()=>parseNative([...tr,...lr].join('\n')));
  const bad=new Map(a);bad.set('0,1',{...a.get('0,1'),cutlets:[[4,1]]});reject(()=>compare(cases,bad,l,e));
- const bad2=new Map(a);bad2.set('0,1',{...a.get('0,1'),months:[[4,1]]});reject(()=>compare(cases,a,bad2,e));
+ const bad2=new Map(a);bad2.set('0,1',{...a.get('0,1'),months:[[4,1]]});reject(()=>compare(cases,bad2,l,e));
  console.log('HOST_NATIVE_GEOMETRY_ORACLE_SELFTEST_PASS positive=1 negatives='+n+' NATIVE_NOT_RUN');
 }
 function main(){
