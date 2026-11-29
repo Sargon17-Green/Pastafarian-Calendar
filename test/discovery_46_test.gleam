@@ -204,26 +204,16 @@ fn verify(
     directional.right_coverage_denominator,
   )
   |> should.equal(fraction(intersection, right_count))
-  #(
-    joint.joint_coverage_numerator,
-    joint.joint_coverage_denominator,
-  )
+  #(joint.joint_coverage_numerator, joint.joint_coverage_denominator)
   |> should.equal(fraction(tt, total_pairs))
-  #(
-    deficit.joint_deficit_numerator,
-    deficit.joint_deficit_denominator,
-  )
+  #(deficit.joint_deficit_numerator, deficit.joint_deficit_denominator)
   |> should.equal(fraction(ff, total_pairs))
-  #(
-    mixed.mixed_coverage_numerator,
-    mixed.mixed_coverage_denominator,
-  )
+  #(mixed.mixed_coverage_numerator, mixed.mixed_coverage_denominator)
   |> should.equal(fraction(discordant, total_pairs))
   stage43.score |> should.equal(expected_concordance)
 
   case result.score {
-    score.NoConcordantPairs ->
-      concordant |> should.equal(0)
+    score.NoConcordantPairs -> concordant |> should.equal(0)
     score.Fraction(n, d) -> {
       { d > 0 && n >= 0 - d && n <= d } |> should.equal(True)
       d |> should.equal(minimum_denominator(signed_sum, concordant, 1))
@@ -231,8 +221,7 @@ fn verify(
       case stage43.score {
         coverage.NoConcordantPairs ->
           panic as "Difinita ekvilibro sen konkordaj paroj"
-        coverage.Fraction(sn, sd) ->
-          n * sd |> should.equal({ 2 * sn - sd } * d)
+        coverage.Fraction(sn, sd) -> n * sd |> should.equal({ 2 * sn - sd } * d)
       }
     }
   }
@@ -353,11 +342,10 @@ pub fn discovery_46_asymmetric_and_balanced_overlap_test() {
 
 pub fn discovery_46_repeated_ids_duplicate_bands_test() {
   let assert [gap, _, _, _] = gaps(bootstrap.new_context(11, 21), [4, 4, 4, 4])
-  verify(
-    [4, 4, 4, 4],
-    [band(gap, 2 * gap), band(gap, 2 * gap)],
-    [band(2 * gap, 3 * gap), band(2 * gap, 3 * gap)],
-  )
+  verify([4, 4, 4, 4], [band(gap, 2 * gap), band(gap, 2 * gap)], [
+    band(2 * gap, 3 * gap),
+    band(2 * gap, 3 * gap),
+  ])
   |> should.equal(#(7, 5, 3, score.Fraction(1, 17)))
 }
 

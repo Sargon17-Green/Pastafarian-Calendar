@@ -164,8 +164,7 @@ pub fn dispatch_discovery_46(
               let denominator = raw_d / divisor
               let canonical_ok =
                 valid_signed_fraction(numerator, denominator)
-                && numerator * concordant_total
-                  == { tt - ff } * denominator
+                && numerator * concordant_total == { tt - ff } * denominator
               case canonical_ok {
                 False -> Error(discovery_19_interval_value.InvalidStream)
                 True ->
