@@ -1,0 +1,11 @@
+{
+  "schema": "SOAK_V295_RENDERER_BINARY_ARCHIVE/1",
+  "source_artifact_id": 15301598098,
+  "source_artifact_zip_sha256": "59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39",
+  "renderer_jar_sha256": "557206029815c5721277cbb7adde3d2aa94a793f13fcbc8c9a8c91f9fde301b3",
+  "renderer_source_sha256": "738ab8f15718f4b498a734a3a2191f04cd3a42557acc47a4c4e59b4cb5617297",
+  "original_jar_sha256": "70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6",
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "scope": "KOTLIN_CATALOG_RENDERER_ONLY"
+}
