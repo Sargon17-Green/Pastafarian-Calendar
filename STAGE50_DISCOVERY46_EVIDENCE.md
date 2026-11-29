@@ -47,3 +47,21 @@ Gate B estas akceptita sur la preciza SHA 002e0ecd26c4bb4d8c1490d0d284dcc91e9455
 ## Gate D — ne komencita
 
 Nur post akcepto de C: fina metadata-markilo kaj propra sama-SHA Native 574/574 + Names + artifact; poste acceptance record kun propra exact-SHA CI. LAST_COMPLETED_STAGE=49 ĝis D kaj la acceptance record. Neniu Stage51, main, merge, publikigo aŭ plena datkonverto.
+
+
+## Gate C — akceptita
+
+Native [46315764318](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315764318), job 141512160800: completed/success sur preciza HEAD 9f9849a2c8d780b638891a1be0deccd64d5409f1; Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8; 574 passed, no failures. Read-only format, tracked/untracked source-integrity kaj HEAD-kontroloj sukcesis.
+Names Lock [46315764396](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315764396), job 141512160848: completed/success sur la sama SHA.
+Artifact [15332255217](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46315764318/artifacts/15332255217): 582 bytes; ZIP SHA-256 2b39623856b9f5a037580eccd635c623dd7a3c0aeb03d1e7de98925d90c0009b, egala al GitHub digest; CRC OK. verification.log SHA-256 62433fdb6e8fe34db16fe37cd9faeb5335919b8ca8f7ea077566997343c91e35. Gate C akceptita.
+
+## Gate D — akceptita
+
+La fina metadata-markilo estas en preciza HEAD 961e2a5163c3034a961ba03094899fe1bce53f1f; neniu produkta aŭ testa kodo ŝanĝiĝis.
+Native [46316065796](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316065796), job 141513096279: completed/success; Gleam 1.18.1, OTP 28 / ERTS 16.4.0.8; 574 passed, no failures. Read-only format, tracked/untracked source-integrity kaj HEAD-kontroloj sukcesis.
+Names Lock [46316065717](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316065717), job 141513096073: completed/success sur la sama SHA.
+Artifact [15331318702](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46316065796/artifacts/15331318702): 582 bytes; ZIP SHA-256 a7994fb7e6f97fc26128724f46345a7cb240c52528224729f3c3f356b7e38e6b, egala al GitHub digest; CRC OK. verification.log SHA-256 439b42cac4a05ca55138d20d462a25aec89e8edb0d90f1692c886a17d5977cb6. Gate D akceptita.
+
+## Acceptance record — kandidato, propra CI atendata
+
+Ĉi tiu commit registras la akceptitajn A–D kaj la kompletan saman-SHA-raporton. La acceptance record mem ankoraŭ bezonas sian propran Native 574/574, read-only format/source-integrity/HEAD kaj Names Lock sur unu preciza SHA. LAST_COMPLETED_STAGE=49 ĝis tiu kontrolo sukcesos.
