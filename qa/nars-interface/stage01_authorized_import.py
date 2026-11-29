@@ -733,9 +733,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SavedSumABCompileEC[1]", suite_paths["saved_sum_ab_compile_ec"]),
         write_expr("⊃QAS01SavedSumABCompileEC[2]", suite_paths["saved_sum_ab_compile_et"]),
         write_expr("⊃QAS01SavedSumABCompileEC[3]", suite_paths["saved_sum_ab_compile_payload"]),
-        write_expr("QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain'", suite_paths["saved_sum_ab_ec"]),
-        write_expr("⊃QAS01SavedSumABDiagEC[1]", suite_paths["saved_sum_ab_et"]),
-        write_expr("⊃QAS01SavedSumABDiagEC[2]", suite_paths["saved_sum_ab_payload"]),
+        write_expr("⊃(QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain')[1]", suite_paths["saved_sum_ab_ec"]),
+        write_expr("⊃QAS01SavedSumABDiagEC[2]", suite_paths["saved_sum_ab_et"]),
         write_expr("⊃QAS01SavedSumABDiagEC[3]", suite_paths["saved_sum_ab_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
