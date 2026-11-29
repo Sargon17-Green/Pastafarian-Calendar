@@ -126,7 +126,9 @@ def validate_records(records, fields):
     require(len(records)==4249,'record count')
     distinct=set(); seen={}; elapsed=0
     for i,(r,t) in enumerate(zip(records,TARGETS),1):
-        require(type(r['session']) is int and r['session']==1 and type(r['index']) is int and r['index']==i and type(r['target']) is int and r['target']==t,f'order/index {i}')
+        target=r['target']
+        target_is_integer = type(target) is int or (type(target) is float and math.isfinite(target) and target.is_integer())
+        require(type(r['session']) is int and r['session']==1 and type(r['index']) is int and r['index']==i and target_is_integer and int(target)==t,f'order/index {i}')
         want=fields[t-LO]
         require(r['actual']==want and r['expected']==want and r['equal'] is True,f'five fields {i}')
         require(finite_nonnegative(r['seconds']),f'timing {i}')
@@ -155,6 +157,10 @@ def selftest():
     fields=[['5000','Akad',str(i+1),'wielbłąd','1'] for i in range(4244)]
     records=[dict(session=1,index=i,target=t,seconds=.1,actual=fields[t-LO][:],expected=fields[t-LO][:],equal=True) for i,t in enumerate(TARGETS,1)]
     validate_records(records,fields)
+    # MATLAB jsonencode emits these exact integral day numbers as JSON floating-point tokens.
+    matlab_json_records=copy.deepcopy(records)
+    for record in matlab_json_records: record['target']=float(record['target'])
+    validate_records(matlab_json_records,fields)
     rejected=[]
     def reject(label, f):
         try: f()
@@ -167,6 +173,8 @@ def selftest():
         changed=copy.deepcopy(records)
         changed[0]['actual'][index]=value; changed[0]['expected'][index]=value
         reject(field,lambda:validate_records(changed,fields))
+    changed=copy.deepcopy(records); changed[0]['target']=float(changed[0]['target'])+0.5
+    reject('fractional-target',lambda:validate_records(changed,fields))
     changed=copy.deepcopy(records); changed[0]['seconds']=float('nan')
     reject('nan',lambda:validate_records(changed,fields))
     monitor=dict(reason=None,samples=10,pid=42,pid_start_ticks=123,peak_sampled_matlab_tree_rss_bytes=1234,seconds=500)
