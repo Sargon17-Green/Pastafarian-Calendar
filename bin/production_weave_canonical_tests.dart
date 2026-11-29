@@ -62,24 +62,10 @@ void main(List<String> args) {
         expectedYear.closeGateDay - expectedYear.openGateDay,
     'normative sum',
   );
-  final countResult = invoke(out, 'count', {'lengths': lengths});
-  final count = BigInt.parse(countResult['count'] as String);
-  final countCells = countResult['cells'] as int;
-  require(count > BigInt.zero, 'positive independent count');
-  require(countCells >= 0 && countCells < maxCells, 'count budget');
   final stream = reference.NormativeReference.askBowl(sauce, 4, 32);
-  final rank = reference.NormativeReference.chooseRank(stream, count);
-  require(rank >= BigInt.one && rank <= count, 'independent rank bounds');
-  final expected = invoke(out, 'unrank', {
-    'lengths': lengths,
-    'rank': rank.toString(),
-    'maxCells': maxCells - countCells,
-  });
-  final cells = countCells + (expected['cells'] as int);
-  require(cells <= maxCells, 'aggregate cell budget');
-  require(expected['count'] == count.toString(), 'independent recount');
-  final word = (expected['word'] as List<dynamic>).cast<int>();
-  // No production input has influenced the independent vector, count or rank.
+
+  // The candidate word is the only production-derived oracle input. The
+  // independent total and normative expected rank are derived separately.
   final year = MonsterTraversedYear.from5000(
     MonsterYear5000Selector().select(c),
   );
@@ -104,15 +90,38 @@ void main(List<String> args) {
       'word': actual.monthIds,
     }),
   );
+
+  // Rank identity is an exact lexicographic proof: the independent reverse
+  // oracle validates the candidate word and sums every smaller legal child
+  // block. Equality with the independent normative rank identifies the unique
+  // word at that rank, without materializing it through expensive unranking.
+  final ranked = invoke(out, 'rank', {
+    'lengths': lengths,
+    'word': actual.monthIds,
+    'maxCells': maxCells,
+  });
+  final count = BigInt.parse(ranked['count'] as String);
+  final independentRank = BigInt.parse(ranked['rank'] as String);
+  final cells = ranked['cells'] as int;
+  require(count > BigInt.zero, 'positive independent count');
+  require(cells >= 0 && cells <= maxCells, 'aggregate cell budget');
+  final expectedRank = reference.NormativeReference.chooseRank(stream, count);
+  require(
+    expectedRank >= BigInt.one && expectedRank <= count,
+    'independent rank bounds',
+  );
   require(actual.weaveCount == count, 'exact independent count');
-  require(actual.weaveChoice.modulus == count, 'exact seal modulus');
-  require(actual.weaveChoice.result == rank, 'exact seal32 rank');
-  require(actual.monthIds.length == word.length, 'word length');
-  for (var i = 0; i < word.length; i++) {
-    require(actual.monthIds[i] == word[i], 'lex token $i');
-  }
+  require(
+    actual.weaveChoice.modulus == count,
+    'exact independent seal modulus',
+  );
+  require(actual.weaveChoice.result == expectedRank, 'exact seal32 rank');
+  require(
+    independentRank == expectedRank,
+    'exact independent lexicographic rank',
+  );
   require(watch.elapsedMilliseconds <= 1000000, 'total elapsed budget');
   print('CANONICAL_WEAVE_DIFFERENTIAL_PASS checks=$checks '
-      'months=$monthCount days=${word.length} cells=$cells '
-      'elapsed_ms=${watch.elapsedMilliseconds}');
+      'months=$monthCount days=${actual.monthIds.length} cells=$cells '
+      'elapsed_ms=${watch.elapsedMilliseconds} lex_identity=true');
 }
