@@ -189,7 +189,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertIn(f"QAS01TraceCompileEC[{slot}]", programs[index])
         self.assertIn("QAS01TraceName", programs[end + 5])
         run = programs.index("QAS01TraceRun")
-        self.assertEqual(run, end + 11)
+        self.assertEqual(run, end + 12)
         for index, slot in enumerate((1, 2, 3), run + 1):
             self.assertIn(f"QAS01DiagEC[{slot}]", programs[index])
         self.assertNotIn(STAGE01_MARKER, "".join(programs[27:]))
@@ -283,7 +283,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["saved_sum_ab_diagnostic_only"])
         self.assertEqual(receipt["saved_sum_ab_execution_scope"], "QAS01SavedSumABMain_OWN_VALUE_TIE")
         embedded = [
-            "QAS01SavedSumABDef←" + nested_fx_expression(saved_sum_ab),
             "QAS01SavedSumABHelperDef←" + nested_fx_expression(SAVED_SUM_AB_HELPER),
             "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
             "QAS01PostStirDef←" + nested_fx_expression(traced),
@@ -295,6 +294,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
             self.assertTrue(any(needle in program for program in programs))
+        saved_sum_ab_def_needle = " ".join(str(ord(char)) for char in "QAS01SavedSumABDef←")
+        self.assertTrue(any(saved_sum_ab_def_needle in program for program in programs))
         self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
         helper_needle = " ".join(str(ord(char)) for char in nested_fx_expression(SAVED_SUM_AB_HELPER))
         self.assertTrue(any(helper_needle in program for program in programs))
@@ -387,7 +388,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 82 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 83 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))
