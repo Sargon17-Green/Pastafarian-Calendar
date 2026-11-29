@@ -1,0 +1,196 @@
+name: SQL Tamil canonical Stage07 Patch03
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - 'artifacts/stage-07/canonical-patch03/**'
+      - '.github/workflows/sql-tamil-canonical-patch03.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-canonical-patch03-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  isolated-patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Source locks and isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/patch03-evidence" "$RUNNER_TEMP/patch03-src"
+          out="$RUNNER_TEMP/patch03-evidence"
+          src="$RUNNER_TEMP/patch03-src"
+          base=cac8fba51d2bb2a1a437187a1e58d73ec9fa512f
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          git merge-base --is-ancestor "$base" HEAD
+          git merge-base --is-ancestor e54002b36da8b60a66336321306a7917ba8c1794 HEAD
+          git merge-base --is-ancestor 67bae13a7a35960e85f4e2514507a2c966d30b53 HEAD
+          git merge-base --is-ancestor 90e4eac8209de70e3e3e91bc74802cba91e26dd4 HEAD
+          git merge-base --is-ancestor 30bd5ef908e1db652cf740e80fbb87eeb33352f3 HEAD
+          git merge-base --is-ancestor bc82f33c4e9bf419853239a4ec47d36e25752021 HEAD
+          git merge-base --is-ancestor ed40290e8d058c62beee0a0bb9487f63d12109c6 HEAD
+          git merge-base --is-ancestor f84964271709920faec61dc93cd05d9b4577c08b HEAD
+          git merge-base --is-ancestor 325b26b968ced4075ab50657ef78ff7c409c9031 HEAD
+          git merge-base --is-ancestor 4423a7fb8c887904dbf5774a33c8ff0210c72f5a HEAD
+          git merge-base --is-ancestor b215ed1784f6ed6f9d99b87aa119802d7e6df617 HEAD
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nCHECKOUT=%s\nBASE=%s\nBRANCH=%s\n' "$GITHUB_SHA" "$base" "$GITHUB_REF_NAME" | tee "$out/versions.txt"
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$out/changed-paths.txt"
+          test -s "$out/changed-paths.txt"
+          while IFS= read -r path; do
+            case "$path" in
+              .github/workflows/sql-tamil-canonical-patch03.yml|artifacts/stage-07/canonical-patch03/*) ;;
+              *) printf '%s\n' "OUT_OF_SCOPE_PATH=$path"; exit 1 ;;
+            esac
+          done < "$out/changed-paths.txt"
+          for required in artifacts/stage-07/canonical-patch03/08_canonical_patch03.sql artifacts/stage-07/canonical-patch03/test_patch03.sql artifacts/stage-07/canonical-patch03/oracle_patch03.sql artifacts/stage-07/canonical-patch03/snapshot_patch03.sql artifacts/stage-07/canonical-patch03/README.md .github/workflows/sql-tamil-canonical-patch03.yml; do
+            test -f "$required"
+          done
+          printf '%s\n' 'SCOPE_CHECK=PASS' | tee -a "$out/versions.txt"
+          while read -r expected path; do
+            mkdir -p "$src/$(dirname "$path")"
+            git show "$base:$path" > "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path"
+          done <<'LOCKS' | tee "$out/baseline-git-locks.txt"
+          9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5 sql/00_schema.sql
+          b28730931e26ee65eaf9108621320d73f458ba07 sql/01_source_language_catalog.sql
+          3367fe9c34e830b0bd99049ebef64398d150cd79 sql/02_monster_bootstrap.sql
+          ce17bf6fd166451b6904411c5e29d1b26d92e278 sql/test/10_normative_reference.sql
+          e198492857a0236284d25642f0e69e8c0bcc2ea7 sql/test/20_stage01_tests.sql
+          28a1a36f05afed1c1d4feffc585b54e657a44f00 sql/test/25_saved_sum_discriminator.sql
+          52dbe7659240826ec73a71e800bccef121123a15 sql/test/30_stage01_heavy_reference.sql
+          08115ed0461efb5f47e76abc174737156b4b1188 sql/test/40_production_isolation.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-02/canonical-discovery01/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/discovery01-git-locks.txt"
+          1ce2241ce7bfc22283028e4c881a0f5fa593a33e 03_canonical_discovery01.sql
+          70cd4e2740da8fc45e830cf1157478a1fdb702af test_discovery01.sql
+          33d6eee1aa83a502e2df74888708348955e8c5f2 oracle_discovery01.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-03/canonical-patch01/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/patch01-git-locks.txt"
+          fa5eecee2f01510e6f17bd8ef50fa99f2e979e39 04_canonical_patch01.sql
+          71427b627934d6053d4fe4fb4f4575e2e6b11420 test_patch01.sql
+          a6fcd3f38e10cd850b3d1e285b2acdb1651b264c oracle_patch01.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-04/canonical-discovery02/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/discovery02-git-locks.txt"
+          ea256d9044b11b8465e43331d9545d37761e7d75 05_canonical_discovery02.sql
+          c824ec625368965b3db4bcd6d3f3698f79c8ba0a test_discovery02.sql
+          c6c30cffb4d3fa03c936b19ea441012a18636aa2 oracle_discovery02.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-05/canonical-patch02/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/patch02-git-locks.txt"
+          cdc1c41b11c399fbfe0da7994c8ff6efab48d041 06_canonical_patch02.sql
+          0b32d200a4d43b64f41d2625d2ec8663eb2997e1 test_patch02.sql
+          6f78d5dad77e042086bcf2ba340e6f2458127965 oracle_patch02.sql
+          6b8cfe88027775248ed00159a73eaaf487a95564 snapshot_patch02.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-06/canonical-discovery03/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/discovery03-git-locks.txt"
+          13b0f1ea3d1c0c7af2b60940ed20a8d5fcf35218 07_canonical_discovery03.sql
+          80dacb7fda9d4ed546af37ce4af65ec5176e65fa test_discovery03.sql
+          026cb59a685957b1a0e5f26fdf6f39d70f3c8df5 oracle_discovery03.sql
+          293ca2ba95a50be87b22237617ea7d139cdf5074 snapshot_discovery03.sql
+          LOCKS
+          while read -r expected name; do
+            cp "artifacts/stage-07/canonical-patch03/$name" "$src/$name"
+            test "$(git hash-object "$src/$name")" = "$expected"
+            printf '%s %s\n' "$expected" "$name"
+          done <<'LOCKS' | tee "$out/patch03-git-locks.txt"
+          PATCH03_SQL_SHA 08_canonical_patch03.sql
+          PATCH03_TEST_SHA test_patch03.sql
+          PATCH03_ORACLE_SHA oracle_patch03.sql
+          PATCH03_SNAPSHOT_SHA snapshot_patch03.sql
+          LOCKS
+          (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
+          docker run -d --name sql-tamil-patch03 --network none --cpus 2 --memory 2g -e POSTGRES_HOST_AUTH_METHOD=trust -v "$src:/work:ro" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-patch03 pg_isready -q -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-patch03 postgres --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-patch03 psql --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-patch03 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE baseline_ref'
+          docker exec -u postgres sql-tamil-patch03 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE candidate_prod'
+      - name: Original Stage01 reference regressions and independent normative oracles
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/patch03-evidence"
+          rc=0
+          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-patch03 psql -X -v ON_ERROR_STOP=1 -d baseline_ref \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/sql/test/10_normative_reference.sql -f /work/sql/test/20_stage01_tests.sql \
+            -c 'SELECT 1/((count(*)=52 AND bool_and(ok))::integer) AS ordinary_52_of_52 FROM stage01_assertions' \
+            -f /work/sql/test/25_saved_sum_discriminator.sql \
+            -c 'SELECT 1/((count(*)=7 AND bool_and(ok))::integer) AS saved_sum_7_of_7 FROM saved_sum_discriminator_assertions' \
+            -f /work/sql/test/30_stage01_heavy_reference.sql \
+            -f /work/oracle_discovery01.sql -f /work/oracle_patch01.sql \
+            -f /work/oracle_discovery02.sql -f /work/oracle_patch02.sql \
+            -f /work/oracle_discovery03.sql -f /work/oracle_patch03.sql \
+            > "$out/reference.txt" 2>&1 || rc=$?
+          cat "$out/reference.txt"
+          printf 'REFERENCE_EXIT=%s\n' "$rc" | tee "$out/reference-exit.txt"
+          exit "$rc"
+      - name: Prior RED and GREEN gates, PATCH03 GREEN, and production isolation
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/patch03-evidence"
+          rc=0
+          timeout 90s docker exec -e PGOPTIONS='-c statement_timeout=5000' -u postgres sql-tamil-patch03 psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/03_canonical_discovery01.sql -f /work/04_canonical_patch01.sql -f /work/test_patch01.sql \
+            -f /work/05_canonical_discovery02.sql -f /work/test_discovery02.sql \
+            -f /work/snapshot_patch02.sql -f /work/06_canonical_patch02.sql -f /work/test_patch02.sql \
+            -f /work/snapshot_discovery03.sql -f /work/07_canonical_discovery03.sql -f /work/test_discovery03.sql \
+            -f /work/snapshot_patch03.sql -f /work/08_canonical_patch03.sql -f /work/test_patch03.sql \
+            -f /work/sql/test/40_production_isolation.sql \
+            -c 'SELECT 1/((count(*)=4 AND bool_and(ok))::integer) AS isolation_4_of_4 FROM stage01_production_isolation_assertions' \
+            > "$out/candidate.txt" 2>&1 || rc=$?
+          cat "$out/candidate.txt"
+          printf 'CANDIDATE_EXIT=%s\n' "$rc" | tee "$out/candidate-exit.txt"
+          exit "$rc"
+      - name: Archive evidence hashes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/patch03-evidence"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-patch03-\${{ github.run_id }}
+          path: \${{ runner.temp }}/patch03-evidence/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Cleanup
+        if: always()
+        run: docker rm -f sql-tamil-patch03 2>/dev/null || true
