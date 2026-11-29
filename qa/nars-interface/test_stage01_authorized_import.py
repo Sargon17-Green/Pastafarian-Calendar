@@ -81,7 +81,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 71 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 75 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -118,7 +118,9 @@ class Stage01ChunkedTests(unittest.TestCase):
             "permutation_value_helper_compile_et", "permutation_value_helper_compile_payload",
             "permutation_trace_main_fx", "permutation_trace_def_count",
             "permutation_trace_compile_ec", "permutation_trace_compile_et",
-            "permutation_trace_compile_payload"})
+            "permutation_trace_compile_payload",
+            "diagnostic_setup_helpers", "diagnostic_setup_permutation",
+            "diagnostic_setup_poststir", "diagnostic_setup_sauce"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -219,10 +221,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["sauce_trace_diagnostic_only"])
         self.assertTrue(receipt["sauce_trace_value_capture"])
         _, _, programs = self.decode(candidate)
-        run = programs.index("QAS01TraceRun")
-        encoded_runner_line = "          QAS01SauceDef←" + nested_fx_expression(traced)
-        encoded_runner_line = " ".join(str(ord(char)) for char in encoded_runner_line)
-        self.assertIn(encoded_runner_line, programs[run - 1])
+        encoded_setup_line = "          QAS01SauceDef←" + nested_fx_expression(traced)
+        encoded_setup_line = " ".join(str(ord(char)) for char in encoded_setup_line)
+        self.assertTrue(any(encoded_setup_line in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_poststir_trace_alias_preserves_locked_loop_and_statement_order(self):
@@ -259,7 +260,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["poststir_trace_diagnostic_only"])
         self.assertTrue(receipt["poststir_trace_value_capture"])
         _, _, programs = self.decode(candidate)
-        run = programs.index("QAS01TraceRun")
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
         embedded = [
             "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
@@ -271,7 +271,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         ]
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
-            self.assertIn(needle, programs[run - 1])
+            self.assertTrue(any(needle in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):
@@ -299,7 +299,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["permutation_trace_value_capture"])
         self.assertTrue(receipt["permutation_value_diagnostic_only"])
         _, _, programs = self.decode(candidate)
-        run = programs.index("QAS01TraceRun")
         embedded = [
             "          QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
             "          QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
@@ -307,7 +306,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         ]
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
-            self.assertIn(needle, programs[run - 1])
+            self.assertTrue(any(needle in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_three_line_reverse_diff_and_no_repeated_witnesses(self):
@@ -355,7 +354,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 70 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 74 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))

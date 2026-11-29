@@ -510,7 +510,9 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                                 "permutation_value_helper_compile_et", "permutation_value_helper_compile_payload",
                                 "permutation_trace_main_fx", "permutation_trace_def_count",
                                 "permutation_trace_compile_ec", "permutation_trace_compile_et",
-                                "permutation_trace_compile_payload") }
+                                "permutation_trace_compile_payload",
+                                "diagnostic_setup_helpers", "diagnostic_setup_permutation",
+                                "diagnostic_setup_poststir", "diagnostic_setup_sauce") }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -548,25 +550,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     trace_runner = [
         "QAS01TraceRun",
         "  QAS01DiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
-        "  QAS01SauceName←''",
-        "  QAS01SauceDef←⍬",
-        "  QAS01SauceCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
         "  QAS01SauceDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
-        "  QAS01PostStirHelperName←''",
-        "  QAS01PostStirHelperDef←⍬",
-        "  QAS01PostStirHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
-        "  QAS01PostStirName←''",
-        "  QAS01PostStirDef←⍬",
-        "  QAS01PostStirCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
-        "  QAS01PermutationTraceHelperName←''",
-        "  QAS01PermutationTraceHelperDef←⍬",
-        "  QAS01PermutationTraceHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
-        "  QAS01PermutationValueHelperName←''",
-        "  QAS01PermutationValueHelperDef←⍬",
-        "  QAS01PermutationValueHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
-        "  QAS01PermutationName←''",
-        "  QAS01PermutationDef←⍬",
-        "  QAS01PermutationCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
@@ -579,31 +563,19 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         f"          QAS01PostStirTie←(⎕UCS {_codes(suite_paths['poststir_trace'])}) ⎕NCREATE 0",
         f"          QAS01PermutationTie←(⎕UCS {_codes(suite_paths['permutation_trace'])}) ⎕NCREATE 0",
         f"          QAS01PermutationValueTie←(⎕UCS {_codes(suite_paths['permutation_values'])}) ⎕NCREATE 0",
-        "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
-        "          QAS01PostStirHelperCompileEC←⎕EC 'QAS01PostStirHelperName←⎕FX QAS01PostStirHelperDef'",
         "          :If 'QAS01PT'≡QAS01PostStirHelperName",
         f"              QAS01PT ⎕UCS {_codes(POSTSTIR_TRACE_HEADER)}",
-        "              QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
-        "              QAS01PermutationTraceHelperCompileEC←⎕EC 'QAS01PermutationTraceHelperName←⎕FX QAS01PermutationTraceHelperDef'",
-        "              :If 'QAS01UT'≡QAS01PermutationTraceHelperName",
-        "                  QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
-        "                  QAS01PermutationValueHelperCompileEC←⎕EC 'QAS01PermutationValueHelperName←⎕FX QAS01PermutationValueHelperDef'",
-        "                  :If 'QAS01PV'≡QAS01PermutationValueHelperName",
-        f"                      QAS01UT ⎕UCS {_codes(PERMUTATION_TRACE_HEADER)}",
-        f"                      QAS01PV ⎕UCS {_codes(PERMUTATION_VALUE_HEADER)}",
-        "                      QAS01PermutationDef←" + nested_fx_expression(permutation_traced),
-        "                      QAS01PermutationCompileEC←⎕EC 'QAS01PermutationName←⎕FX QAS01PermutationDef'",
-        "                      :If 'QAS01PermutationUnrank1Main'≡QAS01PermutationName",
-        "                          QAS01PostStirDef←" + nested_fx_expression(poststir_traced),
-        "                          QAS01PostStirCompileEC←⎕EC 'QAS01PostStirName←⎕FX QAS01PostStirDef'",
-        "                          :If 'QAS01PostStir12Main'≡QAS01PostStirName",
-        "                              QAS01SauceDef←" + nested_fx_expression(sauce_traced),
-        "                              QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
-        "                              :If 'QAS01SauceMain'≡QAS01SauceName",
-        "                                  QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
-        "                              :EndIf",
-        "                          :EndIf",
-        "                      :EndIf",
+        "          :EndIf",
+        "          :If 'QAS01UT'≡QAS01PermutationTraceHelperName",
+        f"              QAS01UT ⎕UCS {_codes(PERMUTATION_TRACE_HEADER)}",
+        "          :EndIf",
+        "          :If 'QAS01PV'≡QAS01PermutationValueHelperName",
+        f"              QAS01PV ⎕UCS {_codes(PERMUTATION_VALUE_HEADER)}",
+        "          :EndIf",
+        "          :If 'QAS01PermutationUnrank1Main'≡QAS01PermutationName",
+        "              :If 'QAS01PostStir12Main'≡QAS01PostStirName",
+        "                  :If 'QAS01SauceMain'≡QAS01SauceName",
+        "                      QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
         "                  :EndIf",
         "              :EndIf",
         "          :EndIf",
@@ -620,6 +592,30 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01TraceCompileEC[2]", suite_paths["trace_compile_et"]),
         write_expr("⊃QAS01TraceCompileEC[3]", suite_paths["trace_compile_payload"]),
         write_expr("QAS01TraceName", suite_paths["trace_main_fx"]),
+        write_expr(
+            "QAS01PostStirHelperName←'' ⋄ QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER)
+            + " ⋄ QAS01PostStirHelperCompileEC←⎕EC 'QAS01PostStirHelperName←⎕FX QAS01PostStirHelperDef'"
+            + " ⋄ QAS01PermutationTraceHelperName←'' ⋄ QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER)
+            + " ⋄ QAS01PermutationTraceHelperCompileEC←⎕EC 'QAS01PermutationTraceHelperName←⎕FX QAS01PermutationTraceHelperDef'"
+            + " ⋄ QAS01PermutationValueHelperName←'' ⋄ QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER)
+            + " ⋄ QAS01PermutationValueHelperCompileEC←⎕EC 'QAS01PermutationValueHelperName←⎕FX QAS01PermutationValueHelperDef' ⋄ 0",
+            suite_paths["diagnostic_setup_helpers"],
+        ),
+        write_expr(
+            "QAS01PermutationName←'' ⋄ QAS01PermutationDef←" + nested_fx_expression(permutation_traced)
+            + " ⋄ QAS01PermutationCompileEC←⎕EC 'QAS01PermutationName←⎕FX QAS01PermutationDef' ⋄ 0",
+            suite_paths["diagnostic_setup_permutation"],
+        ),
+        write_expr(
+            "QAS01PostStirName←'' ⋄ QAS01PostStirDef←" + nested_fx_expression(poststir_traced)
+            + " ⋄ QAS01PostStirCompileEC←⎕EC 'QAS01PostStirName←⎕FX QAS01PostStirDef' ⋄ 0",
+            suite_paths["diagnostic_setup_poststir"],
+        ),
+        write_expr(
+            "QAS01SauceName←'' ⋄ QAS01SauceDef←" + nested_fx_expression(sauce_traced)
+            + " ⋄ QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef' ⋄ 0",
+            suite_paths["diagnostic_setup_sauce"],
+        ),
         write_expr("⎕FX " + nested_fx_expression(trace_runner), suite_paths["trace_run_fx"]),
         "QAS01TraceRun",
         write_expr("⊃QAS01DiagEC[1]", suite_paths["trace_ec"]),
