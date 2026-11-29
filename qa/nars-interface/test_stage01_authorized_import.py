@@ -7,7 +7,9 @@ from stage01_authorized_import import (
     CHUNK_SIZE, TAIL_START, TAIL_CHUNK_SIZE, EXPECTED_CHUNK_BOUNDARIES,
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, build_stage01_chunked, build_trace_definition,
     SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, SAUCE_TRACE_SUBSTITUTION, build_sauce_trace_definition,
-    POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, build_poststir_trace_definition,
+    POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, POSTSTIR_TRACE_SUBSTITUTION, build_poststir_trace_definition,
+    PERMUTATION_TRACE_HEADER, PERMUTATION_TRACE_HELPER, PERMUTATION_VALUE_HELPER, PERMUTATION_TRACE_STEPS,
+    PERMUTATION_TRACE_TOKENS, build_permutation_trace_definition,
 )
 from stage01_authorized_source import (
     EXPECTED_TOTAL_FUNCTIONS, SOURCE_COMMIT, load_locked_sources, fx_definition_lines,
@@ -79,7 +81,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 58 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 71 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -108,7 +110,15 @@ class Stage01ChunkedTests(unittest.TestCase):
             "poststir_trace", "poststir_trace_helper_fx", "poststir_trace_helper_compile_ec",
             "poststir_trace_helper_compile_et", "poststir_trace_helper_compile_payload",
             "poststir_trace_main_fx", "poststir_trace_def_count", "poststir_trace_compile_ec",
-            "poststir_trace_compile_et", "poststir_trace_compile_payload"})
+            "poststir_trace_compile_et", "poststir_trace_compile_payload",
+            "permutation_trace", "permutation_values",
+            "permutation_trace_helper_fx", "permutation_trace_helper_compile_ec",
+            "permutation_trace_helper_compile_et", "permutation_trace_helper_compile_payload",
+            "permutation_value_helper_fx", "permutation_value_helper_compile_ec",
+            "permutation_value_helper_compile_et", "permutation_value_helper_compile_payload",
+            "permutation_trace_main_fx", "permutation_trace_def_count",
+            "permutation_trace_compile_ec", "permutation_trace_compile_et",
+            "permutation_trace_compile_payload"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -221,13 +231,16 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(len(tokens), 892)
         restored = [traced[0].replace("QAS01PostStir12Main", "PostStir12", 1)]
         restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '")]
+        restored = [POSTSTIR_TRACE_SUBSTITUTION[0] if line == POSTSTIR_TRACE_SUBSTITUTION[1] else line for line in restored]
         self.assertEqual(restored, source)
+        self.assertEqual(POSTSTIR_TRACE_SUBSTITUTION[2], "TRANSIENT_QA_ALIAS_ONLY")
         self.assertIn("  QAS01PT 'P000S'", traced)
         self.assertIn("      QAS01PT 'P006S'", traced)
         self.assertIn("      QAS01PT 'P006E'", traced)
         self.assertIn("  QAS01PT 'P000E'", traced)
         for line, start, end in POSTSTIR_TRACE_STEPS:
-            index = traced.index(line)
+            rendered = POSTSTIR_TRACE_SUBSTITUTION[1] if line == POSTSTIR_TRACE_SUBSTITUTION[0] else line
+            index = traced.index(rendered)
             indent = line[:len(line) - len(line.lstrip())]
             self.assertEqual(traced[index - 1], f"{indent}QAS01PT '{start}'")
             self.assertEqual(traced[index + 1], f"{indent}QAS01PT '{end}'")
@@ -243,6 +256,42 @@ class Stage01ChunkedTests(unittest.TestCase):
             "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
             "          QAS01PostStirDef←" + nested_fx_expression(traced),
             "          QAS01SauceDef←" + nested_fx_expression(sauce_traced),
+            "          QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
+            "          QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
+            "          QAS01PermutationDef←" + nested_fx_expression(build_permutation_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "PermutationUnrank1"))[0]),
+        ]
+        for line in embedded:
+            needle = " ".join(str(ord(char)) for char in line)
+            self.assertIn(needle, programs[run - 1])
+        self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
+
+    def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):
+        from stage01_fx_prefix_probe import nested_fx_expression
+        block = next(b for b in self.locked["blocks"] if b["name"] == "PermutationUnrank1")
+        source = fx_definition_lines(block)
+        traced, tokens = build_permutation_trace_definition(block)
+        self.assertEqual(traced[0], source[0].replace("PermutationUnrank1", "QAS01PermutationUnrank1Main", 1))
+        self.assertEqual(tokens, list(PERMUTATION_TRACE_TOKENS))
+        self.assertEqual(len(tokens), 98)
+        restored = [traced[0].replace("QAS01PermutationUnrank1Main", "PermutationUnrank1", 1)]
+        restored += [line for line in traced[1:] if not line.strip().startswith("QAS01UT '") and not line.strip().startswith("QAS01PV '")]
+        self.assertEqual(restored, source)
+        self.assertIn("  QAS01UT 'U001S'", traced)
+        self.assertIn("  QAS01UT 'U005S'", traced)
+        self.assertIn("  QAS01UT 'U005E'", traced)
+        self.assertIn("  QAS01PV 'RANK1=' , ⍕rank1", traced)
+        candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
+        self.assertEqual(receipt["permutation_trace_header"], PERMUTATION_TRACE_HEADER)
+        self.assertEqual(receipt["permutation_trace_tokens"], list(PERMUTATION_TRACE_TOKENS))
+        self.assertEqual(receipt["permutation_trace_definition_lines"], len(traced))
+        self.assertTrue(receipt["permutation_trace_diagnostic_only"])
+        self.assertTrue(receipt["permutation_value_diagnostic_only"])
+        _, _, programs = self.decode(candidate)
+        run = programs.index("QAS01TraceRun")
+        embedded = [
+            "          QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
+            "          QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
+            "          QAS01PermutationDef←" + nested_fx_expression(traced),
         ]
         for line in embedded:
             needle = " ".join(str(ord(char)) for char in line)
@@ -294,7 +343,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 57 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 70 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))

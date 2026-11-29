@@ -71,7 +71,7 @@ try {
  $r['candidate_sha256']=$csha
  $r['checkpoint_manifest_sha256']=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
  $r['outer_lx_chars']=[int]$meta.outer_lx_chars
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload')) {
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload')) {
    $expectedPath=Join-Path $env:RUNNER_TEMP ('apl_german_stage01_chunked_suite_'+$key+'.txt')
    if($meta.suite_paths.$key -cne $expectedPath -or (Test-Path -LiteralPath $expectedPath)){throw 'SUITE_RECEIPT_PATH_INVALID_OR_PREEXISTS'}
  }
@@ -138,7 +138,7 @@ try {
  $finalSha=if($existsFinal){(Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
  $r['final_marker']=@{exists=[bool]$existsFinal;exact=[bool]$matchFinal;bytes=$actualFinal.Length;expected_bytes=$want.Length;sha256=$finalSha}
  $suite=@{}
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload')){
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload')){
    $path=[string]$meta.suite_paths.$key
    if(Test-Path -LiteralPath $path -PathType Leaf){
      Copy-Item -LiteralPath $path -Destination (Join-Path $Evidence ('suite_'+$key+'.txt')) -Force
@@ -227,8 +227,9 @@ try {
  }
  $sauceEcValue=([string]$suite.sauce_trace_ec).Trim()
  $r['sauce_trace_status']=if($sauceEcValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($sauceEcValue -ceq '0'){'RETURNED_ERROR'}else{'NOT_RUN_OR_NO_EC'}
- $poststirTraceHeader=('APL_GERMAN_POSTSTIR_TRACE_V1|SOURCE='+$source+'|PATCH=TRACE_ONLY|FUNCTION=PostStir12|')
- if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
+ $poststirTraceHeader=('APL_GERMAN_POSTSTIR_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY+PERMUTATION_ALIAS|FUNCTION=PostStir12|')
+ $poststirSub=$meta.poststir_trace_substitution
+ if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true -or $poststirSub.before -cne '      order←PermutationUnrank1 rank' -or $poststirSub.after -cne '      order←QAS01PermutationUnrank1Main rank' -or $poststirSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
  $r['poststir_trace_helper_compile_ec']=$suite.poststir_trace_helper_compile_ec
  $r['poststir_trace_helper_compile_et']=$suite.poststir_trace_helper_compile_et
  $r['poststir_trace_helper_compile_payload']=$suite.poststir_trace_helper_compile_payload
@@ -258,6 +259,43 @@ try {
    }
  }
  $r['poststir_trace_status']=if(-not $r['poststir_trace_prefix_exact']){'UNVERIFIED'}elseif($r['poststir_trace_events'].Count -eq $meta.poststir_trace_tokens.Count){'COMPLETED'}elseif($r['poststir_trace_events'].Count -gt 0){'INCOMPLETE'}else{'NOT_STARTED'}
+ $permutationTraceHeader=('APL_GERMAN_PERMUTATION_TRACE_V1|SOURCE='+$source+'|PATCH=TRACE_ONLY|FUNCTION=PermutationUnrank1|')
+ $permutationValueHeader=('APL_GERMAN_PERMUTATION_VALUES_V1|SOURCE='+$source+'|FUNCTION=PermutationUnrank1|')
+ if($meta.permutation_trace_header -cne $permutationTraceHeader -or $meta.permutation_trace_tokens.Count -ne 98 -or $meta.permutation_trace_diagnostic_only -ne $true -or $meta.permutation_value_header -cne $permutationValueHeader -or $meta.permutation_value_diagnostic_only -ne $true){throw 'PERMUTATION_TRACE_METADATA_CONTRACT_FAILED'}
+ $r['permutation_trace_helper_compile_ec']=$suite.permutation_trace_helper_compile_ec
+ $r['permutation_trace_helper_compile_et']=$suite.permutation_trace_helper_compile_et
+ $r['permutation_trace_helper_compile_payload']=$suite.permutation_trace_helper_compile_payload
+ $r['permutation_trace_helper_compile_exact']=($suite.permutation_trace_helper_fx -ceq 'QAS01UT' -and $suite.permutation_trace_helper_compile_ec -cin @('1','2'))
+ $r['permutation_value_helper_compile_ec']=$suite.permutation_value_helper_compile_ec
+ $r['permutation_value_helper_compile_et']=$suite.permutation_value_helper_compile_et
+ $r['permutation_value_helper_compile_payload']=$suite.permutation_value_helper_compile_payload
+ $r['permutation_value_helper_compile_exact']=($suite.permutation_value_helper_fx -ceq 'QAS01PV' -and $suite.permutation_value_helper_compile_ec -cin @('1','2'))
+ $r['permutation_trace_definition_count']=$suite.permutation_trace_def_count
+ $r['permutation_trace_compile_ec']=$suite.permutation_trace_compile_ec
+ $r['permutation_trace_compile_et']=$suite.permutation_trace_compile_et
+ $r['permutation_trace_compile_payload']=$suite.permutation_trace_compile_payload
+ $r['permutation_trace_compile_exact']=($suite.permutation_trace_main_fx -ceq 'QAS01PermutationUnrank1Main' -and $suite.permutation_trace_def_count -ceq [string]$meta.permutation_trace_definition_lines -and $suite.permutation_trace_compile_ec -cin @('1','2'))
+ $r['permutation_trace_prefix_exact']=$false
+ $r['permutation_trace_events']=@()
+ $r['permutation_trace_next_expected']=$null
+ if($null -ne $suite.permutation_trace -and $suite.permutation_trace.StartsWith($permutationTraceHeader,[StringComparison]::Ordinal)){
+   $body=$suite.permutation_trace.Substring($permutationTraceHeader.Length)
+   if($body.Length % 5 -eq 0 -and $body.Length -le 5*$meta.permutation_trace_tokens.Count){
+     $n=[int]($body.Length/5)
+     $valid=$true
+     $events=@()
+     for($i=0;$i -lt $n;$i++){
+       $event=$body.Substring(5*$i,5)
+       $events+= $event
+       if($event -cne $meta.permutation_trace_tokens[$i]){$valid=$false}
+     }
+     $r['permutation_trace_prefix_exact']=$valid
+     $r['permutation_trace_events']=$events
+     if($valid -and $n -lt $meta.permutation_trace_tokens.Count){$r['permutation_trace_next_expected']=$meta.permutation_trace_tokens[$n]}
+   }
+ }
+ $r['permutation_trace_status']=if(-not $r['permutation_trace_prefix_exact']){'UNVERIFIED'}elseif($r['permutation_trace_events'].Count -eq $meta.permutation_trace_tokens.Count){'COMPLETED'}elseif($r['permutation_trace_events'].Count -gt 0){'INCOMPLETE'}else{'NOT_STARTED'}
+ $r['permutation_value_receipt']=$suite.permutation_values
  $ecValue=([string]$suite.ec).Trim()
  $r['suite_status']=if($ecValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($ecValue -ceq '0'){'RETURNED_ERROR'}elseif($r['suite_receipts_attempted_exact'] -or $null -ne $suite.payload -or $null -ne $suite.et){'RECEIPT_CAPTURE_FAILURE'}elseif($r['deadline_elapsed']){'TIMEOUT_NO_EC'}else{'NO_EC_RECEIPT'}
  $fxOK=(($last -eq 95) -and (-not $inconsistent) -and (@($rows | Where-Object { $_.exact -ne $true }).Count -eq 0))
@@ -279,5 +317,7 @@ try {
  Write-Output ('STAGE01_SAUCE_TRACE_NEXT='+$r['sauce_trace_next_expected'])
  Write-Output ('STAGE01_POSTSTIR_TRACE_PREFIX_EXACT='+$r['poststir_trace_prefix_exact'])
  Write-Output ('STAGE01_POSTSTIR_TRACE_NEXT='+$r['poststir_trace_next_expected'])
+ Write-Output ('STAGE01_PERMUTATION_TRACE_PREFIX_EXACT='+$r['permutation_trace_prefix_exact'])
+ Write-Output ('STAGE01_PERMUTATION_TRACE_NEXT='+$r['permutation_trace_next_expected'])
  Write-Output ('STAGE01='+$r['stage01'])
 }

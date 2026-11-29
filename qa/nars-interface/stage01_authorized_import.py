@@ -83,7 +83,12 @@ SAUCE_TRACE_TOKENS = tuple(
     token for _, start, end in SAUCE_TRACE_STEPS for token in (start, end)
 )
 
-POSTSTIR_TRACE_HEADER = f"APL_GERMAN_POSTSTIR_TRACE_V1|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY|FUNCTION=PostStir12|"
+POSTSTIR_TRACE_HEADER = f"APL_GERMAN_POSTSTIR_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY+PERMUTATION_ALIAS|FUNCTION=PostStir12|"
+POSTSTIR_TRACE_SUBSTITUTION = (
+    "      order←PermutationUnrank1 rank",
+    "      order←QAS01PermutationUnrank1Main rank",
+    "TRANSIENT_QA_ALIAS_ONLY",
+)
 POSTSTIR_TRACE_HELPER = [
     "QAS01PT token;unused",
     "  unused←token ⎕NAPPEND QAS01PostStirTie",
@@ -123,6 +128,46 @@ def _poststir_trace_tokens() -> tuple[str, ...]:
 
 
 POSTSTIR_TRACE_TOKENS = _poststir_trace_tokens()
+
+PERMUTATION_TRACE_HEADER = f"APL_GERMAN_PERMUTATION_TRACE_V1|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY|FUNCTION=PermutationUnrank1|"
+PERMUTATION_VALUE_HEADER = f"APL_GERMAN_PERMUTATION_VALUES_V1|SOURCE={SOURCE_COMMIT}|FUNCTION=PermutationUnrank1|"
+PERMUTATION_TRACE_HELPER = [
+    "QAS01UT token;unused",
+    "  unused←token ⎕NAPPEND QAS01PermutationTie",
+]
+PERMUTATION_VALUE_HELPER = [
+    "QAS01PV value;unused",
+    "  unused←(value,⎕UCS 10) ⎕NAPPEND QAS01PermutationValueTie",
+]
+PERMUTATION_LOOP_STEPS = (
+    ("      slots←⍴remaining", "U006S", "U006E"),
+    ("      block←Factorial (slots-1)", "U007S", "U007E"),
+    ("      q←⌊rank0÷block", "U008S", "U008E"),
+    ("      rank0←block RegularMod rank0", "U009S", "U009E"),
+    ("      chosen←remaining[q+1]", "U010S", "U010E"),
+    ("      result←result,chosen", "U011S", "U011E"),
+    ("      remaining←((q+1)≠⍳⍴remaining)/remaining", "U012S", "U012E"),
+)
+PERMUTATION_TRACE_STEPS = (
+    ("  rank0←rank1-1", "U002S", "U002E"),
+    ("  remaining←⍳6", "U003S", "U003E"),
+    ("  result←⍬", "U004S", "U004E"),
+) + PERMUTATION_LOOP_STEPS + (
+    ("  z←result", "U013S", "U013E"),
+)
+
+
+def _permutation_trace_tokens() -> tuple[str, ...]:
+    tokens = ["U000S", "U001S", "U001E", "U002S", "U002E", "U003S", "U003E",
+              "U004S", "U004E", "U005S"]
+    for _ in range(6):
+        for _, start, end in PERMUTATION_LOOP_STEPS:
+            tokens.extend((start, end))
+    tokens.extend(("U005E", "U013S", "U013E", "U000E"))
+    return tuple(tokens)
+
+
+PERMUTATION_TRACE_TOKENS = _permutation_trace_tokens()
 
 
 def build_sauce_trace_definition(block: dict) -> tuple[list[str], list[str]]:
@@ -200,12 +245,92 @@ def build_poststir_trace_definition(block: dict) -> tuple[list[str], list[str]]:
                 traced.append(line)
             else:
                 indent = line[:len(line) - len(line.lstrip())]
-                traced.extend((f"{indent}QAS01PT '{step[1]}'", line, f"{indent}QAS01PT '{step[2]}'"))
+                rendered = POSTSTIR_TRACE_SUBSTITUTION[1] if line == POSTSTIR_TRACE_SUBSTITUTION[0] else line
+                traced.extend((f"{indent}QAS01PT '{step[1]}'", rendered, f"{indent}QAS01PT '{step[2]}'"))
     restored = [traced[0].replace("QAS01PostStir12Main", "PostStir12", 1)]
     restored += [line for line in traced[1:] if not line.strip().startswith("QAS01PT '")]
+    restored = [POSTSTIR_TRACE_SUBSTITUTION[0] if line == POSTSTIR_TRACE_SUBSTITUTION[1] else line for line in restored]
     if restored != original or not inner_end_seen or not outer_end_seen:
         raise ValueError("POSTSTIR_TRACE_REVERSE_DIFF_FAILED")
     return traced, list(POSTSTIR_TRACE_TOKENS)
+
+
+def build_permutation_trace_definition(block: dict) -> tuple[list[str], list[str]]:
+    if (block["name"], block["path"]) != ("PermutationUnrank1", "src/normative_oracle.apl"):
+        raise ValueError("PERMUTATION_TRACE_SOURCE_ANCHOR_MISMATCH")
+    original = fx_definition_lines(block)
+    expected_header = "z←PermutationUnrank1 rank1;rank0;remaining;result;slots;block;q;chosen"
+    expected_body = [
+        "  :If (rank1<1)∨rank1>720",
+        "      ⎕ERROR 'Ein Permutationsrang muss zwischen eins und 720 liegen.'",
+        "  :EndIf",
+        "  rank0←rank1-1",
+        "  remaining←⍳6",
+        "  result←⍬",
+        "  :While 0<⍴remaining",
+        "      slots←⍴remaining",
+        "      block←Factorial (slots-1)",
+        "      q←⌊rank0÷block",
+        "      rank0←block RegularMod rank0",
+        "      chosen←remaining[q+1]",
+        "      result←result,chosen",
+        "      remaining←((q+1)≠⍳⍴remaining)/remaining",
+        "  :EndWhile",
+        "  z←result",
+    ]
+    if original != [expected_header] + expected_body:
+        raise ValueError("PERMUTATION_TRACE_SOURCE_ANCHOR_MISMATCH")
+    traced = [original[0].replace("PermutationUnrank1", "QAS01PermutationUnrank1Main", 1),
+              "  QAS01UT 'U000S'",
+              "  QAS01PV 'RANK1=' , ⍕rank1",
+              "  QAS01PV 'RANK1_SHAPE=' , ⍕⍴rank1",
+              "  QAS01PV 'RANK1_DR=' , ⍕⎕DR rank1",
+              "  QAS01PV 'RANGE_OK=' , ⍕(rank1≥1)∧rank1≤720"]
+    capture = {
+        "  rank0←rank1-1": ("RANK0", "rank0"),
+        "  remaining←⍳6": ("REMAINING", "remaining"),
+        "  result←⍬": ("RESULT", "result"),
+        "      slots←⍴remaining": ("SLOTS", "slots"),
+        "      block←Factorial (slots-1)": ("BLOCK", "block"),
+        "      q←⌊rank0÷block": ("Q", "q"),
+        "      rank0←block RegularMod rank0": ("RANK0", "rank0"),
+        "      chosen←remaining[q+1]": ("CHOSEN", "chosen"),
+        "      result←result,chosen": ("RESULT", "result"),
+        "      remaining←((q+1)≠⍳⍴remaining)/remaining": ("REMAINING", "remaining"),
+        "  z←result": ("FINAL_RESULT", "z"),
+    }
+    while_start_seen = False
+    while_end_seen = False
+    for line in original[1:]:
+        if line == "  :If (rank1<1)∨rank1>720":
+            traced.extend(("  QAS01UT 'U001S'", line))
+        elif line == "  :EndIf":
+            traced.extend((line, "  QAS01UT 'U001E'"))
+        elif line == "  :While 0<⍴remaining":
+            traced.extend(("  QAS01UT 'U005S'", line))
+            while_start_seen = True
+        elif line == "  :EndWhile":
+            traced.extend((line, "  QAS01UT 'U005E'"))
+            while_end_seen = True
+        else:
+            step = next((item for item in PERMUTATION_TRACE_STEPS if item[0] == line), None)
+            if step is None:
+                traced.append(line)
+            else:
+                indent = line[:len(line) - len(line.lstrip())]
+                traced.append(f"{indent}QAS01UT '{step[1]}'")
+                traced.append(line)
+                if line in capture:
+                    label, variable = capture[line]
+                    traced.append(f"{indent}QAS01PV '{label}=' , ⍕{variable}")
+                traced.append(f"{indent}QAS01UT '{step[2]}'")
+    traced.append("  QAS01UT 'U000E'")
+    restored = [traced[0].replace("QAS01PermutationUnrank1Main", "PermutationUnrank1", 1)]
+    restored += [line for line in traced[1:]
+                 if not line.strip().startswith("QAS01UT '") and not line.strip().startswith("QAS01PV '")]
+    if restored != original or not while_start_seen or not while_end_seen:
+        raise ValueError("PERMUTATION_TRACE_REVERSE_DIFF_FAILED")
+    return traced, list(PERMUTATION_TRACE_TOKENS)
 
 
 def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
@@ -330,7 +455,15 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                                 "poststir_trace", "poststir_trace_helper_fx", "poststir_trace_helper_compile_ec",
                                 "poststir_trace_helper_compile_et", "poststir_trace_helper_compile_payload",
                                 "poststir_trace_main_fx", "poststir_trace_def_count", "poststir_trace_compile_ec",
-                                "poststir_trace_compile_et", "poststir_trace_compile_payload") }
+                                "poststir_trace_compile_et", "poststir_trace_compile_payload",
+                                "permutation_trace", "permutation_values",
+                                "permutation_trace_helper_fx", "permutation_trace_helper_compile_ec",
+                                "permutation_trace_helper_compile_et", "permutation_trace_helper_compile_payload",
+                                "permutation_value_helper_fx", "permutation_value_helper_compile_ec",
+                                "permutation_value_helper_compile_et", "permutation_value_helper_compile_payload",
+                                "permutation_trace_main_fx", "permutation_trace_def_count",
+                                "permutation_trace_compile_ec", "permutation_trace_compile_et",
+                                "permutation_trace_compile_payload") }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -354,6 +487,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     traced, trace_tokens = build_trace_definition(next(b for b in blocks if b["name"] == "RunStage01Tests"))
     sauce_traced, sauce_tokens = build_sauce_trace_definition(next(b for b in blocks if b["name"] == "Sauce"))
     poststir_traced, poststir_tokens = build_poststir_trace_definition(next(b for b in blocks if b["name"] == "PostStir12"))
+    permutation_traced, permutation_tokens = build_permutation_trace_definition(next(b for b in blocks if b["name"] == "PermutationUnrank1"))
     # Assemble the exact nested vector in bounded fragments. Compile with a
     # short expression and capture compiler EC separately from invocation EC.
     trace_parts = []
@@ -377,6 +511,15 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "  QAS01PostStirName←''",
         "  QAS01PostStirDef←⍬",
         "  QAS01PostStirCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
+        "  QAS01PermutationTraceHelperName←''",
+        "  QAS01PermutationTraceHelperDef←⍬",
+        "  QAS01PermutationTraceHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
+        "  QAS01PermutationValueHelperName←''",
+        "  QAS01PermutationValueHelperDef←⍬",
+        "  QAS01PermutationValueHelperCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
+        "  QAS01PermutationName←''",
+        "  QAS01PermutationDef←⍬",
+        "  QAS01PermutationCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
@@ -387,17 +530,33 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         f"          QAS01TraceTie←(⎕UCS {_codes(suite_paths['sauce_trace'])}) ⎕NCREATE 0",
         f"          QAS01T ⎕UCS {_codes(SAUCE_TRACE_HEADER)}",
         f"          QAS01PostStirTie←(⎕UCS {_codes(suite_paths['poststir_trace'])}) ⎕NCREATE 0",
+        f"          QAS01PermutationTie←(⎕UCS {_codes(suite_paths['permutation_trace'])}) ⎕NCREATE 0",
+        f"          QAS01PermutationValueTie←(⎕UCS {_codes(suite_paths['permutation_values'])}) ⎕NCREATE 0",
         "          QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
         "          QAS01PostStirHelperCompileEC←⎕EC 'QAS01PostStirHelperName←⎕FX QAS01PostStirHelperDef'",
         "          :If 'QAS01PT'≡QAS01PostStirHelperName",
         f"              QAS01PT ⎕UCS {_codes(POSTSTIR_TRACE_HEADER)}",
-        "              QAS01PostStirDef←" + nested_fx_expression(poststir_traced),
-        "              QAS01PostStirCompileEC←⎕EC 'QAS01PostStirName←⎕FX QAS01PostStirDef'",
-        "              :If 'QAS01PostStir12Main'≡QAS01PostStirName",
-        "                  QAS01SauceDef←" + nested_fx_expression(sauce_traced),
-        "                  QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
-        "                  :If 'QAS01SauceMain'≡QAS01SauceName",
-        "                      QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        "              QAS01PermutationTraceHelperDef←" + nested_fx_expression(PERMUTATION_TRACE_HELPER),
+        "              QAS01PermutationTraceHelperCompileEC←⎕EC 'QAS01PermutationTraceHelperName←⎕FX QAS01PermutationTraceHelperDef'",
+        "              :If 'QAS01UT'≡QAS01PermutationTraceHelperName",
+        "                  QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER),
+        "                  QAS01PermutationValueHelperCompileEC←⎕EC 'QAS01PermutationValueHelperName←⎕FX QAS01PermutationValueHelperDef'",
+        "                  :If 'QAS01PV'≡QAS01PermutationValueHelperName",
+        f"                      QAS01UT ⎕UCS {_codes(PERMUTATION_TRACE_HEADER)}",
+        f"                      QAS01PV ⎕UCS {_codes(PERMUTATION_VALUE_HEADER)}",
+        "                      QAS01PermutationDef←" + nested_fx_expression(permutation_traced),
+        "                      QAS01PermutationCompileEC←⎕EC 'QAS01PermutationName←⎕FX QAS01PermutationDef'",
+        "                      :If 'QAS01PermutationUnrank1Main'≡QAS01PermutationName",
+        "                          QAS01PostStirDef←" + nested_fx_expression(poststir_traced),
+        "                          QAS01PostStirCompileEC←⎕EC 'QAS01PostStirName←⎕FX QAS01PostStirDef'",
+        "                          :If 'QAS01PostStir12Main'≡QAS01PostStirName",
+        "                              QAS01SauceDef←" + nested_fx_expression(sauce_traced),
+        "                              QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
+        "                              :If 'QAS01SauceMain'≡QAS01SauceName",
+        "                                  QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        "                              :EndIf",
+        "                          :EndIf",
+        "                      :EndIf",
         "                  :EndIf",
         "              :EndIf",
         "          :EndIf",
@@ -436,6 +595,19 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01PostStirCompileEC[1]", suite_paths["poststir_trace_compile_ec"]),
         write_expr("⊃QAS01PostStirCompileEC[2]", suite_paths["poststir_trace_compile_et"]),
         write_expr("⊃QAS01PostStirCompileEC[3]", suite_paths["poststir_trace_compile_payload"]),
+        write_expr("QAS01PermutationTraceHelperName", suite_paths["permutation_trace_helper_fx"]),
+        write_expr("⊃QAS01PermutationTraceHelperCompileEC[1]", suite_paths["permutation_trace_helper_compile_ec"]),
+        write_expr("⊃QAS01PermutationTraceHelperCompileEC[2]", suite_paths["permutation_trace_helper_compile_et"]),
+        write_expr("⊃QAS01PermutationTraceHelperCompileEC[3]", suite_paths["permutation_trace_helper_compile_payload"]),
+        write_expr("QAS01PermutationValueHelperName", suite_paths["permutation_value_helper_fx"]),
+        write_expr("⊃QAS01PermutationValueHelperCompileEC[1]", suite_paths["permutation_value_helper_compile_ec"]),
+        write_expr("⊃QAS01PermutationValueHelperCompileEC[2]", suite_paths["permutation_value_helper_compile_et"]),
+        write_expr("⊃QAS01PermutationValueHelperCompileEC[3]", suite_paths["permutation_value_helper_compile_payload"]),
+        write_expr("QAS01PermutationName", suite_paths["permutation_trace_main_fx"]),
+        write_expr("⍴QAS01PermutationDef", suite_paths["permutation_trace_def_count"]),
+        write_expr("⊃QAS01PermutationCompileEC[1]", suite_paths["permutation_trace_compile_ec"]),
+        write_expr("⊃QAS01PermutationCompileEC[2]", suite_paths["permutation_trace_compile_et"]),
+        write_expr("⊃QAS01PermutationCompileEC[3]", suite_paths["permutation_trace_compile_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
     receipt_programs += diagnostic_programs + [
@@ -512,6 +684,16 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "poststir_trace_definition_lines": len(poststir_traced),
         "poststir_trace_definition_sha256": hashlib.sha256("\n".join(poststir_traced).encode("utf-8")).hexdigest(),
         "poststir_trace_diagnostic_only": True,
+        "poststir_trace_substitution": {"before": POSTSTIR_TRACE_SUBSTITUTION[0],
+                                        "after": POSTSTIR_TRACE_SUBSTITUTION[1],
+                                        "scope": POSTSTIR_TRACE_SUBSTITUTION[2]},
+        "permutation_trace_header": PERMUTATION_TRACE_HEADER,
+        "permutation_trace_tokens": permutation_tokens,
+        "permutation_trace_definition_lines": len(permutation_traced),
+        "permutation_trace_definition_sha256": hashlib.sha256("\n".join(permutation_traced).encode("utf-8")).hexdigest(),
+        "permutation_trace_diagnostic_only": True,
+        "permutation_value_header": PERMUTATION_VALUE_HEADER,
+        "permutation_value_diagnostic_only": True,
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
                                "scope": "TRANSIENT_QA_ALIAS_ONLY",
