@@ -197,7 +197,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["sauce_trace_diagnostic_only"])
         _, _, programs = self.decode(candidate)
         run = programs.index("QAS01TraceRun")
-        self.assertIn(nested_fx_expression(traced), programs[run - 1])
+        encoded_runner_line = "          QAS01SauceDef←" + nested_fx_expression(traced)
+        encoded_runner_line = " ".join(str(ord(char)) for char in encoded_runner_line)
+        self.assertIn(encoded_runner_line, programs[run - 1])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_three_line_reverse_diff_and_no_repeated_witnesses(self):
