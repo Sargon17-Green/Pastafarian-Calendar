@@ -167,7 +167,10 @@ function Assert-Stage44ArtifactBinding {
     if ([long]$Artifact.workflow_run.id -ne $RunId) { throw 'STAGE44_EVIDENCE_ARTIFACT_RUN_MISMATCH' }
     Assert-Stage44EvidenceEqual $Artifact.workflow_run.head_sha $ExpectedSha 'ARTIFACT_SHA'
     Assert-Stage44EvidenceEqual $Artifact.workflow_run.head_branch $ExpectedBranch 'ARTIFACT_BRANCH'
-    if ([string]$Artifact.digest -cnotmatch '^sha256:[0-9a-f]{64}
+    if (-not [regex]::IsMatch([string]$Artifact.digest, '\Asha256:[0-9a-f]{64}\z')) {
+        throw 'STAGE44_EVIDENCE_ARTIFACT_DIGEST_FORMAT'
+    }
+}
 
 function Assert-Stage44EvidenceArtifactInventory {
     param(
