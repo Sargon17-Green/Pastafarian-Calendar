@@ -87,7 +87,7 @@ def main():
             must_reject(rows, "owner", opposite, bad_summary); hostile += 1
 
     rows, _ = owner_case(False, False)
-    rows[0][3][0][4] = [5, 0]; rows[0][3][0][5] = [5, 0]; rows[0][3][1][3] = [5, 0]
+    rows[0][3][0][4] = [5, 0]; rows[0][3][0][5] = [5, 0]; rows[0][3][1][3] = [5, 0]; rows[0][3][2][3] = [5]
     assert run_audit(rows, "geometry", False, [[1, 0, 0]])["conditional_frames"] == 1
     positive += 1
     no_gate = copy.deepcopy(rows); no_gate[0][3].pop(0)
