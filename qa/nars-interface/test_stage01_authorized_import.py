@@ -81,7 +81,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 83 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 84 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -121,7 +121,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             "permutation_trace_compile_payload",
             "diagnostic_setup_helpers", "diagnostic_setup_permutation",
             "diagnostic_setup_poststir", "diagnostic_setup_sauce",
-            "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
+            "saved_sum_ab_helper_fx", "saved_sum_ab_values", "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
             "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec", "saved_sum_ab_ec",
             "saved_sum_ab_et", "saved_sum_ab_payload"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
@@ -232,7 +232,7 @@ class Stage01ChunkedTests(unittest.TestCase):
 
     def test_poststir_trace_alias_preserves_locked_loop_and_statement_order(self):
         from stage01_fx_prefix_probe import nested_fx_expression
-        from stage01_authorized_import import build_saved_sum_ab_definition, SAVED_SUM_AB_HEADER, SAVED_SUM_AB_INPUT
+        from stage01_authorized_import import build_saved_sum_ab_definition, SAVED_SUM_AB_HEADER, SAVED_SUM_AB_INPUT, SAVED_SUM_AB_HELPER
         block = next(b for b in self.locked["blocks"] if b["name"] == "PostStir12")
         source = fx_definition_lines(block)
         traced, tokens = build_poststir_trace_definition(block)
@@ -266,16 +266,25 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["poststir_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
-        saved_sum_ab = build_saved_sum_ab_definition()
+        saved_sum_ab_values_path = r"D:\a\_temp\apl_german_stage01_chunked_suite_saved_sum_ab_values.txt"
+        saved_sum_ab = build_saved_sum_ab_definition(saved_sum_ab_values_path)
         self.assertIn("∇ z←QAS01SavedSumABMain token;", saved_sum_ab[0])
         self.assertIn("  bowlsA←⊃args[1]", saved_sum_ab)
         self.assertIn("  bowlsB←⊃⊃args[1]", saved_sum_ab)
+        self.assertTrue(any("QAS01SavedSumABTie←(⎕UCS " in line for line in saved_sum_ab))
+        self.assertTrue(all("QAS01PV" not in line for line in saved_sum_ab))
+        self.assertEqual(SAVED_SUM_AB_HELPER, [
+            "QAS01SavedSumABPV value;unused",
+            "  unused←(value,⎕UCS 10) ⎕NAPPEND QAS01SavedSumABTie",
+        ])
         self.assertEqual(receipt["saved_sum_ab_header"], SAVED_SUM_AB_HEADER)
+        self.assertEqual(receipt["saved_sum_ab_values_header"], SAVED_SUM_AB_HEADER)
         self.assertEqual(receipt["saved_sum_ab_input_values"], [str(value) for value in SAVED_SUM_AB_INPUT])
         self.assertTrue(receipt["saved_sum_ab_diagnostic_only"])
-        self.assertEqual(receipt["saved_sum_ab_execution_scope"], "QAS01TraceRun_ACTIVE_VALUE_TIE")
+        self.assertEqual(receipt["saved_sum_ab_execution_scope"], "QAS01SavedSumABMain_OWN_VALUE_TIE")
         embedded = [
             "QAS01SavedSumABDef←" + nested_fx_expression(saved_sum_ab),
+            "QAS01SavedSumABHelperDef←" + nested_fx_expression(SAVED_SUM_AB_HELPER),
             "QAS01PostStirHelperDef←" + nested_fx_expression(POSTSTIR_TRACE_HELPER),
             "QAS01PostStirDef←" + nested_fx_expression(traced),
             "QAS01SauceDef←" + nested_fx_expression(sauce_traced),
@@ -287,6 +296,8 @@ class Stage01ChunkedTests(unittest.TestCase):
             needle = " ".join(str(ord(char)) for char in line)
             self.assertTrue(any(needle in program for program in programs))
         self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
+        helper_needle = " ".join(str(ord(char)) for char in nested_fx_expression(SAVED_SUM_AB_HELPER))
+        self.assertTrue(any(helper_needle in program for program in programs))
         self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
         embedded_ab_call = " ".join(str(ord(char)) for char in "QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'")
