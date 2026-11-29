@@ -164,7 +164,7 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=LINE234+237+280|SPAN=278-288|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=LINE234+237+280|SPAN=278-288+312-316|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'TRANSIENT_QA_ALIAS_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
  $anchors=@(
@@ -178,7 +178,7 @@ try {
    if($v.line -ne $a.line -or $v.before -cne $a.before -or $v.after -cne $a.before.Replace($a.old,$a.new)){throw 'TRACE_MONKEY_PATCH_ANCHOR_FAILED'}
  }
  $r['trace_monkey_patch']=$patch
- if($meta.trace_header -cne $traceHeader -or $meta.trace_diagnostic_only -ne $true -or $meta.trace_tokens.Count -ne 142){throw 'TRACE_METADATA_CONTRACT_FAILED'}
+ if($meta.trace_header -cne $traceHeader -or $meta.trace_diagnostic_only -ne $true -or $meta.trace_tokens.Count -ne 150){throw 'TRACE_METADATA_CONTRACT_FAILED'}
  if($null -ne $suite.trace -and $suite.trace.StartsWith($traceHeader,[StringComparison]::Ordinal)){
    $body=$suite.trace.Substring($traceHeader.Length)
    if($body.Length % 5 -eq 0 -and $body.Length -le 5*$meta.trace_tokens.Count){

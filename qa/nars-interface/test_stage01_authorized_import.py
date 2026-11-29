@@ -121,8 +121,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual([i + 171 for i, (a,b) in enumerate(zip(source, patched)) if a != b], [234,237,280])
         self.assertEqual([line for line in traced[1:] if not line.startswith("  QAS01T '")], patched[1:])
         self.assertEqual(tokens, [token for a,b in TRACE_GROUPS for token in (f"{a:04d}S", f"{b:04d}E")])
-        self.assertEqual(len(tokens), 142)
-        for n in (230, 231, *range(233, 245), *range(278, 289)):
+        self.assertEqual(len(tokens), 150)
+        for n in (230, 231, *range(233, 245), *range(278, 289), *range(312, 317)):
             self.assertIn((n, n), TRACE_GROUPS)
             statement = patched[n - 171]
             idx = traced.index(statement)
@@ -187,7 +187,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=LINE234+237+280|SPAN=278-288|", receipt["trace_header"])
+        self.assertIn("PATCH=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):
