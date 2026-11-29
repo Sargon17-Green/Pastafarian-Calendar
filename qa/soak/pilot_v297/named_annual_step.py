@@ -5,7 +5,7 @@ All native entrypoints remain hard-disabled. This module never launches a proces
 import os
 import annual_step as legacy
 from annual_step import (SCHEMA,MODEL_SHA,YEAR,YEAR_FIRST,YEAR_LAST,C,CrashStore,
-    canonical,sha,require,source_lock,load_archive,process_gate_v282,freeze_invalid,
+    canonical,sha,require,strict_json,source_lock,load_archive,process_gate_v282,freeze_invalid,
     commit_checked)
 from evidence_gate import one_line
 from original_bounded_chunk_gate_v050 import kotlin_original_row,json_line
