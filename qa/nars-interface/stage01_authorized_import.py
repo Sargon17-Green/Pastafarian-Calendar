@@ -2,7 +2,7 @@
 """Fail-closed Stage 1 candidate: 95 locked APL functions in five-function ⎕EC chunks.
 
 Generation alone NEVER accepts Stage 1; only an independent native runner
-can verify the exact locked test marker after all 19 FX chunk receipts.
+can verify the exact locked test marker after all 23 FX chunk receipts.
 """
 from __future__ import annotations
 
@@ -59,6 +59,44 @@ LINE237_AFTER = LINE237_ANCHOR.replace("(⊂46)", "(⊂,46)")
 LINE280_ANCHOR = "  w1←WeavingUnrank (⊂1 1 1) 1"
 LINE280_AFTER = "  w1←WeavingUnrank ((⊂1 1 1),(⊂1))"
 TRACE_PATCHES = ((PATCH_LINE, PATCH_BEFORE, PATCH_AFTER), (237, LINE237_ANCHOR, LINE237_AFTER), (280, LINE280_ANCHOR, LINE280_AFTER))
+
+
+
+SAUCE_TRACE_HEADER = f"APL_GERMAN_SAUCE_TRACE_V1|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY|FUNCTION=Sauce|"
+SAUCE_TRACE_STEPS = (
+    ("  counts←c WorkCounts t", "S001S", "S001E"),
+    ("  hidden←BuildHidden counts", "S002S", "S002E"),
+    ("  visible←counts BuildVisible hidden", "S003S", "S003E"),
+    ("  bowls←InitialBowls counts", "S004S", "S004E"),
+    ("  pair←bowls ApplyVisible visible", "S005S", "S005E"),
+    ("  after←⊃pair[1]", "S006S", "S006E"),
+    ("  order46←⊃pair[2]", "S007S", "S007E"),
+    ("  final←PostStir12 after", "S008S", "S008E"),
+    ("  z←(⊂final),(⊂order46)", "S009S", "S009E"),
+)
+SAUCE_TRACE_TOKENS = tuple(
+    token for _, start, end in SAUCE_TRACE_STEPS for token in (start, end)
+)
+
+
+def build_sauce_trace_definition(block: dict) -> tuple[list[str], list[str]]:
+    if (block["name"], block["path"]) != ("Sauce", "src/normative_oracle.apl"):
+        raise ValueError("SAUCE_TRACE_SOURCE_ANCHOR_MISMATCH")
+    original = fx_definition_lines(block)
+    expected_header = "z←c Sauce t;counts;hidden;visible;bowls;pair;after;order46;final"
+    if original != [expected_header] + [line for line, _, _ in SAUCE_TRACE_STEPS]:
+        raise ValueError("SAUCE_TRACE_SOURCE_ANCHOR_MISMATCH")
+    traced = [original[0].replace(" Sauce ", " QAS01SauceMain ", 1)]
+    tokens = []
+    for line, start, end in SAUCE_TRACE_STEPS:
+        traced.extend((f"  QAS01T '{start}'", line, f"  QAS01T '{end}'"))
+        tokens.extend((start, end))
+    restored = [
+        traced[0].replace(" QAS01SauceMain ", " Sauce ", 1)
+    ] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+    if restored != original or tokens != list(SAUCE_TRACE_TOKENS):
+        raise ValueError("SAUCE_TRACE_REVERSE_DIFF_FAILED")
+    return traced, tokens
 
 
 def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
@@ -176,7 +214,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                    for name in ("start", "return", "ec", "et", "payload", "done",
                                 "trace_helper_fx", "trace_main_fx", "trace_run_fx",
                                 "trace", "trace_ec", "trace_et", "trace_payload",
-                                "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload") }
+                                "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload",
+                                "sauce_trace", "sauce_trace_ec", "sauce_trace_et", "sauce_trace_payload",
+                                "sauce_trace_def_count", "sauce_trace_compile_ec", "sauce_trace_compile_et",
+                                "sauce_trace_compile_payload", "sauce_trace_main_fx") }
     start_token = f"APL_GERMAN_STAGE01_START|SOURCE={SOURCE_COMMIT}"
     final_program = ("95 Stage01ChunkAssert 0 ⋄ "
                      + marker_write(start_token, suite_paths["start"])
@@ -198,6 +239,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     # named diagnostic copy with exactly the two authorized shape corrections.
     # Its initializers run again; it can never serve as acceptance evidence.
     traced, trace_tokens = build_trace_definition(next(b for b in blocks if b["name"] == "RunStage01Tests"))
+    sauce_traced, sauce_tokens = build_sauce_trace_definition(next(b for b in blocks if b["name"] == "Sauce"))
     # Assemble the exact nested vector in bounded fragments. Compile with a
     # short expression and capture compiler EC separately from invocation EC.
     trace_parts = []
@@ -210,11 +252,25 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                             "QAS01TraceDef←QAS01TraceDef,") + expr)
     trace_runner = [
         "QAS01TraceRun",
+        "  QAS01DiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
+        "  QAS01SauceName←''",
+        "  QAS01SauceDef←⍬",
+        "  QAS01SauceCompileEC←(⊂¯1),(⊂0),(⊂'NOT_COMPILED')",
+        "  QAS01SauceDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
         "      :If 'QAS01TraceMain'≡QAS01TraceName",
         "          QAS01DiagEC←⎕EC 'QAS01TraceMain'",
+        "      :EndIf",
+        "      :If 0=⊃QAS01DiagEC[1]",
+        f"          QAS01TraceTie←(⎕UCS {_codes(suite_paths['sauce_trace'])}) ⎕NCREATE 0",
+        f"          QAS01T ⎕UCS {_codes(SAUCE_TRACE_HEADER)}",
+        "          QAS01SauceDef←" + nested_fx_expression(sauce_traced),
+        "          QAS01SauceCompileEC←⎕EC 'QAS01SauceName←⎕FX QAS01SauceDef'",
+        "          :If 'QAS01SauceMain'≡QAS01SauceName",
+        "              QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
+        "          :EndIf",
         "      :EndIf",
         "  :EndIf",
     ]
@@ -233,6 +289,14 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01DiagEC[1]", suite_paths["trace_ec"]),
         write_expr("⊃QAS01DiagEC[2]", suite_paths["trace_et"]),
         write_expr("⊃QAS01DiagEC[3]", suite_paths["trace_payload"]),
+        write_expr("QAS01SauceName", suite_paths["sauce_trace_main_fx"]),
+        write_expr("⍴QAS01SauceDef", suite_paths["sauce_trace_def_count"]),
+        write_expr("⊃QAS01SauceCompileEC[1]", suite_paths["sauce_trace_compile_ec"]),
+        write_expr("⊃QAS01SauceCompileEC[2]", suite_paths["sauce_trace_compile_et"]),
+        write_expr("⊃QAS01SauceCompileEC[3]", suite_paths["sauce_trace_compile_payload"]),
+        write_expr("⊃QAS01SauceDiagEC[1]", suite_paths["sauce_trace_ec"]),
+        write_expr("⊃QAS01SauceDiagEC[2]", suite_paths["sauce_trace_et"]),
+        write_expr("⊃QAS01SauceDiagEC[3]", suite_paths["sauce_trace_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
     receipt_programs += diagnostic_programs + [
@@ -296,6 +360,11 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_assembly_chunks": len(trace_parts),
         "trace_definition_sha256": hashlib.sha256("\n".join(traced).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,
+        "sauce_trace_header": SAUCE_TRACE_HEADER,
+        "sauce_trace_tokens": sauce_tokens,
+        "sauce_trace_definition_lines": len(sauce_traced),
+        "sauce_trace_definition_sha256": hashlib.sha256("\n".join(sauce_traced).encode("utf-8")).hexdigest(),
+        "sauce_trace_diagnostic_only": True,
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
                                "scope": "TRANSIENT_QA_ALIAS_ONLY",

@@ -6,6 +6,7 @@ from stage01_authorized_import import (
     PATCH_LINE, PATCH_BEFORE, PATCH_AFTER, LINE237_ANCHOR, LINE237_AFTER, TRACE_PATCHES, LINE280_ANCHOR, LINE280_AFTER,
     CHUNK_SIZE, TAIL_START, TAIL_CHUNK_SIZE, EXPECTED_CHUNK_BOUNDARIES,
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, build_stage01_chunked, build_trace_definition,
+    SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, build_sauce_trace_definition,
 )
 from stage01_authorized_source import (
     EXPECTED_TOTAL_FUNCTIONS, SOURCE_COMMIT, load_locked_sources, fx_definition_lines,
@@ -77,7 +78,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 41 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 49 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -99,7 +100,10 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(programs[-1].count("⎕NAPPEND"), 1)
         self.assertEqual(set(receipt["suite_paths"]), {"start", "return", "ec", "et", "payload", "done",
             "trace_helper_fx", "trace_main_fx", "trace_run_fx", "trace", "trace_ec", "trace_et", "trace_payload",
-            "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload"})
+            "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload",
+            "sauce_trace", "sauce_trace_ec", "sauce_trace_et", "sauce_trace_payload",
+            "sauce_trace_def_count", "sauce_trace_compile_ec", "sauce_trace_compile_et",
+            "sauce_trace_compile_payload", "sauce_trace_main_fx"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -171,6 +175,32 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertNotIn(STAGE01_MARKER, "".join(programs[27:]))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
+    def test_sauce_trace_alias_preserves_the_locked_sauce_statements(self):
+        from stage01_fx_prefix_probe import nested_fx_expression
+        block = next(b for b in self.locked["blocks"] if b["name"] == "Sauce")
+        source = fx_definition_lines(block)
+        traced, tokens = build_sauce_trace_definition(block)
+        self.assertEqual(traced[0], source[0].replace(" Sauce ", " QAS01SauceMain ", 1))
+        self.assertEqual(tokens, list(SAUCE_TRACE_TOKENS))
+        self.assertEqual(len(tokens), 18)
+        restored = [traced[0].replace(" QAS01SauceMain ", " Sauce ", 1)]
+        restored += [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+        self.assertEqual(restored, source)
+        for line, start, end in SAUCE_TRACE_STEPS:
+            index = traced.index(line)
+            self.assertEqual(traced[index - 1], f"  QAS01T '{start}'")
+            self.assertEqual(traced[index + 1], f"  QAS01T '{end}'")
+        candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
+        self.assertEqual(receipt["sauce_trace_header"], SAUCE_TRACE_HEADER)
+        self.assertEqual(receipt["sauce_trace_tokens"], list(SAUCE_TRACE_TOKENS))
+        self.assertEqual(receipt["sauce_trace_definition_lines"], len(traced))
+        self.assertTrue(receipt["sauce_trace_diagnostic_only"])
+        _, _, programs = self.decode(candidate)
+        run = programs.index("QAS01TraceRun")
+        self.assertIn("QAS01SauceDef←", programs[run - 1])
+        self.assertIn(nested_fx_expression(traced), programs[run - 1])
+        self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
+
     def test_three_line_reverse_diff_and_no_repeated_witnesses(self):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
@@ -216,7 +246,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 40 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 48 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))

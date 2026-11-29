@@ -71,7 +71,7 @@ try {
  $r['candidate_sha256']=$csha
  $r['checkpoint_manifest_sha256']=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
  $r['outer_lx_chars']=[int]$meta.outer_lx_chars
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload')) {
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx')) {
    $expectedPath=Join-Path $env:RUNNER_TEMP ('apl_german_stage01_chunked_suite_'+$key+'.txt')
    if($meta.suite_paths.$key -cne $expectedPath -or (Test-Path -LiteralPath $expectedPath)){throw 'SUITE_RECEIPT_PATH_INVALID_OR_PREEXISTS'}
  }
@@ -138,7 +138,7 @@ try {
  $finalSha=if($existsFinal){(Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
  $r['final_marker']=@{exists=[bool]$existsFinal;exact=[bool]$matchFinal;bytes=$actualFinal.Length;expected_bytes=$want.Length;sha256=$finalSha}
  $suite=@{}
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload')){
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx')){
    $path=[string]$meta.suite_paths.$key
    if(Test-Path -LiteralPath $path -PathType Leaf){
      Copy-Item -LiteralPath $path -Destination (Join-Path $Evidence ('suite_'+$key+'.txt')) -Force
@@ -195,6 +195,37 @@ try {
      if($valid -and $n -lt $meta.trace_tokens.Count){$r['trace_next_expected']=$meta.trace_tokens[$n]}
    }
  }
+ $sauceTraceHeader=('APL_GERMAN_SAUCE_TRACE_V1|SOURCE='+$source+'|PATCH=TRACE_ONLY|FUNCTION=Sauce|')
+ if($meta.sauce_trace_header -cne $sauceTraceHeader -or $meta.sauce_trace_tokens.Count -ne 18 -or $meta.sauce_trace_diagnostic_only -ne $true){throw 'SAUCE_TRACE_METADATA_CONTRACT_FAILED'}
+ $r['sauce_trace_definition_count']=$suite.sauce_trace_def_count
+ $r['sauce_trace_compile_ec']=$suite.sauce_trace_compile_ec
+ $r['sauce_trace_compile_et']=$suite.sauce_trace_compile_et
+ $r['sauce_trace_compile_payload']=$suite.sauce_trace_compile_payload
+ $r['sauce_trace_compile_exact']=($suite.sauce_trace_main_fx -ceq 'QAS01SauceMain' -and $suite.sauce_trace_def_count -ceq [string]$meta.sauce_trace_definition_lines -and $suite.sauce_trace_compile_ec -cin @('1','2'))
+ $r['sauce_trace_ec']=$suite.sauce_trace_ec
+ $r['sauce_trace_et']=$suite.sauce_trace_et
+ $r['sauce_trace_payload']=$suite.sauce_trace_payload
+ $r['sauce_trace_prefix_exact']=$false
+ $r['sauce_trace_events']=@()
+ $r['sauce_trace_next_expected']=$null
+ if($null -ne $suite.sauce_trace -and $suite.sauce_trace.StartsWith($sauceTraceHeader,[StringComparison]::Ordinal)){
+   $body=$suite.sauce_trace.Substring($sauceTraceHeader.Length)
+   if($body.Length % 5 -eq 0 -and $body.Length -le 5*$meta.sauce_trace_tokens.Count){
+     $n=[int]($body.Length/5)
+     $valid=$true
+     $events=@()
+     for($i=0;$i -lt $n;$i++){
+       $event=$body.Substring(5*$i,5)
+       $events+= $event
+       if($event -cne $meta.sauce_trace_tokens[$i]){$valid=$false}
+     }
+     $r['sauce_trace_prefix_exact']=$valid
+     $r['sauce_trace_events']=$events
+     if($valid -and $n -lt $meta.sauce_trace_tokens.Count){$r['sauce_trace_next_expected']=$meta.sauce_trace_tokens[$n]}
+   }
+ }
+ $sauceEcValue=([string]$suite.sauce_trace_ec).Trim()
+ $r['sauce_trace_status']=if($sauceEcValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($sauceEcValue -ceq '0'){'RETURNED_ERROR'}else{'NOT_RUN_OR_NO_EC'}
  $ecValue=([string]$suite.ec).Trim()
  $r['suite_status']=if($ecValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($ecValue -ceq '0'){'RETURNED_ERROR'}elseif($r['suite_receipts_attempted_exact'] -or $null -ne $suite.payload -or $null -ne $suite.et){'RECEIPT_CAPTURE_FAILURE'}elseif($r['deadline_elapsed']){'TIMEOUT_NO_EC'}else{'NO_EC_RECEIPT'}
  $fxOK=(($last -eq 95) -and (-not $inconsistent) -and (@($rows | Where-Object { $_.exact -ne $true }).Count -eq 0))
@@ -212,5 +243,7 @@ try {
  Write-Output ('STAGE01_FX_LAST_CONTIGUOUS_AFTER='+$r['last_contiguous_after'])
  Write-Output ('STAGE01_FX_NONCONTIGUOUS_EXACT='+$r['noncontiguous_exact'])
  Write-Output ('STAGE01_FINAL_MARKER_EXACT='+$r['final_marker'].exact)
+ Write-Output ('STAGE01_SAUCE_TRACE_PREFIX_EXACT='+$r['sauce_trace_prefix_exact'])
+ Write-Output ('STAGE01_SAUCE_TRACE_NEXT='+$r['sauce_trace_next_expected'])
  Write-Output ('STAGE01='+$r['stage01'])
 }
