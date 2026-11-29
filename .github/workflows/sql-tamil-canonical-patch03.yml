@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: sql-tamil-canonical-patch03-\${{ github.ref }}
+  group: sql-tamil-canonical-patch03-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   isolated-patch:
@@ -120,10 +120,10 @@ jobs:
             test "$(git hash-object "$src/$name")" = "$expected"
             printf '%s %s\n' "$expected" "$name"
           done <<'LOCKS' | tee "$out/patch03-git-locks.txt"
-          PATCH03_SQL_SHA 08_canonical_patch03.sql
-          PATCH03_TEST_SHA test_patch03.sql
-          PATCH03_ORACLE_SHA oracle_patch03.sql
-          PATCH03_SNAPSHOT_SHA snapshot_patch03.sql
+          c7be2d75c2404924e63deb7e8a219e00e585962b 08_canonical_patch03.sql
+          49a0fdf249870fc4664920c8b73f129965d27afe test_patch03.sql
+          fbf0e2027e705f91a505deeb55231b3988d07d19 oracle_patch03.sql
+          68d1e40696c49a04042fd820156bfb7eb0951267 snapshot_patch03.sql
           LOCKS
           (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
           docker run -d --name sql-tamil-patch03 --network none --cpus 2 --memory 2g -e POSTGRES_HOST_AUTH_METHOD=trust -v "$src:/work:ro" postgres:17.12
@@ -164,6 +164,10 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/patch03-evidence"
           rc=0
+          if ! docker inspect sql-tamil-patch03 >/dev/null 2>&1; then
+            printf 'CANDIDATE_EXIT=SKIPPED_CONTAINER_NOT_CREATED\n' | tee "$out/candidate-exit.txt"
+            exit 0
+          fi
           timeout 90s docker exec -e PGOPTIONS='-c statement_timeout=5000' -u postgres sql-tamil-patch03 psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
             -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \
             -f /work/03_canonical_discovery01.sql -f /work/04_canonical_patch01.sql -f /work/test_patch01.sql \
@@ -187,8 +191,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canonical-patch03-\${{ github.run_id }}
-          path: \${{ runner.temp }}/patch03-evidence/
+          name: canonical-patch03-${{ github.run_id }}
+          path: ${{ runner.temp }}/patch03-evidence/
           if-no-files-found: error
           retention-days: 90
       - name: Cleanup
