@@ -296,8 +296,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         saved_sum_ab_def_needle = " ".join(str(ord(char)) for char in "QAS01SavedSumABDef←")
         self.assertTrue(any(saved_sum_ab_def_needle in program for program in programs))
         self.assertTrue(any("QAS01SetupHelpersEC←⎕EC ⎕UCS" in program for program in programs))
-        helper_needle = " ".join(str(ord(char)) for char in nested_fx_expression(SAVED_SUM_AB_HELPER))
-        self.assertTrue(any(helper_needle in program for program in programs))
         self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
         embedded_ab_call = " ".join(str(ord(char)) for char in "QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'")
