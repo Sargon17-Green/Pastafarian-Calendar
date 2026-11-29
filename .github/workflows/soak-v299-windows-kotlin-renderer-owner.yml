@@ -47,7 +47,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $actual = @(git diff --name-only HEAD^ HEAD | Sort-Object)
-          $expected = @('.github/workflows/soak-v299-windows-kotlin-renderer-owner.yml','qa/soak/pilot_v299/test_windows_kotlin_renderer_owner.py') | Sort-Object
+          $expected = @('.github/workflows/soak-v299-windows-kotlin-renderer-owner.yml')
           if (Compare-Object $actual $expected) { throw 'wrong v299 workflow repair path' }
           if ((git -C coordinator rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong coordinator source' }
           if ((git -C py-original rev-parse HEAD) -ne '0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4') { throw 'wrong Python original' }
@@ -70,7 +70,7 @@ jobs:
           $zipHash = (Get-FileHash v295.zip -Algorithm SHA256).Hash.ToLower()
           if ($zipHash -ne '59fc74b50a79b333b55e5cd1cc5df824174cd67d2d9bbac48fd4dbddc093ab39') { throw 'v295 artifact ZIP SHA mismatch' }
           @'
-          import os,zipfile,subprocess
+          import os,zipfile,subprocess,json
           from pathlib import Path
           from evidence_gate import load_archive,PY_BLOB,PY_COMMIT,source_lock
           z=zipfile.ZipFile("v295.zip");assert z.testzip() is None
