@@ -296,7 +296,7 @@ function New-E2EFixture {
     $artifacts += New-E2EArtifact 1004 'powershell-tagalog-stage43-metadata-state-regression' $stateZip $RunId $candidateSha
     $zipBytes[[long]1004] = $stateZip
 
-    $historicalHash = Get-E2ESha256 $development
+    $historicalHash = (Get-E2ESha256 $development).ToUpperInvariant()
     $finalizerSummary = [ordered]@{
         TEST='STAGE23_FINALIZE_IDEMPOTENCY'; PS_VERSION='5.1.26100.1'; BRANCH='PowerShell+Tagalog'; HEAD=$candidateSha
         KNOWN_PATCH11_HEAD='7e895d374962dbc57a68035eef02f76a365af440'; SHA256_BEFORE=$historicalHash
@@ -375,7 +375,150 @@ function Test-E2ECandidatePhase {
         $finalizerEntries = Read-Stage44CandidateZipEntries $originalFinalizer
         $summaryPath = 'Stage23-Finalize-Idempotency-fixture/summary.txt'
         $summaryText = Get-Stage44TextFromBytes $finalizerEntries[$summaryPath]
-        $badSummary = [regex]::Replace($summaryText,'(?m)^SHA256_BEFORE=[0-9a-f]{64}$',('SHA256_BEFORE=' + ('0'*64)))
+        $badSummary = [regex]::Replace($summaryText,'(?m)^SHA256_BEFORE=[0-9A-Fa-f]{64},('SHA256_BEFORE=' + ('0'*64)))
+        $finalizerEntries[$summaryPath] = Convert-E2ETextBytes $badSummary
+        Update-E2EArtifactZip $fixture 1005 (New-E2EZipBytes $finalizerEntries)
+        Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'CANDIDATE_FINALIZER_HISTORICAL_BYTES'
+        Update-E2EArtifactZip $fixture 1005 $originalFinalizer
+
+        $originalManifest = [byte[]]$fixture.State.ZipBytes[[long]1006]
+        $manifestEntries = Read-Stage44CandidateZipEntries $originalManifest
+        $manifestText = Get-Stage44TextFromBytes $manifestEntries['stage44-candidate-trusted-evidence.txt']
+        $badManifestText = [regex]::Replace($manifestText,'(?m)^STAGE44_RUN_ID=[0-9]+$','STAGE44_RUN_ID=999999')
+        $manifestEntries['stage44-candidate-trusted-evidence.txt'] = Convert-E2ETextBytes $badManifestText
+        Update-E2EArtifactZip $fixture 1006 (New-E2EZipBytes $manifestEntries)
+        Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'MANIFEST_STAGE44_RUN_ID'
+        Update-E2EArtifactZip $fixture 1006 $originalManifest
+
+        $fixture.State.Run.status='in_progress'; $fixture.State.Run.conclusion=$null
+        $adjudicator = @($fixture.State.Jobs | Where-Object { $_.name -ceq $fixture.Profile.Adjudicator })[0]
+        $adjudicator.status='in_progress'; $adjudicator.conclusion=$null
+        $adjudicator.steps[0].status='in_progress'; $adjudicator.steps[0].conclusion=$null
+        $adjudicator.steps[1].status='queued'; $adjudicator.steps[1].conclusion=$null
+        Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload -CurrentRun } 'STAGE44_CANDIDATE_MANIFEST_ALREADY_EXISTS'
+        Expect-E2EThrow { Invoke-Stage44CompletedCandidateManifest -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -OutputPath (Join-Path $fixture.Root 'stage44-candidate-trusted-evidence.txt') -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'STAGE44_CANDIDATE_ENTRY_OUTPUT_EXISTS'
+    } finally {
+        Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+function New-E2EJoinFixture {
+    param([ValidateSet('VALID','BAD_PRIOR','BAD_ORDER')][string]$Mode)
+    $root = Join-Path ([IO.Path]::GetTempPath()) ('stage44-join-e2e-' + [Guid]::NewGuid().ToString('N'))
+    Initialize-E2EGit $root
+    [byte[]]$frozen = Get-Stage44FrozenBytes -RepositoryRoot (Split-Path -Parent $PSScriptRoot)
+    $baseSha = Commit-E2EBytes $root $frozen 'frozen Stage43 baseline'
+    $preflightMap = New-E2EPhaseMap 'PREFLIGHT' $baseSha 5101 5102 5103 ('a'*64) 5104 (Get-E2ESha256 $frozen)
+    $historicalPreflight = $preflightMap
+    if ($Mode -ceq 'BAD_PRIOR') {
+        $historicalPreflight = Copy-E2EMap $preflightMap
+        $historicalPreflight['STAGE44_PREFLIGHT_DEDICATED_ARTIFACT_SHA256'] = 'f'*64
+    }
+    [byte[]]$pendingBytes = New-E2EMetadataStateBytes 'PENDING' $root $historicalPreflight $null $null
+    $pendingSha = Commit-E2EBytes $root $pendingBytes 'Stage44 native candidate SHA'
+    $nativeBlob = Get-E2EBlob $root $pendingSha
+    $nativeReceipt = [pscustomobject]@{
+        Status='NUMERICAL_RECEIPT_ONLY_NOT_ACCEPTED'; Phase='NATIVE'; Route='IMPLEMENTATION_CANDIDATE'
+        Attempt=1; RunId=5201; JobId=5202; ArtifactId=5203; ArtifactDigest=('b'*64)
+        Sha=$pendingSha; MetadataBlob=$nativeBlob; Runtime='5.1.26100.1'
+    }
+    $nativeMap = New-Stage44CompletedCandidateMap $nativeReceipt ([pscustomobject]@{id=5204}) (Get-E2ESha256 $pendingBytes)
+    [byte[]]$implementingBytes = New-E2EMetadataStateBytes 'IMPLEMENTING' $root $historicalPreflight $nativeMap $null
+    if ($Mode -ceq 'BAD_ORDER') { [void](Invoke-E2EGit $root @('checkout','-q','--detach',$baseSha)) }
+    $implementingSha = Commit-E2EBytes $root $implementingBytes 'Stage44 seal candidate SHA'
+    $sealBlob = Get-E2EBlob $root $implementingSha
+    $sealReceipt = [pscustomobject]@{
+        Status='NUMERICAL_RECEIPT_ONLY_NOT_ACCEPTED'; Phase='SEAL'; Route='NATIVE_EVIDENCE_CANDIDATE'
+        Attempt=1; RunId=5301; JobId=5302; ArtifactId=5303; ArtifactDigest=('c'*64)
+        Sha=$implementingSha; MetadataBlob=$sealBlob; Runtime='5.1.26100.1'
+    }
+    $sealMap = New-Stage44CompletedCandidateMap $sealReceipt ([pscustomobject]@{id=5304}) (Get-E2ESha256 $implementingBytes)
+    [byte[]]$sealedBytes = New-E2EMetadataStateBytes 'SEALED' $root $historicalPreflight $nativeMap $sealMap
+    if ($Mode -ceq 'BAD_ORDER') {
+        [IO.File]::WriteAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'),$sealedBytes)
+        [void](Invoke-E2EGit $root @('add','--','DEVELOPMENT_STAGE.md'))
+        $tree = Invoke-E2EGit $root @('write-tree')
+        $currentHead = Invoke-E2EGit $root @('commit-tree',$tree,'-p',$pendingSha,'-p',$implementingSha,'-m','Stage44 test merge with out-of-order seal')
+        [void](Invoke-E2EGit $root @('update-ref','HEAD',$currentHead))
+    } else {
+        $currentHead = Commit-E2EBytes $root $sealedBytes 'Stage44 sealed metadata'
+    }
+    $preflightRun = [pscustomobject]@{id=5101;head_sha=$baseSha;head_branch='PowerShell+Tagalog';run_attempt=1;status='completed';conclusion='success'}
+    $nativeRun = [pscustomobject]@{id=5201;head_sha=$pendingSha;head_branch='PowerShell+Tagalog';run_attempt=1;status='completed';conclusion='success'}
+    $sealRun = [pscustomobject]@{id=5301;head_sha=$implementingSha;head_branch='PowerShell+Tagalog';run_attempt=1;status='completed';conclusion='success'}
+    $preflightItem = New-Stage44PreflightPhaseEvidence -TrustedResult ([pscustomobject]@{Run=$preflightRun;Evidence=$preflightMap}) -RepositoryRoot $root
+    $nativeItem = [pscustomobject]@{Status='COMPLETED_CANDIDATE_EVIDENCE_ONLY';Phase='NATIVE';Evidence=$nativeMap;Receipt=$nativeReceipt;Run=$nativeRun;HistoricalBytes=$pendingBytes}
+    $sealItem = [pscustomobject]@{Status='COMPLETED_CANDIDATE_EVIDENCE_ONLY';Phase='SEAL';Evidence=$sealMap;Receipt=$sealReceipt;Run=$sealRun;HistoricalBytes=$implementingBytes}
+    $state = Get-Stage44MetadataState -Bytes $sealedBytes -RepositoryRoot $root
+    return [pscustomobject]@{Root=$root;PreflightItem=$preflightItem;NativeItem=$nativeItem;SealItem=$sealItem;PendingSha=$pendingSha;ImplementingSha=$implementingSha;CurrentHead=$currentHead;State=$state;PendingBytes=$pendingBytes;ImplementingBytes=$implementingBytes}
+}
+function Test-E2EJoin {
+    $fixture = New-E2EJoinFixture 'VALID'
+    try {
+        [void](Invoke-E2EGit $fixture.Root @('checkout','-q','--detach',$fixture.PendingSha))
+        $pendingState = Get-Stage44MetadataState -Bytes $fixture.PendingBytes -RepositoryRoot $fixture.Root
+        $joined20 = Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem) -State $pendingState -RepositoryRoot $fixture.Root -ExpectedHead $fixture.PendingSha
+        Assert-E2E ($joined20.Count -eq 20) 'ordinal_20_map'
+
+        $badMap = Copy-E2EMap $fixture.PreflightItem.Evidence
+        [void]$badMap.Remove('STAGE44_PREFLIGHT_RUNTIME')
+        $badMap.Add('STAGE44_PREFLIGHT_EXTRA','unexpected')
+        $badPreflight = [pscustomobject]@{Status=$fixture.PreflightItem.Status;Phase='PREFLIGHT';Evidence=$badMap;Run=$fixture.PreflightItem.Run;HistoricalBytes=$fixture.PreflightItem.HistoricalBytes}
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($badPreflight) -State $pendingState -RepositoryRoot $fixture.Root -ExpectedHead $fixture.PendingSha } 'STAGE44_CANDIDATE_JOIN_MAP_KEYSET'
+
+        [void](Invoke-E2EGit $fixture.Root @('checkout','-q','--detach',$fixture.ImplementingSha))
+        $implementingState = Get-Stage44MetadataState -Bytes $fixture.ImplementingBytes -RepositoryRoot $fixture.Root
+        $joined40 = Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem,$fixture.NativeItem) -State $implementingState -RepositoryRoot $fixture.Root -ExpectedHead $fixture.ImplementingSha
+        Assert-E2E ($joined40.Count -eq 40) 'ordinal_40_map'
+
+        [void](Invoke-E2EGit $fixture.Root @('checkout','-q','--detach',$fixture.CurrentHead))
+        $joined60 = Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem,$fixture.NativeItem,$fixture.SealItem) -State $fixture.State -RepositoryRoot $fixture.Root -ExpectedHead $fixture.CurrentHead
+        Assert-E2E ($joined60.Count -eq 60) 'ordinal_60_map'
+
+        [byte[]]$badRaw = [byte[]]::new($fixture.NativeItem.HistoricalBytes.Length + 1)
+        [Array]::Copy($fixture.NativeItem.HistoricalBytes,$badRaw,$fixture.NativeItem.HistoricalBytes.Length)
+        $badRaw[$badRaw.Length-1]=10
+        $badNative = [pscustomobject]@{Status=$fixture.NativeItem.Status;Phase='NATIVE';Evidence=$fixture.NativeItem.Evidence;Receipt=$fixture.NativeItem.Receipt;Run=$fixture.NativeItem.Run;HistoricalBytes=$badRaw}
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem,$badNative,$fixture.SealItem) -State $fixture.State -RepositoryRoot $fixture.Root -ExpectedHead $fixture.CurrentHead } 'STAGE44_CANDIDATE_JOIN_HISTORICAL_RAW_BYTES'
+
+        $badFinalizerMap = Copy-E2EMap $fixture.NativeItem.Evidence
+        $badFinalizerMap['STAGE44_NATIVE_FINALIZER_SHA256'] = '0'*64
+        $badFinalizerNative = [pscustomobject]@{Status=$fixture.NativeItem.Status;Phase='NATIVE';Evidence=$badFinalizerMap;Receipt=$fixture.NativeItem.Receipt;Run=$fixture.NativeItem.Run;HistoricalBytes=$fixture.NativeItem.HistoricalBytes}
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem,$badFinalizerNative,$fixture.SealItem) -State $fixture.State -RepositoryRoot $fixture.Root -ExpectedHead $fixture.CurrentHead } 'CANDIDATE_JOIN_FINALIZER_RAW_GIT_SHA256'
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($fixture.PreflightItem) -State $pendingState -RepositoryRoot $fixture.Root -ExpectedHead ('0'*40) } 'STAGE44_CANDIDATE_JOIN_CHECKOUT_HEAD'
+    } finally {
+        Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    $prior = New-E2EJoinFixture 'BAD_PRIOR'
+    try {
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($prior.PreflightItem,$prior.NativeItem,$prior.SealItem) -State $prior.State -RepositoryRoot $prior.Root -ExpectedHead $prior.CurrentHead } 'STAGE44_CANDIDATE_JOIN_HISTORICAL_BINDING'
+    } finally {
+        Remove-Item -LiteralPath $prior.Root -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    $order = New-E2EJoinFixture 'BAD_ORDER'
+    try {
+        Expect-E2EThrow { Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($order.PreflightItem,$order.NativeItem,$order.SealItem) -State $order.State -RepositoryRoot $order.Root -ExpectedHead $order.CurrentHead } 'STAGE44_CANDIDATE_JOIN_PHASE_ORDER'
+    } finally {
+        Remove-Item -LiteralPath $order.Root -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+try {
+    Test-E2ECandidatePhase 'NATIVE' 7100
+    Test-E2ECandidatePhase 'SEAL' 8100
+    Test-E2EJoin
+    $entryScript = Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts\Stage44ProduceCandidateManifest.ps1') -Raw
+    Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('Invoke-Stage44CompletedCandidateManifest')) 'independent_current_run_entrypoint'
+    if ($script:Stage44E2ECases -ne 30) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
+    Write-Host ('STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=' + $script:Stage44E2ECases)
+    Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0'
+    Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_AND_GIT_FIXTURES_ONLY'
+} catch {
+    Write-Host ('STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=' + $script:Stage44E2ECases)
+    Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=1'
+    Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=FAIL'
+    throw
+}
+,('SHA256_BEFORE=' + ('0'*64)))
         $finalizerEntries[$summaryPath] = Convert-E2ETextBytes $badSummary
         Update-E2EArtifactZip $fixture 1005 (New-E2EZipBytes $finalizerEntries)
         Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'CANDIDATE_FINALIZER_HISTORICAL_BYTES'
