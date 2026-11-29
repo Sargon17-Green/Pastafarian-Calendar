@@ -142,7 +142,7 @@ function New-E2EArtifact {
     }
 }
 function New-E2EStep {
-    param([string]$Name,[string]$Status='completed',[string]$Conclusion='success')
+    param([string]$Name,[string]$Status='completed',[object]$Conclusion='success')
     return [pscustomobject]@{name=$Name;status=$Status;conclusion=$Conclusion}
 }
 function New-E2EJobs {
