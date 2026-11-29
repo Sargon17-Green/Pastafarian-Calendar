@@ -1,7 +1,9 @@
 (ns pastafari.alternatieve-prefix
   "Interne opt-in rekenkern; geen datumroute of publieke dispatcher."
   (:require [pastafari.maandweving :as weving])
-  (:import [java.util LinkedHashMap]))
+  (:import [java.util LinkedHashMap ArrayList Collections Arrays]
+           [java.nio.charset StandardCharsets]
+           [java.io ByteArrayInputStream SequenceInputStream PushbackInputStream]))
 
 (def ^:private cache-limit 2048)
 (def ^:private alternative-write-limit 5000000N)
@@ -354,15 +356,12 @@
           (recur (:state choice) (:rank choice)
                  (conj prefix (bigint (:month choice))) final-bill))))))
 
-(defn prefix-kern
+(defn- prefix-kern-in-context
   "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
    Geen automatische terugval. Legacy validatie en groepskosten blijven behouden."
-  [profile ordinal position budget]
-  (let [start (System/nanoTime)
-        baseline (used-heap-bytes)
-        watchdog {:start-nanos start :deadline-nanos (+ start alternative-wall-limit-nanos)
-                  :baseline-heap-bytes baseline :heap-delta-limit-bytes alternative-heap-delta-limit-bytes}
-        preliminary (new-context {:watchdog watchdog})]
+  [profile ordinal position budget preliminary]
+  (let [start (get-in preliminary [:watchdog :start-nanos])
+        baseline (get-in preliminary [:watchdog :baseline-heap-bytes])]
     (when-not (and (vector? profile) (<= 2 (count profile) 47)
                    (every? #(and (integer? %) (<= 4N % 123N)) profile))
       (weigering :invalid-prefix-profile {}))
@@ -385,7 +384,7 @@
             (weigering :alternative-c-resource-bound {:certificate certificate}))
           (when (> (integer-bit-length ordinal) (:W certificate))
             (weigering :alternative-c-word-width {}))
-          (let [ledger (new-arithmetic-ledger certificate)
+          (let [ledger (or (:ledger preliminary) (new-arithmetic-ledger certificate))
                 context (assoc preliminary :ledger ledger)
                 result (interne-prefix (mapv int profile) ordinal position budget context)
                 scalar (+' @(:primitive-count ledger) @(:control-count ledger))
@@ -404,3 +403,144 @@
                     :heap-delta-bytes (- @(:peak-heap-bytes context) baseline)
                     :collection-requests @(:collection-requests context)
                     :elapsed-nanos (- (System/nanoTime) start)})))))))
+
+(defn- whole-call-context []
+  (let [start (System/nanoTime)
+        baseline (used-heap-bytes)]
+    (new-context {:watchdog {:start-nanos start
+                             :deadline-nanos (+ start alternative-wall-limit-nanos)
+                             :baseline-heap-bytes baseline
+                             :heap-delta-limit-bytes alternative-heap-delta-limit-bytes}})))
+
+(defn prefix-kern
+  "Behoud de getypeerde interne opt-in route en haar validatie."
+  [profile ordinal position budget]
+  (prefix-kern-in-context profile ordinal position budget (whole-call-context)))
+
+(def ^:private alternative-frame-limit-bytes 176120)
+(def ^:private alternative-chunk-limit-bytes 4096)
+(defn- parser-fail! [code details]
+  (throw (ex-info (str "Alternative C streaming parser refused: " (name code))
+                  (assoc details :code code))))
+(defn- expect-literal! [^PushbackInputStream input literal]
+  (doseq [expected-byte (.getBytes literal StandardCharsets/US_ASCII)]
+    (let [actual (.read input) expected (bit-and (int expected-byte) 255)]
+      (when-not (= actual expected)
+        (parser-fail! (if (= actual -1) :truncated :grammar)
+                      {:expected expected :actual actual :literal literal}))))
+  nil)
+(defn- read-number-until! [^PushbackInputStream input delimiters max-digits]
+  (loop [digits 0 value 0]
+    (let [byte-value (.read input)]
+      (cond
+        (= byte-value -1) (parser-fail! :truncated {:field :number})
+        (<= 48 byte-value 57)
+        (do (when (and (zero? digits) (= byte-value 48))
+              (parser-fail! :leading-zero {:field :number}))
+            (when (>= digits max-digits)
+              (parser-fail! :number-width {:field :number :max-digits max-digits}))
+            (recur (inc digits) (+ (* value 10) (- byte-value 48))))
+        (contains? delimiters byte-value)
+        (if (zero? digits) (parser-fail! :empty-number {:field :number})
+            {:value value :delimiter byte-value})
+        :else (parser-fail! :grammar {:field :number :byte byte-value})))))
+(defn- parse-streamed-frame [chunks context]
+  ;; Internal caller supplies a finite vector; no unbounded seq realization.
+  (when-not (and (vector? chunks) (<= 1 (count chunks) alternative-frame-limit-bytes))
+    (parser-fail! :chunk-size {}))
+  (let [chunk-count (count chunks)]
+    (when (or (empty? chunks)
+              (some (fn [chunk]
+                      (or (not (instance? (Class/forName "[B") chunk))
+                          (zero? (alength ^bytes chunk))
+                          (> (alength ^bytes chunk) alternative-chunk-limit-bytes))) chunks))
+      (parser-fail! :chunk-size {:chunk-count chunk-count}))
+    (let [frame-bytes (reduce (fn [total chunk]
+                                 (let [n (+ total (alength ^bytes chunk))]
+                                   (when (> n alternative-frame-limit-bytes)
+                                     (parser-fail! :frame-size {:frame-bytes n}))
+                                   (watchdog-check! context)
+                                   n)) 0 chunks)]
+      (when (> frame-bytes alternative-frame-limit-bytes)
+        (parser-fail! :frame-size {:frame-bytes frame-bytes}))
+      (let [streams (ArrayList.)]
+        (doseq [chunk chunks] (watchdog-check! context) (.add streams (ByteArrayInputStream. ^bytes chunk)))
+        (with-open [input (PushbackInputStream. (SequenceInputStream. (Collections/enumeration streams)) 1)]
+          (expect-literal! input "{\"profile\":[")
+          (let [profile
+                (loop [values [] total 0]
+                  (let [{value :value delimiter :delimiter} (read-number-until! input #{44 93} 3)]
+                    (when (or (< value 4) (> value 123) (>= (count values) 33) (> (+ total value) 3569))
+                      (parser-fail! :profile-scope {:value value :count (count values) :total (+ total value)}))
+                    (let [next-values (conj values (bigint value)) next-total (+ total value)]
+                      (if (= delimiter 93)
+                        (if (< (count next-values) 2)
+                          (parser-fail! :profile-scope {:count (count next-values)})
+                          next-values)
+                        (recur next-values next-total)))))]
+            (expect-literal! input ",\"p\":")
+            (let [{position :value delimiter :delimiter} (read-number-until! input #{44} 3)
+                  total-days (reduce + 0 profile)]
+              (when (or (not= delimiter 44) (< position 1) (>= position total-days) (> position 520))
+                (parser-fail! :position-scope {:position position :total-days total-days}))
+              (let [certificate (alternative-admission-certificate profile position)
+                    rank-buffer (byte-array (int (:B certificate)))]
+                (expect-literal! input "\"rank\":\"")
+                (let [rank-length
+                      (loop [index 0]
+                        (when (zero? (mod index 256)) (watchdog-check! context))
+                        (let [byte-value (.read input)]
+                          (cond
+                            (= byte-value -1) (parser-fail! :truncated {:field :rank})
+                            (= byte-value 34) (if (zero? index) (parser-fail! :empty-rank {}) index)
+                            (<= 48 byte-value 57)
+                            (do (when (and (zero? index) (= byte-value 48))
+                                  (parser-fail! :leading-zero {:field :rank}))
+                                (when (>= index (alength rank-buffer))
+                                  (parser-fail! :rank-width {:capacity (alength rank-buffer)}))
+                                (aset-byte rank-buffer index (unchecked-byte byte-value))
+                                (recur (inc index)))
+                            :else (parser-fail! :rank-encoding {:byte byte-value}))))]
+                  (expect-literal! input "}")
+                  (when-not (= -1 (.read input)) (parser-fail! :trailing-bytes {}))
+                  {:profile profile :p position :rank-bytes (Arrays/copyOf rank-buffer rank-length)
+                   :rank-capacity (:B certificate) :frame-bytes frame-bytes :chunk-count chunk-count})))))))))
+(defn- parse-rank-after-admission [parsed certificate context]
+  (let [^bytes bytes (:rank-bytes parsed) length (alength bytes)]
+    (loop [index 0 value 0N]
+      (if (= index length) value
+          (let [digit (- (bit-and (int (aget bytes index)) 255) 48)
+                next-value (alt-add context (alt-mul context value 10N) (bigint digit))
+                bits (.bitLength (biginteger next-value))]
+            (when (> bits (:W certificate))
+              (parser-fail! :word-width {:bits bits :limit (:W certificate)}))
+            (recur (inc index) next-value))))))
+
+(defn prefix-kern-stream
+  "Interne transportgrens. De framewaarden moeten gelijk zijn aan de echte
+   geselecteerde waarden; geen extern rankargument voor de datumroute."
+  [chunks expected-profile expected-ordinal expected-position budget]
+  (let [context (whole-call-context)
+        parsed (parse-streamed-frame chunks context)
+        profile (:profile parsed)
+        position (:p parsed)]
+    (when-not (and (= profile expected-profile) (= position expected-position))
+      (weigering :alternative-c-frame-mismatch {:field :profile-or-position}))
+    (when-not (and (integer? budget) (<= 1N budget 5000000N))
+      (weigering :invalid-weaving-budget {}))
+    (let [certificate (alternative-admission-certificate profile position)]
+      (when (or (> (:scalar certificate) alternative-scalar-limit)
+                (> (:bit certificate) alternative-bit-limit)
+                (> (:payload certificate) alternative-payload-limit))
+        (weigering :alternative-c-resource-bound {:certificate certificate}))
+      (watchdog-check! context)
+      (let [context (assoc context :ledger (new-arithmetic-ledger certificate))
+            ordinal (parse-rank-after-admission parsed certificate context)]
+        (when-not (= ordinal expected-ordinal)
+          (weigering :alternative-c-frame-mismatch {:field :rank}))
+        (watchdog-check! context)
+        (assoc (prefix-kern-in-context profile ordinal position budget context)
+               :streaming-transport {:frame-bytes (:frame-bytes parsed)
+                                     :chunk-count (:chunk-count parsed)
+                                     :rank-digits (alength ^bytes (:rank-bytes parsed))
+                                     :rank-decoded-after-admission? true})))))
