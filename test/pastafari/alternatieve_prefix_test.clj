@@ -1,6 +1,7 @@
 (ns pastafari.alternatieve-prefix-test
   (:require [clojure.test :refer [deftest is]]
-            [pastafari.alternatieve-prefix :as alt]))
+            [pastafari.alternatieve-prefix :as alt]
+            [pastafari.maandweving :as weving]))
 
 ;; Onafhankelijke enumeratie: eerste en laatste voorkomens moeten beide
 ;; in maandvolgorde staan. Geen productie-unranking of invoeg-DP.
@@ -17,14 +18,21 @@
                         (range m))))]
       (vec (walk profile [])))))
 
+;; Literal prefix index derived only from independent word enumeration.
+(defn- candidate-index [family]
+  (reduce (fn [index word]
+            (reduce (fn [idx i]
+                      (update idx (subvec word 0 i) (fnil conj #{}) (nth word i)))
+                    index (range 1 (count word))))
+          {} family))
+
 ;; De groep wordt afgeleid uit de expliciete woordenfamilie, niet uit de DP.
-(defn- expected-charge [family prefix m n]
+(defn- expected-charge [index prefix m n]
   (loop [i 1 total 0N]
     (if (= i (count prefix)) total
       (let [prior (subvec prefix 0 i)
             opened (apply max prior)
-            candidates (set (map #(nth % i)
-                                 (filter #(= prior (subvec % 0 i)) family)))
+            candidates (get index prior)
             chosen (nth prefix i)
             remaining (- n i)
             active-charge (if (some #(<= % opened) candidates)
@@ -37,14 +45,14 @@
   (try (f) nil (catch clojure.lang.ExceptionInfo e (ex-data e))))
 
 (deftest exact-small-family
-  ;; Exhaustive full rank/position checks for the two-month cases; a
-  ;; three-month subset keeps this first native gate bounded.
+  ;; All ranks and all interior positions, including the three-month family.
   (doseq [profile [[4 4] [4 5] [5 4] [4 4 4]]
-          :let [family (words profile) n (reduce + profile)]
-          idx (if (= 3 (count profile)) (distinct [0 (quot (count family) 2) (dec (count family))]) (range (count family)))
+          :let [family (words profile) index (candidate-index family)
+                n (reduce + profile)]
+          idx (range (count family))
           p (range 1 n)
           :let [prefix (subvec (nth family idx) 0 p)
-                charge (expected-charge family prefix (count profile) n)
+                charge (expected-charge index prefix (count profile) n)
                 budget (max 1 charge)
                 actual (alt/prefix-kern profile (inc idx) p budget)]]
     (is (= prefix (:month-prefix actual)))
@@ -64,3 +72,42 @@
                       [[[4 4] 0 1 5000001] :invalid-weaving-budget]
                       [[[4 4] 0 1 1] :invalid-weaving-rank]]]
     (is (= code (:code (refusal #(apply alt/prefix-kern args)))))))
+
+(deftest independently-counted-families
+  (doseq [profile [[4 4] [4 5] [5 4] [4 4 4]]]
+    (let [family (words profile)]
+      (is (= (count family) (weving/aantal-wevingen-groot profile)))
+      (is (= (count family) (count (set family))))
+      (is (= family (vec (sort family))))))
+  ;; Independently enumerated: 1301 words x 11 interior positions.
+  (is (= 1301 (count (words [4 4 4])))))
+
+(deftest blocked-group-before-counting
+  ;; Instrument actual functions; no stubs in the exhaustive differential.
+  (let [bill-var (ns-resolve 'pastafari.alternatieve-prefix 'betaal-groep!)
+        count-var (ns-resolve 'pastafari.alternatieve-prefix 'suffix-count-inplace)
+        original-bill @bill-var
+        original-count @count-var
+        last-rank (count (words [4 4]))]
+    (doseq [[rank budget group expected-events]
+            [[1 7 :ACTIVE [[:bill :ACTIVE] [:blocked :ACTIVE]]]
+             [last-rank 8 :NEW [[:bill :ACTIVE] [:count]
+                               [:bill :NEW] [:blocked :NEW]]]]]
+      (let [events (atom [])
+            failure
+            (with-redefs-fn
+              {bill-var (fn [context counts opened group budget billed position]
+                          (swap! events conj [:bill group])
+                          (try (original-bill context counts opened group budget billed position)
+                               (catch clojure.lang.ExceptionInfo e
+                                 (swap! events conj [:blocked group])
+                                 (throw e))))
+               count-var (fn [state context]
+                           (swap! events conj [:count])
+                           (original-count state context))}
+              #(refusal (fn [] (alt/prefix-kern [4 4] rank 2 budget))))]
+        (is (= :bounded-prefix-budget-unproven (:code failure)))
+        (is (= group (:group failure)))
+        (is (= (inc budget) (:required-next failure)))
+        (is (= expected-events @events))
+        (is (not (contains? failure :month-prefix)))))))
