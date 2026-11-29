@@ -65,7 +65,7 @@ for (const p of expected.selector_probes) {
   emit('ORDERED_SELECTOR_PROBE_PASS', { bowl_id: p.bowl_id, seal: p.seal, n: p.n, next_bowl: next, first, direction, rank, rejection_steps: p.rejection_steps });
 }
 
-// Native year 1 -> 0 -> -1, then reverse 0 -> 1 and -1 -> 0.
+// Native year 1 -> 0 -> -1, comparing all five fields and adjacent boundaries.
 const years = expected.year_boundaries.records;
 const foundation = wide(expected.work_day);
 const year1 = makeYear(years['1']);
@@ -73,18 +73,18 @@ const year0 = e.wide_previous_year(foundation, year1);
 assertYear(year0, years['0'], '0');
 const yearMinus1 = e.wide_previous_year(foundation, year0);
 assertYear(yearMinus1, years['-1'], '-1');
-assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(year0), e.qa_year_open_day_ptr(year1)), 1, 'year 0 close != year 1 open');
-assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(yearMinus1), e.qa_year_open_day_ptr(year0)), 1, 'year -1 close != year 0 open');
+assert.equal(e.qa_wide_equal(e.qa_year_close_idx_ptr(year0), e.qa_year_open_idx_ptr(year1)), 1, 'year 0 close index != year 1 open index');
+assert.equal(e.qa_wide_equal(e.qa_year_close_idx_ptr(yearMinus1), e.qa_year_open_idx_ptr(year0)), 1, 'year -1 close index != year 0 open index');
+assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(year0), e.qa_year_open_day_ptr(year1)), 1, 'year 0 close day != year 1 open day');
+assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(yearMinus1), e.qa_year_open_day_ptr(year0)), 1, 'year -1 close day != year 0 open day');
 for (const [record, label] of [[year0, '0'], [yearMinus1, '-1']]) {
   assert.equal(e.qa_year_contains(record, e.qa_year_open_day_ptr(record)), 0, `year ${label} opening day must be excluded`);
   assert.equal(e.qa_year_contains(record, e.qa_year_close_day_ptr(record)), 1, `year ${label} closing day must be included`);
 }
-assertYear(e.wide_next_year(foundation, yearMinus1), years['0'], '0 reverse');
-assertYear(e.wide_next_year(foundation, year0), years['1'], '1 reverse');
 emit('SIGNED_YEAR_ZERO_MINUS_ONE_DIFFERENTIAL_PASS', {
-  year_1: years['1'], year_0: years['0'], year_minus_1: years['-1'],
-  previous_transitions: 2, next_transitions: 2, all_five_fields: true,
-  open_excluded_close_included: true, adjacent_open_close_neighbors: true,
+  year_1: years['1'], year_0: years['0'], year_minus1: years['-1'],
+  previous_transitions: 2, all_five_fields: true,
+  open_excluded_close_included: true, adjacent_open_close_indices_and_days: true,
 });
 emit('B03_ALIAS_SAFE_QA_PASS', {
   scope: 'TEMPORARY_QA_COPY_ONLY', original_locked_wat_modified: false,

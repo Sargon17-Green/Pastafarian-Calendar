@@ -41,6 +41,7 @@ jobs:
             tests/stage02_b03_signed_year_oracle.py \
             tests/run_stage02_b03_alias_safe_qa.py \
             tests/stage02_b03_alias_safe_qa.mjs \
+            artifacts/stage02-b03-alias-safe-qa-contract-20261129.md \
             .github/workflows/canonical-names-lock.yml \
             .github/workflows/wat-stage02-b03-alias-safe-qa.yml \
             > evidence/b03-alias-safe/committed-source-sha256.txt
