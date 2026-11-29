@@ -90,8 +90,17 @@ function Get-Stage44CompletedCandidateEvidence {
     $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($item in $artifacts) {
         if ([long]$item.id -le 0 -or -not $ids.Add([long]$item.id) -or -not $names.Add([string]$item.name) -or [long]$item.workflow_run.repository_id -ne [long]$run.repository.id) { throw 'STAGE44_CANDIDATE_ARTIFACT_IDENTITY' }
-        Assert-Stage44ArtifactBinding $item $RunId $ExpectedSha 'PowerShell+Tagalog'
+        Assert-Stage44ArtifactBinding $item $RunId $ExpectedSha 'PowerShell+Tagalog' ([long]$run.repository.id)
     }
+    $expectedEvidenceArtifactNames = @(
+        $profile.Artifact,
+        'powershell-tagalog-stage43-lifecycle-regression',
+        'powershell-tagalog-stage44-classifier-regression',
+        'powershell-tagalog-stage43-metadata-state-regression',
+        'native-powershell-tagalog-stage23-finalizer-idempotency'
+    )
+    if (-not $CurrentRun) { $expectedEvidenceArtifactNames += $profile.ManifestArtifact }
+    Assert-Stage44EvidenceArtifactInventory -Artifacts $artifacts -ExpectedEvidenceNames $expectedEvidenceArtifactNames -ExpectedRunId $RunId -ExpectedSha $ExpectedSha -ExpectedBranch 'PowerShell+Tagalog' -ExpectedRepositoryId ([long]$run.repository.id) -TotalCount ([int]$response.total_count)
     $numerical = Get-Stage44UniqueArtifact $artifacts $profile.Artifact $RunId $ExpectedSha 'PowerShell+Tagalog'
     $manifestCandidates = @($artifacts | Where-Object { $_.name -ceq $profile.ManifestArtifact })
     if ($CurrentRun) {
