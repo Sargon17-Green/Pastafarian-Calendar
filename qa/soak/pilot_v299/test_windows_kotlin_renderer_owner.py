@@ -1,4 +1,4 @@
-import os,sys,subprocess,tempfile,time,unittest
+import os,sys,subprocess,tempfile,time,unittest,shutil
 from pathlib import Path
 from evidence_gate import load_archive,source_lock,canonical,sha,C,YEAR,YEAR_FIRST,YEAR_LAST,BOUNDARY_SHA
 from named_annual_step import make_plan,decode
@@ -68,6 +68,7 @@ class Tests(unittest.TestCase):
         case=YearCase(C,YEAR,str(YEAR_FIRST),str(YEAR_LAST),BOUNDARY_SHA)
         plan=make_plan(self.lock,self.cats,sha(Path(sys.executable).read_bytes()))
         psha=sha(canonical(plan))
+        receipt_records=[];normalized_rows=[]
         for i,line in enumerate(raw.splitlines(keepends=True)):
             fields=self.numeric_rows[i][:-1].decode("ascii").split("\t")
             target=int(fields[1])
@@ -82,6 +83,16 @@ class Tests(unittest.TestCase):
             receipt=make_receipt(*args)
             self.assertEqual(verify_receipt(*args,receipt),receipt)
             self.assertFalse(receipt["official_soak_authorized"])
+            receipt_records.append({"target_day":target,"raw_sha256":sha(line),"normalized_sha256":sha(norm),"receipt":receipt})
+            normalized_rows.append(norm)
+        evidence=Path(os.environ["V299_EVIDENCE_DIR"]).resolve()
+        evidence.mkdir(parents=True,exist_ok=True)
+        shutil.copytree(self.root,evidence/"runtime")
+        (evidence/"original-numeric.tsv").write_bytes(self.numeric)
+        (evidence/"named-raw.tsv").write_bytes(raw)
+        (evidence/"normalized.jsonl").write_bytes(b"".join(normalized_rows))
+        (evidence/"receipts.json").write_bytes(canonical({"plan_sha256":psha,"receipts":receipt_records}))
+        (evidence/"plan.json").write_bytes(canonical(plan))
         (self.root/"child/stdout.bin").write_bytes(b"forged\n")
         with self.assertRaises(ValueError):observe(self.root)
     def test_native_hold_and_missing_request(self):
