@@ -37,6 +37,15 @@ function Get-Stage44CandidateAcquisitionProfile {
     }
 }
 
+function Convert-Stage44ExecutionRouteToCandidatePhase {
+    param([Parameter(Mandatory=$true)][AllowEmptyString()][string]$Route)
+    switch -CaseSensitive ($Route) {
+        'IMPLEMENTATION_CANDIDATE' { return 'NATIVE' }
+        'NATIVE_EVIDENCE_CANDIDATE' { return 'SEAL' }
+        default { throw 'STAGE44_CANDIDATE_ENTRY_ROUTE_UNSUPPORTED' }
+    }
+}
+
 function Assert-Stage44CandidateRunIdentity {
     param($Run,[long]$RunId,[string]$Sha,[string]$Repository,[switch]$CurrentRun)
     if ($RunId -le 0 -or $Sha -cnotmatch '\A[0-9a-f]{40}\z') { throw 'STAGE44_CANDIDATE_INVALID_SELECTOR' }
