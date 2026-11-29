@@ -1,0 +1,141 @@
+name: Logo Stage2 signed prefix continuation QA
+on:
+  push:
+    branches: ['qa/logo-ido-stage2-gate-prefix3-20261129']
+permissions:
+  contents: read
+jobs:
+  signed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        direction: [-1, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exact source and driver lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-gate-prefix3-20261129
+          test "$(git diff --name-status 00b8b2594d3ea7aac2a9f890457de12cb8d5079b HEAD)" = "$(printf 'A\t%s\n' .github/workflows/logo-stage02-gate-prefix3-qa.yml)"
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = "$(git rev-parse 00b8b2594d3ea7aac2a9f890457de12cb8d5079b:qa/logo_gate_year_candidate.logo)"
+          git diff --exit-code 00b8b2594d3ea7aac2a9f890457de12cb8d5079b HEAD -- src qa test/normative_reference.logo
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          printf '%s\n' 'Accepted predecessor 00b8b2594d3ea7aac2a9f890457de12cb8d5079b run 46204912600' 'minus artifact 15287254844 sha256 8ed64b77aa16382a23d1db2f553c9f65f84c26c4ddb5e7e537a471aa44572ede gaps 503 441' 'plus artifact 15287179524 sha256 9daef2756c67bba1030fb77a02335646a64cc3f8543ed79c07615b7d38f94bdc gaps 345 818' > "$RUNNER_TEMP/gy/predecessor.txt"
+          grep '^load ' qa/logo_real_sauce_driver.logo > "$RUNNER_TEMP/gy/driver.logo"
+          cat >> "$RUNNER_TEMP/gy/driver.logo" <<'LOGO'
+          load "qa/logo_gate_year_candidate.logo
+          make "GP.N 0
+          make "GP.FAIL "false
+          to gp.require :ok :tag
+            make "GP.N (:GP.N + 1)
+            if not :ok [make "GP.FAIL "true print sentence [GP_FAIL] :tag]
+          end
+          to gp.run :direction
+            localmake "f nr.foundation
+            localmake "firstgap 345
+            if :direction = -1 [make "firstgap 503]
+            localmake "firstday bi.add :f (bi.small :firstgap)
+            if :direction = -1 [make "firstday bi.sub :f (bi.small :firstgap)]
+            localmake "seed qa.gy.seed
+            localmake "prefix lput (list :direction :firstday) :seed
+            if :direction = -1 [make "prefix fput (list :direction :firstday) :seed]
+            localmake "secondgap 818
+            if :direction = -1 [make "secondgap 441]
+            localmake "secondstep (:direction * 2)
+            localmake "secondday bi.add :firstday (bi.small :secondgap)
+            if :direction = -1 [make "secondday bi.sub :firstday (bi.small :secondgap)]
+            if :direction = 1 [make "prefix lput (list :secondstep :secondday) :prefix]
+            if :direction = -1 [make "prefix fput (list :secondstep :secondday) :prefix]
+            localmake "neighbor bi.add :secondday (bi.small :direction)
+            localmake "low :f
+            localmake "high :f
+            if :direction = -1 [make "low :neighbor]
+            if :direction = 1 [make "high :neighbor]
+            localmake "step (:direction * 3)
+            print [GP_STEP CANDIDATE]
+            localmake "table qa.gy.cover :prefix :low :high 1
+            if emptyp :table [print [GP_FAIL EMPTY_TABLE] stop]
+            print [GP_STEP ORACLE]
+            localmake "gap nr.gate.gap (bi.small :step)
+            localmake "day bi.add :secondday :gap
+            if :direction = -1 [make "day bi.sub :secondday :gap]
+            localmake "expected lput (list :step :day) :prefix
+            if :direction = -1 [make "expected fput (list :step :day) :prefix]
+            gp.require (equalp :table :expected) "table
+            gp.require ((count :table) = 4) "size
+            gp.require (and (bi.ge :gap (bi.small 42)) (bi.le :gap (bi.small 963))) "gap_range
+            gp.require (equalp (qa.gy.exact :table :day) (bi.small :step)) "signed_exact
+            gp.require (equalp (qa.gy.exact :table :firstday) (bi.small :direction)) "previous_exact
+            gp.require (equalp (qa.gy.exact :table :secondday) (bi.small :secondstep)) "second_exact
+            gp.require (equalp (qa.gy.exact :table :f) bi.zero) "foundation
+            gp.require (equalp (qa.gy.exact :table :neighbor) "NONE) "interior
+            gp.require (equalp (qa.gy.exact :table (bi.add :day (bi.small :direction))) "OUTSIDE) "outside
+            gp.require (emptyp (qa.gy.cover :prefix :low :high 0)) "budget
+            gp.require (equalp (qa.gy.cover :table :low :high 0) :table) "covered_budget_zero
+            gp.require (equalp (qa.gy.exact :prefix :day) "OUTSIDE) "old_prefix_unchanged
+            gp.require (emptyp (qa.gy.anchor :table :f)) "coverage_guard
+            print (sentence [GP_PREFIX] :direction :firstgap :secondstep :secondgap :step (bi.to.small :gap))
+            if :GP.FAIL [print [GP_FAIL CHECKS] stop]
+            if :GP.N <> 13 [print [GP_FAIL COUNT] stop]
+            print sentence [GP_NATIVE_CHECKS] :GP.N
+            print [GP_NATIVE_PASIS]
+          end
+          LOGO
+          printf 'gp.run %s\n' '${{ matrix.direction }}' >> "$RUNNER_TEMP/gy/driver.logo"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native signed gate differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" "$RUNNER_TEMP/gy/driver.logo" > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -E '^GP_PREFIX -?1 [0-9]+ -?2 [0-9]+ -?3 [0-9]+$' "$log" > "$RUNNER_TEMP/gy/prefix.txt"
+          test "$(wc -l < "$RUNNER_TEMP/gy/prefix.txt")" = 1
+          grep -Fxq 'GP_NATIVE_CHECKS 13' "$log"
+          grep -Fxq 'GP_NATIVE_PASIS' "$log"
+          if grep -Ei 'GP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-prefix3-${{ matrix.direction }}-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
