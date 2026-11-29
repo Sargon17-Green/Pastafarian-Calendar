@@ -29,6 +29,10 @@ def eval_names(node,names):
         require(node.id in names,"unresolved literal name "+node.id);return names[node.id]
     if isinstance(node,ast.Tuple):return tuple(eval_names(x,names) for x in node.elts)
     if isinstance(node,ast.List):return [eval_names(x,names) for x in node.elts]
+    if isinstance(node,ast.UnaryOp):
+        value=eval_names(node.operand,names)
+        if isinstance(node.op,ast.USub):return -value
+        if isinstance(node.op,ast.UAdd):return value
     if isinstance(node,ast.BinOp):
         a=eval_names(node.left,names);b=eval_names(node.right,names)
         if isinstance(node.op,ast.Pow):return a**b
