@@ -79,7 +79,7 @@ def main():
             gate_row = 1 if queue else 0
             variants = []
             bad = copy.deepcopy(rows); bad[gate_row][3][0][1] = [0, 1]; variants.append(bad)
-            bad = copy.deepcopy(rows); bad[gate_row][3][0][2][0] = [1, 0]; variants.append(bad)
+            bad = copy.deepcopy(rows); bad[gate_row][3][0][2][0] = [gate_position[0] + 1, 0]; variants.append(bad)
             bad = copy.deepcopy(rows); bad[gate_row][3][0][3] = not queue; variants.append(bad)
             bad = copy.deepcopy(rows); bad[gate_row][3][0][4][end] = 0 if bad[gate_row][3][0][4][end] else 1; variants.append(bad)
             bad = copy.deepcopy(rows); bad[gate_row][3][0][5][end] += 2; variants.append(bad)
