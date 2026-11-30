@@ -1,0 +1,120 @@
+name: Soak v303 exact original distribution-model real-geometry root count (zero F)
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths: [.github/workflows/soak-v303-real-distribution-count.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  count:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cc3a613e3b80ba082e5cdb2c7a5d756c7e707df0
+          path: ts-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: python-original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bind exact sources and archived geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "cb5ce3d8f6f94228a48b45b7372f095dd4df57b0"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/soak-v303-real-distribution-count.yml' 'qa/soak/v303_pinned_pilot_lineage_supplement.json' | sort)"
+          test "$(git -C ts-original rev-parse HEAD)" = "cc3a613e3b80ba082e5cdb2c7a5d756c7e707df0"
+          test "$(git -C python-original rev-parse HEAD)" = "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
+          test "$(git hash-object ts-original/src/patch24ScalableUnrank.ts)" = "b6277997e206c8b7a18d2df807d67147bbe1dc9f"
+          test "$(git hash-object ts-original/src/monsterBase.ts)" = "ed25d21b211501abe09b80d7c686a1de7b47e65f"
+          test "$(git hash-object python-original/tests/normative_reference.py)" = "d58298c6b7be58fc1d1e2d64a0d203b7c42e4d53"
+          mkdir evidence
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15412204394/zip > evidence/v302.zip
+          echo "1181a64df602ca735508bc642a5d4bddfac6c41229513b2370434cb26e56f815  evidence/v302.zip" | sha256sum -c -
+          sha256sum ts-original/src/patch24ScalableUnrank.ts ts-original/src/monsterBase.ts python-original/tests/normative_reference.py qa/issue29/archive/v207/v199.zip > evidence/source-sha256.txt
+          python - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("qa/issue29/archive/v207/v199.zip") as z:
+              assert z.testzip() is None
+              d=json.loads(z.read("input-lock.json"))
+          L=d["lengths"]
+          assert L==[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          assert len(L)==45 and sum(L)==4244
+          assert d["root_sha256"]=="c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+          with zipfile.ZipFile("evidence/v302.zip") as z:
+              assert z.testzip() is None
+              v=json.loads(z.read("result.json"))
+              assert v["ranks"]==4887 and v["day_checks"]==54590 and v["STOP_NEW_NATIVE_SOAK_DISPATCH"]
+          small=[x for x in v["families"] if len(x["lengths"])>=3 and min(x["lengths"])>=4]
+          assert small==[{"count":1301,"day_checks":15612,"lengths":[4,4,4]}]
+          Path("evidence/inputs.json").write_text(json.dumps({"lengths":L,"root_sha256":d["root_sha256"],"small":small},indent=2)+"\n")
+          PY
+      - name: Execute exact TS root and Python component count
+        run: |
+          set -euo pipefail
+          node --version > evidence/node-version.txt
+          cat > ts-original/v303-check.mts <<'TS'
+          import { ScalableLegalWeavingUnrank } from "./src/patch24ScalableUnrank.ts";
+          import { readFileSync, writeFileSync } from "node:fs";
+          import { createHash } from "node:crypto";
+          import { strict as assert } from "node:assert";
+          const d = JSON.parse(readFileSync("evidence/inputs.json","utf8"));
+          for (const s of d.small) {
+            const n = new ScalableLegalWeavingUnrank(s.lengths.map(BigInt)).count();
+            assert.equal(n.toString(), String(s.count));
+          }
+          const f = new ScalableLegalWeavingUnrank(d.lengths.map(BigInt));
+          const root = f.count().toString();
+          assert.equal(createHash("sha256").update(root,"ascii").digest("hex"), d.root_sha256);
+          writeFileSync("evidence/ts-root.txt",root,"ascii");
+          writeFileSync("evidence/ts-statistics.json",JSON.stringify(f.statistics(),null,2)+"\n");
+          console.log("TS_REAL_ROOT_PASS digits="+root.length);
+          TS
+          cp ts-original/v303-check.mts evidence/check.mts
+          timeout -k 5s 90s node --max-old-space-size=512 --experimental-strip-types ts-original/v303-check.mts | tee evidence/ts.log
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
+          import ast, hashlib, json, math, sys
+          from typing import Iterable
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          d=json.loads(Path("evidence/inputs.json").read_text())
+          source=Path("python-original/tests/normative_reference.py").read_text()
+          nodes=[n for n in ast.parse(source).body if isinstance(n,ast.ClassDef) and n.name=="MonthWeavingFamily"]
+          assert len(nodes)==1
+          env={"Iterable":Iterable,"comb":math.comb}
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),"pinned-MonthWeavingFamily","exec"),env)
+          F=env["MonthWeavingFamily"]
+          for s in d["small"]:
+              assert F(s["lengths"]).count()==s["count"]
+          root=str(F(d["lengths"]).count()).encode("ascii")
+          assert hashlib.sha256(root).hexdigest()==d["root_sha256"]
+          assert root==Path("evidence/ts-root.txt").read_bytes()
+          Path("evidence/python-root.txt").write_bytes(root)
+          result={"schema":"SOAK_V303_REAL_DISTRIBUTION_ROOT/1","months":45,"days":4244,"root_digits":len(root),"root_sha256":d["root_sha256"],"actual_original_ts_component":True,"actual_original_python_component":True,"small_oracle_count_pass":True,"scope":"ROOT_COUNT_ONLY_NOT_RANK_OR_FULL_WORD","native_date_calls":0,"annual_credit":0,"independent_engine_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          Path("evidence/result.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+          cp "$RUNNER_TEMP/check.py" evidence/check.py
+          (ulimit -v 1048576; timeout -k 5s 90s python -B "$RUNNER_TEMP/check.py") | tee evidence/python.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v303-real-distribution-root
+          path: evidence/
+          retention-days: 90

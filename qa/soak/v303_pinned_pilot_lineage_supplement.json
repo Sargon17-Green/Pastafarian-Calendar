@@ -1,0 +1,70 @@
+{
+  "schema": "SOAK_V303_PINNED_PILOT_LINEAGE_SUPPLEMENT/1",
+  "date": "2026-11-30",
+  "base_index": "qa/soak/v224_weaving_lineage_review_index.json",
+  "historical_roster_review_count_unchanged": 22,
+  "historical_roster_total": 91,
+  "scope": "Exact source revisions only; no extra historical roster row or independent engine credit",
+  "records": [
+    {
+      "record_id": "REF-41",
+      "pin": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+      "blob": "d58298c6b7be58fc1d1e2d64a0d203b7c42e4d53",
+      "model": "WEIGHTED_PREFIX_SUFFIX_RECURRENCE",
+      "review": [
+        300,
+        301,
+        302
+      ]
+    },
+    {
+      "record_id": "PROD-KT-CY",
+      "pin": "0c703446d8a3b7435698bd16402ac5fa30e461c9",
+      "blob": "d69edc09b94ae630586c619bf8d0592fa21278de",
+      "model": "SHIFT_EQUIVALENT_SUFFIX_RECURRENCE_EXACT_RATIOS",
+      "review": [
+        300,
+        301,
+        302
+      ],
+      "historical_welsh_record": "WELSH-KOTLIN-PRODUCTION",
+      "historical_pin": "b05b46a8f85733c4d24ed2ddfb422d37c5918ec6",
+      "same_revision": false
+    }
+  ],
+  "v302": {
+    "head": "cb5ce3d8f6f94228a48b45b7372f095dd4df57b0",
+    "run": 46494012930,
+    "job": 142113896829,
+    "artifact": 15412204394,
+    "bytes": 30218,
+    "sha256": "1181a64df602ca735508bc642a5d4bddfac6c41229513b2370434cb26e56f815",
+    "crc": "PASS",
+    "families": 37,
+    "ranks_per_component": 4887,
+    "positions_per_component": 54590,
+    "scope": "FINITE_EXHAUSTIVE_COMPONENT_ONLY",
+    "source_model_independence": false
+  },
+  "alternative": {
+    "record_id": "MARATHI-TS",
+    "pin": "cc3a613e3b80ba082e5cdb2c7a5d756c7e707df0",
+    "blob": "b6277997e206c8b7a18d2df807d67147bbe1dc9f",
+    "dependency_blob": "ed25d21b211501abe09b80d7c686a1de7b47e65f",
+    "model": "REVERSED_LAST_FIRST_DISTRIBUTION_BINOMIAL_TRANSFORM",
+    "previous_v218": "Translated model checked 77 vectors/20545 states; no original TS execution",
+    "common_risk": "Ordered-last active-word binomial product and factorization still shared; different way to compute unopened-suffix factor, not independent whole engine",
+    "v303": "REQUESTED_NOT_RUN",
+    "next": "Exact original TS and Python real root count, not unrank or F"
+  },
+  "issue29": {
+    "disposition": "v206 corrected Ada focused regression only, seven fresh Python comparisons and nine archived/projection references; historical mismatch immutable; no release authorization"
+  },
+  "gates": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "admitted_engines": 0,
+    "whole_year_credit": 0,
+    "independent_new_pairs": 0,
+    "native_date_calls": 0
+  }
+}
