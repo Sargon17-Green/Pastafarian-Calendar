@@ -86,8 +86,29 @@ emit('SIGNED_YEAR_ZERO_MINUS_ONE_DIFFERENTIAL_PASS', {
   previous_transitions: 2, all_five_fields: true,
   open_excluded_close_included: true, adjacent_open_close_indices_and_days: true,
 });
+// Directional contracts: compare next() against the independent seal-11 oracle,
+ // never against a record selected via seal 12. Preserve mismatch as diagnostic.
+const forward = expected.year_boundaries.forward_seal11;
+assert.deepEqual(Object.keys(forward).sort(), ['-1','0','1']);
+for (const [label, source] of [['1',year1],['0',year0],['-1',yearMinus1]]) {
+  const probe = forward[label], target = probe.record;
+  assert.equal(probe.seal,11);
+  assert(probe.rank_1based >= 1 && probe.rank_1based <= probe.candidate_count);
+  assert.equal(target.year, years[label].year + 1);
+  assert(target.length >= 252 && target.length <= 5778 && target.close_index-target.open_index >= 6);
+  const actual = e.wide_next_year(foundation,source);
+  assertYear(actual,target,`${label} forward seal11`);
+  assertYear(source,years[label],`${label} forward source unchanged`);
+  assert.equal(e.qa_wide_equal(e.qa_year_open_idx_ptr(actual),e.qa_year_close_idx_ptr(source)),1);
+  assert.equal(e.qa_wide_equal(e.qa_year_open_day_ptr(actual),e.qa_year_close_day_ptr(source)),1);
+  assert.equal(e.qa_year_contains(actual,e.qa_year_open_day_ptr(actual)),0);
+  assert.equal(e.qa_year_contains(actual,e.qa_year_close_day_ptr(actual)),1);
+  const reverseChainTarget = years[String(target.year)];
+  const matchesReverseChain = reverseChainTarget ? Boolean(e.qa_year_matches(actual,wide(reverseChainTarget.year),wide(reverseChainTarget.open_index),wide(reverseChainTarget.close_index),wide(reverseChainTarget.open_day),wide(reverseChainTarget.close_day))) : null;
+  emit('FORWARD_SEAL11_DIFFERENTIAL_PASS',{source_year:label,seal:11,candidate_count:probe.candidate_count,rank_1based:probe.rank_1based,all_five_fields:true,record:target,matches_reverse_chain:matchesReverseChain});
+}
 emit('B03_ALIAS_SAFE_QA_PASS', {
   scope: 'TEMPORARY_QA_COPY_ONLY', original_locked_wat_modified: false,
   initial_bowls: 6, final_bowls: 6, order46: 6, selector_probes: 8,
-  signed_years: [1, 0, -1], full_stage02_accepted: false,
+  signed_years: [1, 0, -1], previous_transitions: 2, forward_transitions: 3, inverse_required: false, full_stage02_accepted: false,
 });

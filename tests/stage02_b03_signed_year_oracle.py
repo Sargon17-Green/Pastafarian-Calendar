@@ -97,8 +97,24 @@ def prior(g,close):
         if close-i>=6 and length>=252: options.append(i)
     return options[select(0,cd,12,len(options))]
 
+def forward_probe(g, year, close):
+    # Scroll table XIX: known closing gate is opening gate and asked day.
+    # Enumerate in ascending distance; do not infer the inverse of prior().
+    od=g.get(close); options=[]
+    for k in range(close+1,close+139):
+        cd=g.get(k); length=cd-od
+        if length>5778: break
+        if k-close>=6 and length>=252: options.append(k)
+    assert options
+    rank=select(0,od,11,len(options))
+    k=options[rank]; cd=g.get(k)
+    return dict(kind='FORWARD_SEAL11_ORACLE',source_year=str(year),seal=11,
+                candidate_count=len(options),rank_1based=rank+1,
+                record=dict(year=year+1,open_index=close,close_index=k,
+                            open_day=ANCHOR+od,close_day=ANCHOR+cd,length=cd-od))
+
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--steps',type=int,default=5001); p.add_argument('--all',action='store_true'); args=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--steps',type=int,default=5001); p.add_argument('--all',action='store_true'); p.add_argument('--directional',action='store_true'); args=p.parse_args()
     assert 0<=args.steps<=5001
     g=Gates(); i,j=foundation(g); started=time.monotonic()
     for step in range(args.steps+1):
@@ -106,6 +122,8 @@ def main():
         assert 252<=cd-od<=5778 and j-i>=6
         if args.all or step in (0,1,10,27,args.steps) or year in (1,0,-1):
             print(json.dumps(dict(step=step,year=str(year),open_index=str(i),close_index=str(j),open_day=str(ANCHOR+od),close_day=str(ANCHOR+cd),length=str(cd-od),gate_cache=len(g.days))),flush=True)
+        if args.directional and year in (1,0,-1):
+            print(json.dumps(forward_probe(g,year,j)),flush=True)
         if step<args.steps: j,i=i,prior(g,i)
     print(json.dumps(dict(scope='INDEPENDENT_YEAR_BOUNDARIES_ONLY',steps=args.steps,elapsed_s=time.monotonic()-started,gate_cache=len(g.days))),flush=True)
 

@@ -72,20 +72,29 @@ def expected(out):
     bs,ord0=base.sauce(0,0); order=[x+1 for x in ord0]
     specs=[(1,1,922),(2,10,921),(3,11,320),(4,37,127),(5,127,17),(6,922,2),(1,1,1),(6,11,922)]
     sels=[selector(bs,order,*s) for s in specs]
-    o=subprocess.run([sys.executable,'tests/stage02_b03_signed_year_oracle.py','--steps','5001'],check=True,capture_output=True,text=True,timeout=120)
+    o=subprocess.run([sys.executable,'tests/stage02_b03_signed_year_oracle.py','--steps','5001','--directional'],check=True,capture_output=True,text=True,timeout=120)
     (out/'year-oracle.jsonl').write_text(o.stdout); (out/'year-oracle.stderr').write_text(o.stderr)
-    years={}
+    years={}; forward={}
     for line in o.stdout.splitlines():
         try: x=json.loads(line)
         except json.JSONDecodeError: continue
+        if x.get('kind')=='FORWARD_SEAL11_ORACLE':
+            key=x['source_year']
+            if key in forward: raise RuntimeError('duplicate forward oracle source year')
+            forward[key]=x
         if x.get('year') in ('1','0','-1') and 'open_index' in x:
             years[x['year']]={k:int(x[k]) for k in ('year','open_index','close_index','open_day','close_day','length')}
     if set(years)!={'1','0','-1'}: raise RuntimeError(f'missing boundary years: {sorted(years)}')
     if years['0']['close_index']!=years['1']['open_index'] or years['0']['close_day']!=years['1']['open_day']: raise RuntimeError('year 0/1 boundary mismatch')
     if years['-1']['close_index']!=years['0']['open_index'] or years['-1']['close_day']!=years['0']['open_day']: raise RuntimeError('year -1/0 boundary mismatch')
+    if set(forward)!={'1','0','-1'}: raise RuntimeError(f'missing forward years: {sorted(forward)}')
+    for key, probe in forward.items():
+        f=probe['record']; src=years[key]
+        if not (probe['seal']==11 and 1<=probe['rank_1based']<=probe['candidate_count'] and f['year']==src['year']+1 and f['open_index']==src['close_index'] and f['open_day']==src['close_day'] and 252<=f['length']<=5778 and f['close_index']-f['open_index']>=6):
+            raise RuntimeError(f'invalid forward oracle record: {key}')
     data=dict(scope='INDEPENDENT_FIXED_WORK_DAY_SAUCE_SELECTOR_AND_YEAR_BOUNDARIES',work_day=c,input_probes=inputs,
       foundation_sauce=dict(initial_bowls=list(map(str,bowls(0,0))),final_bowls=list(map(str,bs)),order46=order),
-      selector_probes=sels,year_boundaries=dict(records=years))
+      selector_probes=sels,year_boundaries=dict(records=years,forward_seal11=forward))
     (out/'expected.json').write_text(json.dumps(data,separators=(',',':'),sort_keys=True)+'\n'); return data
 
 def prepare(out):
