@@ -1,0 +1,454 @@
+name: Logo Stage2 year5000 structure and adjacent ASK differential QA
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-year5000-adjacent-20261130
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare-anchor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify accepted anchor evidence
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/anchor-zip" "$RUNNER_TEMP/anchor-out"
+          curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15420888908/zip" \
+            -o "$RUNNER_TEMP/anchor-zip/anchor.zip"
+          printf '%s  %s\n' \
+            "db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c" \
+            "$RUNNER_TEMP/anchor-zip/anchor.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/anchor-zip/anchor.zip"
+          unzip -q "$RUNNER_TEMP/anchor-zip/anchor.zip" -d "$RUNNER_TEMP/anchor-out"
+          (
+            cd "$RUNNER_TEMP/anchor-out"
+            test "$(wc -l < manifest.sha256)" -eq 7
+            sha256sum -c manifest.sha256
+            test "$(cat source-sha.txt)" = "1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a"
+            test "$(sed -n '1p' anchor.txt)" = "Y_CANDIDATE_REPORT"
+            test "$(sed -n '3p' anchor.txt)" = "Y_ORACLE_REPORT"
+            candidate="$(sed -n '2p' anchor.txt)"
+            oracle="$(sed -n '4p' anchor.txt)"
+            test -n "$candidate"
+            test "$candidate" = "$oracle"
+            printf 'make "Y.ANCHOR.REPORT %s\n' "$candidate" > anchor_record.logo
+          )
+          mkdir -p "$RUNNER_TEMP/anchor-record"
+          cp "$RUNNER_TEMP/anchor-out/anchor_record.logo" "$RUNNER_TEMP/anchor-record/"
+          cp "$RUNNER_TEMP/anchor-out/anchor.txt" "$RUNNER_TEMP/anchor-record/"
+          cp "$RUNNER_TEMP/anchor-zip/anchor.zip" "$RUNNER_TEMP/anchor-record/"
+          printf '%s\n' "db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c" > "$RUNNER_TEMP/anchor-record/archive.sha256"
+      - name: Hash anchor handoff
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/anchor-record"; then
+            cd "$RUNNER_TEMP/anchor-record"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record/
+          if-no-files-found: error
+          retention-days: 30
+
+  negative-coverage:
+    needs: prepare-anchor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record
+      - name: Exact source and predecessor locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
+          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
+          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
+          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = "8436275f5cb80e76d13b95c71b686d62e5ae0be7"
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = "d00b7507f3d36d56bde6e22209dfb3ee1688a874"
+          test "$(git rev-parse HEAD:qa/logo_ask21_cutlet_candidate.logo)" = "44e0046bb768c56fe8984e41549b389c64ed0f4e"
+          test "$(git rev-parse HEAD:qa/logo_cutlet_partition_candidate.logo)" = "a5397270fdba58b364b5ff37bd07168662f17e4e"
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "625171ecd5fd93fb8381686f2b2f6b29ed3649cf"
+          test "$(git rev-parse HEAD:src/stage02_sauce.logo)" = "f74fd03fbccab378dfc5999f5d40ede0cc94fa88"
+          test "$(git rev-parse HEAD:src/stage02_ask.logo)" = "8e15fa48c9e7f83d1df54aeb0929216945852e36"
+          test "$(git rev-parse HEAD:src/stage02_choose_short.logo)" = "a556145f52a6c59018b0ef216d7a4fc6813e0f23"
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          printf '%s\n' \
+            'Accepted anchor run 46505369536 job 142154064312 artifact 15420888908 SHA256 db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c' \
+            'Accepted anchor source 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a; native checks 8/8; candidate and independent normative report identical' \
+            'Accepted signed gate prefix -6158/+6356; no replay of accepted indices -12..-1 or +1..+11' \
+            'Adjacent search targets are openDay-5779 and closeDay+5779; at most four new signed gaps per direction in this bounded shard' > "$RUNNER_TEMP/gy/predecessor.txt"
+      - name: Install anchor fixture and direction
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          printf 'make "Y.DIRECTION -1\n' > qa/coverage_direction.logo
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native negative signed coverage differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 5100s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_coverage_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          rows="$(sed -n 's/^Y_EXTRA_ROWS //p' "$log" | tail -n 1)"
+          if test -n "$rows"; then
+            printf 'make "Y.EXTRA.ROWS %s\n' "$rows" > "$RUNNER_TEMP/gy/extra_rows.logo"
+          else
+            printf 'make "Y.EXTRA.ROWS []\n' > "$RUNNER_TEMP/gy/extra_rows.logo"
+          fi
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 10' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-negative-coverage
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
+
+  positive-coverage:
+    needs: prepare-anchor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record
+      - name: Exact source and predecessor locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
+          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
+          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
+          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = "8436275f5cb80e76d13b95c71b686d62e5ae0be7"
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = "d00b7507f3d36d56bde6e22209dfb3ee1688a874"
+          test "$(git rev-parse HEAD:qa/logo_ask21_cutlet_candidate.logo)" = "44e0046bb768c56fe8984e41549b389c64ed0f4e"
+          test "$(git rev-parse HEAD:qa/logo_cutlet_partition_candidate.logo)" = "a5397270fdba58b364b5ff37bd07168662f17e4e"
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "625171ecd5fd93fb8381686f2b2f6b29ed3649cf"
+          test "$(git rev-parse HEAD:src/stage02_sauce.logo)" = "f74fd03fbccab378dfc5999f5d40ede0cc94fa88"
+          test "$(git rev-parse HEAD:src/stage02_ask.logo)" = "8e15fa48c9e7f83d1df54aeb0929216945852e36"
+          test "$(git rev-parse HEAD:src/stage02_choose_short.logo)" = "a556145f52a6c59018b0ef216d7a4fc6813e0f23"
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          printf '%s\n' \
+            'Accepted anchor run 46505369536 job 142154064312 artifact 15420888908 SHA256 db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c' \
+            'Accepted anchor source 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a; native checks 8/8; candidate and independent normative report identical' \
+            'Accepted signed gate prefix -6158/+6356; no replay of accepted indices -12..-1 or +1..+11' \
+            'Adjacent search targets are openDay-5779 and closeDay+5779; at most four new signed gaps per direction in this bounded shard' > "$RUNNER_TEMP/gy/predecessor.txt"
+      - name: Install anchor fixture and direction
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          printf 'make "Y.DIRECTION 1\n' > qa/coverage_direction.logo
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native positive signed coverage differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 5100s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_coverage_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          rows="$(sed -n 's/^Y_EXTRA_ROWS //p' "$log" | tail -n 1)"
+          if test -n "$rows"; then
+            printf 'make "Y.EXTRA.ROWS %s\n' "$rows" > "$RUNNER_TEMP/gy/extra_rows.logo"
+          else
+            printf 'make "Y.EXTRA.ROWS []\n' > "$RUNNER_TEMP/gy/extra_rows.logo"
+          fi
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 10' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-positive-coverage
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
+
+  structure-sauce:
+    needs: [prepare-anchor, negative-coverage, positive-coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-negative-coverage
+          path: ${{ runner.temp }}/negative
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-positive-coverage
+          path: ${{ runner.temp }}/positive
+      - name: Exact source, predecessor and gate-artifact locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
+          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
+          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
+          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          (cd "$RUNNER_TEMP/anchor-record" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/negative" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/positive" && sha256sum -c manifest.sha256)
+          test "$(cat "$RUNNER_TEMP/negative/native-exit.txt")" = "0"
+          test "$(cat "$RUNNER_TEMP/positive/native-exit.txt")" = "0"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/negative/native.log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/positive/native.log"
+          neg="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/negative/extra_rows.logo" | tail -n 1)"
+          pos="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/positive/extra_rows.logo" | tail -n 1)"
+          test -n "$neg"
+          test -n "$pos"
+          printf 'make "Y.NEG.ROWS %s\nmake "Y.POS.ROWS %s\n' "$neg" "$pos" > qa/extended_gates.logo
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          cp qa/extended_gates.logo "$RUNNER_TEMP/gy/extended_gates.logo"
+          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/gy/negative-extra-rows.logo"
+          cp "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/positive-extra-rows.logo"
+          printf '%s\n' \
+            'Anchor run 46505369536; accepted artifact 15420888908; SHA256 db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c' \
+            'Negative and positive extensions were independently compared to test/normative_reference.logo in their own completed Native jobs' \
+            'This job imports only verified extension rows; it does not recompute signed gaps or replay accepted indices' > "$RUNNER_TEMP/gy/predecessor.txt"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native independent structure sauce differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 3600s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_structure_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 19' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-structure-sauce-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
+
+  adjacent-asks:
+    needs: [prepare-anchor, negative-coverage, positive-coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-negative-coverage
+          path: ${{ runner.temp }}/negative
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-positive-coverage
+          path: ${{ runner.temp }}/positive
+      - name: Exact source, predecessor and gate-artifact locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
+          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
+          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
+          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          (cd "$RUNNER_TEMP/anchor-record" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/negative" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/positive" && sha256sum -c manifest.sha256)
+          test "$(cat "$RUNNER_TEMP/negative/native-exit.txt")" = "0"
+          test "$(cat "$RUNNER_TEMP/positive/native-exit.txt")" = "0"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/negative/native.log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/positive/native.log"
+          neg="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/negative/extra_rows.logo" | tail -n 1)"
+          pos="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/positive/extra_rows.logo" | tail -n 1)"
+          test -n "$neg"
+          test -n "$pos"
+          printf 'make "Y.NEG.ROWS %s\nmake "Y.POS.ROWS %s\n' "$neg" "$pos" > qa/extended_gates.logo
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          cp qa/extended_gates.logo "$RUNNER_TEMP/gy/extended_gates.logo"
+          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/gy/negative-extra-rows.logo"
+          cp "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/positive-extra-rows.logo"
+          printf '%s\n' \
+            'Anchor run 46505369536; accepted artifact 15420888908; SHA256 db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c' \
+            'Negative and positive extensions were independently compared to test/normative_reference.logo in their own completed Native jobs' \
+            'This job imports only verified extension rows; it does not recompute signed gaps or replay accepted indices' > "$RUNNER_TEMP/gy/predecessor.txt"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native adjacent ASK 1 11 and 1 12 differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 5100s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_asks_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 22' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-adjacent-ask-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
