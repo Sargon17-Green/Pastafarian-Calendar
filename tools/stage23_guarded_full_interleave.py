@@ -281,13 +281,13 @@ def main():
     # Prepare a true two-full-call program using the same MIN/MAX input. The second
     # op40 must allocate a distinct fresh result; both result graphs are re-read.
     second_block, second_assertions = make_output_recheck(
-        row, "p", "n", "S23_DOUBLE_SECOND", "s", "w", "q", compare_to="d;", check_inputs=False
+        row, "p", "n", "S23_DOUBLE_SECOND", "s", "w", "q", compare_to="l;", check_inputs=False
     )
     first_after_block, first_after_assertions = make_output_recheck(
-        row, "o", "y", "S23_DOUBLE_FIRST_AFTER_SECOND", "v", "u", "t", compare_to="d;", check_inputs=True
+        row, "o", "y", "S23_DOUBLE_FIRST_AFTER_SECOND", "v", "u", "t", compare_to="l;", check_inputs=True
     )
     double_lines = [
-        "b;q:", "o;m:", "z;n:", "n;f:", '"S23_GUARDED_DOUBLE_SECOND_FULL_BEFORE;"',
+        "b;q:", "o;m:", "z;n:", "n;c:", "d;l:", '"S23_GUARDED_DOUBLE_SECOND_FULL_BEFORE;"',
         "b;40h;!!p:", '"S23_GUARDED_DOUBLE_SECOND_FULL_RETURN;"',
         'p;n;<["S23_DOUBLE_SECOND_ROOT_FRESH"0 0/]?',
         'n;o;<["S23_DOUBLE_FIRST_BEFORE_SECOND"0 0/]?',
@@ -295,20 +295,21 @@ def main():
         'k;l;-0=~["S23_DOUBLE_SECOND_FRAME"0 0/]?',
         "b;q;-0=~[\"S23_DOUBLE_SECOND_ARG_REGISTER\"0 0/]?",
         "o;m;-0=~[\"S23_DOUBLE_FIRST_ROOT_REGISTER\"0 0/]?",
-        "n;f;-0=~[\"S23_DOUBLE_HEAP_BASE_REGISTER\"0 0/]?",
+        "n;c;-0=~[\"S23_DOUBLE_HEAP_BASE_REGISTER\"0 0/]?",
         '"S23_DOUBLE_SECOND_OUTPUT_RECHECK_BEGIN;"',
         second_block,
         '"S23_DOUBLE_FIRST_OUTPUT_RECHECK_BEGIN;"',
         first_after_block,
         neq_line("s;", "v;", "S23_DOUBLE_BOWLS_TABLES_DISTINCT"),
         neq_line("w;", "u;", "S23_DOUBLE_ORDER_TABLES_DISTINCT"),
-        eq_line("d;g;!", 7, "S23_DOUBLE_PRE_SMALL_LENGTH"),
+        eq_line("l;g;!", 6, "S23_DOUBLE_PRE_SMALL_LENGTH"),
         eq_line("e;g;!", 1, "S23_DOUBLE_FIRST_ARG_FINAL"),
     ]
     double_lines.extend(neq_line(f"s;{j}+g;!", f"v;{j}+g;!", f"S23_DOUBLE_BOWL_HANDLE_{j}_DISTINCT")
                         for j in range(1, 7))
-    double_lines.extend(eq_line(f"d;{i}+g;!", value, f"S23_DOUBLE_PRE_SMALL_CELL_{i}")
-                        for i, value in enumerate([6, 1, 2, 3, 4, 5, 6], 1))
+    double_lines.extend(eq_line(f"l;{i}+g;!", value, f"S23_DOUBLE_PRE_SMALL_CELL_{i}")
+                        for i, value in enumerate([1, 2, 3, 4, 5, 6], 1))
+    double_lines.append(eq_line("d;", "l;", "S23_DOUBLE_PRE_SMALL_REGISTER_PRESERVED"))
     double_lines.append('"S23_GUARDED_DOUBLE_RETAINED_OK;"')
     double_block = "\n".join(double_lines)
     double_body = body
@@ -440,6 +441,9 @@ def main():
         double_report.update({"stdout": double["stdout"].decode("ascii", errors="replace"),
                               "progress_markers": double_markers,
                               "progress_marker_positions": double_positions,
+                              "second_output_assertions": second_assertions,
+                              "first_output_assertions": first_after_assertions,
+                              "retained_small_result_assertions": 8,
                               "first_output_rechecked_after_second_full": double_pass,
                               "two_full_calls_same_boundary_input": True})
         (E / "double_full_receipt.json").write_text(json.dumps(double_report, indent=2) + "\n")
