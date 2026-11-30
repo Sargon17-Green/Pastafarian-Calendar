@@ -123,15 +123,20 @@
                       {:code :alternative-c-inexact-division :a a :b b :remainder remainder})))
     (ledger-op! context :div a b (bigint (aget qr 0)))))
 (defn- alt-gt? [context a b] (ledger-op! context :compare a b nil) (> a b))
-(defn- new-arithmetic-ledger [certificate limits]
-  ;; Exact promoting arithmetic (+' and *') avoids mandatory BigInt allocation
-  ;; for counters that still fit in a long; overflow promotes rather than wraps.
-  {:ops (volatile! {:add 0 :sub 0 :mul 0 :div 0 :mod 0 :compare 0})
-   :primitive-count (volatile! 0) :control-count (volatile! 0)
-   :bit-work (volatile! 0) :max-word-bits (volatile! 1)
-   :word-bits (:W certificate) :scalar-limit (:scalar limits)
-   :bit-limit (:bit limits) :payload-limit (:payload limits)
-   :live-payload-upper-bound-bits (:payload certificate)})
+(defn- new-arithmetic-ledger
+  ;; Preserve the original one-argument private test seam with historical
+  ;; default limits; versioned callers pass their explicit contract limits.
+  ([certificate]
+   (new-arithmetic-ledger certificate alternative-admission-limits))
+  ([certificate limits]
+   ;; Exact promoting arithmetic (+' and *') avoids mandatory BigInt allocation
+   ;; for counters that still fit in a long; overflow promotes rather than wraps.
+   {:ops (volatile! {:add 0 :sub 0 :mul 0 :div 0 :mod 0 :compare 0})
+    :primitive-count (volatile! 0) :control-count (volatile! 0)
+    :bit-work (volatile! 0) :max-word-bits (volatile! 1)
+    :word-bits (:W certificate) :scalar-limit (:scalar limits)
+    :bit-limit (:bit limits) :payload-limit (:payload limits)
+    :live-payload-upper-bound-bits (:payload certificate)}))
 (defn- ceil-log2 [value]
   (loop [power 1N bits 0N] (if (>= power value) bits (recur (*' power 2N) (inc bits)))))
 (defn- alternative-admission-certificate [profile position]
