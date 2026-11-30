@@ -1,0 +1,13 @@
+with "gnatcoll_gmp.gpr";
+
+project Issue29_GMP_Component_V307 is
+   for Source_Dirs use ("ada-original/src", "qa/issue29");
+   for Object_Dir use "obj/v307";
+   for Exec_Dir use "bin/v307";
+   for Main use ("issue29_gmp_component_v307.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatW8", "-gnata", "-gnatwa");
+   end Compiler;
+end Issue29_GMP_Component_V307;

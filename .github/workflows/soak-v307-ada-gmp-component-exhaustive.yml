@@ -1,0 +1,120 @@
+name: Soak v307 Ada GMP full-weave component exhaustive verification (zero F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-gmp-complete-small-family-v198'
+    paths:
+      - '.github/workflows/soak-v307-ada-gmp-component-exhaustive.yml'
+      - 'issue29_gmp_component_v307.gpr'
+      - 'qa/issue29/issue29_gmp_component_v307.adb'
+      - 'qa/issue29/v307_independent_enumerator.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ada-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c518d02eceff5f6adbf7047351db5d8f90957e51
+          path: ada-original
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact corrected Ada source scope and no-F component boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C ada-original rev-parse HEAD)" = "c518d02eceff5f6adbf7047351db5d8f90957e51"
+          test "$(git rev-parse HEAD^)" = "32bf138658e1d50e46061df8702debd331e5c448"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/soak-v307-ada-gmp-component-exhaustive.yml' 'issue29_gmp_component_v307.gpr' 'qa/issue29/issue29_gmp_component_v307.adb' 'qa/issue29/v307_independent_enumerator.py' | sort)"
+          test "$(git -C ada-original hash-object src/normative_oracle.adb)" = "0be8f8ab4ddef26d34963d5567707a511ebda50b"
+          test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.ads)" = "0b68edf7eddbc33869358bcfcc21e32465fc591e"
+          test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.adb)" = "845bd8905943a54e63d6aba0334404a5051fe666"
+          test "$(git -C ada-original hash-object src/canonical_wide_rank_gmp_v164.ads)" = "14b94e81534e98cfdb07be3824076bd7082385ea"
+          test "$(git -C ada-original hash-object src/canonical_wide_rank_gmp_v164.adb)" = "52b8814c2ab1924cdebafe893a65d97cd3ccfa61"
+          test "$(git -C ada-original hash-object src/month_weaving.adb)" = "9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef"
+          python3 - <<'PY'
+          from pathlib import Path
+          src=Path("ada-original/src/normative_oracle.adb").read_text(encoding="utf-8")
+          start=src.index("function Choose_Month_Weaving")
+          end=src.index("function Calendar_Date",start)
+          body=src[start:end]
+          for token in ("Canonical_Full_Weave_GMP_V164.Build","Canonical_Full_Weave_GMP_V164.Count","Canonical_Wide_Rank_GMP_V164.Choose_Rank","Canonical_Full_Weave_GMP_V164.Unrank"):
+              assert token in body, token
+          assert "Month_Weaving.From_Choices" not in body
+          test=Path("qa/issue29/issue29_gmp_component_v307.adb").read_text()
+          assert "Canonical_Full_Weave_GMP_V164" in test and "Canonical_Wide_Rank_GMP_V164" in test
+          assert "Normative_Oracle" not in test and "Calendar_Date" not in test
+          print("V307_SOURCE_SCOPE_PASS corrected active weave path; legacy Month_Weaving blob unchanged; test harness imports no F")
+          PY
+      - name: Download exact previously accepted 4244-day rank/word receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15418938467/zip > evidence/v304.zip
+          echo "7f50930c0952228a311678f7c1d254f32859653eb3ddbd1416a1adf669ab04f7  evidence/v304.zip" | sha256sum -c -
+      - name: Install bounded GNAT and GMP toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev binutils > evidence/apt-install.log 2>&1
+          dpkg-query -W gnat-13 gprbuild libgnatcoll-gmp-dev libgmp10 > evidence/toolchain-packages.txt
+          gnat --version > evidence/gnat-version.txt
+          gprbuild --version > evidence/gprbuild-version.txt
+      - name: Compile only the exact GMP weave and rank components
+        shell: bash
+        run: |
+          set -euo pipefail
+          gprbuild -p -j2 -P issue29_gmp_component_v307.gpr > evidence/build.stdout 2> evidence/build.stderr
+          test -x bin/v307/issue29_gmp_component_v307
+          nm bin/v307/issue29_gmp_component_v307 > evidence/binary-symbols.txt
+          if grep -Eiq 'normative_oracle__calendar_date|calendar_date__' evidence/binary-symbols.txt; then
+            echo "unexpected calendar F symbol in component-only test binary" >&2
+            exit 1
+          fi
+          sha256sum bin/v307/issue29_gmp_component_v307 > evidence/test-binary.sha256
+          ldd bin/v307/issue29_gmp_component_v307 > evidence/test-binary-ldd.txt
+      - name: Exhaustively compare Ada GMP against independent multiset enumeration and full historical rank
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout -k 5s 420s python3 -B qa/issue29/v307_independent_enumerator.py evidence/v304.zip bin/v307/issue29_gmp_component_v307 evidence
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("evidence/result.json").read_text())
+          assert d["small_families"]==37 and d["small_ranks"]==4887 and d["small_positions"]==54590
+          assert d["full_geometry_months"]==45 and d["full_geometry_days"]==4244
+          assert d["full_root_digits"]==6765 and d["full_rank_digits"]==6764
+          assert d["full_gmp_count_pass"] and d["full_source_wide_rank_pass"] and d["full_original_unrank_word_pass"]
+          assert d["native_date_calls"]==d["calendar_F_calls"]==d["whole_year_credit"]==d["admitted_engines"]==d["independent_engine_credit"]==0
+          assert d["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+          print("V307_ADA_GMP_COMPONENT_PASS")
+          PY
+      - name: Hash evidence members
+        if: always()
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("evidence")
+          m={f.name:{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in sorted(p.iterdir()) if f.is_file()}
+          (p/"members.sha256.json").write_text(json.dumps(m,sort_keys=True,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-ada-gmp-full-weave-component-v307
+          path: evidence/
+          retention-days: 90
