@@ -1,0 +1,81 @@
+{
+  "algorithm_boundary": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "admitted_engines": 0,
+    "calendar_F_calls": 0,
+    "independent_engine_credit": 0,
+    "native_date_calls": 0,
+    "uses_binomial_coefficients": false,
+    "uses_weighted_suffix_recurrence": false,
+    "whole_year_credit": 0
+  },
+  "attempts": {
+    "v310_r1": {
+      "artifact": null,
+      "classification": "STATIC_IMPORT_AUDIT_SCRIPT_ERROR_BEFORE_ALGORITHM_TEST",
+      "run": 46528004061
+    },
+    "v310_r1_1": {
+      "artifact": null,
+      "classification": "WORKFLOW_METADATA_PARSE_FAILURE_NO_JOB",
+      "run": 46528309275
+    },
+    "v310_r2": {
+      "artifact": 15430058036,
+      "classification": "SHALLOW_CHECKOUT_BLOCKED_EXACT_ANCESTRY_GUARD",
+      "run": 46528454659,
+      "sha256": "fab714845a4192b9a6fdd8a61bce0fb86b4e236fee1e66027aced50f3a67f949"
+    },
+    "v310_r3": {
+      "artifact": 15429434758,
+      "classification": "ORACLE_PASS_TEST_HARNESS_GMP_OPERATOR_VISIBILITY_COMPILE_FAILURE",
+      "run": 46528877413,
+      "sha256": "037100cbc9c041da3578de843da5cda32b43e8523893aa534169571a386eda20"
+    },
+    "v310_r4": {
+      "artifact": 15431875333,
+      "classification": "PASS",
+      "run": 46529258036,
+      "sha256": "5a0359f21f0c9bd107c83416af9940e11cfc97f8ace96ec4997699bc4f5162dd"
+    }
+  },
+  "issue29_state": "open",
+  "matlab_branch": {
+    "completion_head": "d6e87db0e0a7bcfa02fdc2d55308f534790be5d4",
+    "current_head": "555154cf9b8e752ddadeaa2532f0476ea95c10c3",
+    "main_converter_reexecuted": false,
+    "post_completion_source_only_audit": {
+      "conclusion": "success",
+      "head_sha": "555154cf9b8e752ddadeaa2532f0476ea95c10c3",
+      "run": 46528629394
+    },
+    "production_adopted": false,
+    "public_pilot_executed": false,
+    "status": "COMPLETED_NOT_RERUN"
+  },
+  "model": "DIRECT_REMAINING_VECTOR_LEGAL_TRANSITION_DP",
+  "schema": "ISSUE29_V311_THREE_MONTH_FULL_STATE_ORACLE_ARCHIVE/1",
+  "scope": "THREE_MONTH_WINDOWS_ONLY_NOT_AN_INDEPENDENT_FULL_45_MONTH_COUNT",
+  "source_locks": {
+    "ada_branch": "Ada+\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41",
+    "ada_head": "c518d02eceff5f6adbf7047351db5d8f90957e51",
+    "historical_input_archive": "qa/issue29/archive/v207/v199.zip",
+    "historical_input_sha256": "2b23f3f9918a33eceaeec214c14afdf11339d722c1ec7084be5f68aebec4c6aa",
+    "main_head": "56bc4173aae4975ded019ef5ab5a36249f1424df",
+    "v308_small_exhaustive_archive_sha256": "c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e"
+  },
+  "v310_r4_results": {
+    "ada_result": "ADA_GMP_THREE_MONTH_PASS triples=43 ranks=129 positions=36186",
+    "canonical_days": 4244,
+    "canonical_months": 45,
+    "fixture_sha256": "cc25dec8df781ea6d1cc8b9226961ccb45e9bcd5de2d3fbc37863d538a693167",
+    "full_state_dp_cells": 35414517,
+    "oracle_seconds": 6.056,
+    "rank_queries": 129,
+    "small_families": 9,
+    "small_positions": 17052,
+    "small_ranks": 1477,
+    "three_month_windows": 43,
+    "word_positions": 36186
+  }
+}
