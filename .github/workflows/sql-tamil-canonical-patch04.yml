@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           base=54904075741fc7f3657559878dfc9f29bb359503
-          parent=bc2e0fe1b442caf2016c94bf661842ab12b94e7d
+          parent=8df5800a608f3b50bffceb4dde961ad904b20e5f
           out="$RUNNER_TEMP/patch04-evidence"
           src="$RUNNER_TEMP/patch04-src"
           mkdir -p "$out" "$src"
@@ -33,7 +33,7 @@ jobs:
           test "$(git rev-parse HEAD^)" = "$parent"
           git merge-base --is-ancestor 81bc133de2418b8aa4c741ca74d4b7229649ef7a HEAD
           git merge-base --is-ancestor "$base" HEAD
-          git diff-tree --no-commit-id --name-only -r HEAD | tee "$out/changed-paths.txt"
+          git diff --name-only "$base" "$GITHUB_SHA" | tee "$out/changed-paths.txt"
           test "$(wc -l < "$out/changed-paths.txt")" -eq 7
           while IFS= read -r path; do
             case "$path" in
@@ -97,6 +97,32 @@ jobs:
           a024cdfd36a8700f40b5fb7942521ce49b4a0758 artifacts/stage-09/canonical-patch04/test_patch04.sql
           a0c20a9bdb5cb3a96be02296f24d5d22529a42ba artifacts/stage-09/canonical-patch04/README.md
           PATCH04_LOCKS
+          cp "$src/artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql" "$src/03_canonical_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/test_discovery01.sql" "$src/test_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/oracle_discovery01.sql" "$src/oracle_discovery01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql" "$src/04_canonical_patch01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/test_patch01.sql" "$src/test_patch01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/oracle_patch01.sql" "$src/oracle_patch01.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/05_canonical_discovery02.sql" "$src/05_canonical_discovery02.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/test_discovery02.sql" "$src/test_discovery02.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/oracle_discovery02.sql" "$src/oracle_discovery02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/06_canonical_patch02.sql" "$src/06_canonical_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/test_patch02.sql" "$src/test_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/oracle_patch02.sql" "$src/oracle_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/snapshot_patch02.sql" "$src/snapshot_patch02.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/07_canonical_discovery03.sql" "$src/07_canonical_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/test_discovery03.sql" "$src/test_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/oracle_discovery03.sql" "$src/oracle_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/snapshot_discovery03.sql" "$src/snapshot_discovery03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/08_canonical_patch03.sql" "$src/08_canonical_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/test_patch03.sql" "$src/test_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/oracle_patch03.sql" "$src/oracle_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/snapshot_patch03.sql" "$src/snapshot_patch03.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/09_canonical_discovery04.sql" "$src/09_canonical_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/snapshot_discovery04.sql" "$src/snapshot_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/fixture_discovery04.sql" "$src/fixture_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/test_discovery04.sql" "$src/test_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/oracle_discovery04.sql" "$src/oracle_discovery04.sql"
           mkdir -p "$src/stage09"
           cp "$src/artifacts/stage-09/canonical-patch04/10_canonical_patch04.sql" "$src/10_canonical_patch04.sql"
           cp "$src/artifacts/stage-09/canonical-patch04/snapshot_patch04.sql" "$src/snapshot_patch04.sql"
