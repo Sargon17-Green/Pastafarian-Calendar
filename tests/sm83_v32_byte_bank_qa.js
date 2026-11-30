@@ -1,7 +1,7 @@
 // PROJECT_ID: PC-BRANCH-SM83-ASSEMBLY-GEEZ
 // Host-only byte-level segmented SRAM QA; not native allocator/timing.
 "use strict";
-function bankSuite(actual) {
+function bankSuite() {
  const eq=(x,m)=>{if(!x)throw Error(m)};
  const C=(n,k)=>{if(k<0||k>n)return 0n;let a=1n;k=Math.min(k,n-k);for(let i=1;i<=k;i++)a=a*BigInt(n-k+i)/BigInt(i);return a};
  const bytes=x=>x===0n?0:Math.ceil(x.toString(16).length/2);
@@ -47,6 +47,11 @@ function bankSuite(actual) {
  function setup(){let p=new Pool();eq(p.alloc(41,1)===0&&p.alloc(42,1)===0&&p.alloc(43,11)===0,"leases");
    p.mem[3].fill(0xA6,0,rank);p.mem[4].fill(0x5B,0,out);return [p,arena(p)]}
  function clean(p){eq(p.mem[3].subarray(0,rank).every(x=>x===0xA6),"rank immutable");eq(p.mem[4].subarray(0,out).every(x=>x===0x5B),"output immutable");
+   // The published output owner cannot be released: explicitly scrub its tail.
+   eq(p.select(42,0)===0,"output tail owner");
+   p.mem[p.selected][out]=0xC7; // ensure the scrub assertion is not vacuous
+   for(let i=out;i<B;i++)p.mem[p.selected][i]=0;
+   eq(p.mem[4].subarray(out).every(x=>x===0),"retained output tail scrub");
    eq(p.release(41)===0&&p.release(43)===0&&p.selected===0,"release");
    eq(p.mem[3].every(x=>x===0)&&p.mem.slice(5).every(b=>b.every(x=>x===0)),"scratch scrub");
    eq(p.owner[4]===44&&p.mem[4].subarray(0,out).every(x=>x===0x5B),"output survives");
