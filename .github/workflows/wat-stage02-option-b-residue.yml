@@ -1,0 +1,99 @@
+name: WAT Stage02 Option B residue candidate QA
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  option-b-residue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          wat2wasm --version
+          wasm-validate --version
+
+      - name: Verify exact project, branch, HEAD and immutable inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git rev-parse HEAD:src/source_language_catalog.wat)" = '736d4359e56273c985728096e35d21ee289ab9c8'
+          test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test -z "$(git status --porcelain)"
+          evidence="$RUNNER_TEMP/option-b-residue"
+          mkdir -p "$evidence"
+          {
+            printf 'PROJECT_ID\tPC-BRANCH-WAT-SPANISH\n'
+            printf 'BRANCH\t%s\n' "$GITHUB_REF_NAME"
+            printf 'HEAD_SHA\t%s\n' "$GITHUB_SHA"
+            printf 'RUN_ID\t%s\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT\t%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS\t%s\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH\t%s\n' "$RUNNER_ARCH"
+            printf 'NODE_VERSION\t%s\n' "$(node --version)"
+            printf 'WABT_VERSION\t%s\n' "$(wat2wasm --version)"
+          } > "$evidence/identity.tsv"
+          sha256sum candidates/option-b/alias_safe_residue.wat \
+            tests/option_b_residue/alias_safe_residue.mjs \
+            artifacts/stage02-option-b-residue-contract-20261130.md \
+            .github/workflows/wat-stage02-option-b-residue.yml \
+            .github/workflows/canonical-names-lock.yml \
+            src/monster_bootstrap.wat src/source_language_catalog.wat \
+            src/wide_integer.wat oracle/normative_calendar_wide.wat \
+            > "$evidence/source-sha256.txt"
+
+      - name: Static isolation and syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -Eq '\(import|memory\.grow|\(global .*mut' candidates/option-b/alias_safe_residue.wat; then
+            echo 'Candidate must not import, grow memory, or use mutable global scratch.'
+            exit 1
+          fi
+          node --check tests/option_b_residue/alias_safe_residue.mjs
+          wat2wasm --debug-names candidates/option-b/alias_safe_residue.wat \
+            -o "$RUNNER_TEMP/option-b-residue/alias_safe_residue.wasm"
+          wasm-validate "$RUNNER_TEMP/option-b-residue/alias_safe_residue.wasm"
+          sha256sum "$RUNNER_TEMP/option-b-residue/alias_safe_residue.wasm" \
+            > "$RUNNER_TEMP/option-b-residue/wasm-sha256.txt"
+
+      - name: Run bounded Node WebAssembly and independent BigInt differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/option-b-residue"
+          set +e
+          timeout --signal=TERM --kill-after=3s 30s \
+            node --max-old-space-size=256 \
+            tests/option_b_residue/alias_safe_residue.mjs \
+            "$evidence/alias_safe_residue.wasm" \
+            > "$evidence/stdout.json" 2> "$evidence/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$evidence/exit-code.txt"
+          cat "$evidence/stdout.json"
+          cat "$evidence/stderr.txt" >&2
+          test "$rc" -eq 0
+          test ! -s "$evidence/stderr.txt"
+
+      - name: Preserve exact candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-option-b-residue-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/option-b-residue/
+          retention-days: 30
+          if-no-files-found: warn
