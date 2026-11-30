@@ -41,7 +41,14 @@ def verify_direct(pre, opcode, events, post, mem, bounds, state, walk, need):
     op = chr(opcode)
     prefix = 1 if events and events[0][0] == "gate" else 0
     need(prefix == 0 or op == "|", "gate prefix on non-vertical conditional")
-    need(len(events) == prefix + 2, "conditional unexpected direct events")
+    base_len = prefix + 2
+    need(len(events) in (base_len, base_len + 1),
+         "conditional unexpected direct/post-dispatch events")
+    walk_event = events[-1] if len(events) == base_len + 1 else None
+    if walk_event is not None:
+        need(isinstance(walk_event, list) and len(walk_event) == 6
+             and walk_event[0] == "scanwhile",
+             "conditional unexpected post-dispatch walk event")
     frames = [(i, e) for i, e in enumerate(events) if e[0] in ("command", "return")]
     need(len(frames) == 2 and frames[0][0] == prefix and frames[1][0] == prefix + 1,
          "conditional missing/extra direct dispatch")
@@ -52,3 +59,9 @@ def verify_direct(pre, opcode, events, post, mem, bounds, state, walk, need):
     need(post is not None and post[1:] == returned[1:]
          and post[0] == walk(mem, returned[0], returned[1], *bounds[:2]),
          "conditional direct physical successor")
+    if walk_event is not None:
+        expected_start = (returned[0][0] + returned[1][0],
+                          returned[0][1] + returned[1][1])
+        need(tuple(walk_event[1]) == expected_start
+             and tuple(walk_event[2]) == returned[1],
+             "conditional post-dispatch scanwhile not bound to successor")

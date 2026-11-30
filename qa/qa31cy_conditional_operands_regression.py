@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 import qa31cy_independent_telemetry_core as core
 from qa31cy_fixed_successor_regression import ip, audit as legacy_audit
-from qa31cy_conditional_operands import verify_frame, SCHEMA
+from qa31cy_conditional_operands import verify_frame, verify_direct, SCHEMA
 
 
 def audit(raw, rows):
@@ -22,6 +22,46 @@ def audit(raw, rows):
             return core.audit(raw,path,receipt,"synthetic-only")
     finally:
         core.PIN=old
+
+
+def post_dispatch_walk_cases():
+    def state(v):
+        return [tuple(v[0]), tuple(v[1]), tuple(v[2]), *v[3:]]
+    def walk(mem, p, d, lo, hi):
+        return (p[0] + d[0], p[1] + d[1])
+    def need(ok, message):
+        if not ok:
+            raise ValueError(message)
+
+    pre_raw = [[951, 1335], [-1, 0], [0, 0], False, False, False]
+    pre = state(pre_raw)
+    returned = [[951, 1335], [0, -1], [0, 0], False, False, False]
+    post = state([[951, 1334], [0, -1], [0, 0], False, False, False])
+    gate = ["gate", [951, 1335], pre_raw, False, [1, -1], [1, -1]]
+    start = ["command", "|", pre_raw, [1, -1], 1, None]
+    end = ["return", "|", returned, [1], 1, None]
+    scan = ["scanwhile", [951, 1334], [0, -1], 32,
+            [[0, 0], [1530, 2014], True], [951, 1334]]
+    bounds = [[0, 0], [1530, 2014], True]
+
+    verify_direct(pre, ord("|"), [gate, start, end, scan], post, {}, bounds, state, walk, need)
+    verify_direct(pre, ord("|"), [start, end, scan], post, {}, bounds, state, walk, need)
+    verify_direct(pre, ord("|"), [gate, start, end], post, {}, bounds, state, walk, need)
+
+    bad_cases = []
+    bad = copy.deepcopy(scan); bad[0] = "get"; bad_cases.append([gate, start, end, bad])
+    bad = copy.deepcopy(scan); bad[1] = [951, 1333]; bad_cases.append([gate, start, end, bad])
+    bad = copy.deepcopy(scan); bad[2] = [1, 0]; bad_cases.append([gate, start, end, bad])
+    bad_cases.append([gate, start, end, scan, copy.deepcopy(scan)])
+    rejected = 0
+    for events in bad_cases:
+        try:
+            verify_direct(pre, ord("|"), events, post, {}, bounds, state, walk, need)
+        except ValueError:
+            rejected += 1
+        else:
+            raise AssertionError("hostile post-dispatch walk survived")
+    return 3, rejected
 
 
 def main():
@@ -70,9 +110,12 @@ def main():
         try:verify_frame(op,start,bad,[],core.state,core.need)
         except ValueError:qr+=1
         else:raise AssertionError("queue forgery survived")
+    walk_positive, walk_rejected = post_dispatch_walk_cases()
     print(json.dumps(dict(integrated_positive=positive,integrated_hostile_rejected=rejected,
                           legacy_geometry_wrong_direction_survived=legacy_survived,
                           queue_local_positive=qp,queue_local_hostile_rejected=qr,
+                          post_dispatch_walk_positive=walk_positive,
+                          post_dispatch_walk_hostile_rejected=walk_rejected,
                           stage1_accepted=False)))
 
 

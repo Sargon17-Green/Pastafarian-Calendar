@@ -50,11 +50,11 @@ jobs:
           941bc627abcf1da6c0b528724e2fe0fa8a8c368e qa/qa31cy_independent_telemetry_core.py
           c3fec8effb049a5fb0f52271410b56ae31f5e050 qa/qa31cy_direct_successor.py
           a4128c67883fe9577ee94d60e03cd98b444b0558 qa/qa31cy_mode_successor.py
-          8fc59f6f61f1c7155757ada8af898326e5e03275 qa/qa31cy_conditional_operands.py
+          c0eabc60d9f42debca9da15df06f217323dbb1a4 qa/qa31cy_conditional_operands.py
           e83e4e76cbef6f47a602456094e45e9935bf8d56 qa/qa31cy_gate_receipt.py
           9cd7ef9c25822ea52fb703b4d104e47f8d26ae72 qa/qa31cy_gate_receipt_unit_regression.py
           2cb41e2f642828c6eff700eeb01d455ce1b4831a qa/qa31cy_gate_receipt_integration_regression.py
-          c469a43f3939b62156c27c7e2bb4483c093a88ee qa/qa31cy_conditional_operands_regression.py
+          d34f284a727176c380de39ef1e93831a8d3f43c8 qa/qa31cy_conditional_operands_regression.py
           386806cff5ca4965aa762ddd7c3b8e2f5e973614 qa/qa31cy_fixed_successor_regression.py
           3cedb2b0a35efac51dc53e75c2590d31fe538185 qa/stage1_native_current_fork_route_differential.py
           bb626658309627704d0cdd2c162a1bdd16e1ad10 qa/stage1_native_diverse_geometry.py
