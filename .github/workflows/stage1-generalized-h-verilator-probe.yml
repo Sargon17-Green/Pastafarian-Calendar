@@ -1,0 +1,58 @@
+name: Stage1 generalized H Verilator probe (test-only)
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - '.github/workflows/stage1-generalized-h-verilator-probe.yml'
+      - 'scripts/verify_general_h_roots_verilator.py'
+      - 'scripts/verify_general_h_roots.py'
+      - 'tests/tb_weave_native_general_h.sv'
+permissions:
+  contents: read
+concurrency:
+  group: stage1-generalized-h-verilator-probe
+  cancel-in-progress: false
+jobs:
+  h-verilator-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bounded Verilator toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator
+          verilator --version
+          mkdir -p build/generalized-h-verilator-probe
+      - name: Verify exact branch, source, and bench pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/SystemVerilog+Kalaallisut'
+          test "$(git hash-object scripts/verify_general_h_roots.py)" = '4283299013e051d32d0b392e84158a4ac814b6c3'
+          test "$(git hash-object tests/tb_weave_native_general_h.sv)" = '124a557a9f0db4e20c56a5655e74c38d52be8a40'
+          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = 'a58551a028e62e102676fe6df5705bf6ee2cbd22'
+          git rev-parse HEAD > build/generalized-h-verilator-probe/checked-head.txt
+      - name: Compile and probe exact Native H bench with Verilator
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v -o build/generalized-h-verilator-probe/probe.resources \
+            timeout -k 5s 3600s python3 scripts/verify_general_h_roots_verilator.py \
+            build/generalized-h-verilator-probe/run --compile-timeout 900 --case-timeout 900 \
+            2>&1 | tee build/generalized-h-verilator-probe/probe.log
+          grep -Fq 'VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED' \
+            build/generalized-h-verilator-probe/probe.log
+      - name: Preserve Verilator probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-generalized-h-verilator-probe
+          path: build/generalized-h-verilator-probe/
+          if-no-files-found: warn
+          retention-days: 90
