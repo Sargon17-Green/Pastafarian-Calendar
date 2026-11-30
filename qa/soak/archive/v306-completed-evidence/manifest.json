@@ -1,0 +1,117 @@
+{
+  "archives": {
+    "matlab-post55-completion.zip": {
+      "artifact": 15422349393,
+      "bytes": 181355,
+      "members": [
+        "baseline/gate-profile-1.json",
+        "baseline/gate-profile-2.json",
+        "baseline/gate-counts.json",
+        "baseline/gate-profile-3.json",
+        "baseline/gate-profile-4.json",
+        "baseline/matlab.pid",
+        "baseline/report.json",
+        "baseline/watch.json",
+        "baseline/watch.log",
+        "baseline/watch.stop",
+        "baseline/watch_started.json",
+        "candidate/gate-counts.json",
+        "candidate/gate-profile-1.json",
+        "candidate/gate-profile-2.json",
+        "candidate/gate-profile-3.json",
+        "candidate/gate-profile-4.json",
+        "candidate/matlab.pid",
+        "candidate/report.json",
+        "candidate/watch.json",
+        "candidate/watch.log",
+        "candidate/watch.stop",
+        "candidate/watch_started.json",
+        "manifest.json",
+        "project_id.txt",
+        "qa_commit.txt",
+        "summary.json",
+        "vectors.json"
+      ],
+      "result": {
+        "artifact": 15422349393,
+        "artifact_sha256": "df11630a29013afbc6eeb6baa2101c982efce6bde903f6d18946b0342410fcb7",
+        "baseline_tablet_calls": 0,
+        "branch": "MATLAB+Polski",
+        "branch_work_status": "COMPLETED_AS_RECORDED_BY_USER_AND_VERIFIED_CI",
+        "candidate_tablet_calls": 1,
+        "canonical_lock_conclusion": "success",
+        "canonical_lock_run": 46512968436,
+        "gate_reexecution_equal": true,
+        "head": "d6e87db0e0a7bcfa02fdc2d55308f534790be5d4",
+        "post55_conclusion": "success",
+        "post55_run": 46512968378,
+        "production_adopted": false,
+        "project_id": "PC-BRANCH-MATLAB-POLSKI",
+        "public_pilot_executed": false,
+        "qa_candidate_eligible_for_further_review": true,
+        "repeated_branch_run": false,
+        "save_scar_checks": 12,
+        "summary": {
+          "arithmetic_and_scars_pass": true,
+          "eligible_for_further_review": true,
+          "gate_reexecution_pass": true,
+          "legacy_speedup": 1.2570781270137819,
+          "production_adopted": false,
+          "public_pilot_executed": false
+        }
+      },
+      "run": 46512968378,
+      "sha256": "df11630a29013afbc6eeb6baa2101c982efce6bde903f6d18946b0342410fcb7"
+    },
+    "v304-original-rank.zip": {
+      "artifact": 15418938467,
+      "bytes": 425689,
+      "members": [
+        "actual-word.txt",
+        "expected-word.txt",
+        "check.mts",
+        "exit.txt",
+        "inputs.json",
+        "node-version.txt",
+        "result.json",
+        "source-rank.zip",
+        "source-sha256.txt",
+        "statistics.json",
+        "stderr.log",
+        "stdout.log",
+        "time.txt",
+        "v303.zip"
+      ],
+      "result": {
+        "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+        "actual_word_sha256": "3065c15930db1827ddaa95e5f986994de8a11015ab29f34ebef263f64414340a",
+        "admitted_engines": 0,
+        "annual_credit": 0,
+        "exit": 0,
+        "independent_engine_credit": 0,
+        "native_date_calls": 0,
+        "real_root_verified": true,
+        "real_word_pass": true,
+        "schema": "SOAK_V304_ORIGINAL_DISTRIBUTION_RANK/1",
+        "scope": "COMPONENT_ONLY",
+        "small_original_rank_pass": true
+      },
+      "run": 46503551559,
+      "sha256": "7f50930c0952228a311678f7c1d254f32859653eb3ddbd1416a1adf669ab04f7"
+    }
+  },
+  "gates": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "annual_credit": 0,
+    "independent_engine_credit": 0,
+    "native_date_calls": 0,
+    "production_adoption_claim": false,
+    "public_pilot_claim": false
+  },
+  "issue29": "Confirmed original-source mismatch remains open; archive-only work does not resolve or waive it",
+  "references": {
+    "v302_v303_and_source_rank_archive": "qa/soak/archive/v305-distribution-evidence/manifest.json",
+    "v305_archive_commit": "693d1ee25ac21f675a537388feae82cb78238fb9"
+  },
+  "schema": "SOAK_V306_COMPLETED_EVIDENCE_ARCHIVE/1"
+}
