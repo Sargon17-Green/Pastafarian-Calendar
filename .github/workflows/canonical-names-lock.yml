@@ -412,7 +412,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          (ulimit -v 786432; ulimit -t 540; timeout --signal=TERM --kill-after=5s 600s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p3332-v1-test) (pastafari.alternatieve-p3332-v1-test/run-native!)")
+          # RLIMIT_AS blocks the JVM from reserving its bounded heap; -Xmx512m and the in-process watchdog enforce the memory ceilings.
+          (ulimit -t 540; timeout --signal=TERM --kill-after=5s 600s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p3332-v1-test) (pastafari.alternatieve-p3332-v1-test/run-native!)")
       - name: Preserve exact-SHA p3332 evidence
         if: always()
         uses: actions/upload-artifact@v4
