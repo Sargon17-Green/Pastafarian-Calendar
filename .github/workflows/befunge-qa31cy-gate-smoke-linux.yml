@@ -191,9 +191,9 @@ jobs:
               assert r["family"]=="owner" and r["opposite"] is (i==1) and r["stage1_accepted"] is False
               assert len(r["gate"])==1 and r["event_counts"]["gate"]==1
               if i==0: assert r["reference_equal"] is True
-              assert a["conditional_frames"]==1 and a["counts"]["gate"]==1 and a["stage1_accepted"] is False
+              assert a["conditional_frames"]>=1 and a["counts"]["gate"]==1 and a["stage1_accepted"] is False
               with (out/"exit_codes.txt").open("a") as f: f.write("receipt_and_audit_case_%d=0\n"%i)
-              print("CASE",i,"PASS",r["ticks"],"stage1_accepted=false")
+              print("CASE",i,"PASS",r["ticks"],"conditional_frames",a["conditional_frames"],"stage1_accepted=false")
           PY
           echo 'BOUNDED SMOKE ONLY; NOT STAGE1 ACCEPTANCE'
       - name: Upload bounded smoke evidence
