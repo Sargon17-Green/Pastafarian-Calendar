@@ -64,7 +64,7 @@ const [join,logFile,rankDir,lexDir,dst]=process.argv.slice(2);
 const raw=fs.readFileSync(path.join(join,'fixture.txt'));
 need(sha(raw)==='748afcc25b9cf0e7f7a870e0fa6747b95faa7f6baab6affe29d5a1cfd928bbca','host join fixture SHA');
 const source=fs.readFileSync(path.join(__dirname,'verify_stage1_multivector_join.js'));
-need(blob(source)==='0d427e79824292528ee97519bd54d64fdccc4476','join source pin');
+need(blob(source)==='841550f33e9547ba2510833f583aaf62a9a293b3','join source pin');
 const template=source.toString('utf8').match(/const sv=`([\s\S]*?)`;\nfs\.writeFileSync/);
 need(template&&fs.readFileSync(path.join(join,'join.sv'),'utf8')===template[1],'generated join source mismatch');
 const log=fs.readFileSync(logFile,'utf8');
