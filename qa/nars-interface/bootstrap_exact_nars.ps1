@@ -26,7 +26,8 @@ try {
  $r['installer_sha256_verified']=$true
  $toolZip=Join-Path $env:RUNNER_TEMP 'innoextract-1.9-windows.zip'
  $toolUrl='https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip'
- Invoke-WebRequest -Uri $toolUrl -OutFile $toolZip -MaximumRedirection 3 -TimeoutSec 90
+ $toolRequestUrl=$toolUrl+'?cachebust='+[guid]::NewGuid().ToString('N')
+ Invoke-WebRequest -Uri $toolRequestUrl -Headers @{ 'Cache-Control'='no-cache'; 'Pragma'='no-cache' } -OutFile $toolZip -MaximumRedirection 3 -TimeoutSec 90
  $r['tool_zip_sha256']=Sha $toolZip
  if($r['tool_zip_sha256'] -ne $innoExpected){throw 'INNOEXTRACT_TOOL_HASH_MISMATCH'}
  $toolDir=Join-Path $env:RUNNER_TEMP 'innoextract_tool'
