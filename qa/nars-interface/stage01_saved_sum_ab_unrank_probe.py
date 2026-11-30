@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, pathlib
 from lx_workspace_probe import make_canary
-from stage01_authorized_source import SOURCE_COMMIT, _codes, _nested_fx_expression, fx_definition_lines, load_locked_sources
+from stage01_authorized_source import SOURCE_COMMIT, HELPER_LINES, _codes, _nested_fx_expression, fx_definition_lines, load_locked_sources
 
 ARTIFACT_RUN_ID=46506120904
 ARTIFACT_ID=15420742148
@@ -144,7 +144,8 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
  prior=read_prior(artifact_root); loaded=load_locked_sources(repo_root); blocks=select_functions(loaded)
  main=probe_main(prior["rank_a"],prior["rank_b"])
  helper="⎕FX "+_nested_fx_expression(WRITE_LINES); logger="⎕FX "+_nested_fx_expression(LOG_LINES)
- main_fx="QAS01MainName←⎕FX "+_nested_fx_expression(main)
+ fix_helper="⎕FX "+_nested_fx_expression(HELPER_LINES)
+ main_source="(⎕UCS "+_codes("QAS01UnrankProbeMain")+") Stage01Fix "+_nested_fx_expression(main)
  parts=[
   "⎕IO←1 ⋄ ⎕CT←0",
   f"QAS01Tie←(⎕UCS {_codes(values_path)}) ⎕NCREATE 0",
@@ -156,13 +157,17 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
   "QAS01Write 'INPUT_ARTIFACT_RUN_ID="+str(ARTIFACT_RUN_ID)+"'",
   "QAS01Write 'INPUT_ARTIFACT_ZIP_SHA256="+ARTIFACT_ZIP_SHA256+"'",
   "QAS01Write 'INPUT_VALUES_SHA256="+VALUES_SHA+"'",
-  "QAS01RegularCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["RegularMod"]))),
+  "QAS01Stage01FixCompileEC←⎕EC ⎕UCS "+_codes("QAS01Stage01FixName←"+fix_helper),
+  "QAS01LogEC 'STAGE01_FIX_HELPER_COMPILE' QAS01Stage01FixCompileEC",
+  "Stage01FXCount←0",
+  "QAS01Write 'STAGE01_FIX_HELPER=' , ⍕QAS01Stage01FixName",
+  "QAS01RegularCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("RegularMod")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["RegularMod"]))),
   "QAS01LogEC 'REGULAR_MOD_COMPILE' QAS01RegularCompileEC",
-  "QAS01FactorialCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["Factorial"]))),
+  "QAS01FactorialCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("Factorial")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["Factorial"]))),
   "QAS01LogEC 'FACTORIAL_COMPILE' QAS01FactorialCompileEC",
-  "QAS01UnrankCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["PermutationUnrank1"]))),
+  "QAS01UnrankCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("PermutationUnrank1")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["PermutationUnrank1"]))),
   "QAS01LogEC 'PERMUTATION_UNRANK1_COMPILE' QAS01UnrankCompileEC",
-  "QAS01MainCompileEC←⎕EC ⎕UCS "+_codes(main_fx),
+  "QAS01MainCompileEC←⎕EC ⎕UCS "+_codes(main_source),
   "QAS01LogEC 'MAIN_COMPILE' QAS01MainCompileEC",
   "QAS01MainCallEC←⎕EC ⎕UCS "+_codes("QAS01UnrankProbeMain"),
   "QAS01LogEC 'MAIN_CALL' QAS01MainCallEC"
@@ -172,6 +177,7 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
   +" ⋄ QAS01Write 'OUTER_EC=' , ⍕⊃QAS01OuterEC[1]"
   +" ⋄ QAS01Write 'OUTER_ET=' , ⍕⊃QAS01OuterEC[2]"
   +" ⋄ QAS01Write 'OUTER_PAYLOAD=' , ⍕⊃QAS01OuterEC[3]"
+  +" ⋄ QAS01Write 'OUTER_EM=' , ⍕⎕EM"
   +f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)")
  outer="⎕EC ⎕UCS "+_codes(top_level)
  base,meta=make_canary(raw_ws,marker_path,mode="display")
