@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2184,5 +2184,98 @@ jobs:
         with:
           name: php-malay-reconstructed-full-shape-${{ matrix.year }}-${{ github.sha }}
           path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  stage56-provider-paired-gmp-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-pair-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [4999, 5000, 5001]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gmp
+          coverage: none
+      - name: Retrieve frozen external witness archive and run isolated pair
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YEAR: ${{ matrix.year }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-provider-pair"
+          mkdir -p "$E"
+          printf '%s\n' "$GITHUB_SHA" > "$E/workflow-head.txt"
+          printf '%s\n' "$YEAR" > "$E/year.txt"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          php -v > "$E/php.txt"
+          php --ri gmp > "$E/gmp.txt"
+          test "$(php -r 'echo PHP_INT_SIZE;')" = 8
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --output "$E/external.zip" \
+            https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15263468829/zip
+          printf '%s  %s\n' 27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500 "$E/external.zip" | sha256sum -c -
+          unset GH_TOKEN
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
+          python3 -B -c 'import ast,sys; [ast.parse(open(p).read(),filename=p) for p in sys.argv[1:]]' "$R/provider_pair_runner.py" "$R/provider_choice_trace_gate.py"
+          php -l "$R/provider_gmp_adapter.php"
+          if [[ "$YEAR" == 5000 ]]; then order=(baseline gmp); else order=(gmp baseline); fi
+          printf '%s\n' "${order[@]}" > "$E/order.txt"
+          set +e
+          for backend in "${order[@]}"; do
+            python3 -B "$R/provider_pair_runner.py" \
+              --php-root "$GITHUB_WORKSPACE/prod" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+              --external-zip "$E/external.zip" --output "$E/$backend" --year "$YEAR" --backend "$backend" \
+              > "$E/$backend.runner.stdout" 2> "$E/$backend.runner.stderr"
+            printf '%s\n' "$?" > "$E/$backend.runner.exit"
+          done
+          /usr/bin/time -v -o "$E/trace.resource.txt" timeout -k 2s 900s prlimit \
+            --as=536870912 --cpu=900 --fsize=2147483648 -- \
+            python3 -B "$R/provider_choice_trace_gate.py" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+            --baseline "$E/baseline" --gmp "$E/gmp" --year "$YEAR" --output "$E/paired.json" \
+            > "$E/trace.stdout" 2> "$E/trace.stderr"
+          trc=$?
+          printf '%s\n' "$trc" > "$E/trace.exit"
+          set -e
+          (cd "$E"; find . -type f ! -name PAIR-SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > PAIR-SHA256SUMS)
+          test "$(cat "$E/baseline.runner.exit")" = 0
+          test "$(cat "$E/gmp.runner.exit")" = 0
+          test "$trc" -eq 0
+          test ! -s "$E/trace.stderr"
+      - name: Retain paired evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-provider-pair-${{ matrix.year }}-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-provider-pair/
           if-no-files-found: error
           retention-days: 30
