@@ -44,7 +44,7 @@ jobs:
         with:
           name: false-arabic-stage23-replay-prepare
           run-id: 46180051751
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: prepared
 
       - name: Download exact original full-interleaving baseline
@@ -52,7 +52,7 @@ jobs:
         with:
           name: false-arabic-stage23-interleave-unbuffered
           run-id: 46190011117
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: baseline
 
       - name: Build the pinned FALSE runtime and verify token layout
