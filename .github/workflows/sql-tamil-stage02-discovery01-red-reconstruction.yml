@@ -2,7 +2,7 @@ name: SQL Tamil Stage02 DISCOVERY01 isolated RED reconstruction
 on:
   push:
     branches:
-      - 'SQL\\+தமிழ்'
+      - 'SQL\+தமிழ்'
     paths:
       - '.github/workflows/sql-tamil-stage02-discovery01-red-reconstruction.yml'
       - 'artifacts/stage-02/canonical-discovery01/**'
@@ -25,12 +25,13 @@ jobs:
         run: |
           set -euo pipefail
           base=54904075741fc7f3657559878dfc9f29bb359503
+          parent=5bb6b34b45833e27656a6d691c63ee281857f18c
           out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
           src="$RUNNER_TEMP/discovery01-reconstruction-src"
           mkdir -p "$out" "$src"
           test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-parse HEAD^)" = "$parent"
           git merge-base --is-ancestor 81bc133de2418b8aa4c741ca74d4b7229649ef7a HEAD
           git diff-tree --no-commit-id --name-only -r HEAD | tee "$out/changed-paths.txt"
           test "$(cat "$out/changed-paths.txt")" = '.github/workflows/sql-tamil-stage02-discovery01-red-reconstruction.yml'
@@ -71,9 +72,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
           rc=0
-          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d independent_reference \\
-            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \\
-            -f /work/sql/test/10_normative_reference.sql -f /work/oracle_discovery01.sql \\
+          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d independent_reference \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/sql/test/10_normative_reference.sql -f /work/oracle_discovery01.sql \
             > "$out/reference.txt" 2>&1 || rc=$?
           cat "$out/reference.txt"
           printf 'REFERENCE_EXIT=%s\n' "$rc" | tee "$out/reference-exit.txt"
@@ -89,9 +90,9 @@ jobs:
             printf 'CANDIDATE_EXIT=SKIPPED_CONTAINER_NOT_CREATED\n' | tee "$out/candidate-exit.txt"
             exit 0
           fi
-          timeout 120s docker exec -e PGOPTIONS='-c statement_timeout=5000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d candidate_prod \\
-            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \\
-            -f /work/03_canonical_discovery01.sql -f /work/test_discovery01.sql \\
+          timeout 120s docker exec -e PGOPTIONS='-c statement_timeout=5000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/03_canonical_discovery01.sql -f /work/test_discovery01.sql \
             > "$out/candidate.txt" 2>&1 || rc=$?
           cat "$out/candidate.txt"
           printf 'CANDIDATE_EXIT=%s\n' "$rc" | tee "$out/candidate-exit.txt"
