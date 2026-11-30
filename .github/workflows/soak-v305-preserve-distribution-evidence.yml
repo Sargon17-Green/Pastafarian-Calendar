@@ -1,0 +1,87 @@
+name: Soak v305 durable verified rank and model evidence archive (zero F)
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths: [.github/workflows/soak-v305-preserve-distribution-evidence.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and preserve exact accepted archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "1ebc3ac32048a3abaeb0caa2a5f2673b11393277"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/soak-v305-preserve-distribution-evidence.yml"
+          dir=qa/soak/archive/v305-distribution-evidence
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15416845592/zip > "$dir/v303.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15178712147/zip > "$dir/source-rank.zip"
+          echo "21a78b3007711940a5cb53738e82e54af81ac1016a8ba68a502ac73a78494c49  $dir/v303.zip" | sha256sum -c -
+          echo "424c346b85ef09eeb3615332429f3319dca4a21a9e61e315c44f456d6b88ba3f  $dir/source-rank.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import io,json,hashlib,zipfile
+          from pathlib import Path
+          e=Path("qa/soak/archive/v305-distribution-evidence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          with zipfile.ZipFile(e/"v303.zip") as z:
+              assert z.testzip() is None
+              assert z.read("ts-root.txt")==z.read("python-root.txt")
+              root=z.read("ts-root.txt")
+              assert len(root)==6765 and sha(root)=="c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+              v302=z.read("v302.zip")
+              r=json.loads(z.read("result.json"))
+              assert r["STOP_NEW_NATIVE_SOAK_DISPATCH"] and r["native_date_calls"]==0
+          assert len(v302)==30218 and sha(v302)=="1181a64df602ca735508bc642a5d4bddfac6c41229513b2370434cb26e56f815"
+          with zipfile.ZipFile(io.BytesIO(v302)) as z:
+              assert z.testzip() is None
+              r=json.loads(z.read("result.json"))
+              assert r["ranks"]==4887 and r["day_checks"]==54590 and r["STOP_NEW_NATIVE_SOAK_DISPATCH"]
+          (e/"v302.zip").write_bytes(v302)
+          with zipfile.ZipFile(e/"source-rank.zip") as z:
+              assert z.testzip() is None
+              d=json.loads(z.read("source-weave-rank.json"))
+              o=json.loads(z.read("source-weave-rank-oracle.json"))
+              assert d["rank"]==o["rank"] and d["native_selector_executed"] and o["native_selector_executed"]
+              assert d["root_count"].encode()==root
+              assert sha(d["rank"].encode())=="160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+          records={}
+          for name,artifact,run in [("v302.zip",15412204394,46494012930),("v303.zip",15416845592,46499747402),("source-rank.zip",15178712147,45955943924)]:
+              b=(e/name).read_bytes()
+              with zipfile.ZipFile(io.BytesIO(b)) as z:
+                  assert z.testzip() is None and len(z.namelist())==len(set(z.namelist()))
+                  members={n:{"bytes":len(z.read(n)),"sha256":sha(z.read(n))} for n in z.namelist()}
+              records[name]={"artifact":artifact,"run":run,"bytes":len(b),"sha256":sha(b),"members":members}
+          manifest={"schema":"SOAK_V305_DURABLE_DISTRIBUTION_EVIDENCE/1","archives":records,"scope":"Historical rank and accepted finite/root components only; v304 excluded until its outcome is adjudicated","STOP_NEW_NATIVE_SOAK_DISPATCH":True,"native_date_calls":0,"annual_credit":0,"admitted_engines":0,"independent_engine_credit":0}
+          (e/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n")
+          print("ARCHIVE_VERIFIED",len(records))
+          PY
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/v302.zip" "$dir/v303.zip" "$dir/source-rank.zip" "$dir/manifest.json"
+          test "$(git diff --cached --name-only | wc -l)" -eq 4
+          git commit -m "QA v305: preserve accepted v302/v303 and historical source-rank archive"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          git show --stat --oneline HEAD
+          git rev-parse HEAD
+          python3 - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          e=Path("qa/soak/archive/v305-distribution-evidence")
+          d=json.loads((e/"manifest.json").read_text())
+          for n,v in d["archives"].items():
+              b=subprocess.check_output(["git","show","HEAD:"+str(e/n)])
+              assert len(b)==v["bytes"] and hashlib.sha256(b).hexdigest()==v["sha256"]
+          print("V305_DURABLE_ARCHIVE_PASS")
+          PY
