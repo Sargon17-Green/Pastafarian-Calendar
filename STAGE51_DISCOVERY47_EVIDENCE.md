@@ -48,8 +48,14 @@ Gate A estis akceptita antaŭ la nuna laboro; neniu rerulo de tiu akceptita SHA.
 
 Gate B estas akceptita: sama-SHA Native 586/586, Names Lock success, kaj artifact elŝutita kun digest/CRC/log kontrolitaj.
 
-## Gate C — dokumenta kandidato; CI ankoraŭ atendata
-Ĉi tiu ŝanĝo estas nur dokumenta fermo de Gate B kaj ĝisdatigo de DEVELOPMENT_STAGE.md. Neniu produkta kodo aŭ testdosiero estas ŝanĝita. La akcepto de Gate C postulas propran saman-SHA Native 586/586, Canonical Names Lock success kaj artifact kun digest-kontrolo. La dokumenta commit mem ne estas Gate C PASS; queued/in_progress ne estas PASS.
+## Gate C — akceptita
+
+Dokumenta fermo commit: 08385d476f3451ecd1efbc6f4796c210572aaba9, parent 86492b5ae60879c50d86d7d263eb50c3454d37e8. La commit ŝanĝis nur DEVELOPMENT_STAGE.md kaj ĉi tiun evidenc-dosieron.
+- Native run 46514289974, job 142185594070: completed/success, preciza SHA 08385d476f3451ecd1efbc6f4796c210572aaba9; 586 passed, no failures; Gleam 1.18.1 / OTP 28 / ERTS 16.4.0.8.
+- Read-only format, tracked/staged diff, no untracked source/test kaj HEAD-kontroloj sukcesis.
+- Names Lock run 46514290236, job 142185595704: completed/success sur la sama SHA.
+- Artifact 15424925460, 582 bytes; ZIP SHA256 e87a47f3b70c2010acb6001531c48e90bac33819ce9b068f4710104daba956f0, kongrua kun GitHub digest; CRC OK. verification.log SHA256 3c94330253dd98220e5c8854e4c4d1ab62a42462f956caa8be6487a04869fd1e.
+Gate C estas akceptita.
 
 Neniu Stage52, main, merge, publikigo, mana dispatch aŭ duobla rerulo. Scope restas nur DISCOVERY47.
 
@@ -69,3 +75,17 @@ Gate D estas akceptita. La fina metadata marker estas GATE_D_VERIFIED.
 ## Acceptance record — kandidato; propra CI atendata
 
 La pordegoj A, B, C kaj D estas akceptitaj per propraj precizaj SHA-oj kaj Native/Names rezultoj. Ĉi tiu dokumenta commit registras la kompletan pruvĉenon. La acceptance record mem ankoraŭ postulas propran saman-SHA Native 586/586, read-only format/source-integrity/HEAD kaj Canonical Names Lock, kun elŝutita kaj digest-kontrolita artifact. Ĝis tiu CI sukcesos, LAST_COMPLETED_STAGE restas 50.
+
+
+## Acceptance record — akceptita
+
+Acceptance-record commit 63229e3bf79dce5696049e2076ba7affac303c95 ricevis propran saman-SHA CI:
+- Native run 46516166688, job 142192230643: completed/success; preciza HEAD 63229e3bf79dce5696049e2076ba7affac303c95; 586 passed, no failures; Gleam 1.18.1 / OTP 28 / ERTS 16.4.0.8; read-only format/source-integrity/HEAD kontroloj sukcesis.
+- Names Lock run 46516166827, job 142192229977: completed/success sur la sama SHA; log konfirmas precizan checkout kaj CANONICAL_NAMES_LOCK.sha256.
+- Artifact 15424917906, 582 bytes; elŝutita ZIP SHA256 8defdb940a1b8f68de12b01ea5bc97bb622dcc476fc05884fd70ad9cac912775, egala al GitHub digest; unzip -t OK. verification.log SHA256 d9f4f972b3051deb09ea744fb2c93487ed4de1fd545f376a81f9f0fc10e53dc6, 7,122 bytes; preciza HEAD kaj 586/586.
+La acceptance record estas akceptita.
+
+## Fina stato de Stage51
+
+DISCOVERY47 estas akceptita kiel Stage51. LAST_COMPLETED_STAGE=51. Ĉiuj pordegoj A, B, C, D kaj la acceptance record havas proprajn saman-SHA Native/Names pruvojn kaj kontrolitajn artifacts. La fina reconciliation estas nur dokumenta/metadata-kontrolo; ĝia propra Native/Names CI estas la lasta metadata-kontrolo.
+Neniu Stage52, main, merge, publikigo aŭ plena datkonverto en ĉi tiu scope.
