@@ -1,0 +1,128 @@
+name: FALSE Arabic Stage23 guarded full interleaving and retained double-full QA
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-guarded-full-interleave.yml'
+      - 'tools/stage23_guarded_full_interleave.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  guarded-full-interleaving:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LC_ALL: C
+      LANG: C
+      SOURCE_PIN: ${{ github.sha }}
+      SOURCE_LOCK_COMMIT: 422874de123623dc262eecc80e3624fc9f02c281
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+      PREPARATION_RUN_ID: '46180051751'
+      BASELINE_RUN_ID: '46190011117'
+      TIMEOUT_SECONDS: '600'
+      ADDRESS_SPACE_LIMIT_BYTES: '2147483648'
+    steps:
+      - name: Checkout exact QA branch HEAD
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout immutable Stage23 source lock
+        uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+
+      - name: Download exact preparation and original Native baseline artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: false-arabic-stage23-replay-prepare
+          run-id: 46180051751
+          github-token: \${{ github.token }}
+          path: prepared
+
+      - name: Download exact original full-interleaving baseline
+        uses: actions/download-artifact@v4
+        with:
+          name: false-arabic-stage23-interleave-unbuffered
+          run-id: 46190011117
+          github-token: \${{ github.token }}
+          path: baseline
+
+      - name: Build the pinned FALSE runtime and verify token layout
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git -C source_lock rev-parse HEAD)" = "$SOURCE_LOCK_COMMIT"
+          mkdir -p evidence/stage23_guarded_overlay upstream
+          git init -q evidence/stage23_guarded_overlay/upstream
+          git -C evidence/stage23_guarded_overlay/upstream remote add origin https://github.com/ianjray/false.git
+          git -C evidence/stage23_guarded_overlay/upstream fetch --depth 1 origin "$RUNTIME_PIN"
+          git -C evidence/stage23_guarded_overlay/upstream checkout --detach FETCH_HEAD
+          test "$(git -C evidence/stage23_guarded_overlay/upstream rev-parse HEAD)" = "$RUNTIME_PIN"
+          gcc --version > evidence/stage23_guarded_overlay/compiler_version.txt
+          gcc -O2 -Wall -Wextra -std=c99 \
+            -Ievidence/stage23_guarded_overlay/upstream/src \
+            evidence/stage23_guarded_overlay/upstream/src/interpreter.c \
+            evidence/stage23_guarded_overlay/upstream/src/stack.c \
+            evidence/stage23_guarded_overlay/upstream/src/storage.c \
+            evidence/stage23_guarded_overlay/upstream/src/slice.c \
+            evidence/stage23_guarded_overlay/upstream/src/token.c \
+            -o upstream/false_int
+          test -x upstream/false_int
+          cp upstream/false_int evidence/stage23_guarded_overlay/false_int
+          sha256sum upstream/false_int > evidence/stage23_guarded_overlay/false_int.sha256
+          printf '%s\n' "$RUNTIME_PIN" > evidence/stage23_guarded_overlay/runtime_observed.txt
+          cat > evidence/stage23_guarded_overlay/token_size_probe.c <<'C'
+          #include <stdio.h>
+          #include "token.h"
+          #include "slice.h"
+          int main(void) {
+            printf("%zu %zu\n", sizeof(struct token), sizeof(struct slice));
+            return 0;
+          }
+          C
+          gcc -std=c99 -Ievidence/stage23_guarded_overlay/upstream/src \
+            evidence/stage23_guarded_overlay/token_size_probe.c \
+            -o evidence/stage23_guarded_overlay/token_size_probe
+          evidence/stage23_guarded_overlay/token_size_probe > evidence/stage23_guarded_overlay/token_size.txt
+          test "$(cat evidence/stage23_guarded_overlay/token_size.txt)" = '24 16'
+          git -C evidence/stage23_guarded_overlay/upstream status --porcelain > evidence/stage23_guarded_overlay/runtime_worktree_status.txt
+          test ! -s evidence/stage23_guarded_overlay/runtime_worktree_status.txt
+
+      - name: Static audit and generate exact QA-only guarded overlay
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node --check qa/stage23_guarded_overlay.js
+          node --check qa/stage23_allocation_audit_model.js
+          python3 -m py_compile tools/stage23_guarded_full_interleave.py source_lock/tools/stage23_measure.py source_lock/tools/stage23_differential.py
+          node qa/stage23_guarded_overlay.js \
+            source_lock/src/bigint.false \
+            source_lock/src/monster_bootstrap.false \
+            evidence/stage23_guarded_overlay
+
+      - name: Execute bounded full interleaving and conditionally run retained double-full
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          PYTHONPATH=source_lock/tools python3 tools/stage23_guarded_full_interleave.py
+
+      - name: Upload immutable QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-guarded-full-interleave
+          path: |
+            evidence/stage23_guarded_full_interleave/
+            evidence/stage23_guarded_overlay/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
