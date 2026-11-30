@@ -1,0 +1,174 @@
+name: Issue29 v313 archive generic full-state DP through five labels
+on:
+  push:
+    branches:
+      - 'qa/issue29-gmp-complete-small-family-v198'
+    paths:
+      - '.github/workflows/issue29-v313-archive-generic-full-state.yml'
+permissions:
+  contents: write
+  actions: read
+  issues: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download exact v312 success artifact and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "e04afc6face0e6c1ef95dc866d988698710a4e78"
+          dir=qa/soak/archive/v313-generic-full-state
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15432268493/zip > "$dir/v312-generic-full-state-pass.zip"
+          echo "fb8e8b677b7bebd69083caac8912494c9185d0962e3322a1eadce8146a62db27  $dir/v312-generic-full-state-pass.zip" | sha256sum -c -
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46532496121 > "$RUNNER_TEMP/v312-run.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/issues/29 > "$RUNNER_TEMP/issue29.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/main > "$RUNNER_TEMP/main.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/Ada%2B%E0%B0%A4%E0%B7%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81 > "$RUNNER_TEMP/ada.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/MATLAB%2BPolski > "$RUNNER_TEMP/matlab.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528629394 > "$RUNNER_TEMP/matlab-audit.json"
+      - name: Verify complete artifact, exact metrics, and branch scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,zipfile,os
+          from pathlib import Path
+          d=Path("qa/soak/archive/v313-generic-full-state")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          def read_run(name):
+              return json.loads(Path(os.environ["RUNNER_TEMP"]+"/"+name).read_text())
+          run=read_run("v312-run.json")
+          issue=read_run("issue29.json")
+          main=read_run("main.json")
+          ada=read_run("ada.json")
+          matlab=read_run("matlab.json")
+          audit=read_run("matlab-audit.json")
+          assert run["id"]==46532496121 and run["status"]=="completed" and run["conclusion"]=="success"
+          assert run["head_sha"]=="e04afc6face0e6c1ef95dc866d988698710a4e78"
+          assert issue["state"]=="open"
+          assert main["commit"]["sha"]=="56bc4173aae4975ded019ef5ab5a36249f1424df"
+          assert ada["commit"]["sha"]=="c518d02eceff5f6adbf7047351db5d8f90957e51"
+          assert matlab["commit"]["sha"]=="555154cf9b8e752ddadeaa2532f0476ea95c10c3"
+          assert audit["conclusion"]=="success" and audit["head_sha"]==matlab["commit"]["sha"]
+
+          artifact=d/"v312-generic-full-state-pass.zip"
+          with zipfile.ZipFile(artifact) as z:
+              assert z.testzip() is None
+              result=json.loads(z.read("oracle-result.json"))
+              assert result["schema"]=="ISSUE29_GENERIC_FULL_STATE_ORACLE_V312/1"
+              assert result["small_exhaustive_crosscheck"]=={
+                  "source":"v308 independent exhaustive multiset-permutation artifact",
+                  "families":37,"ranks":4887,"positions":54590,"all_ranks_unranked":True}
+              five=result["five_month_position_set_crosscheck"]
+              assert five["families"]==3 and five["ranks"]==222 and five["positions"]==2400
+              assert five["valid_partition_words"]==222 and five["all_ranks_unranked"] is True
+              four=result["actual_four_month_subfamily"]
+              assert four["month_indices_1_based"]==[24,32,40,41]
+              assert four["lengths"]==[39,50,40,25] and four["days"]==154
+              assert four["count"]=="7918663368820190148189325585758631046792258647420943314553614936861016194279105497675"
+              assert four["count_digits"]==85 and four["full_state_cells"]==1866178
+              assert four["oracle_seconds"]==7.586 and four["rank_queries"]==3 and four["word_positions"]==462
+              fixture=z.read("families.tsv")
+              assert sha(fixture)==result["ada_fixture"]["fixture_sha256"]
+              rows=fixture.decode("ascii").splitlines()
+              assert len(rows)==41
+              assert all(len(row.split("\t"))==8 for row in rows)
+              assert result["ada_fixture"]["families"]==41
+              assert result["ada_fixture"]["rank_queries"]==123
+              assert result["ada_fixture"]["word_positions"]==1464
+              assert z.read("ada.log").decode().strip()=="ADA_GMP_GENERIC_FULL_STATE_PASS families=41 ranks=123 positions=1464"
+              assert "V312_GENERIC_FULL_STATE_ORACLE_PASS" in z.read("oracle.log").decode()
+              assert "V312_ADA_GMP_MATCH_PASS" not in z.read("ada.log").decode()
+              build=z.read("build.stdout").decode()
+              assert "[link]" in build and "canonical_full_weave_gmp_v164.adb" in build
+              assert "error:" not in z.read("build.stderr").decode().lower()
+              symbols=z.read("binary-symbols.txt").decode().lower()
+              assert "normative_oracle__calendar_date" not in symbols and "calendar_date__" not in symbols
+              assert result["uses_binomial_coefficients"] is False
+              assert result["uses_weighted_suffix_recurrence"] is False
+              assert result["native_date_calls"]==result["calendar_F_calls"]==0
+              assert result["whole_year_credit"]==result["admitted_engines"]==result["independent_engine_credit"]==0
+              assert result["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+              members=json.loads(z.read("members.sha256.json"))
+              for name,info in members.items():
+                  raw=z.read(name)
+                  assert len(raw)==info["bytes"] and sha(raw)==info["sha256"],name
+
+          v311=json.loads(Path("qa/soak/archive/v311-three-month-full-state/manifest.json").read_text())
+          assert v311["v310_r4_results"]["three_month_windows"]==43
+          assert v311["algorithm_boundary"]["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+          matlab_manifest=json.loads(Path("qa/soak/archive/v306-completed-evidence/manifest.json").read_text())
+          mr=matlab_manifest["archives"]["matlab-post55-completion.zip"]["result"]
+          assert mr["branch_work_status"]=="COMPLETED_AS_RECORDED_BY_USER_AND_VERIFIED_CI"
+          assert mr["production_adopted"] is False and mr["public_pilot_executed"] is False
+
+          manifest={
+            "schema":"ISSUE29_V313_GENERIC_FULL_STATE_ARCHIVE/1",
+            "attempt":{"run":46532496121,"artifact":15432268493,"sha256":"fb8e8b677b7bebd69083caac8912494c9185d0962e3322a1eadce8146a62db27","conclusion":"success"},
+            "model":"DIRECT_REMAINING_VECTOR_LEGAL_TRANSITION_DP",
+            "results":{
+              "small_families":37,"small_ranks":4887,"small_positions":54590,
+              "five_month_position_set_families":3,"five_month_ranks":222,"five_month_positions":2400,
+              "real_four_month_indices_1_based":[24,32,40,41],"real_four_month_lengths":[39,50,40,25],
+              "real_four_month_count_digits":85,"real_four_month_dp_cells":1866178,"real_four_month_oracle_seconds":7.586,
+              "ada_families":41,"ada_rank_queries":123,"ada_word_positions":1464,
+              "ada_result":"ADA_GMP_GENERIC_FULL_STATE_PASS families=41 ranks=123 positions=1464"
+            },
+            "scope":{
+              "uses_binomial_coefficients":False,"uses_weighted_suffix_recurrence":False,
+              "native_date_calls":0,"calendar_F_calls":0,"whole_year_credit":0,
+              "admitted_engines":0,"independent_engine_credit":0,
+              "STOP_NEW_NATIVE_SOAK_DISPATCH":True,
+              "not_a_full_45_month_oracle":True
+            },
+            "source_locks":{
+              "ada_head":"c518d02eceff5f6adbf7047351db5d8f90957e51",
+              "main_head":"56bc4173aae4975ded019ef5ab5a36249f1424df",
+              "v199_sha256":"2b23f3f9918a33eceaeec214c14afdf11339d722c1ec7084be5f68aebec4c6aa",
+              "v308_sha256":"c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e"
+            },
+            "matlab_branch":{
+              "status":"COMPLETED_NOT_RERUN",
+              "completion_head":"d6e87db0e0a7bcfa02fdc2d55308f534790be5d4",
+              "current_head":"555154cf9b8e752ddadeaa2532f0476ea95c10c3",
+              "post_completion_source_only_audit":{"run":46528629394,"conclusion":"success","head_sha":"555154cf9b8e752ddadeaa2532f0476ea95c10c3"},
+              "main_converter_reexecuted":False,
+              "production_adopted":False,"public_pilot_executed":False
+            },
+            "issue29_state":"open",
+            "scope_note":"Generic direct-state DP validated through five labels and one real four-month subfamily only; full 45-month independent count remains unproven."
+          }
+          (d/"manifest.json").write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+          print("V313_ARCHIVE_VALIDATION_PASS")
+          PY
+      - name: Commit and verify durable archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=qa/soak/archive/v313-generic-full-state
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/v312-generic-full-state-pass.zip" "$dir/manifest.json"
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git commit -m "QA v313: archive generic full-state DP and Ada GMP pass"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD^)"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,subprocess,json
+          from pathlib import Path
+          d=Path("qa/soak/archive/v313-generic-full-state")
+          m=json.loads((d/"manifest.json").read_text())
+          raw=subprocess.check_output(["git","show","HEAD:"+str(d/"v312-generic-full-state-pass.zip")])
+          assert hashlib.sha256(raw).hexdigest()==m["attempt"]["sha256"]
+          print("V313_DURABLE_ARCHIVE_PASS")
+          PY
