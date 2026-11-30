@@ -266,7 +266,10 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["poststir_trace_value_capture"])
         _, _, programs = self.decode(candidate)
         sauce_traced, _ = build_sauce_trace_definition(next(b for b in self.locked["blocks"] if b["name"] == "Sauce"))
-        saved_sum_ab_values_path = r"D:\a\_temp\apl_german_stage01_chunked_suite_saved_sum_ab_values.txt"
+        # Match the fixture marker, not the production runner marker basename.
+        marker_path = pathlib.Path(MARKER)
+        saved_sum_ab_values_path = str(marker_path.with_name(f"{marker_path.stem}_suite_saved_sum_ab_values.txt"))
+        self.assertEqual(receipt["suite_paths"]["saved_sum_ab_values"], saved_sum_ab_values_path)
         saved_sum_ab = build_saved_sum_ab_definition(saved_sum_ab_values_path)
         self.assertTrue(saved_sum_ab[0].startswith("z←QAS01SavedSumABMain token;"))
         self.assertFalse(any(line.strip().startswith("∇") for line in saved_sum_ab))
