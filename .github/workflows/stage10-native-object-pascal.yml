@@ -1,4 +1,5 @@
 name: Stage 11 Native Object Pascal - hidden drop order patch
+# Stage13 exact-SHA regression revalidation support.
 on:
   push:
     branches:
@@ -11,6 +12,7 @@ on:
       - 'test/build_and_run_stage11_hidden_drop_order.sh'
       - 'docs/stage10_hidden_drop_order_oracle.py'
       - '.github/workflows/stage10-native-object-pascal.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,4 +1,5 @@
 name: Stage 7 Native Object Pascal - distance scale patch
+# Stage13 exact-SHA regression revalidation support.
 on:
   push:
     branches:
@@ -11,6 +12,7 @@ on:
       - 'test/build_and_run_stage07_distance.sh'
       - 'docs/stage06_distance_tag_scale_oracle.py'
       - '.github/workflows/stage06-native-object-pascal.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

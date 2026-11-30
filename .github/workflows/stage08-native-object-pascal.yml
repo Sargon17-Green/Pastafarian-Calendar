@@ -1,4 +1,5 @@
 name: Stage 9 Native Object Pascal - stone snapshot patch
+# Stage13 exact-SHA regression revalidation support.
 on:
   push:
     branches:
@@ -11,6 +12,7 @@ on:
       - 'docs/stage08_stone_snapshot_preflight.js'
       - 'docs/stage08_stone_snapshot_verify.py'
       - '.github/workflows/stage08-native-object-pascal.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

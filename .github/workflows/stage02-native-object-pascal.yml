@@ -1,4 +1,5 @@
 name: Stage 2 Native Object Pascal
+# Stage13 exact-SHA regression revalidation support.
 on:
   push:
     branches:
