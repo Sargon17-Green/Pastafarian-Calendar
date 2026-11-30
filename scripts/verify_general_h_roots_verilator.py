@@ -75,7 +75,7 @@ def main() -> None:
     by_name = dict(VECTORS)
     manifest: dict[str, object] = {
         "scope": "VERILATOR_GENERAL_H_PROBE_ONLY_STAGE1_NOT_ACCEPTED",
-        "benchBlob": BENCH_BLOB,
+        "benchBlob": VERILATOR_BENCH_BLOB,
         "oracleBlob": ORACLE_BLOB,
         "cases": [],
         "negative": {},
