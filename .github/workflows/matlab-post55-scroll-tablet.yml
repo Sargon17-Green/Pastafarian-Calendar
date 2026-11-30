@@ -1,0 +1,104 @@
+name: MATLAB Post55 Scroll Tablet V QA
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-scroll-tablet.yml'
+      - 'tools/qa_candidates/post55_scroll_tablet/**'
+permissions:
+  contents: read
+concurrency:
+  group: matlab-post55-scroll-tablet
+  cancel-in-progress: false
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Lock source and prepare reversible QA candidate
+        run: |
+          set -euo pipefail
+          python3 qa/tools/qa_candidates/post55_scroll_tablet/prepare_verify.py prepare "$GITHUB_WORKSPACE"
+          printf '%s\n' "$GITHUB_SHA" > tablet-output/qa_commit.txt
+          printf '%s\n' PC-BRANCH-MATLAB-POLSKI > tablet-output/project_id.txt
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+      - name: Start baseline watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch tablet-output/baseline > tablet-output/baseline/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f tablet-output/baseline/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native baseline
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 15
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_candidates','post55_scroll_tablet'));
+            run_scroll_tablet_variant(fullfile(base,'baseline'),fullfile(base,'tablet-output','baseline'),fullfile(base,'tablet-output','vectors.json'));
+      - name: Stop baseline watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f tablet-output/baseline/watch_started.json; then
+            touch tablet-output/baseline/watch.stop
+            for i in {1..40}; do
+              test ! -f tablet-output/baseline/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Start candidate watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch tablet-output/candidate > tablet-output/candidate/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f tablet-output/candidate/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native tablet candidate
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 15
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_candidates','post55_scroll_tablet'));
+            run_scroll_tablet_variant(fullfile(base,'candidate'),fullfile(base,'tablet-output','candidate'),fullfile(base,'tablet-output','vectors.json'));
+      - name: Stop candidate watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f tablet-output/candidate/watch_started.json; then
+            touch tablet-output/candidate/watch.stop
+            for i in {1..40}; do
+              test ! -f tablet-output/candidate/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Verify independent arithmetic, scars, full repeated routes and timing
+        run: python3 qa/tools/qa_candidates/post55_scroll_tablet/prepare_verify.py verify "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-post55-scroll-tablet-${{ github.run_id }}
+          path: tablet-output/
+          retention-days: 30
+          if-no-files-found: error
