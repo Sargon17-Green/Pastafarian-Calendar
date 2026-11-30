@@ -10,11 +10,23 @@ F(c,t) uses two distinct civil days. Gregorian serial day 1 = astronomical year 
 
 Gregorian serial encoding/decoding is not an inverse Pastafarian converter. The legacy calendarDateSpaghetti stub deliberately remains unchanged because Stage1 asserts rejection; use the new public PastafariGregorianConverter for this candidate. A separate public API consolidation is required before release.
 
-## Critical open production gap (source-level proof)
+## §Q production path — current status
 
-The §Q anchor is year 5000 around calculation day c, not a fixed year containing Foundation. However MonsterYearLocator.sentinelSearch currently walks at most 138 gaps per side from Foundation; each gap is <=963 days. Consequently modern calculation days (e.g. 2026-11-28) cannot even be bracketed (distance exceeds 138*963). This is independent of §R's 64-year transition cap. The adapter cannot make these requests succeed. Do not claim general modern-date conversion until §Q is fixed and measured.
+The earlier concern about the 138-interval preview no longer describes the production path. `MonsterYear5000Selector.select` calls `MonsterYearLocator.streamingPreview`, which calls `streamGateWindow`; it does not use `sentinelSearch` (the bounded 138-interval preview). The production streaming path traverses signed §O gaps from Foundation, validates each gap in 42..963, retains the nearest strict outside sentinels and all intervening gates, and fails closed at its explicit `maximumGapCalls=400000` budget.
 
-Next: design exact signed §O streaming traversal with explicit work budget, retain only the proven §Q window, preserve both strict sentinels and length/order selection; verify against an independent enumerator, near/far and both signs, then measure modern dates. No approximation or skipped gaps without proof. Separately address §R reach, reverse conversion contract (fixed c), and production packaging, CLI/API and documented bounds. Do not equate production readiness with historical 55-stage completion.
+### Accepted evidence
+
+- Historical streaming-Q acceptance: run 46187149054, exact SHA `efc3d328a4e3223278eab72f5c94135e9d4e32f2`, completed/success. Job 141109493517: budget 834 checks, synthetic-near 1,792,704 checks, modern 1,855,741 checks. Job 141109493507: previous-year inverse 34 checks, year 4999, one transition, anchor-conditioned independent boundary tuple.
+- The current SHA `31587670324fe158aa8e0f6dff180cd20184815c` has identical blobs for `monster_year_locator.dart`, `monster_year_selection.dart`, `monster_year_traversal.dart`, `production_streaming_q_tests.dart` and `production_inverse_previous_tests.dart`; therefore those accepted source-level results remain applicable without rerunning them.
+- Current modern weave differential: run 46517883517, job 142198334363, 94,497 checks; independently reconstructed 2026-11-28 anchor with 31,488 prefix gaps, 32 candidates and rank 9; 42 months / 4,392 days; 4,935,676 bounded cells; exact full-count, rank and lexicographic identity.
+- Current fixed-c inverse: same run, job 142198334494; Gregorian boundary 164,842 checks; differential inverse 4 independent samples / 159 checks; fixed-c inverse 178 checks, 285,354 ms, calculation day 2026-11-28. The Windows distribution job 142202111640 compiled the x64 executable and passed forward/inverse CLI round-trip for 2026-11-28. Artifact 15425769550; outer digest `340a59f3552bb26bf0e5116624b482aa012a52f3f2e8d66e365664850fb74006`; inner ZIP sidecar and bytes `a0ba7dcbd946a512ad9ab5034a1efbb5bb4480c6c5a41c5ec13c94bab6eb36dc` match.
+
+### Remaining bounds and non-claims
+
+- §Q remains explicitly bounded to 400,000 signed gap calls and must fail closed when exhausted; §R year traversal remains bounded to 64 transitions.
+- The evidence establishes the tested modern fixed-calculation-day path and Windows x64 distribution. It is not a proof of every possible proleptic date, every far-boundary workload, or every target platform.
+- Distribution remains a branch-only CI artifact. No merge, main-branch write, GitHub Release or pub.dev publication is authorized.
+- The original proposed next step (implement streaming §Q traversal) is complete. Any broader date-range or platform expansion requires a separately scoped independent QA contract; do not reimplement or rerun already accepted source-identical work.
 
 ## Gate for this boundary only
 
