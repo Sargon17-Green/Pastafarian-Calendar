@@ -4,12 +4,12 @@ PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
 BRANCH=Rust+Azərbaycan-dili
 EVIDENCE_SHA=487861fe99d9d1f152b4ab043d4386af9e09a7fd
 STAGE13=FINAL_ACCEPTED_13_OF_13
-STAGE14=DISCOVERY07_NATIVE_AND_ORACLE_PASS_STRICT_RED_CONFIRMED_PENDING_SUCCESSOR_GATE_CI
+STAGE14=DISCOVERY07_ACCEPTANCE_CANDIDATE_PENDING_ACCEPTED_STATE_CI
 OWNER_AUTHORIZATION=2026-11-30_REMOVE_HOLD_NO_STAGE14
 NATIVE=PASS
 DIFFERENTIAL=PASS
 STRICT_RED=CONFIRMED_EXIT_101
-STAGE14_CLOSURE=NOT_CLAIMED_PENDING_SUCCESSOR_GATE_CI
+STAGE14_CLOSURE=NOT_CLAIMED_PENDING_ACCEPTED_STATE_CI
 NO_STAGE15=YES
 NO_MAIN_MERGE_RELEASE=YES
 
@@ -104,3 +104,30 @@ Failed-run artifact 15431385758: 109213 bytes, SHA-256 fd1fd28e8be061a527f872ae8
 The cause was confirmed in tools/stage04_whole_stage_acceptance.py: supported_stage_state enumerated states only through Stage13. It had no exact Stage14 pending or accepted tuple. The 23 self-tests did not include Stage14, so the gap escaped the self-test while the live pending state correctly failed closed.
 
 This repair adds exact Stage14 pending and accepted states, three tests (pending, accepted, and six invalid combinations), and changes the workflow's self-test count from 23 to 26. Existing Stage04–Stage13 state predicates and tests are preserved. DEVELOPMENT_STAGE.md receives only a non-semantic validator-revision comment to trigger the complete automatic successor workflow set on the repair SHA. No algorithm, stage counters, Stage15, main, merge, or release change is made.
+
+
+## Pending-state successor CI on exact SHA cba69e8c08a7233a414d1854c0e4eba9fd60162a
+
+All 12 automatic push workflows completed with conclusion=success on the exact SHA cba69e8c08a7233a414d1854c0e4eba9fd60162a; all 12 jobs completed/success and decoded checkout logs print that exact HEAD. Eleven workflows published artifacts; all 11 were downloaded and independently checked for exact byte size, upload-log SHA-256, ZIP integrity, every entry CRC, sha.txt PROJECT_ID/SHA and root exit.txt=0. Canonical Names Lock published no artifact; its exact-SHA job and verify step passed.
+
+| Workflow | Run | Job | Artifact | Bytes | SHA-256 | CRC | Strict RED |
+|---|---:|---:|---:|---:|---|---:|---|
+| Stage04 | 46530285016 | 142242072299 | 15431666774 | 109462 | 3450b43624310f669c086eb879e70ab6817de1c2ee4fbc10dcab3c02498ad7e9 | 21/21 | — |
+| Stage05 | 46530285008 | 142242072721 | 15431396351 | 93462 | c38f82bec0c55fa4488dfde7f118a0113e1a80f766221f6da86edd040b909b44 | 6/6 | — |
+| Stage06 | 46530285195 | 142242072451 | 15432321084 | 93977 | 2c38c427b67dcb5a210ac1ff00e34bb4540485d3e17eba2295007f278ead228d | 8/8 | — |
+| Stage07 | 46530285373 | 142242073464 | 15430699820 | 93877 | 87785f76010f7b7a23898e517f506ce0cc4d30c4af31d7d68c99c505844248d0 | 8/8 | — |
+| Stage08 | 46530285190 | 142242073885 | 15431356469 | 94384 | b1441afa5a5e5b2bca1aff5d21022ee5fca7e14903fae33afac72f665e96d701 | 10/10 | — |
+| Stage09 | 46530284997 | 142242074287 | 15430998877 | 94612 | 0108d7560fd506f3556a388c3768ec40d1721db0ce691626fcbe3979cc9a9a3b | 11/11 | — |
+| Stage10 | 46530284951 | 142242072312 | 15431316299 | 95570 | 5820e87ab773a7941b917fdf68cbf7caa202875ac9326698b38d5363a4c2c967 | 14/14 | 101 |
+| Stage11 | 46530285062 | 142242073122 | 15432166222 | 95933 | 94ddfa9160dbd57ea11ad14e1c1abb1837481dad7853fef04e1d0994dc88cf77 | 16/16 | 101 (Stage10) |
+| Stage12 | 46530285260 | 142242072827 | 15430968941 | 21948 | 90a0d99c81e45808cc032756c043b80f1f05d16b87342a64bd508451bbf7360c | 11/11 | 101 (Stage10, Stage12) |
+| Stage13 | 46530285162 | 142242072994 | 15432335723 | 21167 | 38deca0232a753abfdb5d32f64f4aa1517b45a7d6d3832b4c36857fb8cc7b1d6 | 11/11 | 101 (Stage10, Stage12) |
+| Stage14 | 46530285055 | 142242072766 | 15431666766 | 2545 | 550273e68d56daba71d1f872561373c74d37652960deb0768b9cc26c727a2c78 | 9/9 | 101 |
+
+| Canonical Names Lock | 46530285323 | 142242073375 | none | — | — | — | — |
+
+Every root exit.txt is 0. Strict RED values above are separate expected-witness exit files, not workflow failures. Stage04's new artifact includes the 26-test self-test (all pass), whole-stage evidence consistency PASS, and STAGE04_CLOSURE=ACCEPTED. Stage14's pending artifact has STAGE14_NATIVE=PASS, STAGE14_DIFFERENTIAL=PASS, STAGE14_STRICT_RED=CONFIRMED, strict_red_exit.txt=101 and STAGE14_CLOSURE=NOT_CLAIMED; the closure remains unclaimed until the accepted-state CI below.
+
+The Stage04 validator gap from the earlier 32ae SHA is repaired: exact Stage14 pending/accepted predicates and three new tests are present; the new 26-test suite passed. The earlier failed run/artifact is preserved above and was not overwritten or misreported.
+
+The accepted metadata transition in this commit is based on the complete pending-state evidence above. This commit sets CURRENT_STAGE=14, CURRENT_KIND=DISCOVERY07, CURRENT_PATCH=PATCH06, LAST_COMPLETED_STAGE=14 and EXPECTED_REPOSITORY_STATE=DISCOVERY07_STAGE14_ACCEPTED_HOLD_NO_STAGE15. The 12 automatic workflows must now re-run on this accepted-state commit; Stage14 must emit STAGE14_CLOSURE=ACCEPTED and every predecessor gate must remain green before the sheet is marked complete for this scoped Stage14 work. No Stage15, main, merge, or release is authorized.
