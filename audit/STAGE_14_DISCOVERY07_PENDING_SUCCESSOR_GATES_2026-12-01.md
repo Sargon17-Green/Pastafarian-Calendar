@@ -94,3 +94,13 @@ The candidate remains a bounded DISCOVERY07 successor after PATCH06. It rejects 
 The next commit changes only DEVELOPMENT_STAGE.md and workflow metadata gates. It adds the exact Stage14 state to the existing Stage04–Stage13 successor chains without altering their prior stage branches. Stage14's own workflow will accept exactly the Stage14 pending state or the Stage14 accepted state and will emit CLOSURE=NOT_CLAIMED while pending, CLOSURE=ACCEPTED only when LAST_COMPLETED_STAGE=14. The first metadata transition is pending (CURRENT_STAGE=14, LAST_COMPLETED_STAGE=13). Automatic push CI on that new SHA must pass before the separate acceptance transition to 14/14.
 
 No source algorithm, main, merge, release, or Stage15 change is included.
+
+## Pending-state CI defect and isolated repair
+
+On pending-gate SHA 32ae71222b1e42ab3c17144bef17ea6b2a660179, 12 automatic push runs were created. Eleven completed successfully; Stage04 run 46529264404 / job 142238527660 failed only at the final "Verify whole-Stage04 completion evidence consistency" step. The earlier Stage04 identity, rustfmt, TSV protocol, historical source eligibility, callability controls, bounded Native/regression tests, Python-Rust differential, reconstruction-substitution checks and the 23-test self-test all passed.
+
+Failed-run artifact 15431385758: 109213 bytes, SHA-256 fd1fd28e8be061a527f872ae8a671799a9bf10c548011c26c9c078b18dd23f80, CRC 21/21, exact PROJECT_ID and SHA=32ae71222b1e42ab3c17144bef17ea6b2a660179. Root exit.txt=0. stage04_whole_stage_candidate.json returned closure_candidate=false and reason "Stage04 provenance or enumerated successor state invalid"; result.txt retained STAGE04_CLOSURE=NOT_CLAIMED.
+
+The cause was confirmed in tools/stage04_whole_stage_acceptance.py: supported_stage_state enumerated states only through Stage13. It had no exact Stage14 pending or accepted tuple. The 23 self-tests did not include Stage14, so the gap escaped the self-test while the live pending state correctly failed closed.
+
+This repair adds exact Stage14 pending and accepted states, three tests (pending, accepted, and six invalid combinations), and changes the workflow's self-test count from 23 to 26. Existing Stage04–Stage13 state predicates and tests are preserved. DEVELOPMENT_STAGE.md receives only a non-semantic validator-revision comment to trigger the complete automatic successor workflow set on the repair SHA. No algorithm, stage counters, Stage15, main, merge, or release change is made.
