@@ -8,6 +8,8 @@ geometry. It never runs Foundation H45 and never claims Stage1 acceptance.
 from __future__ import annotations
 
 import argparse
+import os
+import signal
 import json
 import pathlib
 import shutil
@@ -17,7 +19,7 @@ import time
 from verify_general_h_roots import BENCH_BLOB as ORIGINAL_BENCH_BLOB, ORACLE_BLOB, VECTORS, git_blob, root, sha
 from verify_general_h_lex_chain import verify_table
 
-VERILATOR_BENCH_BLOB = "9ada25a5c768120ff9ae650be850f7b3d83c9db8"
+VERILATOR_BENCH_BLOB = "a299a25ebbe53be2e35217ca677fe02f2ff7e239"
 
 PROBE_CASES = ("one_min", "max_months_min", "max_geometry")
 NEGATIVES = (
@@ -37,18 +39,23 @@ def require(ok: bool, message: str) -> None:
 def run(command: list[str], log_path: pathlib.Path, seconds: int) -> tuple[int | str, float]:
     started = time.monotonic()
     with log_path.open("wb") as output:
+        process = subprocess.Popen(
+            command,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         try:
-            completed = subprocess.run(
-                command,
-                stdout=output,
-                stderr=subprocess.STDOUT,
-                timeout=seconds,
-                check=False,
-            )
+            rc = process.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
-            output.write(b"\nTIMEOUT\n")
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            output.write(b"\nTIMEOUT_PROCESS_GROUP_KILLED\n")
             return "TIMEOUT", round(time.monotonic() - started, 3)
-    return completed.returncode, round(time.monotonic() - started, 3)
+    return rc, round(time.monotonic() - started, 3)
 
 
 def main() -> None:

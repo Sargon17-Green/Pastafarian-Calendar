@@ -12,7 +12,7 @@ permissions:
   contents: read
 concurrency:
   group: stage1-generalized-h-verilator-probe
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   h-verilator-probe:
     runs-on: ubuntu-latest
@@ -35,8 +35,8 @@ jobs:
           test "$GITHUB_REF" = 'refs/heads/SystemVerilog+Kalaallisut'
           test "$(git hash-object scripts/verify_general_h_roots.py)" = '4283299013e051d32d0b392e84158a4ac814b6c3'
           test "$(git hash-object tests/tb_weave_native_general_h.sv)" = '124a557a9f0db4e20c56a5655e74c38d52be8a40'
-          test "$(git hash-object tests/tb_weave_native_general_h_verilator.sv)" = '9ada25a5c768120ff9ae650be850f7b3d83c9db8'
-          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = '7ecca8ce23f935723609e452e979e01e210aaf89'
+          test "$(git hash-object tests/tb_weave_native_general_h_verilator.sv)" = 'a299a25ebbe53be2e35217ca677fe02f2ff7e239'
+          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = 'fe2bb39b0bd565eae30332c2bb9f93faa90fe1c9'
           git rev-parse HEAD > build/generalized-h-verilator-probe/checked-head.txt
       - name: Compile and probe exact Native H bench with Verilator
         shell: bash

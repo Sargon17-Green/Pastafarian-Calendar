@@ -62,8 +62,8 @@ module tb_weave_native_general_h;
     task automatic write_hex_record(input integer file_handle, input logic [WIDTH-1:0] value);
         integer chunk;
         begin
-            for(chunk=(WIDTH/4096)-1;chunk>=0;chunk=chunk-1)
-                $fwrite(file_handle,"%01024h",value[chunk*4096+:4096]);
+            for(chunk=WIDTH/4096;chunk>0;chunk=chunk-1)
+                $fwrite(file_handle,"%01024h",value[(chunk-1)*4096+:4096]);
             $fwrite(file_handle,"\n");
         end
     endtask
