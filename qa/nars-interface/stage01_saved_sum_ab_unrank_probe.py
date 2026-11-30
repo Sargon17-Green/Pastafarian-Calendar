@@ -157,7 +157,9 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
   "QAS01Write 'INPUT_ARTIFACT_RUN_ID="+str(ARTIFACT_RUN_ID)+"'",
   "QAS01Write 'INPUT_ARTIFACT_ZIP_SHA256="+ARTIFACT_ZIP_SHA256+"'",
   "QAS01Write 'INPUT_VALUES_SHA256="+VALUES_SHA+"'",
+  "QAS01Write 'STEP=BEFORE_STAGE01_FIX_COMPILE'",
   "QAS01Stage01FixCompileEC←⎕EC ⎕UCS "+_codes("QAS01Stage01FixName←"+fix_helper),
+  "QAS01Write 'STEP=AFTER_STAGE01_FIX_COMPILE'",
   "QAS01LogEC 'STAGE01_FIX_HELPER_COMPILE' QAS01Stage01FixCompileEC",
   "Stage01FXCount←0",
   "QAS01Write 'STAGE01_FIX_HELPER=' , ⍕QAS01Stage01FixName",
@@ -176,7 +178,7 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
  top_level=("QAS01OuterEC←⎕EC ⎕UCS "+_codes(body)
   +" ⋄ QAS01Write 'OUTER_EC=' , ⍕⊃QAS01OuterEC[1]"
   +" ⋄ QAS01Write 'OUTER_ET=' , ⍕⊃QAS01OuterEC[2]"
-  +" ⋄ QAS01Write 'OUTER_PAYLOAD=' , ⍕⊃QAS01OuterEC[3]"
+  +" ⋄ QAS01Write 'OUTER_RESULT=' , ⍕QAS01OuterEC"
   +" ⋄ QAS01Write 'OUTER_EM=' , ⍕⎕EM"
   +f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)")
  outer="⎕EC ⎕UCS "+_codes(top_level)
