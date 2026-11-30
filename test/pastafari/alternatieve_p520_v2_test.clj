@@ -86,7 +86,10 @@
   (let [limits-var (private-var 'alternative-admission-limits)
         rank-parser-var (private-var 'parse-rank-after-admission)
         original-limits @limits-var
-        injected-limit (dec (:scalar original-limits))
+        certificate-fn (private-var 'alternative-admission-certificate)
+        admission-failure-fn (private-var 'admission-failure)
+        certificate (certificate-fn profile 520)
+        injected-limit (dec (:scalar certificate))
         context (versioned-context)
         rank-decoded? (atom false)
         failure
@@ -105,7 +108,9 @@
               :resource-bound-not-refused failure)
     (require! (= :scalar (:dimension failure))
               :resource-refusal-wrong-dimension failure)
-    (require! (> (get-in failure [:certificate :scalar]) injected-limit)
+    (require! (nil? (admission-failure-fn certificate original-limits))
+              :canonical-p520-outside-configured-limits certificate)
+    (require! (= (inc injected-limit) (get-in failure [:certificate :scalar]))
               :resource-refusal-boundary-invalid failure)
     (require! (false? @rank-decoded?)
               :resource-refusal-decoded-rank failure)
