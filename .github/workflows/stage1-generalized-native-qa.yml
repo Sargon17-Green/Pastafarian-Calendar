@@ -61,8 +61,8 @@ jobs:
           check_blob ff049a672f48e474de31d90b7f698f3345be222e scripts/prepare_general_lex_ranks.js
           check_blob 462d489edfaa7ebd205e62eaedd648bc5e17bb3e scripts/verify_general_rank_host.js
           check_blob e35546b63fb0357d2649f02ae71e50d82a3c7a3e scripts/verify_general_rank_native.py
-          check_blob 0d4cc0fbc1c9501c82c2ff75182015fba1bdd837 scripts/verify_general_h_roots.py
-          check_blob f488271db07743b6a2d1f55259aa9c9925126eaa scripts/verify_general_h_lex_chain.py
+          check_blob 4283299013e051d32d0b392e84158a4ac814b6c3 scripts/verify_general_h_roots.py
+          check_blob c551e90b1bb7da34731bd1357580dbe572f36eac scripts/verify_general_h_lex_chain.py
           check_blob 89b59176033b8b9808f6a5f7d8cc4bbe998fdd1d tests/pcal_stage1_oracle_pkg.sv
           check_blob 9befa35ae6b4c02ff371083057159eb138533746 tests/tb_weave_general_rank.sv
           check_blob c30f08a08dc5ceb680bcac2d64d31cf82b8753ce tests/tb_native_general_year.sv
@@ -70,8 +70,8 @@ jobs:
           check_blob 4b1e6dca37f9b70d6648b3e7cd35809da635276e scripts/verify_native_general_geometry_oracle.js
           check_blob ea4b87c1856cfcc2c03a2f46fb5df085491400da scripts/bind_native_general_tuples.js
           check_blob 0f3ade629be92b0f18dd88793fdbd2cfcb68940c scripts/bind_native_general_geometry.js
-          check_blob dea946e1f1e1bca0ffde60acf6f042f88750368b tests/tb_weave_native_general_h.sv
-          check_blob 265c61c933bdefe47da93150be00b4271e8fc97e tests/tb_weave_native_general_lex.sv
+          check_blob 124a557a9f0db4e20c56a5655e74c38d52be8a40 tests/tb_weave_native_general_h.sv
+          check_blob 7050573c10b12a1a3ef2af05068a1c854dbf3935 tests/tb_weave_native_general_lex.sv
           mkdir -p build/generalized-native-qa
           git rev-parse HEAD > build/generalized-native-qa/checked-head.txt
       - name: Self-test full-geometry oracle checker

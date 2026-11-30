@@ -15,7 +15,7 @@ VECTORS = [
  ('one_min', [4]), ('one_max', [123]), ('two_min', [4,4]), ('three_min', [4,4,4]),
  ('max_months_min', [4]*47), ('max_geometry', [123]*46+[120]),
 ]
-BENCH_BLOB = 'dea946e1f1e1bca0ffde60acf6f042f88750368b'
+BENCH_BLOB = '124a557a9f0db4e20c56a5655e74c38d52be8a40'
 ORACLE_BLOB = 'e228f43f2d33b9af59c5fb232281ca403455ca5c'
 
 def sha(b): return hashlib.sha256(b).hexdigest()

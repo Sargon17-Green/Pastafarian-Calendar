@@ -7,7 +7,7 @@ module tb_weave_native_general_lex;
 // Not compiled or accepted. Does not select year, sauce, or rank natively.
 localparam integer WIDTH=32768,CWIDTH=896,LIMBS=CWIDTH/32;
 localparam integer MAXMONTHS=47,MAXDAYS=5778,BYTES=WIDTH/8,REC_BYTES=WIDTH/4+1;
-integer MONTHS,DAYS,geom,scan_rc,extra,record_count;
+integer MONTHS,DAYS,geom,scan_rc,extra,scan_length,record_count;
 longint unsigned table_bytes;
 string geom_path,root_path,rank_path,table_path,word_path;
 integer lengths[1:MAXMONTHS],caps[1:MAXMONTHS],remaining[1:MAXMONTHS];
@@ -221,15 +221,17 @@ initial begin
         $fatal(1,"GENERAL_LEX_MONTH_COUNT");
     DAYS=0;record_count=0;
     for(k=1;k<=MONTHS;k=k+1) begin
-        scan_rc=$fscanf(geom,"%d",lengths[k]);
-        if(scan_rc!=1 || $isunknown(lengths[k]) || lengths[k]<4 || lengths[k]>123)
+        scan_rc=$fscanf(geom,"%d",scan_length);
+        if(scan_rc!=1 || $isunknown(scan_length) || scan_length<4 || scan_length>123)
             $fatal(1,"GENERAL_LEX_LENGTH");
+        lengths[k]=scan_length;
         DAYS=DAYS+lengths[k];caps[k]=DAYS-k;remaining[k]=0;
         if(DAYS>MAXDAYS) $fatal(1,"GENERAL_LEX_DAY_CAP");
         record_count=record_count+caps[k]+1;
     end
-    scan_rc=$fscanf(geom,"%d",extra);
-    if(scan_rc!=-1) $fatal(1,"GENERAL_LEX_TRAILING_GEOMETRY");
+    extra=$fgetc(geom);
+    while(extra==32 || (extra>=9 && extra<=13)) extra=$fgetc(geom);
+    if(extra!=-1 || !$feof(geom)) $fatal(1,"GENERAL_LEX_TRAILING_GEOMETRY");
     $fclose(geom);
     if(record_count>137663) $fatal(1,"GENERAL_LEX_RECORD_CAP");
     table_bytes=64'(record_count)*REC_BYTES;

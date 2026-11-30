@@ -95,7 +95,7 @@ def main():
     e=root.read_bytes(); k=rank.read_bytes(); require(len(e)==len(k)==4096 and 0<int.from_bytes(k,'big')<=int.from_bytes(e,'big'),'rank range')
     require(sha(g)==c['geometrySHA256'] and sha(e)==c['rootSHA256'] and sha(k)==c['rankSHA256']==RANK_PINS[name] and c['wordSHA256']==PINS[name],'fixture pins')
     tests=pathlib.Path(__file__).resolve().parent.parent/'tests'; h=tests/'tb_weave_native_general_h.sv'; lex=tests/'tb_weave_native_general_lex.sv'
-    require(blob(h)=='dea946e1f1e1bca0ffde60acf6f042f88750368b' and blob(lex)=='265c61c933bdefe47da93150be00b4271e8fc97e','bench pins')
+    require(blob(h)=='124a557a9f0db4e20c56a5655e74c38d52be8a40' and blob(lex)=='7050573c10b12a1a3ef2af05068a1c854dbf3935','bench pins')
     require(shutil.which('iverilog') and shutil.which('vvp'),'Icarus absent; Native NOT_RUN')
     require(shutil.disk_usage(d).free>=2*1024**3,'disk cap')
     for top,src in [('tb_weave_native_general_h',h),('tb_weave_native_general_lex',lex)]:
