@@ -2,7 +2,7 @@ name: V Amharic Post55 bounded full five-field candidate differential
 on:
   push:
     branches:
-      - 'V+አማርኛ'
+      - 'V\+አማርኛ'
     paths:
       - 'qa/post55/bounded_candidate.py'
       - 'qa/post55/candidate_numeric_consumer.v'
@@ -17,9 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Candidate commit -> catalog restore -> revert -> temporary QA commit -> BASE.
-          # Five commits are required for merge-base and the exact diff audit.
-          fetch-depth: 5
+          # Full history guarantees the frozen BASE commit is available to the provenance check.
+          fetch-depth: 0
       - name: Download and verify frozen numeric oracle; map names from approved docs before candidate
         shell: bash
         env:
