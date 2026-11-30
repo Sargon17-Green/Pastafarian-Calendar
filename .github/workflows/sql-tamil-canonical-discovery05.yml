@@ -258,7 +258,7 @@ $$' \
         if: always()
         with:
           name: sql-tamil-canonical-discovery05-${{ github.run_id }}
-          path: ${{ runner.temp }__/discovery05-evidence/
+          path: ${{ runner.temp }}/discovery05-evidence/
           if-no-files-found: error
           retention-days: 90
       - name: Cleanup
