@@ -1,0 +1,69 @@
+{
+  "attempt": {
+    "artifact": 15432268493,
+    "conclusion": "success",
+    "run": 46532496121,
+    "sha256": "fb8e8b677b7bebd69083caac8912494c9185d0962e3322a1eadce8146a62db27"
+  },
+  "issue29_state": "open",
+  "matlab_branch": {
+    "completion_head": "d6e87db0e0a7bcfa02fdc2d55308f534790be5d4",
+    "current_branch_head_not_frozen_due_to_post_completion_QA_only_changes": true,
+    "latest_recorded_source_only_audit": {
+      "conclusion": "success",
+      "head_sha": "555154cf9b8e752ddadeaa2532f0476ea95c10c3",
+      "run": 46528629394
+    },
+    "main_converter_reexecuted": false,
+    "production_adopted": false,
+    "public_pilot_executed": false,
+    "status": "COMPLETED_NOT_RERUN"
+  },
+  "model": "DIRECT_REMAINING_VECTOR_LEGAL_TRANSITION_DP",
+  "results": {
+    "ada_families": 41,
+    "ada_rank_queries": 123,
+    "ada_result": "ADA_GMP_GENERIC_FULL_STATE_PASS families=41 ranks=123 positions=1464",
+    "ada_word_positions": 1464,
+    "five_month_position_set_families": 3,
+    "five_month_positions": 2400,
+    "five_month_ranks": 222,
+    "real_four_month_count_digits": 85,
+    "real_four_month_dp_cells": 1866178,
+    "real_four_month_indices_1_based": [
+      24,
+      32,
+      40,
+      41
+    ],
+    "real_four_month_lengths": [
+      39,
+      50,
+      40,
+      25
+    ],
+    "real_four_month_oracle_seconds": 7.586,
+    "small_families": 37,
+    "small_positions": 54590,
+    "small_ranks": 4887
+  },
+  "schema": "ISSUE29_V313_GENERIC_FULL_STATE_ARCHIVE/1",
+  "scope": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "admitted_engines": 0,
+    "calendar_F_calls": 0,
+    "independent_engine_credit": 0,
+    "native_date_calls": 0,
+    "not_a_full_45_month_oracle": true,
+    "uses_binomial_coefficients": false,
+    "uses_weighted_suffix_recurrence": false,
+    "whole_year_credit": 0
+  },
+  "scope_note": "Generic direct-state DP validated through five labels and one real four-month subfamily only; full 45-month independent count remains unproven.",
+  "source_locks": {
+    "ada_head": "c518d02eceff5f6adbf7047351db5d8f90957e51",
+    "main_head": "56bc4173aae4975ded019ef5ab5a36249f1424df",
+    "v199_sha256": "2b23f3f9918a33eceaeec214c14afdf11339d722c1ec7084be5f68aebec4c6aa",
+    "v308_sha256": "c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e"
+  }
+}
