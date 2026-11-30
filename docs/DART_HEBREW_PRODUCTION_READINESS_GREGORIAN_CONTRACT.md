@@ -8,7 +8,7 @@ Authorization: user reopened development on 2026-11-28 to achieve a standalone p
 Locked specification blob 74c424b44eadd4ece3f29072ddbf873236557604, §§ A, B, Q, R, X.
 F(c,t) uses two distinct civil days. Gregorian serial day 1 = astronomical year 1, January 1. Year 0 = 1 BCE. Integer BigInt civil dates are timezone-free. Invalid dates reject; no DateTime normalization. Gregorian leap rule and floor division apply equally to negative years. The civil-date adapter has no external package or subprocess dependency. It forwards exact serial days to the unchanged MonsterFiveFieldCalendar.
 
-Gregorian serial encoding/decoding is not an inverse Pastafarian converter. The legacy calendarDateSpaghetti stub deliberately remains unchanged because Stage1 asserts rejection; use the new public PastafariGregorianConverter for this candidate. A separate public API consolidation is required before release.
+Gregorian serial encoding/decoding is not an inverse Pastafarian converter. The legacy calendarDateSpaghetti stub deliberately remains unchanged because Stage1 asserts rejection; use the public PastafariGregorianConverter. The public entry point lib/pastafari_calendar.dart exports PastafariGregorianConverter, GregorianCivilDate and MonsterFiveFieldDate, and the Stage3/Stage4 consumer gates verify that API. No additional API-consolidation prerequisite remains for this converter; publication is still a separate decision.
 
 ## §Q production path — current status
 

@@ -1692,19 +1692,93 @@ jobs:
           if ($inverseData.serial_day -ne $forwardData.requested_serial_day) { throw "Forward/inverse serial-day mismatch" }
           if ($inverseData.gregorian_date.year -ne '2026' -or $inverseData.gregorian_date.month -ne 11 -or $inverseData.gregorian_date.day -ne 28) { throw "Forward/inverse Gregorian date mismatch" }
 
-          Copy-Item pubspec.yaml, README.md -Destination out\distribution
+          Copy-Item pubspec.yaml, README.md, LICENSE -Destination out\distribution
           Copy-Item lib -Destination out\distribution\lib -Recurse
-          New-Item -ItemType Directory -Force out\distribution\bin, out\distribution\docs | Out-Null
-          Copy-Item bin\pastafari_calendar_cli.dart -Destination out\distribution\bin\
-          Copy-Item docs\DART_HEBREW_PRODUCTION_DISTRIBUTION_CONTRACT.md -Destination out\distribution\docs\
-          Copy-Item docs\DART_HEBREW_PRODUCTION_INVERSE_FIXED_C_CONTRACT.md -Destination out\distribution\docs\
+
+          $sourceDartFiles = @(
+            'bin\pastafari_calendar_cli.dart',
+            'bin\stage1_tests.dart',
+            'bin\stage2_discovery01.dart',
+            'bin\stage2_discovery13_weave_count_tests.dart',
+            'bin\stage2_discovery17_coverage_tests.dart',
+            'bin\stage2_production01_tests.dart',
+            'bin\stage2_production02_tests.dart',
+            'bin\stage2_production03_tests.dart',
+            'bin\stage2_production04_tests.dart',
+            'bin\stage2_production05_tests.dart',
+            'bin\stage2_production06_tests.dart',
+            'bin\stage2_production07_tests.dart',
+            'bin\stage2_production08_tests.dart',
+            'bin\stage2_production09_selection_tests.dart',
+            'bin\stage2_production09_tests.dart',
+            'bin\stage2_production10_year_walk_tests.dart',
+            'bin\stage2_production11_meatball_tests.dart',
+            'bin\stage2_production12_month_lengths_tests.dart',
+            'bin\stage2_production14_weave_tests.dart',
+            'bin\stage2_production15_month_names_tests.dart',
+            'bin\stage2_production16_date_tests.dart',
+            'bin\production_absolute_anchor_tests.dart',
+            'bin\production_gregorian_tests.dart',
+            'bin\production_inverse_fixed_c_tests.dart',
+            'bin\production_inverse_previous_tests.dart',
+            'bin\production_streaming_q_tests.dart',
+            'bin\production_weave_interior_tests.dart',
+            'bin\stage3_public_api_tests.dart',
+            'bin\stage4_package_consumer_tests.dart'
+          )
+          foreach ($relativePath in $sourceDartFiles) {
+            $destinationPath = Join-Path 'out\distribution' $relativePath
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destinationPath) | Out-Null
+            Copy-Item -LiteralPath $relativePath -Destination $destinationPath
+          }
+
+          New-Item -ItemType Directory -Force -Path @(
+            'out\distribution\docs',
+            'out\distribution\test_support',
+            'out\distribution\fixtures',
+            'out\distribution\tool',
+            'out\distribution\integration\dart_hebrew_consumer\bin'
+          ) | Out-Null
+          Copy-Item -LiteralPath 'test_support\normative_reference.dart' -Destination 'out\distribution\test_support\normative_reference.dart'
+          Copy-Item -LiteralPath 'fixtures\stage1_expected.json' -Destination 'out\distribution\fixtures\stage1_expected.json'
+          Copy-Item -LiteralPath 'tool\generate_stage1_fixtures.dart' -Destination 'out\distribution\tool\generate_stage1_fixtures.dart'
+          Copy-Item -LiteralPath 'integration\dart_hebrew_consumer\pubspec.yaml' -Destination 'out\distribution\integration\dart_hebrew_consumer\pubspec.yaml'
+          Copy-Item -LiteralPath 'integration\dart_hebrew_consumer\bin\main.dart' -Destination 'out\distribution\integration\dart_hebrew_consumer\bin\main.dart'
+          Copy-Item -LiteralPath 'docs\ARCHITECTURE.md', 'docs\TESTING.md', 'docs\DART_HEBREW_PRODUCTION_DISTRIBUTION_CONTRACT.md', 'docs\DART_HEBREW_PRODUCTION_INVERSE_FIXED_C_CONTRACT.md', 'docs\DART_HEBREW_PRODUCTION_READINESS_GREGORIAN_CONTRACT.md' -Destination 'out\distribution\docs'
+
+          $requiredSourceFiles = @($sourceDartFiles) + @(
+            'LICENSE',
+            'pubspec.yaml',
+            'README.md',
+            'lib\pastafari_calendar.dart',
+            'test_support\normative_reference.dart',
+            'fixtures\stage1_expected.json',
+            'tool\generate_stage1_fixtures.dart',
+            'integration\dart_hebrew_consumer\pubspec.yaml',
+            'integration\dart_hebrew_consumer\bin\main.dart',
+            'docs\ARCHITECTURE.md',
+            'docs\TESTING.md',
+            'docs\DART_HEBREW_PRODUCTION_DISTRIBUTION_CONTRACT.md',
+            'docs\DART_HEBREW_PRODUCTION_INVERSE_FIXED_C_CONTRACT.md',
+            'docs\DART_HEBREW_PRODUCTION_READINESS_GREGORIAN_CONTRACT.md'
+          )
+          foreach ($relativePath in $requiredSourceFiles) {
+            if (-not (Test-Path -LiteralPath (Join-Path 'out\distribution' $relativePath) -PathType Leaf)) {
+              throw "Required source-bundle file is missing: $relativePath"
+            }
+          }
 
           @'
-          Pastafari Calendar — Dart + Hebrew
+          Pastafarian Calendar — Dart + Hebrew
           Windows x64 self-contained CLI.
           Run RUN.cmd --help for JSON usage.
-          Runtime conversion does not require the Dart SDK or network access.
-          Source and technical contracts are included in lib/, bin/ and docs/.
+          The executable needs neither the Dart SDK nor network access.
+          The source bundle includes the Dart-only test entrypoints, reference oracle, fixtures, consumer example and license.
+          To run the included source tests, use Dart SDK 3.13.2:
+            dart pub get
+            dart run bin/stage1_tests.dart
+          See docs/TESTING.md for the remaining test commands.
+          pub.dev publication and GitHub Release are not part of this artifact.
           '@ | Set-Content -Encoding utf8 out\distribution\README.txt
 
           @'
@@ -1715,6 +1789,21 @@ jobs:
           '@ | Set-Content -Encoding ascii out\distribution\RUN.cmd
 
           Compress-Archive -Path out\distribution\* -DestinationPath out\pastafari-calendar-dart-hebrew-win-x64.zip -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archivePath = (Resolve-Path 'out\pastafari-calendar-dart-hebrew-win-x64.zip').Path
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($archivePath)
+          try {
+            $entryNames = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+            foreach ($relativePath in $requiredSourceFiles) {
+              $entryPath = $relativePath.Replace('\', '/')
+              if ($entryNames -notcontains $entryPath) {
+                throw "Generated source bundle is missing: $entryPath"
+              }
+            }
+          }
+          finally {
+            $archive.Dispose()
+          }
           (Get-FileHash -Algorithm SHA256 out\pastafari-calendar-dart-hebrew-win-x64.zip).Hash | Set-Content -Encoding ascii out\pastafari-calendar-dart-hebrew-win-x64.sha256
       - uses: actions/upload-artifact@v4
         with:
