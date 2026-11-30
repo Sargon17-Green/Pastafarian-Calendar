@@ -67,7 +67,6 @@ fn compute_answer(
   Discovery14Answer(first: first, direction_step: direction_step)
 }
 
-
 pub fn answer_from_state(
   bowls: List(Int),
   queried_bowl_id: Int,
@@ -82,8 +81,7 @@ pub fn answer_from_state(
     || list.length(bowls) != 6
   {
     True -> Error(InvalidBowlId)
-    False ->
-      Ok(compute_answer(bowls, queried_bowl_id, next_bowl_id, seal))
+    False -> Ok(compute_answer(bowls, queried_bowl_id, next_bowl_id, seal))
   }
 }
 

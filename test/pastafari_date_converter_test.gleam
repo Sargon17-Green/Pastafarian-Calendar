@@ -7,7 +7,7 @@ import reference/calendar as reference_calendar
 import reference/core as reference_core
 
 fn reference_leap_year(year: Int) -> Bool {
-  year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+  year % 4 == 0 && { year % 100 != 0 || year % 400 == 0 }
 }
 
 fn reference_days_in_month(year: Int, month: Int) -> Int {

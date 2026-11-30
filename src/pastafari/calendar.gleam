@@ -1,32 +1,53 @@
 import gleam/dict.{type Dict}
 import gleam/list
 import gleam/option.{type Option, None, Some}
-import pastafari/source_language_catalog
 import pastafari/calendar_sauce as sauce
 import pastafari/gregorian
+import pastafari/source_language_catalog
 
 
 const foundation_day = -15_055_671
+
 const gate_gap_max = 963
+
 const year_min_days = 252
+
 const year_max_days = 5778
+
 const min_gate_gaps_per_year = 6
+
 const min_cutlets = 6
+
 const max_cutlets = 17
+
 const min_months = 3
+
 const max_months = 47
+
 const min_month_days = 4
+
 const max_month_days = 123
+
 const seal_gate_gap = 1
+
 const seal_year_5000 = 10
+
 const seal_next_year = 11
+
 const seal_previous_year = 12
+
 const seal_cutlet_count = 20
+
 const seal_cutlet_partition = 21
+
 const seal_cutlet_names = 22
+
 const seal_month_count = 30
+
 const seal_month_lengths = 31
+
 const seal_month_weaving = 32
+
 const seal_month_names = 33
 
 fn abs_int(value: Int) -> Int {
@@ -129,7 +150,6 @@ fn falling_factorial_loop(n: Int, k: Int, index: Int, acc: Int) -> Int {
     False -> falling_factorial_loop(n, k, index + 1, acc * { n - index })
   }
 }
-
 
 pub type GateState {
   GateState(values: Dict(Int, Int), min_index: Int, max_index: Int)
@@ -531,11 +551,7 @@ pub fn next_year(
   let open_index = known.close_gate_index
   let open_day = gate_value(state, open_index)
   let covered =
-    ensure_gates_cover(
-      state,
-      open_day,
-      open_day + year_max_days + gate_gap_max,
-    )
+    ensure_gates_cover(state, open_day, open_day + year_max_days + gate_gap_max)
   let candidates =
     collect_next_candidates(covered, open_index, open_index + 1, [])
     |> list.reverse
@@ -738,8 +754,7 @@ fn unrank_distinct_loop(
     }
     False -> {
       let suffix_length = k - position
-      let block =
-        falling_factorial(list.length(remaining) - 1, suffix_length)
+      let block = falling_factorial(list.length(remaining) - 1, suffix_length)
       let #(chosen_position, next_rank) = choose_block_position(rank, block, 1)
       let chosen = at1(remaining, chosen_position)
       unrank_distinct_loop(
@@ -1141,8 +1156,7 @@ fn materialize_cutlet_loop(
 fn choose_month_count(structure_sauce: sauce.SauceResult, year: Year) -> Int {
   let length = year.close_gate_day - year.open_gate_day
   let minimum = ceil_div(length, max_month_days)
-  let maximum =
-    min_int(max_months, floor_div(length, min_month_days))
+  let maximum = min_int(max_months, floor_div(length, min_month_days))
   let candidates = range_inclusive(minimum, maximum)
   let stream = sauce.ask_bowl(structure_sauce, 3, seal_month_count)
   at1(candidates, sauce.choose_rank(stream, list.length(candidates)))
@@ -1320,13 +1334,7 @@ fn choose_month_lengths(
     )
   let stream = sauce.ask_bowl(structure_sauce, 3, seal_month_lengths)
   let rank = sauce.choose_rank(stream, count)
-  unrank_bounded(
-    length,
-    month_count,
-    min_month_days,
-    max_month_days,
-    rank,
-  )
+  unrank_bounded(length, month_count, min_month_days, max_month_days, rank)
 }
 
 type WeaveMemoKey =
@@ -1750,12 +1758,14 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
   let initial_state = new_gate_state()
   let #(year, state) =
     find_target_year(calculation_day, target_day, initial_state)
-  let #(structure, _) = build_year_structure(calculation_day, year, state)
+  let #(structure, _) =
+            build_year_structure(calculation_day, year, state)
   let cutlet = cutlet_for_day(structure.cutlets, target_day)
   let day_in_cutlet = target_day - cutlet.first_day + 1
   let year_offset0 = target_day - { year.open_gate_day + 1 }
   let month_id = at1(structure.month_weaving, year_offset0 + 1)
-  let month_index = at1(structure.month_name_indices, month_id)
+  let month_index =
+                        at1(structure.month_name_indices, month_id)
   let day_in_month =
     occurrence_count(structure.month_weaving, month_id, year_offset0 + 1)
   PastafarianDate(
@@ -1768,7 +1778,6 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
     day_in_month: day_in_month,
   )
 }
-
 
 fn walk_year_number(
   calculation_day: Int,
@@ -1786,7 +1795,12 @@ fn walk_year_number(
         True -> {
           let #(previous, next_state) =
             previous_year(calculation_day, current, state)
-          walk_year_number(calculation_day, wanted_year_number, previous, next_state)
+          walk_year_number(
+            calculation_day,
+            wanted_year_number,
+            previous,
+            next_state,
+          )
         }
         False -> #(current, state)
       }
@@ -1802,10 +1816,7 @@ fn year_by_number(
   walk_year_number(calculation_day, wanted_year_number, anchor, covered)
 }
 
-fn cutlet_by_index(
-  cutlets: List(Cutlet),
-  wanted_index: Int,
-) -> Option(Cutlet) {
+fn cutlet_by_index(cutlets: List(Cutlet), wanted_index: Int) -> Option(Cutlet) {
   case cutlets {
     [] -> None
     [head, ..tail] ->
@@ -1831,8 +1842,10 @@ fn engine_day_from_pastafarian_date(
     True -> Error(InvalidPastafarianDate)
     False ->
       case
-        date.cutlet_name != source_language_catalog.cutlet_name(date.cutlet_index)
-        || date.month_name != source_language_catalog.month_name(date.month_index)
+        date.cutlet_name
+        != source_language_catalog.cutlet_name(date.cutlet_index)
+        || date.month_name
+        != source_language_catalog.month_name(date.month_index)
       {
         True -> Error(InvalidPastafarianDate)
         False -> {
@@ -1847,13 +1860,20 @@ fn engine_day_from_pastafarian_date(
                 True -> Error(InvalidPastafarianDate)
                 False -> {
                   let offset0 = target_day - { year.open_gate_day + 1 }
-                  case offset0 < 0 || offset0 >= list.length(structure.month_weaving) {
+                  case
+                    offset0 < 0
+                    || offset0 >= list.length(structure.month_weaving)
+                  {
                     True -> Error(InvalidPastafarianDate)
                     False -> {
                       let month_id = at1(structure.month_weaving, offset0 + 1)
                       let month_index = at1(structure.month_name_indices, month_id)
                       let day_in_month =
-                        occurrence_count(structure.month_weaving, month_id, offset0 + 1)
+                        occurrence_count(
+                          structure.month_weaving,
+                          month_id,
+                          offset0 + 1,
+                        )
                       case
                         month_index == date.month_index
                         && day_in_month == date.day_in_month

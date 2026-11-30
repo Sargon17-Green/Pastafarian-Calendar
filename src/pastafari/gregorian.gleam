@@ -11,7 +11,7 @@ pub type GregorianDateError {
 pub const project_day_number_offset = 1_721_425
 
 pub fn is_leap_year(year: Int) -> Bool {
-  year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+  year % 4 == 0 && { year % 100 != 0 || year % 400 == 0 }
 }
 
 pub fn days_in_month(year: Int, month: Int) -> Int {
