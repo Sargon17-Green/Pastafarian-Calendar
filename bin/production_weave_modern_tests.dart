@@ -7,6 +7,8 @@ import '../lib/src/monster_year_selection.dart';
 import '../lib/src/monster_year_traversal.dart';
 import '../test_support/normative_reference.dart' as reference;
 
+typedef Pair = (int, int);
+
 const maxCells = 50000000;
 var checks = 0;
 
