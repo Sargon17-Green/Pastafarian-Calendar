@@ -1,0 +1,136 @@
+name: Soak v304 exact original distribution-model real-rank feasibility (zero F)
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths: [.github/workflows/soak-v304-real-distribution-rank.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cc3a613e3b80ba082e5cdb2c7a5d756c7e707df0
+          path: ts-original
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - name: Bind exact original component and archived rank and word
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "82476f0e6fb106d3bc3f8cd874dbfe9410046aca"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/soak-v304-real-distribution-rank.yml"
+          test "$(git -C ts-original rev-parse HEAD)" = "cc3a613e3b80ba082e5cdb2c7a5d756c7e707df0"
+          test "$(git hash-object ts-original/src/patch24ScalableUnrank.ts)" = "b6277997e206c8b7a18d2df807d67147bbe1dc9f"
+          test "$(git hash-object ts-original/src/monsterBase.ts)" = "ed25d21b211501abe09b80d7c686a1de7b47e65f"
+          mkdir evidence
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15178712147/zip > evidence/source-rank.zip
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15416845592/zip > evidence/v303.zip
+          echo "424c346b85ef09eeb3615332429f3319dca4a21a9e61e315c44f456d6b88ba3f  evidence/source-rank.zip" | sha256sum -c -
+          echo "21a78b3007711940a5cb53738e82e54af81ac1016a8ba68a502ac73a78494c49  evidence/v303.zip" | sha256sum -c -
+          echo "2b23f3f9918a33eceaeec214c14afdf11339d722c1ec7084be5f68aebec4c6aa  qa/issue29/archive/v207/v199.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib,json,zipfile,io
+          from pathlib import Path
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          with zipfile.ZipFile("evidence/source-rank.zip") as z:
+              assert z.testzip() is None
+              d=json.loads(z.read("source-weave-rank.json"))
+              o=json.loads(z.read("source-weave-rank-oracle.json"))
+              assert d["native_selector_executed"] and o["native_selector_executed"] and d["rank"]==o["rank"]
+              assert d["full_converter_calls"]==o["full_converter_calls"]==0
+          with zipfile.ZipFile("qa/issue29/archive/v207/v199.zip") as z:
+              assert z.testzip() is None
+              lock=json.loads(z.read("input-lock.json"))
+              result=json.loads(z.read("result.json"))
+              raw=z.read("live-word.txt")
+              assert raw==z.read("qa-word.txt")
+              assert sha(raw)=="3065c15930db1827ddaa95e5f986994de8a11015ab29f34ebef263f64414340a"
+              assert all(v["word_pass"] and v["rank_pass"] and v["exit"]==0 for v in result["variants"].values())
+          L=lock["lengths"]
+          word=list(map(int,raw.split()))
+          assert len(L)==45 and len(word)==sum(L)==4244
+          assert [word.count(i) for i in range(1,46)]==L
+          assert sha(d["rank"].encode())==lock["rank_sha256"]=="160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+          assert sha(d["root_count"].encode())==lock["root_sha256"]=="c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+          with zipfile.ZipFile("evidence/v303.zip") as z:
+              assert z.testzip() is None
+              assert z.read("ts-root.txt")==z.read("python-root.txt")==d["root_count"].encode()
+              v302=z.read("v302.zip")
+          assert sha(v302)=="1181a64df602ca735508bc642a5d4bddfac6c41229513b2370434cb26e56f815"
+          with zipfile.ZipFile(io.BytesIO(v302)) as z:
+              assert z.testzip() is None
+              small=[line.split("\t") for line in z.read("ranked-words.tsv").decode().splitlines() if line.startswith("4,4,4\t")]
+          assert len(small)==1301 and [int(x[2]) for x in small]==list(range(1,1302))
+          Path("evidence/inputs.json").write_text(json.dumps({"lengths":L,"rank":d["rank"],"root":d["root_count"],"word":word,"small":[x[3] for x in small]})+"\n")
+          Path("evidence/expected-word.txt").write_bytes(raw)
+          PY
+      - name: Execute exact original unrank, with bounded component feasibility budget
+        run: |
+          set -euo pipefail
+          node --version > evidence/node-version.txt
+          sha256sum ts-original/src/patch24ScalableUnrank.ts ts-original/src/monsterBase.ts > evidence/source-sha256.txt
+          cat > ts-original/v304-check.mts <<'TS'
+          import { ScalableLegalWeavingUnrank } from "./src/patch24ScalableUnrank.ts";
+          import { readFileSync, writeFileSync } from "node:fs";
+          import { strict as assert } from "node:assert";
+          const d=JSON.parse(readFileSync("evidence/inputs.json","utf8"));
+          const small=new ScalableLegalWeavingUnrank([4n,4n,4n]);
+          assert.equal(small.count(),1301n);
+          for (let i=0;i<d.small.length;i++) {
+            const got=small.itemAt1(BigInt(i+1));
+            assert.equal(got.join(""),d.small[i]);
+          }
+          for (const bad of [0n,1302n]) {
+            assert.throws(()=>small.itemAt1(bad));
+          }
+          console.log("SMALL_ORIGINAL_RANK_PASS 1301");
+          const f=new ScalableLegalWeavingUnrank(d.lengths.map(BigInt));
+          assert.equal(f.count().toString(),d.root);
+          console.log("REAL_ROOT_VERIFIED; START_RANK");
+          const start=performance.now();
+          const actual=f.itemAt1(BigInt(d.rank));
+          const elapsed=performance.now()-start;
+          writeFileSync("evidence/actual-word.txt",actual.join("\n")+"\n","ascii");
+          writeFileSync("evidence/statistics.json",JSON.stringify({component_unrank_ms:elapsed,statistics:f.statistics(),node_memory:process.memoryUsage()},null,2)+"\n");
+          assert.equal(actual.length,4244);
+          for(let i=0;i<actual.length;i++) assert.equal(actual[i],d.word[i],"position "+(i+1));
+          console.log("REAL_ORIGINAL_RANK_PASS 4244");
+          TS
+          cp ts-original/v304-check.mts evidence/check.mts
+          set +e
+          (ulimit -t 240; timeout -k 5s 260s /usr/bin/time -v -o evidence/time.txt node --max-old-space-size=512 --experimental-strip-types ts-original/v304-check.mts) > evidence/stdout.log 2> evidence/stderr.log
+          code=$?
+          set -e
+          echo "$code" > evidence/exit.txt
+          cat evidence/stdout.log
+          cat evidence/stderr.log >&2
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          e=Path("evidence")
+          code=int((e/"exit.txt").read_text())
+          out=(e/"stdout.log").read_text()
+          actual=e/"actual-word.txt"
+          good=code==0 and actual.exists() and actual.read_bytes()==(e/"expected-word.txt").read_bytes() and "REAL_ORIGINAL_RANK_PASS 4244" in out and "SMALL_ORIGINAL_RANK_PASS 1301" in out
+          result={"schema":"SOAK_V304_ORIGINAL_DISTRIBUTION_RANK/1","exit":code,"small_original_rank_pass":"SMALL_ORIGINAL_RANK_PASS 1301" in out,"real_root_verified":"REAL_ROOT_VERIFIED; START_RANK" in out,"real_word_pass":good,"scope":"COMPONENT_ONLY","native_date_calls":0,"annual_credit":0,"independent_engine_credit":0,"admitted_engines":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"actual_word_sha256":hashlib.sha256(actual.read_bytes()).hexdigest() if actual.exists() else None}
+          (e/"result.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          assert good
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v304-original-distribution-rank
+          path: evidence/
+          retention-days: 90
