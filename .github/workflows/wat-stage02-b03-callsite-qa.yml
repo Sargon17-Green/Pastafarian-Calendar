@@ -1,0 +1,100 @@
+name: WAT Stage02 B03 call-site alias and year-record QA
+
+on:
+  push:
+    branches:
+      - "WAT+Español"
+    paths:
+      - "tests/run_stage02_b03_callsite_qa.py"
+      - "tests/stage02_b03_callsite_qa.mjs"
+      - ".github/workflows/wat-stage02-b03-callsite-qa.yml"
+      - "tests/run_stage02_b03_alias_safe_qa.py"
+      - "tests/stage02_b03_signed_year_oracle.py"
+      - "oracle/normative_calendar_wide.wat"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  b03-callsite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          wat2wasm --version
+          wasm-validate --version
+
+      - name: Verify exact project, branch, HEAD, and immutable source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
+          test "$(git rev-parse HEAD:src/source_language_catalog.wat)" = '736d4359e56273c985728096e35d21ee289ab9c8'
+          test "$(git rev-parse HEAD:catalog/source_language_catalog.tsv)" = 'cc03345cd5786fde57badece1f943e90b8a0db62'
+          test "$(git rev-parse HEAD:ARCHITECTURE_STAGE01.md)" = 'c348f6ab2815bc94fd625d9b1b2489d8dd76419d'
+          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = '8e9e1a01d1a1d68772b5ed4f0a1d4fc70c420226'
+          test "$(git rev-parse HEAD:STAGE02_DISCOVERY01_CONTRACT.md)" = '323820f4f1f644fdfb8910560e64102ba5ec2515'
+          test -z "$(git status --porcelain)"
+          mkdir -p evidence/b03-callsite
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' \
+            "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            | tee evidence/b03-callsite/identity.txt
+          node --version | tee -a evidence/b03-callsite/identity.txt
+          python3 --version | tee -a evidence/b03-callsite/identity.txt
+          wat2wasm --version | tee -a evidence/b03-callsite/identity.txt
+
+      - name: Static source and all-16-callsite audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tests/run_stage02_b03_callsite_qa.py tests/run_stage02_b03_alias_safe_qa.py tests/stage02_b03_signed_year_oracle.py
+          python3 tests/run_stage02_b03_callsite_qa.py audit evidence/b03-callsite
+          sha256sum tests/run_stage02_b03_callsite_qa.py tests/stage02_b03_callsite_qa.mjs \
+            tests/run_stage02_b03_alias_safe_qa.py tests/stage02_b03_signed_year_oracle.py \
+            oracle/normative_calendar_wide.wat evidence/b03-callsite/callsite-audit.json \
+            | tee evidence/b03-callsite/static-sha256.txt
+
+      - name: Prepare independent oracle and instrumented temporary WAT copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/run_stage02_b03_callsite_qa.py prepare evidence/b03-callsite
+          wat2wasm --debug-names evidence/b03-callsite/qa_callsite.wat \
+            -o evidence/b03-callsite/qa_callsite.wasm
+          wasm-validate evidence/b03-callsite/qa_callsite.wasm
+          node --check tests/stage02_b03_callsite_qa.mjs
+          sha256sum evidence/b03-callsite/qa_callsite.wat \
+            evidence/b03-callsite/qa_callsite.wasm \
+            evidence/b03-callsite/expected.json \
+            evidence/b03-callsite/year-oracle.jsonl \
+            | tee evidence/b03-callsite/prepared-sha256.txt
+          test "$(git hash-object oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git hash-object src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git hash-object catalog/source_language_catalog.tsv)" = 'cc03345cd5786fde57badece1f943e90b8a0db62'
+
+      - name: Execute bounded Native and per-callsite differential QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/run_stage02_b03_callsite_qa.py execute evidence/b03-callsite
+
+      - name: Preserve evidence on success or failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-b03-callsite-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/b03-callsite/
+          retention-days: 30
+          if-no-files-found: warn
