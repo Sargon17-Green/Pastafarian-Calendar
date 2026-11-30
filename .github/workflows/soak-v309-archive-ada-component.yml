@@ -1,0 +1,113 @@
+name: Soak v309 preserve Ada GMP component pass and harness diagnostic (zero F)
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths: [.github/workflows/soak-v309-archive-ada-component.yml]
+permissions:
+  contents: write
+  actions: read
+  issues: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and preserve separate v307 diagnostic and v308 accepted component evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "4f1fa11636d89e1487b239dfcea6da0ab9219e9a"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/soak-v309-archive-ada-component.yml"
+          dir=qa/soak/archive/v309-ada-gmp-component
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15426725417/zip > "$dir/v307-harness-failure.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15427270388/zip > "$dir/v308-component-pass.zip"
+          echo "d2c16a1cc2bb92d9e8d731685d1e81dfd676c0cb6aa7ef4c244426ab210eba33  $dir/v307-harness-failure.zip" | sha256sum -c -
+          echo "c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e  $dir/v308-component-pass.zip" | sha256sum -c -
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46518982205 > "$RUNNER_TEMP/v307-run.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46519373030 > "$RUNNER_TEMP/v308-run.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/Ada%2B%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81 > "$RUNNER_TEMP/ada-branch.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/issues/29 > "$RUNNER_TEMP/issue29.json"
+          python3 - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          import os
+          e=Path("qa/soak/archive/v309-ada-gmp-component")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          v307=json.loads(Path(os.environ["RUNNER_TEMP"]+"/v307-run.json").read_text())
+          v308=json.loads(Path(os.environ["RUNNER_TEMP"]+"/v308-run.json").read_text())
+          ada=json.loads(Path(os.environ["RUNNER_TEMP"]+"/ada-branch.json").read_text())
+          issue=json.loads(Path(os.environ["RUNNER_TEMP"]+"/issue29.json").read_text())
+          assert v307["status"]=="completed" and v307["conclusion"]=="failure"
+          assert v307["head_sha"]=="0136fab675c5c9a6b4f2b9876518f7071a22ea66"
+          assert v308["status"]=="completed" and v308["conclusion"]=="success"
+          assert v308["head_sha"]=="4f1fa11636d89e1487b239dfcea6da0ab9219e9a"
+          assert ada["commit"]["sha"]=="c518d02eceff5f6adbf7047351db5d8f90957e51"
+          assert issue["state"]=="open"
+          with zipfile.ZipFile(e/"v307-harness-failure.zip") as z:
+              assert z.testzip() is None
+              assert "issue29_gmp_component_v307.adb:132 range check failed" in z.read("small-01.tsv.stderr").decode()
+              build=z.read("build.stdout").decode()
+              assert "canonical_full_weave_gmp_v164.adb" in build and "canonical_wide_rank_gmp_v164.adb" in build
+              assert "error:" not in z.read("build.stderr").decode().lower()
+          with zipfile.ZipFile(e/"v308-component-pass.zip") as z:
+              assert z.testzip() is None
+              r=json.loads(z.read("result.json"))
+              assert r["schema"]=="ISSUE29_ADA_GMP_FULL_WEAVE_COMPONENT_V308/1"
+              assert r["small_families"]==37 and r["small_ranks"]==4887 and r["small_positions"]==54590
+              assert r["full_geometry_months"]==45 and r["full_geometry_days"]==4244
+              assert r["full_root_digits"]==6765 and r["full_rank_digits"]==6764
+              assert r["full_gmp_count_pass"] and r["full_source_wide_rank_pass"] and r["full_original_unrank_word_pass"]
+              assert r["full_component_seconds"]==7.597
+              assert r["native_date_calls"]==r["calendar_F_calls"]==r["whole_year_credit"]==r["admitted_engines"]==r["independent_engine_credit"]==0
+              assert r["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+              assert z.read("full.stdout.log").decode().strip()=="ADA_GMP_FULL_PASS months=45 days=4244 rank_digits=6764"
+              assert z.read("full.stderr.log")==b""
+              symbols=z.read("binary-symbols.txt").decode().lower()
+              assert "normative_oracle__calendar_date" not in symbols and "calendar_date__" not in symbols
+              mf=json.loads(z.read("members.sha256.json"))
+              for name,info in mf.items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==info["sha256"]
+                  assert len(z.read(name))==info["bytes"]
+              matlab_path=Path("qa/soak/archive/v306-completed-evidence/manifest.json")
+              matlab=json.loads(matlab_path.read_text())
+              m=matlab["archives"]["matlab-post55-completion.zip"]["result"]
+              assert m["branch_work_status"]=="COMPLETED_AS_RECORDED_BY_USER_AND_VERIFIED_CI"
+              assert m["production_adopted"] is False and m["public_pilot_executed"] is False
+          manifest={
+            "schema":"SOAK_V309_ADA_GMP_COMPONENT_EVIDENCE_ARCHIVE/1",
+            "ada_source":{"branch":"Ada+తెలుగు","head":"c518d02eceff5f6adbf7047351db5d8f90957e51","source_blobs":r["source_blobs"]},
+            "attempts":{
+              "v307":{"run":46518982205,"artifact":15426725417,"sha256":"d2c16a1cc2bb92d9e8d731685d1e81dfd676c0cb6aa7ef4c244426ab210eba33","classification":"TEST_HARNESS_INDEXING_DEFECT_NOT_ALGORITHM_RESULT","failure":"Ada harness used 1-based actual index against substring with original line bounds; component compilation and source locks passed; no full-geometry assertion executed"},
+              "v308":{"run":46519373030,"artifact":15427270388,"sha256":"c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e","classification":"PASS_COMPONENT_ONLY","small_families":37,"small_ranks":4887,"small_positions":54590,"full_months":45,"full_days":4244,"root_digits":6765,"rank_digits":6764,"component_seconds":7.597,"word_sha256":"3065c15930db1827ddaa95e5f986994de8a11015ab29f34ebef263f64414340a"}
+            },
+            "matlab_branch":{"status":"COMPLETED_NOT_RERUN","evidence_archive":"qa/soak/archive/v306-completed-evidence/manifest.json","production_adopted":False,"public_pilot_executed":False},
+            "scope":{"native_date_calls":0,"calendar_F_calls":0,"whole_year_credit":0,"admitted_engines":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"issue29_state":"open","issue29_source_divergence_resolved":False}
+          }
+          (e/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2)+"\n")
+          print("V309_ARCHIVE_VERIFIED: v307 harness failure preserved separately; v308 component PASS accepted")
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/v307-harness-failure.zip" "$dir/v308-component-pass.zip" "$dir/manifest.json"
+          test "$(git diff --cached --name-only | wc -l)" -eq 3
+          git commit -m "QA v309: preserve Ada GMP component pass and separate harness diagnostic"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD^)"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          e=Path("qa/soak/archive/v309-ada-gmp-component")
+          d=json.loads((e/"manifest.json").read_text())
+          for n,v in [("v307-harness-failure.zip",d["attempts"]["v307"]),("v308-component-pass.zip",d["attempts"]["v308"])]:
+              b=subprocess.check_output(["git","show","HEAD:"+str(e/n)])
+              assert hashlib.sha256(b).hexdigest()==v["sha256"]
+          print("V309_DURABLE_ARCHIVE_PASS")
+          PY
