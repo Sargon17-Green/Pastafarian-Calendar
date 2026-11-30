@@ -1,0 +1,74 @@
+name: MATLAB Post55 Source-only Dependency Audit
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-source-audit.yml'
+      - 'tools/qa_audits/post55_scroll_tablet/**'
+permissions:
+  contents: read
+concurrency:
+  group: matlab-post55-source-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Install MATLAB R2026a
+        uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Prepare bounded audit output
+        run: mkdir -p audit-output
+      - name: Start audit watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch audit-output > audit-output/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f audit-output/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Native fresh-process source-only dependency audit
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 15
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_scroll_tablet'));
+            source_only_dependency_audit(fullfile(base,'source','src'),fullfile(base,'audit-output'),'341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Stop audit watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f audit-output/watch_started.json; then
+            touch audit-output/watch.stop
+            for i in {1..40}; do
+              test ! -f audit-output/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Verify audit evidence exists
+        if: always()
+        run: test -s audit-output/dependency-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-post55-source-audit-${{ github.run_id }}
+          path: audit-output/
+          retention-days: 30
+          if-no-files-found: warn
