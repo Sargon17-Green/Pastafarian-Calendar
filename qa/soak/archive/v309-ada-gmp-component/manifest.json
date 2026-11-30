@@ -1,0 +1,55 @@
+{
+  "ada_source": {
+    "branch": "Ada+తెలుగు",
+    "head": "c518d02eceff5f6adbf7047351db5d8f90957e51",
+    "source_blobs": {
+      "canonical_full_weave_gmp_v164.adb": "845bd8905943a54e63d6aba0334404a5051fe666",
+      "canonical_full_weave_gmp_v164.ads": "0b68edf7eddbc33869358bcfcc21e32465fc591e",
+      "canonical_wide_rank_gmp_v164.adb": "52b8814c2ab1924cdebafe893a65d97cd3ccfa61",
+      "canonical_wide_rank_gmp_v164.ads": "14b94e81534e98cfdb07be3824076bd7082385ea",
+      "legacy_month_weaving.adb": "9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef",
+      "normative_oracle.adb": "0be8f8ab4ddef26d34963d5567707a511ebda50b"
+    }
+  },
+  "attempts": {
+    "v307": {
+      "artifact": 15426725417,
+      "classification": "TEST_HARNESS_INDEXING_DEFECT_NOT_ALGORITHM_RESULT",
+      "failure": "Ada harness used 1-based actual index against substring with original line bounds; component compilation and source locks passed; no full-geometry assertion executed",
+      "run": 46518982205,
+      "sha256": "d2c16a1cc2bb92d9e8d731685d1e81dfd676c0cb6aa7ef4c244426ab210eba33"
+    },
+    "v308": {
+      "artifact": 15427270388,
+      "classification": "PASS_COMPONENT_ONLY",
+      "component_seconds": 7.597,
+      "full_days": 4244,
+      "full_months": 45,
+      "rank_digits": 6764,
+      "root_digits": 6765,
+      "run": 46519373030,
+      "sha256": "c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e",
+      "small_families": 37,
+      "small_positions": 54590,
+      "small_ranks": 4887,
+      "word_sha256": "3065c15930db1827ddaa95e5f986994de8a11015ab29f34ebef263f64414340a"
+    }
+  },
+  "matlab_branch": {
+    "evidence_archive": "qa/soak/archive/v306-completed-evidence/manifest.json",
+    "production_adopted": false,
+    "public_pilot_executed": false,
+    "status": "COMPLETED_NOT_RERUN"
+  },
+  "schema": "SOAK_V309_ADA_GMP_COMPONENT_EVIDENCE_ARCHIVE/1",
+  "scope": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "admitted_engines": 0,
+    "calendar_F_calls": 0,
+    "independent_engine_credit": 0,
+    "issue29_source_divergence_resolved": false,
+    "issue29_state": "open",
+    "native_date_calls": 0,
+    "whole_year_credit": 0
+  }
+}
