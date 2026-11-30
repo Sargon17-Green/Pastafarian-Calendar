@@ -1,0 +1,128 @@
+name: SQL Tamil Stage02 DISCOVERY01 isolated RED reconstruction
+on:
+  push:
+    branches:
+      - 'SQL\\+தமிழ்'
+    paths:
+      - '.github/workflows/sql-tamil-stage02-discovery01-red-reconstruction.yml'
+      - 'artifacts/stage-02/canonical-discovery01/**'
+      - 'sql/**'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-stage02-discovery01-red-reconstruction-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  isolated-red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lock exact sources and prepare isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=54904075741fc7f3657559878dfc9f29bb359503
+          out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
+          src="$RUNNER_TEMP/discovery01-reconstruction-src"
+          mkdir -p "$out" "$src"
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$base"
+          git merge-base --is-ancestor 81bc133de2418b8aa4c741ca74d4b7229649ef7a HEAD
+          git diff-tree --no-commit-id --name-only -r HEAD | tee "$out/changed-paths.txt"
+          test "$(cat "$out/changed-paths.txt")" = '.github/workflows/sql-tamil-stage02-discovery01-red-reconstruction.yml'
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nCHECKOUT=%s\nSOURCE_BASE=%s\nEVIDENCE_CLASS=RECONSTRUCTED_ALTERNATE_NOT_HISTORICAL\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$base" | tee "$out/versions.txt"
+          while read -r expected path; do
+            mkdir -p "$src/$(dirname "$path")"
+            git show "$base:$path" > "$src/$path"
+            actual="$(git hash-object "$src/$path")"
+            test "$actual" = "$expected"
+            printf '%s %s\n' "$expected" "$path"
+          done <<'LOCKS' | tee "$out/source-git-locks.txt"
+          9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5 sql/00_schema.sql
+          b28730931e26ee65eaf9108621320d73f458ba07 sql/01_source_language_catalog.sql
+          3367fe9c34e830b0bd99049ebef64398d150cd79 sql/02_monster_bootstrap.sql
+          ce17bf6fd166451b6904411c5e29d1b26d92e278 sql/test/10_normative_reference.sql
+          1ce2241ce7bfc22283028e4c881a0f5fa593a33e artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql
+          70cd4e2740da8fc45e830cf1157478a1fdb702af artifacts/stage-02/canonical-discovery01/test_discovery01.sql
+          33d6eee1aa83a502e2df74888708348955e8c5f2 artifacts/stage-02/canonical-discovery01/oracle_discovery01.sql
+          LOCKS
+          cp "$src/artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql" "$src/03_canonical_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/test_discovery01.sql" "$src/test_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/oracle_discovery01.sql" "$src/oracle_discovery01.sql"
+          (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
+          docker run -d --name sql-tamil-discovery01-red --network none --cpus 2 --memory 2g -e POSTGRES_HOST_AUTH_METHOD=trust -v "$src:/work:ro" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-discovery01-red pg_isready -q -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-discovery01-red postgres --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-discovery01-red psql --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE candidate_prod'
+          docker exec -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE independent_reference'
+      - name: Independent normative oracle in separate database
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
+          rc=0
+          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d independent_reference \\
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \\
+            -f /work/sql/test/10_normative_reference.sql -f /work/oracle_discovery01.sql \\
+            > "$out/reference.txt" 2>&1 || rc=$?
+          cat "$out/reference.txt"
+          printf 'REFERENCE_EXIT=%s\n' "$rc" | tee "$out/reference-exit.txt"
+          exit "$rc"
+      - name: Reconstruct isolated DISCOVERY01 expected RED
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
+          rc=0
+          if ! docker inspect sql-tamil-discovery01-red >/dev/null 2>&1; then
+            printf 'CANDIDATE_EXIT=SKIPPED_CONTAINER_NOT_CREATED\n' | tee "$out/candidate-exit.txt"
+            exit 0
+          fi
+          timeout 120s docker exec -e PGOPTIONS='-c statement_timeout=5000' -u postgres sql-tamil-discovery01-red psql -X -v ON_ERROR_STOP=1 -d candidate_prod \\
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql -f /work/sql/02_monster_bootstrap.sql \\
+            -f /work/03_canonical_discovery01.sql -f /work/test_discovery01.sql \\
+            > "$out/candidate.txt" 2>&1 || rc=$?
+          cat "$out/candidate.txt"
+          printf 'CANDIDATE_EXIT=%s\n' "$rc" | tee "$out/candidate-exit.txt"
+          exit "$rc"
+      - name: Verify reconstructed evidence gates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery01-reconstruction-evidence"
+          test "$(cat "$out/reference-exit.txt" 2>/dev/null || true)" = 'REFERENCE_EXIT=0'
+          test "$(cat "$out/candidate-exit.txt" 2>/dev/null || true)" = 'CANDIDATE_EXIT=0'
+          grep -q 'independent_oracle_4_of_4' "$out/reference.txt"
+          grep -q 'discovery01_observed_pattern' "$out/candidate.txt"
+          grep -q 'candidate_route_and_scope' "$out/candidate.txt"
+          grep -q 'bootstrap_compatibility' "$out/candidate.txt"
+          printf 'RECONSTRUCTED_RED_GATES=PASS\n' | tee "$out/reconstruction-summary.txt"
+      - name: Archive evidence hashes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/discovery01-reconstruction-evidence"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage02-discovery01-red-reconstruction-${{ github.run_id }}
+          path: ${{ runner.temp }}/discovery01-reconstruction-evidence/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Cleanup
+        if: always()
+        run: docker rm -f sql-tamil-discovery01-red 2>/dev/null || true
