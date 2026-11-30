@@ -111,16 +111,33 @@ to y.run
 
   localmake "minimal "false
   if and (:Y.COVERED) (:direction = -1) [
-    localmake "crossing item :extraCount :table
-    localmake "inside item (:extraCount + 1) :table
+    localmake "crossing first :table
+    localmake "inside item 2 :table
     make "minimal and (bi.le (last :crossing) :target) (bi.gt (last :inside) :target)
   ]
   if and (:Y.COVERED) (:direction = 1) [
-    localmake "previous item ((count :table) - :extraCount) :table
+    localmake "previous item ((count :table) - 1) :table
     localmake "crossing last :table
     make "minimal and (bi.lt (last :previous) :target) (bi.ge (last :crossing) :target)
   ]
   y.require :minimal "minimal_first_crossing
+
+  localmake "extra []
+  if :direction = -1 [
+    localmake "i 1
+    repeat :extraCount [
+      make "extra lput (item :i :table) :extra
+      make "i (:i + 1)
+    ]
+  ]
+  if :direction = 1 [
+    localmake "i ((count :table) - :extraCount + 1)
+    repeat :extraCount [
+      make "extra lput (item :i :table) :extra
+      make "i (:i + 1)
+    ]
+  ]
+  print sentence [Y_EXTRA_ROWS] :extra
 
   y.oracle.seed
   localmake "same "true
@@ -139,22 +156,6 @@ to y.run
     y.require (bi.eq :NR.MIN.GATE (bi.small -12)) "negative_edge_unchanged
   ]
 
-  localmake "extra []
-  if :direction = -1 [
-    localmake "i 1
-    repeat :extraCount [
-      make "extra lput (item :i :table) :extra
-      make "i (:i + 1)
-    ]
-  ]
-  if :direction = 1 [
-    localmake "i ((count :table) - :extraCount + 1)
-    repeat :extraCount [
-      make "extra lput (item :i :table) :extra
-      make "i (:i + 1)
-    ]
-  ]
-  print sentence [Y_EXTRA_ROWS] :extra
   if not :Y.COVERED [print [Y_COVERAGE_INCOMPLETE]]
   if :Y.FAIL [print [Y_FAIL CHECKS] stop]
   print sentence [Y_NATIVE_CHECKS] :Y.N
