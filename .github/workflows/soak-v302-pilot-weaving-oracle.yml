@@ -1,0 +1,171 @@
+name: Soak v302 exact pilot weaving against independent enumeration (zero F)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/soak-v302-pilot-weaving-oracle.yml
+permissions:
+  contents: read
+jobs:
+  independent-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: python-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kotlin-original
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact sources and independent historical enumerator
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "12c245eb79c30498619f1be1e429c39b5705e825"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/soak-v302-pilot-weaving-oracle.yml"
+          test "$(git -C python-original rev-parse HEAD)" = "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4"
+          test "$(git -C kotlin-original rev-parse HEAD)" = "0c703446d8a3b7435698bd16402ac5fa30e461c9"
+          test "$(git hash-object python-original/tests/normative_reference.py)" = "d58298c6b7be58fc1d1e2d64a0d203b7c42e4d53"
+          test "$(git hash-object kotlin-original/src/main/kotlin/pastafari/ProductionMonthWeavingEngine.kt)" = "d69edc09b94ae630586c619bf8d0592fa21278de"
+          test "$(git hash-object qa/issue29/v198_validate.py)" = "b2dab97d2cc8faff30e0d959144d03151df6ac8d"
+          test "$(git hash-object qa/issue29/v198_families.txt)" = "289ac88946d016a50e5e93c74f4bf5792dd0d34d"
+          mkdir -p evidence
+          sha256sum python-original/tests/normative_reference.py kotlin-original/src/main/kotlin/pastafari/ProductionMonthWeavingEngine.kt qa/issue29/v198_validate.py qa/issue29/v198_families.txt > evidence/source-sha256.txt
+          cat > "$RUNNER_TEMP/check.py" <<'PY'
+          import ast, json, math, runpy
+          from itertools import product
+          from pathlib import Path
+          from typing import Iterable
+          oracle = runpy.run_path("qa/issue29/v198_validate.py")
+          src = Path("python-original/tests/normative_reference.py").read_text(encoding="utf-8")
+          nodes = [n for n in ast.parse(src).body if isinstance(n, ast.ClassDef) and n.name == "MonthWeavingFamily"]
+          assert len(nodes) == 1
+          # Exact original component AST, no module-level date converter code.
+          env = {"Iterable": Iterable, "comb": math.comb}
+          exec(compile(ast.Module(body=nodes, type_ignores=[]), "pinned-MonthWeavingFamily", "exec"), env)
+          Family = env["MonthWeavingFamily"]
+          families = {}
+          for line in Path("qa/issue29/v198_families.txt").read_text().splitlines():
+              if not line.strip() or line.startswith("#"):
+                  continue
+              lengths, words = line.split("|")
+              families[tuple(map(int, lengths.split(",")))] = words.split(";")
+          assert len(families) == 30 and sum(map(len, families.values())) == 3424
+          extra = [(4,), (5,), *product((4,5), repeat=2), (4,4,4)]
+          for lengths in extra:
+              assert lengths not in families
+              families[lengths] = oracle["enumerate_words"](lengths)
+          rows = []
+          with Path("evidence/ranked-words.tsv").open("w", encoding="ascii", newline="\n") as out:
+              for lengths, words in families.items():
+                  model = Family(lengths)
+                  assert model.count() == len(words), lengths
+                  for rank, word in enumerate(words, 1):
+                      assert model.unrank1(rank) == tuple(map(int, word)), (lengths, rank, word)
+                      out.write(f"{','.join(map(str,lengths))}\t{len(words)}\t{rank}\t{word}\n")
+                  for bad in (0, len(words)+1):
+                      try:
+                          model.unrank1(bad)
+                      except ValueError:
+                          pass
+                      else:
+                          raise AssertionError(("bad rank accepted", lengths, bad))
+                  rows.append({"lengths":lengths,"count":len(words),"day_checks":len(words)*sum(lengths)})
+          assert len(rows) == 37
+          result = {"schema":"SOAK_V302_PYTHON_WEAVE_ORACLE/1","families":rows,"ranks":sum(x["count"] for x in rows),"day_checks":sum(x["day_checks"] for x in rows),"historical_families":30,"historical_ranks":3424,"canonical_length_small_families":7,"native_date_calls":0}
+          Path("evidence/python-result.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(result,sort_keys=True))
+          PY
+          timeout -k 5s 90s python -B "$RUNNER_TEMP/check.py" | tee evidence/python.log
+      - name: Compile original Kotlin weaving component and compare every rank and offset
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 120 https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip -o "$RUNNER_TEMP/kotlin-1.9.0.zip"
+          echo "1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8  $RUNNER_TEMP/kotlin-1.9.0.zip" | sha256sum -c -
+          sha256sum "$RUNNER_TEMP/kotlin-1.9.0.zip" > evidence/compiler.sha256
+          unzip -q "$RUNNER_TEMP/kotlin-1.9.0.zip" -d "$RUNNER_TEMP"
+          java -version > evidence/java-version.log 2>&1
+          cat > "$RUNNER_TEMP/Check.kt" <<'KT'
+          import pastafari.ProductionMonthWeavingEngine
+          import java.math.BigInteger
+          import java.io.File
+          fun main(args: Array<String>) {
+              var previous = ""
+              var engine: ProductionMonthWeavingEngine? = null
+              var families = 0
+              var ranks = 0
+              var days = 0
+              var expectedRank = 0
+              var familyCount = 0
+              File(args[0]).forEachLine { line ->
+                  val f = line.split('\t')
+                  check(f.size == 4)
+                  val count = f[1].toInt()
+                  val rank = f[2].toInt()
+                  if (f[0] != previous) {
+                      check(expectedRank == familyCount)
+                      val lengths = f[0].split(',').map { it.toInt() }.toIntArray()
+                      engine = ProductionMonthWeavingEngine(lengths)
+                      check(engine!!.countAll() == BigInteger.valueOf(count.toLong()))
+                      for (bad in listOf(BigInteger.ZERO, BigInteger.valueOf(count.toLong()+1))) {
+                          var rejected = false
+                          try { engine!!.dayAt(bad, 0) } catch (e: IllegalArgumentException) { rejected = true }
+                          check(rejected)
+                      }
+                      previous = f[0]
+                      expectedRank = 0
+                      familyCount = count
+                      families++
+                  }
+                  check(count == familyCount && rank == ++expectedRank)
+                  val seen = IntArray(10)
+                  for ((offset, symbol) in f[3].withIndex()) {
+                      val ordinal = symbol.digitToInt()
+                      val expectedDay = ++seen[ordinal]
+                      val got = engine!!.dayAt(BigInteger.valueOf(rank.toLong()), offset)
+                      check(got.monthOrdinal == ordinal && got.dayInMonth == expectedDay) {
+                          "Mismatch lengths=" + f[0] + " rank=" + rank + " offset=" + offset
+                      }
+                      days++
+                  }
+                  ranks++
+              }
+              check(expectedRank == familyCount && families == 37)
+              println("KOTLIN_COMPONENT_PASS families=" + families + " ranks=" + ranks + " day_checks=" + days)
+          }
+          KT
+          cp "$RUNNER_TEMP/check.py" evidence/check.py
+          cp "$RUNNER_TEMP/Check.kt" evidence/Check.kt
+          timeout -k 5s 90s "$RUNNER_TEMP/kotlinc/bin/kotlinc" kotlin-original/src/main/kotlin/pastafari/ProductionMonthWeavingEngine.kt "$RUNNER_TEMP/Check.kt" -include-runtime -d "$RUNNER_TEMP/check.jar"
+          sha256sum "$RUNNER_TEMP/check.jar" > evidence/component-jar.sha256
+          timeout -k 5s 90s java -Xmx512m -jar "$RUNNER_TEMP/check.jar" evidence/ranked-words.tsv | tee evidence/kotlin.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("evidence/python-result.json").read_text())
+          assert Path("evidence/kotlin.log").read_text().strip() == f"KOTLIN_COMPONENT_PASS families=37 ranks={p['ranks']} day_checks={p['day_checks']}"
+          p.update(schema="SOAK_V302_INDEPENDENT_WEAVE_COMPONENT/1", kotlin_rank_offset_pass=True, independent_engine_credit=0, annual_credit=0, admitted_engines=0, STOP_NEW_NATIVE_SOAK_DISPATCH=True, scope="FINITE_EXHAUSTIVE_COMPONENT_ONLY")
+          Path("evidence/result.json").write_text(json.dumps(p,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(p,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v302-independent-weaving-component
+          path: evidence/
+          retention-days: 90
