@@ -110,6 +110,7 @@ pairs={ ...
     'calcB_open_gate',calculationB,firstDay-1};
 cases=repmat(struct('id','','calculation_day',0,'target_day',0,'fields',{{}}),1,size(pairs,1));
 lastCalculationDay=[];
+expectedCache=containers.Map('KeyType','char','ValueType','any');
 for k=1:size(pairs,1)
     caseId=pairs{k,1};
     calculationDay=pairs{k,2};
@@ -118,16 +119,22 @@ for k=1:size(pairs,1)
         normative_oracle('resetGates');
         lastCalculationDay=calculationDay;
     end
-    oracleResult=normative_oracle('calendar',calculationDay,targetDay);
-    fields={char(oracleResult{1}),char(oracleResult{2}), ...
-        char(oracleResult{3}),char(oracleResult{4}),char(oracleResult{5})};
-    assert(numel(fields)==5);
+    cacheKey=sprintf('%.0f|%.0f',calculationDay,targetDay);
+    if isKey(expectedCache,cacheKey)
+        fields=expectedCache(cacheKey);
+    else
+        oracleResult=normative_oracle('calendar',calculationDay,targetDay);
+        fields={char(oracleResult{1}),char(oracleResult{2}), ...
+            char(oracleResult{3}),char(oracleResult{4}),char(oracleResult{5})};
+        assert(numel(fields)==5);
+        expectedCache(cacheKey)=fields;
+    end
     cases(k)=struct('id',caseId,'calculation_day',calculationDay, ...
         'target_day',targetDay,'fields',{fields});
 end
 report=struct('project_id','PC-BRANCH-MATLAB-POLSKI','source_sha',sourceSha, ...
     'oracle_process_only',true,'oracle_path',oracleDir, ...
-    'source_only_path_pass',pathInfo.pass,'cases',cases);
+    'oracle_path_isolated',pathInfo.pass,'cases',cases);
 writeJson(fullfile(out,'expected.json'),report);
 disp(jsonencode(struct('ORACLE_EXPECTED_CASES',numel(cases),'source_sha',sourceSha)));
 end
@@ -256,8 +263,7 @@ for k=1:numel(invalidSpecs)
     catch ex
         identifier=ex.identifier;
     end
-    assert(strcmp(identifier,'Pastafarian:Validation:IntegerInput') || ...
-        strcmp(identifier,'Pastafari:Validation:IntegerInput'), ...
+    assert(strcmp(identifier,'Pastafari:Validation:IntegerInput'), ...
         'QA:InvalidInputContractMismatch','Invalid input error contract differs.');
     invalidCases(k)=struct('id',spec.id,'error_identifier',identifier);
 end
