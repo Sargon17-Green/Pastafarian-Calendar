@@ -1,0 +1,128 @@
+name: Issue29 v310 direct full-state three-month oracle vs Ada GMP (zero F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-gmp-complete-small-family-v198'
+    paths:
+      - '.github/workflows/issue29-v310-three-month-full-state.yml'
+      - 'issue29_gmp_three_month_full_state_v310.gpr'
+      - 'qa/issue29/issue29_gmp_three_month_full_state_v310.adb'
+      - 'qa/issue29/v310_three_month_full_state_oracle.py'
+      - 'qa/issue29/v310_three_month_full_state_oracle.md'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  three-month-full-state:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c518d02eceff5f6adbf7047351db5d8f90957e51
+          path: ada-original
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source locks and independent-model boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "59e03ca7f17a2087126d189da1d17372c76603a1"
+          test "$(git -C ada-original rev-parse HEAD)" = "c518d02eceff5f6adbf7047351db5d8f90957e51"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/issue29-v310-three-month-full-state.yml' 'issue29_gmp_three_month_full_state_v310.gpr' 'qa/issue29/issue29_gmp_three_month_full_state_v310.adb' 'qa/issue29/v310_three_month_full_state_oracle.md' 'qa/issue29/v310_three_month_full_state_oracle.py' | sort)"
+          test "$(git -C ada-original hash-object src/normative_oracle.adb)" = "0be8f8ab4ddef26d34963d5567707a511ebda50b"
+          test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.ads)" = "0b68edf7eddbc33869358bcfcc21e32465fc591e"
+          test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.adb)" = "845bd8905943a54e63d6aba0334404a5051fe666"
+          test "$(git -C ada-original hash-object src/month_weaving.adb)" = "9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef"
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          source=Path("ada-original/src/normative_oracle.adb").read_text(encoding="utf-8")
+          start=source.index("function Choose_Month_Weaving")
+          end=source.index("function Calendar_Date",start)
+          body=source[start:end]
+          for token in ("Canonical_Full_Weave_GMP_V164.Build","Canonical_Full_Weave_GMP_V164.Count","Canonical_Full_Weave_GMP_V164.Unrank"):
+              assert token in body, token
+          assert "Month_Weaving.From_Choices" not in body
+          py=Path("qa/issue29/v310_three_month_full_state_oracle.py").read_text()
+          tree=ast.parse(py)
+          imports=[n for n in ast.walk(tree) if isinstance(n,(ast.Import,ast.ImportFrom))]
+          imported={alias.name for n in imports for alias in (n.names if isinstance(n,ast.Import) else [n])}
+          assert not ({"math","scipy","sympy","numpy"} & imported)
+          names={n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}
+          assert not ({"comb","factorial","binomial","weighted_prefix","suffix_table"} & names)
+          ada=Path("qa/issue29/issue29_gmp_three_month_full_state_v310.adb").read_text()
+          assert "Canonical_Full_Weave_GMP_V164" in ada
+          assert "Normative_Oracle" not in ada and "Calendar_Date" not in ada
+          print("V310_SOURCE_AND_MODEL_SCOPE_PASS")
+          PY
+      - name: Install bounded GNAT and GMP toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev binutils > evidence/apt-install.log 2>&1
+          dpkg-query -W gnat-13 gprbuild libgnatcoll-gmp-dev libgmp10 > evidence/toolchain-packages.txt
+          gnat --version > evidence/gnat-version.txt
+          gprbuild --version > evidence/gprbuild-version.txt
+      - name: Generate independent full-state fixtures and exhaustively cross-check small families
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout -k 5s 360s python3 -B qa/issue29/v310_three_month_full_state_oracle.py qa/issue29/archive/v207/v199.zip qa/soak/archive/v309-ada-gmp-component/v308-component-pass.zip evidence/triples.tsv | tee evidence/oracle.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("evidence/oracle-result.json").read_text())
+          assert d["small_crosscheck"]=={"source":"v308 independent exhaustive multiset-permutation artifact","families":9,"ranks":1477,"positions":17052,"all_ranks_unranked":True}
+          assert d["canonical_geometry"]["months"]==45 and d["canonical_geometry"]["days"]==4244
+          assert d["canonical_geometry"]["contiguous_three_month_windows"]==43
+          assert d["canonical_geometry"]["rank_queries"]==129
+          assert d["canonical_geometry"]["word_positions"]==36186
+          assert d["uses_binomial_coefficients"] is False and d["uses_weighted_suffix_recurrence"] is False
+          assert d["native_date_calls"]==d["calendar_F_calls"]==d["whole_year_credit"]==d["admitted_engines"]==d["independent_engine_credit"]==0
+          assert d["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+          print("V310_INDEPENDENT_FULL_STATE_ORACLE_PASS")
+          PY
+      - name: Compile only the pinned Ada GMP component and the test harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          gprbuild -p -j2 -P issue29_gmp_three_month_full_state_v310.gpr > evidence/build.stdout 2> evidence/build.stderr
+          test -x bin/v310/issue29_gmp_three_month_full_state_v310
+          nm bin/v310/issue29_gmp_three_month_full_state_v310 > evidence/binary-symbols.txt
+          if grep -Eiq 'normative_oracle__calendar_date|calendar_date__' evidence/binary-symbols.txt; then
+            echo "unexpected F/calendar-date symbol in component-only test binary" >&2
+            exit 1
+          fi
+          sha256sum bin/v310/issue29_gmp_three_month_full_state_v310 > evidence/test-binary.sha256
+          ldd bin/v310/issue29_gmp_three_month_full_state_v310 > evidence/test-binary-ldd.txt
+      - name: Compare all 43 real-geometry windows and 129 ranks with original Ada GMP
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout -k 5s 360s bin/v310/issue29_gmp_three_month_full_state_v310 evidence/triples.tsv | tee evidence/ada.log
+          test "$(cat evidence/ada.log)" = "ADA_GMP_THREE_MONTH_PASS triples=43 ranks=129 positions=36186"
+          echo "V310_ADA_GMP_MATCH_PASS"
+      - name: Hash evidence members
+        if: always()
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path("evidence")
+          m={f.name:{"bytes":f.stat().st_size,"sha256":hashlib.sha256(f.read_bytes()).hexdigest()} for f in sorted(p.iterdir()) if f.is_file()}
+          (p/"members.sha256.json").write_text(json.dumps(m,sort_keys=True,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-three-month-full-state-oracle-v310
+          path: evidence/
+          retention-days: 90
