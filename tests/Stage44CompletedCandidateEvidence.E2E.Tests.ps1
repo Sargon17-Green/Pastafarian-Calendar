@@ -892,6 +892,7 @@ function Test-E2EPriorPhaseAcquisition {
 
         $extraArtifact = New-E2EArtifact 2199 'powershell-tagalog-stage44-unexpected' ([byte[]]@(1)) 5101 $baseSha
         $fixtureState = $preflight.State
+        $base = 'https://api.github.com/repos/' + $script:Stage44E2ERepo + '/actions/runs/' + [string]$fixtureState.Run.id
         $fixtureState.Artifacts = @($fixtureState.Artifacts) + @($extraArtifact)
         $fixtureState.ZipBytes[[long]2199] = [byte[]]@(1)
         $artifactInventoryResponse = & $preflight.ApiGet ($base + '/artifacts?per_page=100') 'fixture-token'
