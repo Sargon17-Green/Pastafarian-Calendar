@@ -1,0 +1,138 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_gate_year_candidate.logo
+load "qa/anchor_record.logo
+load "qa/extended_gates.logo
+
+make "Y.N 0
+make "Y.FAIL "false
+
+to y.require :ok :tag
+  make "Y.N (:Y.N + 1)
+  if not :ok [
+    make "Y.FAIL "true
+    print sentence [Y_FAIL] :tag
+  ]
+end
+
+to y.rows.sequential :rows
+  if (count :rows) < 1 [output "false]
+  localmake "ok "true
+  repeat ((count :rows) - 1) [
+    localmake "a first (item repcount :rows)
+    localmake "b first (item (repcount + 1) :rows)
+    if :b <> (:a + 1) [make "ok "false]
+  ]
+  output :ok
+end
+
+to y.base.table
+  localmake "table qa.gy.seed
+  localmake "day nr.foundation
+  localmake "idx 0
+  foreach [503 441 329 759 433 890 558 414 488 51 546 746] [
+    make "idx (:idx - 1)
+    make "day bi.sub :day (bi.small ?)
+    make "table fput (list :idx :day) :table
+  ]
+  make "day nr.foundation
+  make "idx 0
+  foreach [345 818 831 218 854 136 674 649 617 763 451] [
+    make "idx (:idx + 1)
+    make "day bi.add :day (bi.small ?)
+    make "table lput (list :idx :day) :table
+  ]
+  output :table
+end
+
+to y.oracle.install
+  nr.gate.reset
+  foreach [[-12 -6158] [-11 -5412] [-10 -4866] [-9 -4815] [-8 -4327] [-7 -3913] [-6 -3355] [-5 -2465] [-4 -2032] [-3 -1273] [-2 -944] [-1 -503] [1 345] [2 1163] [3 1994] [4 2212] [5 3066] [6 3202] [7 3876] [8 4525] [9 5142] [10 5905] [11 6356]] [
+    nr.gate.store (bi.small (first ?)) (bi.add nr.foundation (bi.small (last ?)))
+  ]
+  foreach :Y.NEG.ROWS [
+    nr.gate.store (bi.small (first ?)) (last ?)
+  ]
+  foreach :Y.POS.ROWS [
+    nr.gate.store (bi.small (first ?)) (last ?)
+  ]
+  make "NR.MIN.GATE bi.small (first (first :Y.NEG.ROWS))
+  make "NR.MAX.GATE bi.small (first (last :Y.POS.ROWS))
+end
+
+to y.run
+  localmake "report :Y.ANCHOR.REPORT
+  localmake "record last :report
+  localmake "openIndex item 2 :record
+  localmake "closeIndex item 3 :record
+  localmake "openDay item 4 :record
+  localmake "closeDay item 5 :record
+  localmake "low bi.sub :openDay (bi.small 5779)
+  localmake "high bi.add :closeDay (bi.small 5779)
+  localmake "base y.base.table
+  localmake "table sentence (sentence :Y.NEG.ROWS :base) :Y.POS.ROWS
+
+  y.require ((first :report) = 43) "accepted_anchor_count
+  y.require (equalp (first :record) (bi.small 5000)) "accepted_anchor_year
+  y.require ((count :Y.NEG.ROWS) > 0) "negative_rows_present
+  y.require ((count :Y.NEG.ROWS) <= 4) "negative_rows_bounded
+  y.require ((count :Y.POS.ROWS) > 0) "positive_rows_present
+  y.require ((count :Y.POS.ROWS) <= 4) "positive_rows_bounded
+  y.require (y.rows.sequential :Y.NEG.ROWS) "negative_indices_sequential
+  y.require (y.rows.sequential :Y.POS.ROWS) "positive_indices_sequential
+  y.require ((first (first :Y.NEG.ROWS)) = (-12 - (count :Y.NEG.ROWS))) "negative_start_index
+  y.require ((first (last :Y.NEG.ROWS)) = -13) "negative_end_index
+  y.require ((first (first :Y.POS.ROWS)) = 12) "positive_start_index
+  y.require ((first (last :Y.POS.ROWS)) = (11 + (count :Y.POS.ROWS))) "positive_end_index
+  y.require ((count :table) = (24 + (count :Y.NEG.ROWS) + (count :Y.POS.ROWS))) "combined_table_size
+
+  localmake "negativeCross first :table
+  localmake "negativeInside item 2 :table
+  localmake "positiveCross last :table
+  localmake "positiveInside item ((count :table) - 1) :table
+  y.require (bi.le (last :negativeCross) :low) "backward_coverage_reached
+  y.require (bi.gt (last :negativeInside) :low) "backward_first_crossing_minimal
+  y.require (bi.ge (last :positiveCross) :high) "forward_coverage_reached
+  y.require (bi.lt (last :positiveInside) :high) "forward_first_crossing_minimal
+
+  y.oracle.install
+  localmake "same "true
+  foreach :table [
+    if not (equalp (last ?) (nr.gate.known (bi.small (first ?)))) [make "same "false]
+  ]
+  y.require :same "imported_gate_rows_present_in_normative_table
+  y.require (bi.eq :NR.MIN.GATE (bi.small (first (first :table)))) "oracle_minimum_index
+  y.require (bi.eq :NR.MAX.GATE (bi.small (first (last :table)))) "oracle_maximum_index
+  y.require (equalp (qa.gy.exact :table :openDay) :openIndex) "anchor_open_day_exact
+  y.require (equalp (qa.gy.exact :table :closeDay) :closeIndex) "anchor_close_day_exact
+  y.require (bi.eq (qa.gy.exact :table nr.foundation) (bi.small 0)) "foundation_gate_exact
+
+  print sentence [Y_COVERAGE_ADJUDICATION] (list (count :Y.NEG.ROWS) (count :Y.POS.ROWS) (first (first :table)) (first (last :table)) :low :high)
+  if :Y.FAIL [print [Y_FAIL CHECKS] stop]
+  print sentence [Y_NATIVE_CHECKS] :Y.N
+  print [Y_NATIVE_PASIS]
+end
+y.run
