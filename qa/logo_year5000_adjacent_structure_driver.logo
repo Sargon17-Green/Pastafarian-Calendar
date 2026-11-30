@@ -1,0 +1,169 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_gate_year_candidate.logo
+load "qa/anchor_record.logo
+load "qa/extended_gates.logo
+
+make "Y.N 0
+make "Y.FAIL "false
+
+to y.require :ok :tag
+  make "Y.N (:Y.N + 1)
+  if not :ok [
+    make "Y.FAIL "true
+    print sentence [Y_FAIL] :tag
+  ]
+end
+
+to y.context.valid.at :ctx :calc :target
+  if not (qa.ai.context.valid :ctx) [output "false]
+  if not (equalp (monster.context.get :ctx "calculationDay) :calc) [output "false]
+  if not (equalp (monster.context.get :ctx "targetDay) :target) [output "false]
+  output "true
+end
+
+to y.bowls.equal :a :b
+  if not (listp :a) [output "false]
+  if not (listp :b) [output "false]
+  if (count :a) <> 6 [output "false]
+  if (count :b) <> 6 [output "false]
+  repeat 6 [
+    if not (equalp (item repcount :a) (item repcount :b)) [output "false]
+  ]
+  output "true
+end
+
+to y.base.table
+  localmake "table qa.gy.seed
+  localmake "day nr.foundation
+  localmake "idx 0
+  foreach [503 441 329 759 433 890 558 414 488 51 546 746] [
+    make "idx (:idx - 1)
+    make "day bi.sub :day (bi.small ?)
+    make "table fput (list :idx :day) :table
+  ]
+  make "day nr.foundation
+  make "idx 0
+  foreach [345 818 831 218 854 136 674 649 617 763 451] [
+    make "idx (:idx + 1)
+    make "day bi.add :day (bi.small ?)
+    make "table lput (list :idx :day) :table
+  ]
+  output :table
+end
+
+to y.oracle.seed
+  nr.gate.reset
+  foreach [[-12 -6158] [-11 -5412] [-10 -4866] [-9 -4815] [-8 -4327] [-7 -3913] [-6 -3355] [-5 -2465] [-4 -2032] [-3 -1273] [-2 -944] [-1 -503] [1 345] [2 1163] [3 1994] [4 2212] [5 3066] [6 3202] [7 3876] [8 4525] [9 5142] [10 5905] [11 6356]] [
+    nr.gate.store (bi.small (first ?)) (bi.add nr.foundation (bi.small (last ?)))
+  ]
+  make "NR.MIN.GATE bi.small -12
+  make "NR.MAX.GATE bi.small 11
+  foreach :Y.NEG.ROWS [
+    nr.gate.store (bi.small (first ?)) (last ?)
+  ]
+  foreach :Y.POS.ROWS [
+    nr.gate.store (bi.small (first ?)) (last ?)
+  ]
+  make "NR.MIN.GATE bi.small (first (first :Y.NEG.ROWS))
+  make "NR.MAX.GATE bi.small (first (last :Y.POS.ROWS))
+end
+
+to y.run
+  localmake "report :Y.ANCHOR.REPORT
+  localmake "record last :report
+  localmake "calc nr.foundation
+  localmake "openIndex item 2 :record
+  localmake "closeIndex item 3 :record
+  localmake "openDay item 4 :record
+  localmake "closeDay item 5 :record
+  localmake "firstDay bi.add :openDay (bi.small 1)
+  localmake "base y.base.table
+  localmake "table sentence (sentence :Y.NEG.ROWS :base) :Y.POS.ROWS
+
+  y.require ((first :report) = 43) "accepted_anchor_count
+  y.require (equalp (first :record) (bi.small 5000)) "accepted_anchor_year
+  y.require ((count :table) = (24 + (count :Y.NEG.ROWS) + (count :Y.POS.ROWS))) "extended_table_size
+
+  y.oracle.seed
+  localmake "same "true
+  foreach :table [
+    if not (equalp (last ?) (nr.gate.known (bi.small (first ?)))) [make "same "false]
+  ]
+  y.require :same "installed_verified_gate_rows
+  y.require (bi.eq :NR.MIN.GATE (bi.small (first (first :table)))) "negative_gate_min
+  y.require (bi.eq :NR.MAX.GATE (bi.small (first (last :table)))) "positive_gate_max
+
+  y.require (equalp (qa.gy.exact :table :calc) (nr.gate.exact :calc)) "calculation_gate_exact
+  y.require (equalp (qa.gy.exact :table :openDay) :openIndex) "opening_gate_exact
+  y.require (equalp (qa.gy.exact :table :closeDay) :closeIndex) "closing_gate_exact
+
+  print [Y_STEP STRUCTURE_SAUCE_CALC_OPEN_DAY_PLUS_ONE]
+  localmake "actual qa.gy.structure :table :calc :record
+  y.require (not emptyp :actual) "structure_report_nonempty
+  if emptyp :actual [print [Y_FAIL EMPTY_STRUCTURE_REPORT] stop]
+  localmake "ctx first :actual
+  localmake "answer last :actual
+  localmake "oracleSauce nr.sauce :calc :firstDay
+
+  y.require (y.context.valid.at :ctx :calc :firstDay) "structure_context
+  y.require (y.bowls.equal (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :oracleSauce)) "structure_sauce_bowls
+  y.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :oracleSauce)) "structure_sauce_latch
+
+  localmake "prod20 monster.stage02.ask :ctx 2 20
+  localmake "oracle20 nr.ask :oracleSauce 2 20
+  localmake "prod21 monster.stage02.ask :ctx 2 21
+  localmake "oracle21 nr.ask :oracleSauce 2 21
+  y.require (equalp :prod20 :oracle20) "structure_ask20
+  y.require (equalp :prod21 :oracle21) "structure_ask21
+
+  localmake "K nr.choose.cutlet.count :oracleSauce :record
+  localmake "exact nr.gate.exact :calc
+  localmake "required -1
+  if not (equalp :exact "NONE) [
+    if and (bi.gt :exact :openIndex) (bi.lt :exact :closeIndex) [
+      make "required bi.to.small bi.sub :exact :openIndex
+    ]
+  ]
+  localmake "G bi.to.small bi.sub :closeIndex :openIndex
+  localmake "N nr.cp.count :G :K 0 "false :required
+  localmake "rank nr.choose.rank :oracle21 :N
+  localmake "parts nr.cp.unrank :G :K :required :rank
+  localmake "oracleReport (list :N :oracle21 :rank :parts)
+  localmake "oracleParts nr.choose.cutlet.partition :calc :oracleSauce :record :K
+
+  y.require (equalp (first :answer) :K) "structure_cutlet_count
+  y.require (equalp (item 2 :answer) :required) "structure_required_cutlet_prefix
+  y.require (equalp (last :answer) :oracleReport) "structure_partition_report
+  y.require (equalp :parts :oracleParts) "independent_partition_unrank
+
+  print sentence [Y_STRUCTURE_CANDIDATE_REPORT] :answer
+  print sentence [Y_STRUCTURE_ORACLE_REPORT] :oracleReport
+  if :Y.FAIL [print [Y_FAIL CHECKS] stop]
+  print sentence [Y_NATIVE_CHECKS] :Y.N
+  print [Y_NATIVE_PASIS]
+end
+y.run
