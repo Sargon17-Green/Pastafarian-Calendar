@@ -1,0 +1,111 @@
+name: Fortran Stage09 Patch04 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage09-patch04-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact identity, accepted Stage08 and immutable raw observation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/stage08 evidence/stage09 build/stage08-mod build/stage09-mod build/stage08-run/evidence build/stage09-run/evidence
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          grep -Fxq 'CANONICAL_STAGE08_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE08_TESTED_SHA=2b09c81c309d4d161808a083ef75bfe92f6ac12f' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE09_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:src/discovery04_stones.f90)" = '1f68ecb1400f9d5d0afd61b255354c0787c096f1'
+          test "$(git rev-parse HEAD:test/stage08_discovery04.f90)" = '675fcbb2eee8f22466a0e50735e54ec6d44a749b'
+          test "$(git rev-parse HEAD:test/stage08_discovery04_oracle.py)" = '2b4892b35c391a86cc001e439be9703842b05e5a'
+          test "$(git rev-parse HEAD:test/STAGE08_DISCOVERY04_ACCEPTANCE.md)" = 'fddcd4249f9995ad9295df73026ac03b9d2e7cd5'
+          test "$(grep -Fc 'call mutateStonesWrong(i, garbage)' src/patch04_stones.f90)" -eq 1
+          grep -Fq 'old = S' src/patch04_stones.f90
+          grep -Fq 'garbage = S' src/patch04_stones.f90
+          grep -Fq 'garbage(1) = savePatch' src/patch04_stones.f90
+          grep -Fq 'garbage(2) = savePatch' src/patch04_stones.f90
+          grep -Fq 'garbage(3) = savePatch' src/patch04_stones.f90
+          grep -Fq 'garbage(4) = savePatch' src/patch04_stones.f90
+          grep -Fq 'garbage(5) = savePatch' src/patch04_stones.f90
+          sha256sum src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 test/stage08_discovery04.f90 test/stage08_discovery04_oracle.py test/stage09_patch04.f90 test/stage09_patch04_oracle.py test/STAGE08_DISCOVERY04_ACCEPTANCE.md test/STAGE08_DISCOVERY04_CONTRACT.md test/STAGE09_PATCH04_CONTRACT.md test/STAGE09_PATCH04_IMPLEMENTATION.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage08-discovery04.yml .github/workflows/fortran-stage09-patch04.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+      - name: Install compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+      - name: Compile preserved Stage08 raw probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build/stage08-mod -I build/stage08-mod src/big_integer.f90 src/discovery04_stones.f90 test/stage08_discovery04.f90 -o build/stage08) > evidence/stage08/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/stage08/compile-exit.txt
+          cat evidence/stage08/compile.log
+          test "$rc" -eq 0
+      - name: Re-run Stage08 raw observation as a new-SHA regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage08_discovery04_oracle.py
+          set +e
+          (cd build/stage08-run && ulimit -v 1048576 && /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "$GITHUB_WORKSPACE/evidence/stage08/resource.log" timeout --kill-after=3s 30s python3 -u "$GITHUB_WORKSPACE/test/stage08_discovery04_oracle.py" "$GITHUB_WORKSPACE/build/stage08") > evidence/stage08/oracle.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/stage08/oracle-exit.txt
+          cp build/stage08-run/evidence/* evidence/stage08/
+          cat evidence/stage08/oracle.log
+          test "$rc" -eq 0
+          grep -Fxq 'STAGE08_NATIVE_RAW=46/46; EXPECTED_RED=45/45; DIVERGENT_FIELDS=180/225; REPEAT=1/1' evidence/stage08/oracle.log
+          grep -Fxq 'STAGE08_DISCOVERY04_OBSERVATION_PASS_NOT_PATCH' evidence/stage08/oracle.log
+      - name: Compile Stage09 Patch04 Native probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build/stage09-mod -I build/stage09-mod src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 test/stage09_patch04.f90 -o build/stage09) > evidence/stage09/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/stage09/compile-exit.txt
+          cat evidence/stage09/compile.log
+          test "$rc" -eq 0
+      - name: Independent exact-integer Patch04 oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage09_patch04_oracle.py
+          set +e
+          (cd build/stage09-run && ulimit -v 1048576 && /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "$GITHUB_WORKSPACE/evidence/stage09/resource.log" timeout --kill-after=3s 30s python3 -u "$GITHUB_WORKSPACE/test/stage09_patch04_oracle.py" "$GITHUB_WORKSPACE/build/stage09") > evidence/stage09/oracle.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/stage09/oracle-exit.txt
+          cp build/stage09-run/evidence/* evidence/stage09/
+          cat evidence/stage09/oracle.log
+          test "$rc" -eq 0
+          grep -Fxq 'STAGE09_PATCH04=45/45; TABLE=46/46; LEGACY_CLONE=45/45; PATCH_FIELDS=225/225; EXPECTED_RED=45/45; DIVERGENT_FIELDS=180/225; REPEAT=1/1; INPUT_ISOLATION=1/1; SAVE_BOUNDARIES=4/4' evidence/stage09/oracle.log
+          grep -Fxq 'STAGE09_PATCH04_NATIVE_GATE_PASS' evidence/stage09/oracle.log
+      - name: Preserve and verify all evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload exact-SHA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage09-patch04-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
