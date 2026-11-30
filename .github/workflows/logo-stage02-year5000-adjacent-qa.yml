@@ -287,7 +287,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
-          expected="$(printf 'M\\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\\nM\\tqa/logo_year5000_adjacent_coverage_driver.logo\\nA\\tqa/logo_year5000_adjacent_review_driver.logo\\nM\\ttest/normative_reference.logo')"
+          expected="$(printf 'M\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nM\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_review_driver.logo\nM\ttest/normative_reference.logo')"
           test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
           git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
           test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
@@ -313,15 +313,15 @@ jobs:
           test -n "$pos"
           test "$neg" != "[]"
           test "$pos" != "[]"
-          printf 'make "Y.NEG.ROWS %s\\nmake "Y.POS.ROWS %s\\n' "$neg" "$pos" > qa/extended_gates.logo
+          printf 'make "Y.NEG.ROWS %s\nmake "Y.POS.ROWS %s\n' "$neg" "$pos" > qa/extended_gates.logo
           cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
           mkdir -p "$RUNNER_TEMP/gy"
-          printf '%s\\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
           git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
           cp qa/extended_gates.logo "$RUNNER_TEMP/gy/extended_gates.logo"
           cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/gy/negative-extra-rows.logo"
           cp "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/positive-extra-rows.logo"
-          printf '%s\\n' "Imported only same-run Native rows; no signed-gap recomputation or replay" > "$RUNNER_TEMP/gy/predecessor.txt"
+          printf '%s\n' "Imported only same-run Native rows; no signed-gap recomputation or replay" > "$RUNNER_TEMP/gy/predecessor.txt"
       - name: Build pinned headless UCBLogo 6.2.5
         shell: bash
         run: |
@@ -344,7 +344,7 @@ jobs:
           set -euo pipefail
           log="$RUNNER_TEMP/gy/native.log"
           set +e
-          printf 'bye\\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_review_driver.logo > "$log" 2>&1
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_review_driver.logo > "$log" 2>&1
           code=$?
           set -e
           echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
