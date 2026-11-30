@@ -1,0 +1,206 @@
+name: Issue29 v311 durable archive of three-month full-state oracle evidence
+on:
+  push:
+    branches:
+      - 'qa/issue29-gmp-complete-small-family-v198'
+    paths:
+      - '.github/workflows/issue29-v311-archive-three-month-oracle.yml'
+permissions:
+  contents: write
+  actions: read
+  issues: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download exact v310 retries and verify artifact digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "9e027831e6f2e1fa6980c20cb536c0748fb68d8d"
+          dir=qa/soak/archive/v311-three-month-full-state
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15430058036/zip > "$dir/v310-r2-shallow-history-guard.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15429434758/zip > "$dir/v310-r3-compile-diagnostic.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15431875333/zip > "$dir/v310-r4-component-pass.zip"
+          echo "fab714845a4192b9a6fdd8a61bce0fb86b4e236fee1e66027aced50f3a67f949  $dir/v310-r2-shallow-history-guard.zip" | sha256sum -c -
+          echo "037100cbc9c041da3578de843da5cda32b43e8523893aa534169571a386eda20  $dir/v310-r3-compile-diagnostic.zip" | sha256sum -c -
+          echo "5a0359f21f0c9bd107c83416af9940e11cfc97f8ace96ec4997699bc4f5162dd  $dir/v310-r4-component-pass.zip" | sha256sum -c -
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528004061 > "$RUNNER_TEMP/v310-r1.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528309275 > "$RUNNER_TEMP/v310-r1-1.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528454659 > "$RUNNER_TEMP/v310-r2.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528877413 > "$RUNNER_TEMP/v310-r3.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46529258036 > "$RUNNER_TEMP/v310-r4.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/issues/29 > "$RUNNER_TEMP/issue29.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/main > "$RUNNER_TEMP/main.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/Ada%2B%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81 > "$RUNNER_TEMP/ada.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/MATLAB%2BPolski > "$RUNNER_TEMP/matlab.json"
+      - name: Verify all attempt classifications, CRCs, exact pass metrics and scope guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          import os
+          d=Path("qa/soak/archive/v311-three-month-full-state")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          def run(name):
+              return json.loads(Path(os.environ["RUNNER_TEMP"]+"/"+name).read_text())
+          r1=run("v310-r1.json")
+          r11=run("v310-r1-1.json")
+          r2=run("v310-r2.json")
+          r3=run("v310-r3.json")
+          r4=run("v310-r4.json")
+          issue=run("issue29.json")
+          main=run("main.json")
+          ada=run("ada.json")
+          matlab=run("matlab.json")
+          assert r1["id"]==46528004061 and r1["conclusion"]=="failure"
+          assert r11["id"]==46528309275 and r11["conclusion"]=="failure"
+          assert r2["id"]==46528454659 and r2["conclusion"]=="failure"
+          assert r3["id"]==46528877413 and r3["conclusion"]=="failure"
+          assert r4["id"]==46529258036 and r4["conclusion"]=="success"
+          assert r4["head_sha"]=="9e027831e6f2e1fa6980c20cb536c0748fb68d8d"
+          assert issue["state"]=="open"
+          assert main["commit"]["sha"]=="56bc4173aae4975ded019ef5ab5a36249f1424df"
+          assert ada["commit"]["sha"]=="c518d02eceff5f6adbf7047351db5d8f90957e51"
+          assert matlab["commit"]["sha"]=="d6e87db0e0a7bcfa02fdc2d55308f534790be5d4"
+
+          r2zip=d/"v310-r2-shallow-history-guard.zip"
+          r3zip=d/"v310-r3-compile-diagnostic.zip"
+          r4zip=d/"v310-r4-component-pass.zip"
+          for p in (r2zip,r3zip,r4zip):
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None
+          with zipfile.ZipFile(r2zip) as z:
+              assert z.namelist()==["members.sha256.json"]
+              assert z.read("members.sha256.json")==b"{}\n"
+          with zipfile.ZipFile(r3zip) as z:
+              oracle=json.loads(z.read("oracle-result.json"))
+              assert oracle["schema"]=="ISSUE29_THREE_MONTH_FULL_STATE_ORACLE_V310/1"
+              assert oracle["canonical_geometry"]["contiguous_three_month_windows"]==43
+              assert oracle["canonical_geometry"]["rank_queries"]==129
+              assert oracle["canonical_geometry"]["word_positions"]==36186
+              assert oracle["uses_binomial_coefficients"] is False
+              assert oracle["calendar_F_calls"]==oracle["native_date_calls"]==0
+              err=z.read("build.stderr").decode()
+              assert 'no applicable operator "/=" for private type "Big_Integer"' in err
+              assert "V310_INDEPENDENT_FULL_STATE_ORACLE_PASS" in z.read("oracle.log").decode()
+          with zipfile.ZipFile(r4zip) as z:
+              oracle=json.loads(z.read("oracle-result.json"))
+              assert oracle["schema"]=="ISSUE29_THREE_MONTH_FULL_STATE_ORACLE_V310/1"
+              assert oracle["small_crosscheck"]=={
+                  "source":"v308 independent exhaustive multiset-permutation artifact",
+                  "families":9,"ranks":1477,"positions":17052,"all_ranks_unranked":True}
+              cg=oracle["canonical_geometry"]
+              assert cg["months"]==45 and cg["days"]==4244
+              assert cg["contiguous_three_month_windows"]==43
+              assert cg["rank_queries"]==129 and cg["word_positions"]==36186
+              assert cg["full_state_dp_cells"]==35414517
+              assert oracle["uses_binomial_coefficients"] is False
+              assert oracle["uses_weighted_suffix_recurrence"] is False
+              assert oracle["elapsed_seconds"]==6.056
+              assert oracle["calendar_F_calls"]==oracle["native_date_calls"]==0
+              assert oracle["whole_year_credit"]==oracle["admitted_engines"]==oracle["independent_engine_credit"]==0
+              assert oracle["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+              assert sha(z.read("triples.tsv"))==oracle["fixture_sha256"]
+              assert z.read("ada.log").decode().strip()=="ADA_GMP_THREE_MONTH_PASS triples=43 ranks=129 positions=36186"
+              build=z.read("build.stdout").decode()
+              assert "canonical_full_weave_gmp_v164.adb" in build and "[link]" in build
+              assert "error:" not in z.read("build.stderr").decode().lower()
+              symbols=z.read("binary-symbols.txt").decode().lower()
+              assert "normative_oracle__calendar_date" not in symbols and "calendar_date__" not in symbols
+              members=json.loads(z.read("members.sha256.json"))
+              for name,info in members.items():
+                  raw=z.read(name)
+                  assert len(raw)==info["bytes"] and sha(raw)==info["sha256"], name
+              assert sha(z.read("triples.tsv"))=="cc25dec8df781ea6d1cc8b9226961ccb45e9bcd5de2d3fbc37863d538a693167"
+
+          matlab_manifest=json.loads(Path("qa/soak/archive/v306-completed-evidence/manifest.json").read_text())
+          mr=matlab_manifest["archives"]["matlab-post55-completion.zip"]["result"]
+          assert mr["branch_work_status"]=="COMPLETED_AS_RECORDED_BY_USER_AND_VERIFIED_CI"
+          assert mr["production_adopted"] is False and mr["public_pilot_executed"] is False
+
+          manifest={
+            "schema":"ISSUE29_V311_THREE_MONTH_FULL_STATE_ORACLE_ARCHIVE/1",
+            "model":"DIRECT_REMAINING_VECTOR_LEGAL_TRANSITION_DP",
+            "algorithm_boundary":{
+              "uses_binomial_coefficients":False,
+              "uses_weighted_suffix_recurrence":False,
+              "calendar_F_calls":0,
+              "native_date_calls":0,
+              "whole_year_credit":0,
+              "admitted_engines":0,
+              "independent_engine_credit":0,
+              "STOP_NEW_NATIVE_SOAK_DISPATCH":True
+            },
+            "source_locks":{
+              "ada_branch":"Ada+తెలుగు",
+              "ada_head":"c518d02eceff5f6adbf7047351db5d8f90957e51",
+              "main_head":"56bc4173aae4975ded019ef5ab5a36249f1424df",
+              "historical_input_archive":"qa/issue29/archive/v207/v199.zip",
+              "historical_input_sha256":"2b23f3f9918a33eceaeec214c14afdf11339d722c1ec7084be5f68aebec4c6aa",
+              "v308_small_exhaustive_archive_sha256":"c54c547ec437128638e25562f096ee7e19b3c91353563c024d4800902aeb1f2e"
+            },
+            "attempts":{
+              "v310_r1":{"run":46528004061,"classification":"STATIC_IMPORT_AUDIT_SCRIPT_ERROR_BEFORE_ALGORITHM_TEST","artifact":None},
+              "v310_r1_1":{"run":46528309275,"classification":"WORKFLOW_METADATA_PARSE_FAILURE_NO_JOB","artifact":None},
+              "v310_r2":{"run":46528454659,"classification":"SHALLOW_CHECKOUT_BLOCKED_EXACT_ANCESTRY_GUARD","artifact":15430058036,"sha256":"fab714845a4192b9a6fdd8a61bce0fb86b4e236fee1e66027aced50f3a67f949"},
+              "v310_r3":{"run":46528877413,"classification":"ORACLE_PASS_TEST_HARNESS_GMP_OPERATOR_VISIBILITY_COMPILE_FAILURE","artifact":15429434758,"sha256":"037100cbc9c041da3578de843da5cda32b43e8523893aa534169571a386eda20"},
+              "v310_r4":{"run":46529258036,"classification":"PASS","artifact":15431875333,"sha256":"5a0359f21f0c9bd107c83416af9940e11cfc97f8ace96ec4997699bc4f5162dd"}
+            },
+            "v310_r4_results":{
+              "small_families":9,"small_ranks":1477,"small_positions":17052,
+              "canonical_months":45,"canonical_days":4244,
+              "three_month_windows":43,"rank_queries":129,"word_positions":36186,
+              "full_state_dp_cells":35414517,"oracle_seconds":6.056,
+              "fixture_sha256":"cc25dec8df781ea6d1cc8b9226961ccb45e9bcd5de2d3fbc37863d538a693167",
+              "ada_result":"ADA_GMP_THREE_MONTH_PASS triples=43 ranks=129 positions=36186"
+            },
+            "matlab_branch":{
+              "status":"COMPLETED_NOT_RERUN",
+              "head":"d6e87db0e0a7bcfa02fdc2d55308f534790be5d4",
+              "production_adopted":False,
+              "public_pilot_executed":False
+            },
+            "issue29_state":"open",
+            "scope":"THREE_MONTH_WINDOWS_ONLY_NOT_AN_INDEPENDENT_FULL_45_MONTH_COUNT"
+          }
+          (d/"manifest.json").write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+          print("V311_ARCHIVE_VALIDATION_PASS")
+          PY
+      - name: Commit and verify durable evidence archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=qa/soak/archive/v311-three-month-full-state
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/v310-r2-shallow-history-guard.zip" "$dir/v310-r3-compile-diagnostic.zip" "$dir/v310-r4-component-pass.zip" "$dir/manifest.json"
+          test "$(git diff --cached --name-only | wc -l)" -eq 4
+          git commit -m "QA v311: archive independent three-month full-state oracle PASS"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "9e027831e6f2e1fa6980c20cb536c0748fb68d8d"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          d=Path("qa/soak/archive/v311-three-month-full-state")
+          m=json.loads((d/"manifest.json").read_text())
+          for name,expected in [
+            ("v310-r2-shallow-history-guard.zip",m["attempts"]["v310_r2"]["sha256"]),
+            ("v310-r3-compile-diagnostic.zip",m["attempts"]["v310_r3"]["sha256"]),
+            ("v310-r4-component-pass.zip",m["attempts"]["v310_r4"]["sha256"])
+          ]:
+              raw=subprocess.check_output(["git","show","HEAD:"+str(d/name)])
+              assert hashlib.sha256(raw).hexdigest()==expected
+          print("V311_DURABLE_ARCHIVE_PASS")
+          PY
