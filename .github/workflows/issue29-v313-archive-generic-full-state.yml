@@ -1,4 +1,4 @@
-name: Issue29 v313 archive generic full-state DP through five labels
+name: Issue29 v313.1 retry - correct Ada branch URL encoding
 on:
   push:
     branches:
@@ -32,7 +32,7 @@ jobs:
           gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46532496121 > "$RUNNER_TEMP/v312-run.json"
           gh api repos/Sargon17-Green/Pastafarian-Calendar/issues/29 > "$RUNNER_TEMP/issue29.json"
           gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/main > "$RUNNER_TEMP/main.json"
-          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/Ada%2B%E0%B0%A4%E0%B7%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81 > "$RUNNER_TEMP/ada.json"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/Ada%2B%E0%B0%A4%E0%B1%86%E0%B0%B2%E0%B1%81%E0%B0%97%E0%B1%81 > "$RUNNER_TEMP/ada.json"
           gh api repos/Sargon17-Green/Pastafarian-Calendar/branches/MATLAB%2BPolski > "$RUNNER_TEMP/matlab.json"
           gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/46528629394 > "$RUNNER_TEMP/matlab-audit.json"
       - name: Verify complete artifact, exact metrics, and branch scope
