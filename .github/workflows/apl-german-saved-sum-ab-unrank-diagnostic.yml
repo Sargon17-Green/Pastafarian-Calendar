@@ -7,6 +7,7 @@ on:
       - '.github/workflows/apl-german-saved-sum-ab-unrank-diagnostic.yml'
       - 'qa/nars-interface/stage01_saved_sum_ab_unrank_probe.py'
       - 'qa/nars-interface/bounded_stage01_saved_sum_ab_unrank_probe.ps1'
+      - 'qa/nars-interface/bootstrap_exact_nars.ps1'
   workflow_dispatch:
 permissions:
   contents: read
