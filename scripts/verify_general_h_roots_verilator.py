@@ -14,7 +14,10 @@ import shutil
 import subprocess
 import time
 
-from verify_general_h_roots import BENCH_BLOB, ORACLE_BLOB, VECTORS, git_blob, root, sha
+from verify_general_h_roots import BENCH_BLOB as ORIGINAL_BENCH_BLOB, ORACLE_BLOB, VECTORS, git_blob, root, sha
+from verify_general_h_lex_chain import verify_table
+
+VERILATOR_BENCH_BLOB = "9ada25a5c768120ff9ae650be850f7b3d83c9db8"
 
 PROBE_CASES = ("one_min", "max_months_min", "max_geometry")
 NEGATIVES = (
@@ -61,8 +64,10 @@ def main() -> None:
     require(shutil.disk_usage(output).free >= 2 * 1024**3, "less than 2 GiB free")
 
     tests = pathlib.Path(__file__).resolve().parent.parent / "tests"
-    bench = tests / "tb_weave_native_general_h.sv"
-    require(git_blob(bench.read_bytes()) == BENCH_BLOB, "general H bench blob mismatch")
+    bench = tests / "tb_weave_native_general_h_verilator.sv"
+    original_bench = tests / "tb_weave_native_general_h.sv"
+    require(git_blob(original_bench.read_bytes()) == ORIGINAL_BENCH_BLOB, "original general H bench blob mismatch")
+    require(git_blob(bench.read_bytes()) == VERILATOR_BENCH_BLOB, "Verilator general H bench blob mismatch")
 
     version = subprocess.run(["verilator", "--version"], capture_output=True, text=True, check=True)
     (output / "verilator.version").write_text(version.stdout + version.stderr, encoding="utf-8")
@@ -112,11 +117,16 @@ def main() -> None:
         name = entry["name"]
         actual = output / f"{name}.actual"
         log = output / f"{name}.log"
-        rc, elapsed = run([
+        command = [
             str(executable),
             f"+geometry={output / (name + '.geometry')}",
             f"+root={actual}",
-        ], log, args.case_timeout)
+        ]
+        table = None
+        if name == "max_months_min":
+            table = output / f"{name}.table"
+            command.append(f"+table={table}")
+        rc, elapsed = run(command, log, args.case_timeout)
         expected = (output / f"{name}.expected").read_bytes()
         marker = (
             f"GENERAL_H_CANDIDATE_PASS months={entry['months']} days={entry['days']} "
@@ -130,6 +140,9 @@ def main() -> None:
             "seconds": elapsed,
             "actual_root_sha256": sha(actual.read_bytes()) if actual.is_file() else None,
         })
+        if table is not None:
+            table_result = verify_table(table, by_name[name], expected)
+            entry["table_verification"] = table_result
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         require(ok, f"Native Verilator H mismatch/failure: {name}; exit={rc}; log={log}")
 
@@ -149,7 +162,7 @@ def main() -> None:
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         require(ok, f"negative control failed: {name}; exit={rc}; log={log}")
 
-    print("VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED")
+    print("VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED")
 
 
 if __name__ == "__main__":

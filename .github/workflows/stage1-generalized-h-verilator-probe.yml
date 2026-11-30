@@ -7,6 +7,7 @@ on:
       - 'scripts/verify_general_h_roots_verilator.py'
       - 'scripts/verify_general_h_roots.py'
       - 'tests/tb_weave_native_general_h.sv'
+      - 'tests/tb_weave_native_general_h_verilator.sv'
 permissions:
   contents: read
 concurrency:
@@ -34,7 +35,8 @@ jobs:
           test "$GITHUB_REF" = 'refs/heads/SystemVerilog+Kalaallisut'
           test "$(git hash-object scripts/verify_general_h_roots.py)" = '4283299013e051d32d0b392e84158a4ac814b6c3'
           test "$(git hash-object tests/tb_weave_native_general_h.sv)" = '124a557a9f0db4e20c56a5655e74c38d52be8a40'
-          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = 'a58551a028e62e102676fe6df5705bf6ee2cbd22'
+          test "$(git hash-object tests/tb_weave_native_general_h_verilator.sv)" = '9ada25a5c768120ff9ae650be850f7b3d83c9db8'
+          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = '2d2ff74b370ea3896149915f80054bbc49cd31ea'
           git rev-parse HEAD > build/generalized-h-verilator-probe/checked-head.txt
       - name: Compile and probe exact Native H bench with Verilator
         shell: bash
@@ -46,7 +48,7 @@ jobs:
             timeout -k 5s 3600s python3 scripts/verify_general_h_roots_verilator.py \
             build/generalized-h-verilator-probe/run --compile-timeout 900 --case-timeout 900 \
             2>&1 | tee build/generalized-h-verilator-probe/probe.log
-          grep -Fq 'VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED' \
+          grep -Fq 'VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED' \
             build/generalized-h-verilator-probe/probe.log
       - name: Preserve Verilator probe evidence
         if: always()
