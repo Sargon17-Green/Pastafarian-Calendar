@@ -62,10 +62,10 @@ const GUARD = [
   " k;1+g;!x:x;g;!y:",
   " y;g;!w:y;1+g;!n:",
   " 0q:",
-  " w;0<[1q:z;b:y;a;!b;25h;!!r]?",
-  " n;32>[q;0=[1q:z;b:y;a;!b;25h;!!r]?]?",
-  " q;0=[z;b:y;a;!b;42h;!!r]?",
-  " r;a;!k;2+g;!b:k;3+g;!d:k;4+g;!e:k;5+g;!f:k;6+g;!i:k;7+g;!j:k;8+g;!l:k;9+g;!m:k;10+g;!n:k;11+g;!o:k;12+g;!p:k;13+g;!q:k;14+g;!r:k;15+g;!s:k;16+g;!t:k;17+g;!u:k;18+g;!v:k;19+g;!w:k;20+g;!x:k;21+g;!y;g;!k;z;1-g;!",
+  " w;0<[1q:z;b:y;a;!b;25h;!!r:]?",
+  " n;32>[q;0=[1q:z;b:y;a;!b;25h;!!r:]?]?",
+  " q;0=[z;b:y;a;!b;42h;!!r:]?",
+  " r;a;!k;2+g;!b:k;3+g;!d:k;4+g;!e:k;5+g;!f:k;6+g;!i:k;7+g;!j:k;8+g;!l:k;9+g;!m:k;10+g;!n:k;11+g;!o:k;12+g;!p:k;13+g;!q:k;14+g;!r:k;15+g;!s:k;16+g;!t:k;17+g;!u:k;18+g;!v:k;19+g;!w:k;20+g;!x:k;21+g;!y:k;g;!k:z;1-g;!",
   "]a;!"
 ].join("\n");
 
@@ -175,19 +175,19 @@ function makeFallback(program, value, index) {
       code += VARS[j] + ";" + lit(regs[j]) + "=~[" + fail("S23_GUARD_FALLBACK_REG_" + VARS[j]) + "]?\n";
     }
   }
-  const argOld = z;
-  push(input);
-  code += String(argOld) + " 25h;!!s:\n";
+  // Capture the actual post-guard heap end; the fallback has variable allocations.
+  code += "z;b:" + lit(input) + "a;!\nb; 25h;!!s:\n";
   code += "c;987654=~[" + fail("S23_GUARD_OLD_C") + "]?\n";
   code += "k;1_=~[" + fail("S23_GUARD_OLD_K") + "]?\n";
   code += "r;g;!w:s;g;!n:w;n;=~[" + fail("S23_GUARD_FALLBACK_SIGN") + "]?\n";
   code += "r;1+g;!w:s;1+g;!n:w;n;=~[" + fail("S23_GUARD_FALLBACK_WIDTH") + "]?\n";
-  code += "0i:[i;n;<][r;2+i;+g;!w:s;2+i;+g;!m;w;m;=~[" +
+  code += "0i:[i;n;<][r;2+i;+g;!w:s;2+i;+g;!m:w;m;=~[" +
     fail("S23_GUARD_FALLBACK_DIGIT") + "]?i;1+i:]#\n";
   code += "r;s;=[" + fail("S23_GUARD_FALLBACK_ALIAS") + "]?\n";
   for (let j = 0; j < known.length; j++) {
     code += assertCell(known[j][0], known[j][1], "S23_GUARD_FALLBACK_INPUT_" + j);
   }
+  code += "b;g;!" + lit(input) + "=~[" + fail("S23_GUARD_FALLBACK_INPUT_" + known.length) + "]?\n";
   code += finish("S23_GUARD_FALLBACK_OK");
   return { code, input: value.toString() };
 }
