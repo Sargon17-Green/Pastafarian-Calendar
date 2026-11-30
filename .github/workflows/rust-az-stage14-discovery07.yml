@@ -1,0 +1,71 @@
+name: Rust Azerbaijani Stage14 DISCOVERY07 Native expected RED
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/stage14_discovery07_grind_oracle.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'DEVELOPMENT_STAGE.md'
+      - '.github/workflows/rust-az-stage14-discovery07.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rust-stage14-discovery07:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Exact identity and bounded evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          rustc --version > evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq 'CURRENT_STAGE=13' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=13' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=PATCH06' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH06' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH06_STAGE13_ACCEPTED_HOLD_NO_STAGE14' DEVELOPMENT_STAGE.md
+          cargo fmt --all -- --check
+          set +e
+          timeout --signal=TERM --kill-after=5s 600s cargo test --test stage14_discovery07_grind -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          cat evidence/stdout.txt
+          test "$code" = 0
+          python3 tools/stage14_discovery07_grind_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          grep -Fxq 'STAGE14_DISCOVERY07_ORACLE=PASS ROWS=11 SHIFTED=10 MISSING=1 DIVERGENCE=11' evidence/oracle.txt
+          set +e
+          timeout --signal=TERM --kill-after=5s 120s env CARGO_TERM_COLOR=never cargo test --test stage14_discovery07_grind stage14_strict_red_first_grind -- --exact --ignored --nocapture > evidence/strict_red.txt 2>&1
+          red=$?
+          set -e
+          printf '%s\n' "$red" > evidence/strict_red_exit.txt
+          test "$red" = 101
+          grep -Fq 'STAGE14 strict normative grind assertion' evidence/strict_red.txt
+          grep -Fq 'test stage14_strict_red_first_grind ... FAILED' evidence/strict_red.txt
+          printf 'STAGE14_NATIVE=PASS\nSTAGE14_DIFFERENTIAL=PASS\nSTAGE14_STRICT_RED=CONFIRMED\nSTAGE14_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+      - name: Upload evidence regardless of result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage14-discovery07
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
