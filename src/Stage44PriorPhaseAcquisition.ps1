@@ -132,7 +132,7 @@ function Get-Stage44PriorPhaseEvidence {
 
     $joined = Join-Stage44CompletedPhaseEvidence -PhaseEvidence @($phaseEvidence.ToArray()) -State $state -RepositoryRoot $RepositoryRoot -ExpectedHead $ExpectedHead
     $expectedEvidenceCount = 20 * $requiredPhases.Count
-    if ($null -eq $joined.TrustedEvidence -or $joined.TrustedEvidence.Count -ne $expectedEvidenceCount) {
+    if ($joined -isnot [System.Collections.IDictionary] -or $joined.Count -ne $expectedEvidenceCount) {
         throw 'STAGE44_PRIOR_PHASE_JOINED_MAP_COUNT'
     }
     return [pscustomobject]@{
@@ -147,6 +147,6 @@ function Get-Stage44PriorPhaseEvidence {
         ManifestProduced = $false
         PhaseEvidence = @($phaseEvidence.ToArray())
         Selectors = @($selectors.ToArray())
-        TrustedEvidence = $joined.TrustedEvidence
+        TrustedEvidence = $joined
     }
 }
