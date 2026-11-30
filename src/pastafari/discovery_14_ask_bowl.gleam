@@ -1,5 +1,6 @@
 // Stadio 18 / DISCOVERY 14: la unua respondo kaj direkto por unu bovlo.
 // Reuzas la Stage17-diagnozon; la aparta referenca orakolo restas nur en testoj.
+import gleam/list
 import pastafari/bootstrap
 import pastafari/discovery_13_next_bowl
 
@@ -64,6 +65,26 @@ fn compute_answer(
     False -> -1
   }
   Discovery14Answer(first: first, direction_step: direction_step)
+}
+
+
+pub fn answer_from_state(
+  bowls: List(Int),
+  queried_bowl_id: Int,
+  next_bowl_id: Int,
+  seal: Int,
+) -> Result(Discovery14Answer, Discovery14Error) {
+  case
+    queried_bowl_id < 1
+    || queried_bowl_id > 6
+    || next_bowl_id < 1
+    || next_bowl_id > 6
+    || list.length(bowls) != 6
+  {
+    True -> Error(InvalidBowlId)
+    False ->
+      Ok(compute_answer(bowls, queried_bowl_id, next_bowl_id, seal))
+  }
 }
 
 pub fn ask_bowl_for_days(
