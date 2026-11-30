@@ -123,8 +123,8 @@ def probe_main(ra:list[int],rb:int)->list[str]:
   "  QAS01Write 'B_RANK_VALUE=' , ⍕rankB",
   "  aEC←⎕EC ⎕UCS "+_codes("QAS01OrderA←PermutationUnrank1 rankA"),
   "  bEC←⎕EC ⎕UCS "+_codes("QAS01OrderB←PermutationUnrank1 rankB"),
-  "  QAS01LogEC 'A_UNRANK' aEC",
-  "  QAS01LogEC 'B_UNRANK' bEC",
+  "  'A_UNRANK' QAS01LogEC aEC",
+  "  'B_UNRANK' QAS01LogEC bEC",
   "  :If (⊃aEC[1])∊1 2",
   "      QAS01Write 'A_ORDER_SHAPE=' , ⍕⍴QAS01OrderA",
   "      QAS01Write 'A_ORDER=' , ⍕QAS01OrderA",
@@ -157,28 +157,28 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
   "QAS01Write 'INPUT_ARTIFACT_RUN_ID="+str(ARTIFACT_RUN_ID)+"'",
   "QAS01Write 'INPUT_ARTIFACT_ZIP_SHA256="+ARTIFACT_ZIP_SHA256+"'",
   "QAS01Write 'INPUT_VALUES_SHA256="+VALUES_SHA+"'",
-  "QAS01Write 'STEP=BEFORE_STAGE01_FIX_COMPILE'",
+  "QAS01Write 'STAGE01_FIX_BEFORE=1'",
   "QAS01Stage01FixCompileEC←⎕EC ⎕UCS "+_codes("QAS01Stage01FixName←"+fix_helper),
-  "QAS01Write 'STEP=AFTER_STAGE01_FIX_COMPILE'",
-  "QAS01LogEC 'STAGE01_FIX_HELPER_COMPILE' QAS01Stage01FixCompileEC",
+  "QAS01Write 'STAGE01_FIX_AFTER=1'",
+  "'STAGE01_FIX_HELPER_COMPILE' QAS01LogEC QAS01Stage01FixCompileEC",
   "Stage01FXCount←0",
   "QAS01Write 'STAGE01_FIX_HELPER=' , ⍕QAS01Stage01FixName",
   "QAS01RegularCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("RegularMod")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["RegularMod"]))),
-  "QAS01LogEC 'REGULAR_MOD_COMPILE' QAS01RegularCompileEC",
+  "'REGULAR_MOD_COMPILE' QAS01LogEC QAS01RegularCompileEC",
   "QAS01FactorialCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("Factorial")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["Factorial"]))),
-  "QAS01LogEC 'FACTORIAL_COMPILE' QAS01FactorialCompileEC",
+  "'FACTORIAL_COMPILE' QAS01LogEC QAS01FactorialCompileEC",
   "QAS01UnrankCompileEC←⎕EC ⎕UCS "+_codes("(⎕UCS "+_codes("PermutationUnrank1")+") Stage01Fix "+_nested_fx_expression(fx_definition_lines(blocks["PermutationUnrank1"]))),
-  "QAS01LogEC 'PERMUTATION_UNRANK1_COMPILE' QAS01UnrankCompileEC",
+  "'PERMUTATION_UNRANK1_COMPILE' QAS01LogEC QAS01UnrankCompileEC",
   "QAS01MainCompileEC←⎕EC ⎕UCS "+_codes(main_source),
-  "QAS01LogEC 'MAIN_COMPILE' QAS01MainCompileEC",
+  "'MAIN_COMPILE' QAS01LogEC QAS01MainCompileEC",
   "QAS01MainCallEC←⎕EC ⎕UCS "+_codes("QAS01UnrankProbeMain"),
-  "QAS01LogEC 'MAIN_CALL' QAS01MainCallEC"
+  "'MAIN_CALL' QAS01LogEC QAS01MainCallEC"
  ]
  body=" ⋄ ".join(parts)
  top_level=("QAS01OuterEC←⎕EC ⎕UCS "+_codes(body)
   +" ⋄ QAS01Write 'OUTER_EC=' , ⍕⊃QAS01OuterEC[1]"
   +" ⋄ QAS01Write 'OUTER_ET=' , ⍕⊃QAS01OuterEC[2]"
-  +" ⋄ QAS01Write 'OUTER_RESULT=' , ⍕QAS01OuterEC"
+
   +" ⋄ QAS01Write 'OUTER_EM=' , ⍕⎕EM"
   +f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)")
  outer="⎕EC ⎕UCS "+_codes(top_level)
