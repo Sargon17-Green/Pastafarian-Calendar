@@ -240,12 +240,12 @@ try {
   $r['saved_sum_ab_compile_ec']=$suite.saved_sum_ab_compile_ec
   $r['saved_sum_ab_compile_et']=$suite.saved_sum_ab_compile_et
   $r['saved_sum_ab_compile_payload']=$suite.saved_sum_ab_compile_payload
-  $r['saved_sum_ab_compile_exact']=($r['saved_sum_ab_helper_compile_exact'] -and $suite.saved_sum_ab_fx -cin @('1','2') -and $suite.saved_sum_ab_compile_ec -cin @('1','2') -and $suite.saved_sum_ab_compile_payload -cin @('1','2'))
+  $r['saved_sum_ab_compile_exact']=($r['saved_sum_ab_helper_compile_exact'] -and $suite.saved_sum_ab_fx -ceq 'QAS01SavedSumABMain' -and $suite.saved_sum_ab_compile_ec -cin @('1','2') -and $suite.saved_sum_ab_compile_et -ceq '0 0' -and $suite.saved_sum_ab_compile_payload -ceq 'QAS01SavedSumABMain')
   $r['saved_sum_ab_diag_ec']=$suite.saved_sum_ab_diag_ec
   $r['saved_sum_ab_ec']=$suite.saved_sum_ab_ec
   $r['saved_sum_ab_et']=$suite.saved_sum_ab_et
   $r['saved_sum_ab_payload']=$suite.saved_sum_ab_payload
-  $r['saved_sum_ab_status']=if($suite.saved_sum_ab_ec -cin @('1','2')){'RETURNED_SUCCESS'}elseif($suite.saved_sum_ab_ec -ceq '0'){'RETURNED_ERROR'}else{'NOT_RUN_OR_NO_EC'}
+  $r['saved_sum_ab_status']=if(-not $r['saved_sum_ab_compile_exact']){'COMPILE_NOT_CONFIRMED'}elseif($suite.saved_sum_ab_ec -cin @('1','2')){'RETURNED_SUCCESS'}elseif($suite.saved_sum_ab_ec -ceq '0'){'RETURNED_ERROR'}else{'NOT_RUN_OR_NO_EC'}
  $r['poststir_trace_helper_compile_et']=$suite.poststir_trace_helper_compile_et
  $r['poststir_trace_helper_compile_payload']=$suite.poststir_trace_helper_compile_payload
  $r['poststir_trace_helper_compile_exact']=($suite.poststir_trace_helper_fx -ceq 'QAS01PT' -and $suite.poststir_trace_helper_compile_ec -cin @('1','2'))

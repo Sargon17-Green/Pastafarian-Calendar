@@ -139,7 +139,7 @@ SAVED_SUM_AB_INPUT = (
     77488486037977078204305482951744071156,
     24212665747035624126930420082272675784,
 )
-SAVED_SUM_AB_HEADER = f"APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE={SOURCE_COMMIT}|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|"
+SAVED_SUM_AB_HEADER = f"APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V2|SOURCE={SOURCE_COMMIT}|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|"
 
 
 SAVED_SUM_AB_HELPER = [
@@ -151,7 +151,7 @@ SAVED_SUM_AB_HELPER = [
 def build_saved_sum_ab_definition(values_path: str) -> list[str]:
     old = " ".join(f"{value}x" for value in SAVED_SUM_AB_INPUT)
     return [
-        "∇ z←QAS01SavedSumABMain token;old;args;bowlsA;bowlsB;stir;savedA;savedB;expectedA;expectedB;rankA;rankB;aUnrankEC;bUnrankEC",
+        "z←QAS01SavedSumABMain token;old;args;bowlsA;bowlsB;stir;savedA;savedB;expectedA;expectedB;rankA;rankB;aUnrankEC;bUnrankEC",
         f"  QAS01SavedSumABTie←(⎕UCS {_codes(values_path)}) ⎕NCREATE 0",
         "  QAS01SavedSumABPV ⎕UCS " + _codes(SAVED_SUM_AB_HEADER),
         f"  old←{old}",
@@ -180,7 +180,7 @@ def build_saved_sum_ab_definition(values_path: str) -> list[str]:
         "  rankB←1+(720 RegularMod (savedB-1))",
         "  QAS01SavedSumABPV 'A_RANK_SHAPE=' , ⍕⍴rankA",
         "  QAS01SavedSumABPV 'A_RANK_DR=' , ⍕⎕DR rankA",
-        "  QAS01SavedSumABPV 'A_RANK_CONTENT_SHAPE=' , ⍕⎕DR⊃rankA",
+        "  QAS01SavedSumABPV 'A_RANK_CONTENT_SHAPE=' , ⍕⍴⊃rankA",
         "  QAS01SavedSumABPV 'A_RANK_VALUE=' , ⍕rankA",
         "  QAS01SavedSumABPV 'B_RANK_SHAPE=' , ⍕⍴rankB",
         "  QAS01SavedSumABPV 'B_RANK_DR=' , ⍕⎕DR rankB",
@@ -193,13 +193,12 @@ def build_saved_sum_ab_definition(values_path: str) -> list[str]:
         "  QAS01SavedSumABPV 'B_UNRANK_STATUS=' , ⍕⊃bUnrankEC[1]",
         "  QAS01SavedSumABPV 'B_UNRANK_ET=' , ⍕⊃bUnrankEC[2]",
         "  QAS01SavedSumABPV 'B_UNRANK_PAYLOAD=' , ⍕⊃bUnrankEC[3]",
-        "  :If 1=⊃bUnrankEC[1]",
+        "  :If (⊃bUnrankEC[1])∊1 2",
         "      QAS01SavedSumABPV 'B_ORDER_SHAPE=' , ⍕⍴QAS01OrderB",
         "      QAS01SavedSumABPV 'B_ORDER_DR=' , ⍕⎕DR QAS01OrderB",
         "      QAS01SavedSumABPV 'B_ORDER=' , ⍕QAS01OrderB",
         "  :EndIf",
         "  z←(⊂savedA),(⊂savedB),(⊂rankA),(⊂rankB),(⊂aUnrankEC),(⊂bUnrankEC)",
-        "∇",
     ]
 
 
@@ -652,7 +651,9 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "              :If 'QAS01PostStir12Main'≡QAS01PostStirName",
         "                  :If 'QAS01SauceMain'≡QAS01SauceName",
         "                      QAS01SauceDiagEC←⎕EC 'FOUNDATION_DAY QAS01SauceMain FOUNDATION_DAY'",
-        "                      QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'",
+        "                      :If 'QAS01SavedSumABMain'≡QAS01SavedSumABName",
+        "                          QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'",
+        "                      :EndIf",
         "                  :EndIf",
         "              :EndIf",
         "          :EndIf",
