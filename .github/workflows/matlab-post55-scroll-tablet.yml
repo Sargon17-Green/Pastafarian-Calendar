@@ -32,7 +32,19 @@ jobs:
           python3 qa/tools/qa_candidates/post55_scroll_tablet/prepare_verify.py prepare "$GITHUB_WORKSPACE"
           printf '%s\n' "$GITHUB_SHA" > tablet-output/qa_commit.txt
           printf '%s\n' PC-BRANCH-MATLAB-POLSKI > tablet-output/project_id.txt
-      - uses: matlab-actions/setup-matlab@v3
+      # Installation failure observed in run 46497355250 before Native.
+      # One bounded retry of installation only; never retry a Native test.
+      - name: Install MATLAB R2026a (attempt 1)
+        id: matlab_setup_first
+        uses: matlab-actions/setup-matlab@v3
+        continue-on-error: true
+        timeout-minutes: 6
+        with:
+          release: R2026a
+      - name: Install MATLAB R2026a (attempt 2, only after installation failure)
+        if: steps.matlab_setup_first.outcome == 'failure'
+        uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 6
         with:
           release: R2026a
       - name: Start baseline watchdog
