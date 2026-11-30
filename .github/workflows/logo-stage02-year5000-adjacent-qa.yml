@@ -2,7 +2,7 @@ name: Logo Stage2 year5000 structure and adjacent ASK differential QA
 on:
   push:
     branches:
-      - qa/logo-ido-stage2-year5000-adjacent-20261130
+      - qa/logo-ido-stage2-adjacent-repair-20261201
 permissions:
   contents: read
   actions: read
@@ -80,10 +80,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
-          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
-          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
-          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
+          expected="$(printf 'M\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nM\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_review_driver.logo\nM\ttest/normative_reference.logo')"
+          test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
+          git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_coverage_driver.logo)" = "319297e09c9179a450b85841c9303c7d1e755512"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_review_driver.logo)" = "8b7152a9b71d5d112b390b8f372ee8e33769d49f"
           test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = "8436275f5cb80e76d13b95c71b686d62e5ae0be7"
           test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = "d00b7507f3d36d56bde6e22209dfb3ee1688a874"
           test "$(git rev-parse HEAD:qa/logo_ask21_cutlet_candidate.logo)" = "44e0046bb768c56fe8984e41549b389c64ed0f4e"
@@ -176,10 +179,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
-          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
-          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
-          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
+          expected="$(printf 'M\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nM\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_review_driver.logo\nM\ttest/normative_reference.logo')"
+          test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
+          git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_coverage_driver.logo)" = "319297e09c9179a450b85841c9303c7d1e755512"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_review_driver.logo)" = "8b7152a9b71d5d112b390b8f372ee8e33769d49f"
           test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = "8436275f5cb80e76d13b95c71b686d62e5ae0be7"
           test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = "d00b7507f3d36d56bde6e22209dfb3ee1688a874"
           test "$(git rev-parse HEAD:qa/logo_ask21_cutlet_candidate.logo)" = "44e0046bb768c56fe8984e41549b389c64ed0f4e"
@@ -255,8 +261,116 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  structure-sauce:
+  coverage-review:
     needs: [prepare-anchor, negative-coverage, positive-coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-anchor-record
+          path: ${{ runner.temp }}/anchor-record
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-negative-coverage
+          path: ${{ runner.temp }}/negative
+      - uses: actions/download-artifact@v4
+        with:
+          name: year5000-positive-coverage
+          path: ${{ runner.temp }}/positive
+      - name: Exact source, predecessor and imported evidence locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
+          expected="$(printf 'M\\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\\nM\\tqa/logo_year5000_adjacent_coverage_driver.logo\\nA\\tqa/logo_year5000_adjacent_review_driver.logo\\nM\\ttest/normative_reference.logo')"
+          test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
+          git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_coverage_driver.logo)" = "319297e09c9179a450b85841c9303c7d1e755512"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_review_driver.logo)" = "8b7152a9b71d5d112b390b8f372ee8e33769d49f"
+          (cd "$RUNNER_TEMP/anchor-record" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/negative" && sha256sum -c manifest.sha256)
+          (cd "$RUNNER_TEMP/positive" && sha256sum -c manifest.sha256)
+          test "$(cat "$RUNNER_TEMP/anchor-record/archive.sha256")" = "db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c"
+          test -s "$RUNNER_TEMP/anchor-record/anchor_record.logo"
+          test "$(cat "$RUNNER_TEMP/negative/source-sha.txt")" = "$GITHUB_SHA"
+          test "$(cat "$RUNNER_TEMP/positive/source-sha.txt")" = "$GITHUB_SHA"
+          test "$(cat "$RUNNER_TEMP/negative/native-exit.txt")" = "0"
+          test "$(cat "$RUNNER_TEMP/positive/native-exit.txt")" = "0"
+          grep -Fxq 'Y_NATIVE_CHECKS 10' "$RUNNER_TEMP/negative/native.log"
+          grep -Fxq 'Y_NATIVE_CHECKS 10' "$RUNNER_TEMP/positive/native.log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/negative/native.log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$RUNNER_TEMP/positive/native.log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$RUNNER_TEMP/negative/native.log" "$RUNNER_TEMP/positive/native.log"; then exit 1; fi
+          neg="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/negative/extra_rows.logo" | tail -n 1)"
+          pos="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/positive/extra_rows.logo" | tail -n 1)"
+          test -n "$neg"
+          test -n "$pos"
+          test "$neg" != "[]"
+          test "$pos" != "[]"
+          printf 'make "Y.NEG.ROWS %s\\nmake "Y.POS.ROWS %s\\n' "$neg" "$pos" > qa/extended_gates.logo
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          cp qa/extended_gates.logo "$RUNNER_TEMP/gy/extended_gates.logo"
+          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/gy/negative-extra-rows.logo"
+          cp "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/positive-extra-rows.logo"
+          printf '%s\\n' "Imported only same-run Native rows; no signed-gap recomputation or replay" > "$RUNNER_TEMP/gy/predecessor.txt"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native no-replay gate-row adjudication
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_review_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 23' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-adjacent-review-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
+
+  structure-sauce:
+    needs: [prepare-anchor, negative-coverage, positive-coverage, coverage-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -280,10 +394,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
-          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
-          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
-          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
+          expected="$(printf 'M\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nM\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_review_driver.logo\nM\ttest/normative_reference.logo')"
+          test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
+          git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_coverage_driver.logo)" = "319297e09c9179a450b85841c9303c7d1e755512"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_review_driver.logo)" = "8b7152a9b71d5d112b390b8f372ee8e33769d49f"
           (cd "$RUNNER_TEMP/anchor-record" && sha256sum -c manifest.sha256)
           (cd "$RUNNER_TEMP/negative" && sha256sum -c manifest.sha256)
           (cd "$RUNNER_TEMP/positive" && sha256sum -c manifest.sha256)
@@ -355,7 +472,7 @@ jobs:
           retention-days: 30
 
   adjacent-asks:
-    needs: [prepare-anchor, negative-coverage, positive-coverage]
+    needs: [prepare-anchor, negative-coverage, positive-coverage, coverage-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 95
     steps:
@@ -379,10 +496,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-adjacent-20261130
-          expected="$(printf 'A\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nA\tqa/logo_year5000_adjacent_asks_driver.logo\nA\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_structure_driver.logo')"
-          test "$(git diff --name-status 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD)" = "$expected"
-          git diff --exit-code 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a HEAD -- src test/normative_reference.logo qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-adjacent-repair-20261201
+          expected="$(printf 'M\t.github/workflows/logo-stage02-year5000-adjacent-qa.yml\nM\tqa/logo_year5000_adjacent_coverage_driver.logo\nA\tqa/logo_year5000_adjacent_review_driver.logo\nM\ttest/normative_reference.logo')"
+          test "$(git diff --name-status f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD)" = "$expected"
+          git diff --exit-code f7a75425c7d12dbcd2e70c0c6d606791794bbe83 HEAD -- src qa/logo_gate_year_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_real_sauce_driver.logo
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = "1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_coverage_driver.logo)" = "319297e09c9179a450b85841c9303c7d1e755512"
+          test "$(git rev-parse HEAD:qa/logo_year5000_adjacent_review_driver.logo)" = "8b7152a9b71d5d112b390b8f372ee8e33769d49f"
           (cd "$RUNNER_TEMP/anchor-record" && sha256sum -c manifest.sha256)
           (cd "$RUNNER_TEMP/negative" && sha256sum -c manifest.sha256)
           (cd "$RUNNER_TEMP/positive" && sha256sum -c manifest.sha256)
