@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p520-v2-pilot]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -331,5 +331,50 @@ jobs:
             qa/clojure-dutch/discovery24_canonical_dp_input.json
             qa/clojure-dutch/discovery24_canonical_dp_result.json
             qa/clojure-dutch/discovery24_dp_python_selftest.log
+          if-no-files-found: warn
+          retention-days: 90
+
+  clojure-dutch-p520-v2-pilot:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[p520-v2-pilot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      JAVA_TOOL_OPTIONS: "-Xmx768m"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - name: Exact identity and canonical normative input
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "PROJECT_ID=PC-BRANCH-CLOJURE-DUTCH SOURCE_SHA=$GITHUB_SHA"
+          timeout --signal=TERM --kill-after=5s 90s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.discovery24-dp-feasibility-test) (pastafari.discovery24-dp-feasibility-test/write-canonical-input!)"
+      - name: Independent canonical p520 gap oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/clojure-dutch/discovery24_p520_v2_oracle.py
+          (ulimit -v 786432; ulimit -t 90; timeout --signal=TERM --kill-after=5s 105s python3 qa/clojure-dutch/discovery24_p520_v2_oracle.py)
+      - name: Native p520 v2 exact ceiling, one-under and legacy refusal
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=5s 300s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p520-v2-test) (pastafari.alternatieve-p520-v2-test/run-native!)"
+      - name: Preserve exact source p520 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clojure-dutch-p520-v2-pilot
+          path: |
+            qa/clojure-dutch/discovery24_canonical_dp_input.json
+            qa/clojure-dutch/discovery24_p520_v2_oracle.edn
+            qa/clojure-dutch/discovery24_p520_v2_native.edn
           if-no-files-found: warn
           retention-days: 90

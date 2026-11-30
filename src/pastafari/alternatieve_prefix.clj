@@ -3,6 +3,7 @@
   (:require [pastafari.maandweving :as weving])
   (:import [java.util LinkedHashMap ArrayList Collections Arrays]
            [java.nio.charset StandardCharsets]
+           [java.security MessageDigest]
            [java.io ByteArrayInputStream SequenceInputStream PushbackInputStream]))
 
 (def ^:private cache-limit 2048)
@@ -305,6 +306,23 @@
 (defn- weigering [code details]
   (throw (ex-info "Alternatieve prefix geweigerd." (assoc details :code code))))
 
+(def ^:private p520-v2-profile
+  [103 119 108 107 112 95 116 113 117 70 85 120 111 122 110 75 116 107 121 122 100 93 119 106 80 114 123 117 113 114 117 102 122])
+(def ^:private p520-v2-rank-sha
+  "a5ee76ac92a58289a3c518c7939ff0e50846db4260718778552b34e7f942fcd4")
+(defn ^:no-doc group-budget-limit [context]
+  (if (= :canonical-p520-v2 (:budget-contract context)) 5218257N 5000000N))
+(defn- check-versioned-input! [context profile ordinal position]
+  (when (= :canonical-p520-v2 (:budget-contract context))
+    (when-not (and (= position 520N) (= profile p520-v2-profile)
+                   (integer? ordinal) (pos? ordinal)
+                   (<= (.bitLength (biginteger ordinal)) 17568)
+                   (= p520-v2-rank-sha
+                      (apply str (map #(format "%02x" (bit-and 255 (int %)))
+                                      (.digest (MessageDigest/getInstance "SHA-256")
+                                               (.getBytes (str ordinal) StandardCharsets/US_ASCII))))))
+      (weigering :alternative-p520-v2-input-mismatch {}))))
+
 (defn- betaal-groep! [context counts opened group budget billed position]
   (watchdog-check! context)
   (let [unopened (- (count counts) opened (if (= group :NEW) 1 0))
@@ -373,8 +391,9 @@
     (let [days (reduce +' 0N profile)]
       (when-not (and (integer? position) (<= 1N position) (< position days))
         (weigering :invalid-prefix-position {}))
-      (when-not (and (integer? budget) (<= 1N budget 5000000N))
+      (when-not (and (integer? budget) (<= 1N budget (group-budget-limit preliminary)))
         (weigering :invalid-weaving-budget {}))
+      (check-versioned-input! preliminary profile ordinal position)
       (watchdog-check! preliminary)
       (let [total (weving/aantal-wevingen-groot profile)]
         (watchdog-check! preliminary)
@@ -555,8 +574,9 @@
         position (:p parsed)]
     (when-not (and (= profile expected-profile) (= position expected-position))
       (weigering :alternative-c-frame-mismatch {:field :profile-or-position}))
-    (when-not (and (integer? budget) (<= 1N budget 5000000N))
+    (when-not (and (integer? budget) (<= 1N budget (group-budget-limit context)))
       (weigering :invalid-weaving-budget {}))
+    (check-versioned-input! context profile expected-ordinal position)
     (let [certificate (alternative-admission-certificate profile position)]
       (when-let [dimension (admission-failure certificate alternative-admission-limits)]
         (weigering :alternative-c-resource-bound

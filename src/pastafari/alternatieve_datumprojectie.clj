@@ -76,19 +76,21 @@
                        0 next-total (conj chunks buffer))
                 (recur remaining next-offset buffer next-used next-total chunks)))))))))
 
-(defn kies-prefixdatum-opt-in
+(defn- kies-prefixdatum-met-contract
   "Select a real target year/profile/rank, then stream its internal bounded prefix.
    The 90-second/256-MiB whole-call watchdog starts before date selection and
    remains active through frame encoding, prefix execution and month-name selection.
    The existing public dispatcher and legacy date APIs are untouched."
-  ([lijn berekeningsdag doeldag]
-   (kies-prefixdatum-opt-in lijn berekeningsdag doeldag 128N 5000000N))
-  ([lijn berekeningsdag doeldag zoekbudget prefixbudget]
-   (let [context (prefix/begin-call-context)]
+  [lijn berekeningsdag doeldag zoekbudget prefixbudget contract]
+   (let [context (assoc (prefix/begin-call-context) :budget-contract contract)]
      (binding [watchdog/*check!* #(prefix/check-call! context)
                watchdog/*ticks!* (atom 0)]
        (try
          (watchdog/check!)
+       (when (and (= contract :canonical-p520-v2)
+                  (not= [berekeningsdag doeldag zoekbudget]
+                        [-15055654N -15055654N 128N]))
+         (weigering :alternative-p520-v2-date-mismatch {}))
        (when-not (integer? doeldag)
          (weigering :target-not-interior-prefix-day {:target-day doeldag}))
        (let [{:keys [year cutlets month-count month-lengths] :as basis}
@@ -116,7 +118,7 @@
            (weigering :invalid-date-projection-structure {}))
          (when-not (and (integer? positie) (<= 1N positie) (< positie dagen))
            (weigering :invalid-prefix-position {:position positie :days dagen}))
-         (when-not (and (integer? prefixbudget) (<= 1N prefixbudget 5000000N))
+         (when-not (and (integer? prefixbudget) (<= 1N prefixbudget (prefix/group-budget-limit context)))
            (weigering :invalid-weaving-budget {:budget prefixbudget}))
          (prefix/check-call! context)
          (let [totaal (weving/aantal-wevingen-groot month-lengths)
@@ -194,10 +196,23 @@
                           :streaming-transport (:streaming-transport prefix-result)
                           :streaming-frame-bytes frame-bytes
                           :full-frame-buffer-allocated? false
+                          :budget-contract contract
                           :production-date-selection-invoked? true)))))))
        (catch clojure.lang.ExceptionInfo error
          (throw (ex-info (.getMessage error)
                          (assoc (ex-data error)
                                 :alternative-c-telemetry (prefix/call-telemetry context)
                                 :full-frame-buffer-allocated? false)
-                         error))))))))
+                         error)))))))
+  
+(defn kies-prefixdatum-opt-in
+  "Legacy bounded route; unchanged default and group ceiling."
+  ([lijn berekeningsdag doeldag]
+   (kies-prefixdatum-opt-in lijn berekeningsdag doeldag 128N 5000000N))
+  ([lijn berekeningsdag doeldag zoekbudget prefixbudget]
+   (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget :legacy)))
+
+(defn kies-prefixdatum-p520-v2-opt-in
+  "Explicit canonical p520-only budget contract. No dispatcher or fallback."
+  [lijn berekeningsdag doeldag zoekbudget prefixbudget]
+  (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget :canonical-p520-v2))
