@@ -1,0 +1,63 @@
+name: Fortran Stage08 Discovery04 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage08-discovery04-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Exact identity and accepted parent precondition
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          grep -Fxq 'CANONICAL_STAGE07_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE07_TESTED_SHA=118c46b7d2f80ac9dd2e6e690cdec742d262dc09' DEVELOPMENT_STAGE.md
+          sha256sum src/big_integer.f90 src/discovery04_stones.f90 test/stage08_discovery04.f90 test/stage08_discovery04_oracle.py test/STAGE08_DISCOVERY04_CONTRACT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage08-discovery04.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+      - name: Install compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+      - name: Compile bounded Native probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/big_integer.f90 src/discovery04_stones.f90 test/stage08_discovery04.f90 -o build/stage08) > evidence/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/compile-exit.txt
+          cat evidence/compile.log
+          test "$rc" -eq 0
+      - name: Independent exact observation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage08_discovery04_oracle.py
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o evidence/resource.log timeout --kill-after=3s 30s python3 -u test/stage08_discovery04_oracle.py build/stage08) > evidence/oracle.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/oracle-exit.txt
+          cat evidence/oracle.log
+          test "$rc" -eq 0
+          grep -Fxq 'STAGE08_NATIVE_RAW=46/46; EXPECTED_RED=45/45; DIVERGENT_FIELDS=180/225; REPEAT=1/1' evidence/oracle.log
+          grep -Fxq 'STAGE08_DISCOVERY04_OBSERVATION_PASS_NOT_PATCH' evidence/oracle.log
+          (cd evidence; sha256sum *.txt *.log native.stdout native.stderr > manifest.sha256; sha256sum -c manifest.sha256)
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage08-discovery04-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

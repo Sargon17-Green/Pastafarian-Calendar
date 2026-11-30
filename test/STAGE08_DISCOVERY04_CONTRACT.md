@@ -1,0 +1,7 @@
+# Stage08 — DISCOVERY04 (sequential stone mutation)
+PROJECT_ID: PC-BRANCH-FORTRAN-ENGLISH
+Parent: 67d7ca03c4bce68a5196b8ba70a010d819bca702
+Original specification: 06-implementation-prompt.md, 2026-08-26, lines 353–369, 685–693, 963–964, 3503–3540. Stage 8 exposes the in-place mutation; Stage 9 alone may add snapshot, real legacy clone call, and overwrite all five fields. No Patch04 here.
+
+Input row i=2..46 and five exact positive integers in [1, M], M=2^127-1. Seed (17,29,43,71,101); canonical old row produced independently by simultaneous equations. Native routine applies the five specified assignments in order to the input in place; separate local SAVE adapter follows Patch01 semantics. Existing historical patches and normative oracle files remain byte-identical.
+Gate: independent Python integers, 45 canonical-input rows, five exact raw fields per row, repeat row 2 after row 46. Prediction (independent JS BigInt arithmetic): 45/45 rows divergent, 180/225 fields divergent, wheat unchanged. Row 2 canonical (378,1073,2375,6195,10493), raw (378,1434,3780,9932,25047). Native must produce those observations; predicted census is not Native evidence. No cross-branch data. Timeout 30 s, 1 GiB for probe/oracle; compile bounded separately. Acceptance additionally requires exact-SHA CI logs, artifact manifest and previous canonical regression gates. Stage07 remains accepted. No Stage09, merge or release.
