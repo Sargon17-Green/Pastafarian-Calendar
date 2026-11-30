@@ -126,7 +126,7 @@ function createArena(pool, rankLength, outputLength) {
   for (const segment of segments) { segment.start = capacity; capacity += segment.bytes; }
   const expected = 11 * BANK + (BANK - rankLength) + (BANK - outputLength);
   assert(capacity === expected, "simultaneous workspace capacity mismatch");
-  let used = 0, crossings = 0;
+  let used = 0, peakUsed = 0, crossings = 0;
   function address(logical) {
     assert(Number.isInteger(logical) && logical >= 0 && logical < capacity, "arena address outside capacity");
     const segment = segments.find(s => logical >= s.start && logical < s.start + s.bytes);
@@ -141,10 +141,16 @@ function createArena(pool, rankLength, outputLength) {
   function slot(length) {
     assert(Number.isInteger(length) && length >= 0 && used + length <= capacity, "scratch slot exceeds workspace");
     const result = { address: used, length }; used += length;
+    assert(used <= capacity, "scratch slot exceeds workspace");
+    peakUsed = Math.max(peakUsed, used);
     if (length && segments.filter(s => result.address < s.start + s.bytes && result.address + length > s.start).length > 1) crossings++;
     return result;
   }
-  return { get, set, slot, capacity, used: () => used, crossings: () => crossings };
+  return {
+    get, set, slot, capacity, used: () => used, crossings: () => crossings,
+    peakUsed: () => peakUsed, mark: () => used,
+    rewind: mark => { assert(Number.isInteger(mark) && mark >= 0 && mark <= used, "invalid scratch rewind"); used = mark; }
+  };
 }
 function writeSlot(arena, slot, value) {
   assert(value >= 0n, "negative scratch integer");
@@ -183,6 +189,110 @@ function addmul(arena, destination, x, y, stats) {
     }
   }
 }
+
+function viewSlot(slot, offset, length) { return { address:slot.address + offset, length }; }
+function getSlot(arena, slot, index) { return index < 0 || index >= slot.length ? 0 : arena.get(slot.address + index); }
+function setSlot(arena, slot, index, value) {
+  assert(index >= 0 && index < slot.length, "temporary slot write outside bounds");
+  arena.set(slot.address + index, value & 255);
+}
+function zeroSlot(arena, slot) { for (let i = 0; i < slot.length; i++) setSlot(arena, slot, i, 0); }
+function addSlots(arena, x, y, out, stats) {
+  zeroSlot(arena, out);
+  let carry = 0;
+  for (let i = 0; i < out.length - 1; i++) {
+    const value = getSlot(arena, x, i) + getSlot(arena, y, i) + carry;
+    setSlot(arena, out, i, value); carry = value >>> 8; stats.addSubBytes++;
+    if (carry) stats.carrySteps++;
+  }
+  setSlot(arena, out, out.length - 1, carry);
+}
+function subtractSlotInPlace(arena, x, y, stats) {
+  let borrow = 0;
+  for (let i = 0; i < x.length; i++) {
+    let value = getSlot(arena, x, i) - getSlot(arena, y, i) - borrow;
+    borrow = value < 0 ? 1 : 0; if (borrow) value += 256;
+    setSlot(arena, x, i, value); stats.addSubBytes++;
+  }
+  assert(borrow === 0, "Karatsuba cross term became negative");
+}
+function addShiftedSlot(arena, destination, source, shift, limit, stats) {
+  assert(shift >= 0 && shift + limit <= destination.length && limit <= source.length, "shifted add outside slot");
+  let carry = 0;
+  for (let i = 0; i < limit; i++) {
+    const index = shift + i;
+    const value = getSlot(arena, destination, index) + getSlot(arena, source, i) + carry;
+    setSlot(arena, destination, index, value); carry = value >>> 8; stats.addSubBytes++;
+    if (carry) stats.carrySteps++;
+  }
+  let index = shift + limit;
+  while (carry) {
+    assert(index < destination.length, "shifted add carry overflow");
+    const value = getSlot(arena, destination, index) + carry;
+    setSlot(arena, destination, index, value); carry = value >>> 8; stats.carrySteps++; index++;
+  }
+}
+function schoolbookProduct(arena, x, y, out, stats) {
+  assert(out.length === x.length + y.length, "schoolbook product length mismatch");
+  zeroSlot(arena, out);
+  for (let i = 0; i < x.length; i++) {
+    const left = getSlot(arena, x, i);
+    if (!left) continue;
+    let carry = 0;
+    for (let j = 0; j < y.length; j++) {
+      const index = i + j;
+      const value = getSlot(arena, out, index) + left * getSlot(arena, y, j) + carry;
+      setSlot(arena, out, index, value); carry = value >>> 8; stats.basePairs++;
+    }
+    let index = i + y.length;
+    while (carry) {
+      assert(index < out.length, "schoolbook product carry overflow");
+      const value = getSlot(arena, out, index) + carry;
+      setSlot(arena, out, index, value); carry = value >>> 8; stats.carrySteps++; index++;
+    }
+  }
+}
+function karatsubaProduct(arena, x, y, out, stats, threshold = 8, depth = 0) {
+  assert(out.length === x.length + y.length, "Karatsuba product length mismatch");
+  if (Math.min(x.length, y.length) <= threshold) { schoolbookProduct(arena, x, y, out, stats); return; }
+  const split = Math.ceil(Math.max(x.length, y.length) / 2);
+  const x0 = viewSlot(x, 0, Math.min(split, x.length));
+  const x1 = viewSlot(x, Math.min(split, x.length), Math.max(0, x.length - split));
+  const y0 = viewSlot(y, 0, Math.min(split, y.length));
+  const y1 = viewSlot(y, Math.min(split, y.length), Math.max(0, y.length - split));
+  if (!x1.length || !y1.length) { schoolbookProduct(arena, x, y, out, stats); return; }
+  const mark = arena.mark();
+  const z0 = arena.slot(x0.length + y0.length);
+  const z2 = arena.slot(x1.length + y1.length);
+  const sumX = arena.slot(Math.max(x0.length, x1.length) + 1);
+  const sumY = arena.slot(Math.max(y0.length, y1.length) + 1);
+  const z1 = arena.slot(sumX.length + sumY.length);
+  addSlots(arena, x0, x1, sumX, stats); addSlots(arena, y0, y1, sumY, stats);
+  karatsubaProduct(arena, x0, y0, z0, stats, threshold, depth + 1);
+  karatsubaProduct(arena, x1, y1, z2, stats, threshold, depth + 1);
+  karatsubaProduct(arena, sumX, sumY, z1, stats, threshold, depth + 1);
+  subtractSlotInPlace(arena, z1, z0, stats); subtractSlotInPlace(arena, z1, z2, stats);
+  zeroSlot(arena, out);
+  addShiftedSlot(arena, out, z0, 0, z0.length, stats);
+  addShiftedSlot(arena, out, z1, split, z1.length, stats);
+  addShiftedSlot(arena, out, z2, 2 * split, z2.length, stats);
+  stats.nodes++; stats.maxDepth = Math.max(stats.maxDepth, depth + 1);
+  arena.rewind(mark);
+}
+function blockedKaratsubaAddmul(arena, destination, x, y, stats, threshold = 8, blockBytes = 97) {
+  assert(y.length === blockBytes, "blocked Karatsuba multiplier length changed");
+  for (let offset = 0; offset < x.length; offset += blockBytes) {
+    const mark = arena.mark(), length = Math.min(blockBytes, x.length - offset);
+    const block = arena.slot(blockBytes), product = arena.slot(blockBytes + y.length);
+    zeroSlot(arena, block);
+    for (let i = 0; i < length; i++) setSlot(arena, block, i, getSlot(arena, x, offset + i));
+    karatsubaProduct(arena, block, y, product, stats, threshold, 0);
+    for (let i = length + y.length; i < product.length; i++) assert(getSlot(arena, product, i) === 0, "padded Karatsuba product has nonzero high byte");
+    addShiftedSlot(arena, destination, product, offset, length + y.length, stats);
+    arena.rewind(mark);
+  }
+}
+
 function sameBytes(a, b) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -233,17 +343,26 @@ function runTransaction(data, faultAt) {
   assert(pool.select(43, 11) === 3 && pool.selected === selectedBeforeInvalid, "failed owner selection changed mapped bank");
   if (faultAt === "after-scratch") return abort("after-scratch");
   const arena = createArena(pool, rankLength, output.length);
-  const x = arena.slot(rankLength), y = arena.slot(97), destination = arena.slot(rankLength + 98);
+  const x = arena.slot(rankLength), y = arena.slot(97);
+  const destination = arena.slot(rankLength + 98), destinationKara = arena.slot(rankLength + 98);
   const rankBefore = ringBank.slice(B + 16, B + 16 + rankLength);
   const multiplier = (1n << 776n) - 1n;
   const accumulator = (1n << (8n * BigInt(destination.length - 1))) - 1n;
   const stats = { bytePairs: 0, carrySteps: 0 }, switchesBefore = pool.switches;
-  writeSlot(arena, x, rank);
-  writeSlot(arena, y, multiplier);
-  writeSlot(arena, destination, accumulator);
+  writeSlot(arena, x, rank); writeSlot(arena, y, multiplier);
+  writeSlot(arena, destination, accumulator); writeSlot(arena, destinationKara, accumulator);
   addmul(arena, destination, x, y, stats);
-  const macSwitches = pool.switches - switchesBefore;
-  assert(readSlot(arena, destination) === accumulator + rank * multiplier, "segmented byte MAC differs from BigInt oracle");
+  const schoolbookSwitches = pool.switches - switchesBefore;
+  const karaStats = { basePairs:0, addSubBytes:0, carrySteps:0, nodes:0, maxDepth:0 };
+  const karaBaseUsed = arena.used(), karaSwitchesBefore = pool.switches;
+  blockedKaratsubaAddmul(arena, destinationKara, x, y, karaStats, 8, 97);
+  const karatsubaSwitches = pool.switches - karaSwitchesBefore;
+  const karatsubaPeakTemporaryBytes = arena.peakUsed() - karaBaseUsed;
+  assert(arena.used() === karaBaseUsed, "Karatsuba temporary workspace leaked");
+  const expectedMac = accumulator + rank * multiplier;
+  assert(readSlot(arena, destination) === expectedMac, "segmented schoolbook MAC differs from BigInt oracle");
+  assert(readSlot(arena, destinationKara) === expectedMac, "segmented blocked Karatsuba MAC differs from BigInt oracle");
+  const macSwitches = schoolbookSwitches + karatsubaSwitches;
   assert(sameBytes(ringBank.slice(B + 16, B + 16 + rankLength), rankBefore), "ring rank changed during scratch use");
   if (faultAt === "after-mac") return abort("after-mac");
   if (Array.isArray(data.word)) {
@@ -263,7 +382,11 @@ function runTransaction(data, faultAt) {
   assert(sameBytes(callerState, callerBefore), "caller state changed during successful invocation");
   const result = { aborted:false, rankBytes:rankLength, outputBytes:output.length, scratchCapacity:arena.capacity,
     scratchUsed:arena.used(), segmentCrossings:arena.crossings(), bytePairs:stats.bytePairs,
-    carrySteps:stats.carrySteps, macBankSwitches:macSwitches, totalBankSwitches:pool.switches };
+    carrySteps:stats.carrySteps, macBankSwitches:macSwitches, schoolbookBankSwitches:schoolbookSwitches,
+    karatsubaBasePairs:karaStats.basePairs, karatsubaAddSubBytes:karaStats.addSubBytes,
+    karatsubaCarrySteps:karaStats.carrySteps, karatsubaNodes:karaStats.nodes,
+    karatsubaMaxDepth:karaStats.maxDepth, karatsubaPeakTemporaryBytes,
+    karatsubaBankSwitches:karatsubaSwitches, totalBankSwitches:pool.switches };
   assert(pool.release(42) === 0 && pool.owner[4] === 0 && pool.mem[4].every(value => value === 0), "consumer output release failed");
   assert(pool.selected === 0, "consumer release did not select bank 0");
   return result;
@@ -305,12 +428,16 @@ const input = JSON.parse(fs.readFileSync(inputPath, "utf8"));
 assert(input.schema === "sm83-v32-byte-bank-input-v1", "unexpected input schema");
 assert(Array.isArray(input.actualPaths) && input.actualPaths.length === 6 && input.latePath && input.fullBound, "missing six actual, late or full-bound data");
 sourceContractQA();
-let pairs = 0, switches = 0, carries = 0, minCapacity = Number.MAX_SAFE_INTEGER, maxRankBytes = 0, maxOutputBytes = 0;
+let pairs = 0, switches = 0, carries = 0, karatsubaPairs = 0, karatsubaAdds = 0, karatsubaCarries = 0, karatsubaSwitches = 0, karatsubaPeak = 0, karatsubaNodes = 0;
+let minCapacity = Number.MAX_SAFE_INTEGER, maxRankBytes = 0, maxOutputBytes = 0;
 const success = [];
 for (const data of [...input.actualPaths, input.latePath]) {
   const result = runTransaction(data, null);
   assert(!result.aborted, "successful whole-word transaction aborted");
   success.push(result); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
+  karatsubaPairs += result.karatsubaBasePairs; karatsubaAdds += result.karatsubaAddSubBytes;
+  karatsubaCarries += result.karatsubaCarrySteps; karatsubaSwitches += result.karatsubaBankSwitches;
+  karatsubaPeak = Math.max(karatsubaPeak, result.karatsubaPeakTemporaryBytes); karatsubaNodes += result.karatsubaNodes;
   minCapacity = Math.min(minCapacity, result.scratchCapacity); maxRankBytes = Math.max(maxRankBytes, result.rankBytes); maxOutputBytes = Math.max(maxOutputBytes, result.outputBytes);
 }
 const full = input.fullBound, fullCount = BigInt(full.count);
@@ -322,6 +449,9 @@ for (const data of [
   const result = runTransaction(data, null);
   assert(!result.aborted, "full-bound transaction aborted");
   success.push(result); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
+  karatsubaPairs += result.karatsubaBasePairs; karatsubaAdds += result.karatsubaAddSubBytes;
+  karatsubaCarries += result.karatsubaCarrySteps; karatsubaSwitches += result.karatsubaBankSwitches;
+  karatsubaPeak = Math.max(karatsubaPeak, result.karatsubaPeakTemporaryBytes); karatsubaNodes += result.karatsubaNodes;
   minCapacity = Math.min(minCapacity, result.scratchCapacity); maxRankBytes = Math.max(maxRankBytes, result.rankBytes); maxOutputBytes = Math.max(maxOutputBytes, result.outputBytes);
 }
 const abortStages = ["after-ring", "after-output", "after-scratch", "after-mac", "after-unrank"];
@@ -334,7 +464,11 @@ allocationFailureQA();
 const report = {
   actualWholeWords:input.actualPaths.length, lateStartWholeWord:true, fullBoundCases:2, successTransactions:success.length,
   abortStages:aborts.map(x => x.stage), allocationFailureAtomic:true, minScratchCapacityBytes:minCapacity,
-  maxRankBytes, maxOutputBytes, totalBytePairs:pairs, totalCarrySteps:carries,
+  maxRankBytes, maxOutputBytes, totalSchoolbookBytePairs:pairs, totalSchoolbookCarrySteps:carries,
+  totalKaratsubaBasePairs:karatsubaPairs, karatsubaPairRatio:Number((karatsubaPairs / pairs).toFixed(4)),
+  totalKaratsubaAddSubBytes:karatsubaAdds, totalKaratsubaCarrySteps:karatsubaCarries,
+  totalKaratsubaNodes:karatsubaNodes, maxKaratsubaTemporaryBytes:karatsubaPeak,
+  totalKaratsubaBankSwitches:karatsubaSwitches, karatsubaBlockBytes:97, karatsubaThreshold:8,
   totalBankSwitches:switches + aborts.reduce((sum, item) => sum + item.bankSwitches, 0),
   successOutputRetainedAndTailScrubbed:true, abortTemporaryLeasesScrubbed:true,
   reservedBanksUntouched:true, callerStateUnchanged:true, ownerIdsSynthetic:true, nativeExecution:false
