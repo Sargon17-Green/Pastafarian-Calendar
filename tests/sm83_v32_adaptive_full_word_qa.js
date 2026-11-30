@@ -31,6 +31,7 @@ function hashWord(word) {
 }
 
 const logPath = process.argv[2];
+const exportPath = process.argv[3] || null;
 assert(logPath, "missing AC.1 tee log path");
 const log = fs.readFileSync(logPath, "utf8");
 const actual = [];
@@ -403,6 +404,7 @@ assert(ringBanks[0] === 3 && outputBanks[0] === 4, "unexpected fresh-pool SRAM l
 assert(unrankBanks[0] === 5 && unrankBanks[10] === 15, "unexpected unrank scratch lease map");
 
 const rows = [];
+const byteBankPaths = [];
 let maxReverseRawRow = 0;
 let maxReverseFactoredRow = 0;
 let totalFourCalls = 0;
@@ -486,6 +488,16 @@ for (let index = 0; index < actual.length; index++) {
     ringCycleModel:cycleModel(ring.result.s),
     wordSHA256:hashWord(adaptiveResult.word)
   });
+  byteBankPaths.push({
+    kind:"actual",
+    path:index + 1,
+    lengths:lengths.slice(),
+    count:N.toString(),
+    rank:expectedRank.toString(),
+    firstMinusOne:(flow.first - 1n).toString(),
+    ringRankBytes:Buffer.from(ring.rankBytes).toString("hex"),
+    word:adaptiveResult.word
+  });
 }
 
 console.log("HOST_V32_ACTUAL_FULL_WORDS=PASS paths=" + rows.length + " maxL=" + maxActualL + " maxOutput=" + maxActualOutput + " maxReverseFactoredRowBytes=" + maxReverseFactoredRow);
@@ -497,6 +509,42 @@ const fullAccepted = runInOneSramBank(fullN, fullFirstAccepted, 1);
 const fullOther = runInOneSramBank(fullN, fullFirstOther, -1);
 assert(fullAccepted.rank === ringQA.oracle(fullN, fullFirstAccepted, 1).rank, "full-bound accepted rank mismatch");
 assert(fullOther.rank === ringQA.oracle(fullN, fullFirstOther, -1).rank, "full-bound second rank mismatch");
+
+// A deliberately late-start whole word: finish the first 24 labels before
+// introducing labels 24..46. Rank it with the direct oracle, then unrank it
+// with the adaptive path so the byte-bank lifecycle receives an exact word.
+const lateLengths = Array(47).fill(6);
+const lateWord = [];
+for (let j = 0; j < 24; j++) lateWord.push(j);
+for (let j = 0; j < 24; j++) for (let k = 1; k < lateLengths[j]; k++) lateWord.push(j);
+for (let j = 24; j < 47; j++) lateWord.push(j);
+for (let j = 24; j < 47; j++) for (let k = 1; k < lateLengths[j]; k++) lateWord.push(j);
+const lateRanked = direct.walk(lateLengths, 0n, lateWord);
+const lateUnranked = adaptiveWalk(lateLengths, lateRanked.rank);
+assert(sameArray(lateUnranked.word, lateWord), "late-start adaptive round-trip mismatch");
+assert(lateUnranked.N === lateRanked.N && lateUnranked.rank === lateRanked.rank, "late-start count/rank mismatch");
+verifyWord(lateUnranked.word, lateLengths);
+const lateRankBytes = new Uint8Array(byteLength(lateRanked.N) + 16);
+ringQA.enc(lateRanked.rank, lateRankBytes);
+byteBankPaths.push({
+  kind:"late",
+  lengths:lateLengths,
+  count:lateRanked.N.toString(),
+  rank:lateRanked.rank.toString(),
+  firstMinusOne:"0",
+  ringRankBytes:Buffer.from(lateRankBytes).toString("hex"),
+  word:lateUnranked.word
+});
+const fullBoundExport = {
+  count:fullN.toString(),
+  firstAcceptedMinusOne:(fullFirstAccepted - 1n).toString(),
+  acceptedRank:fullAccepted.rank.toString(),
+  acceptedRankBytes:Buffer.from(fullAccepted.rankBytes).toString("hex"),
+  firstOtherMinusOne:(fullFirstOther - 1n).toString(),
+  otherRank:fullOther.rank.toString(),
+  otherRankBytes:Buffer.from(fullOther.rankBytes).toString("hex"),
+  outputBytes:Math.ceil(5778 * 6 / 8)
+};
 
 const B = 4012;
 const R = B + 16;
@@ -597,4 +645,12 @@ const report = {
   },
   leaseRelease:{ringOwnerReleased:true,unrankScratchOwnerReleased:true,outputOwnerRetained:true}
 };
+if (exportPath) {
+  fs.writeFileSync(exportPath, JSON.stringify({
+    schema:"sm83-v32-byte-bank-input-v1",
+    actualPaths:byteBankPaths.filter(x => x.kind === "actual"),
+    latePath:byteBankPaths.find(x => x.kind === "late"),
+    fullBound:fullBoundExport
+  }));
+}
 console.log("HOST_V32_ADAPTIVE_FULL_WORD=" + JSON.stringify(report));

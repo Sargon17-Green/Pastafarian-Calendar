@@ -43,7 +43,13 @@ jobs:
           python3 tests/test_sm83_stage1_ac1_five_fields.py | tee "$RUNNER_TEMP/ac1-structures.log"
       - name: Stage1 V32 adaptive full-word unrank, SRAM coexistence and SM83 cost model
         timeout-minutes: 25
-        run: node --max-old-space-size=768 tests/sm83_v32_adaptive_full_word_qa.js "$RUNNER_TEMP/ac1-structures.log"
+        run: node --max-old-space-size=768 tests/sm83_v32_adaptive_full_word_qa.js "$RUNNER_TEMP/ac1-structures.log" "$RUNNER_TEMP/v32-adaptive-words.json"
+      - name: Stage1 V32 byte-bank count-phase arithmetic and allocation QA
+        timeout-minutes: 5
+        run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_qa.js
+      - name: Stage1 V32 byte-bank simultaneous invocation and abort restoration
+        timeout-minutes: 10
+        run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_invocation_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
       - name: Generate independent Native396 actual-map differential vectors
         timeout-minutes: 3
         run: python3 tests/sm83_native396_vectors.py
