@@ -27,7 +27,7 @@ LAYOUT={
   "      rank0←block RegularMod rank0","      chosen←remaining[q+1]","      result←result,chosen",
   "      remaining←((q+1)≠⍳⍴remaining)/remaining","  :EndWhile","  z←result"])
 }
-WRITE_LINES=["z←QAS01Write value;unused","  unused←(value,⎕UCS 10) ⎕NAPPEND QAS01Tie","  z←1"]
+WRITE_LINES=["z←QAS01Write value;unused","  unused←((,value),⎕UCS 10) ⎕NAPPEND QAS01Tie","  z←1"]
 LOG_LINES=["z←label QAS01LogEC ec;status","  status←⊃ec[1]","  QAS01Write (label,'_EC=' , ⍕status)",
  "  QAS01Write (label,'_ET=' , ⍕⊃ec[2])","  :If status∊1 2",
  "      QAS01Write (label,'_PAYLOAD=' , ⍕⊃ec[3])","  :Else",
