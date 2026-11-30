@@ -61,19 +61,45 @@ for trial=1:3
 end
 targets=[-15055672,-15055670,-15055672,-15055670];
 gaps=cell(1,4);
-profile clear; profile on;
-for j=1:numel(targets)
-    gaps{j}=char(pastafari.GateQuestionEngine.gapForQuestionDay(pastafari.BigInt(targets(j))));
-end
-profile off;
-ft=profile('info'); ft=ft.FunctionTable;
 routes={'WorkCountsCompatibilityRoute','StoneTableCompatibilityRoute','HiddenCompatibilityRoute','VisibleDropCompatibilityRoute','GrindTableCompatibilityRoute','BowlPourCompatibilityRoute','BowlStirCompatibilityRoute','OrderAt46CompatibilityRoute','GeneralSelectionCompatibilityRoute'};
-counts=zeros(1,numel(routes));
-for j=1:numel(routes)
-    mask=contains({ft.FunctionName},routes{j});
-    counts(j)=sum([ft(mask).NumCalls]);
+% QA only: measure the direct caller->callee edges separately for each question.
+% The old substring sum conflated all profiler entries with a matching name.
+% Keep raw profiler tables even if names/edges are absent or a gate fails.
+countsByQuestion=zeros(numel(targets),numel(routes));
+parentsByQuestion=zeros(1,numel(targets));
+for j=1:numel(targets)
+    profile clear; profile on;
+    gaps{j}=char(pastafari.GateQuestionEngine.gapForQuestionDay(pastafari.BigInt(targets(j))));
+    profile off;
+    ft=profile('info'); ft=ft.FunctionTable;
+    names={ft.FunctionName};
+    parent=find(~cellfun('isempty',regexp(names,'(^|[.>/])GateQuestionEngine[.>/]gapForQuestionDay$','once')));
+    parentsByQuestion(j)=numel(parent);
+    if numel(parent)==1 && ft(parent).NumCalls==1
+        children=ft(parent).Children;
+        for k=1:numel(children)
+            idx=children(k).Index;
+            if idx<1 || idx>numel(ft), continue; end
+            for q=1:numel(routes)
+                pattern=['(^|[.>/])',routes{q},'[.>/]call$'];
+                if ~isempty(regexp(names{idx},pattern,'once'))
+                    countsByQuestion(j,q)=countsByQuestion(j,q)+children(k).NumCalls;
+                end
+            end
+        end
+    end
+    % Persist exact names, call counts and call graph before enforcing gates.
+    rawProfile=struct('target',targets(j),'gap',gaps{j},'function_table',{ft}, ...
+        'parent_matches',parent,'route_counts',countsByQuestion(j,:));
+    fid=fopen(fullfile(out,sprintf('gate-profile-%d.json',j)),'w','n','UTF-8'); assert(fid>=0);
+    fprintf(fid,'%s\n',jsonencode(rawProfile)); fclose(fid);
 end
-assert(all(counts==4),'QA:GateRoutes','Each repeated question must physically re-execute all nine routes');
+counts=sum(countsByQuestion,1);
+fid=fopen(fullfile(out,'gate-counts.json'),'w','n','UTF-8'); assert(fid>=0);
+fprintf(fid,'%s\n',jsonencode(struct('targets',targets,'routes',{routes}, ...
+    'parent_matches',parentsByQuestion,'counts_by_question',countsByQuestion))); fclose(fid);
+assert(all(parentsByQuestion==1) && all(countsByQuestion(:)==1) && all(counts==4), ...
+    'QA:GateRoutes','Each repeated question must physically re-execute all nine direct routes');
 assert(strcmp(gaps{1},gaps{3}) && strcmp(gaps{2},gaps{4}));
 report=struct('powers',{powers},'raw',{raw},'saved',{saved},'invalid_errors',{errors},'targets',targets,'gaps',{gaps},'gate_route_counts',counts,'timing_seconds',timings,'save_scar_checks',numel(inputs),'tablet_calls',tabletCalls);
 fid=fopen(fullfile(out,'report.json'),'w','n','UTF-8'); assert(fid>=0);
