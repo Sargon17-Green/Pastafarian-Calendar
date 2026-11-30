@@ -119,6 +119,13 @@ jobs:
     permissions:
       contents: read
 
+  wat-stage02-b03-callsite:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b03-callsite]')"
+    uses: ./.github/workflows/wat-stage02-b03-callsite-qa.yml
+    permissions:
+      contents: read
+
+
   wat-stage02-option-b-residue:
     if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[option-b-residue]')"
     uses: ./.github/workflows/wat-stage02-option-b-residue.yml
@@ -126,7 +133,7 @@ jobs:
       contents: read
 
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

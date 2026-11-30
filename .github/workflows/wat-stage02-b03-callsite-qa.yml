@@ -1,17 +1,7 @@
 name: WAT Stage02 B03 call-site alias and year-record QA
 
 on:
-  push:
-    branches:
-      - "WAT+Español"
-    paths:
-      - "tests/run_stage02_b03_callsite_qa.py"
-      - "tests/stage02_b03_callsite_qa.mjs"
-      - ".github/workflows/wat-stage02-b03-callsite-qa.yml"
-      - "tests/run_stage02_b03_alias_safe_qa.py"
-      - "tests/stage02_b03_signed_year_oracle.py"
-      - "oracle/normative_calendar_wide.wat"
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
