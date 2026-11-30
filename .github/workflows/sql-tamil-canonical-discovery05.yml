@@ -214,14 +214,7 @@ jobs:
             -f /work/sql/04_stage02_stone_states.sql \
             -f /work/sql/05_stage02_hidden_drop.sql \
             -f /work/sql/06_stage02_visible_drops.sql \
-            -c 'CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)
-RETURNS numeric
-LANGUAGE SQL
-IMMUTABLE
-STRICT
-AS $$
-    SELECT pastafari_sql_tamil.save_patch(p_x)
-$$' \
+            -c 'CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric) RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $ SELECT pastafari_sql_tamil.save_patch(p_x) $' \
             -f /work/fixture_discovery05.sql -f /work/snapshot_discovery05.sql \
             -f /work/11_canonical_discovery05.sql -f /work/test_discovery05.sql \
             -f /work/sql/test/40_production_isolation.sql \
