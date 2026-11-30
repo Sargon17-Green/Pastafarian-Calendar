@@ -11,7 +11,7 @@ assert.deepEqual(
   ['memory', 'residue_add_u32']
 );
 
-const { instance } = await WebAssembly.instantiate(module);
+const instance = await WebAssembly.instantiate(module);
 const e = instance.exports;
 const memory = e.memory;
 assert.equal(memory.buffer.byteLength, 65536);
@@ -160,7 +160,7 @@ writeValue(edge, M);
 assert.equal(e.residue_add_u32(edge, edge, 1), 0, 'last valid cell status');
 assert.equal(readValue(edge), 1n, 'last valid cell wrap');
 
-const second = (await WebAssembly.instantiate(module)).instance;
+const second = await WebAssembly.instantiate(module);
 const secondMemory = second.exports.memory;
 const secondView = new DataView(secondMemory.buffer);
 writeValue(1024, 7n);
