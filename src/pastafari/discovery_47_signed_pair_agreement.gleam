@@ -47,10 +47,7 @@ pub fn dispatch_discovery_47(
   requested_bowl_ids: List(Int),
   left_bands: List(discovery_27_sum_bands.SumBand),
   right_bands: List(discovery_27_sum_bands.SumBand),
-) -> Result(
-  SignedPairAgreement,
-  discovery_19_interval_value.Discovery19Error,
-) {
+) -> Result(SignedPairAgreement, discovery_19_interval_value.Discovery19Error) {
   case
     discovery_46_signed_concordant_balance.dispatch_discovery_46(
       context,
@@ -119,8 +116,7 @@ pub fn dispatch_discovery_47(
             False, True -> #(-1, 1)
             False, False -> #({ 2 * i - l } * { 2 * i - r }, l * r)
           }
-          let direct_ok =
-            numerator * direct_d == direct_n * denominator
+          let direct_ok = numerator * direct_d == direct_n * denominator
           let pair_ok =
             numerator * jd * qd * xd
             == { jn * qd * xd + qn * jd * xd - xn * jd * qd } * denominator

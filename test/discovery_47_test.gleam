@@ -286,11 +286,15 @@ pub fn discovery_47_asymmetric_and_balanced_overlap_test() {
   ]
   verify(ids, singleton_bands(left_values), singleton_bands(right_values))
   |> should.equal(#(5, 5, 2, #(1, 25)))
-  verify(ids, singleton_bands(list.take(windows, 4)), singleton_bands([
-    value_at(windows, 0),
-    value_at(windows, 1),
-    value_at(windows, 4),
-  ]))
+  verify(
+    ids,
+    singleton_bands(list.take(windows, 4)),
+    singleton_bands([
+      value_at(windows, 0),
+      value_at(windows, 1),
+      value_at(windows, 4),
+    ]),
+  )
   |> should.equal(#(4, 3, 2, #(0, 1)))
 }
 
