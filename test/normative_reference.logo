@@ -697,11 +697,11 @@ to nr.gate.ensure :index
   localmake "known nr.gate.known :index
   if not equalp :known "MISS [output :known]
   if bi.gt :index :NR.MAX.GATE [
-    nr.gate.extend.forward
+    localmake "extensionDay nr.gate.extend.forward
     output nr.gate.ensure :index
   ]
   if bi.lt :index :NR.MIN.GATE [
-    nr.gate.extend.backward
+    localmake "extensionDay nr.gate.extend.backward
     output nr.gate.ensure :index
   ]
   print [ERORO: porta indexo ne esas trovebla en konocata intervalo.]
@@ -711,19 +711,19 @@ end
 to nr.gate.cover :lowDay :highDay
   localmake "minDay nr.gate.ensure :NR.MIN.GATE
   if bi.gt :minDay :lowDay [
-    nr.gate.extend.backward
+    localmake "extensionDay nr.gate.extend.backward
     output nr.gate.cover :lowDay :highDay
   ]
   localmake "maxDay nr.gate.ensure :NR.MAX.GATE
   if bi.lt :maxDay :highDay [
-    nr.gate.extend.forward
+    localmake "extensionDay nr.gate.extend.forward
     output nr.gate.cover :lowDay :highDay
   ]
   output "true
 end
 
 to nr.gate.index.before :day
-  nr.gate.cover :day :day
+  localmake "coverageReady nr.gate.cover :day :day
   output nr.gate.binary.before :day :NR.MIN.GATE :NR.MAX.GATE
 end
 
@@ -823,7 +823,7 @@ to nr.year.pair.sort :items
 end
 
 to nr.year5000 :calculationDay
-  nr.gate.cover bi.sub :calculationDay bi.small 5778 bi.add :calculationDay bi.small 5778
+  localmake "coverageReady nr.gate.cover bi.sub :calculationDay bi.small 5778 bi.add :calculationDay bi.small 5778
   localmake "raw nr.year5000.scan.i :NR.MIN.GATE :NR.MAX.GATE :calculationDay
   localmake "candidates nr.year.pair.sort :raw
   if emptyp :candidates [print [ERORO: nula kandidata yaro 5000.] stop]
