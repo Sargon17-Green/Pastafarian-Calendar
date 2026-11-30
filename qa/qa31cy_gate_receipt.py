@@ -58,11 +58,22 @@ def verify_receipt(receipt, records):
 
 
 def verify_step_events(events, opcode, gate_event):
-    """A gate must be the first event and followed only by its | dispatch pair."""
+    """Bind the gate to its | dispatch pair, allowing its one post-dispatch scanwhile."""
     if gate_event is None:
         return
-    need(opcode == ord("|") and len(events) == 3 and events[0] is gate_event
+    need(opcode == ord("|") and len(events) in (3, 4) and events[0] is gate_event
          and events[1][0] == "command" and events[1][1] == "|"
          and events[2][0] == "return" and events[2][1] == "|",
          "gate event not immediately bound to conditional dispatch")
     need(events[1][3] == gate_event[5], "gate after-stack not bound to command snapshot")
+    if len(events) == 4:
+        walk = events[3]
+        need(isinstance(walk, list) and len(walk) == 6 and walk[0] == "scanwhile",
+             "unexpected event after gate dispatch")
+        returned = events[2][2]
+        need(isinstance(returned, list) and len(returned) == 6
+             and all(type(v) is int for v in returned[0] + returned[1])
+             and walk[1] == [returned[0][0] + returned[1][0],
+                             returned[0][1] + returned[1][1]]
+             and walk[2] == returned[1],
+             "post-dispatch scanwhile does not match conditional successor")
