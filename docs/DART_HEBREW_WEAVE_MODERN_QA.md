@@ -1,0 +1,9 @@
+# Modern independent weave QA (production readiness)
+
+Scope: fixed civil calculation date 2026-11-28, serial 739948, anchor year 5000. No production change, release, or change to KEEP_A_DEFAULT. The accepted Foundation slice is not rerun by this job.
+
+The test reconstructs gates from normative Foundation ordinal zero (400,000 gap-call ceiling; 700,000 ms prefix ceiling), enumerates eligible anchor pairs independently, sorts by length then opening ordinal, and uses bowl 1 seal 10. The independent anchor and normative §U month length vector and bowl 4 seal 32 stream precede production invocation. Compare anchor count/rank, full tuple and exact length vector. Retain independent anchor and length JSON before evaluating candidate.
+
+Use the existing full reverse DP for total count and independently cross-tested factor-rank oracle for the candidate, including legality. Charge bounded self-test, full DP count and rank to the same 50,000,000 cell ceiling. Require exact count, modulus and one-based rank identity with normative seal32. Node heap 512 MiB; 1000s outer watchdog and elapsed gate. Retain source SHA, SDK, Node version, input/output JSON, production word, stderr, result logs, and normative rank. Format and analyzer must pass. Failure/timeout is not acceptance. No universal readiness conclusion from this single case.
+
+The historical previous/absolute anchor acceptance remains historical and is not rerun as a separate job. This new case reconstructs its own anchor to prevent production seeding. The Windows distribution gate was independently checked via run 46317417436 job 141519889168, same SHA, artifact 15332607984 digest 5a0e2c54ed12c4a94eeeef428c6c063d6c1d56cbe9e6e2a66cc2f9834545aab5 (historical ZIP verification retained). No new native claim until exact new SHA evidence completes.
