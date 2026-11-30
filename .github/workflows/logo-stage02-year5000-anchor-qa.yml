@@ -1,0 +1,184 @@
+name: Logo Stage2 year 5000 anchor differential QA
+on:
+  push:
+    branches: ['qa/logo-ido-stage2-year5000-anchor-20261130']
+permissions:
+  contents: read
+jobs:
+  anchor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exact source and predecessor locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-year5000-anchor-20261130
+          test "$(git diff --name-status 77bfb1f2f12f8f2fa73306e588edbfb495185721 HEAD)" = "$(printf 'A\t%s\n' .github/workflows/logo-stage02-year5000-anchor-qa.yml)"
+          git diff --exit-code 77bfb1f2f12f8f2fa73306e588edbfb495185721 HEAD -- src qa test/normative_reference.logo
+          test "$(git rev-parse HEAD:qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git rev-parse HEAD:qa/logo_real_sauce_driver.logo)" = 0234336d2780b1b08019451f87a3991a96d6c4fc
+          test "$(git rev-parse HEAD:test/normative_reference.logo)" = 625171ecd5fd93fb8381686f2b2f6b29ed3649cf
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          printf '%s\n' \
+            'Accepted predecessor commit 1397a72571bf3aa856461cf090afe84437eb7b8e run 46308243497' \
+            'minus step -4 artifact 15329675169 sha256 9d28acf31fad3169ef87995b0728e2135299b1e92dfa1496b84c366db9550370' \
+            'minus step -5 artifact 15328893136 sha256 ea01862446341424eb3587495a2e46b1d7b548781c1f050092496b0c58f91ef1' \
+            'minus step -6 artifact 15329460961 sha256 9402f158e3926a9c4774a82238bae169ad4936567158e5187dce9a7684fec0cf' \
+            'minus step -7 artifact 15329870108 sha256 c059e19e39ef720462245c0d2519a51ae698213e230683c90d32d60c210dca77' \
+            'plus step 4 artifact 15330265024 sha256 adf1f885e82940b081bcc1cad6455356dec53e75d0f833a532180d1b406292ff' \
+            'plus step 5 artifact 15329941544 sha256 c1ab5767d371bfbe2c637081159be5c1ba357563bc7d25e706345513665c3066' \
+            'plus step 6 artifact 15329623206 sha256 f377a515664f46266956baa1e5df96926afd3b9e7acdf83b4a13919275509c9e' \
+            'plus step 7 artifact 15329688455 sha256 39e8c45e06e7ad6a30ddb636da94445e633380c0748d05e112678b55771bc792' \
+            'accepted negative prefix -1 503 -2 441 -3 329 -4 759 -5 433 -6 890 -7 558' \
+            'accepted positive prefix 1 345 2 818 3 831 4 218 5 854 6 136 7 674' \
+            'prefix3 ancestor run 46240190663; minus artifact 15302471859 sha256 1a50ba44288dad23d7ce8b0062c25de5319193c44187fa8504a9908f6b9a6cbf; plus artifact 15301978173 sha256 efc34fa8e409ae73e2944f1f74282cf82d22562782f192fe8fa7eef29239369b' \
+            'Accepted predecessor commit dede683ca014dcf399511697a078fbfe8dafdb5f run 46314802555' \
+            'gate-gap-1-10-evidence artifact 15332695913 sha256:470e94f0bc7f985b29c26a3941d940b8b61d1191ff44c0e59136799fbf3da370' \
+            'gate-gap-1-9-evidence artifact 15332431060 sha256:04a69ebec7b475d0fe5f064c5c174e30f6733451b48b5207804c5424494a917e' \
+            'gate-gap--1--8-evidence artifact 15332255858 sha256:459b2693f5ac8a18bfca1e08a093c266c0ba54e3e3ca923b9d3dd3d46c9e9ef4' \
+            'gate-gap--1--11-evidence artifact 15332240340 sha256:68aafa784975dcc879e31457c05707ebf7b486d99eac1175c54397e953e8e793' \
+            'gate-gap-1-8-evidence artifact 15332009818 sha256:6ea5f4e328ec08918822bed401f489e0a3f1d79a3bfcd7671348993e064ac207' \
+            'gate-gap--1--10-evidence artifact 15331992433 sha256:d4364b9bc415ad054fa9d40808cd5ff48aa3c02db8b5b59891b69d067c3dd928' \
+            'gate-gap-1-11-evidence artifact 15331864363 sha256:ae3f0dee4b00e49e232f4f3d42c557be67efb84f7afb24041ecc8fba63da993a' \
+            'gate-gap--1--9-evidence artifact 15331823753 sha256:187a0ec176cb20147cd2772b39b92a3df1b25776a6d6af970e6a424d6786ebaf' \
+            'accepted negative prefix -8 414 -9 488 -10 51 -11 546 cumulative 5412' \
+            'accepted positive prefix 8 649 9 617 10 763 11 451 cumulative 6356' \
+            'this shard tests only signed step -12; no replay of +/-1..11' > "$RUNNER_TEMP/gy/predecessor.txt"
+          printf '%s\n' 'Accepted -12 run 46492069841 job 142106997419 artifact 15414260511 SHA256 6a988c283a1de374672643cdb2e9dcdcb5620c9a27f5fb54dfb30e0ba00be863 manifest 7/7, gap 746; coverage -6158/+6356' >> "$RUNNER_TEMP/gy/predecessor.txt"
+          grep '^load ' qa/logo_real_sauce_driver.logo > "$RUNNER_TEMP/gy/driver.logo"
+          cat >> "$RUNNER_TEMP/gy/driver.logo" <<'LOGO'
+          load "qa/logo_gate_year_candidate.logo
+          make "Y.N 0
+          make "Y.FAIL "false
+          to y.require :ok :tag
+            make "Y.N (:Y.N + 1)
+            if not :ok [make "Y.FAIL "true print sentence [Y_FAIL] :tag]
+          end
+          
+          ; Candidate table: reconstruct only from independently accepted signed gaps.
+          ; Oracle table: independent frozen cumulative offsets, not candidate output.
+          ; No recomputation of accepted gate gaps in this shard.
+          to y.candidate.table
+            localmake "table qa.gy.seed
+            localmake "day nr.foundation
+            localmake "idx 0
+            foreach [503 441 329 759 433 890 558 414 488 51 546 746] [
+              make "idx (:idx - 1)
+              make "day bi.sub :day (bi.small ?)
+              make "table fput (list :idx :day) :table
+            ]
+            make "day nr.foundation
+            make "idx 0
+            foreach [345 818 831 218 854 136 674 649 617 763 451] [
+              make "idx (:idx + 1)
+              make "day bi.add :day (bi.small ?)
+              make "table lput (list :idx :day) :table
+            ]
+            output :table
+          end
+          
+          to y.oracle.seed
+            nr.gate.reset
+            foreach [[-12 -6158] [-11 -5412] [-10 -4866] [-9 -4815] [-8 -4327] [-7 -3913] [-6 -3355] [-5 -2465] [-4 -2032] [-3 -1273] [-2 -944] [-1 -503] [1 345] [2 1163] [3 1994] [4 2212] [5 3066] [6 3202] [7 3876] [8 4525] [9 5142] [10 5905] [11 6356]] [
+              nr.gate.store (bi.small (first ?)) (bi.add nr.foundation (bi.small (last ?)))
+            ]
+            make "NR.MIN.GATE bi.small -12
+            make "NR.MAX.GATE bi.small 11
+          end
+          
+          to y.run
+            localmake "calc nr.foundation
+            localmake "table y.candidate.table
+            y.oracle.seed
+            y.require ((count :table) = 24) "table_count
+            y.require (bi.le (last (first :table)) (bi.sub :calc (bi.small 5778))) "backward_coverage
+            y.require (bi.ge (last (last :table)) (bi.add :calc (bi.small 5778))) "forward_coverage
+            localmake "same "true
+            foreach :table [
+              if not (equalp (last ?) (nr.gate.known (bi.small (first ?)))) [make "same "false]
+            ]
+            y.require :same "table_matches_verified_oracle
+            print [Y_STEP CANDIDATE_ANCHOR]
+            localmake "actual qa.gy.anchor :table :calc
+            if emptyp :actual [print [Y_FAIL EMPTY_CANDIDATE] stop]
+            print [Y_STEP INDEPENDENT_NORMATIVE_ANCHOR]
+            localmake "raw nr.year5000.scan.i :NR.MIN.GATE :NR.MAX.GATE :calc
+            localmake "ordered nr.year.pair.sort :raw
+            if emptyp :ordered [print [Y_FAIL EMPTY_ORACLE] stop]
+            localmake "s nr.sauce :calc :calc
+            localmake "rank nr.choose.rank (nr.ask :s 1 10) (bi.small (count :ordered))
+            localmake "chosen item (bi.to.small :rank) :ordered
+            localmake "record nr.year.make (bi.small 5000) (first :chosen) (last :chosen)
+            y.require ((first :actual) = (count :ordered)) "candidate_count
+            y.require (equalp (item 2 :actual) :rank) "selected_rank
+            y.require (equalp (last :actual) :record) "selected_record
+            y.require (and (bi.eq :NR.MIN.GATE (bi.small -12)) (bi.eq :NR.MAX.GATE (bi.small 11))) "no_gate_replay
+            print [Y_CANDIDATE_REPORT]
+            show :actual
+            print [Y_ORACLE_REPORT]
+            show (list (count :ordered) :rank :record)
+            if :Y.FAIL [print [Y_FAIL CHECKS] stop]
+            if :Y.N <> 8 [print [Y_FAIL COUNT] stop]
+            print sentence [Y_NATIVE_CHECKS] :Y.N
+            print [Y_NATIVE_PASIS]
+          end
+          y.run
+          LOGO
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native year 5000 anchor differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gy/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1800s stdbuf -oL -eL "$LOGO_BIN" "$RUNNER_TEMP/gy/driver.logo" > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 8' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          grep -Fxq 'Y_CANDIDATE_REPORT' "$log"
+          grep -Fxq 'Y_ORACLE_REPORT' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          grep -A1 '^Y_CANDIDATE_REPORT$' "$log" > "$RUNNER_TEMP/gy/anchor.txt"
+          grep -A1 '^Y_ORACLE_REPORT$' "$log" >> "$RUNNER_TEMP/gy/anchor.txt"
+      - name: Hash evidence
+        if: always()
+        shell: bash
+        run: |
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: year5000-anchor-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: error
+          retention-days: 30
