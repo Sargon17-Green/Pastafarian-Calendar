@@ -1,4 +1,4 @@
-name: Issue29 v311.2 retry - correct r3 archive log assertion
+name: Issue29 v311.3 retry - compare push against exact commit parent
 on:
   push:
     branches:
@@ -193,7 +193,7 @@ jobs:
           git add -- "$dir/v310-r2-shallow-history-guard.zip" "$dir/v310-r3-compile-diagnostic.zip" "$dir/v310-r4-component-pass.zip" "$dir/manifest.json"
           test "$(git diff --cached --name-only | wc -l)" -eq 4
           git commit -m "QA v311: archive independent three-month full-state oracle PASS"
-          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "114420e19ab6412fb57249747ab8eadf44a76d00"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD^)"
           git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
           test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
           python3 - <<'PY'
