@@ -11,7 +11,7 @@ CLASS_HEADER = ["c", "t", "i", "back", "normative", "production", "legacy", "cla
 
 def read_rows(path):
     with open(path, encoding="utf-8", newline="") as stream:
-        return list(csv.reader(stream, delimiter="\\t"))
+        return list(csv.reader(stream, delimiter=chr(9)))
 
 def generate(path):
     stage12.generate(Path(path))
@@ -69,7 +69,7 @@ def verify(expected_path, production_path, legacy_path, classification_path):
         raise ValueError("production/legacy counts mismatch")
 
     with open(classification_path, "w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream, delimiter="\\t", lineterminator="\\n")
+        writer = csv.writer(stream, delimiter=chr(9), lineterminator=chr(10))
         writer.writerows(classification)
     return "144 pairs; 19872 production GREEN; 432 SEEDED_RED; 19440 legacy MATCH; 0 unexpected"
 
