@@ -168,11 +168,12 @@ def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Pa
   "QAS01LogEC 'MAIN_CALL' QAS01MainCallEC"
  ]
  body=" ⋄ ".join(parts)
- outer=("QAS01OuterEC←⎕EC ⎕UCS "+_codes(body)
+ top_level=("QAS01OuterEC←⎕EC ⎕UCS "+_codes(body)
   +" ⋄ QAS01Write 'OUTER_EC=' , ⍕⊃QAS01OuterEC[1]"
   +" ⋄ QAS01Write 'OUTER_ET=' , ⍕⊃QAS01OuterEC[2]"
   +" ⋄ QAS01Write 'OUTER_PAYLOAD=' , ⍕⊃QAS01OuterEC[3]"
   +f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)")
+ outer="⎕EC ⎕UCS "+_codes(top_level)
  base,meta=make_canary(raw_ws,marker_path,mode="display")
  serialized=outer.replace("⎕","{quad}").replace("⋄","{diamond}")
  if serialized.replace("{diamond}","⋄").replace("{quad}","⎕")!=outer or not serialized.isascii() or "'" in serialized or '"' in serialized:
