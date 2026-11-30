@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           base=54904075741fc7f3657559878dfc9f29bb359503
-          parent=8df5800a608f3b50bffceb4dde961ad904b20e5f
+          parent=0c2f3a8e86a53c1239b5fabf4fb1b85eb6815054
           out="$RUNNER_TEMP/patch04-evidence"
           src="$RUNNER_TEMP/patch04-src"
           mkdir -p "$out" "$src"
@@ -34,10 +34,10 @@ jobs:
           git merge-base --is-ancestor 81bc133de2418b8aa4c741ca74d4b7229649ef7a HEAD
           git merge-base --is-ancestor "$base" HEAD
           git diff --name-only "$base" "$GITHUB_SHA" | tee "$out/changed-paths.txt"
-          test "$(wc -l < "$out/changed-paths.txt")" -eq 7
+          test "$(wc -l < "$out/changed-paths.txt")" -eq 8
           while IFS= read -r path; do
             case "$path" in
-              .github/workflows/sql-tamil-canonical-patch04.yml|artifacts/stage-09/canonical-patch04/10_canonical_patch04.sql|artifacts/stage-09/canonical-patch04/snapshot_patch04.sql|artifacts/stage-09/canonical-patch04/test_patch04.sql|artifacts/stage-09/canonical-patch04/README.md|artifacts/stage-02/STAGE02_DISCOVERY01_RECONSTRUCTION_ADDITIONAL_EVIDENCE_20261130.md|artifacts/stage-08/STAGE08_DISCOVERY04_ACCEPTANCE_20261130.md) ;;
+              .github/workflows/sql-tamil-canonical-patch04.yml|.github/workflows/sql-tamil-stage02-discovery01-red-reconstruction.yml|artifacts/stage-09/canonical-patch04/10_canonical_patch04.sql|artifacts/stage-09/canonical-patch04/snapshot_patch04.sql|artifacts/stage-09/canonical-patch04/test_patch04.sql|artifacts/stage-09/canonical-patch04/README.md|artifacts/stage-02/STAGE02_DISCOVERY01_RECONSTRUCTION_ADDITIONAL_EVIDENCE_20261130.md|artifacts/stage-08/STAGE08_DISCOVERY04_ACCEPTANCE_20261130.md) ;;
               *) printf 'OUT_OF_SCOPE_PATH=%s\n' "$path"; exit 1 ;;
             esac
           done < "$out/changed-paths.txt"
