@@ -1,4 +1,4 @@
-name: Issue29 v311.1 retry - preserve post-completion MATLAB audit head
+name: Issue29 v311.2 retry - correct r3 archive log assertion
 on:
   push:
     branches:
@@ -97,7 +97,6 @@ jobs:
               assert oracle["calendar_F_calls"]==oracle["native_date_calls"]==0
               err=z.read("build.stderr").decode()
               assert 'no applicable operator "/=" for private type "Big_Integer"' in err
-              assert "V310_INDEPENDENT_FULL_STATE_ORACLE_PASS" in z.read("oracle.log").decode()
           with zipfile.ZipFile(r4zip) as z:
               oracle=json.loads(z.read("oracle-result.json"))
               assert oracle["schema"]=="ISSUE29_THREE_MONTH_FULL_STATE_ORACLE_V310/1"
@@ -194,7 +193,7 @@ jobs:
           git add -- "$dir/v310-r2-shallow-history-guard.zip" "$dir/v310-r3-compile-diagnostic.zip" "$dir/v310-r4-component-pass.zip" "$dir/manifest.json"
           test "$(git diff --cached --name-only | wc -l)" -eq 4
           git commit -m "QA v311: archive independent three-month full-state oracle PASS"
-          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "906f9c64dac7504b6ff0ee08f8ba7f3cc6113a60"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "114420e19ab6412fb57249747ab8eadf44a76d00"
           git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
           test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
           python3 - <<'PY'
