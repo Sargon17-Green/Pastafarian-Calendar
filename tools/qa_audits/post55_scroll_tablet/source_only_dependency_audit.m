@@ -24,7 +24,7 @@ mFiles=allEntries(mMask);
 nonMFiles=allPaths(~mMask);
 packageDir=fullfile(src,'+pastafari');
 packageFiles=dir(fullfile(packageDir,'*.m'));
-packageNames=erase({packageFiles.name},'.m');
+packageNames=cellfun(@(x)x(1:end-2),{packageFiles.name},'UniformOutput',false);
 
 % Every package entry must resolve to the exact pinned source file.
 lookupFailures={};
@@ -38,7 +38,7 @@ end
 
 % Static executable-surface scan and package-qualified dependency edges.
 forbiddenPatterns={ ...
-    '\bsystem2?\s*\(', '\b(unix|dos)\s*\(', '^\s*!', ...
+    '\bsystem2?\s*\(', '\b(unix|dos)\s*\(', '(?m)^\s*!', ...
     '\bmex\s*\(', '\b(loadlibrary|calllib)\s*\(', ...
     '\b(javaObject|javaMethod|javaaddpath|javaaddjar|actxserver)\s*\(', ...
     '\bpy\.', '\bpyenv\s*\(', '\bNET\.addAssembly', ...
@@ -57,7 +57,7 @@ for k=1:numel(mFiles)
     sourceText=fileread(filePath);
     relPath=erase(filePath,[src filesep]);
     for p=1:numel(forbiddenPatterns)
-        [starts,~,~,~]=regexp(sourceText,forbiddenPatterns{p},'start','end','match','tokens');
+        starts=regexp(sourceText,forbiddenPatterns{p});
         for q=1:numel(starts)
             lineNo=1+sum(sourceText(1:starts(q)-1)==newline);
             forbiddenHits{end+1}=struct('file',relPath,'line',lineNo,'pattern',forbiddenPatterns{p}); %#ok<AGROW>
@@ -84,18 +84,28 @@ for k=1:numel(mFiles)
     rootFile=fullfile(mFiles(k).folder,mFiles(k).name);
     try
         [requiredFiles,products]=matlab.codetools.requiredFilesAndProducts(rootFile);
-        requiredFiles=cellstr(requiredFiles);
+        if iscell(requiredFiles)
+            requiredFiles=requiredFiles(:)';
+        elseif isstring(requiredFiles)
+            requiredFiles=cellstr(requiredFiles(:))';
+        elseif ischar(requiredFiles)
+            requiredFiles={requiredFiles};
+        else
+            error('QA:UnexpectedDependencyType','Unexpected requiredFiles type: %s',class(requiredFiles));
+        end
         allDependencies=[allDependencies requiredFiles]; %#ok<AGROW>
         for q=1:numel(requiredFiles)
             dep=requiredFiles{q};
-            if ~(startsWith(dep,src) || startsWith(dep,matlabroot))
+            inSource=strcmp(dep,src) || startsWith(dep,[src filesep]);
+            inMatlab=strcmp(dep,matlabroot) || startsWith(dep,[matlabroot filesep]);
+            if ~(inSource || inMatlab)
                 externalDependencies{end+1}=dep; %#ok<AGROW>
             end
         end
         if isstruct(products) && isfield(products,'Name')
             productNames=[productNames {products.Name}]; %#ok<AGROW>
         elseif isstring(products)
-            productNames=[productNames cellstr(products)']; %#ok<AGROW>
+            productNames=[productNames cellstr(products(:))']; %#ok<AGROW>
         elseif iscell(products)
             productNames=[productNames products]; %#ok<AGROW>
         end
