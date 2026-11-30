@@ -268,8 +268,10 @@ pub fn calendar_bidirectional_round_trip_test() {
 }
 
 pub fn calendar_rejects_inconsistent_month_day_test() {
-  let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
-  let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
+  let calculation_date =
+    gregorian.from_engine_day(reference_core.foundation_day)
+  let target_date =
+    gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(valid) = calendar.to_pastafarian(calculation_date, target_date)
   let invalid =
     calendar.PastafarianDate(..valid, day_in_month: valid.day_in_month + 1)
@@ -278,8 +280,10 @@ pub fn calendar_rejects_inconsistent_month_day_test() {
 }
 
 pub fn calendar_rejects_invalid_cutlet_index_test() {
-  let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
-  let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
+  let calculation_date =
+    gregorian.from_engine_day(reference_core.foundation_day)
+  let target_date =
+    gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(valid) = calendar.to_pastafarian(calculation_date, target_date)
   let invalid = calendar.PastafarianDate(..valid, cutlet_index: 0)
   calendar.to_gregorian(calculation_date, invalid)
@@ -287,8 +291,10 @@ pub fn calendar_rejects_invalid_cutlet_index_test() {
 }
 
 pub fn calendar_rejects_invalid_month_index_test() {
-  let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
-  let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
+  let calculation_date =
+    gregorian.from_engine_day(reference_core.foundation_day)
+  let target_date =
+    gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(valid) = calendar.to_pastafarian(calculation_date, target_date)
   let invalid = calendar.PastafarianDate(..valid, month_index: 48)
   calendar.to_gregorian(calculation_date, invalid)
@@ -296,8 +302,10 @@ pub fn calendar_rejects_invalid_month_index_test() {
 }
 
 pub fn calendar_rejects_noncanonical_name_test() {
-  let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
-  let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
+  let calculation_date =
+    gregorian.from_engine_day(reference_core.foundation_day)
+  let target_date =
+    gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(valid) = calendar.to_pastafarian(calculation_date, target_date)
   let invalid = calendar.PastafarianDate(..valid, cutlet_name: "wrong")
   calendar.to_gregorian(calculation_date, invalid)
