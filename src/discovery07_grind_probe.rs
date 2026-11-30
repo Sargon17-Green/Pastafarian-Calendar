@@ -65,7 +65,10 @@ impl PhaseHandler for LegacyGrindDiscovery07 {
         }
         if context.metrics.get("patch06.applied") != 1
             || !matches!(
-                context.patch06_prior_observation.as_ref().map(|p| &p.outcome),
+                context
+                    .patch06_prior_observation
+                    .as_ref()
+                    .map(|p| &p.outcome),
                 Some(PriorOutcome::Visible(_))
             )
         {
