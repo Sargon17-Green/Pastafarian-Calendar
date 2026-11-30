@@ -24,14 +24,15 @@ jobs:
         run: |
           set -euo pipefail
           base=a44f27dfd24d92ae9b81af17e4252f741dc4bd27
-          parent=a44f27dfd24d92ae9b81af17e4252f741dc4bd27
+          stage10_origin=8cc80cb1c8ba0630a02541b3b5fab7a591eafb46
           out="$RUNNER_TEMP/discovery05-evidence"
           src="$RUNNER_TEMP/discovery05-src"
           mkdir -p "$out" "$src"
           chmod 777 "$out"
           test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$parent"
+          test "$(git rev-parse "$stage10_origin^")" = "$base"
+          git merge-base --is-ancestor "$stage10_origin" HEAD
           git merge-base --is-ancestor 1673cafce901b354a1a7bf9bbefef4b85681e410 HEAD
           git merge-base --is-ancestor "$base" HEAD
           grep -qx 'CURRENT_STAGE=10' DEVELOPMENT_STAGE.md
@@ -50,7 +51,7 @@ jobs:
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-08/STAGE08_DISCOVERY04_ACCEPTANCE_20261130.md")" = f2fb96854f94d8f0f3ddd044a5e7c202ef9e7b36
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-09/STAGE09_PATCH04_ACCEPTANCE_20261130.md")" = 240e8e778cd92914283989212e5e5df99c5ce218
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-02/STAGE02_DISCOVERY01_RECONSTRUCTION_ADDITIONAL_EVIDENCE_20261130.md")" = ed33fddc0ebdd610bcec8a4165d5d6edd4c39a23
-          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nCHECKOUT=%s\nPARENT=%s\nBASE=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$parent" "$base" | tee "$out/versions.txt"
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nCHECKOUT=%s\nSTAGE10_ORIGIN=%s\nBASE=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$stage10_origin" "$base" | tee "$out/versions.txt"
           while read -r expected path; do
             mkdir -p "$src/$(dirname "$path")"
             git show "$base:$path" > "$src/$path"
