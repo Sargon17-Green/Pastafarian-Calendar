@@ -3,12 +3,11 @@ on:
   push:
     branches:
       - 'Object-Pascal\+Português'
+    # Stage12 is frozen at its accepted discovery SHA; Stage13 owns the corrected production regression.
     paths:
-      - 'src/**'
       - 'docs/stage12_prior_history_oracle.py'
       - 'test/stage12_prior_history_probe.pas'
       - 'test/build_and_run_stage12_prior_history.sh'
-      - '.github/workflows/stage12-native-object-pascal.yml'
 permissions:
   contents: read
 jobs:

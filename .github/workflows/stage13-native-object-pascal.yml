@@ -1,0 +1,36 @@
+name: Stage13 Native Object Pascal - prior history reader patch
+on:
+  push:
+    branches:
+      - 'Object-Pascal\\+Português'
+    paths:
+      - 'src/**'
+      - 'docs/stage12_prior_history_oracle.py'
+      - 'docs/stage13_prior_history_oracle.py'
+      - 'docs/STAGE13_PRIOR_HISTORY_READ_PATCH_20261130.md'
+      - 'test/Stage13SeededLegacy.pas'
+      - 'test/stage13_prior_history_probe.pas'
+      - 'test/build_and_run_stage13_prior_history.sh'
+      - '.github/workflows/stage13-native-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage13-native-patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FPC
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Verify production GREEN and isolated seeded legacy RED
+        run: bash test/build_and_run_stage13_prior_history.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage13-prior-history-evidence
+          path: evidence/stage13/
+          if-no-files-found: error
+          retention-days: 30
