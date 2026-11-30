@@ -1,4 +1,4 @@
-name: Issue29 v310 direct full-state three-month oracle vs Ada GMP (zero F)
+name: Issue29 v310.1 retry: direct full-state three-month oracle vs Ada GMP (zero F)
 on:
   push:
     branches:
@@ -31,7 +31,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "59e03ca7f17a2087126d189da1d17372c76603a1"
+          git merge-base --is-ancestor 59e03ca7f17a2087126d189da1d17372c76603a1 HEAD
+          git merge-base --is-ancestor e63068b27d6c939874079c48e16a4cdc3952c1c2 HEAD
+          git diff --name-only 59e03ca7f17a2087126d189da1d17372c76603a1...HEAD | sort > "$RUNNER_TEMP/changed-files.txt"
+          cat > "$RUNNER_TEMP/expected-files.txt" <<'EOF'
+          .github/workflows/issue29-v310-three-month-full-state.yml
+          issue29_gmp_three_month_full_state_v310.gpr
+          qa/issue29/issue29_gmp_three_month_full_state_v310.adb
+          qa/issue29/v310_three_month_full_state_oracle.md
+          qa/issue29/v310_three_month_full_state_oracle.py
+          EOF
+          diff -u "$RUNNER_TEMP/expected-files.txt" "$RUNNER_TEMP/changed-files.txt"
+          mkdir -p evidence
           test "$(git -C ada-original rev-parse HEAD)" = "c518d02eceff5f6adbf7047351db5d8f90957e51"
           test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/issue29-v310-three-month-full-state.yml' 'issue29_gmp_three_month_full_state_v310.gpr' 'qa/issue29/issue29_gmp_three_month_full_state_v310.adb' 'qa/issue29/v310_three_month_full_state_oracle.md' 'qa/issue29/v310_three_month_full_state_oracle.py' | sort)"
           test "$(git -C ada-original hash-object src/normative_oracle.adb)" = "0be8f8ab4ddef26d34963d5567707a511ebda50b"
@@ -51,7 +62,12 @@ jobs:
           py=Path("qa/issue29/v310_three_month_full_state_oracle.py").read_text()
           tree=ast.parse(py)
           imports=[n for n in ast.walk(tree) if isinstance(n,(ast.Import,ast.ImportFrom))]
-          imported={alias.name for n in imports for alias in (n.names if isinstance(n,ast.Import) else [n])}
+          imported=set()
+          for node in imports:
+              if isinstance(node, ast.Import):
+                  imported.update(alias.name.split(".")[0] for alias in node.names)
+              elif node.module:
+                  imported.add(node.module.split(".")[0])
           assert not ({"math","scipy","sympy","numpy"} & imported)
           names={n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}
           assert not ({"comb","factorial","binomial","weighted_prefix","suffix_table"} & names)
@@ -113,6 +129,7 @@ jobs:
         if: always()
         shell: bash
         run: |
+          mkdir -p evidence
           python3 -B - <<'PY'
           import hashlib,json
           from pathlib import Path
@@ -123,6 +140,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: issue29-three-month-full-state-oracle-v310
+          name: issue29-three-month-full-state-oracle-v310-r2
           path: evidence/
           retention-days: 90
