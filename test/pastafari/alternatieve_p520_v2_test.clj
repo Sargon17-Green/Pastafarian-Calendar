@@ -7,7 +7,8 @@
             [pastafari.poortposities :as poorten]
             [pastafari.maandnamen :as namen])
   (:import [java.security MessageDigest]
-           [java.nio.charset StandardCharsets]))
+           [java.nio.charset StandardCharsets]
+           [java.util Arrays]))
 
 (def ^:private day -15055654N)
 (def ^:private cap 5218257N)
@@ -38,6 +39,86 @@
     (require! (and data (not @called) (not (contains? data :date-components)))
               :refusal-not-closed {:data data :name-selection @called})
     data))
+(defn- private-var [symbol]
+  (or (ns-resolve 'pastafari.alternatieve-prefix symbol)
+      (throw (ex-info "Private test target missing" {:symbol symbol}))))
+(defn- canonical-rank []
+  (let [json (slurp "qa/clojure-dutch/discovery24_canonical_dp_input.json")
+        match (re-find #"\"weaving_rank\"\s*:\s*\"([0-9]+)\"" json)]
+    (require! match :canonical-rank-missing {})
+    (bigint (second match))))
+(defn- frame-chunks [profile rank]
+  (let [frame (str "{\"profile\":[" (string/join "," (map str profile))
+                   "],\"p\":520,\"rank\":\"" rank "\"}")
+        ^bytes bytes (.getBytes frame StandardCharsets/US_ASCII)
+        length (alength bytes)]
+    (loop [offset 0 chunks []]
+      (if (= offset length)
+        chunks
+        (let [end (min length (+ offset 4096))]
+          (recur end (conj chunks (Arrays/copyOfRange bytes offset end)))))))
+(defn- versioned-context []
+  (assoc (prefix/begin-call-context) :budget-contract :canonical-p520-v2))
+(defn- versioned-input-qa [profile rank]
+  (let [bad-profile (-> profile (update 0 inc) (update 1 dec))
+        rank-text (str rank)
+        bad-rank-text (str (subs rank-text 0 (dec (count rank-text)))
+                           (if (= \0 (last rank-text)) "1" "0"))
+        bad-rank (bigint bad-rank-text)
+        profile-failure
+        (refusal #(prefix/prefix-kern-stream-in-context
+                   (versioned-context) (frame-chunks bad-profile rank)
+                   bad-profile rank 520 cap))
+        rank-failure
+        (refusal #(prefix/prefix-kern-stream-in-context
+                   (versioned-context) (frame-chunks profile bad-rank)
+                   profile bad-rank 520 cap))]
+    (require! (= :alternative-p520-v2-input-mismatch (:code profile-failure))
+              :malformed-profile-not-refused profile-failure)
+    (require! (= :alternative-p520-v2-input-mismatch (:code rank-failure))
+              :malformed-rank-not-refused rank-failure)
+    {:malformed-profile-code (:code profile-failure)
+     :malformed-profile-sum-preserved? (= (reduce +' 0N profile)
+                                          (reduce +' 0N bad-profile))
+     :malformed-rank-code (:code rank-failure)
+     :malformed-rank-digit-count-preserved? (= (count rank-text) (count bad-rank-text))}))
+(defn- resource-refusal-qa [profile rank]
+  (let [limits-var (private-var 'alternative-admission-limits)
+        rank-parser-var (private-var 'parse-rank-after-admission)
+        original-limits @limits-var
+        injected-limit (dec (:scalar original-limits))
+        context (versioned-context)
+        rank-decoded? (atom false)
+        failure
+        (with-redefs-fn
+          {limits-var (assoc original-limits :scalar injected-limit)
+           rank-parser-var (fn [& _]
+                             (reset! rank-decoded? true)
+                             (throw (ex-info "Unexpected rank decode"
+                                             {:code :unexpected-rank-decode})))}
+          #(refusal
+            (fn []
+              (prefix/prefix-kern-stream-in-context
+               context (frame-chunks profile rank) profile rank 520 cap))))
+        telemetry (prefix/call-telemetry context)]
+    (require! (= :alternative-c-resource-bound (:code failure))
+              :resource-bound-not-refused failure)
+    (require! (= :scalar (:dimension failure))
+              :resource-refusal-wrong-dimension failure)
+    (require! (> (get-in failure [:certificate :scalar]) injected-limit)
+              :resource-refusal-boundary-invalid failure)
+    (require! (false? @rank-decoded?)
+              :resource-refusal-decoded-rank failure)
+    (require! (and (zero? (:dp-cell-writes telemetry))
+                   (zero? (:scalar-primitives telemetry)))
+              :resource-refusal-performed-work telemetry)
+    {:dimension (:dimension failure)
+     :certificate-scalar (get-in failure [:certificate :scalar])
+     :injected-scalar-limit injected-limit
+     :rank-decoded-after-admission? @rank-decoded?
+     :dp-cell-writes (:dp-cell-writes telemetry)
+     :scalar-primitives (:scalar-primitives telemetry)}))
+
 (defn- normative-fields [proof]
   (let [state (oracle/new-gate-state)
         year (oracle/find-target-year state day day)
@@ -69,6 +150,15 @@
                              (= source (:source-sha proof))
                              (= "PC-BRANCH-CLOJURE-DUTCH" (:project-id proof)))
                         :source-mismatch {})
+            profile (:profile proof)
+            rank (canonical-rank)
+            _ (require! (= (:rank-sha256 proof) (sha (str rank)))
+                        :canonical-rank-mismatch {})
+            malformed-input-qa (versioned-input-qa profile rank)
+            resource-qa (resource-refusal-qa profile rank)
+            _ (swap! evidence assoc :malformed-input-qa malformed-input-qa
+                     :resource-refusal-qa resource-qa)
+            _ (save!)
             line (poorten/bouw-poortlijn 128N)
             expected (normative-fields proof)
             _ (require! (= [5000 7 17 27 18] expected) :normative-fields-drift {:fields expected})
