@@ -16,6 +16,7 @@ type
 
   THiddenDropTrace = array[1..7, 0..7] of TBigInt;
   THiddenDropHistory = array[-6..0] of TBigInt;
+  TCompletedVisibleHistory = array[1..46] of TBigInt;
 
   TBootstrapResult = record
     ContextCompleted: Boolean;
@@ -31,6 +32,10 @@ function StoneSnapshot: TStoneSnapshotTable;
 { Stage11: ordem cronologica normativa; k=1 corresponde a 0. }
 function HiddenDropHistory(const CalculationDay, TargetDay: TBigInt;
   out Trace: THiddenDropTrace): THiddenDropHistory;
+
+{ Stage12: prior reader, intentional user-authorized seed at coordinate zero. }
+function PriorHistoryRead(const Hidden: THiddenDropHistory;
+  const Visible: TCompletedVisibleHistory; I, Back: Integer): TBigInt;
 
 implementation
 
@@ -117,6 +122,21 @@ begin
     { Stage11: guarda k=1 em 0 e k=7 em -6. }
     Result[1-K] := X;
   end;
+end;
+
+function PriorHistoryRead(const Hidden: THiddenDropHistory;
+  const Visible: TCompletedVisibleHistory; I, Back: Integer): TBigInt;
+var
+  P: Integer;
+begin
+  if (I < 1) or (I > 46) or not (Back in [1, 3, 7]) then
+    raise ERangeError.Create('Coordenada de histórico inválida.');
+  P := I - Back;
+  { Stage12-only deliberate defect: H2 instead of H1 at p=0.
+    New seed authorized 2026-11-30; not historical evidence. }
+  if P = 0 then P := -1;
+  if P <= 0 then Result := BigClone(Hidden[P])
+  else Result := BigClone(Visible[P]);
 end;
 
 end.

@@ -1,0 +1,33 @@
+name: Stage 12 Native Object Pascal - seeded prior history
+on:
+  push:
+    branches:
+      - 'Object-Pascal\+Português'
+    paths:
+      - 'src/**'
+      - 'docs/stage12_prior_history_oracle.py'
+      - 'test/stage12_prior_history_probe.pas'
+      - 'test/build_and_run_stage12_prior_history.sh'
+      - '.github/workflows/stage12-native-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage12-native-discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FPC
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Verify exact seeded RED and controls
+        run: bash test/build_and_run_stage12_prior_history.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage12-prior-history-evidence
+          path: evidence/stage12/
+          if-no-files-found: error
+          retention-days: 30
