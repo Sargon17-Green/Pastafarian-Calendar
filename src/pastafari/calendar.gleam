@@ -5,7 +5,6 @@ import pastafari/calendar_sauce as sauce
 import pastafari/gregorian
 import pastafari/source_language_catalog
 
-
 const foundation_day = -15_055_671
 
 const gate_gap_max = 963
@@ -1758,14 +1757,12 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
   let initial_state = new_gate_state()
   let #(year, state) =
     find_target_year(calculation_day, target_day, initial_state)
-  let #(structure, _) =
-            build_year_structure(calculation_day, year, state)
+  let #(structure, _) = build_year_structure(calculation_day, year, state)
   let cutlet = cutlet_for_day(structure.cutlets, target_day)
   let day_in_cutlet = target_day - cutlet.first_day + 1
   let year_offset0 = target_day - { year.open_gate_day + 1 }
   let month_id = at1(structure.month_weaving, year_offset0 + 1)
-  let month_index =
-                        at1(structure.month_name_indices, month_id)
+  let month_index = at1(structure.month_name_indices, month_id)
   let day_in_month =
     occurrence_count(structure.month_weaving, month_id, year_offset0 + 1)
   PastafarianDate(
@@ -1851,7 +1848,8 @@ fn engine_day_from_pastafarian_date(
         False -> {
           let #(year, state) =
             year_by_number(calculation_day, date.year_number, new_gate_state())
-          let #(structure, _) = build_year_structure(calculation_day, year, state)
+          let #(structure, _) =
+            build_year_structure(calculation_day, year, state)
           case cutlet_by_index(structure.cutlets, date.cutlet_index) {
             None -> Error(InvalidPastafarianDate)
             Some(cutlet) -> {
@@ -1867,7 +1865,8 @@ fn engine_day_from_pastafarian_date(
                     True -> Error(InvalidPastafarianDate)
                     False -> {
                       let month_id = at1(structure.month_weaving, offset0 + 1)
-                      let month_index = at1(structure.month_name_indices, month_id)
+                      let month_index =
+                        at1(structure.month_name_indices, month_id)
                       let day_in_month =
                         occurrence_count(
                           structure.month_weaving,

@@ -87,29 +87,35 @@ fn days_from_civil(year: Int, month: Int, day: Int) -> Int {
   }
   let day_of_year = floor_div(153 * month_prime + 2, 5) + day - 1
   let day_of_era =
-    year_of_era * 365
+    year_of_era
+    * 365
     + floor_div(year_of_era, 4)
     - floor_div(year_of_era, 100)
     + day_of_year
-  era * 146097 + day_of_era - 306
+  era * 146_097 + day_of_era - 306
 }
 
 fn civil_from_days(engine_day: Int) -> GregorianDate {
   let shifted = engine_day + 306
-  let era = floor_div(shifted, 146097)
-  let day_of_era = shifted - era * 146097
+  let era = floor_div(shifted, 146_097)
+  let day_of_era = shifted - era * 146_097
   let year_of_era =
     floor_div(
       day_of_era
-      - floor_div(day_of_era, 1460)
-      + floor_div(day_of_era, 36524)
-      - floor_div(day_of_era, 146096),
+        - floor_div(day_of_era, 1460)
+        + floor_div(day_of_era, 36_524)
+        - floor_div(day_of_era, 146_096),
       365,
     )
   let year = year_of_era + era * 400
   let day_of_year =
     day_of_era
-    - { 365 * year_of_era + floor_div(year_of_era, 4) - floor_div(year_of_era, 100) }
+    - {
+      365
+      * year_of_era
+      + floor_div(year_of_era, 4)
+      - floor_div(year_of_era, 100)
+    }
   let month_prime = floor_div(5 * day_of_year + 2, 153)
   let day = day_of_year - floor_div(153 * month_prime + 2, 5) + 1
   let month = case month_prime < 10 {

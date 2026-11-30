@@ -47,7 +47,8 @@ fn walk_gregorian_cycle(
           case day > reference_days_in_month(year, month) {
             True -> walk_gregorian_cycle(year, month + 1, 1, engine_day)
             False -> {
-              let date = gregorian.GregorianDate(year: year, month: month, day: day)
+              let date =
+                gregorian.GregorianDate(year: year, month: month, day: day)
               gregorian.to_engine_day(date) |> should.equal(Ok(engine_day))
               gregorian.from_engine_day(engine_day) |> should.equal(date)
               walk_gregorian_cycle(year, month, day + 1, engine_day + 1)
@@ -102,7 +103,11 @@ fn assert_month_boundaries(
     False -> {
       let current_month = integer_at(weaving, position)
       case position == 1 || current_month != previous_month {
-        True -> assert_matches_reference(calculation_day, year.open_gate_day + position)
+        True ->
+          assert_matches_reference(
+            calculation_day,
+            year.open_gate_day + position,
+          )
         False -> Nil
       }
       assert_month_boundaries(
@@ -124,22 +129,26 @@ pub fn gregorian_epoch_test() {
 
 pub fn gregorian_unix_epoch_test() {
   gregorian.to_engine_day(gregorian.GregorianDate(year: 1970, month: 1, day: 1))
-  |> should.equal(Ok(719162))
+  |> should.equal(Ok(719_162))
 }
 
 pub fn gregorian_j2000_anchor_test() {
   gregorian.to_engine_day(gregorian.GregorianDate(year: 2000, month: 1, day: 1))
-  |> should.equal(Ok(730119))
+  |> should.equal(Ok(730_119))
 }
 
 pub fn gregorian_foundation_day_axis_test() {
-  gregorian.project_day_number(-15055671) |> should.equal(-13334246)
+  gregorian.project_day_number(-15_055_671) |> should.equal(-13_334_246)
 }
 
 pub fn gregorian_leap_2000_test() {
   gregorian.is_leap_year(2000) |> should.equal(True)
   let assert Ok(_) =
-    gregorian.to_engine_day(gregorian.GregorianDate(year: 2000, month: 2, day: 29))
+    gregorian.to_engine_day(gregorian.GregorianDate(
+      year: 2000,
+      month: 2,
+      day: 29,
+    ))
 }
 
 pub fn gregorian_non_leap_1900_test() {
@@ -167,7 +176,7 @@ pub fn gregorian_negative_year_axis_test() {
   gregorian.to_engine_day(gregorian.GregorianDate(year: -4, month: 1, day: 1))
   |> should.equal(Ok(-1461))
   gregorian.to_engine_day(gregorian.GregorianDate(year: -400, month: 1, day: 1))
-  |> should.equal(Ok(-146097))
+  |> should.equal(Ok(-146_097))
 }
 
 pub fn gregorian_invalid_month_test() {
@@ -187,7 +196,11 @@ pub fn gregorian_non_leap_february_29_test() {
 
 pub fn gregorian_leap_february_29_test() {
   let assert Ok(_) =
-    gregorian.to_engine_day(gregorian.GregorianDate(year: 2024, month: 2, day: 29))
+    gregorian.to_engine_day(gregorian.GregorianDate(
+      year: 2024,
+      month: 2,
+      day: 29,
+    ))
 }
 
 pub fn gregorian_negative_year_round_trip_test() {
@@ -197,7 +210,7 @@ pub fn gregorian_negative_year_round_trip_test() {
 }
 
 pub fn gregorian_full_400_year_cycle_test() {
-  walk_gregorian_cycle(1, 1, 1, 0) |> should.equal(146097)
+  walk_gregorian_cycle(1, 1, 1, 0) |> should.equal(146_097)
 }
 
 pub fn calendar_self_date_at_foundation_test() {
@@ -244,8 +257,10 @@ pub fn calendar_negative_day_inputs_test() {
 }
 
 pub fn calendar_bidirectional_round_trip_test() {
-  let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
-  let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
+  let calculation_date =
+    gregorian.from_engine_day(reference_core.foundation_day)
+  let target_date =
+    gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(pastafarian_date) =
     calendar.to_pastafarian(calculation_date, target_date)
   calendar.to_gregorian(calculation_date, pastafarian_date)
@@ -256,10 +271,8 @@ pub fn calendar_rejects_inconsistent_month_day_test() {
   let calculation_date = gregorian.from_engine_day(reference_core.foundation_day)
   let target_date = gregorian.from_engine_day(reference_core.foundation_day + 1200)
   let assert Ok(valid) = calendar.to_pastafarian(calculation_date, target_date)
-  let invalid = calendar.PastafarianDate(
-    ..valid,
-    day_in_month: valid.day_in_month + 1,
-  )
+  let invalid =
+    calendar.PastafarianDate(..valid, day_in_month: valid.day_in_month + 1)
   calendar.to_gregorian(calculation_date, invalid)
   |> should.equal(Error(calendar.InvalidPastafarianDate))
 }
@@ -304,13 +317,7 @@ pub fn calendar_year_cutlet_and_month_boundaries_test() {
   assert_matches_reference(calculation_day, year.open_gate_day + 1)
   assert_matches_reference(calculation_day, year.close_gate_day)
   assert_cutlet_boundaries(calculation_day, structure.cutlets)
-  assert_month_boundaries(
-    calculation_day,
-    year,
-    structure.month_weaving,
-    1,
-    0,
-  )
+  assert_month_boundaries(calculation_day, year, structure.month_weaving, 1, 0)
 }
 
 pub fn calendar_repeated_calls_are_stable_test() {
