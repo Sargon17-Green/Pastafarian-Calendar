@@ -56,7 +56,7 @@
       (if (= offset length)
         chunks
         (let [end (min length (+ offset 4096))]
-          (recur end (conj chunks (Arrays/copyOfRange bytes offset end)))))))
+          (recur end (conj chunks (Arrays/copyOfRange bytes offset end))))))))
 (defn- versioned-context []
   (assoc (prefix/begin-call-context) :budget-contract :canonical-p520-v2))
 (defn- versioned-input-qa [profile rank]
