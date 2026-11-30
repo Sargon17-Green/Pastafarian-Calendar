@@ -10,6 +10,7 @@ procedure Issue29_GMP_Three_Month_Full_State_V310 is
    package G renames GNATCOLL.GMP.Integers;
    use Ada.Text_IO;
    use Ada.Strings.Fixed;
+   use G;
 
    Tab : constant Character := Character'Val (9);
 
@@ -120,7 +121,7 @@ procedure Issue29_GMP_Three_Month_Full_State_V310 is
             Ignore : constant W.Natural_Array := W.Unrank (F, Rank);
          begin
             if Ignore'Length = 0 then
-               null;
+               raise Program_Error with "unexpected empty unrank result";
             end if;
          end;
       exception
