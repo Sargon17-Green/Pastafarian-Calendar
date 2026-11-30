@@ -110,47 +110,69 @@ def select_functions(loaded:dict)->dict:
   out[name]=b
  return out
 
-def probe_main(blocks:dict,ra:list[int],rb:int)->list[str]:
- fx={n:"⎕FX "+_nested_fx_expression(fx_definition_lines(blocks[n])) for n in ORDER}
+def probe_main(ra:list[int],rb:int)->list[str]:
  return [
-  "z←QAS01UnrankProbeMain;regularEC;factorialEC;unrankEC;aEC;bEC;rankA;rankB;ready",
+  "z←QAS01UnrankProbeMain;aEC;bEC;rankA;rankB",
   "  ⎕IO←1 ⋄ ⎕CT←0",
-  "  regularEC←⎕EC ⎕UCS "+_codes(fx["RegularMod"]),
-  "  QAS01LogEC 'REGULAR_MOD_COMPILE' regularEC",
-  "  factorialEC←⎕EC ⎕UCS "+_codes(fx["Factorial"]),
-  "  QAS01LogEC 'FACTORIAL_COMPILE' factorialEC",
-  "  unrankEC←⎕EC ⎕UCS "+_codes(fx["PermutationUnrank1"]),
-  "  QAS01LogEC 'PERMUTATION_UNRANK1_COMPILE' unrankEC",
-  "  ready←((⊃regularEC[1])∊1 2)∧((⊃factorialEC[1])∊1 2)∧((⊃unrankEC[1])∊1 2)",
-  "  :If ready","      rankA←⊂"+" ".join(map(str,ra)),"      rankB←"+str(rb),
-  "      QAS01Write 'A_RANK_SHAPE=' , ⍕⍴rankA","      QAS01Write 'A_RANK_CONTENT_SHAPE=' , ⍕⍴⊃rankA",
-  "      QAS01Write 'A_RANK_VALUE=' , ⍕rankA","      QAS01Write 'B_RANK_SHAPE=' , ⍕⍴rankB",
-  "      QAS01Write 'B_RANK_VALUE=' , ⍕rankB",
-  "      aEC←⎕EC ⎕UCS "+_codes("QAS01OrderA←PermutationUnrank1 rankA"),
-  "      bEC←⎕EC ⎕UCS "+_codes("QAS01OrderB←PermutationUnrank1 rankB"),
-  "      QAS01LogEC 'A_UNRANK' aEC","      QAS01LogEC 'B_UNRANK' bEC",
-  "      :If (⊃aEC[1])∊1 2","          QAS01Write 'A_ORDER_SHAPE=' , ⍕⍴QAS01OrderA",
-  "          QAS01Write 'A_ORDER=' , ⍕QAS01OrderA","      :Else","          QAS01Write 'A_ORDER=NOT_RETURNED'","      :EndIf",
-  "      :If (⊃bEC[1])∊1 2","          QAS01Write 'B_ORDER_SHAPE=' , ⍕⍴QAS01OrderB",
-  "          QAS01Write 'B_ORDER=' , ⍕QAS01OrderB","      :Else","          QAS01Write 'B_ORDER=NOT_RETURNED'","      :EndIf",
-  "  :Else","      QAS01Write 'UNRANK_NOT_RUN=FUNCTION_COMPILE_FAILED'","  :EndIf","  z←1"
+  "  rankA←⊂"+" ".join(map(str,ra)),
+  "  rankB←"+str(rb),
+  "  QAS01Write 'A_RANK_SHAPE=' , ⍕⍴rankA",
+  "  QAS01Write 'A_RANK_CONTENT_SHAPE=' , ⍕⍴⊃rankA",
+  "  QAS01Write 'A_RANK_VALUE=' , ⍕rankA",
+  "  QAS01Write 'B_RANK_SHAPE=' , ⍕⍴rankB",
+  "  QAS01Write 'B_RANK_VALUE=' , ⍕rankB",
+  "  aEC←⎕EC ⎕UCS "+_codes("QAS01OrderA←PermutationUnrank1 rankA"),
+  "  bEC←⎕EC ⎕UCS "+_codes("QAS01OrderB←PermutationUnrank1 rankB"),
+  "  QAS01LogEC 'A_UNRANK' aEC",
+  "  QAS01LogEC 'B_UNRANK' bEC",
+  "  :If (⊃aEC[1])∊1 2",
+  "      QAS01Write 'A_ORDER_SHAPE=' , ⍕⍴QAS01OrderA",
+  "      QAS01Write 'A_ORDER=' , ⍕QAS01OrderA",
+  "  :Else",
+  "      QAS01Write 'A_ORDER=NOT_RETURNED'",
+  "  :EndIf",
+  "  :If (⊃bEC[1])∊1 2",
+  "      QAS01Write 'B_ORDER_SHAPE=' , ⍕⍴QAS01OrderB",
+  "      QAS01Write 'B_ORDER=' , ⍕QAS01OrderB",
+  "  :Else",
+  "      QAS01Write 'B_ORDER=NOT_RETURNED'",
+  "  :EndIf",
+  "  z←1"
  ]
 
 def build_candidate(raw_ws:bytes,artifact_root:pathlib.Path,repo_root:pathlib.Path,values_path:str,marker_path:str):
  prior=read_prior(artifact_root); loaded=load_locked_sources(repo_root); blocks=select_functions(loaded)
- main=probe_main(blocks,prior["rank_a"],prior["rank_b"])
+ main=probe_main(prior["rank_a"],prior["rank_b"])
  helper="⎕FX "+_nested_fx_expression(WRITE_LINES); logger="⎕FX "+_nested_fx_expression(LOG_LINES)
  main_fx="QAS01MainName←⎕FX "+_nested_fx_expression(main)
  parts=[
-  f"QAS01Tie←(⎕UCS {_codes(values_path)}) ⎕NCREATE 0","QAS01WriteName←"+helper,"QAS01LogECName←"+logger,
-  "QAS01Write 'WRITE_HELPER_FX=' , ⍕QAS01WriteName","QAS01Write 'LOG_HELPER_FX=' , ⍕QAS01LogECName",
-  "QAS01Write 'SOURCE_COMMIT="+SOURCE_COMMIT+"'","QAS01Write 'INPUT_ARTIFACT_RUN_ID="+str(ARTIFACT_RUN_ID)+"'",
-  "QAS01Write 'INPUT_ARTIFACT_ZIP_SHA256="+ARTIFACT_ZIP_SHA256+"'","QAS01Write 'INPUT_VALUES_SHA256="+VALUES_SHA+"'",
-  "QAS01MainCompileEC←⎕EC ⎕UCS "+_codes(main_fx),"QAS01LogEC 'MAIN_COMPILE' QAS01MainCompileEC",
-  "QAS01MainCallEC←⎕EC ⎕UCS "+_codes("QAS01UnrankProbeMain"),"QAS01LogEC 'MAIN_CALL' QAS01MainCallEC",
-  f"(⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)"
+  "⎕IO←1 ⋄ ⎕CT←0",
+  f"QAS01Tie←(⎕UCS {_codes(values_path)}) ⎕NCREATE 0",
+  "QAS01WriteName←"+helper,
+  "QAS01LogECName←"+logger,
+  "QAS01Write 'WRITE_HELPER_FX=' , ⍕QAS01WriteName",
+  "QAS01Write 'LOG_HELPER_FX=' , ⍕QAS01LogECName",
+  "QAS01Write 'SOURCE_COMMIT="+SOURCE_COMMIT+"'",
+  "QAS01Write 'INPUT_ARTIFACT_RUN_ID="+str(ARTIFACT_RUN_ID)+"'",
+  "QAS01Write 'INPUT_ARTIFACT_ZIP_SHA256="+ARTIFACT_ZIP_SHA256+"'",
+  "QAS01Write 'INPUT_VALUES_SHA256="+VALUES_SHA+"'",
+  "QAS01RegularCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["RegularMod"]))),
+  "QAS01LogEC 'REGULAR_MOD_COMPILE' QAS01RegularCompileEC",
+  "QAS01FactorialCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["Factorial"]))),
+  "QAS01LogEC 'FACTORIAL_COMPILE' QAS01FactorialCompileEC",
+  "QAS01UnrankCompileEC←⎕EC ⎕UCS "+_codes("⎕FX "+_nested_fx_expression(fx_definition_lines(blocks["PermutationUnrank1"]))),
+  "QAS01LogEC 'PERMUTATION_UNRANK1_COMPILE' QAS01UnrankCompileEC",
+  "QAS01MainCompileEC←⎕EC ⎕UCS "+_codes(main_fx),
+  "QAS01LogEC 'MAIN_COMPILE' QAS01MainCompileEC",
+  "QAS01MainCallEC←⎕EC ⎕UCS "+_codes("QAS01UnrankProbeMain"),
+  "QAS01LogEC 'MAIN_CALL' QAS01MainCallEC"
  ]
- outer="⎕EC ⎕UCS "+_codes(" ⋄ ".join(parts))
+ body=" ⋄ ".join(parts)
+ outer=("QAS01OuterEC←⎕EC ⎕UCS "+_codes(body)
+  +" ⋄ QAS01Write 'OUTER_EC=' , ⍕⊃QAS01OuterEC[1]"
+  +" ⋄ QAS01Write 'OUTER_ET=' , ⍕⊃QAS01OuterEC[2]"
+  +" ⋄ QAS01Write 'OUTER_PAYLOAD=' , ⍕⊃QAS01OuterEC[3]"
+  +f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)")
  base,meta=make_canary(raw_ws,marker_path,mode="display")
  serialized=outer.replace("⎕","{quad}").replace("⋄","{diamond}")
  if serialized.replace("{diamond}","⋄").replace("{quad}","⎕")!=outer or not serialized.isascii() or "'" in serialized or '"' in serialized:

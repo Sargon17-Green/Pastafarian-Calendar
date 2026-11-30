@@ -64,7 +64,7 @@ jobs:
           if ($a.input_artifact_run_id -ne 46506120904 -or $b.input_artifact_run_id -ne 46506120904) { throw 'PRIOR_ARTIFACT_ID_MISMATCH' }
           if ($b.function_count -ne 3 -or ($b.function_names -join ',') -cne 'RegularMod,Factorial,PermutationUnrank1') { throw 'PROBE_SCOPE_INVALID' }
           if ($a.status -cne 'A_B_UNRANK_DIAGNOSTIC_COMPLETE_NOT_STAGE01') { throw 'A_B_UNRANK_DIAGNOSTIC_INCOMPLETE' }
-          if (-not $a.input_header_exact -or -not $a.helper_compile_exact -or -not $a.function_compile_exact -or -not $a.main_compile_exact -or -not $a.main_call_exact) { throw 'NATIVE_COMPILE_OR_INPUT_RECEIPT_INVALID' }
+          if (-not $a.input_header_exact -or -not $a.helper_compile_exact -or $a.outer_ec -notin @('1','2') -or $a.outer_et -cne '0 0' -or -not $a.function_compile_exact -or -not $a.main_compile_exact -or -not $a.main_call_exact) { throw 'NATIVE_COMPILE_OR_INPUT_RECEIPT_INVALID' }
           if ($a.a_unrank_ec -cne '0' -or $a.b_unrank_ec -notin @('1','2') -or $a.b_unrank_et -cne '0 0') { throw 'A_B_UNRANK_EC_CONTRACT_INVALID' }
           if (($a.b_order -join ',') -cne '5,1,3,6,2,4') { throw 'B_UNRANK_ORDER_MISMATCH' }
           Write-Output 'A_B_UNRANK_DIAGNOSTIC_COMPLETE_NOT_STAGE01'

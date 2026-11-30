@@ -62,9 +62,10 @@ try {
   $i=$line.IndexOf('=')
   if($i -gt 0){$k=$line.Substring(0,$i);if($map.ContainsKey($k)){throw ('DUPLICATE_FIELD='+$k)};$map[$k]=$line.Substring($i+1).Trim()}
  }
- foreach($k in @('SOURCE_COMMIT','INPUT_ARTIFACT_RUN_ID','INPUT_ARTIFACT_ZIP_SHA256','INPUT_VALUES_SHA256','WRITE_HELPER_FX','LOG_HELPER_FX','MAIN_COMPILE_EC','MAIN_COMPILE_ET','MAIN_COMPILE_PAYLOAD','MAIN_CALL_EC','MAIN_CALL_ET','MAIN_CALL_PAYLOAD','A_RANK_SHAPE','A_RANK_CONTENT_SHAPE','A_RANK_VALUE','B_RANK_SHAPE','B_RANK_VALUE','A_UNRANK_EC','A_UNRANK_ET','A_UNRANK_PAYLOAD','B_UNRANK_EC','B_UNRANK_ET','B_UNRANK_PAYLOAD','B_ORDER_SHAPE','B_ORDER')){$r[$k.ToLowerInvariant()]=$map[$k]}
+ foreach($k in @('SOURCE_COMMIT','INPUT_ARTIFACT_RUN_ID','INPUT_ARTIFACT_ZIP_SHA256','INPUT_VALUES_SHA256','WRITE_HELPER_FX','LOG_HELPER_FX','OUTER_EC','OUTER_ET','OUTER_PAYLOAD','MAIN_COMPILE_EC','MAIN_COMPILE_ET','MAIN_COMPILE_PAYLOAD','MAIN_CALL_EC','MAIN_CALL_ET','MAIN_CALL_PAYLOAD','A_RANK_SHAPE','A_RANK_CONTENT_SHAPE','A_RANK_VALUE','B_RANK_SHAPE','B_RANK_VALUE','A_UNRANK_EC','A_UNRANK_ET','A_UNRANK_PAYLOAD','B_UNRANK_EC','B_UNRANK_ET','B_UNRANK_PAYLOAD','B_ORDER_SHAPE','B_ORDER')){$r[$k.ToLowerInvariant()]=$map[$k]}
  $r['input_header_exact']=($r['source_commit'] -ceq $source -and $r['input_artifact_run_id'] -ceq '46506120904' -and $r['input_artifact_zip_sha256'] -ceq $m.input_artifact_zip_sha256 -and $r['input_values_sha256'] -ceq $valuesSha)
  $r['helper_compile_exact']=($r['write_helper_fx'] -ceq 'QAS01Write' -and $r['log_helper_fx'] -ceq 'QAS01LogEC')
+ $r['outer_ec_exact']=($r['outer_ec'] -in @('1','2') -and $r['outer_et'] -ceq '0 0')
  $fc=$true
  foreach($x in @(@{p='REGULAR_MOD_COMPILE';n='RegularMod'},@{p='FACTORIAL_COMPILE';n='Factorial'},@{p='PERMUTATION_UNRANK1_COMPILE';n='PermutationUnrank1'})){
   if($map[$x.p+'_EC'] -notin @('1','2') -or $map[$x.p+'_ET'] -cne '0 0' -or $map[$x.p+'_PAYLOAD'] -cne $x.n){$fc=$false}
@@ -77,7 +78,7 @@ try {
  $bShape=($r['b_rank_shape'] -ceq '' -and $r['b_rank_value'] -ceq '491')
  $aError=($r['a_unrank_ec'] -ceq '0' -and $r['a_unrank_payload'] -ceq 'NOT_RETURNED')
  $bSuccess=($r['b_unrank_ec'] -in @('1','2') -and $r['b_unrank_et'] -ceq '0 0' -and $r['b_order_shape'] -ceq '6' -and ($r['b_order'] -join ',') -ceq '5,1,3,6,2,4')
- $complete=$r['runtime_verified'] -and $r['native_executed'] -and $r['process_stopped'] -and $r['marker_exact'] -and $r['input_header_exact'] -and $r['helper_compile_exact'] -and $fc -and $r['main_compile_exact'] -and $r['main_call_exact'] -and $aShape -and $bShape -and $aError -and $bSuccess
+ $complete=$r['runtime_verified'] -and $r['native_executed'] -and $r['process_stopped'] -and $r['marker_exact'] -and $r['input_header_exact'] -and $r['helper_compile_exact'] -and $r['outer_ec_exact'] -and $fc -and $r['main_compile_exact'] -and $r['main_call_exact'] -and $aShape -and $bShape -and $aError -and $bSuccess
  if($complete){$r['status']='A_B_UNRANK_DIAGNOSTIC_COMPLETE_NOT_STAGE01'}else{$r['status']='A_B_UNRANK_DIAGNOSTIC_PARTIAL_NOT_STAGE01'}
 }
 catch{$r['status']='FAIL_CLOSED_DIAGNOSTIC_ONLY';$r['errors']+=@($_.Exception.Message);throw}
