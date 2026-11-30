@@ -24,7 +24,10 @@ def sha256(text):
 
 
 def reset_caches():
-    reference.clear_caches()
+    reference.tail_factor_inplace.cache_clear()
+    reference.suffix_count_inplace.cache_clear()
+    reference.gap_factor.cache_clear()
+    reference.convolution_count.cache_clear()
     reference.CELL_WRITES = 0
     reference.CELL_LIMIT = 11_000_000
 
