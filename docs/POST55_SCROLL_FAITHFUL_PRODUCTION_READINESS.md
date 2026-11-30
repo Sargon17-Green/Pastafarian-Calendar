@@ -1,0 +1,25 @@
+# Post55 — Scroll-faithful production readiness (2026-11-30)
+PROJECT_ID: PC-BRANCH-MATLAB-POLSKI
+Owner authorization: reopen practical production readiness, preserving all historical defects and corrective scars. No direct clean replacement, equivalent bypass of prescribed Scroll work, Stage56, main/merge/release, or adoption based only on equal outputs. Stage55 Native acceptance remains historical and valid for source 341927541dccc940bfc5e2b4073c21c647261278 (run 46127812094). Starting live HEAD 5fce3584ccb56bc1231c3318c759968624c12459.
+
+## Canonical authority and decision
+https://the-scroll-of-the-appointed-times.blogspot.com/2026/08/The-Scroll-of-the-Appointed-Times.html
+Source retrieved through indexed search, including Tablets V, VI, VII, XVII, XXI and note 14. Direct fetch failed; do not claim a complete independent reread.
+- Tablet V explicitly permits keeping the Great Number after constructing it; first construct it by exactly 127 doublings and subtract one. A hard-coded limb shortcut is NOT the new candidate.
+- Tablet VI permits descending subtraction of doubled multiples. Do not promote the prior Mersenne-fold shortcut solely on arithmetic equivalence; review against the exact prescribed method.
+- Tablet VII explicitly permits preparing five stones once. Keep the legacy/patch route and its actual observable work; no invented trace.
+- Tablet XVII requires the full sauce for a gate question. The old gate-cache QA candidate explicitly skips inner compatibility calls on a hit; exclude it from this work, even though the combined 4249-call soak passed.
+- Tablet XXI and note 14 explicitly permit prefix-group DP for the whole weaving (and length grouping in Tablet XXI). Retain the previously accepted reverse-suffix implementation, whole cloth and exact rank, not a daily shortcut. Audit its correspondence to the permitted prefix-completion counting before declaring full production readiness.
+- No hard-coded calendar rows, fixture lookup, imported cross-language engine, replacing a sauce with a precomputed answer, skipped rejection steps, or synthetic route counts. Historical oracle may be used only to verify; never on the runtime path.
+
+## First experiment: saved-number tablet, as an indirect scar
+Keep LegacyRemainderAdapter, SavePatch, SaveCompatibilityRoute, GateQuestionEngine and their execution unchanged. Add a narrowly guarded interposition to BigInt.powNonnegative AFTER its historical exponent validation, only for positive integer base 2 / exponent 127. Delegate to a new saved-tablet class; first invocation performs exactly 127 successive doublings with two counters and subtracts one, retains the Great Number, returns M+1 to the original caller. The original caller still subtracts one, computes its historical ordinary remainder and applies the zero-to-M patch. All other power inputs execute the intact historical method body. No fixed numerical limb literal is used in candidate runtime. The candidate exists in disposable QA only until native gates are met.
+
+Test contract: exact locked production tree; original baseline vs isolated candidate; reversible insertion and one additional MATLAB class only; independent integer vectors (signed powers, signed remainders, zero/exact multiples); legacy scar trace and raw/patched values; repeat same signed gate questions, measure all nine actual inner route counts with no gate cache; separate timing from profiling; 3 GiB sampled MATLAB process tree, bounded job and Native timeout. Native evidence must show actual repeated inner execution, exact output and error contract, not just self-reported equal flags. Candidate must produce measurable savings or stay QA-only. This is not a public converter benchmark or a new acceptance gate for old Stage55.
+
+## Subsequent gates
+1. Independent dependency audit: all 125 current src blobs have .m extension (tree inventory only); inspect executable call graph and fresh MATLAB process with only source path; no Python/C++/Java/MEX/external command/runtime oracle. Static inventory alone is insufficient.
+2. Only Scroll-explicit arithmetic/counting permissions, indirect patches preserving actual scars. Profile cold weaving and gate computation independently; keep whole-year construction and all required steps. No precomputed date answer.
+3. Native differential on each new exact source SHA, independent five-field oracle, cold/warm and multiple calculation/target days including year/gate boundaries and invalid inputs. Record time, RSS, watchdog, real trace counts and artifact SHA; separate candidate and production verdicts.
+4. Preserve old Stage55 and original 26 patches; require new source audit and bounded production-path pilot before adopting or declaring practical readiness. Existing historical 10000s / 3 GiB full-soak budget is a regression target, NOT permission to skip prescribed work. Report cold latency explicitly; no claim of universal latency over unbounded days.
+5. No stage numbering extension, merge/main/release. Owner is not asked for routine transitions. Escalate only if a concrete policy dilemma remains after canonical source review.
