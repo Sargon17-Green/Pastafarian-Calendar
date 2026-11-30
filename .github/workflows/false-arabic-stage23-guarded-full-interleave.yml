@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      LC_ALL: C
-      LANG: C
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
       SOURCE_PIN: ${{ github.sha }}
       SOURCE_LOCK_COMMIT: 422874de123623dc262eecc80e3624fc9f02c281
       RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
