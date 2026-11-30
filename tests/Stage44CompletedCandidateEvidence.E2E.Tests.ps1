@@ -891,13 +891,17 @@ function Test-E2EPriorPhaseAcquisition {
         $manifestArtifact.size_in_bytes = $savedManifestSize
 
         $extraArtifact = New-E2EArtifact 2199 'powershell-tagalog-stage44-unexpected' ([byte[]]@(1)) 5101 $baseSha
-        $preflight.State.Artifacts += $extraArtifact
-        $preflight.State.ZipBytes[[long]2199] = [byte[]]@(1)
+        $fixtureState = $preflight.State
+        $fixtureState.Artifacts = @($fixtureState.Artifacts) + @($extraArtifact)
+        $fixtureState.ZipBytes[[long]2199] = [byte[]]@(1)
+        $artifactInventoryResponse = & $preflight.ApiGet ($base + '/artifacts?per_page=100') 'fixture-token'
+        $visibleUnexpectedArtifact = @($artifactInventoryResponse.artifacts | Where-Object { [long]$_.id -eq 2199 -and $_.name -ceq 'powershell-tagalog-stage44-unexpected' })
+        if ($visibleUnexpectedArtifact.Count -ne 1) { throw 'E2E_PRIOR_PHASE_UNEXPECTED_ARTIFACT_FIXTURE_NOT_VISIBLE' }
         Expect-PriorPhaseThrow {
             Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead $pendingSha -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
         } 'ARTIFACT_INVENTORY_UNEXPECTED'
-        $preflight.State.Artifacts = @($preflight.State.Artifacts | Where-Object { [long]$_.id -ne 2199 })
-        [void]$preflight.State.ZipBytes.Remove([long]2199)
+        $fixtureState.Artifacts = @($fixtureState.Artifacts | Where-Object { [long]$_.id -ne 2199 })
+        [void]$fixtureState.ZipBytes.Remove([long]2199)
 
         Expect-PriorPhaseThrow {
             Get-Stage44PriorPhaseEvidence -Bytes $pendingBytes -Repository $script:Stage44E2ERepo -RepositoryRoot $root -ExpectedHead ('0' * 40) -Token 'fixture-token' -ApiGet $preflight.ApiGet -ArtifactDownload $preflight.ArtifactDownload
