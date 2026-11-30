@@ -1,4 +1,4 @@
-name: 'Issue29 v310.2 retry - direct full-state three-month oracle vs Ada GMP (zero F)'
+name: 'Issue29 v310.3 retry - full history for exact source ancestry'
 on:
   push:
     branches:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -139,6 +139,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: issue29-three-month-full-state-oracle-v310-r2
+          name: issue29-three-month-full-state-oracle-v310-r3
           path: evidence/
           retention-days: 90
