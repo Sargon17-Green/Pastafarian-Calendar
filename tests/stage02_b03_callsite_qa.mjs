@@ -13,6 +13,8 @@ assert.deepEqual(audit.alias_conflicts, [5]);
 
 const { instance } = await WebAssembly.instantiate(fs.readFileSync(wasmPath));
 const e = instance.exports;
+e.qa_log_reset();
+assert.equal(e.memory.buffer.byteLength, 160 * 1024 * 1024, 'QA snapshot memory was not grown to 160 MiB');
 const M = (1n << 127n) - 1n;
 const B = 1n << 30n;
 const TMP1 = 4224;
