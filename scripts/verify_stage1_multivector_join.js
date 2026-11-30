@@ -82,7 +82,14 @@ initial begin
    if(i>1)if(fp[i]<=fp[i-1]||lp[i]<=lp[i-1])$fatal(1,"ORDER");
   end
  end
- rc=$fscanf(f,"%d",extra);if(rc!=-1)$fatal(1,"TRAILING_DATA");
+ // Consume only ASCII whitespace after the final tuple, then require actual EOF.
+ extra=$fgetc(f);
+ while(extra!=-1)begin
+  if(extra!=9&&extra!=10&&extra!=11&&extra!=12&&extra!=13&&extra!=32)$fatal(1,"TRAILING_DATA");
+  extra=$fgetc(f);
+ end
+ if(!$feof(f))$fatal(1,"TRAILING_DATA");
+ $fclose(f);
  if(days!=25007)$fatal(1,"DAY_COUNT");
  $display("NATIVE_HOST_GEOMETRY_JOIN_PASS days=%0d groups=%0d",days,ng);$finish;
 end
@@ -99,7 +106,12 @@ else{
  run('compile','iverilog',['-g2012','-s','multivector_join','-o','join.vvp','join.sv'],'');
  const marker='NATIVE_HOST_GEOMETRY_JOIN_PASS days=25007 groups=6';run('positive','vvp',['join.vvp'],marker);
  const rows=result.lines.slice(),header=rows[1].split(' ').map(Number),first=2+header[4]+header[5];
- try{for(let field=1;field<=5;field++){let mutant=rows.slice(),v=mutant[first].split(' ').map(Number);v[field]++;mutant[first]=v.join(' ');fs.writeFileSync(path.join(dir,'fixture.txt'),mutant.join('\n')+'\n');run('mutant_'+field,'vvp',['join.vvp'],'TUPLE_MISMATCH',true)}}finally{fs.writeFileSync(path.join(dir,'fixture.txt'),fixture)}
+ try{for(let field=1;field<=5;field++){let mutant=rows.slice(),v=mutant[first].split(' ').map(Number);v[field]++;mutant[first]=v.join(' ');fs.writeFileSync(path.join(dir,'fixture.txt'),mutant.join('\n')+'\n');run('mutant_'+field,'vvp',['join.vvp'],'TUPLE_MISMATCH',true)}
+  for(const [label,tail] of [['trailing_number','1\n'],['trailing_text','X\n']]){
+   fs.writeFileSync(path.join(dir,'fixture.txt'),Buffer.concat([fixture,Buffer.from(tail)]));run(label,'vvp',['join.vvp'],'TRAILING_DATA',true);
+  }
+ }finally{fs.writeFileSync(path.join(dir,'fixture.txt'),fixture)}
  run('positive_restored','vvp',['join.vvp'],marker);
+ console.log('NATIVE_JOIN_TRAILING_DATA_NEGATIVES_PASS cases=2');
  console.log(marker+' mutants=5 SCOPE=HOST_GEOMETRY_JOIN_ONLY STAGE1_NOT_ACCEPTED');
 }
