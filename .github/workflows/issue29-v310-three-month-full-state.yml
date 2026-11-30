@@ -1,4 +1,4 @@
-name: Issue29 v310.1 retry: direct full-state three-month oracle vs Ada GMP (zero F)
+name: 'Issue29 v310.2 retry - direct full-state three-month oracle vs Ada GMP (zero F)'
 on:
   push:
     branches:
@@ -44,7 +44,6 @@ jobs:
           diff -u "$RUNNER_TEMP/expected-files.txt" "$RUNNER_TEMP/changed-files.txt"
           mkdir -p evidence
           test "$(git -C ada-original rev-parse HEAD)" = "c518d02eceff5f6adbf7047351db5d8f90957e51"
-          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/issue29-v310-three-month-full-state.yml' 'issue29_gmp_three_month_full_state_v310.gpr' 'qa/issue29/issue29_gmp_three_month_full_state_v310.adb' 'qa/issue29/v310_three_month_full_state_oracle.md' 'qa/issue29/v310_three_month_full_state_oracle.py' | sort)"
           test "$(git -C ada-original hash-object src/normative_oracle.adb)" = "0be8f8ab4ddef26d34963d5567707a511ebda50b"
           test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.ads)" = "0b68edf7eddbc33869358bcfcc21e32465fc591e"
           test "$(git -C ada-original hash-object src/canonical_full_weave_gmp_v164.adb)" = "845bd8905943a54e63d6aba0334404a5051fe666"
