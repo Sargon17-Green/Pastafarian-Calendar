@@ -2,7 +2,7 @@ name: Stage13 Native Object Pascal - prior history reader patch
 on:
   push:
     branches:
-      - 'Object-Pascal\\+Português'
+      - 'Object-Pascal\+Português'
     paths:
       - 'src/**'
       - 'docs/stage12_prior_history_oracle.py'
