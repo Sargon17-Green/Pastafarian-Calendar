@@ -378,3 +378,49 @@ jobs:
             qa/clojure-dutch/discovery24_p520_v2_native.edn
           if-no-files-found: warn
           retention-days: 90
+
+
+  clojure-dutch-p3332-v1-pilot:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[p3332-v1-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - name: Exact identity and canonical p3332 input
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "PROJECT_ID=PC-BRANCH-CLOJURE-DUTCH SOURCE_SHA=$GITHUB_SHA"
+          timeout --signal=TERM --kill-after=5s 120s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p3332-v1-test) (pastafari.alternatieve-p3332-v1-test/write-canonical-input!)"
+      - name: Independent p3332 gap-convolution and in-place insertion oracles
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/clojure-dutch/discovery24_p3332_v1_oracle.py
+          (ulimit -v 786432; ulimit -t 540; timeout --signal=TERM --kill-after=5s 600s python3 qa/clojure-dutch/discovery24_p3332_v1_oracle.py --canonical-input qa/clojure-dutch/discovery24_p3332_v1_input.json --output qa/clojure-dutch/discovery24_p3332_v1_oracle.edn)
+      - name: Native p3332 v1 exact ceiling, one-under and legacy refusal
+        shell: bash
+        run: |
+          set -euo pipefail
+          (ulimit -v 786432; ulimit -t 540; timeout --signal=TERM --kill-after=5s 600s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p3332-v1-test) (pastafari.alternatieve-p3332-v1-test/run-native!)")
+      - name: Preserve exact-SHA p3332 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clojure-dutch-p3332-v1-pilot
+          path: |
+            qa/clojure-dutch/discovery24_p3332_v1_input.json
+            qa/clojure-dutch/discovery24_p3332_v1_oracle.edn
+            qa/clojure-dutch/discovery24_p3332_v1_native.edn
+          if-no-files-found: warn
+          retention-days: 90

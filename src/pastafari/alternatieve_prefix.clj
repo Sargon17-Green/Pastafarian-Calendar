@@ -123,14 +123,14 @@
                       {:code :alternative-c-inexact-division :a a :b b :remainder remainder})))
     (ledger-op! context :div a b (bigint (aget qr 0)))))
 (defn- alt-gt? [context a b] (ledger-op! context :compare a b nil) (> a b))
-(defn- new-arithmetic-ledger [certificate]
+(defn- new-arithmetic-ledger [certificate limits]
   ;; Exact promoting arithmetic (+' and *') avoids mandatory BigInt allocation
   ;; for counters that still fit in a long; overflow promotes rather than wraps.
   {:ops (volatile! {:add 0 :sub 0 :mul 0 :div 0 :mod 0 :compare 0})
    :primitive-count (volatile! 0) :control-count (volatile! 0)
    :bit-work (volatile! 0) :max-word-bits (volatile! 1)
-   :word-bits (:W certificate) :scalar-limit alternative-scalar-limit
-   :bit-limit alternative-bit-limit :payload-limit alternative-payload-limit
+   :word-bits (:W certificate) :scalar-limit (:scalar limits)
+   :bit-limit (:bit limits) :payload-limit (:payload limits)
    :live-payload-upper-bound-bits (:payload certificate)})
 (defn- ceil-log2 [value]
   (loop [power 1N bits 0N] (if (>= power value) bits (recur (*' power 2N) (inc bits)))))
@@ -236,10 +236,11 @@
                     (when-not (nil? dp)
                       (aset ^objects next-dp 0 0N))
                     (let [next-writes (+ @(:writes context) (inc n))]
-                      (when (> next-writes alternative-write-limit)
-                        (throw (ex-info "alternative DP cell-write budget exceeded"
-                                        {:code :alternative-dp-cell-write-budget-exceeded
-                                         :writes next-writes})))
+                      (let [write-limit (get-in context [:resource-limits :write] alternative-write-limit)]
+                        (when (> next-writes write-limit)
+                          (throw (ex-info "alternative DP cell-write budget exceeded"
+                                          {:code :alternative-dp-cell-write-budget-exceeded
+                                           :writes next-writes :limit write-limit}))))
                       (vreset! (:writes context) next-writes)
                       (when (zero? (mod next-writes 256N)) (watchdog-check! context)))
                     (recur (+ n k) (next future) next-dp new-total (inc step))))))]
@@ -310,18 +311,49 @@
   [103 119 108 107 112 95 116 113 117 70 85 120 111 122 110 75 116 107 121 122 100 93 119 106 80 114 123 117 113 114 117 102 122])
 (def ^:private p520-v2-rank-sha
   "a5ee76ac92a58289a3c518c7939ff0e50846db4260718778552b34e7f942fcd4")
+(def ^:private p3332-v1-profile
+  [120 35 26 28 117 97 81 20 120 90 123 100 122 57 87 82 123 122 75 59 119
+   110 104 103 82 121 87 83 94 104 48 116 28 107 112 90 111 66 119 91 121])
+(def ^:private p3332-v1-rank-sha
+  "cbae80b00460b3032e1ecb803ed6310750fded100208a6440977cd802c51c819")
+(def ^:private p3332-v1-admission-limits
+  {:scalar 5600000000000N
+   :bit 820000000000000000000000N
+   :payload 1550000000N
+   :write 11000000N
+   :wall-limit-nanos 180000000000
+   :heap-delta-limit-bytes (* 256 1024 1024)})
+(defn- limits-for-contract [contract]
+  (if (= :canonical-p3332-v1 contract)
+    p3332-v1-admission-limits
+    (assoc alternative-admission-limits
+           :write alternative-write-limit
+           :wall-limit-nanos alternative-wall-limit-nanos
+           :heap-delta-limit-bytes alternative-heap-delta-limit-bytes)))
 (defn ^:no-doc group-budget-limit [context]
-  (if (= :canonical-p520-v2 (:budget-contract context)) 5218257N 5000000N))
+  (case (:budget-contract context)
+    :canonical-p520-v2 5218257N
+    :canonical-p3332-v1 8579804N
+    5000000N))
+(defn- rank-sha256 [ordinal]
+  (apply str (map #(format "%02x" (bit-and 255 (int %)))
+                  (.digest (MessageDigest/getInstance "SHA-256")
+                           (.getBytes (str ordinal) StandardCharsets/US_ASCII)))))
 (defn- check-versioned-input! [context profile ordinal position]
-  (when (= :canonical-p520-v2 (:budget-contract context))
+  (case (:budget-contract context)
+    :canonical-p520-v2
     (when-not (and (= position 520N) (= profile p520-v2-profile)
                    (integer? ordinal) (pos? ordinal)
                    (<= (.bitLength (biginteger ordinal)) 17568)
-                   (= p520-v2-rank-sha
-                      (apply str (map #(format "%02x" (bit-and 255 (int %)))
-                                      (.digest (MessageDigest/getInstance "SHA-256")
-                                               (.getBytes (str ordinal) StandardCharsets/US_ASCII))))))
-      (weigering :alternative-p520-v2-input-mismatch {}))))
+                   (= p520-v2-rank-sha (rank-sha256 ordinal)))
+      (weigering :alternative-p520-v2-input-mismatch {}))
+    :canonical-p3332-v1
+    (when-not (and (= position 3332N) (= profile p3332-v1-profile)
+                   (integer? ordinal) (pos? ordinal)
+                   (<= (.bitLength (biginteger ordinal)) 18946)
+                   (= p3332-v1-rank-sha (rank-sha256 ordinal)))
+      (weigering :alternative-p3332-v1-input-mismatch {}))
+    nil))
 
 (defn- betaal-groep! [context counts opened group budget billed position]
   (watchdog-check! context)
@@ -379,12 +411,19 @@
           (recur (:state choice) (:rank choice)
                  (conj prefix (bigint (:month choice))) final-bill))))))
 
+(defn- alternative-scope? [context profile days position]
+  (if (= :canonical-p3332-v1 (:budget-contract context))
+    (and (= 41 (count profile)) (= 3700N days) (= 3332N position))
+    (and (<= (count profile) 33) (<= days 3569N) (<= position 520N))))
+
 (defn- prefix-kern-in-context
   "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
    Geen automatische terugval. Legacy validatie en groepskosten blijven behouden."
   [profile ordinal position budget preliminary]
   (let [start (get-in preliminary [:watchdog :start-nanos])
-        baseline (get-in preliminary [:watchdog :baseline-heap-bytes])]
+        baseline (get-in preliminary [:watchdog :baseline-heap-bytes])
+        limits (or (:resource-limits preliminary)
+                   (limits-for-contract (:budget-contract preliminary)))]
     (when-not (and (vector? profile) (<= 2 (count profile) 47)
                    (every? #(and (integer? %) (<= 4N % 123N)) profile))
       (weigering :invalid-prefix-profile {}))
@@ -399,47 +438,60 @@
         (watchdog-check! preliminary)
         (when-not (and (integer? ordinal) (<= 1N ordinal total))
           (weigering :invalid-weaving-rank {}))
-        (when-not (and (<= (count profile) 33) (<= days 3569) (<= position 520))
+        (when-not (alternative-scope? preliminary profile days position)
           (weigering :alternative-c-scope {}))
         (let [certificate (alternative-admission-certificate profile position)]
-          (when-let [dimension (admission-failure certificate alternative-admission-limits)]
+          (when-let [dimension (admission-failure certificate limits)]
             (weigering :alternative-c-resource-bound
-                       {:certificate certificate :dimension dimension}))
+                       {:certificate certificate :dimension dimension
+                        :limit (get limits dimension)}))
           (when (> (integer-bit-length ordinal) (:W certificate))
             (weigering :alternative-c-word-width {}))
-          (let [ledger (or (:ledger preliminary) (new-arithmetic-ledger certificate))
+          (let [ledger (or (:ledger preliminary) (new-arithmetic-ledger certificate limits))
                 _ (when-let [holder (:ledger-holder preliminary)] (vreset! holder ledger))
-                context (assoc preliminary :ledger ledger)
+                context (assoc preliminary :ledger ledger :resource-limits limits)
                 result (interne-prefix (mapv int profile) ordinal position budget context)
                 scalar (+' @(:primitive-count ledger) @(:control-count ledger))
                 bit-work (+' @(:bit-work ledger) (*' 64 @(:control-count ledger)))]
-            (when (> scalar alternative-scalar-limit)
-              (weigering :alternative-c-scalar-limit {:observed scalar}))
-            (when (> bit-work alternative-bit-limit)
-              (weigering :alternative-c-bit-limit {:observed bit-work}))
+            (when (> scalar (:scalar limits))
+              (weigering :alternative-c-scalar-limit {:observed scalar :limit (:scalar limits)}))
+            (when (> bit-work (:bit limits))
+              (weigering :alternative-c-bit-limit {:observed bit-work :limit (:bit limits)}))
             (watchdog-check! context)
             (assoc result :alternative-c
                    {:certificate certificate :scalar-primitives scalar :bit-work bit-work
                     :dp-cell-writes @(:writes context)
+                    :dp-cell-write-limit (:write limits)
+                    :scalar-limit (:scalar limits) :bit-limit (:bit limits)
+                    :payload-limit (:payload limits)
+                    :wall-limit-nanos (:wall-limit-nanos limits)
+                    :heap-delta-limit-bytes (:heap-delta-limit-bytes limits)
                     :max-word-bits @(:max-word-bits ledger)
                     :heap-baseline-bytes baseline
                     :heap-peak-used-bytes @(:peak-heap-bytes context)
                     :heap-delta-bytes (- @(:peak-heap-bytes context) baseline)
                     :collection-requests @(:collection-requests context)
                     :elapsed-nanos (- (System/nanoTime) start)})))))))
+(defn- whole-call-context
+  ([] (whole-call-context nil))
+  ([contract]
+   (let [start (System/nanoTime)
+         baseline (used-heap-bytes)
+         limits (limits-for-contract contract)]
+     (assoc
+      (new-context {:watchdog {:start-nanos start
+                               :deadline-nanos (+ start (:wall-limit-nanos limits))
+                               :baseline-heap-bytes baseline
+                               :heap-delta-limit-bytes (:heap-delta-limit-bytes limits)}})
+      :budget-contract contract))))
 
-(defn- whole-call-context []
-  (let [start (System/nanoTime)
-        baseline (used-heap-bytes)]
-    (new-context {:watchdog {:start-nanos start
-                             :deadline-nanos (+ start alternative-wall-limit-nanos)
-                             :baseline-heap-bytes baseline
-                             :heap-delta-limit-bytes alternative-heap-delta-limit-bytes}})))
-
-(defn ^:no-doc begin-call-context [] (whole-call-context))
+(defn ^:no-doc begin-call-context
+  ([] (whole-call-context))
+  ([contract] (whole-call-context contract)))
 (defn ^:no-doc check-call! [context] (watchdog-check! context))
 (defn ^:no-doc call-telemetry [context]
   (let [watchdog (:watchdog context)
+        limits (or (:resource-limits context) (limits-for-contract (:budget-contract context)))
         ledger (or (:ledger context) (when-let [holder (:ledger-holder context)] @holder))
         baseline (:baseline-heap-bytes watchdog)
         peak @(:peak-heap-bytes context)
@@ -447,15 +499,15 @@
         primitives (if ledger @(:primitive-count ledger) 0N)
         bit-work (if ledger @(:bit-work ledger) 0N)]
     {:elapsed-nanos (- (System/nanoTime) (:start-nanos watchdog))
-     :wall-limit-nanos alternative-wall-limit-nanos
+     :wall-limit-nanos (:wall-limit-nanos limits)
      :heap-baseline-bytes baseline :heap-peak-used-bytes peak
      :heap-delta-bytes (- peak baseline)
-     :heap-delta-limit-bytes alternative-heap-delta-limit-bytes
+     :heap-delta-limit-bytes (:heap-delta-limit-bytes limits)
      :collection-requests @(:collection-requests context)
-     :dp-cell-writes @(:writes context) :dp-cell-write-limit alternative-write-limit
-     :scalar-primitives (+' primitives controls) :scalar-limit alternative-scalar-limit
-     :bit-work (+' bit-work (*' 64N controls)) :bit-limit alternative-bit-limit
-     :payload-limit alternative-payload-limit
+     :dp-cell-writes @(:writes context) :dp-cell-write-limit (:write limits)
+     :scalar-primitives (+' primitives controls) :scalar-limit (:scalar limits)
+     :bit-work (+' bit-work (*' 64N controls)) :bit-limit (:bit limits)
+     :payload-limit (:payload limits)
      :word-bits (if ledger (:word-bits ledger) 0N)
      :max-word-bits (if ledger @(:max-word-bits ledger) 0N)
      :arithmetic-ops (if ledger @(:ops ledger) {})
@@ -493,11 +545,17 @@
         (if (zero? digits) (parser-fail! :empty-number {:field :number})
             {:value value :delimiter byte-value})
         :else (parser-fail! :grammar {:field :number :byte byte-value})))))
+(defn- frame-scope-limits [context]
+  (if (= :canonical-p3332-v1 (:budget-contract context))
+    {:max-months 41 :max-days 3700 :max-position 3332 :position-digits 4}
+    {:max-months 33 :max-days 3569 :max-position 520 :position-digits 3}))
+
 (defn- parse-streamed-frame [chunks context]
   ;; Internal caller supplies a finite vector; no unbounded seq realization.
   (when-not (and (vector? chunks) (<= 1 (count chunks) alternative-frame-limit-bytes))
     (parser-fail! :chunk-size {}))
-  (let [chunk-count (count chunks)]
+  (let [chunk-count (count chunks)
+        {:keys [max-months max-days max-position position-digits]} (frame-scope-limits context)]
     (when (or (empty? chunks)
               (some (fn [chunk]
                       (or (not (instance? (Class/forName "[B") chunk))
@@ -519,7 +577,7 @@
           (let [profile
                 (loop [values [] total 0]
                   (let [{value :value delimiter :delimiter} (read-number-until! input #{44 93} 3)]
-                    (when (or (< value 4) (> value 123) (>= (count values) 33) (> (+ total value) 3569))
+                    (when (or (< value 4) (> value 123) (>= (count values) max-months) (> (+ total value) max-days))
                       (parser-fail! :profile-scope {:value value :count (count values) :total (+ total value)}))
                     (let [next-values (conj values (bigint value)) next-total (+ total value)]
                       (if (= delimiter 93)
@@ -528,9 +586,9 @@
                           next-values)
                         (recur next-values next-total)))))]
             (expect-literal! input ",\"p\":")
-            (let [{position :value delimiter :delimiter} (read-number-until! input #{44} 3)
+            (let [{position :value delimiter :delimiter} (read-number-until! input #{44} position-digits)
                   total-days (reduce + 0 profile)]
-              (when (or (not= delimiter 44) (< position 1) (>= position total-days) (> position 520))
+              (when (or (not= delimiter 44) (< position 1) (>= position total-days) (> position max-position))
                 (parser-fail! :position-scope {:position position :total-days total-days}))
               (let [certificate (alternative-admission-certificate profile position)
                     rank-buffer (byte-array (int (:B certificate)))]
@@ -569,7 +627,9 @@
   "Interne transportgrens met een reeds gestart whole-call-watchdog."
   [context chunks expected-profile expected-ordinal expected-position budget]
   (watchdog-check! context)
-  (let [parsed (parse-streamed-frame chunks context)
+  (let [limits (or (:resource-limits context) (limits-for-contract (:budget-contract context)))
+        context (assoc context :resource-limits limits)
+        parsed (parse-streamed-frame chunks context)
         profile (:profile parsed)
         position (:p parsed)]
     (when-not (and (= profile expected-profile) (= position expected-position))
@@ -578,13 +638,13 @@
       (weigering :invalid-weaving-budget {}))
     (check-versioned-input! context profile expected-ordinal position)
     (let [certificate (alternative-admission-certificate profile position)]
-      (when-let [dimension (admission-failure certificate alternative-admission-limits)]
+      (when-let [dimension (admission-failure certificate limits)]
         (weigering :alternative-c-resource-bound
-                   {:certificate certificate :dimension dimension}))
+                   {:certificate certificate :dimension dimension :limit (get limits dimension)}))
       (watchdog-check! context)
-      (let [ledger (new-arithmetic-ledger certificate)
+      (let [ledger (new-arithmetic-ledger certificate limits)
             _ (when-let [holder (:ledger-holder context)] (vreset! holder ledger))
-            context (assoc context :ledger ledger)
+            context (assoc context :ledger ledger :resource-limits limits)
             ordinal (parse-rank-after-admission parsed certificate context)]
         (when-not (= ordinal expected-ordinal)
           (weigering :alternative-c-frame-mismatch {:field :rank}))

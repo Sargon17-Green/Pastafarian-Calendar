@@ -78,11 +78,11 @@
 
 (defn- kies-prefixdatum-met-contract
   "Select a real target year/profile/rank, then stream its internal bounded prefix.
-   The 90-second/256-MiB whole-call watchdog starts before date selection and
+   The contract-specific whole-call watchdog starts before date selection and
    remains active through frame encoding, prefix execution and month-name selection.
    The existing public dispatcher and legacy date APIs are untouched."
   [lijn berekeningsdag doeldag zoekbudget prefixbudget contract]
-   (let [context (assoc (prefix/begin-call-context) :budget-contract contract)]
+   (let [context (prefix/begin-call-context contract)]
      (binding [watchdog/*check!* #(prefix/check-call! context)
                watchdog/*ticks!* (atom 0)]
        (try
@@ -91,6 +91,10 @@
                   (not= [berekeningsdag doeldag zoekbudget]
                         [-15055654N -15055654N 128N]))
          (weigering :alternative-p520-v2-date-mismatch {}))
+       (when (and (= contract :canonical-p3332-v1)
+                  (not= [berekeningsdag doeldag zoekbudget]
+                        [-15055694N -15055694N 128N]))
+         (weigering :alternative-p3332-v1-date-mismatch {}))
        (when-not (integer? doeldag)
          (weigering :target-not-interior-prefix-day {:target-day doeldag}))
        (let [{:keys [year cutlets month-count month-lengths] :as basis}
@@ -112,7 +116,7 @@
                         (vector? month-lengths)
                         (= month-count (count month-lengths))
                         (every? #(and (integer? %) (<= 4N % 123N)) month-lengths)
-                        (<= 252N dagen 3569N)
+                        (<= 252N dagen (if (= contract :canonical-p3332-v1) 3700N 3569N))
                         (= (-' close open) dagen)
                         (geldige-delen? cutlets (inc open) close))
            (weigering :invalid-date-projection-structure {}))
@@ -127,10 +131,19 @@
                weefrang (keuzes/kies-rang (keuzes/vraag-kom saus 4N 32N) totaal)]
            (when-not (and (integer? weefrang) (<= 1N weefrang totaal))
              (weigering :invalid-weaving-rank {}))
-           (when-not (and (<= (count month-lengths) 33)
-                          (<= dagen 3569N) (<= positie 520N))
-             (weigering :alternative-c-scope
-                        {:months (count month-lengths) :days dagen :position positie}))
+           (when (and (= contract :canonical-p3332-v1)
+                    (not= [(:number year) open close month-count dagen positie]
+                          [5000N -15059026N -15055326N 41N 3700N 3332N]))
+           (weigering :alternative-p3332-v1-date-mismatch
+                      {:year (:number year) :open-gate-day open :close-gate-day close
+                       :months month-count :days dagen :position positie}))
+         (when-not (if (= contract :canonical-p3332-v1)
+                     (and (= (count month-lengths) 41) (= month-count 41N)
+                          (= dagen 3700N) (= positie 3332N))
+                     (and (<= (count month-lengths) 33)
+                          (<= dagen 3569N) (<= positie 520N)))
+           (weigering :alternative-c-scope
+                      {:months (count month-lengths) :days dagen :position positie}))
            (prefix/check-call! context)
            (let [{:keys [chunks frame-bytes]}
                  (bounded-byte-chunks (frame-segments month-lengths positie weefrang) context)
@@ -216,3 +229,8 @@
   "Explicit canonical p520-only budget contract. No dispatcher or fallback."
   [lijn berekeningsdag doeldag zoekbudget prefixbudget]
   (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget :canonical-p520-v2))
+
+(defn kies-prefixdatum-p3332-v1-opt-in
+  "Explicit canonical p3332-only budget contract. No dispatcher or fallback."
+  [lijn berekeningsdag doeldag zoekbudget prefixbudget]
+  (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget :canonical-p3332-v1))
