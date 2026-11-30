@@ -51,4 +51,21 @@ Gate B estas akceptita: sama-SHA Native 586/586, Names Lock success, kaj artifac
 ## Gate C — dokumenta kandidato; CI ankoraŭ atendata
 Ĉi tiu ŝanĝo estas nur dokumenta fermo de Gate B kaj ĝisdatigo de DEVELOPMENT_STAGE.md. Neniu produkta kodo aŭ testdosiero estas ŝanĝita. La akcepto de Gate C postulas propran saman-SHA Native 586/586, Canonical Names Lock success kaj artifact kun digest-kontrolo. La dokumenta commit mem ne estas Gate C PASS; queued/in_progress ne estas PASS.
 
-Neniu Stage52, main, merge, publikigo, mana dispatch aŭ duobla rerulo. Scope restas DISCOVERY47 בלבד.
+Neniu Stage52, main, merge, publikigo, mana dispatch aŭ duobla rerulo. Scope restas nur DISCOVERY47.
+
+
+## Gate D — akceptita; fina metadata-markilo kontrolita
+
+Fina metadata-markilo commit: 793196866ff3cea484d0e1a9cd5d4c566c28d12c, parent 08385d476f3451ecd1efbc6f4796c210572aaba9. Ĝi ŝanĝis nur DEVELOPMENT_STAGE.md; neniu produkto aŭ testo estis ŝanĝita.
+- Native run 46515188296, job 142188752069: completed/success sur preciza SHA 793196866ff3cea484d0e1a9cd5d4c566c28d12c; 586 passed, no failures; Gleam 1.18.1 / OTP 28 / ERTS 16.4.0.8.
+- gleam format --check src test sukcesis read-only. git diff --exit-code, git diff --cached --exit-code, neniu nekonata source/test-dosiero kaj fina HEAD-kontrolo sukcesis.
+- Canonical Names Lock run 46515188197, job 142188751106: completed/success sur la sama SHA; la log kontrolas la precizan HEAD kaj CANONICAL_NAMES_LOCK.sha256.
+- Artifact 15425421827, 582 bytes; elŝutita ZIP SHA256 a1a41d515bbe06e74b83eaa27323f0c4adec0cdfcd312485795bccdf4435327d, precize kongrua kun GitHub digest; unzip -t OK.
+- Interna verification.log SHA256 225c7348883efe0ab40ea4329e609685ccb62b6c5bd1f9845c5d417fad4d3012; 7,122 bytes, enhavas la precizan HEAD, medion kaj 586/586.
+- La sama nebloka averto pri neuzata import gleam/list en discovery_13_next_bowl.gleam restas; ĝi ne influas la sukcesajn pordegojn.
+
+Gate D estas akceptita. La fina metadata marker estas GATE_D_VERIFIED.
+
+## Acceptance record — kandidato; propra CI atendata
+
+La pordegoj A, B, C kaj D estas akceptitaj per propraj precizaj SHA-oj kaj Native/Names rezultoj. Ĉi tiu dokumenta commit registras la kompletan pruvĉenon. La acceptance record mem ankoraŭ postulas propran saman-SHA Native 586/586, read-only format/source-integrity/HEAD kaj Canonical Names Lock, kun elŝutita kaj digest-kontrolita artifact. Ĝis tiu CI sukcesos, LAST_COMPLETED_STAGE restas 50.
