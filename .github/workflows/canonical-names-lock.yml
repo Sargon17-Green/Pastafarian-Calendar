@@ -2067,7 +2067,7 @@ jobs:
           if-no-files-found: error
 
   stage56-full-shape-gmp-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[full-shape-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[reconstructed-5000]')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -2121,6 +2121,68 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: php-malay-full-shape-${{ matrix.year }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  stage56-reconstructed-5000-gmp-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[full-shape-only]') && contains(github.event.head_commit.message, '[reconstructed-5000]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [5000]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8f2fb839a7d7fc0b0391a99fb739476da051fed0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gmp
+          coverage: none
+      - name: Full-depth independent digest comparison (one year only)
+        shell: bash
+        env:
+          YEAR: ${{ matrix.year }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source-head.txt
+          printf '%s\n' "$GITHUB_SHA" > evidence/workflow-head.txt
+          test "$(cat evidence/source-head.txt)" = 8f2fb839a7d7fc0b0391a99fb739476da051fed0
+          git status --porcelain --untracked-files=no > evidence/source-status.txt
+          test ! -s evidence/source-status.txt
+          cd tools/stage56_gmp_qa
+          test "$(git hash-object source_shape_gmp_worker.php)" = 09fbb522f1d1c7c0333e1484d26090380ee1d8c1
+          test "$(git hash-object full_shape_gate.php)" = 9e4adeadda332a10307c259059bcb91166119d26
+          test "$(git hash-object full_shape_gate_reconstructed_5000.php)" = c531ee4451dfb5bc990bd6a8450c96d8e042b937
+          test "$(sha256sum oracle_5000_reconstructed_20261130.json | cut -d' ' -f1)" = 09215fdd901ab919214d0f503d47ce29788a75f10792bfb611e9cf15bda9cb08
+          sha256sum source_shape_gmp_worker.php full_shape_gate.php full_shape_gate_reconstructed_5000.php oracle_5000_reconstructed_20261130.json > ../../evidence/source-sha256.txt
+          cp oracle_5000_reconstructed_20261130.json ../../evidence/oracle-witness.json
+          php -v > ../../evidence/php-version.txt
+          php --ri gmp > ../../evidence/gmp-info.txt
+          php -l full_shape_gate_reconstructed_5000.php > ../../evidence/lint.txt
+          export TMPDIR="$(mktemp -d)"
+          trap 'rm -rf "$TMPDIR"' EXIT
+          set +e
+          /usr/bin/time -v -o ../../evidence/resource.txt timeout -k 2s 185s prlimit --as=536870912 --cpu=180 --fsize=2147483648 -- php -d memory_limit=512M full_shape_gate_reconstructed_5000.php "$YEAR" oracle_5000_reconstructed_20261130.json > ../../evidence/stdout.json 2> ../../evidence/stderr.txt
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > ../../evidence/exit.txt
+          du -sb "$TMPDIR" > ../../evidence/temp-disk.txt
+          test "$(cut -f1 ../../evidence/temp-disk.txt)" -le 2147483648
+          cd ../../evidence
+          sha256sum *.txt *.json > SHA256SUMS
+          cat exit.txt resource.txt stderr.txt
+          exit "$rc"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-reconstructed-full-shape-${{ matrix.year }}-${{ github.sha }}
           path: evidence/
           if-no-files-found: error
           retention-days: 30
