@@ -123,7 +123,7 @@ def no_profile_harness(original: bytes) -> bytes:
     )
     new_build = (
         "    $structure = $provider->buildVerified(S56_JDN, $candidate,\n"
-        "        $trustedAnchor, $years[$idx], $trustedYear, null);"
+        "        $trustedAnchor, $years[$idx], $trustedYear, $gateDay, null);"
     )
     need(text.count(old_build) == 1, "BUILD_PROFILE_ANCHOR")
     text = text.replace(old_build, new_build, 1)
