@@ -1,0 +1,173 @@
+{
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "admitted_engines": 0,
+  "annual_credit": 0,
+  "archives": {
+    "canonical.zip": {
+      "artifact": 15333095707,
+      "bytes": 27404,
+      "members": [
+        "analyze.log",
+        "full-count-input.json",
+        "full-count-output.json",
+        "full-count-stderr.log",
+        "node.txt",
+        "production.json",
+        "rank-input.json",
+        "rank-oracle-self-test-output.json",
+        "rank-oracle-self-test-stderr.log",
+        "rank-output.json",
+        "rank-stderr.log",
+        "results.log",
+        "sdk.txt",
+        "source-sha.txt"
+      ],
+      "run": 46317417436,
+      "sha256": "ed1943a9da77995af00f76eb305a16c0b62a6557e59c99a62f1222bf674b9434",
+      "source_sha": "077fbb60732a4ec3fb8c03f7421020519d35124e"
+    },
+    "distribution.zip": {
+      "artifact": 15431899622,
+      "bytes": 2986530,
+      "members": [
+        "distribution/forward.json",
+        "distribution/help.json",
+        "distribution/inverse.json",
+        "pastafari-calendar-dart-hebrew-win-x64.sha256",
+        "pastafari-calendar-dart-hebrew-win-x64.zip"
+      ],
+      "run": 46532224101,
+      "sha256": "f540094033ca4799895b2adfb521834d8815d1354f75bc8022fbffea31b0f578",
+      "source_sha": "136dff4f442f245245709af51352253892e20c2c"
+    },
+    "gregorian-fixed-c.zip": {
+      "artifact": 15426218947,
+      "bytes": 869,
+      "members": [
+        "inverse-fixed-c.log",
+        "results.log",
+        "sdk.txt",
+        "source-sha.txt"
+      ],
+      "run": 46517883517,
+      "sha256": "66e49f2ee4916187695a008750c5ed4c5e5d30e8683988fc0ab2e67b92191e70",
+      "source_sha": "31587670324fe158aa8e0f6dff180cd20184815c"
+    },
+    "inverse-previous.zip": {
+      "artifact": 15280835519,
+      "bytes": 629,
+      "members": [
+        "results.log",
+        "sdk.txt",
+        "source-sha.txt"
+      ],
+      "run": 46187149054,
+      "sha256": "72028ed92cd7d890b2c9b01bcaa989454bae59c263899f458cb036b02b371737",
+      "source_sha": "efc3d328a4e3223278eab72f5c94135e9d4e32f2"
+    },
+    "modern.zip": {
+      "artifact": 15424709402,
+      "bytes": 35270,
+      "members": [
+        "analyze.log",
+        "full-count-input.json",
+        "full-count-output.json",
+        "full-count-stderr.log",
+        "node.txt",
+        "normative-anchor.json",
+        "normative-lengths.json",
+        "normative-rank.json",
+        "production.json",
+        "rank-input.json",
+        "rank-oracle-self-test-output.json",
+        "rank-oracle-self-test-stderr.log",
+        "rank-output.json",
+        "rank-stderr.log",
+        "results.log",
+        "sdk.txt",
+        "source-sha.txt"
+      ],
+      "run": 46517883517,
+      "sha256": "2ad2c92ae3ca5413380e93eb41b5026dc528b3810773f9412b779dc8ff5e2e86",
+      "source_sha": "31587670324fe158aa8e0f6dff180cd20184815c"
+    },
+    "streaming-q.zip": {
+      "artifact": 15279389772,
+      "bytes": 672,
+      "members": [
+        "results.log",
+        "sdk.txt",
+        "source-sha.txt"
+      ],
+      "run": 46187149054,
+      "sha256": "5b0e984355c3e8c4e331f7ae051a1c0a5ee182784dffd228766eaf2ad72a710d",
+      "source_sha": "efc3d328a4e3223278eab72f5c94135e9d4e32f2"
+    }
+  },
+  "canonical_geometry": {
+    "count_digits": 6765,
+    "count_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+    "days": 4244,
+    "months": 45,
+    "rank_digits": 6764,
+    "rank_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3",
+    "results_log": "CANONICAL_WEAVE_DIFFERENTIAL_PASS checks=28 months=45 days=4244 cells=5096354 selftest_cells=1230874 full_count_cells=88440 rank_cells=3777040 elapsed_ms=26130 lex_identity=true",
+    "word_sha256": "3065c15930db1827ddaa95e5f986994de8a11015ab29f34ebef263f64414340a"
+  },
+  "dart_branch_work_status": "COMPLETED_WITHIN_ACCEPTED_BOUNDED_CONTRACT",
+  "dart_head": "136dff4f442f245245709af51352253892e20c2c",
+  "distribution": {
+    "fixed_c": "2026-11-28",
+    "forward_components": [
+      "5000",
+      15,
+      420,
+      26,
+      89
+    ],
+    "inner_sha256": "42ef0cbc1ccbd6dc7dbf1128b088ad17f5e57ef70a25a3aa2e80fd2c0c407ee0",
+    "inverse_serial_day": "739948",
+    "members": 69,
+    "source_members_compared": 54
+  },
+  "documentation_defect": {
+    "actual_components": [
+      "5000",
+      15,
+      420,
+      26,
+      89
+    ],
+    "example_components": [
+      "5000",
+      10,
+      503,
+      20,
+      56
+    ],
+    "file": "README.md",
+    "production_code_changed": false
+  },
+  "independent_engine_credit": 0,
+  "lineage_note": "Dart forward color insertion and reverse-word QA DP are useful component comparisons, but active-only binomial products and suffix factorization share mathematical structure with other engines. No independent-engine credit.",
+  "modern_geometry": {
+    "count_digits": 6904,
+    "count_sha256": "9c974ecaf79d36ba52093b1a220c74355047c2211fb7d0e815f5a4205803b27f",
+    "days": 4392,
+    "months": 42,
+    "rank_digits": 6904,
+    "rank_sha256": "c6edcb7d9c526d11da43c0420b9c582fbbff72011516aff91e762f77125f6976",
+    "results_log": "MODERN_WEAVE_DIFFERENTIAL_PASS checks=94497 months=42 days=4392 cells=4935676 selftest_cells=1230874 full_count_cells=88745 rank_cells=3616057 elapsed_ms=69150 lex_identity=true",
+    "word_sha256": "e1a79f9cd323ffa1768d62a9c9353080162c029f34bf247090f1af1417eb4777"
+  },
+  "native_date_calls": 0,
+  "production_lib_tree": "521d5e88283b13f3fbc85cf6ae541e1cfab052a3",
+  "production_sources_identical_across_receipts": true,
+  "schema": "SOAK_V314_DART_COMPLETION_AND_CROSS_COMPONENT_RECEIPT/1",
+  "v304_cross_component": {
+    "all_4244_positions_equal": true,
+    "same_45_lengths": true,
+    "same_exact_count": true,
+    "same_exact_rank": true
+  }
+}
