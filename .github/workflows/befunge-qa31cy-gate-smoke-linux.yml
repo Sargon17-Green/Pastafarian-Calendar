@@ -179,7 +179,7 @@ jobs:
           test "$(docker inspect -f '{{.State.ExitCode}}' qa31cy-audit)" = 0
           echo python3_audit_and_regressions=0 >> "$out/exit_codes.txt"
           python3 - "$out" "$QA_HEAD_SHA" <<'PY'
-          import json,sys,pathlib
+          import json,sys,pathlib,gzip,hashlib,collections
           out=pathlib.Path(sys.argv[1])
           head=sys.argv[2]
           for i in (0,1):
@@ -191,7 +191,24 @@ jobs:
               assert r["family"]=="owner" and r["opposite"] is (i==1) and r["stage1_accepted"] is False
               assert len(r["gate"])==1 and r["event_counts"]["gate"]==1
               if i==0: assert r["reference_equal"] is True
-              assert a["conditional_frames"]>=1 and a["counts"]["gate"]==1 and a["stage1_accepted"] is False
+              trace=d/("%03d.jsonl.gz"%i)
+              assert hashlib.sha256(trace.read_bytes()).hexdigest()==r["trace_sha256"]
+              with gzip.open(trace,"rt",encoding="utf-8") as stream:
+                  frames=0
+                  counts=collections.Counter()
+                  conditional=0
+                  for line in stream:
+                      frame=json.loads(line)
+                      frames+=1
+                      assert frame[0]==frames
+                      for event in frame[3]:
+                          counts[event[0]]+=1
+                          conditional+=int(event[0]=="command" and event[1] in ("_","|","w"))
+              assert frames==r["ticks"]==a["ticks"]
+              assert counts==r["event_counts"]==a["counts"]
+              # Two frozen cases have distinct complete conditional-command counts.
+              assert conditional==a["conditional_frames"]==(2,3)[i]
+              assert counts["gate"]==1 and a["stage1_accepted"] is False
               with (out/"exit_codes.txt").open("a") as f: f.write("receipt_and_audit_case_%d=0\n"%i)
               print("CASE",i,"PASS",r["ticks"],"conditional_frames",a["conditional_frames"],"stage1_accepted=false")
           PY
