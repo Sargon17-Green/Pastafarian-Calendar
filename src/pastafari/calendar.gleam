@@ -3,6 +3,7 @@ import gleam/list
 import gleam/option.{type Option, None, Some}
 import pastafari/calendar_sauce as sauce
 import pastafari/gregorian
+import pastafari/month_weave_suffix
 import pastafari/source_language_catalog
 
 const foundation_day = -15_055_671
@@ -1423,18 +1424,21 @@ fn count_weavings(
   original: List(Int),
   memo: Dict(WeaveMemoKey, Int),
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  case all_zero(remaining) {
-    True -> {
+  case all_zero(remaining), opened_up_to == list.length(original) {
+    True, _ -> {
       #(1, memo)
     }
-    False -> {
+    False, True -> {
+      #(month_weave_suffix.count(remaining), memo)
+    }
+    False, False -> {
       let key = #(remaining, opened_up_to, closed_up_to)
       case dict.get(memo, key) {
         Ok(value) -> #(value, memo)
         Error(_) ->
           count_weave_choices(
-            1,
-            list.length(original),
+            closed_up_to + 1,
+            min_int(opened_up_to + 1, list.length(original)),
             remaining,
             opened_up_to,
             closed_up_to,
@@ -1519,8 +1523,12 @@ fn count_weave_choices(
   }
 }
 
-fn unrank_weaving(lengths: List(Int), rank1: Int) -> List(Int) {
-  unrank_weaving_loop(lengths, 0, 0, lengths, rank1, dict.new(), [])
+fn unrank_weaving(
+  lengths: List(Int),
+  rank1: Int,
+  memo: Dict(WeaveMemoKey, Int),
+) -> List(Int) {
+  unrank_weaving_loop(lengths, 0, 0, lengths, rank1, memo, [])
 }
 
 fn unrank_weaving_loop(
@@ -1538,8 +1546,8 @@ fn unrank_weaving_loop(
     }
     False -> {
       unrank_weave_choice(
-        1,
-        list.length(original),
+        closed_up_to + 1,
+        min_int(opened_up_to + 1, list.length(original)),
         remaining,
         opened_up_to,
         closed_up_to,
@@ -1642,11 +1650,11 @@ fn choose_month_weaving(
   structure_sauce: sauce.SauceResult,
   month_lengths: List(Int),
 ) -> List(Int) {
-  let #(count, _) =
+  let #(count, memo) =
     count_weavings(month_lengths, 0, 0, month_lengths, dict.new())
   let stream = sauce.ask_bowl(structure_sauce, 4, seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  unrank_weaving(month_lengths, rank)
+  unrank_weaving(month_lengths, rank, memo)
 }
 
 fn choose_month_names(

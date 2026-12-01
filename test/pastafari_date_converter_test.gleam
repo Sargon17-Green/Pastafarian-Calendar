@@ -2,6 +2,7 @@ import gleam/list
 import gleeunit/should
 import pastafari/calendar
 import pastafari/gregorian
+import pastafari/month_weave_suffix
 import pastafari/source_language_catalog
 import reference/calendar as reference_calendar
 import reference/core as reference_core
@@ -174,9 +175,9 @@ pub fn gregorian_negative_year_axis_test() {
   gregorian.to_engine_day(gregorian.GregorianDate(year: -1, month: 1, day: 1))
   |> should.equal(Ok(-731))
   gregorian.to_engine_day(gregorian.GregorianDate(year: -4, month: 1, day: 1))
-  |> should.equal(Ok(-1461))
+  |> should.equal(Ok(-1827))
   gregorian.to_engine_day(gregorian.GregorianDate(year: -400, month: 1, day: 1))
-  |> should.equal(Ok(-146_097))
+  |> should.equal(Ok(-146_463))
 }
 
 pub fn gregorian_invalid_month_test() {
@@ -211,6 +212,55 @@ pub fn gregorian_negative_year_round_trip_test() {
 
 pub fn gregorian_full_400_year_cycle_test() {
   walk_gregorian_cycle(1, 1, 1, 0) |> should.equal(146_097)
+}
+
+// Orakolo: rekta enumerado de ĉiuj permesitaj sekvaj simboloj.
+fn brute_suffix_count(remaining: List(Int)) -> Int {
+  case list.all(remaining, fn(n) { n == 0 }) {
+    True -> 1
+    False -> brute_suffix_choices(remaining, [], False)
+  }
+}
+
+fn brute_suffix_choices(
+  remaining: List(Int),
+  reversed: List(Int),
+  earlier_positive: Bool,
+) -> Int {
+  case remaining {
+    [] -> 0
+    [n, ..rest] -> {
+      let block = case n > 1 || { n == 1 && !earlier_positive } {
+        True -> {
+          let next = list.append(list.reverse(reversed), [n - 1, ..rest])
+          brute_suffix_count(next)
+        }
+        False -> 0
+      }
+      block
+      + brute_suffix_choices(rest, [n, ..reversed], earlier_positive || n > 0)
+    }
+  }
+}
+
+fn check_suffix_states(slots: Int, reversed: List(Int)) {
+  case slots == 0 {
+    True -> {
+      let remaining = list.reverse(reversed)
+      month_weave_suffix.count(remaining)
+      |> should.equal(brute_suffix_count(remaining))
+    }
+    False -> {
+      check_suffix_states(slots - 1, [0, ..reversed])
+      check_suffix_states(slots - 1, [1, ..reversed])
+      check_suffix_states(slots - 1, [2, ..reversed])
+      check_suffix_states(slots - 1, [3, ..reversed])
+    }
+  }
+}
+
+pub fn month_weave_opened_suffix_exact_count_test() {
+  check_suffix_states(4, [])
 }
 
 pub fn calendar_self_date_at_foundation_test() {
