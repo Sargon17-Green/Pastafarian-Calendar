@@ -19,7 +19,7 @@ import time
 from verify_general_h_roots import BENCH_BLOB as ORIGINAL_BENCH_BLOB, ORACLE_BLOB, VECTORS, git_blob, root, sha
 from verify_general_h_lex_chain import verify_table
 
-VERILATOR_BENCH_BLOB = "a299a25ebbe53be2e35217ca677fe02f2ff7e239"
+VERILATOR_BENCH_BLOB = "0bbb2058b35171a2d9baabcccdb36b2a43a726c0"
 
 PROBE_CASES = ("one_min", "max_months_min", "max_geometry")
 NEGATIVES = (

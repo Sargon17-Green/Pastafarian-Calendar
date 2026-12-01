@@ -50,6 +50,36 @@ module tb_weave_native_general_h;
         end
     endfunction
 
+    // Exact radix-2^1024 multiplication; retain all WIDTH+CWIDTH product bits.
+    // Each block product plus carry is < 2^(1024+CWIDTH).
+    // Only zero blocks with zero incoming carry may bypass multiplication.
+    function automatic logic [WIDTH+CWIDTH-1:0] multiply_chunked(
+        input logic [WIDTH-1:0] a, input logic [CWIDTH-1:0] c);
+        localparam integer CHUNK=1024;
+        logic [WIDTH+CWIDTH-1:0] p;
+        logic [CHUNK-1:0] block_value;
+        logic [CWIDTH-1:0] carry;
+        logic [CHUNK+CWIDTH:0] x;
+        integer k;
+        begin
+            p='0;carry='0;
+            for(k=0;k<WIDTH/CHUNK;k=k+1) begin
+                block_value=a[k*CHUNK+:CHUNK];
+                if(block_value==='0 && carry==='0) x='0;
+                else begin
+                    x=(CHUNK+CWIDTH+1)'(block_value)*c+
+                      (CHUNK+CWIDTH+1)'(carry);
+                end
+                if(x[CHUNK+CWIDTH]!==1'b0)
+                    $fatal(1,"GENERAL_H_CHUNK_OVERFLOW");
+                p[k*CHUNK+:CHUNK]=x[CHUNK-1:0];
+                carry=x[CHUNK+CWIDTH-1:CHUNK];
+            end
+            p[WIDTH+:CWIDTH]=carry;
+            multiply_chunked=p;
+        end
+    endfunction
+
     function automatic integer bit_length(input logic [WIDTH-1:0] x);
         integer i;
         begin
@@ -117,7 +147,7 @@ module tb_weave_native_general_h;
                     coefficient=divide_exact(numerator[CWIDTH-1:0],n);
                 end
                 if(n+v-1>cap[s+1]) $fatal(1,"GENERAL_H_INDEX");
-                product=(WIDTH+CWIDTH)'(next_row[n+v-1])*coefficient;
+                product=multiply_chunked(next_row[n+v-1],coefficient);
                 if(product[WIDTH+CWIDTH-1:WIDTH]!=={CWIDTH{1'b0}})
                     $fatal(1,"GENERAL_H_PRODUCT_OVERFLOW");
                 sum={1'b0,running}+{1'b0,product[WIDTH-1:0]};
