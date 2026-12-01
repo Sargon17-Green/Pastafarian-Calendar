@@ -336,6 +336,17 @@
             under (refusal #(adapter/kies-prefixdatum-p3332-v1-opt-in
                              line day day search-budget (dec cap)))
             ref (:minus-one proof)
+            ;; Persist the observed refusal BEFORE asserting the gate. A
+            ;; watchdog/resource refusal is not the expected budget refusal.
+            _ (swap! evidence assoc :minus-one-refusal under
+                     :minus-one-expected (select-keys ref [:prefix-length :billed-before
+                                                          :next-charge :required-next]))
+            _ (save!)
+            _ (println "P3332_V1_MINUS_ONE_OBSERVED"
+                       (pr-str (select-keys under [:code :prefix-length :billed-before
+                                                   :required-next :next-charge
+                                                   :elapsed-nanos :heap-delta-bytes
+                                                   :dp-cell-writes :alternative-c-telemetry])))
             _ (require! (and (= :bounded-prefix-budget-unproven (:code under))
                              (= cap (:required-next under))
                              (= (:prefix-length ref) (:prefix-length under))
@@ -343,8 +354,6 @@
                              (= (:next-charge ref) (:next-charge under))
                              (within? (:alternative-c-telemetry under)))
                         :minus-one-refusal-drift under)
-            _ (swap! evidence assoc :minus-one-refusal under)
-            _ (save!)
             actual (adapter/kies-prefixdatum-p3332-v1-opt-in
                     line day day search-budget cap)
             digest (sha (string/join "," (map str (:month-prefix actual))))
@@ -392,6 +401,7 @@
         (println "P3332_V1_NATIVE" (:result @evidence)))
       (catch Throwable e
         (swap! evidence assoc :error-code (:code (ex-data e))
-               :error-message (.getMessage e))
+               :error-message (.getMessage e)
+               :error-data (ex-data e))
         (save!)
         (throw e)))))
