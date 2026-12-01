@@ -149,6 +149,11 @@ jobs:
           cp "$src/artifacts/stage-10/canonical-discovery05/test_discovery05.sql" "$src/test_discovery05.sql"
           mkdir -p "$src/stage10"
           cp "$src/artifacts/stage-10/canonical-discovery05/README.md" "$src/stage10/README.md"
+          # Restore the exact accepted adapter from the locked PATCH01 source, not an inline shell SQL string.
+          test "$(grep -c '^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$' "$src/04_canonical_patch01.sql")" -eq 1
+          sed -n '/^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$/,$p' "$src/04_canonical_patch01.sql" > "$src/restore_patch01_save_value.sql"
+          test "$(wc -l < "$src/restore_patch01_save_value.sql")" -eq 5
+          test -s "$src/restore_patch01_save_value.sql"
           (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
           docker run -d --name sql-tamil-discovery05 --network none --cpus 2 --memory 2g \
             -e POSTGRES_HOST_AUTH_METHOD=trust \
@@ -215,7 +220,7 @@ jobs:
             -f /work/sql/04_stage02_stone_states.sql \
             -f /work/sql/05_stage02_hidden_drop.sql \
             -f /work/sql/06_stage02_visible_drops.sql \
-            -c 'CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric) RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $ SELECT pastafari_sql_tamil.save_patch(p_x) $' \
+            -f /work/restore_patch01_save_value.sql \
             -f /work/fixture_discovery05.sql -f /work/snapshot_discovery05.sql \
             -f /work/11_canonical_discovery05.sql -f /work/test_discovery05.sql \
             -f /work/sql/test/40_production_isolation.sql \
