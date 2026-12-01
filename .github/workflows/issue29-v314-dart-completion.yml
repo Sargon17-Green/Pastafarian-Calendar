@@ -1,0 +1,63 @@
+name: Issue29 v314 Dart completed receipts and cross-component archive
+on:
+  push:
+    branches:
+      - 'qa/issue29-gmp-complete-small-family-v198'
+    paths:
+      - '.github/workflows/issue29-v314-dart-completion.yml'
+      - 'qa/soak/v314_verify_dart_completion.py'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify-and-archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve exact existing artifacts (no converter invocation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 724b8eeb516b6e983b995833a3a09da4df975b1b HEAD
+          dir=qa/soak/archive/v314-dart-completion
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15333095707/zip > "$dir/canonical.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15424709402/zip > "$dir/modern.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15431899622/zip > "$dir/distribution.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15279389772/zip > "$dir/streaming-q.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15280835519/zip > "$dir/inverse-previous.zip"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15426218947/zip > "$dir/gregorian-fixed-c.zip"
+          for run in 46317417436 46517883517 46532224101 46187149054; do
+            test "$(gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/$run --jq .conclusion)" = success
+          done
+      - name: Verify exact archives and cross-component results
+        run: python3 -B qa/soak/v314_verify_dart_completion.py
+      - name: Preserve exact original ZIPs and receipt in QA history
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=qa/soak/archive/v314-dart-completion
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir"
+          test "$(git diff --cached --name-only | wc -l)" -eq 7
+          git commit -m "QA v314: preserve completed Dart receipts and canonical cross-component match"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD^)"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          d=Path("qa/soak/archive/v314-dart-completion")
+          m=json.loads((d/"manifest.json").read_text())
+          for name,record in m["archives"].items():
+              raw=subprocess.check_output(["git","show","HEAD:"+str(d/name)])
+              assert hashlib.sha256(raw).hexdigest()==record["sha256"]
+          print("V314_DURABLE_ARCHIVE_PASS")
+          PY
