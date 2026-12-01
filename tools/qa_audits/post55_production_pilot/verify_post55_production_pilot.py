@@ -122,6 +122,9 @@ def verify_variant(name: str, expected: dict):
     assert len(gate["seconds"]) == 4 and all(float(x) > 0 for x in gate["seconds"])
 
     assert watch["reason"] is None, (name, watch)
+    assert type(watch["samples"]) is int and watch["samples"] > 0, (name, watch)
+    assert type(watch["pid"]) is int and watch["pid"] > 0, (name, watch)
+    assert 0 < int(watch["peak_sampled_matlab_tree_rss_bytes"]), (name, watch)
     assert int(watch["peak_sampled_matlab_tree_rss_bytes"]) <= RSS_LIMIT, (name, watch)
     assert float(watch["seconds"]) <= TIME_LIMIT, (name, watch)
 
