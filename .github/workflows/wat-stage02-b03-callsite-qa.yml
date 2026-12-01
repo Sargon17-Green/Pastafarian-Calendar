@@ -61,6 +61,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/run_stage02_b03_callsite_qa.py prepare evidence/b03-callsite
+          python3 -m py_compile tests/prepare_stage02_option_b_callsite.py
+          python3 tests/prepare_stage02_option_b_callsite.py evidence/b03-callsite
+          sha256sum tests/prepare_stage02_option_b_callsite.py candidates/option-b/alias_safe_residue.wat evidence/b03-callsite/callsite-audit.json > evidence/b03-callsite/option-b-sha256.txt
           wat2wasm --debug-names evidence/b03-callsite/qa_callsite.wat \
             -o evidence/b03-callsite/qa_callsite.wasm
           wasm-validate evidence/b03-callsite/qa_callsite.wasm

@@ -189,6 +189,11 @@ for (let i = 0; i < count; i += 1) {
   assert.equal(inPlace, siteContract.in_place_expression,
     'runtime alias mode differs from static expression at site ' + site);
   const expectedResult = ((beforeSrc.value + BigInt(delta) - 1n) % M) + 1n;
+  if (audit.residue_implementation) {
+    assert(afterDst.bytes.subarray(24).equals(beforeDstBytes.subarray(24)), 'Option B wrote beyond first 24 bytes at site ' + site);
+    const outputLen = afterDst.bytes.readUInt32LE(0);
+    for (let k = outputLen; k < 5; k += 1) assert.equal(afterDst.bytes.readUInt32LE(4 + 4 * k), 0, 'inactive destination limb not zero');
+  }
   assert.equal(afterDst.value, expectedResult,
     'independent BigInt residue oracle mismatch at site ' + site + ' event ' + i);
 
@@ -249,7 +254,8 @@ for (const item of summary) emit('CALLSITE_ALIAS_IMMUTABILITY_PASS', item);
 emit('B03_CALLSITE_ALIAS_QA_PASS', {
   source_git_blob: audit.source_git_blob,
   call_sites: 16, call_events: count, tmp1_alias_site: 5,
-  tmp1_alias_events: tmp1AliasEvents, scratch_cell: 'TMP8@4672',
+  tmp1_alias_events: tmp1AliasEvents, scratch_cell: audit.residue_implementation ? null : 'TMP8@4672',
+  residue_implementation: audit.residue_implementation ?? 'TMP8_BASELINE',
   independent_bigint_residue_oracle: true,
   all_out_of_place_sources_byte_identical: true,
   all_in_place_results_exact: true,
