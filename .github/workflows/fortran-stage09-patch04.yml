@@ -22,7 +22,8 @@ jobs:
           test "$GITHUB_REF" = 'refs/heads/Fortran+English'
           grep -Fxq 'CANONICAL_STAGE08_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE08_TESTED_SHA=2b09c81c309d4d161808a083ef75bfe92f6ac12f' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE09_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE09_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE09_TESTED_SHA=62427089dcff5132eda703a8a8aaf1561c746528' DEVELOPMENT_STAGE.md
           test "$(git rev-parse HEAD:src/discovery04_stones.f90)" = '1f68ecb1400f9d5d0afd61b255354c0787c096f1'
           test "$(git rev-parse HEAD:test/stage08_discovery04.f90)" = '675fcbb2eee8f22466a0e50735e54ec6d44a749b'
           test "$(git rev-parse HEAD:test/stage08_discovery04_oracle.py)" = '2b4892b35c391a86cc001e439be9703842b05e5a'
