@@ -1316,7 +1316,7 @@ jobs:
       - windows-native-stage-current
       - stage31-ordinal-inquiry
       - stage31-normative-year-boundary
-      - stage31-ordinal-extension
+      - stage31-boundary-extension
       - stage32-adjacent-transition
       - stage33-mixed-grid-research
       - stage34-seal-axis-cubes
@@ -1326,8 +1326,8 @@ jobs:
       - stage38-full-seal-preflight
       - stage39-cross-context-seal-preflight
       - stage40-calculation-gate-preflight
-      - stage41-coupled-gates-native
-      - stage42-all-seals-coupled-gates
+      - stage41-coupled-year-gate-native
+      - stage42-all-seals-coupled-gates-preflight
       - stage43-neighbor-year-boundary-preflight
       - stage44-moving-gate-preflight
       - stage44-evidence-adjudication
@@ -1340,7 +1340,7 @@ jobs:
       needs.windows-native-stage-current.result == 'success' &&
       needs.stage31-ordinal-inquiry.result == 'success' &&
       needs.stage31-normative-year-boundary.result == 'success' &&
-      needs.stage31-ordinal-extension.result == 'success' &&
+      needs.stage31-boundary-extension.result == 'success' &&
       needs.stage32-adjacent-transition.result == 'success' &&
       needs.stage33-mixed-grid-research.result == 'success' &&
       needs.stage34-seal-axis-cubes.result == 'success' &&
@@ -1350,8 +1350,8 @@ jobs:
       needs.stage38-full-seal-preflight.result == 'success' &&
       needs.stage39-cross-context-seal-preflight.result == 'success' &&
       needs.stage40-calculation-gate-preflight.result == 'success' &&
-      needs.stage41-coupled-gates-native.result == 'success' &&
-      needs.stage42-all-seals-coupled-gates.result == 'success' &&
+      needs.stage41-coupled-year-gate-native.result == 'success' &&
+      needs.stage42-all-seals-coupled-gates-preflight.result == 'success' &&
       needs.stage43-neighbor-year-boundary-preflight.result == 'success' &&
       needs.stage44-moving-gate-preflight.result == 'skipped' &&
       needs.stage44-evidence-adjudication.result == 'skipped'
