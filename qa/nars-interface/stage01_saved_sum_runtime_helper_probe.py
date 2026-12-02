@@ -99,7 +99,7 @@ def runtime_main_definition() -> list[str]:
         "  initEC←⎕EC 'OracleInit'",
         "  'ORACLE_INIT' QAS01LogEC initEC",
         "  QAS01Write 'HELPER_NC=' , ⍕⎕NC 'PostStirSavedTotal'",
-        "  :If (⊃initEC[1])∊1 2",
+        "  :If (⊃initEC[1])∊1 2 3",
         f"      old←{old}",
         "      sumEC←⎕EC 'QAS01Saved←PostStirSavedSum ((⊂old),(⊂1))'",
         "      'POSTSTIR_SAVED_SUM' QAS01LogEC sumEC",

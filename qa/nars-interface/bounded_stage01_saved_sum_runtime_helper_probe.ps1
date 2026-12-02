@@ -127,7 +127,7 @@ try {
  $r['runtime_main_compile_exact']=($r['runtime_main_compile_ec'] -in @('1','2') -and $r['runtime_main_compile_et'] -ceq '0 0' -and $r['runtime_main_compile_payload'] -ceq 'QAS01RuntimeHelperMain')
  $r['runtime_main_call_exact']=($r['runtime_main_call_ec'] -in @('1','2') -and $r['runtime_main_call_et'] -ceq '0 0' -and $r['runtime_main_call_payload'] -ceq '1')
  $r['outer_ec_exact']=($r['outer_ec'] -in @('1','2') -and $r['outer_et'] -ceq '0 0')
- $r['oracle_init_exact']=($r['oracle_init_ec'] -in @('1','2') -and $r['oracle_init_et'] -ceq '0 0' -and $r['helper_nc'] -cne '0')
+ $r['oracle_init_exact']=($r['oracle_init_ec'] -in @('1','2','3') -and $r['oracle_init_et'] -ceq '0 0' -and $r['helper_nc'] -cne '0')
  $r['helper_runtime_call_exact']=($r['poststir_saved_sum_ec'] -in @('1','2') -and $r['poststir_saved_sum_et'] -ceq '0 0' -and $r['saved_shape'] -ceq '' -and $r['saved_value'] -ceq '100708267288059713314829316268484574251' -and $r['saved_expected_match'] -ceq '1')
  $r['rank_order_exact']=($r['rank_ec'] -in @('1','2') -and $r['rank_et'] -ceq '0 0' -and $r['rank_value'] -ceq '491' -and $r['order_ec'] -in @('1','2') -and $r['order_et'] -ceq '0 0' -and $r['order_shape'] -ceq '6' -and $r['order_value'] -ceq '5 1 3 6 2 4')
  $complete=$r['runtime_verified'] -and $r['native_executed'] -and $r['process_stopped'] -and $r['marker_exact'] -and $r['function_compile_exact'] -and $r['runtime_main_compile_exact'] -and $r['runtime_main_call_exact'] -and $r['outer_ec_exact'] -and $r['oracle_init_exact'] -and $r['helper_runtime_call_exact'] -and $r['rank_order_exact']
