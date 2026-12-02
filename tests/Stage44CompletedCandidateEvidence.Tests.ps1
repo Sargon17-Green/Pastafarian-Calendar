@@ -68,7 +68,22 @@ $candidateCallName='Stage44 candidate workflow call'
 $preflightJob=[pscustomobject]@{name=$preflightName;id=500;run_id=12;status='completed';conclusion='skipped';steps=@()}
 $preflightAdjudicationJob=[pscustomobject]@{name=$preflightAdjudicationName;id=501;run_id=12;status='completed';conclusion='skipped';steps=@()}
 $candidateCallJob=[pscustomobject]@{name=$candidateCallName;id=502;run_id=12;status='in_progress';conclusion=$null;steps=@()}
-$extendedJobs=@($jobs+$preflightJob+$preflightAdjudicationJob+$candidateCallJob)
+$candidateCurrentRunJobs=@($jobs | ForEach-Object {
+    if ($_.name -ceq $profile.Adjudicator) {
+        [pscustomobject]@{
+            id=$_.id
+            name=$_.name
+            run_id=$_.run_id
+            status='in_progress'
+            conclusion=$null
+            steps=@(
+                [pscustomobject]@{name='Independently acquire candidate evidence';status='in_progress';conclusion=$null}
+                [pscustomobject]@{name='Retain candidate trusted manifest';status='queued';conclusion=$null}
+            )
+        }
+    } else { $_ }
+})
+$extendedJobs=@($candidateCurrentRunJobs+$preflightJob+$preflightAdjudicationJob+$candidateCallJob)
 $extendedResponse=[pscustomobject]@{total_count=$extendedJobs.Count;jobs=$extendedJobs}
 $extendedSet=Get-Stage44CandidateCompletedJobSet $extendedResponse 12 ('a'*40) $profile -CurrentRun
 if ($extendedSet.Count -ne 22) { throw 'QA extended job set' }
