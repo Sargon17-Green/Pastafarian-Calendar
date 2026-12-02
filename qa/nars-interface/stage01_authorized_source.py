@@ -113,9 +113,9 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
         raise ValueError("PREVIOUS_AUTHORIZED_SOURCE_DIFF_MISMATCH")
     expected = previous
     for original, corrected in (
-        (b"\xe2\x88\x87 OracleInit\\n", b"\xe2\x88\x87 OracleInit;postStirSavedTotalName\\n"),
-        (b"  STONES\xe2\x86\x90BuildStones\\n  GateReset",
-         b"  STONES\xe2\x86\x90BuildStones\\n  postStirSavedTotalName\xe2\x86\x90\xe2\x8e\x95FX (\xe2\x8a\x82'z\xe2\x86\x90PostStirSavedTotal x'),(\xe2\x8a\x82'  z\xe2\x86\x90+/\xe2\x8a\x83x')\\n  :If ~'PostStirSavedTotal'\xe2\x89\xa1postStirSavedTotalName\\n      \xe2\x8e\x95ERROR 'POSTSTIR_SAVED_TOTAL_FX_FAILED'\\n  :EndIf\\n  GateReset"),
+        (b"\xe2\x88\x87 OracleInit\n", b"\xe2\x88\x87 OracleInit;postStirSavedTotalName\n"),
+        (b"  STONES\xe2\x86\x90BuildStones\n  GateReset",
+         b"  STONES\xe2\x86\x90BuildStones\n  postStirSavedTotalName\xe2\x86\x90\xe2\x8e\x95FX (\xe2\x8a\x82'z\xe2\x86\x90PostStirSavedTotal x'),(\xe2\x8a\x82'  z\xe2\x86\x90+/\xe2\x8a\x83x')\n  :If ~'PostStirSavedTotal'\xe2\x89\xa1postStirSavedTotalName\n      \xe2\x8e\x95ERROR 'POSTSTIR_SAVED_TOTAL_FX_FAILED'\n  :EndIf\n  GateReset"),
         (b"  z\xe2\x86\x90Save ((+/bowls)+(149\xc3\x97stir))",
          b"  z\xe2\x86\x90Save ((\xe2\x8d\x8e'PostStirSavedTotal bowls')+(149\xc3\x97stir))"),
     ):
