@@ -155,7 +155,9 @@ def main():
         assert 252<=cd-od<=5778 and j-i>=6
         if args.all or step in (0,1,10,27,args.steps) or year in (1,0,-1):
             print(json.dumps(dict(step=step,year=str(year),open_index=str(i),close_index=str(j),open_day=str(ANCHOR+od),close_day=str(ANCHOR+cd),length=str(cd-od),gate_cache=len(g.days))),flush=True)
-        if args.directional and year in (1,0):\n            print(json.dumps(backward_probe(g,year,i,j)),flush=True)\n        if args.directional and year in (1,0,-1):
+        if args.directional and year in (1,0):
+            print(json.dumps(backward_probe(g,year,i,j)),flush=True)
+        if args.directional and year in (1,0,-1):
             print(json.dumps(forward_probe(g,year,j)),flush=True)
         if step<args.steps: j,i=i,prior(g,i)
     print(json.dumps(dict(scope='INDEPENDENT_YEAR_BOUNDARIES_ONLY',steps=args.steps,elapsed_s=time.monotonic()-started,gate_cache=len(g.days))),flush=True)
