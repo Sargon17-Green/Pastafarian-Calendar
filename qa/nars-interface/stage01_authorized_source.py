@@ -10,11 +10,11 @@ import sys
 
 from lx_workspace_probe import make_canary
 
-SOURCE_COMMIT = "8712a5242e8626f7878a2415d4a2d907d3961486"
+SOURCE_COMMIT = "43639fd211e81bda5fac08ddcecec5df0fbebf13"
 EXPECTED_TOTAL_FUNCTIONS = 95
 SOURCE_FILES = [
     ("src/monster_bootstrap.apl", "cb94d203116afa32fb55b8ff74b8569d6e03d02c", 13),
-    ("src/normative_oracle.apl", "5be0ef4186156968408578b9991fc8477ccd3a92", 69),
+    ("src/normative_oracle.apl", "eb74a492558962e6312315ca25b6ea34a99ff340", 69),
     ("src/source_language_catalog.apl", "f47575e1c32d915836fb96556b64b58226b90005", 6),
     ("test/stage01_fixtures.apl", "a6aa84274aa2880b053d5dd221b1654dbbd70a2c", 1),
     ("test/stage01_tests.apl", "aacd7927a3d5cffe82921d8a87b62375ff431a28", 6),
@@ -100,10 +100,30 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
     changed = _run_git(repo_root, "diff", "--name-only", "7161824b9fcbfaca91f20d1ea492417e77003ff4", source_commit).decode("utf-8").splitlines()
     if changed != ["src/normative_oracle.apl", "test/stage01_tests.apl"]:
         raise ValueError("UNAUTHORIZED_SOURCE_DIFF")
-    before = _run_git(repo_root, "show", "7161824b9fcbfaca91f20d1ea492417e77003ff4:src/normative_oracle.apl")
+    baseline_source_commit = "7161824b9fcbfaca91f20d1ea492417e77003ff4"
+    previous_source_commit = "8712a5242e8626f7878a2415d4a2d907d3961486"
+    _run_git(repo_root, "merge-base", "--is-ancestor", previous_source_commit, source_commit)
+    source_delta = _run_git(repo_root, "diff", "--name-only", previous_source_commit, source_commit).decode("utf-8").splitlines()
+    if source_delta != ["src/normative_oracle.apl"]:
+        raise ValueError("UNAUTHORIZED_RUNTIME_HELPER_SOURCE_FILES")
+    before = _run_git(repo_root, "show", f"{baseline_source_commit}:src/normative_oracle.apl")
+    previous = _run_git(repo_root, "show", f"{previous_source_commit}:src/normative_oracle.apl")
     after = _run_git(repo_root, "show", f"{source_commit}:src/normative_oracle.apl")
-    if before.count(b":If rem-x<0") != 1 or after != before.replace(b":If rem-x<0", b":If (rem-x)<0"):
-        raise ValueError("AUTHORIZED_ONE_LINE_DIFF_MISMATCH")
+    if before.count(b":If rem-x<0") != 1 or previous != before.replace(b":If rem-x<0", b":If (rem-x)<0"):
+        raise ValueError("PREVIOUS_AUTHORIZED_SOURCE_DIFF_MISMATCH")
+    expected = previous
+    for original, corrected in (
+        (b"\xe2\x88\x87 OracleInit\\n", b"\xe2\x88\x87 OracleInit;postStirSavedTotalName\\n"),
+        (b"  STONES\xe2\x86\x90BuildStones\\n  GateReset",
+         b"  STONES\xe2\x86\x90BuildStones\\n  postStirSavedTotalName\xe2\x86\x90\xe2\x8e\x95FX (\xe2\x8a\x82'z\xe2\x86\x90PostStirSavedTotal x'),(\xe2\x8a\x82'  z\xe2\x86\x90+/\xe2\x8a\x83x')\\n  :If ~'PostStirSavedTotal'\xe2\x89\xa1postStirSavedTotalName\\n      \xe2\x8e\x95ERROR 'POSTSTIR_SAVED_TOTAL_FX_FAILED'\\n  :EndIf\\n  GateReset"),
+        (b"  z\xe2\x86\x90Save ((+/bowls)+(149\xc3\x97stir))",
+         b"  z\xe2\x86\x90Save ((\xe2\x8d\x8e'PostStirSavedTotal bowls')+(149\xc3\x97stir))"),
+    ):
+        if expected.count(original) != 1:
+            raise ValueError("RUNTIME_HELPER_SOURCE_ANCHOR_MISMATCH")
+        expected = expected.replace(original, corrected)
+    if after != expected:
+        raise ValueError("AUTHORIZED_RUNTIME_HELPER_SOURCE_DIFF_MISMATCH")
     previous_lock = "0f24aae0f2e45b8e816d4ecd27be154afa2fe94f"
     _run_git(repo_root, "merge-base", "--is-ancestor", previous_lock, source_commit)
     if _run_git(repo_root, "diff", "--name-only", previous_lock, source_commit).decode("utf-8").splitlines() != ["test/stage01_tests.apl"]:
