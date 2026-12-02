@@ -1,4 +1,4 @@
-name: FALSE Arabic Stage23 full differential first original probe
+name: FALSE Arabic Stage23 full-corpus original-source gates
 
 on:
   push:
@@ -6,13 +6,14 @@ on:
     paths:
       - '.github/workflows/false-arabic-stage23-full-differential.yml'
       - 'tools/stage23_full_differential.py'
+      - 'tools/stage23_full_differential_batch.py'
 
 permissions:
   contents: read
 
 jobs:
   original-min-max:
-    if: github.ref == 'refs/heads/FALSE+العربية'
+    if: github.ref == 'refs/heads/FALSE+العربية' && contains(github.event.head_commit.modified, 'tools/stage23_full_differential.py')
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
@@ -71,5 +72,280 @@ jobs:
         with:
           name: false-arabic-stage23-full-differential-original-min-max
           path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  native-matrix:
+    needs: original-min-max
+    if: always() && (needs.original-min-max.result == 'success' || needs.original-min-max.result == 'skipped') && github.ref == 'refs/heads/FALSE+العربية' && (contains(github.event.head_commit.modified, 'tools/stage23_full_differential_batch.py') || contains(github.event.head_commit.modified, '.github/workflows/false-arabic-stage23-full-differential.yml'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: true
+      max-parallel: 2
+      matrix:
+        include:
+          - mode: instrumented
+            pair_index: 0
+          - mode: instrumented
+            pair_index: 2
+          - mode: instrumented
+            pair_index: 3
+          - mode: instrumented
+            pair_index: 4
+          - mode: instrumented
+            pair_index: 5
+          - mode: instrumented
+            pair_index: 6
+          - mode: instrumented
+            pair_index: 7
+          - mode: instrumented
+            pair_index: 8
+          - mode: instrumented
+            pair_index: 9
+          - mode: instrumented
+            pair_index: 10
+          - mode: instrumented
+            pair_index: 11
+          - mode: instrumented
+            pair_index: 12
+          - mode: instrumented
+            pair_index: 13
+          - mode: instrumented
+            pair_index: 14
+          - mode: instrumented
+            pair_index: 15
+          - mode: instrumented
+            pair_index: 16
+          - mode: instrumented
+            pair_index: 17
+          - mode: instrumented
+            pair_index: 18
+          - mode: instrumented
+            pair_index: 19
+          - mode: instrumented
+            pair_index: 20
+          - mode: instrumented
+            pair_index: 21
+          - mode: instrumented
+            pair_index: 22
+          - mode: instrumented
+            pair_index: 23
+          - mode: instrumented
+            pair_index: 24
+          - mode: instrumented
+            pair_index: 25
+          - mode: instrumented
+            pair_index: 26
+          - mode: instrumented
+            pair_index: 27
+          - mode: instrumented
+            pair_index: 28
+          - mode: instrumented
+            pair_index: 29
+          - mode: instrumented
+            pair_index: 30
+          - mode: instrumented
+            pair_index: 31
+          - mode: instrumented
+            pair_index: 32
+          - mode: instrumented
+            pair_index: 33
+          - mode: instrumented
+            pair_index: 34
+          - mode: instrumented
+            pair_index: 35
+          - mode: instrumented
+            pair_index: 36
+          - mode: instrumented
+            pair_index: 37
+          - mode: instrumented
+            pair_index: 38
+          - mode: instrumented
+            pair_index: 39
+          - mode: instrumented
+            pair_index: 40
+          - mode: instrumented
+            pair_index: 41
+          - mode: instrumented
+            pair_index: 42
+          - mode: instrumented
+            pair_index: 43
+          - mode: instrumented
+            pair_index: 44
+          - mode: instrumented
+            pair_index: 45
+          - mode: instrumented
+            pair_index: 46
+          - mode: instrumented
+            pair_index: 47
+          - mode: instrumented
+            pair_index: 48
+          - mode: instrumented
+            pair_index: 49
+          - mode: instrumented
+            pair_index: 50
+          - mode: instrumented
+            pair_index: 51
+          - mode: instrumented
+            pair_index: 52
+          - mode: instrumented
+            pair_index: 53
+          - mode: instrumented
+            pair_index: 54
+          - mode: original
+            pair_index: 0
+          - mode: original
+            pair_index: 9
+          - mode: original
+            pair_index: 10
+          - mode: original
+            pair_index: 11
+          - mode: original
+            pair_index: 12
+          - mode: original
+            pair_index: 13
+          - mode: original
+            pair_index: 14
+          - mode: original
+            pair_index: 15
+          - mode: original
+            pair_index: 16
+          - mode: original
+            pair_index: 17
+          - mode: original
+            pair_index: 18
+          - mode: original
+            pair_index: 19
+          - mode: original
+            pair_index: 20
+          - mode: original
+            pair_index: 21
+          - mode: original
+            pair_index: 22
+          - mode: original
+            pair_index: 23
+          - mode: original
+            pair_index: 24
+          - mode: original
+            pair_index: 25
+          - mode: original
+            pair_index: 26
+          - mode: original
+            pair_index: 27
+          - mode: original
+            pair_index: 28
+          - mode: original
+            pair_index: 29
+          - mode: original
+            pair_index: 30
+          - mode: original
+            pair_index: 31
+          - mode: original
+            pair_index: 32
+          - mode: original
+            pair_index: 33
+          - mode: original
+            pair_index: 34
+          - mode: original
+            pair_index: 35
+          - mode: original
+            pair_index: 36
+          - mode: original
+            pair_index: 37
+          - mode: original
+            pair_index: 38
+          - mode: original
+            pair_index: 39
+          - mode: original
+            pair_index: 40
+          - mode: original
+            pair_index: 41
+          - mode: original
+            pair_index: 42
+          - mode: original
+            pair_index: 43
+          - mode: original
+            pair_index: 44
+          - mode: original
+            pair_index: 45
+          - mode: original
+            pair_index: 46
+          - mode: original
+            pair_index: 47
+          - mode: original
+            pair_index: 48
+          - mode: original
+            pair_index: 49
+          - mode: original
+            pair_index: 50
+          - mode: original
+            pair_index: 51
+          - mode: original
+            pair_index: 52
+          - mode: original
+            pair_index: 53
+          - mode: original
+            pair_index: 54
+    name: ${{ matrix.mode }}-pair-${{ matrix.pair_index }}
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+      PYTHONPATH: source_lock/tools
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: Build exact original pinned FALSE runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git -C source_lock rev-parse HEAD)" = 422874de123623dc262eecc80e3624fc9f02c281
+          mkdir -p upstream evidence/runtime_build
+          git init -q upstream_src
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --depth 1 origin "$RUNTIME_PIN" > evidence/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          git -C upstream_src rev-parse HEAD > evidence/runtime_build/runtime_observed.txt
+          gcc --version > evidence/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/runtime_build/compiler_stdout.txt 2> evidence/runtime_build/compiler_stderr.txt
+          test -x upstream/false_int
+          git -C upstream_src status --porcelain > evidence/runtime_build/runtime_worktree_status.txt
+          test ! -s evidence/runtime_build/runtime_worktree_status.txt
+          sha256sum upstream/false_int > evidence/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/runtime_build/false_int
+          printf '%s\n' "$RUNTIME_PIN" > evidence/runtime_build/runtime_pin.txt
+      - name: Static checks and exact QA source syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/stage23_full_differential_batch.py tools/stage23_full_differential.py source_lock/tools/stage23_measure.py source_lock/tools/stage23_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+      - name: Run one exact original-source corpus pair
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_full_differential_batch.py --pair-index "${{ matrix.pair_index }}" --mode "${{ matrix.mode }}"
+      - name: Preserve pair evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-full-${{ matrix.mode }}-${{ matrix.pair_index }}
+          path: |
+            evidence/stage23_full_differential_batch/${{ matrix.mode }}_${{ matrix.pair_index }}/
+            evidence/runtime_build/
           if-no-files-found: error
           retention-days: 30
