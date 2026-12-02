@@ -263,6 +263,61 @@ pub fn month_weave_opened_suffix_exact_count_test() {
   check_suffix_states(4, [])
 }
 
+// Orakolo: rekta branĉado laŭ la du ordigitaj limoj, sen binomoj.
+fn brute_partial(
+  remaining: List(Int),
+  opened: Int,
+  closed: Int,
+) -> Int {
+  case list.all(remaining, fn(n) { n == 0 }) {
+    True -> 1
+    False -> {
+      let total = brute_partial_choices(remaining, [], 1, opened, closed)
+      month_weave_suffix.count_partial(remaining, opened)
+      |> should.equal(total)
+      total
+    }
+  }
+}
+
+fn brute_partial_choices(
+  remaining: List(Int),
+  reversed: List(Int),
+  id: Int,
+  opened: Int,
+  closed: Int,
+) -> Int {
+  case remaining {
+    [] -> 0
+    [n, ..rest] -> {
+      let block = case
+        n > 0 && id <= opened + 1 && { n != 1 || id == closed + 1 }
+      {
+        True -> {
+          let next = list.append(list.reverse(reversed), [n - 1, ..rest])
+          let next_opened = case id > opened {
+            True -> id
+            False -> opened
+          }
+          let next_closed = case n == 1 {
+            True -> id
+            False -> closed
+          }
+          brute_partial(next, next_opened, next_closed)
+        }
+        False -> 0
+      }
+      block + brute_partial_choices(rest, [n, ..reversed], id + 1, opened, closed)
+    }
+  }
+}
+
+pub fn month_weave_partially_opened_exact_count_test() {
+  brute_partial([3, 3, 3], 0, 0) |> should.equal(71)
+  brute_partial([1, 2, 3], 0, 0) |> should.equal(3)
+  brute_partial([2, 2, 2, 2], 0, 0) |> should.equal(14)
+}
+
 pub fn calendar_self_date_at_foundation_test() {
   let day = reference_core.foundation_day
   let calculation_date = gregorian.from_engine_day(day)

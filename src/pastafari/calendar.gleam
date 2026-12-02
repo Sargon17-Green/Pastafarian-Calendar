@@ -1421,105 +1421,16 @@ fn count_weavings(
   remaining: List(Int),
   opened_up_to: Int,
   closed_up_to: Int,
-  original: List(Int),
+  _original: List(Int),
   memo: Dict(WeaveMemoKey, Int),
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  case all_zero(remaining), opened_up_to == list.length(original) {
-    True, _ -> {
-      #(1, memo)
+  let key = #(remaining, opened_up_to, closed_up_to)
+  case dict.get(memo, key) {
+    Ok(value) -> #(value, memo)
+    Error(_) -> {
+      let value = month_weave_suffix.count_partial(remaining, opened_up_to)
+      #(value, dict.insert(memo, key, value))
     }
-    False, True -> {
-      #(month_weave_suffix.count(remaining), memo)
-    }
-    False, False -> {
-      let key = #(remaining, opened_up_to, closed_up_to)
-      case dict.get(memo, key) {
-        Ok(value) -> #(value, memo)
-        Error(_) ->
-          count_weave_choices(
-            closed_up_to + 1,
-            min_int(opened_up_to + 1, list.length(original)),
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            memo,
-            0,
-            key,
-          )
-      }
-    }
-  }
-}
-
-fn count_weave_choices(
-  month_id: Int,
-  max_month: Int,
-  remaining: List(Int),
-  opened_up_to: Int,
-  closed_up_to: Int,
-  original: List(Int),
-  memo: Dict(WeaveMemoKey, Int),
-  total: Int,
-  key: WeaveMemoKey,
-) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  case month_id > max_month {
-    True -> {
-      #(total, dict.insert(memo, key, total))
-    }
-    False ->
-      case
-        legal_weave_move(
-          remaining,
-          opened_up_to,
-          closed_up_to,
-          original,
-          month_id,
-        )
-      {
-        True -> {
-          let #(next_remaining, next_opened, next_closed) =
-            apply_weave_move(
-              remaining,
-              opened_up_to,
-              closed_up_to,
-              original,
-              month_id,
-            )
-          let #(block, next_memo) =
-            count_weavings(
-              next_remaining,
-              next_opened,
-              next_closed,
-              original,
-              memo,
-            )
-          count_weave_choices(
-            month_id + 1,
-            max_month,
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            next_memo,
-            total + block,
-            key,
-          )
-        }
-        False -> {
-          count_weave_choices(
-            month_id + 1,
-            max_month,
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            memo,
-            total,
-            key,
-          )
-        }
-      }
   }
 }
 
