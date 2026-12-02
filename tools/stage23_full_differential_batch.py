@@ -46,7 +46,6 @@ def archive_qa_source(evidence, head):
         "tools/stage23_full_differential.py",
         "tools/stage23_full_differential_batch.py",
         ".github/workflows/false-arabic-stage23-full-differential.yml",
-        ".github/workflows/false-arabic-stage23-full-differential-batch.yml",
     )
     result = {}
     for name in names:
