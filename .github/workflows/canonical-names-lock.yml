@@ -50,6 +50,9 @@ jobs:
       - name: Stage1 V32 byte-bank simultaneous invocation and abort restoration
         timeout-minutes: 10
         run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_invocation_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
+      - name: Stage1 V32 banked byte suffix exact differential
+        timeout-minutes: 5
+        run: node --max-old-space-size=512 tests/sm83_v32_byte_suffix_qa.js
       - name: Generate independent Native396 actual-map differential vectors
         timeout-minutes: 3
         run: python3 tests/sm83_native396_vectors.py
