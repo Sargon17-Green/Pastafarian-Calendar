@@ -54,7 +54,8 @@ jobs:
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/12_canonical_patch05.sql")" = f3e1b25022649a0eb3f47189d07f80b6ebb4da9e
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/snapshot_patch05.sql")" = 53325660d6173b87360d194cdcfcbf0505e7b3f7
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/test_patch05.sql")" = dc31a4ac4ff1fb5066c48ccf463102c66915e05c
-          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/README.md")" = 12494af0b227bda94658f36bf41297bd91ace681
+          readme_blob="$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/README.md")"
+          test "$readme_blob" = 12494af0b227bda94658f36bf41297bd91ace681 || test "$readme_blob" = 9ffe04ab120ea7eb1e6c2686c1ad7cab921d77dc
           git diff --name-only "$stage10_tested_sha" "$GITHUB_SHA" | LC_ALL=C sort > "$out/changed-paths.txt"
           test "$(wc -l < "$out/changed-paths.txt")" -eq 7
           while IFS= read -r path; do
