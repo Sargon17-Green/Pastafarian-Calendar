@@ -18,7 +18,8 @@ jobs:
       - name: Install stock Lua 5.3 and evidence tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lua5.3 zip unzip time
+          sudo apt-get install -y -qq lua5.3 zip unzip time util-linux
+          command -v prlimit >/dev/null
           lua5.3 -v
       - name: Source-locked bounded Lua 5.3 differential
         shell: bash
@@ -32,7 +33,7 @@ jobs:
           COUNT_SRC=test/lua_haitian_real_polynomial_count_qa.lua
           mkdir -p "$E"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git hash-object "$SRC")" = 09f4a5f865fbeca3ce9942b625dc4d962fd7d4ea
+          test "$(git hash-object "$SRC")" = b347e957cc24553c2243622cf083e56458939ded
           test "$(git hash-object "$VERIFY")" = 54efb6ee61f1fe0b2987b8255fad17134db98aba
           test "$(git hash-object "$FIXTURE")" = 96cdc8a766220b05bea2f34b5977aedd821b1985
           test "$(git hash-object "$COUNT_SRC")" = df7a6d31714d111a93aced5ccb74a55c09fd78b1
@@ -41,19 +42,24 @@ jobs:
           luac5.3 -p "$SRC"
           python3 -m py_compile "$VERIFY"
           set +e
-          (
-            ulimit -v 786432
-            ulimit -t 570
-            /usr/bin/time -q -f 'wall_s=%e\nuser_s=%U\nsys_s=%S\npeak_rss_kib=%M' -o "$E/resource.txt" \
-              timeout --signal=TERM --kill-after=5s 600s \
-              lua5.3 "$SRC" real "$E/real96.tsv" > "$E/stdout.txt" 2> "$E/stderr.txt"
-          )
+          timeout --signal=TERM --kill-after=1s 5s prlimit --cpu=1:1 --as=805306368:805306368 -- bash -c 'while :; do :; done' >/dev/null 2>&1
+          cap_rc=$?
+          set -e
+          test "$cap_rc" -eq 137 -o "$cap_rc" -eq 152
+          printf "CPU_LIMIT_PREFLIGHT=PASS exit=%s\n" "$cap_rc" > "$E/cpu_limit_preflight.txt"
+          echo "CPU_LIMIT_PREFLIGHT=PASS exit=$cap_rc"
+          set +e
+          /usr/bin/time -q -f 'wall_s=%e\nuser_s=%U\nsys_s=%S\npeak_rss_kib=%M' -o "$E/resource.txt" \
+            prlimit --cpu=570:570 --as=805306368:805306368 -- \
+            timeout --signal=TERM --kill-after=5s 600s \
+            lua5.3 "$SRC" real "$E/real96.tsv" > "$E/stdout.txt" 2> "$E/stderr.txt"
           rc=$?
           set -e
           printf '%s\n' "$rc" > "$E/exit_code.txt"
           test "$rc" -eq 0
           test ! -s "$E/stderr.txt"
-          python3 -I "$VERIFY" "$FIXTURE" "$E/real96.tsv" "$SRC" > "$E/verify.txt"
+          python3 -I "$VERIFY" "$FIXTURE" "$E/real96.tsv" "$SRC" > "$E/verify.txt" 2> "$E/verifier_stderr.txt"
+          test ! -s "$E/verifier_stderr.txt"
           python3 -I - "$E" <<'PY'
           import pathlib, sys
           e=pathlib.Path(sys.argv[1])
