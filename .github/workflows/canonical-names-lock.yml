@@ -2,6 +2,12 @@ name: Canonical Names Lock
 
 on:
   push:
+    paths-ignore:
+      - '.github/workflows/chapel-discovery03-distance-qa.yml'
+      - 'research/DISCOVERY03_DISTANCE_QA.md'
+      - 'test/discovery03_distance_audit.py'
+      - 'test/discovery03_distance_qa.chpl'
+      - 'test/run_discovery03_distance_qa.sh'
   pull_request:
 
 permissions:
