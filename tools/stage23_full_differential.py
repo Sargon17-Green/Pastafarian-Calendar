@@ -7,13 +7,16 @@ from pathlib import Path
 import re
 import signal
 import subprocess
+import sys
 import time
-
-import stage23_differential as diff
-import stage23_measure as measure
 
 ROOT = Path.cwd()
 LOCK = ROOT / "source_lock"
+# Direct script execution puts the branch tools directory ahead of PYTHONPATH.
+# Put the exact locked checkout first, before either module or its dependency loads.
+sys.path.insert(0, str(LOCK / "tools"))
+import stage23_differential as diff
+import stage23_measure as measure
 E = ROOT / "evidence/stage23_full_differential"
 SOURCE = "422874de123623dc262eecc80e3624fc9f02c281"
 RUNTIME = "eb3135565a8670cced3f6bbca4dbf7b014c45634"
@@ -100,6 +103,8 @@ def run():
     pinned("tools/stage23_differential.py")
     assert Path(diff.__file__).resolve() == LOCK/"tools/stage23_differential.py"
     assert Path(measure.__file__).resolve() == LOCK/"tools/stage23_measure.py"
+    assert diff.measure is measure
+    print("LOCKED_IMPORTS_OK", diff.__file__, measure.__file__, flush=True)
     for name in ("RUN_STAGE23.md", "tools/stage23_full_differential.py",
                  ".github/workflows/false-arabic-stage23-full-differential.yml"):
         data = (ROOT/name).read_bytes()
