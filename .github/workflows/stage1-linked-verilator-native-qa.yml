@@ -1,0 +1,226 @@
+name: Stage1 linked Verilator H and Native rank/lex QA (test-only)
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - '.github/workflows/stage1-linked-verilator-native-qa.yml'
+      - 'scripts/verify_general_h_lex_chain_verilator.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stage1-linked-verilator-native-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  generalized-native-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install bounded Icarus and Verilator toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y iverilog verilator
+          mkdir -p build/generalized-native-qa
+          iverilog -V > build/generalized-native-qa/iverilog.version 2>&1
+          vvp -V > build/generalized-native-qa/vvp.version 2>&1
+      - name: Verify exact source and testbench pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/SystemVerilog+Kalaallisut'
+          check_blob() {
+            local expected="$1" path="$2" actual
+            actual="$(git hash-object "$path")"
+            test "$actual" = "$expected" || { echo "BLOB_MISMATCH $path expected=$expected actual=$actual"; exit 1; }
+          }
+          check_blob e228f43f2d33b9af59c5fb232281ca403455ca5c scripts/stage1_multivector_full_oracle.js
+          check_blob dc0a27318926f095e82befc551d6e8620e340fb6 scripts/verify_stage1_multivector_join.js
+          check_blob ff049a672f48e474de31d90b7f698f3345be222e scripts/prepare_general_lex_ranks.js
+          check_blob 462d489edfaa7ebd205e62eaedd648bc5e17bb3e scripts/verify_general_rank_host.js
+          check_blob e35546b63fb0357d2649f02ae71e50d82a3c7a3e scripts/verify_general_rank_native.py
+          check_blob 4283299013e051d32d0b392e84158a4ac814b6c3 scripts/verify_general_h_roots.py
+          check_blob c551e90b1bb7da34731bd1357580dbe572f36eac scripts/verify_general_h_lex_chain.py
+          check_blob 89b59176033b8b9808f6a5f7d8cc4bbe998fdd1d tests/pcal_stage1_oracle_pkg.sv
+          check_blob 9befa35ae6b4c02ff371083057159eb138533746 tests/tb_weave_general_rank.sv
+          check_blob c30f08a08dc5ceb680bcac2d64d31cf82b8753ce tests/tb_native_general_year.sv
+          check_blob 5c0cd3ff59e658285164fc243f47ec92270870eb tests/tb_native_general_geometry.sv
+          check_blob 4b1e6dca37f9b70d6648b3e7cd35809da635276e scripts/verify_native_general_geometry_oracle.js
+          check_blob ea4b87c1856cfcc2c03a2f46fb5df085491400da scripts/bind_native_general_tuples.js
+          check_blob 0f3ade629be92b0f18dd88793fdbd2cfcb68940c scripts/bind_native_general_geometry.js
+          check_blob 124a557a9f0db4e20c56a5655e74c38d52be8a40 tests/tb_weave_native_general_h.sv
+          check_blob 7050573c10b12a1a3ef2af05068a1c854dbf3935 tests/tb_weave_native_general_lex.sv
+          check_blob 0bbb2058b35171a2d9baabcccdb36b2a43a726c0 tests/tb_weave_native_general_h_verilator.sv
+          check_blob 4e2ee9380edf3c66896d42ad1cf3bf1ccf16d4e3 scripts/verify_general_h_lex_chain_verilator.py
+          mkdir -p build/generalized-native-qa
+          git rev-parse HEAD > build/generalized-native-qa/checked-head.txt
+      - name: Restore exact accepted Native join and Verilator root artifacts (no rerun)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          out=build/generalized-native-qa
+          mkdir -p "$out/accepted-receipts" "$out/general-h-roots"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          timeout -k 5s 120s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15425478596/zip > "$tmp/join.zip"
+          timeout -k 5s 120s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15627465445/zip > "$tmp/h.zip"
+          printf '%s  %s\n' be0d3124985d0b448c6f0232fa5401392d98ec06bf999541eb8dbe9330f8cdfb "$tmp/join.zip" 128bb25a37e55762226910bfa4e7b86b4204a95001b30dece941a60ec3711acd "$tmp/h.zip" | sha256sum -c
+          timeout 30s unzip -tq "$tmp/join.zip"
+          timeout 30s unzip -tq "$tmp/h.zip"
+          unzip -q "$tmp/join.zip" checked-head.txt join.log geometry-runtime.log 'join/fixture.txt' 'join/join.sv' 'rank-fixtures/*' -d "$tmp/join"
+          unzip -q "$tmp/h.zip" checked-head.txt probe.log probe.resources 'run/manifest.json' 'run/*.actual' 'run/*.geometry' -d "$tmp/h"
+          test "$(cat "$tmp/join/checked-head.txt")" = 291cd20f73357d5b39cc911e80ce169d8111208f
+          test "$(cat "$tmp/h/checked-head.txt")" = 14bdbfd10c83bfcc95a755f21009c9eaf20f1fa2
+          test "$(grep -c '^NATIVE_HOST_GEOMETRY_JOIN_PASS days=25007 groups=6 mutants=5 SCOPE=HOST_GEOMETRY_JOIN_ONLY STAGE1_NOT_ACCEPTED$' "$tmp/join/join.log")" -eq 1
+          test "$(grep -c '^VERILATOR_GENERAL_H_ALL_ROOTS_PASS positive=11 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED$' "$tmp/h/probe.log")" -eq 1
+          test "$(sha256sum "$tmp/join/join/fixture.txt" | cut -d' ' -f1)" = 748afcc25b9cf0e7f7a870e0fa6747b95faa7f6baab6affe29d5a1cfd928bbca
+          cp -r "$tmp/join/join" "$tmp/join/rank-fixtures" "$out/"
+          cp "$tmp/join/geometry-runtime.log" "$tmp/join/join.log" "$out/"
+          cp "$tmp/join/checked-head.txt" "$out/accepted-receipts/join-head.txt"
+          cp "$tmp/h/checked-head.txt" "$out/accepted-receipts/H-head.txt"
+          cp "$tmp/h/probe.log" "$tmp/h/probe.resources" "$tmp/h/run/manifest.json" "$out/accepted-receipts/"
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            cp "$tmp/h/run/$case_name.actual" "$tmp/h/run/$case_name.geometry" "$out/general-h-roots/"
+          done
+          printf '%s\n' 'REUSED_ACCEPTED_JOIN_25007_AND_VERILATOR_H11_NO_RERUN' | tee "$out/accepted-receipts/reuse.log"
+      - name: Compile pinned Verilator H executable once
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          out=build/generalized-native-qa
+          verilator --version | tee "$out/verilator.version"
+          /usr/bin/time -v -o "$out/verilator-compile.resources" \
+            timeout -k 5s 900s verilator --binary --timing -Wno-fatal -j 2 --top-module tb_weave_native_general_h \
+            --Mdir "$out/verilator-obj" tests/tb_weave_native_general_h_verilator.sv \
+            2>&1 | tee "$out/verilator-compile.log"
+          test -x "$out/verilator-obj/Vtb_weave_native_general_h"
+          timeout -k 5s 30s python3 scripts/verify_general_h_lex_chain_verilator.py --self-test | tee "$out/chain-self-test.log"
+          grep -Fx 'HOST_CHAIN_SELF_TEST_PASS positive=2 negative=8 NATIVE_NOT_RUN' "$out/chain-self-test.log"
+      - name: Bind actual Native geometry to pinned host fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          timeout -k 5s 30s node --max-old-space-size=128 scripts/bind_native_general_geometry.js \
+            "$out/geometry-runtime.log" "$out/rank-fixtures" "$out/native-geometry" \
+            | tee "$out/native-geometry-chain.log"
+          test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_INPUT ' "$out/native-geometry-chain.log")" -eq 5
+          test "$(grep -c '^NATIVE_GEOMETRY_CHAIN_PASS cases=5 days=20763 FOUNDATION_SKIPPED$' "$out/native-geometry-chain.log")" -eq 1
+      - name: Bind rank and lexical root inputs to verified Native H roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          src="$out/rank-fixtures"
+          native="$out/general-h-roots"
+          linked="$out/native-root-fixtures"
+          mkdir "$linked"
+          cp "$src/manifest.json" "$linked/manifest.json"
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            cmp "$src/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cmp "$native/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cmp "$src/$case_name.expected" "$native/$case_name.actual"
+            test "$(wc -c < "$native/$case_name.actual")" -eq 4096
+            cp "$out/native-geometry/$case_name.geometry" "$src/$case_name.rank" "$linked/"
+            cp "$native/$case_name.actual" "$linked/$case_name.expected"
+            cmp "$native/$case_name.actual" "$linked/$case_name.expected"
+            printf 'NATIVE_ROOT_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.expected" | cut -d' ' -f1)"
+          done | tee "$out/native-root-chain-input.log"
+          test "$(grep -c '^NATIVE_ROOT_CHAIN_INPUT ' "$out/native-root-chain-input.log")" -eq 5
+      - name: Native generalized Sauce and rank SHA gate (five non-Foundation cases)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          timeout 900s python3 scripts/verify_general_rank_native.py \
+            build/generalized-native-qa/native-root-fixtures build/generalized-native-qa/native-rank \
+            | tee build/generalized-native-qa/native-rank.log
+          grep -Fq 'NATIVE_GENERAL_RANK_PASS cases=5 days=20763 FOUNDATION_SKIPPED' \
+            build/generalized-native-qa/native-rank.log
+      - name: Bind lexical fixture input to verified Native rank outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=build/generalized-native-qa
+          src="$out/native-root-fixtures"
+          native="$out/native-rank"
+          linked="$out/native-rank-fixtures"
+          mkdir "$linked"
+          cp "$src/manifest.json" "$linked/manifest.json"
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            cmp "$src/$case_name.rank" "$native/$case_name/native.rank"
+            test "$(wc -c < "$native/$case_name/native.rank")" -eq 4096
+            cmp "$src/$case_name.geometry" "$out/native-geometry/$case_name.geometry"
+            cp "$out/native-geometry/$case_name.geometry" "$src/$case_name.expected" "$linked/"
+            cmp "$out/native-geometry/$case_name.geometry" "$linked/$case_name.geometry"
+            cp "$native/$case_name/native.rank" "$linked/$case_name.rank"
+            cmp "$native/$case_name/native.rank" "$linked/$case_name.rank"
+            printf 'NATIVE_RANK_CHAIN_INPUT %s %s\n' "$case_name" "$(sha256sum "$linked/$case_name.rank" | cut -d' ' -f1)"
+          done | tee "$out/native-rank-chain-input.log"
+          test "$(grep -c '^NATIVE_RANK_CHAIN_INPUT ' "$out/native-rank-chain-input.log")" -eq 5
+      - name: Native H-table plus full lexical word chain (five non-Foundation cases)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          mkdir -p build/generalized-native-qa/general-h-lex
+          for case_name in year4999 year5001 creation_minus1234 creation_plus1234 year5002; do
+            case_dir="build/generalized-native-qa/general-h-lex/$case_name"
+            log="build/generalized-native-qa/general-h-lex-$case_name.log"
+            if /usr/bin/time -v -o "$case_dir.resources" timeout -k 5s 650s python3 scripts/verify_general_h_lex_chain_verilator.py \
+              build/generalized-native-qa/native-rank-fixtures "$case_name" "$case_dir" \
+              build/generalized-native-qa/verilator-obj/Vtb_weave_native_general_h \
+              > "$log" 2>&1; then
+              cat "$log"
+              rm -f "$case_dir/H.hex" "$case_dir/native.root"
+            else
+              rc=$?
+              cat "$log"
+              rm -f "$case_dir/H.hex" "$case_dir/native.root" "$case_dir/native.word"
+              exit "$rc"
+            fi
+          done
+      - name: Native linked five-field tuple join (five non-Foundation groups)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          out=build/generalized-native-qa
+          node scripts/bind_native_general_tuples.js --self-test | tee "$out/linked-tuple-selftest.log"
+          /usr/bin/time -v -o "$out/linked-tuple.resources" \
+            timeout -k 5s 150s node --max-old-space-size=128 scripts/bind_native_general_tuples.js \
+            "$out/join" "$out/geometry-runtime.log" "$out/rank-fixtures" "$out/general-h-lex" "$out/linked-tuple" \
+            2>&1 | tee "$out/linked-tuple.log"
+          test "$(grep -c '^LINKED_TUPLE_INPUT ' "$out/linked-tuple.log")" -eq 5
+          test "$(grep -c '^NATIVE_LINKED_TUPLE_GATE_PASS days=20763 groups=5 fields=103815 FOUNDATION_SKIPPED fixtureSHA=[0-9a-f]\{64\}$' "$out/linked-tuple.log")" -eq 1
+          # Preserve five verified word byte files; they are small and part of the evidence.
+          rm -rf "$out/verilator-obj"
+      - name: Record test-only completion without Stage 1 acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'STAGE1_LINKED_VERILATOR_NATIVE_QA_PASS TEST_ONLY; STAGE1_NOT_ACCEPTED; FOUNDATION_H45_AND_JOIN25007_NOT_RERUN' \
+            | tee build/generalized-native-qa/FINAL_STATUS.txt
+      - name: Preserve bounded Native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-linked-verilator-native-qa
+          path: build/generalized-native-qa/
+          if-no-files-found: warn
+          retention-days: 90
