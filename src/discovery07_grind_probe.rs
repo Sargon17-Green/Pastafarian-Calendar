@@ -8,7 +8,7 @@ use crate::{MonsterContext, MonsterError, MonsterErrorCode, PhaseHandler};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GrindRow(pub u8, pub u8, pub u8, pub u8, pub u8);
 
-const LEGACY_ROWS: [GrindRow; 11] = [
+pub(crate) const LEGACY_ROWS: [GrindRow; 11] = [
     GrindRow(3, 5, 7, 11, 0),
     GrindRow(5, 7, 11, 13, 1),
     GrindRow(7, 11, 13, 17, 2),

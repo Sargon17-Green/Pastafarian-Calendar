@@ -15,6 +15,7 @@ pub mod patch03_distance;
 pub mod patch04_stone_probe;
 pub mod patch05_hidden_probe;
 pub mod patch06_prior_probe;
+pub mod patch07_grind_probe;
 #[rustfmt::skip]
 pub mod source_language_catalog;
 
@@ -104,6 +105,7 @@ pub struct MonsterContext {
     pub discovery06_prior_observation: Option<discovery06_prior_probe::PriorObservation>,
     pub patch06_prior_observation: Option<discovery06_prior_probe::PriorObservation>,
     pub discovery07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
+    pub patch07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
 }
 
 impl MonsterContext {
@@ -139,6 +141,7 @@ impl MonsterContext {
             discovery06_prior_observation: None,
             patch06_prior_observation: None,
             discovery07_grind_observation: None,
+            patch07_grind_observation: None,
         }
     }
 }

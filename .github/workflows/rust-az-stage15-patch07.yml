@@ -1,0 +1,62 @@
+name: Rust Azerbaijani Stage15 PATCH07 Native
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/stage15_patch07_grind_oracle.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'DEVELOPMENT_STAGE.md'
+      - '.github/workflows/rust-az-stage15-patch07.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rust-stage15-patch07:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Exact identity and bounded evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          rustc --version > evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq 'CURRENT_STAGE=14' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=14' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY07_STAGE14_ACCEPTED_HOLD_NO_STAGE15' DEVELOPMENT_STAGE.md
+          grep -Fxq 'OWNER_AUTHORIZATION=2026-12-02_STAGE15_THROUGH_STAGE55' audit/STAGE_15_PATCH07_CANDIDATE_2026-12-02.md
+          cargo fmt --all -- --check
+          set +e
+          timeout --signal=TERM --kill-after=5s 600s cargo test --test stage15_patch07_grind -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          cat evidence/stdout.txt
+          test "$code" = 0
+          python3 tools/stage15_patch07_grind_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          grep -Fxq 'STAGE15_PATCH07_ORACLE=PASS ROWS=11 SENTINEL=1 LEGACY_SHIFTED=10 LEGACY_MISSING=1 CORRECTED=11' evidence/oracle.txt
+          printf 'STAGE15_NATIVE=PASS\nSTAGE15_DIFFERENTIAL=PASS\nSTAGE15_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+      - name: Upload evidence regardless of result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage15-patch07
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
