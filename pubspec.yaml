@@ -1,6 +1,12 @@
 name: pastafari_calendar_dart_hebrew
 version: 0.1.0
-publish_to: none
-description: מימוש עצמאי של מגילת העיתים ב־Dart עם עברית כשפת המקור האנושית.
+description: >-
+  Dependency-free Dart library and CLI for bidirectional proleptic Gregorian
+  and Pastafarian date conversion, with Hebrew canonical names.
+homepage: https://github.com/Sargon17-Green/Pastafarian-Calendar
+repository: https://github.com/Sargon17-Green/Pastafarian-Calendar
+issue_tracker: https://github.com/Sargon17-Green/Pastafarian-Calendar/issues
+executables:
+  pastafari-calendar: pastafari_calendar_cli
 environment:
   sdk: '>=3.0.0 <4.0.0'

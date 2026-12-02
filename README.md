@@ -1,79 +1,97 @@
 # מגילת העיתים — Dart + עברית
 
-זהו קו־מימוש חדש ועצמאי שנבנה מאפס עבור Dart, כאשר עברית היא שפת המקור האנושית היחידה שלו.
+A dependency-free Dart library and command-line tool for bidirectional
+proleptic Gregorian and Pastafarian date conversion, with Hebrew canonical
+names. It uses integer arithmetic, has no runtime package dependencies, and
+does not use `DateTime`, time zones, or network access in the conversion path.
 
-הקו התחיל בשלד האתחול של שלב 1. מאז נוספו מסלול production להמרה קדימה והפוכה, מתאם לתאריכים גרגוריאניים, ממשק Dart ציבורי ו־CLI שמפיק JSON. המימוש אינו משתמש ב־DateTime, באזורי זמן, בחבילות חיצוניות או ברשת בזמן ההמרה. קוד מנוע ההמרה וה־CLI כתוב ב־Dart.
+> **Publication status:** this branch contains a pub.dev publication candidate.
+> CI runs `dart pub publish --dry-run`; it never uploads the package. Actual
+> publication, tagging, GitHub Release, and merging to `main` are separate
+> actions and are not performed by this project workflow.
 
-ה־API הציבורי הנוכחי הוא PastafariGregorianConverter. הוא מקבל תאריך חישוב קבוע c ותאריך מבוקש t, ומחזיר את חמשת הרכיבים המספריים של התאריך הפסטפארי יחד עם שמות המקור בעברית. ההמרה ההפוכה חייבת להשתמש באותו c.
+## התקנה
 
-## קטלוג השמות
+לאחר פרסום החבילה, הוסיפו ל־`pubspec.yaml`:
 
-הסדר הנורמטיבי נקבע אך ורק לפי `canonicalIndex`. מאחר ששפת המקור האנושית היא עברית, שמות בעלי משמעות נשמרים בעברית כמשמעותם במקור. שמות מקומות נשמרים בכתיב העברי של המקור. צירופי הקולות חסרי המשמעות "פַּלְגּוּרַשׁ" ו"כַּרְשׁוּמַב" נשמרים כצירופי קולות ואינם מקבלים משמעות מומצאת.
+```yaml
+dependencies:
+  pastafari_calendar_dart_hebrew: ^0.1.0
+```
 
-אין מיון לפי אלפבית, Unicode או locale. מחרוזת השם אינה משתתפת ב־rank, unrank, בחירה, cache או כל החלטה סמנטית אחרת.
+## שימוש בספרייה
 
-## ממשק Dart הציבורי
-
-~~~dart
+```dart
 import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
 
 void main() {
-  final calculationDate =
-      GregorianCivilDate(BigInt.from(2026), 11, 28);
-  final requestedDate =
-      GregorianCivilDate(BigInt.from(2026), 11, 28);
-
+  final calculationDate = GregorianCivilDate(BigInt.from(2026), 11, 28);
+  final requestedDate = GregorianCivilDate(BigInt.from(2026), 11, 28);
   final converter = PastafariGregorianConverter();
-  final pastafarianDate =
-      converter.calculate(calculationDate, requestedDate);
-  final restored =
-      converter.toGregorian(calculationDate, pastafarianDate);
+
+  final pastafarianDate = converter.calculate(
+    calculationDate,
+    requestedDate,
+  );
+  final restored = converter.toGregorian(
+    calculationDate,
+    pastafarianDate,
+  );
 
   if (restored.toSerialDay() != requestedDate.toSerialDay()) {
     throw StateError('Round-trip verification failed.');
   }
 
-  print(pastafarianDate.yearNumber);
+  print(pastafarianDate.canonicalComponents);
   print(pastafarianDate.cutletName);
-  print(pastafarianDate.dayInCutlet);
   print(pastafarianDate.monthName);
-  print(pastafarianDate.dayInMonth);
 }
-~~~
+```
 
-GregorianCivilDate משתמש במספור שנים אסטרונומי: שנה 0 היא 1 לפנה״ס. אין נרמול של שעות או תאריכים דרך DateTime.
+דוגמה מלאה הניתנת להרצה נמצאת ב־
+`example/pastafari_calendar_example.dart`.
 
-## CLI והפצה
+## חוזה ההמרה
 
-ה־CLI הציבורי נמצא ב־bin/pastafari_calendar_cli.dart ומחזיר אובייקט JSON אחד לכל פעולה.
+- `GregorianCivilDate` מייצג תאריך גרגוריאני פרולפטי במספור שנים
+  אסטרונומי: שנה 0 היא 1 לפנה״ס.
+- תאריך החישוב `c` ותאריך היעד `t) הם שני קלטים נפרדים להמרה קדימה.
+- בהמרה הפוכה יש להשתמש באותו תאריך חישוב `c) ששימש בהמרה קדימה.
+- חמשת הרכיבים המספריים הם המקור הקנוני; שמות התצוגה בעברית נגזרים
+  מהאינדקסים הקנוניים ואינם משמשים לחישוב או למיון.
+- תקציב המעברים הוא מספר שלם בתחום 0–64, וברירת המחדל היא 64.
+  חריגה מהתקציב נדחית במפורש; אין תוצאה חלקית או best-effort.
+- אין שימוש ב־`DateTime`, באזורי זמן, בחבילות חיצוניות או ברשת במסלול
+  ההמרה.
 
-עזרה:
+## ממשק שורת הפקודה
 
-~~~text
+ה־CLI מחזיר אובייקט JSON אחד לכל פעולה. אפשר להריץ אותו מתוך המאגר:
+
+```text
 dart run bin/pastafari_calendar_cli.dart --help
-~~~
-
-המרה קדימה:
-
-~~~text
 dart run bin/pastafari_calendar_cli.dart forward --calculation-date=2026-11-28 --requested-date=2026-11-28
-~~~
+```
 
-המרה הפוכה לדוגמת העוגן של 2026-11-28:
+לאחר פרסום והתקנה גלובלית:
 
-~~~text
-dart run bin/pastafari_calendar_cli.dart inverse --calculation-date=2026-11-28 --year-number=5000 --cutlet-index=10 --day-in-cutlet=503 --month-index=20 --day-in-month=56
-~~~
+```text
+dart pub global activate pastafari_calendar_dart_hebrew
+pastafari-calendar --help
+```
 
-בפעולה הפוכה יש להעביר את חמשת הרכיבים המספריים שהוחזרו בפעולה קדימה, ולא לנחש או לשחזר אותם מתוך השמות. יש להשתמש באותו תאריך חישוב c בשתי הפעולות. האפשרות max-transitions מקבלת 0 עד 64; ברירת המחדל היא 64. חריגה מתקציב המעברים נדחית במפורש.
+להמרה הפוכה מעבירים את חמשת הרכיבים המספריים שהוחזרו בהמרה קדימה,
+ואת אותו תאריך חישוב. אין לשחזר רכיבים מתוך שמות התצוגה.
 
-חבילת Windows x64 כוללת EXE עצמאי, שאינו דורש Dart SDK או חיבור לרשת בזמן ההמרה. חבילת המקור כוללת גם את קובצי בדיקות ה־Dart ואת oracle וה־fixtures הדרושים לבדיקות הכלולות; פרטים ב־docs/TESTING.md.
+## בדיקות וקבלה
 
-## בדיקות
+קובצי ה־QA, ה־fixtures, ה־oracles וכלי הפיתוח הפנימיים נשארים במאגר
+ואינם נכללים בחבילת pub.dev. ה־CI של הענף מריץ את שערי הייצור, בונה
+את ה־CLI, מריץ את הדוגמה הציבורית, מפיק תיעוד API ומבצע
+`dart pub publish --dry-run`. תוצאת dry-run אינה פרסום.
 
-בדיקות המקור מופעלות כקובצי Dart עצמאיים, ללא חבילת test חיצונית. יש להשתמש ב־Dart SDK 3.13.2 ולפעול לפי docs/TESTING.md. חלק מבדיקות ה־differential המשתמשות ב־oracle חיצוני נשארות ב־CI ואינן חלק מחבילת המקור הניידת, כדי שלא להוסיף לה תלות בשפה או runtime אחרים.
+## מצב הפרסום
 
-## מצב פרסום
-
-pubspec.yaml מגדיר במכוון publish_to: none. החבילה נמסרת כרגע כ־CI artifact בענף העבודה; לא בוצעו פרסום ל־pub.dev, יצירת tag או GitHub Release. שינוי מדיניות הפרסום הוא החלטה נפרדת.
-
+הגרסה המוגדרת כרגע היא `0.1.0), כמועמדת ראשונית שטרם פורסמה.
+פרסום בפועל ל־pub.dev, יצירת tag או GitHub Release, ומיזוג ל־`main`
+דורשים פעולות ואישור נפרדים.

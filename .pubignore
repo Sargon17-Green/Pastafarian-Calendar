@@ -1,0 +1,17 @@
+# Keep the published package focused on its public Dart API and CLI.
+/.github/
+/qa/
+/tool/
+/fixtures/
+/test_support/
+/integration/
+/docs/
+/bin/*
+!/bin/pastafari_calendar_cli.dart
+/DEVELOPMENT_STAGE.md
+/SPAGHETTI_DEVELOPMENT_HISTORY.md
+/STAGE_01_EXECUTION_STATUS.txt
+/TEST_LOG_STAGE_01.md
+/CANONICAL_NAMES_LOCK.sha256
+/pubspec.lock
+/doc/

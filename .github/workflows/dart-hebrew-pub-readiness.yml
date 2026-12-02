@@ -1,0 +1,88 @@
+name: Dart Hebrew Pub Readiness
+
+on:
+  push:
+    branches:
+      - 'Dart+עברית'
+  pull_request:
+    branches:
+      - 'Dart+עברית'
+
+permissions:
+  contents: read
+
+jobs:
+  pub-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PACKAGE_NAME: pastafari_calendar_dart_hebrew
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+
+      - name: Resolve package
+        run: dart pub get
+
+      - name: Verify public example
+        run: dart run example/pastafari_calendar_example.dart
+
+      - name: Check public Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib bin/pastafari_calendar_cli.dart example
+
+      - name: Analyze package
+        run: dart analyze
+
+      - name: Generate API documentation
+        run: dart doc --validate-links
+
+      - name: Check pub.dev package-name availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output /tmp/pub-package.json --write-out '%{http_code}' "https://pub.dev/api/packages/${PACKAGE_NAME}")"
+          if [[ "${status}" == "404" ]]; then
+            echo "PUB_PACKAGE_NAME_AVAILABLE_AT_CHECK"
+          elif [[ "${status}" == "200" ]]; then
+            echo "::error::The package name is already registered on pub.dev."
+            cat /tmp/pub-package.json
+            exit 1
+          else
+            echo "::error::Unexpected pub.dev API status: ${status}"
+            cat /tmp/pub-package.json
+            exit 1
+          fi
+
+      - name: Validate package without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/pub-readiness
+          dart pub publish --dry-run 2>&1 | tee out/pub-readiness/publish-dry-run.log
+          grep -Fq 'Package has 0 warnings.' out/pub-readiness/publish-dry-run.log
+          for required in README.md CHANGELOG.md LICENSE pubspec.yaml lib/pastafari_calendar.dart bin/pastafari_calendar_cli.dart example/pastafari_calendar_example.dart; do
+            grep -Fq "${required}" out/pub-readiness/publish-dry-run.log || {
+              echo "::error::Required package file missing from dry-run listing: ${required}"
+              exit 1
+            }
+          done
+          for excluded in DEVELOPMENT_STAGE.md SPAGHETTI_DEVELOPMENT_HISTORY.md STAGE_01_EXECUTION_STATUS.txt TEST_LOG_STAGE_01.md CANONICAL_NAMES_LOCK.sha256 qa/ tool/ fixtures/ test_support/ integration/ docs/ bin/stage1_tests.dart; do
+            if grep -Fq "${excluded}" out/pub-readiness/publish-dry-run.log; then
+              echo "::error::Internal development file leaked into package: ${excluded}"
+              exit 1
+            fi
+          done
+
+      - name: Retain dry-run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-hebrew-pub-readiness
+          path: |
+            out/pub-readiness/
+            doc/api/
+          if-no-files-found: warn
+          retention-days: 30
