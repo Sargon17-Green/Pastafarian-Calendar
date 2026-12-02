@@ -1,0 +1,41 @@
+name: Issue 29 v315 independent boundary audit
+
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - .github/workflows/issue29-v315-boundary-audit.yml
+      - qa/soak/v315_boundary_audit.cjs
+      - qa/soak/v315_boundary_audit_result.json
+      - qa/soak/archive/pilot-v053-v273/scroll_authority_v273.txt
+      - qa/soak/archive/pilot-v053-v273/boundary_v273.json
+      - qa/issue29/v206_disposition.json
+
+permissions:
+  contents: read
+
+jobs:
+  v315-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check verifier syntax
+        run: node --check qa/soak/v315_boundary_audit.cjs
+      - name: Recompute exact pinned boundary receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          authority="qa/soak/archive/pilot-v053-v273/scroll_authority_v273.txt"
+          test "$(wc -c < "$authority" | tr -d ' ')" = "78600"
+          test "$(sha256sum "$authority" | cut -d ' ' -f1)" = "0add0726ef80f160f73594eba50c246c0bdeb0a5f613e14b6baa23e2f5321aae"
+          node qa/soak/v315_boundary_audit.cjs "$authority" qa/soak/archive/pilot-v053-v273/boundary_v273.json qa/issue29/v206_disposition.json "$RUNNER_TEMP/v315_boundary_audit_result.json"
+          cmp qa/soak/v315_boundary_audit_result.json "$RUNNER_TEMP/v315_boundary_audit_result.json"
+          sha256sum qa/soak/v315_boundary_audit.cjs qa/soak/v315_boundary_audit_result.json "$RUNNER_TEMP/v315_boundary_audit_result.json"
+          echo "V315_REPLAY=PASS"
+          echo "NATIVE_DATE_CALLS=0"
+          echo "WHOLE_YEAR_CREDIT=0"
