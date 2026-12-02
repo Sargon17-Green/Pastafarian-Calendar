@@ -26,6 +26,16 @@ function choose(n, k) {
   for (let i = 1; i <= k; i++) x = x * BigInt(n - k + i) / BigInt(i);
   return x;
 }
+const byteSuffixSource = replaceExactly(
+  read("sm83_v32_byte_suffix_qa.js"),
+  "const totals=",
+  "return {count,api};\n const totals=",
+  "byte suffix API"
+);
+const byteSuffix = new Function("bankSource","directSource",byteSuffixSource+"\nreturn suite(bankSource,directSource);")(
+  read("sm83_v32_byte_bank_invocation_qa.js"),
+  read("sm83_v32_shared_prefix_qa.js")
+);
 function hashWord(word) {
   return crypto.createHash("sha256").update(Buffer.from(word)).digest("hex").slice(0, 20);
 }
@@ -244,29 +254,82 @@ function bitProxy(stats) {
     Number(stats.addBitProxy || 0);
 }
 
-function adaptiveSuffix(S, L, stats) {
+function encodeByteLE(value,length) {
+  let x=BigInt(value);assert(x>=0n,"negative frame integer");
+  const out=new Uint8Array(length);
+  for(let i=0;i<length;i++){out[i]=Number(x&255n);x>>=8n}
+  assert(x===0n,"frame integer overflow");return out;
+}
+function createByteFrame(N,rank,lengths,options={}) {
+  const pool=new byteSuffix.api.Pool(),B=byteLength(N),rankLength=B+16,outputLength=Math.ceil(sum(lengths)*6/8);
+  assert(2*B+96<=8192,"byte suffix caller rank does not fit one bank");
+  const rankBytes=options.rankBytes?Uint8Array.from(options.rankBytes):encodeByteLE(rank,rankLength);
+  assert(rankBytes.length===rankLength,"byte suffix caller rank byte length mismatch");
+  const firstMinusOne=BigInt(options.firstMinusOne||0),reservedBefore=pool.mem.slice(0,3).map(b=>b.slice());
+  const callerState=Uint8Array.from([0x13,0x37,0x5A,0xC3,0xE1,0x08,0x91]);
+  assert(pool.alloc(41,1)===0&&pool.select(41,0)===0,"byte suffix ring lease");
+  pool.mem[3].set(encodeByteLE(N,B),0);
+  pool.mem[3].set(encodeByteLE(firstMinusOne,16),B);
+  pool.mem[3].set(rankBytes,B+16);
+  const rankBefore=pool.mem[3].slice(B+16,B+16+rankLength);
+  assert(pool.alloc(42,1)===0&&pool.select(42,0)===0,"byte suffix output lease");
+  pool.mem[4].fill(0x5B,0,outputLength);
+  const outputBefore=pool.mem[4].slice(0,outputLength);
+  assert(pool.alloc(43,11)===0,"byte suffix scratch leases");
+  const totals={calls:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,oneSkips:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,bankSwitches:0,peakScratchBytes:0,maxScratchUsed:0,totalFourTProxy:0,maxFourTProxy:0,segmentCrossings:0};
+  const trace=[];
+  function count(S,L) {
+    const q=byteSuffix.count(S,L,{pool,rankLength,outputLength,callerState});
+    assert(sameArray(pool.mem[3].slice(B+16,B+16+rankLength),rankBefore),"byte suffix changed caller rank");
+    assert(sameArray(pool.mem[4].slice(0,outputLength),outputBefore),"byte suffix changed caller output");
+    totals.calls++;
+    for(const k of ["mulBytes","divBytes","addBytes","carrySteps","basePairs","addSubBytes","nodes","oneSkips"])totals[k]+=q.s[k];
+    totals.readBytes+=q.readBytes;totals.writeBytes+=q.writeBytes;totals.scrubBytes+=q.scrubBytes;totals.scrubWrites+=q.scrubWrites;
+    totals.bankSwitches+=q.switches;totals.peakScratchBytes=Math.max(totals.peakScratchBytes,q.peak);
+    totals.maxScratchUsed=Math.max(totals.maxScratchUsed,q.used);totals.totalFourTProxy+=q.floor;
+    totals.maxFourTProxy=Math.max(totals.maxFourTProxy,q.floor);totals.segmentCrossings+=q.crossings;
+    trace.push({S,L:L.slice(),answer:q.answer.toString()});
+    return q;
+  }
+  function finish(word) {
+    const packed=pack6(word);assert(packed.length===outputLength,"byte suffix output length mismatch");
+    assert(pool.select(42,0)===0,"byte suffix output owner selection");
+    pool.mem[4].set(packed,0);pool.mem[4].fill(0,packed.length);
+    assert(sameArray(pool.mem[3].slice(B+16,B+16+rankLength),rankBefore),"byte suffix caller rank changed before release");
+    assert(callerState.every((x,i)=>x===[0x13,0x37,0x5A,0xC3,0xE1,0x08,0x91][i]),"byte suffix caller state changed");
+    const releaseStart=pool.switches;
+    assert(pool.release(41)===0&&pool.release(43)===0,"byte suffix scratch release");
+    assert(pool.selected===0&&pool.owner[3]===0&&pool.owner[4]===44&&pool.owner.slice(5).every(x=>x===0),"byte suffix owner leases not released/retained correctly");
+    assert(pool.mem[3].every(x=>x===0)&&pool.mem.slice(5).every(b=>b.every(x=>x===0)),"byte suffix scratch lease not scrubbed");
+    assert(sameArray(pool.mem[4].slice(0,packed.length),packed)&&pool.mem[4].subarray(packed.length).every(x=>x===0),"byte suffix published output/tail mismatch");
+    assert(reservedBefore.every((b,i)=>sameArray(b,pool.mem[i])),"byte suffix changed reserved SRAM");
+    return {...totals,rankBytes:rankLength,outputBytes:packed.length,scratchCapacity:11*8192+(8192-rankLength)+(8192-outputLength),
+      totalBankSwitches:pool.switches,releaseBankSwitches:pool.switches-releaseStart,allocationZeroBytes:13*8192,
+      releaseZeroBytes:12*8192,outputTailScrubBytes:8192-outputLength,
+      totalZeroBytes:13*8192+totals.scrubBytes+12*8192+(8192-outputLength),
+      callerStateUnchanged:true,rankPreserved:true,outputRetained:true,nativeExecution:false};
+  }
+  return {count,trace,finish};
+}
+function adaptiveSuffix(S, L, stats, frame) {
   stats.suffixCalls++;
   if (L.length === 0) return 1n;
-  if (L.length === 4 && S >= 32) {
-    const scaledStats = scaled.fresh();
-    const forwardStats = scaled.fresh();
-    const scaledValue = scaled.scaled(S, L, scaledStats);
-    const forwardValue = scaled.forward(S, L, forwardStats);
-    assert(scaledValue === forwardValue, "four-label scaled/forward mismatch");
-    const directValue = direct.suffix(S, L, 0, {slots:0,ops:0});
-    assert(scaledValue === directValue, "four-label candidate differs from direct suffix oracle");
-    const scaledCost = bitProxy(scaledStats);
-    const forwardCost = bitProxy(forwardStats);
-    stats.fourCalls++;
-    stats.fourScaledProxy += scaledCost;
-    stats.fourForwardProxy += forwardCost;
-    stats.maxFourSlotBytes = Math.max(stats.maxFourSlotBytes, Math.ceil((scaledStats.slotBits || 0) / 8));
-    if (scaledCost < forwardCost) {
-      stats.fourScaledWins++;
-      return scaledValue;
+  if (L.length === 4) {
+    assert(frame,"four-label byte suffix frame missing");
+    const byteResult=frame.count(S,L);
+    const directValue=direct.suffix(S,L,0,{slots:0,ops:0});
+    assert(byteResult.answer===directValue,"byte suffix differs from direct suffix oracle");
+    stats.byteSuffixCalls++;
+    if(S>=32){
+      const scaledStats=scaled.fresh(),forwardStats=scaled.fresh();
+      const scaledValue=scaled.scaled(S,L,scaledStats),forwardValue=scaled.forward(S,L,forwardStats);
+      assert(scaledValue===forwardValue&&scaledValue===directValue,"four-label scaled/forward/direct mismatch");
+      const scaledCost=bitProxy(scaledStats),forwardCost=bitProxy(forwardStats);
+      stats.fourCalls++;stats.fourScaledProxy+=scaledCost;stats.fourForwardProxy+=forwardCost;
+      stats.maxFourSlotBytes=Math.max(stats.maxFourSlotBytes,Math.ceil((scaledStats.slotBits||0)/8));
+      if(scaledCost<forwardCost)stats.fourScaledWins++;else stats.fourForwardWins++;
     }
-    stats.fourForwardWins++;
-    return forwardValue;
+    return byteResult.answer;
   }
   if (L.length <= 3) {
     const tripleStats = {scalar:0,wide:0,terms:0,maxBits:0};
@@ -284,29 +347,31 @@ function adaptiveSuffix(S, L, stats) {
   return direct.suffix(S, L, 0, {slots:0,ops:0});
 }
 
-function adaptiveWalk(lengths, inputRank) {
+function adaptiveWalk(lengths, inputRank, frameOptions={}) {
   const stats = {
     suffixCalls:0, directCalls:0, threeCalls:0, fourCalls:0,
     fourScaledWins:0, fourForwardWins:0,
     fourScaledProxy:0, fourForwardProxy:0, maxFourSlotBytes:0,
-    threeScalar:0, threeWide:0, threeTerms:0, maxThreeBits:0
+    threeScalar:0, threeWide:0, threeTerms:0, maxThreeBits:0, byteSuffixCalls:0
   };
   const remaining = lengths.map(() => 0);
   const word = [];
   let startedPositions = 0;
   let nextLabel = 0;
   let prefixProduct = 1n;
-  let total = adaptiveSuffix(0, lengths, stats);
-  const N = total;
-  let rank = inputRank;
-  let rankOut = 1n;
-  assert(rank >= 1n && rank <= total, "adaptive rank outside [1,N]");
+  const N=direct.suffix(0,lengths,0,{slots:0,ops:0});
+  let rank=inputRank;
+  let rankOut=1n;
+  assert(rank>=1n&&rank<=N,"adaptive rank outside [1,N]");
+  const frame=createByteFrame(N,inputRank,lengths,frameOptions);
+  let total=adaptiveSuffix(0,lengths,stats,frame);
+  assert(total===N,"initial adaptive/byte suffix count mismatch");
   while (word.length < sum(lengths)) {
     const firstStarted = remaining.findIndex(x => x > 0);
     const blocks = [];
     let continuation = 0n;
     if (startedPositions) {
-      const suffixCount = adaptiveSuffix(startedPositions - 1, lengths.slice(nextLabel), stats);
+      const suffixCount = adaptiveSuffix(startedPositions - 1, lengths.slice(nextLabel), stats, frame);
       const prefix = [];
       let running = 0;
       for (let j = 0; j < nextLabel; j++) {
@@ -374,6 +439,8 @@ function adaptiveWalk(lengths, inputRank) {
   }
   assert(total === 1n && prefixProduct === 1n && rank === 1n, "adaptive walk terminal invariant failed");
   assert(rankOut === inputRank, "adaptive unrank rank accumulator mismatch");
+  stats.byteFrame=frame.finish(word);
+  stats.byteSuffixTrace=frame.trace;
   return {word, N, rank:rankOut, stats};
 }
 
@@ -426,7 +493,7 @@ for (let index = 0; index < actual.length; index++) {
 
   const directResult = direct.walk(lengths, expectedRank);
   const reverseResult = reverse.walk(lengths, expectedRank, true);
-  const adaptiveResult = adaptiveWalk(lengths, ring.rank);
+  const adaptiveResult = adaptiveWalk(lengths, ring.rank, {rankBytes:ring.rankBytes,firstMinusOne:flow.first-1n});
   assert(directResult.N === N, "direct unrank N mismatch " + index);
   assert(reverseResult.N === N, "reverse unrank N mismatch " + index);
   assert(adaptiveResult.N === N, "adaptive unrank N mismatch " + index);
@@ -484,6 +551,29 @@ for (let index = 0; index < actual.length; index++) {
     threeTerms:adaptiveResult.stats.threeTerms,
     maxThreeOperandBits:adaptiveResult.stats.maxThreeBits,
     directCalls:adaptiveResult.stats.directCalls,
+    byteSuffixCalls:adaptiveResult.stats.byteFrame.calls,
+    byteSuffixMulBytes:adaptiveResult.stats.byteFrame.mulBytes,
+    byteSuffixDivBytes:adaptiveResult.stats.byteFrame.divBytes,
+    byteSuffixAddBytes:adaptiveResult.stats.byteFrame.addBytes,
+    byteSuffixCarrySteps:adaptiveResult.stats.byteFrame.carrySteps,
+    byteSuffixBasePairs:adaptiveResult.stats.byteFrame.basePairs,
+    byteSuffixAddSubBytes:adaptiveResult.stats.byteFrame.addSubBytes,
+    byteSuffixNodes:adaptiveResult.stats.byteFrame.nodes,
+    byteSuffixOneSkips:adaptiveResult.stats.byteFrame.oneSkips,
+    byteSuffixReadBytes:adaptiveResult.stats.byteFrame.readBytes,
+    byteSuffixWriteBytes:adaptiveResult.stats.byteFrame.writeBytes,
+    byteSuffixScrubBytes:adaptiveResult.stats.byteFrame.scrubBytes,
+    byteSuffixScrubWrites:adaptiveResult.stats.byteFrame.scrubWrites,
+    byteSuffixBankSwitches:adaptiveResult.stats.byteFrame.bankSwitches,
+    byteSuffixPeakScratchBytes:adaptiveResult.stats.byteFrame.peakScratchBytes,
+    byteSuffixMaxScratchUsed:adaptiveResult.stats.byteFrame.maxScratchUsed,
+    byteSuffixSegmentCrossings:adaptiveResult.stats.byteFrame.segmentCrossings,
+    byteSuffixFourTProxy:adaptiveResult.stats.byteFrame.totalFourTProxy,
+    byteSuffixMaxFourTProxy:adaptiveResult.stats.byteFrame.maxFourTProxy,
+    byteFrameTotalBankSwitches:adaptiveResult.stats.byteFrame.totalBankSwitches,
+    byteFrameAllocationZeroBytes:adaptiveResult.stats.byteFrame.allocationZeroBytes,
+    byteFrameReleaseZeroBytes:adaptiveResult.stats.byteFrame.releaseZeroBytes,
+    byteFrameOutputTailScrubBytes:adaptiveResult.stats.byteFrame.outputTailScrubBytes,
     ringCounters:ring.result.s,
     ringCycleModel:cycleModel(ring.result.s),
     wordSHA256:hashWord(adaptiveResult.word)
@@ -496,11 +586,14 @@ for (let index = 0; index < actual.length; index++) {
     rank:expectedRank.toString(),
     firstMinusOne:(flow.first - 1n).toString(),
     ringRankBytes:Buffer.from(ring.rankBytes).toString("hex"),
-    word:adaptiveResult.word
+    word:adaptiveResult.word,
+    byteSuffixTrace:adaptiveResult.stats.byteSuffixTrace
   });
 }
 
-console.log("HOST_V32_ACTUAL_FULL_WORDS=PASS paths=" + rows.length + " maxL=" + maxActualL + " maxOutput=" + maxActualOutput + " maxReverseFactoredRowBytes=" + maxReverseFactoredRow);
+assert(rows.length===6&&rows.every(x=>x.byteSuffixCalls>0),"byte suffix not integrated into all six actual paths");
+assert(totalDirectCalls>0,"greater-than-four exact suffix fallback was not exercised");
+console.log("HOST_V32_ACTUAL_FULL_WORDS=PASS paths=" + rows.length + " byteSuffixPaths=" + rows.filter(x=>x.byteSuffixCalls>0).length + " maxL=" + maxActualL + " maxOutput=" + maxActualOutput + " maxReverseFactoredRowBytes=" + maxReverseFactoredRow);
 const M = (1n << 127n) - 1n;
 const fullN = 47n ** 5778n;
 const fullFirstAccepted = M - 1234567n;
@@ -520,12 +613,12 @@ for (let j = 0; j < 24; j++) for (let k = 1; k < lateLengths[j]; k++) lateWord.p
 for (let j = 24; j < 47; j++) lateWord.push(j);
 for (let j = 24; j < 47; j++) for (let k = 1; k < lateLengths[j]; k++) lateWord.push(j);
 const lateRanked = direct.walk(lateLengths, 0n, lateWord);
-const lateUnranked = adaptiveWalk(lateLengths, lateRanked.rank);
+const lateRankBytes = new Uint8Array(byteLength(lateRanked.N) + 16);
+ringQA.enc(lateRanked.rank, lateRankBytes);
+const lateUnranked = adaptiveWalk(lateLengths, lateRanked.rank, {rankBytes:lateRankBytes,firstMinusOne:0n});
 assert(sameArray(lateUnranked.word, lateWord), "late-start adaptive round-trip mismatch");
 assert(lateUnranked.N === lateRanked.N && lateUnranked.rank === lateRanked.rank, "late-start count/rank mismatch");
 verifyWord(lateUnranked.word, lateLengths);
-const lateRankBytes = new Uint8Array(byteLength(lateRanked.N) + 16);
-ringQA.enc(lateRanked.rank, lateRankBytes);
 byteBankPaths.push({
   kind:"late",
   lengths:lateLengths,
@@ -533,7 +626,8 @@ byteBankPaths.push({
   rank:lateRanked.rank.toString(),
   firstMinusOne:"0",
   ringRankBytes:Buffer.from(lateRankBytes).toString("hex"),
-  word:lateUnranked.word
+  word:lateUnranked.word,
+  byteSuffixTrace:lateUnranked.stats.byteSuffixTrace
 });
 const fullBoundExport = {
   count:fullN.toString(),
@@ -575,6 +669,7 @@ const report = {
     ring: ringQA.checks,
     ringRejects: ringQA.rejections,
     actualWholeWords: rows.length,
+    byteSuffixIntegratedPaths:rows.filter(x=>x.byteSuffixCalls>0).length,
     directReverseAdaptiveExact: true,
     packedOutputRoundTrips: rows.length,
     rankBytesPreservedDuringUnrank: rows.length,
@@ -591,7 +686,36 @@ const report = {
     maxReverseFactoredRowBytes:maxReverseFactoredRow,
     maxActualL,
     maxActualOutput,
-    maxUnrankScratchPayloadCapacity:maxWorkspaceCapacity
+    maxUnrankScratchPayloadCapacity:maxWorkspaceCapacity,
+    byteSuffixCalls:rows.reduce((n,x)=>n+x.byteSuffixCalls,0),
+    byteSuffixMulBytes:rows.reduce((n,x)=>n+x.byteSuffixMulBytes,0),
+    byteSuffixDivBytes:rows.reduce((n,x)=>n+x.byteSuffixDivBytes,0),
+    byteSuffixAddBytes:rows.reduce((n,x)=>n+x.byteSuffixAddBytes,0),
+    byteSuffixCarrySteps:rows.reduce((n,x)=>n+x.byteSuffixCarrySteps,0),
+    byteSuffixBasePairs:rows.reduce((n,x)=>n+x.byteSuffixBasePairs,0),
+    byteSuffixAddSubBytes:rows.reduce((n,x)=>n+x.byteSuffixAddSubBytes,0),
+    byteSuffixNodes:rows.reduce((n,x)=>n+x.byteSuffixNodes,0),
+    byteSuffixOneSkips:rows.reduce((n,x)=>n+x.byteSuffixOneSkips,0),
+    byteSuffixReadBytes:rows.reduce((n,x)=>n+x.byteSuffixReadBytes,0),
+    byteSuffixWriteBytes:rows.reduce((n,x)=>n+x.byteSuffixWriteBytes,0),
+    byteSuffixScrubBytes:rows.reduce((n,x)=>n+x.byteSuffixScrubBytes,0),
+    byteSuffixScrubWrites:rows.reduce((n,x)=>n+x.byteSuffixScrubWrites,0),
+    byteSuffixBankSwitches:rows.reduce((n,x)=>n+x.byteSuffixBankSwitches,0),
+    byteSuffixPeakScratchBytes:Math.max(...rows.map(x=>x.byteSuffixPeakScratchBytes)),
+    byteSuffixMaxScratchUsed:Math.max(...rows.map(x=>x.byteSuffixMaxScratchUsed)),
+    byteSuffixSegmentCrossings:rows.reduce((n,x)=>n+x.byteSuffixSegmentCrossings,0),
+    byteSuffixFourTProxy:rows.reduce((n,x)=>n+x.byteSuffixFourTProxy,0),
+    byteSuffixMaxFourTProxy:Math.max(...rows.map(x=>x.byteSuffixMaxFourTProxy)),
+    byteFrameTotalBankSwitches:rows.reduce((n,x)=>n+x.byteFrameTotalBankSwitches,0),
+    byteFrameAllocationZeroBytes:rows.reduce((n,x)=>n+x.byteFrameAllocationZeroBytes,0),
+    byteFrameReleaseZeroBytes:rows.reduce((n,x)=>n+x.byteFrameReleaseZeroBytes,0),
+    byteFrameOutputTailScrubBytes:rows.reduce((n,x)=>n+x.byteFrameOutputTailScrubBytes,0)
+  },
+  byteSuffixCycleModel:{
+    actualSm83Tcycles:"NOT_MEASURED_NO_V32_ASSEMBLY",
+    fourTProxy:rows.reduce((n,x)=>n+x.byteSuffixFourTProxy,0),
+    proxyDefinition:"4 T per modeled arithmetic byte step (including carry steps) plus modeled bank switch; excludes memory instruction, loop, pointer and lease costs; not an SM83 timing measurement",
+    greaterThanFourPolicy:"unchanged exact direct suffix fallback; same-bank modular ring rank path unchanged"
   },
   sramPlan: {
     bankSize:8192,

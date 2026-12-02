@@ -312,6 +312,7 @@ function runTransaction(data, faultAt) {
   const pool = new Pool(), reservedBefore = snapshotBanks(pool), memoryBefore = pool.mem.map(bank => bank.slice());
   const callerState = Uint8Array.from([0x13, 0x37, 0x5A, 0xC3, 0xE1, 0x08, 0x91]), callerBefore = callerState.slice();
   const acquired = new Set();
+  const byteSuffixTotals={calls:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,oneSkips:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,bankSwitches:0,peakScratchBytes:0,maxScratchUsed:0,segmentCrossings:0,fourTProxy:0,maxFourTProxy:0};
   function allocate(id, count) {
     const before = pool.owner.slice(), status = pool.alloc(id, count);
     if (status === 0) for (let bank = 3; bank < 16; bank++) if (before[bank] === 0 && pool.owner[bank] === id + 2) acquired.add(bank);
@@ -365,6 +366,21 @@ function runTransaction(data, faultAt) {
   const macSwitches = schoolbookSwitches + karatsubaSwitches;
   assert(sameBytes(ringBank.slice(B + 16, B + 16 + rankLength), rankBefore), "ring rank changed during scratch use");
   if (faultAt === "after-mac") return abort("after-mac");
+  for(const item of data.byteSuffixTrace||[]){
+    const q=byteSuffix.count(item.S,item.L,{pool,rankLength,outputLength:output.length,callerState});
+    assert(q.answer===BigInt(item.answer),"same-frame byte suffix replay mismatch");
+    byteSuffixTotals.calls++;
+    for(const k of ["mulBytes","divBytes","addBytes","carrySteps","basePairs","addSubBytes","nodes","oneSkips"])byteSuffixTotals[k]+=q.s[k];
+    byteSuffixTotals.readBytes+=q.readBytes;byteSuffixTotals.writeBytes+=q.writeBytes;
+    byteSuffixTotals.scrubBytes+=q.scrubBytes;byteSuffixTotals.scrubWrites+=q.scrubWrites;
+    byteSuffixTotals.bankSwitches+=q.switches;byteSuffixTotals.peakScratchBytes=Math.max(byteSuffixTotals.peakScratchBytes,q.peak);
+    byteSuffixTotals.maxScratchUsed=Math.max(byteSuffixTotals.maxScratchUsed,q.used);
+    byteSuffixTotals.segmentCrossings+=q.crossings;byteSuffixTotals.fourTProxy+=q.floor;
+    byteSuffixTotals.maxFourTProxy=Math.max(byteSuffixTotals.maxFourTProxy,q.floor);
+  }
+  assert(sameBytes(ringBank.slice(B+16,B+16+rankLength),rankBefore),"byte suffix replay changed caller rank");
+  assert(sameBytes(pool.mem[4].slice(0,output.length),output),"byte suffix replay changed published output");
+  if(faultAt==="after-byte-suffix")return abort("after-byte-suffix");
   if (Array.isArray(data.word)) {
     const decoded = unpack6(pool.mem[4].subarray(0, output.length), data.word.length);
     assert(decoded.length === data.word.length && decoded.every((value, i) => value === data.word[i]), "packed whole-word output round-trip mismatch");
@@ -386,7 +402,7 @@ function runTransaction(data, faultAt) {
     karatsubaBasePairs:karaStats.basePairs, karatsubaAddSubBytes:karaStats.addSubBytes,
     karatsubaCarrySteps:karaStats.carrySteps, karatsubaNodes:karaStats.nodes,
     karatsubaMaxDepth:karaStats.maxDepth, karatsubaPeakTemporaryBytes,
-    karatsubaBankSwitches:karatsubaSwitches, totalBankSwitches:pool.switches };
+    karatsubaBankSwitches:karatsubaSwitches, totalBankSwitches:pool.switches, byteSuffix:byteSuffixTotals };
   assert(pool.release(42) === 0 && pool.owner[4] === 0 && pool.mem[4].every(value => value === 0), "consumer output release failed");
   assert(pool.selected === 0, "consumer release did not select bank 0");
   return result;
@@ -400,7 +416,7 @@ function runTransaction(data, faultAt) {
     assert(pool.selected === 0, "abort did not select canonical bank 0");
     assertReserved(pool, reservedBefore);
     assert(sameBytes(callerState, callerBefore), "caller state changed during abort");
-    return { aborted:true, stage, bankSwitches:pool.switches };
+    return { aborted:true, stage, bankSwitches:pool.switches, byteSuffixCalls:byteSuffixTotals.calls };
   }
 }
 function allocationFailureQA() {
@@ -427,14 +443,30 @@ assert(inputPath, "missing adaptive whole-word JSON input");
 const input = JSON.parse(fs.readFileSync(inputPath, "utf8"));
 assert(input.schema === "sm83-v32-byte-bank-input-v1", "unexpected input schema");
 assert(Array.isArray(input.actualPaths) && input.actualPaths.length === 6 && input.latePath && input.fullBound, "missing six actual, late or full-bound data");
+const byteSuffixSource=fs.readFileSync(path.join(__dirname,"sm83_v32_byte_suffix_qa.js"),"utf8");
+assert(byteSuffixSource.split("const totals=").length===2,"byte suffix API anchor changed");
+const byteSuffixExposed=byteSuffixSource.replace("const totals=","return {count,api};\n const totals=");
+const byteSuffix=new Function("bankSource","directSource",byteSuffixExposed+"\nreturn suite(bankSource,directSource);")(
+  fs.readFileSync(path.join(__dirname,"sm83_v32_byte_bank_invocation_qa.js"),"utf8"),
+  fs.readFileSync(path.join(__dirname,"sm83_v32_shared_prefix_qa.js"),"utf8")
+);
 sourceContractQA();
 let pairs = 0, switches = 0, carries = 0, karatsubaPairs = 0, karatsubaAdds = 0, karatsubaCarries = 0, karatsubaSwitches = 0, karatsubaPeak = 0, karatsubaNodes = 0;
 let minCapacity = Number.MAX_SAFE_INTEGER, maxRankBytes = 0, maxOutputBytes = 0;
+let suffixCalls=0,suffixMulBytes=0,suffixDivBytes=0,suffixAddBytes=0,suffixCarrySteps=0,suffixBasePairs=0,suffixAddSubBytes=0,suffixNodes=0,suffixOneSkips=0;
+let suffixReadBytes=0,suffixWriteBytes=0,suffixScrubBytes=0,suffixScrubWrites=0,suffixBankSwitches=0,suffixPeakScratch=0,suffixMaxScratchUsed=0,suffixSegmentCrossings=0,suffixFourTProxy=0,suffixMaxFourTProxy=0;
+function collectByteSuffix(s){
+  suffixCalls+=s.calls;suffixMulBytes+=s.mulBytes;suffixDivBytes+=s.divBytes;suffixAddBytes+=s.addBytes;
+  suffixCarrySteps+=s.carrySteps;suffixBasePairs+=s.basePairs;suffixAddSubBytes+=s.addSubBytes;suffixNodes+=s.nodes;suffixOneSkips+=s.oneSkips;
+  suffixReadBytes+=s.readBytes;suffixWriteBytes+=s.writeBytes;suffixScrubBytes+=s.scrubBytes;suffixScrubWrites+=s.scrubWrites;suffixBankSwitches+=s.bankSwitches;
+  suffixPeakScratch=Math.max(suffixPeakScratch,s.peakScratchBytes);suffixMaxScratchUsed=Math.max(suffixMaxScratchUsed,s.maxScratchUsed);
+  suffixSegmentCrossings+=s.segmentCrossings;suffixFourTProxy+=s.fourTProxy;suffixMaxFourTProxy=Math.max(suffixMaxFourTProxy,s.maxFourTProxy);
+}
 const success = [];
 for (const data of [...input.actualPaths, input.latePath]) {
   const result = runTransaction(data, null);
   assert(!result.aborted, "successful whole-word transaction aborted");
-  success.push(result); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
+  success.push(result); collectByteSuffix(result.byteSuffix); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
   karatsubaPairs += result.karatsubaBasePairs; karatsubaAdds += result.karatsubaAddSubBytes;
   karatsubaCarries += result.karatsubaCarrySteps; karatsubaSwitches += result.karatsubaBankSwitches;
   karatsubaPeak = Math.max(karatsubaPeak, result.karatsubaPeakTemporaryBytes); karatsubaNodes += result.karatsubaNodes;
@@ -448,13 +480,13 @@ for (const data of [
 ]) {
   const result = runTransaction(data, null);
   assert(!result.aborted, "full-bound transaction aborted");
-  success.push(result); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
+  success.push(result); collectByteSuffix(result.byteSuffix); pairs += result.bytePairs; switches += result.totalBankSwitches; carries += result.carrySteps;
   karatsubaPairs += result.karatsubaBasePairs; karatsubaAdds += result.karatsubaAddSubBytes;
   karatsubaCarries += result.karatsubaCarrySteps; karatsubaSwitches += result.karatsubaBankSwitches;
   karatsubaPeak = Math.max(karatsubaPeak, result.karatsubaPeakTemporaryBytes); karatsubaNodes += result.karatsubaNodes;
   minCapacity = Math.min(minCapacity, result.scratchCapacity); maxRankBytes = Math.max(maxRankBytes, result.rankBytes); maxOutputBytes = Math.max(maxOutputBytes, result.outputBytes);
 }
-const abortStages = ["after-ring", "after-output", "after-scratch", "after-mac", "after-unrank"];
+const abortStages = ["after-ring", "after-output", "after-scratch", "after-mac", "after-byte-suffix", "after-unrank"];
 const aborts = abortStages.map(stage => {
   const result = runTransaction(input.actualPaths[2], stage);
   assert(result.aborted && result.stage === stage, "abort injection failed at " + stage);
@@ -470,6 +502,17 @@ const report = {
   totalKaratsubaNodes:karatsubaNodes, maxKaratsubaTemporaryBytes:karatsubaPeak,
   totalKaratsubaBankSwitches:karatsubaSwitches, karatsubaBlockBytes:97, karatsubaThreshold:8,
   totalBankSwitches:switches + aborts.reduce((sum, item) => sum + item.bankSwitches, 0),
+  byteSuffixReplayCalls:suffixCalls,byteSuffixReplayMulBytes:suffixMulBytes,byteSuffixReplayDivBytes:suffixDivBytes,
+  byteSuffixReplayAddBytes:suffixAddBytes,byteSuffixReplayCarrySteps:suffixCarrySteps,byteSuffixReplayBasePairs:suffixBasePairs,
+  byteSuffixReplayAddSubBytes:suffixAddSubBytes,byteSuffixReplayNodes:suffixNodes,byteSuffixReplayOneSkips:suffixOneSkips,
+  byteSuffixReplayReadBytes:suffixReadBytes,byteSuffixReplayWriteBytes:suffixWriteBytes,byteSuffixReplayScrubBytes:suffixScrubBytes,
+  byteSuffixReplayScrubWrites:suffixScrubWrites,byteSuffixReplayBankSwitches:suffixBankSwitches,
+  byteSuffixReplayPeakScratchBytes:suffixPeakScratch,byteSuffixReplayMaxScratchUsed:suffixMaxScratchUsed,
+  byteSuffixReplaySegmentCrossings:suffixSegmentCrossings,byteSuffixReplayFourTProxy:suffixFourTProxy,
+  byteSuffixReplayMaxFourTProxy:suffixMaxFourTProxy,
+  abortAfterByteSuffixCalls:aborts.find(x=>x.stage==="after-byte-suffix").byteSuffixCalls,
+  byteSuffixReplayCycleStatus:"4T proxy only; no actual SM83 execution",
+  byteSuffixReplayCallerRankAndOutputPreserved:true,
   successOutputRetainedAndTailScrubbed:true, abortTemporaryLeasesScrubbed:true,
   reservedBanksUntouched:true, callerStateUnchanged:true, ownerIdsSynthetic:true, nativeExecution:false
 };

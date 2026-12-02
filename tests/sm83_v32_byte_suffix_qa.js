@@ -3,13 +3,23 @@
 "use strict";
 function suite(bankSource,directSource) {
  const ok=(x,m)=>{if(!x)throw Error(m)};
+ const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
  const api=new Function(bankSource.slice(0,bankSource.indexOf("const inputPath = process.argv[2];")).replace(/^const (fs|path) = require.*;\n/gm,"")+"\nreturn {Pool,createArena,karatsubaProduct,addShiftedSlot};")();
  const direct=new Function(directSource+"\nreturn optimizedSuite(true);")();
- function count(S,L){
+ function count(S,L,external=null){
   const m=L.length,r=L.slice().reverse(),T=[0];for(const x of r)T.push(T[T.length-1]+x);
   ok(m>=0&&m<=4&&S>=0&&Number.isInteger(S)&&L.every(x=>Number.isInteger(x)&&x>=1&&x<=123)&&S+T[m]<=5778,"domain");
-  const p=new api.Pool();ok(p.alloc(41,1)===0&&p.alloc(42,1)===0&&p.alloc(43,11)===0,"alloc");
-  const A=api.createArena(p,4028,4334),before=p.switches,W=Math.ceil((4*(S+T[m])+32)/8),s={mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,maxDepth:0};
+  const p=external?external.pool:new api.Pool();
+  const rankLength=external?external.rankLength:4028,outputLength=external?external.outputLength:4334,before=p.switches;
+  let ownerBefore=null,rankBefore=null,outputBefore=null,reservedBefore=null,callerBefore=null;
+  if(external){
+   ok(p.owner[3]===43&&p.owner[4]===44&&p.owner.slice(5).every(x=>x===45),"external owner layout");
+   ownerBefore=p.owner.slice();rankBefore=p.mem[3].slice(rankLength,2*rankLength);outputBefore=p.mem[4].slice(0,outputLength);
+   reservedBefore=p.mem.slice(0,3).map(b=>b.slice());callerBefore=external.callerState?Uint8Array.from(external.callerState):null;
+  }else ok(p.alloc(41,1)===0&&p.alloc(42,1)===0&&p.alloc(43,11)===0,"alloc");
+  const raw=api.createArena(p,rankLength,outputLength),io={readBytes:0,writeBytes:0};
+  const A={get(i){io.readBytes++;return raw.get(i)},set(i,v){io.writeBytes++;return raw.set(i,v)},slot:raw.slot,capacity:raw.capacity,used:raw.used,crossings:raw.crossings,peakUsed:raw.peakUsed,mark:raw.mark,rewind:raw.rewind};
+  const W=Math.ceil((4*(S+T[m])+32)/8),s={mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,maxDepth:0,oneSkips:0};
   const slot=()=>({...A.slot(W),n:0}),get=(a,i)=>i<a.n?A.get(a.address+i):0;
   const put=(a,i,v)=>{ok(i<a.length,"overflow");A.set(a.address+i,v)};
   const trim=a=>{while(a.n&&get(a,a.n-1)===0)a.n--};
@@ -18,8 +28,11 @@ function suite(bankSource,directSource) {
   function divSmall(a,k){ok(Number.isInteger(k)&&k>0&&k<=5778,"divSmall");let rem=0;for(let i=a.n-1;i>=0;i--){let v=rem*256+get(a,i);put(a,i,Math.floor(v/k));rem=v%k;s.divBytes++}ok(rem===0,"nonexact division");trim(a)}
   function ratio(a,n,d){if(!a.n||!n){a.n=0;return}if(n!==d){mulSmall(a,n);divSmall(a,d)}}
   function choose(a,n,k){a.n=0;if(k<0||k>n)return;a.n=1;put(a,0,1);k=Math.min(k,n-k);for(let i=1;i<=k;i++)ratio(a,n-k+i,i)}
+  const isOne=a=>a.n===1&&get(a,0)===1;
   function multiply(a,b){
    if(!a.n||!b.n){a.n=0;return}
+   if(isOne(b)){s.oneSkips++;return}
+   if(isOne(a)){const n=b.n;for(let i=0;i<n;i++)put(a,i,get(b,i));a.n=n;s.oneSkips++;return}
    const mark=A.mark(),n=a.n+b.n,prod=A.slot(n+1);
    for(let i=0;i<prod.length;i++)A.set(prod.address+i,0);
    for(let i=0;i<a.n;i+=97)for(let j=0;j<b.n;j+=97){
@@ -64,18 +77,31 @@ function suite(bankSource,directSource) {
    segment(prior,L.slice(start,i));start=i+1;prior=0;
   }
   let answer=0n;for(let i=out.n-1;i>=0;i--)answer=answer*256n+BigInt(get(out,i));
-  const peak=A.peakUsed(),switches=p.switches-before;
-  ok(p.release(43)===0&&p.release(42)===0&&p.release(41)===0,"release");
-  ok(p.mem.slice(3).every(b=>b.every(x=>x===0))&&p.owner.slice(3).every(x=>x===0),"scrub");
-  const floor=4*(s.mulBytes+s.divBytes+s.addBytes+s.basePairs+s.addSubBytes+switches);
-  return {answer,s,peak,switches,floor}
+  const peak=A.peakUsed(),used=A.used(),crossings=A.crossings(),mathReadBytes=io.readBytes,mathWriteBytes=io.writeBytes;
+  for(let i=0;i<used;i++)A.set(i,0);
+  const scrubWrites=io.writeBytes-mathWriteBytes;
+  for(let i=0;i<used;i++)ok(A.get(i)===0,"scratch scrub");
+  if(external){
+   ok(p.owner.every((x,i)=>x===ownerBefore[i]),"external owner map changed");
+   ok(equal(p.mem[3].slice(rankLength,2*rankLength),rankBefore),"external rank/caller frame changed");
+   ok(equal(p.mem[4].slice(0,outputLength),outputBefore),"external output changed");
+   ok(p.mem.slice(0,3).every((b,i)=>equal(b,reservedBefore[i])),"external reserved bank changed");
+   if(callerBefore)ok(equal(external.callerState,callerBefore),"external caller state changed");
+  }else{
+   ok(p.release(43)===0&&p.release(42)===0&&p.release(41)===0,"release");
+   ok(p.mem.slice(3).every(b=>b.every(x=>x===0))&&p.owner.slice(3).every(x=>x===0),"scrub");
+  }
+  const switches=p.switches-before;
+  const floor=4*(s.mulBytes+s.divBytes+s.addBytes+s.basePairs+s.addSubBytes+s.carrySteps+switches);
+  return {answer,s,peak,used,crossings,switches,readBytes:io.readBytes,writeBytes:io.writeBytes,scrubBytes:used,scrubWrites,floor,scratchCapacity:A.capacity}
  }
  // Independent forward insertion oracle; binomial coefficients update by their own ratio.
  function oracle(S,L){let row=null,total=1n;for(const r of L){if(r===1){S++;row=Array(S+1).fill(0n);row[S]=total;continue}let next=Array(S+r+1).fill(0n),pref=row?0n:total,w=1n;for(let i=1;i<=r-2;i++)w=w*BigInt(S+i)/BigInt(i);total=0n;for(let k=1;k<=S+1;k++){if(row)pref+=row[k-1]||0n;next[k]=pref*w;total+=next[k];if(k<=S)w=w*BigInt(S+1-k)/BigInt(S+r-1-k)}row=next;S+=r}return total}
- const totals={cases:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,switches:0,peak:0,maxFloor:0},profiles=[];
- function test(S,L,large=false){const q=count(S,L),a=oracle(S,L),b=direct.suffix(S,L,0,{slots:0,ops:0});ok(q.answer===a&&a===b,"differential "+S+"/"+L);totals.cases++;for(const k of ["mulBytes","divBytes","addBytes","carrySteps","basePairs","addSubBytes","nodes"])totals[k]+=q.s[k];totals.switches+=q.switches;totals.peak=Math.max(totals.peak,q.peak);totals.maxFloor=Math.max(totals.maxFloor,q.floor);if(large)profiles.push({S,L,bits:a.toString(2).length,...q.s,peak:q.peak,switches:q.switches,floor:q.floor})}
+ const totals={cases:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,oneSkips:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,switches:0,peak:0,maxFloor:0},profiles=[];
+ function test(S,L,large=false){const q=count(S,L),a=oracle(S,L),b=direct.suffix(S,L,0,{slots:0,ops:0});ok(q.answer===a&&a===b,"differential "+S+"/"+L);totals.cases++;for(const k of ["mulBytes","divBytes","addBytes","carrySteps","basePairs","addSubBytes","nodes","oneSkips"])totals[k]+=q.s[k];totals.readBytes+=q.readBytes;totals.writeBytes+=q.writeBytes;totals.scrubBytes+=q.scrubBytes;totals.scrubWrites+=q.scrubWrites;totals.switches+=q.switches;totals.peak=Math.max(totals.peak,q.peak);totals.maxFloor=Math.max(totals.maxFloor,q.floor);if(large)profiles.push({S,L,bits:a.toString(2).length,...q.s,readBytes:q.readBytes,writeBytes:q.writeBytes,scrubBytes:q.scrubBytes,scrubWrites:q.scrubWrites,used:q.used,peak:q.peak,switches:q.switches,floor:q.floor})}
  for(let S=0;S<=3;S++)for(let m=0;m<=4;m++)for(let i=0;i<3**m;i++)test(S,Array.from({length:m},(_,j)=>1+Math.floor(i/3**j)%3));
  for(const [S,L] of [[0,[123,123,123]],[5409,[123,123,123]],[5286,[123,123,123,123]],[3877,[98,122,105]],[0,[123,123,123,123]],[5410,[123,1,123,121]],[5531,[1,123,1,122]],[5532,[123,123]]])test(S,L,true);
- return {totals,profiles,nativeExecution:false,scope:"0–4 labels including singleton barriers; count only; 4T per modeled operation is a proxy, not timing"};
+ ok(totals.oneSkips>0,"multiply-by-one identity path was not exercised");
+ return {totals,profiles,nativeExecution:false,scope:"0–4 labels including singleton barriers; byte reads/writes and scratch scrub measured; 4T proxy includes modeled carry steps and bank switches; not timing"};
 }
 if(typeof require!=="undefined"&&require.main===module){const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');console.log('HOST_V32_BYTE_SUFFIX='+JSON.stringify(suite(read('sm83_v32_byte_bank_invocation_qa.js'),read('sm83_v32_shared_prefix_qa.js'))));}
