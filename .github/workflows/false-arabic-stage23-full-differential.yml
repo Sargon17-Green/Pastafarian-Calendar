@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   original-min-max:
-    if: github.ref == 'refs/heads/FALSE+العربية' && contains(github.event.head_commit.modified, 'tools/stage23_full_differential.py')
+    if: github.ref == 'refs/heads/FALSE+العربية' && contains(github.event.head_commit.modified, 'tools/stage23_full_differential.py') && !contains(github.event.head_commit.modified, 'tools/stage23_full_differential_batch.py') && !contains(github.event.head_commit.modified, '.github/workflows/false-arabic-stage23-full-differential.yml')
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
@@ -76,8 +76,7 @@ jobs:
           retention-days: 30
 
   native-matrix:
-    needs: original-min-max
-    if: always() && (needs['original-min-max'].result == 'success' || needs['original-min-max'].result == 'skipped') && github.ref == 'refs/heads/FALSE+العربية' && (contains(github.event.head_commit.modified, 'tools/stage23_full_differential_batch.py') || contains(github.event.head_commit.modified, '.github/workflows/false-arabic-stage23-full-differential.yml'))
+    if: github.ref == 'refs/heads/FALSE+العربية' && (contains(github.event.head_commit.modified, 'tools/stage23_full_differential_batch.py') || contains(github.event.head_commit.modified, '.github/workflows/false-arabic-stage23-full-differential.yml'))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
