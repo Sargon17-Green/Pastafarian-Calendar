@@ -37,9 +37,26 @@ jobs:
           cargo --version >> evidence/toolchain.txt
           test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'CURRENT_STAGE=14' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=14' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY07_STAGE14_ACCEPTED_HOLD_NO_STAGE15' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CURRENT_STAGE=14' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'LAST_COMPLETED_STAGE=14' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY07' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH06' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY07_STAGE14_ACCEPTED_HOLD_NO_STAGE15' DEVELOPMENT_STAGE.md
+            closure='NOT_CLAIMED'
+          elif grep -Fxq 'CURRENT_STAGE=15' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH07' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH07' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=14' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH07_STAGE15_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+              closure='NOT_CLAIMED'
+            else
+              grep -Fxq 'LAST_COMPLETED_STAGE=15' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH07_STAGE15_ACCEPTED_READY_STAGE16' DEVELOPMENT_STAGE.md
+              closure='ACCEPTED'
+            fi
+          else
+            exit 1
+          fi
           grep -Fxq 'OWNER_AUTHORIZATION=2026-12-02_STAGE15_THROUGH_STAGE55' audit/STAGE_15_PATCH07_CANDIDATE_2026-12-02.md
           cargo fmt --all -- --check
           set +e
@@ -51,7 +68,7 @@ jobs:
           test "$code" = 0
           python3 tools/stage15_patch07_grind_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
           grep -Fxq 'STAGE15_PATCH07_ORACLE=PASS ROWS=11 SENTINEL=1 LEGACY_SHIFTED=10 LEGACY_MISSING=1 CORRECTED=11' evidence/oracle.txt
-          printf 'STAGE15_NATIVE=PASS\nSTAGE15_DIFFERENTIAL=PASS\nSTAGE15_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          printf 'STAGE15_NATIVE=PASS\nSTAGE15_DIFFERENTIAL=PASS\nSTAGE15_CLOSURE=%s\n' "$closure" > evidence/result.txt
       - name: Upload evidence regardless of result
         if: always()
         uses: actions/upload-artifact@v4

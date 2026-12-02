@@ -45,7 +45,8 @@ impl PhaseHandler for GrindPatch07 {
     }
 
     fn handle(&self, context: &mut MonsterContext) -> Result<(), MonsterError> {
-        if context.patch07_grind_observation.is_some() || context.metrics.get("patch07.applied") != 0
+        if context.patch07_grind_observation.is_some()
+            || context.metrics.get("patch07.applied") != 0
         {
             return Err(invalid("duplicate application"));
         }
