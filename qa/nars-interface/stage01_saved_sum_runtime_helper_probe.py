@@ -1,18 +1,9 @@
 #!/usr/bin/env python3
 """Focused Native NARS2000 proof of the PostStirSavedTotal runtime helper. Never Stage1 acceptance."""
 from __future__ import annotations
-
-import argparse
-import hashlib
-import json
-import os
-import pathlib
-
+import argparse, hashlib, json, os, pathlib
 from lx_workspace_probe import make_canary
-from stage01_authorized_source import (
-    SOURCE_COMMIT, HELPER_LINES, _codes, _nested_fx_expression,
-    fx_definition_lines, load_locked_sources,
-)
+from stage01_authorized_source import SOURCE_COMMIT, HELPER_LINES, _codes, _nested_fx_expression, fx_definition_lines, load_locked_sources
 
 EXPECTED_INPUT = (
     158647627791824705753458596359979774258,
@@ -86,7 +77,6 @@ def select_functions(loaded: dict) -> dict:
         ):
             raise ValueError("LOCKED_FUNCTION_ANCHOR_MISMATCH:" + name)
         selected[name] = block
-
     oracle = "\n".join(fx_definition_lines(selected["OracleInit"]))
     saved = "\n".join(fx_definition_lines(selected["PostStirSavedSum"]))
     if (
@@ -136,21 +126,14 @@ def runtime_main_definition() -> list[str]:
     ]
 
 
-def build_candidate(
-    raw_workspace: bytes,
-    repo_root: pathlib.Path,
-    values_path: str,
-    marker_path: str,
-) -> tuple[bytes, dict]:
+def build_candidate(raw_workspace: bytes, repo_root: pathlib.Path, values_path: str, marker_path: str):
     loaded = load_locked_sources(repo_root)
     blocks = select_functions(loaded)
     main_lines = runtime_main_definition()
-
     write_fx = "⎕FX " + _nested_fx_expression(WRITE_LINES)
     log_fx = "⎕FX " + _nested_fx_expression(LOG_LINES)
     fix_fx = "⎕FX " + _nested_fx_expression(HELPER_LINES)
     main_fx = "⎕FX " + _nested_fx_expression(main_lines)
-
     parts = [
         "⎕IO←1 ⋄ ⎕CT←0",
         f"QAS01Tie←(⎕UCS {_codes(values_path)}) ⎕NCREATE 0",
@@ -165,10 +148,7 @@ def build_candidate(
         "QAS01Write 'STAGE01_FIX_HELPER=' , ⍕QAS01Stage01FixName",
     ]
     for name in ORDER:
-        fx = (
-            f"(⎕UCS {_codes(name)}) Stage01Fix "
-            + _nested_fx_expression(fx_definition_lines(blocks[name]))
-        )
+        fx = f"(⎕UCS {_codes(name)}) Stage01Fix " + _nested_fx_expression(fx_definition_lines(blocks[name]))
         variable = "QAS01FX_" + name
         parts.extend([
             f"{variable}←⎕EC ⎕UCS {_codes(fx)}",
@@ -185,7 +165,6 @@ def build_candidate(
         "QAS01RuntimeMainCallEC←⎕EC 'QAS01RuntimeHelperMain'",
         "'RUNTIME_MAIN_CALL' QAS01LogEC QAS01RuntimeMainCallEC",
     ])
-
     body = " ⋄ ".join(parts)
     top_level = (
         "QAS01OuterEC←⎕EC ⎕UCS " + _codes(body)
@@ -195,17 +174,10 @@ def build_candidate(
         + f" ⋄ (⎕UCS {_codes(MARKER)}) ⎕NAPPEND ((⎕UCS {_codes(marker_path)}) ⎕NCREATE 0)"
     )
     outer = "⎕EC ⎕UCS " + _codes(top_level)
-
     base, meta = make_canary(raw_workspace, marker_path, mode="display")
     serialized = outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
-    if (
-        serialized.replace("{diamond}", "⋄").replace("{quad}", "⎕") != outer
-        or not serialized.isascii()
-        or "'" in serialized
-        or '"' in serialized
-    ):
+    if serialized.replace("{diamond}", "⋄").replace("{quad}", "⎕") != outer or not serialized.isascii() or "'" in serialized or '"' in serialized:
         raise ValueError("LX_SERIALIZATION_CONTRACT_FAILED")
-
     gid = meta["lx_new_global"]
     prefix = f":{gid}=V C "
     before = base.decode("cp1252").splitlines(keepends=True)
@@ -223,53 +195,39 @@ def build_candidate(
     reverse[hits[0]] = before[hits[0]]
     if "".join(reverse).encode("cp1252") != base:
         raise ValueError("NONLOCAL_WORKSPACE_MUTATION")
-
     functions = [{
-        "name": name,
-        "path": blocks[name]["path"],
-        "start_line": blocks[name]["start_line"],
-        "end_line": blocks[name]["end_line"],
+        "name": name, "path": blocks[name]["path"],
+        "start_line": blocks[name]["start_line"], "end_line": blocks[name]["end_line"],
         "definition_sha256": sha("\n".join(fx_definition_lines(blocks[name])).encode("utf-8")),
     } for name in ORDER]
     receipt = {
         "schema": "APL_GERMAN_POSTSTIR_RUNTIME_HELPER_CANDIDATE_V1",
         "status": "GENERATED_NOT_NATIVE_VALIDATED",
-        "stage01": "NOT_ACCEPTED",
-        "native_executed": False,
+        "stage01": "NOT_ACCEPTED", "native_executed": False,
         "source_commit": SOURCE_COMMIT,
         "source_manifest_sha256": loaded["manifest"]["manifest_sha256"],
         "qa_commit": os.environ.get("GITHUB_SHA", "LOCAL_NOT_GITHUB"),
         "reference_run_id": REFERENCE_RUN_ID,
         "reference_artifact_id": REFERENCE_ARTIFACT_ID,
         "reference_artifact_zip_sha256": REFERENCE_ARTIFACT_ZIP_SHA256,
-        "function_count": len(functions),
-        "function_names": list(ORDER),
-        "functions": functions,
+        "function_count": len(functions), "function_names": list(ORDER), "functions": functions,
         "runtime_helper_name": "PostStirSavedTotal",
         "runtime_helper_definition": ["z←PostStirSavedTotal x", "  z←+/⊃x"],
         "runtime_call_expression": "⍎'PostStirSavedTotal bowls'",
-        "expected_input": list(EXPECTED_INPUT),
-        "expected_saved": str(EXPECTED_SAVED),
-        "expected_rank": EXPECTED_RANK,
-        "expected_order": EXPECTED_ORDER,
+        "expected_input": list(EXPECTED_INPUT), "expected_saved": str(EXPECTED_SAVED),
+        "expected_rank": EXPECTED_RANK, "expected_order": EXPECTED_ORDER,
         "original_stage01_tests_executed": False,
         "original_stage01_acceptance_token_present": False,
-        "stage01_acceptance": "NOT_REQUESTED",
-        "values_path": values_path,
-        "marker_path": marker_path,
-        "marker_token": MARKER,
-        "workspace_source_sha256": meta["input_sha256"],
-        "candidate_sha256": sha(candidate),
-        "outer_lx_sha256": sha(outer.encode("utf-8")),
-        "outer_lx_characters": len(outer),
+        "values_path": values_path, "marker_path": marker_path, "marker_token": MARKER,
+        "workspace_source_sha256": meta["input_sha256"], "candidate_sha256": sha(candidate),
+        "outer_lx_sha256": sha(outer.encode("utf-8")), "outer_lx_characters": len(outer),
         "serialized_workspace_characters": len(serialized),
-        "lx_previous_global": meta["lx_previous_global"],
-        "lx_new_global": gid,
+        "lx_previous_global": meta["lx_previous_global"], "lx_new_global": gid,
     }
     return candidate, receipt
 
 
-def main() -> None:
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", type=pathlib.Path, required=True)
     parser.add_argument("--source", type=pathlib.Path, required=True)
@@ -278,20 +236,11 @@ def main() -> None:
     parser.add_argument("--values", required=True)
     parser.add_argument("--marker", required=True)
     args = parser.parse_args()
-
-    candidate, receipt = build_candidate(
-        args.source.read_bytes(),
-        args.repo_root.resolve(),
-        args.values,
-        args.marker,
-    )
+    candidate, receipt = build_candidate(args.source.read_bytes(), args.repo_root.resolve(), args.values, args.marker)
     args.candidate.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.candidate.write_bytes(candidate)
-    args.receipt.write_text(
-        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("POSTSTIR_RUNTIME_HELPER_CANDIDATE " + receipt["candidate_sha256"])
     print("STAGE01=NOT_ACCEPTED")
 
