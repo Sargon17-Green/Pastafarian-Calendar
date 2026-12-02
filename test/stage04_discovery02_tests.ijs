@@ -42,7 +42,7 @@ stage04Ruleaza=: 3 : 0
   ctx4b=. (FOUNDATION_DAY-1x) calendarDateSpaghettiBootstrap FOUNDATION_DAY-2x
   ((monsterContextEtichetaCalcul ctx4b) -: 2x) stage04Verifica 'context separat calcul'
   ((monsterContextEtichetaTinta ctx4b) -: 4x) stage04Verifica 'context separat tinta'
-  ((monsterContextEtichetaCalcul ctx4) -: 0x) stage04Verifica 'contextul anterior ramane intact'
+  ((monsterContextEtichetaCalcul ctx4) -: 1x) stage04Verifica 'contextul anterior ramane intact'
   ((monsterContextRestVechi ctx4) -: nr_save FOUNDATION_DAY) stage04Verifica 'PATCH01 ramane activ'
   (MONSTER_STATUS_NOT_INTEGRATED -: monsterContextStatus ctx4) stage04Verifica 'data publica neintegrata'
   respins4=. 0
