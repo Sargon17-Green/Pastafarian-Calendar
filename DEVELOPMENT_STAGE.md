@@ -1,9 +1,9 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=10
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=11
+CURRENT_KIND=PATCH
 CURRENT_PATCH=05
-LAST_COMPLETED_STAGE=9
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+LAST_COMPLETED_STAGE=10
+EXPECTED_REPOSITORY_STATE=EXPECTED_GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -12,7 +12,7 @@ CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=SQL
 NATURAL_LANGUAGE=தமிழ்
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது
+MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது; DISCOVERY05 இல் மறைந்த ஏழு சொட்டுகள் தலைகீழ் சேமிப்பில் உள்ளன; பழைய lookup 24/28 மற்றும் visible route 184/184 எதிர்பார்த்த வேறுபாட்டை நிரூபித்தது; PATCH05 இன்னும் செயல்படுத்தப்படவில்லை
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=YES
 GIT_HISTORY_MUTATED=YES
