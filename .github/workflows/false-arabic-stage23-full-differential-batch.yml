@@ -20,208 +20,208 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-      - mode: instrumented
-        pair_index: 0
-      - mode: instrumented
-        pair_index: 2
-      - mode: instrumented
-        pair_index: 3
-      - mode: instrumented
-        pair_index: 4
-      - mode: instrumented
-        pair_index: 5
-      - mode: instrumented
-        pair_index: 6
-      - mode: instrumented
-        pair_index: 7
-      - mode: instrumented
-        pair_index: 8
-      - mode: instrumented
-        pair_index: 9
-      - mode: instrumented
-        pair_index: 10
-      - mode: instrumented
-        pair_index: 11
-      - mode: instrumented
-        pair_index: 12
-      - mode: instrumented
-        pair_index: 13
-      - mode: instrumented
-        pair_index: 14
-      - mode: instrumented
-        pair_index: 15
-      - mode: instrumented
-        pair_index: 16
-      - mode: instrumented
-        pair_index: 17
-      - mode: instrumented
-        pair_index: 18
-      - mode: instrumented
-        pair_index: 19
-      - mode: instrumented
-        pair_index: 20
-      - mode: instrumented
-        pair_index: 21
-      - mode: instrumented
-        pair_index: 22
-      - mode: instrumented
-        pair_index: 23
-      - mode: instrumented
-        pair_index: 24
-      - mode: instrumented
-        pair_index: 25
-      - mode: instrumented
-        pair_index: 26
-      - mode: instrumented
-        pair_index: 27
-      - mode: instrumented
-        pair_index: 28
-      - mode: instrumented
-        pair_index: 29
-      - mode: instrumented
-        pair_index: 30
-      - mode: instrumented
-        pair_index: 31
-      - mode: instrumented
-        pair_index: 32
-      - mode: instrumented
-        pair_index: 33
-      - mode: instrumented
-        pair_index: 34
-      - mode: instrumented
-        pair_index: 35
-      - mode: instrumented
-        pair_index: 36
-      - mode: instrumented
-        pair_index: 37
-      - mode: instrumented
-        pair_index: 38
-      - mode: instrumented
-        pair_index: 39
-      - mode: instrumented
-        pair_index: 40
-      - mode: instrumented
-        pair_index: 41
-      - mode: instrumented
-        pair_index: 42
-      - mode: instrumented
-        pair_index: 43
-      - mode: instrumented
-        pair_index: 44
-      - mode: instrumented
-        pair_index: 45
-      - mode: instrumented
-        pair_index: 46
-      - mode: instrumented
-        pair_index: 47
-      - mode: instrumented
-        pair_index: 48
-      - mode: instrumented
-        pair_index: 49
-      - mode: instrumented
-        pair_index: 50
-      - mode: instrumented
-        pair_index: 51
-      - mode: instrumented
-        pair_index: 52
-      - mode: instrumented
-        pair_index: 53
-      - mode: instrumented
-        pair_index: 54
-      - mode: original
-        pair_index: 0
-      - mode: original
-        pair_index: 9
-      - mode: original
-        pair_index: 10
-      - mode: original
-        pair_index: 11
-      - mode: original
-        pair_index: 12
-      - mode: original
-        pair_index: 13
-      - mode: original
-        pair_index: 14
-      - mode: original
-        pair_index: 15
-      - mode: original
-        pair_index: 16
-      - mode: original
-        pair_index: 17
-      - mode: original
-        pair_index: 18
-      - mode: original
-        pair_index: 19
-      - mode: original
-        pair_index: 20
-      - mode: original
-        pair_index: 21
-      - mode: original
-        pair_index: 22
-      - mode: original
-        pair_index: 23
-      - mode: original
-        pair_index: 24
-      - mode: original
-        pair_index: 25
-      - mode: original
-        pair_index: 26
-      - mode: original
-        pair_index: 27
-      - mode: original
-        pair_index: 28
-      - mode: original
-        pair_index: 29
-      - mode: original
-        pair_index: 30
-      - mode: original
-        pair_index: 31
-      - mode: original
-        pair_index: 32
-      - mode: original
-        pair_index: 33
-      - mode: original
-        pair_index: 34
-      - mode: original
-        pair_index: 35
-      - mode: original
-        pair_index: 36
-      - mode: original
-        pair_index: 37
-      - mode: original
-        pair_index: 38
-      - mode: original
-        pair_index: 39
-      - mode: original
-        pair_index: 40
-      - mode: original
-        pair_index: 41
-      - mode: original
-        pair_index: 42
-      - mode: original
-        pair_index: 43
-      - mode: original
-        pair_index: 44
-      - mode: original
-        pair_index: 45
-      - mode: original
-        pair_index: 46
-      - mode: original
-        pair_index: 47
-      - mode: original
-        pair_index: 48
-      - mode: original
-        pair_index: 49
-      - mode: original
-        pair_index: 50
-      - mode: original
-        pair_index: 51
-      - mode: original
-        pair_index: 52
-      - mode: original
-        pair_index: 53
-      - mode: original
-        pair_index: 54
+          - mode: instrumented
+            pair_index: 0
+          - mode: instrumented
+            pair_index: 2
+          - mode: instrumented
+            pair_index: 3
+          - mode: instrumented
+            pair_index: 4
+          - mode: instrumented
+            pair_index: 5
+          - mode: instrumented
+            pair_index: 6
+          - mode: instrumented
+            pair_index: 7
+          - mode: instrumented
+            pair_index: 8
+          - mode: instrumented
+            pair_index: 9
+          - mode: instrumented
+            pair_index: 10
+          - mode: instrumented
+            pair_index: 11
+          - mode: instrumented
+            pair_index: 12
+          - mode: instrumented
+            pair_index: 13
+          - mode: instrumented
+            pair_index: 14
+          - mode: instrumented
+            pair_index: 15
+          - mode: instrumented
+            pair_index: 16
+          - mode: instrumented
+            pair_index: 17
+          - mode: instrumented
+            pair_index: 18
+          - mode: instrumented
+            pair_index: 19
+          - mode: instrumented
+            pair_index: 20
+          - mode: instrumented
+            pair_index: 21
+          - mode: instrumented
+            pair_index: 22
+          - mode: instrumented
+            pair_index: 23
+          - mode: instrumented
+            pair_index: 24
+          - mode: instrumented
+            pair_index: 25
+          - mode: instrumented
+            pair_index: 26
+          - mode: instrumented
+            pair_index: 27
+          - mode: instrumented
+            pair_index: 28
+          - mode: instrumented
+            pair_index: 29
+          - mode: instrumented
+            pair_index: 30
+          - mode: instrumented
+            pair_index: 31
+          - mode: instrumented
+            pair_index: 32
+          - mode: instrumented
+            pair_index: 33
+          - mode: instrumented
+            pair_index: 34
+          - mode: instrumented
+            pair_index: 35
+          - mode: instrumented
+            pair_index: 36
+          - mode: instrumented
+            pair_index: 37
+          - mode: instrumented
+            pair_index: 38
+          - mode: instrumented
+            pair_index: 39
+          - mode: instrumented
+            pair_index: 40
+          - mode: instrumented
+            pair_index: 41
+          - mode: instrumented
+            pair_index: 42
+          - mode: instrumented
+            pair_index: 43
+          - mode: instrumented
+            pair_index: 44
+          - mode: instrumented
+            pair_index: 45
+          - mode: instrumented
+            pair_index: 46
+          - mode: instrumented
+            pair_index: 47
+          - mode: instrumented
+            pair_index: 48
+          - mode: instrumented
+            pair_index: 49
+          - mode: instrumented
+            pair_index: 50
+          - mode: instrumented
+            pair_index: 51
+          - mode: instrumented
+            pair_index: 52
+          - mode: instrumented
+            pair_index: 53
+          - mode: instrumented
+            pair_index: 54
+          - mode: original
+            pair_index: 0
+          - mode: original
+            pair_index: 9
+          - mode: original
+            pair_index: 10
+          - mode: original
+            pair_index: 11
+          - mode: original
+            pair_index: 12
+          - mode: original
+            pair_index: 13
+          - mode: original
+            pair_index: 14
+          - mode: original
+            pair_index: 15
+          - mode: original
+            pair_index: 16
+          - mode: original
+            pair_index: 17
+          - mode: original
+            pair_index: 18
+          - mode: original
+            pair_index: 19
+          - mode: original
+            pair_index: 20
+          - mode: original
+            pair_index: 21
+          - mode: original
+            pair_index: 22
+          - mode: original
+            pair_index: 23
+          - mode: original
+            pair_index: 24
+          - mode: original
+            pair_index: 25
+          - mode: original
+            pair_index: 26
+          - mode: original
+            pair_index: 27
+          - mode: original
+            pair_index: 28
+          - mode: original
+            pair_index: 29
+          - mode: original
+            pair_index: 30
+          - mode: original
+            pair_index: 31
+          - mode: original
+            pair_index: 32
+          - mode: original
+            pair_index: 33
+          - mode: original
+            pair_index: 34
+          - mode: original
+            pair_index: 35
+          - mode: original
+            pair_index: 36
+          - mode: original
+            pair_index: 37
+          - mode: original
+            pair_index: 38
+          - mode: original
+            pair_index: 39
+          - mode: original
+            pair_index: 40
+          - mode: original
+            pair_index: 41
+          - mode: original
+            pair_index: 42
+          - mode: original
+            pair_index: 43
+          - mode: original
+            pair_index: 44
+          - mode: original
+            pair_index: 45
+          - mode: original
+            pair_index: 46
+          - mode: original
+            pair_index: 47
+          - mode: original
+            pair_index: 48
+          - mode: original
+            pair_index: 49
+          - mode: original
+            pair_index: 50
+          - mode: original
+            pair_index: 51
+          - mode: original
+            pair_index: 52
+          - mode: original
+            pair_index: 53
+          - mode: original
+            pair_index: 54
     name: ${{ matrix.mode }}-pair-${{ matrix.pair_index }}
     env:
       LC_ALL: C.UTF-8
@@ -247,9 +247,11 @@ jobs:
           mkdir -p upstream evidence/runtime_build
           git init -q upstream_src
           git -C upstream_src remote add origin https://github.com/ianjray/false.git
-          git -C upstream_src fetch --depth 1 origin "$RUNTIME_PIN"
+          git -C upstream_src fetch --depth 1 origin "$RUNTIME_PIN" > evidence/runtime_build/runtime_fetch.log 2>&1
           git -C upstream_src checkout --detach FETCH_HEAD
           test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          git -C upstream_src rev-parse HEAD > evidence/runtime_build/runtime_observed.txt
+          gcc --version > evidence/runtime_build/compiler_version.txt
           gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
             upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
             upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
