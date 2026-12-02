@@ -1,0 +1,86 @@
+name: Stage14 Native Object Pascal - Grind Zero One
+
+on:
+  push:
+    branches:
+      - 'Object-Pascal\+Português'
+    paths:
+      - '.github/workflows/stage14-native-object-pascal.yml'
+      - 'DEVELOPMENT_STAGE.md'
+      - 'docs/STAGE14_INTENTIONAL_FAULT_20261202.md'
+      - 'docs/stage14_grind_zero_one_oracle.py'
+      - 'test/Stage14GrindSteps.pas'
+      - 'test/Stage14SeededLegacy.pas'
+      - 'test/stage14_grind_zero_one_probe.pas'
+      - 'test/build_and_run_stage14_grind_zero_one.sh'
+      - 'test/build_and_run_stage14_regressions.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage14-native-discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Independent oracle, bounded Native differential, full-chain controls and anchors
+        shell: bash
+        run: bash test/build_and_run_stage14_grind_zero_one.sh
+      - name: Upload complete Stage14 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage14-grind-zero-one-native-evidence
+          path: evidence/stage14/
+          if-no-files-found: error
+          retention-days: 30
+
+  prior-accepted-stage-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Re-run accepted Stage05/07/09/11/12/13 gates on this exact SHA
+        shell: bash
+        run: bash test/build_and_run_stage14_regressions.sh
+      - name: Upload prior-stage regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage14-prior-regressions-evidence
+          path: |
+            evidence/stage14-regressions.log
+            evidence/stage05.log
+            evidence/stage07.log
+            evidence/stage09.log
+            evidence/stage11.log
+            evidence/stage12.log
+            evidence/stage13.log
+            evidence/stage05-*
+            evidence/stage07-*
+            evidence/stage09/
+            evidence/stage11/
+            evidence/stage12/
+            evidence/stage13/
+            build/stage05/
+            build/stage07/
+            build/stage09/
+            build/stage11/
+            build/stage12/
+            build/stage13/
+          if-no-files-found: warn
+          retention-days: 30
