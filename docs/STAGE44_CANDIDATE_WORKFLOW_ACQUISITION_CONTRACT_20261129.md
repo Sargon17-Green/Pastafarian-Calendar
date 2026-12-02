@@ -38,3 +38,7 @@ The phase-specific execution path is now wired as a reusable workflow_call, invo
 - The current-run preflight adjudicator explicitly tolerates only the known downstream reusable-workflow caller while it is queued; completed research runs must show that caller skipped. Candidate-run adjudication tolerates only the known caller in progress/completed-success, and the preflight jobs skipped.
 
 This is workflow integration only. The tracked metadata remains the frozen Stage43 preflight shape; therefore the candidate route is not activated by this commit. Exact-SHA CI and the expanded synthetic job-topology tests remain the next gate. No Stage44 Native/Seal execution, metadata transition, lifecycle acceptance, main, merge or release is claimed.
+
+## Push-triggered validation note — 2026-12-02
+
+The integration commit was created by advancing the Git reference through the Git database API; GitHub returned no Actions push run for that SHA. This documentation-only follow-up commit emits a normal branch push event against the same implementation tree. The resulting CI run must be adjudicated against its own exact HEAD, completed jobs, logs and artifacts. This note is not a test result and does not change DEVELOPMENT_STAGE.md.
