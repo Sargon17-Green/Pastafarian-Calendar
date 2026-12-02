@@ -180,15 +180,11 @@ def run():
         raise SystemExit(1)
 
 if __name__ == "__main__":
-    changed = set(subprocess.check_output(
-        ["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], cwd=ROOT
-    ).decode().splitlines())
-    matrix_commit = ".github/workflows/false-arabic-stage23-full-differential.yml" in changed
-    if matrix_commit and os.environ.get("STAGE23_FORCE_ORIGINAL_MINMAX") != "1":
+    batch_runner = ROOT / "tools" / "stage23_full_differential_batch.py"
+    if batch_runner.exists() and os.environ.get("STAGE23_FORCE_ORIGINAL_MINMAX") != "1":
         print(json.dumps({
             "project_id": "PC-BRANCH-FALSE-ARABIC",
-            "status": "SKIPPED_DUPLICATE_ORIGINAL_MIN_MAX_FOR_MATRIX_COMMIT",
-            "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip(),
+            "status": "SKIPPED_DUPLICATE_ORIGINAL_MIN_MAX_BATCH_MATRIX_ACTIVE",
         }, sort_keys=True))
     else:
         run()
