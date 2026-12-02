@@ -230,9 +230,27 @@ for k=1:numel(expected.cases)
         patchIds(end+1)=str2double(patchTokens{q}{1}); %#ok<AGROW>
     end
     patchIds=unique(patchIds);
-    critical=[1 24 25 26];
-    assert(all(ismember(critical,patchIds)), ...
-        'QA:RequiredScarMissing','One or more required production compatibility scars were not traced.');
+    % PATCH 24 belongs to the guarded structure producer, not the warm hit.
+    % PATCH 19 itself and the endpoint scars must execute on every call.
+    guardPattern='^PATCH 19 rawHit=([01]), guardHit=([01]), recomputed=([01]); physical key nadal year\.number\.$';
+    guardTokens=regexp(diagnostics,guardPattern,'tokens','once');
+    guardTokens=guardTokens(~cellfun('isempty',guardTokens));
+    assert(numel(guardTokens)==1,'QA:CacheGuardTrace','Expected exactly one PATCH 19 guard diagnostic.');
+    guardFlags=str2double(guardTokens{1});
+    rawHit=guardFlags(1); guardHit=guardFlags(2); recomputed=guardFlags(3);
+    assert(guardHit+recomputed==1 && guardHit<=rawHit, ...
+        'QA:CacheGuardTrace','Inconsistent PATCH 19 guard flags.');
+    assert(all(ismember([1 19 25 26],patchIds)) && ...
+        (ismember(24,patchIds)==logical(recomputed)), ...
+        'QA:RequiredScarMissing','Required scars disagree with the guarded structure producer.');
+    if k==1
+        assert(rawHit==0 && recomputed==1,'QA:ColdCacheExpected','First case must build structure.');
+    elseif endsWith(expected.cases(k).id,'_repeat')
+        assert(rawHit==1 && guardHit==1 && recomputed==0, ...
+            'QA:WarmCacheExpected','Repeated case must reuse guarded structure.');
+    end
+    fprintf('PILOT_CACHE_GUARD id=%s rawHit=%d guardHit=%d recomputed=%d patches=%s\n', ...
+        expected.cases(k).id,rawHit,guardHit,recomputed,mat2str(patchIds));
     cacheHit=false;
     producerExecuted=false;
     if isobject(ctx) && isprop(ctx,'legacyYearCacheHit')
