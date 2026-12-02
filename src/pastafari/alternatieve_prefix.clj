@@ -181,6 +181,21 @@
              (recur (inc i) (alt-div-exact context
                                           (alt-mul context acc (alt-add context offset i)) i))))))))
 
+(defn- binomial-product-exact [context n k]
+  ;; p3332 only: C(n,k) = product(n-k+i)/product(i), i=1..k.
+  ;; n <= 3700, k <= 122 in the admitted canonical profile, so each
+  ;; product has at most 1464 bits, far below W=88866. No new cache.
+  ;; Charge every actual add/multiply and both logical division operations.
+  (if (zero? k)
+    1N
+    (let [offset (alt-sub context n k)]
+      (loop [i 1 numerator 1N denominator 1N]
+        (if (> i k)
+          (alt-div-exact context numerator denominator)
+          (recur (inc i)
+                 (alt-mul context numerator (alt-add context offset i))
+                 (alt-mul context denominator i)))))))
+
 (defn- tail-factor-inplace [active-days unopened-counts first-constrained? context]
   (watchdog-check! context)
   (let [^LinkedHashMap cache (:tail-cache context)
@@ -288,8 +303,11 @@
                           (let [amount (nth counts index)
                                 next-active (alt-add context active-days amount)
                                 next-base (alt-mul context base
-                                              (binomial context (dec next-active)
-                                                        (dec amount)))]
+                                              (if (= :canonical-p3332-v1 (:budget-contract context))
+                                                (binomial-product-exact context (dec next-active)
+                                                                        (dec amount))
+                                                (binomial context (dec next-active)
+                                                          (dec amount))))]
                             (recur (inc index) next-active next-base))))]
                   (alt-mul context base
                            (tail-factor-inplace active-days (subvec counts opened) false context))))]

@@ -71,6 +71,25 @@
   (or (ns-resolve 'pastafari.alternatieve-prefix symbol)
       (throw (ex-info "Private test target missing" {:symbol symbol}))))
 
+(defn- binomial-product-qa! []
+  (let [old (private-var 'binomial)
+        product (private-var 'binomial-product-exact)
+        cases (concat (for [n (range 31) k (range (inc n))] [n k])
+                      (for [n [122 123 1024 3699 3700]
+                            k [0 1 2 17 61 121 122]
+                            :when (<= k n)] [n k]))
+        ledger ((private-var 'new-arithmetic-ledger) {:W 88866N :payload 1311791198N})
+        context {:ledger ledger}]
+    (doseq [[n k] cases]
+      (require! (= (old n k) (product nil n k))
+                :binomial-product-mismatch {:n n :k k}))
+    (require! (= (old 100 7) (product context 100 7))
+              :binomial-product-ledger-value {})
+    (require! (= {:add 7 :sub 1 :mul 14 :div 1 :mod 1 :compare 0}
+                 @(:ops ledger))
+              :binomial-product-ledger-drift {:actual @(:ops ledger)})
+    {:cases (count cases) :ledger-ops @(:ops ledger) :result :PASS}))
+
 (defn- profile-sha [profile]
   (sha (string/join "," (map str profile))))
 
@@ -303,6 +322,8 @@
                              (= 5020237 (get-in proof [:legacy-refusal :required-next]))
                              (= 5020237 (get-in proof [:inplace-legacy-refusal :required-next])))
                         :independent-oracle-disagreement {})
+            _ (swap! evidence assoc :binomial-product-qa (binomial-product-qa!))
+            _ (save!)
             malformed-input-qa (versioned-input-qa profile rank)
             resource-qa (resource-refusal-qa profile rank)
             _ (swap! evidence assoc :malformed-input-qa malformed-input-qa
