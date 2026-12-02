@@ -1,8 +1,6 @@
 name: Chapel DISCOVERY03 distance research QA
 on:
   push:
-    branches:
-      - 'Chapel+Українська-мова'
     paths:
       - '.github/workflows/chapel-discovery03-distance-qa.yml'
       - 'research/DISCOVERY03_DISTANCE_QA.md'
