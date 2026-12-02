@@ -173,3 +173,49 @@ v fmt -verify ያለ fmt -w PASS፣ 41 GREEN test
 
 
 ደረጃ 29 PATCH 14፦ wide little-first እና BigInt analytical rejection፣ legacy high-first እንደ ማስረጃ ተጠብቋል። Native CI ማረጋገጫ ገና በመጠባበቅ ላይ ነው። የቅድመ-እቅድ እና የtest ዝርዝር `docs/STAGE29_PATCH14.md` ውስጥ አለ።
+
+
+## የPost55 የአሁኑ ሁኔታ እና የውጫዊ API ውል — 2026-12-02
+
+ይህ ክፍል ቀደም ባሉት የደረጃ 29 መግለጫዎች ውስጥ የተመዘገበውን በዚያን ጊዜ ያለ ሁኔታ እንደ ታሪካዊ ማስረጃ ይጠብቃል፤ ከዚህ ቀን ጀምሮ የአሁኑ ሁኔታ ግን በዚህ ማስታወሻ ይገለጻል።
+
+- ደረጃ 29 PASS ነው። ደረጃዎች 30–55 በመጀመሪያው የተቀበለ ምንጭ de3ff49e832cb4f91ef81d6bf0540bb0a5d57ea6 ላይ ACCEPTED ናቸው።
+- የPost55 የተወሰነ የውጫዊ ማረጋገጫ በቅርንጫፉ 5b92a19cd10359098852fe38d51d0f42614de69a ላይ ተጠናቋል። ይህ የተለየ የStage56 ማረጋገጫ አይደለም።
+- የተቀዘቀዘው የ31 ግቤት ጥንዶች ኮርፐስ አልተቀየረም። የተጠቀሱት የአማርኛ ስሞች በ2026-11-30 በተሰጠ የባለፕሮጀክቱ ውሳኔ መሠረት ከdocs/SOURCE_LANGUAGE_CATALOG.md ብቻ ተወስደዋል፤ የተፈቀደው የሰነድ ኮሚት 3dac90a39dd99b0a2f950351c0bd40ec21b8f213 ነው።
+
+### የውጫዊ API
+
+የሞጁሉ ስም pastafari ነው። የህዝብ ቀን መቀየሪያው ፊርማ፦
+
+~~~v
+pub fn calendar_date_spaghetti(calculation_day BigInt, target_day BigInt) !CalendarResult
+~~~
+
+CalendarResult አምስቱን የህዝብ መስኮች በዚህ ቅደም ተከተል ይመልሳል፦
+
+1. year_number — BigInt
+2. cutlet_name — string
+3. day_in_cutlet — BigInt
+4. month_name — string
+5. day_in_month — BigInt
+
+የውጫዊው ተጠቃሚ ሙከራ ለ31ቱ የተቀዘቀዙ ግቤቶች big_from_i64 ተጠቅሟል። ይህ የተፈተነው የግቤት ክልል ከእነዚህ የተፈረሙ 64-bit ኢንቲጀር ግቤቶች በላይ እንደሚሰፋ፣ የዘፈቀደ የአስርዮሽ ጽሑፍ መቀበልን ወይም ሁሉንም የBigInt እሴቶች እንደሚደግፍ አያረጋግጥም።
+
+የተሳሳተ ቅርጽ ያላቸው በቀጥታ የተፈጠሩ BigInt መዋቅሮች በዚህ የማረጋገጫ ውል ውስጥ አይካተቱም። require_discrete_integer በአሁኑ ምንጭ ምንም ማረጋገጫ አያደርግም፤ በውስጣዊ ሂደት የሚነሳ ድንገተኛ ስህተትም ሊኖር ስለሚችል ለሕገወጥ ግቤቶች የሚመለስ ስህተት ዋስትና አይገለጽም።
+
+### የPost55 የውጫዊ ማረጋገጫ
+
+- የተጠቀመው አካባቢ Linux Ubuntu 24.04 x86_64 እና የተቆለፈው V 0.5.2 (7647ce1) ነው። የተለየ ንጹሕ የውጫዊ ሞጁል የምንጭ ኮድ አስመጣ፤ የሙከራ ፋይሎችን አላስመጣም። ይህ v.mod በኩል የpackage-manager ጭነት እንደተፈተነ አያመለክትም።
+- የ31 ጉዳዮች ሁሉ PASS ናቸው፤ 155/155 የህዝብ መስኮች በትክክለኛ የUTF-8 ጽሑፍ ተመሳስለዋል።
+- እያንዳንዱ ጉዳይ በአዲስ ሂደት፣ በተከታታይ፣ ያለ retry እና በ120 ሰከንድ watchdog ተሠርቷል። የእያንዳንዱ ጉዳይ cgroup ገደብ memory.max=2147483648, memory.swap.max=0, memory.oom.group=1 ነበር። በመጀመሪያ የtimeout/OOM/ውድቀት ላይ ቀሪዎቹ መቆም ነበረባቸው። በ31ቱ የcandidate ጉዳዮች ሁሉ cgroup ባዶ ሆኖ ተዘግቷል፣ orphan አልተገኘም፣ የmemory-event ልዩነትም ዜሮ ነበር።
+- ከሁሉ የዘገየው ጉዳይ 27 በ115.166 ሰከንድ ተጠናቋል፤ ከ120 ሰከንድ ገደቡ 4.834 ሰከንድ ብቻ ቀርቶታል። ከፍተኛው የተመዘገበ RSS በጉዳይ 16 471,552,000 bytes ነበር።
+- የpositive, timeout እና aggregate-OOM መቆጣጠሪያ ሙከራዎች የታሰቡትን ውጤቶች አሳይተዋል። የbuild እርምጃው 120 ሰከንድ timeout እና RSS መለኪያ ብቻ ነበረው፤ የ2-GiB cgroup ገደብ በbuild ላይ አልተጫነም።
+
+ይህ ውጤት በተቀዘቀዙት 31 የግቤት ጥንዶች ላይ የተወሰነ ማስረጃ ነው። ለቀጣይ ያልተገደበ የቁጥር ክልል፣ ለሁሉም BigInt ግቤቶች፣ ወይም ለproduction SLA ዋስትና አይደለም። Windows/macOS ላይ የማረጋገጫ ውጤት አልተመዘገበም።
+
+### የስሪት፣ ፈቃድ እና ልቀት ሁኔታ
+
+v.mod እና LICENSE አልተቀየሩም። v.mod አሁንም 0.0.1-stage01 እና UNLICENSED ይላል፤ የLICENSE ጽሑፍም የተለየ የSPDX ፈቃድ ምርጫ እንደተወሰነ አያሳይም። የስሪት ወይም የፈቃድ ፖሊሲ ውሳኔ አልተደረገም።
+
+የPost55 ማረጋገጫ ተጠናቋል፤ handoff ጥቅል ግን አልተዘጋጀም፣ ልቀትም አልተፈቀደም። Stage56፣ main ማዘመን፣ merge፣ tag ወይም release አልተደረገም።
+
