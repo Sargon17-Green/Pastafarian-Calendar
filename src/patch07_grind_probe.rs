@@ -6,6 +6,7 @@ use crate::discovery07_grind_probe::{
 };
 use crate::{MonsterContext, MonsterError, MonsterErrorCode, PhaseHandler};
 
+/// Physical index 0 is reserved; valid one-based ordinals map to slots 1..=11.
 pub const SENTINEL: GrindRow = GrindRow(0, 0, 0, 0, u8::MAX);
 pub const PATCHED_ROWS: [GrindRow; 12] = {
     let mut rows = [SENTINEL; 12];
