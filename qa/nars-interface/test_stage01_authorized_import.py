@@ -306,12 +306,21 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(any("QAS01SetupPostStirEC←⎕EC ⎕UCS" in program for program in programs))
         self.assertTrue(any("QAS01SetupSauceEC←⎕EC ⎕UCS" in program for program in programs))
         embedded_ab_call = " ".join(str(ord(char)) for char in "QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'")
-        self.assertTrue(any(embedded_ab_call in program for program in programs))
-        compile_guard = " ".join(str(ord(char)) for char in ":If 'QAS01SavedSumABMain'≡QAS01SavedSumABName")
-        self.assertTrue(any(compile_guard in program for program in programs))
-        self.assertFalse(any("QAS01SavedSumABDiagEC←⎕EC 'QAS01SavedSumABMain 0'" in program for program in programs))
+        self.assertFalse(any(embedded_ab_call in program for program in programs))
+        self.assertFalse(any("QAS01SavedSumABMain 0" in program for program in programs))
         self.assertTrue(any("QAS01SavedSumABDiagEC" in program and "⎕NAPPEND" in program for program in programs))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
+
+    def test_poststir_saved_sum_calls_runtime_helper_without_direct_double_disclose(self):
+        oracle = next(b for b in self.locked["blocks"] if b["name"] == "OracleInit")
+        saved = next(b for b in self.locked["blocks"] if b["name"] == "PostStirSavedSum")
+        oracle_lines = fx_definition_lines(oracle)
+        saved_lines = fx_definition_lines(saved)
+        self.assertIn("postStirSavedTotalName←⎕FX (⊂'z←PostStirSavedTotal x'),(⊂'  z←+/⊃x')", oracle_lines)
+        self.assertIn(":If ~'PostStirSavedTotal'≡postStirSavedTotalName", oracle_lines)
+        self.assertIn("bowls←⊃args[1] ⋄ stir←args[2]", saved_lines)
+        self.assertIn("z←Save ((⍎'PostStirSavedTotal bowls')+(149×stir))", saved_lines)
+        self.assertNotIn("bowls←⊃⊃args[1]", saved_lines)
 
     def test_permutation_unrank_trace_alias_captures_rank_and_loop_state(self):
         from stage01_fx_prefix_probe import nested_fx_expression

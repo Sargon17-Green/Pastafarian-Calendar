@@ -1,20 +1,15 @@
-name: APL German SavedSumAB A/B unrank native diagnostic (QA ONLY)
+name: APL German PostStir runtime helper native diagnostic (QA ONLY)
 on:
   push:
     branches:
       - qa/apl-german-nars-interface-20261116
-    paths:
-      - '.github/workflows/apl-german-saved-sum-ab-unrank-diagnostic.yml'
-      - 'qa/nars-interface/stage01_saved_sum_ab_unrank_probe.py'
-      - 'qa/nars-interface/bounded_stage01_saved_sum_ab_unrank_probe.ps1'
-      - 'qa/nars-interface/bootstrap_exact_nars.ps1'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  saved-sum-ab-unrank:
-    name: Exact prior A/B values plus three-function native unrank probe
+  poststir-runtime-helper:
+    name: Exact runtime helper call and saved-sum scalar native proof
     runs-on: windows-2022
     timeout-minutes: 12
     steps:
@@ -25,20 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Download exact prior Native A/B evidence
-        uses: actions/download-artifact@v4
-        with:
-          name: apl-german-stage01-chunked-native-receipts
-          run-id: 46506120904
-          github-token: ${{ github.token }}
-          path: previous_native_evidence
-      - name: Fetch exact publisher NARS2000 release
+      - name: Fetch pinned official NARS installer
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          $ProgressPreference = 'SilentlyContinue'
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
           New-Item -ItemType Directory -Force 'pinned_release/verified_release' | Out-Null
-          $installer = 'pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
           Invoke-WebRequest -Uri 'https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe' -OutFile $installer -MaximumRedirection 3 -TimeoutSec 90
           if ((Get-Item -LiteralPath $installer).Length -ne 9430788 -or
               (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -cne
@@ -49,42 +37,48 @@ jobs:
       - name: Provision exact NARS2000 and temporary APL font
         shell: pwsh
         run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
-      - name: Python syntax and Native probe execution
+      - name: Validate source lock and helper candidate generator
         shell: pwsh
         run: |
-          python -m py_compile qa/nars-interface/stage01_saved_sum_ab_unrank_probe.py
-          if ($LASTEXITCODE -ne 0) { throw 'PROBE_PYTHON_SYNTAX_FAILED' }
-          ./qa/nars-interface/bounded_stage01_saved_sum_ab_unrank_probe.ps1 -Runtime verified_runtime -Evidence saved_sum_ab_unrank_evidence -ArtifactRoot previous_native_evidence
-      - name: Independent A/B gate (never Stage1)
+          python -m py_compile qa/nars-interface/stage01_authorized_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'SOURCE_LOCK_PYTHON_SYNTAX_FAILED' }
+          python -m py_compile qa/nars-interface/stage01_saved_sum_runtime_helper_probe.py
+          if ($LASTEXITCODE -ne 0) { throw 'RUNTIME_HELPER_PROBE_SYNTAX_FAILED' }
+          python -m unittest discover -s qa/nars-interface -p 'test_stage01_authorized_import.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'LOCKED_STAGE01_IMPORT_UNIT_TESTS_FAILED' }
+      - name: Execute focused runtime helper call in native NARS2000
+        shell: pwsh
+        run: ./qa/nars-interface/bounded_stage01_saved_sum_runtime_helper_probe.ps1 -Runtime verified_runtime -Evidence poststir_runtime_helper_evidence
+      - name: Independently verify helper, scalar, rank and order
         shell: pwsh
         run: |
-          $a = Get-Content saved_sum_ab_unrank_evidence/native_saved_sum_ab_unrank.json -Raw | ConvertFrom-Json
-          $b = Get-Content saved_sum_ab_unrank_evidence/saved_sum_ab_unrank_candidate.json -Raw | ConvertFrom-Json
-          if ($a.source_commit -cne '8712a5242e8626f7878a2415d4a2d907d3961486' -or $b.source_commit -cne $a.source_commit) { throw 'SOURCE_LOCK_MISMATCH' }
-          if ($a.stage01 -cne 'NOT_ACCEPTED' -or $b.stage01 -cne 'NOT_ACCEPTED') { throw 'FALSE_STAGE1_ACCEPTANCE' }
-          if ($a.input_artifact_run_id -ne 46506120904 -or $b.input_artifact_run_id -ne 46506120904) { throw 'PRIOR_ARTIFACT_ID_MISMATCH' }
-          if ($b.function_count -ne 3 -or ($b.function_names -join ',') -cne 'RegularMod,Factorial,PermutationUnrank1') { throw 'PROBE_SCOPE_INVALID' }
-          if ($a.status -cne 'A_B_UNRANK_DIAGNOSTIC_COMPLETE_NOT_STAGE01') { throw 'A_B_UNRANK_DIAGNOSTIC_INCOMPLETE' }
-          if (-not $a.input_header_exact -or -not $a.helper_compile_exact -or -not $a.stage01_fix_helper_compile_exact -or $a.outer_ec -notin @('1','2') -or $a.outer_et -cne '0 0' -or -not $a.function_compile_exact -or -not $a.main_compile_exact -or -not $a.main_call_exact) { throw 'NATIVE_COMPILE_OR_INPUT_RECEIPT_INVALID' }
-          if ($a.a_unrank_ec -cne '0' -or $a.b_unrank_ec -notin @('1','2') -or $a.b_unrank_et -cne '0 0') { throw 'A_B_UNRANK_EC_CONTRACT_INVALID' }
-          if (($a.b_order -join ',') -cne '5,1,3,6,2,4') { throw 'B_UNRANK_ORDER_MISMATCH' }
-          Write-Output 'A_B_UNRANK_DIAGNOSTIC_COMPLETE_NOT_STAGE01'
+          $p='poststir_runtime_helper_evidence/native_poststir_runtime_helper.json'
+          if (-not (Test-Path -LiteralPath $p)) { throw 'RUNTIME_HELPER_RECEIPT_MISSING' }
+          $r=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
+          if ($r.source_commit -cne '43639fd211e81bda5fac08ddcecec5df0fbebf13' -or $r.qa_commit -cne $env:GITHUB_SHA) { throw 'RUNTIME_HELPER_SOURCE_OR_QA_LOCK_MISMATCH' }
+          if ($r.stage01 -cne 'NOT_ACCEPTED' -or $r.status -cne 'POSTSTIR_RUNTIME_HELPER_COMPLETE_NOT_STAGE01') { throw 'RUNTIME_HELPER_NATIVE_GATE_INCOMPLETE' }
+          if (-not $r.runtime_verified -or -not $r.native_executed -or -not $r.process_stopped -or -not $r.marker_exact) { throw 'RUNTIME_HELPER_NATIVE_PROCESS_OR_MARKER_INVALID' }
+          if (-not $r.function_compile_exact -or -not $r.runtime_main_compile_exact -or -not $r.runtime_main_call_exact -or -not $r.outer_ec_exact) { throw 'RUNTIME_HELPER_COMPILE_OR_CALL_RECEIPT_INVALID' }
+          if (-not $r.oracle_init_exact -or -not $r.helper_runtime_call_exact) { throw 'RUNTIME_HELPER_CALL_OR_SCALAR_MISMATCH' }
+          if (-not $r.rank_order_exact) { throw 'RUNTIME_HELPER_RANK_ORDER_MISMATCH' }
+          if ($r.saved_value -cne '100708267288059713314829316268484574251' -or $r.rank_value -cne '491' -or $r.order_value -cne '5 1 3 6 2 4') { throw 'RUNTIME_HELPER_EXPECTED_VALUE_MISMATCH' }
+          Write-Output 'POSTSTIR_RUNTIME_HELPER_NATIVE_PASS_DIAGNOSTIC_ONLY'
           Write-Output 'STAGE01=NOT_ACCEPTED'
       - name: Hash diagnostic receipts
         if: always()
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force saved_sum_ab_unrank_evidence,font_bootstrap_evidence | Out-Null
-          Get-ChildItem saved_sum_ab_unrank_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
-            $h = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          New-Item -ItemType Directory -Force poststir_runtime_helper_evidence,font_bootstrap_evidence | Out-Null
+          Get-ChildItem poststir_runtime_helper_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$h  $($_.FullName)"
-          } | Set-Content -Encoding utf8 saved_sum_ab_unrank_evidence.sha256
+          } | Set-Content -Encoding utf8 poststir_runtime_helper_evidence.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apl-german-saved-sum-ab-unrank-native-diagnostic
+          name: apl-german-poststir-runtime-helper-native-diagnostic
           path: |
-            saved_sum_ab_unrank_evidence/
+            poststir_runtime_helper_evidence/
             font_bootstrap_evidence/
-            saved_sum_ab_unrank_evidence.sha256
+            poststir_runtime_helper_evidence.sha256
           retention-days: 21
