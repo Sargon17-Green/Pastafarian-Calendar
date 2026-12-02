@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/false-arabic-stage23-full-differential.yml'
       - 'tools/stage23_full_differential_batch.py'
+      - 'tools/stage23_full_differential.py'
 
 permissions:
   contents: read
