@@ -114,9 +114,10 @@ def forward_probe(g, year, close):
                             open_day=ANCHOR+od,close_day=ANCHOR+cd,length=cd-od))
 
 
-def backward_probe(g, year, open_index, close_index):
-    # Scroll table XIX: the known opening gate is the closing gate of the previous year.
+def backward_probe(g, year, source_open_index):
+    # The previous year's close is the current year's open gate.
     # Enumerate candidate openings from nearest to farthest and use seal 12.
+    close_index = source_open_index
     cd = g.get(close_index)
     options = []
     for i in range(close_index - 1, close_index - 139, -1):
@@ -156,7 +157,7 @@ def main():
         if args.all or step in (0,1,10,27,args.steps) or year in (1,0,-1):
             print(json.dumps(dict(step=step,year=str(year),open_index=str(i),close_index=str(j),open_day=str(ANCHOR+od),close_day=str(ANCHOR+cd),length=str(cd-od),gate_cache=len(g.days))),flush=True)
         if args.directional and year in (1,0):
-            print(json.dumps(backward_probe(g,year,i,j)),flush=True)
+            print(json.dumps(backward_probe(g,year,i)),flush=True)
         if args.directional and year in (1,0,-1):
             print(json.dumps(forward_probe(g,year,j)),flush=True)
         if step<args.steps: j,i=i,prior(g,i)
