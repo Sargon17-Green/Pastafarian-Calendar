@@ -30,25 +30,31 @@ end
 assert(borrow==0)
 return trim(out)
 end
+-- Exact integer convolution, normalized once per output limb.
+-- Each coefficient has at most 4096 terms <= (BASE-1)^2.
+-- Including incoming carry, the sum is < 4096*BASE^2 < 2^63.
 local function mul(a,b)
+assert(math.maxinteger >= 4096*BASE*BASE, '64-bit integer Lua required')
 if cmp(a,ZERO)==0 or cmp(b,ZERO)==0 then return {0} end
+if #a>#b then a,b=b,a end
+local na,nb=#a,#b
+assert(na<=4096 and nb<=4096,'BigInt QA limb cap exceeded')
 local out={}
-for i=1,#a+#b+1 do out[i]=0 end
-for i=1,#a do
-local carry=0
-for j=1,#b do
+for i=1,na+nb do out[i]=0 end
+for i=1,na do
+local ai=a[i]
+for j=1,nb do
 local k=i+j-1
-local x=out[k]+a[i]*b[j]+carry
-local z=math.floor(x/BASE)
-out[k]=x-z*BASE;carry=z
+out[k]=out[k]+ai*b[j]
 end
-local k=i+#b
-while carry>0 do
+end
+local carry=0
+for k=1,na+nb do
 local x=out[k]+carry
-local z=math.floor(x/BASE)
-out[k]=x-z*BASE;carry=z;k=k+1
+carry=x//BASE
+out[k]=x-carry*BASE
 end
-end
+assert(carry==0,'BigInt carry exceeds product allocation')
 return trim(out)
 end
 local function mulsmall(a,z)
