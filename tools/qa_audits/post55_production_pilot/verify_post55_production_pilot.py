@@ -18,7 +18,7 @@ SOURCE_SHA = "341927541dccc940bfc5e2b4073c21c647261278"
 RSS_LIMIT = 3 * 1024**3
 TIME_LIMIT = 10_000.0
 EXPECTED_GAPS = ["503", "345", "503", "345"]
-CRITICAL_PATCHES = {1, 24, 25, 26}
+ALWAYS_PATCHES = {1, 19, 25, 26}
 
 
 def read_json(path: Path):
@@ -85,6 +85,30 @@ def parse_trace(path: Path):
     return records
 
 
+def verify_guard_scars(case: dict, trace: dict, first_id: str):
+    case_id = case["id"]
+    pattern = r"PATCH 19 rawHit=([01]), guardHit=([01]), recomputed=([01]); physical key nadal year\.number\."
+    matches = [m for d in case["diagnostics"] if (m := re.fullmatch(pattern, d))]
+    assert len(matches) == 1, (case_id, "guard diagnostic")
+    raw, hit, rebuilt = map(int, matches[0].groups())
+    assert hit + rebuilt == 1 and hit <= raw, (case_id, "guard flags")
+    patches = set(case["patch_ids"])
+    observed = {int(x) for x in re.findall(r"PATCH[_ ](\d{1,2})", " ".join(case["branch_trace"]))}
+    assert observed == patches, (case_id, "trace patch IDs")
+    assert ALWAYS_PATCHES <= patches and (24 in patches) == bool(rebuilt), (case_id, patches)
+    assert trace["cold_structure"] == bool(rebuilt), (case_id, "structure trace")
+    assert case["legacy_cache_hit"] is bool(raw), (case_id, "raw hit")
+    assert case["legacy_cache_producer_executed"] is bool(rebuilt and not raw), (case_id, "legacy producer")
+    if rebuilt:
+        assert trace["reverse_unrank_position"] == trace["reverse_unrank_total"] and trace["reverse_unrank_total"] > 0, (case_id, "incomplete weaving")
+    else:
+        assert trace["reverse_weave_progress_lines"] == 0, (case_id, "unexpected warm weaving")
+    if case_id == first_id:
+        assert (raw, hit, rebuilt) == (0, 0, 1), (case_id, "cold")
+    if case_id.endswith("_repeat"):
+        assert (raw, hit, rebuilt) == (1, 1, 0), (case_id, "warm")
+
+
 def verify_variant(name: str, expected: dict):
     folder = OUT / name
     result = read_json(folder / "result.json")
@@ -103,15 +127,15 @@ def verify_variant(name: str, expected: dict):
     valid_by_id = {c["id"]: c for c in result["valid_cases"]}
     assert set(valid_by_id) == set(expected_by_id)
 
+    trace_by_id = {x["id"]: x for x in trace}
+    assert len(trace_by_id) == 8 and set(trace_by_id) == set(expected_by_id)
     for case_id, case in valid_by_id.items():
         exp = expected_by_id[case_id]
         assert case["calculation_day"] == exp["calculation_day"]
         assert case["target_day"] == exp["target_day"]
         assert case["fields"] == exp["fields"], (name, case_id, case["fields"], exp["fields"])
         assert len(case["fields"]) == 5
-        assert CRITICAL_PATCHES.issubset(set(case["patch_ids"])), (
-            name, case_id, case["patch_ids"]
-        )
+        verify_guard_scars(case, trace_by_id[case_id], expected["cases"][0]["id"])
 
     invalid = result["invalid_cases"]
     assert len(invalid) == 4
