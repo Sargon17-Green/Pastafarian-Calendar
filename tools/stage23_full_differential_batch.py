@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Run one frozen Stage23 corpus pair against the exact original locked FALSE source."""
+# Reused exact prior coverage: instrumented pair 1 (run 46923471966), original pairs 1-8 (run 46078216080).
+# The matrix contains only missing pair/mode cells; max-parallel=2 bounds Native concurrency.
 import argparse
 import hashlib
 import json
