@@ -36,9 +36,9 @@ jobs:
           test "$(git hash-object scripts/verify_general_h_roots.py)" = '4283299013e051d32d0b392e84158a4ac814b6c3'
           test "$(git hash-object tests/tb_weave_native_general_h.sv)" = '124a557a9f0db4e20c56a5655e74c38d52be8a40'
           test "$(git hash-object tests/tb_weave_native_general_h_verilator.sv)" = '0bbb2058b35171a2d9baabcccdb36b2a43a726c0'
-          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = '184f246bb95bc2680fd571460d4817ed030545e1'
+          test "$(git hash-object scripts/verify_general_h_roots_verilator.py)" = '7d28e7f4989458aebdfcc28a16bc1771f53e4b92'
           git rev-parse HEAD > build/generalized-h-verilator-probe/checked-head.txt
-      - name: Compile and probe exact Native H bench with Verilator
+      - name: Compile and check all 11 exact Native H roots with Verilator
         shell: bash
         run: |
           set -euo pipefail
@@ -48,7 +48,7 @@ jobs:
             timeout -k 5s 3600s python3 scripts/verify_general_h_roots_verilator.py \
             build/generalized-h-verilator-probe/run --compile-timeout 900 --case-timeout 900 \
             2>&1 | tee build/generalized-h-verilator-probe/probe.log
-          grep -Fq 'VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED' \
+          grep -Fq 'VERILATOR_GENERAL_H_ALL_ROOTS_PASS positive=11 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED' \
             build/generalized-h-verilator-probe/probe.log
       - name: Preserve Verilator probe evidence
         if: always()

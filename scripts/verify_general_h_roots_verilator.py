@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""QA-only Verilator performance/semantics probe for generalized Native H.
+"""QA-only Verilator full root gate for generalized Native H.
 
-Compiles the exact pinned SystemVerilog H bench with Verilator, checks a tiny
-control, the 47-month minimum geometry, and the maximum 47-month/5778-day
-geometry. It never runs Foundation H45 and never claims Stage1 acceptance.
+Compiles the exact pinned SystemVerilog H bench with Verilator and checks all
+11 canonical and synthetic root fixtures, including the maximum geometry.
+Retains the independent 3431-record table check and all five negative controls. It never runs Foundation H45 and never claims Stage1 acceptance.
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import os
 import signal
 import json
@@ -16,12 +17,12 @@ import shutil
 import subprocess
 import time
 
-from verify_general_h_roots import BENCH_BLOB as ORIGINAL_BENCH_BLOB, ORACLE_BLOB, VECTORS, git_blob, root, sha
+from verify_general_h_roots import BENCH_BLOB as ORIGINAL_BENCH_BLOB, ORACLE_BLOB, VECTORS, brute, git_blob, root, sha
 from verify_general_h_lex_chain import verify_table
 
 VERILATOR_BENCH_BLOB = "0bbb2058b35171a2d9baabcccdb36b2a43a726c0"
 
-PROBE_CASES = ("one_min", "max_months_min", "max_geometry")
+ROOT_CASES = tuple(name for name, lengths in sorted(VECTORS, key=lambda pair: sum(itertools.accumulate(v - 1 for v in pair[1])) + len(pair[1])))
 NEGATIVES = (
     ("zero_months", "0\n", "GENERAL_H_MONTH_COUNT"),
     ("short_month", "1 3\n", "GENERAL_H_LENGTH"),
@@ -80,8 +81,9 @@ def main() -> None:
     (output / "verilator.version").write_text(version.stdout + version.stderr, encoding="utf-8")
 
     by_name = dict(VECTORS)
+    require(len(VECTORS) == len(by_name) == len(ROOT_CASES) == 11 and set(ROOT_CASES) == set(by_name), "canonical case coverage mismatch")
     manifest: dict[str, object] = {
-        "scope": "VERILATOR_GENERAL_H_PROBE_ONLY_STAGE1_NOT_ACCEPTED",
+        "scope": "VERILATOR_GENERAL_H_ALL_ROOTS_HOST_GEOMETRY_ONLY_STAGE1_NOT_ACCEPTED",
         "benchBlob": VERILATOR_BENCH_BLOB,
         "oracleBlob": ORACLE_BLOB,
         "cases": [],
@@ -89,9 +91,12 @@ def main() -> None:
     }
     manifest_path = output / "manifest.json"
 
-    for name in PROBE_CASES:
+    for name in ROOT_CASES:
         lengths = by_name[name]
         value, records = root(lengths)
+        require(0 < value.bit_length() <= 32095, f"root bit bound: {name}")
+        if name in ("one_min", "two_min", "three_min"):
+            require(value == brute(lengths), f"independent small root mismatch: {name}")
         expected = value.to_bytes(4096, "big")
         geometry = (" ".join(map(str, [len(lengths), *lengths])) + "\n").encode()
         (output / f"{name}.geometry").write_bytes(geometry)
@@ -140,7 +145,7 @@ def main() -> None:
             f"records={entry['records']} root_bits={entry['root_bits']}"
         )
         content = log.read_text(encoding="utf-8", errors="replace")
-        ok = rc == 0 and marker in content and actual.is_file() and actual.read_bytes() == expected
+        ok = rc == 0 and content.splitlines().count(marker) == 1 and actual.is_file() and actual.read_bytes() == expected
         entry.update({
             "native": "PASS" if ok else "TIMEOUT" if rc == "TIMEOUT" else "FAIL",
             "exit": rc,
@@ -169,7 +174,7 @@ def main() -> None:
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         require(ok, f"negative control failed: {name}; exit={rc}; log={log}")
 
-    print("VERILATOR_GENERAL_H_PROBE_PASS positive=3 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED")
+    print("VERILATOR_GENERAL_H_ALL_ROOTS_PASS positive=11 negatives=5 table_records=3431 MAX_GEOMETRY=47x5778 STAGE1_NOT_ACCEPTED")
 
 
 if __name__ == "__main__":
