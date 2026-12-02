@@ -3,6 +3,7 @@ name: Canonical Names Lock
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
