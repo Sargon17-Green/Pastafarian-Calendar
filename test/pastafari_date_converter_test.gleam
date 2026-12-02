@@ -264,11 +264,7 @@ pub fn month_weave_opened_suffix_exact_count_test() {
 }
 
 // Orakolo: rekta branĉado laŭ la du ordigitaj limoj, sen binomoj.
-fn brute_partial(
-  remaining: List(Int),
-  opened: Int,
-  closed: Int,
-) -> Int {
+fn brute_partial(remaining: List(Int), opened: Int, closed: Int) -> Int {
   case list.all(remaining, fn(n) { n == 0 }) {
     True -> 1
     False -> {
@@ -307,7 +303,8 @@ fn brute_partial_choices(
         }
         False -> 0
       }
-      block + brute_partial_choices(rest, [n, ..reversed], id + 1, opened, closed)
+      block
+      + brute_partial_choices(rest, [n, ..reversed], id + 1, opened, closed)
     }
   }
 }
