@@ -114,46 +114,155 @@ const ringResult = e.qa_ring_step(17);
 assert.equal(ringResult, 18, 'ring-step residue increment mismatch');
 emit('WIDE_CALLCHAIN_AND_RING_STEP_PASS', { ask_direction: askDirection, ring_step_17_to_18: ringResult });
 
-// Independent five-field year-record differential: years 1, 0, -1.
-const years = expected.year_boundaries.records;
-const year1 = makeYear(years['1']);
-const year0 = e.wide_previous_year(wide(expected.work_day), year1);
-assertYear(year0, years['0'], 'previous 1 -> 0');
-const yearMinus1 = e.wide_previous_year(wide(expected.work_day), year0);
-assertYear(yearMinus1, years['-1'], 'previous 0 -> -1');
-assert.equal(e.qa_wide_equal(e.qa_year_close_idx_ptr(year0), e.qa_year_open_idx_ptr(year1)), 1);
-assert.equal(e.qa_wide_equal(e.qa_year_close_idx_ptr(yearMinus1), e.qa_year_open_idx_ptr(year0)), 1);
-assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(year0), e.qa_year_open_day_ptr(year1)), 1);
-assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(yearMinus1), e.qa_year_open_day_ptr(year0)), 1);
-for (const [record, label] of [[year0, '0'], [yearMinus1, '-1']]) {
-  assert.equal(e.qa_year_contains(record, e.qa_year_open_day_ptr(record)), 0, 'opening boundary must be excluded for year ' + label);
-  assert.equal(e.qa_year_contains(record, e.qa_year_close_day_ptr(record)), 1, 'closing boundary must be included for year ' + label);
+// Native anchor 5000 plus independently generated signed-year transitions.
+const yearBounds = expected.year_boundaries;
+const years = yearBounds.records;
+const foundation = wide(expected.work_day);
+const anchorExpected = yearBounds.anchor;
+assert.deepEqual(anchorExpected, {
+  year: 5000, open_index: -4, close_index: 4,
+  open_day: -15057703, close_day: -15053459, length: 4244
+});
+const anchorNative = e.wide_year5000(foundation);
+assertYear(anchorNative, anchorExpected, 'Native year-5000 anchor');
+let boundaryWitnessSets = 0;
+
+function checkBoundaryWitnesses(pointer, record, label, direction) {
+  const open = BigInt(record.open_day);
+  const close = BigInt(record.close_day);
+  const witnesses = [
+    ['open-1', open - 1n, 0],
+    ['open', open, 0],
+    ['open+1', open + 1n, 1],
+    ['close-1', close - 1n, 1],
+    ['close', close, 1],
+    ['close+1', close + 1n, 0],
+  ];
+  const results = witnesses.map(([name, day, expectedValue]) => {
+    const actual = e.qa_year_contains(pointer, wide(day));
+    assert.equal(actual, expectedValue,
+      direction + ' ' + label + ' interval witness ' + name);
+    return { witness: name, day: String(day), contains: Boolean(actual) };
+  });
+  boundaryWitnessSets += 1;
+  emit('YEAR_INTERVAL_BOUNDARY_WITNESSES_PASS', {
+    direction, label, year: record.year, results,
+    normative_interval: '(open, close]'
+  });
 }
 
-// Forward seal 11 is independently enumerated; it is not asserted to invert seal 12.
-const forward = expected.year_boundaries.forward_seal11;
-assert.deepEqual(Object.keys(forward).sort(), ['-1', '0', '1']);
-for (const [label, source] of [['1', year1], ['0', year0], ['-1', yearMinus1]]) {
-  const probe = forward[label];
+checkBoundaryWitnesses(anchorNative, anchorExpected, 'anchor-5000', 'native-anchor');
+emit('ANCHOR_5000_NATIVE_DIFFERENTIAL_PASS', {
+  record: anchorExpected,
+  native_export: 'wide_year5000',
+  all_five_fields: true
+});
+
+// Year 1 is independently seeded; previous seal 12 then derives years 0 and -1.
+const year1 = makeYear(years['1']);
+checkBoundaryWitnesses(year1, years['1'], 'year-1-source', 'independent-seed');
+const backward = yearBounds.backward_seal12;
+assert.deepEqual(Object.keys(backward).sort(), ['0', '1']);
+const previousResults = {};
+let previousSource = year1;
+for (const sourceYear of ['1', '0']) {
+  const probe = backward[sourceYear];
   const target = probe.record;
-  assert.equal(probe.seal, 11);
+  assert.equal(probe.seal, 12, 'previous direction must use seal 12');
   assert(probe.rank_1based >= 1 && probe.rank_1based <= probe.candidate_count);
-  assert.equal(target.year, years[label].year + 1);
+  const actual = e.wide_previous_year(foundation, previousSource);
+  assertYear(actual, target, 'previous seal 12 from ' + sourceYear);
+  assertYear(actual, years[String(target.year)], 'sequential previous-chain year ' + target.year);
+  assertYear(previousSource, years[sourceYear], 'previous source unchanged ' + sourceYear);
+  assert.equal(e.qa_wide_equal(e.qa_year_close_idx_ptr(actual),
+    e.qa_year_open_idx_ptr(previousSource)), 1,
+    'previous target close index must equal source open index');
+  assert.equal(e.qa_wide_equal(e.qa_year_close_day_ptr(actual),
+    e.qa_year_open_day_ptr(previousSource)), 1,
+    'previous target close day must equal source open day');
   assert(target.length >= 252 && target.length <= 5778);
   assert(target.close_index - target.open_index >= 6);
-  const actual = e.wide_next_year(wide(expected.work_day), source);
-  assertYear(actual, target, 'forward seal 11 from ' + label);
-  assertYear(source, years[label], 'forward source unchanged ' + label);
-  assert.equal(e.qa_wide_equal(e.qa_year_open_idx_ptr(actual), e.qa_year_close_idx_ptr(source)), 1);
-  assert.equal(e.qa_wide_equal(e.qa_year_open_day_ptr(actual), e.qa_year_close_day_ptr(source)), 1);
-  assert.equal(e.qa_year_contains(actual, e.qa_year_open_day_ptr(actual)), 0);
-  assert.equal(e.qa_year_contains(actual, e.qa_year_close_day_ptr(actual)), 1);
+  checkBoundaryWitnesses(actual, target,
+    'previous-' + sourceYear + '-to-' + target.year, 'backward-seal12');
+  previousResults[String(target.year)] = { pointer: actual, record: target };
+  previousSource = actual;
 }
-emit('FIVE_FIELD_YEAR_RECORD_DIFFERENTIAL_PASS', {
-  years: ['1', '0', '-1'], previous_transitions: 2, forward_transitions: 3,
-  fields: ['year_number', 'open_index', 'close_index', 'open_day', 'close_day'],
-  independent_oracle: 'tests/stage02_b03_signed_year_oracle.py',
-  seal_11_not_asserted_as_inverse_of_seal_12: true
+const year0 = previousResults['0'].pointer;
+const yearMinus1 = previousResults['-1'].pointer;
+
+// Forward seal 11 is independently enumerated; it is not asserted to invert seal 12.
+const forward = yearBounds.forward_seal11;
+assert.deepEqual(Object.keys(forward).sort(), ['-1', '0', '1']);
+const sourceRecords = { '1': year1, '0': year0, '-1': yearMinus1 };
+const forwardResults = {};
+for (const sourceYear of ['1', '0', '-1']) {
+  const source = sourceRecords[sourceYear];
+  const probe = forward[sourceYear];
+  const target = probe.record;
+  assert.equal(probe.seal, 11, 'next direction must use seal 11');
+  assert(probe.rank_1based >= 1 && probe.rank_1based <= probe.candidate_count);
+  assert.equal(target.year, years[sourceYear].year + 1);
+  assert(target.length >= 252 && target.length <= 5778);
+  assert(target.close_index - target.open_index >= 6);
+  const actual = e.wide_next_year(foundation, source);
+  assertYear(actual, target, 'forward seal 11 from ' + sourceYear);
+  assertYear(source, years[sourceYear], 'forward source unchanged ' + sourceYear);
+  assert.equal(e.qa_wide_equal(e.qa_year_open_idx_ptr(actual),
+    e.qa_year_close_idx_ptr(source)), 1,
+    'forward target open index must equal source close index');
+  assert.equal(e.qa_wide_equal(e.qa_year_open_day_ptr(actual),
+    e.qa_year_close_day_ptr(source)), 1,
+    'forward target open day must equal source close day');
+  checkBoundaryWitnesses(actual, target,
+    'forward-' + sourceYear + '-to-' + target.year, 'forward-seal11');
+  forwardResults[sourceYear] = { pointer: actual, record: target };
+  emit('FORWARD_SEAL11_DIFFERENTIAL_PASS', {
+    source_year: sourceYear, seal: 11,
+    candidate_count: probe.candidate_count,
+    rank_1based: probe.rank_1based,
+    all_five_fields: true,
+    record: target
+  });
+}
+
+// Report same-target-year comparisons in each direction; diagnostic only, never inverse.
+const sameRecord = (a, b) => {
+  if (!a || !b) return null;
+  return ['year', 'open_index', 'close_index', 'open_day', 'close_day', 'length']
+    .every(key => BigInt(a[key]) === BigInt(b[key]));
+};
+const forwardOverlap = Object.entries(forward).map(([sourceYear, probe]) => {
+  const targetYear = String(probe.record.year);
+  const backwardChain = years[targetYear];
+  return {
+    source_year: sourceYear, target_year: targetYear,
+    matches_backward_chain: backwardChain ? sameRecord(probe.record, backwardChain) : null
+  };
+});
+const backwardOverlap = Object.entries(backward).map(([sourceYear, probe]) => {
+  const targetYear = String(probe.record.year);
+  const forwardSourceYear = String(Number(targetYear) - 1);
+  const forwardProbe = forward[forwardSourceYear];
+  return {
+    source_year: sourceYear, target_year: targetYear,
+    forward_source_year: forwardSourceYear,
+    matches_forward_chain: forwardProbe ? sameRecord(probe.record, forwardProbe.record) : null
+  };
+});
+emit('FORWARD_OVERLAP_DIAGNOSTIC', { seal: 11, comparisons: forwardOverlap });
+emit('BACKWARD_OVERLAP_DIAGNOSTIC', { seal: 12, comparisons: backwardOverlap });
+
+assert.equal(boundaryWitnessSets, 7, 'anchor + year-1 + two backward + three forward boundary sets');
+emit('B05_NATIVE_BOUNDARY_DIFFERENTIAL_PASS', {
+  anchor_year: 5000,
+  signed_years: [1, 0, -1],
+  backward_seal12_transitions: 2,
+  forward_seal11_transitions: 3,
+  boundary_witnesses_per_record: 6,
+  boundary_witness_sets: boundaryWitnessSets,
+  exact_fields: ['year', 'open_index', 'close_index', 'open_day', 'close_day'],
+  open_excluded_close_included: true,
+  inverse_required: false
 });
 
 // Verify every instrumented call, including in-place and out-of-place semantics.

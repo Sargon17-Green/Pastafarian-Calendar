@@ -67,35 +67,138 @@ def selector(bs, order, bid, seal, n):
     return dict(bowl_id=bid,seal=seal,n=n,next_bowl=nxt,first=str(first),direction=direction,rank=rank,rejection_steps=steps)
 
 def expected(out):
-    c=base.ANCHOR; pairs=[('asked_before_work',0,-1),('equal',0,0),('asked_after_work',0,1),('swapped_arguments',1,0)]
-    inputs=[dict(label=l,work_day=c+w,asked_day=c+t,initial_bowls=list(map(str,bowls(w,t)))) for l,w,t in pairs]
-    bs,ord0=base.sauce(0,0); order=[x+1 for x in ord0]
-    specs=[(1,1,922),(2,10,921),(3,11,320),(4,37,127),(5,127,17),(6,922,2),(1,1,1),(6,11,922)]
-    sels=[selector(bs,order,*s) for s in specs]
-    o=subprocess.run([sys.executable,'tests/stage02_b03_signed_year_oracle.py','--steps','5001','--directional'],check=True,capture_output=True,text=True,timeout=120)
-    (out/'year-oracle.jsonl').write_text(o.stdout); (out/'year-oracle.stderr').write_text(o.stderr)
-    years={}; forward={}
-    for line in o.stdout.splitlines():
-        try: x=json.loads(line)
-        except json.JSONDecodeError: continue
-        if x.get('kind')=='FORWARD_SEAL11_ORACLE':
-            key=x['source_year']
-            if key in forward: raise RuntimeError('duplicate forward oracle source year')
-            forward[key]=x
-        if x.get('year') in ('1','0','-1') and 'open_index' in x:
-            years[x['year']]={k:int(x[k]) for k in ('year','open_index','close_index','open_day','close_day','length')}
-    if set(years)!={'1','0','-1'}: raise RuntimeError(f'missing boundary years: {sorted(years)}')
-    if years['0']['close_index']!=years['1']['open_index'] or years['0']['close_day']!=years['1']['open_day']: raise RuntimeError('year 0/1 boundary mismatch')
-    if years['-1']['close_index']!=years['0']['open_index'] or years['-1']['close_day']!=years['0']['open_day']: raise RuntimeError('year -1/0 boundary mismatch')
-    if set(forward)!={'1','0','-1'}: raise RuntimeError(f'missing forward years: {sorted(forward)}')
+    c = base.ANCHOR
+    pairs = [
+        ('asked_before_work', 0, -1),
+        ('equal', 0, 0),
+        ('asked_after_work', 0, 1),
+        ('swapped_arguments', 1, 0),
+    ]
+    inputs = [
+        dict(label=label, work_day=c + work, asked_day=c + asked,
+             initial_bowls=list(map(str, bowls(work, asked))))
+        for label, work, asked in pairs
+    ]
+    bs, ord0 = base.sauce(0, 0)
+    order = [x + 1 for x in ord0]
+    specs = [
+        (1, 1, 922), (2, 10, 921), (3, 11, 320), (4, 37, 127),
+        (5, 127, 17), (6, 922, 2), (1, 1, 1), (6, 11, 922),
+    ]
+    sels = [selector(bs, order, *spec) for spec in specs]
+
+    oracle = subprocess.run(
+        [sys.executable, 'tests/stage02_b03_signed_year_oracle.py',
+         '--steps', '5001', '--directional'],
+        check=True, capture_output=True, text=True, timeout=120,
+    )
+    (out / 'year-oracle.jsonl').write_text(oracle.stdout)
+    (out / 'year-oracle.stderr').write_text(oracle.stderr)
+
+    years = {}
+    forward = {}
+    backward = {}
+    for line in oracle.stdout.splitlines():
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        kind = item.get('kind')
+        if kind == 'FORWARD_SEAL11_ORACLE':
+            key = item['source_year']
+            if key in forward:
+                raise RuntimeError('duplicate forward oracle source year')
+            forward[key] = item
+        elif kind == 'BACKWARD_SEAL12_ORACLE':
+            key = item['source_year']
+            if key in backward:
+                raise RuntimeError('duplicate backward oracle source year')
+            backward[key] = item
+        if item.get('year') in ('5000', '1', '0', '-1') and 'open_index' in item:
+            key = item['year']
+            if key in years:
+                raise RuntimeError('duplicate independent year record: ' + key)
+            years[key] = {
+                field: int(item[field])
+                for field in ('year', 'open_index', 'close_index',
+                              'open_day', 'close_day', 'length')
+            }
+
+    if set(years) != {'5000', '1', '0', '-1'}:
+        raise RuntimeError('missing anchor/signed year records: ' + repr(sorted(years)))
+    anchor = years.pop('5000')
+    expected_anchor = {
+        'year': 5000,
+        'open_index': -4,
+        'close_index': 4,
+        'open_day': -15057703,
+        'close_day': -15053459,
+        'length': 4244,
+    }
+    if anchor != expected_anchor:
+        raise RuntimeError('independent anchor record differs from pinned boundary: ' + repr(anchor))
+
+    if years['0']['close_index'] != years['1']['open_index'] or years['0']['close_day'] != years['1']['open_day']:
+        raise RuntimeError('year 0/1 backward-chain boundary mismatch')
+    if years['-1']['close_index'] != years['0']['open_index'] or years['-1']['close_day'] != years['0']['open_day']:
+        raise RuntimeError('year -1/0 backward-chain boundary mismatch')
+
+    if set(forward) != {'1', '0', '-1'}:
+        raise RuntimeError('missing forward seal-11 probes: ' + repr(sorted(forward)))
     for key, probe in forward.items():
-        f=probe['record']; src=years[key]
-        if not (probe['seal']==11 and 1<=probe['rank_1based']<=probe['candidate_count'] and f['year']==src['year']+1 and f['open_index']==src['close_index'] and f['open_day']==src['close_day'] and 252<=f['length']<=5778 and f['close_index']-f['open_index']>=6):
-            raise RuntimeError(f'invalid forward oracle record: {key}')
-    data=dict(scope='INDEPENDENT_FIXED_WORK_DAY_SAUCE_SELECTOR_AND_YEAR_BOUNDARIES',work_day=c,input_probes=inputs,
-      foundation_sauce=dict(initial_bowls=list(map(str,bowls(0,0))),final_bowls=list(map(str,bs)),order46=order),
-      selector_probes=sels,year_boundaries=dict(records=years,forward_seal11=forward))
-    (out/'expected.json').write_text(json.dumps(data,separators=(',',':'),sort_keys=True)+'\n'); return data
+        record = probe['record']
+        source = years[key]
+        if not (
+            probe['seal'] == 11
+            and 1 <= probe['rank_1based'] <= probe['candidate_count']
+            and record['year'] == source['year'] + 1
+            and record['open_index'] == source['close_index']
+            and record['open_day'] == source['close_day']
+            and 252 <= record['length'] <= 5778
+            and record['close_index'] - record['open_index'] >= 6
+        ):
+            raise RuntimeError('invalid forward seal-11 oracle record: ' + key)
+
+    if set(backward) != {'1', '0'}:
+        raise RuntimeError('missing backward seal-12 probes: ' + repr(sorted(backward)))
+    for key, probe in backward.items():
+        record = probe['record']
+        source = years[key]
+        target_year = str(source['year'] - 1)
+        if not (
+            probe['seal'] == 12
+            and 1 <= probe['rank_1based'] <= probe['candidate_count']
+            and record['year'] == source['year'] - 1
+            and record['close_index'] == source['open_index']
+            and record['close_day'] == source['open_day']
+            and 252 <= record['length'] <= 5778
+            and record['close_index'] - record['open_index'] >= 6
+        ):
+            raise RuntimeError('invalid backward seal-12 oracle record: ' + key)
+        if record != years[target_year]:
+            raise RuntimeError('backward directional record differs from sequential oracle chain: ' + key)
+
+    data = dict(
+        scope='INDEPENDENT_FIXED_WORK_DAY_SAUCE_SELECTOR_AND_YEAR_BOUNDARIES',
+        work_day=c,
+        input_probes=inputs,
+        foundation_sauce=dict(
+            initial_bowls=list(map(str, bowls(0, 0))),
+            final_bowls=list(map(str, bs)),
+            order46=order,
+        ),
+        selector_probes=sels,
+        year_boundaries=dict(
+            anchor=anchor,
+            records=years,
+            forward_seal11=forward,
+            backward_seal12=backward,
+        ),
+    )
+    (out / 'expected.json').write_text(
+        json.dumps(data, separators=(',', ':'), sort_keys=True) + '\n'
+    )
+    return data
 
 def prepare(out):
     raw=SRC.read_bytes(); blob=subprocess.check_output(['git','rev-parse',f'HEAD:{SRC.as_posix()}'],text=True).strip()

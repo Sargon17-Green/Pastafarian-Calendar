@@ -10,35 +10,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install WABT
-        run: sudo apt-get update -qq && sudo apt-get install -y wabt
-      - name: Exact source and compile
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p evidence/b03
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nSHA=%s\nRUN=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > evidence/b03/identity.txt
-          node --version >> evidence/b03/identity.txt
-          wat2wasm --version >> evidence/b03/identity.txt
-          sha256sum oracle/normative_calendar_wide.wat src/source_language_catalog.wat tests/qa_b03_instance_isolation.mjs > evidence/b03/source-sha256.txt
-          node --check tests/qa_b03_instance_isolation.mjs
-          wat2wasm oracle/normative_calendar_wide.wat -o evidence/b03/oracle.wasm
-          wat2wasm src/source_language_catalog.wat -o evidence/b03/catalog.wasm
-          sha256sum evidence/b03/*.wasm > evidence/b03/wasm-sha256.txt
-      - name: Bounded Node WebAssembly execution
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          node --version
+          python3 --version
+          wat2wasm --version
+      - name: Verify exact branch, HEAD, and immutable host sources
         shell: bash
         run: |
-          set +e
-          timeout --kill-after=5s 300s node --max-old-space-size=256 tests/qa_b03_instance_isolation.mjs evidence/b03/oracle.wasm evidence/b03/catalog.wasm > evidence/b03/stdout.jsonl 2> evidence/b03/stderr.txt
-          rc=$?
-          printf '%s\n' "$rc" > evidence/b03/exit.txt
-          cat evidence/b03/stdout.jsonl
-          cat evidence/b03/stderr.txt >&2
-          exit "$rc"
-      - name: Preserve evidence
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git rev-parse HEAD:src/source_language_catalog.wat)" = '736d4359e56273c985728096e35d21ee289ab9c8'
+          test -z "$(git status --porcelain)"
+          mkdir -p evidence/b03-host
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' \
+            "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            > evidence/b03-host/identity.txt
+          sha256sum oracle/normative_calendar_wide.wat src/source_language_catalog.wat \
+            tests/qa_b03_instance_isolation.mjs tests/run_stage02_b03_host_qa.py \
+            .github/workflows/wat-stage02-b03-host-qa.yml \
+            > evidence/b03-host/source-sha256.txt
+          node --check tests/qa_b03_instance_isolation.mjs
+          python3 -m py_compile tests/run_stage02_b03_host_qa.py
+          wat2wasm oracle/normative_calendar_wide.wat -o evidence/b03-host/oracle.wasm
+          wat2wasm src/source_language_catalog.wat -o evidence/b03-host/catalog.wasm
+          wasm-validate evidence/b03-host/oracle.wasm
+          wasm-validate evidence/b03-host/catalog.wasm
+          sha256sum evidence/b03-host/oracle.wasm evidence/b03-host/catalog.wasm \
+            > evidence/b03-host/wasm-sha256.txt
+      - name: Bounded A/B/A host isolation and invalid-input Native QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/run_stage02_b03_host_qa.py evidence/b03-host
+      - name: Preserve complete host evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wat-stage02-b03-host-qa
-          path: evidence/b03/
+          name: wat-stage02-b03-host-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/b03-host/
+          retention-days: 30
           if-no-files-found: error

@@ -53,6 +53,7 @@ jobs:
           python3 tests/run_stage02_b03_callsite_qa.py audit evidence/b03-callsite
           sha256sum tests/run_stage02_b03_callsite_qa.py tests/stage02_b03_callsite_qa.mjs \
             tests/run_stage02_b03_alias_safe_qa.py tests/stage02_b03_signed_year_oracle.py \
+            artifacts/stage02-option-b-b05-boundary-witness-qa-contract-20261202.md \
             oracle/normative_calendar_wide.wat evidence/b03-callsite/callsite-audit.json \
             | tee evidence/b03-callsite/static-sha256.txt
 
