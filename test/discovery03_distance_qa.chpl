@@ -9,26 +9,26 @@ var cases = 0;
 var rawDiff = 0;
 var inclusiveDiff = 0;
 
-proc require(ok: bool, description: string) {
+proc qaCheck(ok: bool, description: string) {
   if !ok then halt("DISCOVERY03_QA_FAIL: " + description);
 }
 
 proc verifyRoute(const ref ctx: MonsterContext, const ref day: bigint) {
-  require(ctx.status == MonsterStatus.patch02Only &&
+  qaCheck(ctx.status == MonsterStatus.patch02Only &&
           ctx.phase == MonsterPhase.stoppedAtPatch02Boundary,
           "межа Patch02");
-  require(ctx.discovery02Input == day &&
+  qaCheck(ctx.discovery02Input == day &&
           ctx.discovery02LegacyOutput == oldDayTag(day) &&
           ctx.patch02CorrectedOutput == applyPatch02(oldDayTag(day), day),
           "справжній маршрут Patch02");
-  require(ctx.branchTrace.size == 5 &&
+  qaCheck(ctx.branchTrace.size == 5 &&
           ctx.branchTrace[0] == "BOOTSTRAP_DISPATCH" &&
           ctx.branchTrace[1] == "DISCOVERY_01_OLD_REMAINDER" &&
           ctx.branchTrace[2] == "PATCH_01_LIFT_ZERO" &&
           ctx.branchTrace[3] == "DISCOVERY_02_OLD_DAY_TAG" &&
           ctx.branchTrace[4] == "PATCH_02_RESTORE_ODD_DAY_TAG",
           "слід без майбутньої фази");
-  require(ctx.metrics.get("bootstrap.calls", 0) == 1 &&
+  qaCheck(ctx.metrics.get("bootstrap.calls", 0) == 1 &&
           ctx.metrics.get("discovery01.calls", 0) == 1 &&
           ctx.metrics.get("patch01.calls", 0) == 1 &&
           ctx.metrics.get("discovery02.calls", 0) == 1 &&
@@ -48,7 +48,7 @@ proc measure(const ref c: bigint, const ref t: bigint,
   // Еталон хронології не читає теги, адаптери чи контекст.
   const raw = if c <= t then t - c else c - t;
   const inclusive = raw + 1;
-  require(old == expectedOld && raw == expectedRaw, "фіксовані очікування");
+  qaCheck(old == expectedOld && raw == expectedRaw, "фіксовані очікування");
   cases += 1;
   if old != raw then rawDiff += 1;
   if old != inclusive then inclusiveDiff += 1;
@@ -86,7 +86,7 @@ proc main() {
     pair(f-n, f-n, new bigint(0), new bigint(0));
     pair(f+n, f+n, new bigint(0), new bigint(0));
   }
-  require(bootstrap.status == MonsterStatus.bootstrapOnly &&
+  qaCheck(bootstrap.status == MonsterStatus.bootstrapOnly &&
           bootstrap.branchTrace.size == 1 &&
           discovery01.status == MonsterStatus.discoveryOnly &&
           discovery01.discovery01LegacyOutput == 0 &&
@@ -101,7 +101,7 @@ proc main() {
           !discovery01.metrics.contains("patch02.calls") &&
           !patch01.metrics.contains("patch02.calls") &&
           !discovery02.metrics.contains("patch02.calls"), "попередні шляхи");
-  require(cases == 42 && rawDiff == 26 && inclusiveDiff == 26,
+  qaCheck(cases == 42 && rawDiff == 26 && inclusiveDiff == 26,
           "точні лічильники");
   writeln("DISCOVERY03_DISTANCE_QA=PASS_RESEARCH_ONLY");
 }
