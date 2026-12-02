@@ -1,0 +1,154 @@
+name: PowerShell Tagalog Stage44 candidate execution
+on:
+  workflow_call:
+    inputs:
+      route:
+        description: Exact phase emitted by the canonical tracked-metadata classifier.
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  stage44-candidate:
+    name: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' && 'Stage44 candidate native' || inputs.route == 'NATIVE_EVIDENCE_CANDIDATE' && 'Stage44 candidate seal' || 'Stage44 sealed regression' }}
+    if: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' || inputs.route == 'NATIVE_EVIDENCE_CANDIDATE' || inputs.route == 'SEAL_RECHECK_CANDIDATE' }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      STAGE44_EXECUTION_ROUTE: ${{ inputs.route }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' && 'Exact-SHA Stage44 implementation candidate' || inputs.route == 'NATIVE_EVIDENCE_CANDIDATE' && 'Exact-SHA Stage44 native evidence candidate' || 'Exact-SHA Stage44 sealed regression' }}
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 required' }
+          & .\scripts\Stage44RunCandidate.ps1 -ExecutionRoute $env:STAGE44_EXECUTION_ROUTE
+          if (-not $?) { throw 'Stage44 candidate runner failed' }
+      - name: Require candidate evidence files
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          switch -CaseSensitive ($env:STAGE44_EXECUTION_ROUTE) {
+            'IMPLEMENTATION_CANDIDATE' { $required = @('stage44-candidate-metadata.txt','stage44-candidate-transcript.txt','DEVELOPMENT_STAGE.md') }
+            'NATIVE_EVIDENCE_CANDIDATE' { $required = @('stage44-candidate-metadata.txt','stage44-candidate-transcript.txt','DEVELOPMENT_STAGE.md') }
+            'SEAL_RECHECK_CANDIDATE' { $required = @('stage44-sealed-regression-metadata.txt','stage44-sealed-regression-transcript.txt','DEVELOPMENT_STAGE.md') }
+            default { throw 'Unknown Stage44 candidate route' }
+          }
+          foreach ($path in $required) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw ('Candidate evidence file missing: ' + $path) }
+          }
+      - name: Retain Stage44 native candidate evidence
+        if: ${{ always() && inputs.route == 'IMPLEMENTATION_CANDIDATE' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-native-candidate
+          path: |
+            stage44-candidate-metadata.txt
+            stage44-candidate-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: warn
+      - name: Retain Stage44 seal candidate evidence
+        if: ${{ always() && inputs.route == 'NATIVE_EVIDENCE_CANDIDATE' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-seal-candidate
+          path: |
+            stage44-candidate-metadata.txt
+            stage44-candidate-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: warn
+      - name: Retain Stage44 sealed regression evidence
+        if: ${{ always() && inputs.route == 'SEAL_RECHECK_CANDIDATE' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-sealed-regression
+          path: |
+            stage44-sealed-regression-metadata.txt
+            stage44-sealed-regression-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: warn
+
+  stage44-adjudication:
+    name: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' && 'Stage44 trusted evidence adjudication (native)' || 'Stage44 trusted evidence adjudication (seal)' }}
+    needs: stage44-candidate
+    if: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' || inputs.route == 'NATIVE_EVIDENCE_CANDIDATE' }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      STAGE44_EXECUTION_ROUTE: ${{ inputs.route }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Independently acquire candidate evidence
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 required' }
+          $head = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Candidate adjudicator exact checkout SHA mismatch' }
+          $transcript = Join-Path $env:RUNNER_TEMP ('stage44-candidate-adjudication-' + $env:GITHUB_RUN_ID + '.txt')
+          Start-Transcript -Path $transcript -Force | Out-Null
+          try {
+            & .\scripts\Stage44ProduceCandidateManifest.ps1
+            if (-not $?) { throw 'Candidate evidence acquisition failed' }
+          } finally {
+            Stop-Transcript | Out-Null
+          }
+      - name: Require candidate trusted manifest
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'stage44-candidate-trusted-evidence.txt'
+          if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Candidate trusted manifest missing' }
+          . .\src\Stage44CompletedCandidateEvidence.ps1
+          $phase = if ($env:STAGE44_EXECUTION_ROUTE -ceq 'IMPLEMENTATION_CANDIDATE') { 'NATIVE' } else { 'SEAL' }
+          $header = @(
+            'PROJECT_ID','STAGE44_TRUSTED_EVIDENCE_VERSION','STAGE44_PHASE','STAGE44_RUN_ID',
+            'STAGE44_HEAD_SHA','STAGE44_BRANCH','STAGE44_RUN_ATTEMPT','STAGE44_ADJUDICATOR_JOB_ID',
+            'STAGE44_METADATA_BLOB','STAGE44_EVIDENCE_STAGE43_ARTIFACT_SHA256',
+            'STAGE44_EVIDENCE_CLASSIFIER_ARTIFACT_SHA256','STAGE44_EVIDENCE_METADATA_STATE_ARTIFACT_SHA256',
+            'STAGE44_EVIDENCE_FINALIZER_ARTIFACT_ZIP_SHA256'
+          )
+          $suffixes = @(
+            'ASSERTIONS_PASSED','ASSERTIONS_FAILED','ENDPOINTS','RECTANGLES','STRUCTURAL_GUARDS',
+            'SOURCE_CONTEXTS','ORACLE_CONTEXTS','CANONICAL_JOBS','STAGE43_ASSERTIONS',
+            'FINALIZER_IDEMPOTENCY','CANONICAL_VERIFY','CI_SHA','DEDICATED_RUN','DEDICATED_JOB',
+            'CANONICAL_RUN','DEDICATED_ARTIFACT','DEDICATED_ARTIFACT_SHA256','FINALIZER_ARTIFACT',
+            'FINALIZER_SHA256','RUNTIME'
+          )
+          $requiredKeys = @($header + @($suffixes | ForEach-Object { 'STAGE44_' + $phase + '_' + $_ }))
+          [byte[]]$bytes = [IO.File]::ReadAllBytes((Join-Path (Get-Location).Path $path))
+          $manifest = ConvertFrom-Stage44EvidenceMetadataBytes -Bytes $bytes -RequiredKeys $requiredKeys
+          if ($manifest.Count -ne 33) { throw 'Candidate trusted manifest must contain exactly 33 keys' }
+          $expected = @{
+            PROJECT_ID='PC-BRANCH-POWERSHELL-TAGALOG'
+            STAGE44_TRUSTED_EVIDENCE_VERSION='1'
+            STAGE44_PHASE=$phase
+            STAGE44_RUN_ID=[string]$env:GITHUB_RUN_ID
+            STAGE44_HEAD_SHA=[string]$env:GITHUB_SHA
+            STAGE44_BRANCH='PowerShell+Tagalog'
+            STAGE44_RUN_ATTEMPT='1'
+          }
+          foreach ($key in $expected.Keys) { Assert-Stage44EvidenceEqual $manifest[$key] $expected[$key] $key }
+          if ($manifest['STAGE44_ADJUDICATOR_JOB_ID'] -cnotmatch '\A[1-9][0-9]*\z') { throw 'Invalid manifest adjudicator job ID' }
+          if ($manifest['STAGE44_METADATA_BLOB'] -cnotmatch '\A[0-9a-f]{40}\z') { throw 'Invalid manifest metadata blob' }
+          foreach ($key in @('STAGE44_EVIDENCE_STAGE43_ARTIFACT_SHA256','STAGE44_EVIDENCE_CLASSIFIER_ARTIFACT_SHA256','STAGE44_EVIDENCE_METADATA_STATE_ARTIFACT_SHA256','STAGE44_EVIDENCE_FINALIZER_ARTIFACT_ZIP_SHA256')) {
+            if ($manifest[$key] -cnotmatch '\A[0-9a-f]{64}\z') { throw ('Invalid manifest artifact digest: ' + $key) }
+          }
+          Write-Host 'STAGE44_CANDIDATE_MANIFEST_VALIDATED=33_KEYS_NOT_ACCEPTED'
+      - name: Retain candidate trusted manifest
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.route == 'IMPLEMENTATION_CANDIDATE' && 'powershell-tagalog-stage44-native-trusted-evidence' || 'powershell-tagalog-stage44-seal-trusted-evidence' }}
+          path: stage44-candidate-trusted-evidence.txt
+          if-no-files-found: warn

@@ -1,7 +1,7 @@
 # Stage44 candidate acquisition: phase-specific numerical receipt boundary.
 # This is deliberately NOT an authorization map. Historical regression/finalizer
 # and independent manifest binding must succeed in a later outer adapter.
-# Proposed job/artifact names below are a contract for future workflow wiring.
+# Job/artifact names below are the exact reusable-workflow contract.
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Stage44TrustedEvidence.ps1')
 . (Join-Path $PSScriptRoot 'Stage44MetadataState.ps1')
@@ -13,8 +13,8 @@ function Get-Stage44CandidateAcquisitionProfile {
             return [pscustomobject]@{
                 Phase='NATIVE'; Route='IMPLEMENTATION_CANDIDATE'
                 Shape='STAGE44_PENDING_SHAPE_ONLY'
-                NumericalJob='Stage44 candidate native / stage44-native'
-                Adjudicator='Stage44 trusted evidence adjudication (native)'
+                NumericalJob='Stage44 candidate native / stage44-candidate'
+                Adjudicator='Stage44 trusted evidence adjudication (native) / stage44-adjudication'
                 Artifact='powershell-tagalog-stage44-native-candidate'
                 ManifestArtifact='powershell-tagalog-stage44-native-trusted-evidence'
                 NumericalStep='Exact-SHA Stage44 implementation candidate'
@@ -25,8 +25,8 @@ function Get-Stage44CandidateAcquisitionProfile {
             return [pscustomobject]@{
                 Phase='SEAL'; Route='NATIVE_EVIDENCE_CANDIDATE'
                 Shape='STAGE44_IMPLEMENTING_SHAPE_ONLY'
-                NumericalJob='Stage44 candidate seal / stage44-seal'
-                Adjudicator='Stage44 trusted evidence adjudication (seal)'
+                NumericalJob='Stage44 candidate seal / stage44-candidate'
+                Adjudicator='Stage44 trusted evidence adjudication (seal) / stage44-adjudication'
                 Artifact='powershell-tagalog-stage44-seal-candidate'
                 ManifestArtifact='powershell-tagalog-stage44-seal-trusted-evidence'
                 NumericalStep='Exact-SHA Stage44 native evidence candidate'
@@ -68,24 +68,51 @@ function Get-Stage44CandidateCompletedJobSet {
     param($Response,[long]$RunId,[string]$Sha,$Profile,[switch]$CurrentRun)
     $jobs = @($Response.jobs)
     $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $preflightAdjudicationName = 'Stage44 trusted evidence adjudication (preflight)'
+    $candidateCallName = 'Stage44 candidate workflow call'
     $preflightJobs = @($jobs | Where-Object { $_.name -ceq $preflightName })
+    $preflightAdjudicationJobs = @($jobs | Where-Object { $_.name -ceq $preflightAdjudicationName })
+    $candidateCallJobs = @($jobs | Where-Object { $_.name -ceq $candidateCallName })
     $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
-    if ($required.Count -ne 17 -or $preflightJobs.Count -gt 1) { throw 'STAGE44_CANDIDATE_PREREQUISITE_TOPOLOGY' }
+    if ($required.Count -ne 17 -or $preflightJobs.Count -gt 1 -or
+        $preflightAdjudicationJobs.Count -gt 1 -or $candidateCallJobs.Count -gt 1) {
+        throw 'STAGE44_CANDIDATE_PREREQUISITE_TOPOLOGY'
+    }
     $required += @($Profile.NumericalJob,$Profile.Adjudicator)
     $allowed = @($required)
     if ($preflightJobs.Count -eq 1) { $allowed += $preflightName }
-    if ([int]$Response.total_count -ne $jobs.Count -or $jobs.Count -ne $allowed.Count) { throw 'STAGE44_CANDIDATE_JOB_COUNT' }
+    if ($preflightAdjudicationJobs.Count -eq 1) { $allowed += $preflightAdjudicationName }
+    if ($candidateCallJobs.Count -eq 1) { $allowed += $candidateCallName }
+    if ([int]$Response.total_count -ne $jobs.Count -or $jobs.Count -ne $allowed.Count) {
+        throw 'STAGE44_CANDIDATE_JOB_COUNT'
+    }
     $byName = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
     $ids = [Collections.Generic.HashSet[long]]::new()
     foreach ($job in $jobs) {
-        if ($allowed -cnotcontains [string]$job.name -or $byName.ContainsKey([string]$job.name)) { throw 'STAGE44_CANDIDATE_JOB_NAME' }
+        if ($allowed -cnotcontains [string]$job.name -or $byName.ContainsKey([string]$job.name)) {
+            throw 'STAGE44_CANDIDATE_JOB_NAME'
+        }
         if ([long]$job.id -le 0 -or -not $ids.Add([long]$job.id)) { throw 'STAGE44_CANDIDATE_JOB_ID' }
         # GitHub's list-jobs response binds jobs to run_id; head_sha and run_attempt belong to the parent run object.
-        if ($Sha -cnotmatch '\A[0-9a-f]{40}\z' -or [long]$job.run_id -ne $RunId) { throw 'STAGE44_CANDIDATE_JOB_BINDING' }
-        if ([string]$job.name -ceq $preflightName) {
-            if ($job.status -cne 'completed' -or $job.conclusion -cne 'skipped') { throw 'STAGE44_CANDIDATE_PREFLIGHT_JOB_NOT_SKIPPED' }
+        if ($Sha -cnotmatch '\A[0-9a-f]{40}\z' -or [long]$job.run_id -ne $RunId) {
+            throw 'STAGE44_CANDIDATE_JOB_BINDING'
+        }
+        if ([string]$job.name -ceq $preflightName -or [string]$job.name -ceq $preflightAdjudicationName) {
+            if ($job.status -cne 'completed' -or $job.conclusion -cne 'skipped') {
+                throw 'STAGE44_CANDIDATE_PREFLIGHT_JOB_NOT_SKIPPED'
+            }
+        } elseif ([string]$job.name -ceq $candidateCallName) {
+            if ($CurrentRun) {
+                if ($job.status -cne 'in_progress' -or $null -ne $job.conclusion) {
+                    throw 'STAGE44_CANDIDATE_WORKFLOW_CALL_NOT_CURRENT'
+                }
+            } elseif ($job.status -cne 'completed' -or $job.conclusion -cne 'success') {
+                throw 'STAGE44_CANDIDATE_WORKFLOW_CALL_NOT_SUCCESS'
+            }
         } elseif ($CurrentRun -and [string]$job.name -ceq $Profile.Adjudicator) {
-            if ($job.status -cne 'in_progress' -or $null -ne $job.conclusion) { throw 'STAGE44_CANDIDATE_ADJUDICATOR_NOT_CURRENT' }
+            if ($job.status -cne 'in_progress' -or $null -ne $job.conclusion) {
+                throw 'STAGE44_CANDIDATE_ADJUDICATOR_NOT_CURRENT'
+            }
         } elseif ($job.status -cne 'completed' -or $job.conclusion -cne 'success') {
             throw 'STAGE44_CANDIDATE_JOB_NOT_SUCCESS'
         }
@@ -98,15 +125,18 @@ function Get-Stage44CandidateCompletedJobSet {
     if ($CurrentRun) {
         $acquire = @($byName[$Profile.Adjudicator].steps | Where-Object { $_.name -ceq 'Independently acquire candidate evidence' })
         $retain = @($byName[$Profile.Adjudicator].steps | Where-Object { $_.name -ceq 'Retain candidate trusted manifest' })
-        if ($acquire.Count -ne 1 -or $acquire[0].status -cne 'in_progress' -or $null -ne $acquire[0].conclusion) { throw 'STAGE44_CANDIDATE_ACQUISITION_STEP_NOT_CURRENT' }
-        if ($retain.Count -ne 1 -or $retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion) { throw 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED' }
+        if ($acquire.Count -ne 1 -or $acquire[0].status -cne 'in_progress' -or $null -ne $acquire[0].conclusion) {
+            throw 'STAGE44_CANDIDATE_ACQUISITION_STEP_NOT_CURRENT'
+        }
+        if ($retain.Count -ne 1 -or $retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion) {
+            throw 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED'
+        }
     } else {
         Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Independently acquire candidate evidence'
         Assert-Stage44RequiredStep $byName[$Profile.Adjudicator] 'Retain candidate trusted manifest'
     }
     return ,$byName
 }
-
 function Assert-Stage44CandidateNumericalTranscript {
     param([string]$Text,$Profile)
     $expected = [ordered]@{

@@ -238,7 +238,7 @@ function Assert-Stage44EvidenceJobSet {
         [Parameter(Mandatory=$true)][long]$RunId,
         [switch]$CurrentRun
     )
-    if ($Jobs.Count -ne 19) { throw 'STAGE44_EVIDENCE_CANONICAL_JOB_COUNT' }
+    if ($Jobs.Count -lt 19 -or $Jobs.Count -gt 20) { throw 'STAGE44_EVIDENCE_CANONICAL_JOB_COUNT' }
     $byName = @{}
     foreach ($name in $script:Stage44TrustedEvidenceRequiredJobs) {
         $found = @($Jobs | Where-Object { $_.name -ceq $name })
@@ -250,23 +250,42 @@ function Assert-Stage44EvidenceJobSet {
         $byName[$name] = $found[0]
     }
     $extras = @($Jobs | Where-Object { $script:Stage44TrustedEvidenceRequiredJobs -cnotcontains [string]$_.name })
-    if ($extras.Count -ne 1 -or $extras[0].name -cne $script:Stage44TrustedEvidenceJobName) {
+    $adjudicators = @($extras | Where-Object { $_.name -ceq $script:Stage44TrustedEvidenceJobName })
+    $candidateCalls = @($extras | Where-Object { $_.name -ceq 'Stage44 candidate workflow call' })
+    if ($adjudicators.Count -ne 1 -or $candidateCalls.Count -gt 1 -or
+        $extras.Count -ne ($adjudicators.Count + $candidateCalls.Count)) {
         throw 'STAGE44_EVIDENCE_UNEXPECTED_CANONICAL_JOB_SET'
     }
-    if ([long]$extras[0].run_id -ne $RunId) { throw 'STAGE44_EVIDENCE_ADJUDICATOR_RUN_MISMATCH' }
+    $adjudicator = $adjudicators[0]
+    if ([long]$adjudicator.run_id -ne $RunId) { throw 'STAGE44_EVIDENCE_ADJUDICATOR_RUN_MISMATCH' }
     if ($CurrentRun) {
-        if ($extras[0].status -cne 'in_progress' -or $null -ne $extras[0].conclusion) {
+        if ($adjudicator.status -cne 'in_progress' -or $null -ne $adjudicator.conclusion) {
             throw 'STAGE44_EVIDENCE_CURRENT_ADJUDICATOR_STATE'
         }
     } else {
-        if ($extras[0].status -cne 'completed' -or $extras[0].conclusion -cne 'success') {
+        if ($adjudicator.status -cne 'completed' -or $adjudicator.conclusion -cne 'success') {
             throw 'STAGE44_EVIDENCE_ADJUDICATOR_NOT_SUCCESS'
         }
     }
-    $byName['evidence-adjudication'] = $extras[0]
+    $byName['evidence-adjudication'] = $adjudicator
+    if ($candidateCalls.Count -eq 1) {
+        $candidateCall = $candidateCalls[0]
+        if ([long]$candidateCall.run_id -ne $RunId -or [long]$candidateCall.id -le 0) {
+            throw 'STAGE44_EVIDENCE_CANDIDATE_CALL_RUN_MISMATCH'
+        }
+        if ($CurrentRun) {
+            # The caller waits on this current preflight adjudicator; it must not execute on a research route.
+            if (-not (($candidateCall.status -ceq 'queued' -and $null -eq $candidateCall.conclusion) -or
+                      ($candidateCall.status -ceq 'completed' -and $candidateCall.conclusion -ceq 'skipped'))) {
+                throw 'STAGE44_EVIDENCE_CANDIDATE_CALL_NOT_QUEUED'
+            }
+        } elseif ($candidateCall.status -cne 'completed' -or $candidateCall.conclusion -cne 'skipped') {
+            throw 'STAGE44_EVIDENCE_CANDIDATE_CALL_NOT_SKIPPED'
+        }
+        $byName['candidate-workflow-call'] = $candidateCall
+    }
     return $byName
 }
-
 function Get-Stage44UniqueArtifact {
     param(
         [Parameter(Mandatory=$true)][object[]]$Artifacts,

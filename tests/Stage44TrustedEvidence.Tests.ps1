@@ -75,6 +75,16 @@ $jobSet = Assert-Stage44EvidenceJobSet -Jobs $currentJobs -RunId 456 -CurrentRun
 Confirm-Stage44EvidenceTest ($jobSet.Count -eq 19) 'current exact 18+adjudicator job set'
 $completedSet = Assert-Stage44EvidenceJobSet -Jobs $completedJobs -RunId 456
 Confirm-Stage44EvidenceTest ($completedSet.Count -eq 19) 'completed exact 18+adjudicator job set'
+$candidateCallQueued=[pscustomobject]@{name='Stage44 candidate workflow call';status='queued';conclusion=$null;id=100;run_id=456;steps=@()}
+$currentWithCandidateCall=@($currentJobs+$candidateCallQueued)
+$queuedSet=Assert-Stage44EvidenceJobSet -Jobs $currentWithCandidateCall -RunId 456 -CurrentRun
+Confirm-Stage44EvidenceTest ($queuedSet.Count -eq 20) 'current downstream candidate caller remains queued during preflight adjudication'
+$candidateCallSucceeded=[pscustomobject]@{name='Stage44 candidate workflow call';status='completed';conclusion='success';id=101;run_id=456;steps=@()}
+Expect-Stage44EvidenceThrow { Assert-Stage44EvidenceJobSet -Jobs @($currentJobs+$candidateCallSucceeded) -RunId 456 -CurrentRun } 'candidate caller must not execute on research route'
+$candidateCallSkipped=[pscustomobject]@{name='Stage44 candidate workflow call';status='completed';conclusion='skipped';id=102;run_id=456;steps=@()}
+$completedWithCandidateCall=@($completedJobs+$candidateCallSkipped)
+$completedWithCandidateSet=Assert-Stage44EvidenceJobSet -Jobs $completedWithCandidateCall -RunId 456
+Confirm-Stage44EvidenceTest ($completedWithCandidateSet.Count -eq 20) 'completed research run retains only skipped candidate caller'
 
 $missingJob = @($currentJobs | Where-Object { $_.name -cne $script:Stage44TrustedEvidenceRequiredJobs[0] })
 Expect-Stage44EvidenceThrow { Assert-Stage44EvidenceJobSet -Jobs $missingJob -RunId 456 -CurrentRun } 'missing canonical job'

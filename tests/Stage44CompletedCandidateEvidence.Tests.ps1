@@ -62,6 +62,24 @@ $response=[pscustomobject]@{total_count=19;jobs=$jobs}
 $jobSet=Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile
 if ($jobSet.Count -ne 19) { throw 'QA job set' }
 $passed++
+$preflightName='Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+$preflightAdjudicationName='Stage44 trusted evidence adjudication (preflight)'
+$candidateCallName='Stage44 candidate workflow call'
+$preflightJob=[pscustomobject]@{name=$preflightName;id=500;run_id=12;status='completed';conclusion='skipped';steps=@()}
+$preflightAdjudicationJob=[pscustomobject]@{name=$preflightAdjudicationName;id=501;run_id=12;status='completed';conclusion='skipped';steps=@()}
+$candidateCallJob=[pscustomobject]@{name=$candidateCallName;id=502;run_id=12;status='in_progress';conclusion=$null;steps=@()}
+$extendedJobs=@($jobs+$preflightJob+$preflightAdjudicationJob+$candidateCallJob)
+$extendedResponse=[pscustomobject]@{total_count=$extendedJobs.Count;jobs=$extendedJobs}
+$extendedSet=Get-Stage44CandidateCompletedJobSet $extendedResponse 12 ('a'*40) $profile -CurrentRun
+if ($extendedSet.Count -ne 22) { throw 'QA extended job set' }
+$passed++
+$preflightAdjudicationJob.conclusion='success'
+Reject { Get-Stage44CandidateCompletedJobSet $extendedResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_PREFLIGHT_JOB_NOT_SKIPPED'
+$passed++
+$preflightAdjudicationJob.conclusion='skipped'
+$candidateCallJob.status='completed';$candidateCallJob.conclusion='success'
+Reject { Get-Stage44CandidateCompletedJobSet $extendedResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_WORKFLOW_CALL_NOT_CURRENT'
+$passed++
 $jobs[0].run_id=13
 Reject { Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile } 'STAGE44_CANDIDATE_JOB_BINDING'
 $passed++
@@ -85,8 +103,8 @@ $passed++
 $entries.Add('unexpected.txt',[byte[]]@(2))
 Reject { Assert-Stage44ExactEntrySet $entries @('stage44-candidate-trusted-evidence.txt') } 'STAGE44_EVIDENCE_ZIP_ENTRY_COUNT'
 $passed++
-if ($passed -ne 16) { throw 'QA count' }
-Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=16'
+if ($passed -ne 19) { throw 'QA count' }
+Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=19'
 Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0'
 Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY'
 

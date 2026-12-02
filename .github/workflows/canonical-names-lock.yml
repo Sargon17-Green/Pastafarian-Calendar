@@ -30,10 +30,6 @@ jobs:
           $phase = Get-Stage44ExecutionRoute -Bytes $bytes -RepositoryRoot (Get-Location).Path
           Write-Host ('STAGE44_EXECUTION_PHASE=' + $phase)
           ('phase=' + $phase) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-      - name: Refuse unwired Stage44 candidate execution
-        if: github.event_name == 'push' && github.ref == 'refs/heads/PowerShell+Tagalog' && steps.stage44-route.outputs.phase != 'RESEARCH_PREFLIGHT'
-        shell: pwsh
-        run: throw 'Stage44 candidate execution requires phase-specific evidence gates; activation prohibited'
       - name: Verify canonical names lock
         shell: bash
         run: |
@@ -1156,7 +1152,7 @@ jobs:
             Stop-Transcript | Out-Null
           }
           $lines = @(Get-Content -LiteralPath stage44-completed-candidate-helper-qa.txt)
-          foreach ($required in @('STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=16','STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0','STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY','STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=39','STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0','STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_AND_GIT_FIXTURES_ONLY','STAGE44_PRIOR_PHASE_E2E_CASES_PASSED=23','STAGE44_PRIOR_PHASE_E2E_CASES_FAILED=0','STAGE44_PRIOR_PHASE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_GIT_FIXTURES_ONLY')) {
+          foreach ($required in @('STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=19','STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0','STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY','STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=43','STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0','STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_AND_GIT_FIXTURES_ONLY','STAGE44_PRIOR_PHASE_E2E_CASES_PASSED=23','STAGE44_PRIOR_PHASE_E2E_CASES_FAILED=0','STAGE44_PRIOR_PHASE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_GIT_FIXTURES_ONLY')) {
             if (@($lines | Where-Object { $_ -ceq $required }).Count -ne 1) { throw ('Missing or duplicate isolated completed helper QA result: ' + $required) }
           }
       - name: Retain Stage44 isolated completed candidate helper QA
@@ -1312,3 +1308,57 @@ jobs:
           name: powershell-tagalog-stage44-trusted-evidence
           path: stage44-trusted-evidence.txt
           if-no-files-found: error
+
+  stage44-candidate-execution:
+    name: Stage44 candidate workflow call
+    needs:
+      - verify
+      - windows-native-stage-current
+      - stage31-ordinal-inquiry
+      - stage31-normative-year-boundary
+      - stage31-ordinal-extension
+      - stage32-adjacent-transition
+      - stage33-mixed-grid-research
+      - stage34-seal-axis-cubes
+      - stage35-anisotropic-cubes
+      - stage36-dual-gate-cubes
+      - stage37-nonunit-seal-native
+      - stage38-full-seal-preflight
+      - stage39-cross-context-seal-preflight
+      - stage40-calculation-gate-preflight
+      - stage41-coupled-gates-native
+      - stage42-all-seals-coupled-gates
+      - stage43-neighbor-year-boundary-preflight
+      - stage44-moving-gate-preflight
+      - stage44-evidence-adjudication
+    if: >-
+      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      contains(fromJSON('["IMPLEMENTATION_CANDIDATE","NATIVE_EVIDENCE_CANDIDATE","SEAL_RECHECK_CANDIDATE"]'), needs.verify.outputs.stage44_phase) &&
+      needs.verify.result == 'success' &&
+      needs.windows-native-stage-current.result == 'success' &&
+      needs.stage31-ordinal-inquiry.result == 'success' &&
+      needs.stage31-normative-year-boundary.result == 'success' &&
+      needs.stage31-ordinal-extension.result == 'success' &&
+      needs.stage32-adjacent-transition.result == 'success' &&
+      needs.stage33-mixed-grid-research.result == 'success' &&
+      needs.stage34-seal-axis-cubes.result == 'success' &&
+      needs.stage35-anisotropic-cubes.result == 'success' &&
+      needs.stage36-dual-gate-cubes.result == 'success' &&
+      needs.stage37-nonunit-seal-native.result == 'success' &&
+      needs.stage38-full-seal-preflight.result == 'success' &&
+      needs.stage39-cross-context-seal-preflight.result == 'success' &&
+      needs.stage40-calculation-gate-preflight.result == 'success' &&
+      needs.stage41-coupled-gates-native.result == 'success' &&
+      needs.stage42-all-seals-coupled-gates.result == 'success' &&
+      needs.stage43-neighbor-year-boundary-preflight.result == 'success' &&
+      needs.stage44-moving-gate-preflight.result == 'skipped' &&
+      needs.stage44-evidence-adjudication.result == 'skipped'
+    uses: ./.github/workflows/powershell-tagalog-stage44-candidate.yml
+    with:
+      route: ${{ needs.verify.outputs.stage44_phase }}
+    permissions:
+      actions: read
+      contents: read
+

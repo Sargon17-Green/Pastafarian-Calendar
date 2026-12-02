@@ -158,13 +158,17 @@ function New-E2EStep {
 function New-E2EJobs {
     param($Profile,[long]$RunId)
     $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $preflightAdjudicationName = 'Stage44 trusted evidence adjudication (preflight)'
+    $candidateCallName = 'Stage44 candidate workflow call'
     $base = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
-    $names = @($base); $names += $preflightName; $names += $Profile.NumericalJob; $names += $Profile.Adjudicator
-    if ($names.Count -ne 20) { throw 'E2E_EXPECTED_20_JOBS' }
+    $names = @($base); $names += $preflightName; $names += $preflightAdjudicationName
+    $names += $candidateCallName; $names += $Profile.NumericalJob; $names += $Profile.Adjudicator
+    if ($names.Count -ne 22) { throw 'E2E_EXPECTED_22_JOBS' }
     $jobs = @(); $id = 15000
     foreach ($name in $names) {
         $steps = @(); $status = 'completed'; $conclusion = 'success'
-        if ($name -ceq $preflightName) { $conclusion='skipped' }
+        if ($name -ceq $preflightName -or $name -ceq $preflightAdjudicationName) { $conclusion='skipped' }
+        if ($name -ceq $candidateCallName) { $status='in_progress'; $conclusion=$null }
         if ($name -ceq 'verify') { $steps += New-E2EStep 'Verify canonical names lock' }
         if ($name -ceq $Profile.NumericalJob) {
             $steps += New-E2EStep $Profile.NumericalStep
@@ -174,6 +178,7 @@ function New-E2EJobs {
         if ($name -ceq $Profile.Adjudicator) {
             $status='in_progress'; $conclusion=$null
             $steps += New-E2EStep 'Independently acquire candidate evidence' 'in_progress' $null
+            $steps += New-E2EStep 'Require candidate trusted manifest' 'queued' $null
             $steps += New-E2EStep 'Retain candidate trusted manifest' 'queued' $null
         }
         if ($name -ceq 'Stage43 preflight: independent oracle at neighboring year gates') {
@@ -200,7 +205,6 @@ function New-E2EJobs {
     }
     return ,$jobs
 }
-
 function Update-E2EArtifactZip {
     param($Fixture,[long]$Id,[byte[]]$Bytes)
     $Fixture.State.ZipBytes[$Id] = $Bytes
@@ -358,6 +362,8 @@ function Complete-E2EFixture {
     $Fixture.State.Run.status = 'completed'; $Fixture.State.Run.conclusion = 'success'
     $adjudicator = @($Fixture.State.Jobs | Where-Object { $_.name -ceq $Fixture.Profile.Adjudicator })[0]
     $adjudicator.status = 'completed'; $adjudicator.conclusion = 'success'
+    $candidateCall = @($Fixture.State.Jobs | Where-Object { $_.name -ceq 'Stage44 candidate workflow call' })[0]
+    if ($null -ne $candidateCall) { $candidateCall.status='completed'; $candidateCall.conclusion='success' }
     foreach ($step in $adjudicator.steps) { $step.status='completed'; $step.conclusion='success' }
     $completed = Get-Stage44CompletedCandidateEvidence -Phase $Fixture.Phase -Repository $script:Stage44E2ERepo -RunId $Fixture.RunId -ExpectedSha $Fixture.Sha -RepositoryRoot $Fixture.Root -Token 'fixture-token' -ApiGet $Fixture.ApiGet -ArtifactDownload $Fixture.ArtifactDownload
     Assert-E2E ($completed.Status -ceq 'COMPLETED_CANDIDATE_EVIDENCE_ONLY') ($Fixture.Phase + '_completed_run_status')
@@ -797,6 +803,15 @@ function Test-E2ESelectorEntryPoint {
         Assert-E2E ($researchRoute -ceq 'RESEARCH_PREFLIGHT') 'selector_research_route'
         Expect-E2EThrow { Convert-Stage44ExecutionRouteToCandidatePhase -Route $researchRoute } 'STAGE44_CANDIDATE_ENTRY_ROUTE_UNSUPPORTED'
         Expect-E2EThrow { Convert-Stage44ExecutionRouteToCandidatePhase -Route 'UNKNOWN_ROUTE' } 'STAGE44_CANDIDATE_ENTRY_ROUTE_UNSUPPORTED'
+
+        $repositoryRoot = Split-Path -Parent $PSScriptRoot
+        $runner = Get-Content -LiteralPath (Join-Path $repositoryRoot 'scripts\Stage44RunCandidate.ps1') -Raw
+        $candidateWorkflow = Get-Content -LiteralPath (Join-Path $repositoryRoot '.github\workflows\powershell-tagalog-stage44-candidate.yml') -Raw
+        $canonicalWorkflow = Get-Content -LiteralPath (Join-Path $repositoryRoot '.github\workflows\canonical-names-lock.yml') -Raw
+        Assert-E2E ($runner.Contains('Get-Stage44PriorPhaseEvidence') -and $runner.Contains('TrustedEvidence') -and $runner.Contains('GITHUB_SHA') -and $runner.Contains('GITHUB_RUN_ID') -and $runner.Contains('ReturnToCaller') -and $runner.Contains('diff --quiet HEAD -- DEVELOPMENT_STAGE.md')) 'candidate runner reconstructs trusted predecessors and exact clean HEAD'
+        Assert-E2E ($candidateWorkflow.Contains('workflow_call:') -and -not $candidateWorkflow.Contains('workflow_dispatch:') -and $candidateWorkflow.Contains('actions: read') -and $candidateWorkflow.Contains('contents: read') -and -not $candidateWorkflow.Contains('contents: write')) 'candidate workflow is call-only and read-only'
+        Assert-E2E ($candidateWorkflow.Contains('Stage44 candidate native') -and $candidateWorkflow.Contains('Stage44 candidate seal') -and $candidateWorkflow.Contains('Stage44 sealed regression') -and $candidateWorkflow.Contains('Independently acquire candidate evidence') -and $candidateWorkflow.Contains('Retain candidate trusted manifest')) 'candidate workflow has phase-specific numerical and adjudication jobs'
+        Assert-E2E ($canonicalWorkflow.Contains('stage44-candidate-execution:') -and $canonicalWorkflow.Contains('powershell-tagalog-stage44-candidate.yml') -and $canonicalWorkflow.Contains('needs.verify.outputs.stage44_phase') -and -not $canonicalWorkflow.Contains('Refuse unwired Stage44 candidate execution')) 'canonical workflow routes only classified candidate metadata'
     } finally {
         Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
     }
@@ -1005,7 +1020,7 @@ try {
     $sealedReturnIndex = $entryScript.IndexOf('STAGE44_CURRENT_RUN_MANIFEST_STATUS=NOT_PRODUCED_SEALED_REGRESSION_ONLY',[StringComparison]::Ordinal)
     $manifestIndex = $entryScript.IndexOf('Invoke-Stage44CompletedCandidateManifest',[StringComparison]::Ordinal)
     Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('GITHUB_WORKSPACE') -and $entryScript.Contains('Get-Stage44ExecutionRoute') -and $entryScript.Contains('Get-Stage44PriorPhaseEvidence') -and $entryScript.Contains('Convert-Stage44ExecutionRouteToCandidatePhase') -and $priorAcquisitionIndex -ge 0 -and $sealedReturnIndex -gt $priorAcquisitionIndex -and $manifestIndex -gt $sealedReturnIndex) 'independent_selector_prior_evidence_and_sealed_no_fourth_phase_entrypoint'
-    if ($script:Stage44E2ECases -ne 39) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
+    if ($script:Stage44E2ECases -ne 43) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
     Write-Host ('STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=' + $script:Stage44E2ECases)
     Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0'
     Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_AND_GIT_FIXTURES_ONLY'

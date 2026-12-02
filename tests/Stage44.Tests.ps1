@@ -2,7 +2,8 @@
 param(
     [ValidateSet('RESEARCH_PREFLIGHT','IMPLEMENTATION_CANDIDATE','NATIVE_EVIDENCE_CANDIDATE','SEAL_RECHECK_CANDIDATE')][string]$ExecutionRoute='RESEARCH_PREFLIGHT',
     [string]$ExpectedHead='',
-    [System.Collections.Generic.Dictionary[string,string]]$TrustedEvidence=$null
+    [System.Collections.Generic.Dictionary[string,string]]$TrustedEvidence=$null,
+    [switch]$ReturnToCaller
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -149,4 +150,5 @@ if ($sourceCount44 -ne 72 -or $oracleCount44 -ne 72 -or $endpointCount44 -ne 720
     throw 'Stage44 count gate mismatch'
 }
 Get-Stage44NumericalCompletionLines -Route $ExecutionRoute | ForEach-Object { Write-Host $_ }
+if ($ReturnToCaller) { return }
 exit 0
