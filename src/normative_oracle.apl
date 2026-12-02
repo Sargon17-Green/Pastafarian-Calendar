@@ -1,7 +1,7 @@
 ⍝ Saubere testinterne Referenz für Stufe 1. Kein Produktionspfad darf diese Funktionen aufrufen.
 ⍝ Gemischte arithmetische Terme sind ausdrücklich geklammert, weil APL Funktionen von rechts nach links auswertet.
 
-∇ OracleInit
+∇ OracleInit;postStirSavedTotalName
   ⎕IO←1
   ⎕CT←0
   M←170141183460469231731687303715884105727x
@@ -35,6 +35,10 @@
   BOWL_PRIME←17 19 23 29 31 37
   BOWL_STIR_STONE_BY_POSITION←WHEAT BARLEY SALT BITTER RED WHEAT
   STONES←BuildStones
+  postStirSavedTotalName←⎕FX (⊂'z←PostStirSavedTotal x'),(⊂'  z←+/⊃x')
+  :If ~'PostStirSavedTotal'≡postStirSavedTotalName
+      ⎕ERROR 'POSTSTIR_SAVED_TOTAL_FX_FAILED'
+  :EndIf
   GateReset
 ∇
 
@@ -223,7 +227,7 @@
 
 ∇ z←PostStirSavedSum args;bowls;stir
   bowls←⊃args[1] ⋄ stir←args[2]
-  z←Save ((+/bowls)+(149×stir))
+  z←Save ((⍎'PostStirSavedTotal bowls')+(149×stir))
 ∇
 
 ∇ z←PostStir12 bowls;stir;old;saved;rank;order;nextBowls;position;id;prev;next;s
