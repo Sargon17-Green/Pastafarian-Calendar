@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2357,5 +2357,106 @@ jobs:
         with:
           name: php-malay-stage56-provider-5001-no-profile-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-5001-no-profile/
+          if-no-files-found: error
+          retention-days: 30
+
+  stage56-provider-5001-syscall-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-5001-syscall-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gmp
+          coverage: none
+      - name: Run exactly one baseline-only stopped-syscall diagnostic
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-provider-5001-syscall"
+          mkdir -p "$E"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          git -C prod rev-parse HEAD > "$E/prod-head.txt"
+          git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_syscall_witness.py"
+          test "$(git -C qa hash-object "$R")" = 8db49212bed95b0f2568e3059ed652616e0740ad
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
+          php -v > "$E/php.txt"
+          php --ri gmp > "$E/gmp.txt"
+          test "$(php -r 'echo PHP_INT_SIZE;')" = 8
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --output "$E/external.zip" \
+            https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15263468829/zip
+          printf '%s  %s\n' 27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500 "$E/external.zip" | sha256sum -c -
+          unset GH_TOKEN
+          set +e
+          python3 -B "$R" --php-root "$GITHUB_WORKSPACE/prod" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+            --external-zip "$E/external.zip" --output "$E/diagnostic" \
+            > "$E/runner.stdout" 2> "$E/runner.stderr"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/runner.exit"
+          cat "$E/runner.stdout"
+          cat "$E/runner.stderr" >&2
+          (cd "$E"; find . -type f ! -name OUTER-SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > OUTER-SHA256SUMS)
+          test "$rc" -eq 0
+          test ! -s "$E/runner.stderr"
+          test -s "$E/diagnostic/provenance.json"
+          test -s "$E/diagnostic/diagnostic-result.txt"
+          cat "$E/diagnostic/diagnostic-result.txt"
+          python3 -B - "$E/diagnostic" <<'PY'
+          import json, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          rows = [json.loads(x) for x in (p / "syscall-failures.jsonl").read_text().splitlines()]
+          rec = json.loads((p / "provenance.json").read_text())
+          assert rows[0]["type"] == "start" and rows[-1]["type"] == "end", "INCOMPLETE_TRACE"
+          assert not any(x["type"] == "tracer_error" for x in rows)
+          assert rows[-1]["events"] == sum(x["type"] == "allocation_failure" for x in rows)
+          assert rows[-1]["exit"] == rec["php_exit"] == 0
+          assert rec["stable_structure_matches"] and rec["structure_checks_pass"]
+          assert rec["year"] == 5001 and not rec["stage56_accepted"] and not rec["provider_accepted"]
+          failures = [x for x in rows if x["type"] == "allocation_failure" and x["proc"]["Name"].startswith("php")]
+          for x in failures:
+              assert x["proc"]["Max address space"].split()[:2] == ["536870912", "536870912"]
+              assert x["proc"]["Max cpu time"].split()[:2] == ["900", "900"]
+              assert x["proc"]["Max file size"].split()[:2] == ["2147483648", "2147483648"]
+          enomem = [x for x in failures if x["errno"] == 12]
+          print("PHP_ENOMEM_EVENTS", len(enomem))
+          print("SYSCALL_WITNESS_CAPTURED_DIAGNOSTIC_ONLY" if enomem and rec["mmap_enomem_warning"] else "SYSCALL_WITNESS_INCONCLUSIVE")
+          PY
+      - name: Upload diagnostic evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-provider-5001-syscall-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-provider-5001-syscall/
           if-no-files-found: error
           retention-days: 30
