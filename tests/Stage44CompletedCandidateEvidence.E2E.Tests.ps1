@@ -411,6 +411,8 @@ function Test-E2ECandidatePhase {
         $adjudicator.status='in_progress'; $adjudicator.conclusion=$null
         $adjudicator.steps[0].status='in_progress'; $adjudicator.steps[0].conclusion=$null
         $adjudicator.steps[1].status='queued'; $adjudicator.steps[1].conclusion=$null
+        $candidateCall = @($fixture.State.Jobs | Where-Object { $_.name -ceq 'Stage44 candidate workflow call' })[0]
+        $candidateCall.status='in_progress'; $candidateCall.conclusion=$null
         Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload -CurrentRun } 'STAGE44_CANDIDATE_MANIFEST_ALREADY_EXISTS'
         Expect-E2EThrow { Invoke-Stage44CompletedCandidateManifest -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -OutputPath (Join-Path $fixture.Root 'stage44-candidate-trusted-evidence.txt') -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'STAGE44_CANDIDATE_ENTRY_OUTPUT_EXISTS'
     } finally {
