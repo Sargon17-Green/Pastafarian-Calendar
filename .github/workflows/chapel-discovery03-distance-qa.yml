@@ -1,0 +1,47 @@
+name: Chapel DISCOVERY03 distance research QA
+on:
+  push:
+    branches:
+      - 'Chapel+Українська-мова'
+    paths:
+      - '.github/workflows/chapel-discovery03-distance-qa.yml'
+      - 'research/DISCOVERY03_DISTANCE_QA.md'
+      - 'test/discovery03_distance_audit.py'
+      - 'test/discovery03_distance_qa.chpl'
+      - 'test/run_discovery03_distance_qa.sh'
+permissions:
+  contents: read
+jobs:
+  research:
+    if: github.ref == 'refs/heads/Chapel+Українська-мова'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install exact Chapel 2.10.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chapel-distance-setup"
+          exec > >(tee "$RUNNER_TEMP/chapel-distance-setup/install.log") 2>&1
+          package=chapel-2.10.0-1.ubuntu24.amd64.deb
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 "https://github.com/chapel-lang/chapel/releases/download/2.10.0/$package" -o "$package"
+          printf '%s  %s\n' 8e2c0179f553bbb86eb3b5a064ca16253ea00f939e1371cb5502e35861aba30f "$package" | sha256sum -c -
+          sudo timeout --kill-after=10s 300s apt-get update -qq
+          sudo timeout --kill-after=10s 1800s apt-get install -y "./$package"
+          rm -- "$package"
+      - name: Exact-source research QA and regression
+        shell: bash
+        run: bash test/run_discovery03_distance_qa.sh "$GITHUB_SHA" "$RUNNER_TEMP/chapel-distance-evidence"
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-discovery03-distance-evidence
+          path: |
+            ${{ runner.temp }}/chapel-distance-evidence
+            ${{ runner.temp }}/chapel-distance-setup
+          if-no-files-found: warn
+          retention-days: 30
