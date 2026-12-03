@@ -1,0 +1,56 @@
+{
+  "schema": "SOAK_V321_USER_HOST_ACTIVE_JOB_QA_HANDOFF/1",
+  "status": "PREPARED_STATIC_ONLY_NOT_RUN",
+  "runner": {
+    "filename": "PC_ISSUE29_27_Windows_Active_Job_V321.cmd",
+    "bytes": 128753,
+    "sha256": "6cdf33ebc8573733c2064fdff44d3a132f4a310121a74ad1d5fbad189e4d5036",
+    "embedded_python_sha256": "cd942a03e4ca921ccd29a1e0efe6c57206a5263273192eb9d6bdc6c147b06625",
+    "embedded_python_bytes": 7309,
+    "python_syntax_verified": true,
+    "powershell_parser_verified": false,
+    "actual_windows_execution": false
+  },
+  "source_backend": {
+    "commit": "fe504dc89ecaa1d4d70c543f0c8c3a99378c0bb4",
+    "path": "qa/soak/pilot_v277/win_job.py",
+    "git_blob": "10853553141cb0d02032323d09b0e8dd803daf14",
+    "verified_before_import": true,
+    "scope": "bounded QA backend, not detached native annual owner"
+  },
+  "runtime": {
+    "python": "3.11.0 exact V319 executable",
+    "jdk": "21.0.8+9 exact V319 portable archive",
+    "jdk_archive_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "jdk_inventory_sha256": "5f318e9f6c7af6cc40a0388fcfc95faf7b503e32cd9d2162bf1a85c2ba628362",
+    "jdk_files": 490,
+    "runtime_tree_before_after": true,
+    "system_dll_closure_not_certified": true,
+    "no_global_install": true
+  },
+  "tests": [
+    "Python 2 CPU seconds and elapsed measurement",
+    "denied child process",
+    "64 MiB job negative with attempted 96 MiB allocation",
+    "3 second QA watchdog",
+    "synthetic javac fixture",
+    "synthetic JVM binary stdin/stdout LF"
+  ],
+  "gates": {
+    "ram_min_bytes": 2147483648,
+    "disk_min_bytes": 10737418240,
+    "job_cpu_rate": 500,
+    "job_active_limit": 1,
+    "normal_commit_cap_bytes": 1073741824,
+    "outer_qa_deadline_seconds": 360,
+    "not_calibrated_cpu_throughput_test": true
+  },
+  "no_converter_source_staging_repeated": true,
+  "no_converter_compilation_repeated": true,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "user runs single CMD and returns ZIP or JSON failure receipt; validate exact evidence and reconcile owner/deployment and admission gates; no native F"
+}
