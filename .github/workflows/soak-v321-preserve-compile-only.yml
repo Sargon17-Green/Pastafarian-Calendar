@@ -1,0 +1,81 @@
+name: Soak v321 preserve Windows compile-only evidence
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths:
+      - .github/workflows/soak-v321-preserve-compile-only.yml
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Retrieve and independently verify exact historical compile receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "fe504dc89ecaa1d4d70c543f0c8c3a99378c0bb4"
+          dir=qa/soak/archive/v321-compile-only
+          test ! -e "$dir"
+          mkdir -p "$dir"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15775416017/zip > "$dir/v320.zip"
+          echo "f21f6cc64c12e232e64be3dc7a1a30832b9741c7316635e6493ec72d1f926a7f  $dir/v320.zip" | sha256sum -c -
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47206536742 > "$RUNNER_TEMP/run.json"
+          python3 - <<'PY'
+          import hashlib,io,json,os,zipfile
+          from pathlib import Path
+          p=Path("qa/soak/archive/v321-compile-only")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          run=json.loads((Path(os.environ["RUNNER_TEMP"])/"run.json").read_bytes())
+          assert run["status"]=="completed" and run["conclusion"]=="success" and run["head_sha"]=="fe504dc89ecaa1d4d70c543f0c8c3a99378c0bb4"
+          raw=(p/"v320.zip").read_bytes()
+          assert len(raw)==4917582
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None and len(z.namelist())==len(set(z.namelist()))==14
+              d=json.loads(z.read("result.json"))
+              assert d["schema"]=="SOAK_V320_WINDOWS_COMPILE_ONLY_CLOSURE/1"
+              assert d["source_files"]==64 and d["python_syntax_only"] is True
+              assert d["jdk_files"]==490 and d["compiler_files"]==118 and d["jdk_and_compiler_unchanged"] is True
+              assert d["fresh_binary_adopted"] is False
+              assert d["project_classes_historical"]==d["project_classes_fresh"]==d["common_classes"]==d["equal_common_class_bytes"]==188
+              assert not any(d[k] for k in ("missing","extra","changed_common"))
+              assert d["native_date_calls"]==d["whole_year_credit"]==d["admitted_engines"]==0 and d["STOP_NEW_NATIVE_SOAK_DISPATCH"] is True
+              assert json.loads(z.read("compile.status.json"))["exit"]==0
+              jar=z.read("fresh-compile-only.jar")
+              assert len(jar)==5436756 and sha(jar)==d["fresh_jar_sha256"]==d["historical_jar_sha256"]=="70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6"
+              with zipfile.ZipFile(io.BytesIO(jar)) as j:
+                  assert j.testzip() is None and len(j.namelist())==len(set(j.namelist()))==3102
+                  assert sum(n.startswith("pastafari/") and n.endswith(".class") for n in j.namelist())==188
+              inv=json.loads(z.read("source-inventory.json"))
+              assert len(inv)==64 and sum(x["bytes"] for x in inv)==274181
+              assert sha(json.dumps([{"path":x["path"],"sha256":x["sha256"]} for x in inv],sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())=="d25d71bfeda5ef592162f10b564c9eb49f64176e4dc438ab2424c46a95c44ba7"
+              for n,count,expected in [
+                  ("jdk-inventory.json",490,"5f318e9f6c7af6cc40a0388fcfc95faf7b503e32cd9d2162bf1a85c2ba628362"),
+                  ("compiler-inventory.json",118,"23578bd3af1b16285b6ed08f80c79d251a7b0da73811ee924673a60402dd7ea4")]:
+                  assert sha(z.read(n))==expected
+                  r=json.loads(z.read(n));assert len(r)==len({x["path"] for x in r})==count
+              members={n:{"bytes":len(z.read(n)),"sha256":sha(z.read(n))} for n in sorted(z.namelist())}
+          m={"schema":"SOAK_V321_COMPILE_ONLY_DURABLE/1","scope":"WINDOWS_CI_REPRODUCIBLE_BUILD_NOT_USER_HOST_NOT_EXECUTED","run":47206536742,"job":144612143009,"source_commit":run["head_sha"],"artifact":15775416017,"archive_sha256":sha(raw),"archive_bytes":len(raw),"members":members,"result":d,"native_date_calls":0,"whole_year_credit":0,"admitted_engines":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True}
+          (p/"manifest.json").write_text(json.dumps(m,sort_keys=True,indent=2)+"\n")
+          print("V321_ARCHIVE_VERIFICATION_PASS")
+          PY
+      - name: Commit exact artifact with guarded nonforce push and verify readback
+        run: |
+          set -euo pipefail
+          dir=qa/soak/archive/v321-compile-only
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/v320.zip" "$dir/manifest.json"
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git commit -m "QA v321: preserve exact Windows reproducible compile evidence"
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD^)"
+          git push origin HEAD:refs/heads/qa/issue29-gmp-complete-small-family-v198
+          test "$(git ls-remote origin refs/heads/qa/issue29-gmp-complete-small-family-v198 | cut -f1)" = "$(git rev-parse HEAD)"
+          git show HEAD:"$dir/v320.zip" | sha256sum | grep -F 'f21f6cc64c12e232e64be3dc7a1a30832b9741c7316635e6493ec72d1f926a7f'
+          echo V321_DURABLE_ARCHIVE_PASS
