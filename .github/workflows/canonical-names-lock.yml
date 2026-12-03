@@ -2041,9 +2041,18 @@ jobs:
           mkdir -p out/pub-readiness
           dart pub publish --dry-run 2>&1 | tee out/pub-readiness/publish-dry-run.log
           grep -Fq 'Package has 0 warnings.' out/pub-readiness/publish-dry-run.log
-          for required in README.md CHANGELOG.md LICENSE pubspec.yaml lib/pastafari_calendar_dart_hebrew.dart bin/pastafari_calendar_cli.dart example/pastafari_calendar_example.dart; do
+          for required in README.md CHANGELOG.md LICENSE pubspec.yaml; do
             grep -Fq "${required}" out/pub-readiness/publish-dry-run.log || {
               echo "::error::Required package file missing from dry-run listing: ${required}"
+              exit 1
+            }
+          done
+
+          # pub publish --dry-run renders a directory tree, not full relative paths.
+          # Check the parent directories and their immediate child entries separately.
+          for required in '├── lib' '│   ├── pastafari_calendar_dart_hebrew.dart (' '├── bin' '│   └── pastafari_calendar_cli.dart (' '├── example' '│   └── pastafari_calendar_example.dart ('; do
+            grep -Fq "${required}" out/pub-readiness/publish-dry-run.log || {
+              echo "::error::Required package tree entry missing from dry-run listing: ${required}"
               exit 1
             }
           done
