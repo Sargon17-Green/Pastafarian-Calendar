@@ -201,6 +201,8 @@ def main():
     assert prefix["family_count"] == 115
     assert prefix["word_count"] == 1408
     assert prefix["prefix_interval_count"] > 0
+    assert prefix["polynomial_and_adjoint_sampled_ranks"] == prefix["sampled_reverse_unranks"] == 255
+    assert prefix["prefix_interval_count"] == 6778
 
     assert expected["source_sha"] == SOURCE_SHA
     assert expected["oracle_process_only"] is True
