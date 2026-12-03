@@ -57,7 +57,7 @@ jobs:
           check_blob 124a557a9f0db4e20c56a5655e74c38d52be8a40 tests/tb_weave_native_general_h.sv
           check_blob 7050573c10b12a1a3ef2af05068a1c854dbf3935 tests/tb_weave_native_general_lex.sv
           check_blob 0bbb2058b35171a2d9baabcccdb36b2a43a726c0 tests/tb_weave_native_general_h_verilator.sv
-          check_blob 4e2ee9380edf3c66896d42ad1cf3bf1ccf16d4e3 scripts/verify_general_h_lex_chain_verilator.py
+          check_blob 2afec709a1e5c52ccc2fedd283e65480d1e3223b scripts/verify_general_h_lex_chain_verilator.py
           mkdir -p build/generalized-native-qa
           git rev-parse HEAD > build/generalized-native-qa/checked-head.txt
       - name: Restore exact accepted Native join and Verilator root artifacts (no rerun)
