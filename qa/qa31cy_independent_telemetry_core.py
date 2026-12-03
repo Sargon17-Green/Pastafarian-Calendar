@@ -16,10 +16,12 @@ import qa31cy_direct_successor as direct_successor
 import qa31cy_mode_successor as mode_successor
 import qa31cy_conditional_operands as conditional
 import qa31cy_gate_receipt as gate_receipt
+import qa31cy_scan_dispatch_oracle as scan_oracle
 
 PIN = "560d6aa5807a7f766213a33835cce85eab0fa40c"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
 GATE = gate_receipt.GATE
+NESTED_SCHEMA = "qa31cy-production-telemetry-v4"
 
 def need(ok, msg):
     if not ok:
@@ -218,13 +220,21 @@ def literal_walk_selftest():
 def audit(raw, trace, receipt, head):
     mem,b=source(raw)
     # Initial notifyrect sets dirty even if source has trailing blanks.
-    strict_conditional = receipt["schema"] == conditional.SCHEMA
+    nested_schema = receipt["schema"] == NESTED_SCHEMA
+    strict_conditional = receipt["schema"] in (conditional.SCHEMA,NESTED_SCHEMA)
     need((strict_conditional or (receipt["schema"]=="qa31cy-production-telemetry-v2" and head=="synthetic-only")) and
          receipt["source"]==PIN and receipt["runtime"]==RUNTIME and
          receipt["head"]==head and receipt["stage1_accepted"] is False,"receipt pin")
+    if nested_schema:
+        need(receipt.get("dispatch_schema")=="qa31cy-dispatch-record-v1",
+             "dispatch schema pin")
     with open(trace,"rb") as f:
         need(hashlib.file_digest(f,"sha256").hexdigest()==receipt["trace_sha256"],"trace digest")
     counts=Counter()
+    dispatch_counts=Counter()
+    dispatch_total=0
+    nested_dispatch_total=0
+    k_rows=0
     owners=set()
     conditional_frames=0
     gate_records=[]
@@ -232,7 +242,14 @@ def audit(raw, trace, receipt, head):
     tick=0
     with gzip.open(trace,"rt",encoding="ascii") as f:
         for line in f:
-            t,pre,opcode,events,post=json.loads(line)
+            row=json.loads(line)
+            need(isinstance(row,list) and len(row)==(6 if nested_schema else 5),
+                 "trace row schema")
+            if nested_schema:
+                t,pre,opcode,events,post,dispatches=row
+            else:
+                t,pre,opcode,events,post=row
+                dispatches=[]
             need(t==tick+1 and t<=750000,"tick order/bound")
             tick=t
             pre=state(pre)
@@ -241,7 +258,10 @@ def audit(raw, trace, receipt, head):
             else:
                 need(pre==prev,"physical continuity")
             need(mem.get(pre[0],32)==opcode,"source fetch")
+            mem_at_start=dict(mem)
+            bounds_at_start=[tuple(b[0]),tuple(b[1]),b[2]]
             frames=[]
+            k_events=[]
             pending_put=None
             pending_wraps=[]
             offset=pre[2]
@@ -270,6 +290,8 @@ def audit(raw, trace, receipt, head):
                     need(c[1]==e[1],"dispatch nesting")
                     op=e[1]
                     a,z=state(c[2]),state(e[2])
+                    if op=="k":
+                        k_events.append((c,e))
                     segment=events[start+1:i]
                     if op in "pgxj":
                         need(c[4]==e[4],"frame count")
@@ -349,6 +371,17 @@ def audit(raw, trace, receipt, head):
             if step_gate is not None:
                 gate_receipt.verify_step_events(events,opcode,step_gate[2])
             need(not frames and pending_put is None and not pending_wraps,"unclosed events")
+            if nested_schema:
+                scan_oracle.verify_dispatch_row(
+                    mem_at_start,bounds_at_start,pre,post,events,dispatches,
+                    k_events,opcode,need)
+                for record in dispatches:
+                    dispatch_total+=1
+                    dispatch_counts[record["op"]]+=1
+                    if record["depth"]>0:
+                        nested_dispatch_total+=1
+                if opcode==ord("k") and not pre[3]:
+                    k_rows+=1
             if not pre[3] and chr(opcode) in "pgxj{}k":
                 need(bool(events) and events[0][0]=="command" and events[0][1]==chr(opcode),
                      "missing direct dispatch")
@@ -371,10 +404,21 @@ def audit(raw, trace, receipt, head):
     else:
         need(not gate_records,"legacy synthetic receipt cannot carry gate events")
     need(dict(counts)==receipt["event_counts"],"event counts")
+    if nested_schema:
+        need(dispatch_total==receipt.get("dispatch_count"),"dispatch total")
+        need(nested_dispatch_total==receipt.get("nested_dispatch_count"),
+             "nested dispatch total")
+        need(dict(dispatch_counts)==receipt.get("dispatch_counts"),
+             "dispatch opcode counts")
     return {"ticks":tick,"counts":dict(counts),"owners":[[list(a),list(b)] for a,b in sorted(owners)],
             "conditional_frames":conditional_frames,
             "conditional_snapshot_schema":strict_conditional,
-            "scope":"local operands, sparse memory, scan/wrap, offsets; NOT full successor/corpus proof",
+            "nested_dispatch_schema":nested_schema,
+            "dispatch_count":dispatch_total,
+            "nested_dispatch_count":nested_dispatch_total,
+            "dispatch_counts":dict(dispatch_counts),
+            "k_rows":k_rows,
+            "scope":"v3.1 event gates plus independent k count/target/iteration, full stack-stack lineage, source-derived memory/bounds at walk boundaries; NOT Stage1 acceptance",
             "stage1_accepted":False}
 
 def selftest():
