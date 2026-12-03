@@ -1,4 +1,4 @@
-import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
+import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';
 
 var checks = 0;
 

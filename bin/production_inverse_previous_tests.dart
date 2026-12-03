@@ -1,4 +1,4 @@
-import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
+import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';
 import 'package:pastafari_calendar_dart_hebrew/src/monster_year_selection.dart';
 
 import '../test_support/normative_reference.dart' as normative;
