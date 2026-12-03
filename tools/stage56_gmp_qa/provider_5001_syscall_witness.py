@@ -258,8 +258,8 @@ def main():
     };
     $phaseMark('provider','start');
     $structure = $provider->buildVerified""")
-        exact("    unset($provider);","    $phaseMark('provider','end');\\n    unset($provider);")
-        exact("    $measureRoundtrip=static function(string $stage,callable $operation):mixed {\\n        return $operation();",
+        exact("    unset($provider);","    $phaseMark('provider','end');\n    unset($provider);")
+        exact("    $measureRoundtrip=static function(string $stage,callable $operation):mixed {\n        return $operation();",
               """    $measureRoundtrip=static function(string $stage,callable $operation) use ($phaseMark):mixed {
         $phaseMark($stage,'start');
         try { return $operation(); } finally { $phaseMark($stage,'end'); }""")
