@@ -2391,7 +2391,7 @@ jobs:
           php-version: '8.3'
           extensions: gmp
           coverage: none
-      - name: Run exactly one baseline-only stopped-syscall diagnostic
+      - name: Run exactly one baseline-only full syscall and phase diagnostic
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2404,7 +2404,7 @@ jobs:
           git -C prod rev-parse HEAD > "$E/prod-head.txt"
           git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_syscall_witness.py"
-          test "$(git -C qa hash-object "$R")" = 8db49212bed95b0f2568e3059ed652616e0740ad
+          test "$(git -C qa hash-object "$R")" = e40034a43ab33b9fd0a76048d76b8c9e1f7c2f1a
           python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
           php -v > "$E/php.txt"
           php --ri gmp > "$E/gmp.txt"
@@ -2440,6 +2440,18 @@ jobs:
           assert rows[0]["type"] == "start" and rows[-1]["type"] == "end", "INCOMPLETE_TRACE"
           assert not any(x["type"] == "tracer_error" for x in rows)
           assert rows[-1]["events"] == sum(x["type"] == "allocation_failure" for x in rows)
+          stops = [x for x in rows if x["type"] in ("syscall_entry","syscall_exit")]
+          assert len(stops) == rows[-1]["syscall_stops"]
+          assert [x["seq"] for x in stops] == list(range(1,len(stops)+1))
+          assert sum(x["type"] == "syscall_entry" for x in stops) == rows[-1]["syscall_entries"]
+          assert sum(x["type"] == "syscall_exit" for x in stops) == rows[-1]["syscall_exits"]
+          phases = [json.loads(x) for x in (p / "structure.json.phases.jsonl").read_text().splitlines()]
+          assert [(x["stage"],x["edge"]) for x in phases] == [(s,e) for s in ("provider","roundtrip_count","roundtrip_rank","roundtrip_unrank") for e in ("start","end")]
+          for x in rows:
+              if x["type"] == "allocation_failure":
+                  assert x["caller"]["ip_module"] and x["caller"]["stack_words"]
+                  assert x["caller"]["stack_error"] is None
+          print("FULL_SYSCALL_STOPS",len(stops))
           assert rows[-1]["exit"] == rec["php_exit"] == 0
           assert rec["stable_structure_matches"] and rec["structure_checks_pass"]
           assert rec["year"] == 5001 and not rec["stage56_accepted"] and not rec["provider_accepted"]
