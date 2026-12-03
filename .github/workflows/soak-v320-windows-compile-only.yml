@@ -1,0 +1,51 @@
+name: Soak v320 Windows pinned JDK and Kotlin compile-only closure
+on:
+  push:
+    branches: [qa/issue29-gmp-complete-small-family-v198]
+    paths:
+      - .github/workflows/soak-v320-windows-compile-only.yml
+permissions:
+  contents: read
+jobs:
+  compile-only:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0c703446d8a3b7435698bd16402ac5fa30e461c9
+          path: kt-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4
+          path: py-original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.0'
+      - name: Retrieve exact pinned tool archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ((git rev-parse HEAD^) -ne 'fae51759dd0ee44d56afb218d091719162f2745e') { throw 'parent mismatch' }
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          curl.exe -fSL --max-time 300 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jdk_x64_windows_hotspot_21.0.8_9.zip' -o "$env:RUNNER_TEMP/v320-jdk.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          curl.exe -fSL --max-time 180 'https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip' -o "$env:RUNNER_TEMP/v320-kotlin.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build only and inventory closure without running any calendar
+        shell: pwsh
+        run: |
+          python -B qa/soak/v320_windows_compile_only.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-v320-windows-compile-only
+          path: evidence/
+          retention-days: 90

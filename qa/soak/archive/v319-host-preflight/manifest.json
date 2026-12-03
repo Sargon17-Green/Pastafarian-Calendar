@@ -1,0 +1,64 @@
+{
+  "schema": "SOAK_V320_V319_ACTUAL_HOST_ACCEPTANCE/1",
+  "classification": "HOST_RESOURCE_SOURCE_STAGING_VERSION_PROBES_ACCEPTED_NOT_DEPLOYED",
+  "receipt": {
+    "filename": "PC_ISSUE29_27_PREFLIGHT_V319_20261203-212008-b14583e5.json",
+    "bytes": 444660,
+    "sha256": "076410434f6603ec4f5401934787f1d58f5c14cf84b2a5211d67b982ead66025",
+    "raw_retained_in_user_attachment_only": true,
+    "runner_sha256": "b2a8afbb8710ecd49419f0a2dcfe83bfc8b2a17330de94909f4ac31ee6ce537a",
+    "started_utc": "2026-12-03T21:20:09.4211399Z",
+    "ended_utc": "2026-12-03T21:21:10.3337463Z",
+    "errors": 0
+  },
+  "host": {
+    "architecture": "AMD64",
+    "ram_available_bytes": 5012983808,
+    "ram_before_jdk_bytes": 5531566080,
+    "disk_free_bytes": 49797165056,
+    "temp_free_bytes": 49764397056,
+    "empty_job_flags": 5,
+    "empty_job_cpu_rate": 500,
+    "assigned_processes": 0,
+    "java_path_discovered": false,
+    "temporary_java_gate": true,
+    "cleanup_reported": "PASS"
+  },
+  "source": {
+    "files": 65,
+    "bytes": 313930,
+    "python": 1,
+    "kotlin": 64,
+    "downloads_and_rechecks_match_runner_inventory": true,
+    "python_commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+    "kotlin_commit": "0c703446d8a3b7435698bd16402ac5fa30e461c9"
+  },
+  "version_probes": {
+    "exits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "python": "3.11.0",
+    "python_sha256": "bf1b03022cadfc18049a7f0ecf1f3134c7676fcb6ff6c6941ae7f77e21285c73",
+    "java": "21.0.8+9",
+    "javac": "21.0.8",
+    "java_sha256": "8853c818fd84d27656b4ce1cc97371e9542e83540899b000a91b0770be40421b",
+    "javac_sha256": "0d90e168acbe75bb234f59b58d905afe3198c9be296fdb355511a6761fc2b3e6",
+    "jdk_bytes": 204850009,
+    "jdk_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "extract_stderr": "PowerShell CLIXML progress records; exit zero"
+  },
+  "remaining": [
+    "Kotlin compiler and full runtime closure",
+    "host active-process limit enforcement and integrated deployment",
+    "original F admission gates"
+  ],
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
