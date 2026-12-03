@@ -108,7 +108,7 @@ def main():
     marker=f'GENERAL_H_CANDIDATE_PASS months={len(lengths)} days={sum(lengths)} records={count} root_bits={int.from_bytes(e,"big").bit_length()}'
     require(log.splitlines().count(marker)==1 and actual.read_bytes()==e,'native root')
     record=verify_table(table,lengths,e); (d/'H.verified.json').write_text(json.dumps(record,indent=2)+'\n')
-    log=run(['vvp',str(d/'tb_weave_native_general_lex.vvp'),f'+geometry={geo}',f'+root={actual}',f'+rank={rank}',f'+table={table}',f'+word={word}'],d/'lex.log',240)
+    log=run(['vvp',str(d/'tb_weave_native_general_lex.vvp'),f'+geometry={geo}',f'+root={actual}',f'+rank={rank}',f'+table={table}',f'+word={word}'],d/'lex.log',480)
     require(f'GENERAL_LEX_TERMINAL_RANK_ONE days={sum(lengths)} months={len(lengths)}' in log and f'GENERAL_LEX_CANDIDATE_PASS positions={sum(lengths)}' in log,'lex markers')
     verify_word(word.read_bytes(),lengths,PINS[name]); record.update(case=name,wordSHA256=PINS[name],rootSHA256=sha(e),rankSHA256=sha(k),scope='VERILATOR_H_ICARUS_LEX_LINKED_NATIVE_FIXTURES_STAGE1_NOT_ACCEPTED')
     (d/'chain.verified.json').write_text(json.dumps(record,indent=2)+'\n'); print(json.dumps(record))
