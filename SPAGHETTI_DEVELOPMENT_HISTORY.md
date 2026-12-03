@@ -46,14 +46,4 @@ Ipoteza greșită: eticheta zilei este întotdeauna 2 × distanța absolută fa�
 
 ## Stage 5 — PATCH 02
 
-Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi.
-
-### Acceptare nativă Stage 5
-
-2026-12-02 — Stage 5 PATCH 02 ACCEPTAT GREEN cu runner v24 pe J9.7.1 Windows x64. Sursa executată: 4db593a59e9f96bafad20bfe6a89cd4b5f666976, tree e828f7bd39989868abd21958c5928764b5975e31. results(20261202-165924).zip SHA256=d92d07c6b3d9c3dc83ad21e8e5b7c0513bf1242221e5d7e7fe95b341f71f93ba; CRC PASS; manifest 31/31 verificat independent; 25/25 Git blob IDs potriviți. Receipt PASSED, native=true, exit=0. Stage1 63/63, Stage2 18/18, PATCH01 6/6, Stage4 33/33, Stage5 20/20; total 140/140, 17 fixtures, zero RED. Probe-ul J prin ‎-js nu a produs marker; fallback-ul stdin a fost validat și a executat testele o singură dată. LAST_COMPLETED_STAGE=5. Data publică NOT_INTEGRATED.
-
-## Stage 6 — DISCOVERY 03
-
-Specificația originală definește legacy-ul ca `oldDistance(c,t)=abs(dayTag(c)-dayTag(t))`, în timp ce distanța normativă inclusivă este `1+abs(t-c)`. Implementarea J adaugă src/stage06_distanta_veche.ijs, păstrează oldDistance și îl conectează prin dispatcher/adapter la ruta publică. Valoarea este salvată în contextul fiecărei invocări la indexul 13.
-
-Probele proiectate independent pentru această linie sunt: F→F (0/1, EXPECTED_RED), F−2→F+2 (1/5, EXPECTED_RED), F+2→F+5 (6/4, EXPECTED_RED), F−4→F−2 (4/3, EXPECTED_RED) și F+1→F+2 (2/2, MATCH). Sunt așteptate patru divergențe și un control conform. Nu se adaugă nicio corecție Stage 7/PATCH 03. Stage 6 Native QA v25 este pregătit; verificarea nativă încă așteaptă execuția Windows.
+Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi. Se cer 33 verificări Stage4, cinci marcaje GREEN, zero RED, 20 verificări Stage5 și toate regresiile anterioare. Execuția nativă NU A AVUT LOC; LAST_COMPLETED_STAGE=4. Data publică NOT_INTEGRATED. Fără Stage 6.
