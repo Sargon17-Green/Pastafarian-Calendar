@@ -1,0 +1,38 @@
+name: WAT Stage02 B06 small weave Native QA
+on:
+  push:
+    branches: ['WAT+Español']
+    paths:
+      - tests/run_stage02_b06_small_weave_native.py
+      - .github/workflows/wat-stage02-b06-small-weave-native.yml
+permissions:
+  contents: read
+jobs:
+  b06-small-weave:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record exact source and identity
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/b06-small-weave
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = 70267bb5730678f81d6138a2224d6b8d9a193eb8
+          test "$(git rev-parse HEAD:tests/stage02_calendar_weave_boundary_qa.py)" = 7cc463fa44c848e8ffe1b9706e1da5456bacd51c
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/b06-small-weave/identity.txt
+          sha256sum tests/run_stage02_b06_small_weave_native.py tests/stage02_calendar_weave_boundary_qa.py oracle/normative_calendar_wide.wat > evidence/b06-small-weave/source-sha256.txt
+      - name: Install WABT and execute focused Native differential
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          python3 -m py_compile tests/run_stage02_b06_small_weave_native.py
+          python3 tests/run_stage02_b06_small_weave_native.py evidence/b06-small-weave
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wat-b06-small-weave-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/b06-small-weave/
+          if-no-files-found: error
