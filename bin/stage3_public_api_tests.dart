@@ -1,4 +1,4 @@
-import '../lib/pastafari_calendar.dart';
+import '../lib/pastafari_calendar_dart_hebrew.dart';
 
 var checks = 0;
 

@@ -22,7 +22,7 @@ dependencies:
 ## שימוש בספרייה
 
 ```dart
-import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
+import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';
 
 void main() {
   final calculationDate = GregorianCivilDate(BigInt.from(2026), 11, 28);

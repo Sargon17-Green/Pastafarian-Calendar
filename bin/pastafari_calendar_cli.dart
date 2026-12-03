@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
+import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';
 
 const List<String> _usage = <String>[
   'forward --calculation-date=YYYY-MM-DD --requested-date=YYYY-MM-DD [--max-transitions=0..64]',

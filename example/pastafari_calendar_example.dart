@@ -1,4 +1,4 @@
-import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';
+import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';
 
 void main() {
   // The same calculation date must be supplied to both directions.

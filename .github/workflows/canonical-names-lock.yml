@@ -658,9 +658,9 @@ jobs:
         run: dart pub get
       - name: Verify public API and integration test formatting
         run: |
-          if ! dart format --output=none --set-exit-if-changed lib/pastafari_calendar.dart bin/stage3_public_api_tests.dart; then
-            dart format --output=write lib/pastafari_calendar.dart bin/stage3_public_api_tests.dart
-            for file in lib/pastafari_calendar.dart bin/stage3_public_api_tests.dart; do
+          if ! dart format --output=none --set-exit-if-changed lib/pastafari_calendar_dart_hebrew.dart bin/stage3_public_api_tests.dart; then
+            dart format --output=write lib/pastafari_calendar_dart_hebrew.dart bin/stage3_public_api_tests.dart
+            for file in lib/pastafari_calendar_dart_hebrew.dart bin/stage3_public_api_tests.dart; do
               echo "DART_CAPTURE_BEGIN:$file"
               base64 -w0 "$file"
               printf '\n'
@@ -719,7 +719,7 @@ jobs:
           set -euo pipefail
           grep -Fxq 'name: pastafari_calendar_external_consumer' integration/dart_hebrew_consumer/pubspec.yaml
           grep -Fxq '    path: ../..' integration/dart_hebrew_consumer/pubspec.yaml
-          grep -Fxq "import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar.dart';" integration/dart_hebrew_consumer/bin/main.dart
+          grep -Fxq "import 'package:pastafari_calendar_dart_hebrew/pastafari_calendar_dart_hebrew.dart';" integration/dart_hebrew_consumer/bin/main.dart
       - name: Resolve dependencies from external package
         working-directory: integration/dart_hebrew_consumer
         run: dart pub get
@@ -1520,9 +1520,9 @@ jobs:
       - name: Verify format and capture exact repair evidence
         shell: bash
         run: |
-          if ! dart format --output=none --set-exit-if-changed lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar.dart; then
-            dart format --output=write lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar.dart
-            for file in lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar.dart; do
+          if ! dart format --output=none --set-exit-if-changed lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar_dart_hebrew.dart; then
+            dart format --output=write lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar_dart_hebrew.dart
+            for file in lib/src/gregorian_converter.dart lib/src/monster_five_field_calendar.dart test_support/normative_reference.dart bin/production_gregorian_tests.dart bin/production_inverse_fixed_c_tests.dart bin/pastafari_calendar_cli.dart lib/pastafari_calendar_dart_hebrew.dart; do
               echo "DART_CAPTURE_BEGIN:${file}"
               base64 -w0 "${file}"
               printf '\n'
@@ -1750,7 +1750,7 @@ jobs:
             'LICENSE',
             'pubspec.yaml',
             'README.md',
-            'lib\pastafari_calendar.dart',
+            'lib\pastafari_calendar_dart_hebrew.dart',
             'test_support\normative_reference.dart',
             'fixtures\stage1_expected.json',
             'tool\generate_stage1_fixtures.dart',
@@ -2041,13 +2041,13 @@ jobs:
           mkdir -p out/pub-readiness
           dart pub publish --dry-run 2>&1 | tee out/pub-readiness/publish-dry-run.log
           grep -Fq 'Package has 0 warnings.' out/pub-readiness/publish-dry-run.log
-          for required in README.md CHANGELOG.md LICENSE pubspec.yaml lib/pastafari_calendar.dart bin/pastafari_calendar_cli.dart example/pastafari_calendar_example.dart; do
+          for required in README.md CHANGELOG.md LICENSE pubspec.yaml lib/pastafari_calendar_dart_hebrew.dart bin/pastafari_calendar_cli.dart example/pastafari_calendar_example.dart; do
             grep -Fq "${required}" out/pub-readiness/publish-dry-run.log || {
               echo "::error::Required package file missing from dry-run listing: ${required}"
               exit 1
             }
           done
-          for excluded in DEVELOPMENT_STAGE.md SPAGHETTI_DEVELOPMENT_HISTORY.md STAGE_01_EXECUTION_STATUS.txt TEST_LOG_STAGE_01.md CANONICAL_NAMES_LOCK.sha256 qa/ tool/ fixtures/ test_support/ integration/ docs/ bin/stage1_tests.dart; do
+          for excluded in DEVELOPMENT_STAGE.md SPAGHETTI_DEVELOPMENT_HISTORY.md STAGE_01_EXECUTION_STATUS.txt TEST_LOG_STAGE_01.md CANONICAL_NAMES_LOCK.sha256 qa/ tool/ fixtures/ test_support/ integration/ docs/ out/ bin/stage1_tests.dart; do
             if grep -Fq "${excluded}" out/pub-readiness/publish-dry-run.log; then
               echo "::error::Internal development file leaked into package: ${excluded}"
               exit 1
