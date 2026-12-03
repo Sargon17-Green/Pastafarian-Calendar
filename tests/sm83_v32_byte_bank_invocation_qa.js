@@ -507,7 +507,7 @@ function sourceContractQA() {
     assert(owner.includes(token), "owner source anchor missing: " + token);
   for (const token of ["LeaseAlloc::", "LeaseFree::", "call SRAMZero8KiB", "Banks 3..15", "selected bank on return"])
     assert(lease.includes(token), "lease source anchor missing: " + token);
-  for (const token of ["OwnerByteRead::", "OwnerByteWrite::", "OwnerByteResolve::", "call OwnerLeaseSelectBank"])
+  for (const token of ["OwnerByteRead::", "OwnerByteWrite::", "OwnerByteResolve:", "call OwnerLeaseSelectBank"])
     assert(ownerByte.includes(token), "owner-byte resolver source anchor missing: " + token);
 }
 const inputPath = process.argv[2];
