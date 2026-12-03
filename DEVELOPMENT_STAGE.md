@@ -1,9 +1,9 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=5
-CURRENT_KIND=PATCH
-CURRENT_PATCH=02
-LAST_COMPLETED_STAGE=4
-EXPECTED_REPOSITORY_STATE=GREEN
+CURRENT_STAGE=6
+CURRENT_KIND=DISCOVERY
+CURRENT_PATCH=03
+LAST_COMPLETED_STAGE=5
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -12,11 +12,15 @@ CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=J
 NATURAL_LANGUAGE=רומנית
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=context de bază, dispatcher neutru, validator neutru, înveliș de eroare și colector de metrici și înveliș SAVE peste restul istoric, dispecerul etichetelor legacy
+MONSTER_ARCHITECTURE_GROWTH=context de bază, dispatcher neutru, validator, error wrapper și metrici, înveliș SAVE, dispecer etichete legacy, PATCH02 și adaptorul legacy oldDistance în contextul per-invocation
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=NO
 GIT_HISTORY_MUTATED=YES
-HANDOFF_PACKAGE_PREPARED=NO
+HANDOFF_PACKAGE_PREPARED=YES
+STAGE05_PATCH=DAY_TAG_FOUNDATION_SCAR
+STAGE05_RUNTIME_VERIFICATION=GREEN_CONFIRMED
+STAGE06_DISCOVERY=OLD_DISTANCE
+STAGE06_RUNTIME_VERIFICATION=AWAITING_NATIVE
 
 Notă: Stage 1 a fost finalizat după o execuție nativă J9.7.1 pe Windows: 63/63 verificări, 17 fixture-uri, audit GREEN, exit code 0. Dovadă: results(20261102-191247).zip, SHA256=f0c43242323ce04c2734c969deb60a9461335056d63767cd7d39c4cebdbb5e2b; sursa testată este commit a836206fd842e18d60f3a5df6a07382cf81573bb, tree d00980351d0123b15fe72b7f01db5151ecce608d. Stage 2 — DISCOVERY 01 a urmat după această acceptare.
 
@@ -36,4 +40,16 @@ Ipoteza greșită: eticheta zilei este întotdeauna 2 × distanța absolută fa�
 
 ## Stage 5 — PATCH 02
 
-Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi. Se cer 33 verificări Stage4, cinci marcaje GREEN, zero RED, 20 verificări Stage5 și toate regresiile anterioare. Execuția nativă NU A AVUT LOC; LAST_COMPLETED_STAGE=4. Data publică NOT_INTEGRATED. Fără Stage 6.
+Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi.
+
+2026-12-02 — Stage 5 PATCH 02 ACCEPTAT nativ GREEN cu runner v24 pe J9.7.1 Windows x64. Sursa executată: 4db593a59e9f96bafad20bfe6a89cd4b5f666976, tree e828f7bd39989868abd21958c5928764b5975e31. results(20261202-165924).zip SHA256=d92d07c6b3d9c3dc83ad21e8e5b7c0513bf1242221e5d7e7fe95b341f71f93ba; CRC PASS; 31/31 רשומות manifest אומתו עצמאית; 25/25 Git blob IDs תואמים. Receipt PASSED, native=true, exit=0. Stage1 63/63, Stage2 18/18, PATCH01 6/6, Stage4 33/33, Stage5 20/20; סך הכול 140/140, 17 fixtures, אפס RED. בדיקת גרסת J דרך ‎-js לא הפיקה marker; fallback stdin אומת והריץ את הבדיקות פעם אחת בהצלחה. LAST_COMPLETED_STAGE=5. Data public NOT_INTEGRATED. אין לחזור על v24.
+
+## Stage 6 — DISCOVERY 03
+
+ההנחה ההיסטורית השגויה: מרחק כרונולוגי כולל בין שני ימים שווה להפרש המוחלט בין תגיות היום המתוקנות:
+
+`oldDistance(c,t)=|calendarEtichetaZiSpaghete(c)-calendarEtichetaZiSpaghete(t)|`
+
+המודול `src/stage06_distanta_veche.ijs` שומר את הפונקציה ההיסטורית ואת dispatcher/adapter שלה. מסלול הייצור קורא ל־adapter ומוסיף את המרחק הישן להקשר invocation באינדקס 13. האורקל הנורמטיבי נשאר test-only; המרחק התקני הוא `1+|t-c|`.
+
+חמשת ה־probes העצמאיים של ענף J+Română: F→F (legacy 0, normative 1, EXPECTED_RED); F−2→F+2 (1,5, EXPECTED_RED); F+2→F+5 (6,4, EXPECTED_RED); F−4→F−2 (4,3, EXPECTED_RED); F+1→F+2 (2,2, MATCH). נדרשים ארבעה divergences מכוונים ו־control אחד, תוך שמירת Stage 1–5 GREEN. Stage 6 הוא DISCOVERY בלבד: אין להוסיף את תיקון PATCH 03, החלפה למרחק כרונולוגי או ‎+1. הרצת Native J9.7.1 טרם בוצעה; LAST_COMPLETED_STAGE נשאר 5. Data public NOT_INTEGRATED.

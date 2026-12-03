@@ -1,35 +1,28 @@
-# Arhitectura Bootstrap
+# Arhitectura curentă — J + română
 
-Stage 1 nu construiește anticipat monstrul final. Arhitectura curentă conține doar elemente neutre care pot găzdui creșterea istorică ulterioară.
+## Principii
 
-`src/monster_base.ijs` definește contextul de invocare, dispatcherul de faze, validarea de bază, erorile deterministe și starea observațională. Contextul este creat pentru o singură invocare și nu se reutilizează între apeluri.
+Linia J + română pornește de la zero și păstrează o separare strictă între producție și referința normativă de test. Niciun fișier de producție nu încarcă test/normative_reference. Catalogul românesc este înghețat, iar deciziile numerice folosesc întregi extinși J.
 
-`src/calendar_spaghetti.ijs` este numai intrarea de producție Bootstrap. Ea validează tipul de intrare, creează contextul și declară explicit că motorul istoric nu este încă integrat. Nu apelează referința normativă.
+## Straturile acceptate
 
-`test/normative_reference.ijs` conține oracle-ul curat, test-only. El nu este încărcat de fișierele de producție.
+- Stage 1: context per invocare, dispatcher neutru, validator, înveliș determinist de erori și metrici.
+- Stage 2: restul legacy rămâne în src/stage02_rest_vechi.ijs.
+- Stage 3: salvarePatch01 învelește dispecerul vechi și repară doar reziduul zero.
+- Stage 4: etichetaZiVeche păstrează formula istorică greșită.
+- Stage 5: etichetaZiPatch02 învelește eticheta legacy și introduce garda istorică de la Fundație; sursa legacy rămâne intactă.
+- Stage 6: oldDistance păstrează ipoteza greșită despre diferența etichetelor și este conectată prin dispatcher și adapter la ruta reală.
 
-`test/stage01_tests.ijs` verifică proprietățile normative locale, catalogul de limbă-sursă și faptul că scheletul de producție nu importă oracle-ul.
+## Contextul de producție
 
-Orice manager, flag, cache sau rută specifică unui defect viitor este interzisă în această etapă.
+src/monster_base.ijs păstrează câmpurile de bază la indicii 0–10. Ruta din src/calendar_spaghetti.ijs adaugă eticheta zilei de calcul la indexul 11 și eticheta zilei țintă la indexul 12. Stage 6 adaugă distanța legacy la indexul 13, cu accessor dedicat monsterContextLegacyDistance. Contextul este nou pentru fiecare invocare; o invocare ulterioară nu modifică starea celei precedente.
 
-## Stage 2 — DISCOVERY 01
+Ordinea de încărcare în producție este: catalog, monster base, Stage 2 rest legacy, Stage 3 SAVE patch, Stage 4 day-tag legacy, Stage 5 day-tag patch, Stage 6 distance legacy. calendarDateSpaghettiBootstrap apelează calendarDistanceSpaghetti, care apelează dispecerDistantaVeche și oldDistance. oldDistance folosește exclusiv calendarEtichetaZiSpaghete pentru cele două etichete.
 
-Modulul src/stage02_rest_vechi.ijs păstrează modulo obișnuit cu M pozitiv, inclusiv zero la multipli. Dispecerul legacy este apelat de ruta publică de salvare, iar calendarDateSpaghettiBootstrap stochează rezultatul pentru ziua de calcul în semanticPending (index 9). Fiecare apel are context separat. Nu se importă oracle-ul; nu se introduce PATCH 01. Testele verifică explicit divergența cerută și controlul M+1. NOT_INTEGRATED rămâne obligatoriu.
+## Separarea oracle-ului
 
-DISCOVERY 01 este acceptat nativ în starea EXPECTED_RED la sursa 4c93da154362e5f9ce0e9da4a9196760eb587a37. Martorii și regresiile sunt verificate; PATCH 01 a fost implementat și acceptat ulterior. Vezi DEVELOPMENT_STAGE.md.
+test/normative_reference.ijs rămâne test-only. El definește nr_workCounts, inclusiv distanța normativă 1+abs(targetDay-calculationDay). Codul Stage 6 nu apelează nr_workCounts și nu îl încarcă.
 
-## Stage 3 — PATCH 01
+## Starea curentă
 
-`src/stage03_save_patch.ijs` este încărcat după modulul legacy. `calendarSalvareSpaghete` este redirecționat către `salvarePatch01`, care apelează dispecerul vechi și repară numai restul zero. Accesorul istoric al contextului păstrează numele și indexul 9; valoarea activă este acum SAVE. Nicio schimbare a oracolului sau a validării, nicio integrare completă a datei. Verificarea nativă este ACCEPTAT GREEN.
-
-2026-11-28 — Stage 3 PATCH 01 ACCEPTAT nativ pe J9.7.1 Windows x64, runner v20. Sursa executată: 8adc978d973f01669ba45ef0243be94885457c62, tree 855d1eb71ef9d909aacfdaddbaaecfd1e5fa7537. Rezultate: 63/63 Stage1, 17 fixtures, 18/18 martori, 6/6 PATCH01, GREEN 0,1,2,3, zero RED; exit 0, receipt PASSED, stderr gol. CRC PASS, manifest 27/27 verificat independent; 21/21 blob IDs conform jurnalului runnerului (sursa nu este în arhivă). LAST_COMPLETED_STAGE=3. Data publică NOT_INTEGRATED. Stage 4 nu a fost început; nu se repetă v20.
-
-## Stage 4 — DISCOVERY 02
-
-Ipoteza greșită: eticheta zilei este întotdeauna 2 × distanța absolută față de Fundație. Modulul nou `src/stage04_eticheta_veche.ijs` păstrează exact această formulă, iar ruta publică introduce etichetele de calcul și țintă în context, la indicii 11 și 12, fără a modifica indexul SAVE. Oracolul de test și regresiile precedente rămân neschimbate. Pentru offseturile -2, -1, 0, +1, +2, rezultatele legacy sunt 4, 2, 0, 2, 4, iar cele normative sunt 4, 2, 1, 3, 5. Se cer controalele GREEN 0,1 și RED intenționate 2,3,4, 33 verificări Stage4 și toate regresiile anterioare. Nu există PATCH 02, nici integrarea datei publice. Execuția nativă încă nu a avut loc; LAST_COMPLETED_STAGE=3.
-
-2026-11-28 — Stage 4 DISCOVERY 02 ACCEPTAT nativ în starea EXPECTED_RED, J9.7.1 Windows x64, runner v22. Sursa executată: 2d980a1021896b92b2d4a446517d140f3de1d820, tree b22be59a91400bb1ba7b1ed673bb110132cb807a. Rezultate recuperate fără o nouă execuție: results.zip SHA256=37907439d6dd8ed30e7e472fc9f2d9b6cf5712d2ad2953b65491ecbafee0721e; arhiva de recuperare SHA256=dfab6945d33968c25de10d654af3bdadeccd245a1dc0ee0d62ceab78bdec104a. CRC PASS pentru ambele, manifest 29/29 verificat independent, 23/23 blob IDs conform jurnalului runnerului (sursa nu este inclusă în rezultate). Stage1 63/63 și 17 fixtures, Stage2 18/18 și GREEN 0,1,2,3, Stage3 6/6, Stage4 33/33, GREEN 0,1 și RED intenționat 2,3,4; receipt PASSED, native=true, exit 0, stderr gol. LAST_COMPLETED_STAGE=4. Data publică NOT_INTEGRATED. Stage5 nu a fost început; nu se repetă v22.
-
-## Stage 5 — PATCH 02
-
-Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi. Se cer 33 verificări Stage4, cinci marcaje GREEN, zero RED, 20 verificări Stage5 și toate regresiile anterioare. Execuția nativă NU A AVUT LOC; LAST_COMPLETED_STAGE=4. Data publică NOT_INTEGRATED. Fără Stage 6.
+Stage 1–5 sunt acceptate; Stage 5 PATCH 02 a fost verificat nativ pe J9.7.1 Windows x64 cu 140/140 verificări cumulate, 17 fixtures, 25/25 blobs și zero RED. Stage 6 DISCOVERY 03 adaugă numai oldDistance și conectarea sa la ruta de producție. Starea așteptată a repository-ului este EXPECTED_RED: patru divergențe intenționate și un control MATCH. Nu există corecție PATCH 03. Verificarea nativă v25 așteaptă execuția. Calendarul public rămâne NOT_INTEGRATED.

@@ -4,6 +4,7 @@ load 'src/stage02_rest_vechi.ijs'
 load 'src/stage03_save_patch.ijs'
 load 'src/stage04_eticheta_veche.ijs'
 load 'src/stage05_eticheta_patch.ijs'
+load 'src/stage06_distanta_veche.ijs'
 
 NB. Calea publică folosește învelișul SAVE peste dispecerul istoric.
 NB. Data calendaristica completa nu este inca integrata.
@@ -15,6 +16,8 @@ calendarDateSpaghettiBootstrap=: 4 : 0
   etichetaCalcul=. calendarEtichetaZiSpaghete monsterContextCalculationDay ctx
   etichetaTinta=. calendarEtichetaZiSpaghete monsterContextTargetDay ctx
   ctx=. ctx , (<etichetaCalcul) , <etichetaTinta
+  legacyDistance=. (monsterContextCalculationDay ctx) calendarDistanceSpaghetti (monsterContextTargetDay ctx)
+  ctx=. ctx , <legacyDistance
   ctx=. MONSTER_STATUS_NOT_INTEGRATED monsterContextSetStatus ctx
   ctx
 )
