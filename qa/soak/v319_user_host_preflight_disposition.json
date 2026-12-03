@@ -1,0 +1,65 @@
+{
+  "schema": "SOAK_V319_USER_HOST_PREFLIGHT_DISPOSITION/1",
+  "v318_actual": {
+    "classification": "BLOCKED_RESOURCE_OR_CAPABILITY",
+    "raw_receipt_sha256": "caf24be7777e6c1b47b31754bf0712898964095233fc9ae2a3070142e662e570",
+    "bytes": 4448,
+    "privacy": "raw user receipt retained in conversation only; paths and identifiers excluded from Git",
+    "ram_available_bytes": 1939238912,
+    "ram_required_bytes": 2147483648,
+    "ram_shortfall_bytes": 208244736,
+    "ram_load_percent": 88,
+    "disk_free_bytes": 54615191552,
+    "empty_job_cpu_cap": {
+      "flags": 5,
+      "rate": 500,
+      "assigned_processes": 0,
+      "pass": true
+    },
+    "python_discovered": true,
+    "python_file_version": "3.11.0",
+    "python_version_execution_verified": false,
+    "java_on_path_discovered": false,
+    "source_stage": "NOT_RUN",
+    "cleanup": "NOT_REQUIRED",
+    "converters_launched": 0
+  },
+  "v319": {
+    "status": "PREPARED_STATIC_ONLY_NOT_RUN",
+    "file": "PC_ISSUE29_27_Windows_Preflight_V319.cmd",
+    "bytes": 34510,
+    "sha256": "b2a8afbb8710ecd49419f0a2dcfe83bfc8b2a17330de94909f4ac31ee6ce537a",
+    "resource_gate_unchanged": true,
+    "kotlin_inventory_64_unchanged": true,
+    "source_files": 65,
+    "portable_jdk": {
+      "publisher": "Eclipse Adoptium",
+      "release": "21.0.8+9",
+      "archive": "OpenJDK21U-jdk_x64_windows_hotspot_21.0.8_9.zip",
+      "bytes": 204850009,
+      "sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+      "digest_source": "https://api.github.com/repos/adoptium/temurin21-binaries/releases/tags/jdk-21.0.8%2B9",
+      "scope": "temporary Java and javac version probes; not the v287 historical runtime or final locked deployment"
+    },
+    "limits": {
+      "ram_min_bytes": 2147483648,
+      "disk_min_bytes": 10737418240,
+      "source_wall_seconds": 180,
+      "jdk_download_seconds": 300,
+      "jdk_extract_watchdog_seconds": 180,
+      "version_watchdog_seconds": 20
+    },
+    "no_global_install": true,
+    "full_runtime_closure_verified": false,
+    "compiler_verified": false,
+    "windows_parser_and_execution_verified": false
+  },
+  "scope": {
+    "native_date_calls": 0,
+    "admitted_engines": 0,
+    "whole_year_credit": 0,
+    "independent_engine_credit": 0,
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+  },
+  "next": "free RAM before one V319 run; validate all exact source and version receipts, cleanup, then continue compiler/runtime closure and deployment gates; do not repeat V317 or completed branch tests"
+}
