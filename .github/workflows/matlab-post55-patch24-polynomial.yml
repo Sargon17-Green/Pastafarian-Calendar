@@ -1,0 +1,137 @@
+name: MATLAB Post55 PATCH24 Polynomial QA Only
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-polynomial.yml'
+      - 'tools/qa_audits/post55_patch24_polynomial/**'
+permissions:
+  contents: read
+concurrency:
+  group: matlab-post55-patch24-polynomial
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Prepare exact baseline and isolated PATCH24 polynomial overlay
+        run: python3 qa/tools/qa_audits/post55_patch24_polynomial/prepare.py prepare "$GITHUB_WORKSPACE"
+      - name: Install MATLAB R2026a
+        uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Audit reverse-suffix count against permitted prefix completion
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 30
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('prefix',fullfile(base,'source','src'),fullfile(base,'tablet-output'),'341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Generate independent five-field oracle cases (separate verifier process)
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 45
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('oracle',fullfile(base,'source'),fullfile(base,'tablet-output'),'341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Time direct gate computation without profiler (baseline)
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 10
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('gate',fullfile(base,'baseline','src'),fullfile(base,'tablet-output','baseline'),'baseline','341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Time direct gate computation without profiler (candidate)
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 10
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('gate',fullfile(base,'candidate','src'),fullfile(base,'tablet-output','candidate'),'candidate','341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Start baseline MATLAB watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch tablet-output/baseline > tablet-output/baseline/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f tablet-output/baseline/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Baseline full-path cold/warm Native differential
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 175
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('variant',fullfile(base,'baseline','src'),fullfile(base,'tablet-output','baseline'),fullfile(base,'tablet-output','expected.json'),'baseline','341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Stop baseline MATLAB watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f tablet-output/baseline/watch_started.json; then
+            touch tablet-output/baseline/watch.stop
+            for i in {1..40}; do
+              test ! -f tablet-output/baseline/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Start candidate MATLAB watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch tablet-output/candidate > tablet-output/candidate/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f tablet-output/candidate/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Candidate full-path cold/warm Native differential
+        uses: matlab-actions/run-command@v3
+        timeout-minutes: 175
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            addpath(fullfile(base,'qa','tools','qa_audits','post55_patch24_polynomial'));
+            run_post55_patch24_polynomial('variant',fullfile(base,'candidate','src'),fullfile(base,'tablet-output','candidate'),fullfile(base,'tablet-output','expected.json'),'candidate','341927541dccc940bfc5e2b4073c21c647261278');
+      - name: Stop candidate MATLAB watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f tablet-output/candidate/watch_started.json; then
+            touch tablet-output/candidate/watch.stop
+            for i in {1..40}; do
+              test ! -f tablet-output/candidate/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Verify oracle, scars, cold/warm traces, and resource limits
+        run: |
+          set -euo pipefail
+          python3 qa/tools/qa_audits/post55_patch24_polynomial/prepare.py verify "$GITHUB_WORKSPACE"
+          python3 qa/tools/qa_audits/post55_patch24_polynomial/verify.py "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matlab-post55-patch24-polynomial-${{ github.run_id }}
+          path: tablet-output/
+          retention-days: 30
+          if-no-files-found: warn
