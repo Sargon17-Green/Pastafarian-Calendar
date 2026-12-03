@@ -1,0 +1,52 @@
+{
+  "schema": "SOAK_V318_PILOT_PREFLIGHT_STAGING_HANDOFF/1",
+  "prior_v275": {
+    "filename": "PC_ISSUE29_27_Windows_Preflight_v275.cmd",
+    "sha256": "f435a4f012152d40581827928f4c46a597c4ec55ffa8fcbd4c584bf056d5ac5c",
+    "bytes": 25393,
+    "recovered_exact": true,
+    "actual_user_host_result": "NOT_RECEIVED"
+  },
+  "v318": {
+    "filename": "PC_ISSUE29_27_Windows_Preflight_V318.cmd",
+    "bytes": 29515,
+    "sha256": "9fa2b31dcc7f0340dc7f6acbac9dcdad44b31b388f8a6ceb615c906746354eec",
+    "status": "PREPARED_STATIC_CHECK_ONLY_NOT_RUN",
+    "delivery": "conversation artifact",
+    "resource_gates": {
+      "ram_min_bytes": 2147483648,
+      "workspace_disk_min_bytes": 10737418240,
+      "temp_disk_min_bytes": 10737418240,
+      "empty_job_cpu_rate": 500
+    },
+    "source_stage": {
+      "files": 65,
+      "bytes": 313930,
+      "python_pin": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+      "kotlin_pin": "0c703446d8a3b7435698bd16402ac5fa30e461c9",
+      "kotlin_tree": "dfe5f40371212bb78751dc589d1cae66da041335",
+      "original_v275_inventory_preserved": true,
+      "exact_sha256_and_byte_length_per_file": true,
+      "download_deadline_seconds": 180,
+      "per_request_seconds": 12,
+      "temporary_stage_cleanup": true
+    },
+    "runtime": "discover and hash existing binaries only; runtime/compiler version and complete closure remain unverified",
+    "limitations": "PowerShell parser and Windows execution not tested; no actual staging, no native adapter or converter invocation"
+  },
+  "gate_reconciliation": {
+    "authority": "bounded foundation and adjacent intervals source-model replay accepted v317; broad scope not accepted",
+    "lineage": "separate pinned sources but mathematical independence unproven",
+    "native_names": "v299 renderer QA only; native original F transport not yet qualified",
+    "transport": "v293 replay and v299 renderer evidence only; full deployment integration pending",
+    "resources": "actual user host preflight absent; v318 prepared",
+    "handoff": "single CMD supplied; receipt pending",
+    "issue29": "v206 focused disposition only; hold remains",
+    "broad_plan": "unset"
+  },
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
