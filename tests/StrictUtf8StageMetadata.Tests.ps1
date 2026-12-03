@@ -180,9 +180,9 @@ Assert-StageTrue -Condition ($strictMetadataResult.Values.Count -ge 728) -Name '
 Assert-StageEqual -Expected '55' -Actual $strictMetadataResult.Values['TOTAL_STAGES'] -Name 'Live total stage count'
 Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CURRENT_KIND'] -Name 'Live current kind'
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
-Assert-StageTrue -Condition (@('42','43') -ccontains $strictMetadataResult.Values['CURRENT_STAGE']) -Name 'Live current stage is Stage42 research or Stage43 lifecycle'
-Assert-StageTrue -Condition (@('27','28') -ccontains $strictMetadataResult.Values['CURRENT_DISCOVERY']) -Name 'Live discovery pointer is Stage42 or Stage43'
-Assert-StageTrue -Condition (@('42','43') -ccontains $strictMetadataResult.Values['LAST_COMPLETED_STAGE']) -Name 'Live last-completed pointer is Stage42 or Stage43'
+Assert-StageTrue -Condition (@('42','43','44') -ccontains $strictMetadataResult.Values['CURRENT_STAGE']) -Name 'Live current stage is Stage42 research, Stage43 lifecycle, or Stage44 lifecycle'
+Assert-StageTrue -Condition (@('27','28','29') -ccontains $strictMetadataResult.Values['CURRENT_DISCOVERY']) -Name 'Live discovery pointer is Stage42, Stage43, or Stage44'
+Assert-StageTrue -Condition (@('42','43','44') -ccontains $strictMetadataResult.Values['LAST_COMPLETED_STAGE']) -Name 'Live last-completed pointer is Stage42, Stage43, or Stage44'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.

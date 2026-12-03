@@ -162,12 +162,17 @@ if (-not $script:StageMetadataStateBaseline.Success -or $script:StageMetadataSta
 }
 
 [byte[]]$liveBytes = [System.IO.File]::ReadAllBytes((Join-Path $stageStateRoot 'DEVELOPMENT_STAGE.md'))
-$liveState = Get-StageMetadataState -Bytes $liveBytes -RepositoryRoot $stageStateRoot
+$liveState = Get-Stage43PredecessorCompatibilityState -Bytes $liveBytes -RepositoryRoot $stageStateRoot
 if (-not $liveState.Success -or @('RESEARCH_ONLY','PENDING_SHAPE_ONLY','IMPLEMENTING_SHA_SHAPE_ONLY','SEALED_SHAPE_ONLY') -cnotcontains $liveState.Profile) {
-    throw ('Live metadata has no recognized Stage42/43 profile: ' + $liveState.ReasonCode)
+    throw ('Live metadata has no recognized Stage43 predecessor profile: ' + $liveState.ReasonCode)
+}
+$stage44Property = $liveState.PSObject.Properties['Stage44Profile']
+$stage44Label = if ($null -ne $stage44Property) { [string]$stage44Property.Value } else { 'NONE' }
+if ($stage44Label -cne 'NONE' -and @('STAGE44_PENDING_SHAPE_ONLY','STAGE44_IMPLEMENTING_SHAPE_ONLY','STAGE44_SEALED_SHAPE_ONLY') -cnotcontains $stage44Label) {
+    throw ('Live Stage44 metadata has an unrecognized profile: ' + $stage44Label)
 }
 $script:StageMetadataStateCases++
-Write-Output ('CASE=L00-live-current-state;STATUS=PASS;PROFILE=' + $liveState.Profile)
+Write-Output ('CASE=L00-live-current-state;STATUS=PASS;PROFILE=' + $liveState.Profile + ';STAGE44_PROFILE=' + $stage44Label)
 Assert-StageMetadataStateProfile -Name 'P00-frozen-stage42' -Bytes $script:StageMetadataStateBaselineBytes -ExpectedProfile 'RESEARCH_ONLY'
 
 $pendingMap = New-Stage43MetadataStateFixture -Profile 'Pending'
