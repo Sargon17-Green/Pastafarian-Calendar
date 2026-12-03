@@ -1,0 +1,123 @@
+name: Befunge QA31CY v4 case44 frozen audit recovery
+on:
+  push:
+    branches: [qa-befunge98-stage1-order-isolation-20261008]
+    paths:
+      - '.github/workflows/befunge-qa31cy-v4-case44-audit-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: befunge-qa31cy-v4-case44-audit-recovery
+  cancel-in-progress: false
+jobs:
+  frozen-case44:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a2009b0fd38b879a603850e6f5b293b8d874b9d5
+          persist-credentials: false
+      - name: Verify frozen artifact and replay ONLY case 44 audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/qa31cy-case44-evidence"
+          mkdir -p "$out/input"
+          name=qa31cy-case44-recovery
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            timeout 10 docker rm -f "$name" >> "$out/cleanup.log" 2>&1 || true
+            printf 'exit_code=%s\n' "$rc" >> "$out/exit_codes.txt"
+            if [ "$rc" -eq 0 ]; then echo PASS > "$out/status.txt"; else echo FAIL > "$out/status.txt"; fi
+            (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          echo PC-BRANCH-BEFUNGE98-KYRGYZ > "$out/project_id.txt"
+          echo "$GITHUB_SHA" > "$out/recovery_workflow_commit.txt"
+          git rev-parse HEAD > "$out/auditor_commit.txt"
+          test "$(cat "$out/auditor_commit.txt")" = a2009b0fd38b879a603850e6f5b293b8d874b9d5
+          echo 47048199952 > "$out/original_run.txt"
+          echo 15694730024 > "$out/original_artifact.txt"
+          timeout 90 gh api /repos/$GITHUB_REPOSITORY/actions/artifacts/15694730024/zip > "$out/original.zip"
+          echo '278f2af83d872e2362decab469388c814cc24843fc71831608a9373648e48d86  original.zip' | (cd "$out" && sha256sum -c -)
+          python3 - "$out" <<'PY'
+          import hashlib,json,pathlib,sys,zipfile
+          o=pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(o/'original.zip') as z:
+              assert z.testzip() is None
+              names=z.namelist()
+              assert len(names)==len(set(names))==61
+              manifest={}
+              for line in z.read('SHA256SUMS').decode().splitlines():
+                  h,n=line.split('  ',1)
+                  n=n.removeprefix('./')
+                  assert n not in manifest
+                  manifest[n]=h
+              assert len(manifest)==60 and set(manifest)==set(names)-{'SHA256SUMS'}
+              assert all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in manifest.items())
+              assert z.read('workflow_commit.txt').strip()==b'a2009b0fd38b879a603850e6f5b293b8d874b9d5'
+              assert z.read('qa_source_lock_commit.txt').strip()==b'580711cbed658cbadaa2c4d12a8c5122ea292468'
+              assert z.read('case044/audit.json')==b''
+              assert z.read('exit_codes.txt').decode().splitlines()==['native_shard_4=0','exit_code=124']
+              for n in ['044.json','044.jsonl.gz']:
+                  (o/'input'/n).write_bytes(z.read('case044/'+n))
+              (o/'git_blob_pins.txt').write_bytes(z.read('git_blob_pins.txt'))
+              r=json.loads((o/'input/044.json').read_bytes())
+              assert r['index']==44 and r['stage1_accepted'] is False and r['reference_equal'] is True
+              assert r['workflow_commit']=='a2009b0fd38b879a603850e6f5b293b8d874b9d5' and r['head']=='580711cbed658cbadaa2c4d12a8c5122ea292468'
+              assert hashlib.sha256((o/'input/044.jsonl.gz').read_bytes()).hexdigest()==r['trace_sha256']
+          print('FROZEN_ORIGINAL_ZIP_AND_MANIFEST_PASS')
+          PY
+          while read -r expected file; do
+            test "$(git hash-object "$file")" = "$expected"
+          done < "$out/git_blob_pins.txt"
+          image='python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7'
+          timeout 120 docker pull "$image" > "$out/docker_pull.log" 2>&1
+          timeout 20 docker create --name "$name" --memory=1g --cpus=1 --pids-limit=128 --network=none --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work,readonly" --mount "type=bind,source=$out/input,target=/input,readonly" -w /work -e PYTHONDONTWRITEBYTECODE=1 "$image" sh -ceu 'test "$(cat /sys/fs/cgroup/memory.max)" = 1073741824; test "$(cat /sys/fs/cgroup/pids.max)" = 128; set -- $(cat /sys/fs/cgroup/cpu.max); test "$1" = "$2"; test "$1" != max; cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/pids.max /sys/fs/cgroup/cpu.max >&2; exec python qa/qa31cy_independent_telemetry_core.py --source src/interleaved_work_counts.b98 --trace /input/044.jsonl.gz --receipt /input/044.json --head 580711cbed658cbadaa2c4d12a8c5122ea292468' > "$out/container_id.txt"
+          timeout 10 docker inspect "$name" > "$out/container.inspect.json"
+          python3 - "$out/container.inspect.json" <<'PY'
+          import json,sys
+          c=json.load(open(sys.argv[1]))[0]['HostConfig']
+          assert (c['Memory'],c['NanoCpus'],c['PidsLimit'],c['NetworkMode'])==(1073741824,1000000000,128,'none')
+          PY
+          timeout -s KILL 300 docker start -a "$name" > "$out/audit.json" 2> "$out/audit.stderr"
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$name")" = 0
+          echo case44_audit=0 >> "$out/exit_codes.txt"
+          python3 - "$out" <<'PY'
+          import collections,gzip,hashlib,json,pathlib,sys
+          o=pathlib.Path(sys.argv[1])
+          r=json.loads((o/'input/044.json').read_bytes())
+          a=json.loads((o/'audit.json').read_bytes())
+          counts=collections.Counter(); dispatch=collections.Counter(); nested=conditional=ticks=0
+          with gzip.open(o/'input/044.jsonl.gz','rt',encoding='utf-8') as f:
+              for line in f:
+                  row=json.loads(line); ticks+=1
+                  assert len(row)==6 and row[0]==ticks
+                  for e in row[3]:
+                      counts[e[0]]+=1
+                      conditional+=int(e[0]=='command' and e[1] in ('_','|','w'))
+                  for d in row[5]:
+                      dispatch[d['op']]+=1; nested+=int(d['depth']>0)
+          assert a['nested_dispatch_schema'] is True and a['stage1_accepted'] is False and a['k_rows']==1
+          assert ticks==r['ticks']==a['ticks'] and dict(counts)==r['event_counts']==a['counts']
+          assert dict(dispatch)==r['dispatch_counts']==a['dispatch_counts']=={'+':1,'k':1}
+          assert sum(dispatch.values())==r['dispatch_count']==a['dispatch_count']==2
+          assert nested==r['nested_dispatch_count']==a['nested_dispatch_count']==1
+          assert conditional==a['conditional_frames'] and len(r['gate'])==counts['gate']==1
+          (o/'reconciliation.json').write_text(json.dumps({'index':44,'ticks':ticks,'dispatch_count':2,'nested_dispatch_count':1,'stage1_accepted':False,'native_rerun':False,'original_trace_sha256':r['trace_sha256']},sort_keys=True)+'\n')
+          print('CASE44_FROZEN_AUDIT_PASS_ONLY_NOT_STAGE1')
+          PY
+          echo case44_reconciliation=0 >> "$out/exit_codes.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: befunge-qa31cy-v4-case44-audit-recovery
+          path: ${{ runner.temp }}/qa31cy-case44-evidence/
+          if-no-files-found: error
+          retention-days: 30
