@@ -1,0 +1,95 @@
+{
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "admitted_engines": 0,
+  "archive_bytes": 4917582,
+  "archive_sha256": "f21f6cc64c12e232e64be3dc7a1a30832b9741c7316635e6493ec72d1f926a7f",
+  "artifact": 15775416017,
+  "independent_engine_credit": 0,
+  "job": 144612143009,
+  "members": {
+    "compile.status.json": {
+      "bytes": 30,
+      "sha256": "dbc7520c232254fc632d6bf07d96c1c67fc25038d7c42d65ef0b69ef4334f330"
+    },
+    "compile.stderr": {
+      "bytes": 249,
+      "sha256": "a0ce50f180356a0cac9d5630c2586453a6a18111d1fb3395229062b44d49d96c"
+    },
+    "compile.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compiler-inventory.json": {
+      "bytes": 19196,
+      "sha256": "23578bd3af1b16285b6ed08f80c79d251a7b0da73811ee924673a60402dd7ea4"
+    },
+    "fresh-compile-only.jar": {
+      "bytes": 5436756,
+      "sha256": "70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6"
+    },
+    "java-version.status.json": {
+      "bytes": 45,
+      "sha256": "593046a3442b047ea6e6c9af714f752429206cf451d357afccb1e6a77f27b8f2"
+    },
+    "java-version.stderr": {
+      "bytes": 193,
+      "sha256": "a278bc79664c062e3f599bcbb34e6fb0f3511fb431257c4a5913601fbd6446bc"
+    },
+    "java-version.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "jdk-inventory.json": {
+      "bytes": 78211,
+      "sha256": "5f318e9f6c7af6cc40a0388fcfc95faf7b503e32cd9d2162bf1a85c2ba628362"
+    },
+    "kotlin-version.status.json": {
+      "bytes": 44,
+      "sha256": "4d056e908979beb90a64698411b7d2f7e7f4f40a9836b78f45126c56c626e089"
+    },
+    "kotlin-version.stderr": {
+      "bytes": 44,
+      "sha256": "545e4fd1a7547cec31e0d6dd9639e45fe2b0e75133aa804379251142387fe44a"
+    },
+    "kotlin-version.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "result.json": {
+      "bytes": 737,
+      "sha256": "c414b6585f62805dc293f7201e047bd72fc887d70aa30aad68f76a6399ac61b6"
+    },
+    "source-inventory.json": {
+      "bytes": 15543,
+      "sha256": "492a0e09d8a38d0ac5aa5e82d84a550b9b2a4074dc9f04b14b1fefcb519534fe"
+    }
+  },
+  "native_date_calls": 0,
+  "result": {
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "admitted_engines": 0,
+    "changed_common": [],
+    "common_classes": 188,
+    "compiler_files": 118,
+    "equal_common_class_bytes": 188,
+    "extra": [],
+    "fresh_binary_adopted": false,
+    "fresh_jar_sha256": "70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6",
+    "historical_jar_sha256": "70f2567a67712511f7e86c8ed3147c26c373f33150f7d707f390c207c9c522d6",
+    "jdk_and_compiler_unchanged": true,
+    "jdk_files": 490,
+    "missing": [],
+    "native_date_calls": 0,
+    "project_classes_fresh": 188,
+    "project_classes_historical": 188,
+    "python_syntax_only": true,
+    "schema": "SOAK_V320_WINDOWS_COMPILE_ONLY_CLOSURE/1",
+    "source_files": 64,
+    "whole_year_credit": 0
+  },
+  "run": 47206536742,
+  "schema": "SOAK_V321_COMPILE_ONLY_DURABLE/1",
+  "scope": "WINDOWS_CI_REPRODUCIBLE_BUILD_NOT_USER_HOST_NOT_EXECUTED",
+  "source_commit": "fe504dc89ecaa1d4d70c543f0c8c3a99378c0bb4",
+  "whole_year_credit": 0
+}
