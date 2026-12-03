@@ -182,11 +182,15 @@ def trace(path, cmd):
                   "syscall_stops":stops,"events":events,"pending_entry_seq":entry[2] if entry else None})
             return rc
         except BaseException as exc:
-            emit({"type":"tracer_error", "message":repr(exc)})
             try:
                 os.kill(pid, signal.SIGKILL)
                 os.waitpid(pid, 0)
             except (ProcessLookupError, ChildProcessError):
+                pass
+            # A cap or I/O failure must not prevent tracee cleanup.
+            try:
+                emit({"type":"tracer_error", "message":repr(exc)})
+            except (OSError, RuntimeError):
                 pass
             raise
 
