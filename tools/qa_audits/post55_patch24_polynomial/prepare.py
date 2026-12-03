@@ -17,7 +17,7 @@ def overlay(before):
     a=b'family = pastafari.WholeMonthWeavingFamily(monthLengths);'
     b=b'family = pastafari.WholeMonthWeavingFamilyPolynomial(monthLengths);'
     c=b'            correct = family.itemAt1(rank);'
-    d=b'''            qaTimer = tic;
+    d=br'''            qaTimer = tic;
             correct = family.itemAt1(rank);
             family.verifyWord(correct);
             if strcmp(getenv('PASTAFARI_STAGE54_DIAGNOSTICS'),'1')
