@@ -1,0 +1,64 @@
+{
+  "schema": "SOAK_V322_ACTIVE_JOB_TIMEOUT_DISPOSITION/1",
+  "v321_actual": {
+    "classification": "BLOCKED_ACTIVE_JOB_QA_OUTER_WATCHDOG",
+    "archive": {
+      "bytes": 25600,
+      "sha256": "413a31ba10a0f7b933f863966e9762ddee38288af462b12398e1b4e5803e52bd",
+      "crc_members_pass": 4,
+      "members_sha256": {
+        "active_job_probe.py": "cd942a03e4ca921ccd29a1e0efe6c57206a5263273192eb9d6bdc6c147b06625",
+        "jdk-inventory.json": "5f318e9f6c7af6cc40a0388fcfc95faf7b503e32cd9d2162bf1a85c2ba628362",
+        "outer-receipt.json": "8d5866f8728c8b804e61364cfc875b8468785d9545f857b7a093f6968cb8c0e8",
+        "win_job.py": "2ee4c5d862e81ce8de47c11569262dfab70eab70c40dc87c983eab0b2ee6ad10"
+      },
+      "raw_retained_privately": true
+    },
+    "ram_available_bytes": 5241303040,
+    "disk_free_bytes": 49610989568,
+    "logical_processors": 12,
+    "successful_preliminary_probes": 6,
+    "jdk_archive_identity_pass": true,
+    "backend_git_blob_verified": "10853553141cb0d02032323d09b0e8dd803daf14",
+    "outer_watchdog_seconds": 360,
+    "outer_exit_code": null,
+    "inner_result_absent": true,
+    "runtime_before_absent": true,
+    "fixture_receipts_absent": true,
+    "cleanup_reported": "PASS",
+    "diagnosis": "No evidence of inner test execution or runtime inventory completion; pre-inventory or inventory stall plausible, exact cause unknown. No active enforcement PASS."
+  },
+  "v322": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V322.cmd",
+    "bytes": 132500,
+    "sha256": "5eda83eb69bed7d9a066876a41f8f7868a9d94d1282d54bf50f4614345f37bd3",
+    "embedded_python_bytes": 9118,
+    "embedded_python_sha256": "e2bd1a2b6534b1e65c6f3db8fb7528be9f4014e723c5ce4ea3d9c93aa9e704df",
+    "status": "PREPARED_NOT_RUN_WINDOWS",
+    "static_python_compile_pass": true,
+    "local_synthetic_inventory_and_deadline_negative_pass": true,
+    "powershell_parser_verified": false,
+    "changes": [
+      "Durable fsync progress checkpoint before import and each inventory/test; progress during hashing",
+      "Separate exact JDK before Python inventory; full before/after inventory unchanged",
+      "Cooperative per-inventory deadlines: JDK 90s and Python 480s each; outer hard deadline 1500s and 120s no-progress watchdog",
+      "Preserve stdout/stderr and termination confirmation on watchdog; display progress every 10s"
+    ],
+    "unchanged": [
+      "5% CPU job cap",
+      "one active process",
+      "1 GiB normal commit cap and 64 MiB negative",
+      "all six fixture commands and individual wall limits",
+      "2 GiB RAM and 10 GiB disk admission",
+      "exact Python executable, JDK archive, expected JDK inventory, v277 backend",
+      "no converter source or binary invocation"
+    ],
+    "temporary_jdk_restage_required": true
+  },
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Run V322 once and validate progress plus per-fixture evidence. If inventory fails, diagnose exact observed phase; no blind retry."
+}
