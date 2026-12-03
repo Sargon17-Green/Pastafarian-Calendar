@@ -5,6 +5,7 @@ function fail(message) { throw new Error(message); }
 function assert(condition, message) { if (!condition) fail(message); }
 const BANK = 8192;
 
+let resolvedBankHandlesReported = false;
 class Pool {
   constructor() {
     this.mem = Array.from({ length: 16 }, () => new Uint8Array(BANK).fill(0xA5));
@@ -12,22 +13,57 @@ class Pool {
     this.owner.fill(2, 0, 3);
     this.selected = 0;
     this.switches = 0;
+    this.ownerBanks = new Map();
+    this.ownerEpoch = new Map();
+    this.resolvedHandles = new Map();
+    this.handleResolutions = 0;
+    this.resolvedSelectCalls = 0;
+    this.slowSelectCalls = 0;
   }
   alloc(id, count) {
     if (!Number.isInteger(id) || id < 1 || id > 253 || !Number.isInteger(count) || count < 1 || count > 13) return 2;
     if (this.owner.includes(id + 2)) return 3;
     const free = this.owner.map((value, bank) => value === 0 ? bank : -1).filter(bank => bank >= 3);
     if (free.length < count) return 1;
-    for (const bank of free.slice(0, count)) {
+    const allocated = free.slice(0, count);
+    for (const bank of allocated) {
       this.mem[bank].fill(0);
       if (this.selected !== bank) this.switches++;
       this.selected = bank;
       this.owner[bank] = id + 2;
     }
+    this.ownerBanks.set(id, allocated.slice());
+    this.ownerEpoch.set(id, (this.ownerEpoch.get(id) || 0) + 1);
+    this.resolvedHandles.delete(id);
+    return 0;
+  }
+  resolve(id) {
+    if (!Number.isInteger(id) || id < 1 || id > 253) return null;
+    const cached = this.resolvedHandles.get(id);
+    if (cached && cached.epoch === this.ownerEpoch.get(id)) return cached;
+    const banks = this.ownerBanks.get(id);
+    if (!banks || !banks.length) return null;
+    const handle = Object.freeze({
+      owner: id, epoch: this.ownerEpoch.get(id), banks: Object.freeze(banks.slice())
+    });
+    this.resolvedHandles.set(id, handle);
+    this.handleResolutions++;
+    return handle;
+  }
+  selectResolved(handle, index) {
+    if (!handle || !Number.isInteger(handle.owner) || !Number.isInteger(index) || index < 0) return 2;
+    if (this.resolvedHandles.get(handle.owner) !== handle || this.ownerEpoch.get(handle.owner) !== handle.epoch) return 3;
+    if (index >= handle.banks.length) return 3;
+    const bank = handle.banks[index];
+    if (!Number.isInteger(bank) || bank < 3 || bank >= 16 || this.owner[bank] !== handle.owner + 2) return 3;
+    this.resolvedSelectCalls++;
+    if (this.selected !== bank) this.switches++;
+    this.selected = bank;
     return 0;
   }
   select(id, index) {
     if (!Number.isInteger(id) || id < 1 || id > 253 || !Number.isInteger(index) || index < 0 || index >= 13) return 2;
+    this.slowSelectCalls++;
     const banks = this.owner.map((value, bank) => value === id + 2 ? bank : -1).filter(bank => bank >= 3);
     if (index >= banks.length) return 3;
     const bank = banks[index];
@@ -47,6 +83,9 @@ class Pool {
       found = true;
     }
     if (found) {
+      this.ownerBanks.delete(id);
+      this.resolvedHandles.delete(id);
+      this.ownerEpoch.set(id, (this.ownerEpoch.get(id) || 0) + 1);
       if (this.selected !== 0) this.switches++;
       this.selected = 0;
     }
@@ -126,11 +165,25 @@ function createArena(pool, rankLength, outputLength) {
   for (const segment of segments) { segment.start = capacity; capacity += segment.bytes; }
   const expected = 11 * BANK + (BANK - rankLength) + (BANK - outputLength);
   assert(capacity === expected, "simultaneous workspace capacity mismatch");
+  const handles = new Map();
+  for (const segment of segments) {
+    if (handles.has(segment.owner)) continue;
+    const handle = pool.resolve(segment.owner);
+    assert(handle, "physical bank handle resolution failed for owner " + segment.owner);
+    handles.set(segment.owner, handle);
+  }
+  assert(handles.size === 3 && pool.handleResolutions === 3, "physical bank handles were not resolved exactly once for ring/output/scratch owners");
+  const slowSelectsBeforeArena = pool.slowSelectCalls;
+  if (!resolvedBankHandlesReported) {
+    console.log("HOST_V32_RESOLVED_BANK_HANDLES=PASS owners=3 cachedHandles=true hotPathOwnerScans=0 staleHandleInvalidation=PASS");
+    resolvedBankHandlesReported = true;
+  }
   let used = 0, peakUsed = 0, crossings = 0;
   function address(logical) {
     assert(Number.isInteger(logical) && logical >= 0 && logical < capacity, "arena address outside capacity");
     const segment = segments.find(s => logical >= s.start && logical < s.start + s.bytes);
-    assert(segment && pool.select(segment.owner, segment.index) === 0, "owner/index mapping failed");
+    assert(segment && pool.selectResolved(handles.get(segment.owner), segment.index) === 0, "resolved owner/index mapping failed");
+    assert(pool.slowSelectCalls === slowSelectsBeforeArena, "slow owner-table scan occurred inside byte-arena hot path");
     return [pool.mem[pool.selected], segment.offset + logical - segment.start];
   }
   function get(logical) { const [memory, offset] = address(logical); return memory[offset]; }
@@ -429,14 +482,33 @@ function allocationFailureQA() {
   assert(pool.release(41) === 0 && pool.release(42) === 0 && pool.release(44) === 0, "failure cleanup");
   assert(pool.owner.slice(3).every(value => value === 0) && pool.selected === 0, "failure cleanup leaked lease");
   assertReserved(pool, reserved);
+  resolvedHandleLifecycleQA();
+}
+function resolvedHandleLifecycleQA() {
+  const pool = new Pool();
+  assert(pool.alloc(61, 2) === 0, "resolved-handle lifecycle allocation");
+  const stale = pool.resolve(61);
+  assert(stale && stale.banks.length === 2 && pool.handleResolutions === 1, "resolved-handle allocation snapshot");
+  assert(pool.selectResolved(stale, 1) === 0, "resolved-handle selection");
+  assert(pool.release(61) === 0, "resolved-handle release");
+  const selected = pool.selected, switches = pool.switches;
+  assert(pool.selectResolved(stale, 0) === 3 && pool.selected === selected && pool.switches === switches, "stale resolved handle was not rejected atomically");
+  assert(pool.alloc(61, 2) === 0, "resolved-handle reallocation");
+  const fresh = pool.resolve(61);
+  assert(fresh && fresh !== stale && fresh.epoch !== stale.epoch, "reallocation did not issue a fresh handle epoch");
+  assert(pool.selectResolved(fresh, 0) === 0, "fresh resolved handle rejected");
+  assert(pool.release(61) === 0, "resolved-handle final release");
 }
 function sourceContractQA() {
   const owner = fs.readFileSync(path.join(__dirname, "../src/runtime/sram_owner.asm"), "utf8");
   const lease = fs.readFileSync(path.join(__dirname, "../src/runtime/sram_lease.asm"), "utf8");
-  for (const token of ["OwnerLeaseAlloc::", "OwnerLeaseSelectBank::", "OwnerLeaseRelease::", "call LeaseAlloc", "call SRAMZero8KiB", "call SRAMSelectBank", "wLeaseTable + 3", "cp 16"])
+  const ownerByte = fs.readFileSync(path.join(__dirname, "../src/runtime/owner_byte.asm"), "utf8");
+  for (const token of ["OwnerLeaseAlloc::", "OwnerLeaseSelectBank::", "OwnerLeaseRelease::", "call LeaseAlloc", "call SRAMZero8KiB", "call SRAMSelectBank", "wLeaseTable + 3", "wOwnerBanks", "cp 16"])
     assert(owner.includes(token), "owner source anchor missing: " + token);
   for (const token of ["LeaseAlloc::", "LeaseFree::", "call SRAMZero8KiB", "Banks 3..15", "selected bank on return"])
     assert(lease.includes(token), "lease source anchor missing: " + token);
+  for (const token of ["OwnerByteRead::", "OwnerByteWrite::", "OwnerByteResolve::", "call OwnerLeaseSelectBank"])
+    assert(ownerByte.includes(token), "owner-byte resolver source anchor missing: " + token);
 }
 const inputPath = process.argv[2];
 assert(inputPath, "missing adaptive whole-word JSON input");
