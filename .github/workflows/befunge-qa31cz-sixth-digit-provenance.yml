@@ -58,7 +58,8 @@ jobs:
           print(items[0]["url"])
           PY
           curl -fsSL "$(cat "$RUNNER_TEMP/pyfunge-sdist-url.txt")" -o "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz"
-          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" | sha256sum -c -
+          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" | sha256sum -c - > "$RUNNER_TEMP/qa31cz-out/PYFUNGE_RUNTIME_SHA256_CHECK.txt"
+          sha256sum "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" > "$RUNNER_TEMP/qa31cz-out/PYFUNGE_RUNTIME_SHA256.txt"
           mkdir -p "$RUNNER_TEMP/qa31cz-build"
           cp "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" "$RUNNER_TEMP/qa31cz-build/pyfunge-0.5rc2.tar.gz"
           cat > "$RUNNER_TEMP/qa31cz-build/Dockerfile" <<'DOCKER'
@@ -68,19 +69,28 @@ jobs:
           RUN pip install --no-cache-dir /runtime/pyfunge-0.5rc2.tar.gz
           WORKDIR /src
           DOCKER
-          docker build --pull -t qa31cz-py2 "$RUNNER_TEMP/qa31cz-build"
+          set +e
+          docker build --pull -t qa31cz-py2 "$RUNNER_TEMP/qa31cz-build" > "$RUNNER_TEMP/qa31cz-out/docker-build.log" 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31cz-out/DOCKER_BUILD_EXIT_CODE.txt"
+          exit "$rc"
 
       - name: Python 3 auditor syntax check and self-test
         shell: bash
         run: |
-          set -euo pipefail
-          python3 -m py_compile qa/qa31cz_independent_provenance_auditor.py qa/qa31cy_independent_telemetry_core.py
-          PYTHONPATH=qa PYTHONDONTWRITEBYTECODE=1 python3 qa/qa31cz_independent_provenance_auditor.py --selftest
+          set +e
+          python3 -m py_compile qa/qa31cz_independent_provenance_auditor.py qa/qa31cy_independent_telemetry_core.py > "$RUNNER_TEMP/qa31cz-out/python3-compile.log" 2>&1
+          compile_rc=$?
+          PYTHONPATH=qa PYTHONDONTWRITEBYTECODE=1 python3 qa/qa31cz_independent_provenance_auditor.py --selftest > "$RUNNER_TEMP/qa31cz-out/python3-auditor-selftest.log" 2>&1
+          auditor_rc=$?
+          printf '%s\n' "$compile_rc" > "$RUNNER_TEMP/qa31cz-out/PYTHON3_COMPILE_EXIT_CODE.txt"
+          printf '%s\n' "$auditor_rc" > "$RUNNER_TEMP/qa31cz-out/PYTHON3_AUDITOR_SELFTEST_EXIT_CODE.txt"
+          test "$compile_rc" -eq 0 && test "$auditor_rc" -eq 0
 
       - name: Python 2.7 collector self-test (no Native execution)
         shell: bash
         run: |
-          set -euo pipefail
+          set +e
           docker run --rm \
             --network none --cpus=1 --memory=1g --pids-limit=128 \
             --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
@@ -88,7 +98,11 @@ jobs:
             --workdir /src \
             -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
             -e PYTHONPATH=/src/qa \
-            qa31cz-py2 python -u qa/qa31cz_sixth_digit_provenance_native.py --selftest
+            qa31cz-py2 python -u qa/qa31cz_sixth_digit_provenance_native.py --selftest \
+            > "$RUNNER_TEMP/qa31cz-out/python2-collector-selftest.log" 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31cz-out/PYTHON2_COLLECTOR_SELFTEST_EXIT_CODE.txt"
+          exit "$rc"
 
       - name: Run four candidates and eight Native references exactly once
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_native == true }}
