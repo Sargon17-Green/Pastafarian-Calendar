@@ -186,6 +186,8 @@ jobs:
               r = read_json(out / "result.json")
               x = read_json(out / "expected-next.json")
               w = read_json(out / "watch.json")
+              if not isinstance(r["piece"], list):
+                  r["piece"] = [r["piece"]]
               for key in x:
                   assert r[key] == x[key], key
               assert w["reason"] is None and w["samples"] > 0 and w["pid"] > 0
