@@ -116,15 +116,22 @@ int wmain(int argc, wchar_t **argv) {
         CloseHandle(second.hThread); CloseHandle(second.hProcess); TerminateJobObject(job,97); CloseHandle(first.hProcess); CloseHandle(job);
         return fail("ActiveProcessLimitDidNotRejectSecond",0);
     }
-    DWORD second_wait=WaitForSingleObject(second.hProcess,3000);
-    DWORD second_exit=STILL_ACTIVE;
-    GetExitCodeProcess(second.hProcess,&second_exit);
-    if (second_wait != WAIT_OBJECT_0 || second_exit == STILL_ACTIVE) {
+    if (second_error != ERROR_NOT_ENOUGH_QUOTA) {
         TerminateProcess(second.hProcess,98); WaitForSingleObject(second.hProcess,3000);
         CloseHandle(second.hThread); CloseHandle(second.hProcess); TerminateJobObject(job,99); CloseHandle(first.hProcess); CloseHandle(job);
-        return fail("RejectedSecondProcessNotTerminated",second_error);
+        return fail("UnexpectedActiveProcessLimitError",second_error);
     }
+    /* Windows rejects the assignment but does not promise to kill this suspended,
+       unassigned process. The supervisor must terminate it explicitly. */
+    BOOL second_terminated=TerminateProcess(second.hProcess,98);
+    DWORD second_wait=WaitForSingleObject(second.hProcess,3000);
+    DWORD second_exit=STILL_ACTIVE;
+    BOOL second_exit_read=GetExitCodeProcess(second.hProcess,&second_exit);
     CloseHandle(second.hThread); CloseHandle(second.hProcess);
+    if (!second_terminated || second_wait != WAIT_OBJECT_0 || !second_exit_read || second_exit != 98) {
+        TerminateJobObject(job,99); CloseHandle(first.hProcess); CloseHandle(job);
+        return fail("SupervisorDidNotTerminateRejectedChild",second_error);
+    }
     DWORD first_wait=WaitForSingleObject(first.hProcess,10000), first_exit=STILL_ACTIVE;
     GetExitCodeProcess(first.hProcess,&first_exit);
     CloseHandle(first.hProcess);
@@ -145,7 +152,7 @@ int wmain(int argc, wchar_t **argv) {
         TerminateProcess(doomed.hProcess,102); WaitForSingleObject(doomed.hProcess,3000); CloseHandle(doomed.hProcess); return fail("KILL_ON_JOB_CLOSE_NOT_OBSERVED",kill_exit);
     }
     CloseHandle(doomed.hProcess);
-    printf("{\"status\":\"PASS_WINDOWS_JOB_OBJECT_PREFLIGHT_NO_F\",\"cpu_rate_readback\":500,\"cpu_cap_measured\":false,\"active_process_limit\":1,\"process_memory_limit_bytes\":1073741824,\"job_memory_limit_bytes\":1073741824,\"per_process_user_time_limit_seconds\":170,\"below_normal_priority\":true,\"second_assignment_rejected\":true,\"kill_on_job_close\":true,\"first_child_pid\":%lu,\"first_child_creation_filetime\":%llu,\"F_calls\":0}\n",
+    printf("{\"status\":\"PASS_WINDOWS_JOB_OBJECT_PREFLIGHT_NO_F\",\"cpu_rate_readback\":500,\"cpu_cap_measured\":false,\"active_process_limit\":1,\"process_memory_limit_bytes\":1073741824,\"job_memory_limit_bytes\":1073741824,\"per_process_user_time_limit_seconds\":170,\"below_normal_priority\":true,\"second_assignment_rejected\":true,\"second_process_terminated_by_supervisor\":true,\"second_assignment_error\":1816,\"kill_on_job_close\":true,\"first_child_pid\":%lu,\"first_child_creation_filetime\":%llu,\"F_calls\":0}\n",
         (unsigned long)first.dwProcessId,(unsigned long long)filetime_value(ct));
     return 0;
 }
