@@ -6,6 +6,8 @@ with Ada.Numerics.Big_Numbers.Big_Integers;
 with Exact_Math;
 with Month_Weaving;
 with Canonical_Full_Weave_GMP_V164;
+with Endpoint_Weave_V16;
+with Endpoint_Integration_V27;
 with Canonical_Wide_Rank_GMP_V164;
 with GNATCOLL.GMP.Integers;
 with Ada.Environment_Variables;
@@ -1110,6 +1112,31 @@ package body Normative_Oracle is
       end;
    end Choose_Month_Weaving;
 
+   -- Isolated V27 overlay only. Original H function remains intact above.
+   function Choose_Month_Weaving_D_QA
+     (Structure_R : Sauce_Result; Lengths : Natural_Array) return Natural_Array
+   is
+      package G renames GNATCOLL.GMP.Integers;
+      F : Endpoint_Weave_V16.Family;
+   begin
+      Stage13_Trace ("month_weave_issue29_gmp_patch_begin");
+      Endpoint_Weave_V16.Build
+        (F, Endpoint_Weave_V16.Natural_Array (Lengths));
+      declare
+         Number_Of_Weaves : G.Big_Integer;
+         Global_Rank : G.Big_Integer;
+         Stream : constant Answer_Stream :=
+           Ask_Bowl (Structure_R, 4, Seal_Month_Weaving);
+         Result : constant Endpoint_Weave_V16.Natural_Array :=
+           Endpoint_Integration_V27.Finish
+             (F, Stream.First, Stream.Direction_Step,
+              Number_Of_Weaves, Global_Rank);
+      begin
+         Stage13_Trace ("month_weave_issue29_gmp_patch_done");
+         return Natural_Array (Result);
+      end;
+   end Choose_Month_Weaving_D_QA;
+
    function Calendar_Date
      (Calculation_Day, Target_Day : Big_Integer) return Calendar_Result
    is
@@ -1150,7 +1177,7 @@ package body Normative_Oracle is
       begin
          Choose_Month_Lengths (Structure_R, Year_Length, Month_Count, Month_Lengths);
          declare
-            Weave : constant Natural_Array := Choose_Month_Weaving (Structure_R, Month_Lengths);
+            Weave : constant Natural_Array := Choose_Month_Weaving_D_QA (Structure_R, Month_Lengths);
             Month_Name_Rank : constant Big_Integer := Choose_Rank
               (Ask_Bowl (Structure_R, 5, Seal_Month_Names),
                Falling_Factorial (47, Month_Count));
