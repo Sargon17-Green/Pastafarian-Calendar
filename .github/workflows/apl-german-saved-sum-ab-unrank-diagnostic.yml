@@ -1,8 +1,6 @@
 name: APL German PostStir runtime helper native diagnostic (QA ONLY)
 on:
-  push:
-    branches:
-      - qa/apl-german-nars-interface-20261116
+  # Run15 proved the exact locked helper; no automatic duplicate diagnostic.
   workflow_dispatch:
 permissions:
   contents: read

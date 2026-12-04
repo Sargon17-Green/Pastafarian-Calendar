@@ -73,6 +73,25 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
         self.assertEqual(receipt["status"], "GENERATED_NOT_NATIVE_VALIDATED")
 
+    def test_runner_metadata_and_terminal_token_contract(self):
+        _, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
+        runner = (ROOT / "qa/nars-interface/bounded_stage01_authorized.ps1").read_text(encoding="utf-8-sig")
+        workflow = (ROOT / ".github/workflows/apl-german-stage01-chunked-native.yml").read_text(encoding="utf-8")
+        expected_header = receipt["saved_sum_ab_header"]
+        self.assertEqual(expected_header, "APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V2|SOURCE=" + SOURCE_COMMIT
+                         + "|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|")
+        self.assertIn("$savedSumABHeader=('APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V2|SOURCE='+$source+'|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|')", runner)
+        self.assertNotIn("APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE=", runner)
+        self.assertIn("$meta.saved_sum_ab_header -cne $savedSumABHeader", runner)
+        self.assertIn("$acceptToken='" + STAGE01_MARKER + "'", runner)
+        self.assertIn("$token='" + STAGE01_MARKER + "'", workflow)
+        self.assertIn("$want=[Text.Encoding]::ASCII.GetBytes($acceptToken)", runner)
+        self.assertIn("if($want.Length -ne 113)", runner)
+        self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
+        self.assertIn("$actual.Length -ne 113", workflow)
+        self.assertIn("INDEPENDENT_NATIVE_RETURN_OR_DONE_MISMATCH", workflow)
+        self.assertNotEqual(receipt["stage01"], "ACCEPTED")
+
     def test_exact_native_marker_after_original_stage01_test_in_same_ec(self):
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         self.assertEqual(receipt["marker_token"], "APL_GERMAN_STAGE01_NATIVE_PASS_V1|SOURCE="

@@ -105,6 +105,9 @@ jobs:
           $ec=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_ec.txt').Path)
           $start=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_start.txt').Path)
           if ($ec.Trim() -cnotin @('1','2') -or $start -cne ('APL_GERMAN_STAGE01_START|SOURCE='+$r.source_commit)) { throw 'INDEPENDENT_NATIVE_EC_OR_START_MISMATCH' }
+          $returned=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_return.txt').Path)
+          $done=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_done.txt').Path)
+          if ($returned -cne ('APL_GERMAN_STAGE01_RETURN|SOURCE='+$r.source_commit) -or $done -cne ('APL_GERMAN_STAGE01_RECEIPTS_ATTEMPTED|SOURCE='+$r.source_commit)) { throw 'INDEPENDENT_NATIVE_RETURN_OR_DONE_MISMATCH' }
           Write-Output 'APL_GERMAN_STAGE01_NATIVE_PASS_EXACT_CHUNKED_95'
       - name: Hash all receipts and native markers
         if: always()

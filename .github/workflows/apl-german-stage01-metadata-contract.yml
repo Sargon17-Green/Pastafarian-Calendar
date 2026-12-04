@@ -1,0 +1,37 @@
+name: APL German Stage1 V2 metadata and 113-byte static contract (QA ONLY)
+on:
+  push:
+    branches:
+      - qa/apl-german-nars-interface-20261116
+    paths:
+      - 'qa/nars-interface/bounded_stage01_authorized.ps1'
+      - 'qa/nars-interface/test_stage01_authorized_import.py'
+      - 'qa/nars-interface/stage01_authorized_import.py'
+      - '.github/workflows/apl-german-stage01-chunked-native.yml'
+      - '.github/workflows/apl-german-stage01-metadata-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata-contract:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Source-locked unit regressions and terminal metadata
+        shell: pwsh
+        run: |
+          python -m unittest discover -s qa/nars-interface -p 'test_stage01_authorized_import.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'STAGE01_METADATA_UNIT_FAILED' }
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/nars-interface/bounded_stage01_authorized.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          Write-Output 'STAGE01_METADATA_CONTRACT_STATIC_ONLY'
+          Write-Output 'STAGE01=NOT_ACCEPTED'

@@ -80,7 +80,8 @@ try {
  $r['interpreter_executed']=$true
  $r['process_id']=$p.Id
  $deadline=[DateTime]::UtcNow.AddSeconds(600)
- $want=[Text.Encoding]::ASCII.GetBytes([string]$meta.marker_token)
+ $want=[Text.Encoding]::ASCII.GetBytes($acceptToken)
+ if($want.Length -ne 113){throw 'STAGE01_ACCEPTANCE_TOKEN_LENGTH_MISMATCH'}
  while([DateTime]::UtcNow -lt $deadline){
    if(Test-Path -LiteralPath $meta.suite_paths.done -PathType Leaf){
      if((Get-Item -LiteralPath $meta.suite_paths.done).Length -ge 1){break}
@@ -231,7 +232,7 @@ try {
  $poststirSub=$meta.poststir_trace_substitution
  if($meta.poststir_trace_header -cne $poststirTraceHeader -or $meta.poststir_trace_tokens.Count -ne 892 -or $meta.poststir_trace_diagnostic_only -ne $true -or $meta.poststir_trace_value_capture -ne $true -or $poststirSub.before -cne '      order←PermutationUnrank1 rank' -or $poststirSub.after -cne '      order←QAS01PermutationUnrank1Main rank' -or $poststirSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'POSTSTIR_TRACE_METADATA_CONTRACT_FAILED'}
  $r['poststir_trace_helper_compile_ec']=$suite.poststir_trace_helper_compile_ec
-  $savedSumABHeader=('APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE='+$source+'|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|')
+  $savedSumABHeader=('APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V2|SOURCE='+$source+'|PATCH=DIAGNOSTIC_ONLY|A=ONE_DISCLOSE|B=TWO_DISCLOSE|STIR=1|')
   if($meta.saved_sum_ab_header -cne $savedSumABHeader -or $meta.saved_sum_ab_a_extraction -cne 'bowlsA←⊃args[1]' -or $meta.saved_sum_ab_b_extraction -cne 'bowlsB←⊃⊃args[1]' -or $meta.saved_sum_ab_input_values.Count -ne 6 -or $meta.saved_sum_ab_diagnostic_only -ne $true -or $meta.saved_sum_ab_execution_scope -cne 'QAS01SavedSumABMain_OWN_VALUE_TIE'){throw 'SAVED_SUM_AB_METADATA_CONTRACT_FAILED'}
   $r['saved_sum_ab_helper_fx']=$suite.saved_sum_ab_helper_fx
   $r['saved_sum_ab_helper_compile_exact']=($suite.saved_sum_ab_helper_fx -cin @('1','2','QAS01SavedSumABPV'))
