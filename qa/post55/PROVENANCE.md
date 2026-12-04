@@ -30,7 +30,7 @@ The owner decision dated 2026-11-30 explicitly restored cutlet index 8 to ቄጠ
 * Candidate branch HEAD: 5b92a19cd10359098852fe38d51d0f42614de69a. Candidate run 46530447169, job 142242633260, completed SUCCESS (attempt 1).
 * The candidate artifact is ID 15433836287, size 33,087 bytes, GitHub digest / independently recomputed SHA-256 95115ab5eedf66baf9957f564f540625e3e6084116b4dccdcc0d3646648671b7, expiry 2027-02-28T22:46:52Z.
 * The frozen numeric artifact is ID 15301562090, size 26,127 bytes, GitHub digest / independently recomputed SHA-256 eea40dca82d0fb900e04860b12f953aa3126166ebc92f822872dc5b19e2af854, expiry 2027-02-27T07:56:22Z.
-* Candidate result: 31/31 cases and 155/155 public fields exact UTF-8. expected-mapped.json SHA-256 is e4418a2389ba3fde1e50409d9d1591853c6450f3555be4c1cdab19118ee1fa8c. Worst case was case 27 at 115.166 seconds (4.834 seconds below the 120-second limit); peak RSS was 471,552,000 bytes in case 16.
+* Candidate result: 31/31 cases and 155/155 public fields exact UTF-8. expected-mapped.json SHA-256 is e4418a2389ba3fde1e50409d9d1591853c6450f3555be4c1cdab19118ee1fa8c. Worst case was case 27 at 115.166 seconds (4.834 seconds below the 120-second limit); the cgroup-v2 `memory.peak` was 471,552,000 bytes in case 16; this is a cgroup memory peak, not per-process RSS.
 * Each candidate case ran in a fresh sequential process with memory.max=2147483648, memory.swap.max=0, memory.oom.group=1, a 120-second watchdog, and zero retries. All 31 case records show PASS, cgroups empty, no orphan after parent, and zero memory-event deltas. Controls show positive PASS, timeout TIMEOUT, and aggregate OOM OOM; the aggregate OOM control intentionally recorded orphan_after_parent=true while the cgroup was emptied.
 * Build used a 120-second command timeout and RSS measurement; the 2-GiB cgroup limit was not applied to the build step. The tested consumer used V 0.5.2 (7647ce1) on Ubuntu 24.04 x86_64, imported source through an isolated module path, and excluded _test.v files. This was not a v.mod package-manager installation test.
 
@@ -46,3 +46,7 @@ Both exact ZIPs and this manifest were archived in the private project evidence 
 
 Both ZIPs were independently hashed before upload and materialized again from Library after upload; both readbacks are byte-identical to the verified source archives. No test or workflow was rerun for archival. v.mod remains version 0.0.1-stage01 with license field UNLICENSED; LICENSE remains unchanged and no SPDX/license-policy choice is asserted. No handoff package was prepared; release authorization remains NO. No Stage56, main update, merge, tag, release, Windows claim, or production algorithm change is implied by this addendum.
 
+
+## Metric terminology correction — 2026-12-04
+
+The 471,552,000-byte value for candidate case 16 is the cgroup-v2 `memory.peak` value, not per-process RSS. The earlier `peak RSS` label was inaccurate. This correction changes documentation only; it does not change the frozen corpus, expected outputs, candidate result, ZIP bytes, or archived manifest.
