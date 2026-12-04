@@ -196,6 +196,32 @@
                  (alt-mul context numerator (alt-add context offset i))
                  (alt-mul context denominator i)))))))
 
+(defn- binomial-product-cached-exact [context n k]
+  ;; Only the canonical p3332 path calls this helper. Reuse its existing
+  ;; bounded suffix LRU for positive k! values (tagged keys cannot collide
+  ;; with [counts opened closed]). No new cache or capacity: at most 122
+  ;; distinct factorial keys, each <= 1464 bits, smaller than a suffix value.
+  ;; All arithmetic on a miss and every actual numerator/division operation
+  ;; are ledgered. Charge a control operation on every factorial lookup.
+  (if (zero? k)
+    1N
+    (let [^LinkedHashMap cache (:suffix-cache context)
+          key [:p3332-factorial k]
+          _ (control-op! context)
+          cached (.get cache key)
+          denominator (if (some? cached)
+                        cached
+                        (cache-put! cache key
+                                    (loop [i 1 acc 1N]
+                                      (if (> i k) acc
+                                          (recur (inc i) (alt-mul context acc i))))))
+          offset (alt-sub context n k)
+          numerator (loop [i 1 acc 1N]
+                      (if (> i k) acc
+                          (recur (inc i)
+                                 (alt-mul context acc (alt-add context offset i)))))]
+      (alt-div-exact context numerator denominator))))
+
 (defn- tail-factor-inplace [active-days unopened-counts first-constrained? context]
   (watchdog-check! context)
   (let [^LinkedHashMap cache (:tail-cache context)
@@ -304,8 +330,8 @@
                                 next-active (alt-add context active-days amount)
                                 next-base (alt-mul context base
                                               (if (= :canonical-p3332-v1 (:budget-contract context))
-                                                (binomial-product-exact context (dec next-active)
-                                                                        (dec amount))
+                                                (binomial-product-cached-exact context (dec next-active)
+                                                                               (dec amount))
                                                 (binomial context (dec next-active)
                                                           (dec amount))))]
                             (recur (inc index) next-active next-base))))]

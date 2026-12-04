@@ -90,6 +90,50 @@
               :binomial-product-ledger-drift {:actual @(:ops ledger)})
     {:cases (count cases) :ledger-ops @(:ops ledger) :result :PASS}))
 
+(defn- binomial-factorial-cache-qa! []
+  (let [old (private-var 'binomial)
+        cached (private-var 'binomial-product-cached-exact)
+        context ((private-var 'new-context))
+        cases (concat (for [n (range 31) k (range (inc n))] [n k])
+                      (for [n [122 123 1024 3699 3700]
+                            k [0 1 2 17 61 121 122]
+                            :when (<= k n)] [n k]))
+        ledger ((private-var 'new-arithmetic-ledger) {:W 88866N :payload 1311791198N})
+        charged ((private-var 'new-context) {:ledger ledger})
+        cache (:suffix-cache charged)]
+    (doseq [[n k] cases]
+      (require! (= (old n k) (cached context n k))
+                :binomial-factorial-cache-mismatch {:n n :k k}))
+    (require! (<= (.size ^java.util.LinkedHashMap (:suffix-cache context)) 122)
+              :binomial-factorial-cache-key-bound {})
+    (require! (= (old 100 7) (cached charged 100 7))
+              :binomial-factorial-cache-miss-value {})
+    (require! (= (old 101 7) (cached charged 101 7))
+              :binomial-factorial-cache-hit-value {})
+    (require! (= {:add 14 :sub 2 :mul 21 :div 2 :mod 2 :compare 0}
+                 @(:ops ledger))
+              :binomial-factorial-cache-ledger-drift {:actual @(:ops ledger)})
+    (require! (= 2 @(:control-count ledger))
+              :binomial-factorial-cache-control-drift {})
+    (require! (= 1 (.size ^java.util.LinkedHashMap cache))
+              :binomial-factorial-cache-reuse-drift {})
+    ;; Fill the SAME LRU with distinct ordinary suffix-shaped keys. The
+    ;; factorial is evicted, not retained in an extra cache.
+    (doseq [i (range 2048)]
+      ((private-var 'cache-put!) cache [[i] 0 0] 1N))
+    (require! (and (= 2048 (.size ^java.util.LinkedHashMap cache))
+                   (not (.containsKey ^java.util.LinkedHashMap cache [:p3332-factorial 7])))
+              :binomial-factorial-cache-eviction-drift {})
+    (require! (= (old 102 7) (cached charged 102 7))
+              :binomial-factorial-cache-recompute-value {})
+    (require! (and (= 2048 (.size ^java.util.LinkedHashMap cache))
+                   (= {:add 21 :sub 3 :mul 35 :div 3 :mod 3 :compare 0}
+                      @(:ops ledger))
+                   (= 3 @(:control-count ledger)))
+              :binomial-factorial-cache-recompute-ledger-drift {})
+    {:cases (count cases) :cache-limit 2048 :ledger-ops @(:ops ledger)
+     :result :PASS}))
+
 (defn- profile-sha [profile]
   (sha (string/join "," (map str profile))))
 
@@ -322,7 +366,8 @@
                              (= 5020237 (get-in proof [:legacy-refusal :required-next]))
                              (= 5020237 (get-in proof [:inplace-legacy-refusal :required-next])))
                         :independent-oracle-disagreement {})
-            _ (swap! evidence assoc :binomial-product-qa (binomial-product-qa!))
+            _ (swap! evidence assoc :binomial-product-qa (binomial-product-qa!)
+                     :binomial-factorial-cache-qa (binomial-factorial-cache-qa!))
             _ (save!)
             malformed-input-qa (versioned-input-qa profile rank)
             resource-qa (resource-refusal-qa profile rank)
