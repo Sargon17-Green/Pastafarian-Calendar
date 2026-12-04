@@ -92,8 +92,10 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIn("$want=[Text.Encoding]::ASCII.GetBytes($acceptToken)", runner)
         self.assertIn("if($want.Length -ne 113)", runner)
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
-        self.assertIn("$actual.Length -ne 113", workflow)
-        self.assertIn("INDEPENDENT_NATIVE_RETURN_OR_DONE_MISMATCH", workflow)
+        self.assertIn("$actual.Length -ne 113", runner)
+        self.assertIn("DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE", workflow)
+        self.assertIn("NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED", workflow)
+        self.assertNotIn("$token='" + STAGE01_MARKER + "'", workflow)
         self.assertNotEqual(receipt["stage01"], "ACCEPTED")
 
     def test_exact_native_marker_after_original_stage01_test_in_same_ec(self):
@@ -148,7 +150,11 @@ class Stage01ChunkedTests(unittest.TestCase):
             "diagnostic_setup_poststir", "diagnostic_setup_sauce",
             "saved_sum_ab_helper_fx", "saved_sum_ab_values", "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
             "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec", "saved_sum_ab_ec",
-            "saved_sum_ab_et", "saved_sum_ab_payload"})
+            "saved_sum_ab_et", "saved_sum_ab_payload",
+            "subtest_probe_header", "subtest_stop",
+            "subtest_ownership_start", "subtest_ownership_ec", "subtest_ownership_et", "subtest_ownership_payload", "subtest_ownership_end",
+            "subtest_oracle_state_start", "subtest_oracle_state_ec", "subtest_oracle_state_et", "subtest_oracle_state_payload", "subtest_oracle_state_end",
+            "subtest_year_start", "subtest_year_ec", "subtest_year_et", "subtest_year_payload", "subtest_year_end"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -215,6 +221,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertIn("      QAS01SubtestStop←1", block_lines)
             self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_ERROR_STOP'", block_lines)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
+        traced, tokens = build_trace_definition(block, receipt["suite_paths"])
         _, _, programs = self.decode(candidate)
         self.assertTrue(receipt["trace_diagnostic_only"])
         self.assertEqual(receipt["trace_line315_probe_header"], TRACE_LINE315_HEADER)
@@ -478,13 +485,25 @@ class Stage01ChunkedTests(unittest.TestCase):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
         traced, _ = build_trace_definition(block)
-        restored = [source[0]] + [
-            TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE
-            else TRACE_LINE316_ANCHOR if line == TRACE_LINE316_ALIAS_PATCHED_LINE
-            else line
-            for line in traced[1:]
-            if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES and line not in TRACE_LINE316_PROBES
-        ]
+        probe_records = _subtest_probe_metadata(_default_trace_suite_paths())
+        probe_blocks = {p["line"]: _subtest_probe_lines(p) for p in probe_records}
+        injected_lines = {line for lines in probe_blocks.values() for line in lines}
+        injected_first = {lines[0]: source[line_no - 171] for line_no, lines in probe_blocks.items()}
+        restored = [source[0]]
+        for line in traced[1:]:
+            if line.startswith("  QAS01T '") or line in TRACE_LINE315_PROBES or line in TRACE_LINE316_PROBES:
+                continue
+            if line in injected_first:
+                restored.append(injected_first[line])
+                continue
+            if line in injected_lines:
+                continue
+            if line == TRACE_LINE315_ALIAS_PATCHED_LINE:
+                restored.append(TRACE_LINE315_ANCHOR)
+            elif line == TRACE_LINE316_ALIAS_PATCHED_LINE:
+                restored.append(TRACE_LINE316_ANCHOR)
+            else:
+                restored.append(line)
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(restored[line - 171], after)
         self.assertEqual(restored, source)
@@ -495,7 +514,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
+        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323+324+325_EC_ET_PAYLOAD_STOP_FIRST_ERROR|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|", receipt["trace_header"])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):
