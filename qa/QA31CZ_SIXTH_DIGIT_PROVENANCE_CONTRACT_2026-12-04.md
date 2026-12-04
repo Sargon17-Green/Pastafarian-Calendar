@@ -25,7 +25,7 @@ The runner must verify all five pins before executing any candidate or reference
 
 Use two mirrored same-sign inputs. Each input is run twice in a fresh, independent Native program:
 
-| Input | Fields | Six signed weighted contributions | Sum (Z) |
+| Input | Fields | Six signed weighted contributions | Selected sum (Z; mask 33) |
 |---|---|---|---:|
 | Positive | `0 909909 0 808808` | `[17, 0, 1700, 17000, 0, 1700000]` | (+1,700,017) |
 | Negative | `1 909909 1 808808` | `[-17, 0, -1700, -17000, 0, -1700000]` | (-1,700,017) |
@@ -42,13 +42,13 @@ No Python arithmetic may replace the Native references. Python may independently
 
 ## Expected causal arithmetic
 
-Let (Z) be the signed sum of the six contributions. Flipping the selected arms at iterations 0 and 5 must produce the seven-field output delta:
+Let (Z) be the signed sum of the two mask-selected contributions (indices 0 and 5); the signed total of all six is ±1,718,717, not ±1,700,017. Flipping the selected arms at iterations 0 and 5 must produce the seven-field output delta:
 
 [
 [-2Z, -2Z, 0, -4Z, 0, 0, 0]
 ]
 
-The forced output's first five fields must match the independent Native count reference for the corresponding counterfactual fields. The final two SAVE fields must match the healthy reference exactly. The collector and auditor must independently recompute this delta from the six recorded contributions; hard-coded output equality alone is insufficient.
+The forced output's first five fields must match the independent Native count reference for the corresponding counterfactual fields. The final two SAVE fields must match the healthy reference exactly. The collector and auditor must independently recompute this delta from the mask-selected contributions within the six recorded contributions; hard-coded output equality alone is insufficient.
 
 ## Physical landmarks and intervention
 
@@ -100,7 +100,7 @@ If the interpreter trace cannot establish a required edge, the report must say *
 - Candidate: at most 300,000 physical steps and 220 seconds per run.
 - Each Native reference invocation: at most 50 seconds.
 - Whole bounded run: at most 1,200 seconds.
-- Container: 1 CPU, 1 GiB memory, 128 PIDs, no network; source and runtime archive mounted read-only.\n- Before any Native execution, read back cgroup v2 and network state and require `cpu.max=100000 100000`, `memory.max=1073741824`, `pids.max=128`, and zero IPv4/IPv6 default routes. Record these effective values in each candidate receipt and the run summary; Docker command-line flags alone are not sufficient evidence.\n- The push-triggered workflow runs self-tests only. Native execution is a separate `workflow_dispatch` input, default `false`, and is permitted only after both collector and auditor self-tests pass.
+- Container: 1 CPU, 1 GiB memory, 128 PIDs, no network; source and runtime archive mounted read-only.\n- Before any Native execution, read back cgroup v2 and network state and require `cpu.max=100000 100000`, `memory.max=1073741824`, `pids.max=128`, and zero IPv4/IPv6 usable default routes and only the loopback network interface. The IPv6 parser may disregard only a loopback ::/0 unreachable sentinel with zero next hop, maximum metric, RTF_REJECT set and RTF_UP clear; all other default rows remain disqualifying. Record these effective values in each candidate receipt and the run summary; Docker command-line flags alone are not sufficient evidence.\n- The push-triggered workflow runs self-tests only. Native execution is a separate `workflow_dispatch` input, default `false`, and is permitted only after both collector and auditor self-tests pass.
 - Run collector self-tests and auditor self-tests before any Native candidate execution.
 - Preserve all logs, exit codes, raw traces, receipts and SHA-256 manifests even on failure.
 - Run the four candidates once only after the collector and independent auditor are both validated. Do not blind-retry a failed run.

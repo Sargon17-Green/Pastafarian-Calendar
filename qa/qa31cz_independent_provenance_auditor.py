@@ -43,7 +43,7 @@ def need(ok, why):
         raise ValueError(why)
 
 def git_blob(data):
-    return hashlib.sha1(b"blob %d\\0" % len(data) + data).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 def sha_file(path):
     h=hashlib.sha256()
@@ -560,13 +560,16 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
              "Native reference output partition")
         healthy=count+save_c+save_t
         need(len(healthy)==7,"healthy reference output shape")
-        need(by_role[sign+"_healthy_counts"]["input"]==" ".join(map(str,fields))+"\\n",
+        need(by_role[sign+"_healthy_counts"]["input"]==" ".join(map(str,fields))+"\n",
              "healthy count reference input")
-        need(by_role[sign+"_healthy_save_c"]["input"]=="%s %s\\n"%(fields[0],fields[1]),
+        need(by_role[sign+"_healthy_save_c"]["input"]=="%s %s\n"%(fields[0],fields[1]),
              "healthy C SAVE reference input")
-        need(by_role[sign+"_healthy_save_t"]["input"]=="%s %s\\n"%(fields[2],fields[3]),
+        need(by_role[sign+"_healthy_save_t"]["input"]=="%s %s\n"%(fields[2],fields[3]),
              "healthy T SAVE reference input")
-        forced_fields=signed_fields(fields,sum(EXPECTED_CASES[sign+"_healthy"]["increments"]))
+        forced_contract=EXPECTED_CASES[sign+"_forced_mask33"]
+        z=sum(value for i,value in enumerate(forced_contract["increments"])
+              if forced_contract["mask"] & (1<<i))
+        forced_fields=signed_fields(fields,z)
         forced_role=sign+"_forced_mask33_counts"
         need(by_role[forced_role]["input"]==" ".join(map(str,forced_fields))+"\n",
              "counterfactual reference input")
@@ -575,7 +578,6 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
         expected[sign+"_healthy"]=healthy
         expected[sign+"_forced_mask33"]=forced
         delta=[int(forced[i])-int(healthy[i]) for i in range(7)]
-        z=sum(EXPECTED_CASES[sign+"_healthy"]["increments"])
         wanted=[-2*z,-2*z,0,-4*z,0,0,0]
         need(delta==wanted,"six-iteration causal delta "+sign)
         need(forced[5:]==healthy[5:],"SAVE output changed under forced gate "+sign)
@@ -606,6 +608,13 @@ def selftest():
     need(core.state([[0,0],[1,0],[0,0],False,False,False])==
          [(0,0),(1,0),(0,0),False,False,False],"state snapshot schema selftest")
     need(force_indices(0)==[] and force_indices(33)==[0,5],"mask selftest")
+    need(git_blob(b"")== "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391","Git blob NUL selftest")
+    for sign,expected in (("positive",1700017),("negative",-1700017)):
+        case=EXPECTED_CASES[sign+"_forced_mask33"]
+        need(sum(case["increments"])==(1718717 if sign=="positive" else -1718717),
+             "six-digit total selftest")
+        need(sum(v for i,v in enumerate(case["increments"]) if case["mask"] & (1<<i))==expected,
+             "mask-selected sum selftest")
     pos=EXPECTED_CASES["positive_healthy"]["fields"]
     neg=EXPECTED_CASES["negative_healthy"]["fields"]
     need(signed_fields(pos,1700017)==[1,790108,1,891209],"positive counterfactual selftest")

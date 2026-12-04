@@ -72,6 +72,22 @@ def sha_file(path):
             h.update(b)
     return h.hexdigest()
 
+def usable_ipv6_defaults(lines):
+    count=0
+    for line in lines:
+        fields=line.split()
+        need(len(fields)==10,"malformed IPv6 route row")
+        if fields[0]=="0"*32 and fields[1].lower()=="00":
+            flags=int(fields[8],16)
+            # Linux installs an unreachable ::/0 reject sentinel on lo.
+            # Ignore only this non-forwarding route, never a usable default.
+            reject_sentinel=(fields[9]=="lo" and fields[4]=="0"*32 and
+                             fields[5].lower()=="ffffffff" and
+                             flags & 0x200 and not flags & 1)
+            if not reject_sentinel:
+                count+=1
+    return count
+
 def resource_limits():
     def read(path):
         with open(path,"r") as f:
@@ -89,13 +105,14 @@ def resource_limits():
         fields=line.split()
         if len(fields)>1 and fields[1]=="00000000":
             ipv4+=1
+    interfaces=sorted(os.listdir("/sys/class/net"))
+    need(interfaces==["lo"],"unexpected network interfaces: "+str(interfaces))
     ipv6=0
     if os.path.exists("/proc/net/ipv6_route"):
         with open("/proc/net/ipv6_route","r") as f:
-            for line in f:
-                fields=line.split()
-                if len(fields)>=10 and fields[0]=="0"*32 and fields[1].lower()=="00":
-                    ipv6+=1
+            rows=f.read().splitlines()
+        ipv6=usable_ipv6_defaults(rows)
+        print("QA31CZ_IPV6_ROUTES "+repr(rows))
     result={"cgroup_version":2,"cpu_max":cpu,"memory_max":memory,
             "pids_max":pids,"ipv4_default_routes":ipv4,"ipv6_default_routes":ipv6}
     need(result==EXPECTED_RESOURCE_LIMITS,"actual cgroup/network limits differ: "+str(result))
@@ -145,8 +162,20 @@ def selftest():
     pos=CASES[0]["fields"]
     neg=CASES[2]["fields"]
     need(force_indices(0)==[] and force_indices(33)==[0,5],"mask 33 selection")
-    need(sum(CASES[0]["increments"])==1700017,"positive six-digit sum")
-    need(sum(CASES[2]["increments"])==-1700017,"negative six-digit sum")
+    need(sum(CASES[0]["increments"])==1718717,"positive six-digit total")
+    need(sum(CASES[2]["increments"])==-1718717,"negative six-digit total")
+    for case in (CASES[1],CASES[3]):
+        expected=1700017 if case["fields"][0]==0 else -1700017
+        need(sum(case["increments"][i] for i in force_indices(case["mask"]))==expected,
+             "forced contribution sum")
+    reject="0"*32+" 00 "+"0"*32+" 00 "+"0"*32+" ffffffff 00000001 00000000 00200200 lo"
+    usable=reject.replace("00200200 lo","00000001 eth0")
+    need(usable_ipv6_defaults([reject,reject])==0,"reject sentinel selftest")
+    need(usable_ipv6_defaults([reject,usable])==1,"usable default selftest")
+    need(usable_ipv6_defaults([reject.replace("00200200","00200201")])==1,
+         "reject/up ambiguity must fail closed")
+    need(usable_ipv6_defaults([reject.replace(" lo"," eth0")])==1,
+         "non-loopback reject must fail closed")
     need(signed_fields(pos,1700017)==(1,790108,1,891209),"positive counterfactual")
     need(signed_fields(neg,-1700017)==(0,790108,0,891209),"negative counterfactual")
     for z in (1700017,-1700017):
@@ -606,7 +635,7 @@ def run_all(outdir,runtime):
         reference_receipts.extend(refs)
         reference_exits.extend([r["exit_code"] for r in refs])
 
-        z=sum(increments)
+        z=sum(increments[i] for i in force_indices(MASK))
         counter_fields=signed_fields(fields,z)
         forced_ref=native_reference(REF_COUNTS,
             " ".join(map(str,counter_fields))+"\n",
@@ -648,7 +677,8 @@ def run_all(outdir,runtime):
             all_ok=False
             comparison[sign_label+"_causal_delta"]={"status":"REFERENCE_NOT_COMPLETED"}
         else:
-            z=sum(CASES[0]["increments"] if sign_label=="positive" else CASES[2]["increments"])
+            selected=CASES[1] if sign_label=="positive" else CASES[3]
+            z=sum(selected["increments"][i] for i in force_indices(selected["mask"]))
             delta=[int(forced[i])-int(healthy[i]) for i in range(7)]
             wanted=[-2*z,-2*z,0,-4*z,0,0,0]
             if delta!=wanted or forced[5:]!=healthy[5:]:
