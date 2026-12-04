@@ -33,7 +33,6 @@ new_reset = '''reset() ->
 if source.count(old_reset) != 1:
     raise RuntimeError("Could not find the exact ETS reset implementation")
 source = source.replace(old_reset, new_reset, 1)
-
 old_inc = '''inc(Key) ->
     ets:update_counter(stage52_diag_counts, Key, {2, 1}, {Key, 0}),
     nil.
@@ -48,7 +47,6 @@ new_inc = '''inc(Key) ->
 if source.count(old_inc) != 1:
     raise RuntimeError("Could not find the exact ETS increment implementation")
 source = source.replace(old_inc, new_inc, 1)
-
 old_report = '''report(Label) ->
     io:format("DIAG_COUNTS label=~s counters=~p~n",
               [binary_to_list(Label), lists:sort(ets:tab2list(stage52_diag_counts))]),
@@ -65,7 +63,6 @@ new_report = '''report(Label) ->
 if source.count(old_report) != 1:
     raise RuntimeError("Could not find the exact ETS report implementation")
 source = source.replace(old_report, new_report, 1)
-
 keys_helper = '''counter_keys() ->
     [
         <<"product.legal_candidate">>,
@@ -95,13 +92,11 @@ test_import_new = test_import + 'import reference/calendar as reference_calendar
 if source.count(test_import) != 1:
     raise RuntimeError("Could not find the exact reference import preimage")
 source = source.replace(test_import, test_import_new, 1)
-
 spawn_decl = 'pub fn spawn_reference(day: Int) -> Nil'
 spawn_decl_new = 'pub fn spawn_reference(reference_call: fn(Int) -> Nil, day: Int) -> Nil'
 if source.count(spawn_decl) != 1:
     raise RuntimeError("Could not find the exact FFI spawn declaration")
 source = source.replace(spawn_decl, spawn_decl_new, 1)
-
 spawn_erl = '''spawn_reference(Day) ->
     Parent = self(),
     {Pid, Ref} = spawn_monitor(fun() ->
@@ -123,7 +118,6 @@ spawn_erl_new = '''spawn_reference(ReferenceCall, Day) ->
 if source.count(spawn_erl) != 1:
     raise RuntimeError("Could not find the exact Erlang reference-worker preimage")
 source = source.replace(spawn_erl, spawn_erl_new, 1)
-
 if source.count("spawn_reference/1") != 1:
     raise RuntimeError("Could not find the FFI export arity preimage")
 source = source.replace("spawn_reference/1", "spawn_reference/2", 1)
@@ -141,6 +135,13 @@ source = source.replace(test_fn, test_fn_new, 1)
 if source.count('diag.spawn_reference(day)') != 1:
     raise RuntimeError("Could not find the diagnostic spawn call")
 source = source.replace('diag.spawn_reference(day)', 'diag.spawn_reference(run_reference, day)', 1)
+
+# Run the diagnostic directly from the test entrypoint, bypassing Gleeunit's per-test timeout.
+test_write = '    (test_dir / "stage52_diagnostic_test.gleam").write_text(DIAGNOSTIC_TEST, encoding="utf-8")\n'
+runner_source = "import stage52_diagnostic_test\n\npub fn main() {\n  stage52_diagnostic_test.foundation_diagnostics_test()\n}\n"
+if source.count(test_write) != 1:
+    raise RuntimeError("Could not find the diagnostic test write point")
+source = source.replace(test_write, test_write + f'    (test_dir / "pastafari_gleam_esperanto_test.gleam").write_text({runner_source!r}, encoding="utf-8")\n', 1)
 
 # Verify the exact original source SHA remains an ancestor of the diagnostic branch.
 old_parent = '''    parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=repo, text=True).strip()
