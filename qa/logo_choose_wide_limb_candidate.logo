@@ -62,7 +62,7 @@ to qa.cw.mod.walk :msd :den :rem
 end
 
 ; QA-only integer limb arithmetic. No canonical procedure is redefined.
-; 0 <= limb, factor, carry <= 9999; raw <= 99989999 < 2^31.
+; 0 <= limb, factor, carry <= 9999; raw <= 99990000 < 2^31.
 to qa.cw.limb.split :raw
   localmake "r remainder :raw 10000
   output (list (quotient (:raw - :r) 10000) :r)
