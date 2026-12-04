@@ -253,8 +253,51 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  wat-stage02-b08-entrypoint-audit:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b08-entrypoint-audit]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lock current production inventory and source pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="evidence/wat-b08-entrypoint-audit"
+          mkdir -p "$evidence"
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:artifacts/stage02-b08-entrypoint-audit-20261204.md)" = 'e9f392fe4c2cc77dffefc8731dce5b50e788e67a'
+          test "$(git rev-parse HEAD:tests/run_stage02_b08_entrypoint_audit.py)" = '9c236cee828e240f307a20f9ed5c6c48f8b74ce8'
+          test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git rev-parse HEAD:src/source_language_catalog.wat)" = '736d4359e56273c985728096e35d21ee289ab9c8'
+          test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git rev-parse HEAD:tests/prepare_stage02_option_b_callsite.py)" = '807ed2ab0e529e5457fe7dad3e88da1e366fb129'
+          test "$(git rev-parse HEAD:tests/run_stage02_b03_callsite_qa.py)" = '2a0df9cf48a6ab0e7203af141798c298f4'
+          test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
+          test "$(git rev-parse HEAD:candidates/option-b/b07_failure_matrix_v1.json)" = '6072160d24ca805326d4cd1f7d9cd0a1dc49a37b'
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\nGATE=B08_ENTRYPOINT_INVENTORY\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
+          sha256sum artifacts/stage02-b08-entrypoint-audit-20261204.md tests/run_stage02_b08_entrypoint_audit.py src/monster_bootstrap.wat src/source_language_catalog.wat src/wide_integer.wat oracle/normative_calendar_wide.wat tests/prepare_stage02_option_b_callsite.py tests/run_stage02_b03_callsite_qa.py candidates/option-b/b06_slots_only_layout_v1.json candidates/option-b/b07_failure_matrix_v1.json > "$evidence/source-sha256.txt"
+      - name: Run static production dependency and entrypoint audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tests/run_stage02_b08_entrypoint_audit.py
+          python3 tests/run_stage02_b08_entrypoint_audit.py evidence/wat-b08-entrypoint-audit
+      - name: Preserve B08 inventory evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-b08-entrypoint-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/wat-b08-entrypoint-audit/
+          retention-days: 30
+          if-no-files-found: warn
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]') && !contains(github.event.head_commit.message, '[wat-b06-small-weave]') && !contains(github.event.head_commit.message, '[wat-b06-full-weave-boundary]') && !contains(github.event.head_commit.message, '[wat-b06-slots-only]') && !contains(github.event.head_commit.message, '[wat-b07-failure-matrix]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]') && !contains(github.event.head_commit.message, '[wat-b06-small-weave]') && !contains(github.event.head_commit.message, '[wat-b06-full-weave-boundary]') && !contains(github.event.head_commit.message, '[wat-b06-slots-only]') && !contains(github.event.head_commit.message, '[wat-b07-failure-matrix]') && !contains(github.event.head_commit.message, '[wat-b08-entrypoint-audit]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
