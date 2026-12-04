@@ -414,6 +414,12 @@ Start:
     ld [wTestCursor+1],a
     xor a
     ld [wTestCursor+2],a
+    ld a,[wTestCursor]
+    ld [wV32ArenaCursor],a
+    ld a,[wTestCursor+1]
+    ld [wV32ArenaCursor+1],a
+    ld a,[wTestCursor+2]
+    ld [wV32ArenaCursor+2],a
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     cp 3
@@ -511,6 +517,12 @@ Start:
     ld [wTestCursor+1],a
     xor a
     ld [wTestCursor+2],a
+    ld a,[wTestCursor]
+    ld [wV32ArenaCursor],a
+    ld a,[wTestCursor+1]
+    ld [wV32ArenaCursor+1],a
+    ld a,[wTestCursor+2]
+    ld [wV32ArenaCursor+2],a
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     cp 3
