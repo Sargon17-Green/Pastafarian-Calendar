@@ -44,3 +44,8 @@ regularMod(x,d) = x - floorDiv(x,d)*d for d>=1; it returns 0..d-1 even for negat
 5. Automatic Stage04–15 regression and Names Lock workflows must accept Stage16 pending/accepted state; their validator extension is included in this candidate. No manual workflow dispatch.
 
 Candidate is pending Native/CI and is not accepted by this audit. The next stage remains gated on exact run/job/log/SHA/artifact evidence.
+
+
+## Successor workflow correction
+
+The first Stage16-pending run of the Stage15 predecessor workflow executed both Native tests and its oracle successfully, then exposed an unset closure variable in the newly added Stage16 successor branch. The successor branch now explicitly emits STAGE15_CLOSURE=ACCEPTED (Stage15 is already complete), and the Stage16 workflow is configured to rerun when either Stage14 or Stage15 predecessor validator changes. This is a workflow-only correction; Stage16 algorithm/source/tests are unchanged.

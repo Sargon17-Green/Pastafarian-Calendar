@@ -11,6 +11,8 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'DEVELOPMENT_STAGE.md'
+      - '.github/workflows/rust-az-stage14-discovery07.yml'
+      - '.github/workflows/rust-az-stage15-patch07.yml'
       - '.github/workflows/rust-az-stage16-patch08.yml'
 
 permissions:
