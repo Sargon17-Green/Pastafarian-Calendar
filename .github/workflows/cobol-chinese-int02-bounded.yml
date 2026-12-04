@@ -1,4 +1,4 @@
-name: COBOL Chinese INT02 targeted composition and weaving Native
+name: COBOL Chinese INT02 follow-up Native evidence
 on:
   push:
     branches:
@@ -7,140 +7,643 @@ on:
       - '.github/workflows/cobol-chinese-int02-bounded.yml'
 permissions:
   contents: read
+
 jobs:
-  targeted:
+  historical-six-gates:
+    if: \${{ false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        gate: [gap, month, wide, count, state, rank]
-    env:
-      GATE: ${{ matrix.gate }}
+    steps:
+      - name: Preserve accepted six-gate boundary
+        run: echo "The six original targeted component gates were accepted at 7636dd3 and are intentionally not rerun."
+
+  name-family-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Exact source lock
+      - name: Exact source and one-gate lock
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p evidence build-int02
           {
-            printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=%s\n' "$GITHUB_SHA" "$GATE"
+            printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NAME_FAMILY_NATIVE\n' "$GITHUB_SHA"
             test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            test "$(git rev-parse HEAD^)" = '8aa6d693de339373ee00463ace6727355bbbc744'
+            test "$(git rev-parse HEAD^)" = '7636dd3557fce5d929ce4cac3947c0d184364057'
             test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
-            while read -r expected file; do
-              actual="$(git rev-parse "HEAD:$file")"
-              printf '%s %s\n' "$actual" "$file"
-              test "$actual" = "$expected"
-            done <<'LOCK'
-          982c1f266a18c2bcaba79b994177a93750f27bfa src/big_integer.cob
-          a2a154e59167e2260b2a7331e0b437891f4129f2 src/calendar_gap_composition.cob
-          275c8bb8ee4215bc15f1c0a2a9548b8e466f752a src/calendar_month_composition.cob
-          7577c281122b331d77a857e7542eee07c9d097ae src/calendar_wide_selector.cob
-          0f6dcf3aac8b53f261ed0449900987a63cbe12ad src/calendar_weaving_count.cob
-          2265f5f82835438576aa18f7ed6d9f03d774ad74 src/calendar_weaving_state_count.cob
-          d845b1cda55e6296d3d0050fdc66355cd0517b35 src/calendar_weaving_rank.cob
-          96f8831f1dc1e934f426c26232a9f2f8cf8f60a4 test/int02_gap_composition_driver.cob
-          2a5b45fe7e0cd126cd0c5442d98f11490cc0b8d3 test/int02_gap_composition_diff.mjs
-          22ecfc1f2a172834e3f16762b9c68dbe0a18ea9d test/int02_month_composition_driver.cob
-          d1b8516fe62593e08fdb46e871a99fc6f55a984e test/int02_month_composition_diff.mjs
-          b35d7b81c4ab79a17cc23f48ccaa9419770905ae test/int02_wide_selector_driver.cob
-          024ad3574bf49826d95ed275fee8c6c560e68adf test/int02_weaving_state_driver.cob
-          8230a7be3dadc4a4418feca2e2951a60b893b0ce test/int02_weaving_rank_driver.cob
-          d2819a15b7bed9926075466100dece8064d3c8c4 test/int02_weaving_rank_differential.mjs
-          LOCK
+            test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
+            test "$(git rev-parse HEAD:src/calendar_name_family.cob)" = '47c3bcd0138eea16e7b58b4f7c662db389b07a57'
+            test "$(git rev-parse HEAD:test/int02_name_driver.cob)" = '92b00a253b7fd142cc40d39ed70d76e254b1ebe8'
+            test "$(git rev-parse HEAD:test/int02_name_diff.mjs)" = 'aea5eb732661d159c892efb190009c4baf88d12e'
             echo SOURCE_LOCK=PASS
           } 2>&1 | tee evidence/source-lock.log
-      - name: Install bounded native toolchain
+      - name: Install bounded Native toolchain
         shell: bash
         run: |
           set -euo pipefail
-          {
-            opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-            timeout -k 10s 150s sudo apt-get "${opts[@]}" update
-            timeout -k 10s 150s sudo apt-get "${opts[@]}" install -y --no-install-recommends gnucobol3
-            cobc -V
-            node --version
-          } 2>&1 | tee evidence/toolchain.log
-      - name: Prepare isolated QA instrumentation
+          opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          timeout -k 10s 150s sudo apt-get "\${opts[@]}" update
+          timeout -k 10s 150s sudo apt-get "\${opts[@]}" install -y --no-install-recommends gnucobol3
+          cobc -V | tee evidence/toolchain.log
+          node --version | tee -a evidence/toolchain.log
+      - name: Strict compile and independent Native differential
+        id: native
         shell: bash
         run: |
           set -euo pipefail
+          node test/int02_name_diff.mjs --oracle-only 2>&1 | tee evidence/oracle.json
+          set +e
+          timeout -k 5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o "$PWD/build-int02/name-driver" test/int02_name_driver.cob src/calendar_name_family.cob src/big_integer.cob > evidence/compile.log 2>&1
+          compile_code=$?
+          set -e
+          printf '%s\n' "$compile_code" > evidence/compile-exit-code.txt
+          if [ "$compile_code" -ne 0 ]; then exit "$compile_code"; fi
+          echo STRICT_COMPILE=PASS | tee -a evidence/compile.log
+          set +e
+          (ulimit -v 1048576; ulimit -t 120; /usr/bin/time -v timeout -k 5s 120s node test/int02_name_diff.mjs "$PWD/build-int02/name-driver") > evidence/native.log 2>&1
+          native_code=$?
+          set -e
+          printf '%s\n' "$native_code" > evidence/native-exit-code.txt
           python3 - <<'PY'
+          import json, re, sys
           from pathlib import Path
-          # Never alter production or the checked-in drivers. The count driver
-          # reuses the initial independently known 3-month expectation only.
-          s = Path('test/int02_weaving_state_driver.cob').read_text()
-          start = s.index('    *> Active words')
-          end = s.index('    display "WEAVING_STATE_NATIVE_PASS')
-          s = s[:start] + s[end:]
-          old = '    call "CALENDAR-WEAVING-STATE-COUNT" using months lengths\n        opened closed remaining-counts h(1) actual-status'
-          assert s.count(old) == 1
-          s = s.replace(old, '    call "CALENDAR-WEAVING-COUNT" using months lengths\n        h(1) actual-status').replace('WEAVING_STATE_NATIVE_PASS', 'WEAVING_COUNT_NATIVE_PASS').replace('INT02-WEAVING-STATE-DRIVER', 'INT02-WEAVING-COUNT-DRIVER')
-          # Peak total tracked allocations is an upper bound, NOT exact chunk peak.
-          anchor = '    if svc-len not = baseline perform fail-test end-if'
-          assert s.count(anchor) == 1
-          s = s.replace(anchor, anchor + '\n    move "HEAP-PEAK" to svc-op\n    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len\n        h(3) h(3) h(3) h(4) svc-cmp svc-status\n    perform service-ok\n    display "PEAK_TOTAL_ALLOCATIONS=" svc-len\n    if svc-len > 2000000 perform fail-test end-if')
-          Path('build-int02/count.cob').write_text(s)
-          r = Path('test/int02_weaving_rank_driver.cob').read_text()
-          anchor = '    if svc-len not = baseline perform fail-test end-if'
-          assert r.count(anchor) == 1
-          r = r.replace(anchor, anchor + '\n    move "HEAP-PEAK" to svc-op perform svc\n    display "PEAK_TOTAL_ALLOCATIONS=" svc-len\n    if svc-len > 2000000 perform fail-test end-if\n    move "HEAP-CHUNK-LIVE" to svc-op perform svc')
-          Path('build-int02/rank.cob').write_text(r)
+          e=Path("evidence")
+          rows=[]
+          for line in (e/"native.log").read_text(errors="replace").splitlines():
+              if line.startswith("{"):
+                  try: rows.append(json.loads(line))
+                  except json.JSONDecodeError: pass
+          native=next((x for x in rows if x.get("verdict")=="INT02_NAME_NATIVE_PASS"),None)
+          oracle=json.loads((e/"oracle.json").read_text().splitlines()[-1])
+          code=int((e/"native-exit-code.txt").read_text())
+          ok=(code==0 and native is not None and oracle.get("verdict")=="ORACLE_ONLY_NOT_NATIVE"
+              and oracle.get("families")==28 and oracle.get("smallRows")==16064
+              and oracle.get("large")==15 and native.get("families")==28
+              and native.get("smallRows")==16064 and native.get("large")==15
+              and native.get("heapNonzero")==0 and native.get("unexpected")==0)
+          result={"project":"PC-BRANCH-COBOL-SIMPLIFIED-CHINESE",
+                  "head":__import__("os").environ.get("GITHUB_SHA"),
+                  "gate":"NAME_FAMILY_NATIVE","strict_compile":"PASS",
+                  "native_exit_code":code,"oracle":oracle,"native":native,
+                  "verdict":"PASS_NAME_FAMILY_NATIVE_ONLY" if ok else "NOT_ACCEPTED"}
+          (e/"result.json").write_text(json.dumps(result,indent=2)+"\n")
+          if not ok:
+              print(json.dumps(result))
+              sys.exit(1)
+          print(json.dumps(result))
           PY
-          sha256sum build-int02/*.cob | tee evidence/qa-generated.log
-          cp build-int02/*.cob evidence/
-      - name: Strict compile and run one targeted gate
-        shell: bash
-        run: |
-          set -euo pipefail
-          {
-            case "$GATE" in
-              gap) driver=test/int02_gap_composition_driver.cob; src=src/calendar_gap_composition.cob;;
-              month) driver=test/int02_month_composition_driver.cob; src=src/calendar_month_composition.cob;;
-              wide) driver=test/int02_wide_selector_driver.cob; src=src/calendar_wide_selector.cob;;
-              count) driver=build-int02/count.cob; src=src/calendar_weaving_count.cob;;
-              state) driver=test/int02_weaving_state_driver.cob; src=src/calendar_weaving_state_count.cob;;
-              rank) driver=build-int02/rank.cob; src=src/calendar_weaving_rank.cob;;
-              *) exit 2;;
-            esac
-            exe="$(pwd)/build-int02/driver"
-            timeout -k 5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o "$exe" "$driver" "$src" src/big_integer.cob
-            echo STRICT_COMPILE=PASS
-            ulimit -v 4194304
-            case "$GATE" in
-              gap) /usr/bin/time -v timeout -k 10s 300s node test/int02_gap_composition_diff.mjs "$exe";;
-              month) /usr/bin/time -v timeout -k 10s 600s node test/int02_month_composition_diff.mjs "$exe";;
-              wide|count|state) /usr/bin/time -v timeout -k 10s 300s "$exe";;
-              rank) /usr/bin/time -v timeout -k 10s 950s node test/int02_weaving_rank_differential.mjs "$exe" --max-year;;
-            esac
-          } 2>&1 | tee evidence/native.log
-          case "$GATE" in
-            gap) grep -Fq MATCH_NATIVE_GAP_COMPOSITION_ONLY evidence/native.log;;
-            month) grep -Fq MATCH_NATIVE_MONTH_COMPOSITION_ONLY evidence/native.log;;
-            wide) grep -Fq WIDE_SELECTOR_NATIVE_PASS evidence/native.log;;
-            count) grep -Fq WEAVING_COUNT_NATIVE_PASS evidence/native.log; grep -Fq PEAK_TOTAL_ALLOCATIONS= evidence/native.log;;
-            state) grep -Fq WEAVING_STATE_NATIVE_PASS evidence/native.log;;
-            rank) test "$(grep -c NATIVE_DIFFERENTIAL_PASS evidence/native.log)" = 2
-                  test "$(grep -c '^PASS ' evidence/native.log)" = 20
-                  test "$(grep -c '^PEAK_TOTAL_ALLOCATIONS=' evidence/native.log)" = 20;;
-          esac
-          printf 'RESULT=PASS_TARGETED_%s\n' "$GATE" | tee -a evidence/native.log
-      - name: Hash evidence including failures
+      - name: Finalize evidence, including failures
         if: always()
         shell: bash
         run: |
-          mkdir -p evidence
-          (cd evidence && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          e=Path("evidence")
+          e.mkdir(exist_ok=True)
+          r=e/"result.json"
+          if not r.exists():
+              r.write_text(json.dumps({"project":"PC-BRANCH-COBOL-SIMPLIFIED-CHINESE",
+                  "head":__import__("os").environ.get("GITHUB_SHA"),
+                  "gate":"NAME_FAMILY_NATIVE","verdict":"NOT_ACCEPTED",
+                  "reason":"source lock, toolchain, or compile/native step did not complete"},indent=2)+"\n")
+          (e/"SHA256SUMS").write_text("".join(
+              f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+              for p in sorted(e.iterdir()) if p.is_file() and p.name!="SHA256SUMS"))
+          result=json.loads(r.read_text())
+          if result.get("verdict")!="PASS_NAME_FAMILY_NATIVE_ONLY":
+              raise SystemExit(1)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: int02-targeted-${{ matrix.gate }}-${{ github.sha }}
+          name: int02-name-family-native-\${{ github.sha }}
           path: evidence/
-          if-no-files-found: error
+          if-no-files-found: warn
+          retention-days: 90
+
+  nonfirst-handle-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact source and one-probe lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build-int02
+          {
+            printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NONFIRST_MAX_YEAR_HANDLE_CHAIN\n' "$GITHUB_SHA"
+            test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD^)" = '7636dd3557fce5d929ce4cac3947c0d184364057'
+            test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
+            test "$(git rev-parse HEAD:docs/INT02_COMPOSITIONS_WIDE_SELECTION_CONTRACT.md)" = '8e97967c9a719c365bb0d7ac65c0ef9d56950f2c'
+            test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
+            test "$(git rev-parse HEAD:src/calendar_weaving_count.cob)" = '4d3fd4b6a775e64cb615c754b166838180eaa96c'
+            test "$(git rev-parse HEAD:src/calendar_wide_selector.cob)" = '15d1bd3c5d460d6e6b72d71843ca3077fe06e74e'
+            test "$(git rev-parse HEAD:src/calendar_weaving_rank.cob)" = 'c9ca6268f194fd38a1451f4ad985669f7c6618f0'
+            test "$(git rev-parse HEAD:test/int02_weaving_forward_insertion_oracle.py)" = '6e4de7bbdb4839290d6b1a87b047fa95dc223292'
+            echo SOURCE_LOCK=PASS
+          } 2>&1 | tee evidence/source-lock.log
+      - name: Install bounded Native toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          timeout -k 10s 150s sudo apt-get "\${opts[@]}" update
+          timeout -k 10s 150s sudo apt-get "\${opts[@]}" install -y --no-install-recommends gnucobol3
+          cobc -V | tee evidence/toolchain.log
+          python3 --version | tee -a evidence/toolchain.log
+      - name: Generate independent middle-rank oracle and handle-only driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > build-int02/nonfirst-driver.cob <<'COBOL'
+          >>SOURCE FORMAT FREE
+          identification division.
+          program-id. INT02-NONFIRST-HANDLE-CHAIN.
+          data division.
+          working-storage section.
+          01 months binary-short unsigned value 47.
+          01 lengths.
+             05 len occurs 47 times binary-short unsigned.
+          01 saved-lengths pic x(94).
+          01 handles.
+             02 h occurs 12 times.
+                03 h-sign pic s9(4) comp-5.
+                03 h-chunks pic 9(18) comp-5.
+                03 h-head usage pointer.
+                03 h-tail usage pointer.
+          01 qa-arg-a based.
+             05 qa-a-sign pic s9(4) comp-5.
+             05 qa-a-chunks pic 9(18) comp-5.
+             05 qa-a-head usage pointer.
+             05 qa-a-tail usage pointer.
+          01 qa-arg-b based.
+             05 qa-b-sign pic s9(4) comp-5.
+             05 qa-b-chunks pic 9(18) comp-5.
+             05 qa-b-head usage pointer.
+             05 qa-b-tail usage pointer.
+          01 qa-arg-c based.
+             05 qa-c-sign pic s9(4) comp-5.
+             05 qa-c-chunks pic 9(18) comp-5.
+             05 qa-c-head usage pointer.
+             05 qa-c-tail usage pointer.
+          01 qa-arg-d based.
+             05 qa-d-sign pic s9(4) comp-5.
+             05 qa-d-chunks pic 9(18) comp-5.
+             05 qa-d-head usage pointer.
+             05 qa-d-tail usage pointer.
+          01 svc-op pic x(16).
+          01 svc-text pic x(8192).
+          01 svc-len pic 9(18) comp-5.
+          01 svc-cmp pic s9(4) comp-5.
+          01 svc-status pic 9(4) comp-5.
+          01 ai binary-long signed.
+          01 bi binary-long signed.
+          01 oi binary-long signed.
+          01 ri binary-long signed.
+          01 target-slot binary-long signed.
+          01 left-slot binary-long signed.
+          01 right-slot binary-long signed.
+          01 chunk-count pic 9(4).
+          01 chunk-index binary-long signed.
+          01 chunk-text pic x(8).
+          01 a1-text pic x(39).
+          01 dir binary-short signed.
+          01 digits-used binary-short unsigned.
+          01 op-code pic x.
+          01 actual-status binary-short unsigned.
+          01 word-in.
+             05 in-symbol occurs 5778 times binary-short unsigned.
+          01 word-out.
+             05 out-symbol occurs 5778 times binary-short unsigned.
+          01 word-edit.
+             05 word-digit occurs 5778 times pic 99.
+          01 occurrence-table.
+             05 occurrence-count occurs 47 times binary-long signed.
+          01 first-table.
+             05 first-pos occurs 47 times binary-long signed.
+          01 last-table.
+             05 last-pos occurs 47 times binary-long signed.
+          01 baseline-live pic 9(18) comp-5.
+          01 baseline-chunk pic 9(18) comp-5.
+          01 baseline-arena pic 9(18) comp-5.
+          01 clock-before pic 9(8).
+          01 clock-after pic 9(8).
+          01 start-cs binary-long signed.
+          01 end-cs binary-long signed.
+          01 elapsed-cs binary-long signed.
+          01 phase-name pic x(24).
+          01 i binary-long signed.
+          01 j binary-long signed.
+          01 pos binary-long signed.
+          01 symbol binary-long signed.
+          procedure division.
+          main.
+              initialize lengths handles word-in word-out
+                  occurrence-table first-table last-table
+              move "HEAP-LIVE" to svc-op perform query-service
+              move svc-len to baseline-live
+              move "HEAP-CHUNK-LIVE" to svc-op perform query-service
+              move svc-len to baseline-chunk
+              move "HEAP-ARENA-LIVE" to svc-op perform query-service
+              move svc-len to baseline-arena
+              perform varying i from 1 by 1 until i > 47
+                  if i <= 44 move 123 to len(i)
+                  else move 122 to len(i) end-if
+              end-perform
+              move lengths to saved-lengths
+              move 3 to target-slot
+              perform build-handle
+              move 4 to target-slot
+              perform build-handle
+              accept a1-text
+              move function trim(a1-text) to svc-text
+              compute svc-len = function length(function trim(a1-text))
+              move "INIT-TEXT" to svc-op
+              move 12 to ai bi ri
+              move 5 to oi
+              perform service-call
+              accept dir
+              if dir not = 1 perform fail-test end-if
+              if h-sign(3) not = 1 or h-sign(4) not = 1
+                  or h-sign(5) not = 1 perform fail-test end-if
+              move h(5) to saved-a1
+              move "HEAP-PEAK-RESET" to svc-op perform query-service
+              move "COUNT" to phase-name
+              move 65535 to actual-status
+              accept clock-before from time
+              call "CALENDAR-WEAVING-COUNT" using months lengths
+                  h(1) actual-status
+              accept clock-after from time
+              perform elapsed-time
+              display "COUNT_WALL_CENTISECONDS=" elapsed-cs
+              if actual-status not = 0 or months not = 47
+                  or lengths not = saved-lengths
+                  or h-sign(1) not = 1 or h-chunks(1) not = 1054
+                  or h-head(1) = null or h-tail(1) = null
+                  perform fail-test end-if
+              move 1 to left-slot move 3 to right-slot
+              perform compare-handles
+              move "HEAP-ARENA-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-arena perform fail-test end-if
+              move "HEAP-PEAK" to svc-op perform query-service
+              display "PEAK_COUNT_ALLOCATIONS=" svc-len
+              if svc-len > 2000000 perform fail-test end-if
+              display "COUNT_HANDLE_MATCH=PASS"
+              move "HEAP-PEAK-RESET" to svc-op perform query-service
+              move "WIDE" to phase-name
+              move 65535 to actual-status
+              move 0 to digits-used
+              accept clock-before from time
+              call "CALENDAR-WIDE-SELECTOR" using h(1) h(5) dir
+                  h(2) digits-used actual-status
+              accept clock-after from time
+              perform elapsed-time
+              display "WIDE_WALL_CENTISECONDS=" elapsed-cs
+              if actual-status not = 0 or digits-used not = 248
+                  or h-sign(2) not = 1 or h-chunks(2) not = 1053
+                  or h-head(2) = null or h-tail(2) = null
+                  or h(5) not = saved-a1 perform fail-test end-if
+              move 1 to left-slot move 3 to right-slot
+              perform compare-handles
+              move 2 to left-slot move 4 to right-slot
+              perform compare-handles
+              move "HEAP-ARENA-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-arena perform fail-test end-if
+              move "HEAP-PEAK" to svc-op perform query-service
+              display "PEAK_WIDE_ALLOCATIONS=" svc-len
+              if svc-len > 2000000 perform fail-test end-if
+              display "WIDE_RANK_MATCH=PASS"
+              move "HEAP-PEAK-RESET" to svc-op perform query-service
+              move "UNRANK" to phase-name
+              move "U" to op-code
+              move 65535 to actual-status
+              initialize word-in word-out
+              accept clock-before from time
+              call "CALENDAR-WEAVING-RANK" using op-code months lengths
+                  h(2) word-in h(6) word-out actual-status
+              accept clock-after from time
+              perform elapsed-time
+              display "UNRANK_WALL_CENTISECONDS=" elapsed-cs
+              if actual-status not = 0 or lengths not = saved-lengths
+                  or h-sign(6) not = 0 or h-chunks(6) not = 0
+                  or h-head(6) not = null or h-tail(6) not = null
+                  perform fail-test end-if
+              move 1 to left-slot move 3 to right-slot
+              perform compare-handles
+              move 2 to left-slot move 4 to right-slot
+              perform compare-handles
+              move "HEAP-ARENA-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-arena perform fail-test end-if
+              move "HEAP-PEAK" to svc-op perform query-service
+              display "PEAK_UNRANK_ALLOCATIONS=" svc-len
+              if svc-len > 2000000 perform fail-test end-if
+              perform validate-word
+              perform varying pos from 1 by 1 until pos > 5778
+                  move out-symbol(pos) to word-digit(pos)
+              end-perform
+              display "UNRANK_LEGALITY=PASS"
+              display "WORD=" word-edit
+              perform varying target-slot from 1 by 1
+                  until target-slot > 5
+                  perform free-slot
+              end-perform
+              move "HEAP-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-live perform fail-test end-if
+              move "HEAP-CHUNK-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-chunk perform fail-test end-if
+              move "HEAP-ARENA-LIVE" to svc-op perform query-service
+              if svc-len not = baseline-arena perform fail-test end-if
+              display "HEAP_LIVE_RESTORED=PASS"
+              display "NONFIRST_HANDLE_CHAIN_NATIVE_PASS"
+              move 0 to return-code
+              stop run.
+          build-handle.
+              accept chunk-count
+              if chunk-count < 1 or chunk-count > 2000
+                  move "ORACLE_INPUT" to phase-name
+                  perform fail-test
+              end-if
+              perform varying chunk-index from 1 by 1
+                  until chunk-index > chunk-count
+                  accept chunk-text
+                  if chunk-text is not numeric
+                      move "ORACLE_INPUT" to phase-name
+                      perform fail-test
+                  end-if
+                  if chunk-index = 1
+                      move chunk-text to svc-text
+                      move 8 to svc-len
+                      move "INIT-TEXT" to svc-op
+                      move 12 to ai bi ri
+                      move target-slot to oi
+                      perform service-call
+                  else
+                      move "MUL-SMALL-N" to svc-op
+                      move 100000000 to svc-len
+                      move target-slot to ai
+                      move 12 to bi ri
+                      move 7 to oi
+                      perform service-call
+                      move chunk-text to svc-text
+                      move 8 to svc-len
+                      move "INIT-TEXT" to svc-op
+                      move 12 to ai bi ri
+                      move 8 to oi
+                      perform service-call
+                      move "ADD" to svc-op
+                      move 7 to ai
+                      move 8 to bi
+                      move 9 to oi
+                      move 12 to ri
+                      perform service-call
+                      move target-slot to ai
+                      move 12 to bi oi ri
+                      move "FREE-A" to svc-op
+                      perform service-call
+                      move 7 to ai
+                      move "FREE-A" to svc-op
+                      perform service-call
+                      move 8 to ai
+                      move "FREE-A" to svc-op
+                      perform service-call
+                      move h(9) to h(target-slot)
+                      initialize h(9)
+                  end-if
+              end-perform.
+          compare-handles.
+              move "CMP" to svc-op
+              move left-slot to ai
+              move right-slot to bi
+              move 12 to oi ri
+              perform service-call
+              if svc-cmp not = 0 perform fail-test end-if.
+          free-slot.
+              move "FREE-A" to svc-op
+              move target-slot to ai
+              move 12 to bi oi ri
+              perform service-call.
+          query-service.
+              move 12 to ai bi oi ri
+              perform service-call.
+          service-call.
+              set address of qa-arg-a to address of h(ai)
+              set address of qa-arg-b to address of h(bi)
+              set address of qa-arg-c to address of h(oi)
+              set address of qa-arg-d to address of h(ri)
+              call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+                  qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
+              if svc-status not = 0
+                  display "SERVICE_ERROR " svc-op " " svc-status
+                      upon stderr
+                  perform fail-test
+              end-if.
+          elapsed-time.
+              compute start-cs = function numval(clock-before(1:2)) * 360000
+                  + function numval(clock-before(3:2)) * 6000
+                  + function numval(clock-before(5:2)) * 100
+                  + function numval(clock-before(7:2))
+              compute end-cs = function numval(clock-after(1:2)) * 360000
+                  + function numval(clock-after(3:2)) * 6000
+                  + function numval(clock-after(5:2)) * 100
+                  + function numval(clock-after(7:2))
+              compute elapsed-cs = end-cs - start-cs
+              if elapsed-cs < 0 add 8640000 to elapsed-cs end-if.
+          validate-word.
+              initialize occurrence-table first-table last-table
+              perform varying pos from 1 by 1 until pos > 5778
+                  move out-symbol(pos) to symbol
+                  if symbol < 1 or symbol > 47 perform fail-test end-if
+                  add 1 to occurrence-count(symbol)
+                  if first-pos(symbol) = 0
+                      move pos to first-pos(symbol)
+                  end-if
+                  move pos to last-pos(symbol)
+              end-perform
+              perform varying i from 1 by 1 until i > 47
+                  if occurrence-count(i) not = len(i)
+                      perform fail-test
+                  end-if
+                  if i > 1
+                      compute j = i - 1
+                      if first-pos(j) >= first-pos(i)
+                          or last-pos(j) >= last-pos(i)
+                          perform fail-test
+                      end-if
+                  end-if
+              end-perform.
+          fail-test.
+              display "FAIL phase=" phase-name " status=" actual-status
+                  " service=" svc-status " op=" svc-op " len=" svc-len
+              move 1 to return-code
+              stop run.
+          end program INT02-NONFIRST-HANDLE-CHAIN.
+          COBOL
+          python3 test/int02_weaving_forward_insertion_oracle.py > evidence/forward-insertion-oracle.json
+          python3 - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          e=Path("evidence")
+          oracle=json.loads((e/"forward-insertion-oracle.json").read_text())
+          chunks=oracle["base_1e9_little_endian"]
+          n=0
+          for c in reversed(chunks): n=n*10**9+c
+          ns=str(n)
+          M=2**127-1
+          d=1
+          while M**d<n: d+=1
+          A=sum(M**i for i in range(d))
+          B=sum(i*M**i for i in range(d))
+          a1=((n//2-1-B)//A)+1
+          digits=[a1+i for i in range(d)]
+          assert digits[-1] <= M
+          x=1+sum((v-1)*M**i for i,v in enumerate(digits))
+          S=M**d
+          limit=(S//n)*n
+          assert x<=limit
+          selected=((x-1)%n)+1
+          rs=str(selected)
+          nd=hashlib.sha256(ns.encode("ascii")).hexdigest()
+          rd=hashlib.sha256(rs.encode("ascii")).hexdigest()
+          assert oracle["verdict"]=="FORWARD_INSERTION_ORACLE_ONLY_NOT_NATIVE"
+          assert oracle["lengths"]==[123]*44+[122]*3
+          assert len(ns)==9478 and nd=="c753a38d7b6df8d65d41ef6ba02d8cd61c43d9221903d27c0d742c45dcf81cc2"
+          assert d==248 and 1<selected<n and 49*n<=100*selected<=51*n
+          assert len(rs)==9477 and rd=="34b8f7835b3d6b41ad8d870e47da102d1dec40c3d30c5d351b21b3db78d6c83b"
+          assert selected==x and a1==5797976736583892842320023869796637
+          def chunks8(value):
+              s=str(value)
+              first=len(s)%8 or 8
+              return [s[:first].zfill(8)]+[s[i:i+8] for i in range(first,len(s),8)]
+          nc=chunks8(n); rc=chunks8(selected)
+          lines=[str(len(nc)),*nc,str(len(rc)),*rc,str(a1),"1"]
+          Path("build-int02/driver-input.txt").write_text("\n".join(lines)+"\n",encoding="ascii")
+          result={"verdict":"INDEPENDENT_FORWARD_INSERTION_AND_WIDE_ORACLE_NOT_NATIVE",
+                  "count_digits":len(ns),"count_sha256":nd,"count_chunks_base1e8":len(nc),
+                  "rank_digits":len(rs),"rank_sha256":rd,"rank_chunks_base1e8":len(rc),
+                  "wide_digits":d,"a1":str(a1),"direction":1,
+                  "rank_fraction_basis_points":selected*10000//n,
+                  "expected_rank_is_nonfirst":True}
+          Path("evidence/nonfirst-oracle.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+          cp build-int02/nonfirst-driver.cob evidence/nonfirst-driver.cob
+          cp build-int02/driver-input.txt evidence/driver-input.txt
+          sha256sum evidence/nonfirst-driver.cob evidence/driver-input.txt evidence/forward-insertion-oracle.json evidence/nonfirst-oracle.json | tee evidence/generated-sha256.txt
+      - name: Strict compile the isolated handle-chain driver
+        id: compile
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout -k 5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o "$PWD/build-int02/nonfirst-driver" build-int02/nonfirst-driver.cob src/calendar_weaving_count.cob src/calendar_wide_selector.cob src/calendar_weaving_rank.cob src/big_integer.cob > evidence/compile.log 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/compile-exit-code.txt
+          if [ "$code" -eq 0 ]; then echo STRICT_COMPILE=PASS | tee -a evidence/compile.log; else exit "$code"; fi
+      - name: Run one nonfirst maximum-year handle-only probe
+        if: steps.compile.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 4194304; ulimit -t 1900; /usr/bin/time -v timeout -k 10s 1900s "$PWD/build-int02/nonfirst-driver" < build-int02/driver-input.txt) > evidence/native.log 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/native-exit-code.txt
+          python3 - <<'PY'
+          import hashlib,json,re,sys
+          from pathlib import Path
+          e=Path("evidence")
+          oracle=json.loads((e/"nonfirst-oracle.json").read_text())
+          log=(e/"native.log").read_text(errors="replace")
+          code=int((e/"native-exit-code.txt").read_text())
+          def require(v,msg):
+              if not v: raise ValueError(msg)
+          result={"project":"PC-BRANCH-COBOL-SIMPLIFIED-CHINESE",
+                  "head":__import__("os").environ.get("GITHUB_SHA"),
+                  "gate":"NONFIRST_MAX_YEAR_HANDLE_CHAIN",
+                  "probe_only":True,"oracle":oracle,"native_exit_code":code,
+                  "verdict":"NOT_ACCEPTED"}
+          try:
+              require(code==0,"native process exit "+str(code))
+              for marker in ["COUNT_HANDLE_MATCH=PASS","WIDE_RANK_MATCH=PASS",
+                             "UNRANK_LEGALITY=PASS","HEAP_LIVE_RESTORED=PASS",
+                             "NONFIRST_HANDLE_CHAIN_NATIVE_PASS"]:
+                  require(marker in log,"missing "+marker)
+              peaks={k:int(v) for k,v in re.findall(
+                  r"^PEAK_(COUNT|WIDE|UNRANK)_ALLOCATIONS=\s*(\d+)\s*$",log,re.M)}
+              require(set(peaks)=={"COUNT","WIDE","UNRANK"},"missing phase peak")
+              require(all(0<=v<=2000000 for v in peaks.values()),"allocation upper bound")
+              times={k:int(v) for k,v in re.findall(
+                  r"^(COUNT|WIDE|UNRANK)_WALL_CENTISECONDS=\s*(\d+)\s*$",log,re.M)}
+              require(set(times)=={"COUNT","WIDE","UNRANK"},"missing phase timing")
+              word_lines=[x[5:] for x in log.splitlines() if x.startswith("WORD=")]
+              require(len(word_lines)==1,"missing/duplicate word")
+              word=word_lines[0]
+              require(len(word)==11556,"word width")
+              symbols=[int(word[i:i+2]) for i in range(0,len(word),2)]
+              require(len(symbols)==5778 and all(1<=x<=47 for x in symbols),"symbol domain")
+              lengths=[123]*44+[122]*3
+              first=[]; last=[]; counts=[]
+              for s in range(1,48):
+                  positions=[i for i,x in enumerate(symbols) if x==s]
+                  require(len(positions)==lengths[s-1],"multiplicity "+str(s))
+                  first.append(positions[0]); last.append(positions[-1]); counts.append(len(positions))
+              require(all(first[i-1]<first[i] and last[i-1]<last[i] for i in range(1,47)),
+                      "ordered first/last endpoints")
+              result.update(phase_wall_centiseconds=times,
+                            peak_total_allocations_upper_bound=peaks,
+                            word_sha256=hashlib.sha256(word.encode("ascii")).hexdigest(),
+                            word_length=len(symbols),
+                            verdict="PASS_NONFIRST_HANDLE_CHAIN_PERFORMANCE_PROBE_ONLY")
+          except Exception as exc:
+              result["failure"]=str(exc)
+          (e/"result.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          if result["verdict"]!="PASS_NONFIRST_HANDLE_CHAIN_PERFORMANCE_PROBE_ONLY":
+              sys.exit(1)
+          PY
+      - name: Finalize evidence, including compile/native failures
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          e=Path("evidence")
+          e.mkdir(exist_ok=True)
+          r=e/"result.json"
+          if not r.exists():
+              compile_code=(e/"compile-exit-code.txt").read_text().strip() if (e/"compile-exit-code.txt").exists() else "NOT_RUN"
+              r.write_text(json.dumps({"project":"PC-BRANCH-COBOL-SIMPLIFIED-CHINESE",
+                  "head":os.environ.get("GITHUB_SHA"),"gate":"NONFIRST_MAX_YEAR_HANDLE_CHAIN",
+                  "probe_only":True,"compile_exit_code":compile_code,
+                  "verdict":"NOT_ACCEPTED","reason":"prepare/compile/native did not complete"},indent=2)+"\n")
+          (e/"SHA256SUMS").write_text("".join(
+              f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+              for p in sorted(e.iterdir()) if p.is_file() and p.name!="SHA256SUMS"))
+          result=json.loads(r.read_text())
+          if result.get("verdict")!="PASS_NONFIRST_HANDLE_CHAIN_PERFORMANCE_PROBE_ONLY":
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: int02-nonfirst-handle-chain-\${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
           retention-days: 90
