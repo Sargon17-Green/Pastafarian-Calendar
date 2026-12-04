@@ -23,10 +23,19 @@ jobs:
           printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
           test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
           test "$(cat evidence/source-ref.txt)" = 'refs/heads/Fortran+English'
-          grep -Fxq 'LAST_COMPLETED_STAGE=9' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE09_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE09_TESTED_SHA=62427089dcff5132eda703a8a8aaf1561c746528' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE10_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE10_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'LAST_COMPLETED_STAGE=9' DEVELOPMENT_STAGE.md
+          elif grep -Fxq 'CANONICAL_STAGE10_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+            grep -Exq 'LAST_COMPLETED_STAGE=(1[0-9]|[2-4][0-9]|5[0-5])' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE10_TESTED_SHA=86d0c93237818728146de0de16ef4c734a692c41' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE10_RECORD=test/STAGE10_DISCOVERY05_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+            test "$(git rev-parse HEAD:test/STAGE10_DISCOVERY05_ACCEPTANCE.md)" = 'a904991cc3a44c12360b228df172780b0eebef69'
+          else
+            echo 'Invalid Stage10 lifecycle state' >&2
+            exit 1
+          fi
           test "$(git rev-parse HEAD:src/patch04_stones.f90)" = 'ed67d91816f7ebcd26d8c409fec4d62026247288'
           test "$(git rev-parse HEAD:test/STAGE09_PATCH04_ACCEPTANCE.md)" = 'fa8a07c5927da0d67cd3e80f8e3bf414ff6331ed'
           git diff --exit-code "$GITHUB_SHA^" "$GITHUB_SHA" -- src/discovery04_stones.f90 src/patch04_stones.f90 test/stage08_discovery04.f90 test/stage08_discovery04_oracle.py test/stage09_patch04.f90 test/stage09_patch04_oracle.py
