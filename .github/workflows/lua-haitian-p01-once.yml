@@ -1,0 +1,66 @@
+name: Lua Haitian P01 isolated bounded differential
+on:
+  push:
+    branches:
+      - qa/lua-haitian-p01-ci-once-20261204
+permissions:
+  contents: read
+jobs:
+  p01:
+    if: github.event.before == '8d3df7edf3c22704e632f1730b55b843975281b2' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated transport
+        uses: actions/checkout@v4
+        with:
+          path: transport
+          persist-credentials: false
+      - name: Checkout locked source
+        uses: actions/checkout@v4
+        with:
+          ref: cc31044a71c63703af5e65dfeebcb8898e351f04
+          path: source
+          persist-credentials: false
+      - name: Prepare receipt
+        shell: bash
+        run: |
+          mkdir -p evidence
+          printf 'SOURCE_SHA=cc31044a71c63703af5e65dfeebcb8898e351f04\nTRANSPORT_SHA=%s\nRUN_ID=%s\nRUN_ATTEMPT=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+          cat /etc/os-release > evidence/os-release.txt
+          cp transport/qa/run_p01.sh evidence/
+          echo '79b34ecf36a81f4a4a83d5a4e45209da85fa23d3e1220dc4aafb5f1f5fde6d25  evidence/run_p01.sh' | sha256sum -c
+      - name: Install stock PUC Lua 5.3
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.3 time
+      - name: Bounded P01 only
+        shell: bash
+        run: |
+          set +e
+          timeout -k 2s 595s bash transport/qa/run_p01.sh source transport/qa evidence > evidence/suite.stdout 2> evidence/suite.stderr
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/suite.exit
+          test "$rc" = 0
+          test ! -s evidence/suite.stderr
+          grep -Fx 'P01_GATE_CANDIDATE_PASS=1' evidence/gate.txt
+      - name: Package success or failure evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p evidence
+          if test -f evidence/suite.exit && test "$(cat evidence/suite.exit)" = 0 && test -f evidence/gate.txt && test ! -s evidence/suite.stderr; then
+            echo GATE_CANDIDATE_PASS > evidence/classification.txt
+          else
+            echo FAILURE_OR_INCOMPLETE_EVIDENCE > evidence/classification.txt
+          fi
+          (cd evidence; find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt; sha256sum -c SHA256SUMS.txt)
+      - name: Upload P01 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lua-haitian-p01-bounded-evidence
+          path: evidence/
+          if-no-files-found: error
