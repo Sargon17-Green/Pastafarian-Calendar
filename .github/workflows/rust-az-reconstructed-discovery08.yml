@@ -6,6 +6,8 @@ on:
     paths:
       - 'tests/reconstructed_discovery08_rank_boundary.rs'
       - 'tools/reconstructed_discovery08_oracle.py'
+      - 'DEVELOPMENT_STAGE.md'
+      - 'audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md'
       - '.github/workflows/rust-az-reconstructed-discovery08.yml'
 permissions:
   contents: read
@@ -17,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -28,8 +31,24 @@ jobs:
           printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
           test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'CURRENT_STAGE=16' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=DISCOVERY09' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH08' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+          stage16_accepted_sha='a89000720b5a9f57320c4cdd7cc85758a90ac7b4'
+          git cat-file -e "$stage16_accepted_sha^{commit}"
+          git merge-base --is-ancestor "$stage16_accepted_sha" "$GITHUB_SHA"
+          git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src Cargo.toml Cargo.lock
+          grep -Fxq 'STAGE17_RECONCILIATION_DECISION=OWNER_APPROVED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE16_PATCH08_READJUDICATION=PASS' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE16_ACCEPTED_SHA=a89000720b5a9f57320c4cdd7cc85758a90ac7b4' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE16_ARTIFACT_SHA256=895e2628aed41c4f9caa753ecd51cc44753979147f45d4c976075753d695ec0f' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE04_ARTIFACT_SHA256=cf409916cc4cd320c768b41de39dfdf7783c6a0e6317e2c24d92da56bc98489f' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE17_RECONSTRUCTION_SHA=5f3d63f0d8974eb7ef851dc7d833666a63b518b1' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE17_RECONSTRUCTION_ARTIFACT_SHA256=d110fff3347bc12d03d34f8ab1234f59d117f7110cf850181fd7d112fe9da8c9' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'HISTORICAL_RED=NOT_CLAIMED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE17_CLOSURE=EXACT_HEAD_CI_GATED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
           cargo fmt --all -- --check
           set +e
           timeout --kill-after=5s 480s cargo test --test reconstructed_discovery08_rank_boundary reconstructed_rank_boundary_matrix -- --exact --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
@@ -48,7 +67,7 @@ jobs:
           test "$red" = 101
           grep -Fq 'RECON08_UNADJUSTED_RANK_DIVERGENCE' evidence/red.stderr.txt
           grep -Fq '1 failed' evidence/red.stdout.txt
-          printf 'RECONSTRUCTED_DISCOVERY08=PASS\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE17_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_NEXT=DISCOVERY09\n' > evidence/result.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

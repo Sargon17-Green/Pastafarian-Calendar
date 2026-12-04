@@ -156,6 +156,16 @@ jobs:
               grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
               grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_ACCEPTED_READY_STAGE17' DEVELOPMENT_STAGE.md
             fi
+          elif grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=DISCOVERY09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH08' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            else
+              grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+            fi
+            closure='ACCEPTED'
           else
             exit 1
           fi
@@ -319,7 +329,7 @@ jobs:
             python3 tools/stage04_whole_stage_acceptance.py --self-test \
             > evidence/stage04_whole_stage_contract_tests.txt 2>&1
           cat evidence/stage04_whole_stage_contract_tests.txt
-          grep -Fq 'Ran 32 tests' evidence/stage04_whole_stage_contract_tests.txt
+          grep -Fq 'Ran 35 tests' evidence/stage04_whole_stage_contract_tests.txt
           grep -Fxq 'OK' evidence/stage04_whole_stage_contract_tests.txt
           timeout --signal=TERM --kill-after=5s 30s \
             python3 tools/stage04_whole_stage_acceptance.py --repo . --evidence evidence \
