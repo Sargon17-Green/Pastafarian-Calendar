@@ -67,3 +67,9 @@ r' = SAVE(old.r*old.r + 13*old.w + old.m)
 - Stage 8 завершується у `CLOSED_EXPECTED_RED` лише після completed exact-head CI та незалежної перевірки artifact.
 - Stage 9 / PATCH 04 не входить до цього commit.
 - Немає main, merge, release або зміни canonical names.
+
+## First CI attempt — runner preflight only, no Native execution
+
+Run 47440508391 on exact HEAD 34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72 failed at the Stage 8 runner step before `source.txt`, compiler capture or Chapel compilation. The outer workflow had created `chapel-stage08-native.log` inside the checkout with `tee`; the runner's clean-tree preflight correctly rejected that untracked file. The Native test did not execute. Failure artifact 15898470391, ZIP SHA-256 1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1, contains only the outer log, runner.exit=1 and manifest. This is a harness-path defect, not an algorithmic result.
+
+The workflow fix writes the outer log to `RUNNER_TEMP` and keeps the clean-checkout guard intact. A new exact-head CI run on the harness-fix commit is required; the failed attempt is not retried on the same SHA.

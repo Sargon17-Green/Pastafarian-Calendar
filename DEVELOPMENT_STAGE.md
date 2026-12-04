@@ -135,5 +135,14 @@ STAGE_08_LEGACY_SCAR=mutateStonesWrong_sequential_in_place_updates
 STAGE_08_PRODUCTION_ROUTE=makeDiscovery04Context->getStoneTableThroughLegacyBuilder
 STAGE_08_FIX_APPLIED=NO
 STAGE_08_ACCEPTANCE=Chapel 2.10.0; 46-row legacy builder; row2 has 4/5 divergences; test-only snapshot oracle; Stage01-07 regressions; canonical names lock; production integration preserved
-STAGE_08_NATIVE_RESULT=PENDING
-STAGE_08_NEXT_ACTION=Run the single automatic exact-head CI; audit Stage08 expected-red marker, Native/runner exits, artifact manifest and all prior gates. Do not implement Stage09/Patch04 before Stage08 acceptance.
+STAGE_08_NATIVE_RESULT=NOT_RUN_PREFLIGHT_FAILED
+STAGE_08_NEXT_ACTION=Outer workflow log moved into RUNNER_TEMP after run 47440508391 failed before compile because tee created an untracked checkout file; execute one exact-head CI on the harness-fix SHA, then audit Stage08 Native and artifact. No Stage09/Patch04 yet.
+
+STAGE_08_ATTEMPT_1_RUN=47440508391
+STAGE_08_ATTEMPT_1_HEAD=34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72
+STAGE_08_ATTEMPT_1_RESULT=RUNNER_PREFLIGHT_FAILED_BEFORE_NATIVE
+STAGE_08_ATTEMPT_1_ARTIFACT_ID=15898470391
+STAGE_08_ATTEMPT_1_ARTIFACT_SHA256=1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1
+STAGE_08_NATIVE_EXECUTED=NO
+STAGE_08_FAILURE_CAUSE=Workflow tee created chapel-stage08-native.log in checkout before runner git-status preflight; runner correctly rejected dirty checkout before compile.
+STAGE_08_HARNESS_FIX=Write outer log under RUNNER_TEMP; keep clean-checkout guard unchanged.

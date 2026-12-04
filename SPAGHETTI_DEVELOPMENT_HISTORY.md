@@ -55,3 +55,6 @@
 ## Етап 8 — Discovery 04 (у роботі: EXPECTED_RED)
 
 Канонічний дефект mutateStonesWrong оновлює п'ять полів in-place і використовує результати попередніх присвоєнь у наступних формулах. Додано LegacyStoneMutation та реальний getStoneTableThroughLegacyBuilder на 46 рядків; makeDiscovery04Context під'єднує його після Patch03. Тестовий snapshot oracle порівнює таблицю з NormativeOracle лише в test-коді. Stage9 / Patch04, snapshot correction і overwrite не реалізовані на цьому етапі.
+
+
+[2026-12-05 | STAGE08_RUNNER_PREFLIGHT_FAILURE_DIAGNOSED] Run 47440508391 on HEAD 34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72: Stage1–7 steps completed successfully; Stage8 stopped before compiler capture because the outer workflow tee wrote an untracked chapel-stage08-native.log into the checkout, which the runner clean-tree guard rejected. Native Stage8 did NOT execute. Artifact 15898470391 ZIP SHA256 1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1 confirms only outer log, runner.exit=1 and manifest. Harness fix: move outer log to RUNNER_TEMP; preserve clean-tree guard. No algorithmic failure or Stage8 acceptance claimed.
