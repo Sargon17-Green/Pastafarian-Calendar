@@ -1,0 +1,57 @@
+name: Issue29 V39 portable wire component ONLY NO F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v39-wire-no-f-20261204']
+    paths: ['.github/workflows/issue29-endpoint-v39-wire-no-f.yml']
+permissions:
+  contents: read
+jobs:
+  wire-no-f:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v39-wire-no-f-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v39
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lock scope and provision compiler
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD^)" = '7d4f52026108d2e00d4f36e47f725bb5f7af3515'
+          test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          git diff --name-only HEAD^ HEAD > evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v39-wire-no-f.yml' 'qa/issue29/endpoint_v39/run.py' 'qa/issue29/endpoint_v39/v39.gpr' 'qa/issue29/endpoint_v39/v39_probe.adb' 'qa/issue29/endpoint_v39/v39_wire.adb' 'qa/issue29/endpoint_v39/v39_wire.ads' | diff -u - evidence/paths.txt
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+      - name: Build only wire component and exclude all calendar linkage
+        run: |
+          set -euo pipefail
+          (ulimit -v 524288; ulimit -t 45; timeout -k 5 60 gprbuild -p -j1 -P v39.gpr) > evidence/build.stdout 2> evidence/build.stderr
+          cp bin/v39_probe evidence/
+          nm evidence/v39_probe > evidence/nm.txt
+          ! grep -Ei 'normative_oracle|calendar_date|endpoint_weave_v16|endpoint_integration_v27|canonical_full_weave|canonical_wide_rank' evidence/nm.txt
+          sha256sum evidence/v39_probe > evidence/binary.sha256
+      - name: Bounded signed-decimal and raw UTF8 wire tests, no F
+        run: |
+          set -euo pipefail
+          timeout -k 5 180 python3 -B run.py
+          sha256sum -c evidence/binary.sha256
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v39-wire-component-no-f
+          path: qa/issue29/endpoint_v39/evidence/
+          retention-days: 30
+          if-no-files-found: error
