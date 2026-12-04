@@ -1,0 +1,111 @@
+{
+  "schema": "SOAK_V325_WAIT_POLICY_AND_V324_HOST_QA_ACCEPTANCE/1",
+  "v324_actual_host": {
+    "status": "PASS_ACTIVE_JOB_QA_NOT_NATIVE_ADMITTED",
+    "archive": {
+      "filename": "PC_ISSUE29_27_ACTIVE_JOB_V324_20261204-085150-c9b0b8cf.zip",
+      "bytes": 1125356,
+      "sha256": "a9ac7823f9dc2c0feb05711a08f505af6ae8dd4613f6ec4f4667d955b64de127",
+      "crc_members_pass": 37,
+      "raw_retained_privately": true
+    },
+    "receipts": {
+      "outer_sha256": "5d7678d4a7f57066f78fb2a0f0cc694ad61a8d7e2375a943703dc96034381455",
+      "result_sha256": "afacb424bf83c7ba4ec04a9edebfbbfc68767e3ace4bd9f3a73d338533e5be2d",
+      "progress_sha256": "69a7c90795a7ba110ce957d473ca31a65f028341e1ebdbb4cfc28e8c9bb3be07"
+    },
+    "resources": {
+      "ram_gate_min_bytes": 2147483648,
+      "ram_available_min_across_7_checks": 2403827712,
+      "ram_available_max_across_7_checks": 2743734272,
+      "initial_ram_gate_bytes": 2448748544,
+      "disk_min_bytes": 50442838016,
+      "all_7_resource_checks_pass": true,
+      "temporary_java_path_used": true
+    },
+    "runtime": {
+      "python_version": "3.11.0",
+      "python_exe_sha256": "bf1b03022cadfc18049a7f0ecf1f3134c7676fcb6ff6c6941ae7f77e21285c73",
+      "jdk": "Temurin 21.0.8+9",
+      "jdk_archive_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+      "jdk_files": 490,
+      "jdk_before_after_equal": true,
+      "python_scoped_files": 4931,
+      "python_before_after_equal": true,
+      "python_inventory_scope": "BASE_PREFIX_EXCEPT_LIB_SITE_PACKAGES_ISOLATED_QA_ONLY",
+      "full_python_installation_inventory_verified": false
+    },
+    "tests": {
+      "passed": 6,
+      "labels": [
+        "python-cpu",
+        "python-child-denied",
+        "python-memory-negative",
+        "python-watchdog",
+        "javac-fixture",
+        "jvm-fixture"
+      ],
+      "cpu_seconds": 2,
+      "wall_seconds": 3.219,
+      "child_creation_denied": true,
+      "memory_allocation": "96 MiB rejected under 64 MiB Job Object commit cap",
+      "watchdog_seconds": 3,
+      "watchdog_exit": 124,
+      "javac_exit": 0,
+      "jvm_stdin_stdout_exact": true,
+      "all_processes_assigned_before_resume": true,
+      "job_cpu_rate": 500,
+      "job_active_limit": 1,
+      "cleanup_exit_confirmed": true
+    },
+    "scope": {
+      "calendar_imported": false,
+      "native_date_calls": 0,
+      "whole_year_credit": 0,
+      "admitted_engines": 0,
+      "independent_engine_credit": 0,
+      "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+    }
+  },
+  "v325_wait_runner": {
+    "filename": "PC_ISSUE29_27_Windows_Active_Job_V325.cmd",
+    "bytes": 140831,
+    "sha256": "af91808864dad7b46b6a4eb0b95fddd47e0a728bf32456747e7b35dcc74e9be9",
+    "embedded_python_bytes": 13987,
+    "embedded_python_sha256": "81f746442bcb2ff413f09741e95da70df263dcab2b5bff549f8cea8c970dc14c",
+    "status": "PREPARED_STATIC_PYTHON_SYNTAX_PASS_NOT_WINDOWS_EXECUTED",
+    "policy": {
+      "hard_ram_gate_bytes": 2147483648,
+      "poll_seconds": 10,
+      "after_shortage_required_consecutive_passes": 2,
+      "total_wait_deadline_minutes": 30,
+      "disk_gate_bytes": 10737418240,
+      "disk_shortage_behavior": "fail immediately; no automatic deletion"
+    },
+    "coverage": [
+      "initial host gate",
+      "pre-JDK staging gate",
+      "each active-job fixture resource guard"
+    ],
+    "timeout_behavior": "write resource readings and progress; return BLOCKED_RESOURCE_WAIT_TIMEOUT after bounded deadline; never kill Chrome or other unrelated processes",
+    "unchanged": [
+      "all six V324 fixtures",
+      "Job Object CPU/active-process/commit caps",
+      "pinned Python and JDK hashes",
+      "scoped Python inventory",
+      "native_date_calls=0 and no engine admission"
+    ],
+    "validation": {
+      "embedded_python_compile": true,
+      "synthetic_wait_cases": [
+        "immediate pass",
+        "low then two stable passes",
+        "deadline timeout",
+        "disk failure immediate"
+      ],
+      "powershell_parser": "NOT_RUN",
+      "windows_execution": "NOT_RUN"
+    }
+  },
+  "next": "V324 active Job QA is accepted; no need to rerun it. V325 is optional future wait-enabled runner. Its Windows behavior must be tested once before relying on it. No native converter dispatch or engine admission."
+}
