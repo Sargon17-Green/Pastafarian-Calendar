@@ -20,11 +20,17 @@ No source module, NormativeOracle.pas, Stage18/Stage19 test, fixture, or accepte
 
 For each of 12 deterministic calculation/target-day pairs, the independent oracle and Native probe construct the same normative counts, 46 stone rows, seven hidden drops, 46 visible drops, and six initial bowl states. The pairs are offsets from the frozen foundation day and cover equality, both directions, near-foundation values, signed large values, and signed-64 boundary-scale values.
 
+The ordered (calculation offset, target offset) corpus is: (0,0), (0,1), (1,0), (0,-1), (-1,0), (-3,7), (7,-3), (123456789,-987654321), (-10^18,10^18), (10^18,-10^18), (2^63-1,2^63-2), and (-2^63+1,-2^63+2). Each actual day is FoundationDay plus its offset.
+
 For visible-drop event i:
 
 1. Resolve the six-bowl permutation from Visible[i] using the Stage19 production BowlOrderForDropValue API. The permutation must equal the independently enumerated normative permutation.
 2. Freeze Old := Bowls at the beginning of the event.
-3. Compute Pour[1..3] from that event-start snapshot; set Pour[4..6] to zero.
+3. Compute the pours from that event-start snapshot:
+   - Pour[1] = Save(Visible[i]^2 + Stones[i][WHEAT] * Old[Order[1]] + 3*i)
+   - Pour[2] = Save(Visible[i]^2 + Stones[i][BARLEY] * Old[Order[2]] + 5*i)
+   - Pour[3] = Save(Visible[i]^2 + Stones[i][SALT] * Old[Order[3]] + 7*i)
+   - Pour[4] = Pour[5] = Pour[6] = 0.
 4. For each permutation position p, with b = Order[p], prev = Order[Wrap1(p-1,6)], and next = Order[Wrap1(p+1,6)], compute:
 
    S = Old[b] + 2*Old[prev] + 3*Old[next] + Pour[p] + Visible[i] + Stones[i][StirStone[p]]
