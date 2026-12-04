@@ -110,8 +110,18 @@ to qa.cw.limb.muladd.walk :a :b :shift :acc
   if (first :b) = 0 [
     output qa.cw.limb.muladd.walk :a (butfirst :b) (:shift + 1) :acc
   ]
-  localmake "prefix firsts :shift :acc
-  localmake "tail butfirsts :shift :acc
+  localmake "prefix []
+  localmake "tail :acc
+  if :shift > 0 [
+    if :shift >= (count :acc) [
+      make "prefix :acc
+      make "tail []
+    ]
+    if :shift < (count :acc) [
+      make "prefix firsts :shift :acc
+      make "tail butfirsts :shift :acc
+    ]
+  ]
   localmake "newtail qa.cw.limb.muladd.row :a :tail (first :b) 0
   output qa.cw.limb.muladd.walk :a (butfirst :b) (:shift + 1) (sentence :prefix :newtail)
 end
