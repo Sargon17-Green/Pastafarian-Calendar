@@ -7,6 +7,9 @@ def need(v,m):
 def main():
     archive=Path(sys.argv[1]).resolve()
     r27runner=Path(sys.argv[2]).resolve()
+    r27root=r27runner.parents[1]
+    r27_commit=subprocess.check_output(['git','-C',str(r27root),'rev-parse','HEAD'],text=True).strip()
+    need(r27_commit=='5c142dcd5f6c1e805ce721dfe370f2b6b9','R27 Windows-compat QA commit pin')
     pins={
       'qa/issue29/endpoint_v43/ledger.py':'f85b49a0f5e18e4acdf1aef7106d7d8a083947ac',
       'qa/issue29/endpoint_v43/wire_host.py':'e251ae464282b2d1a41a137e116571fb953a988d',
@@ -43,7 +46,7 @@ def main():
             need(set(rmeta)=={'plan_sha256'},'R27 plan identity')
         need(vdb.resolve()!=(rroot/'ledger.sqlite').resolve(),'separate databases')
         out={'status':'V43_R27_SEPARATION_RECONCILED_NO_MIGRATION','V43':{'schema':vmeta['schema'],'archive_sha256':vmeta['archive'],'source_commit':vmeta['source'],'binary_sha256':vmeta['binary'],'accepted':4,'annual_credit':0,'tables':sorted(vtables)},
-             'R27':{'contract':CONTRACT,'plan_sha256':rmeta['plan_sha256'],'chunks':0,'native_receipts':0,'original_process_chunk_links':0,'comparisons':0,'incident':0,'tables':sorted(rtables)},
+             'R27':{'commit':r27_commit,'contract':CONTRACT,'plan_sha256':rmeta['plan_sha256'],'chunks':0,'native_receipts':0,'original_process_chunk_links':0,'comparisons':0,'incident':0,'tables':sorted(rtables)},
              'decision':'KEEP_SEPARATE; V43 fixed four focused Ada adapter witnesses are not a planned engine-year chunk or a two-engine full-year comparison; do not import into R27 chunks/comparisons or pilot tables.',
              'F_calls':0,'native_soak_dispatch':False,'main_modified':False}
         print(json.dumps(out,ensure_ascii=False,indent=2))
