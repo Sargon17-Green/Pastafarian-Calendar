@@ -121,8 +121,8 @@ to qa.cw.limb.muladd.walk :a :b :shift :acc
       make "tail []
     ]
     if :shift < (count :acc) [
-      make "prefix firsts :shift :acc
-      make "tail butfirsts :shift :acc
+      make "prefix firsts :acc :shift
+      make "tail butfirsts :acc :shift
     ]
   ]
   localmake "newtail qa.cw.limb.muladd.row :a :tail (first :b) 0
