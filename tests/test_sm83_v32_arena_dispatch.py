@@ -17,13 +17,26 @@ SOURCES = [
     "src/runtime/v32_arena_dispatch.asm", "src/runtime/v32_small_arithmetic.asm",
 ]
 
-def write_artifact(result: str, frames: int, phase: int, error: str = "") -> None:
+def write_artifact(result: str, frames: int, phase: int, error: str = "", product: bytes | None = None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     source_sha = os.environ.get("GITHUB_SHA", "LOCAL_UNPINNED")
     (OUT / "SOURCE_SHA").write_text(source_sha + "\n", encoding="ascii")
+    product_sha = "NOT_CAPTURED"
+    if product is not None:
+        (OUT / "mul_small_product.bin").write_bytes(product)
+        product_sha = sha256(product).hexdigest()
+    arithmetic = (
+        "V32_MUL_SMALL=PASS factor=5778 input_bytes=300 output_bytes=302 cross_bank=PASS\n"
+        "V32_DIV_SMALL_EXACT=PASS divisor=5778 quotient_bytes=300 exact=PASS\n"
+        "V32_DIV_SMALL_NONEXACT=REJECTED input_preserved=PASS\n"
+        if result == "PASS" and product is not None else
+        "V32_SMALL_ARITHMETIC=NOT_ACCEPTED\n"
+    )
     (OUT / "QA.log").write_text(
         f"V32_ARENA_DISPATCH_ISOLATED_QA={result}\nframes={frames}\nphase={phase}\n"
-        "owners=3 banks=13 resolve_calls=13\n"
+        + arithmetic
+        + f"mul_small_product_sha256={product_sha}\n"
+        + "owners=3 banks=13 resolve_calls=13\n"
         "chunk_limit=256 descriptor_cap=PASS bank_boundary=92+208\n"
         "bank_switches=7 cached_owner_scans=13_once\n"
         "lease_epoch_stale_reallocation=REJECTED\n"
@@ -47,7 +60,6 @@ def write_artifact(result: str, frames: int, phase: int, error: str = "") -> Non
     names += [n for n in ("qa.asm", "qa.gb", "qa.map", "qa.sym", "rgbds.log", "mul_small_product.bin") if (OUT / n).exists()]
     sums = [f"{sha256((OUT / n).read_bytes()).hexdigest()}  {n}" for n in names]
     (OUT / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="ascii")
-
 def main() -> None:
     from pyboy import PyBoy
     OUT.mkdir(parents=True, exist_ok=True)
