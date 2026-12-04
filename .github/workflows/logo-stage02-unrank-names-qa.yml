@@ -1,0 +1,91 @@
+name: Logo UNRANK.NAMES isolated Native QA
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-unrank-names-20261204
+    paths:
+      - qa/logo_unrank_names_candidate.logo
+      - qa/logo_unrank_names_oracle.py
+      - qa/LOGO_UNRANK_NAMES_GATE.md
+      - .github/workflows/logo-stage02-unrank-names-qa.yml
+      - src/exact_integer.logo
+      - src/stage02_context.logo
+permissions:
+  contents: read
+jobs:
+  unrank-names:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact source and independent host oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/unrank-names"
+          mkdir -p "$d"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-unrank-names-20261204"
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object qa/logo_unrank_names_candidate.logo)" = a5e6c52286a52d0fe968fea2c0848468a00bb37d
+          test "$(git hash-object qa/logo_unrank_names_oracle.py)" = 45dcc7318b1a3ae38d9e07079124ae2d64f4cefe
+          test "$(git hash-object qa/LOGO_UNRANK_NAMES_GATE.md)" = cf88bbd6ab8f33783012e76f22cad7c8fae0fd46
+          git hash-object .github/workflows/logo-stage02-unrank-names-qa.yml > "$d/workflow.blob"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
+          sha256sum src/exact_integer.logo src/stage02_context.logo qa/logo_unrank_names_candidate.logo qa/logo_unrank_names_oracle.py qa/LOGO_UNRANK_NAMES_GATE.md .github/workflows/logo-stage02-unrank-names-qa.yml > "$d/source-sha256.txt"
+          python3 qa/logo_unrank_names_oracle.py --output "$d/fixture.logo" | tee "$d/host.log"
+          grep -Fxq 'UNRANK_HOST_SMALL_CASES 414' "$d/host.log"
+          grep -Fxq 'UNRANK_HOST_LARGE_CASES 107' "$d/host.log"
+          grep -Fxq 'UNRANK_HOST_VALID_CASES 521' "$d/host.log"
+          grep -Fxq 'UNRANK_HOST_INVALID_CASES 10' "$d/host.log"
+          grep -Fxq 'UNRANK_NATIVE_EXPECTED 531' "$d/host.log"
+          grep -Fxq 'UNRANK_NATIVE_CHECKS_EXPECTED 2625' "$d/host.log"
+          grep -Fxq UNRANK_HOST_PASS "$d/host.log"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/unrank-names/interpreter.sha"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Bounded UNRANK.NAMES Native differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/unrank-names"
+          set +e
+          (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" "$d/fixture.logo") > "$d/native.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$d/native-exit.txt"
+          cat "$d/native.log"
+          test "$rc" = 0
+          grep -Fxq 'UNRANK_NATIVE_CASES 531' "$d/native.log"
+          grep -Fxq 'UNRANK_NATIVE_CHECKS 2625' "$d/native.log"
+          grep -Fxq UNRANK_NATIVE_PASS "$d/native.log"
+          ! grep -Ei 'UNRANK_FAIL|UNRANK_NATIVE_FAIL|UNRANK_NATIVE_COUNT_FAIL|UNRANK_NATIVE_CHECK_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too much recursion|out of memory' "$d/native.log"
+      - name: Manifest evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/unrank-names"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unrank-names-native-evidence
+          path: ${{ runner.temp }}/unrank-names/
+          if-no-files-found: error
+          retention-days: 30

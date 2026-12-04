@@ -1,0 +1,47 @@
+; QA-only Appendix A falling-factorial and lexicographic names unranking.
+; Independent implementation; no source or fixture copied from another QA branch.
+to monster.stage02.falling :n :k
+  if not numberp :n [output bi.zero]
+  if not numberp :k [output bi.zero]
+  if not equalp :n (int :n) [output bi.zero]
+  if not equalp :k (int :k) [output bi.zero]
+  if or (:n < 0) (:k < 0) [output bi.zero]
+  if :k > :n [output bi.zero]
+  if :k = 0 [output bi.small 1]
+  output bi.mul.small monster.stage02.falling :n (:k - 1) (:n - :k + 1)
+end
+
+to monster.stage02.names.range :first :last
+  if :first > :last [output []]
+  output fput :first monster.stage02.names.range (:first + 1) :last
+end
+
+to monster.stage02.names.remove :items :index
+  if emptyp :items [output []]
+  if :index = 1 [output butfirst :items]
+  output fput first :items monster.stage02.names.remove butfirst :items (:index - 1)
+end
+
+to monster.stage02.unrank.names.work :remaining :left :rank1 :out
+  if :left = 0 [output :out]
+  localmake "block monster.stage02.falling ((count :remaining) - 1) (:left - 1)
+  localmake "zeroBased bi.sub :rank1 (bi.small 1)
+  localmake "q bi.to.small bi.floor.div :zeroBased :block
+  localmake "chosen item (:q + 1) :remaining
+  localmake "nextRank bi.add (bi.small 1) bi.regmod :zeroBased :block
+  output monster.stage02.unrank.names.work (monster.stage02.names.remove :remaining (:q + 1)) (:left - 1) :nextRank (lput :chosen :out)
+end
+
+to monster.stage02.unrank.names :masterCount :k :rank1
+  if not numberp :masterCount [output []]
+  if not equalp :masterCount (int :masterCount) [output []]
+  if or (:masterCount < 0) (:masterCount > 47) [output []]
+  if not numberp :k [output []]
+  if not equalp :k (int :k) [output []]
+  if or (:k < 0) (:k > :masterCount) [output []]
+  if not (monster.stage02.bi.canonical :rank1) [output []]
+  if bi.lt :rank1 (bi.small 1) [output []]
+  localmake "total monster.stage02.falling :masterCount :k
+  if bi.gt :rank1 :total [output []]
+  output monster.stage02.unrank.names.work (monster.stage02.names.range 1 :masterCount) :k :rank1 []
+end
