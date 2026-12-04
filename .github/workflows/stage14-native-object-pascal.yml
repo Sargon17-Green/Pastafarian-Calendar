@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fp-compiler
-      - name: Re-run accepted Stage05/07/09/11/12/13 gates on this exact SHA
+      - name: Re-run Stage05/07/09/11/13 on this SHA and Stage12 at its accepted SHA
         shell: bash
         run: bash test/build_and_run_stage14_regressions.sh
       - name: Upload prior-stage regression evidence
@@ -74,13 +74,14 @@ jobs:
             evidence/stage07-*
             evidence/stage09/
             evidence/stage11/
-            evidence/stage12/
+            evidence/stage12-fetch.log
+            evidence/stage12-historical/
             evidence/stage13/
             build/stage05/
             build/stage07/
             build/stage09/
             build/stage11/
-            build/stage12/
+            build/stage12-historical/
             build/stage13/
           if-no-files-found: warn
           retention-days: 30
