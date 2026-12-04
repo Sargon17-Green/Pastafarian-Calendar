@@ -33,8 +33,8 @@ jobs:
           test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
           test "$(git hash-object qa/logo_choose_wide_limb_candidate_v3.logo)" = 34a952db7f3bb70a8258f37aee5bf97fc82a575e
           test "$(git hash-object qa/logo_choose_rank_candidate.logo)" = b7d64f4ae8cc6a287f6bdb6b9fe9ac9a0d1fbed7
-          test "$(git hash-object qa/logo_choose_rank_oracle.py)" = fb8cf7c042b6b1fc808af5e749e0d069bfeda082
-          test "$(git hash-object qa/LOGO_CHOOSE_RANK_GATE.md)" = fe228784e418d2dbff7a1a08119aebf14730d452
+          test "$(git hash-object qa/logo_choose_rank_oracle.py)" = ab9bc2fcc9b3716b634b8e8e013594d13089ee3f
+          test "$(git hash-object qa/LOGO_CHOOSE_RANK_GATE.md)" = ace2486b4ab584e04fd03b5464e3d22ceb8ab6e6
           grep -Fq 'if bi.le :N nr.M' qa/logo_choose_rank_candidate.logo
           grep -Fq 'monster.stage02.choose.short' qa/logo_choose_rank_candidate.logo
           grep -Fq 'monster.stage02.choose.wide' qa/logo_choose_rank_candidate.logo
