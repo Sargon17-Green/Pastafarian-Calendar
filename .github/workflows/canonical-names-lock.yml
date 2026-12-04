@@ -2404,7 +2404,7 @@ jobs:
           git -C prod rev-parse HEAD > "$E/prod-head.txt"
           git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_syscall_witness.py"
-          test "$(git -C qa hash-object "$R")" = 09ca44482286033021d44f84e231e83bf7ccda9d
+          test "$(git -C qa hash-object "$R")" = 45ee60fc63eafaffade54983c6a8974e3eb639f9
           command -v readelf
           command -v addr2line
           printf '%s\n' "Provider fine-phase callback plus bounded rebuildSuffix markers (start,row_start,row_end,end), hard cap 1024 events; enabled only in the pinned temporary detached QA worktree. No production checkout edits; no per-cell profiling or unrank buckets. Stack words are candidates, not unwound frames. Diagnostic-only, not provider or Stage56 acceptance." > "$E/fine-witness-scope.txt"
@@ -2458,6 +2458,13 @@ jobs:
           assert rec["rebuild_suffix_marker_count"] == len(markers)
           assert rec["production_provider_and_algorithm_sources_unchanged"] is True
           assert rec["temporary_qa_copy_source_instrumented"] is True
+          scope = json.loads((p / "worktree-scope-receipt.json").read_text())
+          assert scope["before_restore"] == ["src/Patches/MonthWeavingInterleaving56.php","tests/stage56_source_bound_php_year.php"]
+          assert scope["after_restore"] == ["tests/stage56_source_bound_php_year.php"]
+          assert scope["staged_empty"] is True and scope["untracked_empty"] is True
+          assert scope["restored_blob"] == "05a348188f1752c8f10699ea7b76ecd24ad44238"
+          assert scope["instrumented_blob"] != scope["restored_blob"]
+          assert scope["temporary_worktree_only"] is True
           phases = [json.loads(x) for x in (p / "structure.json.phases.jsonl").read_text().splitlines()]
           assert [(x["stage"],x["edge"]) for x in phases] == [(s,e) for s in ("provider","roundtrip_count","roundtrip_rank","roundtrip_unrank") for e in ("start","end")]
           for x in rows:

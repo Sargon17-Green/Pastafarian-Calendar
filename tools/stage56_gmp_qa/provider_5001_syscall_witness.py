@@ -634,11 +634,31 @@ def main():
                           str(out/"syscall-failures.jsonl"), "--"]+command[8:]
                 (out/"traced-command.json").write_text(json.dumps(traced, indent=2)+"\n")
                 result = real_run(traced, *args, **kwargs)
-                after = base.git(worktree,"diff","--name-only").decode().splitlines()
-                if sorted(after) != expected_scope:
-                    raise RuntimeError("TEMPORARY_WORKTREE_POSTRUN_SCOPE:"+repr(after))
+                # Accept exactly the two instrumented files before restoring the
+                # temporary source. Keep the pinned base's original one-file
+                # scope and source-blob gates intact after restoration.
+                after = base.git(worktree,"diff","HEAD","--name-only").decode().splitlines()
+                staged = base.git(worktree,"diff","--cached","--name-only")
+                untracked = base.git(worktree,"ls-files","--others","--exclude-standard")
+                if sorted(after) != expected_scope or staged or untracked:
+                    raise RuntimeError("TEMPORARY_WORKTREE_POSTRUN_SCOPE:"+repr((after,staged,untracked)))
                 if git_blob_sha(source_path.read_bytes()) != patched_blob:
                     raise RuntimeError("TEMPORARY_INTERLEAVING_SOURCE_DRIFT")
+                source_path.write_bytes(original_source)
+                restored = base.git(worktree,"diff","HEAD","--name-only").decode().splitlines()
+                if restored != [base.HARNESS] or source_path.read_bytes() != original_source:
+                    raise RuntimeError("TEMPORARY_WORKTREE_RESTORE_SCOPE:"+repr(restored))
+                if git_blob_sha(source_path.read_bytes()) != INTERLEAVING_BLOB:
+                    raise RuntimeError("TEMPORARY_INTERLEAVING_RESTORE_BLOB")
+                (out/"worktree-scope-receipt.json").write_text(json.dumps({
+                    "before_restore": sorted(after),
+                    "after_restore": restored,
+                    "staged_empty": not staged,
+                    "untracked_empty": not untracked,
+                    "instrumented_blob": patched_blob,
+                    "restored_blob": original_blob,
+                    "temporary_worktree_only": True,
+                },indent=2,sort_keys=True)+"\n")
                 return result
             return real_run(command, *args, **kwargs)
     base.subprocess = Proxy()
