@@ -546,7 +546,7 @@
                     :heap-peak-used-bytes @(:peak-heap-bytes context)
                     :heap-delta-bytes (- @(:peak-heap-bytes context) baseline)
                     :collection-requests @(:collection-requests context)
-                    :elapsed-nanos (- (System/nanoTime) start)})))))))
+                    :elapsed-nanos (- (System/nanoTime) start)}))))))))
 (defn- whole-call-context
   ([] (whole-call-context nil))
   ([contract]

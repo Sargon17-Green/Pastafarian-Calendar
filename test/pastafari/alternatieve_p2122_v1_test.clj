@@ -183,7 +183,7 @@
     (is (= :p2122-resource-bound
            (:code (exception-data
                    #(admission/pre-admit chunks profile admission/canonical-position
-                                         prefix-cap (assoc limits :scalar (dec (:scalar limits))))))))))
+                                         prefix-cap (assoc limits :scalar (dec (:scalar limits)))))))))))
 
 (deftest p2122-raw-admission-precedes-parser-rank-decoder-and-dp
   (let [input (edn/read-string (slurp input-edn-path))
