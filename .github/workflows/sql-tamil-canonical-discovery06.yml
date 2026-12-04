@@ -66,7 +66,7 @@ jobs:
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/snapshot_discovery06.sql")" = f23078ab5ae61a2af99b0182a8386190beefe8eb
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/fixture_discovery06.sql")" = 3329e739860b0fd74822453bdc481980786ee9ba
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/oracle_discovery06.sql")" = 1cea1b65093cc56ed46ad9ab7fc040962057f526
-          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/test_discovery06.sql")" = 3a3e95a0cd4e8998f3eb0931f13942814eda7db0
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/test_discovery06.sql")" = ce655da54158b2499cbaaf4772eec60e79bf3238
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/README.md")" = 5dd2775ca089a69deee8ee8139ca48c064de0931
           git diff --name-only "$stage12_base" "$GITHUB_SHA" | LC_ALL=C sort > "$out/changed-paths.txt"
           test "$(wc -l < "$out/changed-paths.txt")" -eq 7

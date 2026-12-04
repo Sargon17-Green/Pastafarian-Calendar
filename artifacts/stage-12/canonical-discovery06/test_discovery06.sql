@@ -45,7 +45,8 @@ FROM discovery06_index_actual;
 SELECT 1/((count(*) FILTER (WHERE slot>=1)=127
     AND count(*) FILTER (WHERE slot>=1 AND
         actual_legacy IS DISTINCT FROM actual_stage11_corrected)=0
-)::integer) AS discovery06_positive_history_unchanged_127_of_127;
+)::integer) AS discovery06_positive_history_unchanged_127_of_127
+FROM discovery06_index_actual;
 
 SELECT 1/((count(*) FILTER (WHERE slot<=0)=11
     AND count(*) FILTER (WHERE slot<=0 AND
@@ -75,7 +76,8 @@ SELECT 1/((legacy_prior_discovery06(visible_prefix,1,1) IS NULL
     AND legacy_prior_discovery06(visible_prefix,NULL::integer,1) IS NULL
     AND legacy_prior_discovery06(visible_prefix,1,NULL::integer) IS NULL
     AND legacy_prior_discovery06(NULL::numeric[],1,1) IS NULL
-)::integer) AS discovery06_legacy_index_boundaries;
+)::integer) AS discovery06_legacy_index_boundaries
+FROM discovery06_index_fixture;
 
 -- Run the historical legacy route, accepted Stage11 control, and current
 -- production control on the four frozen Stage10 day-pairs (184 rows).
