@@ -159,9 +159,12 @@ class CrashStore:
         self.lock_file.seek(0)
         if os.name == "nt":
             import msvcrt
-            self.lock_file.write(b"0") if self.lock_file.read(1) == b"" else None
-            self.lock_file.flush()
-            self.lock_file.seek(0)
+            # Avoid reading the byte-range-locked file before acquiring its lock.
+            if os.fstat(self.lock_file.fileno()).st_size == 0:
+                self.lock_file.seek(0, os.SEEK_SET)
+                self.lock_file.write(b"0")
+                self.lock_file.flush()
+            self.lock_file.seek(0, os.SEEK_SET)
             try:
                 msvcrt.locking(self.lock_file.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
