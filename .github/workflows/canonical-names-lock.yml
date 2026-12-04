@@ -40,6 +40,12 @@ jobs:
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify isolated weaving production integration diff
+        shell: bash
+        run: python3 test/weaving_production_static_gate.py
 
       - name: Download and verify Chapel 2.10.0 package
         shell: bash

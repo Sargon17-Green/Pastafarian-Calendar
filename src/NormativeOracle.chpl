@@ -1138,6 +1138,114 @@ module NormativeOracle {
     return result;
   }
 
+  // Exact packed-support transpose; suffix is constant below the support.
+  proc sparseWeavingTransposeWindowed(const ref after: SparseWeavingVec,
+                                       n: int, k: int,
+                                       spec: SparseWeavingGapSpec): SparseWeavingVec {
+    var dense: [0..n] bigint;
+    const lo = max(0, after.first - 1);
+    const hi = min(n, after.first + after.values.size - 2);
+    if hi < lo then return sparseWeavingPack(dense);
+    var suffix = new bigint(0);
+    const lowActive = max(spec.q, after.first-1);
+    const highActive = hi;
+    const useRecurrence = spec.fixedSum == 0 && spec.tail == 0 &&
+                          k >= 8 && highActive-lowActive >= 8;
+    var coefficient = new bigint(0);
+    if useRecurrence then
+      coefficient = sparseWeavingChooseBig(k-2+n-highActive,n-highActive);
+    for i in lo..hi by -1 {
+      const a = after.at(i+1);
+      if a != 0 {
+        if useRecurrence && i >= lowActive && i <= highActive {
+          if coefficient != 0 then suffix += a*coefficient;
+        } else {
+          const factor = sparseWeavingWeight(i,n,k,spec);
+          if factor != 0 then suffix += a*factor;
+        }
+      }
+      dense[i] = suffix;
+      if useRecurrence && i <= highActive && i > lowActive then
+        coefficient = (coefficient * new bigint(k-1+n-i)) /
+                      new bigint(n-i+1);
+    }
+    for i in 0..<lo do dense[i] = suffix;
+    return sparseWeavingPack(dense);
+  }
+
+  proc sparseWeavingForwardSingletonEligible(spec: SparseWeavingGapSpec): bool {
+    return spec.fixedSum > 0 || (spec.tail > 0 && spec.firstFixed < 0);
+  }
+
+  proc sparseWeavingForwardSingleton(const ref previous: SparseWeavingVec,
+                                     n: int, k: int,
+                                     spec: SparseWeavingGapSpec): SparseWeavingVec {
+    if !sparseWeavingForwardSingletonEligible(spec) then
+      return sparseWeavingTransfer(previous,n,k,spec);
+    var result: SparseWeavingVec;
+    var i = spec.q;
+    if spec.fixedSum > 0 then i = spec.firstFixed;
+    if i < 0 || i > n || (spec.fixedSum > 0 && i >= spec.q) then return result;
+    var cumulative = new bigint(0);
+    const count = max(0,min(previous.values.size,i-previous.first+1));
+    for t in 0..<count do cumulative += previous.values[t];
+    if cumulative == 0 then return result;
+    const value = cumulative*sparseWeavingWeight(i,n,k,spec);
+    if value != 0 {
+      result.first = i+1;
+      result.values.pushBack(value);
+    }
+    return result;
+  }
+
+  proc sparseWeavingForwardWindowedEligible(
+      const ref previous: SparseWeavingVec, n: int,
+      spec: SparseWeavingGapSpec): bool {
+    return spec.fixedSum == 0 && spec.tail == 0 && spec.firstFixed < 0 &&
+           previous.values.size > 0 && max(spec.q,previous.first) <= n;
+  }
+
+  proc sparseWeavingForwardWindowed(const ref previous: SparseWeavingVec,
+                                    n: int, k: int,
+                                    spec: SparseWeavingGapSpec): SparseWeavingVec {
+    if !sparseWeavingForwardWindowedEligible(previous,n,spec) then
+      return sparseWeavingTransfer(previous,n,k,spec);
+    const firstActive = max(spec.q,previous.first);
+    var cumulative = new bigint(0);
+    const prefixCount = max(0,min(previous.values.size,
+                                  firstActive-previous.first));
+    for t in 0..<prefixCount do cumulative += previous.values[t];
+    var dense: [firstActive+1..n+1] bigint;
+    const useRecurrence = k >= 8 && n-firstActive >= 8;
+    var coefficient = new bigint(0);
+    if useRecurrence then
+      coefficient = sparseWeavingChooseBig(k-2+n-firstActive,n-firstActive);
+    for i in firstActive..n {
+      cumulative += previous.at(i);
+      if cumulative != 0 {
+        if useRecurrence {
+          if coefficient != 0 then dense[i+1] = cumulative*coefficient;
+        } else {
+          const factor = sparseWeavingWeight(i,n,k,spec);
+          if factor != 0 then dense[i+1] = cumulative*factor;
+        }
+      }
+      if useRecurrence && i < n then
+        coefficient = (coefficient * new bigint(n-i)) /
+                      new bigint(k-2+n-i);
+    }
+    return sparseWeavingPack(dense);
+  }
+
+  proc sparseWeavingForward(const ref previous: SparseWeavingVec,
+                            n: int, k: int,
+                            spec: SparseWeavingGapSpec): SparseWeavingVec {
+    if sparseWeavingForwardSingletonEligible(spec) then
+      return sparseWeavingForwardSingleton(previous,n,k,spec);
+    return sparseWeavingForwardWindowed(previous,n,k,spec);
+  }
+
+
   proc sparseWeavingSetup(const ref lens: [?D] int,
                           ref states: [?S] SparseWeavingVec,
                           ref sizes: [?Z] int,
@@ -1148,7 +1256,7 @@ module NormativeOracle {
     states[1] = sparseWeavingPack(start);
     sizes[1] = lens[1];
     for j in 2..m {
-      states[j] = sparseWeavingTransfer(states[j-1],sizes[j-1],lens[j],specs[j]);
+      states[j] = sparseWeavingForward(states[j-1],sizes[j-1],lens[j],specs[j]);
       sizes[j] = sizes[j-1] + lens[j];
     }
     return states[m].mass();
@@ -1178,11 +1286,11 @@ module NormativeOracle {
       for j in 2..m by -1 {
         if sparseWeavingEligible(j,lens,used,opened,closed) {
           const own = sparseWeavingExtendSpec(specs[j],j,j);
-          const trial = sparseWeavingTransfer(states[j-1],sizes[j-1],lens[j],own);
+          const trial = sparseWeavingForward(states[j-1],sizes[j-1],lens[j],own);
           result[j] = sparseWeavingDot(adjoint,trial);
         }
         const older = sparseWeavingExtendSpec(specs[j],j,1);
-        adjoint = sparseWeavingTranspose(adjoint,sizes[j-1],lens[j],older);
+        adjoint = sparseWeavingTransposeWindowed(adjoint,sizes[j-1],lens[j],older);
       }
     }
     if sparseWeavingEligible(1,lens,used,opened,closed) then
@@ -1204,7 +1312,7 @@ module NormativeOracle {
       halt("Sparse weaving attempted an illegal or empty candidate");
     for j in max(2,c)..D.high {
       specs[j] = sparseWeavingExtendSpec(specs[j],j,c);
-      states[j] = sparseWeavingTransfer(states[j-1],sizes[j-1],lens[j],specs[j]);
+      states[j] = sparseWeavingForward(states[j-1],sizes[j-1],lens[j],specs[j]);
     }
     used[c] += 1;
     if used[c] == 1 then opened += 1;
@@ -1315,12 +1423,44 @@ module NormativeOracle {
     }
   }
 
+  // Value-only single-pass selection result; no production debug output.
+  record SparseWeavingSelectionEvidence {
+    var root: bigint;
+    var rank1: bigint;
+    var word: list(int);
+  }
+
+  proc chooseMonthWeavingEvidence(const ref structureSauce: SauceResult,
+                                  const ref monthLengths: list(int)): SparseWeavingSelectionEvidence {
+    const m = monthLengths.size;
+    if m < 1 then halt("Sparse weaving requires at least one month");
+    const D = {1..m};
+    var lens: [D] int;
+    for j in D {
+      lens[j] = monthLengths[j-1];
+      if lens[j] < 1 then halt("Sparse weaving month lengths must be positive");
+    }
+    var specs: [D] SparseWeavingGapSpec;
+    var states: [D] SparseWeavingVec;
+    var sizes: [D] int;
+    var total = sparseWeavingSetup(lens,states,sizes,specs);
+    const root = total;
+    const stream = askBowl(structureSauce, 4, SEAL_MONTH_WEAVING);
+    const rank1 = chooseRank(stream,root);
+    if rank1 < 1 || rank1 > root then halt("Sparse weaving 1-based rank out of range");
+    const word = sparseWeavingUnrankFromState(lens,states,sizes,specs,total,
+                                               rank1-new bigint(1));
+    if total != 1 then halt("Sparse weaving terminal total invariant failed");
+    var result: SparseWeavingSelectionEvidence;
+    result.root = root;
+    result.rank1 = rank1;
+    result.word = word;
+    return result;
+  }
+
   proc chooseMonthWeaving(const ref structureSauce: SauceResult,
                           const ref monthLengths: list(int)): list(int) {
-    var counter: SparseWeavingCounter;
-    counter.lengths = monthLengths;
-    const stream = askBowl(structureSauce, 4, SEAL_MONTH_WEAVING);
-    return counter.unrank1(chooseRank(stream, counter.countAll()));
+    return chooseMonthWeavingEvidence(structureSauce,monthLengths).word;
   }
 
   proc chooseMonthNameIndices(const ref structureSauce: SauceResult,

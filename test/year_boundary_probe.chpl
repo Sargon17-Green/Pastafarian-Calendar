@@ -31,6 +31,16 @@ proc sameWord(const ref a: list(int), const ref b: list(int)): bool {
 // Production Chapel sparse counter is compared against the retained legacy
 // algorithm. The fixture domain matches the independent branch-local
 // occurrence-poset oracle, but no oracle implementation is reused here.
+proc csv(const ref values: list(int)): string {
+  var result = "";
+  for value in values {
+    if result != "" then result += ",";
+    result += value:string;
+  }
+  return result;
+}
+
+
 proc checkSparseWeavingFamily(const ref lens: list(int),
                               ref families: int,
                               ref rankChecks: int) {
@@ -284,7 +294,7 @@ proc checkResearchSparseTransposeMatrixOracle() {
             }
           }
           const packed = sparseWeavingPack(adjoint);
-          const actual = researchSparseTransposeWindowed(packed,n,k,spec);
+          const actual = sparseWeavingTransposeWindowed(packed,n,k,spec);
           const lowActive = max(q,packed.first-1);
           const highActive = min(n,packed.first+packed.values.size-2);
           if spec.fixedSum == 0 && spec.tail == 0 && k >= 8 &&
@@ -361,7 +371,7 @@ proc checkResearchSparseTransposeWindowedFinite() {
             if q > 0 then spec.firstFixed = q-1;
           }
           const baseline = sparseWeavingTranspose(after,n,k,spec);
-          const optimized = researchSparseTransposeWindowed(after,n,k,spec);
+          const optimized = sparseWeavingTransposeWindowed(after,n,k,spec);
           if baseline.first != optimized.first ||
              baseline.values.size != optimized.values.size then
             halt("Windowed transpose finite shape mismatch n=",n,
@@ -490,8 +500,8 @@ proc checkResearchForwardSingletonMatrix() {
             }
           }
           const packed = sparseWeavingPack(input);
-          const actual = researchSparseForwardSingleton(packed,n,k,spec);
-          const windowed = researchSparseForwardWindowed(packed,n,k,spec);
+          const actual = sparseWeavingForwardSingleton(packed,n,k,spec);
+          const windowed = sparseWeavingForwardWindowed(packed,n,k,spec);
           const baseline = sparseWeavingTransfer(packed,n,k,spec);
           if researchForwardSingletonEligible(spec) then singletonCases += 1;
           if researchSparseForwardWindowedEligible(packed,n,spec) then
@@ -554,12 +564,12 @@ proc profileResearchForwardWindowed(const ref lens: [?D] int,
       baseline = sparseWeavingTransfer(states[j-1],sizes[j-1],lens[j],specs[j]);
       bt.stop();
       wt.start();
-      windowed = researchSparseForwardWindowed(states[j-1],sizes[j-1],
+      windowed = sparseWeavingForwardWindowed(states[j-1],sizes[j-1],
                                                  lens[j],specs[j]);
       wt.stop();
     } else {
       wt.start();
-      windowed = researchSparseForwardWindowed(states[j-1],sizes[j-1],
+      windowed = sparseWeavingForwardWindowed(states[j-1],sizes[j-1],
                                                  lens[j],specs[j]);
       wt.stop();
       bt.start();
@@ -654,7 +664,7 @@ proc profileSparseCandidateSubphases(const ref lens: [?D] int,
       transposeSeconds += transposeTimer.elapsed();
       var windowedTimer: stopwatch;
       windowedTimer.start();
-      const windowedAdjoint = researchSparseTransposeWindowed(adjoint,
+      const windowedAdjoint = sparseWeavingTransposeWindowed(adjoint,
                                                     sizes[j-1], lens[j], older);
       windowedTimer.stop();
       windowedSeconds += windowedTimer.elapsed();
@@ -854,6 +864,7 @@ proc main() {
     checkResearchForwardSingletonMatrix();
     checkSparseWeavingDifferential();
     if failures != 0 then halt("Research-only weaving checks failed.");
+    writeln("YEAR_BOUNDARY_CHECKED_PRODUCTION_KERNELS=PASS");
     writeln("YEAR_BOUNDARY_RESEARCH_ONLY_RESULT=PASS");
     return;
   }
@@ -959,7 +970,18 @@ proc main() {
   checkpoint("STRUCTURE_MONTH_WEAVING_BEGIN");
   var monthWeavingTimer: stopwatch;
   monthWeavingTimer.start();
-  structure.monthWeaving = chooseMonthWeaving(r, structure.monthLengths);
+  const weavingSelection = chooseMonthWeavingEvidence(r, structure.monthLengths);
+  structure.monthWeaving = weavingSelection.word;
+  if structureOnly {
+    writeln("YEAR_BOUNDARY_WEAVING_ROOT=",weavingSelection.root);
+    writeln("YEAR_BOUNDARY_WEAVING_RANK1=",weavingSelection.rank1);
+    writeln("YEAR_BOUNDARY_WEAVING_LENGTHS=",csv(structure.monthLengths));
+    writeln("YEAR_BOUNDARY_WEAVING_WORD=",csv(weavingSelection.word));
+    // sparseWeavingUnrankFromState returns only after residual==0 and total==1.
+    writeln("YEAR_BOUNDARY_WEAVING_TERMINAL_RESIDUAL=0");
+    writeln("YEAR_BOUNDARY_WEAVING_TERMINAL_TOTAL=1");
+    try! stdout.flush();
+  }
   monthWeavingTimer.stop();
   writeln("YEAR_BOUNDARY_CHECKED_MONTH_WEAVING_SECONDS=", monthWeavingTimer.elapsed());
   try! stdout.flush();

@@ -18,3 +18,47 @@ NormativeOracle lines 1318–1323: chooseMonthWeaving calls counter.countAll() t
 4. Full checked structure and separate public calendarDate process (actual production source), each wall <=240s, RSS <=524288 KiB, each compile <=120s (existing checked runner, stricter than V5 150s). No --fast, no retries to select a passing result, no shared cache across processes. Record monotonic elapsed, sampled process-tree RSS and OS peak RSS, exit code, CPU and cgroup statistics; hard watchdog process group termination, fail closed on missing evidence. Require structure 147/0, five date comparisons and API 7/0, then all six independent decomposition/API fields equal (target day, year, cutlet name/day, month name/day). Require root/rank/word proof from production-path test-only instrumentation, not by adding stdout to public API.
 5. Retain original Stage1–5 318/318, Stage6 42/42 expected RED 26/16, Stage7 42/42 corrected, 14 same-day rows and route/metric isolation, and canonical names lock on the new code SHA; retain all other existing gates. Accepted old SHA runs not rerun. No weakening of existing workflow or thresholds. One automatic exact-head CI only after implementation; no duplicate dispatch. Retain logs, manifest, hashes, exit codes and independent artifact audit. Any incomplete gate = NOT_ACCEPTED; no Stage8/main/merge/release.
 6. V5 proof was research-only; matching source hash does not prove timing of the integrated version. No new Native, CI or acceptance claimed by this documentation commit.
+
+
+## 2026-12-04 — source-fresh reference audit and bounded production integration
+
+Implementation starts from branch \`Chapel+Українська-мова\`, HEAD
+\`1d92348a0037ff40ae2235de1133058051c50c81\`, parent
+\`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`. Independently downloaded and
+rehash-verified references:
+- Historical selected-rank artifact 15265091052, ZIP SHA-256
+  \`7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3\`.
+- Source-fresh selected-rank artifact 15856633465, ZIP SHA-256
+  \`36d5b765feeb60ef5866c53d12fab3663b48bb2ffcf700c6090908324647e4b3\`,
+  source \`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`, Chapel 2.10.0,
+  independent GMP rank PASS, 24 independent dense comparisons; unrank exit 0,
+  84.797254s / 424144 KiB; rank exit 0, 85.894953s / 424216 KiB.
+- Rank bridge artifact 15854629668, ZIP SHA-256
+  \`65873e0b8de31e99a665825f5335979e543a875aa14ab9c0a1e165d536e67c8a\`,
+  same source, exit 0, 11.104465s / 30724 KiB,
+  proof \`NORMATIVE_SELECTION_EQUALS_INDEPENDENT_ARITHMETIC\`.
+
+The two selected-rank ZIPs contain byte-identical 4244-symbol words and
+selected-rank0 SHA-256
+\`8e0af63f025b7bd47520a13164a458484687e2c983137dfaec6546cb6e905c22\`.
+The selected word SHA-256 is
+\`7093c6c666dc19642d650fe7fd8a9bbe43cd12238ac4f563ebe668d370eacdda\`.
+The independent Python transfer oracle recomputes the 45-month root at 22470
+bits with SHA-256
+\`925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da\`.
+The word has the exact 45 multiplicities and strictly increasing first/last
+occurrences. These are research references, not production or Stage 6 acceptance.
+
+Integration contract: install V5 singleton-forward, bounded forward-window and
+packed-support transpose kernels with exact bigint weights and original
+constrained-state fallback; route exactly three forward sites and one transpose
+site; share one setup between root and unrank; preserve askBowl/seal/chooseRank,
+1-based rank and public counter methods. The production helper returns a value
+record and emits no debug output. A checked test driver observes root/rank/word.
+Checked Chapel 2.10.0 finite/matrix tests exercise production kernels. Full
+structure and public calendarDate are separate checked processes, each with
+240s wall and 512 MiB process-tree/OS RSS caps; compile budget 120s. CPU, wall,
+RSS and cgroup metrics are retained. Static gate requires exact parent, clean
+checkout, unchanged counter record, exact changed-path allowlist and no research
+markers in production. Exact-head CI is pending at commit creation; no Stage 6,
+Stage 8, main, merge or release is authorized by research evidence alone.
