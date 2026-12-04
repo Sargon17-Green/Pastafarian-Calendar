@@ -7,7 +7,7 @@ Scope: QA harness only; no production ABI, bootstrap integration, Stage03, merge
 
 ## B06 prerequisite
 
-The preceding slots-only candidate `OPTION_B_B06_SLOTS_ONLY_V1` passed on tested HEAD `ac6d16c010df152cbe19c17099828345f0dc48f6`: workflow run `47418706021`, job `145341210483`, artifact `15883859150`, ZIP SHA-256 `e68450e0402d2e1d9d39d699ba38a89dbd7dfb7a2c0d7d0d14f0a1a0b1a8d6aa`. Its full weave, all five fields and slot guard zones passed on four boundary cases. Stage02 remained NOT ACCEPTED.
+The preceding slots-only candidate `OPTION_B_B06_SLOTS_ONLY_V1` passed on tested HEAD `ac6d16c010df152cbe19c17099828345f0dc48f6`: workflow run `47418706021`, job `145341210483`, artifact `15883859150`, ZIP SHA-256 `e68475ca5ed63cf1d92d5f359e2a7e0b4a4ebeb2f0f0799571bb836c723e02b3`. Its full weave, all five fields and slot guard zones passed on four boundary cases. Stage02 remained NOT ACCEPTED.
 
 Artifact integrity note: ZIP digest and CRC were independently verified. Of the 22 evidence entries in `SHA256SUMS.txt`, 21 matched; the only stale entry was `summary.json`, written concurrently by workflow `tee`. Its actual SHA-256 is `55a66aaef8246de9e25396b488791319096049e24e7a465c03cd421ca7b77e1b`, while the manifest recorded `62ecc7653ca7607b1d8ae44afad526ca8b83b1eed5423ca6f6a9fb32c394a9dc`. The artifact's outer digest remains correct. The B06 result is not invalidated, but the evidence-manifest race is corrected separately for future runs.
 
