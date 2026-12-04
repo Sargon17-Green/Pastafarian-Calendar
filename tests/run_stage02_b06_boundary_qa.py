@@ -60,14 +60,14 @@ HISTORICAL_BOUNDARY_EVIDENCE = {
 MAX_YEAR_LENGTH = 5778
 I32_BYTES = 4
 CAPACITY_BYTES = MAX_YEAR_LENGTH * I32_BYTES
-TRACE_BASE = 48_000_000
+TRACE_BASE = 49_600_000
 TRACE_RECORD_BASE = TRACE_BASE + 80
 TRACE_RECORD_CAPACITY = 256
 TRACE_RECORD_BYTES = 32
 TRACE_BUFFER_END = TRACE_RECORD_BASE + TRACE_RECORD_CAPACITY * TRACE_RECORD_BYTES
-OUTPUT_BASE = 1_400_000
-SLOTS_A_BASE = 1_440_000
-SLOTS_B_BASE = 1_464_000
+OUTPUT_BASE = 49_000_000
+SLOTS_A_BASE = 49_040_000
+SLOTS_B_BASE = 49_064_000
 GUARD_BYTES = 64
 GUARD_WORDS = GUARD_BYTES // I32_BYTES
 GUARDS = {
@@ -269,7 +269,7 @@ QA_EXPORTS = """
         (i32.eq (local.get $index) (i32.const 5000))
         (i32.or
           (i32.eq (local.get $index) (i32.const 5001))
-          (i32.eq (local.get $index) (local.get $last)))))
+          (i32.eq (local.get $index) (local.get $last))))))
   (func $qa_trace_store
     (param $function i32) (param $index i32) (param $base i32) (param $value i32) (param $extra i32)
     (local $count i32) (local $record i32)
@@ -338,24 +338,24 @@ QA_EXPORTS = """
     (i32.const 1))
   (func (export "qa_reset_guards")
     (call $qa_reset_trace)
-    (call $qa_fill_guard (i32.const 1399936) (i32.const 31001))
-    (call $qa_fill_guard (i32.const 1423112) (i32.const 31002))
-    (call $qa_fill_guard (i32.const 1439936) (i32.const 31003))
-    (call $qa_fill_guard (i32.const 1463112) (i32.const 31004))
-    (call $qa_fill_guard (i32.const 1463936) (i32.const 31005))
-    (call $qa_fill_guard (i32.const 1487112) (i32.const 31006)))
+    (call $qa_fill_guard (i32.const 48999936) (i32.const 31001))
+    (call $qa_fill_guard (i32.const 49023112) (i32.const 31002))
+    (call $qa_fill_guard (i32.const 49039936) (i32.const 31003))
+    (call $qa_fill_guard (i32.const 49063112) (i32.const 31004))
+    (call $qa_fill_guard (i32.const 49063936) (i32.const 31005))
+    (call $qa_fill_guard (i32.const 49087112) (i32.const 31006)))
   (func (export "qa_guards_ok") (result i32)
     (i32.and
-      (call $qa_check_guard (i32.const 1399936) (i32.const 31001))
+      (call $qa_check_guard (i32.const 48999936) (i32.const 31001))
       (i32.and
-        (call $qa_check_guard (i32.const 1423112) (i32.const 31002))
+        (call $qa_check_guard (i32.const 49023112) (i32.const 31002))
         (i32.and
-          (call $qa_check_guard (i32.const 1439936) (i32.const 31003))
+          (call $qa_check_guard (i32.const 49039936) (i32.const 31003))
           (i32.and
-            (call $qa_check_guard (i32.const 1463112) (i32.const 31004))
+            (call $qa_check_guard (i32.const 49063112) (i32.const 31004))
             (i32.and
-              (call $qa_check_guard (i32.const 1463936) (i32.const 31005))
-              (call $qa_check_guard (i32.const 1487112) (i32.const 31006))))))))
+              (call $qa_check_guard (i32.const 49063936) (i32.const 31005))
+              (call $qa_check_guard (i32.const 49087112) (i32.const 31006))))))))
 """.replace("1520000", str(TRACE_BASE)).replace("1520080", str(TRACE_RECORD_BASE))
 
 
@@ -565,7 +565,7 @@ def assert_layout(source: str) -> dict:
     permitted_in_relocated_band = {"s_WF_OUT", "s_CT_SLOTS_A", "s_CT_SLOTS_B"}
     collisions = {
         name: address for name, address in static_globals.items()
-        if 1_300_000 <= address < 1_540_000 and name not in permitted_in_relocated_band
+        if OUTPUT_BASE - GUARD_BYTES <= address < SLOTS_B_BASE + CAPACITY_BYTES + GUARD_BYTES and name not in permitted_in_relocated_band
     }
     if collisions:
         raise RuntimeError("unaccounted static global in relocated QA memory band: " + repr(collisions))
@@ -585,8 +585,13 @@ def assert_layout(source: str) -> dict:
         raise RuntimeError("slots B post-guard overlaps QA trace")
     if not (addresses["s_WS_ROW_B"] < addresses["s_STRUCTURE"] < TRACE_BASE < addresses["s_WF_FULL_BASE"]):
         raise RuntimeError("QA trace is not in the verified gap after the workspace/structure and before the full-weave arena")
-    if TRACE_BASE <= addresses["s_RESULT_RECORD"] + 4096:
-        raise RuntimeError("QA trace overlaps the result-record cell")
+    # s_ws_prepare allocates (sum(length-1)+1) cells in each rolling row.
+    workspace_end = addresses["s_WS_ROW_B"] + (MAX_YEAR_LENGTH + 1) * addresses["s_CELL"]
+    safe_start = max(workspace_end, addresses["s_RESULT_RECORD"] + 4096)
+    if OUTPUT_BASE - GUARD_BYTES <= safe_start:
+        raise RuntimeError("QA buffers overlap maximum workspace or result-record range")
+    if TRACE_BASE <= safe_start:
+        raise RuntimeError("QA trace overlaps maximum workspace or result-record range")
     if TRACE_BUFFER_END >= 1024 * 65536:
         raise RuntimeError("QA trace is outside the module's initial 64 MiB linear memory")
     if TRACE_BUFFER_END >= addresses["s_WF_FULL_BASE"]:
@@ -594,7 +599,8 @@ def assert_layout(source: str) -> dict:
     return {
         "original_addresses": addresses,
         "trace_reservation": {
-            "verified_gap_start_exclusive": addresses["s_RESULT_RECORD"] + 4096,
+            "verified_gap_start_exclusive": safe_start,
+            "workspace_end_conservative": workspace_end,
             "verified_gap_end_exclusive": addresses["s_WF_FULL_BASE"],
             "trace_base": TRACE_BASE,
             "trace_end_exclusive": TRACE_BUFFER_END,
@@ -704,9 +710,13 @@ def parse_one_json_line(path: pathlib.Path) -> dict:
 def compile_variant(wat_path: pathlib.Path, wasm_path: pathlib.Path, out: pathlib.Path) -> dict:
     compile_log = out / (wasm_path.stem + ".compile.txt")
     validate_log = out / (wasm_path.stem + ".validate.txt")
-    with compile_log.open("w", encoding="utf-8") as log:
-        subprocess.run(["wat2wasm", "--debug-names", str(wat_path), "-o", str(wasm_path)],
-                       cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=60)
+    try:
+        with compile_log.open("w", encoding="utf-8") as log:
+            subprocess.run(["wat2wasm", "--debug-names", str(wat_path), "-o", str(wasm_path)],
+                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=60)
+    except subprocess.CalledProcessError:
+        print(compile_log.read_text(encoding="utf-8"), file=sys.stderr)
+        raise
     with validate_log.open("w", encoding="utf-8") as log:
         subprocess.run(["wasm-validate", str(wasm_path)], cwd=ROOT,
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=30)

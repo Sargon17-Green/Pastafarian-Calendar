@@ -154,7 +154,7 @@ async function diagnose(variant, wasmPath, expectedPath) {
     counts_base: trace[8],
     output_required_bytes: outputBytes,
     output_stride_before_counts: trace[8] - trace[7],
-    output_overlap_bytes: Math.max(0, outputBytes - (trace[8] - trace[7])),
+    output_overlap_bytes: trace[8] >= trace[7] ? Math.max(0, outputBytes - (trace[8] - trace[7])) : 0,
     slots_a_base: trace[5],
     slots_b_base: trace[6],
     slots_required_bytes: suffixBytes,
@@ -162,7 +162,7 @@ async function diagnose(variant, wasmPath, expectedPath) {
     slots_a_to_b_overlap_bytes: Math.max(0, suffixBytes - (trace[6] - trace[5])),
     ct_q_base: trace[11],
     slots_b_to_q_stride_bytes: trace[11] - trace[6],
-    slots_b_to_q_overlap_bytes: Math.max(0, suffixBytes - (trace[11] - trace[6])),
+    slots_b_to_q_overlap_bytes: trace[11] >= trace[6] ? Math.max(0, suffixBytes - (trace[11] - trace[6])) : 0,
     trace_cell_bytes: trace[14],
     max_year_length: trace[15],
   };
@@ -221,17 +221,17 @@ async function fullRun(wasmPath, expectedPath) {
     assert.equal(trace[15], expected.max_year_length, `${testCase.label}: instrumented capacity`);
     assert.equal(trace[12], 1100000, `${testCase.label}: prefix table base`);
     assert.equal(trace[11], 1040000, `${testCase.label}: CT_Q base`);
-    assert.equal(trace[5], 1440000, `${testCase.label}: relocated slots A base`);
-    assert.equal(trace[6], 1464000, `${testCase.label}: relocated slots B base`);
-    assert.equal(trace[7], 1400000, `${testCase.label}: relocated weave output base`);
+    assert.equal(trace[5], 49040000, `${testCase.label}: relocated slots A base`);
+    assert.equal(trace[6], 49064000, `${testCase.label}: relocated slots B base`);
+    assert.equal(trace[7], 49000000, `${testCase.label}: relocated weave output base`);
     assert.equal(trace[8], 233000, `${testCase.label}: counts base unchanged`);
     assert.equal(trace[9], 234000, `${testCase.label}: first-position table unchanged`);
     assert.equal(trace[10], 235000, `${testCase.label}: last-position table unchanged`);
     if (testCase.label === 'next-open+1') {
       const crossing = traceEvents.find(ev => ev.function_id === 1 && ev.index === 5000);
       assert(crossing, 'year5001: no instrumented s_wf_unrank3 store at index 5000');
-      assert.equal(crossing.base, 1400000, 'year5001: repaired weave output base');
-      assert.equal(crossing.address, 1420000, 'year5001: repaired weave output address at old capacity boundary');
+      assert.equal(crossing.base, 49000000, 'year5001: repaired weave output base');
+      assert.equal(crossing.address, 49020000, 'year5001: repaired weave output address at old capacity boundary');
       assert.equal(crossing.old_capacity, 5000, 'year5001: recorded historical output capacity');
     }
 
