@@ -62,7 +62,7 @@ jobs:
       - name: Crash, restart, idempotency and concurrency tests
         run: |
           set -euo pipefail
-          python3 -B -m unittest -v source/test_receipt_ledger.py 2>&1 | tee evidence/unittest.log
+          (cd source && python3 -B -m unittest -v test_receipt_ledger.py) 2>&1 | tee evidence/unittest.log
       - name: Independently audit and durably admit existing V42 receipts only
         run: |
           set -euo pipefail
