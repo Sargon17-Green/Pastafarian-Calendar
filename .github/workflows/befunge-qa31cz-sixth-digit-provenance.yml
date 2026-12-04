@@ -126,7 +126,8 @@ jobs:
             -e PYTHONPATH=/src/qa \
             python:3.11-slim python /src/qa/qa31cz_independent_provenance_auditor.py \
               --run-dir /out --source /src/src/work_counts.b98 \
-              --head "$GITHUB_SHA" --output /out/final_audit.json
+              --head "$GITHUB_SHA" --runtime /runtime/pyfunge-0.5rc2.tar.gz \\
+              --output /out/final_audit.json
 
       - name: Upload all QA31CZ evidence, including failures
         if: always()
