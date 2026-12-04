@@ -16,7 +16,10 @@ import argparse
 import json
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:  # Windows must use the external Job Object owner.
+    resource = None
 import shutil
 import subprocess
 import sys
@@ -48,6 +51,8 @@ def _ram_available():
 
 
 def _low_priority_limits(as_bytes:int):
+    if os.name != "posix" or resource is None:
+        raise RuntimeError("POSIX resource limits unavailable; Windows must use Job Object owner")
     os.nice(19)
     resource.setrlimit(resource.RLIMIT_AS,(as_bytes,as_bytes))
     os.umask(0o077)
