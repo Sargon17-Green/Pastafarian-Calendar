@@ -122,7 +122,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertNotIn("QAS01FinalEC", programs[-1])
         self.assertEqual(programs[-1].count("⎕NAPPEND"), 1)
         self.assertEqual(set(receipt["suite_paths"]), {"start", "return", "ec", "et", "payload", "done",
-            "trace_helper_fx", "trace_main_fx", "trace_run_fx", "trace", "trace_ec", "trace_et", "trace_payload",
+            "trace_helper_fx", "trace_main_fx", "trace_run_fx", "trace", "trace_line315_values",
+            "trace_value_helper_fx", "trace_value_helper_compile_ec", "trace_value_helper_compile_et",
+            "trace_value_helper_compile_payload", "trace_ec", "trace_et", "trace_payload",
             "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload",
             "sauce_trace", "sauce_trace_ec", "sauce_trace_et", "sauce_trace_payload",
             "sauce_trace_def_count", "sauce_trace_compile_ec", "sauce_trace_compile_et",
@@ -408,7 +410,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
         traced, _ = build_trace_definition(block)
-        restored = [source[0]] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+        restored = [source[0]] + [line for line in traced[1:]
+                                   if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES]
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(restored[line - 171], after)
         self.assertEqual(restored, source)
@@ -419,7 +422,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=NONE|LOCKED=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
+        self.assertIn("PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):
@@ -448,7 +451,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         serialized, outer, _ = self.decode(candidate)
         self.assertTrue(serialized.isascii())
         self.assertNotIn("⋄", serialized)
-        self.assertEqual(serialized.count("{diamond}"), 83 + receipt["trace_assembly_chunks"])
+        self.assertEqual(serialized.count("{diamond}"), 87 + receipt["trace_assembly_chunks"])
         self.assertEqual(receipt["outer_lx_chars"], len(outer))
         self.assertEqual(receipt["outer_lx_sha256"], hashlib.sha256(outer.encode("utf-8")).hexdigest())
         self.assertIn("0=foo=:3", candidate.decode("cp1252"))
