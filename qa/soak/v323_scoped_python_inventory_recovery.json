@@ -1,0 +1,64 @@
+{
+  "schema": "SOAK_V323_SCOPED_PYTHON_INVENTORY_RECOVERY/1",
+  "v322_actual": {
+    "classification": "NOT_ACCEPTED_PYTHON_FULL_TREE_INVENTORY_FILE_COUNT_LIMIT",
+    "archive_bytes": 61937,
+    "archive_sha256": "229cd2eba6b6c69dc03dfec7d27918a33c3af1ceaf6b826506c8e573e4e14425",
+    "crc_members_pass": 8,
+    "raw_retained_privately": true,
+    "inner_result_sha256": "a69319527547504f9d409925753787ced2d181b45fcb5d844699c64830a5e7ab",
+    "progress_sha256": "8ac9ecad3dc3884e51f6676f0488740f07a93afd430dab581cea67324b9ee2dc",
+    "traceback_sha256": "9f943fb991207195056211009a3228bc3e44304cdb17e7fb4ddcf7c487f81c21",
+    "ram_available_bytes": 4669194240,
+    "disk_free_bytes": 49370558464,
+    "jdk_inventory": {
+      "files": 490,
+      "bytes": 343359377,
+      "seconds": 6.75,
+      "all_records_exact_sorted_match": true,
+      "before_sha256": "51601f1ec15cfbd57ad8c525ea9af5f3b48e93a9441c942920aebd57e38ef5ae"
+    },
+    "python_inventory": {
+      "phase": "python-before",
+      "error": "Inventory budget exceeded",
+      "last_progress_files": 49964,
+      "last_progress_bytes": 1411271960,
+      "last_progress_elapsed_seconds": 478.172,
+      "elapsed_to_failure_seconds": 478.766,
+      "failed_at_next_file_count_budget": 50000,
+      "third_party_subtree": "Lib/site-packages/torch",
+      "tests_started": 0
+    },
+    "outer_exit": 1,
+    "cleanup_reported": "PASS"
+  },
+  "v323": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V323.cmd",
+    "bytes": 135723,
+    "sha256": "6efa64b0ee6de89d09e1b1b16caa53234e0492104197b6a7dfc7dc9f3258915e",
+    "embedded_python_bytes": 11351,
+    "embedded_python_sha256": "57561de8a3dc76aa2088657e2dc527038009c0517c097a9cf4b81772b9238a93",
+    "status": "PREPARED_STATIC_AND_SYNTHETIC_TESTS_ONLY",
+    "scope": "BASE_PREFIX_EXCEPT_LIB_SITE_PACKAGES_ISOLATED_QA_ONLY",
+    "rationale": "All six original fixtures and the parent Python probe use -I -B -S; third-party packages are not required. Check actual flags, interpreter paths and loaded module file origins before and after backend import and at final check. Exclude exactly Lib/site-packages from Python inventory; do not certify entire installed Python tree or native deployment closure.",
+    "full_python_installation_inventory_verified": false,
+    "full_jdk_inventory_unchanged": true,
+    "fixture_commands_and_limits_unchanged": true,
+    "local_synthetic_tests": [
+      "exact excluded subtree only",
+      "same-named directory elsewhere retained",
+      "nonexcluded modification detected",
+      "excluded change does not affect scoped inventory"
+    ],
+    "python_syntax_verified": true,
+    "powershell_parser_verified": false,
+    "windows_executed": false,
+    "previous_v319_v320_acceptance_preserved": true
+  },
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Run V323 once; verify isolation and exact scoped runtime before/after plus all six fixture receipts. No native deployment admission."
+}
