@@ -424,7 +424,28 @@ function Join-Stage44CompletedPhaseEvidence {
         $hash = [Security.Cryptography.SHA256]::Create()
         try { $rawSha256 = [BitConverter]::ToString($hash.ComputeHash($raw)).Replace('-','').ToLowerInvariant() }
         finally { $hash.Dispose() }
+        # Frozen preflight predates the eol=lf pin. Bind its exact checkout bytes.
+        if ($phase -ceq 'PREFLIGHT' -and [long]$run.id -eq 46934352504 -and
+            $current -ceq '03d3da09fd6e67a62551f240f7ded18e4facb733' -and
+            $expectedBlob -ceq '91f8dd0237903bc4db9131ba506bc398c92c3258') {
+            Assert-Stage44EvidenceEqual $rawSha256 '0ce6bb5c95f29fa79a2e2c42f555280b6783e65ec477e7b607fa03a1df0bd6ae' 'CANDIDATE_JOIN_FROZEN_PREFLIGHT_RAW_SHA256'
+            $stream = [IO.MemoryStream]::new()
+            try {
+                foreach ($byte in $raw) {
+                    if ($byte -eq 13) { throw 'STAGE44_CANDIDATE_JOIN_FROZEN_PREFLIGHT_UNEXPECTED_CR' }
+                    if ($byte -eq 10) { $stream.WriteByte(13) }
+                    $stream.WriteByte($byte)
+                }
+                if ($raw.Length -ne 33941 -or $stream.Length -ne 34743) { throw 'STAGE44_CANDIDATE_JOIN_FROZEN_PREFLIGHT_LENGTH' }
+                $checkoutHash = [Security.Cryptography.SHA256]::Create()
+                try { $checkoutSha = [BitConverter]::ToString($checkoutHash.ComputeHash($stream.ToArray())).Replace('-','').ToLowerInvariant() }
+                finally { $checkoutHash.Dispose() }
+                Assert-Stage44EvidenceEqual $checkoutSha 'ef31c98a432ebf68275014fdbac26ee3927e5c5a5b1e0829a20779ea968d18ac' 'CANDIDATE_JOIN_FROZEN_PREFLIGHT_CHECKOUT_SHA256'
+                Assert-Stage44EvidenceEqual $map[$prefix+'FINALIZER_SHA256'] $checkoutSha 'CANDIDATE_JOIN_FINALIZER_RAW_GIT_SHA256'
+            } finally { $stream.Dispose() }
+        } else {
         Assert-Stage44EvidenceEqual $map[$prefix+'FINALIZER_SHA256'] $rawSha256 'CANDIDATE_JOIN_FINALIZER_RAW_GIT_SHA256'
+        }
         & git -C $RepositoryRoot merge-base --is-ancestor $current $ExpectedHead
         if ($LASTEXITCODE -ne 0) { throw 'STAGE44_CANDIDATE_JOIN_NONANCESTOR' }
         if ($null -ne $previous) {

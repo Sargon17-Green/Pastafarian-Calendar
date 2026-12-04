@@ -123,4 +123,19 @@ Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_PASSED=19'
 Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_CASES_FAILED=0'
 Write-Host 'STAGE44_COMPLETED_CANDIDATE_HELPER_RESULT=PASS_SYNTHETIC_ONLY'
 
+# Independently verify frozen checkout digest via strict UTF-8, not the byte loop.
+$historicalRoot = Split-Path $PSScriptRoot -Parent
+[byte[]]$historicalRaw = Get-Stage44HistoricalMetadataBytes $historicalRoot '03d3da09fd6e67a62551f240f7ded18e4facb733' '91f8dd0237903bc4db9131ba506bc398c92c3258'
+$strictUtf8 = [Text.UTF8Encoding]::new($false,$true)
+$historicalText = $strictUtf8.GetString($historicalRaw)
+if ($historicalText.Contains([string][char]13) -or $historicalRaw.Length -ne 33941) { throw 'QA frozen preflight raw shape' }
+[byte[]]$historicalCheckout = $strictUtf8.GetBytes($historicalText.Replace("`n","`r`n"))
+$historicalHash = [Security.Cryptography.SHA256]::Create()
+try {
+    $rawDigest = [BitConverter]::ToString($historicalHash.ComputeHash($historicalRaw)).Replace('-','').ToLowerInvariant()
+    $checkoutDigest = [BitConverter]::ToString($historicalHash.ComputeHash($historicalCheckout)).Replace('-','').ToLowerInvariant()
+} finally { $historicalHash.Dispose() }
+if ($rawDigest -cne '0ce6bb5c95f29fa79a2e2c42f555280b6783e65ec477e7b607fa03a1df0bd6ae' -or $historicalCheckout.Length -ne 34743 -or $checkoutDigest -cne 'ef31c98a432ebf68275014fdbac26ee3927e5c5a5b1e0829a20779ea968d18ac') { throw 'QA frozen preflight digest' }
+Write-Host 'STAGE44_FROZEN_PREFLIGHT_CHECKOUT_DIGEST=PASS_HISTORICAL_BYTES_ONLY'
+
 & (Join-Path $PSScriptRoot 'Stage44CompletedCandidateEvidence.E2E.Tests.ps1')
