@@ -1,0 +1,171 @@
+{
+  "schema": "ISSUE29_REF41_NINE_FRESH_PYTHON_COMPARISONS/1",
+  "status": "PREPARED_NOT_RUN",
+  "purpose": "Run nine fresh calls to the frozen original REF-41 Python calendar_date_ids and compare them to already-executed corrected-Ada native receipts from v204/v205. No Ada process is run in this workflow.",
+  "corrected_ada_baseline": {
+    "branch": "Ada+తెలుగు",
+    "head": "bb7804974a58321c01a78fd4036019361231aa82",
+    "main_unchanged": "56bc4173aae4975ded019ef5ab5a36249f1424df"
+  },
+  "corrected_ada_source_pins": {
+    "src/normative_oracle.adb": "0be8f8ab4ddef26d34963d5567707a511ebda50b",
+    "src/canonical_full_weave_gmp_v164.ads": "0b68edf7eddbc33869358bcfcc21e32465fc591e",
+    "src/canonical_full_weave_gmp_v164.adb": "845bd8905943a54e63d6aba0334404a5051fe666",
+    "src/canonical_wide_rank_gmp_v164.ads": "14b94e81534e98cfdb07be3824076bd7082385ea",
+    "src/canonical_wide_rank_gmp_v164.adb": "52b8814c2ab1924cdebafe893a65d97cd3ccfa61"
+  },
+  "reference": {
+    "repository": "Sargon17-Green/Pastafarian-Calendar",
+    "commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+    "path": "tests/normative_reference.py",
+    "git_blob": "d58298c6b7be58fc1d1e2d64a0d203b7c42e4d53",
+    "bytes": 39749,
+    "sha256": "75d56765b45892940326f67bd85a2c7c9874c01e43b49ee3553c9f6192d94378",
+    "api": "NormativeCalendar().calendar_date_ids(c,t)"
+  },
+  "prior_artifacts": [
+    {
+      "id": 15212166434,
+      "run": 46024534551,
+      "name": "issue29-v204-single-f-46024534551",
+      "sha256": "cd3f0ac8aec1a84dda5d2cd437b085e86dc04a3d143679f141e479669dfbff2a",
+      "qa_head": "bf16bd60477312ad4acbf5a5d2fe1d418b10b811",
+      "file": "v204.zip"
+    },
+    {
+      "id": 15212082304,
+      "run": 46025266256,
+      "name": "issue29-v205-remaining-panel-46025266256",
+      "sha256": "cda32e923907d7de7fff147fc89b2c61cf1efb5ac39d7a2e5b5959d0967e3cda",
+      "qa_head": "69e3c36d82636002f6a839c19a4a90b0b434eafd",
+      "file": "v205.zip"
+    }
+  ],
+  "cases": [
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15055658,
+      "corrected_ada_fields": [
+        5000,
+        14,
+        13,
+        3,
+        69
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15056671,
+      "corrected_ada_fields": [
+        5000,
+        17,
+        273,
+        20,
+        29
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15054671,
+      "corrected_ada_fields": [
+        5000,
+        14,
+        1000,
+        23,
+        36
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15057702,
+      "corrected_ada_fields": [
+        5000,
+        15,
+        1,
+        18,
+        1
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15057696,
+      "corrected_ada_fields": [
+        5000,
+        15,
+        7,
+        6,
+        1
+      ]
+    },
+    {
+      "source": "v204",
+      "c": -15055671,
+      "t": -15057695,
+      "corrected_ada_fields": [
+        5000,
+        15,
+        8,
+        28,
+        2
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15056944,
+      "corrected_ada_fields": [
+        5000,
+        15,
+        759,
+        16,
+        20
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15056943,
+      "corrected_ada_fields": [
+        5000,
+        17,
+        1,
+        40,
+        12
+      ]
+    },
+    {
+      "source": "v205",
+      "c": -15055671,
+      "t": -15055670,
+      "corrected_ada_fields": [
+        5000,
+        14,
+        1,
+        29,
+        38
+      ]
+    }
+  ],
+  "limits": {
+    "workers": 1,
+    "per_process_timeout_seconds": 180,
+    "rlimit_cpu_seconds": 175,
+    "rlimit_address_space_bytes": 1073741824,
+    "rlimit_file_size_bytes": 1048576,
+    "swap_limit": "not enforced on GitHub-hosted runner"
+  },
+  "scope": {
+    "fresh_original_python_calls": 9,
+    "corrected_ada_calls": 0,
+    "historical_original_ada_calls": 0,
+    "full_year_credit": 0,
+    "soak": false,
+    "engine_admission": false,
+    "main_merge_release": false
+  }
+}
