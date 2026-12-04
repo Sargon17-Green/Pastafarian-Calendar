@@ -1,0 +1,121 @@
+name: Issue29 V23 two buffer component small gate and paired benchmark (NO F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-ada-endpoint-v23-two-buffer-20261204'
+    paths:
+      - 'qa/issue29/endpoint_v23/**'
+      - '.github/workflows/issue29-endpoint-v23-two-buffer.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  small-component-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact V22 candidate source and frozen small expectations
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/tested-head.txt
+          printf '%s\n' 'de0d4ebe979cf0a479a090da3569dde208e5e07802b1610a584d661ba49cba4f  endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  endpoint_weave_v16.ads' 'dfd46493e260b6024e6f37fc8330d2578d2aefa966c87c4efea1b1d49fe9a665  endpoint_driver.adb' 'a45af254e8565a8062a719069f0c409d21a62d98cd49553cb9ba3d909d76b78b  endpoint_v16.gpr' > evidence/source.sha256
+          sha256sum -c evidence/source.sha256 | tee evidence/source-check.log
+          python3 -B small_gate.py --freeze-only
+      - name: Provision ephemeral hosted runner GNAT GMP
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev=24.0.0-2build2.1 libgmp10=2:6.3.0+dfsg-2ubuntu6.1 libgnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 > evidence/gmp.txt
+      - name: Compile isolated component only
+        run: |
+          set -euo pipefail
+          rc=0
+          (ulimit -v 1048576; ulimit -t 60; timeout -k 5 65 gprbuild -p -j1 -P endpoint_v16.gpr) > evidence/build.stdout 2> evidence/build.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/build.exit
+          test "$rc" = 0
+          cp bin/endpoint_driver evidence/endpoint_driver
+          sha256sum evidence/endpoint_driver > evidence/binary.sha256
+          ldd evidence/endpoint_driver > evidence/ldd.txt
+          nm evidence/endpoint_driver > evidence/nm.txt
+          if grep -i 'normative_oracle__calendar_date' evidence/nm.txt; then exit 91; fi
+      - name: Small families and API only
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout -k 10 250 python3 -B small_gate.py > evidence/small.stdout 2> evidence/small.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/small.exit
+          test "$rc" = 0
+          grep -Fx 'ADA_COMPONENT_SMALL_PASS families=88 rank=3442 unrank=3442 api=22 F=0' evidence/small.stdout
+      - name: Fetch and verify exact accepted V17 binary and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 90 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15853400415/zip" -o evidence/V17_small_green.zip
+          printf '%s\n' 'c10e6e8ec079a60f825f1981ad486e1342f9676bca57dd5c1faa8f7234daeb6c  evidence/V17_small_green.zip' | sha256sum -c
+          python3 -B - <<'PY'
+          from pathlib import Path
+          import hashlib,zipfile
+          p=Path('evidence')
+          z=zipfile.ZipFile(p/'V17_small_green.zip')
+          names=z.namelist()
+          assert len(names)==len(set(names))==554 and z.testzip() is None
+          m={}
+          for line in z.read('SHA256SUMS.txt').decode().splitlines():
+              h,n=line.split('  ',1)
+              assert n.startswith('./') and n[2:] not in m
+              m[n[2:]]=h
+          assert len(m)==553 and set(m)==set(names)-{'SHA256SUMS.txt'}
+          assert all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in m.items())
+          assert z.read('tested-head.txt').strip()==b'66cc981b4a540ef57fa32cc33d20d91c197b6088'
+          b=z.read('endpoint_driver')
+          assert hashlib.sha256(b).hexdigest()=='cd2fb1e6e3e21795bcb93182d58a259caec02b6c914be05a13c0d0d1830483b1'
+          (p/'baseline_driver').write_bytes(b)
+          (p/'baseline_driver').chmod(0o700)
+          (p/'v17-binary-receipt.txt').write_text('V17_ARCHIVE_AND_553_MANIFEST_ENTRIES_AND_BINARY_EXACT\n')
+          PY
+          sha256sum evidence/baseline_driver > evidence/baseline.sha256
+      - name: Match recorded runtime and freeze exact benchmark inputs
+        run: |
+          set -euo pipefail
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 libgnat-13 > evidence/runtime-packages.txt
+          for binary in endpoint_driver baseline_driver; do
+            ldd "evidence/$binary" > "evidence/$binary.ldd.txt"
+            if grep -q 'not found' "evidence/$binary.ldd.txt"; then exit 91; fi
+            awk '/=> \/.* \(/ {print $3} /^\s*\/.* \(/ {print $1}' "evidence/$binary.ldd.txt" | sort -u | xargs -r sha256sum > "evidence/$binary.runtime.sha256"
+            printf '%s\n' "7b9706af8551a9e358c6b45c0dc0a029721a94766b5439b7a16c331d22eb19cf  evidence/$binary.runtime.sha256" | sha256sum -c
+          done
+          printf '%s\n' '7a47e9e0b0c890c6056dfcf3d45fa588b5d371b53ba568928ffb374f51d6f021  evidence/runtime-packages.txt' '563e1ddc146a18798dca1b5726d153ad38ea8182dfb397356ebf437638bb43e0  ../endpoint_v19/fixtures.json' 'd84bf8a4bb5ce7e1d8d7500205e0fdb66e980fe631c44e527b6a38425348de30  ../endpoint_v18/verify_v16.py' | sha256sum -c
+      - name: Paired same-run first and interior rank component benchmark
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout -k 10 750 python3 -B paired_gate.py > evidence/paired.stdout 2> evidence/paired.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/paired.exit
+          test "$rc" = 0
+          grep -Fx 'PAIRED_BENCH_PASS 2 cases 4 processes F=0' evidence/paired.stdout
+          sha256sum -c evidence/binary.sha256 evidence/baseline.sha256
+      - name: Hash all evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - name: Archive exact bytes even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue29-v23-two-buffer-small-paired-no-F
+          path: qa/issue29/endpoint_v23/evidence/
+          retention-days: 30
+          if-no-files-found: error
