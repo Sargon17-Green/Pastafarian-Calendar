@@ -1,0 +1,100 @@
+; QA-only bounded-composition count/unrank using exact BI and a local indexed memo table.
+; Domain: 0<=total<=5000, 0<=slots<=47, 0<=lo<=hi<=123.
+to monster.stage02.bc.valid.params :total :slots :lo :hi
+  if not numberp :total [output "false]
+  if not equalp :total (int :total) [output "false]
+  if or (:total < 0) (:total > 5000) [output "false]
+  if not numberp :slots [output "false]
+  if not equalp :slots (int :slots) [output "false]
+  if or (:slots < 0) (:slots > 47) [output "false]
+  if not numberp :lo [output "false]
+  if not equalp :lo (int :lo) [output "false]
+  if or (:lo < 0) (:lo > 123) [output "false]
+  if not numberp :hi [output "false]
+  if not equalp :hi (int :hi) [output "false]
+  if or (:hi < :lo) (:hi > 123) [output "false]
+  output "true
+end
+
+to monster.stage02.bc.cache.make :total :slots
+  localmake "arr array ((:slots + 1) * (:total + 1))
+  localmake "size ((:slots + 1) * (:total + 1))
+  for [i 1 :size] [setitem :i :arr []]
+  output :arr
+end
+
+to monster.stage02.bc.count.work :rem :slots :lo :hi
+  if :slots = 0 [
+    if :rem = 0 [output bi.small 1]
+    output bi.zero
+  ]
+  if or (:rem < (:slots * :lo)) (:rem > (:slots * :hi)) [output bi.zero]
+  localmake "index ((:slots * (:MBC.TOTAL + 1)) + :rem + 1)
+  localmake "cached item :index :MBC.CACHE
+  if not emptyp :cached [output :cached]
+  localmake "start :lo
+  if :start < (:rem - ((:slots - 1) * :hi)) [make "start (:rem - ((:slots - 1) * :hi))]
+  localmake "finish :hi
+  if :finish > (:rem - ((:slots - 1) * :lo)) [make "finish (:rem - ((:slots - 1) * :lo))]
+  localmake "value monster.stage02.bc.count.x :rem :slots :lo :hi :start :finish
+  setitem :index :MBC.CACHE :value
+  output :value
+end
+
+to monster.stage02.bc.count.x :rem :slots :lo :hi :x :finish
+  if :x > :finish [output bi.zero]
+  localmake "here monster.stage02.bc.count.work (:rem - :x) (:slots - 1) :lo :hi
+  output bi.add :here monster.stage02.bc.count.x :rem :slots :lo :hi (:x + 1) :finish
+end
+
+to monster.stage02.bc.unrank.work :rem :slots :lo :hi :rank1
+  if :slots = 0 [output []]
+  localmake "start :lo
+  if :start < (:rem - ((:slots - 1) * :hi)) [make "start (:rem - ((:slots - 1) * :hi))]
+  localmake "finish :hi
+  if :finish > (:rem - ((:slots - 1) * :lo)) [make "finish (:rem - ((:slots - 1) * :lo))]
+  localmake "x :start
+  localmake "rank :rank1
+  while [:x <= :finish] [
+    localmake "block monster.stage02.bc.count.work (:rem - :x) (:slots - 1) :lo :hi
+    if bi.le :rank :block [
+      output fput :x monster.stage02.bc.unrank.work (:rem - :x) (:slots - 1) :lo :hi :rank
+    ]
+    make "rank bi.sub :rank :block
+    make "x (:x + 1)
+  ]
+  output []
+end
+
+to monster.stage02.bc.unrank.many :total :slots :lo :hi :ranks :out
+  if emptyp :ranks [output :out]
+  localmake "rank1 first :ranks
+  localmake "vector monster.stage02.bc.unrank.work :total :slots :lo :hi :rank1
+  output monster.stage02.bc.unrank.many :total :slots :lo :hi butfirst :ranks (lput :vector :out)
+end
+
+to monster.stage02.bc.count :total :slots :lo :hi
+  if not (monster.stage02.bc.valid.params :total :slots :lo :hi) [output bi.zero]
+  localmake "MBC.TOTAL :total
+  localmake "MBC.CACHE monster.stage02.bc.cache.make :total :slots
+  output monster.stage02.bc.count.work :total :slots :lo :hi
+end
+
+to monster.stage02.bc.unrank :total :slots :lo :hi :rank1
+  if not (monster.stage02.bc.valid.params :total :slots :lo :hi) [output []]
+  if not (monster.stage02.bi.canonical :rank1) [output []]
+  if bi.lt :rank1 (bi.small 1) [output []]
+  localmake "MBC.TOTAL :total
+  localmake "MBC.CACHE monster.stage02.bc.cache.make :total :slots
+  localmake "all monster.stage02.bc.count.work :total :slots :lo :hi
+  if bi.gt :rank1 :all [output []]
+  output monster.stage02.bc.unrank.work :total :slots :lo :hi :rank1
+end
+
+to monster.stage02.bc.session :total :slots :lo :hi :ranks
+  if not (monster.stage02.bc.valid.params :total :slots :lo :hi) [output []]
+  localmake "MBC.TOTAL :total
+  localmake "MBC.CACHE monster.stage02.bc.cache.make :total :slots
+  localmake "all monster.stage02.bc.count.work :total :slots :lo :hi
+  output fput :all monster.stage02.bc.unrank.many :total :slots :lo :hi :ranks []
+end
