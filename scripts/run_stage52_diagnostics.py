@@ -12,6 +12,18 @@ source = source.replace('"stage52_diagnostic_counter"', '"stage52_diagnostic_cou
 source = source.replace("-module(stage52_diagnostic_counter).", "-module(stage52_diagnostic_counter_ffi).")
 source = source.replace('"src/stage52_diagnostic_counter.erl"', '"src/stage52_diagnostic_counter_ffi.erl"')
 
+# Force compilation of the independent reference module; the Erlang diagnostic worker calls it by module/function.
+test_import = 'import reference/core as reference_core\n'
+test_import_new = test_import + 'import reference/calendar as reference_calendar\n'
+if source.count(test_import) != 1:
+    raise RuntimeError("Could not find the exact reference import preimage")
+source = source.replace(test_import, test_import_new, 1)
+test_entry = '  let day = reference_core.foundation_day\n'
+test_entry_new = '  let _reference_entrypoint = reference_calendar.calendar_date\n' + test_entry
+if source.count(test_entry) != 1:
+    raise RuntimeError("Could not find the exact diagnostic test entrypoint")
+source = source.replace(test_entry, test_entry_new, 1)
+
 # The diagnostic branch has more than one commit; verify the original source SHA as an ancestor.
 old_parent = '''    parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=repo, text=True).strip()
     expected_action_sha = os.environ.get("GITHUB_SHA", head)
@@ -34,7 +46,7 @@ if source.count(old_parent) != 1:
     raise RuntimeError("Could not verify/patch the base-commit check")
 source = source.replace(old_parent, new_parent, 1)
 
-# Split the two identical list-access preimages into candidate checks and applied moves.
+# Split identical list-access preimages into legal-candidate checks and applied moves.
 old_replace = '''    if count != 1:
         raise RuntimeError(f"{label}: expected exactly one preimage, found {count}: {old[:100]!r}")
     return text.replace(old, new, 1)
