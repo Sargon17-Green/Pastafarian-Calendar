@@ -113,10 +113,10 @@ jobs:
           cp "artifacts/stage-14/canonical-discovery07/oracle_discovery07.sql" "$src/oracle_discovery07.sql"
           test "$(git hash-object "$src/oracle_discovery07.sql")" = f71ce86ff93297eb8fa20ba9af90f94caf227108
           printf '%s %s\n' 'f71ce86ff93297eb8fa20ba9af90f94caf227108' 'artifacts/stage-14/canonical-discovery07/oracle_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
-          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/canonical-discovery07/test_discovery07.sql")" = bffafd5e3a2b1deee9ab4871204d198703f644bb
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/canonical-discovery07/test_discovery07.sql")" = 5476e079df2e50d6b1ebb050cd3173e1afd0ac52
           cp "artifacts/stage-14/canonical-discovery07/test_discovery07.sql" "$src/test_discovery07.sql"
-          test "$(git hash-object "$src/test_discovery07.sql")" = bffafd5e3a2b1deee9ab4871204d198703f644bb
-          printf '%s %s\n' 'bffafd5e3a2b1deee9ab4871204d198703f644bb' 'artifacts/stage-14/canonical-discovery07/test_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
+          test "$(git hash-object "$src/test_discovery07.sql")" = 5476e079df2e50d6b1ebb050cd3173e1afd0ac52
+          printf '%s %s\n' '5476e079df2e50d6b1ebb050cd3173e1afd0ac52' 'artifacts/stage-14/canonical-discovery07/test_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-08/STAGE08_DISCOVERY04_ACCEPTANCE_20261130.md")" = f2fb96854f94d8f0f3ddd044a5e7c202ef9e7b36
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-09/STAGE09_PATCH04_ACCEPTANCE_20261130.md")" = 240e8e778cd92914283989212e5e5df99c5ce218
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-02/STAGE02_DISCOVERY01_RECONSTRUCTION_ADDITIONAL_EVIDENCE_20261130.md")" = ed33fddc0ebdd610bcec8a4165d5d6edd4c39a23

@@ -7,7 +7,7 @@ JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='pastafari_sql_tamil
 CREATE TEMP TABLE discovery07_normative_rows(g integer PRIMARY KEY,row_value integer[] NOT NULL);
 \copy discovery07_normative_rows FROM '/evidence/discovery07_normative_rows.csv' CSV HEADER
 CREATE TEMP TABLE discovery07_row_actual AS
-SELECT g,pastafari_sql_tamil.legacy_grind_row_discovery07(g) AS actual,
+SELECT n.g,pastafari_sql_tamil.legacy_grind_row_discovery07(n.g) AS actual,
        n.row_value AS normative,s.row_value AS shifted
 FROM generate_series(1,11) g
 JOIN discovery07_normative_rows n USING(g)
