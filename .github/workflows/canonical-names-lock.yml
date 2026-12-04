@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2545,5 +2545,56 @@ jobs:
         with:
           name: php-malay-stage56-op-marker-allocation-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-op-marker
+          if-no-files-found: warn
+          retention-days: 30
+
+  stage56-sparse-karatsuba-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[sparse-karatsuba-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+      - name: Pinned source expected observed RED versus temporary one-line candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-sparse-karatsuba"
+          mkdir "$E"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          git -C prod rev-parse HEAD | tee "$E/prod-head.txt"
+          test "$(cat "$E/prod-head.txt")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C prod rev-parse HEAD:src/BigInt.php)" = 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/sparse_karatsuba_probe.py"
+          test "$(git -C qa hash-object "$R")" = dc0d57d231ff91feb0937b96fc6395d732a66f27
+          php -v | tee "$E/php.txt"
+          test "$(php -r 'echo PHP_VERSION;')" = 8.3.37
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
+          timeout --kill-after=5s 65s python3 -B "$R" "$GITHUB_WORKSPACE/prod/src/BigInt.php" "$E/probe" | tee "$E/stdout.json"
+          test -z "$(git -C prod status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          (cd "$E"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-stage56-sparse-karatsuba-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-sparse-karatsuba
           if-no-files-found: warn
           retention-days: 30
