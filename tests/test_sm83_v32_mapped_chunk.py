@@ -241,6 +241,77 @@ Start:
     ld a, [wLeaseTable+7]
     cp 7
     jp nz, QA_Failure
+    ld a, 7
+    ld [wPhase], a
+    call LocatorQA
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8191
+    ld a, 0
+    call CheckRegion
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 255
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 255
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a100
+    ld bc, 7936
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8190
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bffe
+    ld bc, 1
+    ld a, 1
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 0
+    call CheckRegion
+    ld a, 6
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, 7
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp $6d
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+3]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+4]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+5]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+6]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+7]
+    cp 7
+    jp nz, QA_Failure
     ld a, 3
     ld [wPhase], a
     ; Source owner 4: logical offset 8190. Destination owner 3: offset 8191.
@@ -782,11 +853,223 @@ INCLUDE "src/runtime/v32_byte_suffix_chunk.asm"
 INCLUDE "src/runtime/v32_mapped_chunk.asm"
 '''
 
+
+def locator_vectors():
+    layouts = [
+        [1], [255, 1, 256, 257], [8191, 1, 8192, 8193],
+        [65535, 1, 65536, 257], [0, 1, 0, 255, 0],
+        [1, 255, 256, 257, 8191, 8192, 8193, 16384,
+         32768, 65535, 65536, 65537, 131072, 262144],
+        [0xffffff], [0, 0],
+    ]
+    tables, records = [], []
+    for i, lengths in enumerate(layouts):
+        name = f"LocTable{i}"
+        table = bytearray()
+        for j, length in enumerate(lengths):
+            table.extend(bytes([3 + j % 3]))
+            table.extend(((j * 8193 + 255) & 0xffffff).to_bytes(3, "little"))
+            table.extend(length.to_bytes(3, "little"))
+        table.extend(bytes(98 - len(table)))
+        tables.append(name + ":\n    db " + ",".join(map(str, table)))
+        total = sum(lengths)
+        boundaries = [0, 1, 255, 256, 65535, 65536, 0xffffff]
+        end = 0
+        for length in lengths:
+            end += length
+            boundaries.extend([end-1, end, end+1])
+        for cursor in sorted(set(x for x in boundaries if 0 <= x <= 0xffffff)):
+            start = 0
+            selected = None
+            for j, length in enumerate(lengths):
+                if start <= cursor < start + length:
+                    selected = (j, cursor - start)
+                    break
+                start += length
+            ptr = "0" if selected is None else f"wLocTable+{7*selected[0]}"
+            delta = 0 if selected is None else selected[1]
+            records.append((name, len(lengths), cursor, ptr, delta, int(selected is None)))
+    for count in (0, 15, 255):
+        for cursor in (0, 0xffffff):
+            records.append(("LocTable0", count, cursor, "0", 0, 1))
+    lines = ["SECTION \"Locator QA vectors\", ROM0", *tables, "LocVectors:"]
+    for name, count, cursor, ptr, delta, cf in records:
+        lines += [f"    dw {name}", f"    db {count},{cursor&255},{cursor>>8&255},{cursor>>16}",
+                  f"    dw {ptr}", f"    db {delta&255},{delta>>8&255},{delta>>16},{cf}"]
+    lines += ["LocVectorsEnd:"]
+    return "\n".join(lines), len(records)
+
+LOCATOR_ASM = r'''
+SECTION "Locator QA scratch", WRAM0
+wLocTable: ds 98
+wLocNext: ds 2
+wLocSource: ds 2
+wLocSP: ds 2
+wLocActual: ds 6
+wLocCount: ds 2
+wLocLease: ds 16
+SECTION "Locator QA runner", ROM0
+LocatorQA:
+    ; Snapshot actual active lease table; bank 7 is selected by caller.
+    ld hl, wLeaseTable
+    ld de, wLocLease
+    ld b, 16
+.snap:
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .snap
+    xor a
+    ld [wLocCount], a
+    ld [wLocCount+1], a
+    ld hl, LocVectors
+.next:
+    ld a, l
+    cp LOW(LocVectorsEnd)
+    jr nz, .record
+    ld a, h
+    cp HIGH(LocVectorsEnd)
+    jp z, .done
+.record:
+    ld a, [hli]
+    ld e, a
+    ld [wLocSource], a
+    ld a, [hli]
+    ld d, a
+    ld [wLocSource+1], a
+    push hl
+    ld h, d
+    ld l, e
+    ld de, wLocTable
+    ld b, 98
+.copy:
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .copy
+    pop hl
+    ld a, [hli]
+    ld b, a
+    ld a, [hli]
+    ld e, a
+    ld a, [hli]
+    ld d, a
+    ld a, [hli]
+    ld c, a
+    ld a, l
+    ld [wLocNext], a
+    ld a, h
+    ld [wLocNext+1], a
+    ld hl, wLocTable
+    ld a, c
+    ld [wLocSP], sp
+    call V32ArenaLocate
+    ld [wLocActual+4], a
+    ld a, l
+    ld [wLocActual], a
+    ld a, h
+    ld [wLocActual+1], a
+    ld a, e
+    ld [wLocActual+2], a
+    ld a, d
+    ld [wLocActual+3], a
+    ld a, 0
+    adc 0
+    ld [wLocActual+5], a
+    ld hl, sp+0
+    ld a, [wLocSP]
+    cp l
+    jp nz, QA_Failure
+    ld a, [wLocSP+1]
+    cp h
+    jp nz, QA_Failure
+    ; Failure registers are undefined, so compare only carry on failure.
+    ld a, [wLocNext]
+    ld l, a
+    ld a, [wLocNext+1]
+    ld h, a
+    ld de, 5
+    add hl, de
+    ld a, [wLocActual+5]
+    cp [hl]
+    jp nz, QA_Failure
+    or a
+    jr nz, .advance
+    ld a, [wLocNext]
+    ld l, a
+    ld a, [wLocNext+1]
+    ld h, a
+    ld de, wLocActual
+    ld b, 6
+.compare:
+    ld a, [de]
+    cp [hl]
+    jp nz, QA_Failure
+    inc hl
+    inc de
+    dec b
+    jr nz, .compare
+    jr .save
+.advance:
+    inc hl
+.save:
+    ld a, l
+    ld [wLocNext], a
+    ld a, h
+    ld [wLocNext+1], a
+    ; All 98 descriptor bytes must remain identical.
+    ld a, [wLocSource]
+    ld l, a
+    ld a, [wLocSource+1]
+    ld h, a
+    ld de, wLocTable
+    ld b, 98
+.immutable:
+    ld a, [de]
+    cp [hl]
+    jp nz, QA_Failure
+    inc de
+    inc hl
+    dec b
+    jr nz, .immutable
+    ld hl, wLocCount
+    inc [hl]
+    jr nz, .resume
+    inc hl
+    inc [hl]
+.resume:
+    ld a, [wLocNext]
+    ld l, a
+    ld a, [wLocNext+1]
+    ld h, a
+    jp .next
+.done:
+    ld hl, wLocLease
+    ld de, wLeaseTable
+    ld b, 16
+.lease:
+    ld a, [de]
+    cp [hl]
+    jp nz, QA_Failure
+    inc de
+    inc hl
+    dec b
+    jr nz, .lease
+    ld a, [$a000]
+    cp $6d
+    jp nz, QA_Failure
+    ret
+INCLUDE "src/runtime/v32_arena_locate.asm"
+'''
+
 def main():
     from pyboy import PyBoy
     out = Path("build/v32_mapped_chunk_qa")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "qa.asm").write_text(ASM, encoding="utf-8")
+    vectors, locator_count = locator_vectors()
+    (out / "qa.asm").write_text(ASM + "\n" + LOCATOR_ASM + "\n" + vectors, encoding="utf-8")
     subprocess.run(["docker", "run", "--rm", "--mount",
                     f"type=bind,src={Path.cwd()},dst=/work", "-w", "/work",
                     "ghcr.io/gbdev/rgbds:v1.0.4", "sh", "-c",
@@ -805,7 +1088,7 @@ def main():
             if result == 0xe0:
                 raise AssertionError(f"mapped SRAM QA phase={phase} frame={frame}")
             if result == 0xa5 and phase == 6:
-                print(f"V32_MAPPED_CHUNK_ISOLATED_QA=PASS frames={frame} vectors=5 chunks=9 lease_scrub=PASS stale_owner=PASS overlap_reject=PASS calendar_native=NOT_EXECUTED", flush=True)
+                print(f"V32_MAPPED_CHUNK_ISOLATED_QA=PASS frames={frame} vectors=5 chunks=9 lease_scrub=PASS stale_owner=PASS overlap_reject=PASS locator_vectors={locator_count} locator_stack=PASS locator_table=PASS locator_lease=PASS locator_sram=PASS calendar_native=NOT_EXECUTED", flush=True)
                 return
         raise AssertionError("mapped SRAM QA exceeded 10000 frames")
     finally:
