@@ -1303,12 +1303,7 @@ fn apply_weave_move(
       closed_place
     }
   }
-  #(
-    next_remaining,
-    next_opened,
-    next_closed,
-    next_closed_place,
-  )
+  #(next_remaining, next_opened, next_closed, next_closed_place)
 }
 
 fn count_weavings(
@@ -1390,12 +1385,7 @@ fn count_weave_choices(
         )
       {
         True -> {
-          let #(
-            next_remaining,
-            next_opened,
-            next_closed,
-            next_closed_place,
-          ) =
+          let #(next_remaining, next_opened, next_closed, next_closed_place) =
             apply_weave_move(
               remaining,
               opened_up_to,
@@ -1541,12 +1531,7 @@ fn unrank_weave_choice(
         )
       {
         True -> {
-          let #(
-            next_remaining,
-            next_opened,
-            next_closed,
-            next_closed_place,
-          ) =
+          let #(next_remaining, next_opened, next_closed, next_closed_place) =
             apply_weave_move(
               remaining,
               opened_up_to,
