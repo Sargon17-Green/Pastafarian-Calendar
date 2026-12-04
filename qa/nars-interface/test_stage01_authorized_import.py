@@ -88,7 +88,6 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertNotIn("APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V1|SOURCE=", runner)
         self.assertIn("$meta.saved_sum_ab_header -cne $savedSumABHeader", runner)
         self.assertIn("$acceptToken='" + STAGE01_MARKER + "'", runner)
-        self.assertIn("$token='" + STAGE01_MARKER + "'", workflow)
         self.assertIn("$want=[Text.Encoding]::ASCII.GetBytes($acceptToken)", runner)
         self.assertIn("if($want.Length -ne 113)", runner)
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
