@@ -1,0 +1,18 @@
+{
+  "small_bruteforce_cases": 85,
+  "small_reachable_states": 779,
+  "root_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+  "B": 6765,
+  "W": 22470,
+  "Q": 95446,
+  "scalar": 4877235271424,
+  "chars": 44652,
+  "bit": 39403835375643813315968,
+  "payload": 344031454,
+  "payload_original_shape": 341474302,
+  "key_bits": 2557152,
+  "numerator_bits": 1456,
+  "denominator_bits": 668,
+  "weight_intermediate_bits": 4378,
+  "verdict": "PASS_NUMERICAL_CHECKS_ONLY"
+}
