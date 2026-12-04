@@ -1,0 +1,93 @@
+name: Fortran Stage13 Patch06 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage13-patch06-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - name: Exact source and immutable accepted Stage12
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/source-parent.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          test "$(cat evidence/source-parent.txt)" = 'b84f2b95a28a69e4080573c61c04560c851adc37'
+          test "$(git rev-parse HEAD^)" = 'b84f2b95a28a69e4080573c61c04560c851adc37'
+          grep -Fxq 'CANONICAL_STAGE12_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE12_TESTED_SHA=f43df135cc1ed7fbab1d9e35d469465a279e423b' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE13_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE12_DISCOVERY06_ACCEPTANCE.md)" = '2e3245be5e5ddeaa03d6e4300c7df1376c7b054f'
+          test "$(git rev-parse HEAD:test/STAGE12_DISCOVERY06_CONTRACT.md)" = '8b1f47b8fb78d7892eec774131bd26fe897bfc88'
+          test "$(git rev-parse HEAD:src/discovery06_history.f90)" = 'b77312d0ccdbcf73a1edbd0a1306c8c1f01d9564'
+          test "$(git rev-parse HEAD:src/patch05_hidden.f90)" = '0db299d81c51401eeae77ffaf58e912b5f0b8c26'
+          test "$(git rev-parse HEAD:src/discovery05_hidden.f90)" = '86d047b12a56ef872143a5d1804693c10d12e717'
+          test "$(git rev-parse HEAD:test/stage12_discovery06.f90)" = '0d2c0ff8274910ea3b52bfe828049bc6d9bd5c75'
+          test "$(git rev-parse HEAD:test/stage12_discovery06_oracle.py)" = '520824bcf9ea276e2b3aa86b354dacdd76c00b3a'
+          test "$(git rev-parse HEAD:test/STAGE11_PATCH05_ACCEPTANCE.md)" = 'bc1e074362a38abc736f35f04a30340722a1f520'
+          git diff --exit-code HEAD^ HEAD -- src/discovery06_history.f90 src/patch05_hidden.f90 src/discovery05_hidden.f90 test/stage12_discovery06.f90 test/stage12_discovery06_oracle.py test/STAGE12_DISCOVERY06_CONTRACT.md test/STAGE12_DISCOVERY06_ACCEPTANCE.md
+          sha256sum src/big_integer.f90 src/discovery05_hidden.f90 src/patch05_hidden.f90 src/discovery06_history.f90 src/patch06_history.f90 test/stage12_discovery06.f90 test/stage12_discovery06_oracle.py test/STAGE12_DISCOVERY06_CONTRACT.md test/STAGE12_DISCOVERY06_ACCEPTANCE.md test/stage13_patch06.f90 test/stage13_patch06_invalid.f90 test/stage13_patch06_oracle.py test/STAGE13_PATCH06_CONTRACT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage13-patch06.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+      - name: Compile bounded checked Native probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s bash -c '
+            set -euo pipefail
+            flags=(-std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build)
+            gfortran "${flags[@]}" src/big_integer.f90 src/discovery06_history.f90 src/patch05_hidden.f90 src/patch06_history.f90 test/stage13_patch06.f90 -o build/stage13
+            gfortran "${flags[@]}" src/big_integer.f90 src/discovery06_history.f90 src/patch05_hidden.f90 src/patch06_history.f90 test/stage13_patch06_invalid.f90 -o build/stage13-invalid
+          ') > evidence/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/compile-exit.txt
+          cat evidence/compile.log
+          test "$rc" -eq 0
+      - name: Self-test and run bounded independent integer oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage13_patch06_oracle.py
+          python3 -u test/stage13_patch06_oracle.py --self-test | tee evidence/oracle-selftest.log
+          grep -Fxq 'STAGE13_PATCH06_ORACLE_SELFTEST=414/414; VISIBLE=381/381; HIDDEN=33/33; HIDDEN_SLOTS=7/7' evidence/oracle-selftest.log
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o evidence/resource.log timeout --kill-after=3s 30s python3 -u test/stage13_patch06_oracle.py build/stage13 build/stage13-invalid) > evidence/oracle.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/oracle-exit.txt
+          cat evidence/oracle.log
+          test "$rc" -eq 0
+          grep -Fxq 'STAGE13_PATCH06=414/414; VISIBLE=381/381; HIDDEN=33/33; REPEAT=138/138; INPUT_ISOLATION=3/3; INVALID=4/4; HIDDEN_SLOTS=7/7' evidence/oracle.log
+          grep -Fxq 'STAGE13_PATCH06_NATIVE_GATE_PASS' evidence/oracle.log
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage13-patch06-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
