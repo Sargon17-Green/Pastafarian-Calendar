@@ -43,13 +43,37 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=NONE|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 TRACE_HELPER = [
     "QAS01T token;unused",
     "  unused←token ⎕NAPPEND QAS01TraceTie",
+]
+TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=315|"
+TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
+TRACE_LINE315_PROBES = (
+    "  QAS01TracePV 'S1_SHAPE=' , ⍕⍴s1",
+    "  QAS01TracePV 'S1_FIRST_ITEM_SHAPE=' , ⍕⍴s1[1]",
+    "  QAS01TracePV 'S1_FIRST_ITEM_CONTENT_SHAPE=' , ⍕⍴⊃s1[1]",
+    "  QAS01TracePV 'S1_FIRST_ITEM_CONTENT_SHAPE_RANK=' , ⍕⍴⍴⊃s1[1]",
+    "  QAS01TracePV 'S1_FIRST_ITEM_CONTENT_DR=' , ⍕⎕DR⊃s1[1]",
+    "  QAS01TracePV 'S1_FIRST_ITEM_CONTENT=' , ⍕⊃s1[1]",
+    "  QAS01TracePV 'SCALAR_SHAPE_MATCH=' , ⍕(6≡⍴⊃s1[1])",
+    "  QAS01TracePV 'VECTOR_SHAPE_MATCH=' , ⍕((,6)≡⍴⊃s1[1])",
+    "  QAS01Line315ScalarEC←⎕EC 'AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂''line315 scalar probe'')'",
+    "  QAS01TracePV 'SCALAR_ASSERT_STATUS=' , ⍕⊃QAS01Line315ScalarEC[1]",
+    "  QAS01TracePV 'SCALAR_ASSERT_TYPE=' , ⍕⊃QAS01Line315ScalarEC[2]",
+    "  QAS01TracePV 'SCALAR_ASSERT_PAYLOAD=' , ⍕⊃QAS01Line315ScalarEC[3]",
+    "  QAS01Line315VectorEC←⎕EC 'AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂''line315 vector probe'')'",
+    "  QAS01TracePV 'VECTOR_ASSERT_STATUS=' , ⍕⊃QAS01Line315VectorEC[1]",
+    "  QAS01TracePV 'VECTOR_ASSERT_TYPE=' , ⍕⊃QAS01Line315VectorEC[2]",
+    "  QAS01TracePV 'VECTOR_ASSERT_PAYLOAD=' , ⍕⊃QAS01Line315VectorEC[3]",
+)
+TRACE_VALUE_HELPER = [
+    "QAS01TracePV value;unused",
+    "  unused←(value,⎕UCS 10) ⎕NAPPEND QAS01TraceValueTie",
 ]
 
 
@@ -464,6 +488,9 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
         index = line - block["start_line"]
         if not 0 <= index < len(original) or original[index] != after:
             raise ValueError(f"LINE{line}_LOCKED_ANCHOR_MISMATCH")
+    line315_index = 315 - block["start_line"]
+    if not 0 <= line315_index < len(original) or original[line315_index] != TRACE_LINE315_ANCHOR:
+        raise ValueError("LINE315_PROBE_ANCHOR_MISMATCH")
     starts = {a for a, _ in TRACE_GROUPS}
     ends = {b for _, b in TRACE_GROUPS}
     covered = [n for a, b in TRACE_GROUPS for n in range(a, b + 1)]
@@ -477,12 +504,15 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
             token = f"{n:04d}S"
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
+        if n == 315:
+            traced.extend(TRACE_LINE315_PROBES)
         traced.append(line)
         if n in ends:
             token = f"{n:04d}E"
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
-    restored = [original[0]] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
+    restored = [original[0]] + [line for line in traced[1:]
+                                 if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES]
     if restored != original:
         raise ValueError("TRACE_UNAUTHORIZED_STATEMENT_CHANGED")
     return traced, tokens
@@ -552,7 +582,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     suite_paths = {name: str(path_obj.with_name(f"{path_obj.stem}_suite_{name}.txt"))
                    for name in ("start", "return", "ec", "et", "payload", "done",
                                 "trace_helper_fx", "trace_main_fx", "trace_run_fx",
-                                "trace", "trace_ec", "trace_et", "trace_payload",
+                                "trace", "trace_line315_values",
+                                "trace_value_helper_fx", "trace_value_helper_compile_ec",
+                                "trace_value_helper_compile_et", "trace_value_helper_compile_payload",
+                                "trace_ec", "trace_et", "trace_payload",
                                 "trace_def_count", "trace_compile_ec", "trace_compile_et", "trace_compile_payload",
                                 "sauce_trace", "sauce_trace_ec", "sauce_trace_et", "sauce_trace_payload",
                                 "sauce_trace_def_count", "sauce_trace_compile_ec", "sauce_trace_compile_et",
@@ -615,6 +648,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "  QAS01SavedSumABDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
+        f"      QAS01TraceValueTie←(⎕UCS {_codes(suite_paths['trace_line315_values'])}) ⎕NCREATE 0",
+        f"      QAS01TracePV ⎕UCS {_codes(TRACE_LINE315_HEADER)}",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
         "      :If 'QAS01TraceMain'≡QAS01TraceName",
         "          QAS01DiagEC←⎕EC 'QAS01TraceMain'",
@@ -662,6 +697,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                 + " ⋄ QAS01PermutationTraceHelperCompileEC←⎕EC 'QAS01PermutationTraceHelperName←⎕FX QAS01PermutationTraceHelperDef'"
                 + " ⋄ QAS01PermutationValueHelperName←'' ⋄ QAS01PermutationValueHelperDef←" + nested_fx_expression(PERMUTATION_VALUE_HELPER)
                 + " ⋄ QAS01PermutationValueHelperCompileEC←⎕EC 'QAS01PermutationValueHelperName←⎕FX QAS01PermutationValueHelperDef'"
+                + " ⋄ QAS01TraceValueName←'' ⋄ QAS01TraceValueDef←" + nested_fx_expression(TRACE_VALUE_HELPER)
+                + " ⋄ QAS01TraceValueCompileEC←⎕EC 'QAS01TraceValueName←⎕FX QAS01TraceValueDef'"
             ),
             suite_paths["diagnostic_setup_helpers"],
         ),
@@ -691,6 +728,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         ),
         write_expr("⎕FX " + nested_fx_expression(trace_runner), suite_paths["trace_run_fx"]),
         "QAS01TraceRun",
+        write_expr("QAS01TraceValueName", suite_paths["trace_value_helper_fx"]),
+        write_expr("⊃QAS01TraceValueCompileEC[1]", suite_paths["trace_value_helper_compile_ec"]),
+        write_expr("⊃QAS01TraceValueCompileEC[2]", suite_paths["trace_value_helper_compile_et"]),
+        write_expr("⊃QAS01TraceValueCompileEC[3]", suite_paths["trace_value_helper_compile_payload"]),
         write_expr("⊃QAS01DiagEC[1]", suite_paths["trace_ec"]),
         write_expr("⊃QAS01DiagEC[2]", suite_paths["trace_et"]),
         write_expr("⊃QAS01DiagEC[3]", suite_paths["trace_payload"]),
@@ -795,6 +836,13 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_definition_lines": len(traced),
         "trace_assembly_chunks": len(trace_parts),
         "trace_definition_sha256": hashlib.sha256("\n".join(traced).encode("utf-8")).hexdigest(),
+        "trace_line315_probe_header": TRACE_LINE315_HEADER,
+        "trace_line315_probe_source_line": 315,
+        "trace_line315_probe_source_anchor": TRACE_LINE315_ANCHOR,
+        "trace_line315_probe_lines": list(TRACE_LINE315_PROBES),
+        "trace_line315_probe_diagnostic_only": True,
+        "trace_value_helper_definition_lines": len(TRACE_VALUE_HELPER),
+        "trace_value_helper_definition_sha256": hashlib.sha256("\n".join(TRACE_VALUE_HELPER).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,
         "sauce_trace_header": SAUCE_TRACE_HEADER,
         "sauce_trace_tokens": sauce_tokens,
