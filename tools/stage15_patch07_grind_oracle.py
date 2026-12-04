@@ -17,6 +17,8 @@ rows = {}
 sentinels = []
 for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
     if "STAGE15_SENTINEL" in line:
+        # libtest --nocapture may prefix the first output line with the test name.
+        line = line.removeprefix("test stage15_raw_matrix ... ")
         sentinels.append(line)
     if "STAGE15_RAW" not in line:
         continue
