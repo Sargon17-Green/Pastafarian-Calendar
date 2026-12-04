@@ -86,3 +86,5 @@ jobs:
           path: qa/issue29/endpoint_v43/evidence/
           retention-days: 30
           if-no-files-found: error
+
+# Source archive is independently SHA-256 pinned before extraction.
