@@ -5,14 +5,13 @@ proleptic Gregorian and Pastafarian date conversion, with Hebrew canonical
 names. It uses integer arithmetic, has no runtime package dependencies, and
 does not use `DateTime`, time zones, or network access in the conversion path.
 
-> **Publication status:** this branch contains a pub.dev publication candidate.
-> CI runs `dart pub publish --dry-run`; it never uploads the package. Actual
-> publication, tagging, GitHub Release, and merging to `main` are separate
-> actions and are not performed by this project workflow.
+> **Publication status:** version [0.1.0](https://pub.dev/packages/pastafari_calendar_dart_hebrew/versions/0.1.0) was published to pub.dev on 2026-12-04.
+> CI runs `dart pub publish --dry-run`; it does not upload packages. The published
+> source commit and registry archive digest are recorded below.
 
 ## התקנה
 
-לאחר פרסום החבילה, הוסיפו ל־`pubspec.yaml`:
+הוסיפו ל־`pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -73,7 +72,7 @@ dart run bin/pastafari_calendar_cli.dart --help
 dart run bin/pastafari_calendar_cli.dart forward --calculation-date=2026-11-28 --requested-date=2026-11-28
 ```
 
-לאחר פרסום והתקנה גלובלית:
+להתקנה גלובלית ולהרצה:
 
 ```text
 dart pub global activate pastafari_calendar_dart_hebrew
@@ -92,6 +91,11 @@ pastafari-calendar --help
 
 ## מצב הפרסום
 
-הגרסה המוגדרת כרגע היא `0.1.0`, כמועמדת ראשונית שטרם פורסמה.
-פרסום בפועל ל־pub.dev, יצירת tag או GitHub Release, ומיזוג ל־`main`
-דורשים פעולות ואישור נפרדים.
+גרסה `0.1.0` פורסמה בפועל ב־4 בדצמבר 2026:
+
+- [החבילה ב־pub.dev](https://pub.dev/packages/pastafari_calendar_dart_hebrew/versions/0.1.0).
+- [commit המקור שפורסם](https://github.com/Sargon17-Green/Pastafarian-Calendar/commit/110d2ad4dccd5b4925314f2c99091d74ba398db1): `110d2ad4dccd5b4925314f2c99091d74ba398db1`.
+- SHA256 של ארכיון המאגר: `89f02269a1c41fbe558ffa73485710a1d0867b8a08353f445fd24304b1f859a8`.
+- ראיות קבלה: [CI 47046803108](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47046803108); הרצת הפרסום V004 הסתיימה ב־exit 0 ובאימות גיבוב הארכיון מול המאגר בסביבת Windows. בדיקת צרכן נקייה לאחר הפרסום טרם התקבלה.
+
+עדכון זה הוא תיעודי בלבד ואינו משנה את המקור של גרסה `0.1.0` שכבר פורסמה. לא נוצרו tag או GitHub Release, ולא בוצע מיזוג ל־`main`.
