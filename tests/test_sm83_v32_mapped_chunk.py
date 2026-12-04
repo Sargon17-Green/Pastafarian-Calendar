@@ -2,11 +2,11 @@
 """Isolated MBC5 mapped-chunk QA; not a calendar Native acceptance.
 Run from repository root: python3 tests/test_sm83_v32_mapped_chunk.py
 Requires Docker (RGBDS v1.0.4) and PyBoy 2.x.
-Fixed 257-byte vectors: (2**2056-1)+1 and 0-1, exact carry/borrow.
-Fragmented owner groups [3,5] and [4,6], staged source in WRAM,
-chunk splits 1/1/255. Inspect complete four bank windows after each
-operation, live lease tags, unrelated bank sentinel, release scrub
-and stale logical owner rejection. No production runtime modifications.
+Fixed 257-byte carry/borrow vectors plus full 256-byte chunks, exact alias,
+partial-overlap rejection, and stale-owner rejection. Fragmented owner groups
+[3,5] and [4,6]; chunk splits 1/1/255 plus B=0 (256). Inspect complete bank
+windows, lease tags, unrelated sentinel, and release scrub. No production
+runtime integration.
 """
 from pathlib import Path
 import subprocess
@@ -243,339 +243,478 @@ Start:
     jp nz, QA_Failure
     ld a, 3
     ld [wPhase], a
-    ld a, 0
-    ld [wCarry], a
-    ld a, [wS0]
-    call SRAMSelectBank
-    ld hl, $bffe
-    ld de, wStage
-    ld b, 1
-    call StageCopy
-    ld a, [wD0]
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld de, wStage
-    ld b, 1
-    ld a, [wCarry]
-    rra
-    call V32AddChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, [wS0]
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld de, wStage
-    ld b, 1
-    call StageCopy
-    ld a, [wD1]
-    call SRAMSelectBank
-    ld hl, $a000
-    ld de, wStage
-    ld b, 1
-    ld a, [wCarry]
-    rra
-    call V32AddChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, [wS1]
-    call SRAMSelectBank
-    ld hl, $a000
-    ld de, wStage
-    ld b, 255
-    call StageCopy
-    ld a, [wD1]
-    call SRAMSelectBank
-    ld hl, $a001
-    ld de, wStage
-    ld b, 255
-    ld a, [wCarry]
-    rra
-    call V32AddChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, 3
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8191
-    ld a, 0
-    call CheckRegion
-    ld a, 3
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld bc, 1
-    ld a, 0
-    call CheckRegion
-    ld a, 5
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 256
-    ld a, 0
-    call CheckRegion
-    ld a, 5
-    call SRAMSelectBank
-    ld hl, $a100
-    ld bc, 7936
-    ld a, 0
-    call CheckRegion
+    ; Source owner 4: logical offset 8190. Destination owner 3: offset 8191.
     ld a, 4
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8190
-    ld a, 0
-    call CheckRegion
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $bffe
-    ld bc, 1
+    ld [wV32SrcOwner], a
+    ld a, 3
+    ld [wV32DstOwner], a
+    ld a, 2
+    ld [wV32SrcBankCount], a
+    ld [wV32DstBankCount], a
+    ld a, $fe
+    ld [wV32SrcOffset], a
+    ld a, $1f
+    ld [wV32SrcOffset+1], a
+    xor a
+    ld [wV32SrcOffset+2], a
+    ld a, $ff
+    ld [wV32DstOffset], a
+    ld a, $1f
+    ld [wV32DstOffset+1], a
+    xor a
+    ld [wV32DstOffset+2], a
     ld a, 1
-    call CheckRegion
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld bc, 1
-    ld a, 0
-    call CheckRegion
-    ld a, 6
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, 7
-    call SRAMSelectBank
-    ld a, [$a000]
-    cp $6d
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+3]
-    cp 5
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+4]
-    cp 6
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+5]
-    cp 5
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+6]
-    cp 6
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+7]
-    cp 7
-    jp nz, QA_Failure
-    ld a, 4
-    ld [wPhase], a
-    ld a, 0
-    ld [wCarry], a
-    ld a, [wS0]
-    call SRAMSelectBank
-    ld hl, $bffe
-    ld de, wStage
-    ld b, 1
-    call StageCopy
-    ld a, [wD0]
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld de, wStage
-    ld b, 1
-    ld a, [wCarry]
-    rra
-    call V32SubChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, [wS0]
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld de, wStage
-    ld b, 1
-    call StageCopy
-    ld a, [wD1]
-    call SRAMSelectBank
-    ld hl, $a000
-    ld de, wStage
-    ld b, 1
-    ld a, [wCarry]
-    rra
-    call V32SubChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, [wS1]
-    call SRAMSelectBank
-    ld hl, $a000
-    ld de, wStage
-    ld b, 255
-    call StageCopy
-    ld a, [wD1]
-    call SRAMSelectBank
-    ld hl, $a001
-    ld de, wStage
-    ld b, 255
-    ld a, [wCarry]
-    rra
-    call V32SubChunk
-    ld a, 0
-    adc a, 0
-    ld [wCarry], a
-    ld a, [wCarry]
-    cp 1
-    jp nz, QA_Failure
-    ld a, 3
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8191
-    ld a, 0
-    call CheckRegion
-    ld a, 3
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld bc, 1
-    ld a, 255
-    call CheckRegion
-    ld a, 5
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 256
-    ld a, 255
-    call CheckRegion
-    ld a, 5
-    call SRAMSelectBank
-    ld hl, $a100
-    ld bc, 7936
-    ld a, 0
-    call CheckRegion
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8190
-    ld a, 0
-    call CheckRegion
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $bffe
-    ld bc, 1
+    ld [wV32Length], a
     ld a, 1
-    call CheckRegion
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $bfff
-    ld bc, 1
-    ld a, 0
-    call CheckRegion
-    ld a, 6
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, 7
-    call SRAMSelectBank
-    ld a, [$a000]
-    cp $6d
+    ld [wV32Length+1], a
+    xor a
+    ld [wV32Length+2], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedAdd
+    ld a, [wV32Status]
+    or a
     jp nz, QA_Failure
-    ld a, [wLeaseTable+3]
-    cp 5
+    ld a, [wV32Carry]
+    cp 1
     jp nz, QA_Failure
-    ld a, [wLeaseTable+4]
-    cp 6
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+5]
-    cp 5
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+6]
-    cp 6
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+7]
-    cp 7
-    jp nz, QA_Failure
-    ld a, 5
-    ld [wPhase], a
-    ld a, 3
-    ld [wOwnerRequest], a
-    call OwnerLeaseRelease
-    ld a, [wOwnerStatus]
-    cp 0
-    jp nz, QA_Failure
-    ld a, [wOwnerSelectedBank]
-    cp $ff
-    jp nz, QA_Failure
-    ld a, 4
-    ld [wOwnerRequest], a
-    call OwnerLeaseRelease
-    ld a, [wOwnerStatus]
-    cp 0
-    jp nz, QA_Failure
-    ld a, [wOwnerSelectedBank]
-    cp $ff
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+3]
-    cp 0
-    jp nz, QA_Failure
-    ld a, 3
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, [wLeaseTable+4]
-    cp 0
-    jp nz, QA_Failure
-    ld a, 4
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, [wLeaseTable+5]
-    cp 0
-    jp nz, QA_Failure
-    ld a, 5
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, [wLeaseTable+6]
-    cp 0
-    jp nz, QA_Failure
-    ld a, 6
-    call SRAMSelectBank
-    ld hl, $a000
-    ld bc, 8192
-    ld a, 0
-    call CheckRegion
-    ld a, 7
-    call SRAMSelectBank
-    ld a, [$a000]
-    cp $6d
-    jp nz, QA_Failure
-    ld a, [wLeaseTable+7]
-    cp 7
-    jp nz, QA_Failure
-    ld a, 3
-    ld [wOwnerRequest], a
-    ld a, 0
-    ld [wOwnerSelectIndex], a
-    call OwnerLeaseSelectBank
-    ld a, [wOwnerStatus]
+    ld a, [wV32ChunkCount]
     cp 3
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount+1]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 4
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8191
+    ld a, 0
+    call CheckRegion
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 0
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 0
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a100
+    ld bc, 7936
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8190
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bffe
+    ld bc, 1
+    ld a, 1
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 0
+    call CheckRegion
+    ld a, 6
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, 7
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp $6d
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+3]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+4]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+5]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+6]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+7]
+    cp 7
+    jp nz, QA_Failure
+    ld a, 4
+    ld [wPhase], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedSub
+    ld a, [wV32Status]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32Carry]
+    cp 1
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    cp 3
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount+1]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 4
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8191
+    ld a, 0
+    call CheckRegion
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 255
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 255
+    call CheckRegion
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a100
+    ld bc, 7936
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8190
+    ld a, 0
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bffe
+    ld bc, 1
+    ld a, 1
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $bfff
+    ld bc, 1
+    ld a, 0
+    call CheckRegion
+    ld a, 6
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, 7
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp $6d
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+3]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+4]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+5]
+    cp 5
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+6]
+    cp 6
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+7]
+    cp 7
+    jp nz, QA_Failure
+    ; Full 256-byte chunks exercise the B=0 encoding for both primitives.
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 1
+    call FillRegion
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    xor a
+    call FillRegion
+    xor a
+    ld [wV32SrcOffset], a
+    ld [wV32SrcOffset+1], a
+    ld [wV32SrcOffset+2], a
+    ld [wV32DstOffset], a
+    ld [wV32DstOffset+1], a
+    ld [wV32DstOffset+2], a
+    ld [wV32Length], a
+    ld a, 1
+    ld [wV32Length+1], a
+    xor a
+    ld [wV32Length+2], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedAdd
+    ld a, [wV32Status]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32Carry]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    cp 1
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount+1]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 4
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 1
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 1
+    call CheckRegion
+
+    xor a
+    ld [wV32Carry], a
+    call V32MappedSub
+    ld a, [wV32Status]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32Carry]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    cp 1
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 4
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    xor a
+    call CheckRegion
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 256
+    ld a, 1
+    call CheckRegion
+
+    ; Exact alias is supported because each source chunk is staged first.
+    ld a, 3
+    ld [wV32SrcOwner], a
+    ld [wV32DstOwner], a
+    ld a, 2
+    ld [wV32SrcBankCount], a
+    ld [wV32DstBankCount], a
+    xor a
+    ld [wV32SrcOffset], a
+    ld [wV32SrcOffset+1], a
+    ld [wV32SrcOffset+2], a
+    ld [wV32DstOffset], a
+    ld [wV32DstOffset+1], a
+    ld [wV32DstOffset+2], a
+    ld [wV32Length], a
+    ld [wV32Length+1], a
+    ld [wV32Length+2], a
+    ld a, 1
+    ld [wV32Length], a
+    ld a, 3
+    call SRAMSelectBank
+    ld a, 3
+    ld [$a000], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedAdd
+    ld a, [wV32Status]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32Carry]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    cp 1
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 4
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp 6
+    jp nz, QA_Failure
+
+    ; Partial overlap must fail before resolving or modifying destination.
+    ld a, $11
+    ld [$a000], a
+    ld a, $22
+    ld [$a001], a
+    ld a, $33
+    ld [$a002], a
+    xor a
+    ld [wV32SrcOffset], a
+    ld [wV32SrcOffset+1], a
+    ld [wV32SrcOffset+2], a
+    ld a, 1
+    ld [wV32DstOffset], a
+    xor a
+    ld [wV32DstOffset+1], a
+    ld [wV32DstOffset+2], a
+    ld a, 2
+    ld [wV32Length], a
+    xor a
+    ld [wV32Length+1], a
+    ld [wV32Length+2], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedAdd
+    ld a, [wV32Status]
+    cp 2
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    or a
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount+1]
+    or a
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp $11
+    jp nz, QA_Failure
+    ld a, [$a001]
+    cp $22
+    jp nz, QA_Failure
+    ld a, [$a002]
+    cp $33
+    jp nz, QA_Failure
+
+    ld a, 5
+    ld [wPhase], a
+    ld a, 3
+    ld [wOwnerRequest], a
+    call OwnerLeaseRelease
+    ld a, [wOwnerStatus]
+    cp 0
+    jp nz, QA_Failure
+    ld a, [wOwnerSelectedBank]
+    cp $ff
+    jp nz, QA_Failure
+    ld a, 4
+    ld [wOwnerRequest], a
+    call OwnerLeaseRelease
+    ld a, [wOwnerStatus]
+    cp 0
+    jp nz, QA_Failure
+    ld a, [wOwnerSelectedBank]
+    cp $ff
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+3]
+    cp 0
+    jp nz, QA_Failure
+    ld a, 3
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, [wLeaseTable+4]
+    cp 0
+    jp nz, QA_Failure
+    ld a, 4
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, [wLeaseTable+5]
+    cp 0
+    jp nz, QA_Failure
+    ld a, 5
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, [wLeaseTable+6]
+    cp 0
+    jp nz, QA_Failure
+    ld a, 6
+    call SRAMSelectBank
+    ld hl, $a000
+    ld bc, 8192
+    ld a, 0
+    call CheckRegion
+    ld a, 7
+    call SRAMSelectBank
+    ld a, [$a000]
+    cp $6d
+    jp nz, QA_Failure
+    ld a, [wLeaseTable+7]
+    cp 7
+    jp nz, QA_Failure
+    ; The released destination owner must be rejected before any write.
+    ld a, 5
+    ld [wV32SrcOwner], a
+    ld a, 3
+    ld [wV32DstOwner], a
+    ld a, 1
+    ld [wV32SrcBankCount], a
+    ld a, 2
+    ld [wV32DstBankCount], a
+    xor a
+    ld [wV32SrcOffset], a
+    ld [wV32SrcOffset+1], a
+    ld [wV32SrcOffset+2], a
+    ld [wV32DstOffset], a
+    ld [wV32DstOffset+1], a
+    ld [wV32DstOffset+2], a
+    ld a, 1
+    ld [wV32Length], a
+    xor a
+    ld [wV32Length+1], a
+    ld [wV32Length+2], a
+    xor a
+    ld [wV32Carry], a
+    call V32MappedAdd
+    ld a, [wV32Status]
+    cp 3
+    jp nz, QA_Failure
+    ld a, [wV32ResolveCalls]
+    cp 1
+    jp nz, QA_Failure
+    ld a, [wV32ChunkCount]
+    or a
     jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
@@ -640,6 +779,7 @@ INCLUDE "src/runtime/mbc5.asm"
 INCLUDE "src/runtime/sram_lease.asm"
 INCLUDE "src/runtime/sram_owner.asm"
 INCLUDE "src/runtime/v32_byte_suffix_chunk.asm"
+INCLUDE "src/runtime/v32_mapped_chunk.asm"
 '''
 
 def main():
@@ -665,7 +805,7 @@ def main():
             if result == 0xe0:
                 raise AssertionError(f"mapped SRAM QA phase={phase} frame={frame}")
             if result == 0xa5 and phase == 6:
-                print(f"V32_MAPPED_CHUNK_ISOLATED_QA=PASS frames={frame} vectors=2 chunks=6 lease_scrub=PASS stale_owner=PASS calendar_native=NOT_EXECUTED", flush=True)
+                print(f"V32_MAPPED_CHUNK_ISOLATED_QA=PASS frames={frame} vectors=5 chunks=9 lease_scrub=PASS stale_owner=PASS overlap_reject=PASS calendar_native=NOT_EXECUTED", flush=True)
                 return
         raise AssertionError("mapped SRAM QA exceeded 10000 frames")
     finally:
