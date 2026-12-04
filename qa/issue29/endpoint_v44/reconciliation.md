@@ -29,4 +29,4 @@ The V44 Windows runner is infrastructure-only:
 - a separate GMP arithmetic smoke executable (not a calendar call);
 - Win32 Job Object API readback and bounded child-process fixtures (not a converter).
 
-CPU_RATE=500 is a Job Object configuration readback, not a measured 5% CPU-enforcement claim. The run is GitHub-hosted Windows Server 2025, not the user's local Windows machine. It does not lift STOP_NEW_NATIVE_SOAK_DISPATCH, issue #29's first-difference hold, or any Stage42/production/soak gate.
+CPU_RATE=500 is a Job Object configuration readback, not a measured 5% CPU-enforcement claim. The active-process-limit probe expects ERROR_NOT_ENOUGH_QUOTA (1816) when the second suspended child is rejected; Windows does not automatically terminate that unassigned child, so the supervisor explicitly calls TerminateProcess and verifies its exit code before continuing. The run is GitHub-hosted Windows Server 2025, not the user's local Windows machine. It does not lift STOP_NEW_NATIVE_SOAK_DISPATCH, issue #29's first-difference hold, or any Stage42/production/soak gate.
