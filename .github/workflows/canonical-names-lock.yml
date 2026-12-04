@@ -2391,7 +2391,7 @@ jobs:
           php-version: '8.3'
           extensions: gmp
           coverage: none
-      - name: Run exactly one baseline-only full syscall and phase diagnostic
+      - name: Run exactly one bounded fine-provider-phase and ELF diagnostic
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2404,7 +2404,10 @@ jobs:
           git -C prod rev-parse HEAD > "$E/prod-head.txt"
           git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_syscall_witness.py"
-          test "$(git -C qa hash-object "$R")" = e40034a43ab33b9fd0a76048d76b8c9e1f7c2f1a
+          test "$(git -C qa hash-object "$R")" = 7fd65e3411a8e8a2ab9c60186deea622412a6a84
+          command -v readelf
+          command -v addr2line
+          printf '%s\n' "Provider callback enabled; only phase/edge/monotonic_ns persisted; choice uses existing traced path. Inherited base provenance qa_profiling_disabled refers to disabled DP/unrank profiling, not the fine callback. Stack words are candidates, not unwound frames. Not provider or Stage56 acceptance." > "$E/fine-witness-scope.txt"
           python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
           php -v > "$E/php.txt"
           php --ri gmp > "$E/gmp.txt"

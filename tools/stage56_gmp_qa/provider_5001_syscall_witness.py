@@ -3,10 +3,14 @@
 
 Use existing pinned no-profile harness and unchanged prlimit/time command.
 Tracer runs OUTSIDE tracee limits; stop at syscall exit, read /proc while stopped.
-Linux x86_64 only; no application profiling, no source/algorithm edits.
+Linux x86_64 only; bounded phase-only callback; no production source edits.
+The provider callback also selects the existing traced choice path; this is not a baseline equivalence proof.
 A syscall witness cannot by itself identify the PHP caller or prove a repair.
 """
 import ctypes
+import hashlib
+import re
+import shutil
 import importlib.util
 import json
 import os
@@ -61,7 +65,8 @@ def caller_snapshot(pid, ip, sp):
         lo, hi = (int(x, 16) for x in fields[0].split("-"))
         if "x" in fields[1]:
             executable.append({"lo":lo, "hi":hi, "offset":int(fields[2],16),
-                               "module":fields[5] if len(fields)>5 else ""})
+                               "module":fields[5] if len(fields)>5 else "",
+                               "device":fields[3], "inode":int(fields[4])})
     def locate(addr):
         for m in executable:
             if m["lo"] <= addr < m["hi"]:
@@ -80,6 +85,76 @@ def caller_snapshot(pid, ip, sp):
         stack_error = repr(exc)
     return {"ip":ip,"sp":sp,"ip_module":locate(ip),"stack_words":words,
             "stack_error":stack_error,"executable_maps":executable}
+
+def capture_elf(directory, pid, caller):
+    """Capture mapped files; stack words are NOT unwound frames."""
+    root = directory / "elf"
+    root.mkdir(exist_ok=True)
+    modules = {}
+    exe = os.stat(f"/proc/{pid}/exe")
+    for m in caller["executable_maps"]:
+        module = m["module"]
+        if not module.startswith("/") or module.endswith(" (deleted)"):
+            continue
+        source = Path(f"/proc/{pid}/root") / module.lstrip("/")
+        st = source.stat()
+        role = ("php" if (st.st_dev,st.st_ino)==(exe.st_dev,exe.st_ino)
+                else "libc" if source.name in ("libc.so.6","libc.so") else None)
+        if role is None:
+            continue
+        dev = tuple(int(x, 16) for x in m["device"].split(":"))
+        if (os.major(st.st_dev),os.minor(st.st_dev),st.st_ino) != (*dev,m["inode"]):
+            raise RuntimeError("ELF_MAPPING_IDENTITY_DRIFT:"+module)
+        if not 0<st.st_size<=32*1024*1024 or any(v["role"]==role for v in modules.values()):
+            raise RuntimeError("ELF_SIZE_OR_ROLE:"+role)
+        target = root/(role+".elf")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        if not target.exists():
+            shutil.copyfile(source,target)
+        raw=target.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=digest or raw[:6]!=b"\x7fELF\x02\x01":
+            raise RuntimeError("ELF_COPY_DRIFT:"+role)
+        report=subprocess.run(["readelf","-W","-n","-l","-s",str(target)],
+                              capture_output=True,check=True,timeout=20).stdout
+        if len(report)>16*1024*1024:
+            raise RuntimeError("ELF_REPORT_CAP")
+        (root/(role+".readelf.txt")).write_bytes(report)
+        ids=set(re.findall(rb"Build ID: ([0-9a-f]+)",report))
+        if len(ids)!=1:
+            raise RuntimeError("ELF_BUILD_ID_MISSING_OR_AMBIGUOUS:"+role)
+        modules[module]={"role":role,"sha256":digest,"build_id":next(iter(ids)).decode(),
+                         "size":len(raw),"device":m["device"],"inode":m["inode"]}
+    if {v["role"] for v in modules.values()}!={"php","libc"}:
+        raise RuntimeError("PHP_LIBC_ELF_NOT_BOTH_CAPTURED")
+    candidates=[]
+    for kind,loc in [("stopped_ip",caller["ip_module"])]+[
+            ("stack_word_candidate",word["executable"]) for word in caller["stack_words"]]:
+        if not loc or loc["module"] not in modules:
+            continue
+        info=modules[loc["module"]]
+        target=root/(info["role"]+".elf")
+        with target.open("rb") as f:
+            hdr=f.read(64)
+            phoff=struct.unpack_from("<Q",hdr,32)[0]
+            entsize,n=struct.unpack_from("<HH",hdr,54)
+            if entsize!=56 or not 0<n<=128:
+                raise RuntimeError("ELF_PROGRAM_HEADER")
+            f.seek(phoff)
+            ph=f.read(entsize*n)
+        offset=loc["file_offset"]
+        addresses=[]
+        for i in range(n):
+            typ,flags,off,va,pa,filesz,memsz,align=struct.unpack_from("<IIQQQQQQ",ph,i*entsize)
+            if typ==1 and flags&1 and off<=offset<off+filesz:
+                addresses.append(va+offset-off)
+        if len(addresses)!=1:
+            raise RuntimeError("ELF_OFFSET_NOT_UNIQUE")
+        address=addresses[0]
+        symbol=subprocess.run(["addr2line","-f","-C","-e",str(target),hex(address)],
+                              capture_output=True,text=True,check=True,timeout=10).stdout.strip()
+        candidates.append({"kind":kind,**loc,"elf_virtual_address":address,
+                           "symbol_candidate":symbol,"build_id":info["build_id"]})
+    return {"modules":modules,"offset_candidates":candidates,"stack_unwinding_performed":False}
 
 def trace(path, cmd):
     if os.uname().machine != "x86_64":
@@ -164,13 +239,17 @@ def trace(path, cmd):
                                 events += 1
                                 if events > MAX_EVENTS:
                                     raise RuntimeError("FAILURE_EVENT_CAP_EXCEEDED")
+                                caller = caller_snapshot(pid,ip,sp)
+                                proc = snapshot(pid)
+                                if proc["Name"].startswith("php"):
+                                    caller["elf_evidence"] = capture_elf(Path(path).parent,pid,caller)
                                 emit({"type":"allocation_failure", "syscall":NAMES[nr],
                                       "args":args, "return":ret, "errno":12 if failed else None,
                                       "requested_bytes":args[1] if nr == 9 else args[2] if nr == 25 else None,
                                       "requested_break":args[0] if nr == 12 else None,
                                       "monotonic_ns":stamp, "entry_seq":entry_seq, "exit_seq":stops,
                                       "failure_kind":"enomem" if failed else "brk_rejected",
-                                      "caller":caller_snapshot(pid,ip,sp), "proc":snapshot(pid)})
+                                      "caller":caller, "proc":proc})
                         entry = None
                     else:
                         raise RuntimeError("UNEXPECTED_SYSCALL_INFO")
@@ -267,6 +346,17 @@ def main():
               """    $measureRoundtrip=static function(string $stage,callable $operation) use ($phaseMark):mixed {
         $phaseMark($stage,'start');
         try { return $operation(); } finally { $phaseMark($stage,'end'); }""")
+        exact("    $phaseMark('provider','start');",
+              """    $finePath = $args[6] . '.provider-phases.jsonl';
+    $fineCount = 0;
+    $fineMark = static function(string $edge,string $stage,array $metadata) use ($finePath,&$fineCount):void {
+        if (++$fineCount > 64) throw new RuntimeException('FINE_PHASE_CAP');
+        $line = json_encode(['stage'=>$stage,'edge'=>$edge,'monotonic_ns'=>hrtime(true)],JSON_THROW_ON_ERROR) . "\\n";
+        if (strlen($line)>256 || file_put_contents($finePath,$line,FILE_APPEND)!==strlen($line)) throw new RuntimeException('FINE_PHASE_WRITE');
+    };
+    $phaseMark('provider','start');""")
+        exact("$trustedAnchor, $years[$idx], $trustedYear, $gateDay, null);",
+              "$trustedAnchor, $years[$idx], $trustedYear, $gateDay, $fineMark);")
         return patched.encode("utf-8")
     base.no_profile_harness = phase_harness
     probe = preflight()
@@ -306,11 +396,27 @@ def main():
         expected = ["provider","roundtrip_count","roundtrip_rank","roundtrip_unrank"]
         assert [(p["stage"],p["edge"]) for p in phases]==[(p,e) for p in expected for e in ("start","end")]
         assert all(a["monotonic_ns"]<=b["monotonic_ns"] for a,b in zip(phases,phases[1:]))
+        fine = [json.loads(l) for l in (out/"structure.json.provider-phases.jsonl").read_text().splitlines()]
+        expected_fine = ("read_gates","forced_cut_detection","cutlet_count_choice",
+            "cutlet_partition_count","cutlet_partition_choice","cutlet_partition_unrank",
+            "cutlet_name_count","cutlet_names_choice","cutlet_names_unrank","month_count_choice",
+            "month_length_count","month_lengths_choice","month_length_unrank","month_weaving_count",
+            "month_weaving_choice","month_weaving_unrank","month_name_count","month_names_choice",
+            "month_names_unrank")
+        assert [(p["stage"],p["edge"]) for p in fine]==[(p,e) for p in expected_fine for e in ("start","end")]
+        assert all(a["monotonic_ns"]<=b["monotonic_ns"] for a,b in zip(fine,fine[1:]))
+        assert phases[0]["monotonic_ns"]<=fine[0]["monotonic_ns"]<=fine[-1]["monotonic_ns"]<=phases[1]["monotonic_ns"]
         for r in rows:
             if r["type"]=="allocation_failure":
                 matches = [a["stage"] for a,b in zip(phases[::2],phases[1::2])
                            if a["monotonic_ns"]<=r["monotonic_ns"]<=b["monotonic_ns"]]
-                print(json.dumps({"phase_attribution":matches or ["outside_marked_phases"],
+                sub = [a["stage"] for a,b in zip(fine[::2],fine[1::2])
+                       if a["monotonic_ns"]<=r["monotonic_ns"]<=b["monotonic_ns"]]
+                if r["proc"]["Name"].startswith("php"):
+                    assert len(matches)==1
+                    assert len(sub)==(1 if matches==["provider"] else 0)
+                    assert r["caller"]["elf_evidence"]["offset_candidates"]
+                print(json.dumps({"provider_subphase":sub,"phase_attribution":matches or ["outside_marked_phases"],
                                   "exit_seq":r["exit_seq"],"failure_kind":r["failure_kind"]},sort_keys=True))
     return rc
 
