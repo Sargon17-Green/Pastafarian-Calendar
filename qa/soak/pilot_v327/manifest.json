@@ -1,0 +1,57 @@
+{
+  "schema": "SOAK_V327_JVM_PRODUCTION_ENVELOPE_PREPARATION/1",
+  "status": "PREPARED_NOT_RUN_ON_USER_HOST",
+  "runner": {
+    "filename": "PC_ISSUE29_27_Windows_Active_Job_V327.cmd",
+    "bytes": 144617,
+    "sha256": "033e7303e4cf113a3098b5975bb12e6f0c41ed031140020fed11ccd10a7e7b94",
+    "embedded_python_bytes": 16631,
+    "embedded_python_sha256": "1491423a0a50e893087f427b761e848c7a5058947975ee8fa440cd30c0e1654b",
+    "python_syntax": "PASS",
+    "powershell_parser": "NOT_RUN",
+    "windows_host_execution": "NOT_RUN"
+  },
+  "fixture": {
+    "path": "qa/soak/pilot_v327/JvmEnvelopeProbe.java",
+    "bytes": 739,
+    "sha256": "35b4202bfc31dd16f1c7a8a2ad0ad8629bf48a9d00d612d0280990fe31a6c001",
+    "heap_allocation_bytes": 402653184,
+    "direct_buffer_bytes": 100663296,
+    "expected_heap_max_bytes": 536870912,
+    "expected_processors": 2,
+    "local_jdk21_compile_and_run": "PASS",
+    "local_output": "heap_max=536870912;heap_used=405109344;direct=100663296;processors=2"
+  },
+  "production_flags": [
+    "-Xmx512m",
+    "-XX:MaxDirectMemorySize=128m",
+    "-XX:MaxMetaspaceSize=192m",
+    "-XX:ReservedCodeCacheSize=64m",
+    "-XX:ActiveProcessorCount=2"
+  ],
+  "inherited_limits": {
+    "job_cpu_rate": 500,
+    "active_process_limit": 1,
+    "job_and_process_commit_cap_bytes": 1073741824,
+    "ram_admission_min_bytes": 2147483648,
+    "wait_seconds": 1800,
+    "poll_seconds": 10,
+    "stable_pass_samples": 2
+  },
+  "coverage": {
+    "existing_v326_six_fixtures_unchanged": true,
+    "new_fixtures": [
+      "javac-production-envelope",
+      "jvm-production-envelope"
+    ],
+    "total_expected_tests": 8,
+    "job_object_used_for_all_fixtures": true,
+    "calendar_imported": false,
+    "native_date_calls": 0,
+    "whole_year_credit": 0,
+    "admitted_engines": 0,
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+  },
+  "scope": "Synthetic JVM memory-envelope qualification only. Does not load the original Kotlin JAR, invoke the Kotlin bridge, invoke F(c,t), or release Issue 29 hold.",
+  "workflow": ".github/workflows/soak-v327-jvm-production-envelope.yml"
+}

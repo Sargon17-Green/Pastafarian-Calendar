@@ -1,0 +1,70 @@
+name: Soak V327 Windows JVM production-envelope fixture (no converter)
+on:
+  push:
+    branches:
+      - qa/issue29-gmp-complete-small-family-v198
+    paths:
+      - qa/soak/pilot_v327/JvmEnvelopeProbe.java
+      - qa/soak/pilot_v327/manifest.json
+      - .github/workflows/soak-v327-jvm-production-envelope.yml
+permissions:
+  contents: read
+jobs:
+  windows-jvm-envelope:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile and run the exact production JVM envelope with synthetic memory workload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = 'qa/soak/pilot_v327/JvmEnvelopeProbe.java'
+          $expected = '35b4202bfc31dd16f1c7a8a2ad0ad8629bf48a9d00d612d0280990fe31a6c001'
+          $actual = (Get-FileHash -Algorithm SHA256 $src).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "JVM fixture source hash mismatch: $actual" }
+          $outDir = Join-Path $env:RUNNER_TEMP 'v327-jvm-envelope'
+          New-Item -ItemType Directory -Path $outDir | Out-Null
+          javac -encoding UTF-8 -d $outDir $src
+          if ($LASTEXITCODE -ne 0) { throw "javac exit $LASTEXITCODE" }
+          $output = & java '-Xmx512m' '-XX:MaxDirectMemorySize=128m' '-XX:MaxMetaspaceSize=192m' '-XX:ReservedCodeCacheSize=64m' '-XX:ActiveProcessorCount=2' '-cp' $outDir 'JvmEnvelopeProbe'
+          if ($LASTEXITCODE -ne 0) { throw "JVM fixture exit $LASTEXITCODE" }
+          $line = ($output -join "`n").Trim()
+          $m = [regex]::Match($line, '^heap_max=(\d+);heap_used=(\d+);direct=(\d+);processors=(\d+)$')
+          if (-not $m.Success) { throw "Malformed JVM fixture output: $line" }
+          $heapMax = [int64]$m.Groups[1].Value
+          $heapUsed = [int64]$m.Groups[2].Value
+          $direct = [int64]$m.Groups[3].Value
+          $processors = [int]$m.Groups[4].Value
+          if ($heapMax -ne 536870912 -or $heapUsed -lt 402653184 -or $direct -ne 100663296 -or $processors -ne 2) {
+            throw "JVM envelope values out of bounds: $line"
+          }
+          $evidence = [ordered]@{
+            schema = 'SOAK_V327_WINDOWS_JVM_ENVELOPE_CI/1'
+            status = 'PASS_SYNTHETIC_JVM_ENVELOPE_ONLY'
+            source_sha256 = $actual
+            java_version = (& java -version 2>&1 | Select-Object -First 1).ToString()
+            javac_exit = 0
+            java_exit = 0
+            output = $line
+            heap_max_bytes = $heapMax
+            heap_used_bytes = $heapUsed
+            direct_capacity_bytes = $direct
+            processors = $processors
+            flags = @('-Xmx512m','-XX:MaxDirectMemorySize=128m','-XX:MaxMetaspaceSize=192m','-XX:ReservedCodeCacheSize=64m','-XX:ActiveProcessorCount=2')
+            calendar_imported = $false
+            native_date_calls = 0
+            whole_year_credit = 0
+            admitted_engines = 0
+            STOP_NEW_NATIVE_SOAK_DISPATCH = $true
+          }
+          $evidence | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $outDir 'evidence.json')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v327-windows-jvm-envelope
+          path: ${{ runner.temp }}\v327-jvm-envelope\evidence.json
+          if-no-files-found: error
