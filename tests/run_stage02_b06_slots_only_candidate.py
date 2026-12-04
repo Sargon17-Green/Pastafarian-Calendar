@@ -307,28 +307,7 @@ def main() -> None:
         json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    source_paths = [
-        CANDIDATE_REL,
-        "tests/run_stage02_b06_slots_only_candidate.py",
-        "tests/stage02_b06_boundary_qa.mjs",
-        "tests/run_stage02_b06_boundary_qa.py",
-        "tests/prepare_stage02_option_b_callsite.py",
-        "tests/run_stage02_b03_callsite_qa.py",
-        "tests/stage02_b06_boundary_oracle.py",
-        "tests/stage02_calendar_weave_independent_oracle.py",
-        "candidates/option-b/alias_safe_residue.wat",
-        "oracle/normative_calendar_wide.wat",
-        "src/monster_bootstrap.wat",
-    ]
-    sums = []
-    for relative in source_paths:
-        sums.append("{}  source/{}".format(sha256((ROOT / relative).read_bytes()), relative))
-    for path in sorted(out.iterdir()):
-        if path.is_file() and path.name != "SHA256SUMS.txt":
-            sums.append("{}  evidence/{}".format(sha256(path.read_bytes()), path.name))
-    (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
-
-    print(json.dumps({
+    summary_output = {
         "project_id": PROJECT,
         "branch": BRANCH,
         "head_sha": head_sha,
@@ -341,7 +320,35 @@ def main() -> None:
         "cases": [record["case"] for record in case_records],
         "full_weave_bytes_compared": summary["full_weave_bytes_compared"],
         "stage02_accepted": False,
-    }, ensure_ascii=False))
+    }
+    # Materialize the summary before hashing the evidence directory; do not tee into a file concurrently.
+    (out / "summary.json").write_text(
+        json.dumps(summary_output, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+    source_paths = [
+        CANDIDATE_REL,
+        "tests/run_stage02_b06_slots_only_candidate.py",
+        "tests/stage02_b06_boundary_qa.mjs",
+        "tests/run_stage02_b06_boundary_qa.py",
+        "tests/prepare_stage02_option_b_callsite.py",
+        "tests/run_stage02_b03_callsite_qa.py",
+        "tests/stage02_b06_boundary_oracle.py",
+        "tests/stage02_calendar_weave_independent_oracle.py",
+        "candidates/option-b/alias_safe_residue.wat",
+        "oracle/normative_calendar_wide.wat",
+        "src/monster_bootstrap.wat",
+        "src/wide_integer.wat",
+    ]
+    sums = []
+    for relative in source_paths:
+        sums.append("{}  source/{}".format(sha256((ROOT / relative).read_bytes()), relative))
+    for path in sorted(out.iterdir()):
+        if path.is_file() and path.name != "SHA256SUMS.txt":
+            sums.append("{}  evidence/{}".format(sha256(path.read_bytes()), path.name))
+    (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+
+    print(json.dumps(summary_output, ensure_ascii=False))
 
 
 if __name__ == "__main__":

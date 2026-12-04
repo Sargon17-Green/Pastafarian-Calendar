@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "candidate_id": "OPTION_B_B07_FAILURE_MATRIX_V1",
+  "project_id": "PC-BRANCH-WAT-SPANISH",
+  "branch": "WAT+Español",
+  "version": 1,
+  "scope": "QA_HARNESS_ONLY_NOT_PRODUCTION_ABI",
+  "status": "FAILURE_MATRIX_CANDIDATE_NOT_STAGE02_ACCEPTANCE",
+  "based_on_b06": {
+    "candidate_id": "OPTION_B_B06_SLOTS_ONLY_V1",
+    "candidate_manifest_git_blob": "d8fe1717ab51cf15fb254668c70b264d5318f1e7",
+    "tested_head": "ac6d16c010df152cbe19c17099828345f0dc48f6",
+    "run_id": 47418706021,
+    "job_id": 145341210483,
+    "conclusion": "success",
+    "artifact_id": 15883859150,
+    "artifact_sha256": "e68450e0402d2e1d9d39d699ba38a89dbd7dfb7a2c0d7d0d14f0a1a0b1a8d6aa",
+    "artifact_note": "ZIP digest and CRC verified. SHA256SUMS.txt had one stale summary.json entry due to workflow tee timing; actual summary.json SHA256=55a66aaef8246de9e25396b488791319096049e24e7a465c03cd421ca7b77e1b; other 21 evidence entries verified."
+  },
+  "failure_classes": [
+    "INVALID_LENGTH",
+    "POINTER_OUT_OF_MEMORY",
+    "RESOURCE_EXHAUSTED",
+    "TRAP",
+    "TIMEOUT"
+  ],
+  "input_contract": {
+    "length_must_be_positive_safe_integer": true,
+    "no_public_maximum_length_claim": true,
+    "span_valid_when_pointer_nonnegative_and_pointer_plus_length_not_above_memory_bytes": true
+  },
+  "probe": {
+    "path": "tests/stage02_b07_failure_probe.wat",
+    "memory_initial_pages": 1,
+    "memory_max_pages": 1,
+    "pointer_probe_start": 65535,
+    "pointer_probe_length": 4,
+    "explicit_trap": "unreachable",
+    "resource_probe": "memory.grow(1) must return -1",
+    "timeout_probe": "infinite WebAssembly loop in child process",
+    "timeout_control_ms": 500
+  },
+  "test_cases": [
+    {
+      "id": "invalid-length-zero",
+      "length": 0,
+      "expected": "INVALID_LENGTH",
+      "memory_touched": false
+    },
+    {
+      "id": "invalid-length-negative",
+      "length": -1,
+      "expected": "INVALID_LENGTH",
+      "memory_touched": false
+    },
+    {
+      "id": "invalid-length-fractional",
+      "length": 1.5,
+      "expected": "INVALID_LENGTH",
+      "memory_touched": false
+    },
+    {
+      "id": "invalid-length-nan",
+      "length": "NaN",
+      "expected": "INVALID_LENGTH",
+      "memory_touched": false
+    },
+    {
+      "id": "invalid-length-infinity",
+      "length": "Infinity",
+      "expected": "INVALID_LENGTH",
+      "memory_touched": false
+    },
+    {
+      "id": "pointer-span-out-of-memory",
+      "pointer": 65535,
+      "length": 4,
+      "memory_bytes": 65536,
+      "expected": "POINTER_OUT_OF_MEMORY",
+      "memory_touched": false
+    },
+    {
+      "id": "pointer-load-out-of-memory",
+      "pointer": 65535,
+      "length": 4,
+      "memory_bytes": 65536,
+      "expected": "POINTER_OUT_OF_MEMORY",
+      "memory_touched": true
+    },
+    {
+      "id": "resource-exhaustion-memory-grow",
+      "expected": "RESOURCE_EXHAUSTED",
+      "memory_touched": true
+    },
+    {
+      "id": "explicit-unreachable-trap",
+      "expected": "TRAP",
+      "memory_touched": false
+    },
+    {
+      "id": "infinite-loop-timeout",
+      "timeout_ms": 500,
+      "expected": "TIMEOUT",
+      "memory_touched": true
+    }
+  ],
+  "failure_output_contract": {
+    "success": false,
+    "date": null,
+    "fields": null,
+    "fabricated_date": false
+  },
+  "limits": {
+    "runner_watchdog_seconds": 30,
+    "node_heap_limit_mib": 64,
+    "timeout_control_ms": 500,
+    "fixture_memory_pages": 1
+  },
+  "scope_limits": [
+    "No production source or bootstrap changes",
+    "No public error ABI is declared",
+    "Synthetic failure fixture tests harness classification only; it does not prove the calendar engine's production error behavior",
+    "Timeout is a resource outcome, not a semantic EXPECTED_RED",
+    "No calendar dates are constructed or returned for failure cases"
+  ],
+  "invariants": {
+    "production_integration": false,
+    "stage02_accepted": false,
+    "stage03_opened": false,
+    "main_merge_release": false
+  }
+}
