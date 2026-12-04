@@ -165,6 +165,9 @@ jobs:
         run: python -m pip install 'pyboy>=2,<3'
       - name: Inspect ROM and execute SM83 bootstrap
         run: python tests/test_rom.py build/calendar.gb
+      - name: Isolated MBC5 mapped V32 carry and lease lifecycle QA
+        timeout-minutes: 5
+        run: python tests/test_sm83_v32_mapped_chunk.py
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
