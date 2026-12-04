@@ -140,7 +140,7 @@ begin
       OrderString := OrderText(SnapshotOrders[I]);
       for BowlId := 1 to 6 do
       begin
-        NextId := NextBowlInDrop46Order(SnapshotOrders[I], BowlId);
+        NextId := PastafariCalendar.NextBowlInDrop46Order(SnapshotOrders[I], BowlId);
         if NextId <> ProductionNextByPosition(SnapshotOrders[I], BowlId) then
           Inc(Unexpected);
         SnapshotValue := SnapshotStates[I][BowlId];
