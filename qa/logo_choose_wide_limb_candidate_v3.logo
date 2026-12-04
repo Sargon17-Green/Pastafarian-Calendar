@@ -1,0 +1,212 @@
+; QA-only exact-BI CHOOSE.WIDE candidate v3. Not canonical production acceptance.
+; Fused base-10000 multiply-add avoids materializing each partial product.
+; Public stream [canonical BI first, +/-1 step], positive canonical BI N.
+; Generalized base helper is exposed only to support small-domain QA.
+to monster.stage02.choose.wide :stream :N
+  output qa.cw.choose :stream :N nr.M
+end
+
+to qa.cw.choose :stream :N :basev
+  if not listp :stream [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "firstv first :stream
+  localmake "step last :stream
+  if not (monster.stage02.bi.canonical :firstv) [output []]
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if not (monster.stage02.bi.canonical :basev) [output []]
+  if bi.lt :basev (bi.small 2) [output []]
+  if bi.lt :firstv (bi.small 1) [output []]
+  if bi.gt :firstv :basev [output []]
+  if bi.lt :N (bi.small 1) [output []]
+  if not numberp :step [output []]
+  if not (or (:step = 1) (:step = -1)) [output []]
+  ; At least one digit, as required by the normative smallest-power rule.
+  output qa.cw.fold :firstv :step :N :basev (bi.small 1) (bi.small 1)
+end
+
+to qa.cw.fold :answer :step :N :basev :weight :wide
+  localmake "digit bi.sub :answer (bi.small 1)
+  localmake "nextwide qa.cw.limb.muladd :weight :digit :wide
+  localmake "space qa.cw.limb.mul :weight :basev
+  if bi.ge :space :N [
+    localmake "limit bi.sub :space (qa.cw.positive.mod :space :N)
+    if bi.le :nextwide :limit [
+      output bi.add (bi.small 1) (qa.cw.positive.mod (bi.sub :nextwide (bi.small 1)) :N)
+    ]
+    if :step = 1 [output bi.small 1]
+    output :N
+  ]
+  ; Advance the stream independently of bounded D20 ANSWER.AT.
+  localmake "nextanswer bi.add :answer (bi.small :step)
+  if bi.lt :nextanswer (bi.small 1) [make "nextanswer :basev]
+  if bi.gt :nextanswer :basev [make "nextanswer bi.small 1]
+  output qa.cw.fold :nextanswer :step :N :basev :space :nextwide
+end
+
+; QA-only positive remainder. Fast path avoids long division for the deep
+; exact-limit and long-rejection vectors; the general path uses binary qdigit.
+to qa.cw.positive.mod :num :den
+  if bi.lt :num :den [output :num]
+  localmake "diff bi.sub :num :den
+  if bi.lt :diff :den [output :diff]
+  output bi.make 1 (qa.cw.mod.walk (reverse bi.digits :num) (bi.digits :den) [0])
+end
+
+to qa.cw.mod.walk :msd :den :rem
+  if emptyp :msd [output :rem]
+  localmake "newrem bi.strip.high (fput (first :msd) :rem)
+  if (bi.mag.compare :newrem :den) < 0 [
+    output qa.cw.mod.walk (butfirst :msd) :den :newrem
+  ]
+  localmake "qr qa.cw.limb.qdigit :newrem :den 0 9999
+  output qa.cw.mod.walk (butfirst :msd) :den (last :qr)
+end
+
+; 0 <= limb, factor, carry <= 9999; raw <= 99999999 < 2^31.
+to qa.cw.limb.split :raw
+  localmake "r remainder :raw 10000
+  output (list (quotient (:raw - :r) 10000) :r)
+end
+
+to qa.cw.limb.mul.carry :digits :n :carry
+  if emptyp :digits [
+    if :carry = 0 [output []]
+    output (list :carry)
+  ]
+  localmake "qr qa.cw.limb.split ((first :digits) * :n + :carry)
+  output fput (last :qr) qa.cw.limb.mul.carry (butfirst :digits) :n (first :qr)
+end
+
+to qa.cw.limb.mul.small :digits :n
+  output bi.strip.high qa.cw.limb.mul.carry :digits :n 0
+end
+
+; Add a single base-10000 carry to a little-endian digit list.
+to qa.cw.limb.addcarry :digits :carry
+  if emptyp :digits [
+    if :carry = 0 [output []]
+    output (list :carry)
+  ]
+  if :carry = 0 [output bi.strip.high :digits]
+  localmake "raw ((first :digits) + :carry)
+  localmake "qr qa.cw.limb.split :raw
+  output fput (last :qr) (qa.cw.limb.addcarry (butfirst :digits) (first :qr))
+end
+
+; Fused row: acc[i] + a[i]*factor + carry, one pass over a.
+to qa.cw.limb.muladd.row :a :acc :factor :carry
+  if emptyp :a [output qa.cw.limb.addcarry :acc :carry]
+  localmake "accdigit 0
+  localmake "restacc :acc
+  if not emptyp :acc [
+    make "accdigit first :acc
+    make "restacc butfirst :acc
+  ]
+  localmake "raw ((first :a) * :factor + :accdigit + :carry)
+  localmake "qr qa.cw.limb.split :raw
+  output fput (last :qr) (qa.cw.limb.muladd.row (butfirst :a) :restacc :factor (first :qr))
+end
+
+; Split a little-endian digit list into [prefix suffix] after n items.
+to qa.cw.limb.take.drop :digits :n
+  if :n = 0 [output (list [] :digits)]
+  if emptyp :digits [output (list [] [])]
+  localmake "parts qa.cw.limb.take.drop (butfirst :digits) (:n - 1)
+  output (list (fput (first :digits) (first :parts)) (last :parts))
+end
+
+; Accumulate each b limb at its offset, without allocating shifted partial products.
+to qa.cw.limb.muladd.walk :a :b :shift :acc
+  if emptyp :b [output bi.strip.high :acc]
+  if (first :b) = 0 [
+    output qa.cw.limb.muladd.walk :a (butfirst :b) (:shift + 1) :acc
+  ]
+  localmake "parts qa.cw.limb.take.drop :acc :shift
+  localmake "prefix first :parts
+  localmake "tail last :parts
+  localmake "newtail qa.cw.limb.muladd.row :a :tail (first :b) 0
+  output qa.cw.limb.muladd.walk :a (butfirst :b) (:shift + 1) (sentence :prefix :newtail)
+end
+
+; Exact nonnegative BI product plus a nonnegative BI accumulator.
+; Array convolution: sum at most 20 products per limb before carry normalization.
+; 20*9999^2 + 9999 + carry <= 1999819999 < 2147483647.
+; Zero-filled array also preserves offsets when the product has zero low limbs.
+to qa.cw.limb.muladd :a :b :acc
+  if or ((bi.sign :a) = 0) ((bi.sign :b) = 0) [output :acc]
+  localmake "ad bi.digits :a
+  localmake "bd bi.digits :b
+  if (count :ad) < (count :bd) [
+    localmake "swapd :ad
+    make "ad :bd
+    make "bd :swapd
+  ]
+  localmake "cd bi.digits :acc
+  localmake "na count :ad
+  localmake "nb count :bd
+  localmake "sz (:na + :nb + 1)
+  if :sz <= (count :cd) [make "sz ((count :cd) + 1)]
+  localmake "outa array :sz
+  repeat :sz [setitem repcount :outa 0]
+  localmake "pos 1
+  localmake "restc :cd
+  repeat (count :cd) [
+    setitem :pos :outa (first :restc)
+    make "pos (:pos + 1)
+    make "restc butfirst :restc
+  ]
+  localmake "offset 0
+  localmake "chunk 0
+  localmake "restb :bd
+  localmake "factor 0
+  localmake "resta []
+  localmake "j 0
+  localmake "carry 0
+  localmake "raw 0
+  localmake "r 0
+  repeat :nb [
+    make "factor first :restb
+    make "restb butfirst :restb
+    if :factor <> 0 [
+      make "resta :ad
+      make "j (:offset + 1)
+      repeat :na [
+        setitem :j :outa ((item :j :outa) + ((first :resta) * :factor))
+        make "resta butfirst :resta
+        make "j (:j + 1)
+      ]
+    ]
+    make "offset (:offset + 1)
+    make "chunk (:chunk + 1)
+    if or (:chunk = 20) (:offset = :nb) [
+      make "carry 0
+      make "j 1
+      repeat :sz [
+        make "raw ((item :j :outa) + :carry)
+        make "r remainder :raw 10000
+        setitem :j :outa :r
+        make "carry quotient (:raw - :r) 10000
+        make "j (:j + 1)
+      ]
+      make "chunk 0
+    ]
+  ]
+  output bi.make 1 (arraytolist :outa)
+end
+
+to qa.cw.limb.mul :a :b
+  output qa.cw.limb.muladd :a :b bi.zero
+end
+
+to qa.cw.limb.qdigit :rem :den :lo :hi
+  if :lo = :hi [
+    output (list :lo (bi.mag.sub :rem (qa.cw.limb.mul.small :den :lo)))
+  ]
+  localmake "n (:lo + :hi + 1)
+  localmake "mid quotient (:n - (remainder :n 2)) 2
+  localmake "multiple qa.cw.limb.mul.small :den :mid
+  if (bi.mag.compare :multiple :rem) <= 0 [
+    output qa.cw.limb.qdigit :rem :den :mid :hi
+  ]
+  output qa.cw.limb.qdigit :rem :den :lo (:mid - 1)
+end
