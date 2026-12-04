@@ -31,7 +31,7 @@ For every failure result the required output is exactly non-success with `date=n
 - Pointer probe: byte 65,535 with a 4-byte read.
 - Timeout control: 500 ms, deliberately scaled for a deterministic harness test.
 - Node heap: 64 MiB.
-- Runner watchdog: 30 seconds; process address-space ceiling: 1 GiB.
+- Runner watchdog: 30 seconds; sampled RSS ceiling for the Node process tree: 1 GiB (not a virtual-address-space limit).
 - No public maximum input length is introduced. Length must be a positive safe integer; pointer-plus-length must remain within the supplied memory.
 
 ## Interpretation and limits

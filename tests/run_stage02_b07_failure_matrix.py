@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import resource
+import signal
 import subprocess
 import time
 
@@ -16,13 +17,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = "PC-BRANCH-WAT-SPANISH"
 BRANCH = "WAT+Español"
 MANIFEST_REL = "candidates/option-b/b07_failure_matrix_v1.json"
-MANIFEST_BLOB = "489e97c1160b424dd5b073e59896e6dcac6bd9cb"
+MANIFEST_BLOB = "6072160d24ca805326d4cd1f7d9cd0a1dc49a37b"
 PROBE_REL = "tests/stage02_b07_failure_probe.wat"
 PROBE_BLOB = "9e746544f8aa5b5f6f31272911d8ddb76189200b"
 NODE_REL = "tests/stage02_b07_failure_matrix.mjs"
 NODE_BLOB = "710c586f385df56739000f268e663f210f7119fb"
 CONTRACT_REL = "artifacts/stage02-b07-failure-matrix-contract-20261204.md"
-CONTRACT_BLOB = "d02183c4aab97df9c0f6beef55232295da467839"
+CONTRACT_BLOB = "4282546062e078c631864110b9f229914c6ad10a"
 B06_MANIFEST_REL = "candidates/option-b/b06_slots_only_layout_v1.json"
 B06_MANIFEST_BLOB = "d8fe1717ab51cf15fb254668c70b264d5318f1e7"
 SOURCE_PINS = {
@@ -68,9 +69,90 @@ def require(condition: bool, message: str) -> None:
 
 
 def apply_limits() -> None:
+    # WABT is small and receives both CPU and virtual-address-space limits.
     resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
     limit = 1024 * 1024 * 1024
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+
+def apply_node_cpu_limit() -> None:
+    # V8 reserves virtual address space internally; enforce the 1-GiB bound on sampled RSS instead.
+    resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
+
+
+def read_process_rss(pid: int) -> int:
+    try:
+        status = pathlib.Path("/proc/{}/status".format(pid)).read_text(encoding="utf-8")
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        return 0
+    for line in status.splitlines():
+        if line.startswith("VmRSS:"):
+            fields = line.split()
+            return int(fields[1]) * 1024 if len(fields) >= 2 else 0
+    return 0
+
+
+def process_tree_rss(pid: int, seen: set[int] | None = None) -> int:
+    if seen is None:
+        seen = set()
+    if pid in seen:
+        return 0
+    seen.add(pid)
+    total = read_process_rss(pid)
+    children_path = pathlib.Path("/proc/{0}/task/{0}/children".format(pid))
+    try:
+        children = children_path.read_text(encoding="utf-8").split()
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        children = []
+    for child in children:
+        try:
+            total += process_tree_rss(int(child), seen)
+        except ValueError:
+            continue
+    return total
+
+
+def run_node_bounded(command: list[str], timeout_seconds: int, rss_limit_bytes: int) -> dict:
+    started = time.monotonic()
+    process = subprocess.Popen(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        preexec_fn=apply_node_cpu_limit,
+        start_new_session=True,
+    )
+    peak_rss = 0
+    failure = None
+    while process.poll() is None:
+        current_rss = process_tree_rss(process.pid)
+        peak_rss = max(peak_rss, current_rss)
+        elapsed = time.monotonic() - started
+        if current_rss > rss_limit_bytes:
+            failure = "sampled RSS exceeded {} bytes".format(rss_limit_bytes)
+        elif elapsed > timeout_seconds:
+            failure = "watchdog exceeded {} seconds".format(timeout_seconds)
+        if failure:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            break
+        time.sleep(0.05)
+    stdout, stderr = process.communicate()
+    elapsed = time.monotonic() - started
+    if failure:
+        raise RuntimeError("B07 Node resource guard: " + failure)
+    return {
+        "returncode": process.returncode,
+        "stdout": stdout,
+        "stderr": stderr,
+        "elapsed_seconds": round(elapsed, 6),
+        "peak_sampled_rss_bytes": peak_rss,
+        "rss_limit_bytes": rss_limit_bytes,
+        "timeout_seconds": timeout_seconds,
+    }
 
 
 def run_capture(command: list[str], timeout: int, out: pathlib.Path, label: str) -> dict:
@@ -112,6 +194,7 @@ def validate_manifest(manifest: dict) -> None:
     require(manifest.get("probe", {}).get("timeout_control_ms") == 500, "B07 timeout control drift")
     require(manifest.get("probe", {}).get("memory_initial_pages") == 1, "B07 fixture initial memory drift")
     require(manifest.get("probe", {}).get("memory_max_pages") == 1, "B07 fixture maximum memory drift")
+    require(manifest.get("limits", {}).get("rss_limit_bytes") == 1024 ** 3, "B07 sampled RSS limit drift")
     b06 = manifest.get("based_on_b06", {})
     require(b06.get("candidate_id") == "OPTION_B_B06_SLOTS_ONLY_V1", "B06 prerequisite candidate mismatch")
     require(b06.get("candidate_manifest_git_blob") == B06_MANIFEST_BLOB, "B06 candidate manifest pin mismatch")
@@ -184,21 +267,17 @@ def main() -> None:
         str(wasm_path),
         str(manifest_path),
     ]
-    started = time.monotonic()
-    node_result = subprocess.run(
+    node_result = run_node_bounded(
         node_command,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=manifest["limits"]["runner_watchdog_seconds"],
-        preexec_fn=apply_limits,
+        manifest["limits"]["runner_watchdog_seconds"],
+        manifest["limits"]["rss_limit_bytes"],
     )
-    elapsed = time.monotonic() - started
-    (out / "failure-matrix.stdout.jsonl").write_text(node_result.stdout, encoding="utf-8")
-    (out / "failure-matrix.stderr.txt").write_text(node_result.stderr, encoding="utf-8")
-    require(node_result.returncode == 0, "B07 Node matrix exited {}".format(node_result.returncode))
+    elapsed = node_result["elapsed_seconds"]
+    (out / "failure-matrix.stdout.jsonl").write_text(node_result["stdout"], encoding="utf-8")
+    (out / "failure-matrix.stderr.txt").write_text(node_result["stderr"], encoding="utf-8")
+    require(node_result["returncode"] == 0, "B07 Node matrix exited {}".format(node_result["returncode"]))
 
-    records = [json.loads(line) for line in node_result.stdout.splitlines() if line.strip()]
+    records = [json.loads(line) for line in node_result["stdout"].splitlines() if line.strip()]
     case_records = [record for record in records if "case" in record]
     summaries = [record for record in records if record.get("gate") == "B07_FAILURE_MATRIX_PASS"]
     require(len(case_records) == 10 and len(summaries) == 1, "B07 output cardinality mismatch")
@@ -250,12 +329,13 @@ def main() -> None:
         "validate": validate_receipt,
         "native": {
             "command": node_command,
-            "exit_code": node_result.returncode,
-            "elapsed_seconds": round(elapsed, 6),
-            "timeout_seconds": manifest["limits"]["runner_watchdog_seconds"],
-            "address_space_limit_bytes": 1024 * 1024 * 1024,
-            "stdout_sha256": sha256(node_result.stdout.encode("utf-8")),
-            "stderr_sha256": sha256(node_result.stderr.encode("utf-8")),
+            "exit_code": node_result["returncode"],
+            "elapsed_seconds": elapsed,
+            "timeout_seconds": node_result["timeout_seconds"],
+            "rss_limit_bytes": node_result["rss_limit_bytes"],
+            "peak_sampled_rss_bytes": node_result["peak_sampled_rss_bytes"],
+            "stdout_sha256": sha256(node_result["stdout"].encode("utf-8")),
+            "stderr_sha256": sha256(node_result["stderr"].encode("utf-8")),
         },
         "cases": case_records,
         "summary": summary,
@@ -291,8 +371,9 @@ def main() -> None:
         "cases": len(case_records),
         "failure_classes": summary["failure_classes"],
         "no_fabricated_dates": summary["no_fabricated_dates"],
-        "native_exit_code": node_result.returncode,
-        "native_elapsed_seconds": round(elapsed, 6),
+        "native_exit_code": node_result["returncode"],
+        "native_elapsed_seconds": elapsed,
+        "native_peak_sampled_rss_bytes": node_result["peak_sampled_rss_bytes"],
         "stage02_accepted": False,
     }
     (out / "summary.json").write_text(

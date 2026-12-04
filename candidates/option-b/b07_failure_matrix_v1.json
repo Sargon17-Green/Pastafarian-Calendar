@@ -113,6 +113,7 @@
   "limits": {
     "runner_watchdog_seconds": 30,
     "node_heap_limit_mib": 64,
+    "rss_limit_bytes": 1073741824,
     "timeout_control_ms": 500,
     "fixture_memory_pages": 1
   },
