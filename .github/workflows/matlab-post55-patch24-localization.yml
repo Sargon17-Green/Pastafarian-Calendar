@@ -1,0 +1,115 @@
+name: MATLAB Post55 PATCH24 Timeout Localization
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-localization.yml'
+permissions:
+  contents: read
+jobs:
+  component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [root, blocks]
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      QA_COMPONENT: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Exact source preflight
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/countWholeWeavingSuffixByFirstEndpoint.m)" = 48f8b148edb621e1a789385456def77f3dfd8d28
+          test "$(git -C source rev-parse HEAD:src/+pastafari/countWholeWeavingNextLetterBlocksAdjoint.m)" = 229352c3627de7b807436dbe7d3f7698b1cebb2b
+          mkdir evidence
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
+      - uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Start resource watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence > evidence/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do
+            test ! -f evidence/watch_started.json || exit 0
+            sleep 0.2
+          done
+          exit 1
+      - name: Isolate root count or first branching partition
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath;
+            addpath(fullfile(base,'source','src'));
+            out=fullfile(base,'evidence');
+            f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+            L=[115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105];
+            assert(numel(L)==45 && sum(L)==4244);
+            setenv('PASTAFARI_FIRST_ENDPOINT_TRACE','1');
+            diary(fullfile(out,'component.log'));
+            fprintf('COMPONENT_BEGIN %s\n',getenv('QA_COMPONENT'));
+            t=tic;
+            if strcmp(getenv('QA_COMPONENT'),'root')
+                total=pastafari.countWholeWeavingSuffixByFirstEndpoint(L,0,0);
+                data=struct('root',char(total));
+            else
+                R=L; R(1)=R(1)-1;
+                [blocks,total]=pastafari.countWholeWeavingNextLetterBlocksAdjoint(R,1,0);
+                assert(isequal(find(~cellfun(@isempty,blocks)),[1 2]));
+                assert(blocks{1}+blocks{2}==total);
+                data=struct('root',char(total),'first',char(blocks{1}),'second',char(blocks{2}));
+            end
+            data.seconds=toc(t);
+            f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(data)); fclose(f);
+            fprintf('COMPONENT_COMPLETE %.6f\n',data.seconds);
+            diary off;
+      - name: Stop watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/watch_started.json; then
+            touch evidence/watch.stop
+            for i in {1..40}; do
+              test ! -f evidence/watch.json || exit 0
+              sleep 0.5
+            done
+            exit 1
+          fi
+      - name: Verify exact decimal hashes and resource evidence
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          e=pathlib.Path('evidence')
+          r=json.loads((e/'result.json').read_text())
+          w=json.loads((e/'watch.json').read_text())
+          expected={'root':'c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8','first':'29742a85592d3eb441e201b9a9ff17631bc6bf4f37a9bef654dcb7e51d3f0588','second':'d14117c552025c61ee7f5af7140344e390202cdec045e219f1925e60495a53ce'}
+          keys=['root'] if os.environ['QA_COMPONENT']=='root' else list(expected)
+          assert set(r)==set(keys+['seconds'])
+          for k in keys:
+              assert r[k].isdigit() and hashlib.sha256(r[k].encode()).hexdigest()==expected[k],k
+          assert 0<r['seconds']<=600
+          assert w['reason'] is None and w['samples']>0 and w['pid']>0 and 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          print('COMPONENT_EXACT_PASS_ONLY',os.environ['QA_COMPONENT'],r['seconds'],w)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-localization-${{ matrix.component }}-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
