@@ -21,7 +21,14 @@ sys.path.insert(0, str(LOCK / "tools"))
 import stage23_differential as diff
 import stage23_measure as measure
 import stage23_full_differential as full
-import stage23_replay_mutant_prepare as replay_prep
+import importlib.util
+_replay_spec = importlib.util.spec_from_file_location(
+    "branch_stage23_replay_mutant_prepare",
+    ROOT / "tools" / "stage23_replay_mutant_prepare.py",
+)
+assert _replay_spec is not None and _replay_spec.loader is not None
+replay_prep = importlib.util.module_from_spec(_replay_spec)
+_replay_spec.loader.exec_module(replay_prep)
 
 PROJECT = "PC-BRANCH-FALSE-ARABIC"
 SOURCE = "422874de123623dc262eecc80e3624fc9f02c281"
