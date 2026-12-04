@@ -1,0 +1,56 @@
+{
+  "schema": "SOAK_V324_ACTUAL_HOST_RESOURCE_REJECTION/1",
+  "classification": "CONFIRMED_FRESH_RAM_GATE_REJECTION_BEFORE_INVENTORY_OR_FIXTURES",
+  "archive": {
+    "filename": "PC_ISSUE29_27_ACTIVE_JOB_V324_20261204-051804-c09458db.zip",
+    "bytes": 29223,
+    "sha256": "89f4383dbff829a3b6b0735562ba02f202584239bc1d4494861c5bbe0a52bd49",
+    "crc_pass": 7,
+    "raw_retained_privately": true,
+    "members_sha256": {
+      "active_job_probe.py": "f747759beada13cb6c69420f763067f8991d783e60ce3c51c90188245a211bd6",
+      "jdk-inventory.json": "5f318e9f6c7af6cc40a0388fcfc95faf7b503e32cd9d2162bf1a85c2ba628362",
+      "outer-receipt.json": "711b03298b92f83b7a1423d95ed7249a56665d0cc04290de9f88cb7f5ec2d8c5",
+      "progress.jsonl": "4018587cc491dcf1b1f6b36b3743aa2a433cf83b534c7bf2eacefaf660abba06",
+      "result.json": "b97b3e494bc86286a31ea16ca3014189973d5f4ab5b1fbc9a477372609c1d6c5",
+      "traceback.json": "309c3e4f2ea11d399e9f80bd1f9978017d1ad4b9d7fc889e4d5e020e28edcdbc",
+      "win_job.py": "2ee4c5d862e81ce8de47c11569262dfab70eab70c40dc87c983eab0b2ee6ad10"
+    }
+  },
+  "started_utc": "2026-12-04T05:18:04.8645767Z",
+  "ended_utc": "2026-12-04T05:22:01.3121147Z",
+  "ram": {
+    "required_bytes": 2147483648,
+    "initial_bytes": 2171191296,
+    "before_jdk_bytes": 2150789120,
+    "at_failed_guard_bytes": 1140076544,
+    "load_percent": 93,
+    "drop_bytes": 1031114752,
+    "shortfall_bytes": 1007407104,
+    "pass": false,
+    "cause_of_drop": "UNKNOWN"
+  },
+  "disk": {
+    "at_failed_guard_bytes": 44907225088,
+    "required_bytes": 10737418240,
+    "pass": true
+  },
+  "preliminary_probes_exit_zero": 6,
+  "jdk_zip_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+  "backend_import_completed": true,
+  "embedded_probe_and_jdk_inventory_hashes_match_handoff": true,
+  "inner_exit": 1,
+  "inner_status": "NOT_ACCEPTED",
+  "outer_status": "BLOCKED_ACTIVE_JOB_QA",
+  "inventory_started": false,
+  "fixtures_started": 0,
+  "cleanup_reported": "PASS",
+  "diagnostic_instrumentation": "PASS_ACTUAL_RESOURCE_REJECTION_RECORDED",
+  "runner_change_required": false,
+  "next": "No blind rerun. Only run existing V324 when initial available RAM reaches recommended 4 GiB, after finishing competing jobs and closing unused applications; mandatory 2 GiB fresh gate remains. If host cannot provide headroom, separate environment decision required. Do not credit CI as actual user host.",
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
