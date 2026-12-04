@@ -1,0 +1,149 @@
+name: PHP Malay Stage56 sparse Karatsuba extension exact PHP 8.3.37
+
+on:
+  push:
+    branches:
+      - 'PHP+Bahasa-Melayu-source-shape-qa'
+    paths:
+      - '.github/workflows/php-malay-stage56-sparse-karatsuba-extension.yml'
+      - 'tools/stage56_gmp_qa/sparse_karatsuba_extension.py'
+      - 'tools/stage56_gmp_qa/sparse_karatsuba_extension_audit.py'
+
+permissions:
+  contents: read
+
+jobs:
+  sparse-karatsuba-extension-php8337:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[sparse-extension-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact QA candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - name: Checkout pinned production source
+        uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - name: Set up exact PHP 8.3.37
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run pinned 880-case extension and independent int audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          E="$RUNNER_TEMP/stage56-sparse-karatsuba-extension"
+          mkdir -p "$E"
+          : > "$E/failures.txt"
+          overall=0
+          preflight=0
+          runner_exit=125
+          audit_exit=125
+          fail() { printf '%s\n' "$*" >> "$E/failures.txt"; overall=1; }
+
+          printf 'project_id=PC-BRANCH-PHP-MALAY\nrun_id=%s\nrun_attempt=%s\nevent=%s\nref=%s\nref_name=%s\nsha=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_REF_NAME" "$GITHUB_SHA" \
+            > "$E/run-context.txt"
+
+          qa_head="$(git -C qa rev-parse HEAD 2>&1)" || qa_head=ERROR
+          prod_head="$(git -C prod rev-parse HEAD 2>&1)" || prod_head=ERROR
+          source_blob="$(git -C prod rev-parse HEAD:src/BigInt.php 2>&1)" || source_blob=ERROR
+          qa_source_blob="$(git -C qa rev-parse HEAD:src/BigInt.php 2>&1)" || qa_source_blob=ERROR
+          runner_blob="$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/sparse_karatsuba_extension.py 2>&1)" || runner_blob=ERROR
+          audit_blob="$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/sparse_karatsuba_extension_audit.py 2>&1)" || audit_blob=ERROR
+          workflow_blob="$(git -C qa rev-parse HEAD:.github/workflows/php-malay-stage56-sparse-karatsuba-extension.yml 2>&1)" || workflow_blob=ERROR
+          {
+            printf 'qa_head=%s\nprod_head=%s\nsource_blob=%s\nqa_source_blob=%s\nrunner_blob=%s\naudit_blob=%s\nworkflow_blob=%s\n' \
+              "$qa_head" "$prod_head" "$source_blob" "$qa_source_blob" "$runner_blob" "$audit_blob" "$workflow_blob"
+          } > "$E/git-locks.txt"
+
+          [[ "$GITHUB_REF_NAME" == 'PHP+Bahasa-Melayu-source-shape-qa' ]] || { fail 'wrong QA branch'; preflight=1; }
+          [[ "$qa_head" == "$GITHUB_SHA" ]] || { fail 'QA checkout HEAD differs from event SHA'; preflight=1; }
+          [[ "$prod_head" == 'fcaf1674d2c4125b6794fd37312f68d11aa2a8dd' ]] || { fail 'production checkout HEAD differs from pinned production commit'; preflight=1; }
+          [[ "$source_blob" == '3ec9a816ed2c704998018abab36efa5a8e98d20c' ]] || { fail 'pinned production BigInt.php Git blob mismatch'; preflight=1; }
+          [[ "$qa_source_blob" == "$source_blob" ]] || { fail 'QA and production BigInt.php blobs differ'; preflight=1; }
+          [[ "$runner_blob" == '412441a9e40fa302ae24d021c63929b3bb47ecb3' ]] || { fail 'sparse extension runner blob mismatch'; preflight=1; }
+          [[ "$audit_blob" != 'ERROR' && "$workflow_blob" != 'ERROR' ]] || { fail 'audit/workflow blob identity unavailable'; preflight=1; }
+
+          git -C qa status --porcelain > "$E/qa-status-before.txt"
+          git -C prod status --porcelain > "$E/prod-status-before.txt"
+          [[ ! -s "$E/qa-status-before.txt" ]] || { fail 'QA checkout is dirty before run'; preflight=1; }
+          [[ ! -s "$E/prod-status-before.txt" ]] || { fail 'production checkout is dirty before run'; preflight=1; }
+
+          git -C prod show HEAD:src/BigInt.php > "$E/BigInt.php" 2> "$E/source-copy.stderr"
+          [[ $? -eq 0 ]] || { fail 'could not materialize pinned production BigInt.php'; preflight=1; }
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/sparse_karatsuba_extension.py"
+          A="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/sparse_karatsuba_extension_audit.py"
+          cp "$R" "$E/runner.py" 2> "$E/runner-copy.stderr" || { fail 'could not preserve runner source'; preflight=1; }
+          cp "$A" "$E/audit.py" 2> "$E/audit-copy.stderr" || { fail 'could not preserve audit source'; preflight=1; }
+          sha256sum "$E/BigInt.php" "$E/runner.py" "$E/audit.py" > "$E/source-sha256.txt" 2> "$E/sha256.stderr"
+
+          php -v > "$E/php-version.txt" 2>&1
+          python3 --version > "$E/python-version.txt" 2>&1
+          php -r 'echo PHP_VERSION, " ", PHP_INT_SIZE, PHP_EOL; if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8) exit(1);' \
+            > "$E/php-runtime-check.txt" 2>&1
+          [[ $? -eq 0 ]] || { fail 'runtime is not exact PHP 8.3.37 64-bit'; preflight=1; }
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1],encoding="utf-8").read())' "$R" \
+            > "$E/runner-ast.txt" 2>&1
+          [[ $? -eq 0 ]] || { fail 'runner Python syntax check failed'; preflight=1; }
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1],encoding="utf-8").read())' "$A" \
+            > "$E/audit-ast.txt" 2>&1
+          [[ $? -eq 0 ]] || { fail 'audit Python syntax check failed'; preflight=1; }
+
+          printf '%s\n' 'NOT_RUN: isolated BigInt arithmetic only; no GMP provider or year dispatch.' > "$E/provider-run.txt"
+          if (( preflight == 0 )); then
+            timeout --kill-after=5s 100s python3 -B "$R" "$E/BigInt.php" "$E/work" \
+              > "$E/runner.stdout" 2> "$E/runner.stderr"
+            runner_exit=$?
+            [[ $runner_exit -eq 0 ]] || fail "extension runner exited $runner_exit"
+            if (( runner_exit == 0 )); then
+              python3 -B "$A" "$E/work" "$E/BigInt.php" "$E/independent-audit.json" \
+                > "$E/audit.stdout" 2> "$E/audit.stderr"
+              audit_exit=$?
+              [[ $audit_exit -eq 0 ]] || fail "independent audit exited $audit_exit"
+            fi
+          else
+            fail 'preflight failed; arithmetic test was not run'
+          fi
+
+          git -C qa status --porcelain > "$E/qa-status-after.txt"
+          git -C prod status --porcelain > "$E/prod-status-after.txt"
+          [[ ! -s "$E/qa-status-after.txt" ]] || fail 'QA checkout changed during isolated test'
+          [[ ! -s "$E/prod-status-after.txt" ]] || fail 'production checkout changed during isolated test'
+          : > "$E/manifest-payload-count.txt"
+          find "$E" -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print | wc -l > "$E/manifest-payload-count.txt"
+          manifest_status=1
+          if (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum SHA256SUMS > SHA256SUMS.sha256 && sha256sum -c SHA256SUMS && sha256sum -c SHA256SUMS.sha256); then
+            manifest_status=0
+          else
+            fail 'initial payload manifest generation/verification failed'
+          fi
+          printf 'preflight_failed=%s\nrunner_exit=%s\naudit_exit=%s\nmanifest_status=%s\noverall=%s\n' \
+            "$preflight" "$runner_exit" "$audit_exit" "$manifest_status" "$overall" > "$E/exit.txt"
+          if (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum SHA256SUMS > SHA256SUMS.sha256 && sha256sum -c SHA256SUMS && sha256sum -c SHA256SUMS.sha256); then
+            printf '%s\n' 'PASS: final payload manifest and manifest digest verified'
+          else
+            fail 'final payload manifest verification failed'
+          fi
+          if (( overall != 0 )); then exit 1; fi
+      - name: Upload complete SHA-bound evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-sparse-karatsuba-extension-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-sparse-karatsuba-extension/
+          if-no-files-found: error
+          retention-days: 30
