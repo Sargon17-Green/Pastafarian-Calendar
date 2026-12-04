@@ -1,0 +1,176 @@
+name: Logo Stage02 production quintet and E2E differential QA
+
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-production-quintet-20261204
+    paths:
+      - .github/workflows/logo-stage02-production-quintet-qa.yml
+      - qa/LOGO_PRODUCTION_QUINTET_GATE.md
+      - qa/logo_choose_rank_candidate.logo
+      - qa/logo_choose_rank_oracle.py
+      - qa/logo_choose_wide_limb_candidate_v3.logo
+      - qa/logo_production_quintet_driver.logo
+
+permissions:
+  contents: read
+
+jobs:
+  quintet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify QA-only scope and exact source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=ba3bd9142a189ece7d020d611c07d6b870f5e7d2
+          d="$RUNNER_TEMP/production-quintet"
+          mkdir -p "$d"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-production-quintet-20261204"
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git rev-list --count "$base"..HEAD)" = 6
+          printf '%s\n' \
+            '.github/workflows/logo-stage02-production-quintet-qa.yml' \
+            'qa/LOGO_PRODUCTION_QUINTET_GATE.md' \
+            'qa/logo_choose_rank_candidate.logo' \
+            'qa/logo_choose_rank_oracle.py' \
+            'qa/logo_choose_wide_limb_candidate_v3.logo' \
+            'qa/logo_production_quintet_driver.logo' | sort > "$d/expected-changes.txt"
+          git diff --name-only "$base" HEAD | sort > "$d/actual-changes.txt"
+          cmp "$d/expected-changes.txt" "$d/actual-changes.txt"
+          git diff --quiet "$base" HEAD -- src test/normative_reference.logo
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/source_language_catalog.logo)" = 1e1bdde9c0c49cf14f0a51de8e16fb37f69b7625
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_counts.logo)" = 38a9f380ee62e39b31b9d247ff90a7111729e471
+          test "$(git hash-object src/stage02_stones.logo)" = ab569ef24d41cbe165fa743fdba4848943164c98
+          test "$(git hash-object src/stage02_hidden.logo)" = 54414e11b93869c649e617cfaaab017297bba25a
+          test "$(git hash-object src/stage02_visible_prefix.logo)" = 4f9cea70147722809e396e4e925e868834c848b1
+          test "$(git hash-object src/stage02_visible_ten.logo)" = 8ff5a4daba93e2c2fe2affcec28f563cf9adeb18
+          test "$(git hash-object src/stage02_visible_fifteen.logo)" = af57c76dc9e315c767c6ccb6097db35deeb2024c
+          test "$(git hash-object src/stage02_visible_twenty.logo)" = 5e1ff693d9563a3e5f56944eb8f72853a573d645
+          test "$(git hash-object src/stage02_visible_twentyfive.logo)" = 984dd38bb926a4c3244e3d105901939fcd0cc144
+          test "$(git hash-object src/stage02_visible_thirty.logo)" = 4fb8cb90411916927ca3547fc167b403ce2be1a1
+          test "$(git hash-object src/stage02_visible_thirtyfive.logo)" = 5c58c41abd5d63fb48dc9bcf11e7620dcf783f78
+          test "$(git hash-object src/stage02_visible_forty.logo)" = 08b473fcbc8d5890fdb90aaddf765808f9c555d7
+          test "$(git hash-object src/stage02_visible_fortyfive.logo)" = 5f21b5a5ac811e5ca15329e6717f24cfe9368a2b
+          test "$(git hash-object src/stage02_visible_fortysix.logo)" = 2864484f64234a17625045e16f3756eccc5db847
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_answer_at.logo)" = f0951ba68a191667208b2a2b99b386c5336e49c2
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_ask21_cutlet_candidate.logo)" = 44e0046bb768c56fe8984e41549b389c64ed0f4e
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v3.logo)" = 34a952db7f3bb70a8258f37aee5bf97fc82a575e
+          test "$(git hash-object qa/logo_choose_rank_candidate.logo)" = b7d64f4ae8cc6a287f6bdb6b9fe9ac9a0d1fbed7
+          test "$(git hash-object qa/logo_choose_rank_oracle.py)" = ab9bc2fcc9b3716b634b8e8e013594d13089ee3f
+          printf '%s\n' "$GITHUB_SHA" > "$d/qa-head.sha"
+          printf '%s\n' "$base" > "$d/base.sha"
+          sha256sum \
+            src/exact_integer.logo \
+            src/source_language_catalog.logo \
+            src/monster_bootstrap.logo \
+            src/stage02_boundary.logo \
+            src/stage02_context.logo \
+            src/stage02_counts.logo \
+            src/stage02_stones.logo \
+            src/stage02_hidden.logo \
+            src/stage02_visible_prefix.logo \
+            src/stage02_visible_ten.logo \
+            src/stage02_visible_fifteen.logo \
+            src/stage02_visible_twenty.logo \
+            src/stage02_visible_twentyfive.logo \
+            src/stage02_visible_thirty.logo \
+            src/stage02_visible_thirtyfive.logo \
+            src/stage02_visible_forty.logo \
+            src/stage02_visible_fortyfive.logo \
+            src/stage02_visible_fortysix.logo \
+            src/stage02_sauce.logo \
+            src/stage02_ask.logo \
+            src/stage02_answer_at.logo \
+            src/stage02_choose_short.logo \
+            test/normative_reference.logo \
+            qa/logo_cutlet_partition_candidate.logo \
+            qa/logo_ask21_cutlet_candidate.logo \
+            qa/logo_real_sauce_candidate.logo \
+            qa/logo_choose_wide_limb_candidate_v3.logo \
+            qa/logo_choose_rank_candidate.logo \
+            qa/logo_choose_rank_oracle.py \
+            qa/logo_production_quintet_driver.logo \
+            qa/LOGO_PRODUCTION_QUINTET_GATE.md \
+            .github/workflows/logo-stage02-production-quintet-qa.yml > "$d/source-sha256.txt"
+
+      - name: Run independent CHOOSE.RANK host oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-quintet"
+          python3 qa/logo_choose_rank_oracle.py --output "$d/rank-cases.logo" | tee "$d/host.log"
+          grep -Fxq 'QR_HOST_SELFTEST_CASES 4548' "$d/host.log"
+          grep -Fxq 'QR_HOST_CASES 39' "$d/host.log"
+          grep -Fxq QR_HOST_PASS "$d/host.log"
+
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/production-quintet/interpreter.sha"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+      - name: Run complete production quintet and end-to-end differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-quintet"
+          set +e
+          (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/native-resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_production_quintet_driver.logo) > "$d/native.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$d/native-exit.txt"
+          test "$rc" = 0
+          grep -Fxq 'UP_PRODUCTION_QUINTET 5' "$d/native.log"
+          grep -Fxq 'UP_RANK_DISPATCH 1' "$d/native.log"
+          grep -Fxq 'UP_STREAM 2 20' "$d/native.log"
+          grep -Fxq 'UP_STREAM 2 21' "$d/native.log"
+          grep -Fxq 'UP_STREAM 1 11' "$d/native.log"
+          grep -Fxq 'UP_STREAM 1 12' "$d/native.log"
+          grep -Fxq 'UP_NATIVE_CHECKS 71' "$d/native.log"
+          grep -Fxq UP_NATIVE_PASIS "$d/native.log"
+          if grep -Ei 'UP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs|out of memory' "$d/native.log"; then exit 1; fi
+
+      - name: Manifest evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-quintet"
+          mkdir -p "$d"
+          cd "$d"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-stage02-production-quintet-e2e-evidence
+          path: ${{ runner.temp }}/production-quintet/
+          if-no-files-found: error
+          retention-days: 30
