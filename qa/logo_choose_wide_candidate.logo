@@ -1,6 +1,78 @@
-; QA-only exact-BI CHOOSE.WIDE. Not canonical production acceptance.
-; Public stream [canonical BI first, +/-1 step], positive canonical BI N.
-; Generalized base helper is exposed only to support small-domain QA.
+; QA-only exact-BI CHOOSE.WIDE with normalized base-10000 modular reduction.
+; This candidate avoids the slow 14-comparison quotient-digit binary search in bi.regmod.
+
+to qa.cw.qdigit.down :rem :den :q
+  localmake "prod bi.mag.mul.small :den :q
+  if (bi.mag.compare :prod :rem) <= 0 [output list :q :prod]
+  if :q = 0 [output list 0 [0]]
+  output qa.cw.qdigit.down :rem :den (:q - 1)
+end
+
+to qa.cw.qdigit.up :rem :den :q :prod
+  if :q >= (:BI.BASE - 1) [output list :q :prod]
+  localmake "nextq (:q + 1)
+  localmake "nextprod bi.mag.mul.small :den :nextq
+  if (bi.mag.compare :nextprod :rem) <= 0 [
+    output qa.cw.qdigit.up :rem :den :nextq :nextprod
+  ]
+  output list :q :prod
+end
+
+to qa.cw.mag.qdigit.fast :rem :den
+  if (count :rem) < (count :den) [output list 0 :rem]
+  localmake "uN 0
+  localmake "uN1 last :rem
+  if (count :rem) > (count :den) [
+    make "uN last :rem
+    make "uN1 first butlast :rem
+  ]
+  localmake "qhat int (((:uN * :BI.BASE) + :uN1) / (last :den))
+  if :qhat >= :BI.BASE [make "qhat (:BI.BASE - 1)]
+  localmake "lowered qa.cw.qdigit.down :rem :den :qhat
+  output qa.cw.qdigit.up :rem :den first :lowered last :lowered
+end
+
+to qa.cw.mag.divmod.walk.fast :msd :den :qmsd :rem
+  if emptyp :msd [
+    output (list bi.strip.high reverse :qmsd bi.strip.high :rem)
+  ]
+  localmake "newrem bi.strip.high fput first :msd :rem
+  localmake "qr qa.cw.mag.qdigit.fast :newrem :den
+  output qa.cw.mag.divmod.walk.fast butfirst :msd :den (lput first :qr :qmsd) last :qr
+end
+
+to qa.cw.mag.divmod.fast :num :den
+  output qa.cw.mag.divmod.walk.fast reverse bi.strip.high :num :den [] (list 0)
+end
+
+to qa.cw.mag.div.small.walk :msd :divisor :carry :qmsd
+  if emptyp :msd [output bi.strip.high reverse :qmsd]
+  localmake "raw ((:carry * :BI.BASE) + first :msd)
+  localmake "q int (:raw / :divisor)
+  localmake "r (:raw - (:q * :divisor))
+  output qa.cw.mag.div.small.walk butfirst :msd :divisor :r (lput :q :qmsd)
+end
+
+to qa.cw.mag.div.small :digits :divisor
+  output qa.cw.mag.div.small.walk reverse bi.strip.high :digits :divisor 0 []
+end
+
+to qa.cw.regmod.fast :a :d
+  if (bi.sign :d) <= 0 [print [CW_FASTMOD_BAD_DIVISOR] stop]
+  if (bi.sign :a) < 0 [output bi.regmod :a :d]
+  if (bi.sign :a) = 0 [output bi.zero]
+  localmake "den bi.digits :d
+  localmake "factor int (:BI.BASE / ((last :den) + 1))
+  if :factor < 1 [make "factor 1]
+  localmake "scaledDen bi.mag.mul.small :den :factor
+  localmake "scaledNum bi.mag.mul.small (bi.digits :a) :factor
+  localmake "raw qa.cw.mag.divmod.fast :scaledNum :scaledDen
+  localmake "scaledRemainder last :raw
+  localmake "remainder qa.cw.mag.div.small :scaledRemainder :factor
+  output bi.make 1 :remainder
+end
+
+; Public QA-only wide chooser. No production source is changed.
 to monster.stage02.choose.wide :stream :N
   output qa.cw.choose :stream :N nr.M
 end
@@ -19,7 +91,6 @@ to qa.cw.choose :stream :N :basev
   if bi.lt :N (bi.small 1) [output []]
   if not numberp :step [output []]
   if not (or (:step = 1) (:step = -1)) [output []]
-  ; At least one digit, as required by the normative smallest-power rule.
   output qa.cw.fold :firstv :step :N :basev (bi.small 1) (bi.small 1)
 end
 
@@ -28,14 +99,14 @@ to qa.cw.fold :answer :step :N :basev :weight :wide
   localmake "nextwide bi.add :wide (bi.mul :digit :weight)
   localmake "space bi.mul :weight :basev
   if bi.ge :space :N [
-    localmake "limit bi.sub :space (bi.regmod :space :N)
+    localmake "limit bi.sub :space (qa.cw.regmod.fast :space :N)
+    if bi.eq :nextwide :limit [output :N]
     if bi.le :nextwide :limit [
-      output bi.add (bi.small 1) (bi.regmod (bi.sub :nextwide (bi.small 1)) :N)
+      output bi.add (bi.small 1) (qa.cw.regmod.fast (bi.sub :nextwide (bi.small 1)) :N)
     ]
     if :step = 1 [output bi.small 1]
     output :N
   ]
-  ; Advance the stream independently of bounded D20 ANSWER.AT.
   localmake "nextanswer bi.add :answer (bi.small :step)
   if bi.lt :nextanswer (bi.small 1) [make "nextanswer :basev]
   if bi.gt :nextanswer :basev [make "nextanswer bi.small 1]

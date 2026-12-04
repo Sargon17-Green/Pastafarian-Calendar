@@ -1,10 +1,11 @@
-name: Logo CHOOSE.WIDE deep-k isolated QA
+name: Logo CHOOSE.WIDE fastmod and deep-k Native QA
 on:
   push:
     branches:
-      - qa/logo-ido-stage2-choose-wide-20261204
+      - qa/logo-ido-stage2-choose-wide-fastmod-20261204
     paths:
       - qa/logo_choose_wide_deep_oracle.py
+      - qa/logo_choose_wide_fastmod_oracle.py
       - qa/logo_choose_wide_candidate.logo
       - qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md
       - .github/workflows/logo-stage02-choose-wide-deep-qa.yml
@@ -14,28 +15,36 @@ on:
 permissions:
   contents: read
 jobs:
-  choose-wide-deep:
+  choose-wide-fastmod-deep:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Verify exact source and independent host oracle
+      - name: Verify exact source and independent host oracles
         shell: bash
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/cw-deep"
           mkdir -p "$d"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-choose-wide-20261204"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-choose-wide-fastmod-20261204"
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
           test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
           test "$(git hash-object src/stage02_answer_at.logo)" = f0951ba68a191667208b2a2b99b386c5336e49c2
-          test "$(git hash-object qa/logo_choose_wide_candidate.logo)" = 681c47f70c4fbc9059c8c4d42f8fb8f4073f6196
+          test "$(git hash-object qa/logo_choose_wide_candidate.logo)" = 2c3a2c548f13b7b31d636116044b1b7cbfe0539e
           test "$(git hash-object qa/logo_choose_wide_deep_oracle.py)" = b2c310d00f2c9027f23ca5641670c34f40600712
-          test "$(git hash-object qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md)" = e9695208bec9b8376a674cc3e2290f9463c9bc51
+          test "$(git hash-object qa/logo_choose_wide_fastmod_oracle.py)" = bfa1bd3a6625a0d5826fca219bf94debf6fa808e
+          test "$(git hash-object qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md)" = fd6d00db24bf0d78b7c13a50dcf3dbd3f80b7c0c
           git hash-object .github/workflows/logo-stage02-choose-wide-deep-qa.yml > "$d/workflow.blob"
           printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
-          sha256sum src/exact_integer.logo src/stage02_context.logo src/stage02_answer_at.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_deep_oracle.py qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md .github/workflows/logo-stage02-choose-wide-deep-qa.yml > "$d/source-sha256.txt"
+          sha256sum src/exact_integer.logo src/stage02_context.logo src/stage02_answer_at.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_deep_oracle.py qa/logo_choose_wide_fastmod_oracle.py qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md .github/workflows/logo-stage02-choose-wide-deep-qa.yml > "$d/source-sha256.txt"
+          python3 qa/logo_choose_wide_fastmod_oracle.py --output "$d/fastmod-fixture.logo" | tee "$d/fastmod-host.log"
+          grep -Fxq 'CW_FASTMOD_HOST_SELFTEST 5000' "$d/fastmod-host.log"
+          grep -Fxq 'CW_FASTMOD_HOST_CASES 200' "$d/fastmod-host.log"
+          grep -Fxq 'CW_FASTMOD_BUILTIN_COMPARE_CASES 101' "$d/fastmod-host.log"
+          grep -Fxq 'CW_FASTMOD_NATIVE_EXPECTED 200' "$d/fastmod-host.log"
+          grep -Fxq 'CW_FASTMOD_NATIVE_CHECKS_EXPECTED 501' "$d/fastmod-host.log"
+          grep -Fxq CW_FASTMOD_HOST_PASS "$d/fastmod-host.log"
           python3 qa/logo_choose_wide_deep_oracle.py --output "$d/fixture.logo" | tee "$d/host.log"
           grep -Fxq 'CW_DEEP_HOST_SELFTEST_CASES 4548' "$d/host.log"
           grep -Fxq 'CW_DEEP_HOST_CASES 37' "$d/host.log"
@@ -59,7 +68,23 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Bounded deep-k Native differential
+      - name: Bounded Native fastmod differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/cw-deep"
+          set +e
+          (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/fastmod-resource.log" timeout --signal=TERM --kill-after=5s 600s stdbuf -oL -eL "$LOGO_BIN" "$d/fastmod-fixture.logo") > "$d/fastmod-native.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$d/fastmod-native-exit.txt"
+          cat "$d/fastmod-native.log"
+          test "$rc" = 0
+          grep -Fxq 'CW_FASTMOD_NATIVE_CASES 200' "$d/fastmod-native.log"
+          grep -Fxq 'CW_FASTMOD_NATIVE_CHECKS 501' "$d/fastmod-native.log"
+          grep -Fxq CW_FASTMOD_NATIVE_PASS "$d/fastmod-native.log"
+          ! grep -Ei 'CW_FASTMOD_FAIL|CW_FASTMOD_NATIVE_FAIL|CW_FASTMOD_NATIVE_COUNT_FAIL|CW_FASTMOD_NATIVE_CHECK_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too much recursion|out of memory' "$d/fastmod-native.log"
+      - name: Bounded Native deep-k differential
         shell: bash
         run: |
           set -euo pipefail
@@ -87,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: choose-wide-deep-native-evidence
+          name: choose-wide-fastmod-deep-native-evidence
           path: ${{ runner.temp }}/cw-deep/
           if-no-files-found: error
           retention-days: 30

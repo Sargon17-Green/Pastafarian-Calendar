@@ -1,12 +1,12 @@
-name: Logo CHOOSE.WIDE isolated QA
+name: Logo CHOOSE.WIDE fastmod baseline QA
 on:
   push:
     branches:
-      - qa/logo-ido-stage2-choose-wide-20261204
+      - qa/logo-ido-stage2-choose-wide-fastmod-20261204
 permissions:
   contents: read
 jobs:
-  choose-wide:
+  choose-wide-baseline:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -15,19 +15,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/cw"
+          d="$RUNNER_TEMP/cw"
+          mkdir -p "$d"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-choose-wide-20261204
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-choose-wide-fastmod-20261204"
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
           test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
-          test "$(git hash-object qa/logo_choose_wide_candidate.logo)" = 681c47f70c4fbc9059c8c4d42f8fb8f4073f6196
+          test "$(git hash-object qa/logo_choose_wide_candidate.logo)" = 2c3a2c548f13b7b31d636116044b1b7cbfe0539e
           test "$(git hash-object qa/logo_choose_wide_oracle.py)" = 2958cb2d9c6783a2107632bb821e4a230a361790
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/cw/source.sha"
-          python3 qa/logo_choose_wide_oracle.py --output "$RUNNER_TEMP/cw/fixture.logo" | tee "$RUNNER_TEMP/cw/host.log"
-          grep -Fxq 'CW_HOST_SMALL 1956' "$RUNNER_TEMP/cw/host.log"
-          grep -Fxq 'CW_HOST_ANALYTIC 96' "$RUNNER_TEMP/cw/host.log"
-          grep -Fxq 'CW_NATIVE_EXPECTED 2066' "$RUNNER_TEMP/cw/host.log"
-          grep -Fxq CW_HOST_PASS "$RUNNER_TEMP/cw/host.log"
+          test "$(git hash-object qa/LOGO_CHOOSE_WIDE_GATE.md)" = 96f79912144292c54ce07cb08d1acf61b3cf7a1e
+          printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
+          sha256sum src/exact_integer.logo src/stage02_context.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_oracle.py qa/LOGO_CHOOSE_WIDE_GATE.md > "$d/source-sha256.txt"
+          python3 qa/logo_choose_wide_oracle.py --output "$d/fixture.logo" | tee "$d/host.log"
+          grep -Fxq 'CW_HOST_SMALL 1956' "$d/host.log"
+          grep -Fxq 'CW_HOST_ANALYTIC 96' "$d/host.log"
+          grep -Fxq 'CW_NATIVE_EXPECTED 2066' "$d/host.log"
+          grep -Fxq CW_HOST_PASS "$d/host.log"
       - name: Build pinned headless UCBLogo
         shell: bash
         run: |
@@ -43,7 +46,7 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Bounded Native differential
+      - name: Bounded Native baseline differential
         shell: bash
         run: |
           set -euo pipefail
@@ -68,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: choose-wide-native-evidence
+          name: choose-wide-fastmod-baseline-native-evidence
           path: ${{ runner.temp }}/cw/
           if-no-files-found: error
           retention-days: 30
