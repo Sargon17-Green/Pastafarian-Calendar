@@ -1,0 +1,12 @@
+# Stage13 PATCH06 — acceptance record
+Date: 2026-12-04
+PROJECT_ID: PC-BRANCH-SQL-TAMIL
+Branch: SQL+தமிழ்
+Status: ACCEPTED_GREEN within canonical adapter contract.
+Tested SHA: 08a647833c8240dce43358a92b069cb2b16f54a7
+Run 47311049923 / job 144966184563: completed/success, all steps successful, exact checkout in decoded log. PostgreSQL/psql 17.12. Reference and candidate exits 0.
+Artifact 15841496517, 43777 bytes; raw ZIP SHA256 482759daa821c7ea7d366890d678b3175f586f9bd7db2445b47739233c5cc1b3 matches upload log and artifact metadata; CRC 19/19; final manifest 18/18 exactly covers non-manifest entries.
+Independent CSV audit: 138 unique (i,back,slot) keys matching expected keys, slot=i-back and exact adapter values 138/138. Positive 127/127 equal legacy, nonpositive 11/11 equal corrected oracle with 7 distinct hidden values. Four unique production probes match, twelve hidden probes match. Stage12 regression 184 distinct case/drop rows: legacy NULL 184/184 and Stage11/current equal normative 184/184. Candidate/reference assertion values and prior regression markers, isolation 4/4, invalid domains, IMMUTABLE STRICT, one new function and unchanged prior definitions PASS. 43 prior Git locks and 112 source SHA entries recorded; source files not bundled, not independently rehashed from ZIP.
+Static source blob 22a1f87682fed36dde49fa8bb6ff4e5e37c5022f: positive slots delegate to legacy_prior_discovery06; -6..0 delegate to hidden_value_patch05 with k=1-slot. No previous source definitions changed in comparison to Stage12 tested SHA (ahead 3, behind 0); prior report plus Stage13 paths and development metadata only. No independent new Stage1 workflow acceptance claimed beyond regression assertions in this run. No duplicate dispatch.
+## Next canonical scope
+Original 06-implementation-prompt.md (file_000000003bf881f5bee252b1c10017c9, lines 705–710, 930–1013, 1015–1071) mandates Stage14 DISCOVERY07, then Stage15 PATCH07. Tracker shorthand Stage14/PATCH07 must not skip the discovery. Stage14: connect actual legacy grind-table indexing to an isolated executed route and observe specific divergence against independently derived Appendix A grind rows 1..11, with prior regressions green; no sentinel row or repair until Stage15. Determine precise legacy indexing and expected mismatch from the original specification and SQL branch oracle before implementing; do not invent RED counts. Preserve Stage01–13 and accepted slices. No Stage15, main, merge, release or publication.
