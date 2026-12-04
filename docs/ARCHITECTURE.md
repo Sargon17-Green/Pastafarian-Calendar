@@ -54,6 +54,6 @@ Patch03Adapter зберігає історичний результат Discover
 
 На тому самому HEAD перевірено checked production kernels, структуру 147/0, п'ять порівнянь calendarDate, API 7/0 і шість незалежних полів differential. Повний вибір має 45 довжин / 4244 символи, root 22470 bits, residual 0, total 1; SHA root/rank/word збігаються з незалежними references. Структура — 61.793 s / 235968 KiB; API — 61.359 s / 237544 KiB; обидва процеси в межах 240 s / 512 MiB. Цей gate окремий від семантичного приймання Stage 6/7.
 
-## Етап 8 — Discovery 04 (у роботі: EXPECTED_RED)
+## Етап 8 — Discovery 04 (закрито: CLOSED_EXPECTED_RED)
 
-LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 9 / Patch 04 не реалізовано.
+LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 8 закрито як EXPECTED_RED: 46 рядків, 45 рядків розходяться з snapshot oracle, 224 різні поля; перший перехід має 4/5 розбіжностей. Native exit 1 очікуваний, runner exit 0, артефакт і маніфест перевірені. Stage 9 / Patch 04 — наступний окремий етап і ще не реалізований.

@@ -1,7 +1,7 @@
 # Етап 8 — DISCOVERY 04: послідовна мутація п'яти каменів
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
-Status: IN_PROGRESS; EXPECTED_RED; PATCH04_NOT_IMPLEMENTED.
+Status: CLOSED_EXPECTED_RED on exact HEAD ba449af8b3c5956a288760a14afc4f47ceeb05df; Stage 8 Native step completed SUCCESS. Stage 9 / PATCH 04 is separate and not implemented.
 Base: 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
 
 ## Канонічний контракт
@@ -79,3 +79,16 @@ The workflow fix writes the outer log to `RUNNER_TEMP` and keeps the clean-check
 Run 47441159978 on exact HEAD c4f09662b704063e804da7c365b96b3488692292 again stopped before `source.txt` and compilation. The outer Stage 8 log was correctly moved to `RUNNER_TEMP`, but the runner's late `git status --porcelain` check saw legitimate untracked evidence logs and release metadata created by earlier Stage 1–7 workflow steps. Native did not execute. Artifact 15899006264, SHA-256 8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34, contains only the outer log, runner.exit=1 and manifest.
 
 The corrected design performs the full clean-checkout assertion immediately after checkout, before any generated evidence exists. The Stage 8 runner retains both tracked-diff guards but no longer rejects the expected workflow-generated untracked logs. Evidence remains outside the checkout.
+
+## Exact-head acceptance evidence
+
+Run https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47441727944; exact checkout ba449af8b3c5956a288760a14afc4f47ceeb05df; source tree 1656148c0d8fd6b13a50d0a581e3043417abb156.
+- Native job: 145420898032; the Stage 8 execution step completed SUCCESS. The job itself remains IN_PROGRESS only on later independent research-only probes; no overall workflow SUCCESS is claimed.
+- Stage 1–8 execution steps completed SUCCESS; verify job 145420898210 SUCCESS; GMP research job 145420897701 SUCCESS.
+- Chapel 2.10.0; 30 Stage 8 checks; 46 rows; 45 divergent rows; 224 differing fields; row 2 has 4/5 differences.
+- Native exit 1 is the intentional expected-red result; runner exit 0; exact marker present.
+- Artifact 15897407812; ZIP SHA-256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105; CRC valid; manifest 7/7; SOURCE_HEAD/tree exact; compiler 2.10.0; canonical names lock and production-oracle isolation PASS.
+- Stage 6 and Stage 7 artifacts on the same HEAD were independently downloaded and verified: 15898952462 / 70beeda62b79e90373e8fc6e4c0b048533ab0ce1b9361094a6eafaf043cc65f4; 15898732835 / ab7e109ef518cc4e66523b019bd88a57dcc203cb40cf784dc956dbcac722078b. Both CRC/manifests valid and runner exit 0.
+- The accepted production weaving source/gates remain unchanged; the exact-head preservation step passed.
+
+Stage 8 is closed as EXPECTED_RED. No snapshot correction, `stonePatch`, Stage 9 or Stage 10 code is included.

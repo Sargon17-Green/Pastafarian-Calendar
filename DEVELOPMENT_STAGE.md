@@ -1,10 +1,10 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=8
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=9
+CURRENT_KIND=PATCH
 CURRENT_PATCH=04
-LAST_COMPLETED_DISCOVERY=03
+LAST_COMPLETED_DISCOVERY=04
 LAST_COMPLETED_PATCH=03
-LAST_COMPLETED_STAGE=7
+LAST_COMPLETED_STAGE=8
 EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -130,13 +130,13 @@ PRODUCTION_INTEGRATION_WEAVING=45 months; 4244 symbols; root 22470 bits; termina
 PRODUCTION_INTEGRATION_RESOURCE_LIMITS=structure 61.793s/235968KiB; API 61.359s/237544KiB; each <=240s/512MiB
 STAGE_08_AUTHORIZED=YES
 STAGE_08_DISCOVERY=04
-STAGE_08_STATE=IN_PROGRESS
+STAGE_08_STATE=CLOSED_EXPECTED_RED
 STAGE_08_LEGACY_SCAR=mutateStonesWrong_sequential_in_place_updates
 STAGE_08_PRODUCTION_ROUTE=makeDiscovery04Context->getStoneTableThroughLegacyBuilder
 STAGE_08_FIX_APPLIED=NO
 STAGE_08_ACCEPTANCE=Chapel 2.10.0; 46-row legacy builder; row2 has 4/5 divergences; test-only snapshot oracle; Stage01-07 regressions; canonical names lock; production integration preserved
-STAGE_08_NATIVE_RESULT=NOT_RUN_PREFLIGHT_FAILED
-STAGE_08_NEXT_ACTION=Move the clean-checkout guard to immediately after checkout, before Stage01-07 logs exist; retain tracked diff guards in Stage08 runner; run one exact-head CI on the harness-fix SHA and audit Native/artifact. No Stage09/Patch04 yet.
+STAGE_08_NATIVE_RESULT=PASS_EXPECTED_RED
+STAGE_08_NEXT_ACTION=Stage 8 Discovery04 is closed on its completed Native step and independently verified artifact. Stage 9 Patch04 is the next separate stage; recover and follow its exact canonical contract. Do not implement Stage 10 in the same response.
 
 STAGE_08_ATTEMPT_1_RUN=47440508391
 STAGE_08_ATTEMPT_1_HEAD=34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72
@@ -154,3 +154,24 @@ STAGE_08_ATTEMPT_2_ARTIFACT_ID=15899006264
 STAGE_08_ATTEMPT_2_ARTIFACT_SHA256=8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34
 STAGE_08_ATTEMPT_2_NATIVE_EXECUTED=NO
 STAGE_08_ATTEMPT_2_FAILURE_CAUSE=Late git-status check ran after Stage01-07 and package metadata had created expected untracked workflow outputs in checkout; Native compile was not reached.
+
+STAGE_08_NATIVE_HEAD=ba449af8b3c5956a288760a14afc4f47ceeb05df
+STAGE_08_NATIVE_RUN=47441727944
+STAGE_08_NATIVE_JOB=145420898032
+STAGE_08_NATIVE_STEP=Execute Stage 8 Discovery 04 expected-red Native regression; completed SUCCESS
+STAGE_08_NATIVE_JOB_STATUS=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_TAIL
+STAGE_08_NATIVE_ARTIFACT_ID=15897407812
+STAGE_08_NATIVE_ARTIFACT_SHA256=be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105
+STAGE_08_NATIVE_COMPILER=Chapel 2.10.0
+STAGE_08_NATIVE_CHECKS=30
+STAGE_08_NATIVE_COUNTS=46 rows; 45 divergent rows; 224 divergent fields; row2=4
+STAGE_08_NATIVE_EXIT=1_EXPECTED
+STAGE_08_RUNNER_EXIT=0
+STAGE_08_NATIVE_MANIFEST=7/7; CRC PASS; source HEAD/tree exact
+STAGE_08_CANONICAL_NAMES_LOCK=PASS
+STAGE_08_PRODUCTION_ORACLE_ISOLATION=PASS
+STAGE_08_ACCEPTANCE_SCOPE=Stage08 Native step completed SUCCESS and artifact independently verified; overall native-stage01 job remains IN_PROGRESS only on later independent research-only probes; no overall workflow SUCCESS claimed
+STAGE_09_STATE=NOT_STARTED
+STAGE_09_KIND=PATCH
+STAGE_09_PATCH=04
+STAGE_09_NEXT_ACTION=Recover the exact canonical Patch04 contract from 06-implementation-prompt.md; preserve Stage08 legacy builder/scar; implement only the specified snapshot patch and patched builder; add Chapel Native GREEN differential against test-only NormativeOracle; retain Stage01-08 regressions. No Stage10, main, merge or release.
