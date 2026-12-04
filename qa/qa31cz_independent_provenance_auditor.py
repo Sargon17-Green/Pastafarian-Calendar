@@ -91,6 +91,9 @@ def audit_one(source_bytes, trace_path, receipt, head):
     need(sha_file(trace_path)==receipt.get("trace_sha256"),"raw trace SHA-256")
     need(receipt.get("force_indices")==force_indices(receipt.get("force_mask",0)),
          "receipt force-mask/index mismatch")
+    need(len(receipt.get("output",[]))==7 and
+         all(str(x).lstrip("-").isdigit() for x in receipt.get("output",[])),
+         "candidate output must be seven signed integer fields")
 
     strict_conditional=True
     nested_schema=True
@@ -457,7 +460,10 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
     need(summary.get("candidate_runs")==4 and summary.get("reference_invocations")==8 and
          len(refs)==8 and len(summary.get("candidate_exit_codes",{}))==4,
          "run cardinality")
-    need(all(v==0 for v in summary["candidate_exit_codes"].values()),"candidate exit codes")
+    need(set(summary["candidate_exit_codes"])==set(EXPECTED_CASES) and
+         all(v==0 for v in summary["candidate_exit_codes"].values()),"candidate exit codes")
+    need(set(summary.get("candidate_receipts",{}))==set(EXPECTED_CASES),
+         "candidate receipt cardinality")
     need(all(r.get("exit_code")==0 for r in refs),"Native reference exit codes")
     need(summary.get("reference_exit_codes")==[r.get("exit_code") for r in refs],
          "reference exit-code manifest")
@@ -475,7 +481,11 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
          "Native reference Git blob mismatch")
 
     by_role={r["role"]:r for r in refs}
-    need(len(by_role)==8,"duplicate reference roles")
+    expected_roles={
+        "positive_healthy_counts","positive_healthy_save_c","positive_healthy_save_t",
+        "positive_forced_mask33_counts","negative_healthy_counts",
+        "negative_healthy_save_c","negative_healthy_save_t","negative_forced_mask33_counts"}
+    need(set(by_role)==expected_roles,"reference role cardinality/identity")
     for role,r in by_role.items():
         wanted=COUNT_REF_PIN if role.endswith("_counts") else SAVE_REF_PIN
         need(r["reference_blob"]==wanted and r.get("stdout","").split()==r.get("output"),
@@ -501,6 +511,8 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
         count=by_role[sign+"_healthy_counts"]["output"]
         save_c=by_role[sign+"_healthy_save_c"]["output"]
         save_t=by_role[sign+"_healthy_save_t"]["output"]
+        need(len(count)==5 and len(save_c)==1 and len(save_t)==1,
+             "Native reference output partition")
         healthy=count+save_c+save_t
         need(len(healthy)==7,"healthy reference output shape")
         need(by_role[sign+"_healthy_counts"]["input"]==" ".join(map(str,fields))+"\\n",
@@ -513,6 +525,7 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
         forced_role=sign+"_forced_mask33_counts"
         need(by_role[forced_role]["input"]==" ".join(map(str,forced_fields))+"\n",
              "counterfactual reference input")
+        need(len(by_role[forced_role]["output"])==5,"forced count reference output shape")
         forced=by_role[forced_role]["output"]+healthy[5:]
         expected[sign+"_healthy"]=healthy
         expected[sign+"_forced_mask33"]=forced
