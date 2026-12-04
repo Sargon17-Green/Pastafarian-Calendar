@@ -136,7 +136,7 @@ def main() -> None:
     require("monster_dispatch_bootstrap" in bootstrap, "neutral bootstrap dispatcher missing")
     require("No calcula todavía una fecha de producción" in bootstrap,
             "neutral dispatcher contract comment missing")
-    require("No existe estado semántico calculado todavía" in bootstrap,
+    require("no existe estado semántico calculado todavía" in bootstrap,
             "neutral dispatch completion comment missing")
     require("wide_calendar_date" not in bootstrap and "calendar_date" not in bootstrap,
             "bootstrap unexpectedly calls a calendar date engine")
