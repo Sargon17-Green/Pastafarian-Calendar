@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = "PC-BRANCH-WAT-SPANISH"
 BRANCH = "WAT+Español"
 AUDIT_DOC = "artifacts/stage02-b08-entrypoint-audit-20261204.md"
-AUDIT_DOC_BLOB = "a33d4757b7c44601bd1246adc95e53691ca0cbf0"
+AUDIT_DOC_BLOB = "c4a3fc4fabd1f6b7e3623ef59267e15c4ee3109e"
 SOURCE_PINS = {
     "src/monster_bootstrap.wat": "a803abe599de3b8df4f9ad0afd1136c2442cb2aa",
     "src/source_language_catalog.wat": "736d4359e56273c985728096e35d21ee289ab9c8",
