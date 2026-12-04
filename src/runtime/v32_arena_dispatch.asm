@@ -71,27 +71,27 @@ V32ArenaResolveOwners::
     ; Reject zero, reserved, duplicate, or out-of-range owner IDs.
     ld a, [wV32ArenaOwnerIds]
     or a
-    jr z, .invalid
+    jp z, .invalid
     cp 254
-    jr nc, .invalid
+    jp nc, .invalid
     ld b, a
     ld a, [wV32ArenaOwnerIds+1]
     or a
-    jr z, .invalid
+    jp z, .invalid
     cp 254
-    jr nc, .invalid
+    jp nc, .invalid
     cp b
-    jr z, .invalid
+    jp z, .invalid
     ld c, a
     ld a, [wV32ArenaOwnerIds+2]
     or a
-    jr z, .invalid
+    jp z, .invalid
     cp 254
-    jr nc, .invalid
+    jp nc, .invalid
     cp b
-    jr z, .invalid
+    jp z, .invalid
     cp c
-    jr z, .invalid
+    jp z, .invalid
 
     ; Snapshot the generation before any owner-map resolution.
     ld a, [wLeaseEpoch]
@@ -102,7 +102,7 @@ V32ArenaResolveOwners::
 .slot:
     ld a, [wV32ArenaResolveSlot]
     cp 3
-    jr z, .resolved
+    jp z, .resolved
     ld c, a
     ld b, 0
     ld hl, wV32ArenaOwnerIds
@@ -113,9 +113,9 @@ V32ArenaResolveOwners::
     add hl, bc
     ld a, [hl]
     or a
-    jr z, .invalid
+    jp z, .invalid
     cp 14
-    jr nc, .invalid
+    jp nc, .invalid
     ld [wV32ArenaResolveCount], a
     ld hl, wV32ArenaOwnerMapOffsets
     add hl, bc
@@ -124,7 +124,7 @@ V32ArenaResolveOwners::
     ld b, a
     ld a, [wV32ArenaResolveTotal]
     cp b
-    jr nz, .invalid
+    jp nz, .invalid
     ld a, [wV32ArenaResolveCount]
     ld b, a
     ld a, [wV32ArenaResolveTotal]
@@ -232,10 +232,10 @@ V32ArenaSelectCached::
     ld [wV32ArenaLookupIndex], a
     ld a, [wV32ArenaReady]
     or a
-    jr z, .invalid
+    jp z, .invalid
     call V32ArenaCheckEpoch
     or a
-    jr nz, .stale
+    jp nz, .stale
 
     ld a, [wV32ArenaOwnerIds]
     ld b, a
@@ -345,17 +345,17 @@ V32ArenaPrepareChunk::
     ld [wV32ArenaStatus], a
     ld a, [wV32ArenaRows]
     or a
-    jr z, .invalid
+    jp z, .invalid
     cp 15
-    jr nc, .invalid
+    jp nc, .invalid
     ld a, [wV32ArenaTablePtr]
     ld b, a
     ld a, [wV32ArenaTablePtr+1]
     or b
-    jr z, .invalid
+    jp z, .invalid
     call V32ArenaCheckEpoch
     or a
-    jr nz, .stale
+    jp nz, .stale
 
     ; V32ArenaLocate input is A:DE=cursor, B=row count, HL=table pointer.
     ld a, [wV32ArenaTablePtr]
@@ -370,7 +370,7 @@ V32ArenaPrepareChunk::
     ld d, a
     ld a, [wV32ArenaCursor+2]
     call V32ArenaLocate
-    jr c, .invalid
+    jp c, .invalid
 
     ; Preserve descriptor pointer and within-segment delta.
     ld [wV32ArenaDelta+2], a
@@ -423,7 +423,7 @@ V32ArenaPrepareChunk::
     ld a, [wV32ArenaDelta+2]
     adc a, b
     ld [wV32ArenaOwnerOffset+2], a
-    jr c, .invalid
+    jp c, .invalid
 
     ; segmentRemaining = descriptorLength - delta; reject cursor at/after end.
     ld a, [wV32ArenaSegmentRemaining]
@@ -447,7 +447,7 @@ V32ArenaPrepareChunk::
     ld a, b
     sbc a, c
     ld [wV32ArenaSegmentRemaining+2], a
-    jr c, .invalid
+    jp c, .invalid
     ld a, [wV32ArenaSegmentRemaining]
     ld b, a
     ld a, [wV32ArenaSegmentRemaining+1]
@@ -455,7 +455,7 @@ V32ArenaPrepareChunk::
     ld b, a
     ld a, [wV32ArenaSegmentRemaining+2]
     or b
-    jr z, .invalid
+    jp z, .invalid
 
     ; bankIndex = ownerOffset >> 13; bankOffset = ownerOffset & $1fff.
     ld a, [wV32ArenaOwnerOffset+1]
