@@ -58,3 +58,6 @@
 
 
 [2026-12-05 | STAGE08_RUNNER_PREFLIGHT_FAILURE_DIAGNOSED] Run 47440508391 on HEAD 34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72: Stage1–7 steps completed successfully; Stage8 stopped before compiler capture because the outer workflow tee wrote an untracked chapel-stage08-native.log into the checkout, which the runner clean-tree guard rejected. Native Stage8 did NOT execute. Artifact 15898470391 ZIP SHA256 1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1 confirms only outer log, runner.exit=1 and manifest. Harness fix: move outer log to RUNNER_TEMP; preserve clean-tree guard. No algorithmic failure or Stage8 acceptance claimed.
+
+
+[2026-12-05 | STAGE08_RUNNER_PREFLIGHT_ATTEMPT2_DIAGNOSED] Run 47441159978 on HEAD c4f09662b704063e804da7c365b96b3488692292: outer Stage08 log path was fixed, but the runner's late git-status check saw legitimate untracked artifacts/logs produced by Stage1–7 and package metadata. Native still did NOT execute. Artifact 15899006264 SHA256 8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34 confirms runner.exit=1 with no compiler/native files. Corrective design: assert clean checkout immediately after checkout; retain tracked diff guards in Stage08 runner, and allow prior workflow evidence outputs.

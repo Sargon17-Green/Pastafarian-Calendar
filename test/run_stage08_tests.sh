@@ -34,7 +34,6 @@ trap finish EXIT
 
 git diff --exit-code
 git diff --cached --exit-code
-test -z "$(git status --porcelain)"
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" > "$out/source.txt"
 

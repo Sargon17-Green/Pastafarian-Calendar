@@ -47,6 +47,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Verify fresh checkout is clean before generated workflow evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git status --porcelain)"
+          echo 'INITIAL_CHECKOUT_CLEAN=PASS'
+
       - name: Verify isolated weaving production integration diff
         if: github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         shell: bash

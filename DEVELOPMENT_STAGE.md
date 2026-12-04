@@ -136,7 +136,7 @@ STAGE_08_PRODUCTION_ROUTE=makeDiscovery04Context->getStoneTableThroughLegacyBuil
 STAGE_08_FIX_APPLIED=NO
 STAGE_08_ACCEPTANCE=Chapel 2.10.0; 46-row legacy builder; row2 has 4/5 divergences; test-only snapshot oracle; Stage01-07 regressions; canonical names lock; production integration preserved
 STAGE_08_NATIVE_RESULT=NOT_RUN_PREFLIGHT_FAILED
-STAGE_08_NEXT_ACTION=Outer workflow log moved into RUNNER_TEMP after run 47440508391 failed before compile because tee created an untracked checkout file; execute one exact-head CI on the harness-fix SHA, then audit Stage08 Native and artifact. No Stage09/Patch04 yet.
+STAGE_08_NEXT_ACTION=Move the clean-checkout guard to immediately after checkout, before Stage01-07 logs exist; retain tracked diff guards in Stage08 runner; run one exact-head CI on the harness-fix SHA and audit Native/artifact. No Stage09/Patch04 yet.
 
 STAGE_08_ATTEMPT_1_RUN=47440508391
 STAGE_08_ATTEMPT_1_HEAD=34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72
@@ -144,5 +144,13 @@ STAGE_08_ATTEMPT_1_RESULT=RUNNER_PREFLIGHT_FAILED_BEFORE_NATIVE
 STAGE_08_ATTEMPT_1_ARTIFACT_ID=15898470391
 STAGE_08_ATTEMPT_1_ARTIFACT_SHA256=1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1
 STAGE_08_NATIVE_EXECUTED=NO
-STAGE_08_FAILURE_CAUSE=Workflow tee created chapel-stage08-native.log in checkout before runner git-status preflight; runner correctly rejected dirty checkout before compile.
-STAGE_08_HARNESS_FIX=Write outer log under RUNNER_TEMP; keep clean-checkout guard unchanged.
+STAGE_08_FAILURE_CAUSE=Attempt1: outer tee wrote untracked log in checkout. Attempt2: late git-status preflight also saw legitimate untracked Stage01-07 workflow logs and release metadata; Native still NOT_RUN.
+STAGE_08_HARNESS_FIX=Verify clean checkout immediately after checkout before generated files; Stage08 runner checks tracked diffs only and writes evidence outside checkout.
+
+STAGE_08_ATTEMPT_2_RUN=47441159978
+STAGE_08_ATTEMPT_2_HEAD=c4f09662b704063e804da7c365b96b3488692292
+STAGE_08_ATTEMPT_2_RESULT=RUNNER_PREFLIGHT_FAILED_BEFORE_NATIVE
+STAGE_08_ATTEMPT_2_ARTIFACT_ID=15899006264
+STAGE_08_ATTEMPT_2_ARTIFACT_SHA256=8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34
+STAGE_08_ATTEMPT_2_NATIVE_EXECUTED=NO
+STAGE_08_ATTEMPT_2_FAILURE_CAUSE=Late git-status check ran after Stage01-07 and package metadata had created expected untracked workflow outputs in checkout; Native compile was not reached.
