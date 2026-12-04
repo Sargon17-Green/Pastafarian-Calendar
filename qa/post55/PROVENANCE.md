@@ -50,3 +50,42 @@ Both ZIPs were independently hashed before upload and materialized again from Li
 ## Metric terminology correction — 2026-12-04
 
 The 471,552,000-byte value for candidate case 16 is the cgroup-v2 `memory.peak` value, not per-process RSS. The earlier `peak RSS` label was inaccurate. This correction changes documentation only; it does not change the frozen corpus, expected outputs, candidate result, ZIP bytes, or archived manifest.
+
+## Superseding Expansion B evidence addendum — 2026-12-04
+
+This addendum supersedes the 2026-12-02 current-status block for the expanded Post55 scope. It preserves the original 31-case evidence and all earlier historical snapshots. It does not alter the production source, either frozen corpus, the oracle source, candidate workflows, historical acceptance gates, version metadata, or license metadata.
+
+### Exact source, frozen inputs, and artifacts
+
+* Live branch: `V+አማርኛ`; validated pre-documentation HEAD `e3cb18fae28629f6ed4c191202e362c3836990f5`, tree `540e75cf58e5bccaf3f8f398eab0ae2b93b5e75f`; its parent is `30f9b5291e53408c4be94cee63d2efbcd358d2d8`.
+* Expansion B corpus commit: `80e7ffd3fdadd9d2b2f9e44dd797fa272a86d498`; exact corpus blob `b63ddcca2d500b65a45618790fb954ba0a76b26b`. It contains 24 disjoint, ordered pairs B01–B24. The original 31-pair corpus and its expected outputs remain unchanged.
+* The approved catalog source used for mapping is `docs/SOURCE_LANGUAGE_CATALOG.md`, owner-approved documentation commit `3dac90a39dd99b0a2f950351c0bd40ec21b8f213`, blob `889e89aaf273a3cd43a50366314cffe061444202`. The mapping was prepared from this pinned documentation before building/running the candidate; candidate lookup helpers were not used as the source of expected names.
+* Numeric freeze: run `47360565768`, job `145136629318`, artifact `15854211324`; ZIP 34,248 bytes, SHA-256 `144f6287c7295497d723a0eb332b99448131615be3bbab4ec0f8d7c49395d2ea`, CRC 108/108. The independent numeric expected JSON SHA-256 is `ce26337e37882a2c5b5a800172d6866cd0a606ea550dfe300ffdf0a54511d1f0`.
+* Candidate: run `47382834832`, job `145215215204`, attempt 1, SUCCESS; its actual job log was read. Candidate artifact `15868761484` is 40,202 bytes, SHA-256 `121edb2aa839d787769e2b60fc5fafb594ad3ca8849ea5930693be401e37b83e`, CRC 113/113. The mapped expected JSON SHA-256 is `5a494176db692766069504158e6aec8b37c1a0715676994ebb2f7b04fb1fd039`.
+* Both exact ZIPs were independently re-materialized from the private Library after upload and rechecked byte-for-byte, by SHA-256 and CRC. Private Library entries:
+  * `/PC-BRANCH-V-AMHARIC-post55-expansion-b-numeric-15854211324.zip`, Library ID `libfile_f0868f8835788191a7f727e341709992`.
+  * `/PC-BRANCH-V-AMHARIC-post55-expansion-b-candidate-15868761484.zip`, Library ID `libfile_6a11bf970aa481918e3b1083a4b5d640`.
+
+### Independent five-field comparison
+
+The candidate workflow verified the pinned numeric archive/hash and numeric expected file, then prepared the catalog mapping from the approved documentation before the V build. It ran B01–B24 sequentially. All 24 cases exited 0; all 120 ordered output fields matched exactly as UTF-8 against the independently mapped freeze and were cross-checked against raw stdout, comparison JSON, and summary. No case was retried. Every real case ended with cgroup populated=0, no orphan, zero memory-event deltas, and empty stderr. Original Post55 remains 31/31 cases and 155/155 fields; combined evidence is 55/55 distinct ordered pairs and 275/275 exact fields. This is finite sampled evidence only.
+
+The automatic full regression run on the candidate HEAD was `47382834458`; jobs `145215213562` and `145215214183` reported SUCCESS and step summaries 81/81 and 5/5. This is metadata/step-summary verification only: those full-run logs were not reread for this adjudication. No candidate rerun or manual dispatch occurred.
+
+### Resource controls and empirical margins
+
+* Each candidate case used a fresh process, sequential execution, no retry, stop-on-first-failure behavior, a 120-second watchdog, and a cgroup-v2 process-group limit of `memory.max=2147483648`, `memory.swap.max=0`, `memory.oom.group=1`.
+* Expansion B maximum case time: B22, 88.064 seconds; empirical margin to 120 seconds: 31.936 seconds.
+* Expansion B maximum cgroup-v2 `memory.peak`: B04, 480,325,632 bytes; margin to 2,147,483,648 bytes: 1,667,158,016 bytes. This is a cgroup memory peak, not per-process RSS.
+* Across the combined 55-case sample, maximum observed case time remains 115.166 seconds (original case 27; 4.834-second margin). Maximum observed cgroup-v2 `memory.peak` is 480,325,632 bytes (Expansion B case B04; 1,667,158,016-byte margin).
+* Controls: positive PASS; timeout control 3.002 seconds and exit -9; aggregate OOM control exit -9, cgroup peak 2 GiB, `oom_kill=4`, `oom_group_kill=1`, populated=0. The OOM control recorded `orphan_after_parent=true`; this did not occur in any real candidate case.
+* The candidate build took 0.20 seconds and measured 98,924 KiB RSS. The 2-GiB per-case cgroup limit was not applied to the build step; the build had its separate 120-second command timeout and RSS measurement.
+
+### Demonstrated input and platform scope — not a universal support claim
+
+The external consumer was built and run on Ubuntu 24.04 x86_64 with pinned V 0.5.2 (`7647ce1`). It imported source files into a clean unrelated module using an explicit module search path and excluded `*_test.v`; this was not a `v.mod` package-manager installation test. Both API input values were constructed with `big_from_i64` from the signed-i64 corpus values, yielding canonical BigInt inputs. The evidence does not establish arbitrary decimal-string parsing, all possible BigInt representations, raw malformed BigInt structs, or a recoverable-error guarantee for invalid inputs.
+
+For the combined sample, the corpus-generation envelope is `|A-F| <= 125000` and `|T-A| <= 125000`. This describes the sampling envelope, not exhaustive testing of every pair in the rectangle and not a continuous supported-domain guarantee. No production SLA is established. No Windows or macOS validation is claimed.
+
+Stage29 remains PASS; Stage30–55 remain ACCEPTED at their original scope. Expansion B is a Post55 bounded validation addendum, not Stage56. No production algorithm/API change, source/corpus/workflow change, version or license change, main update, merge, tag, release, handoff package, or Windows claim is authorized or implied.
+

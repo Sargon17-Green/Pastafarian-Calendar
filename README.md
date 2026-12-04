@@ -219,3 +219,32 @@ v.mod እና LICENSE አልተቀየሩም። v.mod አሁንም 0.0.1-stage01 �
 
 የPost55 ማረጋገጫ ተጠናቋል፤ handoff ጥቅል ግን አልተዘጋጀም፣ ልቀትም አልተፈቀደም። Stage56፣ main ማዘመን፣ merge፣ tag ወይም release አልተደረገም።
 
+
+## የPost55 Expansion B የተስፋፋ ማስረጃ — 2026-12-04
+
+ይህ የቀን ማስታወሻ የ2026-12-02 የPost55 የአሁኑ ሁኔታን ለተስፋፋው Expansion B ይተካል። የቀድሞውን 31-ጉዳይ ማስረጃ አይሰርዝም፤ አዲሶቹ 24 ጥንዶች በተለየ የተቀዘቀዘ ኮርፐስ ተፈትነዋል።
+
+### የማረጋገጫ ውጤት
+
+- የተረጋገጠው የቅርንጫፍ HEAD `e3cb18fae28629f6ed4c191202e362c3836990f5` ነው። የExpansion B ኮርፐስ በcommit `80e7ffd3fdadd9d2b2f9e44dd797fa272a86d498` ተቀዝቅዟል፤ blob `b63ddcca2d500b65a45618790fb954ba0a76b26b`።
+- የnumeric freeze run `47360565768`, job `145136629318`, እና artifact `15854211324` ናቸው። ZIP 34,248 bytes ነው፤ SHA-256 `144f6287c7295497d723a0eb332b99448131615be3bbab4ec0f8d7c49395d2ea`፣ CRC `108/108`። የተቀዘቀዘው numeric expected JSON SHA-256 `ce26337e37882a2c5b5a800172d6866cd0a606ea550dfe300ffdf0a54511d1f0` ነው።
+- የcandidate run `47382834832`, job `145215215204`, በattempt 1 SUCCESS ነው። የjob ሎግ በቀጥታ ተነብቧል። 24/24 የተከታታይ ጉዳዮች PASS ናቸው፤ 120/120 የውጫዊ መስኮች በትክክለኛ UTF-8 ተመሳስለዋል። የmapped expected JSON SHA-256 `5a494176db692766069504158e6aec8b37c1a0715676994ebb2f7b04fb1fd039` ነው።
+- የcandidate ZIP artifact `15868761484` 40,202 bytes ነው፤ SHA-256 `121edb2aa839d787769e2b60fc5fafb594ad3ca8849ea5930693be401e37b83e`፣ CRC `113/113`። የnumeric ZIP እና candidate ZIP ሁለቱም ወደ private Library ከተጫኑ በኋላ እንደገና ተነብበው byte/hash/CRC ተረጋግጠዋል።
+- የfull regression run `47382834458` ላይ ሁለቱ jobs `145215213562` እና `145215214183` SUCCESS መሆናቸው እና 81/81 እና 5/5 የተዘረዘሩ steps መሳካታቸው በmetadata ተረጋግጧል፤ የዚያ run ሎጎች በዚህ ማረጋገጫ እንደገና አልተነበቡም።
+
+### የኮርፐስ እና የሀብት ወሰን
+
+- 24ቱ B-ጥንዶች ከቀድሞዎቹ 31 ጥንዶች የተለዩ ናቸው። በአንድነት 55 ልዩ ordered pairs እና 275/275 የተረጋገጡ መስኮች አሉ።
+- የExpansion B ከፍተኛ የጉዳይ ጊዜ B22 88.064 ሰከንድ ነበር፤ ከ120 ሰከንድ ገደብ 31.936 ሰከንድ የሙከራ ልዩነት አለው። ከፍተኛው cgroup-v2 `memory.peak` B04 480,325,632 bytes ነበር፤ ከ2,147,483,648-byte ገደብ 1,667,158,016 bytes ያነሰ ነው።
+- በ55ቱ ጥንዶች ሁሉ የታየው ከፍተኛ ጊዜ 115.166 ሰከንድ (ከገደቡ 4.834 ሰከንድ በታች) ነው፤ ከፍተኛው cgroup-v2 `memory.peak` 480,325,632 bytes ነው። ይህ የcgroup መለኪያ ነው፣ per-process RSS አይደለም።
+- እያንዳንዱ candidate ጉዳይ በአዲስ process፣ በተከታታይ፣ ያለ retry፣ በ120-second watchdog እና cgroup-v2 `memory.max=2147483648`, `memory.swap.max=0`, `memory.oom.group=1` ተሠርቷል። በእውነተኛዎቹ 24 ጉዳዮች exit=0፣ cgroup populated=0፣ orphan የለም፣ memory-event deltas=0 እና stderr ባዶ ነበር።
+- positive control PASS ነበር፤ timeout control በ3.002 ሰከንድ exit -9 አድርጓል፤ aggregate OOM control exit -9፣ 2-GiB peak፣ `oom_kill=4`, `oom_group_kill=1`, populated=0 ነበረው። `orphan_after_parent=true` በOOM control ብቻ ተመዝግቧል፤ በ24ቱ እውነተኛ candidate ጉዳዮች ውስጥ orphan አልተገኘም። Build 0.20 ሰከንድ እና 98,924 KiB RSS ነበር፤ 2-GiB cgroup ገደብ በbuild ላይ አልተጫነም።
+
+### የተፈተነው የውጫዊ ውል
+
+የሙከራው አካባቢ Ubuntu 24.04 x86_64 እና V 0.5.2 (`7647ce1`) ነው። የውጫዊ consumer ሁለቱን signed-i64 ግቤቶች `big_from_i64` በመጠቀም canonical BigInt አድርጎ ይፈጥራል። ይህ ማስረጃ ለዘፈቀደ BigInt ውክልና፣ raw malformed BigInt structs፣ የdecimal-string parsing፣ ወይም ለሁሉም የሚቻሉ ግቤቶች ድጋፍ አያረጋግጥም። ለinvalid inputs recoverable-error ዋስትና አልተገለጸም፤ v.mod package-manager installation አልተፈተነም።
+
+የ55ቱ ጥንዶች የምርመራ መስፈርት ብቻ `|A-F| <= 125000` እና `|T-A| <= 125000` ነው። ይህ የsampling envelope ነው፤ rectangle ውስጥ ያሉ ሁሉም ጥንዶች እንደተፈተኑ ወይም ቀጣይ/ሁሉን የሚሸፍን የsupport ዋስትና እንዳለ አያመለክትም። ለcontinuous domain ወይም production SLA ዋስትና አልተመሠረተም። Windows/macOS ማረጋገጫ አልተካሄደም።
+
+Stage29 PASS እና Stage30–55 ACCEPTED እንደነበሩ ይቆያሉ። Expansion B አዲስ Stage56 አይደለም። የproduction source፣ የተቀዘቀዙ ኮርፐሶች፣ workflows፣ v.mod እና LICENSE አልተቀየሩም፤ version/license ምርጫ፣ handoff ወይም release አልተፈቀደም። main፣ merge፣ tag ወይም release አልተደረገም።
+
