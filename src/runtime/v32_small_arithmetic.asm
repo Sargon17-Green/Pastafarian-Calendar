@@ -352,8 +352,10 @@ V32DivSmallExact::
     ld a, [wV32ArithDivisor]
     ld b, a
     ld a, [wV32ArithDivisor+1]
+    ld c, a
     or b
     jr z, .invalid
+    ld a, c
     cp $16
     jr c, .divisorBounded
     jr nz, .invalid
