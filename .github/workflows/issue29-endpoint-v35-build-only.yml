@@ -1,0 +1,113 @@
+name: Issue29 V35 exact versioned-source candidate build only NO F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v35-build-only-20261204']
+    paths: ['.github/workflows/issue29-endpoint-v35-build-only.yml']
+permissions:
+  contents: read
+concurrency:
+  group: issue29-ada-v34-build-only
+  cancel-in-progress: false
+jobs:
+  build-only:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v35-build-only-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '925cf7951f672a1cb349cd4e4fcdaea5677a626d'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact five-file candidate and inverse source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD)" = '925cf7951f672a1cb349cd4e4fcdaea5677a626d'
+          test "$(git rev-parse HEAD^)" = 'a822c2c3e0c253dd9ab2a3d7b26d954d807b5ee8'
+          test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git rev-parse HEAD:.github)" = '15de43fa00a2801039cfcc21afc9a915ee68357a'
+          test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          test "$(git rev-parse HEAD:pastafari_calendar.gpr)" = 'eb8ac4b64f8f1fddb22087a51c5f4ccd508684d7'
+          test "$(git rev-parse HEAD:pastafari_calendar_stage41.gpr)" = '0f168e882fefd1174a75fbf4c1329e8c310e07fe'
+          git diff --no-ext-diff --no-textconv --full-index --binary 'a822c2c3e0c253dd9ab2a3d7b26d954d807b5ee8' HEAD > evidence/candidate.patch
+          echo '72885e790c0bcf094800273da6f9860cd03ad011506ea85b74266432db4ca5ca  evidence/candidate.patch' | sha256sum -c
+          python3 -B - <<'PY'
+          import re, hashlib
+          from pathlib import Path
+          p=Path('evidence/candidate.patch').read_bytes()
+          q,n=re.subn(rb'(?m)^index ([0-9a-f]{40})\.\.([0-9a-f]{40})( 100644)?$',lambda m:b'index '+m[1][:7]+b'..'+m[2][:7]+(m[3] or b''),p)
+          assert n==5 and hashlib.sha256(q).hexdigest()=='514e56e8e6849b57021efa20d6f952d638569746846ca74a86bfc7be64d08fbf'
+          Path('evidence/approved-v33.patch').write_bytes(q)
+          PY
+          git diff --name-only 'a822c2c3e0c253dd9ab2a3d7b26d954d807b5ee8' HEAD > evidence/changed-paths.txt
+          printf '%s\n' src/endpoint_integration_v27.adb src/endpoint_integration_v27.ads src/endpoint_weave_v16.adb src/endpoint_weave_v16.ads src/normative_oracle.adb | diff -u - evidence/changed-paths.txt
+          printf '%s\n' 'f4f7a23931523ae1bb80c59146ca7ceb4119cf7f954cf7fa88d1dacff152f41e  src/normative_oracle.adb' 'de0d4ebe979cf0a479a090da3569dde208e5e07802b1610a584d661ba49cba4f  src/endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  src/endpoint_weave_v16.ads' '3fdbb4b2ddd91dc0e4523d8bb29f7bb52bd191c7a4da21a9886b8190115b6f94  src/endpoint_integration_v27.adb' '00d72cde6d19cf9b458b39296584025a59d0487443f0b7e84d89fbc03f0574b7  src/endpoint_integration_v27.ads' > evidence/source.sha256
+          sha256sum -c evidence/source.sha256
+          sha256sum -c CANONICAL_NAMES_LOCK.sha256
+          idx="$(mktemp)"
+          rm "$idx"
+          export GIT_INDEX_FILE="$idx"
+          git read-tree HEAD
+          git apply --cached --reverse evidence/candidate.patch
+          test "$(git write-tree)" = '48f4ec5191a5650e27bc59c779f57c156cf103ac'
+          git apply --cached evidence/candidate.patch
+          test "$(git write-tree)" = '55d38a9a4b78a0c471e3e1aca2cad2a66eaa6dd3'
+          rm "$idx"
+          unset GIT_INDEX_FILE
+          git rev-parse HEAD > evidence/tested-head.txt
+          git rev-parse HEAD^{tree} > evidence/tested-tree.txt
+          printf '%s\n' 'REVERSE_AND_FORWARD_FULL_TREE_PASS' 'F_CALLS=0' > evidence/static-verdict.txt
+      - name: Pinned GNAT and GMP
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev=24.0.0-2build2.1 libgmp10=2:6.3.0+dfsg-2ubuntu6.1 libgnat-13 binutils > evidence/apt-install.log 2>&1
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 libgnat-13 > evidence/runtime-packages.txt
+          echo '7a47e9e0b0c890c6056dfcf3d45fa588b5d371b53ba568928ffb374f51d6f021  evidence/runtime-packages.txt' | sha256sum -c
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+      - name: Build and archive Stage01 and Stage41 binaries without executing either
+        shell: bash
+        run: |
+          set -euo pipefail
+          build() {
+            local tag="$1" project="$2" binary="$3" rc=0
+            mkdir "evidence/$tag"
+            (ulimit -v 1048576; ulimit -t 170; timeout -k 5 175 gprbuild -p -j1 -P "$project") > "evidence/$tag/build.stdout" 2> "evidence/$tag/build.stderr" || rc=$?
+            echo "$rc" > "evidence/$tag/build.exit"
+            test "$rc" = 0
+            test -x "bin/$binary"
+            cp "bin/$binary" "evidence/$tag/"
+            cp obj/normative_oracle.o obj/endpoint_weave_v16.o obj/endpoint_integration_v27.o "evidence/$tag/"
+            nm "bin/$binary" > "evidence/$tag/nm.txt"
+            objdump -dr obj/normative_oracle.o > "evidence/$tag/oracle-disassembly.txt"
+            grep -i 'endpoint_integration_v27__finish' "evidence/$tag/oracle-disassembly.txt"
+            grep -i 'endpoint_weave_v16__build' "evidence/$tag/oracle-disassembly.txt"
+            grep -i 'canonical_wide_rank_gmp_v164__choose_rank' "evidence/$tag/nm.txt"
+            ldd "bin/$binary" > "evidence/$tag/ldd.txt"
+            ! grep -q 'not found' "evidence/$tag/ldd.txt"
+            awk '/=> \/.* \(/ {print $3} /^[[:space:]]*\/.* \(/ {print $1}' "evidence/$tag/ldd.txt" | sort -u | xargs -r sha256sum > "evidence/$tag/runtime-library.sha256"
+            sha256sum "evidence/$tag/$binary" "evidence/$tag/"*.o > "evidence/$tag/build-bytes.sha256"
+            sha256sum -c "evidence/$tag/build-bytes.sha256"
+          }
+          build stage01 pastafari_calendar.gpr stage01_tests
+          build stage41 pastafari_calendar_stage41.gpr stage41_remote_seventeen_observer
+          sha256sum -c evidence/source.sha256
+          git diff --exit-code HEAD -- src tests .github pastafari_calendar.gpr pastafari_calendar_stage41.gpr
+          printf '%s\n' 'V35_VERSIONED_SOURCE_BUILD_LINK_PASS_NO_F' 'F_CALLS=0' 'SOAK_YEARS=0' > evidence/build-verdict.txt
+      - name: Freeze actual bytes on success or failure
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v35-versioned-source-build-only-no-f
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
