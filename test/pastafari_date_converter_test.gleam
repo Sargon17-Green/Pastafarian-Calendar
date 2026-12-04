@@ -378,13 +378,10 @@ fn brute_weave_word_choices(
               closed_up_to
             }
           }
-          brute_weave_words(
-            next_remaining,
-            next_opened,
-            next_closed,
-            original,
-            [month_id, ..reversed_word],
-          )
+          brute_weave_words(next_remaining, next_opened, next_closed, original, [
+            month_id,
+            ..reversed_word
+          ])
         }
         False -> {
           []

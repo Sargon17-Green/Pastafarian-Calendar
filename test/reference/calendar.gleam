@@ -1230,7 +1230,7 @@ fn pack_weave_lengths_loop(
 }
 
 fn weave_digit(packed: Int, place: Int) -> Int {
-  (packed / place) % weave_digit_base
+  packed / place % weave_digit_base
 }
 
 fn legal_weave_move(
