@@ -35,7 +35,7 @@ jobs:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
 
       - name: Verify branch and prepare output directory
         shell: bash
@@ -106,19 +106,23 @@ jobs:
 
       - name: Authorize exact one-shot Native push (fail closed)
         id: native_gate
-        if: ${{ github.event_name == 'push' && github.run_attempt == 1 && github.event.before == '4644e9a42b091fec7ab05d0c4d9b5ff4c256b909' && github.event.head_commit.message == 'QA31CZ: owner-approved one-shot Native push 2026-12-04 (4644e9a)' && !github.event.forced && !github.event.created && !github.event.deleted }}
+        if: >-
+          ${{ github.event_name == 'push' && github.run_attempt == 1 && github.event.before == '4fb112522d1f41a131f24a6fe6937916957b4708' && github.event.head_commit.message == 'QA31CZ owner-approved one-shot Native push syntax repair 2026-12-04 4fb1125' && !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           FROZEN_PARENT: 4644e9a42b091fec7ab05d0c4d9b5ff4c256b909
+          TRIGGER_PARENT: 4fb112522d1f41a131f24a6fe6937916957b4708
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/qa31cz-out"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $FROZEN_PARENT"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
+          test "$(git rev-list --parents -n 1 "$TRIGGER_PARENT")" = "$TRIGGER_PARENT $FROZEN_PARENT"
           test "$(git diff --name-only "$FROZEN_PARENT" HEAD)" = '.github/workflows/befunge-qa31cz-sixth-digit-provenance.yml'
-          test "$(git log -1 --format=%s)" = 'QA31CZ: owner-approved one-shot Native push 2026-12-04 (4644e9a)'
+          test "$(git log -1 --format=%s)" = 'QA31CZ owner-approved one-shot Native push syntax repair 2026-12-04 4fb1125'
           printf '%s\n' "$FROZEN_PARENT" > "$out/FROZEN_SOURCE_COMMIT.txt"
+          printf '%s\n' "$TRIGGER_PARENT" > "$out/TRIGGER_PARENT_COMMIT.txt"
           printf '%s\n' "$GITHUB_SHA" > "$out/EXECUTION_COMMIT.txt"
           timeout 30 gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/440717320/runs?head_sha=$GITHUB_SHA&per_page=100" > "$out/one-shot-runs.json"
           python3 - "$out/one-shot-runs.json" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PY'
