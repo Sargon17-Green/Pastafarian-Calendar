@@ -1,0 +1,14 @@
+# Stage15 PATCH07 pending-native transition — 2026-12-04
+PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
+BRANCH=Rust+Azərbaycan-dili
+SOURCE_SHA=fcb8c7b48a3b89fa6786e90822ea6b44cf8cb765
+REGRESSION_SHA=bb30245c6e1468fad9270fdc661e8c13d8c5166e
+STAGE14=FINAL_ACCEPTED
+STAGE15=NOT_ACCEPTED
+TRANSITION=15/14_PENDING_NATIVE
+
+On regression SHA, 15/15 push runs and jobs completed/success (Stage01–14 and Names Lock); all 15 decoded logs contain exact SHA. Thirteen artifacts independently downloaded, sizes and SHA256 match metadata and upload logs, CRC137/137, exact PROJECT_ID/SHA and root exit0. Run/job/artifact triples:
+Stage01 46932938113/143646622620/no artifact; Stage02 46932938031/143646622337/15635110511; Stage03 46932938043/143646622297/15636275081; Stage04 46932938083/143646622442/15635505413; Stage05 46932938144/143646622742/15636825492; Stage06 46932938025/143646622339/15635340336; Stage07 46932938133/143646622770/15635045531; Stage08 46932938110/143646622610/15634707046; Stage09 46932938033/143646622445/15635455389; Stage10 46932938119/143646622749/15635885887; Stage11 46932938039/143646622283/15635370256; Stage12 46932938165/143646622998/15635890901; Stage13 46932938052/143646622575/15636040767; Stage14 46932938046/143646622346/15635710875; Names Lock 46932938099/143646622831/no artifact. Stage04 consistency PASS and closure ACCEPTED; Stage14 Native/differential PASS, strict RED101, closure ACCEPTED.
+Stage15 on regression SHA run46932938035/job143646622313 failed only at Python oracle sentinel parsing, after Native 2/0; artifact15635385333 metadata 1570 bytes, digest 67dde703211b5a1c806deb632c170fa865c568e1e54276607ba66de1ab4e183e; failed artifact not downloaded in this audit. Exact successor source differs only by two inserted lines in tools/stage15_patch07_grind_oracle.py (exact libtest prefix removal). No shared Rust or regression workflow changes.
+Exact source Stage15 run47276898151/job144852731962 completed/success, exact checkout log, artifact15812853589 1819 bytes SHA256 7b821bc0ae63cf67729652de220491243588658082cbd8b7dd8c414416d4108c matches upload log and API; CRC7/7, exact identity, exit0, Native2/0, differential11/11, sentinel1, legacy shifted10/missing1. Independent trial-division replay 33/33 checks plus one sentinel; generated prime windows independently from artifact raw rows, not the repository sieve oracle. Closure NOT_CLAIMED. Exact-source Names Lock run47276898221/job144852732574 completed/success and exact checkout.
+Transition only DEVELOPMENT_STAGE.md and this audit, no algorithm change. Parent regressions retained on unchanged sources; do not claim they executed on successor SHA. Require exact new HEAD automatic regression and Stage15 gates before 15/15 transition, then verify exact final HEAD before Stage16. No manual dispatch, main, merge, release.
