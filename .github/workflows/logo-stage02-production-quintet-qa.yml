@@ -34,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-production-quintet-20261204"
           git merge-base --is-ancestor "$base" HEAD
-          test "$(git rev-list --count "$base"..HEAD)" = 6
+          test "$(git rev-list --count "$base"..HEAD)" = 7
           printf '%s\n' \
             '.github/workflows/logo-stage02-production-quintet-qa.yml' \
             'qa/LOGO_PRODUCTION_QUINTET_GATE.md' \
@@ -117,8 +117,12 @@ jobs:
           d="$RUNNER_TEMP/production-quintet"
           python3 qa/logo_choose_rank_oracle.py --output "$d/rank-cases.logo" | tee "$d/host.log"
           grep -Fxq 'QR_HOST_SELFTEST_CASES 4548' "$d/host.log"
-          grep -Fxq 'QR_HOST_CASES 39' "$d/host.log"
+          grep -Fxq 'QR_HOST_VALID_CASES 26' "$d/host.log"
+          grep -Fxq 'QR_HOST_INVALID_CASES 13' "$d/host.log"
+          grep -Fxq 'QR_NATIVE_EXPECTED 39' "$d/host.log"
+          grep -Fxq 'QR_NATIVE_CHECKS_EXPECTED 156' "$d/host.log"
           grep -Fxq QR_HOST_PASS "$d/host.log"
+          grep -Fxq QR_NATIVE_NOT_RUN "$d/host.log"
 
       - name: Build pinned headless UCBLogo 6.2.5
         shell: bash
