@@ -51,13 +51,28 @@ jobs:
           assert reverted==original, "unrelated production source diff"
           for name,blob in {
             "canonical_full_weave_gmp_v164.ads":"0b68edf7eddbc33869358bcfcc21e32465fc591e",
-            "canonical_full_weave_gmp_v164.adb":"845bd8905943a54e63d6aba0334404a5051fe666",
+            "canonical_full_weave_gmp_v164.adb":"947c3325b705d61504f09dc1d46275ed14f52249",
             "canonical_wide_rank_gmp_v164.ads":"14b94e81534e98cfdb07be3824076bd7082385ea",
             "canonical_wide_rank_gmp_v164.adb":"52b8814c2ab1924cdebafe893a65d97cd3ccfa61",
           }.items():
             b=Path("src",name).read_bytes()
             h=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
             assert h==blob,(name,h)
+          # Preserve the historical helper lock as well as the exact approved successor.
+          helper = Path('src/canonical_full_weave_gmp_v164.adb').read_bytes()
+          before = subprocess.check_output(['git','show','1160096aa847c54cbef27c232771ce1549d7ba8f:src/canonical_full_weave_gmp_v164.adb'])
+          assert hashlib.sha1(b'blob '+str(len(before)).encode()+b'\0'+before).hexdigest() == '845bd8905943a54e63d6aba0334404a5051fe666'
+          legacy = b"            N : constant Natural := Lengths (Lengths'First + J - 1);"
+          bypass = (b"            --  Issue #29 v194: retain the legacy index expression except\n"
+                    b"            --  when its intermediate addition would exceed Positive'Last.\n"
+                    b"            N : constant Natural :=\n"
+                    b"              (if Lengths'Last = Positive'Last and then J = F.Month_Count\n"
+                    b"               then Lengths (Lengths'Last)\n"
+                    b"               else Lengths (Lengths'First + J - 1));")
+          assert before.count(legacy)==1 and helper.count(bypass)==1
+          assert before.replace(legacy,bypass,1)==helper
+          assert helper.replace(bypass,legacy,1)==before
+          print('ISSUE29_V194_EXACT_ENDPOINT_BYPASS_VERIFIED')
           print("ISSUE29_ADA_ORIGINAL_SCOPE_EXACTLY_ONE_FUNCTION_AND_4_VERIFIED_HELPERS")
           PY
           git rev-parse HEAD > evidence/tested-head.txt
