@@ -728,10 +728,6 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         ),
         write_expr("⎕FX " + nested_fx_expression(trace_runner), suite_paths["trace_run_fx"]),
         "QAS01TraceRun",
-        write_expr("QAS01TraceValueName", suite_paths["trace_value_helper_fx"]),
-        write_expr("⊃QAS01TraceValueCompileEC[1]", suite_paths["trace_value_helper_compile_ec"]),
-        write_expr("⊃QAS01TraceValueCompileEC[2]", suite_paths["trace_value_helper_compile_et"]),
-        write_expr("⊃QAS01TraceValueCompileEC[3]", suite_paths["trace_value_helper_compile_payload"]),
         write_expr("⊃QAS01DiagEC[1]", suite_paths["trace_ec"]),
         write_expr("⊃QAS01DiagEC[2]", suite_paths["trace_et"]),
         write_expr("⊃QAS01DiagEC[3]", suite_paths["trace_payload"]),
@@ -773,6 +769,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SavedSumABDiagEC[1]", suite_paths["saved_sum_ab_ec"]),
         write_expr("⊃QAS01SavedSumABDiagEC[2]", suite_paths["saved_sum_ab_et"]),
         write_expr("⊃QAS01SavedSumABDiagEC[3]", suite_paths["saved_sum_ab_payload"]),
+        write_expr("QAS01TraceValueName", suite_paths["trace_value_helper_fx"]),
+        write_expr("⊃QAS01TraceValueCompileEC[1]", suite_paths["trace_value_helper_compile_ec"]),
+        write_expr("⊃QAS01TraceValueCompileEC[2]", suite_paths["trace_value_helper_compile_et"]),
+        write_expr("⊃QAS01TraceValueCompileEC[3]", suite_paths["trace_value_helper_compile_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
     # Historical SavedSum A/B is not invoked; retained metadata is diagnostic only.
