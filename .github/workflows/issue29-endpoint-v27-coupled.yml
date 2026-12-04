@@ -1,0 +1,86 @@
+name: Issue29 V27 compile-only overlay and coupled component (NO F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-ada-endpoint-v27-coupled-20261204'
+    paths:
+      - 'qa/issue29/endpoint_v27/**'
+      - '.github/workflows/issue29-endpoint-v27-coupled.yml'
+permissions:
+  contents: read
+jobs:
+  compile-overlay-and-component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 43
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact pins, reversible overlay, independent frozen cases
+        run: |
+          set -euo pipefail
+          python3 -B prepare_overlay.py
+          git rev-parse HEAD > evidence/tested-head.txt
+          printf '%s\n' 'd84bf8a4bb5ce7e1d8d7500205e0fdb66e980fe631c44e527b6a38425348de30  ../endpoint_v18/verify_v16.py' | sha256sum -c
+          python3 -B chain_gate.py --freeze > evidence/freeze.log
+      - name: Provision pinned runtime and GNAT
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev=24.0.0-2build2.1 libgmp10=2:6.3.0+dfsg-2ubuntu6.1 libgnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 libgnat-13 > evidence/runtime-packages.txt
+          printf '%s\n' '7a47e9e0b0c890c6056dfcf3d45fa588b5d371b53ba568928ffb374f51d6f021  evidence/runtime-packages.txt' | sha256sum -c
+      - name: Compile only copied production oracle, never link or execute F
+        run: |
+          set -euo pipefail
+          rc=0
+          (cd overlay; ulimit -v 1048576; ulimit -t 120; timeout -k 5 125 gprbuild -c -u -p -j1 -P pastafari_calendar.gpr normative_oracle.adb) > evidence/overlay-build.stdout 2> evidence/overlay-build.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/overlay-build.exit
+          test "$rc" = 0
+          test -f overlay/obj/normative_oracle.o
+          sha256sum overlay/obj/normative_oracle.o > evidence/overlay-object.sha256
+          test -z "$(find overlay/bin -type f -print 2>/dev/null || true)"
+      - name: Compile and link separately isolated coupled component
+        run: |
+          set -euo pipefail
+          rc=0
+          (ulimit -v 1048576; ulimit -t 60; timeout -k 5 65 gprbuild -p -j1 -P chain.gpr) > evidence/chain-build.stdout 2> evidence/chain-build.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/chain-build.exit
+          test "$rc" = 0
+          cp chain_bin/chain_driver evidence/chain_driver
+          sha256sum evidence/chain_driver > evidence/chain-binary.sha256
+          ldd evidence/chain_driver > evidence/ldd.txt
+          if grep -q 'not found' evidence/ldd.txt; then exit 91; fi
+          awk '/=> \/.* \(/ {print $3} /^\s*\/.* \(/ {print $1}' evidence/ldd.txt | sort -u | xargs -r sha256sum > evidence/runtime-library.sha256
+          printf '%s\n' '7b9706af8551a9e358c6b45c0dc0a029721a94766b5439b7a16c331d22eb19cf  evidence/runtime-library.sha256' | sha256sum -c
+          nm evidence/chain_driver > evidence/nm.txt
+          if grep -Ei 'normative_oracle|canonical_full_weave_gmp_v164' evidence/nm.txt; then exit 91; fi
+          grep -i 'canonical_wide_rank_gmp_v164__choose_rank' evidence/nm.txt
+      - name: Bounded coupled historical, maximum endpoint and short cases
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout -k 10 1995 python3 -B chain_gate.py --run > evidence/chain.stdout 2> evidence/chain.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/chain.exit
+          test "$rc" = 0
+          grep -Fx 'V27_COUPLED_NATIVE_PASS cases=11 symbols=38771 F=0' evidence/chain.stdout
+          sha256sum -c evidence/chain-binary.sha256
+      - name: Hash all evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - name: Archive exact bytes even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue29-v27-coupled-no-F
+          path: qa/issue29/endpoint_v27/evidence/
+          retention-days: 30
+          if-no-files-found: error
