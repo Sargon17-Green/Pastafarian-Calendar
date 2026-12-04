@@ -315,6 +315,128 @@ pub fn month_weave_partially_opened_exact_count_test() {
   brute_partial([2, 2, 2, 2], 0, 0) |> should.equal(14)
 }
 
+// Small-state list oracle: enumerate legal moves directly, without packed
+// arithmetic, suffix dynamic programming, or product-module helpers.
+fn brute_weave_words(
+  remaining: List(Int),
+  opened_up_to: Int,
+  closed_up_to: Int,
+  original: List(Int),
+  reversed_word: List(Int),
+) -> List(List(Int)) {
+  case list.all(remaining, fn(n) { n == 0 }) {
+    True -> {
+      [list.reverse(reversed_word)]
+    }
+    False -> {
+      brute_weave_word_choices(
+        remaining,
+        original,
+        [],
+        1,
+        opened_up_to,
+        closed_up_to,
+        reversed_word,
+      )
+    }
+  }
+}
+
+fn brute_weave_word_choices(
+  remaining: List(Int),
+  original: List(Int),
+  reversed: List(Int),
+  month_id: Int,
+  opened_up_to: Int,
+  closed_up_to: Int,
+  reversed_word: List(Int),
+) -> List(List(Int)) {
+  case remaining, original {
+    [], [] -> []
+    [n, ..rest], [initial, ..original_rest] -> {
+      let legal =
+        n > 0
+        && { n < initial || month_id == opened_up_to + 1 }
+        && { n != 1 || month_id == closed_up_to + 1 }
+      let branch = case legal {
+        True -> {
+          let next_remaining =
+            list.append(list.reverse(reversed), [n - 1, ..rest])
+          let next_opened = case n == initial {
+            True -> {
+              month_id
+            }
+            False -> {
+              opened_up_to
+            }
+          }
+          let next_closed = case n == 1 {
+            True -> {
+              month_id
+            }
+            False -> {
+              closed_up_to
+            }
+          }
+          brute_weave_words(
+            next_remaining,
+            next_opened,
+            next_closed,
+            original,
+            [month_id, ..reversed_word],
+          )
+        }
+        False -> {
+          []
+        }
+      }
+      list.append(
+        branch,
+        brute_weave_word_choices(
+          rest,
+          original_rest,
+          [n, ..reversed],
+          month_id + 1,
+          opened_up_to,
+          closed_up_to,
+          reversed_word,
+        ),
+      )
+    }
+    _, _ -> panic as "Ne kongruaj longoj en la rekta teksada orakolo"
+  }
+}
+
+fn assert_ranked_weave_words(
+  lengths: List(Int),
+  words: List(List(Int)),
+  rank: Int,
+) {
+  case words {
+    [] -> Nil
+    [expected, ..rest] -> {
+      reference_calendar.month_weaving_unrank_for_test(lengths, rank)
+      |> should.equal(expected)
+      assert_ranked_weave_words(lengths, rest, rank + 1)
+    }
+  }
+}
+
+fn assert_reference_weaving_matches_brute(lengths: List(Int)) {
+  let words = brute_weave_words(lengths, 0, 0, lengths, [])
+  reference_calendar.month_weaving_count_for_test(lengths)
+  |> should.equal(list.length(words))
+  assert_ranked_weave_words(lengths, words, 1)
+}
+
+pub fn month_weave_reference_packed_state_preserves_direct_oracle_test() {
+  assert_reference_weaving_matches_brute([1, 2, 3])
+  assert_reference_weaving_matches_brute([2, 2, 2])
+  assert_reference_weaving_matches_brute([3, 3, 3])
+  assert_reference_weaving_matches_brute([2, 2, 2, 2])
+  assert_reference_weaving_matches_brute([4, 3, 2])
+}
+
 pub fn calendar_self_date_at_foundation_test() {
   let day = reference_core.foundation_day
   let calculation_date = gregorian.from_engine_day(day)
