@@ -140,7 +140,9 @@ def run_candidate(case, outdir, runtime):
     enter_count=[0]
     gate_fetches=[0]
     current_iteration=[-1]
+    current_prior=[None]
     last_gate_writer=[None]
+    k_rows=[0]
     synthetic_flag=[False]
     current_gate_events=[None]
     all_gate_events=[]
@@ -213,7 +215,7 @@ def run_candidate(case, outdir, runtime):
                 if tuple(posv)==GATE and active and active[-1]=="p":
                     writer={"iteration":current_iteration[0],"tick":tick[0],
                             "ip":vector(ip.position),"value":int(val),
-                            "before":int(before_value),"opcode":ord("p")}
+                            "before":int(before_value),"opcode":ord("p"),"prior":current_prior[0]}
                     last_gate_writer[0]=writer
                     need(current_gate_events[0] is not None,
                          "gate write outside physical step")
@@ -336,6 +338,7 @@ def run_candidate(case, outdir, runtime):
             current_iteration[0]=index
             enter_count[0]+=1
             prior=int(original["get"](type(ip.position)(SUM)))
+            current_prior[0]=prior
             increment=int(original["get"](type(ip.position)(INC)))
             need(increment==increments[index],"wrong signed contribution at ENTER")
             need(stack_before[-1]==[prior,increment],
@@ -351,8 +354,7 @@ def run_candidate(case, outdir, runtime):
                  "gate fetch lacks matching latest real p-writer")
             need(prehook==(118 if increments[index]<0 else 62),
                  "pre-hook arrow disagrees with signed increment")
-            need(stack_before[-1]==[writer.get("prior",stack_before[-1][0]),
-                                    abs(increments[index])],
+            need(stack_before[-1]==[current_prior[0],abs(increments[index])],
                  "gate fetch stack is not [prior_sum, absolute_increment]")
             forced=bool(force_mask & (1<<index))
             if forced:
@@ -375,6 +377,8 @@ def run_candidate(case, outdir, runtime):
 
         result=None
         error=None
+        if actual==ord("k") and not pre[3]:
+            k_rows[0]+=1
         try:
             result=old_step()
             return result
@@ -445,7 +449,7 @@ def run_candidate(case, outdir, runtime):
         "dispatch_count":dispatch_total[0],
         "nested_dispatch_count":nested_dispatch_total[0],
         "dispatch_counts":dispatch_counts,
-        "k_rows":sum(1 for r in all_gate_events if r[0]=="unused_k_marker"),
+        "k_rows":k_rows[0],
         "gate_events":all_gate_events,
         "output":output
     }
@@ -483,7 +487,6 @@ def native_reference(path, input_text, role, outdir, ref_blob):
         f.write(err)
     with open(base+".receipt.json","wb") as f:
         f.write(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
-    need(proc.returncode==0,"Native reference failed: "+role+" exit="+str(proc.returncode))
     return receipt
 
 def run_all(outdir,runtime):
@@ -527,10 +530,14 @@ def run_all(outdir,runtime):
                                     base+"_save_c",refs_dir,SAVE_REF_PIN))
         refs.append(native_reference(REF_SAVE,"%s %s\n"%(fields[2],fields[3]),
                                     base+"_save_t",refs_dir,SAVE_REF_PIN))
-        healthy=refs[0]["output"]+refs[1]["output"]+refs[2]["output"]
-        need(len(healthy)==7,"healthy Native reference shape")
-        expected[base]=healthy
-        healthy_outputs[sign_label]=healthy
+        healthy=None
+        if all(r["exit_code"]==0 for r in refs):
+            healthy=refs[0]["output"]+refs[1]["output"]+refs[2]["output"]
+            need(len(healthy)==7,"healthy Native reference shape")
+            expected[base]=healthy
+            healthy_outputs[sign_label]=healthy
+        else:
+            expected[base]=None
         reference_receipts.extend(refs)
         reference_exits.extend([r["exit_code"] for r in refs])
 
@@ -539,9 +546,12 @@ def run_all(outdir,runtime):
         forced_ref=native_reference(REF_COUNTS,
             " ".join(map(str,counter_fields))+"\n",
             sign_label+"_forced_mask33_counts",refs_dir,COUNT_REF_PIN)
-        forced_expected=forced_ref["output"]+healthy[5:]
-        need(len(forced_expected)==7,"forced Native reference shape")
-        expected[sign_label+"_forced_mask33"]=forced_expected
+        if forced_ref["exit_code"]==0 and healthy is not None:
+            forced_expected=forced_ref["output"]+healthy[5:]
+            need(len(forced_expected)==7,"forced Native reference shape")
+            expected[sign_label+"_forced_mask33"]=forced_expected
+        else:
+            expected[sign_label+"_forced_mask33"]=None
         reference_receipts.append(forced_ref)
         reference_exits.append(forced_ref["exit_code"])
 
@@ -554,21 +564,29 @@ def run_all(outdir,runtime):
             comparison[label]={"status":"CANDIDATE_NOT_COMPLETED"}
             continue
         got=candidate_receipts[label]["output"]
-        want=expected[label]
-        same=got==want
-        comparison[label]={"output":got,"expected":want,"equal":same}
-        if not same:
+        want=expected.get(label)
+        if want is None:
+            comparison[label]={"output":got,"status":"REFERENCE_NOT_COMPLETED"}
             all_ok=False
+        else:
+            same=got==want
+            comparison[label]={"output":got,"expected":want,"equal":same}
+            if not same:
+                all_ok=False
     for sign_label in ("positive","negative"):
-        healthy=expected[sign_label+"_healthy"]
-        forced=expected[sign_label+"_forced_mask33"]
-        z=sum(CASES[0]["increments"] if sign_label=="positive" else CASES[2]["increments"])
-        delta=[int(forced[i])-int(healthy[i]) for i in range(7)]
-        wanted=[-2*z,-2*z,0,-4*z,0,0,0]
-        if delta!=wanted or forced[5:]!=healthy[5:]:
+        healthy=expected.get(sign_label+"_healthy")
+        forced=expected.get(sign_label+"_forced_mask33")
+        if healthy is None or forced is None:
             all_ok=False
-        comparison[sign_label+"_causal_delta"]={"delta":delta,"expected_delta":wanted,
-                                                "save_unchanged":forced[5:]==healthy[5:]}
+            comparison[sign_label+"_causal_delta"]={"status":"REFERENCE_NOT_COMPLETED"}
+        else:
+            z=sum(CASES[0]["increments"] if sign_label=="positive" else CASES[2]["increments"])
+            delta=[int(forced[i])-int(healthy[i]) for i in range(7)]
+            wanted=[-2*z,-2*z,0,-4*z,0,0,0]
+            if delta!=wanted or forced[5:]!=healthy[5:]:
+                all_ok=False
+            comparison[sign_label+"_causal_delta"]={"delta":delta,"expected_delta":wanted,
+                                                    "save_unchanged":forced[5:]==healthy[5:]}
 
     summary={
         "schema":"qa31cz-sixth-digit-run-summary-v1",
