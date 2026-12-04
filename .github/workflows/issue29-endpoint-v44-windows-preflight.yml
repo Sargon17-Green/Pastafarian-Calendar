@@ -96,11 +96,11 @@ jobs:
           a = sorted(actual.read_text(encoding="utf-8").splitlines())
           if e != a:
               print("UCRT64 package version mismatch")
-              print("Expected:", *e, sep="\\n  ")
-              print("Actual:", *a, sep="\\n  ")
+              print("Expected:", *e, sep="\n  ")
+              print("Actual:", *a, sep="\n  ")
               raise SystemExit(1)
-          expected.write_text("\\n".join(e) + "\\n", encoding="utf-8")
-          actual.write_text("\\n".join(a) + "\\n", encoding="utf-8")
+          expected.write_text("\n".join(e) + "\n", encoding="utf-8")
+          actual.write_text("\n".join(a) + "\n", encoding="utf-8")
           print("UCRT64 package versions: exact match")
           PY
           gcc -dumpmachine | tee evidence/gcc-target.txt
