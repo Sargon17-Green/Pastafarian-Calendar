@@ -40,9 +40,14 @@ timeout 90s fpc -B -Mobjfpc -Sh -Cr -Co \
   -Fu"$PWD/src" -Fu"$PWD/test" \
   -FU"$PWD/build/stage19/native" -FE"$PWD/build/stage19/native" \
   test/stage19_position_bowl_id_probe.pas 2>&1 | tee "$ev/compile.log"
+set +e
 timeout 120s build/stage19/native/stage19_position_bowl_id_probe \
   "$ev/native_ordinal.tsv" "$ev/native.tsv" "$ev/invalid-checks.txt" \
   > "$ev/native.stdout" 2> "$ev/native.stderr"
+rc=$?
+set -e
+printf '%s\n' "$rc" | tee "$ev/native-exit.txt"
+test "$rc" -eq 0
 test ! -s "$ev/native.stderr"
 grep -Fx 'ordinals=720 drop_values=6480 query_cases=38880 production_rows=38880 seeded_red=32400 seeded_match=6480 invalid=4/4 unexpected=0' "$ev/native.stdout"
 timeout 90s python3 docs/stage19_position_bowl_id_oracle.py verify "$ev" | tee "$ev/summary.txt"
