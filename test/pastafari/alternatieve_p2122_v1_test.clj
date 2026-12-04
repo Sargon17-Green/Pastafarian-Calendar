@@ -33,7 +33,7 @@
 (defn- sha [s]
   (apply str (map #(format "%02x" (bit-and 255 (int %)))
                   (.digest (MessageDigest/getInstance "SHA-256")
-                           (.getBytes s StandardCharsets/US-ASCII)))))
+                           (.getBytes s StandardCharsets/US_ASCII)))))
 
 (defn- profile-sha [profile]
   (sha (string/join "," (map str profile))))
@@ -52,7 +52,7 @@
 (defn- frame-chunks [profile rank]
   (let [frame (str "{\"profile\":[" (string/join "," (map str profile))
                    "],\"p\":2122,\"rank\":\"" rank "\"}")
-        ^bytes bytes (.getBytes frame StandardCharsets/US-ASCII)]
+        ^bytes bytes (.getBytes frame StandardCharsets/US_ASCII)]
     (require! (= 6955 (alength bytes)) :canonical-frame-length
               {:frame-bytes (alength bytes)})
     [(Arrays/copyOfRange bytes 0 4096)
