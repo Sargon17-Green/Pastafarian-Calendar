@@ -1,10 +1,10 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=16
-CURRENT_KIND=DISCOVERY
-CURRENT_DISCOVERY=08
-LAST_COMPLETED_DISCOVERY=07
-LAST_COMPLETED_STAGE=15
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+CURRENT_STAGE=17
+CURRENT_KIND=PATCH
+CURRENT_PATCH=08
+LAST_COMPLETED_DISCOVERY=08
+LAST_COMPLETED_STAGE=16
+EXPECTED_REPOSITORY_STATE=EXPECTED_GREEN
 STAGE12_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 STAGE12_TESTED_SHA=0a525a91f80b5843e91e21790cf942f7fbaff449
 STAGE12_CI_RUN_ID=47307651566
@@ -34,7 +34,7 @@ CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=SQL
 NATURAL_LANGUAGE=தமிழ்
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது; DISCOVERY05 இல் மறைந்த ஏழு சொட்டுகள் தலைகீழ் சேமிப்பில் உள்ளன; பழைய lookup 24/28 மற்றும் visible route 184/184 எதிர்பார்த்த வேறுபாட்டை நிரூபித்தது; PATCH05 இல் தலைகீழ் சேமிப்பை மாற்றாமல் 8-k வழியாக மறைந்த சொட்டுகள் அணுகப்படுகின்றன; 28/28 மறைந்த மதிப்புகள், 184/184 வெளிப்படையான சொட்டுகள் normative சோதனைகளில் வெற்றி; பழைய RED பாதை பாதுகாக்கப்பட்டது; DISCOVERY06 இல் legacy visible-only route 184/184 NULL என expected-RED உறுதி செய்து ஏற்றுக்கொள்ளப்பட்டது; Stage12 DISCOVERY06 accepted: legacy visible-only route 184/184 NULL across four cases; independent index oracle 138/138; Stage11 corrected and current production controls 184/184; Stage13/PATCH06 now current, canonical prior adapter only.; DISCOVERY08-இல் raw SAVE மதிப்பை zero-based permutation rank என்று நேரடியாக அனுப்பும் legacy bowl-order வழி சேர்க்கப்பட்டது; 720 rank-கள் மற்றும் 184 உறையவைக்கப்பட்ட visible-drop மதிப்புகள் தனி oracle-க்கு எதிராகச் சோதிக்கப்படுகின்றன; PATCH08 இன்னும் சேர்க்கப்படவில்லை.
+MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது; DISCOVERY05 இல் மறைந்த ஏழு சொட்டுகள் தலைகீழ் சேமிப்பில் உள்ளன; பழைய lookup 24/28 மற்றும் visible route 184/184 எதிர்பார்த்த வேறுபாட்டை நிரூபித்தது; PATCH05 இல் தலைகீழ் சேமிப்பை மாற்றாமல் 8-k வழியாக மறைந்த சொட்டுகள் அணுகப்படுகின்றன; 28/28 மறைந்த மதிப்புகள், 184/184 வெளிப்படையான சொட்டுகள் normative சோதனைகளில் வெற்றி; பழைய RED பாதை பாதுகாக்கப்பட்டது; DISCOVERY06 இல் legacy visible-only route 184/184 NULL என expected-RED உறுதி செய்து ஏற்றுக்கொள்ளப்பட்டது; Stage12 DISCOVERY06 accepted: legacy visible-only route 184/184 NULL across four cases; independent index oracle 138/138; Stage11 corrected and current production controls 184/184; Stage13/PATCH06 now current, canonical prior adapter only.; DISCOVERY08-இல் raw SAVE மதிப்பை zero-based permutation rank என்று நேரடியாக அனுப்பும் legacy bowl-order வழி சேர்க்கப்பட்டது; 720 rank-கள் மற்றும் 184 உறையவைக்கப்பட்ட visible-drop மதிப்புகள் தனி oracle-க்கு எதிராகச் சோதிக்கப்படுகின்றன; PATCH08 இன்னும் சேர்க்கப்படவில்லை.; PATCH08 இல் legacy zero-based unrank primitive மாற்றமின்றி வைக்கப்பட்டு, regular_mod(drop-1,720)+1 பின்னர் oneBased-1 என்ற வெளிப்படையான adapter chain சேர்க்கப்பட்டது; Stage17 expected-GREEN சோதனைகள் 720 synthetic, 184 frozen real மற்றும் ஆறு edge மதிப்புகளைக் கொண்டவை.
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=YES
 GIT_HISTORY_MUTATED=YES
@@ -61,6 +61,29 @@ STAGE15_NAMES_LOCK_JOB_ID=145321283976
 STAGE15_ACCEPTANCE_REPORT=artifacts/stage-15/STAGE15_PATCH07_ACCEPTANCE_20261204.md
 
 STAGE16_SCOPE=DISCOVERY08_RAW_DROP_TO_ZERO_BASED_PERMUTATION_RANK
-STAGE16_STATUS=IMPLEMENTED_NOT_ACCEPTED
+STAGE16_STATUS=ACCEPTED_EXPECTED_RED
 STAGE16_EXPECTED_RED=720_OF_720_SYNTHETIC_AND_184_OF_184_FROZEN_VISIBLE_DROPS
 STAGE16_ORACLE=INDEPENDENT_TEST_SCHEMA_BOWL_ORDER_FROM_DROP
+
+STAGE16_TESTED_SHA=e0d03988af0378c83c044e302efbf34e18459cf4
+STAGE16_CI_RUN_ID=47435644947
+STAGE16_CI_JOB_ID=145401142119
+STAGE16_ARTIFACT_ID=15895319799
+STAGE16_ARTIFACT_SHA256=f59e1c1df04ac00cd0d21c6c8c0e474f0bbd748ad37f31ece3035ff229ce18a8
+STAGE16_ARTIFACT_SIZE=73102
+STAGE16_ARTIFACT_CRC=37/37
+STAGE16_ARTIFACT_MANIFEST=36/36
+STAGE16_SOURCE_GIT_LOCKS=6
+STAGE16_SOURCE_SHA256_ENTRIES=133
+STAGE16_CHANGED_PATHS=8
+STAGE16_REFERENCE_EXIT=0
+STAGE16_CANDIDATE_EXIT=0
+STAGE16_EXPECTED_RED_COUNTS=720/720;184/184;6/6
+STAGE16_RANK_NULLS=1
+STAGE16_REAL_NULLS=184
+STAGE16_PRODUCTION_ISOLATION=4/4
+STAGE16_ACCEPTANCE_REPORT=artifacts/stage-16/STAGE16_DISCOVERY08_ACCEPTANCE_20261204.md
+STAGE17_SCOPE=PATCH08_ZERO_BASED_PERMUTATION_RANK_ADAPTER
+STAGE17_STATUS=IMPLEMENTED_NOT_ACCEPTED
+STAGE17_EXPECTED_GREEN=720_OF_720_SYNTHETIC_AND_184_OF_184_FROZEN_VISIBLE_DROPS_AND_6_OF_6_EDGES
+STAGE17_ORACLE=INDEPENDENT_TEST_SCHEMA_BOWL_ORDER_FROM_DROP

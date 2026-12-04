@@ -14,9 +14,18 @@ visible-drop என்பது SAVE மூலம் உருவான நே�
 
 ## என்ன செய்யப்படவில்லை
 
-Legacy பிழை திருத்தப்படவில்லை. PATCH08, production source, main, merge, reset அல்லது release எதுவும் செய்யப்படவில்லை. CI மற்றும் artifact ஆய்வு முடியும் வரை Stage16 ஏற்றுக்கொள்ளப்படவில்லை.
+Legacy பிழை திருத்தப்படவில்லை. PATCH08, production source, main, merge, reset அல்லது release எதுவும் செய்யப்படவில்லை. CI மற்றும் artifact ஆய்வு முடிந்தது; Stage16 expected-RED ஆக ஏற்றுக்கொள்ளப்பட்டது. Legacy பிழை அப்படியே வைக்கப்பட்டுள்ளது; அதன் திருத்தம் Stage17/PATCH08-இல் தனி adapter ஆகச் செய்யப்படும்.
 
 
 ## מקור מקרי הקלט האמיתיים
 
 184 ערכי ה־visible-drop אינם נוצרים על ידי פונקציית DISCOVERY08. הם נקראים מטבלת discovery05_expected שנבנתה קודם לכן במסד הייחוס הנפרד, מתוך ארבעת זוגות הימים הקפואים ו־46 הטיפות לכל זוג. בדיקת Stage15 הקודמת מאמתת את מסלול ה־visible-drop מול הערכים הנורמטיביים ואת בקרת הייצור. כך oracle של Stage16 בודק רק את המרת ערך הטיפה לסדר הקערות, בלי מעגליות של candidate מול עצמו.
+
+
+## Acceptance evidence
+
+- Run 47435644947 / job 145401142119: completed/success on exact HEAD e0d03988af0378c83c044e302efbf34e18459cf4
+- Artifact 15895319799, 73,102 bytes, SHA256 f59e1c1df04ac00cd0d21c6c8c0e474f0bbd748ad37f31ece3035ff229ce18a8
+- ZIP CRC 37/37; artifact manifest 36/36; source inventory 133 entries; Stage16 Git blob locks 6/6
+- Independent CSV audit: 720/720 synthetic, 184/184 frozen real, 6/6 edges
+- Stage16 accepted as EXPECTED_RED; the legacy unrank primitive remains unchanged
