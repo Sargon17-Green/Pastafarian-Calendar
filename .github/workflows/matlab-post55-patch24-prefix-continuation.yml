@@ -1,0 +1,245 @@
+name: MATLAB Post55 PATCH24 Prefix Continuation
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-prefix-continuation.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Download and verify exact prior cursor artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD^)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/MonthWeavingDPPatchWrapper.m)" = add7a46e3b1320f8dd076a8cd144564e6394af15
+          test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          curl -fsSL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15812458506/zip" \
+            -o prior.zip
+          printf '%s  prior.zip\n' '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1' | sha256sum -c -
+          unzip -t prior.zip
+          mkdir -p prior-evidence evidence/continuation
+          unzip -q prior.zip -d prior-evidence
+          test "$(cat prior-evidence/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(cat prior-evidence/qa.sha)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
+          printf '%s\n' '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1' > evidence/continuation/prior-artifact.sha256
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
+      - name: Independent cursor and next-rank oracle
+        run: |
+          set -euo pipefail
+          cat > evidence/continuation/oracle.py <<'PY'
+          import hashlib, json, math, pathlib, sys
+          sys.set_int_max_str_digits(0)
+          root = pathlib.Path.cwd()
+          prior = root / "prior-evidence"
+          out = root / "evidence" / "continuation"
+          L = [115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          def count_dp(R, o, c):
+              if c == len(R):
+                  return 1
+              n = R[c]
+              prev = [0,1] + [0] * (n-1)
+              for j in range(c+1, len(R)):
+                  m = R[j]
+                  total = sum(prev)
+                  new = [0] * (n+m+1)
+                  accum = 0
+                  if m == 1:
+                      new[n+m] = total
+                  else:
+                      for p in range(1, n+2):
+                          accum += prev[p-1]
+                          eligible = accum if j+1 > o+1 else total
+                          if eligible:
+                              new[p] = eligible * math.comb(n+m-p-1, m-2)
+                  prev = new
+                  n += m
+              return sum(prev)
+          def count_first_endpoint(R, o, c):
+              suffix = R[c:]
+              if not suffix:
+                  return 1
+              N = suffix[0]
+              F = [0] * (N+1)
+              F[1] = 1
+              total = 1
+              for local, m in enumerate(suffix[1:], start=2):
+                  nold, nnew = N, N+m
+                  month_id = c + local
+                  if m == 1:
+                      newF = [0] * (nnew+1)
+                      newF[nnew] = total
+                  else:
+                      pref = [0] * (nold+1)
+                      for p in range(1, nold+1):
+                          pref[p] = pref[p-1] + F[p]
+                      newF = [0] * (nnew+1)
+                      for p in range(1, nold+2):
+                          eligible = pref[p-1] if month_id > o+1 else total
+                          if eligible:
+                              newF[p] = eligible * math.comb(nnew-p-1, m-2)
+                  F, N = newF, nnew
+                  total = sum(F)
+              return total
+          def read_json(path):
+              return json.loads(path.read_text())
+          if sys.argv[1] == "prepare":
+              root_text = (prior / "root.txt").read_text().strip()
+              assert hashlib.sha256(root_text.encode()).hexdigest() == "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+              assert count_dp(L, 0, 0) == int(root_text)
+              stream = read_json(prior / "capture" / "stream.json")
+              captured = read_json(prior / "capture" / "rank.json")
+              assert all(stream[k] == captured[k] for k in ("first","direction","lengths","ghost_length"))
+              assert captured["lengths"] == L and captured["ghost_length"] == 4244
+              M = 2**127 - 1
+              N = int(root_text)
+              first, direction = int(captured["first"]), captured["direction"]
+              assert 1 <= first <= M and direction in (-1,1)
+              places, space = 1, M
+              while space < N:
+                  places += 1
+                  space *= M
+              wide = 1 + sum(((first-1+direction*j) % M) * M**j for j in range(places))
+              limit = (space // N) * N
+              rejected = 0
+              if wide > limit:
+                  rejected = wide-limit if direction == -1 else space-wide+1
+                  wide = limit if direction == -1 else 1
+              actual_rank = (wide-1) % N + 1
+              assert str(actual_rank) == captured["rank"]
+              assert rejected == 0 and 128 < actual_rank <= N-128
+              prior_result = read_json(prior / "prefix" / "result.json")
+              prior_expected = read_json(prior / "expected-prefix.json")
+              for key in ("prefix","remaining","opened","closed","rank","count","initial_count"):
+                  assert prior_result[key] == prior_expected[key], key
+              assert prior_expected["prefix"] == [1,2,3]
+              assert prior_expected["opened"] == 3 and prior_expected["closed"] == 0
+              assert prior_expected["initial_count"] == root_text
+              R = list(prior_expected["remaining"])
+              o, c = prior_expected["opened"], prior_expected["closed"]
+              parent = int(prior_expected["count"])
+              assert count_dp(R,o,c) == parent
+              assert count_first_endpoint(R,o,c) == parent
+              residual = int(prior_expected["rank"])
+              choices = [j for j in range(c,len(L)) if R[j] > 0 and (R[j] != L[j] or j == o) and (R[j] != 1 or j == c)]
+              assert len(choices) == 4
+              blocks = []
+              for j in choices:
+                  child = R.copy()
+                  old = child[j]
+                  child[j] -= 1
+                  no = o + int(old == L[j])
+                  nc = c + int(old == 1)
+                  a = count_dp(child,no,nc)
+                  b = count_first_endpoint(child,no,nc)
+                  assert a == b and a > 0
+                  blocks.append((j,a,child,no,nc))
+              assert sum(x[1] for x in blocks) == parent
+              for j, block, child, no, nc in blocks:
+                  if residual > block:
+                      residual -= block
+                  else:
+                      selected = j
+                      expected = {
+                          "piece": [j+1],
+                          "prefix": prior_expected["prefix"] + [j+1],
+                          "remaining": child,
+                          "opened": no,
+                          "closed": nc,
+                          "rank": str(residual),
+                          "count": str(block),
+                          "initial_count": str(parent),
+                          "steps": 1,
+                          "done": False
+                      }
+                      break
+              else:
+                  raise AssertionError("residual rank did not select a legal next label")
+              assert expected["prefix"] == [1,2,3,4]
+              (out / "expected-next.json").write_text(json.dumps(expected))
+              print("CONTINUATION_ORACLE_PASS", "choices", [j+1 for j in choices], "prefix", expected["prefix"])
+          elif sys.argv[1] == "verify":
+              r = read_json(out / "result.json")
+              x = read_json(out / "expected-next.json")
+              w = read_json(out / "watch.json")
+              for key in x:
+                  assert r[key] == x[key], key
+              assert w["reason"] is None and w["samples"] > 0 and w["pid"] > 0
+              assert 0 < w["peak_sampled_matlab_tree_rss_bytes"] <= 3*1024**3
+              assert 0 < w["seconds"] <= 600
+              assert 0 < r["seconds"] <= 600
+              print("ONE_STEP_RESUMED_ADJOINT_PREFIX_PASS", r["prefix"], r["seconds"])
+          else:
+              raise AssertionError(sys.argv)
+          PY
+          python3 evidence/continuation/oracle.py prepare
+      - uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Start continuation watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/continuation > evidence/continuation/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/continuation/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Native one-step cursor continuation
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src'));
+            prior=fullfile(base,'prior-evidence');
+            out=fullfile(base,'evidence','continuation');
+            f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+            d=jsondecode(fileread(fullfile(prior,'expected-prefix.json')));
+            L=[115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105];
+            rank=pastafari.BigInt(d.rank);
+            diary(fullfile(out,'trace.log')); timer=tic;
+            [piece,cursor]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint(L,double(d.remaining(:).'),double(d.opened),double(d.closed),rank,1);
+            r=struct('piece',piece,'prefix',[double(d.prefix(:).'),piece(:).'],'remaining',cursor.remaining,'opened',cursor.openedUpTo,'closed',cursor.closedUpTo,'rank',char(cursor.rank),'count',char(cursor.count),'initial_count',char(cursor.initialCount),'steps',cursor.stepsComputed,'done',cursor.done,'seconds',toc(timer));
+            f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(r)); fclose(f);
+            fprintf('QA_CONTINUATION_COMPLETE %.6f\n',r.seconds);
+            diary off;
+      - name: Stop continuation watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/continuation/watch_started.json; then
+            touch evidence/continuation/watch.stop
+            for i in {1..40}; do test ! -f evidence/continuation/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Verify continued cursor and resources
+        run: python3 evidence/continuation/oracle.py verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-prefix-continuation-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
