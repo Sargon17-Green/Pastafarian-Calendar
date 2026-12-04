@@ -35,7 +35,7 @@ wV32ArithOffsetWithin:: ds 2
 
 SECTION "V32 small arithmetic chunks", WRAMX[$d200]
 ; Up to 48 forward chunks; each entry stores its 24-bit logical cursor.
-wV32ArithChunkTable:: ds 144
+wV32ArithChunkTable:: ds 192
 
 SECTION "V32 small arithmetic capture", WRAMX[$d300]
 ; QA-only capture area; not part of the runtime SRAM arena.
@@ -128,9 +128,18 @@ V32MulSmall::
     or b
     jr z, .mulAppendCarry
 
-    call V32ArithSetArenaCursor
+    ; Cap the final partial chunk to the remaining slot length.
+    ld a, [wV32ArithRemaining+1]
+    or a
+    jr nz, .mulMax256
+    ld a, [wV32ArithRemaining]
+    ld [wV32ArenaMaxChunk], a
+    jr .mulReadChunk
+.mulMax256:
     xor a
     ld [wV32ArenaMaxChunk], a
+.mulReadChunk:
+    call V32ArithSetArenaCursor
     call V32ArenaReadChunk
     ld a, [wV32ArenaStatus]
     or a
@@ -409,9 +418,18 @@ V32DivSmallExact::
     cp 48
     jr nc, .invalid
     ld [wV32ArithChunkIndex], a
-    call V32ArithSetArenaCursor
+    ; Store a requested cap of min(remaining,256) with each chunk start.
+    ld a, [wV32ArithRemaining+1]
+    or a
+    jr nz, .divMax256
+    ld a, [wV32ArithRemaining]
+    ld [wV32ArenaMaxChunk], a
+    jr .divPrepareChunk
+.divMax256:
     xor a
     ld [wV32ArenaMaxChunk], a
+.divPrepareChunk:
+    call V32ArithSetArenaCursor
     call V32ArenaPrepareChunk
     ld a, [wV32ArenaStatus]
     or a
@@ -422,6 +440,8 @@ V32DivSmallExact::
     ld a, [wV32ArithCursor+1]
     ld [hli], a
     ld a, [wV32ArithCursor+2]
+    ld [hli], a
+    ld a, [wV32ArenaMaxChunk]
     ld [hl], a
     ld hl, wV32ArithChunkCount
     inc [hl]
@@ -593,9 +613,8 @@ V32DivSmallExact::
 ; HL = chunk-table entry for wV32ArithChunkIndex (3-byte cursor).
 V32ArithChunkEntryPtr:
     ld a, [wV32ArithChunkIndex]
-    ld b, a
     add a, a
-    add a, b
+    add a, a
     ld e, a
     ld d, 0
     ld hl, wV32ArithChunkTable
@@ -609,9 +628,9 @@ V32ArithLoadChunkEntry:
     ld [wV32ArenaCursor], a
     ld a, [hli]
     ld [wV32ArenaCursor+1], a
-    ld a, [hl]
+    ld a, [hli]
     ld [wV32ArenaCursor+2], a
-    xor a
+    ld a, [hl]
     ld [wV32ArenaMaxChunk], a
     ret
 
