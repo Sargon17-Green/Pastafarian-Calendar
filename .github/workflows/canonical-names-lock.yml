@@ -191,6 +191,15 @@ jobs:
             build/v32_mapped_chunk_qa/SOURCE_SHA
             build/v32_mapped_chunk_qa/SHA256SUMS
           if-no-files-found: error
+      - name: Isolated cached-owner V32 arena dispatcher QA
+        timeout-minutes: 5
+        run: python tests/test_sm83_v32_arena_dispatch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-arena-dispatch-${{ github.sha }}
+          path: build/v32_arena_dispatch_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
