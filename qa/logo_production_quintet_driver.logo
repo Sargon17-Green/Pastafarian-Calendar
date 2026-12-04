@@ -70,7 +70,7 @@ to qa.up.stream.check :ctx :s :streamSpec
   up.require (equalp (monster.stage02.choose.rank :actual :M) (nr.choose.rank :expected :M)) (list "rank_M :G :seal)
   up.require (equalp (monster.stage02.choose.rank :actual :wideN) (nr.choose.rank :expected :wideN)) (list "rank_M_plus_1 :G :seal)
   up.require (emptyp (monster.stage02.choose.rank :actual (bi.small 0))) (list "rank_zero :G :seal)
-  print sentence [UP_STREAM] :G :seal
+  print sentence [UP_STREAM] (list :G :seal)
 end
 
 to up.run

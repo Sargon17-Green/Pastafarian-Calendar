@@ -34,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-production-quintet-20261204"
           git merge-base --is-ancestor "$base" HEAD
-          test "$(git rev-list --count "$base"..HEAD)" = 9
+          test "$(git rev-list --count "$base"..HEAD)" = 10
           printf '%s\n' \
             '.github/workflows/logo-stage02-production-quintet-qa.yml' \
             'qa/LOGO_PRODUCTION_QUINTET_GATE.md' \
