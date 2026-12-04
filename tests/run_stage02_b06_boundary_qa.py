@@ -60,7 +60,7 @@ HISTORICAL_BOUNDARY_EVIDENCE = {
 MAX_YEAR_LENGTH = 5778
 I32_BYTES = 4
 CAPACITY_BYTES = MAX_YEAR_LENGTH * I32_BYTES
-TRACE_BASE = 1_520_000
+TRACE_BASE = 48_000_000
 TRACE_RECORD_BASE = TRACE_BASE + 80
 TRACE_RECORD_CAPACITY = 256
 TRACE_RECORD_BYTES = 32
@@ -256,7 +256,7 @@ TRACE_INSTRUMENTATION = """     (i32.store (i32.const 1520000) (local.get $s_b))
      (i32.store offset=60 (i32.const 1520000) (i32.const 5778))
      (if (i32.gt_u (local.get $s_R) (i32.const 5778)) (then unreachable))
      (if (i32.gt_u (global.get $s_YEAR_LENGTH) (i32.const 5778)) (then unreachable))
-"""
+""".replace("1520000", str(TRACE_BASE))
 
 QA_EXPORTS = """
   (func (export "qa_trace_ptr") (result i32) (i32.const 1520000))
@@ -264,14 +264,12 @@ QA_EXPORTS = """
   (func (export "qa_output_ptr") (result i32) (global.get $s_WF_OUT))
   (func $qa_is_trace_index (param $index i32) (param $last i32) (result i32)
     (i32.or
-      (i32.lt_u (local.get $index) (i32.const 2))
+      (i32.eq (local.get $index) (i32.const 4999))
       (i32.or
-        (i32.eq (local.get $index) (i32.const 4999))
+        (i32.eq (local.get $index) (i32.const 5000))
         (i32.or
-          (i32.eq (local.get $index) (i32.const 5000))
-          (i32.or
-            (i32.eq (local.get $index) (i32.const 5001))
-            (i32.eq (local.get $index) (local.get $last)))))))
+          (i32.eq (local.get $index) (i32.const 5001))
+          (i32.eq (local.get $index) (local.get $last)))))
   (func $qa_trace_store
     (param $function i32) (param $index i32) (param $base i32) (param $value i32) (param $extra i32)
     (local $count i32) (local $record i32)
@@ -358,9 +356,7 @@ QA_EXPORTS = """
             (i32.and
               (call $qa_check_guard (i32.const 1463936) (i32.const 31005))
               (call $qa_check_guard (i32.const 1487112) (i32.const 31006))))))))
-"""
-
-
+""".replace("1520000", str(TRACE_BASE)).replace("1520080", str(TRACE_RECORD_BASE))
 
 
 def instrument_wat(source: str) -> str:
@@ -535,7 +531,9 @@ def assert_layout(source: str) -> dict:
     addresses = {
         name: global_addr(source, name)
         for name in ["s_WF_OUT", "s_WF_COUNTS", "s_WF_FIRSTPOS", "s_WF_LASTPOS",
-                     "s_CT_SLOTS_A", "s_CT_SLOTS_B", "s_CT_Q", "s_CT_PREFIX_BASE", "s_CELL"]
+                     "s_CT_SLOTS_A", "s_CT_SLOTS_B", "s_CT_Q", "s_CT_PREFIX_BASE", "s_CELL",
+                     "s_WS_ROW_A", "s_WS_ROW_B", "s_STRUCTURE", "s_RESULT_RECORD",
+                     "s_WF_FULL_BASE", "s_WP_ARENA_START"]
     }
     if addresses != {
         "s_WF_OUT": 213000,
@@ -547,6 +545,12 @@ def assert_layout(source: str) -> dict:
         "s_CT_Q": 1040000,
         "s_CT_PREFIX_BASE": 1100000,
         "s_CELL": 4416,
+        "s_WS_ROW_A": 1000000,
+        "s_WS_ROW_B": 22500000,
+        "s_STRUCTURE": 46100000,
+        "s_RESULT_RECORD": 46100100,
+        "s_WF_FULL_BASE": 50000000,
+        "s_WP_ARENA_START": 50000000,
     }:
         raise RuntimeError("locked static memory layout changed: " + repr(addresses))
     prefix_end = addresses["s_CT_PREFIX_BASE"] + 48 * addresses["s_CELL"]
@@ -565,14 +569,38 @@ def assert_layout(source: str) -> dict:
     }
     if collisions:
         raise RuntimeError("unaccounted static global in relocated QA memory band: " + repr(collisions))
+    trace_collisions = {
+        name: address for name, address in static_globals.items()
+        if TRACE_BASE <= address < TRACE_BUFFER_END
+    }
+    if trace_collisions:
+        raise RuntimeError("unaccounted static global in QA trace reservation: " + repr(trace_collisions))
+    if TRACE_BASE % 64:
+        raise RuntimeError("QA trace base is not 64-byte aligned")
     if OUTPUT_BASE + CAPACITY_BYTES + GUARD_BYTES > SLOTS_A_BASE - GUARD_BYTES:
         raise RuntimeError("output post-guard overlaps slots A pre-guard")
     if SLOTS_A_BASE + CAPACITY_BYTES + GUARD_BYTES > SLOTS_B_BASE - GUARD_BYTES:
         raise RuntimeError("slots A post-guard overlaps slots B pre-guard")
     if SLOTS_B_BASE + CAPACITY_BYTES + GUARD_BYTES > TRACE_BASE:
         raise RuntimeError("slots B post-guard overlaps QA trace")
+    if not (addresses["s_WS_ROW_B"] < addresses["s_STRUCTURE"] < TRACE_BASE < addresses["s_WF_FULL_BASE"]):
+        raise RuntimeError("QA trace is not in the verified gap after the workspace/structure and before the full-weave arena")
+    if TRACE_BASE <= addresses["s_RESULT_RECORD"] + 4096:
+        raise RuntimeError("QA trace overlaps the result-record cell")
+    if TRACE_BUFFER_END >= 1024 * 65536:
+        raise RuntimeError("QA trace is outside the module's initial 64 MiB linear memory")
+    if TRACE_BUFFER_END >= addresses["s_WF_FULL_BASE"]:
+        raise RuntimeError("QA trace overlaps the full-weave arena")
     return {
         "original_addresses": addresses,
+        "trace_reservation": {
+            "verified_gap_start_exclusive": addresses["s_RESULT_RECORD"] + 4096,
+            "verified_gap_end_exclusive": addresses["s_WF_FULL_BASE"],
+            "trace_base": TRACE_BASE,
+            "trace_end_exclusive": TRACE_BUFFER_END,
+            "initial_memory_bytes": 1024 * 65536,
+            "workspace_rows": [addresses["s_WS_ROW_A"], addresses["s_WS_ROW_B"]],
+        },
         "max_year_length": MAX_YEAR_LENGTH,
         "i32_bytes": I32_BYTES,
         "required_bytes_per_buffer": CAPACITY_BYTES,

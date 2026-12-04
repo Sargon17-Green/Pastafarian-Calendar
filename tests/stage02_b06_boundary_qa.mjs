@@ -117,7 +117,7 @@ async function diagnose(variant, wasmPath, expectedPath) {
   const case5001 = expected.cases.find(c => c.label === 'next-open+1');
   assert(case5001, 'missing closing+1 case');
   const module = await WebAssembly.compile(fs.readFileSync(wasmPath));
-  const { instance } = await WebAssembly.instantiate(module);
+  const instance = await WebAssembly.instantiate(module);
   const e = instance.exports;
   e.qa_log_reset();
   e.qa_reset_trace();
@@ -176,7 +176,7 @@ async function fullRun(wasmPath, expectedPath) {
   for (const testCase of expected.cases) {
     const year = expected.years.find(y => y.year === testCase.year);
     assert(year, `missing independent year ${testCase.year}`);
-    const { instance } = await WebAssembly.instantiate(module);
+    const instance = await WebAssembly.instantiate(module);
     const e = instance.exports;
     const memory = e.memory;
     e.qa_log_reset();
