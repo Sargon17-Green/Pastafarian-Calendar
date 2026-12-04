@@ -58,10 +58,33 @@
   "ci": {
     "first_attempt": {
       "run": 47309112330,
-      "status": "FAILURE_BEFORE_COMPILE",
-      "cause": "Windows checkout converted LF source to CRLF; hash gate compared raw checkout bytes",
-      "corrective_change": "CI now normalizes CRLF to LF before comparing canonical source SHA; Java compile/run unchanged"
+      "conclusion": "FAILURE_BEFORE_COMPILE",
+      "cause": "Windows checkout converted LF source to CRLF; raw hash comparison failed before javac/JVM",
+      "corrected_by": "Normalize CRLF to LF before computing canonical source hash; compile/run unchanged."
     },
-    "corrected_attempt": "QUEUED_AFTER_COMMIT"
+    "corrected_attempt": {
+      "run": 47309309394,
+      "job": 144960272412,
+      "head": "d118767bb786a3dd9861bdd33cb12abd4b8cc830",
+      "conclusion": "SUCCESS",
+      "artifact": 15827412780,
+      "artifact_bytes": 633,
+      "artifact_sha256": "a2498d12667f512c6679beeee1ce3449a919292549caf42fe347bdd300cdb1b1",
+      "crc": "PASS",
+      "evidence": {
+        "java_version": "21.0.13.1",
+        "javac_exit": 0,
+        "java_exit": 0,
+        "heap_max_bytes": 536870912,
+        "heap_used_bytes": 404296224,
+        "direct_capacity_bytes": 100663296,
+        "processors": 2,
+        "calendar_imported": false,
+        "native_date_calls": 0,
+        "whole_year_credit": 0,
+        "admitted_engines": 0
+      }
+    },
+    "current_branch_head": "8cb89f05bff187ee58584490b7c2ff0d1dca1046"
   }
 }
