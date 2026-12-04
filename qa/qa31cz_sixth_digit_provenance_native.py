@@ -13,9 +13,10 @@ import sys
 import time
 import StringIO
 
-from funge.program import Program
-from funge.languages.funge98 import Befunge98
-from funge.platform import BufferedPlatform
+import stage1_native_current_fork_route_differential as native
+Program=native.Program
+Befunge98=native.Befunge98
+BufferedPlatform=native.BufferedPlatform
 
 ACTIVE_PIN = "7418e1ec5fe88fe5c14b75710dea2d5607527f28"
 HELPER_PIN = "bb626658309627704d0cdd2c162a1bdd16e1ad10"
@@ -555,6 +556,7 @@ def run_all(outdir,runtime):
         reference_receipts.append(forced_ref)
         reference_exits.append(forced_ref["exit_code"])
 
+    need(len(reference_receipts)==8,"exactly eight Native reference invocations")
     comparison={}
     all_ok=all(rc==0 for rc in candidate_exits.values()) and all(rc==0 for rc in reference_exits)
     for case in CASES:
