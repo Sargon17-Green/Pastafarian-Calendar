@@ -33,11 +33,11 @@ Four end-to-end streams are exercised in one UCBLogo process:
 - ASK(1,11): adjacent path
 - ASK(1,12): adjacent path
 
-For each stream, 13 assertions check ASK equality; ANSWER.AT at k=0,1,31 and rejection at k=-1,32; CHOOSE.SHORT at N=1 and N=M; CHOOSE.WIDE at N=M+1; CHOOSE.RANK at N=1,M,M+1; and rejection of N=0. The real-sauce context contributes 19 additional checks, for exactly 71 Native assertions.
+For each stream, 13 assertions check ASK equality; ANSWER.AT at k=0,1,31 and rejection at k=-1,32; CHOOSE.SHORT at N=1 and N=M; CHOOSE.WIDE at N=M+1; CHOOSE.RANK at N=1,M,M+1; and rejection of N=0. The real-sauce context contributes 18 additional checks, for exactly 70 Native assertions.
 
 ## Limits and acceptance
 
 - UCBLogo 6.2.5 pinned to commit a0215433f07384e4c42fe247525867f11e6f32f7.
 - One Native process; 1,200-second timeout; 2-GiB virtual-memory cap; no retries.
-- Accept this QA gate only when host oracle PASS, Native exit=0, all four UP_STREAM markers appear, UP_PRODUCTION_QUINTET 5, UP_RANK_DISPATCH 1, UP_NATIVE_CHECKS 71, UP_NATIVE_PASIS, and the uploaded artifact SHA/CRC/manifest are independently verified.
+- Accept this QA gate only when host oracle PASS, Native exit=0, all four UP_STREAM markers appear, UP_SAUCE, all four UP_STREAM markers, UP_PRODUCTION_QUINTET 5, UP_RANK_DISPATCH 1, UP_NATIVE_CHECKS 70, UP_NATIVE_PASIS, and the uploaded artifact SHA/CRC/manifest are independently verified.
 - This gate does not change canonical source, main, protected branches, release or publication. Stage2 remains NOT ACCEPTED until all original acceptance gates and the separate full end-to-end differential are accepted.

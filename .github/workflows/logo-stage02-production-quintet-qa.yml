@@ -34,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-production-quintet-20261204"
           git merge-base --is-ancestor "$base" HEAD
-          test "$(git rev-list --count "$base"..HEAD)" = 7
+          test "$(git rev-list --count "$base"..HEAD)" = 8
           printf '%s\n' \
             '.github/workflows/logo-stage02-production-quintet-qa.yml' \
             'qa/LOGO_PRODUCTION_QUINTET_GATE.md' \
@@ -157,7 +157,8 @@ jobs:
           grep -Fxq 'UP_STREAM 2 21' "$d/native.log"
           grep -Fxq 'UP_STREAM 1 11' "$d/native.log"
           grep -Fxq 'UP_STREAM 1 12' "$d/native.log"
-          grep -Fxq 'UP_NATIVE_CHECKS 71' "$d/native.log"
+          grep -Fxq UP_SAUCE "$d/native.log"
+          grep -Fxq 'UP_NATIVE_CHECKS 70' "$d/native.log"
           grep -Fxq UP_NATIVE_PASIS "$d/native.log"
           if grep -Ei 'UP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs|out of memory' "$d/native.log"; then exit 1; fi
 

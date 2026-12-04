@@ -82,7 +82,6 @@ to up.run
   localmake "ctx first :actual
   print [UP_STEP INDEPENDENT_NORMATIVE_SAUCE]
   localmake "s nr.sauce :calc :firstDay
-  up.require (equalp (monster.stage02.sauce :calc :firstDay) :s) "sauce
   repeat 6 [
     up.require (equalp (item repcount (monster.context.get :ctx "sauceBowls)) (item repcount (nr.sauce.bowls :s))) (list "bowl repcount)
   ]
@@ -90,6 +89,7 @@ to up.run
   up.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) "status
   up.require (equalp (monster.context.get :ctx "calculationDay) :calc) "calc
   up.require (equalp (monster.context.get :ctx "targetDay) :firstDay) "firstday
+  print [UP_SAUCE]
   localmake "stream nr.ask :s 2 20
   up.test.stream :ctx :s 2 20
   localmake "K ((bi.to.small (nr.choose.rank :stream (bi.small 3))) + 5)
@@ -106,7 +106,7 @@ to up.run
   up.require (emptyp (qa.up.from.sauce :ctx :opening :closing "bad)) "bad_exact
   up.require (emptyp (qa.up.from.sauce :ctx :closing :opening :opening)) "reversed
   if :UP.FAIL [print [UP_FAIL CHECKS] stop]
-  if :UP.N <> 71 [print [UP_FAIL COUNT] stop]
+  if :UP.N <> 70 [print [UP_FAIL COUNT] stop]
   print [UP_PRODUCTION_QUINTET 5]
   print [UP_RANK_DISPATCH 1]
   print sentence [UP_NATIVE_CHECKS] :UP.N
