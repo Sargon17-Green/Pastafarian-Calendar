@@ -1,0 +1,11 @@
+with "gnatcoll_gmp.gpr";
+project V44_GMP_Smoke is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj-smoke";
+   for Exec_Dir use "bin-smoke";
+   for Main use ("v44_gmp_smoke.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatW8", "-gnata", "-gnatwa");
+   end Compiler;
+end V44_GMP_Smoke;
