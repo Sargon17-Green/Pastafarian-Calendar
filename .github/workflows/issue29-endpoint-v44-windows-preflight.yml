@@ -41,7 +41,7 @@ jobs:
           git merge-base --is-ancestor '0c91ff2e206a891f86fabc13e40f2f1a89cec84f' HEAD
           if ($LASTEXITCODE -ne 0) { throw 'V44 source ancestry mismatch' }
           $changed = @(git diff --name-only '0c91ff2e206a891f86fabc13e40f2f1a89cec84f' HEAD | Sort-Object)
-          if ($changed.Count -ne 3 -or $changed[0] -ne '.github/workflows/issue29-endpoint-v44-windows-preflight.yml' -or $changed[1] -ne 'qa/issue29/endpoint_v44/reconcile.py' -or $changed[2] -ne 'qa/issue29/endpoint_v44/reconciliation.md') { throw "unexpected V44 QA delta: $changed" }
+          if ($changed.Count -ne 4 -or $changed[0] -ne '.github/workflows/issue29-endpoint-v44-windows-preflight.yml' -or $changed[1] -ne 'qa/issue29/endpoint_v44/job_object_probe.c' -or $changed[2] -ne 'qa/issue29/endpoint_v44/reconcile.py' -or $changed[3] -ne 'qa/issue29/endpoint_v44/reconciliation.md') { throw "unexpected V44 QA delta: $changed" }
           if ((git -C r27 rev-parse HEAD) -ne '5c142dcd5f6c1e805ce721dfe370f2b6b9da5ac6') { throw 'wrong R27 Windows-compat candidate' }
           if ((git rev-parse HEAD:src) -ne '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47') { throw 'Ada source tree drift' }
           curl.exe -L --fail --silent --show-error -H "Authorization: Bearer $env:GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -o evidence/V42-native.zip https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15881451304/zip
