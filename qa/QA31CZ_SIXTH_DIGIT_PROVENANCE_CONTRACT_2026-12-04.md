@@ -100,7 +100,7 @@ If the interpreter trace cannot establish a required edge, the report must say *
 - Candidate: at most 300,000 physical steps and 220 seconds per run.
 - Each Native reference invocation: at most 50 seconds.
 - Whole bounded run: at most 1,200 seconds.
-- Container: 1 CPU, 1 GiB memory, 128 PIDs, no network; source and runtime archive mounted read-only.
+- Container: 1 CPU, 1 GiB memory, 128 PIDs, no network; source and runtime archive mounted read-only.\n- Before any Native execution, read back cgroup v2 and network state and require `cpu.max=100000 100000`, `memory.max=1073741824`, `pids.max=128`, and zero IPv4/IPv6 default routes. Record these effective values in each candidate receipt and the run summary; Docker command-line flags alone are not sufficient evidence.\n- The push-triggered workflow runs self-tests only. Native execution is a separate `workflow_dispatch` input, default `false`, and is permitted only after both collector and auditor self-tests pass.
 - Run collector self-tests and auditor self-tests before any Native candidate execution.
 - Preserve all logs, exit codes, raw traces, receipts and SHA-256 manifests even on failure.
 - Run the four candidates once only after the collector and independent auditor are both validated. Do not blind-retry a failed run.
