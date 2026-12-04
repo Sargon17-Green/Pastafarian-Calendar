@@ -9,7 +9,7 @@ def main():
     r27runner=Path(sys.argv[2]).resolve()
     r27root=r27runner.parents[1]
     r27_commit=subprocess.check_output(['git','-C',str(r27root),'rev-parse','HEAD'],text=True).strip()
-    need(r27_commit=='5c142dcd5f6c1e805ce721dfe370f2b6b9','R27 Windows-compat QA commit pin')
+    need(r27_commit=='5c142dcd5f6c1e805ce721dfe370f2b6b9da5ac6','R27 Windows-compat QA commit pin')
     pins={
       'qa/issue29/endpoint_v43/ledger.py':'f85b49a0f5e18e4acdf1aef7106d7d8a083947ac',
       'qa/issue29/endpoint_v43/wire_host.py':'e251ae464282b2d1a41a137e116571fb953a988d',
