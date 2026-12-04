@@ -1,0 +1,90 @@
+{
+  "status": "PREPARED_NOT_AUTHORIZED",
+  "source_v31": "ed32f6aa05809d82e279eb163156dc02b42556e5",
+  "overlay_sha256": "f4f7a23931523ae1bb80c59146ca7ceb4119cf7f954cf7fa88d1dacff152f41e",
+  "panel_sha256": "5d1d7423be85d94a7460316498aeed1d037bd35245907690b305907df2d5a1fe",
+  "authorization_ceiling_prior": 7,
+  "prior_attempted": 7,
+  "prior_numeric_match": 7,
+  "prior_full_match": 6,
+  "prior_name_failure": 1,
+  "proposed_additional_calls_max": 4,
+  "sequence": [
+    {
+      "c": -15055671,
+      "t": -15055671,
+      "expected": [
+        5000,
+        10,
+        503,
+        20,
+        56
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-0-raw.jsonl",
+      "reference_raw_sha256": "bbad31d4bbc177c9c002423ccc3134dcb052c2eeff8e06290bb76b2c962c9173",
+      "phase": 1,
+      "purpose": "corrected transport foundation rerun; do not erase V29 failure"
+    },
+    {
+      "c": -15055671,
+      "t": -15055658,
+      "expected": [
+        5000,
+        14,
+        13,
+        3,
+        69
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-1-raw.jsonl",
+      "reference_raw_sha256": "76196cda04c12f659686397cb9cd8810a4d4342b33fe0ce606d79269d6c5a73b",
+      "phase": 2,
+      "purpose": "phase2 fixed-c archived original reference"
+    },
+    {
+      "c": -15055671,
+      "t": -15056671,
+      "expected": [
+        5000,
+        17,
+        273,
+        20,
+        29
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-2-raw.jsonl",
+      "reference_raw_sha256": "77e6e8cab20424c58fc0fb07668867df0321356543d3b3d8d387938776639604",
+      "phase": 2,
+      "purpose": "phase2 fixed-c archived original reference"
+    },
+    {
+      "c": -15055671,
+      "t": -15054671,
+      "expected": [
+        5000,
+        14,
+        1000,
+        23,
+        36
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-3-raw.jsonl",
+      "reference_raw_sha256": "5d5b54092378f646ee2978e25697570997e61f5bd87518f077b48881e3e48ca0",
+      "phase": 2,
+      "purpose": "phase2 fixed-c archived original reference"
+    }
+  ],
+  "gate": "first foundation full match before any phase2; stop on first failure; no repeat of six V31 cases",
+  "limits": {
+    "address_space_bytes": 1073741824,
+    "cpu_seconds": 170,
+    "wall_seconds": 175,
+    "cleanup_seconds": 5,
+    "file_bytes": 2097152,
+    "parallelism": 1
+  },
+  "annual_credit": 0,
+  "production_admission": false,
+  "soak": false
+}
