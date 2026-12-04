@@ -193,7 +193,7 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY_LINE315_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
 $line315Header=('APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|')
@@ -201,7 +201,8 @@ $line315Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet 
 $line315AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
 $line316Header=('APL_GERMAN_STAGE01_LINE316_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=316|')
 $line316Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
-if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 14 -or $meta.trace_line315_alias_patch_diagnostic_only -ne $true -or $meta.trace_line315_alias_patch_source_unchanged -ne $true -or $meta.trace_line315_alias_patch_source_anchor -cne $line315Anchor -or $meta.trace_line315_alias_patch_line -cne $line315AliasPatch -or $meta.trace_line316_probe_header -cne $line316Header -or $meta.trace_line316_probe_source_line -ne 316 -or $meta.trace_line316_probe_source_anchor -cne $line316Anchor -or $meta.trace_line316_probe_lines.Count -ne 14 -or $meta.trace_line316_probe_diagnostic_only -ne $true -or $meta.trace_line316_probe_source_unchanged -ne $true -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_316_PROBE_METADATA_CONTRACT_FAILED'}
+$line316AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
+if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 14 -or $meta.trace_line315_alias_patch_diagnostic_only -ne $true -or $meta.trace_line315_alias_patch_source_unchanged -ne $true -or $meta.trace_line315_alias_patch_source_anchor -cne $line315Anchor -or $meta.trace_line315_alias_patch_line -cne $line315AliasPatch -or $meta.trace_line316_probe_header -cne $line316Header -or $meta.trace_line316_probe_source_line -ne 316 -or $meta.trace_line316_probe_source_anchor -cne $line316Anchor -or $meta.trace_line316_probe_lines.Count -ne 14 -or $meta.trace_line316_probe_diagnostic_only -ne $true -or $meta.trace_line316_probe_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_diagnostic_only -ne $true -or $meta.trace_line316_alias_patch_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_source_anchor -cne $line316Anchor -or $meta.trace_line316_alias_patch_line -cne $line316AliasPatch -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_316_PROBE_METADATA_CONTRACT_FAILED'}
  $anchors=@(
    @{line=234;before="  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')";old='(⊂7)';new='(⊂,7)'},
    @{line=237;before="  AssertEqual (⊂46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')";old='(⊂46)';new='(⊂,46)'},
@@ -370,6 +371,7 @@ if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_
  Write-Output ('STAGE01_PERMUTATION_TRACE_NEXT='+$r['permutation_trace_next_expected'])
  Write-Output ('STAGE01_LINE315_PROBE_EXACT='+$r['trace_line315_probe_exact'])
  Write-Output ('STAGE01_LINE316_PROBE_EXACT='+$r['trace_line316_probe_exact'])
+ Write-Output ('STAGE01_LINE316_ALIAS_PATCH_EXACT='+$meta.trace_line316_alias_patch_diagnostic_only)
  Write-Output ('STAGE01_TRACE_SHAPE_PROBES_EXACT='+$r['trace_shape_probe_exact'])
  Write-Output ('STAGE01_LINE315_PROBE_HEADER_EXACT='+$r['trace_shape_values_header_exact'])
  Write-Output ('STAGE01='+$r['stage01'])
