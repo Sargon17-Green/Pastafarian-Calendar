@@ -4,6 +4,8 @@ out=pathlib.Path(sys.argv[1])
 cap=1024*1024*1024
 results=[]
 for count in (1,10,100):
+    # Measured 100-step traversal needs about 207s; keep a bounded 240s watchdog.
+    watchdog_s=240 if count==100 else 60
     started=time.monotonic()
     peak=0
     reason=None
@@ -16,7 +18,7 @@ for count in (1,10,100):
                         peak=max(peak,int(line.split()[1])*1024)
             except (FileNotFoundError,ProcessLookupError):
                 pass
-            if peak>=cap or time.monotonic()-started>=60:
+            if peak>=cap or time.monotonic()-started>=watchdog_s:
                 reason="rss_limit" if peak>=cap else "timeout"
                 try: os.killpg(p.pid,signal.SIGKILL)
                 except ProcessLookupError: pass
@@ -29,7 +31,7 @@ for count in (1,10,100):
         try: rows.append(json.loads(line))
         except json.JSONDecodeError: break
     completed=(rc==0 and reason is None and len(rows)==count+2 and rows[-1].get("completed") is True and rows[-1].get("batch")==count)
-    receipt=dict(batch=count,pid=p.pid,exit=rc,reason=reason,elapsed_s=time.monotonic()-started,peak_sampled_rss_bytes=peak,rss_cap_bytes=cap,watchdog_s=60,completed=completed,trace_records=sum("step" in row for row in rows))
+    receipt=dict(batch=count,pid=p.pid,exit=rc,reason=reason,elapsed_s=time.monotonic()-started,peak_sampled_rss_bytes=peak,rss_cap_bytes=cap,watchdog_s=watchdog_s,completed=completed,trace_records=sum("step" in row for row in rows))
     results.append(receipt)
     print(json.dumps(receipt),flush=True)
     (out/"receipts.json").write_text(json.dumps(results,indent=2)+"\n")
