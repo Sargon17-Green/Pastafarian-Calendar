@@ -9,7 +9,11 @@ use pastafarian_calendar_rust_az::{MonsterContext, PhaseHandler};
 use std::collections::HashSet;
 
 fn order_csv(order: [u8; 6]) -> String {
-    order.iter().map(u8::to_string).collect::<Vec<_>>().join(",")
+    order
+        .iter()
+        .map(u8::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 #[test]
@@ -23,7 +27,10 @@ fn stage16_exhaustive_zero_based_unrank() {
         sorted.sort_unstable();
         assert_eq!(sorted, [1, 2, 3, 4, 5, 6]);
         if let Some(prior) = previous {
-            assert!(prior < order, "rank0={rank0} is not lexicographically increasing");
+            assert!(
+                prior < order,
+                "rank0={rank0} is not lexicographically increasing"
+            );
         }
         assert!(seen.insert(order), "duplicate permutation at rank0={rank0}");
         println!("STAGE16_UNRANK rank0={rank0} order={}", order_csv(order));
@@ -52,18 +59,21 @@ fn stage16_explicit_wrap_and_bigint_chain() {
         ("v1440", BigInt::from(1440u16), Some((720, 719))),
         ("huge_pos", &huge + BigInt::from(123u16), None),
         ("huge_neg", -(&huge + BigInt::from(123u16)), None),
-        ("huge_cycle_plus1", &huge_cycle + BigInt::from(1u8), Some((1, 0))),
-        ("huge_cycle_plus720", &huge_cycle + BigInt::from(720u16), Some((720, 719))),
+        (
+            "huge_cycle_plus1",
+            &huge_cycle + BigInt::from(1u8),
+            Some((1, 0)),
+        ),
+        (
+            "huge_cycle_plus720",
+            &huge_cycle + BigInt::from(720u16),
+            Some((720, 719)),
+        ),
     ];
 
     for (case, value, expected) in cases {
-        let context = observe_order_patch08(
-            BigInt::from(0u8),
-            BigInt::from(1u8),
-            1,
-            value.clone(),
-        )
-        .unwrap();
+        let context =
+            observe_order_patch08(BigInt::from(0u8), BigInt::from(1u8), 1, value.clone()).unwrap();
         let observation = context.patch08_permutation_observation.as_ref().unwrap();
         assert_eq!(observation.drop_value, value);
         if let Some((one_based, rank0)) = expected {
