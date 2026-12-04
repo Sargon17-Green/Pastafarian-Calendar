@@ -1,0 +1,34 @@
+name: V Amharic Post55 expansion B numeric freeze
+on:
+  push:
+    branches:
+      - 'V\+አማርኛ'
+    paths:
+      - 'qa/post55/expansion_b.py'
+      - '.github/workflows/v-amharic-expansion-b-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  expansion-b-numeric-freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Freeze independent numeric results only (no candidate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = x86_64
+          python3 -m py_compile qa/post55/expansion_b.py
+          node --version
+          sudo -n python3 qa/post55/expansion_b.py oracle "$(id -un)" "$(command -v node)" "$RUNNER_TEMP/expansion-b-numeric"
+      - name: Preserve expansion B numeric evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post55-expansion-b-numeric
+          path: ${{ runner.temp }}/expansion-b-numeric/
+          if-no-files-found: error
