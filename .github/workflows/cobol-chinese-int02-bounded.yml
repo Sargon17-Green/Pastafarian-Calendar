@@ -1,3 +1,4 @@
+# QA-only follow-up; six accepted component gates remain disabled.
 name: COBOL Chinese INT02 follow-up Native evidence
 on:
   push:
@@ -33,7 +34,7 @@ jobs:
             printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NAME_FAMILY_NATIVE\n' "$GITHUB_SHA"
             test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            test "$(git rev-parse HEAD^)" = 'c1bdc50542fcd99fbf78da71dec2ba2a9ca10a47'
+            test "$(git rev-parse HEAD^)" = '90b03a7d46be06057320c6ae8fe2abacd83d525c'
             test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
             test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
             test "$(git rev-parse HEAD:src/calendar_name_family.cob)" = '47c3bcd0138eea16e7b58b4f7c662db389b07a57'
@@ -143,7 +144,7 @@ jobs:
             printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NONFIRST_MAX_YEAR_HANDLE_CHAIN\n' "$GITHUB_SHA"
             test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            test "$(git rev-parse HEAD^)" = 'c1bdc50542fcd99fbf78da71dec2ba2a9ca10a47'
+            test "$(git rev-parse HEAD^)" = '90b03a7d46be06057320c6ae8fe2abacd83d525c'
             test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
             test "$(git rev-parse HEAD:docs/INT02_COMPOSITIONS_WIDE_SELECTION_CONTRACT.md)" = '8e97967c9a719c365bb0d7ac65c0ef9d56950f2c'
             test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
