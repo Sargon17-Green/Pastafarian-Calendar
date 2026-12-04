@@ -14,8 +14,8 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -25,7 +25,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $src = 'qa/soak/pilot_v327/JvmEnvelopeProbe.java'
           $expected = '35b4202bfc31dd16f1c7a8a2ad0ad8629bf48a9d00d612d0280990fe31a6c001'
-          $actual = (Get-FileHash -Algorithm SHA256 $src).Hash.ToLowerInvariant()
+          $sourceText = [IO.File]::ReadAllText($src)
+          $normalized = $sourceText.Replace("`r`n", "`n")
+          $sha = [Security.Cryptography.SHA256]::Create()
+          try {
+            $actual = [Convert]::ToHexString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized))).ToLowerInvariant()
+          } finally { $sha.Dispose() }
           if ($actual -ne $expected) { throw "JVM fixture source hash mismatch: $actual" }
           $outDir = Join-Path $env:RUNNER_TEMP 'v327-jvm-envelope'
           New-Item -ItemType Directory -Path $outDir | Out-Null
