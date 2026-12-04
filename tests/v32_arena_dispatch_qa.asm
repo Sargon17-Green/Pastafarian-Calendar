@@ -397,6 +397,8 @@ Start:
     call ExpectChunk
 
     ; The table tag is checked independently of the lease epoch.
+    ld a,$70
+    ld [wPhase],a
     ld a,0
     ld [wLeaseTable+5],a
     ld hl,wArenaTable
@@ -415,7 +417,14 @@ Start:
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     cp 3
-    jp nz,QA_Failure
+    jr z,.tagRejected
+    ld a,[wV32ArenaStatus]
+    add $80
+    ld [wPhase],a
+    jp QA_Failure
+.tagRejected:
+    ld a,$71
+    ld [wPhase],a
     ld a,45
     ld [wLeaseTable+5],a
 
@@ -423,12 +432,18 @@ Start:
     ld a,[wV32ArenaSelectCalls]
     cp 7
     jp nz,QA_Failure
+    ld a,$72
+    ld [wPhase],a
     ld a,[wV32ArenaSelectCalls+1]
     or a
     jp nz,QA_Failure
+    ld a,$73
+    ld [wPhase],a
     ld a,[wV32ArenaResolveCalls]
     cp 13
     jp nz,QA_Failure
+    ld a,$74
+    ld [wPhase],a
 
     ; The rank and output caller intervals were not overwritten.
     ld a,3
@@ -437,24 +452,32 @@ Start:
     ld bc,4028
     ld a,$5a
     call CheckRegion
+    ld a,$75
+    ld [wPhase],a
     ld a,3
     call SRAMSelectBank
     ld hl,$bf78
     ld bc,136
     ld a,$a5
     call CheckRegion
+    ld a,$76
+    ld [wPhase],a
     ld a,4
     call SRAMSelectBank
     ld hl,$a000
     ld bc,4334
     ld a,$5a
     call CheckRegion
+    ld a,$77
+    ld [wPhase],a
     ld a,4
     call SRAMSelectBank
     ld hl,$b0ee
     ld bc,3858
     ld a,$44
     call CheckRegion
+    ld a,$78
+    ld [wPhase],a
     call V32ArenaInvalidateSelection
 
     ; Same physical banks after release/reallocation still invalidate the handle.
