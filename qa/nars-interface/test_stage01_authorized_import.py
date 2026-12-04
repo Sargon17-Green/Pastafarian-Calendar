@@ -316,7 +316,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         saved = next(b for b in self.locked["blocks"] if b["name"] == "PostStirSavedSum")
         oracle_lines = fx_definition_lines(oracle)
         saved_lines = fx_definition_lines(saved)
-        self.assertIn("postStirSavedTotalName←⎕FX (⊂'z←PostStirSavedTotal x'),(⊂'  z←+/⊃x')", oracle_lines)
+        self.assertIn("  postStirSavedTotalName←⎕FX (⊂'z←PostStirSavedTotal x'),(⊂'  z←+/⊃x')", oracle_lines)
         self.assertIn(":If ~'PostStirSavedTotal'≡postStirSavedTotalName", oracle_lines)
         self.assertIn("bowls←⊃args[1] ⋄ stir←args[2]", saved_lines)
         self.assertIn("z←Save ((⍎'PostStirSavedTotal bowls')+(149×stir))", saved_lines)
