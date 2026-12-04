@@ -1,4 +1,4 @@
-name: Logo CHOOSE.WIDE limb per-case isolation QA
+name: Logo CHOOSE.WIDE limb v2 per-case isolation QA
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - qa/logo_choose_wide_limb_isolate.py
       - .github/workflows/logo-stage02-choose-wide-limb-isolate-qa.yml
       - qa/logo_choose_wide_limb_candidate.logo
+      - qa/logo_choose_wide_limb_candidate_v2.logo
       - qa/logo_choose_wide_deep_oracle.py
       - qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md
       - src/exact_integer.logo
@@ -39,10 +40,11 @@ jobs:
           test "$(git hash-object qa/logo_choose_wide_deep_oracle.py)" = b2c310d00f2c9027f23ca5641670c34f40600712
           test "$(git hash-object qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md)" = e9695208bec9b8376a674cc3e2290f9463c9bc51
           test "$(git hash-object qa/logo_choose_wide_limb_candidate.logo)" = eebbaeab0eba57aa8650bf29e49f619373a2517a
+          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v2.logo)" = 7dc457819730b4ba02c955b86ee33e082f065be3
           test "$(git hash-object qa/logo_choose_wide_oracle.py)" = 2958cb2d9c6783a2107632bb821e4a230a361790
-          test "$(git hash-object qa/logo_choose_wide_limb_isolate.py)" = 8908f448fc6d270c5e1fb478123dce0c58df2fcf
+          test "$(git hash-object qa/logo_choose_wide_limb_isolate.py)" = 6e850c25e6939b6dbef420011bef4643ee91ba2f
           printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
-          sha256sum src/exact_integer.logo src/stage02_context.logo src/stage02_answer_at.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_deep_oracle.py qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md qa/logo_choose_wide_limb_candidate.logo qa/logo_choose_wide_oracle.py qa/logo_choose_wide_limb_isolate.py > "$d/source-sha256.txt"
+          sha256sum src/exact_integer.logo src/stage02_context.logo src/stage02_answer_at.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_deep_oracle.py qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md qa/logo_choose_wide_limb_candidate.logo qa/logo_choose_wide_limb_candidate_v2.logo qa/logo_choose_wide_oracle.py qa/logo_choose_wide_limb_isolate.py > "$d/source-sha256.txt"
           python3 qa/logo_choose_wide_deep_oracle.py --output "$d/deep-original.logo" | tee "$d/host.log"
           grep -Fxq 'CW_DEEP_HOST_SELFTEST_CASES 4548' "$d/host.log"
           grep -Fxq 'CW_DEEP_HOST_CASES 37' "$d/host.log"
@@ -51,6 +53,7 @@ jobs:
           grep -Fxq 'CW_DEEP_MAX_SKIP_BITS 8254' "$d/host.log"
           grep -Fxq CW_DEEP_HOST_PASS "$d/host.log"
           python3 qa/logo_choose_wide_limb_isolate.py --input "$d/deep-original.logo" --output "$d/cases" | tee "$d/isolate.log"
+          grep -Fxq 'CW_ISOLATE_CANDIDATE v2' "$d/isolate.log"
           grep -Fxq 'CW_ISOLATE_GENERATED 37' "$d/isolate.log"
           test "$(find "$d/cases" -maxdepth 1 -type f -name 'case-*.logo' | wc -l)" = 37
 
@@ -121,7 +124,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: choose-wide-limb-isolated-native-evidence
+          name: choose-wide-limb-v2-isolated-native-evidence
           path: ${{ runner.temp }}/cw-isolate/
           if-no-files-found: error
           retention-days: 30

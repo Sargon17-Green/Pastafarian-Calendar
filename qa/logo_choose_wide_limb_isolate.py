@@ -51,7 +51,7 @@ def main() -> None:
     header, blocks = extract_blocks(lines)
     header_text = "\n".join(header) + "\n"
     old_load = 'load "qa/logo_choose_wide_candidate.logo'
-    new_load = 'load "qa/logo_choose_wide_limb_candidate.logo'
+    new_load = 'load "qa/logo_choose_wide_limb_candidate_v2.logo'
     if header.count(old_load) != 1:
         raise ValueError("expected exactly one original candidate load in fixture header")
     header_text = header_text.replace(old_load, new_load, 1)
@@ -74,6 +74,7 @@ def main() -> None:
                    indent=2) + "\n",
         encoding="utf-8",
     )
+    print("CW_ISOLATE_CANDIDATE v2")
     print(f"CW_ISOLATE_GENERATED {len(records)}")
     print("CW_ISOLATE_ASSERTIONS_PER_CASE 5")
 
