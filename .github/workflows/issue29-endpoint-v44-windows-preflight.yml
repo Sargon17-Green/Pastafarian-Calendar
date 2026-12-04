@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 5c142dcd5f6c1e805ce721dfe370f2b6b9
+          ref: qa/soak-readiness-windows-compat-v1-20261204
           path: r27
           persist-credentials: false
       - uses: actions/setup-python@v5
