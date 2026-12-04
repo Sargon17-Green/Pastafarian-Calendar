@@ -2,7 +2,7 @@ name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA
 on:
   push:
     branches:
-      - 'MATLAB\\+Polski'
+      - 'MATLAB\+Polski'
     paths:
       - '.github/workflows/matlab-post55-patch24-cursor-extension.yml'
 permissions:
@@ -72,6 +72,37 @@ jobs:
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
           print('RECOVERED_ACCEPTED_CURSOR',data['priorPrefix'],'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
+      - name: Prepare MATLAB cursor-extension driver
+        run: |
+          set -euo pipefail
+          cat > evidence/extension/cursor_extension_probe.m <<'MATLAB'
+          function cursor_extension_probe(base)
+          out=fullfile(base,'evidence','extension');
+          f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0);
+          fprintf(f,'%d',feature('getpid')); fclose(f);
+          input=jsondecode(fileread(fullfile(out,'cursor-input.json')));
+          L=double(input.originalLengths(:).');
+          R=double(input.remaining(:).');
+          rank=pastafari.BigInt(input.rank);
+          timer=tic;
+          [piece,cursor]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint( ...
+              L,R,input.openedUpTo,input.closedUpTo,rank,input.maxSteps);
+          payload=struct('piece',piece,'cursor',struct( ...
+              'remaining',cursor.remaining, ...
+              'openedUpTo',cursor.openedUpTo, ...
+              'closedUpTo',cursor.closedUpTo, ...
+              'rank',char(cursor.rank), ...
+              'count',char(cursor.count), ...
+              'initialCount',char(cursor.initialCount), ...
+              'done',cursor.done, ...
+              'stepsComputed',cursor.stepsComputed));
+          f=fopen(fullfile(out,'result.json'),'w'); assert(f>0);
+          fprintf(f,'%s',jsonencode(payload)); fclose(f);
+          f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0);
+          fprintf(f,'%.9f\\n',toc(timer)); fclose(f);
+          fprintf('CURSOR_EXTENSION_PIECE %s\\n',mat2str(piece));
+          end
+          MATLAB
       - name: Start bounded watchdog
         run: |
           set -euo pipefail
