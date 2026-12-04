@@ -7,12 +7,10 @@ archive = Path("scripts/stage52_foundation_diagnostics.py.gz")
 source = gzip.decompress(archive.read_bytes()).decode("utf-8")
 print("DIAG_SCRIPT_GZIP_INTEGRITY=PASS")
 
-# Keep the Gleam wrapper module and the Erlang native module distinct.
 source = source.replace('"stage52_diagnostic_counter"', '"stage52_diagnostic_counter_ffi"')
 source = source.replace("-module(stage52_diagnostic_counter).", "-module(stage52_diagnostic_counter_ffi).")
 source = source.replace('"src/stage52_diagnostic_counter.erl"', '"src/stage52_diagnostic_counter_ffi.erl"')
 
-# Replace ETS counters with an OTP counters reference shared through persistent_term.
 old_reset = '''reset() ->
     case ets:whereis(stage52_diag_counts) of
         undefined -> ets:new(stage52_diag_counts, [named_table, public, set]);
@@ -86,7 +84,6 @@ if source.count("spawn_reference(Day) ->") != 1:
     raise RuntimeError("Could not find the FFI worker insertion point")
 source = source.replace("spawn_reference(Day) ->", keys_helper + "spawn_reference(Day) ->", 1)
 
-# The Gleam wrapper passes a closure to the Erlang worker.
 test_import = 'import reference/core as reference_core\n'
 test_import_new = test_import + 'import reference/calendar as reference_calendar\n'
 if source.count(test_import) != 1:
@@ -137,13 +134,12 @@ if source.count('diag.spawn_reference(day)') != 1:
 source = source.replace('diag.spawn_reference(day)', 'diag.spawn_reference(run_reference, day)', 1)
 
 # Run the diagnostic directly from the test entrypoint, bypassing Gleeunit's per-test timeout.
-test_write = '    (test_dir / "stage52_diagnostic_test.gleam").write_text(DIAGNOSTIC_TEST, encoding="utf-8")\n'
+test_write = '        (test_dir / "stage52_diagnostic_test.gleam").write_text(DIAGNOSTIC_TEST, encoding="utf-8")\n'
 runner_source = "import stage52_diagnostic_test\n\npub fn main() {\n  stage52_diagnostic_test.foundation_diagnostics_test()\n}\n"
 if source.count(test_write) != 1:
     raise RuntimeError("Could not find the diagnostic test write point")
-source = source.replace(test_write, test_write + f'    (test_dir / "pastafari_gleam_esperanto_test.gleam").write_text({runner_source!r}, encoding="utf-8")\n', 1)
+source = source.replace(test_write, test_write + f'        (test_dir / "pastafari_gleam_esperanto_test.gleam").write_text({runner_source!r}, encoding="utf-8")\n', 1)
 
-# Verify the exact original source SHA remains an ancestor of the diagnostic branch.
 old_parent = '''    parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=repo, text=True).strip()
     expected_action_sha = os.environ.get("GITHUB_SHA", head)
     if head != expected_action_sha:
@@ -165,7 +161,6 @@ if source.count(old_parent) != 1:
     raise RuntimeError("Could not verify/patch the base-commit check")
 source = source.replace(old_parent, new_parent, 1)
 
-# Split identical list-access preimages into legal-candidate checks and applied transitions.
 old_replace = '''    if count != 1:
         raise RuntimeError(f"{label}: expected exactly one preimage, found {count}: {old[:100]!r}")
     return text.replace(old, new, 1)
