@@ -83,8 +83,11 @@ end
 
 ; Add a single base-10000 carry to a little-endian digit list.
 to qa.cw.limb.addcarry :digits :carry
+  if emptyp :digits [
+    if :carry = 0 [output []]
+    output (list :carry)
+  ]
   if :carry = 0 [output bi.strip.high :digits]
-  if emptyp :digits [output (list :carry)]
   localmake "raw ((first :digits) + :carry)
   localmake "qr qa.cw.limb.split :raw
   output fput (last :qr) (qa.cw.limb.addcarry (butfirst :digits) (first :qr))
