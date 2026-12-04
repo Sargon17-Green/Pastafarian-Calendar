@@ -1,0 +1,10 @@
+with "gnatcoll_gmp";
+project Endpoint_V16 is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Exec_Dir use "bin";
+   for Main use ("endpoint_driver.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-O2", "-gnata", "-gnato", "-gnatf", "-gnatwa");
+   end Compiler;
+end Endpoint_V16;

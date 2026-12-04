@@ -1,0 +1,71 @@
+name: Issue29 V17 isolated endpoint component small gate (NO F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-ada-endpoint-v17-small-20261204'
+    paths:
+      - 'qa/issue29/endpoint_v17/**'
+      - '.github/workflows/issue29-endpoint-v17-small.yml'
+permissions:
+  contents: read
+jobs:
+  small-component-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact V16 source and frozen small expectations
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/tested-head.txt
+          printf '%s\n' 'af5b6aec4263f3edc68a5ee4a08603cfdc2fd7689c8839e6c3f7f3b984e70a20  endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  endpoint_weave_v16.ads' '9f159012f0998f51796dcf93809c70852754158629ef1e07d00ba90a08c1081b  endpoint_driver.adb' 'a45af254e8565a8062a719069f0c409d21a62d98cd49553cb9ba3d909d76b78b  endpoint_v16.gpr' > evidence/source.sha256
+          sha256sum -c evidence/source.sha256 | tee evidence/source-check.log
+          python3 -B small_gate.py --freeze-only
+      - name: Provision ephemeral hosted runner GNAT GMP
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 > evidence/gmp.txt
+      - name: Compile isolated component only
+        run: |
+          set -euo pipefail
+          rc=0
+          (ulimit -v 1048576; ulimit -t 60; timeout -k 5 65 gprbuild -p -j1 -P endpoint_v16.gpr) > evidence/build.stdout 2> evidence/build.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/build.exit
+          test "$rc" = 0
+          cp bin/endpoint_driver evidence/endpoint_driver
+          sha256sum evidence/endpoint_driver > evidence/binary.sha256
+          ldd evidence/endpoint_driver > evidence/ldd.txt
+          nm evidence/endpoint_driver > evidence/nm.txt
+          if grep -i 'normative_oracle__calendar_date' evidence/nm.txt; then exit 91; fi
+      - name: Small families and API only
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout -k 10 250 python3 -B small_gate.py > evidence/small.stdout 2> evidence/small.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/small.exit
+          test "$rc" = 0
+          grep -Fx 'ADA_COMPONENT_SMALL_PASS families=88 rank=3442 unrank=3442 api=22 F=0' evidence/small.stdout
+      - name: Hash all evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - name: Archive exact bytes even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue29-v17-endpoint-small-component-no-F
+          path: qa/issue29/endpoint_v17/evidence/
+          retention-days: 30
+          if-no-files-found: error
