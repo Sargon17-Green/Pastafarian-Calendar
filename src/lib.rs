@@ -16,6 +16,7 @@ pub mod patch04_stone_probe;
 pub mod patch05_hidden_probe;
 pub mod patch06_prior_probe;
 pub mod patch07_grind_probe;
+pub mod patch08_permutation_rank;
 #[rustfmt::skip]
 pub mod source_language_catalog;
 
@@ -106,6 +107,8 @@ pub struct MonsterContext {
     pub patch06_prior_observation: Option<discovery06_prior_probe::PriorObservation>,
     pub discovery07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
     pub patch07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
+    // Stage16: explicit one-based to legacy zero-based permutation-rank chain.
+    pub patch08_permutation_observation: Option<patch08_permutation_rank::PermutationOrderObservation>,
 }
 
 impl MonsterContext {
@@ -142,6 +145,7 @@ impl MonsterContext {
             patch06_prior_observation: None,
             discovery07_grind_observation: None,
             patch07_grind_observation: None,
+            patch08_permutation_observation: None,
         }
     }
 }
