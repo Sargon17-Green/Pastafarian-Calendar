@@ -9,6 +9,26 @@ working-storage section.
       03 h-chunks pic 9(18) comp-5.
       03 h-head usage pointer.
       03 h-tail usage pointer.
+01 qa-arg-a based.
+   05 qa-a-sign pic s9(4) comp-5.
+   05 qa-a-chunks pic 9(18) comp-5.
+   05 qa-a-head usage pointer.
+   05 qa-a-tail usage pointer.
+01 qa-arg-b based.
+   05 qa-b-sign pic s9(4) comp-5.
+   05 qa-b-chunks pic 9(18) comp-5.
+   05 qa-b-head usage pointer.
+   05 qa-b-tail usage pointer.
+01 qa-arg-c based.
+   05 qa-c-sign pic s9(4) comp-5.
+   05 qa-c-chunks pic 9(18) comp-5.
+   05 qa-c-head usage pointer.
+   05 qa-c-tail usage pointer.
+01 qa-arg-d based.
+   05 qa-d-sign pic s9(4) comp-5.
+   05 qa-d-chunks pic 9(18) comp-5.
+   05 qa-d-head usage pointer.
+   05 qa-d-tail usage pointer.
 01 svc-op pic x(16).
 01 svc-text pic x(8192).
 01 svc-len pic 9(18) comp-5.
@@ -93,8 +113,10 @@ check-case.
     move "HEAP-CHUNK-LIVE" to svc-op perform svc
     move svc-len to call-baseline
     move 65535 to actual-status
+    set address of qa-arg-a to address of h(1)
+    set address of qa-arg-b to address of h(2)
     call "CALENDAR-WEAVING-RANK" using op-code months lengths
-        h(1) word-in h(2) word-out actual-status
+        qa-arg-a word-in qa-arg-b word-out actual-status
     if actual-status not = expected-status or op-code not = saved-op
         or months not = saved-months or lengths not = saved-lengths
         or word-in not = saved-word or h(1) not = h(4)
@@ -127,6 +149,10 @@ check-case.
     move 5 to lhs rhs dst
     move "HEAP-CHUNK-LIVE" to svc-op perform svc
     if svc-len not = baseline perform fail-test end-if
+    move "HEAP-PEAK" to svc-op perform svc
+    display "PEAK_TOTAL_ALLOCATIONS=" svc-len
+    if svc-len > 2000000 perform fail-test end-if
+    move "HEAP-CHUNK-LIVE" to svc-op perform svc
     add 1 to checks
     display "PASS " function trim(case-label)
         " status=" actual-status " live=" svc-len.
@@ -134,8 +160,12 @@ free-h.
     move 5 to rhs dst
     move "FREE-A" to svc-op perform svc.
 svc.
+    set address of qa-arg-a to address of h(lhs)
+    set address of qa-arg-b to address of h(rhs)
+    set address of qa-arg-c to address of h(dst)
+    set address of qa-arg-d to address of h(6)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(lhs) h(rhs) h(dst) h(6) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0 perform fail-test end-if.
 fail-test.
     display "FAIL " function trim(case-label)
