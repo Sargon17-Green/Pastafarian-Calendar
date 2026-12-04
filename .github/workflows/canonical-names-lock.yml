@@ -132,8 +132,14 @@ jobs:
     permissions:
       contents: read
 
+  wat-stage02-b06-small-weave:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b06-small-weave]')"
+    uses: ./.github/workflows/wat-stage02-b06-small-weave-native.yml
+    permissions:
+      contents: read
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]') && !contains(github.event.head_commit.message, '[wat-b06-small-weave]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

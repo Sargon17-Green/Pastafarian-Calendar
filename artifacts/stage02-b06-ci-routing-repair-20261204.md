@@ -1,0 +1,7 @@
+# B06 CI routing repair — 2026-12-04
+
+Project PC-BRANCH-WAT-SPANISH, exact parent 8ca677deb3e9708ed37f88abb1093b800c8ac103. Live branch unprotected, tree 316fdb8333de0441b6c8c405eddd5fc44eef9721. Parent commit's only observed push run 47196999239 (Canonical Names Lock) completed success, verify job 144577754730 and semantic job 144577755034; no B06 job. REST workflow lookup by new standalone filename returned 404. This is absence of a registered/observed B06 run, not an algorithm failure. No repeat dispatch.
+
+Use the existing canonical reusable-workflow pattern already used by B03 and runtime trace: workflow_call only, exact branch and unique commit-message token [wat-b06-small-weave], exclude the unrelated semantic job for this token. Keep all Native code, bounds, sources and expected oracle unchanged. Required locks: WAT blob 70267bb5730678f81d6138a2224d6b8d9a193eb8 and DFS blob 7cc463fa44c848e8ffe1b9706e1da5456bacd51c independently confirmed in exact parent.
+
+Next verify new run/job/log/ZIP/receipt, 191 words, all offsets, 15 QA wrapper rejections. Five-public-field differential remains a separate gate: fresh foundation-year opening+1 and closing, immediately preceding opening and immediately following closing, fixed calculation day, use independently reconstructed selectors, year and cutlet and canonical weave rank; compare all five public accessors, not host-derived offsets. Directional seal 11/12 retained without inverse requirement. No production integration or Stage02 acceptance; no Stage03/main/merge/release.
