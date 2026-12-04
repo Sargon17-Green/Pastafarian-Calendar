@@ -624,7 +624,12 @@ ExpectChunk:
     ld b,a
     ld a,[wExpectedByte]
     cp b
-    jp nz,QA_Failure
+    jr z,.byteOk
+    ; On byte mismatch, expose the observed SRAM byte in the phase field.
+    ld a,b
+    ld [wPhase],a
+    jp QA_Failure
+.byteOk:
     ret
 
 FillRegion:
