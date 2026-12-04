@@ -5,6 +5,9 @@ on:
       - qa/apl-german-nars-interface-20261116
     paths:
       - '.github/workflows/apl-german-stage01-chunked-native.yml'
+      - 'qa/nars-interface/stage01_authorized_import.py'
+      - 'qa/nars-interface/test_stage01_authorized_import.py'
+      - 'qa/nars-interface/bounded_stage01_authorized.ps1'
   workflow_dispatch:
 permissions:
   contents: read
