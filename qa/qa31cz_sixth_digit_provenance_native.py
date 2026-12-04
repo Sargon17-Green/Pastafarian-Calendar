@@ -566,8 +566,12 @@ def run_all(outdir,runtime):
             cmd=["timeout","--kill-after=5s","220s",sys.executable,
                  os.path.abspath(__file__),"--candidate",case["label"],
                  "--outdir",cdir,"--runtime",runtime]
-            proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
-            rc=proc.wait()
+            try:
+                proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
+                rc=proc.wait()
+            except Exception as exc:
+                log.write(("candidate launcher exception: "+str(exc)+"\\n").encode("utf-8"))
+                rc=127
         candidate_exits[case["label"]]=rc
         if rc==0:
             with open(os.path.join(cdir,"candidate_receipt.json"),"rb") as f:
