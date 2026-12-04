@@ -18,6 +18,8 @@ type
   THiddenDropHistory = array[-6..0] of TBigInt;
   TCompletedVisibleHistory = array[1..46] of TBigInt;
   TPastafariBowlOrder = array[1..6] of Integer;
+  TPastafariBowls = array[1..6] of TBigInt;
+  TPastafariBowlStateTrace = array[1..46] of TPastafariBowls;
 
   TBootstrapResult = record
     ContextCompleted: Boolean;
@@ -44,11 +46,20 @@ function VisibleGrindStep(const X, Previous1, Previous3, Previous7: TBigInt;
 function BowlOrderForOrdinal(OneBasedOrdinal: Integer): TPastafariBowlOrder;
 function BowlOrderForDropValue(const DropValue: TBigInt): TPastafariBowlOrder;
 function NextBowlInDrop46Order(const Order: TPastafariBowlOrder; QueriedBowlId: Integer): Integer;
+procedure ApplyVisibleDropsToBowls(
+  var Bowls: TPastafariBowls;
+  const Visible: TCompletedVisibleHistory;
+  const Stones: TStoneSnapshotTable;
+  out OrderAtDrop46: TPastafariBowlOrder;
+  out States: TPastafariBowlStateTrace);
 
 implementation
 
 uses
   SourceLanguageCatalog, SysUtils;
+
+const
+  BOWL_STIR_STONE_BY_POSITION: array[1..6] of Integer = (1, 2, 3, 4, 5, 1);
 
 function BootstrapProbe(const CalculationDay, TargetDay: TBigInt): TBootstrapResult;
 var
@@ -225,5 +236,64 @@ begin
   raise Exception.Create('Identificador de taça não encontrado na ordem.');
 end;
 
+
+
+function Wrap1(Position, Size: Integer): Integer;
+begin
+  Result := ((Position - 1) mod Size + Size) mod Size + 1;
+end;
+
+procedure ApplyVisibleDropsToBowls(
+  var Bowls: TPastafariBowls;
+  const Visible: TCompletedVisibleHistory;
+  const Stones: TStoneSnapshotTable;
+  out OrderAtDrop46: TPastafariBowlOrder;
+  out States: TPastafariBowlStateTrace);
+var
+  I, Position, BowlId, PrevId, NextId: Integer;
+  Order: TPastafariBowlOrder;
+  Old, NextBowls: TPastafariBowls;
+  Pour: array[1..6] of TBigInt;
+  S, X: TBigInt;
+begin
+  for I := 1 to 46 do
+  begin
+    Order := BowlOrderForDropValue(Visible[I]);
+    Old := Bowls;
+
+    Pour[1] := BigSave(BigAddInt64(
+      BigAdd(BigSquare(Visible[I]), BigMultiply(Stones[I][1], Old[Order[1]])), 3 * I));
+    Pour[2] := BigSave(BigAddInt64(
+      BigAdd(BigSquare(Visible[I]), BigMultiply(Stones[I][2], Old[Order[2]])), 5 * I));
+    Pour[3] := BigSave(BigAddInt64(
+      BigAdd(BigSquare(Visible[I]), BigMultiply(Stones[I][3], Old[Order[3]])), 7 * I));
+    Pour[4] := BigZero;
+    Pour[5] := BigZero;
+    Pour[6] := BigZero;
+
+    for Position := 1 to 6 do
+    begin
+      BowlId := Order[Position];
+      PrevId := Order[Wrap1(Position - 1, 6)];
+      NextId := NextBowlInDrop46Order(Order, BowlId);
+
+      S := BigClone(Old[BowlId]);
+      S := BigAdd(S, BigMultiplyInt64(Old[PrevId], 2));
+      S := BigAdd(S, BigMultiplyInt64(Old[NextId], 3));
+      S := BigAdd(S, Pour[Position]);
+      S := BigAdd(S, Visible[I]);
+      S := BigAdd(S, Stones[I][BOWL_STIR_STONE_BY_POSITION[Position]]);
+      X := BigSquare(S);
+      X := BigAdd(X, BigMultiplyInt64(BigMultiply(Old[PrevId], Old[NextId]), 5));
+      X := BigAddInt64(X, I * Position);
+      NextBowls[BowlId] := BigSave(X);
+    end;
+
+    { Atomic six-bowl commit: every New value above was calculated from Old. }
+    Bowls := NextBowls;
+    States[I] := Bowls;
+    if I = 46 then OrderAtDrop46 := Order;
+  end;
+end;
 
 end.
