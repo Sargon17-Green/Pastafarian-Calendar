@@ -1290,10 +1290,18 @@ fn count_weavings(
       let key = #(remaining, opened_up_to, closed_up_to)
       case dict.get(memo, key) {
         Ok(value) -> #(value, memo)
-        Error(_) ->
+        Error(_) -> {
+          // Months <= closed_up_to are exhausted; months > opened_up_to + 1
+          // are still unopened and cannot be opened before the next prefix month.
+          let first_month = closed_up_to + 1
+          let month_count = list.length(original)
+          let last_month = case opened_up_to < month_count {
+            True -> opened_up_to + 1
+            False -> month_count
+          }
           count_weave_choices(
-            1,
-            list.length(original),
+            first_month,
+            last_month,
             remaining,
             opened_up_to,
             closed_up_to,
@@ -1302,6 +1310,7 @@ fn count_weavings(
             0,
             key,
           )
+        }
       }
     }
   }
