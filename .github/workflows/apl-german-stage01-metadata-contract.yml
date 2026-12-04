@@ -33,5 +33,26 @@ jobs:
           $errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/nars-interface/bounded_stage01_authorized.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
           if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+          $ast=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/nars-interface/bounded_stage01_authorized.ps1').Path,[ref]$tokens,[ref]$errors)
+          $funcs=@($ast.FindAll({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Read-Stage01PermutationTrace'},$true))
+          if($funcs.Count -ne 1){throw 'PERMUTATION_TRACE_FUNCTION_NOT_UNIQUE'}
+          . ([scriptblock]::Create($funcs[0].Extent.Text))
+          $traceTokensJson=python -c "import sys,json; sys.path.insert(0,'qa/nars-interface'); from stage01_authorized_import import PERMUTATION_TRACE_TOKENS; print(json.dumps(PERMUTATION_TRACE_TOKENS))"
+          if($LASTEXITCODE -ne 0){throw 'PERMUTATION_TRACE_TOKENS_FAILED'}
+          $traceTokens=@($traceTokensJson | ConvertFrom-Json)
+          $h='QA_TEST|'
+          $one=$traceTokens -join ''
+          $full=$h+($one*12)
+          $r=Read-Stage01PermutationTrace -Raw $full -Header $h -Tokens $traceTokens
+          if(-not $r.prefix_exact -or $r.status -cne 'COMPLETED' -or $r.events.Count -ne 1176 -or $r.complete_calls -ne 12 -or $null -ne $r.next_expected){throw 'PERMUTATION_FULL_12_FAILED'}
+          $r=Read-Stage01PermutationTrace -Raw ($h+$one) -Header $h -Tokens $traceTokens
+          if(-not $r.prefix_exact -or $r.status -cne 'INCOMPLETE' -or $r.complete_calls -ne 1 -or $r.next_expected -cne $traceTokens[0]){throw 'PERMUTATION_SINGLE_NOT_INCOMPLETE'}
+          $r=Read-Stage01PermutationTrace -Raw ($full.Substring(0,$full.Length-5)) -Header $h -Tokens $traceTokens
+          if(-not $r.prefix_exact -or $r.status -cne 'INCOMPLETE' -or $r.complete_calls -ne 11 -or $r.next_expected -cne $traceTokens[97]){throw 'PERMUTATION_PARTIAL_FAILED'}
+          foreach($bad in @(($h+($one*13)),($full.Substring(0,$full.Length-5)+'U999E'),($full+'X'),('WRONG|'+($one*12)))){
+            $r=Read-Stage01PermutationTrace -Raw $bad -Header $h -Tokens $traceTokens
+            if($r.prefix_exact -or $r.status -cne 'UNVERIFIED'){throw 'PERMUTATION_NEGATIVE_ACCEPTED'}
+          }
+          Write-Output 'PERMUTATION_TRACE_12_CALLS_STATIC_7_CASES_PASS'
           Write-Output 'STAGE01_METADATA_CONTRACT_STATIC_ONLY'
           Write-Output 'STAGE01=NOT_ACCEPTED'

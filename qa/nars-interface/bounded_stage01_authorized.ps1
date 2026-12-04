@@ -1,6 +1,29 @@
 # Disposable GitHub Windows VM. Stage1 acceptance only with original suite and independent byte gate.
 [CmdletBinding()]
 param([string]$Runtime='verified_runtime',[string]$Evidence='stage01_chunked_evidence')
+# Diagnostic only: PostStir12 calls the permutation alias twelve times.
+function Read-Stage01PermutationTrace {
+ param([AllowNull()][string]$Raw,[string]$Header,[string[]]$Tokens)
+ $result=[ordered]@{prefix_exact=$false;events=@();next_expected=$null;complete_calls=0;status='UNVERIFIED'}
+ if($Tokens.Count -ne 98 -or @($Tokens | Where-Object { $_ -cnotmatch '^U[0-9]{3}[SE]$' }).Count -ne 0){throw 'PERMUTATION_TRACE_TOKEN_CONTRACT_FAILED'}
+ if($null -eq $Raw -or -not $Raw.StartsWith($Header,[StringComparison]::Ordinal)){return $result}
+ $body=$Raw.Substring($Header.Length)
+ $expectedCount=12*$Tokens.Count
+ if($body.Length % 5 -ne 0 -or $body.Length -gt 5*$expectedCount){return $result}
+ $n=[int]($body.Length/5)
+ $events=@()
+ for($i=0;$i -lt $n;$i++){
+   $event=$body.Substring(5*$i,5)
+   if($event -cne $Tokens[$i % $Tokens.Count]){return $result}
+   $events+= $event
+ }
+ $result.prefix_exact=$true
+ $result.events=$events
+ $result.complete_calls=[int][Math]::Floor($n/$Tokens.Count)
+ if($n -lt $expectedCount){$result.next_expected=$Tokens[$n % $Tokens.Count]}
+ $result.status=if($n -eq $expectedCount){'COMPLETED'}elseif($n -gt 0){'INCOMPLETE'}else{'NOT_STARTED'}
+ return $result
+}
 $Count=95
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -291,26 +314,12 @@ try {
  $r['permutation_trace_compile_et']=$suite.permutation_trace_compile_et
  $r['permutation_trace_compile_payload']=$suite.permutation_trace_compile_payload
  $r['permutation_trace_compile_exact']=($suite.permutation_trace_main_fx -ceq 'QAS01PermutationUnrank1Main' -and $suite.permutation_trace_def_count -ceq [string]$meta.permutation_trace_definition_lines -and $suite.permutation_trace_compile_ec -cin @('1','2'))
- $r['permutation_trace_prefix_exact']=$false
- $r['permutation_trace_events']=@()
- $r['permutation_trace_next_expected']=$null
- if($null -ne $suite.permutation_trace -and $suite.permutation_trace.StartsWith($permutationTraceHeader,[StringComparison]::Ordinal)){
-   $body=$suite.permutation_trace.Substring($permutationTraceHeader.Length)
-   if($body.Length % 5 -eq 0 -and $body.Length -le 5*$meta.permutation_trace_tokens.Count){
-     $n=[int]($body.Length/5)
-     $valid=$true
-     $events=@()
-     for($i=0;$i -lt $n;$i++){
-       $event=$body.Substring(5*$i,5)
-       $events+= $event
-       if($event -cne $meta.permutation_trace_tokens[$i]){$valid=$false}
-     }
-     $r['permutation_trace_prefix_exact']=$valid
-     $r['permutation_trace_events']=$events
-     if($valid -and $n -lt $meta.permutation_trace_tokens.Count){$r['permutation_trace_next_expected']=$meta.permutation_trace_tokens[$n]}
-   }
- }
- $r['permutation_trace_status']=if(-not $r['permutation_trace_prefix_exact']){'UNVERIFIED'}elseif($r['permutation_trace_events'].Count -eq $meta.permutation_trace_tokens.Count){'COMPLETED'}elseif($r['permutation_trace_events'].Count -gt 0){'INCOMPLETE'}else{'NOT_STARTED'}
+ $permutationRead=Read-Stage01PermutationTrace -Raw $suite.permutation_trace -Header $permutationTraceHeader -Tokens $meta.permutation_trace_tokens
+ $r['permutation_trace_prefix_exact']=$permutationRead.prefix_exact
+ $r['permutation_trace_events']=$permutationRead.events
+ $r['permutation_trace_next_expected']=$permutationRead.next_expected
+ $r['permutation_trace_complete_calls']=$permutationRead.complete_calls
+ $r['permutation_trace_status']=$permutationRead.status
  $r['permutation_value_receipt']=$suite.permutation_values
  $ecValue=([string]$suite.ec).Trim()
  $r['suite_status']=if($ecValue -cin @('1','2')){'RETURNED_SUCCESS'}elseif($ecValue -ceq '0'){'RETURNED_ERROR'}elseif($r['suite_receipts_attempted_exact'] -or $null -ne $suite.payload -or $null -ne $suite.et){'RECEIPT_CAPTURE_FAILURE'}elseif($r['deadline_elapsed']){'TIMEOUT_NO_EC'}else{'NO_EC_RECEIPT'}
