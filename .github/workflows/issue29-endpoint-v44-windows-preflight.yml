@@ -1,7 +1,7 @@
 name: Issue29 V44 Windows UCRT64 GNAT GMP Job Object preflight NO F
 on:
   push:
-    branches: ['qa/issue29-ada-v44-windows-preflight-20261204']
+    branches: ['qa/issue29-ada-v44-windows-preflight-v2-20261204']
     paths:
       - '.github/workflows/issue29-endpoint-v44-windows-preflight.yml'
       - 'qa/issue29/endpoint_v43/**'
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-preflight:
-    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-v44-windows-preflight-20261204'
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-v44-windows-preflight-v2-20261204'
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          ref: 5c142dcd5f6c1e805ce721dfe370f2b6b9
           path: r27
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -38,8 +38,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
-          if ((git rev-parse HEAD^) -ne '44f0b2d39ada0e3cdff3ecfa51dda7b38564049e') { throw 'wrong V44 parent' }
-          if ((git -C r27 rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong R27-D ledger source' }
+          git merge-base --is-ancestor '0c91ff2e206a891f86fabc13e40f2f1a89cec84f' HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'V44 source ancestry mismatch' }
+          $changed = @(git diff --name-only '0c91ff2e206a891f86fabc13e40f2f1a89cec84f' HEAD | Sort-Object)
+          if ($changed.Count -ne 3 -or $changed[0] -ne '.github/workflows/issue29-endpoint-v44-windows-preflight.yml' -or $changed[1] -ne 'qa/issue29/endpoint_v44/reconcile.py' -or $changed[2] -ne 'qa/issue29/endpoint_v44/reconciliation.md') { throw "unexpected V44 QA delta: $changed" }
+          if ((git -C r27 rev-parse HEAD) -ne '5c142dcd5f6c1e805ce721dfe370f2b6b9') { throw 'wrong R27 Windows-compat candidate' }
           if ((git rev-parse HEAD:src) -ne '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47') { throw 'Ada source tree drift' }
           curl.exe -L --fail --silent --show-error -H "Authorization: Bearer $env:GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -o evidence/V42-native.zip https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15881451304/zip
           $artifactHash = (Get-FileHash -Algorithm SHA256 evidence/V42-native.zip).Hash.ToLowerInvariant()
@@ -48,6 +51,8 @@ jobs:
           python -B qa/issue29/endpoint_v43/test_ledger.py evidence/V42-native.zip 2>&1 | Tee-Object -FilePath evidence/v43-ledger-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B r27/soak/tests/test_recovery_store.py 2>&1 | Tee-Object -FilePath evidence/r27-crashstore-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B r27/soak/tests/test_windows_resource_guards.py 2>&1 | Tee-Object -FilePath evidence/r27-windows-resource-guard-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B r27/soak/tests/test_two_lane_scheduler.py 2>&1 | Tee-Object -FilePath evidence/r27-two-lane-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
