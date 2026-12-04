@@ -122,6 +122,6 @@ jobs:
         if: always()
         with:
           name: choose-wide-limb-isolated-native-evidence
-          path: \${{ runner.temp }}/cw-isolate/
+          path: ${{ runner.temp }}/cw-isolate/
           if-no-files-found: error
           retention-days: 30
