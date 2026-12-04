@@ -73,6 +73,8 @@ jobs:
             mingw-w64-ucrt-x86_64-gnatcoll-gmp
             mingw-w64-ucrt-x86_64-gmp
             mingw-w64-ucrt-x86_64-binutils
+            diffutils
+            findutils
       - name: Pin UCRT64 packages, build V40 PE only, GMP runtime smoke and Job Objects
         shell: msys2 {0}
         run: |
