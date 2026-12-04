@@ -15,6 +15,7 @@ jobs:
     env:
       OMP_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
+      PYTHONINTMAXSTRDIGITS: '0'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,8 +49,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json
+          import json, sys
           from pathlib import Path
+          sys.set_int_max_str_digits(0)
           L=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
           capture=json.loads(Path('prior/capture/capture/rank.json').read_text())
           rows=json.loads(Path('prior/five/incremental/result.json').read_text())
