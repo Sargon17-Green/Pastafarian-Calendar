@@ -486,6 +486,164 @@ Start:
     ld [wPhase],a
     call V32ArenaInvalidateSelection
 
+    ; Cross-bank exact mulSmall/divSmall over a 300-byte all-FF operand.
+    ; Logical 0x3E56 maps to owner43 bank5:1F00, then bank6:0000.
+    ld a,$90
+    ld [wPhase],a
+    ld a,5
+    call SRAMSelectBank
+    ld hl,$bf00
+    ld bc,256
+    ld a,$ff
+    call FillRegion
+    ld a,6
+    call SRAMSelectBank
+    ld hl,$a000
+    ld bc,44
+    ld a,$ff
+    call FillRegion
+    call V32ArenaInvalidateSelection
+
+    ld a,$56
+    ld [wV32ArithSlotOffset],a
+    ld a,$3e
+    ld [wV32ArithSlotOffset+1],a
+    xor a
+    ld [wV32ArithSlotOffset+2],a
+    ld a,$2c
+    ld [wV32ArithLength],a
+    ld a,$01
+    ld [wV32ArithLength+1],a
+    ld a,$40
+    ld [wV32ArithCapacity],a
+    ld a,$01
+    ld [wV32ArithCapacity+1],a
+    ld a,$92
+    ld [wV32ArithFactor],a
+    ld a,$16
+    ld [wV32ArithFactor+1],a
+    call V32MulSmall
+    ld a,[wV32ArithStatus]
+    or a
+    jp nz,QA_Failure
+    ld a,[wV32ArithLength]
+    cp $2e
+    jp nz,QA_Failure
+    ld a,[wV32ArithLength+1]
+    cp $01
+    jp nz,QA_Failure
+    ld a,$91
+    ld [wPhase],a
+
+    ; Capture the complete 302-byte product before the exact division pass.
+    ld a,5
+    call SRAMSelectBank
+    ld hl,$bf00
+    ld de,wV32ArithCapture
+    ld bc,256
+.copyProductBank5:
+    ld a,[hli]
+    ld [de],a
+    inc de
+    dec bc
+    ld a,b
+    or c
+    jr nz,.copyProductBank5
+    ld a,6
+    call SRAMSelectBank
+    ld hl,$a000
+    ld bc,46
+.copyProductBank6:
+    ld a,[hli]
+    ld [de],a
+    inc de
+    dec bc
+    ld a,b
+    or c
+    jr nz,.copyProductBank6
+    call V32ArenaInvalidateSelection
+
+    ld a,$92
+    ld [wV32ArithDivisor],a
+    ld a,$16
+    ld [wV32ArithDivisor+1],a
+    ld a,$a0
+    ld [wPhase],a
+    call V32DivSmallExact
+    ld a,[wV32ArithStatus]
+    or a
+    jp nz,QA_Failure
+    ld a,[wV32ArithLength]
+    cp $2c
+    jp nz,QA_Failure
+    ld a,[wV32ArithLength+1]
+    cp $01
+    jp nz,QA_Failure
+
+    ; Quotient must restore all 300 input bytes and trim the two zero high bytes.
+    ld a,5
+    call SRAMSelectBank
+    ld hl,$bf00
+    ld bc,256
+    ld a,$ff
+    call CheckRegion
+    ld a,6
+    call SRAMSelectBank
+    ld hl,$a000
+    ld bc,44
+    ld a,$ff
+    call CheckRegion
+    ld a,[$a02c]
+    or a
+    jp nz,QA_Failure
+    ld a,[$a02d]
+    or a
+    jp nz,QA_Failure
+    call V32ArenaInvalidateSelection
+    ld a,$a1
+    ld [wPhase],a
+
+    ; Non-exact division is rejected before any SRAM write.
+    ld a,5
+    call SRAMSelectBank
+    ld a,1
+    ld [$a000],a
+    call V32ArenaInvalidateSelection
+    ld a,$56
+    ld [wV32ArithSlotOffset],a
+    ld a,$1f
+    ld [wV32ArithSlotOffset+1],a
+    xor a
+    ld [wV32ArithSlotOffset+2],a
+    ld a,1
+    ld [wV32ArithLength],a
+    xor a
+    ld [wV32ArithLength+1],a
+    ld [wV32ArithCapacity],a
+    inc a
+    ld [wV32ArithCapacity],a
+    ld a,2
+    ld [wV32ArithDivisor],a
+    xor a
+    ld [wV32ArithDivisor+1],a
+    ld a,$b0
+    ld [wPhase],a
+    call V32DivSmallExact
+    ld a,[wV32ArithStatus]
+    cp 4
+    jp nz,QA_Failure
+    ld a,[wV32ArithLength]
+    cp 1
+    jp nz,QA_Failure
+    ld a,5
+    call SRAMSelectBank
+    ld a,[$a000]
+    cp 1
+    jp nz,QA_Failure
+    call V32ArenaInvalidateSelection
+    ld a,$b1
+    ld [wPhase],a
+
     ; Same physical banks after release/reallocation still invalidate the handle.
     ld a,3
     ld [wPhase],a
