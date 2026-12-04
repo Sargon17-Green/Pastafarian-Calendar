@@ -68,14 +68,14 @@ SELECT 1/((cardinality(visible_prefix)=46
 FROM discovery06_index_fixture;
 -- Canonical raw-index boundary and out-of-domain behavior, separately from
 -- the real route's i=1..46 and back={1,3,7} domain.
-SELECT 1/((legacy_prior_discovery06(visible_prefix,1,1) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,1,7) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,1,8) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,0,1) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,48,1) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,NULL::integer,1) IS NULL
-    AND legacy_prior_discovery06(visible_prefix,1,NULL::integer) IS NULL
-    AND legacy_prior_discovery06(NULL::numeric[],1,1) IS NULL
+SELECT 1/((pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,1,1) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,1,7) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,1,8) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,0,1) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,48,1) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,NULL::integer,1) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(visible_prefix,1,NULL::integer) IS NULL
+    AND pastafari_sql_tamil.legacy_prior_discovery06(NULL::numeric[],1,1) IS NULL
 )::integer) AS discovery06_legacy_index_boundaries
 FROM discovery06_index_fixture;
 
