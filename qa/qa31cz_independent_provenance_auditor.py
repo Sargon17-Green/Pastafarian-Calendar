@@ -129,7 +129,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
             need(type(prehook) is int and type(opcode) is int,"opcode field types")
             need(isinstance(stack_before,list),"stack-before schema")
             if t==1:
-                need(pre==((0,0),(1,0),(0,0),False,False,False),"initial physical state")
+                need(pre==[(0,0),(1,0),(0,0),False,False,False],"initial physical state")
             else:
                 need(pre==prev,"physical IP continuity")
                 need(stack_before==prev_stack,"stack continuity")
@@ -592,6 +592,8 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
 
 def selftest():
     core.selftest()
+    need(core.state([[0,0],[1,0],[0,0],False,False,False])==
+         [(0,0),(1,0),(0,0),False,False,False],"state snapshot schema selftest")
     need(force_indices(0)==[] and force_indices(33)==[0,5],"mask selftest")
     pos=EXPECTED_CASES["positive_healthy"]["fields"]
     neg=EXPECTED_CASES["negative_healthy"]["fields"]
