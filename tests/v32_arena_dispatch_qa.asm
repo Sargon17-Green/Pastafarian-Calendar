@@ -26,6 +26,7 @@ wExpectedByte: ds 1
 wTestMaxChunk: ds 1
 wSavedSelectLo: ds 1
 wSavedSelectHi: ds 1
+wExpectCount: ds 1
 
 SECTION "QA descriptors", ROMX
 wArenaTable:
@@ -213,6 +214,8 @@ Start:
     ld a,[wV32ArenaBankMap+12]
     cp 15
     jp nz,QA_Failure
+    xor a
+    ld [wExpectCount],a
     ld a,2
     ld [wPhase],a
 
@@ -584,6 +587,11 @@ QA_Failure:
     jr Done
 
 ExpectChunk:
+    ld a,[wExpectCount]
+    inc a
+    ld [wExpectCount],a
+    add $20
+    ld [wPhase],a
     ld a,[wTestCursor]
     ld [wV32ArenaCursor],a
     ld a,[wTestCursor+1]
@@ -596,6 +604,9 @@ ExpectChunk:
     ld a,[wV32ArenaStatus]
     or a
     jp nz,QA_Failure
+    ld a,[wExpectCount]
+    add $40
+    ld [wPhase],a
     ld a,[wV32ArenaChunkLen]
     ld b,a
     ld a,[wExpectedLenLo]
@@ -606,6 +617,9 @@ ExpectChunk:
     ld a,[wExpectedLenHi]
     cp b
     jp nz,QA_Failure
+    ld a,[wExpectCount]
+    add $60
+    ld [wPhase],a
     ld a,[wV32ArenaStage]
     ld b,a
     ld a,[wExpectedByte]
