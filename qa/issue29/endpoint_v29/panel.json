@@ -1,0 +1,170 @@
+{
+  "schema": "ISSUE29_D_V28_FROZEN_PANEL/1",
+  "status": "PREPARED_NOT_AUTHORIZED_TO_EXECUTE",
+  "candidate_qa_commit": "f7ff7802ee0f16f100b458d2303394d5fda2aff6",
+  "reference_commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
+  "reference_sha256": "75d56765b45892940326f67bd85a2c7c9874c01e43b49ee3553c9f6192d94378",
+  "field_order": [
+    "year",
+    "cutlet_index",
+    "day_in_cutlet",
+    "month_index",
+    "day_in_month"
+  ],
+  "cases": [
+    {
+      "c": -15055671,
+      "t": -15055671,
+      "expected": [
+        5000,
+        10,
+        503,
+        20,
+        56
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-0-raw.jsonl",
+      "reference_raw_sha256": "bbad31d4bbc177c9c002423ccc3134dcb052c2eeff8e06290bb76b2c962c9173",
+      "phase": 1
+    },
+    {
+      "c": -15055671,
+      "t": -15057703,
+      "expected": [
+        4999,
+        15,
+        433,
+        32,
+        121
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-01-python.stdout",
+      "reference_raw_sha256": "086ebbc88f6073057dd3af7748931fb3d98354689727137ef2efc82ea5e7b492",
+      "phase": 1
+    },
+    {
+      "c": -15055671,
+      "t": -15053459,
+      "expected": [
+        5000,
+        13,
+        218,
+        26,
+        105
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-02-python.stdout",
+      "reference_raw_sha256": "c6310f45ca6032e55e0490e0ab4c5c5bac981f0c4bea336ee6036ca9446e1323",
+      "phase": 1
+    },
+    {
+      "c": -15055671,
+      "t": -15053458,
+      "expected": [
+        5001,
+        9,
+        1,
+        41,
+        1
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-03-python.stdout",
+      "reference_raw_sha256": "83602d6c37bbd2d7724fda64c6f8951d250b09927891272524e2a0bdfcd47a10",
+      "phase": 1
+    },
+    {
+      "c": -15055672,
+      "t": -15055671,
+      "expected": [
+        5000,
+        9,
+        503,
+        36,
+        6
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-04-python.stdout",
+      "reference_raw_sha256": "6bd3f303763829dc6ecb14ea8a7c5c932848b47f3a5e49cca38d1bcebd233d3f",
+      "phase": 1
+    },
+    {
+      "c": -15055670,
+      "t": -15055671,
+      "expected": [
+        5000,
+        10,
+        503,
+        40,
+        99
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-05-python.stdout",
+      "reference_raw_sha256": "a4302f820b74ba783dc6dff23c3b905c141339f579c48082e1cd749c5d46f0e9",
+      "phase": 1
+    },
+    {
+      "c": -15055629,
+      "t": -15055629,
+      "expected": [
+        5000,
+        3,
+        42,
+        43,
+        2
+      ],
+      "reference_archive": "V193-native.zip",
+      "reference_member": "case-06-python.stdout",
+      "reference_raw_sha256": "bfe9d955a4a7fffbe7d632e2fa76f2a2744148022b13b328165f6b8cbc1d6f36",
+      "phase": 1
+    },
+    {
+      "c": -15055671,
+      "t": -15055658,
+      "expected": [
+        5000,
+        14,
+        13,
+        3,
+        69
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-1-raw.jsonl",
+      "reference_raw_sha256": "76196cda04c12f659686397cb9cd8810a4d4342b33fe0ce606d79269d6c5a73b",
+      "phase": 2
+    },
+    {
+      "c": -15055671,
+      "t": -15056671,
+      "expected": [
+        5000,
+        17,
+        273,
+        20,
+        29
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-2-raw.jsonl",
+      "reference_raw_sha256": "77e6e8cab20424c58fc0fb07668867df0321356543d3b3d8d387938776639604",
+      "phase": 2
+    },
+    {
+      "c": -15055671,
+      "t": -15054671,
+      "expected": [
+        5000,
+        14,
+        1000,
+        23,
+        36
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-3-raw.jsonl",
+      "reference_raw_sha256": "5d5b54092378f646ee2978e25697570997e61f5bd87518f077b48881e3e48ca0",
+      "phase": 2
+    }
+  ],
+  "phase1_count": 7,
+  "phase2_count": 3,
+  "annual_credit": 0,
+  "F_calls": 0
+}
