@@ -116,13 +116,23 @@ int wmain(int argc, wchar_t **argv) {
         CloseHandle(second.hThread); CloseHandle(second.hProcess); TerminateJobObject(job,97); CloseHandle(first.hProcess); CloseHandle(job);
         return fail("ActiveProcessLimitDidNotRejectSecond",0);
     }
+    /* A rejected CREATE_SUSPENDED process is not auto-terminated by Windows.
+       Terminate it explicitly, then verify that the rejected process handle is signaled. */
+    if (!TerminateProcess(second.hProcess,96)) {
+        DWORD e=GetLastError();
+        CloseHandle(second.hThread); CloseHandle(second.hProcess);
+        TerminateJobObject(job,99); CloseHandle(first.hProcess); CloseHandle(job);
+        return fail("TerminateRejectedSecondProcess",e);
+    }
     DWORD second_wait=WaitForSingleObject(second.hProcess,3000);
     DWORD second_exit=STILL_ACTIVE;
-    GetExitCodeProcess(second.hProcess,&second_exit);
-    if (second_wait != WAIT_OBJECT_0 || second_exit == STILL_ACTIVE) {
+    BOOL second_exit_read=GetExitCodeProcess(second.hProcess,&second_exit);
+    if (second_wait != WAIT_OBJECT_0 || !second_exit_read || second_exit != 96) {
+        DWORD e=GetLastError();
         TerminateProcess(second.hProcess,98); WaitForSingleObject(second.hProcess,3000);
-        CloseHandle(second.hThread); CloseHandle(second.hProcess); TerminateJobObject(job,99); CloseHandle(first.hProcess); CloseHandle(job);
-        return fail("RejectedSecondProcessNotTerminated",second_error);
+        CloseHandle(second.hThread); CloseHandle(second.hProcess);
+        TerminateJobObject(job,99); CloseHandle(first.hProcess); CloseHandle(job);
+        return fail("RejectedSecondProcessTerminationNotVerified",e);
     }
     CloseHandle(second.hThread); CloseHandle(second.hProcess);
     DWORD first_wait=WaitForSingleObject(first.hProcess,10000), first_exit=STILL_ACTIVE;
