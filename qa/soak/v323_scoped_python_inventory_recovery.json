@@ -29,8 +29,9 @@
       "third_party_subtree": "Lib/site-packages/torch",
       "tests_started": 0
     },
-    "outer_exit": 1,
-    "cleanup_reported": "PASS"
+    "cleanup_reported": "PASS",
+    "inner_active_job_qa_exit": 1,
+    "outer_status": "BLOCKED_ACTIVE_JOB_QA"
   },
   "v323": {
     "runner": "PC_ISSUE29_27_Windows_Active_Job_V323.cmd",
