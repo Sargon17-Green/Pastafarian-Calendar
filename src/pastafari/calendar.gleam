@@ -1338,7 +1338,7 @@ fn choose_month_lengths(
 }
 
 type WeaveMemoKey =
-  #(List(Int), Int, Int)
+  #(Int, List(Int))
 
 fn all_zero(items: List(Int)) -> Bool {
   case items {
@@ -1420,16 +1420,18 @@ fn apply_weave_move(
 fn count_weavings(
   remaining: List(Int),
   opened_up_to: Int,
-  closed_up_to: Int,
+  _closed_up_to: Int,
   _original: List(Int),
   memo: Dict(WeaveMemoKey, Int),
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  let key = #(remaining, opened_up_to, closed_up_to)
+  let #(total, ways, unopened) =
+    month_weave_suffix.open_prefix_factor(remaining, opened_up_to)
+  let key = #(total, unopened)
   case dict.get(memo, key) {
-    Ok(value) -> #(value, memo)
+    Ok(value) -> #(ways * value, memo)
     Error(_) -> {
-      let value = month_weave_suffix.count_partial(remaining, opened_up_to)
-      #(value, dict.insert(memo, key, value))
+      let value = month_weave_suffix.count_extensions(total, unopened)
+      #(ways * value, dict.insert(memo, key, value))
     }
   }
 }
@@ -1534,7 +1536,7 @@ fn unrank_weave_choice(
                 next_closed,
                 original,
                 rank,
-                next_memo,
+                dict.new(),
                 [month_id, ..acc],
               )
             }

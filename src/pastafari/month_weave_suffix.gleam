@@ -30,7 +30,19 @@ fn binomial_loop(n: Int, k: Int, i: Int, acc: Int) -> Int {
 // La distribuo konservas la pozicion de la unua apero de la lasta
 // nemalfermita simbolo (pozicio 0 estas la virtuala komenca stato).
 pub fn count_partial(remaining: List(Int), opened: Int) -> Int {
+  let #(total, ways, unopened) = open_prefix_factor(remaining, opened)
+  ways * count_extensions(total, unopened)
+}
+
+pub fn open_prefix_factor(
+  remaining: List(Int),
+  opened: Int,
+) -> #(Int, Int, List(Int)) {
   count_open_prefix(remaining, opened, 0, 1)
+}
+
+pub fn count_extensions(total: Int, unopened: List(Int)) -> Int {
+  count_unopened(unopened, total, [1])
 }
 
 fn count_open_prefix(
@@ -38,9 +50,9 @@ fn count_open_prefix(
   opened: Int,
   total: Int,
   ways: Int,
-) -> Int {
+) -> #(Int, Int, List(Int)) {
   case remaining, opened > 0 {
-    [], _ -> ways
+    [], _ -> #(total, ways, [])
     [n, ..rest], True -> {
       let next_ways = case n {
         0 -> ways
@@ -48,7 +60,7 @@ fn count_open_prefix(
       }
       count_open_prefix(rest, opened - 1, total + n, next_ways)
     }
-    _, False -> count_unopened(remaining, total, [ways])
+    _, False -> #(total, ways, remaining)
   }
 }
 
