@@ -9,10 +9,10 @@ if($Count -ne 95){throw 'STAGE01_95_REQUIRED'}
 New-Item -ItemType Directory -Force $Evidence | Out-Null
 $Evidence=(Resolve-Path -LiteralPath $Evidence).Path
 $expectedExe='192b7bd3c06a64ef57bfe1ea7f04e5d5d511ae9cd07323cfd211710891e2069d'
-$source='43639fd211e81bda5fac08ddcecec5df0fbebf13'
+$source='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
 $indices=@((1..18 | ForEach-Object { $_ * 5 }) + @(91,92,93,94,95))
 if($indices.Count -ne 23 -or $indices[-1] -ne 95){throw 'STAGE01_TAIL_CHUNK_BOUNDARIES_INVALID'}
-$acceptToken='APL_GERMAN_STAGE01_NATIVE_PASS_V1|SOURCE=43639fd211e81bda5fac08ddcecec5df0fbebf13|FILES=5|FX=95|TEST=STAGE01_PASS'
+$acceptToken='APL_GERMAN_STAGE01_NATIVE_PASS_V1|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|FILES=5|FX=95|TEST=STAGE01_PASS'
 $r=[ordered]@{
  schema='APL_GERMAN_STAGE01_NATIVE_CHUNKED_V1'
  status='STARTED'
@@ -165,9 +165,9 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=LINE234+237+280|SPAN=278-288+312-316|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=NONE|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
  $patch=$meta.trace_monkey_patch
- if($patch.scope -cne 'TRANSIENT_QA_ALIAS_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
+ if($patch.scope -cne 'OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
  $anchors=@(
    @{line=234;before="  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')";old='(⊂7)';new='(⊂,7)'},
    @{line=237;before="  AssertEqual (⊂46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')";old='(⊂46)';new='(⊂,46)'},

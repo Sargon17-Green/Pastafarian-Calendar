@@ -10,14 +10,14 @@ import sys
 
 from lx_workspace_probe import make_canary
 
-SOURCE_COMMIT = "43639fd211e81bda5fac08ddcecec5df0fbebf13"
+SOURCE_COMMIT = "b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
 EXPECTED_TOTAL_FUNCTIONS = 95
 SOURCE_FILES = [
     ("src/monster_bootstrap.apl", "cb94d203116afa32fb55b8ff74b8569d6e03d02c", 13),
     ("src/normative_oracle.apl", "eb74a492558962e6312315ca25b6ea34a99ff340", 69),
     ("src/source_language_catalog.apl", "f47575e1c32d915836fb96556b64b58226b90005", 6),
     ("test/stage01_fixtures.apl", "a6aa84274aa2880b053d5dd221b1654dbbd70a2c", 1),
-    ("test/stage01_tests.apl", "aacd7927a3d5cffe82921d8a87b62375ff431a28", 6),
+    ("test/stage01_tests.apl", "c5e8b55cece309b1e5096d0186760a704ac9803b", 6),
 ]
 HELPER_LINES = [
     "z←name Stage01Fix source;fixed",
@@ -102,8 +102,12 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
         raise ValueError("UNAUTHORIZED_SOURCE_DIFF")
     baseline_source_commit = "7161824b9fcbfaca91f20d1ea492417e77003ff4"
     previous_source_commit = "8712a5242e8626f7878a2415d4a2d907d3961486"
-    _run_git(repo_root, "merge-base", "--is-ancestor", previous_source_commit, source_commit)
-    source_delta = _run_git(repo_root, "diff", "--name-only", previous_source_commit, source_commit).decode("utf-8").splitlines()
+    helper_lock = "43639fd211e81bda5fac08ddcecec5df0fbebf13"
+    _run_git(repo_root, "merge-base", "--is-ancestor", previous_source_commit, helper_lock)
+    _run_git(repo_root, "merge-base", "--is-ancestor", helper_lock, source_commit)
+    if _run_git(repo_root, "diff", "--name-only", helper_lock, source_commit).decode("utf-8").splitlines() != ["test/stage01_tests.apl"]:
+        raise ValueError("UNAUTHORIZED_NEW_TEST_DIFF")
+    source_delta = _run_git(repo_root, "diff", "--name-only", previous_source_commit, helper_lock).decode("utf-8").splitlines()
     if source_delta != ["src/normative_oracle.apl"]:
         raise ValueError("UNAUTHORIZED_RUNTIME_HELPER_SOURCE_FILES")
     before = _run_git(repo_root, "show", f"{baseline_source_commit}:src/normative_oracle.apl")
@@ -127,12 +131,12 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
     previous_lock = "0f24aae0f2e45b8e816d4ecd27be154afa2fe94f"
     _run_git(repo_root, "merge-base", "--is-ancestor", previous_lock, source_commit)
     # The three authorized test edits precede the separate runtime-helper source edit.
-    # Check their historical interval independently; source_delta above forbids later test edits.
+    # Check historical and new owner-authorized test intervals separately.
     if _run_git(repo_root, "diff", "--name-only", previous_lock, previous_source_commit).decode("utf-8").splitlines() != ["test/stage01_tests.apl"]:
         raise ValueError("UNAUTHORIZED_TEST_DIFF")
     test_path = "test/stage01_tests.apl"
     old_test = _run_git(repo_root, "show", f"{previous_lock}:{test_path}")
-    new_test = _run_git(repo_root, "show", f"{source_commit}:{test_path}")
+    new_test = _run_git(repo_root, "show", f"{helper_lock}:{test_path}")
     expected_lines = old_test.splitlines(keepends=True)
     for index, original, corrected in (
         (179, "AssertEqual (⊂17) (⊂⍴CUTLET_NAMES)", "AssertEqual (⊂,17) (⊂⍴CUTLET_NAMES)"),
@@ -145,6 +149,18 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
         expected_lines[index] = expected_lines[index].replace(original_bytes, corrected_bytes)
     if new_test != b"".join(expected_lines):
         raise ValueError("AUTHORIZED_THREE_LINE_TEST_DIFF_MISMATCH")
+    final_lines = new_test.splitlines(keepends=True)
+    for index, original, corrected in (
+        (233, "AssertEqual (⊂7) (⊂⍴hidden)", "AssertEqual (⊂,7) (⊂⍴hidden)"),
+        (236, "AssertEqual (⊂46) (⊂⍴visible)", "AssertEqual (⊂,46) (⊂⍴visible)"),
+        (279, "WeavingUnrank (⊂1 1 1) 1", "WeavingUnrank ((⊂1 1 1),(⊂1))"),
+    ):
+        a, b = original.encode("utf-8"), corrected.encode("utf-8")
+        if final_lines[index].count(a) != 1:
+            raise ValueError("OWNER_TEST_SHAPE_ANCHOR_MISMATCH")
+        final_lines[index] = final_lines[index].replace(a, b)
+    if _run_git(repo_root, "show", f"{source_commit}:{test_path}") != b"".join(final_lines):
+        raise ValueError("OWNER_THREE_LINE_TEST_DIFF_MISMATCH")
     files = []
     all_names = []
     all_blocks = []

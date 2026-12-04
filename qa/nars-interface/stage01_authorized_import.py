@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=LINE234+237+280|SPAN=278-288+312-316|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=NONE|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -53,7 +53,7 @@ TRACE_HELPER = [
 ]
 
 
-# Both shape corrections are authorized only for the transient trace alias.
+# Historical anchors: all three corrections are now in the locked suite.
 LINE237_ANCHOR = "  AssertEqual (⊂46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')"
 LINE237_AFTER = LINE237_ANCHOR.replace("(⊂46)", "(⊂,46)")
 LINE280_ANCHOR = "  w1←WeavingUnrank (⊂1 1 1) 1"
@@ -459,17 +459,11 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
     original = fx_definition_lines(block)
     if not original[0].startswith("RunStage01Tests;"):
         raise ValueError("TRACE_HEADER_MISMATCH")
-    # The source remains immutable; patch only the transient QA definition.
-    patched = original.copy()
-    indices = []
+    # No transient statement changes: require exact corrected locked anchors.
     for line, before, after in TRACE_PATCHES:
         index = line - block["start_line"]
-        if not 0 <= index < len(original) or original[index] != before:
-            raise ValueError(f"LINE{line}_MONKEY_PATCH_ANCHOR_MISMATCH")
-        patched[index] = after
-        indices.append(index)
-    if [i for i, (a, b) in enumerate(zip(original, patched)) if a != b] != indices:
-        raise ValueError("TRACE_MONKEY_PATCH_DIFF_MISMATCH")
+        if not 0 <= index < len(original) or original[index] != after:
+            raise ValueError(f"LINE{line}_LOCKED_ANCHOR_MISMATCH")
     starts = {a for a, _ in TRACE_GROUPS}
     ends = {b for _, b in TRACE_GROUPS}
     covered = [n for a, b in TRACE_GROUPS for n in range(a, b + 1)]
@@ -478,7 +472,7 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
         raise ValueError("TRACE_SPAN_COVERAGE_MISMATCH")
     traced = ["QAS01TraceMain" + original[0][len("RunStage01Tests"):]]
     tokens = []
-    for n, line in enumerate(patched[1:], 172):
+    for n, line in enumerate(original[1:], 172):
         if n in starts:
             token = f"{n:04d}S"
             traced.append(f"  QAS01T '{token}'")
@@ -489,13 +483,6 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
     restored = [original[0]] + [line for line in traced[1:] if not line.startswith("  QAS01T '")]
-    if restored != patched:
-        raise ValueError("TRACE_PATCHED_STATEMENT_CHANGED")
-    for line, before, after in TRACE_PATCHES:
-        index = line - block["start_line"]
-        if restored[index] != after:
-            raise ValueError("TRACE_PATCHED_STATEMENT_CHANGED")
-        restored[index] = before
     if restored != original:
         raise ValueError("TRACE_UNAUTHORIZED_STATEMENT_CHANGED")
     return traced, tokens
@@ -747,7 +734,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         write_expr("⊃QAS01SavedSumABDiagEC[3]", suite_paths["saved_sum_ab_payload"]),
     ]
     # Prior line237 and line280 A/B witnesses are archived; do not repeat them.
-    # SavedSum A/B runs inside QAS01TraceRun while QAS01PermutationValueTie is live.
+    # Historical SavedSum A/B is not invoked; retained metadata is diagnostic only.
     receipt_programs += diagnostic_programs + [
         marker_write(f"APL_GERMAN_STAGE01_RECEIPTS_ATTEMPTED|SOURCE={SOURCE_COMMIT}", suite_paths["done"]),
     ]
@@ -844,7 +831,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "saved_sum_ab_execution_scope": "QAS01SavedSumABMain_OWN_VALUE_TIE",
         "trace_monkey_patch": {"patches": [{"line": line, "before": before, "after": after}
                                               for line, before, after in TRACE_PATCHES],
-                               "scope": "TRANSIENT_QA_ALIAS_ONLY",
+                               "scope": "OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY",
                                "original_acceptance_unchanged": True},
         "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
         "workspace_source_sha256": base_meta["input_sha256"],
