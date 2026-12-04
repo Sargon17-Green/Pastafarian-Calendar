@@ -7,6 +7,7 @@ module MonsterBootstrap {
   use LegacyDayTag;
   use Patch02Adapter;
   use LegacyDistance;
+  use Patch03Adapter;
 
   enum MonsterPhase {
     boot,
@@ -22,7 +23,9 @@ module MonsterBootstrap {
     patch02CorrectLegacyDayTag,
     stoppedAtPatch02Boundary,
     discovery03LegacyDistance,
-    stoppedAtDiscovery03Boundary
+    stoppedAtDiscovery03Boundary,
+    patch03CorrectLegacyDistance,
+    stoppedAtPatch03Boundary
   }
 
   enum MonsterStatus {
@@ -34,7 +37,8 @@ module MonsterBootstrap {
     patch01Only,
     discovery02Only,
     patch02Only,
-    discovery03Only
+    discovery03Only,
+    patch03Only
   }
 
   record MonsterContext {
@@ -59,6 +63,7 @@ module MonsterBootstrap {
     var discovery03LegacyOutput: bigint;
     var discovery03CalculationPatch02Verified: bool = false;
     var discovery03TargetPatch02Verified: bool = false;
+    var patch03CorrectedOutput: bigint;
   }
 
   record BaseValidationManager {
@@ -261,5 +266,29 @@ module MonsterBootstrap {
     calculationContext.discovery03CalculationPatch02Verified = true;
     calculationContext.discovery03TargetPatch02Verified = true;
     return calculationContext;
+  }
+
+  // Етап 7: окрема латка, історичний результат залишається у контексті.
+  record Patch03Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch03CorrectLegacyDistance;
+      ctx.patch03CorrectedOutput = applyPatch03(ctx.discovery03LegacyOutput,
+                                               ctx.calculationDay, ctx.targetDay);
+      ctx.branchTrace.pushBack("PATCH_03_CHRONOLOGICAL_DISTANCE");
+      ctx.status = MonsterStatus.patch03Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch03Boundary;
+    }
+  }
+
+  proc makePatch03Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery03Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery03Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery03Boundary then return ctx;
+    var metrics: BaseMetricsManager;
+    var dispatcher: Patch03Dispatcher;
+    metrics.bump(ctx, "patch03.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
   }
 }

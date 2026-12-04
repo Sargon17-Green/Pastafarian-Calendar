@@ -140,6 +140,25 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Execute Stage 7 Patch 03 Native regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee chapel-stage07-native.log
+          bash test/run_stage07_tests.sh 2>&1 | tee -a chapel-stage07-native.log
+          grep -Fxq 'STAGE_07_NATIVE_GATE=PASS' chapel-stage07-native.log
+
+      - name: Retain Stage 7 evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage07-patch03-evidence
+          path: |
+            chapel-stage07-native.log
+            ${{ runner.temp }}/chapel-stage07-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |
