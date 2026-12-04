@@ -40,7 +40,7 @@ jobs:
           test "$(git hash-object qa/logo_choose_wide_deep_oracle.py)" = b2c310d00f2c9027f23ca5641670c34f40600712
           test "$(git hash-object qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md)" = e9695208bec9b8376a674cc3e2290f9463c9bc51
           test "$(git hash-object qa/logo_choose_wide_limb_candidate.logo)" = eebbaeab0eba57aa8650bf29e49f619373a2517a
-          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v2.logo)" = 08975e22fd6a3598464268a0ed95d2c35e94747b
+          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v2.logo)" = d3d8e375c7b97a81edc652372f951960fcbec24e
           test "$(git hash-object qa/logo_choose_wide_oracle.py)" = 2958cb2d9c6783a2107632bb821e4a230a361790
           test "$(git hash-object qa/logo_choose_wide_limb_isolate.py)" = 6e850c25e6939b6dbef420011bef4643ee91ba2f
           printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
