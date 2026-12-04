@@ -55,7 +55,7 @@ jobs:
           assert(isequal(double(prior.lengths(:).'),L));
           rank=pastafari.BigInt(prior.rank); R=L; o=0; c=0; prefix=[];
           cache=struct('rows',{cell(1,numel(L))},'R',R,'o',0);
-          rows=struct([]); timer=tic;
+          rows=struct('prefix',{},'remaining',{},'opened',{},'closed',{},'rank',{},'count',{},'parent',{},'blocks',{},'reused',{},'built',{},'seconds',{}); timer=tic;
           for step=1:5
               t=tic;
               [B,total,cache,reused,built]=blocks(R,o,c,cache);
