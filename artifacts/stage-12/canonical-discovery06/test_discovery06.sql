@@ -105,17 +105,20 @@ SELECT 1/((count(*)=184
     AND count(*) FILTER (WHERE actual_legacy IS NOT NULL)=0
     AND count(*) FILTER (WHERE legacy_array_length=46)=184
     AND count(*) FILTER (WHERE normative_value IS NULL)=0
-)::integer) AS discovery06_legacy_history_expected_red_184_null_of_184;
+)::integer) AS discovery06_legacy_history_expected_red_184_null_of_184
+FROM discovery06_outputs;
 
 SELECT 1/((count(*)=184
     AND count(*) FILTER (WHERE actual_stage11 IS NULL)=0
     AND coalesce(bool_and(actual_stage11=normative_value),false)
-)::integer) AS discovery06_stage11_corrected_control_184_of_184;
+)::integer) AS discovery06_stage11_corrected_control_184_of_184
+FROM discovery06_outputs;
 
 SELECT 1/((count(*)=184
     AND count(*) FILTER (WHERE actual_current IS NULL)=0
     AND coalesce(bool_and(actual_current=normative_value),false)
-)::integer) AS discovery06_current_production_control_184_of_184;
+)::integer) AS discovery06_current_production_control_184_of_184
+FROM discovery06_outputs;
 
 \copy (SELECT case_id,drop_index,legacy_value,normative_value,actual_legacy,actual_stage11,actual_current,legacy_array_length FROM discovery06_outputs ORDER BY case_id,drop_index) TO '/evidence/discovery06_visible_outputs.csv' CSV HEADER
 \copy (SELECT case_id,count(*) AS row_count, count(*) FILTER (WHERE actual_legacy IS NULL) AS legacy_nulls, count(*) FILTER (WHERE actual_stage11=normative_value) AS stage11_normative_matches FROM discovery06_outputs GROUP BY case_id ORDER BY case_id) TO '/evidence/discovery06_case_summary.csv' CSV HEADER
