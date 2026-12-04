@@ -111,11 +111,20 @@ jobs:
           printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31cz-out/COLLECTOR_EXIT_CODE.txt"
           exit "$rc"
 
-      - name: Independent Python 3 audit of all four traces and eight references
-        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.run_native == true }}
+      - name: Create pre-audit SHA256 manifest
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/qa31cz-out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > "$RUNNER_TEMP/qa31cz-pre-SHA256SUMS"
+          mv "$RUNNER_TEMP/qa31cz-pre-SHA256SUMS" SHA256SUMS
+
+      - name: Independent Python 3 audit of all four traces and eight references
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.run_native == true }}
+        shell: bash
+        run: |
+          set +e
           docker run --rm \
             --network none --cpus=1 --memory=1g --pids-limit=128 \
             --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
@@ -128,7 +137,20 @@ jobs:
             python:3.11-slim python /src/qa/qa31cz_independent_provenance_auditor.py \
               --run-dir /out --source /src/src/work_counts.b98 \
               --head "$GITHUB_SHA" --runtime /out/pyfunge-0.5rc2.tar.gz \
-              --output /out/final_audit.json
+              --output /out/final_audit.json \
+            > "$RUNNER_TEMP/qa31cz-out/auditor.log" 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31cz-out/AUDITOR_EXIT_CODE.txt"
+          exit "$rc"
+
+      - name: Finalize SHA256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qa31cz-out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > "$RUNNER_TEMP/qa31cz-final-SHA256SUMS"
+          mv "$RUNNER_TEMP/qa31cz-final-SHA256SUMS" SHA256SUMS
 
       - name: Upload all QA31CZ evidence, including failures
         if: always()
