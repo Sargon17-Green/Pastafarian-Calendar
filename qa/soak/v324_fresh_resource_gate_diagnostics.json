@@ -1,0 +1,59 @@
+{
+  "schema": "SOAK_V324_FRESH_RESOURCE_GATE_DIAGNOSTICS/1",
+  "v323_second_attempt": {
+    "classification": "BLOCKED_FRESH_RESOURCE_GUARD_BEFORE_INVENTORY",
+    "archive": {
+      "filename": "PC_ISSUE29_27_ACTIVE_JOB_V323_20261204-044058-da850da8.zip",
+      "bytes": 28447,
+      "sha256": "00ea3b80a0a4ec7ff8c566287414d14be35625e759c91c740cc7b6f218ce00c0",
+      "crc_pass": 7,
+      "raw_private": true,
+      "outer_sha256": "feb49eb7470cf5f960e2411b3f49121a8bb7f5ff6c23ceedcbad57d192d8fc60",
+      "result_sha256": "d78473f1571c09836905c1585831e532ce975dc73d55f21fa6c44dc8d3c092fe",
+      "progress_sha256": "e51c616121410840dd50736aeae45075661acc3137b5c2591fb32b8ac8ab3f55",
+      "traceback_sha256": "ca9d80e6a31d8217f6ff3336180379fb1aefeec5f0fd9d21adf3f3c18d2d3e55"
+    },
+    "ram_initial_bytes": 2281922560,
+    "ram_before_jdk_bytes": 2274545664,
+    "disk_initial_bytes": 47031021568,
+    "resource_thresholds_unchanged": true,
+    "preliminary_probes_exit_zero": 6,
+    "jdk_archive_verified": true,
+    "backend_blob_verified": "10853553141cb0d02032323d09b0e8dd803daf14",
+    "isolated_paths_before_backend": [
+      "python311.zip",
+      "Lib",
+      "DLLs"
+    ],
+    "backend_import_completed": true,
+    "inner_exit": 1,
+    "inner_error": "Fresh resource gate failed",
+    "fresh_ram_and_disk_values": null,
+    "likely_ram_shortfall_not_proven": true,
+    "inventory_started": false,
+    "fixtures_started": 0,
+    "cleanup_reported": "PASS"
+  },
+  "v324": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V324.cmd",
+    "bytes": 136439,
+    "sha256": "0cbd8d24ed1d64fee8f75af68f24458edc8c64db8532a1ac950831b8d61585f7",
+    "embedded_python_bytes": 11889,
+    "embedded_python_sha256": "f747759beada13cb6c69420f763067f8991d783e60ce3c51c90188245a211bd6",
+    "change": "Persist each fresh resource check with RAM available/load, stage and evidence disk free, exact thresholds and pass status in progress and result before raising; no threshold or test change",
+    "python_syntax_pass": true,
+    "mocked_guard_cases_pass": 3,
+    "fixture_command_block_byte_identical": true,
+    "jdk_embedded_inventory_unchanged": true,
+    "windows_execution": "NOT_RUN",
+    "powershell_parser": "NOT_RUN",
+    "recommended_initial_ram_bytes": 4294967296,
+    "recommended_initial_ram_is_not_new_acceptance_gate": true
+  },
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Run V324 once with at least 4 GiB free initially if feasible; preserve measurements if resource check rejects. No repeat of accepted prior converter or compile work."
+}
