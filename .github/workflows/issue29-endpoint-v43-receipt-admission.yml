@@ -1,0 +1,88 @@
+name: Issue29 V43 offline crash-safe receipt admission NO EXECUTION
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v43-crash-safe-receipts-20261204']
+    paths:
+      - '.github/workflows/issue29-endpoint-v43-receipt-admission.yml'
+      - 'qa/issue29/endpoint_v43/source.tar.xz'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-d-integrated-phase1
+  cancel-in-progress: false
+jobs:
+  offline-receipt-admission:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v43-crash-safe-receipts-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v43
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact V42 ancestry and QA-only scope
+        env:
+          V42_BASE: '0751179fc754c6c2a1f4b9f93a2042a0477c125a'
+        run: |
+          set -euo pipefail
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$GITHUB_WORKSPACE" merge-base --is-ancestor "$V42_BASE" HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse "$V42_BASE:src")" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse "$V42_BASE:tests")" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          diff_paths="$(git -C "$GITHUB_WORKSPACE" diff --name-only "$V42_BASE" HEAD | LC_ALL=C sort)"
+          expected_paths="$(printf '%s\n' \
+            '.github/workflows/issue29-endpoint-v43-receipt-admission.yml' \
+            'qa/issue29/endpoint_v43/source.tar.xz' | LC_ALL=C sort)"
+          test "$diff_paths" = "$expected_paths"
+          git -C "$GITHUB_WORKSPACE" diff --quiet "$V42_BASE" HEAD -- src tests
+          echo 'V43_QA_ONLY_SOURCE_AND_TEST_TREES_IDENTICAL_TO_V42'
+      - name: Download and pin the exact completed V42 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/input source
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15881451304/zip' \
+            -o evidence/input/v42.zip
+          echo 'a4b0dc1888c5c54d818bbb4e9c01429066f3ca48b6f85d701d14d45ff4c6c1d2  evidence/input/v42.zip' | sha256sum -c
+          echo 'e3386de1db98a955e57d21317f2f0c37d81b381b9c743dfef444e90db624f868  source.tar.xz' | sha256sum -c
+          tar -tJf source.tar.xz > evidence/source-members.txt
+          test "$(LC_ALL=C sort evidence/source-members.txt)" = "$(printf '%s\n' README.md audit_v42.py receipt_ledger.py test_receipt_ledger.py | LC_ALL=C sort)"
+          tar -xJf source.tar.xz -C source
+      - name: Crash, restart, idempotency and concurrency tests
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest -v source/test_receipt_ledger.py 2>&1 | tee evidence/unittest.log
+      - name: Independently audit and durably admit existing V42 receipts only
+        run: |
+          set -euo pipefail
+          python3 -B source/audit_v42.py \
+            --artifact evidence/input/v42.zip \
+            --ledger evidence/receipts.sqlite \
+            --report evidence/admission-report.json 2>&1 | tee evidence/audit.log
+          python3 -B source/audit_v42.py \
+            --artifact evidence/input/v42.zip \
+            --ledger evidence/receipts.sqlite \
+            --report evidence/admission-report-rerun.json 2>&1 | tee evidence/audit-rerun.log
+      - name: Freeze offline evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v43-offline-receipt-admission
+          path: qa/issue29/endpoint_v43/evidence/
+          retention-days: 30
+          if-no-files-found: error
