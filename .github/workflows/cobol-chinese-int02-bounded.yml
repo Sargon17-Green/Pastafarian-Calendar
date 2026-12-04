@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   historical-six-gates:
-    if: \${{ false }}
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     steps:
       - name: Preserve accepted six-gate boundary
@@ -33,7 +33,7 @@ jobs:
             printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NAME_FAMILY_NATIVE\n' "$GITHUB_SHA"
             test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            test "$(git rev-parse HEAD^)" = '7636dd3557fce5d929ce4cac3947c0d184364057'
+            test "$(git rev-parse HEAD^)" = 'c1bdc50542fcd99fbf78da71dec2ba2a9ca10a47'
             test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
             test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
             test "$(git rev-parse HEAD:src/calendar_name_family.cob)" = '47c3bcd0138eea16e7b58b4f7c662db389b07a57'
@@ -46,8 +46,8 @@ jobs:
         run: |
           set -euo pipefail
           opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          timeout -k 10s 150s sudo apt-get "\${opts[@]}" update
-          timeout -k 10s 150s sudo apt-get "\${opts[@]}" install -y --no-install-recommends gnucobol3
+          timeout -k 10s 150s sudo apt-get "${opts[@]}" update
+          timeout -k 10s 150s sudo apt-get "${opts[@]}" install -y --no-install-recommends gnucobol3
           cobc -V | tee evidence/toolchain.log
           node --version | tee -a evidence/toolchain.log
       - name: Strict compile and independent Native differential
@@ -121,14 +121,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: int02-name-family-native-\${{ github.sha }}
+          name: int02-name-family-native-${{ github.sha }}
           path: evidence/
           if-no-files-found: warn
           retention-days: 90
 
   nonfirst-handle-chain:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -143,7 +143,7 @@ jobs:
             printf 'PROJECT_ID=PC-BRANCH-COBOL-SIMPLIFIED-CHINESE\nHEAD=%s\nGATE=NONFIRST_MAX_YEAR_HANDLE_CHAIN\n' "$GITHUB_SHA"
             test "$GITHUB_REF" = 'refs/heads/COBOL+简体中文'
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            test "$(git rev-parse HEAD^)" = '7636dd3557fce5d929ce4cac3947c0d184364057'
+            test "$(git rev-parse HEAD^)" = 'c1bdc50542fcd99fbf78da71dec2ba2a9ca10a47'
             test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/cobol-chinese-int02-bounded.yml'
             test "$(git rev-parse HEAD:docs/INT02_COMPOSITIONS_WIDE_SELECTION_CONTRACT.md)" = '8e97967c9a719c365bb0d7ac65c0ef9d56950f2c'
             test "$(git rev-parse HEAD:src/big_integer.cob)" = '982c1f266a18c2bcaba79b994177a93750f27bfa'
@@ -158,8 +158,8 @@ jobs:
         run: |
           set -euo pipefail
           opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=1 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          timeout -k 10s 150s sudo apt-get "\${opts[@]}" update
-          timeout -k 10s 150s sudo apt-get "\${opts[@]}" install -y --no-install-recommends gnucobol3
+          timeout -k 10s 150s sudo apt-get "${opts[@]}" update
+          timeout -k 10s 150s sudo apt-get "${opts[@]}" install -y --no-install-recommends gnucobol3
           cobc -V | tee evidence/toolchain.log
           python3 --version | tee -a evidence/toolchain.log
       - name: Generate independent middle-rank oracle and handle-only driver
@@ -182,6 +182,11 @@ jobs:
                 03 h-chunks pic 9(18) comp-5.
                 03 h-head usage pointer.
                 03 h-tail usage pointer.
+          01 saved-a1.
+             05 saved-a1-sign pic s9(4) comp-5.
+             05 saved-a1-chunks pic 9(18) comp-5.
+             05 saved-a1-head usage pointer.
+             05 saved-a1-tail usage pointer.
           01 qa-arg-a based.
              05 qa-a-sign pic s9(4) comp-5.
              05 qa-a-chunks pic 9(18) comp-5.
@@ -313,7 +318,11 @@ jobs:
               if actual-status not = 0 or digits-used not = 248
                   or h-sign(2) not = 1 or h-chunks(2) not = 1053
                   or h-head(2) = null or h-tail(2) = null
-                  or h(5) not = saved-a1 perform fail-test end-if
+                  or h-sign(5) not = saved-a1-sign
+                  or h-chunks(5) not = saved-a1-chunks
+                  or h-head(5) not = saved-a1-head
+                  or h-tail(5) not = saved-a1-tail
+                  perform fail-test end-if
               move 1 to left-slot move 3 to right-slot
               perform compare-handles
               move 2 to left-slot move 4 to right-slot
@@ -643,7 +652,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: int02-nonfirst-handle-chain-\${{ github.sha }}
+          name: int02-nonfirst-handle-chain-${{ github.sha }}
           path: evidence/
           if-no-files-found: warn
           retention-days: 90
