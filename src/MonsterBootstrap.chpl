@@ -6,6 +6,7 @@ module MonsterBootstrap {
   use Patch01Adapter;
   use LegacyDayTag;
   use Patch02Adapter;
+  use LegacyDistance;
 
   enum MonsterPhase {
     boot,
@@ -19,7 +20,9 @@ module MonsterBootstrap {
     discovery02LegacyDayTag,
     stoppedAtDiscovery02Boundary,
     patch02CorrectLegacyDayTag,
-    stoppedAtPatch02Boundary
+    stoppedAtPatch02Boundary,
+    discovery03LegacyDistance,
+    stoppedAtDiscovery03Boundary
   }
 
   enum MonsterStatus {
@@ -30,7 +33,8 @@ module MonsterBootstrap {
     discoveryOnly,
     patch01Only,
     discovery02Only,
-    patch02Only
+    patch02Only,
+    discovery03Only
   }
 
   record MonsterContext {
@@ -50,6 +54,11 @@ module MonsterBootstrap {
     var discovery02Input: bigint;
     var discovery02LegacyOutput: bigint;
     var patch02CorrectedOutput: bigint;
+    var discovery03CalculationTag: bigint;
+    var discovery03TargetTag: bigint;
+    var discovery03LegacyOutput: bigint;
+    var discovery03CalculationPatch02Verified: bool = false;
+    var discovery03TargetPatch02Verified: bool = false;
   }
 
   record BaseValidationManager {
@@ -202,5 +211,59 @@ module MonsterBootstrap {
     metrics.bump(ctx, "patch02.calls");
     dispatcher.dispatch(ctx);
     return ctx;
+  }
+
+  // Етап 6, відкриття 03: помилкова відстань у координатах тегів.
+  // Теги надходять із двох окремих реальних контекстів Patch 02.
+  // Виправлення до хронологічної відстані належить лише Patch 03.
+  record Discovery03Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext,
+                      const ref calculationTag: bigint,
+                      const ref targetTag: bigint) {
+      ctx.phase = MonsterPhase.discovery03LegacyDistance;
+      ctx.discovery03CalculationTag = calculationTag;
+      ctx.discovery03TargetTag = targetTag;
+      ctx.discovery03LegacyOutput = oldDistance(calculationTag, targetTag);
+      ctx.branchTrace.pushBack("DISCOVERY_03_OLD_DISTANCE");
+      ctx.status = MonsterStatus.discovery03Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery03Boundary;
+    }
+  }
+
+  proc makeDiscovery03Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var calculationContext =
+      makePatch02Context(calculationDay, targetDay, calculationDay);
+    if calculationContext.status != MonsterStatus.patch02Only ||
+       calculationContext.phase != MonsterPhase.stoppedAtPatch02Boundary ||
+       calculationContext.branchTrace.size != 5 ||
+       calculationContext.metrics.get("patch02.calls", 0) != 1 {
+      calculationContext.status = MonsterStatus.failed;
+      calculationContext.lastError =
+        "Stage 6 did not receive a valid calculation-day Patch 02 context.";
+      return calculationContext;
+    }
+
+    var targetContext = makePatch02Context(calculationDay, targetDay, targetDay);
+    if targetContext.status != MonsterStatus.patch02Only ||
+       targetContext.phase != MonsterPhase.stoppedAtPatch02Boundary ||
+       targetContext.branchTrace.size != 5 ||
+       targetContext.metrics.get("patch02.calls", 0) != 1 {
+      calculationContext.status = MonsterStatus.failed;
+      calculationContext.lastError =
+        "Stage 6 did not receive a valid target-day Patch 02 context.";
+      return calculationContext;
+    }
+
+    const calculationTag = calculationContext.patch02CorrectedOutput;
+    const targetTag = targetContext.patch02CorrectedOutput;
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Discovery03Dispatcher;
+    metrics.bump(calculationContext, "discovery03.calls");
+    dispatcher.dispatch(calculationContext, calculationTag, targetTag);
+    calculationContext.discovery03CalculationPatch02Verified = true;
+    calculationContext.discovery03TargetPatch02Verified = true;
+    return calculationContext;
   }
 }

@@ -3,6 +3,11 @@ name: Canonical Names Lock
 on:
   push:
     paths-ignore:
+      - 'DEVELOPMENT_STAGE.md'
+      - 'docs/ARCHITECTURE.md'
+      - 'docs/STAGE06_DISCOVERY03_CONTRACT.md'
+      - 'research/STAGE06_DISCOVERY03_DELTA.md'
+    paths-ignore:
       - '.github/workflows/chapel-discovery03-distance-qa.yml'
       - 'research/DISCOVERY03_DISTANCE_QA.md'
       - 'test/discovery03_distance_audit.py'
@@ -116,6 +121,25 @@ jobs:
           printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee chapel-stage05-native.log
           bash test/run_stage05_tests.sh 2>&1 | tee -a chapel-stage05-native.log
           grep -Fxq 'STAGE_05_PATCH_02_RESULT=PASS' chapel-stage05-native.log
+
+      - name: Execute Stage 6 Discovery 03 expected-red Native regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee chapel-stage06-native.log
+          bash test/run_stage06_tests.sh 2>&1 | tee -a chapel-stage06-native.log
+          grep -Fxq 'STAGE_06_NATIVE_GATE=PASS_EXPECTED_RED' chapel-stage06-native.log
+
+      - name: Retain Stage 6 expected-red evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage06-discovery03-evidence
+          path: |
+            chapel-stage06-native.log
+            ${{ runner.temp }}/chapel-stage06-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
