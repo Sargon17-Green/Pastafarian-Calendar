@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -72,6 +72,7 @@ TRACE_LINE315_PROBES = (
 )
 TRACE_LINE316_HEADER = f"APL_GERMAN_STAGE01_LINE316_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=316|"
 TRACE_LINE316_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
+TRACE_LINE316_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 TRACE_LINE316_PROBES = (
     "  QAS01TracePV ⎕UCS " + " ".join(str(ord(char)) for char in TRACE_LINE316_HEADER),
     "  QAS01TracePV 'S2_ITEM_SHAPE=' , ⍕⍴s1[2]",
@@ -529,7 +530,7 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
             traced.append(TRACE_LINE315_ALIAS_PATCHED_LINE)
         elif n == 316:
             traced.extend(TRACE_LINE316_PROBES)
-            traced.append(line)
+            traced.append(TRACE_LINE316_ALIAS_PATCHED_LINE)
         else:
             traced.append(line)
         if n in ends:
@@ -537,7 +538,9 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
     restored = [original[0]] + [
-        TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+        TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE
+        else TRACE_LINE316_ANCHOR if line == TRACE_LINE316_ALIAS_PATCHED_LINE
+        else line
         for line in traced[1:]
         if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES and line not in TRACE_LINE316_PROBES
     ]
@@ -879,6 +882,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_line316_probe_lines": list(TRACE_LINE316_PROBES),
         "trace_line316_probe_diagnostic_only": True,
         "trace_line316_probe_source_unchanged": True,
+        "trace_line316_alias_patch_diagnostic_only": True,
+        "trace_line316_alias_patch_source_unchanged": True,
+        "trace_line316_alias_patch_source_anchor": TRACE_LINE316_ANCHOR,
+        "trace_line316_alias_patch_line": TRACE_LINE316_ALIAS_PATCHED_LINE,
         "trace_value_helper_definition_lines": len(TRACE_VALUE_HELPER),
         "trace_value_helper_definition_sha256": hashlib.sha256("\n".join(TRACE_VALUE_HELPER).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,
