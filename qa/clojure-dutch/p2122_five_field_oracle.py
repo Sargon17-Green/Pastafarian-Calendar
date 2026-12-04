@@ -168,6 +168,7 @@ def main():
     assert month_id == 33 and day_in_month == 68
 
     # Both decompositions independently agree on the exact one-under refusal.
+    reference.CELL_WRITES = 0
     minus_one_inplace = reference.rank_trace_inplace(profile, rank, position,
                                                      production_budget=PREFIX_CAP - 1)
     minus_one_convolution = trace_convolution(profile, rank, position, PREFIX_CAP - 1)
@@ -175,6 +176,7 @@ def main():
                      PREFIX_CAP, 2122)
 
     # Preserve the original five-million refusal boundary.
+    reference.CELL_WRITES = 0
     legacy_inplace = reference.rank_trace_inplace(profile, rank, position,
                                                   production_budget=LEGACY_CAP)
     legacy_convolution = trace_convolution(profile, rank, position, LEGACY_CAP)

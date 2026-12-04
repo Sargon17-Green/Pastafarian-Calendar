@@ -751,7 +751,7 @@
                                          :chunk-count (:chunk-count parsed)
                                          :rank-digits (alength ^bytes (:rank-bytes parsed))
                                          :rank-capacity (:rank-capacity parsed)
-                                         :rank-decoded-after-admission? true}))))))
+                                         :rank-decoded-after-admission? true})))))))
 
 (defn prefix-kern-stream
   "Interne transportgrens. De framewaarden moeten gelijk zijn aan de echte
