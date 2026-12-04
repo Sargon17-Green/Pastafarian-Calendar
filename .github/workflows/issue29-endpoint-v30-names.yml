@@ -1,0 +1,65 @@
+name: Issue29 V30 Telugu raw-name transport RED GREEN NO F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v30-name-transport-20261204']
+    paths: ['.github/workflows/issue29-endpoint-v30-names.yml']
+permissions:
+  contents: read
+jobs:
+  name-transport:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v30-name-transport-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: qa/issue29/endpoint_v30
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin exact source and independent fixture, no F
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '441885cb8d89be218e9bf3c28732a07e4beec6a4'
+          test "$(git rev-parse HEAD:src)" = '60a1b7e10553d6bbe5113c7cdaceac57f9a1a505'
+          python3 -B verify.py freeze
+          git rev-parse HEAD > evidence/HEAD.txt
+      - name: Provision exact compiler family
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+          dpkg-query -W gnat-13 libgnat-13 > evidence/compiler-packages.txt
+      - name: Bounded compile and prove no calendar linkage
+        run: |
+          set -euo pipefail
+          (ulimit -v 262144; ulimit -t 45; timeout -k 5 60 gprbuild -p -j1 -P name_transport.gpr) > evidence/build.stdout 2> evidence/build.stderr
+          cp bin/name_transport_v30 evidence/
+          nm evidence/name_transport_v30 > evidence/nm.txt
+          ! grep -Ei 'normative_oracle|calendar_date|endpoint_weave|canonical_full_weave' evidence/nm.txt
+          sha256sum evidence/name_transport_v30 > evidence/binary.sha256
+      - name: One catalog-only process, old transport RED and byte transport GREEN
+        run: |
+          set -euo pipefail
+          rc=0
+          (cd evidence; ulimit -v 262144; ulimit -t 5; ulimit -f 2048; /usr/bin/time -v -o time.txt timeout -k 2 10 ./name_transport_v30 > legacy.stdout 2> legacy.stderr) || rc=$?
+          echo "$rc" > evidence/run.exit
+          test "$rc" = 0
+          python3 -B verify.py audit
+          sha256sum -c evidence/binary.sha256
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v30-name-transport-no-f
+          path: qa/issue29/endpoint_v30/evidence/
+          retention-days: 30
+          if-no-files-found: error
