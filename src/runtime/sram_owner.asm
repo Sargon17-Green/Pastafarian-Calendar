@@ -106,8 +106,6 @@ OwnerLeaseAlloc::
     jr nz, .loop
     xor a
     ld [wOwnerStatus], a
-    ; The owner-tag write is itself a committed handle mutation.
-    call LeaseEpochBump
     ret
 .invalid:
     ld a, 2
@@ -168,7 +166,6 @@ OwnerLeaseRelease::
     ; Successful release must not leave freed scratch SRAM mapped.
     ; Switch to permanently reserved bank 0 only after every scrub.
     call SRAMSelectBank
-    call LeaseEpochBump
     ret
 .invalid:
     ld a, 2

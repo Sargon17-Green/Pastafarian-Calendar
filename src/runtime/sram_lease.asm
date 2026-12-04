@@ -13,23 +13,12 @@
 ; 3=unleased/double free. Invalid requests do not change mapped SRAM.
 ; No released bank is ever exposed by LeaseAlloc without zeroization.
 ; These are bank leases, NOT variable-length BigInt ownership yet.
-; wLeaseEpoch is a 16-bit mutation generation. Cached arena handles capture it
-; and are rejected after any allocation, release, free, or destructive reset.
+; The generation counter is advanced by every successful bank scrub. The
+; zeroizer lives in the sole ROMX bank to preserve the nearly-full ROM0 budget.
 SECTION "MBC5 scratch SRAM lease generation", WRAM0
 wLeaseEpoch:: ds 2
 
-SECTION "MBC5 scratch SRAM leases", ROM0
-
-; Increment the global lease generation after every committed lease mutation.
-; A 16-bit generation is sufficient because an arena handle is invocation-local:
-; callers must not retain it across 65536 lease mutations.
-LeaseEpochBump::
-    ld hl, wLeaseEpoch
-    inc [hl]
-    ret nz
-    inc hl
-    inc [hl]
-    ret
+SECTION "MBC5 SRAM bank zeroizer and lease generation", ROMX
 
 ; A = SRAM bank (3..15 for allocator use); selected bank on return.
 ; Clobbers A/BC/HL; also suitable for explicit reset of free banks.
@@ -44,7 +33,16 @@ SRAMZero8KiB::
     ld a, b
     or c
     jr nz, .loop
+    ; Every committed lease mutation scrubs at least one bank through here.
+    ld hl, wLeaseEpoch
+    inc [hl]
+    jr nz, .epochDone
+    inc hl
+    inc [hl]
+.epochDone:
     ret
+
+SECTION "MBC5 scratch SRAM leases", ROM0
 
 LeaseResetAll::
     ld hl, wLeaseTable
@@ -76,7 +74,6 @@ LeaseResetAll::
     ld [wLeaseBank], a
     ; A destructive reset invalidates every previously selected owner handle.
     ld [wOwnerSelectedBank], a
-    call LeaseEpochBump
     ret
 
 LeaseAlloc::
@@ -104,7 +101,6 @@ LeaseAlloc::
     call SRAMZero8KiB
     xor a
     ld [wLeaseStatus], a
-    call LeaseEpochBump
     ret
 
 LeaseFree::
@@ -132,7 +128,6 @@ LeaseFree::
     ld [wLeaseStatus], a
     ld a, $ff
     ld [wLeaseBank], a
-    call LeaseEpochBump
     ret
 .invalid:
     ld a, 2

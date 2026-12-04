@@ -43,10 +43,14 @@ limit (maximum 256 bytes), the descriptor boundary, and the 8-KiB bank
 boundary. Read/write staging uses a 256-byte WRAMX buffer. If unrelated code
 changes the selected SRAM bank, it must call `V32ArenaInvalidateSelection`.
 
-Lease allocation, release, free, and destructive reset advance the lease epoch.
-Thus release followed by reallocation to the same physical bank does not revive
-an old cached handle. A tag check also rejects direct lease-table corruption
-even when the epoch was not advanced.
+Every committed lease mutation scrubs at least one bank through
+`SRAMZero8KiB`; that helper advances the lease epoch. The zeroizer is placed
+in the existing single ROMX bank, avoiding any added ROM0 call-site bytes in
+the nearly full ROM0. Owner tags are written only after the allocation scrub
+returns, under the existing serialized-owner contract.
+Release followed by reallocation to the same physical bank therefore does not
+revive an old cached handle. A tag check also rejects direct lease-table
+corruption even when the epoch was not advanced.
 
 ## Isolated QA coverage
 
