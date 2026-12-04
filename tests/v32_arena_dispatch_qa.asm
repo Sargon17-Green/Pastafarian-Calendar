@@ -620,6 +620,7 @@ Start:
     xor a
     ld [wV32ArithLength+1],a
     ld [wV32ArithCapacity],a
+    ld [wV32ArithCapacity+1],a
     inc a
     ld [wV32ArithCapacity],a
     ld a,2
