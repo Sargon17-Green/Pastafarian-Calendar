@@ -1,5 +1,6 @@
 local Base = require("monster_base")
 local BigInt = require("bigint")
+local PostStir12 = require("post_stir_12")
 local LegacySave = require("legacy_save")
 local SavePatch = require("save_patch")
 local LegacyDayTag = require("legacy_day_tag")
@@ -712,6 +713,49 @@ end
 function S.gateOctileSpaghetti(day,records)
     local corrected=GateOctilePatch.execute(day,records)
     return corrected
+end
+
+-- FULL PRODUCT P01: execute the twelve normative post-drop stirs.
+-- The result remains an internal six-bowl state, not a sixth date field.
+function S.postStir12Spaghetti(bowls)
+    return PostStir12.execute(bowls)
+end
+
+-- Compose the production sauce from the existing 46-drop pipeline and P01.
+-- The returned pair mirrors the normative oracle's internal sauce structure.
+function S.sauceSpaghetti(calculationDay,targetDay)
+    local _,context=S.visibleNeighborPatchProbe(calculationDay,targetDay,1)
+    assert(type(context)=="table"
+        and context.mode=="STAGE_25_PATCH_12"
+        and context.status=="PATCH_NEIGHBOR_COMPLETE"
+        and context.visibleDropCount==46
+        and type(context.semanticState)=="table",
+        "FULL PRODUCT P01: 46-drop production context is incomplete")
+    local state=context.semanticState
+    assert(state.source=="PATCH_12_USE_DROP46_ORDER_NEIGHBOR"
+        and state.completedDropCount==46
+        and state.postStirNotExecuted==true
+        and type(state.bowlsAfter46)=="table"
+        and type(state.orderAtDrop46)=="table"
+        and #state.orderAtDrop46==6
+        and state.orderAtDrop46[7]==nil,
+        "FULL PRODUCT P01: pre-postStir12 state is not authentic")
+
+    local bowls,order,seen={},{},{}
+    for id=1,6 do
+        bowls[id]=BigInt.from(state.bowlsAfter46[id])
+        local orderedId=state.orderAtDrop46[id]
+        assert(type(orderedId)=="number" and math.type(orderedId)=="integer"
+            and orderedId>=1 and orderedId<=6 and not seen[orderedId],
+            "FULL PRODUCT P01: drop46 order is not a six-ID permutation")
+        seen[orderedId]=true
+        order[id]=orderedId
+    end
+
+    return {
+        bowls=S.postStir12Spaghetti(bowls),
+        orderAtDrop46=order
+    }
 end
 
 function S.calendarDateSpaghetti()
