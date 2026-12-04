@@ -82,8 +82,12 @@ try {
   $i=$line.IndexOf('=')
   if($i -gt 0){
    $k=$line.Substring(0,$i)
-   if($map.ContainsKey($k)){throw ('DUPLICATE_FIELD='+$k)}
-   $map[$k]=$line.Substring($i+1).Trim()
+   $value=$line.Substring($i+1).Trim()
+   if($map.ContainsKey($k)){
+    if($map[$k] -cne $value){throw ('CONFLICTING_DUPLICATE_FIELD='+$k)}
+    continue
+   }
+   $map[$k]=$value
   }
  }
  $r['native_values_fields']=@($map.Keys | Sort-Object)
@@ -120,7 +124,7 @@ try {
  $r['order_value']=$map['ORDER_VALUE']
  $compile=$true
  foreach($name in $functionNames){
-  $prefix='FX_'+$name
+  $prefix=$name+'_FX'
   if($map[$prefix+'_EC'] -notin @('1','2') -or $map[$prefix+'_ET'] -cne '0 0' -or $map[$prefix+'_PAYLOAD'] -cne $name){$compile=$false}
  }
  $r['function_compile_exact']=$compile -and $r['fx_count'] -ceq '8'
