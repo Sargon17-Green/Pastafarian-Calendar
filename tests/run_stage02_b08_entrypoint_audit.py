@@ -15,16 +15,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROJECT = "PC-BRANCH-WAT-SPANISH"
 BRANCH = "WAT+Español"
 AUDIT_DOC = "artifacts/stage02-b08-entrypoint-audit-20261204.md"
-AUDIT_DOC_BLOB = "e9f392fe4c2cc77dffefc8731dce5b50e788e67a"
+AUDIT_DOC_BLOB = "a33d4757b7c44601bd1246adc95e53691ca0cbf0"
 SOURCE_PINS = {
     "src/monster_bootstrap.wat": "a803abe599de3b8df4f9ad0afd1136c2442cb2aa",
     "src/source_language_catalog.wat": "736d4359e56273c985728096e35d21ee289ab9c8",
     "src/wide_integer.wat": "511e005f4cb47829aeb0d225d590774c64789027",
     "oracle/normative_calendar_wide.wat": "70267bb5730678f81d6138a2224d6b8d9a193eb8",
     "tests/prepare_stage02_option_b_callsite.py": "807ed2ab0e529e5457fe7dad3e88da1e366fb129",
-    "tests/run_stage02_b03_callsite_qa.py": "2a0df9cf48a6ab0e7203af141798c298f4",
+    "tests/run_stage02_b03_callsite_qa.py": "2a0df9cf48a6ab0e7203af141798c298f4fc5648",
     "candidates/option-b/b06_slots_only_layout_v1.json": "d8fe1717ab51cf15fb254668c70b264d5318f1e7",
-    "candidates/option-b/b07_failure_matrix_v1.json": "6072160d24ca805326d4cd1f7d9cd0a1dc49a37b",
+    "candidates/option-b/b07_failure_matrix_v1.json": "b639322f74a94898d445ad95e207d5d299c6fe1a",
 }
 EXPECTED_SRC_PATHS = [
     "src/monster_bootstrap.wat",
