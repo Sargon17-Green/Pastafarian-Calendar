@@ -52,8 +52,8 @@ TRACE_HELPER = [
     "  unused←token ⎕NAPPEND QAS01TraceTie",
 ]
 TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|"
-TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau six Schüsseln')"
-TRACE_LINE315_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau six Schüsseln')"
+TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
+TRACE_LINE315_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
 TRACE_LINE315_PROBES = (
     "  QAS01TracePV 'S1_SHAPE=' , ⍕⍴s1",
     "  QAS01TracePV 'S1_FIRST_ITEM_SHAPE=' , ⍕⍴s1[1]",
