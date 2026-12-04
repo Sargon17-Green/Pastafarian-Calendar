@@ -1,6 +1,6 @@
 # Stage 6 — DISCOVERY03: historical distance between day tags
 
-Status: implementation and Native acceptance pending. This document is the stage-specific contract and isolated implementation plan; it does not authorize Patch03.
+Status: CLOSED_EXPECTED_RED on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Discovery 03 is accepted; Patch03 was a separate Stage 7.
 
 ## Canonical contract
 
@@ -85,3 +85,12 @@ A separate Python audit recomputes every record using Python integers and the ca
 6. Run, job, logs, artifact, source SHA/tree, exit codes, and artifact manifest are retained and independently auditable.
 
 Stage 6 acceptance is not a production-correctness claim: the expected RED is the intended historical Discovery state. Stage 7/Patch03 is not part of this contract and must not be implemented in the same stage.
+
+## Exact-head acceptance evidence
+
+- Run: 47415289854; Native job: 145329252627; all three workflow jobs completed SUCCESS.
+- Exact checkout: 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
+- Stage 1–5: 318/318, zero errors.
+- Stage 6: 42/42; 26 chronology divergences; 16 controls; exact expected-red marker; Native exit 1 and runner exit 0.
+- Artifact: 15885235877; API digest SHA-256 f1e26aa6c93ffd287e187396f905f6f5bb8a0249b15c90a80a86e77ce5a4a977; CRC/manifest 7/7 verified.
+- Stage 7 was accepted separately; it is not folded into this Stage 6 contract.

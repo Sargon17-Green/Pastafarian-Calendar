@@ -39,3 +39,19 @@
 ## Етап 5 — Patch 02 (завершено)
 
 Передбачено ізольований адаптер до історичного `oldDayTag`. Для `d≥F` адаптер поверне `oldDayTag(d)+1`, а для `d<F` — старе значення без змін; жодного редагування `oldDayTag` немає. Майбутній маршрут `makePatch02Context` зберігатиме історичний і виправлений теги поряд. Введено окремий `Patch02Adapter`, який у маршруті `makePatch02Context` додає 1 лише для d≥F та зберігає старий тег без змін. GitHub Native Chapel 2.10.0 підтвердив 77/77 Patch 02; регресії: 48/48, 115/115, 27/27, 51/51, сукупно 318/318; `verify` успішний. Коміт коду `6b91cce0bf2d5f36e05b9d242f09c3004d7599b5`, доказ https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41097490914. `oldDayTag` і Discovery 02 незмінні. Етап 6 не відкрито: його контракт не визначено.
+
+## Етап 6 — Discovery 03 (закрито: CLOSED_EXPECTED_RED)
+
+Додано LegacyDistance та makeDiscovery03Context, який отримує два виправлені теги з незалежних реальних контекстів Patch02 і зберігає історичний oldDistance(abs(tag(c)-tag(t))). На HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901 Native Chapel 2.10.0 підтвердив 42/42, 26 історичних розбіжностей і 16 controls; очікуваний Native exit 1 супроводжувався точним marker, а runner завершився успішно. Доказ: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854, job 145329252627, artifact 15885235877.
+
+## Етап 7 — Patch 03 (закрито: CLOSED_PASS)
+
+Додано Patch03Adapter: збереження legacy-значення, заміна локального значення на abs(t-c) за потреби й додавання 1. Історичні traces, metrics, Stage6 legacy result та попередні маршрути залишилися незмінними. Native Chapel 2.10.0 підтвердив 42/42, 26/16, симетрію та same-day=1. Доказ: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854, job 145329252627, artifact 15884921306.
+
+## Інтеграція production weaving — PASS окремого gate
+
+На HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901 checked production kernels пройшли; структура 147/0, API 7/0, шість полів differential, 45 місяців / 4244 символи, root 22470 bits і terminal residual 0. Структура 61.793 s / 235968 KiB; API 61.359 s / 237544 KiB. Цей gate окремий від приймання Stage6/7.
+
+## Етап 8 — Discovery 04 (у роботі: EXPECTED_RED)
+
+Канонічний дефект mutateStonesWrong оновлює п'ять полів in-place і використовує результати попередніх присвоєнь у наступних формулах. Додано LegacyStoneMutation та реальний getStoneTableThroughLegacyBuilder на 46 рядків; makeDiscovery04Context під'єднує його після Patch03. Тестовий snapshot oracle порівнює таблицю з NormativeOracle лише в test-коді. Stage9 / Patch04, snapshot correction і overwrite не реалізовані на цьому етапі.

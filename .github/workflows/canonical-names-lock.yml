@@ -6,6 +6,10 @@ on:
       - 'DEVELOPMENT_STAGE.md'
       - 'docs/ARCHITECTURE.md'
       - 'docs/STAGE06_DISCOVERY03_CONTRACT.md'
+      - 'docs/STAGE07_PATCH03_CONTRACT.md'
+      - 'docs/STAGE08_DISCOVERY04_CONTRACT.md'
+      - 'README.md'
+      - 'SPAGHETTI_DEVELOPMENT_HISTORY.md'
       - 'research/STAGE06_DISCOVERY03_DELTA.md'
       - '.github/workflows/chapel-discovery03-distance-qa.yml'
       - 'research/DISCOVERY03_DISTANCE_QA.md'
@@ -44,8 +48,27 @@ jobs:
           fetch-depth: 0
 
       - name: Verify isolated weaving production integration diff
+        if: github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         shell: bash
         run: python3 test/weaving_production_static_gate.py
+
+      - name: Verify accepted production weaving integration remains unchanged
+        if: github.sha != '9d12944f78bed5f667cc13c0a6f4de87cadc5901' && (github.ref == 'refs/heads/Chapel+Українська-мова' || github.event_name == 'pull_request')
+        shell: bash
+        run: |
+          set -euo pipefail
+          integration='9d12944f78bed5f667cc13c0a6f4de87cadc5901'
+          git merge-base --is-ancestor "$integration" HEAD
+          git diff --quiet "$integration" HEAD -- \
+            src/NormativeOracle.chpl \
+            test/weaving_production_reference.json \
+            test/weaving_production_integration_evidence.py \
+            test/weaving_production_static_gate.py \
+            test/year_boundary_probe.chpl \
+            test/run_year_boundary_probe.sh
+          actual="$(sha256sum src/NormativeOracle.chpl | cut -d' ' -f1)"
+          test "$actual" = '0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250'
+          echo 'WEAVING_PRODUCTION_INTEGRATION_PRESERVED=PASS'
 
       - name: Download and verify Chapel 2.10.0 package
         shell: bash
@@ -162,6 +185,25 @@ jobs:
           path: |
             chapel-stage07-native.log
             ${{ runner.temp }}/chapel-stage07-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Execute Stage 8 Discovery 04 expected-red Native regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\\n' "$(git rev-parse HEAD)" | tee chapel-stage08-native.log
+          bash test/run_stage08_tests.sh 2>&1 | tee -a chapel-stage08-native.log
+          grep -Fxq 'STAGE_08_NATIVE_GATE=PASS_EXPECTED_RED' chapel-stage08-native.log
+
+      - name: Retain Stage 8 expected-red evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage08-discovery04-evidence
+          path: |
+            chapel-stage08-native.log
+            ${{ runner.temp }}/chapel-stage08-evidence/
           if-no-files-found: warn
           retention-days: 30
 
@@ -384,6 +426,7 @@ jobs:
           retention-days: 30
 
       - name: Independent GateOracle year-boundary and calendarDate decomposition probe
+        if: github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         shell: bash
         run: |
           set -euo pipefail
@@ -392,7 +435,7 @@ jobs:
           grep -Fxq 'YEAR_BOUNDARY_PROBE_RESULT=PASS' chapel-year-boundary-probe.log
 
       - name: Retain year-boundary research evidence
-        if: always()
+        if: always() && github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         uses: actions/upload-artifact@v4
         with:
           name: chapel-year-boundary-probe

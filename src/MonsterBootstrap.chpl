@@ -8,6 +8,7 @@ module MonsterBootstrap {
   use Patch02Adapter;
   use LegacyDistance;
   use Patch03Adapter;
+  use LegacyStoneMutation;
 
   enum MonsterPhase {
     boot,
@@ -25,7 +26,9 @@ module MonsterBootstrap {
     discovery03LegacyDistance,
     stoppedAtDiscovery03Boundary,
     patch03CorrectLegacyDistance,
-    stoppedAtPatch03Boundary
+    stoppedAtPatch03Boundary,
+    discovery04LegacyStoneMutation,
+    stoppedAtDiscovery04Boundary
   }
 
   enum MonsterStatus {
@@ -38,7 +41,8 @@ module MonsterBootstrap {
     discovery02Only,
     patch02Only,
     discovery03Only,
-    patch03Only
+    patch03Only,
+    discovery04Only
   }
 
   record MonsterContext {
@@ -64,6 +68,7 @@ module MonsterBootstrap {
     var discovery03CalculationPatch02Verified: bool = false;
     var discovery03TargetPatch02Verified: bool = false;
     var patch03CorrectedOutput: bigint;
+    var discovery04StoneTable: [1..46] StoneState;
   }
 
   record BaseValidationManager {
@@ -291,4 +296,35 @@ module MonsterBootstrap {
     dispatcher.dispatch(ctx);
     return ctx;
   }
+
+  // Етап 8, відкриття 04: реальний builder проходить через legacy in-place mutator.
+  // Snapshot correction belongs only to Stage 9 / Patch 04.
+  record Discovery04Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery04LegacyStoneMutation;
+      ctx.discovery04StoneTable = getStoneTableThroughLegacyBuilder();
+      ctx.branchTrace.pushBack("DISCOVERY_04_MUTATE_STONES_IN_PLACE");
+      ctx.status = MonsterStatus.discovery04Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery04Boundary;
+    }
+  }
+
+  proc makeDiscovery04Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch03Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch03Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch03Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 8 did not receive a valid Patch 03 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Discovery04Dispatcher;
+    metrics.bump(ctx, "discovery04.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
 }

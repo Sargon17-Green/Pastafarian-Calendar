@@ -1,14 +1,19 @@
-# Етап 7 — Patch 03 (кандидат, не прийнято)
+# Етап 7 — PATCH 03: виправлення відстані між тегами
 
-База: cf00a70a6b45a691088efc72fc615182b121efa6; Stage 6 CLOSED_EXPECTED_RED, run 47307127677.
-Канонічний контракт: 06-implementation-prompt.md, рядки 668–684, 956–964.
-Вхід: два довільні знакові bigint-дні c,t і реальний результат Discovery 03.
-Вихід: окреме поле patch03CorrectedOutput. chronological=abs(t-c);
-якщо legacy != chronological, замінити локальне значення; повернути значення + 1.
-Історичні теги й legacy залишаються незмінними. Маршрути попередніх етапів не змінюються.
-Лише status/phase керують переходом; metrics і branchTrace є спостереженнями.
-Шлюз: 318 попередніх перевірок, Stage 6 expected RED, 42 спрямовані випадки
-(26 історичних розбіжностей, 16 контролів), симетрія, той самий день=1,
-незалежний Python-аудит, незмінний canonical names lock, Chapel 2.10.0,
-обмеження 4 GiB віртуальної пам'яті, 240 s компіляція / 60 s виконання.
-Прийняття тільки за завершеними CI-доказами точного SHA. Production NOT_ACCEPTED.
+Status: CLOSED_PASS on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
+Canonical contract: 06-implementation-prompt.md, lines 668–684 and 956–964.
+
+## Contract
+
+Input: two arbitrary signed bigint days c,t and the actual Stage 6 Discovery03 result.
+Output: a separate patch03CorrectedOutput. Compute chronological=abs(t-c); if the legacy result differs, replace the local value; return the corrected value + 1. Historical tags and discovery03LegacyOutput remain unchanged. Previous routes remain unchanged. Only status/phase control routing; metrics and branchTrace are observational.
+
+## Acceptance evidence
+
+- Exact HEAD: 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
+- Run: 47415289854; Native job: 145329252627; all three workflow jobs completed SUCCESS.
+- Chapel 2.10.0; Stage 7 Native 42/42; Stage 6 expected RED preserved (42/42, 26 divergences, 16 controls).
+- Reversal symmetry, same-day=1, status/phase-only routing, trace/metric isolation and canonical names lock passed.
+- Artifact ID 15884921306; SHA-256 ddf4f3be8bd4ed5117ec1935040d46c4a122edbc3f7206af5c048d62517edf95; CRC/manifest 7/7 verified.
+
+The separate checked production-weaving integration gate also passed on this HEAD. That result is not a merge, release, or change to the Stage 7 contract. Stage 8 DISCOVERY04 is a separate next stage; Stage 9 PATCH04 is not part of Stage 7.

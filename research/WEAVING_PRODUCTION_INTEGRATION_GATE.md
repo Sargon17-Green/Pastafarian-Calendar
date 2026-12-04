@@ -1,7 +1,7 @@
 # Checked weaving integration gate — pre-integration audit
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
 Date: 2026-12-04
-Status: STATIC_RECONSTRUCTION_EXACT; PRODUCTION_NOT_ACCEPTED; STAGE8_NOT_OPENED.
+Historical pre-integration audit below; current status: PRODUCTION_INTEGRATION_GATE=PASS on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Stage 8 DISCOVERY04 is now authorized separately.
 
 ## Source and evidence
 Audited live HEAD ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2. NormativeOracle.chpl blob 001bdbb47f048ef84e72c377ee7d8f7fabb9ef51 is byte-identical at HEAD and 6c2ce8dab19ae668ac18854610e70fa210eaca4d. UTF-8 source: 50949 bytes; SHA256 099aa935f44a1c7eb1c75d498f308f9916d0b8d9edaa4f7b4f0bbd158e1435f5.
@@ -62,3 +62,21 @@ RSS and cgroup metrics are retained. Static gate requires exact parent, clean
 checkout, unchanged counter record, exact changed-path allowlist and no research
 markers in production. Exact-head CI is pending at commit creation; no Stage 6,
 Stage 8, main, merge or release is authorized by research evidence alone.
+
+## 2026-12-04 — exact-head production integration acceptance
+
+The isolated production integration was implemented from the source-fresh candidate and accepted on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901 (parent 1d92348a0037ff40ae2235de1133058051c50c81; tree 26c5a49e4b2d3b4ba7037d404fce9a7f78c916e6).
+
+Run https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854 completed SUCCESS:
+- verify job 145329252501 SUCCESS;
+- native-stage01 job 145329252627 SUCCESS;
+- gmpy2-research job 145329252655 SUCCESS.
+
+The exact-head static gate passed with the 9-file allowlist and source SHA-256 0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250. Checked production kernels, full structure, public calendarDate API and six-field differential passed. Structure: 147 checks / 0 failures, five date comparisons, zero full builds and five structure reuses. API: 7/0. Root: 22470 bits; 45 month lengths sum to 4244; terminal residual=0 and total=1. Root/rank0/word SHA-256 values match the independent references.
+
+Resource evidence:
+- structure: 61.793438991 s, sampled process-tree peak RSS 235968 KiB;
+- calendarDate API: 61.359019517 s, sampled process-tree peak RSS 237544 KiB;
+- both within 240 s and 524288 KiB; checked compiles 8.19 s and 7.78 s.
+
+The Stage 6 expected-red and Stage 7 pass gates also completed on this exact HEAD. Production integration PASS is a separate gate; it does not change Stage 6's CLOSED_EXPECTED_RED state or authorize main/merge/release.

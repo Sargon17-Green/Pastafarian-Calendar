@@ -40,8 +40,20 @@
 
 `Patch02Adapter.applyPatch02` залишає історичний `LegacyDayTag.oldDayTag` незмінним та додає непарну одиницю до результату для днів від F включно. `makePatch02Context` після `makeDiscovery02Context` записує лише `patch02CorrectedOutput`, окремий статус, фазу, лічильник і подію трасування. Попередні маршрути не викликають адаптер; нормативний оракул залишається лише в тестах. Native Chapel 2.10.0 підтвердив 77/77 тестів Patch 02 і 241/241 регресійних тестів; незалежний `verify` завершився успішно: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41097490914. Stage 6 is now in progress under the separate DISCOVERY03 contract; Patch03 remains out of scope until Stage 6 acceptance.
 
-## Етап 6 — Discovery 03 (בתהליך)
+## Етап 6 — Discovery 03 (закрито: CLOSED_EXPECTED_RED)
 
 המודול LegacyDistance מוסיף את oldDistance(abs(tag(c)-tag(t))): המרחק ההיסטורי בין תגי היום המתוקנים של Patch 02. המסלול makeDiscovery03Context יוצר שני הקשרי Patch 02 עצמאיים — עבור יום החישוב ועבור יום היעד — ובודק רק את ה-status וה-phase שלהם לפני העברת התגים ל-Discovery03Dispatcher. אין שימוש ב-NormativeOracle בייצור ואין תיקון כרונולוגי בשלב זה.
 
 ה-metrics וה-branchTrace הם תצפיתיים בלבד. קוד הייצור אינו קורא אותם כדי להחליט אם להמשיך; בדיקות Stage 6 בוחנות בנפרד את עקבות שני ההקשרים ואת בידוד המדדים. מטריצת Native מצופה להציג Expected RED ביחס למרחק הכרונולוגי הכולל abs(t-c)+1. Patch03 לא יתווסף לפני קבלת Discovery03.
+
+## Етап 7 — Patch 03 (закрито: CLOSED_PASS)
+
+Patch03Adapter зберігає історичний результат Discovery 03, порівнює його з abs(targetDay-calculationDay), замінює лише локальне значення за потреби й повертає виправлене значення +1. Історичні теги, legacy-вихід, status/phase та попередні маршрути збережені; metrics і branchTrace лишаються спостережними. Native Chapel 2.10.0 підтвердив 42/42, 26 історичних divergences і 16 controls; Stage 6 зберіг точний EXPECTED RED. Доказ на HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901, run 47415289854, artifact 15884921306.
+
+## Інтеграція production weaving (окремий gate: PASS)
+
+На тому самому HEAD перевірено checked production kernels, структуру 147/0, п'ять порівнянь calendarDate, API 7/0 і шість незалежних полів differential. Повний вибір має 45 довжин / 4244 символи, root 22470 bits, residual 0, total 1; SHA root/rank/word збігаються з незалежними references. Структура — 61.793 s / 235968 KiB; API — 61.359 s / 237544 KiB; обидва процеси в межах 240 s / 512 MiB. Цей gate окремий від семантичного приймання Stage 6/7.
+
+## Етап 8 — Discovery 04 (у роботі: EXPECTED_RED)
+
+LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 9 / Patch 04 не реалізовано.
