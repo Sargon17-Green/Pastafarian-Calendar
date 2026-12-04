@@ -312,7 +312,7 @@ function New-E2EFixture {
 
     $historicalHash = (Get-E2ESha256 $development).ToUpperInvariant()
     $finalizerSummary = [ordered]@{
-        TEST='STAGE23_FINALIZE_IDEMPOTENCY'; PS_VERSION='5.1.26100.1'; BRANCH='PowerShell+Tagalog'; HEAD=$candidateSha
+        TEST='STAGE23_FINALIZE_IDEMPOTENCY'; TIME_UTC='2026-12-04T09:24:06.7550853Z'; LOG_DIR='C:\Users\runneradmin\Downloads\Stage23-Finalize-Idempotency-fixture'; ROOT='D:\a\Pastafarian-Calendar\Pastafarian-Calendar'; PS_VERSION='5.1.26100.1'; BRANCH='PowerShell+Tagalog'; HEAD=$candidateSha
         KNOWN_PATCH11_HEAD='7e895d374962dbc57a68035eef02f76a365af440'; SHA256_BEFORE=$historicalHash
         RUN_1_EXIT_CODE='0'; RUN_1_ALREADY_FINALIZED='True'; RUN_1_STDERR_LENGTH='0'; RUN_1_SHA256_AFTER=$historicalHash
         RUN_2_EXIT_CODE='0'; RUN_2_ALREADY_FINALIZED='True'; RUN_2_STDERR_LENGTH='0'; RUN_2_SHA256_AFTER=$historicalHash
@@ -395,6 +395,12 @@ function Test-E2ECandidatePhase {
         $finalizerEntries[$summaryPath] = Convert-E2ETextBytes $badSummary
         Update-E2EArtifactZip $fixture 1005 (New-E2EZipBytes $finalizerEntries)
         Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'CANDIDATE_FINALIZER_HISTORICAL_BYTES'
+        Update-E2EArtifactZip $fixture 1005 $originalFinalizer
+
+        # An additional unrecognized field must still fail closed on the real 18-key producer schema.
+        $finalizerEntries[$summaryPath] = Convert-E2ETextBytes ($summaryText.TrimEnd() + [char]10 + 'UNEXPECTED_FIELD=1' + [char]10)
+        Update-E2EArtifactZip $fixture 1005 (New-E2EZipBytes $finalizerEntries)
+        Expect-E2EThrow { Get-Stage44CompletedCandidateEvidence -Phase $Phase -Repository $script:Stage44E2ERepo -RunId $RunId -ExpectedSha $fixture.Sha -RepositoryRoot $fixture.Root -Token 'fixture-token' -ApiGet $fixture.ApiGet -ArtifactDownload $fixture.ArtifactDownload } 'STAGE44_CANDIDATE_FINALIZER_KEY_COUNT'
         Update-E2EArtifactZip $fixture 1005 $originalFinalizer
 
         $originalManifest = [byte[]]$fixture.State.ZipBytes[[long]1006]
@@ -1023,7 +1029,7 @@ try {
     $sealedReturnIndex = $entryScript.IndexOf('STAGE44_CURRENT_RUN_MANIFEST_STATUS=NOT_PRODUCED_SEALED_REGRESSION_ONLY',[StringComparison]::Ordinal)
     $manifestIndex = $entryScript.IndexOf('Invoke-Stage44CompletedCandidateManifest',[StringComparison]::Ordinal)
     Assert-E2E ($entryScript.Contains('GITHUB_RUN_ID') -and $entryScript.Contains('GITHUB_SHA') -and $entryScript.Contains('GITHUB_REPOSITORY') -and $entryScript.Contains('GITHUB_WORKSPACE') -and $entryScript.Contains('Get-Stage44ExecutionRoute') -and $entryScript.Contains('Get-Stage44PriorPhaseEvidence') -and $entryScript.Contains('Convert-Stage44ExecutionRouteToCandidatePhase') -and $priorAcquisitionIndex -ge 0 -and $sealedReturnIndex -gt $priorAcquisitionIndex -and $manifestIndex -gt $sealedReturnIndex) 'independent_selector_prior_evidence_and_sealed_no_fourth_phase_entrypoint'
-    if ($script:Stage44E2ECases -ne 43) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
+    if ($script:Stage44E2ECases -ne 45) { throw ('E2E_CASE_COUNT:' + $script:Stage44E2ECases) }
     Write-Host ('STAGE44_COMPLETED_CANDIDATE_E2E_CASES_PASSED=' + $script:Stage44E2ECases)
     Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_CASES_FAILED=0'
     Write-Host 'STAGE44_COMPLETED_CANDIDATE_E2E_RESULT=PASS_SYNTHETIC_API_ZIP_AND_GIT_FIXTURES_ONLY'

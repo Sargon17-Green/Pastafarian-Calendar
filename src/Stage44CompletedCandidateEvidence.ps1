@@ -206,9 +206,13 @@ function Get-Stage44CompletedCandidateEvidence {
         ($prefix + 'summary.txt')
     )
     Assert-Stage44ExactEntrySet -Entries $finalizerEntries -ExpectedNames $finalizerNames
-    $finalizerSummaryKeys = @('TEST','PS_VERSION','BRANCH','HEAD','KNOWN_PATCH11_HEAD','SHA256_BEFORE','RUN_1_EXIT_CODE','RUN_1_ALREADY_FINALIZED','RUN_1_STDERR_LENGTH','RUN_1_SHA256_AFTER','RUN_2_EXIT_CODE','RUN_2_ALREADY_FINALIZED','RUN_2_STDERR_LENGTH','RUN_2_SHA256_AFTER','RESULT')
+    $finalizerSummaryKeys = @('TEST','TIME_UTC','LOG_DIR','ROOT','PS_VERSION','BRANCH','HEAD','KNOWN_PATCH11_HEAD','SHA256_BEFORE','RUN_1_EXIT_CODE','RUN_1_ALREADY_FINALIZED','RUN_1_STDERR_LENGTH','RUN_1_SHA256_AFTER','RUN_2_EXIT_CODE','RUN_2_ALREADY_FINALIZED','RUN_2_STDERR_LENGTH','RUN_2_SHA256_AFTER','RESULT')
     $finalizerSummary = ConvertFrom-Stage44EvidenceMetadataBytes -Bytes $finalizerEntries[$summaryPaths[0]] -RequiredKeys $finalizerSummaryKeys
-    if ($finalizerSummary.Count -ne 15) { throw 'STAGE44_CANDIDATE_FINALIZER_KEY_COUNT' }
+    if ($finalizerSummary.Count -ne 18) { throw 'STAGE44_CANDIDATE_FINALIZER_KEY_COUNT' }
+    # Producer also emits three diagnostic fields; require their presence, but never use them as identity authority.
+    foreach ($diagnostic in @('TIME_UTC','LOG_DIR','ROOT')) {
+        if ([string]::IsNullOrWhiteSpace([string]$finalizerSummary[$diagnostic])) { throw ('STAGE44_CANDIDATE_FINALIZER_DIAGNOSTIC:' + $diagnostic) }
+    }
     Assert-Stage44EvidenceEqual $finalizerSummary['SHA256_BEFORE'] $historicalSha256 'CANDIDATE_FINALIZER_HISTORICAL_BYTES'
     Assert-Stage44EvidenceEqual $finalizerSummary['TEST'] 'STAGE23_FINALIZE_IDEMPOTENCY' 'FINALIZER_TEST'
     Assert-Stage44EvidenceEqual $finalizerSummary['BRANCH'] $ExpectedBranch 'FINALIZER_BRANCH'
