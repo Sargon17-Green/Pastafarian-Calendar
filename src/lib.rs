@@ -108,7 +108,8 @@ pub struct MonsterContext {
     pub discovery07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
     pub patch07_grind_observation: Option<discovery07_grind_probe::GrindObservation>,
     // Stage16: explicit one-based to legacy zero-based permutation-rank chain.
-    pub patch08_permutation_observation: Option<patch08_permutation_rank::PermutationOrderObservation>,
+    pub patch08_permutation_observation:
+        Option<patch08_permutation_rank::PermutationOrderObservation>,
 }
 
 impl MonsterContext {
