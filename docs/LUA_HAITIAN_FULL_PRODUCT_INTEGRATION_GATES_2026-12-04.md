@@ -86,7 +86,9 @@ Production files added/changed in this workstream:
 At the time this contract was written:
 
 - Independent Python reference recomputation: PASS 6/6 vectors, 12 rounds each, 36/36 outputs within [1,M].
-- Local Lua 5.4 control harness with a deliberately bounded integer BigInt stub and M=1,000,003: PASS 5 vectors, A/B/A repeat, input immutability and three invalid-input rejects. This is synthetic control-flow evidence only; it is not production BigInt, stock Lua 5.3, or Native evidence.
+- Local Lua 5.4 integer-stub control harness: PASS 5 vectors, A/B/A repeat, input immutability and three invalid-input rejects. This is synthetic control-flow evidence only.
+- Local Lua 5.4 execution of the production `post_stir_12.lua` algorithm with arbitrary-precision BigInt arithmetic and the exact SAVE rule: PASS 6/6 frozen vectors, A/B/A determinism, input immutability, output range and 5/5 invalid-input rejects. The temporary harness used a minimal `monster_base` import stub and invoked only the legacy remainder / SAVE paths; it is not stock Lua 5.3 Native evidence or an exact-SHA production environment receipt.
+- Local sauce-wrapper control with a synthetic, shape-accurate 46-drop context: PASS six bowl outputs and six drop-order IDs. This validates wrapper control flow only; it is not end-to-end production sauce parity.
 - Actual `test/post_stir_12_tests.lua`: NOT_RUN.
 - Production `sauceSpaghetti` versus normative `Oracle.sauce`: NOT_RUN.
 - Stock Lua 5.3 syntax/native: NOT_RUN.
