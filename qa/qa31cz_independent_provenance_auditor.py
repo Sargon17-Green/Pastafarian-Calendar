@@ -29,6 +29,9 @@ def need(ok, why):
     if not ok:
         raise ValueError(why)
 
+def git_blob(data):
+    return hashlib.sha1(b"blob %d\\0" % len(data) + data).hexdigest()
+
 def sha_file(path):
     h=hashlib.sha256()
     with open(path,"rb") as f:
@@ -106,7 +109,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
             need(type(prehook) is int and type(opcode) is int,"opcode field types")
             need(isinstance(stack_before,list),"stack-before schema")
             if t==1:
-                need(pre==[(0,0),(1,0),(0,0),False,False,False],"initial physical state")
+                need(pre==((0,0),(1,0),(0,0),False,False,False),"initial physical state")
             else:
                 need(pre==prev,"physical IP continuity")
                 need(stack_before==prev_stack,"stack continuity")
@@ -154,7 +157,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                     need(len(e)==7,"ENTER event schema")
                     _,idx,et,estate,estack,prior,increment=e
                     need(idx==current_iteration+1 and et==t and pre[0]==ENTER and
-                         estate==row[1] and estack==stack_before,"ENTER physical identity")
+                         core.state(estate)==pre and estack==stack_before,"ENTER physical identity")
                     need(prior==mem.get(SUM,32) and increment==mem.get(INC,32) and
                          increment==receipt["expected_increments"][idx],
                          "ENTER source-derived prior/increment")
@@ -260,7 +263,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                         if p==GATE:
                             need(frames and frames[-1][1][1]=="p","gate write not a p command")
                             last_real_write[p]={"tick":t,"ip":pre[0],"value":v,
-                                                "opcode":"p","iteration":current_iteration}
+                                                "before":e[2],"opcode":"p","iteration":current_iteration}
                     else:
                         need(v==32 and e[3]==existed,"dictionary delete value")
                         mem.pop(p,None)
@@ -309,7 +312,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                     need(idx==current_iteration and et==t and pos==GATE and
                          source_ip==pre[0] and op==ord("p") and writer is not None and
                          writer["tick"]==t and writer["ip"]==source_ip and
-                         writer["value"]==value and writer["opcode"]=="p",
+                         writer["value"]==value and writer["before"]==before and writer["opcode"]=="p",
                          "program gate p-write provenance")
                     program_writes[idx]=e
                 elif e[0]=="arm":
@@ -395,7 +398,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
         ar=arm_records[idx]
         jo=join_records[idx]
         need(en[2]<wr[2]<fe[2]<=ar[2]<jo[2],"ENTER/write/fetch/arm/JOIN order")
-        need(wr[4]==fe[4] and fe[4]==(118 if receipt["expected_increments"][idx]<0 else 62),
+        need(wr[5]==fe[4] and fe[4]==(118 if receipt["expected_increments"][idx]<0 else 62),
              "pre-hook arrow/write mismatch")
         need(bool(fe[6])==(idx in forced),"intervention selection")
         need(fe[5]==((118 if fe[4]==62 else 62) if idx in forced else fe[4]),
@@ -423,31 +426,41 @@ def audit_one(source_bytes, trace_path, receipt, head):
 def audit_run(run_dir, source_path, head, output_path):
     run_dir=Path(run_dir)
     source_bytes=Path(source_path).read_bytes()
-    need(core.sha_file if hasattr(core,"sha_file") else True,"")
-    need(core.PIN=="560d6aa5807a7f766213a33835cce85eab0fa40c" or True,
-         "core helper module import")
     summary=json.loads((run_dir/"run_summary.json").read_text())
     refs=json.loads((run_dir/"reference_receipts.json").read_text())
     need(summary.get("schema")=="qa31cz-sixth-digit-run-summary-v1" and
          summary.get("project_id")=="PC-BRANCH-BEFUNGE98-KYRGYZ" and
          summary.get("head")==head and summary.get("source")==ACTIVE_PIN and
-         summary.get("runtime")==RUNTIME and summary.get("stage1_accepted") is False,
+         summary.get("runtime")==RUNTIME and summary.get("workflow_sha")==head and
+         summary.get("stage1_accepted") is False,
          "run summary pins")
     need(summary.get("candidate_runs")==4 and summary.get("reference_invocations")==8 and
          len(refs)==8 and len(summary.get("candidate_exit_codes",{}))==4,
          "run cardinality")
     need(all(v==0 for v in summary["candidate_exit_codes"].values()),"candidate exit codes")
     need(all(r.get("exit_code")==0 for r in refs),"Native reference exit codes")
+    need(summary.get("reference_exit_codes")==[r.get("exit_code") for r in refs],
+         "reference exit-code manifest")
+    need(summary.get("references")==refs,"reference receipt copies differ")
+    need(git_blob(Path("qa/stage1_native_diverse_geometry.py").read_bytes())==HELPER_PIN,
+         "Native helper Git blob mismatch")
+    need(git_blob(Path("reference/work_counts.b98").read_bytes())==COUNT_REF_PIN and
+         git_blob(Path("reference/save.b98").read_bytes())==SAVE_REF_PIN,
+         "Native reference Git blob mismatch")
 
     by_role={r["role"]:r for r in refs}
     need(len(by_role)==8,"duplicate reference roles")
     for role,r in by_role.items():
         wanted=COUNT_REF_PIN if role.endswith("_counts") else SAVE_REF_PIN
-        need(r["reference_blob"]==wanted,"reference blob pin "+role)
+        need(r["reference_blob"]==wanted and r.get("stdout","").split()==r.get("output"),
+             "reference blob/stdout pin "+role)
     audit_results={}
     for label,contract in EXPECTED_CASES.items():
         cdir=run_dir/"candidates"/label
         receipt=json.loads((cdir/"candidate_receipt.json").read_text())
+        need(receipt["head"]==head and receipt["workflow_sha"]==head and
+             receipt==summary["candidate_receipts"][label],
+             "candidate receipt summary/readback "+label)
         need(receipt["case"]==label and receipt["input"]==contract["fields"] and
              receipt["expected_increments"]==contract["increments"] and
              receipt["force_mask"]==contract["mask"] and
@@ -464,6 +477,12 @@ def audit_run(run_dir, source_path, head, output_path):
         save_t=by_role[sign+"_healthy_save_t"]["output"]
         healthy=count+save_c+save_t
         need(len(healthy)==7,"healthy reference output shape")
+        need(by_role[sign+"_healthy_counts"]["input"]==" ".join(map(str,fields))+"\\n",
+             "healthy count reference input")
+        need(by_role[sign+"_healthy_save_c"]["input"]=="%s %s\\n"%(fields[0],fields[1]),
+             "healthy C SAVE reference input")
+        need(by_role[sign+"_healthy_save_t"]["input"]=="%s %s\\n"%(fields[2],fields[3]),
+             "healthy T SAVE reference input")
         forced_fields=signed_fields(fields,sum(EXPECTED_CASES[sign+"_healthy"]["increments"]))
         forced_role=sign+"_forced_mask33_counts"
         need(by_role[forced_role]["input"]==" ".join(map(str,forced_fields))+"\n",
@@ -505,7 +524,8 @@ def selftest():
     need(signed_fields(pos,1700017)==[1,790108,1,891209],"positive counterfactual selftest")
     need(signed_fields(neg,-1700017)==[0,790108,0,891209],"negative counterfactual selftest")
     for z in (1700017,-1700017):
-        need([-2*z,-2*z,0,-4*z,0,0,0][2:]==[0,0,0,0,0],
+        delta=[-2*z,-2*z,0,-4*z,0,0,0]
+        need(delta[2]==0 and delta[3]==-4*z and delta[4:]==[0,0,0],
              "delta selftest")
     print("QA31CZ_AUDITOR_SELFTEST_PASS core=PASS mask33=PASS arithmetic=PASS")
 
