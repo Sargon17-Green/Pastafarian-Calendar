@@ -1,0 +1,86 @@
+name: Fortran Stage11 Patch05 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage11-patch05-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - name: Exact identity and immutable Discovery05
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/source-parent.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          grep -Fxq 'CANONICAL_STAGE10_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE10_TESTED_SHA=86d0c93237818728146de0de16ef4c734a692c41' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE10_DISCOVERY05_ACCEPTANCE.md)" = a904991cc3a44c12360b228df172780b0eebef69
+          test "$(git rev-parse HEAD:src/discovery05_hidden.f90)" = 86d047b12a56ef872143a5d1804693c10d12e717
+          test "$(git rev-parse HEAD:test/stage10_discovery05.f90)" = b8af838115445cdb8a4fb7f81e26867f9ce13705
+          git diff --exit-code "$GITHUB_SHA^" "$GITHUB_SHA" -- src/discovery05_hidden.f90 test/stage10_discovery05.f90 test/stage10_discovery05_oracle.py
+          sha256sum src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery05_hidden.f90 src/patch05_hidden.f90 test/stage10_discovery05.f90 test/stage10_discovery05_oracle.py test/stage11_patch05.f90 test/stage11_patch05_oracle.py test/STAGE11_PATCH05_CONTRACT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage11-patch05.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+      - name: Compile bounded probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery05_hidden.f90 src/patch05_hidden.f90 test/stage11_patch05.f90 -o build/stage11) > evidence/compile.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/compile-exit.txt
+          cat evidence/compile.log
+          test "$rc" -eq 0
+      - name: Independent oracle self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage11_patch05_oracle.py
+          (ulimit -v 1048576; timeout --kill-after=3s 30s python3 -u test/stage10_discovery05_oracle.py --self-test) > evidence/oracle-selftest.log 2>&1
+          cat evidence/oracle-selftest.log
+          grep -Fxq 'STAGE10_DISCOVERY05_ORACLE_SELFTEST_PASS' evidence/oracle-selftest.log
+      - name: Run bounded Native and independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o evidence/resource.log timeout --kill-after=3s 30s python3 -u test/stage11_patch05_oracle.py build/stage11) > evidence/oracle.log 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/oracle-exit.txt
+          cat evidence/oracle.log
+          test "$rc" -eq 0
+          grep -Fxq 'EXPECTED_RED=18/21; EXPECTED_MATCH=3/21; REPEAT=3/3; INPUT_ISOLATION=3/3; CHANGED_INPUT=3/3; SAVE_BOUNDARIES=4/4' evidence/oracle.log
+          grep -Fxq 'STAGE11_PATCH05=21/21; CORRECTED=18/18; PRESERVED=3/3; REPEAT=21/21; CHANGED=21/21; AFTER=21/21' evidence/oracle.log
+          grep -Fxq 'STAGE11_PATCH05_NATIVE_GATE_PASS' evidence/oracle.log
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage11-patch05-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
