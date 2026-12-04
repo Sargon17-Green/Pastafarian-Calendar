@@ -443,8 +443,42 @@ def audit_one(source_bytes, trace_path, receipt, head):
         "stage1_accepted":False
     }
 
+def verify_manifest(run_dir):
+    path=Path(run_dir)/"SHA256SUMS"
+    need(path.is_file(),"missing pre-audit SHA256SUMS manifest")
+    seen=set()
+    for line in path.read_text().splitlines():
+        if not line.strip():
+            continue
+        need("  " in line,"malformed SHA256SUMS row")
+        digest,rel=line.split("  ",1)
+        rel=rel[2:] if rel.startswith("./") else rel
+        need(len(digest)==64 and all(ch in "0123456789abcdef" for ch in digest),
+             "malformed SHA256 digest")
+        need(rel not in seen,"duplicate manifest path")
+        target=Path(run_dir)/rel
+        need(target.is_file() and sha_file(target)==digest,"manifest hash mismatch: "+rel)
+        seen.add(rel)
+    required={"run_summary.json","reference_receipts.json","exit_codes.txt"}
+    for label in EXPECTED_CASES:
+        required.add("candidates/"+label+"/candidate_receipt.json")
+        required.add("candidates/"+label+"/trace.jsonl.gz")
+        required.add("candidates/"+label+"/input.txt")
+        required.add("candidates/"+label+"/stdout.txt")
+    for role in (
+        "positive_healthy_counts","positive_healthy_save_c","positive_healthy_save_t",
+        "positive_forced_mask33_counts","negative_healthy_counts","negative_healthy_save_c",
+        "negative_healthy_save_t","negative_forced_mask33_counts"):
+        required.add("references/"+role+".input.txt")
+        required.add("references/"+role+".stdout.txt")
+        required.add("references/"+role+".stderr.txt")
+        required.add("references/"+role+".receipt.json")
+    need(required.issubset(seen),"manifest omits required evidence files")
+    return len(seen)
+
 def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
     run_dir=Path(run_dir)
+    manifest_entries=verify_manifest(run_dir)
     source_bytes=Path(source_path).read_bytes()
     summary=json.loads((run_dir/"run_summary.json").read_text())
     refs=json.loads((run_dir/"reference_receipts.json").read_text())
@@ -549,6 +583,7 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
         "crossings":24,
         "physical_streams_verified":4,
         "reference_outputs_verified":8,
+        "pre_audit_manifest_entries":manifest_entries,
         "stage1_accepted":False,
         "overall_pass":True
     }
