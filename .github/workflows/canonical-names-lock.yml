@@ -2819,8 +2819,8 @@ jobs:
             for name in php_lint_source php_lint_regression sparse_karatsuba_regression bigint_division_regression stage01_tests; do printf '125\n' > "$E/$name.exit"; done
           fi
 
-          git -C qa status --porcelain > "$E/qa-status-after.txt"
-          git -C prod status --porcelain > "$E/prod-status-after.txt"
+          git -C "$GITHUB_WORKSPACE/qa" status --porcelain > "$E/qa-status-after.txt"
+          git -C "$GITHUB_WORKSPACE/prod" status --porcelain > "$E/prod-status-after.txt"
           [[ ! -s "$E/qa-status-after.txt" && ! -s "$E/prod-status-after.txt" ]] || fail 'checkout changed during tests'
           printf '%s\n' 'NOT_RUN: GMP/provider dispatch and Stage56 acceptance are outside this QA patch gate.' > "$E/provider-run.txt"
           printf 'preflight_failed=%s\noverall=%s\n' "$preflight" "$overall" > "$E/exit.txt"
