@@ -1,4 +1,4 @@
-name: APL German authorized source and test fixes native Stage 1 (NO Stage2)
+name: APL German native Stage 1 diagnostics (NO ACCEPTANCE / NO Stage2)
 on:
   push:
     branches:
@@ -80,10 +80,10 @@ jobs:
         run: |
           python -m unittest discover -s qa/nars-interface -p 'test_stage01_authorized_import.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'STAGE01_CHUNKED_UNIT_TESTS_FAILED' }
-      - name: Run native NARS2000 exact 95 function chunks and Stage 1 tests
+      - name: Run native NARS2000 exact 95 function chunks and original Stage 1 suite (diagnostic only)
         shell: pwsh
         run: ./qa/nars-interface/bounded_stage01_authorized.ps1 -Runtime verified_runtime -Evidence stage01_chunked_evidence
-      - name: Independently check exact native Stage 1 acceptance receipt
+      - name: Independently verify bounded native Stage 1 diagnostics (NOT ACCEPTANCE)
         shell: pwsh
         run: |
           $p='stage01_chunked_evidence/native_fx_progress.json'
@@ -91,32 +91,24 @@ jobs:
           if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $candidate)) { throw 'STAGE01_RECEIPTS_MISSING' }
           $r=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
           $c=Get-Content -LiteralPath $candidate -Raw | ConvertFrom-Json
-          $token='APL_GERMAN_STAGE01_NATIVE_PASS_V1|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|FILES=5|FX=95|TEST=STAGE01_PASS'
-          if ($r.source_commit -cne 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c' -or $c.source_commit -cne $r.source_commit -or $c.marker_token -cne $token -or $c.final_expression -cne 'SAME_EC_AFTER_TEST') { throw 'STAGE01_SOURCE_OR_TEST_LOCK_FAILED' }
-          if ($r.suite_start_exact -ne $true -or $r.suite_status -cne 'RETURNED_SUCCESS' -or $r.qa_commit -cne $env:GITHUB_SHA) { throw 'ORIGINAL_SUITE_EC_NOT_CONFIRMED' }
-          if ($r.stage01 -cne 'ACCEPTED' -or $r.status -cne 'NATIVE_STAGE01_CHUNKED_ACCEPTED' -or $r.last_contiguous_after -ne 95 -or $r.noncontiguous_exact -ne $false -or $r.final_marker.exact -ne $true -or $r.checkpoints.Count -ne 23 -or $c.chunk_count -ne 23 -or $c.tail_chunk_size -ne 1 -or $c.function_count -ne 95) { throw 'NATIVE_STAGE01_EXACT_NOT_CONFIRMED' }
+          $source='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
+          if ($r.source_commit -cne $source -or $c.source_commit -cne $source -or $c.source_file_count -ne 5 -or $r.qa_commit -cne $env:GITHUB_SHA) { throw 'STAGE01_SOURCE_OR_QA_COMMIT_LOCK_FAILED' }
+          if ($r.stage01 -cne 'NOT_ACCEPTED' -or $r.status -cne 'NATIVE_STAGE01_CHUNKED_NOT_ACCEPTED' -or $r.final_marker.exact -ne $false -or $r.final_marker.exists -ne $false) { throw 'DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE' }
+          if ($r.native_fx -cne 'CONFIRMED' -or $r.last_contiguous_after -ne 95 -or $r.noncontiguous_exact -ne $false -or $r.checkpoints.Count -ne 23 -or $c.chunk_count -ne 23 -or $c.tail_chunk_size -ne 1 -or $c.function_count -ne 95 -or $c.unique_function_count -ne 95) { throw 'NATIVE_95_FX_PRECONDITION_NOT_CONFIRMED' }
           if (@($r.checkpoints | Where-Object { $_.exact -ne $true }).Count -ne 0) { throw 'STAGE01_CHUNK_MARKER_MISMATCH' }
-          $indices=@((1..18 | ForEach-Object { $_ * 5 }) + @(91,92,93,94,95))
-          for($i=0;$i -lt $indices.Count;$i++){
-            $after=$indices[$i]
-            $point=$c.chunk_records[$i]
-            $expectedToken=('APL_GERMAN_STAGE01_CHUNK_V1|SOURCE='+$r.source_commit+'|FX=95|AFTER='+('{0:D2}' -f $after)+'|NAME='+$c.function_names[$after-1])
-            $path=('stage01_chunked_evidence/checkpoint_files/after_{0:D2}.txt' -f $after)
-            $raw=[IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $path).Path)
-            if($point.after -ne $after -or $point.token -cne $expectedToken -or [Convert]::ToBase64String($raw) -cne [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($expectedToken))){throw ('INDEPENDENT_FX_RECEIPT_MISMATCH_'+$after)}
+          if ($r.suite_start_exact -ne $true -or $r.suite_status -cne 'RETURNED_ERROR' -or $r.suite_receipts_attempted_exact -ne $true -or $r.suite_return_exact -ne $false) { throw 'ORIGINAL_SUITE_ERROR_OR_RECEIPT_STATE_UNEXPECTED' }
+          if ($r.trace_prefix_exact -ne $true -or $r.trace_shape_probe_exact -ne $true -or $r.trace_line315_probe_exact -ne $true -or $r.trace_line316_probe_exact -ne $true) { throw 'LINE315_316_NATIVE_DIAGNOSTIC_NOT_EXACT' }
+          if ($r.subtest_probe_header_exact -ne $true -or $r.subtest_probe_diagnostic_complete -ne $true -or $r.subtest_probe_completed_count -lt 1) { throw 'STAGE01_SUBTEST_EC_DIAGNOSTIC_INCOMPLETE' }
+          if ($r.saved_sum_ab_status -cne 'NOT_RUN_OR_NO_EC') { throw 'SAVED_SUM_AB_DIAGNOSTIC_WAS_REPEATED' }
+          if ($r.subtest_stop_exact -eq $true) {
+            if ($r.subtest_stop_trace_consistent -ne $true) { throw 'SUBTEST_STOP_TRACE_ORDER_MISMATCH' }
+            $stopped=@($r.subtest_probes | Where-Object { $_.line -eq $r.subtest_stop_line })[0]
+            if ($null -eq $stopped -or $stopped.ec_status -cne '0' -or $stopped.complete -ne $true) { throw 'SUBTEST_ERROR_CODE_NOT_CAPTURED' }
           }
-          $nativeMarker='stage01_chunked_evidence/final_native_marker.txt'
-          if (-not (Test-Path -LiteralPath $nativeMarker)) { throw 'STAGE01_NATIVE_MARKER_NOT_ARCHIVED' }
-          [byte[]]$actual=[IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $nativeMarker).Path)
-          [byte[]]$wanted=[Text.Encoding]::ASCII.GetBytes($token)
-          if ($wanted.Length -ne 113 -or $actual.Length -ne 113 -or [Convert]::ToBase64String($actual) -cne [Convert]::ToBase64String($wanted)) { throw 'STAGE01_NATIVE_MARKER_BYTES_MISMATCH' }
-          $ec=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_ec.txt').Path)
-          $start=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_start.txt').Path)
-          if ($ec.Trim() -cnotin @('1','2') -or $start -cne ('APL_GERMAN_STAGE01_START|SOURCE='+$r.source_commit)) { throw 'INDEPENDENT_NATIVE_EC_OR_START_MISMATCH' }
-          $returned=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_return.txt').Path)
-          $done=[IO.File]::ReadAllText((Resolve-Path 'stage01_chunked_evidence/suite_done.txt').Path)
-          if ($returned -cne ('APL_GERMAN_STAGE01_RETURN|SOURCE='+$r.source_commit) -or $done -cne ('APL_GERMAN_STAGE01_RECEIPTS_ATTEMPTED|SOURCE='+$r.source_commit)) { throw 'INDEPENDENT_NATIVE_RETURN_OR_DONE_MISMATCH' }
-          Write-Output 'APL_GERMAN_STAGE01_NATIVE_PASS_EXACT_CHUNKED_95'
+          foreach($probe in $r.subtest_probes){
+            Write-Output ('NATIVE_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CHARS='+([string]$probe.payload).Length+'|COMPLETE='+$probe.complete)
+          }
+          Write-Output 'APL_GERMAN_STAGE01_NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
       - name: Hash all receipts and native markers
         if: always()
         shell: pwsh

@@ -8,6 +8,7 @@ from stage01_authorized_import import (
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, TRACE_LINE315_HEADER, TRACE_LINE315_ANCHOR,
     TRACE_LINE315_PROBES, TRACE_LINE315_ALIAS_PATCHED_LINE, TRACE_LINE316_HEADER,
     TRACE_LINE316_ANCHOR, TRACE_LINE316_ALIAS_PATCHED_LINE, TRACE_LINE316_PROBES, TRACE_VALUE_HELPER,
+    SUBTEST_PROBES, SUBTEST_PROBE_HEADER, _default_trace_suite_paths, _subtest_probe_metadata, _subtest_probe_lines,
     build_stage01_chunked, build_trace_definition,
     SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, SAUCE_TRACE_SUBSTITUTION, build_sauce_trace_definition,
     POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, POSTSTIR_TRACE_SUBSTITUTION, build_poststir_trace_definition,
@@ -15,7 +16,7 @@ from stage01_authorized_import import (
     PERMUTATION_TRACE_TOKENS, build_permutation_trace_definition,
 )
 from stage01_authorized_source import (
-    EXPECTED_TOTAL_FUNCTIONS, SOURCE_COMMIT, load_locked_sources, fx_definition_lines,
+    EXPECTED_TOTAL_FUNCTIONS, SOURCE_COMMIT, load_locked_sources, fx_definition_lines, _codes,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -161,11 +162,25 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(traced[0], "QAS01TraceMain" + source[0][len("RunStage01Tests"):])
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(source[line - 171], after)
-        restored = [TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE
-            else TRACE_LINE316_ANCHOR if line == TRACE_LINE316_ALIAS_PATCHED_LINE
-            else line
-                     for line in traced[1:]
-                     if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES and line not in TRACE_LINE316_PROBES]
+        probe_records = _subtest_probe_metadata(_default_trace_suite_paths())
+        probe_blocks = {p["line"]: _subtest_probe_lines(p) for p in probe_records}
+        injected_lines = {line for lines in probe_blocks.values() for line in lines}
+        injected_first = {lines[0]: source[line_no - 171] for line_no, lines in probe_blocks.items()}
+        restored = []
+        for line in traced[1:]:
+            if line.startswith("  QAS01T '") or line in TRACE_LINE315_PROBES or line in TRACE_LINE316_PROBES:
+                continue
+            if line in injected_first:
+                restored.append(injected_first[line])
+                continue
+            if line in injected_lines:
+                continue
+            if line == TRACE_LINE315_ALIAS_PATCHED_LINE:
+                restored.append(TRACE_LINE315_ANCHOR)
+            elif line == TRACE_LINE316_ALIAS_PATCHED_LINE:
+                restored.append(TRACE_LINE316_ANCHOR)
+            else:
+                restored.append(line)
         self.assertEqual(restored, source[1:])
         self.assertEqual(tokens, [token for a,b in TRACE_GROUPS for token in (f"{a:04d}S", f"{b:04d}E")])
         self.assertEqual(len(tokens), 150)
@@ -183,10 +198,22 @@ class Stage01ChunkedTests(unittest.TestCase):
             else:
                 self.assertEqual(traced[idx-1], f"  QAS01T '{n:04d}S'")
             self.assertEqual(traced[idx+1], f"  QAS01T '{n:04d}E'")
-        for n, name in ((323, "RunStage01OwnershipTests"), (324, "RunStage01OracleStateTests"), (325, "RunStage01YearTests")):
-            idx = traced.index("  " + name)
-            self.assertEqual(traced[idx-1], f"  QAS01T '{n:04d}S'")
-            self.assertEqual(traced[idx+1], f"  QAS01T '{n:04d}E'")
+        for probe in probe_records:
+            block_lines = probe_blocks[probe["line"]]
+            idx = traced.index(block_lines[0])
+            self.assertEqual(traced[idx-1], f"  QAS01T '{probe['line']:04d}S'")
+            self.assertEqual(traced[idx:idx+len(block_lines)], block_lines)
+            self.assertEqual(traced[idx+len(block_lines)], f"  QAS01T '{probe['line']:04d}E'")
+            variable = "QAS01Subtest" + "".join(part.title() for part in probe["slug"].split("_")) + "EC"
+            self.assertIn(f"  {variable}←⎕EC '{probe['name']}'", block_lines)
+            self.assertTrue(any(_codes(probe["start_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["ec_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["et_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["payload_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["end_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["stop_path"]) in line for line in block_lines))
+            self.assertIn("      QAS01SubtestStop←1", block_lines)
+            self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_ERROR_STOP'", block_lines)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         _, _, programs = self.decode(candidate)
         self.assertTrue(receipt["trace_diagnostic_only"])
@@ -254,6 +281,12 @@ class Stage01ChunkedTests(unittest.TestCase):
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         self.assertEqual(receipt["trace_line316_alias_patch_line"], TRACE_LINE316_ALIAS_PATCHED_LINE)
         self.assertTrue(receipt["trace_line316_alias_patch_diagnostic_only"])
+        self.assertEqual(receipt["subtest_probe_header"], SUBTEST_PROBE_HEADER)
+        self.assertEqual(receipt["subtest_probe_lines"], _subtest_probe_metadata(receipt["suite_paths"]))
+        self.assertEqual(receipt["subtest_probe_count"], len(SUBTEST_PROBES))
+        self.assertTrue(receipt["subtest_probe_diagnostic_only"])
+        self.assertTrue(receipt["subtest_probe_stop_after_first_error"])
+        self.assertTrue(receipt["subtest_probe_original_source_unchanged"])
         self.assertTrue(receipt["trace_line316_alias_patch_source_unchanged"])
         self.assertTrue(receipt["trace_line315_probe_diagnostic_only"])
         self.assertEqual(receipt["trace_line315_probe_header"], TRACE_LINE315_HEADER)
