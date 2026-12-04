@@ -1,0 +1,99 @@
+name: Stage22 Native Object Pascal - Order At Drop46 Latch
+
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage22-native-object-pascal.yml'
+      - 'docs/STAGE22_DISCOVERY11_ORDER_AT46_LATCH_20261204.md'
+      - 'docs/stage22_order_at46_latch_oracle.py'
+      - 'test/stage22_order_at46_latch_probe.pas'
+      - 'test/build_and_run_stage22_order_at46_latch.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  stage22-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Drop-46 latch, live legacy path, and independent expected-red contrast
+        shell: bash
+        run: bash test/build_and_run_stage22_order_at46_latch.sh
+      - name: Upload Stage22 discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage22-order-at46-latch-evidence
+          path: evidence/stage22/
+          if-no-files-found: error
+          retention-days: 30
+
+  prior-accepted-stage-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Re-run exact-SHA Stage03 SAVE regression
+        shell: bash
+        run: bash test/build_and_run_stage03_save.sh
+      - name: Re-run Stage19 compatibility and Stage18 seeded-RED regressions
+        shell: bash
+        run: bash test/build_and_run_stage19_position_bowl_id.sh
+      - name: Re-run established accepted-stage regressions and Stage12 at its accepted historical SHA
+        shell: bash
+        run: bash test/build_and_run_stage14_regressions.sh
+      - name: Upload prior-stage regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage22-prior-accepted-stage-regressions
+          path: |
+            evidence/stage03-native-fpc.log
+            evidence/stage19/
+            evidence/stage14-regressions.log
+            evidence/stage05.log
+            evidence/stage07.log
+            evidence/stage09.log
+            evidence/stage11.log
+            evidence/stage12.log
+            evidence/stage13.log
+            evidence/stage15.log
+            evidence/stage05-*
+            evidence/stage07-*
+            evidence/stage09/
+            evidence/stage11/
+            evidence/stage12-fetch.log
+            evidence/stage12-historical/
+            evidence/stage13/
+            evidence/stage15/
+            build/stage03_save_vectors.tsv
+            build/stage03_save_regression
+            build/stage05/
+            build/stage07/
+            build/stage09/
+            build/stage11/
+            build/stage12-historical/
+            build/stage13/
+            build/stage15/
+            build/stage19/
+          if-no-files-found: warn
+          retention-days: 30
