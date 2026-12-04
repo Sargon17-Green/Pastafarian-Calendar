@@ -9,7 +9,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $transcriptPath = Join-Path $root 'stage45-research-transcript.txt'
 $metadataPath = Join-Path $root 'stage45-research-metadata.txt'
-Start-Transcript -Path $transcriptPath -Force | Out-Null
+if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
+if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) { throw 'Stage45 runner temporary directory is missing' }
+if (-not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) { throw 'Stage45 runner temporary directory is unavailable' }
+$tempTranscriptPath = Join-Path $env:RUNNER_TEMP ('stage45-research-transcript-' + $env:GITHUB_RUN_ID + '.txt')
+Start-Transcript -Path $tempTranscriptPath -Force | Out-Null
 try {
     if ($env:OS -cne 'Windows_NT') { throw 'Stage45 requires Windows PowerShell 5.1 on Windows' }
     if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
@@ -57,8 +61,8 @@ try {
         STAGE44_SEAL_CANONICAL_RUN = '47395992105'
     }
     foreach ($key in $requiredMetadata.Keys) {
-        $matches = @($metadataLines | Where-Object { $_.StartsWith($key + '=', [System.StringComparison]::Ordinal) })
-        if ($matches.Count -ne 1 -or $matches[0] -cne ($key + '=' + $requiredMetadata[$key])) {
+        $matchingLines = @($metadataLines | Where-Object { $_.StartsWith($key + '=', [System.StringComparison]::Ordinal) })
+        if ($matchingLines.Count -ne 1 -or $matchingLines[0] -cne ($key + '=' + $requiredMetadata[$key])) {
             throw ('Stage45 predecessor metadata mismatch: ' + $key)
         }
     }
@@ -218,8 +222,6 @@ try {
         throw 'Stage45 count gate mismatch'
     }
 
-    if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
-
     $evidenceLines45 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
         'STAGE45_PHASE=RESEARCH_PREFLIGHT',
@@ -258,4 +260,5 @@ try {
 }
 finally {
     Stop-Transcript | Out-Null
+    Copy-Item -LiteralPath $tempTranscriptPath -Destination $transcriptPath -Force
 }
