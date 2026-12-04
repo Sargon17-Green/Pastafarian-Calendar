@@ -1,0 +1,97 @@
+{
+  "schema": "SOAK_V327_USER_HOST_RECEIPT_RECONCILIATION/1",
+  "status": "USER_HOST_EVIDENCE_RECEIVED_RECONCILIATION_PENDING",
+  "source": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V327.cmd",
+    "runner_sha256": "f0709dd43e09ed142a4171d60b0660496bc837e7b1831e4596e6a233a39152a1",
+    "embedded_probe_sha256": "11bcda91f34f1458d39e82f220e0a29da8eff716e978be193b462a6bd2e8ee74",
+    "backend_sha256": "2ee4c5d862e81ce8de47c11569262dfab70eab70c40dc87c983eab0b2ee6ad10"
+  },
+  "user_host_archive": {
+    "filename": "PC_ISSUE29_27_ACTIVE_JOB_V327_20261204-104947-26bb5bb0.zip",
+    "bytes": 586297,
+    "sha256": "2cc435935ac3ad47fe3793fb94c2b77de80fe9958759f3c3382ffb041a8cbad3",
+    "members": 42,
+    "crc": "PASS",
+    "outer_status": "BLOCKED_ACTIVE_JOB_QA",
+    "result_status": "NOT_ACCEPTED",
+    "started_utc": "2026-12-04T10:49:47.7652577Z",
+    "cleanup": "PASS"
+  },
+  "adjudication": {
+    "process_receipts_expected": 8,
+    "process_receipts_observed": 8,
+    "all_eight_process_receipts_have_expected_exit_status": true,
+    "failure_stage": "post-JVM-output validation in active_job_probe.py",
+    "exact_failure": "NameError: name 're' is not defined",
+    "source_line": 199,
+    "missing_import": "re",
+    "JVM_process_exit": 0,
+    "JVM_stderr_bytes": 0,
+    "no_calendar_import_or_native_date_call": true,
+    "no_engine_admission": true,
+    "no_whole_year_credit": true
+  },
+  "jvm_production_envelope": {
+    "flags": [
+      "-Xmx512m",
+      "-XX:MaxDirectMemorySize=128m",
+      "-XX:MaxMetaspaceSize=192m",
+      "-XX:ReservedCodeCacheSize=64m",
+      "-XX:ActiveProcessorCount=2"
+    ],
+    "heap_max_bytes": 536870912,
+    "heap_used_bytes": 404468528,
+    "direct_buffer_bytes": 100663296,
+    "processors": 2,
+    "peak_job_commit_bytes": 716406784,
+    "peak_process_commit_bytes": 715190272,
+    "job_commit_cap_bytes": 1073741824,
+    "process_commit_cap_bytes": 1073741824,
+    "cpu_rate": 500,
+    "active_process_limit": 1,
+    "exit_code": 0,
+    "cleanup_exit_confirmed": true,
+    "stdout_sha256": "478b771489a5eaec253abe3ec9b7fb38ccac47a9143122e8c67a94de4b91a225",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime_integrity": {
+    "temporary_jdk": "Temurin 21.0.8+9",
+    "jdk_archive_bytes": 204850009,
+    "jdk_archive_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "jdk_inventory_files": 490,
+    "jdk_inventory_bytes": 343359377,
+    "jdk_before_after_inventory_equal": true,
+    "python_before_inventory_files": 4931,
+    "python_before_inventory_bytes": 136917503,
+    "python_after_inventory": "NOT_RECORDED_DUE_TO_HARNESS_EXCEPTION"
+  },
+  "v328_reconciliation": {
+    "status": "PREPARED_NOT_RUN",
+    "mode": "evidence_only_no_fixture_or_JVM_rerun",
+    "cmd_filename": "PC_ISSUE29_27_V328_RECONCILE.cmd",
+    "cmd_bytes": 20083,
+    "cmd_sha256": "9b554c3ea6eba7cc12b3b75a97d988e7103ec3dd2b480fad7251ba8d605df1d5",
+    "powershell_payload_bytes": 19793,
+    "powershell_payload_sha256": "cc3fc7dcd240b77cd6f3ffb1c9fbb9daa51d8372792ef16a2054a2628c5fa64a",
+    "checks": [
+      "exact source ZIP SHA256 and 42-member readability",
+      "all eight raw process receipts and output hashes",
+      "Job Object cap/CPU/active-process/cleanup readbacks",
+      "JVM output parsed independently and compared to exact production flags",
+      "JDK before/after inventory equality",
+      "current scoped Python runtime inventory against the recorded 4,931-file baseline"
+    ],
+    "pending_user_execution": true
+  },
+  "guard": {
+    "main_modified": false,
+    "original_converter_sources_modified": false,
+    "native_date_calls": 0,
+    "whole_year_credit": 0,
+    "admitted_engines": 0,
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "issue29_hold": "UNCHANGED",
+    "soak": "HOLD"
+  }
+}
