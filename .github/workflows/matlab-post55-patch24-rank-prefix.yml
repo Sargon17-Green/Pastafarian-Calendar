@@ -1,0 +1,208 @@
+name: MATLAB Post55 PATCH24 Rank and Prefix Localization
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-rank-prefix.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Exact locks and independent oracle
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/MonthWeavingDPPatchWrapper.m)" = add7a46e3b1320f8dd076a8cd144564e6394af15
+          test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          mkdir -p evidence/capture evidence/prefix
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
+          cat > evidence/oracle.py <<'PY'
+          import math,json,sys,pathlib,hashlib
+          sys.set_int_max_str_digits(0)
+          e=pathlib.Path(__file__).parent
+          L=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          def count(R,o,c):
+              if c==len(R): return 1
+              n=R[c]; prev=[0,1]+[0]*(n-1)
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(prev); new=[0]*(n+m+1); accum=0
+                  if m==1: new[n+m]=total
+                  else:
+                      for p in range(1,n+2):
+                          accum+=prev[p-1]
+                          eligible=accum if j+1>o+1 else total
+                          if eligible: new[p]=eligible*math.comb(n+m-p-1,m-2)
+                  prev=new; n+=m
+              return sum(prev)
+          def watch(part):
+              w=json.loads((e/part/'watch.json').read_text())
+              assert w['reason'] is None and w['samples']>0 and w['pid']>0 and 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          if sys.argv[1]=='prepare':
+              N=count(L,0,0)
+              assert hashlib.sha256(str(N).encode()).hexdigest()=='c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8'
+              (e/'root.txt').write_text(str(N))
+          elif sys.argv[1]=='rank':
+              watch('capture')
+              d=json.loads((e/'capture/rank.json').read_text())
+              assert d['lengths']==L and d['legacy_wide_unsupported'] is True and 0<d['seconds']<=600
+              N=int((e/'root.txt').read_text()); M=2**127-1
+              first=int(d['first']); direction=d['direction']; assert 1<=first<=M and direction in (-1,1)
+              places=1; space=M
+              while space<N: places+=1; space*=M
+              wide=1+sum(((first-1+direction*j)%M)*M**j for j in range(places))
+              limit=space//N*N; rejected=0
+              if wide>limit:
+                  rejected=wide-limit if direction==-1 else space-wide+1
+                  wide=limit if direction==-1 else 1
+              rank=(wide-1)%N+1
+              assert str(rank)==d['rank']
+              assert 128<rank<=N-128,'Actual rank is near-edge, not generic adjoint'
+              R=L.copy(); o=c=0; prefix=[]; total=N
+              for pos in range(3):
+                  choices=[j for j in range(c,len(L)) if R[j]>0 and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
+                  blocks=[]
+                  for j in choices:
+                      child=R.copy(); child[j]-=1
+                      no=o+int(R[j]==L[j]); nc=c+int(R[j]==1)
+                      blocks.append((j,count(child,no,nc),child,no,nc))
+                  assert sum(x[1] for x in blocks)==total
+                  for j,b,child,no,nc in blocks:
+                      if rank>b: rank-=b
+                      else:
+                          R,o,c,total=child,no,nc,b; prefix.append(j+1); break
+                  else: raise AssertionError('partition')
+              expected=dict(prefix=prefix,remaining=R,opened=o,closed=c,rank=str(rank),count=str(total),initial_count=str(N))
+              (e/'expected-prefix.json').write_text(json.dumps(expected))
+              print('ACTUAL_RANK_ORACLE_PASS',places,'rejections',rejected,'prefix',prefix)
+          elif sys.argv[1]=='verify':
+              watch('prefix')
+              r=json.loads((e/'prefix/result.json').read_text())
+              x=json.loads((e/'expected-prefix.json').read_text())
+              for k in x: assert r[k]==x[k],k
+              assert r['steps']==3 and r['done'] is False and 0<r['seconds']<=600
+              print('ACTUAL_RANK_AND_THREE_STEP_PREFIX_PASS_ONLY',r['prefix'],r['seconds'])
+          else: raise AssertionError(sys.argv)
+          PY
+          python3 evidence/oracle.py prepare
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('source/src/+pastafari/MonthWeavingDPPatchWrapper.m')
+          old=p.read_text()
+          anchor='            family = pastafari.WholeMonthWeavingFamily(monthLengths);'
+          probe="""            out=fullfile(getenv('GITHUB_WORKSPACE'),'evidence','capture');
+                      assert(isequal(double(monthLengths(:).'),[115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105]));
+                      familyCount=pastafari.BigInt(strtrim(fileread(fullfile(out,'..','root.txt'))));
+                      d=struct('first',char(stream.first),'direction',stream.directionStep,'lengths',double(monthLengths(:).'),'ghost_length',numel(ghost));
+                      f=fopen(fullfile(out,'stream.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(d)); fclose(f);
+                      fprintf('QA_ACTUAL_RANK_BEGIN\\n');
+                      timer=tic;
+                      [ctx,rank]=pastafari.GeneralSelectionCompatibilityRoute.call(ctx,stream,familyCount);
+                      d.rank=char(rank); d.seconds=toc(timer); d.legacy_wide_unsupported=ctx.legacyWideSelectionUnsupported;
+                      f=fopen(fullfile(out,'rank.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(d)); fclose(f);
+                      fprintf('QA_ACTUAL_RANK_COMPLETE %.6f\\n',d.seconds);
+                      error('QA:RankProbeComplete','Intentional stop after rank; no conversion accepted.');
+          """
+          assert old.count(anchor)==1
+          new=old.replace(anchor,probe+anchor)
+          assert new.replace(probe,'',1)==old
+          p.write_text(new)
+          PY
+          git -C source diff -- src/+pastafari/MonthWeavingDPPatchWrapper.m > evidence/overlay.diff
+          test "$(git -C source diff --name-only)" = src/+pastafari/MonthWeavingDPPatchWrapper.m
+      - uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Start capture watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/capture > evidence/capture/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/capture/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Isolate actual historical stream and rank
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src'));
+            out=fullfile(base,'evidence','capture');
+            f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+            diary(fullfile(out,'trace.log')); timer=tic;
+            try
+                calendarDateSpaghetti(-15055671,-15057702);
+                error('QA:ProbeNotReached','Rank probe did not intercept public path.');
+            catch err
+                if ~strcmp(err.identifier,'QA:RankProbeComplete'), rethrow(err); end
+            end
+            assert(isfile(fullfile(out,'rank.json')));
+            fprintf('QA_CAPTURE_COMPLETE %.6f\n',toc(timer));
+            diary off;
+      - name: Stop capture watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/capture/watch_started.json; then
+            touch evidence/capture/watch.stop
+            for i in {1..40}; do test ! -f evidence/capture/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Independent rank and prefix oracle
+        timeout-minutes: 5
+        run: python3 evidence/oracle.py rank
+      - name: Start prefix watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/prefix > evidence/prefix/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/prefix/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Native bounded three-letter adjoint prefix
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src'));
+            out=fullfile(base,'evidence','prefix');
+            f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+            d=jsondecode(fileread(fullfile(out,'..','capture','rank.json')));
+            L=double(d.lengths(:).'); rank=pastafari.BigInt(d.rank);
+            setenv('PASTAFARI_FIRST_ENDPOINT_TRACE','1');
+            diary(fullfile(out,'trace.log')); timer=tic;
+            [piece,cursor]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint(L,L,0,0,rank,3);
+            r=struct('prefix',piece,'remaining',cursor.remaining,'opened',cursor.openedUpTo,'closed',cursor.closedUpTo,'rank',char(cursor.rank),'count',char(cursor.count),'initial_count',char(cursor.initialCount),'steps',cursor.stepsComputed,'done',cursor.done,'seconds',toc(timer));
+            f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(r)); fclose(f);
+            fprintf('QA_PREFIX_COMPLETE %.6f\n',r.seconds);
+            diary off;
+      - name: Stop prefix watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/prefix/watch_started.json; then
+            touch evidence/prefix/watch.stop
+            for i in {1..40}; do test ! -f evidence/prefix/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Verify prefix and resources
+        run: python3 evidence/oracle.py verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-rank-prefix-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
