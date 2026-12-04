@@ -113,9 +113,12 @@ def audit_one(source_bytes, trace_path, receipt, head):
     current_iteration=-1
     enter_records={}
     program_writes={}
+    program_write_events=[]
     gate_fetch_records={}
     arm_records={}
+    arm_events=[]
     join_records={}
+    join_events=[]
     synthetic_records={}
 
     with gzip.open(str(trace_path),"rt",encoding="ascii") as stream:
@@ -335,6 +338,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                          writer["value"]==value and writer["before"]==before and writer["opcode"]=="p",
                          "program gate p-write provenance")
                     program_writes[idx]=e
+                    program_write_events.append(e)
                 elif e[0]=="arm":
                     need(len(e)==6,"arm event schema")
                     _,idx,et,arm_state,arm_opcode,arm_stack=e
@@ -348,6 +352,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                     need(pre[0]==wanted_pos and opcode==wanted_opcode,
                          "execution did not follow selected arithmetic arm")
                     arm_records[idx]=e
+                    arm_events.append(e)
                 elif e[0]=="join":
                     need(len(e)==6,"join event schema")
                     _,idx,et,join_state,join_opcode,join_stack=e
@@ -363,6 +368,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
                     wanted=enter[5]+(-enter[6] if forced else enter[6])
                     need(top_stack(stack_before)==[wanted,5],"wrong stack at arithmetic JOIN")
                     join_records[idx]=e
+                    join_events.append(e)
 
             need(not frames and pending_put is None and not pending_wraps,"unclosed interpreter events")
             if nested_schema:
@@ -408,8 +414,13 @@ def audit_one(source_bytes, trace_path, receipt, head):
     need(gate_events==receipt.get("gate_events"),"gate event receipt mismatch")
 
     # Validate exact six-iteration sequence and all 24 crossing landmarks.
-    need(len(enter_records)==6 and len(program_writes)==6 and len(gate_fetch_records)==6 and
-         len(arm_records)==6 and len(join_records)==6,"incomplete 24-crossing landmarks")
+    need(len(enter_records)==6 and len(program_writes)==6 and len(program_write_events)==6 and
+         len(gate_fetch_records)==6 and len(arm_records)==6 and len(arm_events)==6 and
+         len(join_records)==6 and len(join_events)==6,"incomplete or duplicate six-iteration landmarks")
+    need([e[1] for e in program_write_events]==list(range(6)) and
+         [e[1] for e in arm_events]==list(range(6)) and
+         [e[1] for e in join_events]==list(range(6)),
+         "duplicate/missing per-iteration program-write, arm or join events")
     forced=receipt["force_indices"]
     for idx in range(6):
         en=enter_records[idx]
