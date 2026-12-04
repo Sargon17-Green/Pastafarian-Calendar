@@ -1,0 +1,239 @@
+name: MATLAB Post55 PATCH24 Incremental End-Coordinate QA
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-incremental.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  incremental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Lock source and historical rank
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          mkdir -p evidence/incremental prior
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15812458506/zip" -o prior.zip
+          echo '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1  prior.zip' | sha256sum -c -
+          unzip -t prior.zip
+          unzip -q prior.zip -d prior
+          test "$(cat prior/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(cat prior/qa.sha)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
+      - name: Prepare isolated incremental implementation
+        run: |
+          set -euo pipefail
+          cat > evidence/incremental/incremental_probe.m <<'MATLAB'
+          function incremental_probe(base)
+          % QA only. q=N-p, d=oldN-f.
+          % Ordered row: V(d)=sum_{q=m-1}^{d+m-1} W(q)*C(q-1,m-2).
+          % Unchanged ordered suffixes retain the same end-coordinate values.
+          out=fullfile(base,'evidence','incremental');
+          f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+          L=[115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105];
+          prior=jsondecode(fileread(fullfile(base,'prior','capture','rank.json')));
+          assert(isequal(double(prior.lengths(:).'),L));
+          rank=pastafari.BigInt(prior.rank); R=L; o=0; c=0; prefix=[];
+          cache=struct('rows',{cell(1,numel(L))},'R',R,'o',0);
+          rows=struct([]); timer=tic;
+          for step=1:5
+              t=tic;
+              [B,total,cache,reused,built]=blocks(R,o,c,cache);
+              assert(rank>=pastafari.BigInt(1) && rank<=total);
+              choices=find(R>0 & ((R~=L) | ((1:numel(L))==o+1)) & ((R~=1) | ((1:numel(L))==c+1)));
+              assert(isequal(find(~cellfun(@isempty,B)),choices));
+              j=0; selected=pastafari.BigInt(0);
+              for k=choices
+                  if rank>B{k}, rank=rank-B{k}; else, j=k; selected=B{k}; break; end
+              end
+              assert(j>0);
+              n=R(j); R(j)=n-1; o=o+double(n==L(j)); c=c+double(n==1);
+              prefix(end+1)=j;
+              values=cell(1,numel(B));
+              for k=1:numel(B), if isempty(B{k}), values{k}='0'; else, values{k}=char(B{k}); end, end
+              rows(step)=struct('prefix',prefix,'remaining',R,'opened',o,'closed',c,'rank',char(rank),'count',char(selected),'parent',char(total),'blocks',{values},'reused',reused,'built',built,'seconds',toc(t));
+              f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(rows)); fclose(f);
+              fprintf('INCREMENTAL_STEP %d reused=%d built=%d elapsed=%.6f\n',step,reused,built,rows(step).seconds);
+          end
+          f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0); fprintf(f,'%.9f\n',toc(timer)); fclose(f);
+          end
+          function [B,total,newcache,reused,built]=blocks(R,o,c,cache)
+          K=numel(R); first=c+1; N=sum(R);
+          one=pastafari.BigInt(1); zero=pastafari.BigInt(0);
+          B=cell(1,K); W=repmat({one},1,N); T=cell(1,K); T{first}=one;
+          n=R(first);
+          for j=first+1:min(K,o+1)
+              m=R(j); n=n+m; T{j}=T{j-1}*binomial(n-1,m-1);
+          end
+          newcache=struct('rows',{cell(1,K)},'R',R,'o',o);
+          reused=0; built=0;
+          for j=K:-1:first+1
+              m=R(j); old=N-m; ordered=j>o+1;
+              saved=cache.rows{j};
+              if ordered && j>cache.o+1 && isequal(R(j:end),cache.R(j:end)) && numel(saved)>=old
+                  V=saved(1:old); reused=reused+1;
+              elseif m==1
+                  V=repmat(W(1),1,old); built=built+1;
+              else
+                  coef=one; accum=zero;
+                  if ordered, V=cell(1,old); end
+                  for d=0:old-1
+                      q=d+m-1;
+                      accum=accum+W{q+1}*coef;
+                      if ordered, V{d+1}=accum; end
+                      numerator=coef*pastafari.BigInt(q);
+                      [coef,rem]=numerator.floorDivMod(pastafari.BigInt(d+1));
+                      assert(rem.iszero());
+                  end
+                  if ~ordered
+                      B{j}=T{j-1}*coef*W{N};
+                      V=repmat({accum},1,old);
+                  end
+                  built=built+1;
+              end
+              if ordered, newcache.rows{j}=V; end
+              W=V; N=old;
+          end
+          B{first}=W{end}; total=zero;
+          for j=first:K
+              if ~isempty(B{j}), assert(B{j}>=one); total=total+B{j}; end
+          end
+          end
+          function v=binomial(n,k)
+          v=pastafari.BigInt(1); k=min(k,n-k);
+          for i=1:k
+              numerator=v*pastafari.BigInt(n-i+1);
+              [v,rem]=numerator.floorDivMod(pastafari.BigInt(i)); assert(rem.iszero());
+          end
+          end
+          MATLAB
+      - uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Start bounded watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/incremental > evidence/incremental/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/incremental/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Native five-letter incremental benchmark
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src')); addpath(fullfile(base,'evidence','incremental'));
+            incremental_probe(base);
+      - name: Stop watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/incremental/watch_started.json; then
+            touch evidence/incremental/watch.stop
+            for i in {1..40}; do test ! -f evidence/incremental/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Independent exact block and cursor verification
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/incremental/verify.log
+          import json, math, hashlib, sys
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          p=Path('evidence/incremental')
+          rows=json.loads((p/'result.json').read_text())
+          w=json.loads((p/'watch.json').read_text())
+          L=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          def count(R,o,c):
+              if c==len(R): return 1
+              n=R[c]; F=[0,1]+[0]*(n-1)
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(F); G=[0]*(n+m+1)
+                  if m==1: G[n+m]=total
+                  else:
+                      s=0
+                      for k in range(1,n+2):
+                          s+=F[k-1]
+                          e=s if j>o else total
+                          if e: G[k]=e*math.comb(n+m-k-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          def count_end(R,o,c):
+              if c==len(R):return 1
+              n=R[c];F=[0]*n;F[-1]=1
+              for j in range(c+1,len(R)):
+                  m=R[j];total=sum(F);G=[0]*(n+m)
+                  if m==1:G[0]=total
+                  else:
+                      s=0
+                      for q in range(n+m-1,m-2,-1):
+                          d=q-m+1
+                          if d<n:s+=F[d]
+                          G[q]=(s if j>o else total)*math.comb(q-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          h=lambda n:hashlib.sha256(str(n).encode()).hexdigest()
+          R=L.copy();o=c=0;N=count(R,o,c)
+          assert N==count_end(R,o,c)
+          assert h(N)=='c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8'
+          M=2**127-1;first=106458209471735273212934705135928382248;places=1
+          while M**places<N:places+=1
+          wide=1+sum(((first-1-j)%M)*M**j for j in range(places))
+          assert wide<=M**places//N*N
+          rank=(wide-1)%N+1
+          assert str(rank)==json.loads(Path('prior/capture/rank.json').read_text())['rank']
+          assert len(rows)==5
+          prefix=[];reuse=0
+          for row in rows:
+              choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
+              parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
+              blocks=[0]*len(L)
+              for j in choices:
+                  child=R.copy();n=child[j];child[j]-=1
+                  no=o+int(n==L[j]);nc=c+int(n==1)
+                  blocks[j]=count(child,no,nc)
+                  assert blocks[j]==count_end(child,no,nc)>0
+              assert sum(blocks)==parent and list(map(int,row['blocks']))==blocks
+              for j in choices:
+                  if rank>blocks[j]:rank-=blocks[j]
+                  else:break
+              n=R[j];R[j]-=1;o+=int(n==L[j]);c+=int(n==1);prefix.append(j+1)
+              assert row['prefix']==(prefix[0] if len(prefix)==1 else prefix)
+              assert row['remaining']==R and row['opened']==o and row['closed']==c
+              assert int(row['rank'])==rank and int(row['count'])==blocks[j]
+              assert 0<row['seconds']<=600
+              reuse+=row['reused']
+          assert prefix==[1,2,3,4,5]
+          assert reuse==166 and [r['reused'] for r in rows]==[0,43,42,41,40]
+          assert w['reason'] is None and w['samples']>0 and w['pid']>0
+          assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          print('INCREMENTAL_NATIVE_FIVE_STEP_PASS',prefix,'reused',reuse,'seconds',w['seconds'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-incremental
+          path: evidence/
+          retention-days: 30
