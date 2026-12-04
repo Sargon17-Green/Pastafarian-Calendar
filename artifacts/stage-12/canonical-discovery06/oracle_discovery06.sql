@@ -32,6 +32,7 @@ SELECT 1/((count(*)=138
     AND count(*) FILTER (WHERE slot>=1)=127
     AND count(*) FILTER (WHERE legacy_expected IS NULL)=11
     AND count(*) FILTER (WHERE corrected_expected IS NULL)=0
-)::integer) AS discovery06_independent_index_oracle_138;
+)::integer) AS discovery06_independent_index_oracle_138
+FROM discovery06_index_expected;
 
 \copy (SELECT i,back,slot,legacy_expected,corrected_expected FROM discovery06_index_expected ORDER BY i,back) TO '/evidence/discovery06_index_expected.csv' CSV HEADER
