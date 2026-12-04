@@ -26,8 +26,8 @@ For the measured candidate, rank length is 4,028 bytes and output length is
 `13 × 8,192 − 4,028 − 4,334 = 98,134 bytes`.
 
 The descriptor table has 14 rows: two ring segments, one output-tail segment,
-and eleven full scratch-bank segments. The table is immutable for the lifetime
-of a resolved arena.
+and eleven full scratch-bank segments. It is stored in read-only ROMX; the
+table is immutable for the lifetime of a resolved arena.
 
 ## Cached owner handles
 

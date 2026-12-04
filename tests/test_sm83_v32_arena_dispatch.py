@@ -44,7 +44,7 @@ def write_artifact(result: str, frames: int, phase: int, error: str = "") -> Non
         "test_sm83_v32_arena_dispatch.py", "mbc5.asm", "sram_lease.asm", "sram_owner.asm",
         "v32_arena_locate.asm", "v32_arena_dispatch.asm",
     ]
-    names += [n for n in ("qa.asm", "qa.gb", "qa.map", "qa.sym") if (OUT / n).exists()]
+    names += [n for n in ("qa.asm", "qa.gb", "qa.map", "qa.sym", "rgbds.log") if (OUT / n).exists()]
     sums = [f"{sha256((OUT / n).read_bytes()).hexdigest()}  {n}" for n in names]
     (OUT / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="ascii")
 
@@ -53,7 +53,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ASM, OUT / "qa.asm")
     try:
-        subprocess.run(
+        proc = subprocess.run(
             [
                 "docker", "run", "--rm", "--mount",
                 f"type=bind,src={ROOT},dst=/work", "-w", "/work",
@@ -63,8 +63,11 @@ def main() -> None:
                 "-o build/v32_arena_dispatch_qa/qa.gb build/v32_arena_dispatch_qa/qa.o && "
                 "rgbfix -v -p 0 -m 0x1a -r 0x04 -t V32-ARENA-QA build/v32_arena_dispatch_qa/qa.gb"
             ],
-            check=True, timeout=180,
+            check=False, capture_output=True, text=True, timeout=180,
         )
+        (OUT / "rgbds.log").write_text(proc.stdout + proc.stderr, encoding="utf-8")
+        if proc.returncode:
+            raise RuntimeError(f"RGBDS command exited {proc.returncode}")
         rom = OUT / "qa.gb"
         check_header(rom.read_bytes())
         emu = PyBoy(str(rom), window="null")
