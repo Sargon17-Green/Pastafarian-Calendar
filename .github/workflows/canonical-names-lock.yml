@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -600,5 +600,116 @@ jobs:
         with:
           name: clojure-dutch-p2122-selector-probe
           path: p2122-selector-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+
+  clojure-dutch-p2122-v1-native-pilot:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[p2122-v1-native-pilot]')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact source identity and evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p2122-v1-evidence
+          {
+            echo "PROJECT_ID=PC-BRANCH-CLOJURE-DUTCH"
+            echo "SOURCE_SHA=$GITHUB_SHA"
+            echo "BRANCH=$GITHUB_REF"
+            test "$GITHUB_REF" = "refs/heads/Clojure+Nederlands"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git hash-object src/pastafari/p2122_admission.clj)" = dd5f4bc6702a0dcae058f75952a20919f45ceb0b
+            test "$(git hash-object qa/clojure-dutch/p2122_admission_probe.clj)" = 128163b4f13aa65578d978f04845aec8b550f851
+            echo "PREFIX_BLOB=$(git hash-object src/pastafari/alternatieve_prefix.clj)"
+            echo "ADAPTER_BLOB=$(git hash-object src/pastafari/alternatieve_datumprojectie.clj)"
+            echo "TEST_BLOB=$(git hash-object test/pastafari/alternatieve_p2122_v1_test.clj)"
+            echo "SCOPE=P2122_V1_OPT_IN_ONLY; STAGE2=OPEN; MERGE_MAIN_RELEASE=NOT_AUTHORIZED"
+          } | tee p2122-v1-evidence/identity.log
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Independent root bound and exact root total
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$PWD/qa/clojure-dutch/p2122_native_service.sh"
+          bash -n "$runner"
+          python3 -m py_compile qa/clojure-dutch/p2122_admission_check.py qa/clojure-dutch/p2122_root_total.py qa/clojure-dutch/p2122_five_field_oracle.py
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          test "$(id -u)" != 0
+          unit="p2122-root-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=120s /bin/bash "$runner" oracle "$PWD/p2122-v1-evidence/root" /bin/bash -c 'set -euo pipefail; timeout --kill-after=5s 90s python3 qa/clojure-dutch/p2122_admission_check.py > p2122-v1-evidence/admission-check.json; python3 qa/clojure-dutch/p2122_root_total.py --output qa/clojure-dutch/p2122_v1_root_total.txt --evidence p2122-v1-evidence/root-total.json'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          actual = json.loads(Path("p2122-v1-evidence/admission-check.json").read_text())
+          committed = json.loads(Path("qa/clojure-dutch/p2122_admission_check_result.json").read_text())
+          assert actual == committed
+          assert actual["verdict"] == "PASS_NUMERICAL_CHECKS_ONLY"
+          assert actual["root_sha256"] == "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+          assert (actual["B"], actual["W"], actual["Q"]) == (6765, 22470, 95446)
+          PY
+          cp qa/clojure-dutch/p2122_v1_root_total.txt p2122-v1-evidence/
+      - name: Generate independent normative date-selection input
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 120s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p2122-v1-test) (pastafari.alternatieve-p2122-v1-test/write-normative-input!)" 2>&1 | tee p2122-v1-evidence/normative-input.log
+          cp qa/clojure-dutch/p2122_v1_normative_input.edn p2122-v1-evidence/
+          cp qa/clojure-dutch/p2122_v1_normative_input.json p2122-v1-evidence/
+      - name: Two independent prefix decompositions and five-field oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$PWD/qa/clojure-dutch/p2122_native_service.sh"
+          evidence="$PWD/p2122-v1-evidence/prefix-oracle"
+          mkdir -p "$evidence"
+          unit="p2122-oracle-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=600s /bin/bash "$runner" oracle "$evidence" timeout --kill-after=5s 590s python3 qa/clojure-dutch/p2122_five_field_oracle.py --input qa/clojure-dutch/p2122_v1_normative_input.json --output "$evidence/oracle.json" --edn-output qa/clojure-dutch/p2122_v1_five_field_oracle.edn
+          grep -F "P2122_FIVE_FIELD_ORACLE PASS" "$evidence/oracle.log"
+          cp qa/clojure-dutch/p2122_v1_five_field_oracle.edn p2122-v1-evidence/
+      - name: Stage 1 regression after independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 600s clojure -M:test 2>&1 | tee p2122-v1-evidence/stage1.log
+          grep -Fx "Alle Stage-1- en Stage-2-discoverytests zijn geslaagd." p2122-v1-evidence/stage1.log
+      - name: One bounded P2122 Native pilot — legacy, one-under, exact cap
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$PWD/p2122-v1-evidence/native"
+          mkdir -p "$evidence"
+          runner="$PWD/qa/clojure-dutch/p2122_native_service.sh"
+          bash -n "$runner"
+          timeout --kill-after=5s 90s clojure -Sdeps '{:paths ["src" "test"]}' -Spath > "$evidence/classpath.txt"
+          cp="$(cat "$evidence/classpath.txt")"
+          unit="p2122-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=660s /bin/bash "$runner" native "$evidence" "$JAVA_HOME/bin/java" -Xmx512m -XX:ActiveProcessorCount=2 -cp "$cp" clojure.main -e "(require 'pastafari.alternatieve-p2122-v1-test) (pastafari.alternatieve-p2122-v1-test/run-native!)"
+          grep -Fx 'P2122_V1_NATIVE PASS_CANONICAL_P2122_V1_ONLY' "$evidence/native.log"
+          cp qa/clojure-dutch/discovery24_p2122_v1_native.edn "$evidence/"
+      - name: Preserve exact-SHA P2122 Native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clojure-dutch-p2122-v1-native-pilot
+          path: p2122-v1-evidence/
           if-no-files-found: error
           retention-days: 90

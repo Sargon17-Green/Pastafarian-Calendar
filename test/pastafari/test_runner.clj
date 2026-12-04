@@ -26,7 +26,8 @@
             [pastafari.stage02-date-projection-test]
             [pastafari.stage02-end-to-end-test]
             [pastafari.discovery24-inplace-insertion-test]
-            [pastafari.alternatieve-prefix-test]))
+            [pastafari.alternatieve-prefix-test]
+            [pastafari.alternatieve-p2122-v1-test]))
 
 (defn -main [& _]
   (let [inplace-test (ns-resolve 'pastafari.discovery24-inplace-insertion-test
@@ -61,7 +62,8 @@
                                'pastafari.stage02-date-projection-test
                                'pastafari.stage02-end-to-end-test
                                'pastafari.discovery24-inplace-insertion-test
-                               'pastafari.alternatieve-prefix-test)
+                               'pastafari.alternatieve-prefix-test
+                               'pastafari.alternatieve-p2122-v1-test)
         failures (+ (:fail result) (:error result))]
     (println (if (zero? failures)
                "Alle Stage-1- en Stage-2-discoverytests zijn geslaagd."

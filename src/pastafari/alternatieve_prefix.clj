@@ -1,6 +1,7 @@
 (ns pastafari.alternatieve-prefix
   "Interne opt-in rekenkern; geen datumroute of publieke dispatcher."
-  (:require [pastafari.maandweving :as weving])
+  (:require [pastafari.maandweving :as weving]
+            [pastafari.p2122-admission :as p2122])
   (:import [java.util LinkedHashMap ArrayList Collections Arrays]
            [java.nio.charset StandardCharsets]
            [java.security MessageDigest]
@@ -372,9 +373,20 @@
    :write 11000000N
    :wall-limit-nanos 180000000000
    :heap-delta-limit-bytes (* 256 1024 1024)})
+;; P2122 v1: independent numeric certificate; 11M writes is 10.9% above
+;; the independently measured 9,918,997. The 300s wall cap is 30.5% above
+;; the 229.8s planning estimate; heap delta remains capped at 256 MiB.
+(def ^:private p2122-v1-admission-limits
+  {:scalar 4877235271424N
+   :bit 39403835375643813315968N
+   :payload 344031454N
+   :write 11000000N
+   :wall-limit-nanos 300000000000
+   :heap-delta-limit-bytes (* 256 1024 1024)})
 (defn- limits-for-contract [contract]
-  (if (= :canonical-p3332-v1 contract)
-    p3332-v1-admission-limits
+  (case contract
+    :canonical-p3332-v1 p3332-v1-admission-limits
+    :canonical-p2122-v1 p2122-v1-admission-limits
     (assoc alternative-admission-limits
            :write alternative-write-limit
            :wall-limit-nanos alternative-wall-limit-nanos
@@ -383,6 +395,7 @@
   (case (:budget-contract context)
     :canonical-p520-v2 5218257N
     :canonical-p3332-v1 8579804N
+    :canonical-p2122-v1 13056276N
     5000000N))
 (defn- rank-sha256 [ordinal]
   (apply str (map #(format "%02x" (bit-and 255 (int %)))
@@ -402,6 +415,13 @@
                    (<= (.bitLength (biginteger ordinal)) 18946)
                    (= p3332-v1-rank-sha (rank-sha256 ordinal)))
       (weigering :alternative-p3332-v1-input-mismatch {}))
+    :canonical-p2122-v1
+    (when-not (and (= position p2122/canonical-position)
+                   (= profile p2122/canonical-profile)
+                   (integer? ordinal) (pos? ordinal)
+                   (<= (.bitLength (biginteger ordinal)) 22470)
+                   (= p2122/canonical-rank-sha (rank-sha256 ordinal)))
+      (weigering :alternative-p2122-v1-input-mismatch {}))
     nil))
 
 (defn- betaal-groep! [context counts opened group budget billed position]
@@ -461,9 +481,12 @@
                  (conj prefix (bigint (:month choice))) final-bill))))))
 
 (defn- alternative-scope? [context profile days position]
-  (if (= :canonical-p3332-v1 (:budget-contract context))
+  (case (:budget-contract context)
+    :canonical-p3332-v1
     (and (= 41 (count profile)) (= 3700N days) (= 3332N position))
-    (and (<= (count profile) 33) (<= days 3569N) (<= position 520N))))
+    :canonical-p2122-v1
+    (and (= 45 (count profile)) (= 4244N days) (= 2122N position))
+    (and (<= (count profile) 33) (<= days 3569N) (<= position 520N)))
 
 (defn- prefix-kern-in-context
   "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
@@ -489,7 +512,10 @@
           (weigering :invalid-weaving-rank {}))
         (when-not (alternative-scope? preliminary profile days position)
           (weigering :alternative-c-scope {}))
-        (let [certificate (alternative-admission-certificate profile position)]
+        (let [certificate (if (= :canonical-p2122-v1 (:budget-contract preliminary))
+                            (or (get-in preliminary [:p2122-admission :certificate])
+                                (weigering :p2122-pre-admission-missing {}))
+                            (alternative-admission-certificate profile position))]
           (when-let [dimension (admission-failure certificate limits)]
             (weigering :alternative-c-resource-bound
                        {:certificate certificate :dimension dimension
@@ -595,8 +621,11 @@
             {:value value :delimiter byte-value})
         :else (parser-fail! :grammar {:field :number :byte byte-value})))))
 (defn- frame-scope-limits [context]
-  (if (= :canonical-p3332-v1 (:budget-contract context))
+  (case (:budget-contract context)
+    :canonical-p3332-v1
     {:max-months 41 :max-days 3700 :max-position 3332 :position-digits 4}
+    :canonical-p2122-v1
+    {:max-months 45 :max-days 4244 :max-position 2122 :position-digits 4}
     {:max-months 33 :max-days 3569 :max-position 520 :position-digits 3}))
 
 (defn- parse-streamed-frame [chunks context]
@@ -673,37 +702,56 @@
             (recur (inc index) next-value))))))
 
 (defn ^:no-doc prefix-kern-stream-in-context
-  "Interne transportgrens met een reeds gestart whole-call-watchdog."
+  "Internal bounded transport. P2122 validates exact raw bytes before any rank decode."
   [context chunks expected-profile expected-ordinal expected-position budget]
   (watchdog-check! context)
   (let [limits (or (:resource-limits context) (limits-for-contract (:budget-contract context)))
-        context (assoc context :resource-limits limits)
-        parsed (parse-streamed-frame chunks context)
-        profile (:profile parsed)
-        position (:p parsed)]
-    (when-not (and (= profile expected-profile) (= position expected-position))
-      (weigering :alternative-c-frame-mismatch {:field :profile-or-position}))
-    (when-not (and (integer? budget) (<= 1N budget (group-budget-limit context)))
-      (weigering :invalid-weaving-budget {}))
-    (check-versioned-input! context profile expected-ordinal position)
-    (let [certificate (alternative-admission-certificate profile position)]
-      (when-let [dimension (admission-failure certificate limits)]
-        (weigering :alternative-c-resource-bound
-                   {:certificate certificate :dimension dimension :limit (get limits dimension)}))
-      (watchdog-check! context)
-      (let [ledger (new-arithmetic-ledger certificate limits)
-            _ (when-let [holder (:ledger-holder context)] (vreset! holder ledger))
-            context (assoc context :ledger ledger :resource-limits limits)
-            ordinal (parse-rank-after-admission parsed certificate context)]
-        (when-not (= ordinal expected-ordinal)
-          (weigering :alternative-c-frame-mismatch {:field :rank}))
-        (watchdog-check! context)
-        (assoc (prefix-kern-in-context profile ordinal position budget context)
-               :streaming-transport {:frame-bytes (:frame-bytes parsed)
-                                     :chunk-count (:chunk-count parsed)
-                                     :rank-digits (alength ^bytes (:rank-bytes parsed))
-                                     :rank-capacity (:rank-capacity parsed)
-                                     :rank-decoded-after-admission? true})))))
+        context (assoc context :resource-limits limits)]
+    (if (= :canonical-p2122-v1 (:budget-contract context))
+      (let [admission (p2122/pre-admit chunks expected-profile expected-position budget limits)]
+        (when-not (and (integer? expected-ordinal) (pos? expected-ordinal)
+                       (= (:rank-text admission) (str expected-ordinal)))
+          (weigering :alternative-p2122-v1-frame-mismatch {:field :production-rank}))
+        ;; The frame rank is never parsed: raw digests are checked first, then
+        ;; compared with the already-selected production BigInt rank.
+        (let [context (assoc context :p2122-admission admission)
+              result (prefix-kern-in-context expected-profile expected-ordinal
+                                             expected-position budget context)]
+          (assoc result
+                 :streaming-transport
+                 {:frame-bytes (:frame-bytes admission)
+                  :chunk-count (count chunks)
+                  :chunk-sizes (:chunk-sizes admission)
+                  :rank-digits (:rank-digits admission)
+                  :rank-capacity (get-in admission [:certificate :B])
+                  :rank-decoded-after-admission? false
+                  :rank-matched-production? true})))
+      (let [parsed (parse-streamed-frame chunks context)
+            profile (:profile parsed)
+            position (:p parsed)]
+        (when-not (and (= profile expected-profile) (= position expected-position))
+          (weigering :alternative-c-frame-mismatch {:field :profile-or-position}))
+        (when-not (and (integer? budget) (<= 1N budget (group-budget-limit context)))
+          (weigering :invalid-weaving-budget {}))
+        (check-versioned-input! context profile expected-ordinal position)
+        (let [certificate (alternative-admission-certificate profile position)]
+          (when-let [dimension (admission-failure certificate limits)]
+            (weigering :alternative-c-resource-bound
+                       {:certificate certificate :dimension dimension :limit (get limits dimension)}))
+          (watchdog-check! context)
+          (let [ledger (new-arithmetic-ledger certificate limits)
+                _ (when-let [holder (:ledger-holder context)] (vreset! holder ledger))
+                context (assoc context :ledger ledger :resource-limits limits)
+                ordinal (parse-rank-after-admission parsed certificate context)]
+            (when-not (= ordinal expected-ordinal)
+              (weigering :alternative-c-frame-mismatch {:field :rank}))
+            (watchdog-check! context)
+            (assoc (prefix-kern-in-context profile ordinal position budget context)
+                   :streaming-transport {:frame-bytes (:frame-bytes parsed)
+                                         :chunk-count (:chunk-count parsed)
+                                         :rank-digits (alength ^bytes (:rank-bytes parsed))
+                                         :rank-capacity (:rank-capacity parsed)
+                                         :rank-decoded-after-admission? true}))))))
 
 (defn prefix-kern-stream
   "Interne transportgrens. De framewaarden moeten gelijk zijn aan de echte

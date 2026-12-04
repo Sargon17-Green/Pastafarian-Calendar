@@ -95,6 +95,10 @@
                   (not= [berekeningsdag doeldag zoekbudget]
                         [-15055694N -15055694N 128N]))
          (weigering :alternative-p3332-v1-date-mismatch {}))
+       (when (and (= contract :canonical-p2122-v1)
+                  (not= [berekeningsdag doeldag zoekbudget]
+                        [-15055671N -15055581N 128N]))
+         (weigering :alternative-p2122-v1-date-mismatch {}))
        (when-not (integer? doeldag)
          (weigering :target-not-interior-prefix-day {:target-day doeldag}))
        (let [{:keys [year cutlets month-count month-lengths] :as basis}
@@ -116,7 +120,10 @@
                         (vector? month-lengths)
                         (= month-count (count month-lengths))
                         (every? #(and (integer? %) (<= 4N % 123N)) month-lengths)
-                        (<= 252N dagen (if (= contract :canonical-p3332-v1) 3700N 3569N))
+                        (<= 252N dagen (case contract
+                                         :canonical-p3332-v1 3700N
+                                         :canonical-p2122-v1 4244N
+                                         3569N))
                         (= (-' close open) dagen)
                         (geldige-delen? cutlets (inc open) close))
            (weigering :invalid-date-projection-structure {}))
@@ -137,9 +144,19 @@
            (weigering :alternative-p3332-v1-date-mismatch
                       {:year (:number year) :open-gate-day open :close-gate-day close
                        :months month-count :days dagen :position positie}))
-         (when-not (if (= contract :canonical-p3332-v1)
+         (when (and (= contract :canonical-p2122-v1)
+                    (not= [(:number year) open close month-count dagen positie]
+                          [5000N -15057703N -15053459N 45N 4244N 2122N]))
+           (weigering :alternative-p2122-v1-date-mismatch
+                      {:year (:number year) :open-gate-day open :close-gate-day close
+                       :months month-count :days dagen :position positie}))
+         (when-not (case contract
+                     :canonical-p3332-v1
                      (and (= (count month-lengths) 41) (= month-count 41N)
                           (= dagen 3700N) (= positie 3332N))
+                     :canonical-p2122-v1
+                     (and (= (count month-lengths) 45) (= month-count 45N)
+                          (= dagen 4244N) (= positie 2122N))
                      (and (<= (count month-lengths) 33)
                           (<= dagen 3569N) (<= positie 520N)))
            (weigering :alternative-c-scope
@@ -234,3 +251,9 @@
   "Explicit canonical p3332-only budget contract. No dispatcher or fallback."
   [lijn berekeningsdag doeldag zoekbudget prefixbudget]
   (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget :canonical-p3332-v1))
+
+(defn kies-prefixdatum-p2122-v1-opt-in
+  "Explicit canonical p2122-only budget contract. No dispatcher or fallback."
+  [lijn berekeningsdag doeldag zoekbudget prefixbudget]
+  (kies-prefixdatum-met-contract lijn berekeningsdag doeldag zoekbudget prefixbudget
+                                 :canonical-p2122-v1))
