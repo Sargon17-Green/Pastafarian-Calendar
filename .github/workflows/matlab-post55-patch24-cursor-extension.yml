@@ -1,0 +1,199 @@
+name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA
+on:
+  push:
+    branches:
+      - 'MATLAB\\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-cursor-extension.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cursor-extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Lock source and recover accepted five-step cursor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          mkdir -p prior/capture prior/five evidence/extension
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15812458506/zip" -o capture.zip
+          echo '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1  capture.zip' | sha256sum -c -
+          unzip -t capture.zip
+          unzip -q capture.zip -d prior/capture
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15855045538/zip" -o five.zip
+          echo '47bbc8505b3757a327651277c811443d6bbb0011256421249b1d2221a46dc500  five.zip' | sha256sum -c -
+          unzip -t five.zip
+          unzip -q five.zip -d prior/five
+          test "$(cat prior/capture/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(cat prior/capture/qa.sha)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
+          test "$(cat prior/five/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(cat prior/five/qa.sha)" = 0957f235dfc686b3fefcc789a76088903913163b
+      - name: Prepare exact cursor input from accepted five-step evidence
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          L=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          capture=json.loads(Path('prior/capture/capture/rank.json').read_text())
+          rows=json.loads(Path('prior/five/incremental/result.json').read_text())
+          assert capture['lengths']==L and capture['ghost_length']==4244 and capture['direction']==-1
+          assert len(rows)==5
+          for i,row in enumerate(rows,1):
+              prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
+              assert prefix==list(range(1,i+1))
+          assert rows[0]['rank']==capture['rank']
+          last=rows[-1]
+          assert last['prefix']==[1,2,3,4,5]
+          assert last['opened']==5 and last['closed']==0
+          assert len(last['remaining'])==45 and all(0<=r<=m for r,m in zip(last['remaining'],L))
+          assert last['rank'].isdigit() and last['count'].isdigit()
+          assert 0<int(last['rank'])<=int(last['count'])
+          data={'originalLengths':L,'remaining':last['remaining'],
+                'openedUpTo':last['opened'],'closedUpTo':last['closed'],
+                'rank':last['rank'],'expectedCount':last['count'],
+                'priorPrefix':last['prefix'],'maxSteps':5}
+          Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
+          print('RECOVERED_ACCEPTED_CURSOR',data['priorPrefix'],'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
+          PY
+      - name: Start bounded watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/extension > evidence/extension/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/extension/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Native actual-rank five-letter cursor extension
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src')); addpath(fullfile(base,'evidence','extension'));
+            cursor_extension_probe(base);
+      - name: Stop watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/extension/watch_started.json; then
+            touch evidence/extension/watch.stop
+            for i in {1..40}; do test ! -f evidence/extension/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Independently verify actual rank, all child blocks and returned cursor
+        run: |
+          set -euo pipefail
+          timeout 300s python3 - <<'PY' | tee evidence/extension/verify.log
+          import json, math, sys, time
+          from functools import lru_cache
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          p=Path('evidence/extension')
+          inp=json.loads((p/'cursor-input.json').read_text())
+          got=json.loads((p/'result.json').read_text())
+          L=inp['originalLengths']; R=list(inp['remaining'])
+          o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
+          initial_expected=int(inp['expectedCount']); max_steps=inp['maxSteps']
+          @lru_cache(maxsize=256)
+          def count(Rt,o,c):
+              R=list(Rt)
+              if c==len(R): return 1
+              n=R[c]; F=[0,1]+[0]*(n-1)
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(F); G=[0]*(n+m+1)
+                  if m==1: G[n+m]=total
+                  else:
+                      s=0
+                      for k in range(1,n+2):
+                          s+=F[k-1]
+                          e=s if j>o else total
+                          if e: G[k]=e*math.comb(n+m-k-1,m-2)
+                  F=G; n+=m
+              return sum(F)
+          @lru_cache(maxsize=256)
+          def count_end(Rt,o,c):
+              R=list(Rt)
+              if c==len(R): return 1
+              n=R[c]; F=[0]*n; F[-1]=1
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(F); G=[0]*(n+m)
+                  if m==1: G[0]=total
+                  else:
+                      s=0
+                      for q in range(n+m-1,m-2,-1):
+                          d=q-m+1
+                          if d<n: s+=F[d]
+                          G[q]=(s if j>o else total)*math.comb(q-1,m-2)
+                  F=G; n+=m
+              return sum(F)
+          started=time.monotonic()
+          parent=count(tuple(R),o,c)
+          assert parent==count_end(tuple(R),o,c)==initial_expected
+          initial_count=parent
+          piece=[]
+          for step in range(max_steps):
+              choices=[i for i in range(c,len(L))
+                       if R[i]>0 and (R[i]!=L[i] or i==o) and (R[i]!=1 or i==c)]
+              assert choices
+              blocks={}
+              for i in choices:
+                  child=R.copy(); n=child[i]; child[i]-=1
+                  no=o+int(n==L[i]); nc=c+int(n==1)
+                  block=count(tuple(child),no,nc)
+                  assert block>0
+                  blocks[i]=block
+              assert sum(blocks.values())==parent
+              selected=None
+              for i in choices:
+                  block=blocks[i]
+                  if rank>block: rank-=block
+                  else:
+                      selected=i; selected_block=block; break
+              assert selected is not None
+              child=R.copy(); n=child[selected]; child[selected]-=1
+              no=o+int(n==L[selected]); nc=c+int(n==1)
+              assert count_end(tuple(child),no,nc)==selected_block
+              R=child; o=no; c=nc; parent=selected_block
+              piece.append(selected+1)
+          verify_seconds=time.monotonic()-started
+          assert piece==[6,7,4,8,9]
+          assert got['piece']==piece
+          cursor=got['cursor']
+          assert cursor['remaining']==R
+          assert cursor['openedUpTo']==o==9 and cursor['closedUpTo']==c==0
+          assert cursor['rank']==str(rank) and cursor['count']==str(parent)
+          assert cursor['initialCount']==str(initial_count)
+          assert cursor['done'] is (not any(R))
+          assert cursor['stepsComputed']==5
+          assert 0<verify_seconds<=300
+          w=json.loads((p/'watch.json').read_text())
+          pid=int((p/'matlab.pid').read_text())
+          assert w['reason'] is None and w['samples']>0 and w['pid']==pid>0
+          assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          print('ACTUAL_RANK_CURSOR_EXTENSION_NATIVE_PASS',piece,'opened',o,'closed',c,
+                'rankDigits',len(str(rank)),'countDigits',len(str(parent)),
+                'watchSeconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
+                'oracleSeconds',round(verify_seconds,3))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-actual-rank-cursor-extension
+          path: evidence/
+          retention-days: 30
