@@ -12,6 +12,16 @@ import qa31cy_independent_telemetry_core as core
 
 ACTIVE_PIN = "7418e1ec5fe88fe5c14b75710dea2d5607527f28"
 HELPER_PIN = "bb626658309627704d0cdd2c162a1bdd16e1ad10"
+INTERPRETER_ADAPTER = "qa/stage1_native_current_fork_route_differential.py"
+INTERPRETER_ADAPTER_PIN = "3cedb2b0a35efac51dc53e75c2590d31fe538185"
+AUDIT_HELPERS = {
+    "qa/qa31cy_independent_telemetry_core.py":"896312cb0f6387d21bddc5c4b12b953a1b2c73ec",
+    "qa/qa31cy_direct_successor.py":"c3fec8effb049a5fb0f52271410b56ae31f5e050",
+    "qa/qa31cy_mode_successor.py":"a4128c67883fe9577ee94d60e03cd98b444b0558",
+    "qa/qa31cy_conditional_operands.py":"c0eabc60d9f42debca9da15df06f217323dbb1a4",
+    "qa/qa31cy_gate_receipt.py":"e83e4e76cbef6f47a602456094e45e9935bf8d56",
+    "qa/qa31cy_scan_dispatch_oracle.py":"a28d95823574c0fa435f44b18003d8b9a8130246"
+}
 COUNT_REF_PIN = "f941efc793c9eee4accf5d03873f8ed029b16725"
 SAVE_REF_PIN = "7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
@@ -66,8 +76,11 @@ def audit_one(source_bytes, trace_path, receipt, head):
     mem,b=core.source(source_bytes)
     need(receipt.get("schema")==SCHEMA and receipt.get("source")==ACTIVE_PIN and
          receipt.get("helper")==HELPER_PIN and
+         receipt.get("interpreter_adapter")=={"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN} and
+         receipt.get("audit_helpers")==AUDIT_HELPERS and
          receipt.get("references")=={"work_counts":COUNT_REF_PIN,"save":SAVE_REF_PIN} and
          receipt.get("runtime")==RUNTIME and receipt.get("head")==head and
+         receipt.get("workflow_sha")==head and
          receipt.get("stage1_accepted") is False,"candidate receipt pins")
     need(receipt.get("dispatch_schema")=="qa31cy-dispatch-record-v1",
          "dispatch schema pin")
@@ -423,7 +436,7 @@ def audit_one(source_bytes, trace_path, receipt, head):
         "stage1_accepted":False
     }
 
-def audit_run(run_dir, source_path, head, output_path):
+def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
     run_dir=Path(run_dir)
     source_bytes=Path(source_path).read_bytes()
     summary=json.loads((run_dir/"run_summary.json").read_text())
@@ -431,7 +444,9 @@ def audit_run(run_dir, source_path, head, output_path):
     need(summary.get("schema")=="qa31cz-sixth-digit-run-summary-v1" and
          summary.get("project_id")=="PC-BRANCH-BEFUNGE98-KYRGYZ" and
          summary.get("head")==head and summary.get("source")==ACTIVE_PIN and
-         summary.get("runtime")==RUNTIME and summary.get("workflow_sha")==head and
+         summary.get("runtime")==RUNTIME and summary.get("helper")==HELPER_PIN and
+         summary.get("interpreter_adapter")=={"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN} and
+         summary.get("audit_helpers")==AUDIT_HELPERS and summary.get("workflow_sha")==head and
          summary.get("stage1_accepted") is False,
          "run summary pins")
     need(summary.get("candidate_runs")==4 and summary.get("reference_invocations")==8 and
@@ -444,6 +459,12 @@ def audit_run(run_dir, source_path, head, output_path):
     need(summary.get("references")==refs,"reference receipt copies differ")
     need(git_blob(Path("qa/stage1_native_diverse_geometry.py").read_bytes())==HELPER_PIN,
          "Native helper Git blob mismatch")
+    need(git_blob(Path(INTERPRETER_ADAPTER).read_bytes())==INTERPRETER_ADAPTER_PIN,
+         "Native interpreter adapter Git blob mismatch")
+    for path,pin in AUDIT_HELPERS.items():
+        need(git_blob(Path(path).read_bytes())==pin,"independent audit helper Git blob mismatch: "+path)
+    if runtime_path:
+        need(sha_file(runtime_path)==RUNTIME,"PyFunge runtime archive SHA mismatch")
     need(git_blob(Path("reference/work_counts.b98").read_bytes())==COUNT_REF_PIN and
          git_blob(Path("reference/save.b98").read_bytes())==SAVE_REF_PIN,
          "Native reference Git blob mismatch")
@@ -536,12 +557,13 @@ def main():
     p.add_argument("--source",default="src/work_counts.b98")
     p.add_argument("--head",default=os.environ.get("GITHUB_SHA",""))
     p.add_argument("--output")
+    p.add_argument("--runtime")
     a=p.parse_args()
     if a.selftest:
         selftest()
         return
     need(a.run_dir and a.output and a.head,"--run-dir, --output and --head required")
-    result=audit_run(a.run_dir,a.source,a.head,a.output)
+    result=audit_run(a.run_dir,a.source,a.head,a.output,a.runtime)
     print("QA31CZ_INDEPENDENT_AUDIT_PASS",json.dumps(result,sort_keys=True))
 
 if __name__=="__main__":
