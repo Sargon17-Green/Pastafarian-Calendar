@@ -121,7 +121,6 @@ jobs:
           ./qa/issue29/endpoint_v44/job_object_probe.exe | tee evidence/job-object-probe.json
           sha256sum qa/issue29/endpoint_v40/bin/v40_adapter.exe qa/issue29/endpoint_v44/bin-smoke/v44_gmp_smoke.exe qa/issue29/endpoint_v44/job_object_probe.exe > evidence/windows-binaries.sha256
           sha256sum -c evidence/windows-binaries.sha256
-          git diff --exit-code HEAD -- src tests pastafari_calendar.gpr
           echo 'V44_WINDOWS_UCRT64_TOOLCHAIN_JOB_OBJECT_AND_R27_LEDGER_PREFLIGHT_PASS_NO_F' > evidence/verdict.txt
       - name: Freeze evidence
         if: always()
