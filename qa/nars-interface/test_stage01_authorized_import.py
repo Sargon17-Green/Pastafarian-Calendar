@@ -223,7 +223,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertTrue(any("QAS01SubtestProbeTie" in line for line in block_lines))
             if probe["line"] == 325:
                 self.assertTrue(any(_codes(probe["complete_token"]) in line for line in block_lines))
-                self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_DIAGNOSTIC_COMPLETE_STOP'", block_lines)
+                self.assertIn("  ⎕ERROR 'QAS01_SUBTEST_DIAGNOSTIC_COMPLETE_STOP'", block_lines)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         traced, tokens = build_trace_definition(block, receipt["suite_paths"])
         _, _, programs = self.decode(candidate)
