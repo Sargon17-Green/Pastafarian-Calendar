@@ -2706,6 +2706,11 @@ jobs:
           else
             fail 'initial evidence manifest generation/verification failed'
           fi
+          if [[ -f "$E/SHA256SUMS" ]]; then
+            wc -l < "$E/SHA256SUMS" > "$E/manifest-payload-count.txt"
+          else
+            fail 'manifest count unavailable because SHA256SUMS was not generated'
+          fi
           printf 'preflight_failed=%s\nrunner_exit=%s\naudit_exit=%s\nmanifest_status=%s\noverall=%s\n' \
             "$preflight" "$runner_exit" "$audit_exit" "$manifest_status" "$overall" > "$E/exit.txt"
           if (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum SHA256SUMS > SHA256SUMS.sha256 && sha256sum -c SHA256SUMS && sha256sum -c SHA256SUMS.sha256); then
