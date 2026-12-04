@@ -48,26 +48,29 @@ to up.expected :s :G :K :required
 end
 
 
-to up.test.stream :ctx :s :G :K
-  localmake "expected nr.ask :s :G :K
-  localmake "actual monster.stage02.ask :ctx :G :K
-  up.require (equalp :actual :expected) (list "ask :G :K)
-  up.require (equalp (monster.stage02.answer.at :actual 0) (nr.answer.at :expected 0)) (list "answer0 :G :K)
-  up.require (equalp (monster.stage02.answer.at :actual 1) (nr.answer.at :expected 1)) (list "answer1 :G :K)
-  up.require (equalp (monster.stage02.answer.at :actual 31) (nr.answer.at :expected 31)) (list "answer31 :G :K)
-  up.require (emptyp (monster.stage02.answer.at :actual -1)) (list "answer_negative :G :K)
-  up.require (emptyp (monster.stage02.answer.at :actual 32)) (list "answer_overflow :G :K)
+to qa.up.stream.check :ctx :s :streamSpec
+  if not (and (listp :streamSpec) ((count :streamSpec) = 2)) [print [UP_FAIL STREAM_SPEC] stop]
+  localmake "G first :streamSpec
+  localmake "seal last :streamSpec
+  localmake "expected nr.ask :s :G :seal
+  localmake "actual monster.stage02.ask :ctx :G :seal
+  up.require (equalp :actual :expected) (list "ask :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 0) (nr.answer.at :expected 0)) (list "answer0 :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 1) (nr.answer.at :expected 1)) (list "answer1 :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 31) (nr.answer.at :expected 31)) (list "answer31 :G :seal)
+  up.require (emptyp (monster.stage02.answer.at :actual -1)) (list "answer_negative :G :seal)
+  up.require (emptyp (monster.stage02.answer.at :actual 32)) (list "answer_overflow :G :seal)
   localmake "M nr.M
   localmake "one bi.small 1
   localmake "wideN bi.add :M (bi.small 1)
-  up.require (equalp (monster.stage02.choose.short :actual :one) (nr.choose.short :expected :one)) (list "short_one :G :K)
-  up.require (equalp (monster.stage02.choose.short :actual :M) (nr.choose.short :expected :M)) (list "short_M :G :K)
-  up.require (equalp (monster.stage02.choose.wide :actual :wideN) (nr.choose.wide :expected :wideN)) (list "wide_M_plus_1 :G :K)
-  up.require (equalp (monster.stage02.choose.rank :actual :one) (nr.choose.rank :expected :one)) (list "rank_one :G :K)
-  up.require (equalp (monster.stage02.choose.rank :actual :M) (nr.choose.rank :expected :M)) (list "rank_M :G :K)
-  up.require (equalp (monster.stage02.choose.rank :actual :wideN) (nr.choose.rank :expected :wideN)) (list "rank_M_plus_1 :G :K)
-  up.require (emptyp (monster.stage02.choose.rank :actual (bi.small 0))) (list "rank_zero :G :K)
-  print sentence [UP_STREAM] :G :K
+  up.require (equalp (monster.stage02.choose.short :actual :one) (nr.choose.short :expected :one)) (list "short_one :G :seal)
+  up.require (equalp (monster.stage02.choose.short :actual :M) (nr.choose.short :expected :M)) (list "short_M :G :seal)
+  up.require (equalp (monster.stage02.choose.wide :actual :wideN) (nr.choose.wide :expected :wideN)) (list "wide_M_plus_1 :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :one) (nr.choose.rank :expected :one)) (list "rank_one :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :M) (nr.choose.rank :expected :M)) (list "rank_M :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :wideN) (nr.choose.rank :expected :wideN)) (list "rank_M_plus_1 :G :seal)
+  up.require (emptyp (monster.stage02.choose.rank :actual (bi.small 0))) (list "rank_zero :G :seal)
+  print sentence [UP_STREAM] :G :seal
 end
 
 to up.run
@@ -91,11 +94,11 @@ to up.run
   up.require (equalp (monster.context.get :ctx "targetDay) :firstDay) "firstday
   print [UP_SAUCE]
   localmake "stream nr.ask :s 2 20
-  up.test.stream :ctx :s 2 20
+  qa.up.stream.check :ctx :s [2 20]
   localmake "K ((bi.to.small (nr.choose.rank :stream (bi.small 3))) + 5)
-  up.test.stream :ctx :s 2 21
-  up.test.stream :ctx :s 1 11
-  up.test.stream :ctx :s 1 12
+  qa.up.stream.check :ctx :s [2 21]
+  qa.up.stream.check :ctx :s [1 11]
+  qa.up.stream.check :ctx :s [1 12]
   up.require ((first (last :actual)) = :K) "K
   print [UP_STEP PARTITIONS]
   up.require (equalp (last :actual) (up.expected :s 8 :K -1)) "anchor
