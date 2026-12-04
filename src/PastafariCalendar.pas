@@ -43,6 +43,7 @@ function VisibleGrindStep(const X, Previous1, Previous3, Previous7: TBigInt;
   const Stones: TStoneSnapshot; Step: Integer): TBigInt;
 function BowlOrderForOrdinal(OneBasedOrdinal: Integer): TPastafariBowlOrder;
 function BowlOrderForDropValue(const DropValue: TBigInt): TPastafariBowlOrder;
+function NextBowlInDrop46Order(const Order: TPastafariBowlOrder; QueriedBowlId: Integer): Integer;
 
 implementation
 
@@ -205,6 +206,23 @@ begin
     BigSubtractInt64(DropValue, 1), BigFromInt64(720));
   OneBasedOrdinal := Integer(BigToInt64Exact(Remainder)) + 1;
   Result := BowlOrderForOrdinal(OneBasedOrdinal);
+end;
+
+
+
+function NextBowlInDrop46Order(const Order: TPastafariBowlOrder; QueriedBowlId: Integer): Integer;
+var
+  Position, NextPosition: Integer;
+begin
+  if (QueriedBowlId < 1) or (QueriedBowlId > 6) then
+    raise ERangeError.Create('Identificador de taça fora do intervalo 1..6.');
+  for Position := 1 to 6 do
+    if Order[Position] = QueriedBowlId then
+    begin
+      NextPosition := (Position mod 6) + 1;
+      Exit(Order[NextPosition]);
+    end;
+  raise Exception.Create('Identificador de taça não encontrado na ordem.');
 end;
 
 

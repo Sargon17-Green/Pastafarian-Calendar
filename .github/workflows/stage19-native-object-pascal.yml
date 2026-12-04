@@ -1,0 +1,74 @@
+name: Stage19 Native Object Pascal - Position Bowl ID
+
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage19-native-object-pascal.yml'
+      - 'docs/STAGE19_PATCH09_POSITION_BOWL_ID_20261204.md'
+      - 'docs/stage19_position_bowl_id_oracle.py'
+      - 'src/PastafariCalendar.pas'
+      - 'test/stage19_position_bowl_id_probe.pas'
+      - 'test/build_and_run_stage19_position_bowl_id.sh'
+      - 'test/build_and_run_stage14_regressions.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  stage19-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Production position-to-bowl-ID differential and Stage18 RED regression
+        shell: bash
+        run: bash test/build_and_run_stage19_position_bowl_id.sh
+      - name: Upload Stage19 PATCH09 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage19-position-bowl-id-patch-evidence
+          path: evidence/stage19/
+          if-no-files-found: error
+          retention-days: 30
+
+  prior-accepted-stage-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Re-run accepted earlier stages
+        shell: bash
+        run: bash test/build_and_run_stage14_regressions.sh
+      - name: Upload prior-stage regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage19-prior-accepted-stage-regressions
+          path: |
+            evidence/stage05/
+            evidence/stage07/
+            evidence/stage09/
+            evidence/stage11/
+            evidence/stage12-historical/
+            evidence/stage13/
+            evidence/stage15/
+          if-no-files-found: error
+          retention-days: 30

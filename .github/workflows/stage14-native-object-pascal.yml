@@ -5,11 +5,8 @@ on:
     branches:
       - 'Object-Pascal\+Português'
     paths:
-      - '.github/workflows/stage14-native-object-pascal.yml'
-      - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE17_PATCH08_PERMUTATION_RANK_BASE_20261204.md'
       - 'docs/stage17_permutation_rank_base_oracle.py'
-      - 'src/PastafariCalendar.pas'
       - 'test/stage17_permutation_rank_base_probe.pas'
       - 'test/build_and_run_stage17_permutation_rank_base.sh'
       - 'test/build_and_run_stage14_regressions.sh'
