@@ -1,0 +1,43 @@
+{
+  "schema": "SOAK_V323_HOST_RESOURCE_PRECHECK_DISPOSITION/1",
+  "classification": "BLOCKED_RESOURCE_OR_CAPABILITY_BEFORE_ACTIVE_QA",
+  "receipt": {
+    "filename": "PC_ISSUE29_27_ACTIVE_JOB_V323_20261204-040921-f509d0ff.json",
+    "bytes": 4243,
+    "sha256": "a332d64d588e64bafa0ca1b56a71631297bd7dfadfb6283ddce7fe642c6d7dec",
+    "raw_private": true,
+    "started_utc": "2026-12-04T04:09:22.2908240Z",
+    "ended_utc": "2026-12-04T04:09:23.5082803Z"
+  },
+  "ram": {
+    "available_bytes": 1554984960,
+    "required_bytes": 2147483648,
+    "shortfall_bytes": 592498688,
+    "load_percent": 90,
+    "pass": false
+  },
+  "disk": {
+    "free_bytes": 48897855488,
+    "pass": true
+  },
+  "amd64": true,
+  "empty_job_cpu_cap": {
+    "flags": 5,
+    "rate": 500,
+    "assigned_processes": 0,
+    "pass": true
+  },
+  "python_discovered": true,
+  "python_exe_sha256": "bf1b03022cadfc18049a7f0ecf1f3134c7676fcb6ff6c6941ae7f77e21285c73",
+  "java_on_path": false,
+  "version_probes": 0,
+  "qa_processes_attempted": 0,
+  "scoped_inventory_executed": false,
+  "cleanup": "NOT_REQUIRED",
+  "runner_change_required": false,
+  "next": "Free RAM to at least 2 GiB (recommend 3 GiB margin), then rerun exact V323 once; Java portable setup included. No threshold relaxation, no native converter run.",
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "admitted_engines": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
