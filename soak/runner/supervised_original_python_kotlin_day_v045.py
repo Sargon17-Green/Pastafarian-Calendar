@@ -10,7 +10,10 @@ import argparse
 import json
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:  # Windows must use the external Job Object owner.
+    resource = None
 import shutil
 import subprocess
 
@@ -27,6 +30,8 @@ JVM_VIRTUAL_LIMIT=8*1024*1024*1024
 
 
 def _child_limits():
+    if os.name != "posix" or resource is None:
+        raise RuntimeError("POSIX resource limits unavailable; Windows must use Job Object owner")
     os.nice(19)
     resource.setrlimit(resource.RLIMIT_AS,(JVM_VIRTUAL_LIMIT,JVM_VIRTUAL_LIMIT))
     os.umask(0o077)
