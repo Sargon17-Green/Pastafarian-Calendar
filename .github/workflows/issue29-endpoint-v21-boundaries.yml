@@ -1,0 +1,97 @@
+name: Issue29 V21 six remaining maximum boundary ranks (NO F)
+on:
+  push:
+    branches:
+      - 'qa/issue29-ada-endpoint-v21-boundaries-20261204'
+    paths:
+      - 'qa/issue29/endpoint_v21/**'
+      - '.github/workflows/issue29-endpoint-v21-boundaries.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  maximum-component-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v21
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact V21 remaining fixture and V17 source locks
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/tested-head.txt
+          printf '%s\n' '4fca5fd6beeae5934e435d91a7756ed7d73b3e24c2b85b312bd582fad608819c  fixtures.json' 'd84bf8a4bb5ce7e1d8d7500205e0fdb66e980fe631c44e527b6a38425348de30  ../endpoint_v18/verify_v16.py' 'af5b6aec4263f3edc68a5ee4a08603cfdc2fd7689c8839e6c3f7f3b984e70a20  ../endpoint_v17/endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  ../endpoint_v17/endpoint_weave_v16.ads' 'dfd46493e260b6024e6f37fc8330d2578d2aefa966c87c4efea1b1d49fe9a665  ../endpoint_v17/endpoint_driver.adb' 'a45af254e8565a8062a719069f0c409d21a62d98cd49553cb9ba3d909d76b78b  ../endpoint_v17/endpoint_v16.gpr' > evidence/source.sha256
+          sha256sum -c evidence/source.sha256 | tee evidence/source-check.log
+          cp fixtures.json evidence/frozen_fixtures.json
+      - name: Fetch and verify exact accepted V17 binary and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 90 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15853400415/zip" -o evidence/V17_small_green.zip
+          printf '%s\n' 'c10e6e8ec079a60f825f1981ad486e1342f9676bca57dd5c1faa8f7234daeb6c  evidence/V17_small_green.zip' | sha256sum -c
+          python3 -B - <<'PY'
+          from pathlib import Path
+          import hashlib,zipfile
+          p=Path('evidence')
+          z=zipfile.ZipFile(p/'V17_small_green.zip')
+          names=z.namelist()
+          assert len(names)==len(set(names))==554 and z.testzip() is None
+          m={}
+          for line in z.read('SHA256SUMS.txt').decode().splitlines():
+              h,n=line.split('  ',1)
+              assert n.startswith('./') and n[2:] not in m
+              m[n[2:]]=h
+          assert len(m)==553 and set(m)==set(names)-{'SHA256SUMS.txt'}
+          assert all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in m.items())
+          assert z.read('tested-head.txt').strip()==b'66cc981b4a540ef57fa32cc33d20d91c197b6088'
+          b=z.read('endpoint_driver')
+          assert hashlib.sha256(b).hexdigest()=='cd2fb1e6e3e21795bcb93182d58a259caec02b6c914be05a13c0d0d1830483b1'
+          (p/'endpoint_driver').write_bytes(b)
+          (p/'endpoint_driver').chmod(0o700)
+          (p/'v17-binary-receipt.txt').write_text('V17_ARCHIVE_AND_553_MANIFEST_ENTRIES_AND_BINARY_EXACT\n')
+          PY
+          sha256sum evidence/endpoint_driver > evidence/binary.sha256
+      - name: Provision matching runtime only
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libgnatcoll-gmp-dev=24.0.0-2build2.1 libgmp10=2:6.3.0+dfsg-2ubuntu6.1 libgnat-13 binutils > evidence/apt-install.log 2>&1
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 libgnat-13 > evidence/runtime-packages.txt
+          ldd evidence/endpoint_driver > evidence/ldd.txt
+          if grep -q 'not found' evidence/ldd.txt; then exit 91; fi
+          awk '/=> \/.* \(/ {print $3} /^\s*\/.* \(/ {print $1}' evidence/ldd.txt | sort -u | xargs -r sha256sum > evidence/runtime-library.sha256
+          nm evidence/endpoint_driver > evidence/nm.txt
+          if grep -i 'normative_oracle__calendar_date' evidence/nm.txt; then exit 91; fi
+      - name: Exact V18 and V19 runtime receipt locks
+        run: |
+          set -euo pipefail
+          printf '%s\n' '7b9706af8551a9e358c6b45c0dc0a029721a94766b5439b7a16c331d22eb19cf  evidence/runtime-library.sha256' '7a47e9e0b0c890c6056dfcf3d45fa588b5d371b53ba568928ffb374f51d6f021  evidence/runtime-packages.txt' | sha256sum -c | tee evidence/runtime-lock.log
+      - name: Six remaining maximum ranks only
+        run: |
+          set -euo pipefail
+          rc=0
+          timeout -k 10 1130 python3 -B boundary_gate.py > evidence/boundary.stdout 2> evidence/boundary.stderr || rc=$?
+          printf '%s\n' "$rc" > evidence/boundary.exit
+          test "$rc" = 0
+          grep -Fx 'MAXIMUM_SIX_REMAINING_PASS cases=6 symbols=34668 F=0' evidence/boundary.stdout
+          sha256sum -c evidence/binary.sha256
+      - name: Hash all evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - name: Archive exact bytes even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue29-v21-endpoint-six-boundaries-no-F
+          path: qa/issue29/endpoint_v21/evidence/
+          retention-days: 30
+          if-no-files-found: error
