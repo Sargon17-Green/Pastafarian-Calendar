@@ -1,0 +1,62 @@
+; QA-only exact-BI CHOOSE.WIDE. Not canonical production acceptance.
+; Public stream [canonical BI first, +/-1 step], positive canonical BI N.
+; Generalized base helper is exposed only to support small-domain QA.
+to monster.stage02.choose.wide :stream :N
+  output qa.cw.choose :stream :N nr.M
+end
+
+to qa.cw.choose :stream :N :basev
+  if not listp :stream [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "firstv first :stream
+  localmake "step last :stream
+  if not (monster.stage02.bi.canonical :firstv) [output []]
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if not (monster.stage02.bi.canonical :basev) [output []]
+  if bi.lt :basev (bi.small 2) [output []]
+  if bi.lt :firstv (bi.small 1) [output []]
+  if bi.gt :firstv :basev [output []]
+  if bi.lt :N (bi.small 1) [output []]
+  if not numberp :step [output []]
+  if not (or (:step = 1) (:step = -1)) [output []]
+  ; At least one digit, as required by the normative smallest-power rule.
+  output qa.cw.fold :firstv :step :N :basev (bi.small 1) (bi.small 1)
+end
+
+to qa.cw.fold :answer :step :N :basev :weight :wide
+  localmake "digit bi.sub :answer (bi.small 1)
+  localmake "nextwide bi.add :wide (bi.mul :weight :digit)
+  localmake "space bi.mul :weight :basev
+  if bi.ge :space :N [
+    localmake "limit bi.sub :space (qa.cw.positive.mod :space :N)
+    if bi.le :nextwide :limit [
+      output bi.add (bi.small 1) (qa.cw.positive.mod (bi.sub :nextwide (bi.small 1)) :N)
+    ]
+    if :step = 1 [output bi.small 1]
+    output :N
+  ]
+  ; Advance the stream independently of bounded D20 ANSWER.AT.
+  localmake "nextanswer bi.add :answer (bi.small :step)
+  if bi.lt :nextanswer (bi.small 1) [make "nextanswer :basev]
+  if bi.gt :nextanswer :basev [make "nextanswer bi.small 1]
+  output qa.cw.fold :nextanswer :step :N :basev :space :nextwide
+end
+
+; QA-only performance correction: skip zero quotient digits and avoid allocating quotient.
+; Precondition: canonical nonnegative numerator and positive denominator.
+to qa.cw.positive.mod :num :den
+  if bi.lt :num :den [output :num]
+  localmake "diff bi.sub :num :den
+  if bi.lt :diff :den [output :diff]
+  output bi.make 1 (qa.cw.mod.walk (reverse bi.digits :num) (bi.digits :den) [0])
+end
+
+to qa.cw.mod.walk :msd :den :rem
+  if emptyp :msd [output :rem]
+  localmake "newrem bi.strip.high (fput (first :msd) :rem)
+  if (bi.mag.compare :newrem :den) < 0 [
+    output qa.cw.mod.walk (butfirst :msd) :den :newrem
+  ]
+  localmake "qr bi.mag.qdigit :newrem :den
+  output qa.cw.mod.walk (butfirst :msd) :den (last :qr)
+end
