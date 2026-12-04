@@ -25,6 +25,9 @@ AUDIT_HELPERS = {
 COUNT_REF_PIN = "f941efc793c9eee4accf5d03873f8ed029b16725"
 SAVE_REF_PIN = "7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
+EXPECTED_RESOURCE_LIMITS = {"cgroup_version":2,"cpu_max":"100000 100000",
+    "memory_max":"1073741824","pids_max":"128","ipv4_default_routes":0,
+    "ipv6_default_routes":0}
 SCHEMA = "qa31cz-sixth-digit-provenance-v1"
 ENTER, GATE, PLUS, MINUS, JOIN = (959,1050),(1020,1046),(1021,1046),(1020,1047),(961,1050)
 INC, SUM = (43,1702),(53,1704)
@@ -79,7 +82,8 @@ def audit_one(source_bytes, trace_path, receipt, head):
          receipt.get("interpreter_adapter")=={"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN} and
          receipt.get("audit_helpers")==AUDIT_HELPERS and
          receipt.get("references")=={"work_counts":COUNT_REF_PIN,"save":SAVE_REF_PIN} and
-         receipt.get("runtime")==RUNTIME and receipt.get("head")==head and
+         receipt.get("runtime")==RUNTIME and receipt.get("resource_limits")==EXPECTED_RESOURCE_LIMITS and
+         receipt.get("head")==head and
          receipt.get("workflow_sha")==head and
          receipt.get("stage1_accepted") is False,"candidate receipt pins")
     need(receipt.get("dispatch_schema")=="qa31cy-dispatch-record-v1",
@@ -444,7 +448,8 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
     need(summary.get("schema")=="qa31cz-sixth-digit-run-summary-v1" and
          summary.get("project_id")=="PC-BRANCH-BEFUNGE98-KYRGYZ" and
          summary.get("head")==head and summary.get("source")==ACTIVE_PIN and
-         summary.get("runtime")==RUNTIME and summary.get("helper")==HELPER_PIN and
+         summary.get("runtime")==RUNTIME and summary.get("resource_limits")==EXPECTED_RESOURCE_LIMITS and
+         summary.get("helper")==HELPER_PIN and
          summary.get("interpreter_adapter")=={"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN} and
          summary.get("audit_helpers")==AUDIT_HELPERS and summary.get("workflow_sha")==head and
          summary.get("stage1_accepted") is False,
@@ -463,8 +468,8 @@ def audit_run(run_dir, source_path, head, output_path, runtime_path=None):
          "Native interpreter adapter Git blob mismatch")
     for path,pin in AUDIT_HELPERS.items():
         need(git_blob(Path(path).read_bytes())==pin,"independent audit helper Git blob mismatch: "+path)
-    if runtime_path:
-        need(sha_file(runtime_path)==RUNTIME,"PyFunge runtime archive SHA mismatch")
+    need(runtime_path is not None and sha_file(runtime_path)==RUNTIME,
+         "PyFunge runtime archive SHA mismatch or missing runtime file")
     need(git_blob(Path("reference/work_counts.b98").read_bytes())==COUNT_REF_PIN and
          git_blob(Path("reference/save.b98").read_bytes())==SAVE_REF_PIN,
          "Native reference Git blob mismatch")
