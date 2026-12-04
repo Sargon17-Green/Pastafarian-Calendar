@@ -1,0 +1,58 @@
+{
+  "schema": "SOAK_V326_WAIT_TIMEOUT_ROOT_CAUSE_AND_FIX/1",
+  "v325_host_receipt": {
+    "filename": "PC_ISSUE29_27_ACTIVE_JOB_V325_20261204-090758-ab5cd40b.json",
+    "status": "BLOCKED_RESOURCE_WAIT_TIMEOUT",
+    "started_utc": "2026-12-04T09:07:58.6223062Z",
+    "ended_utc": "2026-12-04T09:07:59.1416589Z",
+    "initial_ram_available_bytes": 550506496,
+    "required_ram_bytes": 2147483648,
+    "load_percent": 96,
+    "samples": 1,
+    "elapsed_seconds": 0,
+    "cleanup": "NOT_REQUIRED",
+    "native_date_calls": 0,
+    "whole_year_credit": 0,
+    "admitted_engines": 0
+  },
+  "source_audit": {
+    "v325_runner_sha256": "6ffea1dabe3b510bd4f798134ccde3cf7ae7ce6c65cec8cb224d62f396777189",
+    "bytes": 140831,
+    "root_cause": "$resourceWaitDeadlineUtc was referenced by WaitForRam and the Python handoff but was never initialized in the PowerShell runner. The first below-threshold sample therefore immediately satisfied the timeout comparison.",
+    "secondary_hardening": "Python used an absolute wall-clock deadline. V326 now passes a remaining-duration budget and uses time.monotonic() for the Python wait countdown."
+  },
+  "v326": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V326.cmd",
+    "bytes": 141185,
+    "sha256": "6ffea1dabe3b510bd4f798134ccde3cf7ae7ce6c65cec8cb224d62f396777189",
+    "embedded_python_bytes": 14058,
+    "embedded_python_sha256": "673378bd154b18f84036b671bbd264698cf749ea544d2bd90ce65fb3c5209d71",
+    "resource_wait_budget_seconds": 1800,
+    "shared_budget_across_powerShell_and_python": true,
+    "poll_interval_seconds": 10,
+    "stable_pass_samples": 2,
+    "ram_threshold_bytes": 2147483648,
+    "disk_below_threshold_fails_immediately": true,
+    "python_deadline_clock": "time.monotonic",
+    "active_job_probe_outer_watchdog_seconds": 3600,
+    "fixture_definitions_unchanged": true,
+    "source_runtime_pins_unchanged": true,
+    "python_syntax_pass": true,
+    "synthetic_recovery_after_40_seconds_pass": true,
+    "synthetic_30_minute_timeout_pass": true,
+    "powershell_parser": "NOT_VERIFIED",
+    "windows_execution": "NOT_RUN"
+  },
+  "scope": {
+    "no_chrome_or_tab_closure": true,
+    "no_process_termination_by_wait_logic": true,
+    "no_threshold_relaxation": true,
+    "no_calendar_execution": true,
+    "native_date_calls": 0,
+    "whole_year_credit": 0,
+    "admitted_engines": 0,
+    "independent_engine_credit": 0,
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+  },
+  "next": "Run V326 once on Windows. It should wait up to 30 minutes in 10-second intervals, log each reading, and continue only after two consecutive samples at or above 2 GiB. Windows execution remains the acceptance gate."
+}
