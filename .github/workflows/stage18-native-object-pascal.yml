@@ -1,0 +1,41 @@
+name: Stage18 Native Object Pascal - Position Bowl ID
+
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage18-native-object-pascal.yml'
+      - 'docs/STAGE18_DISCOVERY09_POSITION_BOWL_ID_20261204.md'
+      - 'docs/stage18_position_bowl_id_oracle.py'
+      - 'test/Stage18SeededLegacy.pas'
+      - 'test/stage18_position_bowl_id_probe.pas'
+      - 'test/build_and_run_stage18_position_bowl_id.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  stage18-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Independent position-to-bowl-ID oracle and bounded Native expected-RED
+        shell: bash
+        run: bash test/build_and_run_stage18_position_bowl_id.sh
+      - name: Upload Stage18 discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage18-position-bowl-id-discovery-evidence
+          path: evidence/stage18/
+          if-no-files-found: error
+          retention-days: 30
