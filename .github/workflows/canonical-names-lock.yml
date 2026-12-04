@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2491,4 +2491,59 @@ jobs:
           name: php-malay-stage56-provider-5001-syscall-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-5001-syscall/
           if-no-files-found: error
+          retention-days: 30
+
+  stage56-op-marker-allocation-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[op-marker-allocation-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: ffi
+          coverage: none
+      - name: Exact pinned isolated allocation experiment (no provider)
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-op-marker"
+          mkdir "$E"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          git -C prod rev-parse HEAD | tee "$E/prod-head.txt"
+          test "$(cat "$E/prod-head.txt")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
+          test "$(git -C qa hash-object "$R/op_marker_allocation_experiment.py")" = ef03ee3260d783511acd450f04c0df6d2c0fc34f
+          test "$(git -C qa hash-object "$R/op_marker_preflight.py")" = 19b28260fdf3f9d9e7254e48fe5a927a31dc70f2
+          git -C prod ls-tree -r HEAD | awk '$3=="3ec9a816ed2c704998018abab36efa5a8e98d20c" {print}' > "$E/source-tree-entry.txt"
+          test "$(wc -l < "$E/source-tree-entry.txt")" = 1
+          git -C prod cat-file blob 3ec9a816ed2c704998018abab36efa5a8e98d20c > "$E/BigInt.php"
+          php -v | tee "$E/php.txt"
+          php -d ffi.enable=true --ri ffi > "$E/ffi.txt"
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R/op_marker_allocation_experiment.py"
+          timeout --kill-after=5s 430s python3 -B "$R/op_marker_allocation_experiment.py" "$E/BigInt.php" "$E/experiment" | tee "$E/stdout.json"
+          test -z "$(git -C prod status --porcelain)"
+          test -z "$(git -C qa status --porcelain)"
+          (cd "$E"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-stage56-op-marker-allocation-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-op-marker
+          if-no-files-found: warn
           retention-days: 30
