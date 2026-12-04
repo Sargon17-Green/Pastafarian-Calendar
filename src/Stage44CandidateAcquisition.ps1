@@ -133,10 +133,11 @@ function Get-Stage44CandidateCompletedJobSet {
             throw 'STAGE44_CANDIDATE_MANIFEST_STEP_DUPLICATE'
         }
         # An in-flight jobs snapshot may omit a future step that has not started.
-        # The acquisition step above must still be current; if the later retention
-        # step is exposed, it must remain queued and have no conclusion. The
-        # manifest artifact is independently required to be absent below.
-        if ($retain.Count -eq 1 -and ($retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion)) {
+        # GitHub may report a future step as pending (not queued); both states
+        # are non-started. The acquisition step above must still be current.
+        # The manifest artifact is independently required to be absent below.
+        $notStartedStatuses = @('queued','pending')
+        if ($retain.Count -eq 1 -and ($notStartedStatuses -cnotcontains [string]$retain[0].status -or $null -ne $retain[0].conclusion)) {
             throw 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED'
         }
     } else {
