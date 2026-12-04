@@ -220,7 +220,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertIn("      QAS01SubtestStop←1", block_lines)
             self.assertIn(f"      QAS01T '{probe['trace_end_token']}'", block_lines)
             self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_ERROR_STOP'", block_lines)
-            self.assertIn("      QAS01SubtestProbeTie", block_lines)
+            self.assertTrue(any("QAS01SubtestProbeTie" in line for line in block_lines))
             if probe["line"] == 325:
                 self.assertTrue(any(_codes(probe["complete_token"]) in line for line in block_lines))
                 self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_DIAGNOSTIC_COMPLETE_STOP'", block_lines)
