@@ -7,7 +7,6 @@ on:
       - 'docs/ARCHITECTURE.md'
       - 'docs/STAGE06_DISCOVERY03_CONTRACT.md'
       - 'research/STAGE06_DISCOVERY03_DELTA.md'
-    paths-ignore:
       - '.github/workflows/chapel-discovery03-distance-qa.yml'
       - 'research/DISCOVERY03_DISTANCE_QA.md'
       - 'test/discovery03_distance_audit.py'
