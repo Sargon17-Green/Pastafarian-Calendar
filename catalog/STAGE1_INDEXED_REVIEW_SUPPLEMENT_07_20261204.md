@@ -12,7 +12,7 @@ This supplement records only incremental findings after Supplement 06. It does n
 
 **Candidate:** `tipigissaat`
 
-- The Oqaasileriffik 2019 Kalaallisut Bible corpus uses `tipigissaat` as a standalone noun in an offering passage: the substance is put on the grain offering, burned on the altar, and described as an incense offering. The same corpus also contains the related compounds `tipigissaatilliiffik` (incense altar) and `tipigissaatilliissutissat` (incense materials/offerings).
+- The Oqaasileriffik 2019 Kalaallisut Bible corpus uses `tipigissaat` as a standalone noun in an offering passage: the substance is put on the grain offering, burned on the altar, and described as an incense offering. The 2019 corpus also uses the derived form `tipigissaatilliissutitut` in the same offering context.
 - The Oqaasileriffik 2024 Bible corpus independently repeats the incense-altar and incense-material compounds.
 - The Maltese source lemma `libien` is glossed as “incense, olibanum, frankincense”.
 
