@@ -27,7 +27,7 @@ wTestMaxChunk: ds 1
 wSavedSelectLo: ds 1
 wSavedSelectHi: ds 1
 
-SECTION "QA descriptors", WRAMX[$d200]
+SECTION "QA descriptors", ROMX
 wArenaTable:
     db 41,0,0,0,$bc,$0f,0
     db 41,$78,$1f,0,$88,0,0

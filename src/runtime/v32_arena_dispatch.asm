@@ -177,7 +177,7 @@ V32ArenaResolveOwners::
     ld [wV32ArenaResolveTotal], a
     ld hl, wV32ArenaResolveSlot
     inc [hl]
-    jr .slot
+    jp .slot
 
 .resolved:
     ld a, [wV32ArenaResolveTotal]
