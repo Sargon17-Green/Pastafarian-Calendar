@@ -230,6 +230,16 @@ def supported_stage_state(s):
                         and "CURRENT_KIND=PATCH07" in s
                         and "CURRENT_PATCH=PATCH07" in s
                         and "EXPECTED_REPOSITORY_STATE=PATCH07_STAGE15_ACCEPTED_READY_STAGE16" in s)
+    stage16_started = ("CURRENT_STAGE=16" in s
+                       and "LAST_COMPLETED_STAGE=15" in s
+                       and "CURRENT_KIND=PATCH08" in s
+                       and "CURRENT_PATCH=PATCH08" in s
+                       and "EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_PENDING_NATIVE" in s)
+    stage16_accepted = ("CURRENT_STAGE=16" in s
+                        and "LAST_COMPLETED_STAGE=16" in s
+                        and "CURRENT_KIND=PATCH08" in s
+                        and "CURRENT_PATCH=PATCH08" in s
+                        and "EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_ACCEPTED_READY_STAGE17" in s)
     return (stage04_accepted or stage05_started or stage05_accepted
             or stage06_started or stage06_accepted
             or stage07_started or stage07_accepted
@@ -240,7 +250,8 @@ def supported_stage_state(s):
             or stage12_started or stage12_accepted
             or stage13_started or stage13_accepted
             or stage14_started or stage14_accepted
-            or stage15_started or stage15_accepted)
+            or stage15_started or stage15_accepted
+            or stage16_started or stage16_accepted)
 
 def verify_repo(repo:Path,sha:str):
     def git(*args):
@@ -448,6 +459,33 @@ class UnitTests(unittest.TestCase):
             with self.subTest(stage=stage, last=last, kind=kind, patch=patch, marker=marker):
                 self.assertFalse(supported_stage_state([
                     f"CURRENT_STAGE={stage}", f"LAST_COMPLETED_STAGE={last}",
+                    f"CURRENT_KIND={kind}", f"CURRENT_PATCH={patch}",
+                    f"EXPECTED_REPOSITORY_STATE={marker}"]))
+
+    def test_stage16_pending_is_supported_successor(self):
+        self.assertTrue(supported_stage_state([
+            "CURRENT_STAGE=16", "LAST_COMPLETED_STAGE=15",
+            "CURRENT_KIND=PATCH08", "CURRENT_PATCH=PATCH08",
+            "EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_PENDING_NATIVE"]))
+
+    def test_stage16_accepted_is_supported_successor(self):
+        self.assertTrue(supported_stage_state([
+            "CURRENT_STAGE=16", "LAST_COMPLETED_STAGE=16",
+            "CURRENT_KIND=PATCH08", "CURRENT_PATCH=PATCH08",
+            "EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_ACCEPTED_READY_STAGE17"]))
+
+    def test_stage16_inconsistent_state_fails_closed(self):
+        for last, kind, patch, marker in (
+            (15, "PATCH08", "PATCH08", "PATCH08_STAGE16_ACCEPTED_READY_STAGE17"),
+            (16, "PATCH08", "PATCH08", "PATCH08_STAGE16_PENDING_NATIVE"),
+            (14, "PATCH08", "PATCH08", "PATCH08_STAGE16_PENDING_NATIVE"),
+            (15, "PATCH07", "PATCH07", "PATCH08_STAGE16_PENDING_NATIVE"),
+            (16, "PATCH08", "PATCH07", "PATCH08_STAGE16_ACCEPTED_READY_STAGE17"),
+            (17, "PATCH08", "PATCH08", "PATCH08_STAGE16_ACCEPTED_READY_STAGE17"),
+        ):
+            with self.subTest(last=last, kind=kind, patch=patch, marker=marker):
+                self.assertFalse(supported_stage_state([
+                    "CURRENT_STAGE=16", f"LAST_COMPLETED_STAGE={last}",
                     f"CURRENT_KIND={kind}", f"CURRENT_PATCH={patch}",
                     f"EXPECTED_REPOSITORY_STATE={marker}"]))
 

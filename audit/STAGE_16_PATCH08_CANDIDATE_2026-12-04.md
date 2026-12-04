@@ -49,3 +49,8 @@ Candidate is pending Native/CI and is not accepted by this audit. The next stage
 ## Successor workflow correction
 
 The first Stage16-pending run of the Stage15 predecessor workflow executed both Native tests and its oracle successfully, then exposed an unset closure variable in the newly added Stage16 successor branch. The successor branch now explicitly emits STAGE15_CLOSURE=ACCEPTED (Stage15 is already complete), and the Stage16 workflow is configured to rerun when either Stage14 or Stage15 predecessor validator changes. This is a workflow-only correction; Stage16 algorithm/source/tests are unchanged.
+
+
+## Stage04 successor-state QA correction
+
+The first Stage16-pending regression run exposed that the independent Stage04 whole-stage evidence validator enumerated successor states only through Stage15. It now accepts the exact Stage16 PATCH08 pending and accepted states and has three added fail-closed unit tests (32 total). The Stage04 workflow expectation was updated from 29 to 32 tests. The Stage16 workflow now reruns when the Stage04 successor validator or workflow changes.

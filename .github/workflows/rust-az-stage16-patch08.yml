@@ -11,6 +11,8 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'DEVELOPMENT_STAGE.md'
+      - 'tools/stage04_whole_stage_acceptance.py'
+      - '.github/workflows/rust-az-stage04-discovery02.yml'
       - '.github/workflows/rust-az-stage14-discovery07.yml'
       - '.github/workflows/rust-az-stage15-patch07.yml'
       - '.github/workflows/rust-az-stage16-patch08.yml'
