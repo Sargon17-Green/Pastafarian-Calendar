@@ -3,10 +3,10 @@
   "status": "PREPARED_NOT_RUN_ON_USER_HOST",
   "runner": {
     "filename": "PC_ISSUE29_27_Windows_Active_Job_V327.cmd",
-    "bytes": 144617,
-    "sha256": "033e7303e4cf113a3098b5975bb12e6f0c41ed031140020fed11ccd10a7e7b94",
-    "embedded_python_bytes": 16631,
-    "embedded_python_sha256": "1491423a0a50e893087f427b761e848c7a5058947975ee8fa440cd30c0e1654b",
+    "bytes": 144621,
+    "sha256": "f0709dd43e09ed142a4171d60b0660496bc837e7b1831e4596e6a233a39152a1",
+    "embedded_python_bytes": 16635,
+    "embedded_python_sha256": "11bcda91f34f1458d39e82f220e0a29da8eff716e978be193b462a6bd2e8ee74",
     "python_syntax": "PASS",
     "powershell_parser": "NOT_RUN",
     "windows_host_execution": "NOT_RUN"
@@ -20,7 +20,8 @@
     "expected_heap_max_bytes": 536870912,
     "expected_processors": 2,
     "local_jdk21_compile_and_run": "PASS",
-    "local_output": "heap_max=536870912;heap_used=405109344;direct=100663296;processors=2"
+    "local_output": "heap_max=536870912;heap_used=405109344;direct=100663296;processors=2",
+    "windows_console_newline_handling": "CRLF_OR_LF_ACCEPTED"
   },
   "production_flags": [
     "-Xmx512m",
@@ -53,5 +54,14 @@
     "STOP_NEW_NATIVE_SOAK_DISPATCH": true
   },
   "scope": "Synthetic JVM memory-envelope qualification only. Does not load the original Kotlin JAR, invoke the Kotlin bridge, invoke F(c,t), or release Issue 29 hold.",
-  "workflow": ".github/workflows/soak-v327-jvm-production-envelope.yml"
+  "workflow": ".github/workflows/soak-v327-jvm-production-envelope.yml",
+  "ci": {
+    "first_attempt": {
+      "run": 47309112330,
+      "status": "FAILURE_BEFORE_COMPILE",
+      "cause": "Windows checkout converted LF source to CRLF; hash gate compared raw checkout bytes",
+      "corrective_change": "CI now normalizes CRLF to LF before comparing canonical source SHA; Java compile/run unchanged"
+    },
+    "corrected_attempt": "QUEUED_AFTER_COMMIT"
+  }
 }
