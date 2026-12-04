@@ -87,6 +87,7 @@ jobs:
           timer=tic;
           [piece,cursor]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint( ...
               L,R,input.openedUpTo,input.closedUpTo,rank,input.maxSteps);
+          assert(numel(piece)==input.maxSteps && cursor.stepsComputed==input.maxSteps);
           payload=struct('piece',piece,'cursor',struct( ...
               'remaining',cursor.remaining, ...
               'openedUpTo',cursor.openedUpTo, ...
@@ -99,8 +100,8 @@ jobs:
           f=fopen(fullfile(out,'result.json'),'w'); assert(f>0);
           fprintf(f,'%s',jsonencode(payload)); fclose(f);
           f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0);
-          fprintf(f,'%.9f\\n',toc(timer)); fclose(f);
-          fprintf('CURSOR_EXTENSION_PIECE %s\\n',mat2str(piece));
+          fprintf(f,'%.9f\n',toc(timer)); fclose(f);
+          fprintf('CURSOR_EXTENSION_PIECE %s\n',mat2str(piece));
           end
           MATLAB
       - name: Start bounded watchdog
