@@ -1,18 +1,20 @@
-import sys,json,tempfile,hashlib,sqlite3
+import sys,json,tempfile,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 V43=ROOT/'qa/issue29/endpoint_v43'
 def need(v,m):
     if not v: raise RuntimeError(m)
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     archive=Path(sys.argv[1]).resolve()
     r27runner=Path(sys.argv[2]).resolve()
-    for name,digest in {
-      'ledger.py':'dd186a759b05bf24442b30861074d83bb1d183f6b3be3daf06e4f032740a88dc',
-      'wire_host.py':'a1f7d8910b1ffc59475c57867b8972549ae439d592ce0813eb23eac248c900a6',
-      'test_ledger.py':'1c268f2bb4d1eaf646d576d1710f3a75aa0d5706c9b74872471bca4a63ef601a'
-    }.items():need(sha(V43/name)==digest,'V43 source pin '+name)
+    pins={
+      'qa/issue29/endpoint_v43/ledger.py':'f85b49a0f5e18e4acdf1aef7106d7d8a083947ac',
+      'qa/issue29/endpoint_v43/wire_host.py':'e251ae464282b2d1a41a137e116571fb953a988d',
+      'qa/issue29/endpoint_v43/test_ledger.py':'fb77db551040dcc3bc321d6339106bee7502bff4'
+    }
+    for path,blob in pins.items():
+        got=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD:'+path],text=True).strip()
+        need(got==blob,'V43 source blob pin '+path)
     sys.path.insert(0,str(V43));sys.path.insert(0,str(r27runner))
     from ledger import Ledger
     from recovery_store import CONTRACT,CrashStore

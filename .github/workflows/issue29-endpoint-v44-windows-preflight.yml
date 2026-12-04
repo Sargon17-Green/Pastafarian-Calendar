@@ -1,0 +1,136 @@
+name: Issue29 V44 Windows UCRT64 GNAT GMP Job Object preflight NO F
+on:
+  push:
+    branches: ['qa/issue29-ada-v44-windows-preflight-20261204']
+    paths:
+      - '.github/workflows/issue29-endpoint-v44-windows-preflight.yml'
+      - 'qa/issue29/endpoint_v43/**'
+      - 'qa/issue29/endpoint_v44/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-v44-windows-preflight
+  cancel-in-progress: false
+jobs:
+  windows-preflight:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-v44-windows-preflight-20261204'
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda
+          path: r27
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.0'
+          architecture: x64
+      - name: Fetch exact V42 evidence and run both ledger suites on Windows
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          if ((git rev-parse HEAD^) -ne '44f0b2d39ada0e3cdff3ecfa51dda7b38564049e') { throw 'wrong V44 parent' }
+          if ((git -C r27 rev-parse HEAD) -ne '1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda') { throw 'wrong R27-D ledger source' }
+          if ((git rev-parse HEAD:src) -ne '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47') { throw 'Ada source tree drift' }
+          curl.exe -L --fail --silent --show-error -H "Authorization: Bearer $env:GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -o evidence/V42-native.zip https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15881451304/zip
+          $artifactHash = (Get-FileHash -Algorithm SHA256 evidence/V42-native.zip).Hash.ToLowerInvariant()
+          if ($artifactHash -ne 'a4b0dc1888c5c54d818bbb4e9c01429066f3ca48b6f85d701d14d45ff4c6c1d2') { throw "V42 artifact hash mismatch: $artifactHash" }
+          python --version | Tee-Object -FilePath evidence/python-version.txt
+          python -B qa/issue29/endpoint_v43/test_ledger.py evidence/V42-native.zip 2>&1 | Tee-Object -FilePath evidence/v43-ledger-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B r27/soak/tests/test_recovery_store.py 2>&1 | Tee-Object -FilePath evidence/r27-crashstore-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B r27/soak/tests/test_two_lane_scheduler.py 2>&1 | Tee-Object -FilePath evidence/r27-two-lane-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B r27/soak/tests/test_year_validator.py 2>&1 | Tee-Object -FilePath evidence/r27-year-validator-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B qa/issue29/endpoint_v44/reconcile.py evidence/V42-native.zip r27/soak/runner 2>&1 | Tee-Object -FilePath evidence/v43-r27-reconciliation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-ada
+            mingw-w64-ucrt-x86_64-gprbuild
+            mingw-w64-ucrt-x86_64-gpr
+            mingw-w64-ucrt-x86_64-gnatcoll-core
+            mingw-w64-ucrt-x86_64-gnatcoll-gmp
+            mingw-w64-ucrt-x86_64-gmp
+            mingw-w64-ucrt-x86_64-binutils
+      - name: Pin UCRT64 packages, build V40 PE only, GMP runtime smoke and Job Objects
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          pacman -Q mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gcc-ada mingw-w64-ucrt-x86_64-gprbuild mingw-w64-ucrt-x86_64-gpr mingw-w64-ucrt-x86_64-gnatcoll-core mingw-w64-ucrt-x86_64-gnatcoll-gmp mingw-w64-ucrt-x86_64-gmp > evidence/ucrt64-packages.txt
+          cat > evidence/expected-packages.txt <<'EOF'
+          mingw-w64-ucrt-x86_64-gcc 16.2.0-7
+          mingw-w64-ucrt-x86_64-gcc-ada 16.2.0-7
+          mingw-w64-ucrt-x86_64-gpr 26.0.0-2
+          mingw-w64-ucrt-x86_64-gprbuild 2026.0.0-3
+          mingw-w64-ucrt-x86_64-gnatcoll-core 26.0.0-3
+          mingw-w64-ucrt-x86_64-gnatcoll-gmp 26.0.0-4
+          mingw-w64-ucrt-x86_64-gmp 6.3.0-2
+          EOF
+          sort evidence/ucrt64-packages.txt -o evidence/ucrt64-packages.txt
+          sort evidence/expected-packages.txt -o evidence/expected-packages.txt
+          diff -u evidence/expected-packages.txt evidence/ucrt64-packages.txt
+          gcc -dumpmachine | tee evidence/gcc-target.txt
+          test "$(cat evidence/gcc-target.txt)" = 'x86_64-w64-mingw32'
+          gnatmake --version > evidence/gnatmake-version.txt
+          gprbuild --version > evidence/gprbuild-version.txt
+          gcc --version > evidence/gcc-version.txt
+          test -f /ucrt64/share/gpr/gnatcoll_gmp.gpr
+          export GPR_PROJECT_PATH="/ucrt64/share/gpr"
+          gprbuild -p -j1 -P qa/issue29/endpoint_v40/v40.gpr > evidence/v40-build.stdout 2> evidence/v40-build.stderr
+          test -f qa/issue29/endpoint_v40/bin/v40_adapter.exe
+          objdump -f qa/issue29/endpoint_v40/bin/v40_adapter.exe > evidence/v40-pe-format.txt
+          grep -q 'pei-x86-64' evidence/v40-pe-format.txt
+          objdump -p qa/issue29/endpoint_v40/bin/v40_adapter.exe > evidence/v40-imports.txt
+          nm qa/issue29/endpoint_v40/bin/v40_adapter.exe > evidence/v40-symbols.txt
+          grep -qi 'normative_oracle__calendar_date' evidence/v40-symbols.txt
+          grep -qi 'endpoint_integration_v27__finish' evidence/v40-symbols.txt
+          grep -qi 'endpoint_weave_v16__build' evidence/v40-symbols.txt
+          grep -qi 'canonical_wide_rank_gmp_v164__choose_rank' evidence/v40-symbols.txt
+          test -f /ucrt64/bin/libgnatcoll_gmp.dll
+          test -f /ucrt64/bin/libgmp-10.dll
+          cp qa/issue29/endpoint_v40/bin/v40_adapter.exe evidence/
+          find qa/issue29/endpoint_v40/obj -type f \( -name '*.o' -o -name '*.ali' \) -exec cp --parents {} evidence/ \;
+          gprbuild -p -j1 -P qa/issue29/endpoint_v44/v44_gmp_smoke.gpr > evidence/gmp-smoke-build.stdout 2> evidence/gmp-smoke-build.stderr
+          ./qa/issue29/endpoint_v44/bin-smoke/v44_gmp_smoke.exe
+          echo 'GMP_RUNTIME_SMOKE_PASS_NO_CALENDAR_CALL' > evidence/gmp-runtime-smoke.txt
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -municode qa/issue29/endpoint_v44/job_object_probe.c -o qa/issue29/endpoint_v44/job_object_probe.exe
+          ./qa/issue29/endpoint_v44/job_object_probe.exe | tee evidence/job-object-probe.json
+          sha256sum qa/issue29/endpoint_v40/bin/v40_adapter.exe qa/issue29/endpoint_v44/bin-smoke/v44_gmp_smoke.exe qa/issue29/endpoint_v44/job_object_probe.exe > evidence/windows-binaries.sha256
+          sha256sum -c evidence/windows-binaries.sha256
+          git diff --exit-code HEAD -- src tests pastafari_calendar.gpr
+          echo 'V44_WINDOWS_UCRT64_TOOLCHAIN_JOB_OBJECT_AND_R27_LEDGER_PREFLIGHT_PASS_NO_F' > evidence/verdict.txt
+      - name: Freeze evidence
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path evidence) {
+            Get-ChildItem evidence -File -Recurse | Sort-Object FullName | ForEach-Object {
+              $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+              $rel = [IO.Path]::GetRelativePath((Resolve-Path evidence).Path, $_.FullName).Replace([IO.Path]::DirectorySeparatorChar, '/')
+              "$h  $rel"
+            } | Set-Content -Encoding utf8 evidence/SHA256SUMS.txt
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v44-windows-ucrt64-jobobject-r27-ledger-no-f
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: warn
