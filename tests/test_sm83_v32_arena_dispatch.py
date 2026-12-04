@@ -14,7 +14,7 @@ ASM = ROOT / "tests" / "v32_arena_dispatch_qa.asm"
 SOURCES = [
     "src/runtime/mbc5.asm", "src/runtime/sram_lease.asm",
     "src/runtime/sram_owner.asm", "src/runtime/v32_arena_locate.asm",
-    "src/runtime/v32_arena_dispatch.asm",
+    "src/runtime/v32_arena_dispatch.asm", "src/runtime/v32_small_arithmetic.asm",
 ]
 
 def write_artifact(result: str, frames: int, phase: int, error: str = "") -> None:
@@ -42,9 +42,9 @@ def write_artifact(result: str, frames: int, phase: int, error: str = "") -> Non
     names = [
         "SOURCE_SHA", "QA.log", "v32_arena_dispatch_qa.asm",
         "test_sm83_v32_arena_dispatch.py", "mbc5.asm", "sram_lease.asm", "sram_owner.asm",
-        "v32_arena_locate.asm", "v32_arena_dispatch.asm",
+        "v32_arena_locate.asm", "v32_arena_dispatch.asm", "v32_small_arithmetic.asm",
     ]
-    names += [n for n in ("qa.asm", "qa.gb", "qa.map", "qa.sym", "rgbds.log") if (OUT / n).exists()]
+    names += [n for n in ("qa.asm", "qa.gb", "qa.map", "qa.sym", "rgbds.log", "mul_small_product.bin") if (OUT / n).exists()]
     sums = [f"{sha256((OUT / n).read_bytes()).hexdigest()}  {n}" for n in names]
     (OUT / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="ascii")
 
@@ -72,6 +72,7 @@ def main() -> None:
         check_header(rom.read_bytes())
         emu = PyBoy(str(rom), window="null")
         result = phase = frames = 0
+        captured_product = None
         try:
             for frames in range(1, 12001):
                 emu.tick()
@@ -79,17 +80,27 @@ def main() -> None:
                 phase = emu.memory[0xC001]
                 if result in (0xA5, 0xE0):
                     break
+            if result == 0xA5:
+                captured_product = bytes(emu.memory[0xD300 + i] for i in range(302))
+                expected_value = ((1 << (8 * 300)) - 1) * 5778
+                expected_product = expected_value.to_bytes(302, "little")
+                if captured_product != expected_product:
+                    raise RuntimeError("mulSmall product differs from independent Python integer oracle")
         finally:
             emu.stop()
         verdict = "PASS" if result == 0xA5 else "FAIL"
-        write_artifact(verdict, frames, phase, "" if verdict == "PASS" else f"result=0x{result:02x}")
+        write_artifact(
+            verdict, frames, phase,
+            "" if verdict == "PASS" else f"result=0x{result:02x}",
+            captured_product,
+        )
         print((OUT / "QA.log").read_text(), end="")
         print(f"V32_ARENA_DISPATCH_ARTIFACT={OUT}")
         print(f"V32_ARENA_DISPATCH_SHA256SUMS={sha256((OUT / 'SHA256SUMS').read_bytes()).hexdigest()}")
         if verdict != "PASS":
             raise SystemExit(1)
     except Exception as exc:
-        write_artifact("FAIL", 0, 0, repr(exc))
+        write_artifact("FAIL", 0, 0, repr(exc), locals().get("captured_product"))
         raise
 
 if __name__ == "__main__":
