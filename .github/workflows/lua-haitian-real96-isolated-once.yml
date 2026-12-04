@@ -1,0 +1,248 @@
+name: Lua Haitian REAL96 isolated one-shot QA
+
+'on':
+  push:
+    branches:
+      - 'qa/lua-haitian-real96-ci-once-20261204'
+
+concurrency:
+  group: lua-haitian-real96-one-shot-20261204
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  lua53_real96_prefix_differential:
+    if: github.ref == 'refs/heads/qa/lua-haitian-real96-ci-once-20261204' && github.event.before == '8d3df7edf3c22704e632f1730b55b843975281b2' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.run_attempt == '1'
+    env:
+      SOURCE_SHA: 'c0e3e364aad5d68fece1ec37602870a0b3671310'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c0e3e364aad5d68fece1ec37602870a0b3671310'
+          persist-credentials: false
+      - name: Install stock Lua 5.3 and evidence tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.3 zip unzip time util-linux
+          command -v prlimit >/dev/null
+          lua5.3 -v
+      - name: Source-locked bounded Lua 5.3 differential
+        id: bounded
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          E=lua-haitian-real96-evidence
+          SRC=test/lua_haitian_real96_prefix_differential_qa.lua
+          VERIFY=test/lua_haitian_real96_differential_verify.py
+          FIXTURE=test/fixtures/lua_haitian_real96_frozen_oracle.json
+          COUNT_SRC=test/lua_haitian_real_polynomial_count_qa.lua
+          mkdir "$E"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object .github/workflows/lua-haitian-real96-prefix-differential.yml)" = cf490300c1c625fce18ec5dd7b0e1a46e3bc6401
+          test "$(git hash-object "$SRC")" = b347e957cc24553c2243622cf083e56458939ded
+          test "$(git hash-object "$VERIFY")" = 54efb6ee61f1fe0b2987b8255fad17134db98aba
+          test "$(git hash-object "$FIXTURE")" = 96cdc8a766220b05bea2f34b5977aedd821b1985
+          test "$(git hash-object "$COUNT_SRC")" = df7a6d31714d111a93aced5ccb74a55c09fd78b1
+          git hash-object "$SRC" "$VERIFY" "$FIXTURE" "$COUNT_SRC" > "$E/source_blobs.txt"
+          printf 'PROJECT_ID=PC-BRANCH-LUA-HAITIAN\nBRANCH=Lua+Kreyòl-ayisyen\nSHA=%s\nSCOPE=QA_ONLY_REAL96\nFROZEN_ORACLE_SHA=7bac3d896c332976cde5e97f6527b84084ce95b2\n' "$SOURCE_SHA" > "$E/manifest.txt"
+          printf 'CI_RUN_SHA=%s\nCI_RUN_ID=%s\nCI_RUN_ATTEMPT=%s\nCI_REF=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" >> "$E/manifest.txt"
+          luac5.3 -p "$SRC"
+          python3 -m py_compile "$VERIFY"
+          set +e
+          timeout --signal=TERM --kill-after=1s 5s prlimit --cpu=1:1 --as=805306368:805306368 -- bash -c 'while :; do :; done' >/dev/null 2>&1
+          cap_rc=$?
+          set -e
+          test "$cap_rc" -eq 137 -o "$cap_rc" -eq 152
+          printf "CPU_LIMIT_PREFLIGHT=PASS exit=%s\n" "$cap_rc" > "$E/cpu_limit_preflight.txt"
+          echo "CPU_LIMIT_PREFLIGHT=PASS exit=$cap_rc"
+          set +e
+          /usr/bin/time -q -f 'wall_s=%e\nuser_s=%U\nsys_s=%S\npeak_rss_kib=%M' -o "$E/resource.txt" timeout --signal=TERM --kill-after=5s 600s prlimit --cpu=570:570 --as=805306368:805306368 -- bash -c '
+            set -eu
+            cpu_soft=$(ulimit -S -t); cpu_hard=$(ulimit -H -t)
+            as_soft=$(ulimit -S -v); as_hard=$(ulimit -H -v)
+            printf "cpu_soft_s=%s\ncpu_hard_s=%s\nas_soft_kib=%s\nas_hard_kib=%s\n" "$cpu_soft" "$cpu_hard" "$as_soft" "$as_hard" > "$1/inherited_limits.txt"
+            test "$cpu_soft" = 570 && test "$cpu_hard" = 570 && test "$as_soft" = 786432 && test "$as_hard" = 786432 || exit 91
+            exec lua5.3 "$2" real "$1/real96.tsv"
+          ' _ "$E" "$SRC" > "$E/stdout.txt" 2> "$E/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/exit_code.txt"
+          test "$rc" -eq 0
+          test ! -s "$E/stderr.txt"
+          set +e
+          python3 -I "$VERIFY" "$FIXTURE" "$E/real96.tsv" "$SRC" > "$E/verify.txt" 2> "$E/verifier_stderr.txt"
+          verify_rc=$?
+          set -e
+          printf '%s\n' "$verify_rc" > "$E/verify_exit_code.txt"
+          test "$verify_rc" -eq 0
+          test ! -s "$E/verifier_stderr.txt"
+          python3 -I - "$E" > "$E/resource_gate.txt" 2> "$E/resource_gate_stderr.txt" <<'PY'
+          import math, pathlib, re, sys
+          e=pathlib.Path(sys.argv[1])
+          lines=(e/'stdout.txt').read_text(encoding='utf-8').splitlines()
+          assert len(lines)==7, lines
+          assert lines[0]=='ACTIVE_RATIO_DIRECT=PASS checks=122'
+          assert lines[1]=='SMALL_EXHAUSTIVE=PASS domains=6 ranks=41 invalid_vectors=4 rank_rejects=18'
+          for line,tag in zip(lines[2:5],('FIRST','MIDDLE','LAST')):
+              assert line.startswith('REAL96='+tag+' labels=96 '),line
+          assert lines[5].startswith('REAL96_LUA53=COMPUTED witnesses=3 cpu_seconds='),lines[5]
+          assert lines[6]=='QA_ONLY=PASS FULL_DATE_NOT_RUN=1 NORMATIVE_WEAVING_NOT_RUN=1'
+          v=(e/'verify.txt').read_text()
+          assert 'FROZEN_REAL96_LUA53_DIFFERENTIAL=PASS 3/3' in v
+          assert 'MUTATION_REJECTS=PASS 4/4' in v
+          def validate(resource, internal, limits):
+              expected_limits = 'cpu_soft_s=570\ncpu_hard_s=570\nas_soft_kib=786432\nas_hard_kib=786432\n'
+              assert limits == expected_limits, 'inherited limits'
+              keys = {'wall_s', 'user_s', 'sys_s', 'peak_rss_kib'}
+              pairs = [line.split('=', 1) for line in resource.splitlines()]
+              assert len(pairs) == 4 and all(len(p) == 2 for p in pairs)
+              assert {p[0] for p in pairs} == keys, 'duplicate/missing/extra metric'
+              m = {k: float(v) for k, v in pairs}
+              assert all(math.isfinite(x) for x in (*m.values(), internal))
+              cpu = m['user_s'] + m['sys_s']
+              assert 0 < m['wall_s'] <= 600
+              assert m['user_s'] >= 0 and m['sys_s'] >= 0
+              assert 0 < cpu <= 570 and 0 < internal <= 570
+              assert 0 < m['peak_rss_kib'] <= 786432 and m['peak_rss_kib'].is_integer()
+              assert abs(cpu - internal) <= max(1.0, 0.05 * internal), 'CPU disagreement'
+          good = 'wall_s=75.58\nuser_s=75.34\nsys_s=0.19\npeak_rss_kib=233576\n'
+          limits = 'cpu_soft_s=570\ncpu_hard_s=570\nas_soft_kib=786432\nas_hard_kib=786432\n'
+          validate(good, 75.49, limits)
+          bad = [(good.replace(a,b),75.49,limits) for a,b in (
+              ('75.58','-1'), ('75.34','-1'), ('233576','0'),
+              ('75.58','-inf'), ('75.58','nan'), ('75.34','571'),
+              ('75.58','601'), ('233576','786433'), ('233576','1.5'),
+              ('sys_s','user_s'), ('sys_s','other'))]
+          bad += [(good,1,limits),(good,float('nan'),limits),(good,0,limits),
+                  (good,75.49,limits.replace('570','571'))]
+          for args in bad:
+              try:
+                  validate(*args)
+              except (AssertionError, ValueError):
+                  continue
+              raise AssertionError('synthetic invalid receipt accepted')
+          print('RESOURCE_SYNTHETIC_CONTROLS=PASS valid=1 rejects='+str(len(bad)))
+          match = re.fullmatch(r'REAL96_LUA53=COMPUTED witnesses=3 cpu_seconds=([0-9]+(?:\.[0-9]+)?)', lines[5])
+          assert match, 'internal CPU marker'
+          validate((e/'resource.txt').read_text(), float(match[1]), (e/'inherited_limits.txt').read_text())
+          print('REAL96_RESOURCE_AND_CONTRACT=PASS')
+          PY
+          test ! -s "$E/resource_gate_stderr.txt"
+          printf 'BOUNDED_GATE=PASS\n' > "$E/bounded_gate.txt"
+      - name: Package raw evidence with internal hashes
+        if: always()
+        shell: bash
+        env:
+          BOUNDED_OUTCOME: ${{ steps.bounded.outcome }}
+        run: |
+          set -Eeuo pipefail
+          E=lua-haitian-real96-evidence
+          mkdir -p "$E"
+          printf 'PROJECT_ID=PC-BRANCH-LUA-HAITIAN\nSHA=%s\n' "$SOURCE_SHA" > "$E/identity.txt"
+          printf 'CI_RUN_SHA=%s\nCI_RUN_ID=%s\nCI_RUN_ATTEMPT=%s\nCI_REF=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" >> "$E/identity.txt"
+          python3 -I - "$E" "$BOUNDED_OUTCOME" <<'PY'
+          import hashlib, pathlib, sys, tempfile, zipfile
+          e = pathlib.Path(sys.argv[1])
+          outcome = sys.argv[2]
+          manifest = 'SHA256SUMS.txt'
+          required = set('source_blobs.txt manifest.txt cpu_limit_preflight.txt inherited_limits.txt resource.txt stdout.txt stderr.txt exit_code.txt real96.tsv verify.txt verifier_stderr.txt verify_exit_code.txt resource_gate.txt resource_gate_stderr.txt bounded_gate.txt identity.txt package_status.txt'.split())
+          def collect(root):
+              result = {}
+              for p in sorted(root.rglob('*')):
+                  assert not p.is_symlink(), 'symlink'
+                  if p.is_dir():
+                      continue
+                  assert p.is_file(), 'nonregular entry'
+                  name = p.relative_to(root).as_posix()
+                  assert '\n' not in name and '\r' not in name and '\\' not in name
+                  if name != manifest:
+                      result[name] = p.read_bytes()
+              return result
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          def manifest_bytes(files):
+              return ''.join(digest(files[n])+'  '+n+'\n' for n in sorted(files)).encode('utf-8')
+          def verify_archive(path, prefix, expected):
+              with zipfile.ZipFile(path) as z:
+                  names = z.namelist()
+                  assert len(names) == len(set(names)), 'duplicate ZIP entry'
+                  assert set(names) == {prefix+n for n in expected} | {prefix+manifest}, 'member set'
+                  assert z.testzip() is None, 'CRC'
+                  assert z.read(prefix+manifest) == manifest_bytes(expected), 'manifest mismatch'
+                  for n, data in expected.items():
+                      assert digest(z.read(prefix+n)) == digest(data), 'hash mismatch '+n
+          def write_archive(path, prefix, files):
+              with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+                  for n, data in sorted(files.items()):
+                      z.writestr(prefix+n, data)
+                  z.writestr(prefix+manifest, manifest_bytes(files))
+          def complete(files):
+              return (set(files) == required and
+                      all(files[n] == b'' for n in ('stderr.txt','verifier_stderr.txt','resource_gate_stderr.txt')) and
+                      files['exit_code.txt'] == files['verify_exit_code.txt'] == b'0\n' and
+                      files['bounded_gate.txt'] == b'BOUNDED_GATE=PASS\n' and
+                      bool(files['real96.tsv']))
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'test.zip'
+              sample = {'a.txt': b'a', 'nested/extra.log': b'b'}
+              write_archive(p, 'e/', sample)
+              verify_archive(p, 'e/', sample)
+              for altered in ({'a.txt': b'a'}, {**sample,'a.txt': b'changed'}, {**sample,'extra': b'x'}):
+                  try:
+                      verify_archive(p, 'e/', altered)
+                  except AssertionError:
+                      continue
+                  raise AssertionError('bad ZIP accepted')
+              with zipfile.ZipFile(p, 'a') as z:
+                  z.writestr('e/unlisted', b'x')
+              try:
+                  verify_archive(p, 'e/', sample)
+              except AssertionError:
+                  pass
+              else:
+                  raise AssertionError('unlisted member accepted')
+              root = pathlib.Path(tmp)/'tree'
+              root.mkdir()
+              (root/'a.txt').write_bytes(b'a')
+              (root/'nested').mkdir()
+              (root/'nested/extra.log').write_bytes(b'b')
+              (root/manifest).write_bytes(b'stale self hash')
+              assert collect(root) == sample
+              fixture = {n:b'x' for n in required}
+              for n in ('stderr.txt','verifier_stderr.txt','resource_gate_stderr.txt'):
+                  fixture[n] = b''
+              fixture['exit_code.txt'] = fixture['verify_exit_code.txt'] = b'0\n'
+              fixture['bounded_gate.txt'] = b'BOUNDED_GATE=PASS\n'
+              assert complete(fixture)
+              assert not complete({n:v for n,v in fixture.items() if n != 'real96.tsv'})
+              assert not complete({**fixture,'extra.log':b'x'})
+              assert not complete({**fixture,'exit_code.txt':b'124\n'})
+          (e/'package_status.txt').write_text('BOUNDED_OUTCOME='+outcome+'\nPACKAGE_SYNTHETIC_CONTROLS=PASS\n', encoding='utf-8')
+          files = collect(e)
+          accepted = outcome == 'success' and complete(files)
+          (e/'package_status.txt').write_text('BOUNDED_OUTCOME='+outcome+'\nPACKAGE_SYNTHETIC_CONTROLS=PASS\nEVIDENCE_CLASS='+('GATE_PASS' if accepted else 'FAILURE_EVIDENCE_ONLY')+'\n', encoding='utf-8')
+          files = collect(e)
+          (e/manifest).write_bytes(manifest_bytes(files))
+          archive = pathlib.Path('lua-haitian-real96-evidence.zip')
+          write_archive(archive, e.name+'/', files)
+          verify_archive(archive, e.name+'/', files)
+          pathlib.Path(str(archive)+'.sha256').write_text(digest(archive.read_bytes())+'  '+archive.name+'\n', encoding='ascii')
+          print('ZIP_INTEGRITY=PASS members='+str(len(files)+1))
+          if not accepted:
+              raise SystemExit('FAILURE_EVIDENCE_ONLY')
+          PY
+      - name: Upload evidence even if a gate fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lua-haitian-real96-prefix-differential
+          path: |
+            lua-haitian-real96-evidence.zip
+            lua-haitian-real96-evidence.zip.sha256
+          retention-days: 30
+          if-no-files-found: error
