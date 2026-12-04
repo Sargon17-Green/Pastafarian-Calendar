@@ -20,6 +20,26 @@ working-storage section.
       03 h-chunks pic 9(18) comp-5.
       03 h-head usage pointer.
       03 h-tail usage pointer.
+01 qa-arg-a based.
+   05 qa-a-sign pic s9(4) comp-5.
+   05 qa-a-chunks pic 9(18) comp-5.
+   05 qa-a-head usage pointer.
+   05 qa-a-tail usage pointer.
+01 qa-arg-b based.
+   05 qa-b-sign pic s9(4) comp-5.
+   05 qa-b-chunks pic 9(18) comp-5.
+   05 qa-b-head usage pointer.
+   05 qa-b-tail usage pointer.
+01 qa-arg-c based.
+   05 qa-c-sign pic s9(4) comp-5.
+   05 qa-c-chunks pic 9(18) comp-5.
+   05 qa-c-head usage pointer.
+   05 qa-c-tail usage pointer.
+01 qa-arg-d based.
+   05 qa-d-sign pic s9(4) comp-5.
+   05 qa-d-chunks pic 9(18) comp-5.
+   05 qa-d-head usage pointer.
+   05 qa-d-tail usage pointer.
 01 svc-op pic x(16).
 01 svc-text pic x(8192).
 01 svc-len pic 9(18) comp-5.
@@ -36,8 +56,12 @@ main.
     move 123 to len(1) len(2) rem-count(1) rem-count(2)
     move 6 to len(3) rem-count(3)
     move "HEAP-CHUNK-LIVE" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(3)
+    set address of qa-arg-c to address of h(3)
+    set address of qa-arg-d to address of h(4)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(3) h(3) h(4) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     perform service-ok
     move svc-len to baseline
     move 0 to opened closed expected-status
@@ -74,8 +98,9 @@ check-state.
     move remaining-counts to saved-remaining
     move opened to saved-open move closed to saved-closed
     move 65535 to actual-status
+    set address of qa-arg-a to address of h(1)
     call "CALENDAR-WEAVING-STATE-COUNT" using months lengths
-        opened closed remaining-counts h(1) actual-status
+        opened closed remaining-counts qa-arg-a actual-status
     if actual-status not = expected-status
         or months not = 3 or lengths not = saved-lengths
         or remaining-counts not = saved-remaining
@@ -85,29 +110,49 @@ check-state.
         move expected-text to svc-text
         compute svc-len = function length(function trim(expected-text))
         move "INIT-TEXT" to svc-op
+        set address of qa-arg-a to address of h(3)
+        set address of qa-arg-b to address of h(3)
+        set address of qa-arg-c to address of h(2)
+        set address of qa-arg-d to address of h(4)
         call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-            h(3) h(3) h(2) h(4) svc-cmp svc-status
+            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         perform service-ok
         move "CMP" to svc-op
+        set address of qa-arg-a to address of h(1)
+        set address of qa-arg-b to address of h(2)
+        set address of qa-arg-c to address of h(3)
+        set address of qa-arg-d to address of h(4)
         call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-            h(1) h(2) h(3) h(4) svc-cmp svc-status
+            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         perform service-ok
         if svc-cmp not = 0 or h-sign(1) not = 1
             or h-head(1) = null perform fail-test end-if
         move "FREE-A" to svc-op
+        set address of qa-arg-a to address of h(1)
+        set address of qa-arg-b to address of h(3)
+        set address of qa-arg-c to address of h(3)
+        set address of qa-arg-d to address of h(4)
         call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-            h(1) h(3) h(3) h(4) svc-cmp svc-status
+            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         perform service-ok
+        set address of qa-arg-a to address of h(2)
+        set address of qa-arg-b to address of h(3)
+        set address of qa-arg-c to address of h(3)
+        set address of qa-arg-d to address of h(4)
         call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-            h(2) h(3) h(3) h(4) svc-cmp svc-status
+            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         perform service-ok
     end-if
     if h-sign(1) not = 0 or h-chunks(1) not = 0
         or h-head(1) not = null or h-tail(1) not = null
         perform fail-test end-if
     move "HEAP-CHUNK-LIVE" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(3)
+    set address of qa-arg-c to address of h(3)
+    set address of qa-arg-d to address of h(4)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(3) h(3) h(4) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     perform service-ok
     if svc-len not = baseline perform fail-test end-if
     add 1 to checks.

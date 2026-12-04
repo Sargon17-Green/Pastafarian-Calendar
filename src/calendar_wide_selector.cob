@@ -9,6 +9,26 @@ local-storage section.
       03 h-chunks pic 9(18) comp-5.
       03 h-head usage pointer.
       03 h-tail usage pointer.
+01 qa-arg-a based.
+   05 qa-a-sign pic s9(4) comp-5.
+   05 qa-a-chunks pic 9(18) comp-5.
+   05 qa-a-head usage pointer.
+   05 qa-a-tail usage pointer.
+01 qa-arg-b based.
+   05 qa-b-sign pic s9(4) comp-5.
+   05 qa-b-chunks pic 9(18) comp-5.
+   05 qa-b-head usage pointer.
+   05 qa-b-tail usage pointer.
+01 qa-arg-c based.
+   05 qa-c-sign pic s9(4) comp-5.
+   05 qa-c-chunks pic 9(18) comp-5.
+   05 qa-c-head usage pointer.
+   05 qa-c-tail usage pointer.
+01 qa-arg-d based.
+   05 qa-d-sign pic s9(4) comp-5.
+   05 qa-d-chunks pic 9(18) comp-5.
+   05 qa-d-head usage pointer.
+   05 qa-d-tail usage pointer.
 01 svc-op pic x(16).
 01 svc-text pic x(8192).
 01 svc-len pic 9(18) comp-5.
@@ -49,16 +69,24 @@ main.
     move lk-n to h(12)
     move lk-a1 to h(13)
     move "SCOPE-BEGIN" to svc-op
+    set address of qa-arg-a to address of h(14)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(14) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status goback
     end-if
     perform calculate-rank
     if lk-status = 0
     move "ARENA-DETACH" to svc-op
+    set address of qa-arg-a to address of h(10)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(10) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         if svc-status = 0
             move 1 to detached
         else
@@ -66,8 +94,12 @@ main.
         end-if
     end-if
     move "SCOPE-END" to svc-op
+    set address of qa-arg-a to address of h(14)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(14) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0 and lk-status = 0
         move svc-status to lk-status
     end-if
@@ -77,8 +109,12 @@ main.
             move digits-used to lk-d
         else
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(10)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(10) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
         end-if
     end-if
     goback.
@@ -86,87 +122,139 @@ calculate-rank.
     *> Only the two fixed constants cross the decimal interface.
     move "1" to svc-text move 1 to svc-len
     move "INIT-TEXT" to svc-op
+    set address of qa-arg-a to address of h(14)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(1)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(14) h(14) h(1) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "170141183460469231731687303715884105727" to svc-text
     move 39 to svc-len
     move "INIT-TEXT" to svc-op
+    set address of qa-arg-a to address of h(14)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(2)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(14) h(14) h(2) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "CMP" to svc-op
+    set address of qa-arg-a to address of h(13)
+    set address of qa-arg-b to address of h(2)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(13) h(2) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     if svc-cmp > 0 move 22 to lk-status exit paragraph end-if
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(1)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(3)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(1) h(14) h(3) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(13)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(5)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(13) h(14) h(5) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     *> Accumulator h(4) holds X-1; h(3) holds M**(i-1).
     perform until digits-used = 253
     move "SUB" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(1)
+    set address of qa-arg-c to address of h(6)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(1) h(6) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "MUL" to svc-op
+    set address of qa-arg-a to address of h(6)
+    set address of qa-arg-b to address of h(3)
+    set address of qa-arg-c to address of h(7)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(6) h(3) h(7) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "ADD" to svc-op
+    set address of qa-arg-a to address of h(4)
+    set address of qa-arg-b to address of h(7)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(4) h(7) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(4)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(4) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move h(15) to h(4)
     initialize h(15)
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(6)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(6) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(7)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(7) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "MUL" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(2)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(2) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
@@ -174,8 +262,12 @@ calculate-rank.
     initialize h(15)
         add 1 to digits-used
     move "CMP" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(12)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(12) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
@@ -185,52 +277,80 @@ calculate-rank.
         end-if
         if lk-dir = 1
     move "CMP" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(2)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(2) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             if svc-cmp = 0
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(1)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(1) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             else
     move "ADD" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(1)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(1) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             end-if
         else
     move "CMP" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(1)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(1) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             if svc-cmp = 0
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(2)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(2) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             else
     move "SUB" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(1)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(1) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
             end-if
         end-if
     move "FREE-A" to svc-op
+    set address of qa-arg-a to address of h(5)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(5) h(14) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
@@ -239,49 +359,77 @@ calculate-rank.
     end-perform
     *> L = S - S mod N. X-1 >= L iff X is in the rejected suffix.
     move "MOD-EUCLID" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(12)
+    set address of qa-arg-c to address of h(8)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(12) h(8) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "SUB" to svc-op
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(8)
+    set address of qa-arg-c to address of h(9)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(3) h(8) h(9) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "CMP" to svc-op
+    set address of qa-arg-a to address of h(4)
+    set address of qa-arg-b to address of h(9)
+    set address of qa-arg-c to address of h(15)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(4) h(9) h(15) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     if svc-cmp >= 0
         if lk-dir = 1
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(1)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(10)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(1) h(14) h(10) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
         else
     move "COPY" to svc-op
+    set address of qa-arg-a to address of h(12)
+    set address of qa-arg-b to address of h(14)
+    set address of qa-arg-c to address of h(10)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(12) h(14) h(10) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
         end-if
     else
     move "MOD-EUCLID" to svc-op
+    set address of qa-arg-a to address of h(4)
+    set address of qa-arg-b to address of h(12)
+    set address of qa-arg-c to address of h(11)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(4) h(12) h(11) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
     move "ADD" to svc-op
+    set address of qa-arg-a to address of h(11)
+    set address of qa-arg-b to address of h(1)
+    set address of qa-arg-c to address of h(10)
+    set address of qa-arg-d to address of h(16)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(11) h(1) h(10) h(16) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if

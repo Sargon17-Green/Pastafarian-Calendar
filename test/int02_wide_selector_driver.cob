@@ -9,6 +9,26 @@ working-storage section.
       03 h-chunks pic 9(18) comp-5.
       03 h-head usage pointer.
       03 h-tail usage pointer.
+01 qa-arg-a based.
+   05 qa-a-sign pic s9(4) comp-5.
+   05 qa-a-chunks pic 9(18) comp-5.
+   05 qa-a-head usage pointer.
+   05 qa-a-tail usage pointer.
+01 qa-arg-b based.
+   05 qa-b-sign pic s9(4) comp-5.
+   05 qa-b-chunks pic 9(18) comp-5.
+   05 qa-b-head usage pointer.
+   05 qa-b-tail usage pointer.
+01 qa-arg-c based.
+   05 qa-c-sign pic s9(4) comp-5.
+   05 qa-c-chunks pic 9(18) comp-5.
+   05 qa-c-head usage pointer.
+   05 qa-c-tail usage pointer.
+01 qa-arg-d based.
+   05 qa-d-sign pic s9(4) comp-5.
+   05 qa-d-chunks pic 9(18) comp-5.
+   05 qa-d-head usage pointer.
+   05 qa-d-tail usage pointer.
 01 svc-op pic x(16).
 01 svc-text pic x(8192).
 01 svc-len pic 9(18) comp-5.
@@ -172,8 +192,11 @@ check-case.
     move "HEAP-CHUNK-LIVE" to svc-op perform svc
     move svc-len to call-baseline
     move 65535 to actual-d actual-status
-    call "CALENDAR-WIDE-SELECTOR" using h(3) h(4)
-        direction-code h(6) actual-d actual-status
+    set address of qa-arg-a to address of h(3)
+    set address of qa-arg-b to address of h(4)
+    set address of qa-arg-c to address of h(6)
+    call "CALENDAR-WIDE-SELECTOR" using qa-arg-a qa-arg-b
+        direction-code qa-arg-c actual-d actual-status
     if h(3) not = h(10) or h(4) not = h(11)
         or actual-status not = expected-status
         or actual-d not = expected-d perform fail-test end-if
@@ -209,8 +232,12 @@ free-h.
     move "FREE-A" to svc-op move 12 to rhs dst
     perform svc.
 svc.
+    set address of qa-arg-a to address of h(lhs)
+    set address of qa-arg-b to address of h(rhs)
+    set address of qa-arg-c to address of h(dst)
+    set address of qa-arg-d to address of h(14)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        h(lhs) h(rhs) h(dst) h(14) svc-cmp svc-status
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
     if svc-status not = 0 perform fail-test end-if.
 fail-test.
     display "FAIL " function trim(case-label)

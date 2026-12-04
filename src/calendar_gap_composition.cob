@@ -168,7 +168,12 @@ main.
                 end-if
             end-if
             if chosen = 1
-                move candidate to work-part(part-index)
+                if candidate < 1 or candidate > 137
+                    move 22 to lk-status goback
+                end-if
+                compute work-part(part-index) = candidate
+                    on size error move 22 to lk-status goback
+                end-compute
                 move child-days to rem-days
                 move child-parts to parts-left
                 move child-gate to gate-left

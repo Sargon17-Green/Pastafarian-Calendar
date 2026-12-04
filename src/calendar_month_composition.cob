@@ -115,7 +115,12 @@ main.
                     subtract dp-limb(row-prev, sub-col, i) from calc-value
                 end-if
                 perform normalize-limb
-                move calc-value to dp-limb(row-now, col-now, i)
+                if calc-value < 0 or calc-value > 999999999
+                    move 24 to lk-status goback
+                end-if
+                compute dp-limb(row-now, col-now, i) = calc-value
+                    on size error move 24 to lk-status goback
+                end-compute
             end-perform
             if carry-value not = 0
                 move 24 to lk-status goback
@@ -187,7 +192,12 @@ main.
                 end-if
             end-if
             if chosen = 1
-                move candidate to work-part(part-index)
+                if candidate < 4 or candidate > 123
+                    move 22 to lk-status goback
+                end-if
+                compute work-part(part-index) = candidate
+                    on size error move 22 to lk-status goback
+                end-compute
                 subtract candidate from remaining-days
                 subtract 1 from remaining-months
             end-if
@@ -233,14 +243,24 @@ add-block.
     perform varying i from 1 by 1 until i > 11
         compute calc-value = rank-limb(i) + block-limb(i) + carry-value
         perform normalize-limb
-        move calc-value to rank-limb(i)
+        if calc-value < 0 or calc-value > 999999999
+            move 24 to lk-status goback
+        end-if
+        compute rank-limb(i) = calc-value
+            on size error move 24 to lk-status goback
+        end-compute
     end-perform.
 subtract-block.
     move 0 to carry-value
     perform varying i from 1 by 1 until i > 11
         compute calc-value = rank-limb(i) - block-limb(i) + carry-value
         perform normalize-limb
-        move calc-value to rank-limb(i)
+        if calc-value < 0 or calc-value > 999999999
+            move 24 to lk-status goback
+        end-if
+        compute rank-limb(i) = calc-value
+            on size error move 24 to lk-status goback
+        end-compute
     end-perform.
 export-rank.
     perform varying i from 1 by 1 until i > 11
