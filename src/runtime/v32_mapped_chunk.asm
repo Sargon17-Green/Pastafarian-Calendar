@@ -369,10 +369,10 @@ V32MappedRun::
 
     ld hl, wV32ChunkCount
     inc [hl]
-    jr nz, .loop
+    jp nz, .loop
     inc hl
     inc [hl]
-    jr .loop
+    jp .loop
 
 .done:
     xor a
