@@ -85,6 +85,29 @@
         "admitted_engines": 0
       }
     },
-    "current_branch_head": "8cb89f05bff187ee58584490b7c2ff0d1dca1046"
+    "current_branch_head": "e888ba95f9de95646ca187ff0db41cfe2bf3afcd",
+    "latest": {
+      "run": 47309553904,
+      "job": 144961090019,
+      "head": "8cb89f05bff187ee58584490b7c2ff0d1dca1046",
+      "conclusion": "SUCCESS",
+      "artifact": 15828955275,
+      "artifact_bytes": 633,
+      "artifact_sha256": "23e44f6f51ec6ce27cf9d439d5a12a20092a42341cde3a9656b04d630825edf6",
+      "crc": "PASS",
+      "evidence": {
+        "java_version": "21.0.13.1",
+        "javac_exit": 0,
+        "java_exit": 0,
+        "heap_max_bytes": 536870912,
+        "heap_used_bytes": 404296224,
+        "direct_capacity_bytes": 100663296,
+        "processors": 2,
+        "calendar_imported": false,
+        "native_date_calls": 0,
+        "whole_year_credit": 0,
+        "admitted_engines": 0
+      }
+    }
   }
 }
