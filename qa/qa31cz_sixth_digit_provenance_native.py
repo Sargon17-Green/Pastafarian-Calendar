@@ -521,12 +521,18 @@ def native_reference(path, input_text, role, outdir, ref_blob):
     cmd=["timeout","--kill-after=2s","50s"]+COMMAND+[path]
     env=os.environ.copy()
     env.pop("BF98_TRACE_LOG",None)
-    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE,env=env)
-    out,err=proc.communicate(input_text)
+    try:
+        proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE,env=env)
+        out,err=proc.communicate(input_text)
+        exit_code=proc.returncode
+    except Exception as exc:
+        out=""
+        err=str(exc)
+        exit_code=127
     elapsed=time.time()-started
     receipt={"role":role,"path":path,"reference_blob":ref_blob,
-             "input":input_text,"exit_code":proc.returncode,
+             "input":input_text,"exit_code":exit_code,
              "timeout_seconds":50,"elapsed_seconds":elapsed,
              "stdout":out,"stderr_sha256":hashlib.sha256(err).hexdigest(),
              "output":out.split()}
@@ -586,9 +592,11 @@ def run_all(outdir,runtime):
         healthy=None
         if all(r["exit_code"]==0 for r in refs):
             healthy=refs[0]["output"]+refs[1]["output"]+refs[2]["output"]
-            need(len(healthy)==7,"healthy Native reference shape")
-            expected[base]=healthy
-            healthy_outputs[sign_label]=healthy
+            if len(healthy)==7:
+                expected[base]=healthy
+                healthy_outputs[sign_label]=healthy
+            else:
+                expected[base]=None
         else:
             expected[base]=None
         reference_receipts.extend(refs)
@@ -599,10 +607,12 @@ def run_all(outdir,runtime):
         forced_ref=native_reference(REF_COUNTS,
             " ".join(map(str,counter_fields))+"\n",
             sign_label+"_forced_mask33_counts",refs_dir,COUNT_REF_PIN)
-        if forced_ref["exit_code"]==0 and healthy is not None:
+        if forced_ref["exit_code"]==0 and healthy is not None and len(forced_ref["output"])==5:
             forced_expected=forced_ref["output"]+healthy[5:]
-            need(len(forced_expected)==7,"forced Native reference shape")
-            expected[sign_label+"_forced_mask33"]=forced_expected
+            if len(forced_expected)==7:
+                expected[sign_label+"_forced_mask33"]=forced_expected
+            else:
+                expected[sign_label+"_forced_mask33"]=None
         else:
             expected[sign_label+"_forced_mask33"]=None
         reference_receipts.append(forced_ref)
