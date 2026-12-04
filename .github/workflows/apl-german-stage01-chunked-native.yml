@@ -98,14 +98,10 @@ jobs:
           if (@($r.checkpoints | Where-Object { $_.exact -ne $true }).Count -ne 0) { throw 'STAGE01_CHUNK_MARKER_MISMATCH' }
           if ($r.suite_start_exact -ne $true -or $r.suite_status -cne 'RETURNED_ERROR' -or $r.suite_receipts_attempted_exact -ne $true -or $r.suite_return_exact -ne $false) { throw 'ORIGINAL_SUITE_ERROR_OR_RECEIPT_STATE_UNEXPECTED' }
           if ($r.trace_prefix_exact -ne $true -or $r.trace_shape_probe_exact -ne $true -or $r.trace_line315_probe_exact -ne $true -or $r.trace_line316_probe_exact -ne $true) { throw 'LINE315_316_NATIVE_DIAGNOSTIC_NOT_EXACT' }
-          if ($r.subtest_probe_header_exact -ne $true -or $r.subtest_probe_diagnostic_complete -ne $true -or $r.subtest_probe_completed_count -lt 1) { throw 'STAGE01_SUBTEST_EC_DIAGNOSTIC_INCOMPLETE' }
+          if ($r.subtest_probe_header_exact -ne $true -or $r.subtest_probe_diagnostic_complete -ne $true -or $r.subtest_probe_completed_count -ne 1 -or $r.subtest_capture_exact -ne $true) { throw 'STAGE01_SUBTEST_EC_DIAGNOSTIC_INCOMPLETE' }
           if ($r.saved_sum_ab_status -cne 'NOT_RUN_OR_NO_EC') { throw 'SAVED_SUM_AB_DIAGNOSTIC_WAS_REPEATED' }
-          if ($r.subtest_stop_exact -eq $true) {
-            if ($r.subtest_stop_trace_consistent -ne $true) { throw 'SUBTEST_STOP_TRACE_ORDER_MISMATCH' }
-            $stopped=@($r.subtest_probes | Where-Object { $_.line -eq $r.subtest_stop_line })[0]
-            if ($null -eq $stopped -or $stopped.ec_status -cne '0' -or $stopped.complete -ne $true) { throw 'SUBTEST_ERROR_CODE_NOT_CAPTURED' }
-          }
-          if (($r.subtest_stop_exact -eq $true -or $r.subtest_complete_exact -eq $true) -and $r.subtest_helpers_skipped -ne $true) { throw 'ACCEPTED_HELPER_DIAGNOSTICS_REPEATED' }
+          if ($r.subtest_helpers_skipped -ne $true) { throw 'ACCEPTED_HELPER_DIAGNOSTICS_REPEATED' }
+          Write-Output ('SUBTEST_ERROR_CAPTURED='+$r.subtest_error_captured)
           foreach($probe in $r.subtest_probes){
             Write-Output ('NATIVE_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CHARS='+([string]$probe.payload).Length+'|COMPLETE='+$probe.complete)
           }
