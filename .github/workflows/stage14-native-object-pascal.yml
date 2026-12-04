@@ -1,4 +1,4 @@
-name: Stage15 Native Object Pascal - Grind Zero One Patch
+name: Stage16 Native Object Pascal - Permutation Rank Base
 
 on:
   push:
@@ -7,43 +7,39 @@ on:
     paths:
       - '.github/workflows/stage14-native-object-pascal.yml'
       - 'DEVELOPMENT_STAGE.md'
-      - 'src/PastafariCalendar.pas'
-      - 'test/stage15_grind_zero_one_probe.pas'
-      - 'test/build_and_run_stage15_grind_zero_one.sh'
-      - 'docs/STAGE15_GRIND_ZERO_ONE_PATCH_20261204.md'
-      - 'docs/STAGE14_INTENTIONAL_FAULT_20261202.md'
-      - 'docs/stage14_grind_zero_one_oracle.py'
-      - 'test/Stage14GrindSteps.pas'
-      - 'test/Stage14SeededLegacy.pas'
-      - 'test/stage14_grind_zero_one_probe.pas'
-      - 'test/build_and_run_stage14_grind_zero_one.sh'
+      - 'docs/STAGE16_INTENTIONAL_FAULT_20261204.md'
+      - 'docs/stage16_permutation_rank_base_oracle.py'
+      - 'test/Stage16SeededLegacy.pas'
+      - 'test/stage16_permutation_rank_base_probe.pas'
+      - 'test/build_and_run_stage16_permutation_rank_base.sh'
       - 'test/build_and_run_stage14_regressions.sh'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  stage15-native-patch:
+  stage16-native:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Install Free Pascal 3.2.2
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fp-compiler
-      - name: Independent oracle, bounded Native differential, full-chain controls and anchors
+      - name: Independent enumerative oracle and bounded Native differential
         shell: bash
-        run: bash test/build_and_run_stage15_grind_zero_one.sh
-      - name: Upload complete Stage15 evidence
+        run: bash test/build_and_run_stage16_permutation_rank_base.sh
+      - name: Upload complete Stage16 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage15-grind-zero-one-native-evidence
-          path: evidence/stage15/
+          name: stage16-permutation-rank-base-native-evidence
+          path: evidence/stage16/
           if-no-files-found: error
           retention-days: 30
 
@@ -58,14 +54,14 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fp-compiler
-      - name: Re-run Stage05/07/09/11/13 on this SHA and Stage12 at its accepted SHA
+      - name: Re-run accepted stages on this SHA and Stage12 at its accepted historical SHA
         shell: bash
         run: bash test/build_and_run_stage14_regressions.sh
       - name: Upload prior-stage regression evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage15-prior-regressions-evidence
+          name: stage16-prior-accepted-stage-regressions
           path: |
             evidence/stage14-regressions.log
             evidence/stage05.log
@@ -74,6 +70,7 @@ jobs:
             evidence/stage11.log
             evidence/stage12.log
             evidence/stage13.log
+            evidence/stage15.log
             evidence/stage05-*
             evidence/stage07-*
             evidence/stage09/
@@ -81,11 +78,13 @@ jobs:
             evidence/stage12-fetch.log
             evidence/stage12-historical/
             evidence/stage13/
+            evidence/stage15/
             build/stage05/
             build/stage07/
             build/stage09/
             build/stage11/
             build/stage12-historical/
             build/stage13/
+            build/stage15/
           if-no-files-found: warn
           retention-days: 30

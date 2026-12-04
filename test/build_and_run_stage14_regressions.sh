@@ -97,9 +97,10 @@ run_stage12_historical() {
 }
 run_stage12_historical
 run_one stage13 test/build_and_run_stage13_prior_history.sh
+run_one stage15 test/build_and_run_stage15_grind_zero_one.sh
 
 echo "REGRESSION_FAILURE_COUNT=$failures" | tee -a "$LOG"
 if [[ "$failures" -ne 0 ]]; then
   exit 1
 fi
-echo 'REGRESSION_SUITE=PASS_STAGE05_07_09_11_13_CURRENT_SHA_AND_STAGE12_ACCEPTED_SHA' | tee -a "$LOG"
+echo 'REGRESSION_SUITE=PASS_STAGE05_07_09_11_13_15_CURRENT_SHA_AND_STAGE12_ACCEPTED_SHA' | tee -a "$LOG"
