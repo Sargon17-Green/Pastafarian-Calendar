@@ -1,0 +1,233 @@
+name: MATLAB Post55 PATCH24 Complete Small Corpus QA
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-small-complete.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  small-complete:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+      - name: Lock source and accepted QA implementation
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          test "$(git -C qa rev-parse HEAD:.github/workflows/matlab-post55-patch24-incremental.yml)" = 9b3d2c9edd3b6ac6c5379d427efe8f2a731f5ed3
+          mkdir -p evidence/incremental
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
+      - name: Enumerate independent complete lexicographic corpus
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import itertools,json
+          from pathlib import Path
+          families=[[1],[2],[3],[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3],[1,1,1],[2,1,1],[3,1,1],[1,2,1],[2,2,1],[3,2,1],[1,3,1],[2,3,1],[3,3,1],[1,1,2],[2,1,2],[3,1,2],[1,2,2],[2,2,2],[3,2,2],[1,3,2],[2,3,2],[1,1,3],[2,1,3],[3,1,3],[1,2,3],[2,2,3],[1,3,3],[1,1,1,1],[2,2,2,2],[1,2,1,2],[2,1,3,2],[3,2,2,1],[2,3,1,2]]
+          def words(L):
+              N=sum(L)
+              for w in itertools.product(range(1,len(L)+1),repeat=N):
+                  if any(w.count(i+1)!=m for i,m in enumerate(L)):continue
+                  first=[w.index(i+1) for i in range(len(L))]
+                  last=[N-1-w[::-1].index(i+1) for i in range(len(L))]
+                  if first==sorted(first) and last==sorted(last):yield w
+          records=[]
+          for i,L in enumerate(families,1):
+              W=list(words(L))
+              assert W and W==sorted(set(W))
+              records.append(dict(id=i,L=L,count=len(W),words=W))
+          assert len(records)==41 and sum(r['count'] for r in records)==126
+          Path('evidence/incremental/oracle.json').write_text(json.dumps(records))
+          PY
+      - name: Prepare isolated complete-corpus driver
+        run: |
+          set -euo pipefail
+          cat > evidence/incremental/incremental_probe.m <<'MATLAB'
+          function incremental_probe(base)
+          out=fullfile(base,'evidence','incremental');
+          f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
+          corpus=jsondecode(fileread(fullfile(out,'oracle.json')));
+          f=fopen(fullfile(out,'result.jsonl'),'w'); assert(f>0); cleanup=onCleanup(@()fclose(f));
+          timer=tic;
+          for family=1:numel(corpus)
+              L=double(corpus(family).L(:).'); K=numel(L);
+              for initial=1:corpus(family).count
+                  R=L; o=0; c=0; prefix=[]; rank=pastafari.BigInt(initial);
+                  cache=emptyCache(R,o);
+                  for step=0:sum(L)
+                      if c==K
+                          assert(all(R==0) && o==K && rank==pastafari.BigInt(1));
+                          B=cell(1,K); total=pastafari.BigInt(1); reused=0; built=0;
+                          assert(step==sum(L));
+                      else
+                          [B,total,nextCache,reused,built]=blocks(R,o,c,cache);
+                          [cold,coldTotal,~,coldReuse,~]=blocks(R,o,c,emptyCache(R,o));
+                          assert(coldReuse==0 && total==coldTotal && isequal(asStrings(B),asStrings(cold)));
+                          [hot,hotTotal,~,hotReuse,~]=blocks(R,o,c,nextCache);
+                          assert(total==hotTotal && isequal(asStrings(B),asStrings(hot)));
+                          cache=nextCache;
+                      end
+                      values=asStrings(B);
+                      if c==K, hotReuse=0; end
+                      row=struct('family',family,'initial',initial,'step',step,'prefix',{num2cell(prefix)},'remaining',{num2cell(R)},'opened',o,'closed',c,'rank',char(rank),'parent',char(total),'blocks',{values},'reused',reused,'built',built,'hotReuse',hotReuse,'done',c==K);
+                      fprintf(f,'%s\n',jsonencode(row));
+                      if c==K, break; end
+                      assert(rank>=pastafari.BigInt(1) && rank<=total);
+                      choices=find(~cellfun(@isempty,B));
+                      j=0;
+                      for k=choices
+                          if rank>B{k}, rank=rank-B{k}; else, j=k; break; end
+                      end
+                      assert(j>0);
+                      n=R(j); R(j)=n-1; o=o+double(n==L(j)); c=c+double(n==1);
+                      prefix(end+1)=j;
+                  end
+              end
+          end
+          f2=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f2>0); fprintf(f2,'%.9f\n',toc(timer)); fclose(f2);
+          end
+          function cache=emptyCache(R,o)
+          cache=struct('rows',{cell(1,numel(R))},'R',R,'o',o);
+          end
+          function values=asStrings(B)
+          values=cell(1,numel(B));
+          for k=1:numel(B)
+              if isempty(B{k}), values{k}='0'; else, values{k}=char(B{k}); end
+          end
+          end
+          function [B,total,newcache,reused,built]=blocks(R,o,c,cache)
+          K=numel(R); first=c+1; N=sum(R);
+          one=pastafari.BigInt(1); zero=pastafari.BigInt(0);
+          B=cell(1,K); W=repmat({one},1,N); T=cell(1,K); T{first}=one;
+          n=R(first);
+          for j=first+1:min(K,o+1)
+              m=R(j); n=n+m; T{j}=T{j-1}*binomial(n-1,m-1);
+          end
+          newcache=struct('rows',{cell(1,K)},'R',R,'o',o);
+          reused=0; built=0;
+          for j=K:-1:first+1
+              m=R(j); old=N-m; ordered=j>o+1;
+              saved=cache.rows{j};
+              if ordered && j>cache.o+1 && isequal(R(j:end),cache.R(j:end)) && numel(saved)>=old
+                  V=saved(1:old); reused=reused+1;
+              elseif m==1
+                  V=repmat(W(1),1,old); built=built+1;
+              else
+                  coef=one; accum=zero;
+                  if ordered, V=cell(1,old); end
+                  for d=0:old-1
+                      q=d+m-1;
+                      accum=accum+W{q+1}*coef;
+                      if ordered, V{d+1}=accum; end
+                      numerator=coef*pastafari.BigInt(q);
+                      [coef,rem]=numerator.floorDivMod(pastafari.BigInt(d+1));
+                      assert(rem.iszero());
+                  end
+                  if ~ordered
+                      B{j}=T{j-1}*coef*W{N};
+                      V=repmat({accum},1,old);
+                  end
+                  built=built+1;
+              end
+              if ordered, newcache.rows{j}=V; end
+              W=V; N=old;
+          end
+          B{first}=W{end}; total=zero;
+          for j=first:K
+              if ~isempty(B{j}), assert(B{j}>=one); total=total+B{j}; end
+          end
+          end
+          function v=binomial(n,k)
+          v=pastafari.BigInt(1); k=min(k,n-k);
+          for i=1:k
+              numerator=v*pastafari.BigInt(n-i+1);
+              [v,rem]=numerator.floorDivMod(pastafari.BigInt(i)); assert(rem.iszero());
+          end
+          end
+          MATLAB
+      - uses: matlab-actions/setup-matlab@v3
+        timeout-minutes: 8
+        with:
+          release: R2026a
+      - name: Start bounded watchdog
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/incremental > evidence/incremental/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/incremental/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Native complete small words
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src')); addpath(fullfile(base,'evidence','incremental'));
+            incremental_probe(base);
+      - name: Stop watchdog
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/incremental/watch_started.json; then
+            touch evidence/incremental/watch.stop
+            for i in {1..40}; do test ! -f evidence/incremental/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Independently verify every rank and child block
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee evidence/incremental/verify.log
+          import json
+          from pathlib import Path
+          p=Path('evidence/incremental')
+          corpus=json.loads((p/'oracle.json').read_text())
+          rows=iter(map(json.loads,(p/'result.jsonl').read_text().splitlines()))
+          seen=warm=hot=closed=singleton=terminal=0
+          for fam in corpus:
+              L=fam['L']; K=len(L); W=[tuple(w) for w in fam['words']]
+              for initial,w in enumerate(W,1):
+                  for step in range(len(w)+1):
+                      row=next(rows); prefix=w[:step]
+                      candidates=[v for v in W if v[:step]==prefix]
+                      R=[m-prefix.count(i+1) for i,m in enumerate(L)]
+                      blocks=[sum(step<len(v) and v[step]==i+1 for v in candidates) for i in range(K)]
+                      assert (row['family'],row['initial'],row['step'])==(fam['id'],initial,step)
+                      assert row['prefix']==list(prefix) and row['remaining']==R
+                      assert row['opened']==sum(m!=r for m,r in zip(L,R)) and row['closed']==R.count(0)
+                      assert int(row['parent'])==len(candidates) and int(row['rank'])==candidates.index(w)+1
+                      assert list(map(int,row['blocks']))==blocks
+                      done=step==len(w)
+                      assert row['done']==done and (sum(blocks)==(0 if done else len(candidates)))
+                      assert row['reused']>=0 and row['hotReuse']>=0
+                      seen+=1;warm+=row['reused'];hot+=row['hotReuse'];terminal+=done
+                      closed+=0<row['closed']<K
+                      singleton+=any(m==1 for m in L)
+          assert next(rows,None) is None and seen==927 and terminal==126
+          assert warm>0 and hot>0 and closed>0 and singleton>0
+          w=json.loads((p/'watch.json').read_text())
+          assert w['reason'] is None and w['samples']>0 and w['pid']==int((p/'matlab.pid').read_text())>0
+          assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          print('COMPLETE_SMALL_NATIVE_PASS',len(corpus),terminal,seen,warm,hot,closed,singleton)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-small-complete
+          path: evidence/
+          retention-days: 30
