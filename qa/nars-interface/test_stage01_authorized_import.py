@@ -6,7 +6,8 @@ from stage01_authorized_import import (
     PATCH_LINE, PATCH_BEFORE, PATCH_AFTER, LINE237_ANCHOR, LINE237_AFTER, TRACE_PATCHES, LINE280_ANCHOR, LINE280_AFTER,
     CHUNK_SIZE, TAIL_START, TAIL_CHUNK_SIZE, EXPECTED_CHUNK_BOUNDARIES,
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, TRACE_LINE315_HEADER, TRACE_LINE315_ANCHOR,
-    TRACE_LINE315_PROBES, TRACE_VALUE_HELPER, build_stage01_chunked, build_trace_definition,
+    TRACE_LINE315_PROBES, TRACE_LINE315_ALIAS_PATCHED_LINE, TRACE_VALUE_HELPER,
+    build_stage01_chunked, build_trace_definition,
     SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, SAUCE_TRACE_SUBSTITUTION, build_sauce_trace_definition,
     POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, POSTSTIR_TRACE_SUBSTITUTION, build_poststir_trace_definition,
     PERMUTATION_TRACE_HEADER, PERMUTATION_TRACE_HELPER, PERMUTATION_VALUE_HELPER, PERMUTATION_TRACE_STEPS,
@@ -159,13 +160,15 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(traced[0], "QAS01TraceMain" + source[0][len("RunStage01Tests"):])
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(source[line - 171], after)
-        self.assertEqual([line for line in traced[1:]
-                          if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES], source[1:])
+        restored = [TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+                     for line in traced[1:]
+                     if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES]
+        self.assertEqual(restored, source[1:])
         self.assertEqual(tokens, [token for a,b in TRACE_GROUPS for token in (f"{a:04d}S", f"{b:04d}E")])
         self.assertEqual(len(tokens), 150)
         for n in (230, 231, *range(233, 245), *range(278, 289), *range(312, 317)):
             self.assertIn((n, n), TRACE_GROUPS)
-            statement = source[n - 171]
+            statement = TRACE_LINE315_ALIAS_PATCHED_LINE if n == 315 else source[n - 171]
             idx = traced.index(statement)
             if n == 315:
                 self.assertEqual(traced[idx-len(TRACE_LINE315_PROBES)-1], f"  QAS01T '{n:04d}S'")
@@ -184,7 +187,12 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["trace_line315_probe_source_line"], 315)
         self.assertEqual(receipt["trace_line315_probe_source_anchor"], TRACE_LINE315_ANCHOR)
         self.assertEqual(receipt["trace_line315_probe_lines"], list(TRACE_LINE315_PROBES))
+        self.assertEqual(len(TRACE_LINE315_PROBES), 14)
         self.assertTrue(receipt["trace_line315_probe_diagnostic_only"])
+        self.assertTrue(receipt["trace_line315_alias_patch_diagnostic_only"])
+        self.assertTrue(receipt["trace_line315_alias_patch_source_unchanged"])
+        self.assertEqual(receipt["trace_line315_alias_patch_source_anchor"], TRACE_LINE315_ANCHOR)
+        self.assertEqual(receipt["trace_line315_alias_patch_line"], TRACE_LINE315_ALIAS_PATCHED_LINE)
         self.assertEqual(receipt["trace_value_helper_definition_lines"], len(TRACE_VALUE_HELPER))
         self.assertEqual(receipt["trace_monkey_patch"], {"patches": [
             {"line": 234, "before": PATCH_BEFORE, "after": PATCH_AFTER},
@@ -227,7 +235,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
         traced, _ = build_trace_definition(block)
-        idx = traced.index(TRACE_LINE315_ANCHOR)
+        idx = traced.index(TRACE_LINE315_ALIAS_PATCHED_LINE)
         self.assertEqual(traced[idx-len(TRACE_LINE315_PROBES)-1], "  QAS01T '0315S'")
         self.assertEqual(traced[idx-len(TRACE_LINE315_PROBES):idx], list(TRACE_LINE315_PROBES))
         self.assertEqual(traced[idx+1], "  QAS01T '0315E'")
@@ -236,6 +244,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["trace_line315_probe_diagnostic_only"])
         self.assertEqual(receipt["trace_line315_probe_header"], TRACE_LINE315_HEADER)
         self.assertEqual(receipt["trace_line315_probe_lines"], list(TRACE_LINE315_PROBES))
+        self.assertEqual(receipt["trace_line315_alias_patch_line"], TRACE_LINE315_ALIAS_PATCHED_LINE)
+        self.assertTrue(receipt["trace_line315_alias_patch_source_unchanged"])
         self.assertEqual(receipt["trace_value_helper_definition_lines"], len(TRACE_VALUE_HELPER))
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
         invalid = copy.deepcopy(block)
@@ -410,8 +420,11 @@ class Stage01ChunkedTests(unittest.TestCase):
         block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01Tests")
         source = fx_definition_lines(block)
         traced, _ = build_trace_definition(block)
-        restored = [source[0]] + [line for line in traced[1:]
-                                   if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES]
+        restored = [source[0]] + [
+            TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+            for line in traced[1:]
+            if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES
+        ]
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(restored[line - 171], after)
         self.assertEqual(restored, source)
@@ -422,7 +435,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
+        self.assertIn("PATCH=TRACE_ONLY_LINE315_SHAPE_VECTOR|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|", receipt["trace_header"])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):
