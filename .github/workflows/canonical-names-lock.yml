@@ -53,6 +53,38 @@ jobs:
       - name: Stage1 V32 banked byte suffix exact differential
         timeout-minutes: 5
         run: node --max-old-space-size=512 tests/sm83_v32_byte_suffix_qa.js
+      - name: Stage1 V32 contiguous chunk instruction and segmented carry QA
+        timeout-minutes: 3
+        run: node --max-old-space-size=512 tests/sm83_v32_chunk_instruction_qa.js
+      - name: Assemble and link isolated V32 chunks (not a calendar Native gate)
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/v32_chunk_qa
+          docker run --rm --mount type=bind,src="$PWD",dst=/work \
+            -w /work ghcr.io/gbdev/rgbds:v1.0.4 \
+            sh -c 'rgbasm -Wall -o build/v32_chunk_qa/chunks.o src/runtime/v32_byte_suffix_chunk.asm && rgblink -n build/v32_chunk_qa/chunks.sym -m build/v32_chunk_qa/chunks.map -o build/v32_chunk_qa/chunks.gb build/v32_chunk_qa/chunks.o'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("build/v32_chunk_qa")
+          rom = (p / "chunks.gb").read_bytes()
+          syms = {}
+          for line in (p / "chunks.sym").read_text().splitlines():
+              m = re.fullmatch(r"([0-9A-Fa-f]{2}):([0-9A-Fa-f]{4})\s+(V32(?:Add|Sub)Chunk)", line.strip())
+              if m:
+                  assert m.group(3) not in syms
+                  syms[m.group(3)] = (int(m.group(1), 16), int(m.group(2), 16))
+          expected = {"V32AddChunk": bytes.fromhex("1a 8e 22 13 05 20 f9 c9"),
+                      "V32SubChunk": bytes.fromhex("1a 4f 7e 99 22 13 05 20 f7 c9")}
+          assert syms.keys() == expected.keys(), syms
+          for name, opcodes in expected.items():
+              bank, start = syms[name]
+              assert bank == 0 and start + len(opcodes) <= 0x4000
+              assert rom[start:start+len(opcodes)] == opcodes, name
+          print("V32_CHUNK_ISOLATED_ASSEMBLE_LINK=PASS opcode_bytes=18 native=NOT_EXECUTED")
+          PY
       - name: Generate independent Native396 actual-map differential vectors
         timeout-minutes: 3
         run: python3 tests/sm83_native396_vectors.py
