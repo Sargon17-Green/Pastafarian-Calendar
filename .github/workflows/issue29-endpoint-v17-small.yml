@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           mkdir evidence
           git rev-parse HEAD > evidence/tested-head.txt
-          printf '%s\n' 'af5b6aec4263f3edc68a5ee4a08603cfdc2fd7689c8839e6c3f7f3b984e70a20  endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  endpoint_weave_v16.ads' '9f159012f0998f51796dcf93809c70852754158629ef1e07d00ba90a08c1081b  endpoint_driver.adb' 'a45af254e8565a8062a719069f0c409d21a62d98cd49553cb9ba3d909d76b78b  endpoint_v16.gpr' > evidence/source.sha256
+          printf '%s\n' 'af5b6aec4263f3edc68a5ee4a08603cfdc2fd7689c8839e6c3f7f3b984e70a20  endpoint_weave_v16.adb' '3438caa14c55a484ffae7a3a079ed864b5a4b396807526a75f30c04083e4b50d  endpoint_weave_v16.ads' 'dfd46493e260b6024e6f37fc8330d2578d2aefa966c87c4efea1b1d49fe9a665  endpoint_driver.adb' 'a45af254e8565a8062a719069f0c409d21a62d98cd49553cb9ba3d909d76b78b  endpoint_v16.gpr' > evidence/source.sha256
           sha256sum -c evidence/source.sha256 | tee evidence/source-check.log
           python3 -B small_gate.py --freeze-only
       - name: Provision ephemeral hosted runner GNAT GMP

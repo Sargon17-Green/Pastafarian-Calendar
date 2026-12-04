@@ -69,19 +69,19 @@ procedure Endpoint_Driver is
          begin Build (F,L,Fault_After_Row=>I); exception when Program_Error => Bad := True; end;
          Need (Bad,"fault injection not caught"); Checks := Checks+1;
          Bad := False;
-         begin Count (F,Z); exception when Program_Error => Bad := True; end;
+         begin Endpoint_Weave_V16.Count (F,Z); exception when Program_Error => Bad := True; end;
          Need (Bad,"partially built family usable"); Checks := Checks+1;
       end loop;
-      Build (F,L); Count (F,Z);
+      Build (F,L); Endpoint_Weave_V16.Count (F,Z);
       declare
          Other : Family;
          C : G.Big_Integer;
          Shift : constant Natural_Array (11 .. 13) := (2,3,2);
-      begin Build (Other,Shift); Count (Other,C); Need (C=Z,"shifted bounds"); Checks := Checks+1; end;
+      begin Build (Other,Shift); Endpoint_Weave_V16.Count (Other,C); Need (C=Z,"shifted bounds"); Checks := Checks+1; end;
       Bad := False;
       begin Build (F,L); exception when Program_Error => Bad := True; end;
       Need (Bad,"duplicate Build allowed"); Checks := Checks+1;
-      Count (F,R); Need (R=Z,"duplicate build destroyed family"); Checks := Checks+1;
+      Endpoint_Weave_V16.Count (F,R); Need (R=Z,"duplicate build destroyed family"); Checks := Checks+1;
       G.Set_UL (R,0);
       Bad := False;
       begin declare A : constant Natural_Array := Unrank (F,R); begin Show(A); end; exception when Constraint_Error => Bad := True; end;
@@ -111,7 +111,7 @@ begin
       Selftest; return;
    end if;
    if Ada.Command_Line.Argument_Count /= 0 then raise Constraint_Error; end if;
-   Build (F, Parse (Get_Line)); Count (F,C); Put_Line ("C " & G.Image(C));
+   Build (F, Parse (Get_Line)); Endpoint_Weave_V16.Count (F,C); Put_Line ("C " & G.Image(C));
    while not End_Of_File loop
       declare Line : constant String := Get_Line; begin
          if Line'Length < 3 or else Line(Line'First+1) /= ' ' then raise Constraint_Error; end if;
