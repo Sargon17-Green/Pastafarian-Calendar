@@ -23,6 +23,9 @@ import tempfile
 import time
 
 BASE_BLOB = "a53e1372b56f28772688b61e8a4251d00ce4cc52"
+INTERLEAVING_PATH = "src/Patches/MonthWeavingInterleaving56.php"
+INTERLEAVING_BLOB = "05a348188f1752c8f10699ea7b76ecd24ad44238"
+REBUILD_SUFFIX_EVENT_CAP = 1024
 MAX_EVENTS = 64
 MAX_STOPS = 250000
 MAX_TRACE_BYTES = 128 * 1024 * 1024
@@ -34,6 +37,67 @@ NAMES = {9:"mmap", 12:"brk", 25:"mremap"}
 libc = ctypes.CDLL(None, use_errno=True)
 libc.ptrace.argtypes = [ctypes.c_uint, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p]
 libc.ptrace.restype = ctypes.c_long
+
+def git_blob_sha(data: bytes) -> str:
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+def patch_rebuild_suffix_source(original: bytes) -> bytes:
+    text = original.decode("utf-8")
+    def exact(old: str, new: str, label: str) -> None:
+        nonlocal text
+        if text.count(old) != 1:
+            raise RuntimeError("REBUILDSUFFIX_PATCH_ANCHOR:" + label)
+        text = text.replace(old, new, 1)
+
+    exact(
+        """    private int $scratchLoads = 0;
+""",
+        """    private int $scratchLoads = 0;
+    private const DP_PROFILE_EVENT_CAP = 1024;
+    private static int $dpProfileEventCount = 0;
+    private static bool $dpProfileCapped = false;
+""",
+        "bounded_event_cap_properties",
+    )
+    exact(
+        """        for ($index = $stop; $index >= $start; --$index) {
+            $qMax = $needed[$index];
+            if ($index === $this->monthCount - 1) {
+""",
+        """        for ($index = $stop; $index >= $start; --$index) {
+            $qMax = $needed[$index];
+            if ($profileEnabled) self::writeDpProfile($profilePath, [
+                'event'=>'row_start', 'id'=>$profileId, 'index'=>$index,
+                'q_max'=>$qMax, 'cells'=>$index === $this->monthCount - 1 ? 0 : $qMax,
+                'timestamp_ns'=>hrtime(true)]);
+            if ($index === $this->monthCount - 1) {
+""",
+        "row_start_marker",
+    )
+    exact("'event'=>'row', 'id'=>$profileId,", "'event'=>'row_end', 'id'=>$profileId,", "row_end_marker")
+    exact(
+        """    private static function writeDpProfile(string $path, array $record): void
+    {
+        $record['allocated_bytes'] = memory_get_usage(true);
+""",
+        """    private static function writeDpProfile(string $path, array $record): void
+    {
+        if (self::$dpProfileCapped) return;
+        if (self::$dpProfileEventCount >= self::DP_PROFILE_EVENT_CAP - 1) {
+            $record = ['event'=>'cap', 'max_events'=>self::DP_PROFILE_EVENT_CAP,
+                'timestamp_ns'=>hrtime(true)];
+            self::$dpProfileCapped = true;
+        }
+        ++self::$dpProfileEventCount;
+        $record['marker_seq'] = self::$dpProfileEventCount;
+        $record['allocated_bytes'] = memory_get_usage(true);
+""",
+        "bounded_writeDpProfile",
+    )
+    patched = text.encode("utf-8")
+    if patched == original:
+        raise RuntimeError("REBUILDSUFFIX_PATCH_NO_CHANGE")
+    return patched
 
 def ptrace(op, pid, addr=0, data=0):
     result = libc.ptrace(op, pid, addr, data)
@@ -296,6 +360,148 @@ def validate_trace(rows):
             assert r["caller"]["stack_words"] and r["caller"]["stack_error"] is None
     return end
 
+def rebuild_suffix_analysis(out: Path, rows: list[dict], phases: list[dict],
+                            fine: list[dict], patch_info: dict | None) -> None:
+    if patch_info is None:
+        raise RuntimeError("REBUILDSUFFIX_PATCH_PROVENANCE_MISSING")
+    marker_path = out / "structure.json.rebuild-suffix.jsonl"
+    if not marker_path.is_file():
+        raise RuntimeError("REBUILDSUFFIX_MARKERS_MISSING")
+    marker_lines = marker_path.read_text().splitlines()
+    if not 0 < len(marker_lines) <= REBUILD_SUFFIX_EVENT_CAP:
+        raise RuntimeError("REBUILDSUFFIX_MARKER_COUNT_CAP")
+    markers = [json.loads(line) for line in marker_lines]
+    if [m.get("marker_seq") for m in markers] != list(range(1, len(markers) + 1)):
+        raise RuntimeError("REBUILDSUFFIX_MARKER_SEQUENCE")
+    if any(a["timestamp_ns"] > b["timestamp_ns"] for a, b in zip(markers, markers[1:])):
+        raise RuntimeError("REBUILDSUFFIX_MARKER_TIME_ORDER")
+    if any(m.get("event") not in {"start", "row_start", "row_end", "end", "cap"} for m in markers):
+        raise RuntimeError("REBUILDSUFFIX_MARKER_EVENT")
+    cap_hit = any(m["event"] == "cap" for m in markers)
+    if cap_hit and markers[-1]["event"] != "cap":
+        raise RuntimeError("REBUILDSUFFIX_CAP_NOT_TERMINAL")
+
+    rebuild_starts = {m["id"]: m for m in markers if m["event"] == "start"}
+    rebuild_ends = {m["id"]: m for m in markers if m["event"] == "end"}
+    row_starts = {(m["id"], m["index"]): m for m in markers if m["event"] == "row_start"}
+    row_ends = {(m["id"], m["index"]): m for m in markers if m["event"] == "row_end"}
+    if not set(rebuild_ends).issubset(rebuild_starts) or not set(row_ends).issubset(row_starts):
+        raise RuntimeError("REBUILDSUFFIX_MARKER_ORPHAN_END")
+    if not cap_hit and (set(rebuild_starts) != set(rebuild_ends) or set(row_starts) != set(row_ends)):
+        raise RuntimeError("REBUILDSUFFIX_MARKER_PAIRING")
+    for key, start_marker in row_starts.items():
+        end_marker = row_ends.get(key)
+        if end_marker is not None and start_marker["timestamp_ns"] >= end_marker["timestamp_ns"]:
+            raise RuntimeError("REBUILDSUFFIX_ROW_TIME")
+
+    attributions = []
+    for failure in rows:
+        if failure["type"] != "allocation_failure":
+            continue
+        stamp = failure["monotonic_ns"]
+        phase_matches = [a["stage"] for a, b in zip(phases[::2], phases[1::2])
+                         if a["monotonic_ns"] <= stamp <= b["monotonic_ns"]]
+        sub_matches = [a["stage"] for a, b in zip(fine[::2], fine[1::2])
+                       if a["monotonic_ns"] <= stamp <= b["monotonic_ns"]]
+        call_matches = []
+        for ident, start_marker in rebuild_starts.items():
+            end_marker = rebuild_ends.get(ident)
+            if end_marker is not None and start_marker["timestamp_ns"] <= stamp <= end_marker["timestamp_ns"]:
+                call_matches.append((ident, start_marker, end_marker))
+        row_matches = []
+        for key, start_marker in row_starts.items():
+            end_marker = row_ends.get(key)
+            if end_marker is not None and start_marker["timestamp_ns"] <= stamp <= end_marker["timestamp_ns"]:
+                row_matches.append((key, start_marker, end_marker))
+        if len(phase_matches) > 1 or len(sub_matches) > 1 or len(call_matches) > 1 or len(row_matches) > 1:
+            raise RuntimeError("REBUILDSUFFIX_AMBIGUOUS_TIME_ATTRIBUTION")
+        if row_matches and (not call_matches or row_matches[0][0][0] != call_matches[0][0]):
+            raise RuntimeError("REBUILDSUFFIX_ROW_CALL_MISMATCH")
+
+        call_doc = None
+        if call_matches:
+            ident, start_marker, end_marker = call_matches[0]
+            call_doc = {k: start_marker.get(k) for k in
+                        ("id", "start", "stop", "q_start", "planned_cells", "checkpoint_reused", "month_count")}
+            call_doc["end_timestamp_ns"] = end_marker["timestamp_ns"]
+        row_doc = None
+        if row_matches:
+            (ident, index), start_marker, end_marker = row_matches[0]
+            row_doc = {
+                "rebuild_id": ident, "index": index, "q_max": start_marker.get("q_max"),
+                "start_timestamp_ns": start_marker["timestamp_ns"],
+                "end_timestamp_ns": end_marker["timestamp_ns"],
+                "start_allocated_bytes": start_marker.get("allocated_bytes"),
+                "end_allocated_bytes": end_marker.get("allocated_bytes"),
+                "end_process_peak_bytes": end_marker.get("process_peak_bytes"),
+            }
+        location = ("inside_rebuildSuffix_row" if row_doc else
+                    "inside_rebuildSuffix_nonrow" if call_doc else "outside_rebuildSuffix")
+        item = {
+            "exit_seq": failure["exit_seq"], "failure_kind": failure["failure_kind"],
+            "errno": failure.get("errno"), "requested_bytes": failure.get("requested_bytes"),
+            "phase": phase_matches or ["outside_marked_phases"], "provider_subphase": sub_matches,
+            "rebuildSuffix_location": location, "rebuild_call": call_doc, "row": row_doc,
+        }
+        attributions.append(item)
+        if failure["proc"]["Name"].startswith("php"):
+            assert len(phase_matches) == 1
+            assert len(sub_matches) == (1 if phase_matches == ["provider"] else 0)
+            assert failure["caller"]["elf_evidence"]["offset_candidates"]
+        print(json.dumps(item, sort_keys=True))
+
+    attribution_doc = {
+        "schema_version": 1, "event_cap": REBUILD_SUFFIX_EVENT_CAP,
+        "marker_count": len(markers), "cap_hit": cap_hit, "attributions": attributions,
+    }
+    (out / "rebuild-suffix-attribution.json").write_text(
+        json.dumps(attribution_doc, indent=2, sort_keys=True) + "\n"
+    )
+    instrumentation = {
+        **patch_info, "event_cap": REBUILD_SUFFIX_EVENT_CAP,
+        "marker_file": marker_path.name, "marker_count": len(markers),
+        "marker_cap_hit": cap_hit, "row_events": ["row_start", "row_end"],
+        "unrank_bucket_profiling_enabled": False, "dp_rebuild_profiling_enabled": True,
+    }
+    (out / "rebuild-suffix-instrumentation.json").write_text(
+        json.dumps(instrumentation, indent=2, sort_keys=True) + "\n"
+    )
+
+    provenance_path = out / "provenance.json"
+    provenance = json.loads(provenance_path.read_text())
+    provenance.pop("provider_and_algorithm_sources_unchanged", None)
+    provenance.pop("profile_files_created", None)
+    provenance["production_provider_and_algorithm_sources_unchanged"] = True
+    provenance["temporary_qa_copy_source_instrumented"] = True
+    provenance["temporary_qa_patch_scope"] = patch_info["patch_scope"]
+    provenance["temporary_qa_interleaving_source"] = {
+        k: v for k, v in patch_info.items() if k != "patch_scope"
+    }
+    provenance["qa_profiling_disabled"] = False
+    provenance["dp_rebuild_profiling_enabled"] = True
+    provenance["unrank_bucket_profiling_enabled"] = False
+    provenance["rebuild_suffix_marker_file"] = marker_path.name
+    provenance["rebuild_suffix_marker_count"] = len(markers)
+    provenance["rebuild_suffix_marker_cap"] = REBUILD_SUFFIX_EVENT_CAP
+    provenance["rebuild_suffix_marker_cap_hit"] = cap_hit
+    provenance["rebuild_suffix_markers_created"] = True
+    provenance["rebuild_suffix_attributions"] = attributions
+    provenance_path.write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
+
+    diagnostic_result = (
+        "MMAP_ENOMEM_PERSISTS_WITH_BOUNDED_REBUILDSUFFIX_MARKERS"
+        if provenance.get("mmap_enomem_warning")
+        else "NO_MMAP_ENOMEM_RECORDED_WITH_BOUNDED_REBUILDSUFFIX_MARKERS"
+    )
+    (out / "diagnostic-result.txt").write_text(diagnostic_result + "\n")
+    manifest = []
+    for path in sorted(out.rglob("*")):
+        if path.is_file() and path.name != "SHA256SUMS":
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            manifest.append(f"{digest}  {path.relative_to(out).as_posix()}")
+    (out / "SHA256SUMS").write_text("\n".join(manifest) + "\n")
+    print("REBUILD_SUFFIX_MARKERS", len(markers), "CAP_HIT", cap_hit)
+
 def preflight():
     # Fresh, deliberately impossible mapping; no provider execution.
     code = ("import ctypes; c=ctypes.CDLL(None,use_errno=True);"
@@ -354,6 +560,10 @@ def main():
         $line = json_encode(['stage'=>$stage,'edge'=>$edge,'monotonic_ns'=>hrtime(true)],JSON_THROW_ON_ERROR) . "\\n";
         if (strlen($line)>256 || file_put_contents($finePath,$line,FILE_APPEND)!==strlen($line)) throw new RuntimeException('FINE_PHASE_WRITE');
     };
+    // QA-only bounded rebuildSuffix markers; no per-cell or unrank-bucket profiling.
+    $rebuildSuffixPath = $args[6] . '.rebuild-suffix.jsonl';
+    if (file_exists($rebuildSuffixPath) && !unlink($rebuildSuffixPath)) throw new RuntimeException('REBUILD_SUFFIX_TRACE_RESET');
+    if (!putenv('STAGE56_DP_PROFILE_PATH=' . $rebuildSuffixPath)) throw new RuntimeException('REBUILD_SUFFIX_TRACE_ENV');
     $phaseMark('provider','start');""")
         exact("$trustedAnchor, $years[$idx], $trustedYear, $gateDay, null);",
               "$trustedAnchor, $years[$idx], $trustedYear, $gateDay, $fineMark);")
@@ -365,11 +575,12 @@ def main():
         return 0
     real_run = subprocess.run
     interceptions = 0
+    patch_info = None
     class Proxy:
         def __getattr__(self, key):
             return getattr(subprocess, key)
         def run(self, command, *args, **kwargs):
-            nonlocal interceptions
+            nonlocal interceptions, patch_info
             if isinstance(command, list) and command[:2] == ["/usr/bin/time","-v"]:
                 interceptions += 1
                 if interceptions != 1 or command[4:9] != ["timeout","-k","2s","900s","prlimit"]:
@@ -378,11 +589,57 @@ def main():
                     raise RuntimeError("RESOURCE_LIMIT_DRIFT")
                 out = Path(command[3]).parent
                 (out/"syscall-preflight.json").write_text(json.dumps(probe, indent=2)+"\n")
+                script_candidates = [Path(x) for x in command if isinstance(x,str) and x.endswith("/tests/stage56_source_bound_php_year.php")]
+                if len(script_candidates) != 1:
+                    raise RuntimeError("TEMPORARY_WORKTREE_SCRIPT_ANCHOR")
+                script_path = script_candidates[0].resolve(strict=True)
+                worktree = script_path.parent.parent
+                if worktree.name != "prod-no-profile":
+                    raise RuntimeError("TEMPORARY_WORKTREE_NAME")
+                if base.git(worktree,"rev-parse","HEAD").decode().strip() != base.PROD:
+                    raise RuntimeError("TEMPORARY_WORKTREE_HEAD")
+                before = base.git(worktree,"diff","--name-only").decode().splitlines()
+                if before != [base.HARNESS]:
+                    raise RuntimeError("TEMPORARY_WORKTREE_PREPATCH_SCOPE:"+repr(before))
+                source_path = worktree / INTERLEAVING_PATH
+                original_source = source_path.read_bytes()
+                original_blob = git_blob_sha(original_source)
+                if original_blob != INTERLEAVING_BLOB:
+                    raise RuntimeError("INTERLEAVING_SOURCE_BLOB_DRIFT:"+original_blob)
+                patched_source = patch_rebuild_suffix_source(original_source)
+                patched_blob = git_blob_sha(patched_source)
+                source_path.write_bytes(patched_source)
+                lint = real_run([command[13],"-l",str(source_path)],capture_output=True,text=True,timeout=30)
+                if lint.returncode != 0:
+                    raise RuntimeError("TEMPORARY_REBUILDSUFFIX_PHP_LINT:"+lint.stdout+lint.stderr)
+                (out/"rebuild-suffix-source-lint.txt").write_text(lint.stdout.strip()+"\n")
+                expected_scope = sorted([base.HARNESS,INTERLEAVING_PATH])
+                changed = base.git(worktree,"diff","--name-only").decode().splitlines()
+                if sorted(changed) != expected_scope:
+                    raise RuntimeError("TEMPORARY_WORKTREE_PATCH_SCOPE:"+repr(changed))
+                diff = base.git(worktree,"diff","--binary","--",INTERLEAVING_PATH)
+                (out/"rebuild-suffix-source.diff").write_bytes(diff)
+                patch_info = {
+                    "production_head":base.PROD,
+                    "path":INTERLEAVING_PATH,
+                    "original_blob":original_blob,
+                    "patched_blob":patched_blob,
+                    "original_sha256":hashlib.sha256(original_source).hexdigest(),
+                    "patched_sha256":hashlib.sha256(patched_source).hexdigest(),
+                    "temporary_worktree_only":True,
+                    "patch_scope":[base.HARNESS,INTERLEAVING_PATH],
+                }
                 # /usr/bin/time and timeout retained; tracer is outside prlimit.
                 traced = command[:8]+[sys.executable, str(Path(__file__).resolve()), "--trace",
                           str(out/"syscall-failures.jsonl"), "--"]+command[8:]
                 (out/"traced-command.json").write_text(json.dumps(traced, indent=2)+"\n")
-                return real_run(traced, *args, **kwargs)
+                result = real_run(traced, *args, **kwargs)
+                after = base.git(worktree,"diff","--name-only").decode().splitlines()
+                if sorted(after) != expected_scope:
+                    raise RuntimeError("TEMPORARY_WORKTREE_POSTRUN_SCOPE:"+repr(after))
+                if git_blob_sha(source_path.read_bytes()) != patched_blob:
+                    raise RuntimeError("TEMPORARY_INTERLEAVING_SOURCE_DRIFT")
+                return result
             return real_run(command, *args, **kwargs)
     base.subprocess = Proxy()
     rc = base.main()
@@ -418,6 +675,7 @@ def main():
                     assert r["caller"]["elf_evidence"]["offset_candidates"]
                 print(json.dumps({"provider_subphase":sub,"phase_attribution":matches or ["outside_marked_phases"],
                                   "exit_seq":r["exit_seq"],"failure_kind":r["failure_kind"]},sort_keys=True))
+        rebuild_suffix_analysis(out, rows, phases, fine, patch_info)
     return rc
 
 if __name__ == "__main__":
