@@ -161,7 +161,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(traced[0], "QAS01TraceMain" + source[0][len("RunStage01Tests"):])
         for line, before, after in TRACE_PATCHES:
             self.assertEqual(source[line - 171], after)
-        restored = [TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+        restored = [TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE
+            else TRACE_LINE316_ANCHOR if line == TRACE_LINE316_ALIAS_PATCHED_LINE
+            else line
                      for line in traced[1:]
                      if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES and line not in TRACE_LINE316_PROBES]
         self.assertEqual(restored, source[1:])
@@ -444,7 +446,9 @@ class Stage01ChunkedTests(unittest.TestCase):
         source = fx_definition_lines(block)
         traced, _ = build_trace_definition(block)
         restored = [source[0]] + [
-            TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+            TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE
+            else TRACE_LINE316_ANCHOR if line == TRACE_LINE316_ALIAS_PATCHED_LINE
+            else line
             for line in traced[1:]
             if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES and line not in TRACE_LINE316_PROBES
         ]
