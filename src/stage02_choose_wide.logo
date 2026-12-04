@@ -1,0 +1,212 @@
+; Stage02 Appendix A CHOOSE.WIDE production-source candidate; isolated QA branch only.
+; Fused base-10000 multiply-add avoids materializing each partial product.
+; Public stream [canonical BI first, +/-1 step], positive canonical BI N.
+; Generalized base helper is internal to the exact-BI production implementation.
+to monster.stage02.choose.wide :stream :N
+  output monster.stage02.choose.wide.choose :stream :N nr.M
+end
+
+to monster.stage02.choose.wide.choose :stream :N :basev
+  if not listp :stream [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "firstv first :stream
+  localmake "step last :stream
+  if not (monster.stage02.bi.canonical :firstv) [output []]
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if not (monster.stage02.bi.canonical :basev) [output []]
+  if bi.lt :basev (bi.small 2) [output []]
+  if bi.lt :firstv (bi.small 1) [output []]
+  if bi.gt :firstv :basev [output []]
+  if bi.lt :N (bi.small 1) [output []]
+  if not numberp :step [output []]
+  if not (or (:step = 1) (:step = -1)) [output []]
+  ; At least one digit, as required by the normative smallest-power rule.
+  output monster.stage02.choose.wide.fold :firstv :step :N :basev (bi.small 1) (bi.small 1)
+end
+
+to monster.stage02.choose.wide.fold :answer :step :N :basev :weight :wide
+  localmake "digit bi.sub :answer (bi.small 1)
+  localmake "nextwide monster.stage02.choose.wide.limb.muladd :weight :digit :wide
+  localmake "space monster.stage02.choose.wide.limb.mul :weight :basev
+  if bi.ge :space :N [
+    localmake "limit bi.sub :space (monster.stage02.choose.wide.positive.mod :space :N)
+    if bi.le :nextwide :limit [
+      output bi.add (bi.small 1) (monster.stage02.choose.wide.positive.mod (bi.sub :nextwide (bi.small 1)) :N)
+    ]
+    if :step = 1 [output bi.small 1]
+    output :N
+  ]
+  ; Advance the stream independently of bounded D20 ANSWER.AT.
+  localmake "nextanswer bi.add :answer (bi.small :step)
+  if bi.lt :nextanswer (bi.small 1) [make "nextanswer :basev]
+  if bi.gt :nextanswer :basev [make "nextanswer bi.small 1]
+  output monster.stage02.choose.wide.fold :nextanswer :step :N :basev :space :nextwide
+end
+
+; Positive remainder. Fast path avoids long division for the deep
+; exact-limit and long-rejection vectors; the general path uses binary qdigit.
+to monster.stage02.choose.wide.positive.mod :num :den
+  if bi.lt :num :den [output :num]
+  localmake "diff bi.sub :num :den
+  if bi.lt :diff :den [output :diff]
+  output bi.make 1 (monster.stage02.choose.wide.mod.walk (reverse bi.digits :num) (bi.digits :den) [0])
+end
+
+to monster.stage02.choose.wide.mod.walk :msd :den :rem
+  if emptyp :msd [output :rem]
+  localmake "newrem bi.strip.high (fput (first :msd) :rem)
+  if (bi.mag.compare :newrem :den) < 0 [
+    output monster.stage02.choose.wide.mod.walk (butfirst :msd) :den :newrem
+  ]
+  localmake "qr monster.stage02.choose.wide.limb.qdigit :newrem :den 0 9999
+  output monster.stage02.choose.wide.mod.walk (butfirst :msd) :den (last :qr)
+end
+
+; 0 <= limb, factor, carry <= 9999; raw <= 99999999 < 2^31.
+to monster.stage02.choose.wide.limb.split :raw
+  localmake "r remainder :raw 10000
+  output (list (quotient (:raw - :r) 10000) :r)
+end
+
+to monster.stage02.choose.wide.limb.mul.carry :digits :n :carry
+  if emptyp :digits [
+    if :carry = 0 [output []]
+    output (list :carry)
+  ]
+  localmake "qr monster.stage02.choose.wide.limb.split ((first :digits) * :n + :carry)
+  output fput (last :qr) monster.stage02.choose.wide.limb.mul.carry (butfirst :digits) :n (first :qr)
+end
+
+to monster.stage02.choose.wide.limb.mul.small :digits :n
+  output bi.strip.high monster.stage02.choose.wide.limb.mul.carry :digits :n 0
+end
+
+; Add a single base-10000 carry to a little-endian digit list.
+to monster.stage02.choose.wide.limb.addcarry :digits :carry
+  if emptyp :digits [
+    if :carry = 0 [output []]
+    output (list :carry)
+  ]
+  if :carry = 0 [output bi.strip.high :digits]
+  localmake "raw ((first :digits) + :carry)
+  localmake "qr monster.stage02.choose.wide.limb.split :raw
+  output fput (last :qr) (monster.stage02.choose.wide.limb.addcarry (butfirst :digits) (first :qr))
+end
+
+; Fused row: acc[i] + a[i]*factor + carry, one pass over a.
+to monster.stage02.choose.wide.limb.muladd.row :a :acc :factor :carry
+  if emptyp :a [output monster.stage02.choose.wide.limb.addcarry :acc :carry]
+  localmake "accdigit 0
+  localmake "restacc :acc
+  if not emptyp :acc [
+    make "accdigit first :acc
+    make "restacc butfirst :acc
+  ]
+  localmake "raw ((first :a) * :factor + :accdigit + :carry)
+  localmake "qr monster.stage02.choose.wide.limb.split :raw
+  output fput (last :qr) (monster.stage02.choose.wide.limb.muladd.row (butfirst :a) :restacc :factor (first :qr))
+end
+
+; Split a little-endian digit list into [prefix suffix] after n items.
+to monster.stage02.choose.wide.limb.take.drop :digits :n
+  if :n = 0 [output (list [] :digits)]
+  if emptyp :digits [output (list [] [])]
+  localmake "parts monster.stage02.choose.wide.limb.take.drop (butfirst :digits) (:n - 1)
+  output (list (fput (first :digits) (first :parts)) (last :parts))
+end
+
+; Accumulate each b limb at its offset, without allocating shifted partial products.
+to monster.stage02.choose.wide.limb.muladd.walk :a :b :shift :acc
+  if emptyp :b [output bi.strip.high :acc]
+  if (first :b) = 0 [
+    output monster.stage02.choose.wide.limb.muladd.walk :a (butfirst :b) (:shift + 1) :acc
+  ]
+  localmake "parts monster.stage02.choose.wide.limb.take.drop :acc :shift
+  localmake "prefix first :parts
+  localmake "tail last :parts
+  localmake "newtail monster.stage02.choose.wide.limb.muladd.row :a :tail (first :b) 0
+  output monster.stage02.choose.wide.limb.muladd.walk :a (butfirst :b) (:shift + 1) (sentence :prefix :newtail)
+end
+
+; Exact nonnegative BI product plus a nonnegative BI accumulator.
+; Array convolution: sum at most 20 products per limb before carry normalization.
+; 20*9999^2 + 9999 + carry <= 1999819999 < 2147483647.
+; Zero-filled array also preserves offsets when the product has zero low limbs.
+to monster.stage02.choose.wide.limb.muladd :a :b :acc
+  if or ((bi.sign :a) = 0) ((bi.sign :b) = 0) [output :acc]
+  localmake "ad bi.digits :a
+  localmake "bd bi.digits :b
+  if (count :ad) < (count :bd) [
+    localmake "swapd :ad
+    make "ad :bd
+    make "bd :swapd
+  ]
+  localmake "cd bi.digits :acc
+  localmake "na count :ad
+  localmake "nb count :bd
+  localmake "sz (:na + :nb + 1)
+  if :sz <= (count :cd) [make "sz ((count :cd) + 1)]
+  localmake "outa array :sz
+  repeat :sz [setitem repcount :outa 0]
+  localmake "pos 1
+  localmake "restc :cd
+  repeat (count :cd) [
+    setitem :pos :outa (first :restc)
+    make "pos (:pos + 1)
+    make "restc butfirst :restc
+  ]
+  localmake "offset 0
+  localmake "chunk 0
+  localmake "restb :bd
+  localmake "factor 0
+  localmake "resta []
+  localmake "j 0
+  localmake "carry 0
+  localmake "raw 0
+  localmake "r 0
+  repeat :nb [
+    make "factor first :restb
+    make "restb butfirst :restb
+    if :factor <> 0 [
+      make "resta :ad
+      make "j (:offset + 1)
+      repeat :na [
+        setitem :j :outa ((item :j :outa) + ((first :resta) * :factor))
+        make "resta butfirst :resta
+        make "j (:j + 1)
+      ]
+    ]
+    make "offset (:offset + 1)
+    make "chunk (:chunk + 1)
+    if or (:chunk = 20) (:offset = :nb) [
+      make "carry 0
+      make "j 1
+      repeat :sz [
+        make "raw ((item :j :outa) + :carry)
+        make "r remainder :raw 10000
+        setitem :j :outa :r
+        make "carry quotient (:raw - :r) 10000
+        make "j (:j + 1)
+      ]
+      make "chunk 0
+    ]
+  ]
+  output bi.make 1 (arraytolist :outa)
+end
+
+to monster.stage02.choose.wide.limb.mul :a :b
+  output monster.stage02.choose.wide.limb.muladd :a :b bi.zero
+end
+
+to monster.stage02.choose.wide.limb.qdigit :rem :den :lo :hi
+  if :lo = :hi [
+    output (list :lo (bi.mag.sub :rem (monster.stage02.choose.wide.limb.mul.small :den :lo)))
+  ]
+  localmake "n (:lo + :hi + 1)
+  localmake "mid quotient (:n - (remainder :n 2)) 2
+  localmake "multiple monster.stage02.choose.wide.limb.mul.small :den :mid
+  if (bi.mag.compare :multiple :rem) <= 0 [
+    output monster.stage02.choose.wide.limb.qdigit :rem :den :mid :hi
+  ]
+  output monster.stage02.choose.wide.limb.qdigit :rem :den :lo (:mid - 1)
+end

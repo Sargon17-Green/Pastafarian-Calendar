@@ -1,0 +1,205 @@
+name: Logo Stage02 production-source full differential QA
+
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-production-differential-20261204
+    paths:
+      - .github/workflows/logo-stage02-production-quintet-differential-qa.yml
+      - qa/LOGO_PRODUCTION_QUINTET_DIFFERENTIAL_CONTRACT.md
+      - qa/logo_production_quintet_differential_driver.logo
+      - qa/logo_production_quintet_differential_oracle.py
+      - src/stage02_choose_rank.logo
+      - src/stage02_choose_wide.logo
+
+permissions:
+  contents: read
+
+jobs:
+  differential:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify isolated source scope and exact locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=0e67293ccd242e34cf6f6485844475c532f62f85
+          d="$RUNNER_TEMP/production-source-differential"
+          mkdir -p "$d"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-production-differential-20261204"
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git rev-list --count "$base"..HEAD)" = 1
+          printf '%s\n' \
+            '.github/workflows/logo-stage02-production-quintet-differential-qa.yml' \
+            'qa/LOGO_PRODUCTION_QUINTET_DIFFERENTIAL_CONTRACT.md' \
+            'qa/logo_production_quintet_differential_driver.logo' \
+            'qa/logo_production_quintet_differential_oracle.py' \
+            'src/stage02_choose_rank.logo' \
+            'src/stage02_choose_wide.logo' | sort > "$d/expected-changes.txt"
+          git diff --name-only "$base" HEAD | sort > "$d/actual-changes.txt"
+          cmp "$d/expected-changes.txt" "$d/actual-changes.txt"
+          printf '%s\n' 'src/stage02_choose_rank.logo' 'src/stage02_choose_wide.logo' | sort > "$d/expected-src.txt"
+          git diff --name-only "$base" HEAD -- src | sort > "$d/actual-src.txt"
+          cmp "$d/expected-src.txt" "$d/actual-src.txt"
+          git diff --quiet "$base" HEAD -- test/normative_reference.logo
+          test "$(git ls-remote origin refs/heads/Logo+Ido | cut -f1)" = ad001c6aeeb6c758f5004b206a656fec5d6fc403
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/source_language_catalog.logo)" = 1e1bdde9c0c49cf14f0a51de8e16fb37f69b7625
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_counts.logo)" = 38a9f380ee62e39b31b9d247ff90a7111729e471
+          test "$(git hash-object src/stage02_stones.logo)" = ab569ef24d41cbe165fa743fdba4848943164c98
+          test "$(git hash-object src/stage02_hidden.logo)" = 54414e11b93869c649e617cfaaab017297bba25a
+          test "$(git hash-object src/stage02_visible_prefix.logo)" = 4f9cea70147722809e396e4e925e868834c848b1
+          test "$(git hash-object src/stage02_visible_ten.logo)" = 8ff5a4daba93e2c2fe2affcec28f563cf9adeb18
+          test "$(git hash-object src/stage02_visible_fifteen.logo)" = af57c76dc9e315c767c6ccb6097db35deeb2024c
+          test "$(git hash-object src/stage02_visible_twenty.logo)" = 5e1ff693d9563a3e5f56944eb8f72853a573d645
+          test "$(git hash-object src/stage02_visible_twentyfive.logo)" = 984dd38bb926a4c3244e3d105901939fcd0cc144
+          test "$(git hash-object src/stage02_visible_thirty.logo)" = 4fb8cb90411916927ca3547fc167b403ce2be1a1
+          test "$(git hash-object src/stage02_visible_thirtyfive.logo)" = 5c58c41abd5d63fb48dc9bcf11e7620dcf783f78
+          test "$(git hash-object src/stage02_visible_forty.logo)" = 08b473fcbc8d5890fdb90aaddf765808f9c555d7
+          test "$(git hash-object src/stage02_visible_fortyfive.logo)" = 5f21b5a5ac811e5ca15329e6717f24cfe9368a2b
+          test "$(git hash-object src/stage02_visible_fortysix.logo)" = 2864484f64234a17625045e16f3756eccc5db847
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_answer_at.logo)" = f0951ba68a191667208b2a2b99b386c5336e49c2
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_ask21_cutlet_candidate.logo)" = 44e0046bb768c56fe8984e41549b389c64ed0f4e
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v3.logo)" = 34a952db7f3bb70a8258f37aee5bf97fc82a575e
+          test "$(git hash-object qa/logo_choose_rank_candidate.logo)" = b7d64f4ae8cc6a287f6bdb6b9fe9ac9a0d1fbed7
+          test "$(git hash-object qa/logo_choose_rank_oracle.py)" = ab9bc2fcc9b3716b634b8e8e013594d13089ee3f
+          test "$(git hash-object src/stage02_choose_wide.logo)" = 79b308d6df56300ea9a3c114fb0765ccceee4a79
+          test "$(git hash-object src/stage02_choose_rank.logo)" = 201f49f5bfa7997d96f8668add52a62e1de17e55
+          test "$(git hash-object qa/logo_production_quintet_differential_driver.logo)" = eb206733728a2cc44a03000d9ecda3fd0f4a3ed6
+          test "$(git hash-object qa/logo_production_quintet_differential_oracle.py)" = dc7e2a78b00d726fc61a84693ad9a6259a52d44d
+          test "$(git hash-object qa/LOGO_PRODUCTION_QUINTET_DIFFERENTIAL_CONTRACT.md)" = 35eeaeebe5eff0a7f58e815f01f8620b0cfddb3a
+          python3 - <<'PY' | tee "$d/source-transform.log"
+          from pathlib import Path
+          wide_candidate = Path("qa/logo_choose_wide_limb_candidate_v3.logo").read_text()
+          expected_wide = wide_candidate.replace(
+              "; QA-only exact-BI CHOOSE.WIDE candidate v3. Not canonical production acceptance.",
+              "; Stage02 Appendix A CHOOSE.WIDE production-source candidate; isolated QA branch only.")
+          expected_wide = expected_wide.replace(
+              "; Generalized base helper is exposed only to support small-domain QA.",
+              "; Generalized base helper is internal to the exact-BI production implementation.")
+          expected_wide = expected_wide.replace(
+              "; QA-only positive remainder.",
+              "; Positive remainder.")
+          expected_wide = expected_wide.replace("qa.cw.", "monster.stage02.choose.wide.")
+          assert Path("src/stage02_choose_wide.logo").read_text() == expected_wide
+          assert "qa.cw." not in Path("src/stage02_choose_wide.logo").read_text()
+          rank_candidate = Path("qa/logo_choose_rank_candidate.logo").read_text()
+          expected_rank = rank_candidate.replace(
+              "; QA-only Appendix A CHOOSE.RANK dispatcher. No canonical promotion.",
+              "; Stage02 Appendix A CHOOSE.RANK production-source candidate; isolated QA branch only.")
+          assert Path("src/stage02_choose_rank.logo").read_text() == expected_rank
+          print("SOURCE_TRANSFORM_PASS")
+          PY
+          grep -Fxq SOURCE_TRANSFORM_PASS "$d/source-transform.log"
+          printf '%s\n' "$GITHUB_SHA" > "$d/qa-head.sha"
+          printf '%s\n' "$base" > "$d/base.sha"
+          sha256sum \
+            src/exact_integer.logo src/source_language_catalog.logo src/monster_bootstrap.logo \
+            src/stage02_boundary.logo src/stage02_context.logo src/stage02_counts.logo src/stage02_stones.logo \
+            src/stage02_hidden.logo src/stage02_visible_prefix.logo src/stage02_visible_ten.logo \
+            src/stage02_visible_fifteen.logo src/stage02_visible_twenty.logo src/stage02_visible_twentyfive.logo \
+            src/stage02_visible_thirty.logo src/stage02_visible_thirtyfive.logo src/stage02_visible_forty.logo \
+            src/stage02_visible_fortyfive.logo src/stage02_visible_fortysix.logo src/stage02_sauce.logo \
+            src/stage02_ask.logo src/stage02_answer_at.logo src/stage02_choose_short.logo \
+            src/stage02_choose_wide.logo src/stage02_choose_rank.logo test/normative_reference.logo \
+            qa/logo_cutlet_partition_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_real_sauce_candidate.logo \
+            qa/logo_choose_wide_limb_candidate_v3.logo qa/logo_choose_rank_candidate.logo qa/logo_choose_rank_oracle.py \
+            qa/logo_production_quintet_differential_driver.logo qa/logo_production_quintet_differential_oracle.py \
+            qa/LOGO_PRODUCTION_QUINTET_DIFFERENTIAL_CONTRACT.md \
+            .github/workflows/logo-stage02-production-quintet-differential-qa.yml > "$d/source-sha256.txt"
+
+      - name: Run independent CHOOSE.RANK host oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-source-differential"
+          python3 qa/logo_choose_rank_oracle.py --output "$d/rank-cases.logo" | tee "$d/rank-host.log"
+          grep -Fxq 'QR_HOST_SELFTEST_CASES 4548' "$d/rank-host.log"
+          grep -Fxq 'QR_HOST_VALID_CASES 26' "$d/rank-host.log"
+          grep -Fxq 'QR_HOST_INVALID_CASES 13' "$d/rank-host.log"
+          grep -Fxq 'QR_NATIVE_EXPECTED 39' "$d/rank-host.log"
+          grep -Fxq 'QR_NATIVE_CHECKS_EXPECTED 156' "$d/rank-host.log"
+          grep -Fxq QR_HOST_PASS "$d/rank-host.log"
+          grep -Fxq QR_NATIVE_NOT_RUN "$d/rank-host.log"
+
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/production-source-differential/interpreter.sha"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+      - name: Run 600-case Native production-source differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-source-differential"
+          set +e
+          (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/native-resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_production_quintet_differential_driver.logo) > "$d/native.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$d/native-exit.txt"
+          test "$rc" = 0
+          grep -Fxq 'UP_PRODUCTION_QUINTET 5' "$d/native.log"
+          grep -Fxq 'UP_RANK_DISPATCH 1' "$d/native.log"
+          grep -Fxq UP_SAUCE "$d/native.log"
+          grep -Fxq 'UP_DIFF_ASK_CASES 600' "$d/native.log"
+          grep -Fxq 'UP_DIFF_FULL_STREAMS 48' "$d/native.log"
+          grep -Fxq 'UP_DIFF_NATIVE_CHECKS 1248' "$d/native.log"
+          grep -Fxq UP_DIFF_NATIVE_PASIS "$d/native.log"
+          test "$(grep -c '^UP_DIFF_BOWL ' "$d/native.log")" = 6
+          test "$(grep -c '^UP_DIFF_ORDER ' "$d/native.log")" = 1
+          test "$(grep -c '^UP_DIFF_STREAM ' "$d/native.log")" = 600
+          test "$(grep -c '^UP_DIFF_FULL_STREAM ' "$d/native.log")" = 48
+          if grep -Ei 'UP_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs|out of memory' "$d/native.log"; then exit 1; fi
+
+      - name: Run independent Python ASK differential oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-source-differential"
+          python3 qa/logo_production_quintet_differential_oracle.py --native-log "$d/native.log" | tee "$d/differential-host.log"
+          grep -Fxq 'UP_DIFF_PYTHON_CASES 600' "$d/differential-host.log"
+          grep -Fxq UP_DIFF_PYTHON_PASS "$d/differential-host.log"
+
+      - name: Manifest evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/production-source-differential"
+          mkdir -p "$d"
+          cd "$d"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-stage02-production-source-differential-evidence
+          path: ${{ runner.temp }}/production-source-differential/
+          if-no-files-found: error
+          retention-days: 30

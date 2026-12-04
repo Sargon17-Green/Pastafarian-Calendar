@@ -1,0 +1,154 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_answer_at.logo
+load "src/stage02_choose_short.logo
+load "src/stage02_choose_wide.logo
+load "src/stage02_choose_rank.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+make "UP.N 0
+make "UP.FAIL "false
+
+to up.require :ok :tag
+  make "UP.N (:UP.N + 1)
+  if not :ok [
+    make "UP.FAIL "true
+    print sentence [UP_FAIL] :tag
+  ]
+end
+
+; Independent frozen normative algorithm, no candidate values in expected result.
+to up.expected :s :G :K :required
+  nr.cp.reset
+  localmake "N nr.cp.count :G :K 0 "false :required
+  localmake "stream nr.ask :s 2 21
+  localmake "rank nr.choose.rank :stream :N
+  localmake "parts nr.cp.unrank :G :K :required :rank
+  output (list :K :required (list :N :stream :rank :parts))
+end
+
+
+to qa.diff.stream.check :ctx :s :streamSpec
+  if not (and (listp :streamSpec) ((count :streamSpec) = 2)) [print [UP_FAIL STREAM_SPEC] stop]
+  localmake "G first :streamSpec
+  localmake "seal last :streamSpec
+  localmake "expected nr.ask :s :G :seal
+  localmake "actual monster.stage02.ask :ctx :G :seal
+  up.require (equalp :actual :expected) (list "ask :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 0) (nr.answer.at :expected 0)) (list "answer0 :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 1) (nr.answer.at :expected 1)) (list "answer1 :G :seal)
+  up.require (equalp (monster.stage02.answer.at :actual 31) (nr.answer.at :expected 31)) (list "answer31 :G :seal)
+  up.require (emptyp (monster.stage02.answer.at :actual -1)) (list "answer_negative :G :seal)
+  up.require (emptyp (monster.stage02.answer.at :actual 32)) (list "answer_overflow :G :seal)
+  localmake "M nr.M
+  localmake "one bi.small 1
+  localmake "wideN bi.add :M (bi.small 1)
+  up.require (equalp (monster.stage02.choose.short :actual :one) (nr.choose.short :expected :one)) (list "short_one :G :seal)
+  up.require (equalp (monster.stage02.choose.short :actual :M) (nr.choose.short :expected :M)) (list "short_M :G :seal)
+  up.require (equalp (monster.stage02.choose.wide :actual :wideN) (nr.choose.wide :expected :wideN)) (list "wide_M_plus_1 :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :one) (nr.choose.rank :expected :one)) (list "rank_one :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :M) (nr.choose.rank :expected :M)) (list "rank_M :G :seal)
+  up.require (equalp (monster.stage02.choose.rank :actual :wideN) (nr.choose.rank :expected :wideN)) (list "rank_M_plus_1 :G :seal)
+  up.require (emptyp (monster.stage02.choose.rank :actual (bi.small 0))) (list "rank_zero :G :seal)
+  print sentence [UP_DIFF_FULL_STREAM] (list :G :seal)
+end
+
+to up.run
+  localmake "calc nr.foundation
+  localmake "openDay nr.foundation
+  localmake "firstDay bi.add :openDay (bi.small 1)
+  localmake "opening bi.zero
+  localmake "closing bi.small 8
+  print [UP_STEP REAL_PRODUCTION_SAUCE]
+  localmake "actual qa.up.report :calc :openDay :opening :closing :opening
+  if emptyp :actual [print [UP_FAIL EMPTY_REPORT] stop]
+  localmake "ctx first :actual
+  print [UP_STEP INDEPENDENT_NORMATIVE_SAUCE]
+  localmake "s nr.sauce :calc :firstDay
+  repeat 6 [
+    up.require (equalp (item repcount (monster.context.get :ctx "sauceBowls)) (item repcount (nr.sauce.bowls :s))) (list "bowl repcount)
+  ]
+  up.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :s)) "latch
+  up.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) "status
+  up.require (equalp (monster.context.get :ctx "calculationDay) :calc) "calc
+  up.require (equalp (monster.context.get :ctx "targetDay) :firstDay) "firstday
+  print [UP_SAUCE]
+  localmake "bowls monster.context.get :ctx "sauceBowls
+  repeat 6 [
+    localmake "bowl item repcount :bowls
+    localmake "digits bi.digits :bowl
+    print sentence [UP_DIFF_BOWL] (sentence (list repcount (bi.sign :bowl) (count :digits)) :digits)
+  ]
+  print sentence [UP_DIFF_ORDER] (monster.context.get :ctx "sauceOrder46)
+  localmake "positiveSteps 0
+  localmake "negativeSteps 0
+  repeat 6 [
+    localmake "id repcount
+    repeat 100 [
+      localmake "seal (repcount - 1)
+      localmake "expectedStream nr.ask :s :id :seal
+      localmake "actualStream monster.stage02.ask :ctx :id :seal
+      up.require (equalp :actualStream :expectedStream) (list "ask :id :seal)
+      if emptyp :actualStream [print sentence [UP_FAIL ASK_EMPTY] (list :id :seal) stop]
+      if (last :actualStream) = 1 [make "positiveSteps (:positiveSteps + 1)]
+      if (last :actualStream) = -1 [make "negativeSteps (:negativeSteps + 1)]
+      localmake "firstv first :actualStream
+      localmake "digits bi.digits :firstv
+      print sentence [UP_DIFF_STREAM] (sentence (list :id :seal (bi.sign :firstv) (count :digits)) (sentence :digits (list (last :actualStream))))
+    ]
+  ]
+  up.require (:positiveSteps > 0) "positive_step
+  up.require (:negativeSteps > 0) "negative_step
+  print sentence [UP_DIFF_STEP_COUNTS] (list :positiveSteps :negativeSteps)
+  print [UP_DIFF_ASK_CASES 600]
+  repeat 6 [
+    localmake "id repcount
+    repeat 8 [
+      localmake "seal item repcount [0 1 11 12 20 21 98 99]
+      qa.diff.stream.check :ctx :s (list :id :seal)
+    ]
+  ]
+  print [UP_DIFF_FULL_STREAMS 48]
+  up.require (emptyp (monster.stage02.ask :ctx 0 0)) "ask_id_low
+  up.require (emptyp (monster.stage02.ask :ctx 7 0)) "ask_id_high
+  up.require (emptyp (monster.stage02.ask :ctx 1 -1)) "ask_seal_low
+  up.require (emptyp (monster.stage02.ask :ctx 1 100)) "ask_seal_high
+  localmake "stream nr.ask :s 2 20
+  localmake "K ((bi.to.small (nr.choose.rank :stream (bi.small 3))) + 5)
+  up.require ((first (last :actual)) = :K) "K
+  print [UP_STEP PARTITIONS]
+  up.require (equalp (last :actual) (up.expected :s 8 :K -1)) "anchor
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing "NONE) (up.expected :s 8 :K -1)) "none
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing (bi.small 1)) (up.expected :s 8 :K 1)) "interior1
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing (bi.small 7)) (up.expected :s 8 :K 7)) "interior7
+  up.require (equalp (qa.up.from.sauce :ctx :opening :closing :closing) (up.expected :s 8 :K -1)) "closing
+  up.require (emptyp (qa.up.from.sauce :ctx :opening :closing "bad)) "bad_exact
+  up.require (emptyp (qa.up.from.sauce :ctx :closing :opening :opening)) "reversed
+  if :UP.FAIL [print [UP_FAIL CHECKS] stop]
+  if :UP.N <> 1248 [print [UP_FAIL COUNT] stop]
+  print [UP_PRODUCTION_QUINTET 5]
+  print [UP_RANK_DISPATCH 1]
+  print sentence [UP_DIFF_NATIVE_CHECKS] :UP.N
+  print [UP_DIFF_NATIVE_PASIS]
+end
+up.run

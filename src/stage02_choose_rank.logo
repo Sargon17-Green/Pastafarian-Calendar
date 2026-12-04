@@ -1,0 +1,11 @@
+; Stage02 Appendix A CHOOSE.RANK production-source candidate; isolated QA branch only.
+; Normative split: N <= M uses CHOOSE.SHORT; N > M uses general CHOOSE.WIDE.
+; The wide candidate supports all k, so there is no non-normative third branch.
+to monster.stage02.choose.rank :stream :N
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if bi.lt :N (bi.small 1) [output []]
+  if bi.le :N nr.M [
+    output monster.stage02.choose.short :stream :N
+  ]
+  output monster.stage02.choose.wide :stream :N
+end
