@@ -12,17 +12,55 @@ source = source.replace('"stage52_diagnostic_counter"', '"stage52_diagnostic_cou
 source = source.replace("-module(stage52_diagnostic_counter).", "-module(stage52_diagnostic_counter_ffi).")
 source = source.replace('"src/stage52_diagnostic_counter.erl"', '"src/stage52_diagnostic_counter_ffi.erl"')
 
-# Force compilation of the independent reference module; the Erlang diagnostic worker calls it by module/function.
+# Compile the reference module and invoke its public Gleam function through a closure,
+# avoiding assumptions about the Erlang backend's generated public function name.
 test_import = 'import reference/core as reference_core\n'
 test_import_new = test_import + 'import reference/calendar as reference_calendar\n'
 if source.count(test_import) != 1:
     raise RuntimeError("Could not find the exact reference import preimage")
 source = source.replace(test_import, test_import_new, 1)
-test_entry = '  let day = reference_core.foundation_day\n'
-test_entry_new = '  let _reference_entrypoint = reference_calendar.calendar_date\n' + test_entry
-if source.count(test_entry) != 1:
-    raise RuntimeError("Could not find the exact diagnostic test entrypoint")
-source = source.replace(test_entry, test_entry_new, 1)
+
+spawn_decl = 'pub fn spawn_reference(day: Int) -> Nil'
+spawn_decl_new = 'pub fn spawn_reference(reference_call: fn(Int) -> Nil, day: Int) -> Nil'
+if source.count(spawn_decl) != 1:
+    raise RuntimeError("Could not find the exact FFI spawn declaration")
+source = source.replace(spawn_decl, spawn_decl_new, 1)
+
+spawn_erl = '''spawn_reference(Day) ->
+    Parent = self(),
+    {Pid, Ref} = spawn_monitor(fun() ->
+        mark(<<"reference.start">>),
+        _ = 'reference@calendar':'CalendarDate'(Day, Day),
+        mark(<<"reference.done">>),
+        Parent ! {stage52_reference_done, self()}
+    end),
+'''
+spawn_erl_new = '''spawn_reference(ReferenceCall, Day) ->
+    Parent = self(),
+    {Pid, Ref} = spawn_monitor(fun() ->
+        mark(<<"reference.start">>),
+        _ = ReferenceCall(Day),
+        mark(<<"reference.done">>),
+        Parent ! {stage52_reference_done, self()}
+    end),
+'''
+if source.count(spawn_erl) != 1:
+    raise RuntimeError("Could not find the exact Erlang reference-worker preimage")
+source = source.replace(spawn_erl, spawn_erl_new, 1)
+
+test_fn = 'pub fn foundation_diagnostics_test() {'
+test_fn_new = '''fn run_reference(day: Int) -> Nil {
+  let _ = reference_calendar.calendar_date(day, day)
+  Nil
+}
+
+pub fn foundation_diagnostics_test() {'''
+if source.count(test_fn) != 1:
+    raise RuntimeError("Could not find the diagnostic test function")
+source = source.replace(test_fn, test_fn_new, 1)
+if source.count('diag.spawn_reference(day)') != 1:
+    raise RuntimeError("Could not find the diagnostic spawn call")
+source = source.replace('diag.spawn_reference(day)', 'diag.spawn_reference(run_reference, day)', 1)
 
 # The diagnostic branch has more than one commit; verify the original source SHA as an ancestor.
 old_parent = '''    parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=repo, text=True).strip()
