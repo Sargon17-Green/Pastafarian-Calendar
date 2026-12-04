@@ -66,8 +66,8 @@ def read_tsv(path: Path) -> list[dict[str, str]]:
 
 def verify(root: Path) -> dict[str, int | str]:
     stage20 = root / "stage20-inputs"
-    inputs = read_tsv(stage20 / "native_inputs.tsv")
-    canonical = read_tsv(stage20 / "native_canonical.tsv")
+    inputs = read_tsv(stage20 / "oracle_inputs.tsv")
+    canonical = read_tsv(stage20 / "oracle_canonical.tsv")
     native = read_tsv(root / "native.tsv")
     if len(inputs) != 12 or len(canonical) != 72 or len(native) != 72:
         raise SystemExit(

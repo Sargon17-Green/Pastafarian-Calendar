@@ -61,7 +61,7 @@ timeout 120s fpc -B -Mobjfpc -Sh -Cr -Co \
   test/stage22_order_at46_latch_probe.pas 2>&1 | tee "$ev/compile.log"
 set +e
 timeout 180s build/stage22/native/stage22_order_at46_latch_probe \
-  "$ev/stage20-inputs/native_inputs.tsv" "$ev/native.tsv" \
+  "$ev/stage20-inputs/oracle_inputs.tsv" "$ev/native.tsv" \
   > "$ev/native.stdout" 2> "$ev/native.stderr"
 rc=$?
 set -e
