@@ -799,8 +799,16 @@ def main() -> None:
         diagnostic_results[name] = parse_one_json_line(out / f"diagnostic-{name}.stdout.jsonl")
 
     baseline = diagnostic_results["baseline"]
-    if baseline.get("success") is not False or "memory access out of bounds" not in str(baseline.get("error", "")):
-        raise RuntimeError("instrumented old-layout diagnostic did not reproduce the recorded OOB")
+    # Historical public-API OOB and instrumented closure trap are distinct observations.
+    # This diagnostic directly calls build_year_structure_wide.
+    if (baseline.get("success") is not False
+            or baseline.get("structure_ptr") != 0
+            or baseline.get("error") != "RuntimeError: unreachable"
+            or "at s_ct_finish_closure " not in str(baseline.get("stack", ""))
+            or "at s_wf_unrank3 " not in str(baseline.get("stack", ""))):
+        raise RuntimeError("instrumented old layout did not reproduce the measured closure trap")
+    baseline["historical_public_api_oob_reproduced"] = False
+    baseline["instrumented_closure_trap_reproduced"] = True
     if not (0 < int(baseline.get("callsite_event_count", 0)) <= 131072):
         raise RuntimeError("baseline diagnostic did not record bounded Option B callsite events")
     trace = baseline.get("trace", [])
@@ -820,15 +828,28 @@ def main() -> None:
         raise RuntimeError("baseline trace event count does not match event records")
     wf_out_crossing = next((event for event in events
                             if event["function_id"] == 1 and event["index"] == 5000), None)
-    if not wf_out_crossing:
-        raise RuntimeError("baseline did not capture the s_wf_unrank3 store at historical capacity index 5000")
-    if (wf_out_crossing["base"] != trace[7] or wf_out_crossing["address"] != trace[8]
+    # The failing execution enters closure before the main unrank loop reaches 5000.
+    # Do not fabricate a function-1 event: require the measured function-3 write.
+    if wf_out_crossing is not None and (
+            wf_out_crossing["base"] != trace[7] or wf_out_crossing["address"] != trace[8]
             or wf_out_crossing["old_capacity"] != 5000):
-        raise RuntimeError("baseline index-5000 output store does not land exactly on s_WF_COUNTS")
+        raise RuntimeError("baseline index-5000 main output store address mismatch")
     slot_crossings = [event for event in events
                       if event["function_id"] in (2, 4) and event["index"] == 5000]
     closure_output_crossings = [event for event in events
                                 if event["function_id"] == 3 and event["index"] == 5000]
+    if not closure_output_crossings or any(
+            e["base"] != trace[7] or e["address"] != trace[8] or e["old_capacity"] != 5000
+            for e in closure_output_crossings):
+        raise RuntimeError("missing or incorrect measured closure output store into s_WF_COUNTS")
+    expected_slot_crossings = {(4, trace[5], trace[6]), (2, trace[6], trace[11])}
+    actual_slot_crossings = {(e["function_id"], e["base"], e["address"])
+                             for e in slot_crossings if e["old_capacity"] == 5000}
+    if not expected_slot_crossings.issubset(actual_slot_crossings):
+        raise RuntimeError("missing measured A-to-B or B-to-Q closure slot crossing")
+    if any(e["address"] != e["base"] + 5000 * I32_BYTES or e["old_capacity"] != 5000
+           for e in slot_crossings):
+        raise RuntimeError("incorrect closure slot crossing address or historical capacity")
     baseline["measured_store_boundaries"] = {
         "wf_out_index_5000": wf_out_crossing,
         "closure_output_index_5000": closure_output_crossings,

@@ -228,8 +228,8 @@ async function fullRun(wasmPath, expectedPath) {
     assert.equal(trace[9], 234000, `${testCase.label}: first-position table unchanged`);
     assert.equal(trace[10], 235000, `${testCase.label}: last-position table unchanged`);
     if (testCase.label === 'next-open+1') {
-      const crossing = traceEvents.find(ev => ev.function_id === 1 && ev.index === 5000);
-      assert(crossing, 'year5001: no instrumented s_wf_unrank3 store at index 5000');
+      const crossing = traceEvents.find(ev => ev.function_id === 3 && ev.index === 5000);
+      assert(crossing, 'year5001: no instrumented s_ct_finish_closure output store at index 5000');
       assert.equal(crossing.base, 49000000, 'year5001: repaired weave output base');
       assert.equal(crossing.address, 49020000, 'year5001: repaired weave output address at old capacity boundary');
       assert.equal(crossing.old_capacity, 5000, 'year5001: recorded historical output capacity');
