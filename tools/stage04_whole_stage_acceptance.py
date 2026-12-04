@@ -240,16 +240,6 @@ def supported_stage_state(s):
                         and "CURRENT_KIND=PATCH08" in s
                         and "CURRENT_PATCH=PATCH08" in s
                         and "EXPECTED_REPOSITORY_STATE=PATCH08_STAGE16_ACCEPTED_READY_STAGE17" in s)
-    return (stage04_accepted or stage05_started or stage05_accepted
-            or stage06_started or stage06_accepted
-            or stage07_started or stage07_accepted
-            or stage08_started or stage08_accepted
-            or stage09_started or stage09_accepted
-            or stage10_started or stage10_accepted
-            or stage11_started or stage11_accepted
-            or stage12_started or stage12_accepted
-            or stage13_started or stage13_accepted
-            or stage14_started or stage14_accepted
     stage18_started = ("CURRENT_STAGE=18" in s
                        and "LAST_COMPLETED_STAGE=17" in s
                        and "CURRENT_KIND=DISCOVERY09" in s
