@@ -88,9 +88,21 @@ jobs:
           mingw-w64-ucrt-x86_64-gnatcoll-gmp 26.0.0-4
           mingw-w64-ucrt-x86_64-gmp 6.3.0-2
           EOF
-          sort evidence/ucrt64-packages.txt -o evidence/ucrt64-packages.txt
-          sort evidence/expected-packages.txt -o evidence/expected-packages.txt
-          diff -u evidence/expected-packages.txt evidence/ucrt64-packages.txt
+          python - <<'PY'
+          from pathlib import Path
+          expected = Path("evidence/expected-packages.txt")
+          actual = Path("evidence/ucrt64-packages.txt")
+          e = sorted(expected.read_text(encoding="utf-8").splitlines())
+          a = sorted(actual.read_text(encoding="utf-8").splitlines())
+          if e != a:
+              print("UCRT64 package version mismatch")
+              print("Expected:", *e, sep="\\n  ")
+              print("Actual:", *a, sep="\\n  ")
+              raise SystemExit(1)
+          expected.write_text("\\n".join(e) + "\\n", encoding="utf-8")
+          actual.write_text("\\n".join(a) + "\\n", encoding="utf-8")
+          print("UCRT64 package versions: exact match")
+          PY
           gcc -dumpmachine | tee evidence/gcc-target.txt
           test "$(cat evidence/gcc-target.txt)" = 'x86_64-w64-mingw32'
           gnatmake --version > evidence/gnatmake-version.txt
