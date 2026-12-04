@@ -169,8 +169,21 @@ async function diagnose(variant, wasmPath, expectedPath) {
   console.log(JSON.stringify({ variant, success, structure_ptr: structurePtr, error, stack, trace, trace_events: traceEvents, metrics, callsite_event_count: callsiteEventCount }));
 }
 
-async function fullRun(wasmPath, expectedPath) {
+async function fullRun(wasmPath, expectedPath, layoutPath) {
   const expected = readExpected(expectedPath);
+  const candidateLayout = layoutPath ? readExpected(layoutPath) : null;
+  const expectedAddresses = candidateLayout?.expected_addresses ?? {
+    s_WF_OUT: 49000000,
+    s_WF_COUNTS: 233000,
+    s_WF_FIRSTPOS: 234000,
+    s_WF_LASTPOS: 235000,
+    s_CT_SLOTS_A: 49040000,
+    s_CT_SLOTS_B: 49064000,
+    s_CT_Q: 1040000,
+    s_CT_PREFIX_BASE: 1100000,
+  };
+  const candidateId = candidateLayout?.candidate_id ?? null;
+  const layoutKind = candidateLayout?.layout_kind ?? 'FULL_RELOCATION';
   const module = await WebAssembly.compile(fs.readFileSync(wasmPath));
   let totalWeaveBytes = 0;
   for (const testCase of expected.cases) {
@@ -202,10 +215,18 @@ async function fullRun(wasmPath, expectedPath) {
     const structurePtr = e.qa_structure_ptr();
     const structure = readStructure(memory, structurePtr, year);
     assert.equal(e.qa_output_ptr(), structure.weave_ptr, `${testCase.label}: output pointer identity`);
-    assert.equal(e.qa_guards_ok(), 1, `${testCase.label}: output/closure guard zones intact`);
+    const guardsOk = candidateLayout?.guarded_buffers?.includes('s_CT_SLOTS_A')
+      ? e.qa_slots_guards_ok()
+      : e.qa_guards_ok();
+    assert.equal(guardsOk, 1, `${testCase.label}: active candidate guard zones intact`);
 
     const trace = readTrace(e, memory);
     const traceEvents = readTraceEvents(e, memory, trace[16]);
+    const outputBytes = trace[3] * 4;
+    const outputStrideBytes = expectedAddresses.s_WF_COUNTS - expectedAddresses.s_WF_OUT;
+    const outputScratchOverlapBytes = outputStrideBytes > 0
+      ? Math.max(0, outputBytes - outputStrideBytes)
+      : 0;
     assert(traceEvents.length > 0, `${testCase.label}: no actual store trace events`);
     assert.equal(trace[17], 0, `${testCase.label}: trace event buffer overflow`);
     assert.equal(trace[18], 1, `${testCase.label}: trace format version`);
@@ -219,24 +240,26 @@ async function fullRun(wasmPath, expectedPath) {
     assert(trace[13] <= expected.max_year_length * 4, `${testCase.label}: suffix bytes exceed contract bound`);
     assert.equal(trace[14], 4416, `${testCase.label}: big-integer cell size`);
     assert.equal(trace[15], expected.max_year_length, `${testCase.label}: instrumented capacity`);
-    assert.equal(trace[12], 1100000, `${testCase.label}: prefix table base`);
-    assert.equal(trace[11], 1040000, `${testCase.label}: CT_Q base`);
-    assert.equal(trace[5], 49040000, `${testCase.label}: relocated slots A base`);
-    assert.equal(trace[6], 49064000, `${testCase.label}: relocated slots B base`);
-    assert.equal(trace[7], 49000000, `${testCase.label}: relocated weave output base`);
-    assert.equal(trace[8], 233000, `${testCase.label}: counts base unchanged`);
-    assert.equal(trace[9], 234000, `${testCase.label}: first-position table unchanged`);
-    assert.equal(trace[10], 235000, `${testCase.label}: last-position table unchanged`);
+    assert.equal(trace[12], expectedAddresses.s_CT_PREFIX_BASE, `${testCase.label}: prefix table base`);
+    assert.equal(trace[11], expectedAddresses.s_CT_Q, `${testCase.label}: CT_Q base`);
+    assert.equal(trace[5], expectedAddresses.s_CT_SLOTS_A, `${testCase.label}: slots A base`);
+    assert.equal(trace[6], expectedAddresses.s_CT_SLOTS_B, `${testCase.label}: slots B base`);
+    assert.equal(trace[7], expectedAddresses.s_WF_OUT, `${testCase.label}: weave output base`);
+    assert.equal(trace[8], expectedAddresses.s_WF_COUNTS, `${testCase.label}: counts base`);
+    assert.equal(trace[9], expectedAddresses.s_WF_FIRSTPOS, `${testCase.label}: first-position table base`);
+    assert.equal(trace[10], expectedAddresses.s_WF_LASTPOS, `${testCase.label}: last-position table base`);
     if (testCase.label === 'next-open+1') {
       const crossing = traceEvents.find(ev => ev.function_id === 3 && ev.index === 5000);
       assert(crossing, 'year5001: no instrumented s_ct_finish_closure output store at index 5000');
-      assert.equal(crossing.base, 49000000, 'year5001: repaired weave output base');
-      assert.equal(crossing.address, 49020000, 'year5001: repaired weave output address at old capacity boundary');
+      assert.equal(crossing.base, expectedAddresses.s_WF_OUT, 'year5001: candidate weave output base');
+      assert.equal(crossing.address, expectedAddresses.s_WF_OUT + 5000 * 4, 'year5001: candidate weave output address at old capacity boundary');
       assert.equal(crossing.old_capacity, 5000, 'year5001: recorded historical output capacity');
     }
 
     totalWeaveBytes += structure.weave_word.length * 4;
     console.log(JSON.stringify({
+      candidate_id: candidateId,
+      layout_kind: layoutKind,
       case: testCase.label,
       target: testCase.target,
       year: testCase.year,
@@ -254,12 +277,16 @@ async function fullRun(wasmPath, expectedPath) {
       trace_events: traceEvents,
       callsite_event_count: callsiteEventCount,
       guard_zones_intact: true,
+      output_bytes: outputBytes,
+      output_scratch_overlap_bytes: outputScratchOverlapBytes,
       year_length_bound_5778: true,
     }));
     if (typeof global.gc === 'function') global.gc();
   }
   console.log(JSON.stringify({
     gate: 'B06_BOUNDARY_FULL_WEAVE_AND_FIVE_FIELD_PASS',
+    candidate_id: candidateId,
+    layout_kind: layoutKind,
     cases: expected.cases.length,
     unique_years: expected.years.length,
     full_weave_bytes_compared: totalWeaveBytes,
@@ -274,7 +301,7 @@ try {
   if (mode === 'diagnostic') {
     await diagnose(process.argv[3], process.argv[4], process.argv[5]);
   } else if (mode === 'full') {
-    await fullRun(process.argv[3], process.argv[4]);
+    await fullRun(process.argv[3], process.argv[4], process.argv[5]);
   } else {
     throw new Error(`unknown mode: ${mode}`);
   }

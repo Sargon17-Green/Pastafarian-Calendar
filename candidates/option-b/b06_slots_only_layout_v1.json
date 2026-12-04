@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "candidate_id": "OPTION_B_B06_SLOTS_ONLY_V1",
+  "project_id": "PC-BRANCH-WAT-SPANISH",
+  "branch": "WAT+Español",
+  "version": 1,
+  "status": "QA_ONLY_CANDIDATE_NOT_ACCEPTED",
+  "layout_kind": "SLOTS_ONLY_RELOCATION",
+  "created_from_head": "f5c061b28c935eb731405690cb95ed20c9291ba6",
+  "derivation": "A versioned layout overlay applied to the temporary Option B callsite QA module. It relocates only the two closure slot arrays; it does not copy or modify the normative WAT, bootstrap, or production sources.",
+  "source_pins": {
+    "normative_calendar_wide_wat": {
+      "path": "oracle/normative_calendar_wide.wat",
+      "git_blob": "70267bb5730678f81d6138a2224d6b8d9a193eb8"
+    },
+    "option_b_residue_wat": {
+      "path": "candidates/option-b/alias_safe_residue.wat",
+      "git_blob": "acbbd15e24c2f7eec8f8cabe49df10292f9a880e"
+    },
+    "b06_boundary_oracle": {
+      "path": "tests/stage02_b06_boundary_oracle.py",
+      "git_blob": "429b0ff4799004c445e723c8131fcd4597989da8"
+    },
+    "independent_weave_oracle": {
+      "path": "tests/stage02_calendar_weave_independent_oracle.py",
+      "git_blob": "5793a3a9e310f6515d33fd86362324ba0f577a34"
+    },
+    "option_b_callsite_adapter": {
+      "path": "tests/prepare_stage02_option_b_callsite.py",
+      "git_blob": "807ed2ab0e529e5457fe7dad3e88da1e366fb129"
+    },
+    "option_b_callsite_qa": {
+      "path": "tests/run_stage02_b03_callsite_qa.py",
+      "git_blob": "2a0df9cf48a6ab0e7203af141798c298f4fc5648"
+    },
+    "bootstrap": {
+      "path": "src/monster_bootstrap.wat",
+      "git_blob": "a803abe599de3b8df4f9ad0afd1136c2442cb2aa"
+    },
+    "wide_integer": {
+      "path": "src/wide_integer.wat",
+      "git_blob": "511e005f4cb47829aeb0d225d590774c64789027"
+    }
+  },
+  "relocations": [
+    {
+      "symbol": "s_CT_SLOTS_A",
+      "from": 1000000,
+      "to": 49040000,
+      "element": "i32",
+      "element_bytes": 4,
+      "capacity_elements": 5778,
+      "capacity_bytes": 23112
+    },
+    {
+      "symbol": "s_CT_SLOTS_B",
+      "from": 1020000,
+      "to": 49064000,
+      "element": "i32",
+      "element_bytes": 4,
+      "capacity_elements": 5778,
+      "capacity_bytes": 23112
+    }
+  ],
+  "expected_addresses": {
+    "s_WF_OUT": 213000,
+    "s_WF_COUNTS": 233000,
+    "s_WF_FIRSTPOS": 234000,
+    "s_WF_LASTPOS": 235000,
+    "s_CT_SLOTS_A": 49040000,
+    "s_CT_SLOTS_B": 49064000,
+    "s_CT_Q": 1040000,
+    "s_CT_PREFIX_BASE": 1100000
+  },
+  "guarded_buffers": [
+    "s_CT_SLOTS_A",
+    "s_CT_SLOTS_B"
+  ],
+  "guard_zones": [
+    {
+      "name": "slots_a_before",
+      "start": 49039936,
+      "bytes": 64,
+      "sentinel": 31003
+    },
+    {
+      "name": "slots_a_after",
+      "start": 49063112,
+      "bytes": 64,
+      "sentinel": 31004
+    },
+    {
+      "name": "slots_b_before",
+      "start": 49063936,
+      "bytes": 64,
+      "sentinel": 31005
+    },
+    {
+      "name": "slots_b_after",
+      "start": 49087112,
+      "bytes": 64,
+      "sentinel": 31006
+    }
+  ],
+  "output_buffer": {
+    "symbol": "s_WF_OUT",
+    "base": 213000,
+    "counts_base": 233000,
+    "original_stride_bytes": 20000,
+    "policy": "UNCHANGED; the 5000-cell boundary crossing remains observable and is checked against the complete independently derived weave and all five public fields"
+  },
+  "limits": {
+    "max_year_length": 5778,
+    "compile_timeout_seconds": 60,
+    "validate_timeout_seconds": 30,
+    "oracle_address_space_limit_bytes": 805306368,
+    "oracle_cpu_limit_seconds": 90,
+    "oracle_wall_watchdog_seconds": 120,
+    "native_watchdog_seconds": 180,
+    "native_rss_limit_bytes": 1073741824,
+    "node_heap_limit_mib": 256
+  },
+  "test_cases": [
+    {
+      "label": "previous-close",
+      "year": 4999
+    },
+    {
+      "label": "current-open+1",
+      "year": 5000
+    },
+    {
+      "label": "current-close",
+      "year": 5000
+    },
+    {
+      "label": "next-open+1",
+      "year": 5001
+    }
+  ],
+  "directional_seals": {
+    "forward": 11,
+    "backward": 12,
+    "inverse": false
+  },
+  "invariants": {
+    "output_buffer_unchanged": true,
+    "production_bootstrap_unchanged": true,
+    "normative_oracle_source_unchanged": true,
+    "production_integration": false,
+    "stage02_accepted": false,
+    "stage03_opened": false,
+    "main_merge_release": false
+  }
+}

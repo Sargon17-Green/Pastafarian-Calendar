@@ -144,8 +144,60 @@ jobs:
     permissions:
       contents: read
 
+  wat-stage02-b06-slots-only-candidate:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[wat-b06-slots-only]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          wat2wasm --version
+          wasm-validate --version
+          python3 --version
+          node --version
+      - name: Lock exact candidate, source pins, and production non-mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="evidence/wat-b06-slots-only"
+          mkdir -p "$evidence"
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'f5c061b28c935eb731405690cb95ed20c9291ba6'
+          test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
+          test "$(git rev-parse HEAD:tests/run_stage02_b06_slots_only_candidate.py)" = '254c50754ae5374926a3fdb9e65603072efeda30'
+          test "$(git rev-parse HEAD:tests/stage02_b06_boundary_qa.mjs)" = '227d4f8829c3f0d3eb5e0af1541ebff58fd8fa89'
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
+          git diff --exit-code "$GITHUB_SHA^" "$GITHUB_SHA" -- src/monster_bootstrap.wat src/wide_integer.wat oracle/normative_calendar_wide.wat
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\nCANDIDATE=OPTION_B_B06_SLOTS_ONLY_V1\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
+          sha256sum candidates/option-b/b06_slots_only_layout_v1.json tests/run_stage02_b06_slots_only_candidate.py tests/stage02_b06_boundary_qa.mjs tests/run_stage02_b06_boundary_qa.py tests/prepare_stage02_option_b_callsite.py tests/run_stage02_b03_callsite_qa.py tests/stage02_b06_boundary_oracle.py tests/stage02_calendar_weave_independent_oracle.py candidates/option-b/alias_safe_residue.wat oracle/normative_calendar_wide.wat src/monster_bootstrap.wat src/wide_integer.wat .github/workflows/canonical-names-lock.yml > "$evidence/source-sha256.txt"
+      - name: Run bounded Native plus independent four-boundary full-weave oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tests/run_stage02_b06_slots_only_candidate.py tests/run_stage02_b06_boundary_qa.py tests/run_stage02_b03_callsite_qa.py tests/stage02_b06_boundary_oracle.py tests/stage02_calendar_weave_independent_oracle.py
+          node --check tests/stage02_b06_boundary_qa.mjs
+          python3 tests/run_stage02_b06_slots_only_candidate.py evidence/wat-b06-slots-only | tee evidence/wat-b06-slots-only/summary.json
+      - name: Preserve candidate and Native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage02-b06-slots-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/wat-b06-slots-only/
+          retention-days: 30
+          if-no-files-found: error
+
   wat-stage02-semantic:
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]') && !contains(github.event.head_commit.message, '[wat-b06-small-weave]') && !contains(github.event.head_commit.message, '[wat-b06-full-weave-boundary]')"
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && !contains(github.event.head_commit.message, '[wat-b03-only]') && !contains(github.event.head_commit.message, '[wat-b03-traversal]') && !contains(github.event.head_commit.message, '[wat-b03-alias-safe]') && !contains(github.event.head_commit.message, '[option-b-residue]') && !contains(github.event.head_commit.message, '[wat-b03-callsite]') && !contains(github.event.head_commit.message, '[wat-b06-small-weave]') && !contains(github.event.head_commit.message, '[wat-b06-full-weave-boundary]') && !contains(github.event.head_commit.message, '[wat-b06-slots-only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
