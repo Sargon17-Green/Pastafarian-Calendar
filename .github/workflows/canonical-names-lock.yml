@@ -120,7 +120,7 @@ jobs:
           python3 tests/test_sm83_stage1_hidden1_abi.py
       - name: Build DMG ROM using RGBDS v1.0.4
         run: |
-          docker run --rm --mount type=bind,src="$PWD",dst=/work \
+          docker run --rm --user "$(id -u):$(id -g)" --mount type=bind,src="$PWD",dst=/work \
             -w /work ghcr.io/gbdev/rgbds:v1.0.4 \
             sh -c 'make build && rgblink -m build/calendar.map -o build/map_probe.gb build/calendar.o'
       - name: Measure current ROM0 feasibility for native owner253 case262
