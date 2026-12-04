@@ -1,5 +1,14 @@
 name: APL German Stage1 V2 metadata and 113-byte static contract (QA ONLY)
 on:
+  push:
+    branches:
+      - qa/apl-german-nars-interface-20261116
+    paths:
+      - 'qa/nars-interface/bounded_stage01_authorized.ps1'
+      - 'qa/nars-interface/test_stage01_authorized_import.py'
+      - 'qa/nars-interface/stage01_authorized_import.py'
+      - '.github/workflows/apl-german-stage01-chunked-native.yml'
+      - '.github/workflows/apl-german-stage01-metadata-contract.yml'
   workflow_dispatch:
 permissions:
   contents: read
