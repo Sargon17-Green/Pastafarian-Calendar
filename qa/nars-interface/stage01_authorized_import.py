@@ -103,6 +103,10 @@ def _write_expr(expr: str, path: str) -> str:
     return f"(⍕({expr})) ⎕NAPPEND ((⎕UCS {_codes(path)}) ⎕NCREATE 0)"
 
 
+def _write_payload_expr(expr: str, path: str) -> str:
+    return f"('P:' , ⍕({expr})) ⎕NAPPEND ((⎕UCS {_codes(path)}) ⎕NCREATE 0)"
+
+
 def _default_trace_suite_paths() -> dict:
     base = pathlib.PureWindowsPath(r"D:\a\_temp\apl_german_stage01_trace")
     paths = {"subtest_probe_header": str(base.with_name(base.stem + "_subtest_probe_header.txt"))}
@@ -134,7 +138,7 @@ def _subtest_probe_lines(probe: dict) -> list[str]:
         f"  {variable}←⎕EC '{probe['name']}'",
         "  " + _write_expr(f"⊃{variable}[1]", probe["ec_path"]),
         "  " + _write_expr(f"⊃{variable}[2]", probe["et_path"]),
-        "  " + _write_expr(f"⊃{variable}[3]", probe["payload_path"]),
+        "  " + _write_payload_expr(f"⊃{variable}[3]", probe["payload_path"]),
         f"  QAS01T '{probe['trace_end_token']}'",
         "  ⎕ERROR 'QAS01_SUBTEST_CAPTURE_STOP'",
     ]

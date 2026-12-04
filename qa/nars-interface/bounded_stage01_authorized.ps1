@@ -265,12 +265,16 @@ if($probe.line -ne $spec.line -or $probe.name -cne $spec.name -or $probe.slug -c
  $errorType=if($etExists){$etText.Trim()}else{$null}
  $ecValid=($ecStatus -cin @('0','1','2','3'))
  $etValid=($null -ne $errorType -and $errorType.Length -gt 0)
- $probeComplete=($startExact -and $ecValid -and $etValid -and $payloadExists)
+ $payloadPrefixExact=($payloadExists -and $payloadText.StartsWith('P:'))
+ $payloadValue=if($payloadPrefixExact){$payloadText.Substring(2)}elseif($payloadExists){$payloadText}else{$null}
+ $probeComplete=($startExact -and $ecValid -and $etValid -and $payloadPrefixExact)
+ $r['subtest_payload_prefix_exact']=$payloadPrefixExact
  $r['subtest_probes']=@(@{
    line=323;name='RunStage01OwnershipTests';slug='ownership'
    reached=[bool]$startExact;start_exact=[bool]$startExact
    ec_exists=[bool]$ecExists;et_exists=[bool]$etExists;payload_exists=[bool]$payloadExists
-   ec_status=$ecStatus;error_type=$errorType;payload=if($payloadExists){$payloadText}else{$null}
+   payload_prefix_exact=[bool]$payloadPrefixExact
+   ec_status=$ecStatus;error_type=$errorType;payload=$payloadValue
    complete=[bool]$probeComplete
  })
  $r['subtest_capture_exact']=($r['trace_next_expected'] -ceq '0324S')

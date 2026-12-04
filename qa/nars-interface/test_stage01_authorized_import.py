@@ -214,6 +214,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertTrue(any(_codes(probe["ec_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["et_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["payload_path"]) in line for line in block_lines))
+            self.assertTrue(any("('P:' , ⍕(" in line for line in block_lines))
             self.assertIn(f"  QAS01T '{probe['trace_end_token']}'", block_lines)
             self.assertIn("  ⎕ERROR 'QAS01_SUBTEST_CAPTURE_STOP'", block_lines)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
