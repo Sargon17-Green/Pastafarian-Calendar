@@ -56,13 +56,13 @@ Start:
     call OwnerLeaseAlloc
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerAllocated]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     cp 3
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 2
     ld [wOwnerRequest], a
     ld a, 1
@@ -70,22 +70,22 @@ Start:
     call OwnerLeaseAlloc
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerAllocated]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     cp 4
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 1
     ld [wOwnerRequest], a
     call OwnerLeaseRelease
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     ld [wOwnerRequest], a
     ld a, 2
@@ -93,18 +93,18 @@ Start:
     call OwnerLeaseAlloc
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerAllocated]
     cp 2
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     cp 3
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     ld [wD0], a
     ld a, [wOwnerBanks+1]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+1]
     ld [wD1], a
     ld a, 2
@@ -112,10 +112,10 @@ Start:
     call OwnerLeaseRelease
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 4
     ld [wOwnerRequest], a
     ld a, 2
@@ -123,18 +123,18 @@ Start:
     call OwnerLeaseAlloc
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerAllocated]
     cp 2
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     cp 4
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     ld [wS0], a
     ld a, [wOwnerBanks+1]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+1]
     ld [wS1], a
     ld a, 5
@@ -144,13 +144,13 @@ Start:
     call OwnerLeaseAlloc
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerAllocated]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerBanks+0]
     cp 7
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 7
     call SRAMSelectBank
     ld a, $6d
@@ -225,22 +225,22 @@ Start:
     call SRAMSelectBank
     ld a, [$a000]
     cp $6d
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+3]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+4]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+5]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+6]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+7]
     cp 7
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     ld [wPhase], a
     ld a, 0
@@ -264,7 +264,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wS0]
     call SRAMSelectBank
     ld hl, $bfff
@@ -284,7 +284,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wS1]
     call SRAMSelectBank
     ld hl, $a000
@@ -304,7 +304,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     call SRAMSelectBank
     ld hl, $a000
@@ -357,22 +357,22 @@ Start:
     call SRAMSelectBank
     ld a, [$a000]
     cp $6d
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+3]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+4]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+5]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+6]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+7]
     cp 7
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 4
     ld [wPhase], a
     ld a, 0
@@ -396,7 +396,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wS0]
     call SRAMSelectBank
     ld hl, $bfff
@@ -416,7 +416,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wS1]
     call SRAMSelectBank
     ld hl, $a000
@@ -436,7 +436,7 @@ Start:
     ld [wCarry], a
     ld a, [wCarry]
     cp 1
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     call SRAMSelectBank
     ld hl, $a000
@@ -489,22 +489,22 @@ Start:
     call SRAMSelectBank
     ld a, [$a000]
     cp $6d
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+3]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+4]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+5]
     cp 5
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+6]
     cp 6
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+7]
     cp 7
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 5
     ld [wPhase], a
     ld a, 3
@@ -512,22 +512,22 @@ Start:
     call OwnerLeaseRelease
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 4
     ld [wOwnerRequest], a
     call OwnerLeaseRelease
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+3]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     call SRAMSelectBank
     ld hl, $a000
@@ -536,7 +536,7 @@ Start:
     call CheckRegion
     ld a, [wLeaseTable+4]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 4
     call SRAMSelectBank
     ld hl, $a000
@@ -545,7 +545,7 @@ Start:
     call CheckRegion
     ld a, [wLeaseTable+5]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 5
     call SRAMSelectBank
     ld hl, $a000
@@ -554,7 +554,7 @@ Start:
     call CheckRegion
     ld a, [wLeaseTable+6]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 6
     call SRAMSelectBank
     ld hl, $a000
@@ -565,10 +565,10 @@ Start:
     call SRAMSelectBank
     ld a, [$a000]
     cp $6d
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wLeaseTable+7]
     cp 7
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 3
     ld [wOwnerRequest], a
     ld a, 0
@@ -576,22 +576,22 @@ Start:
     call OwnerLeaseSelectBank
     ld a, [wOwnerStatus]
     cp 3
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [$a000]
     cp $6d
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 5
     ld [wOwnerRequest], a
     call OwnerLeaseRelease
     ld a, [wOwnerStatus]
     cp 0
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, [wOwnerSelectedBank]
     cp $ff
-    jp nz, Fail
+    jp nz, QA_Failure
     ld a, 7
     call SRAMSelectBank
     ld hl, $a000
@@ -604,7 +604,7 @@ Start:
     ld [wResult], a
 Done:
     jr Done
-Fail:
+QA_Failure:
     ld a, $e0
     ld [wResult], a
     jr Done
@@ -630,7 +630,7 @@ CheckRegion:
 .loop:
     ld a, [hli]
     cp d
-    jp nz, Fail
+    jp nz, QA_Failure
     dec bc
     ld a, b
     or c
