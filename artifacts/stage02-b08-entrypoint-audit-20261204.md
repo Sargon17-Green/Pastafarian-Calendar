@@ -22,7 +22,7 @@ The bootstrap exports memory, context creation/dispatch, lifecycle/status/token 
 
 `oracle/normative_calendar_wide.wat` (blob `70267bb5730678f81d6138a2224d6b8d9a193eb8`) has 44 exports, zero imports, including `wide_calendar_date` and five result accessors. It is an oracle module, not a member of `src/`, and it does not export `calendar_date`.
 
-`tests/prepare_stage02_option_b_callsite.py` (blob `807ed2ab0e529e5457fe7dad3e88da1e366fb129`) and `tests/run_stage02_b03_callsite_qa.py` (blob `2a0df9cf48a6ab0e7203af141798c298f4`) create/use a temporary QA callsite adapter. Their test-only exports do not constitute production exports. The B06 and B07 versioned candidates remain under `candidates/option-b/`; no candidate or QA adapter was copied into `src/`.
+`tests/prepare_stage02_option_b_callsite.py` (blob `807ed2ab0e529e5457fe7dad3e88da1e366fb129`) and `tests/run_stage02_b03_callsite_qa.py` (blob `2a0df9cf48a6ab0e7203af141798c298f4fc5648`) create/use a temporary QA callsite adapter. Their test-only exports do not constitute production exports. The B06 and B07 versioned candidates remain under `candidates/option-b/`; no candidate or QA adapter was copied into `src/`.
 
 ## Reproducible audit checks
 
@@ -40,7 +40,9 @@ This is a static dependency/entrypoint inventory; it does not execute Native cod
 
 The approved Alternative B is retained: keep the repository bootstrap neutral and handle any production integration separately. Therefore B08's inventory gate is PASS, while a production calendar entrypoint is intentionally absent and no production integration is attempted here. The historical Stage01 Production Rebuild ZIP architecture is not restored, and the oracle is not promoted into `src/`.
 
-B06 slots-only candidate Native/full-weave gate: run `47418706021`, job `145340095779`, tested HEAD `ac6d16c010df152cbe19c17099828345f0dc48f6`, PASS.  
-B07 isolated failure-matrix gate: run `47421736478`, job `145351748808`, tested HEAD `05d9dde399c87e9b2d9c46d49f907dc3a5db77d1`, PASS; ten cases, five distinct failure classes, no fabricated dates.
+B06 slots-only candidate Native/full-weave gate: run `47418706021`, job `145341210483`, tested HEAD `ac6d16c010df152cbe19c17099828345f0dc48f6`, PASS; artifact `15883859150` (200,630 bytes), ZIP SHA-256 `e68475ca5ed63cf1d92d5f359e2a7e0b4a4ebeb2f0f0799571bb836c723e02b3` verified against GitHub upload metadata and independently downloaded bytes.  
+B07 isolated failure-matrix gate: run `47421736478`, job `145351748808`, tested HEAD `05d9dde399c87e9b2d9c46d49f907dc3a5db77d1`, PASS; artifact `15888561185` (7,315 bytes), ZIP SHA-256 `c36c72e072ddc36a73ebb129b44344d82b65002ce9517f35e517a56c23ea1fad` independently verified; ten cases, five distinct failure classes, no fabricated dates.
+
+B06 artifact integrity note: the ZIP passes CRC validation. Its `SHA256SUMS.txt` contains one stale `evidence/summary.json` digest (`62ecc7653ca7607b1d8ae44afad526ca8b83b1eed5423ca6f6a9fb32c394a9dc`); the actual `summary.json` SHA-256 is `55a66aaef8246de9e25396b488791319096049e24e7a465c03cd421ca7b77e1b`. This is the documented `tee`/manifest timing race, not a Native failure; the downloaded ZIP digest, CRC, identity, and Native receipt were verified independently.
 
 B09 historical Stage02 provenance remains open. B10 whole-stage adjudication remains open. Stage02 remains NOT ACCEPTED; Stage03 remains NOT OPENED. No production source, protected branch, main, merge, or release was changed.
