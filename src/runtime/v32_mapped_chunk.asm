@@ -81,7 +81,7 @@ V32MappedRun::
     ld b, a
     ld a, [wV32Length+2]
     or b
-    jr z, .zeroLength
+    jp z, .zeroLength
 
     ; Compute source end = source offset + length, rejecting 24-bit overflow.
     ld a, [wV32SrcOffset]
@@ -195,7 +195,7 @@ V32MappedRun::
     ld [wV32ResolveMapPtr+1], a
     call V32ResolveBanks
     or a
-    jr nz, .ownerError
+    jp nz, .ownerError
 
     ld a, [wV32DstOwner]
     ld [wV32ResolveOwner], a
@@ -208,7 +208,7 @@ V32MappedRun::
     ld [wV32ResolveMapPtr+1], a
     call V32ResolveBanks
     or a
-    jr nz, .ownerError
+    jp nz, .ownerError
 
     ; Preserve caller descriptors; the operation advances private cursors.
     ld a, [wV32SrcOffset]
@@ -239,7 +239,7 @@ V32MappedRun::
     ld b, a
     ld a, [wV32Remaining+2]
     or b
-    jr z, .done
+    jp z, .done
 
     ; Start with 256 bytes, then cap by remaining length and both bank ends.
     xor a
@@ -254,7 +254,7 @@ V32MappedRun::
     jr nz, .limitSource
     ld a, [wV32Remaining]
     or a
-    jr z, .done
+    jp z, .done
     ld [wV32ChunkLenLo], a
     xor a
     ld [wV32ChunkLenHi], a
