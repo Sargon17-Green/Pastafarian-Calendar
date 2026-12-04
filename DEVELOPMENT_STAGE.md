@@ -2,7 +2,7 @@ TOTAL_STAGES=55
 CURRENT_STAGE=5
 CURRENT_KIND=PATCH
 CURRENT_PATCH=02
-LAST_COMPLETED_STAGE=4
+LAST_COMPLETED_STAGE=5
 EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -36,4 +36,6 @@ Ipoteza greșită: eticheta zilei este întotdeauna 2 × distanța absolută fa�
 
 ## Stage 5 — PATCH 02
 
-Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi. Se cer 33 verificări Stage4, cinci marcaje GREEN, zero RED, 20 verificări Stage5 și toate regresiile anterioare. Execuția nativă NU A AVUT LOC; LAST_COMPLETED_STAGE=4. Data publică NOT_INTEGRATED. Fără Stage 6.
+Învelișul `etichetaZiPatch02` apelează dispecerul legacy intact. Pentru ziua Fundației și zilele ulterioare adaugă 1; păstrează separat garda istorică de la Fundație. Ruta publică folosește învelișul, iar martorii istorici verifică în continuare valorile vechi. Se cer 33 verificări Stage4, cinci marcaje GREEN, zero RED, 20 verificări Stage5 și toate regresiile anterioare. Execuția nativă: ACCEPTAT GREEN; LAST_COMPLETED_STAGE=5. Data publică NOT_INTEGRATED. Stage 6 DISCOVERY 03 nu a fost început.
+
+2026-12-02 — Stage 5 PATCH 02 ACCEPTAT nativ, runner v24, J9.7.1 j64 Windows. Sursa executată: 4db593a59e9f96bafad20bfe6a89cd4b5f666976, tree e828f7bd39989868abd21958c5928764b5975e31. Arhiva results(20261202-165924).zip SHA256=d92d07c6b3d9c3dc83ad21e8e5b7c0513bf1242221e5d7e7fe95b341f71f93ba; CRC PASS, 31/31 intrări manifest și 7/7 hash-uri de pachet verificate independent conform adjudecării din 2026-12-02; 25/25 Git blob IDs conform jurnalului runnerului. Receipt PASSED, native=true, exit 0, stderr gol. Stage1 63/63 și 17 fixtures; Stage2 18/18, GREEN 0–3; Stage3 6/6; Stage4 33/33, GREEN 0–4; Stage5 20/20; total 140/140, zero RED. Probe -js fără marker, fallback stdin cu marker J9.7.1. LAST_COMPLETED_STAGE=5/55. Nu se repetă v24. Data publică NOT_INTEGRATED. Următoarea etapă: Stage 6 DISCOVERY 03 exclusiv, după reconcilierea documentară; fără PATCH 03.
