@@ -39,7 +39,7 @@ jobs:
       - name: Independent enumerative oracle and bounded Native production differential
         shell: bash
         run: bash test/build_and_run_stage17_permutation_rank_base.sh
-      - name: Upload complete Stage16 evidence
+      - name: Upload complete Stage17 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -46,9 +46,14 @@ timeout 90s fpc -B -Mobjfpc -Sh -Cr -Co \
   -Fu"$PWD/src" -Fu"$PWD/test" \
   -FU"$PWD/build/stage17/native" -FE"$PWD/build/stage17/native" \
   test/stage17_permutation_rank_base_probe.pas 2>&1 | tee "$ev/compile.log"
+set +e
 timeout 120s build/stage17/native/stage17_permutation_rank_base_probe \
   "$ev/native_rank.tsv" "$ev/native_drop.tsv" "$ev/invalid-checks.txt" \
   > "$ev/native.stdout" 2> "$ev/native.stderr"
+rc=$?
+set -e
+printf '%s\n' "$rc" | tee "$ev/native-exit.txt"
+test "$rc" -eq 0
 test ! -s "$ev/native.stderr"
 grep -Fx 'ordinals=720 production=720 drop_value_ordinals=720 drop_mappings=6480 invalid=2/2 unexpected=0' "$ev/native.stdout"
 timeout 90s python3 docs/stage17_permutation_rank_base_oracle.py verify "$ev" | tee "$ev/summary.txt"
