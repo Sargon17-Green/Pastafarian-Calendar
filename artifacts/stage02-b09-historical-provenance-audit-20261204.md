@@ -38,7 +38,7 @@ GitHub Actions run `45087126165` completed successfully on commit `d05ce85128ab0
 - Job `137408195637` (`wat-stage02-semantic`): the job log records 111 Native WAT cases and 83 exact independent BigInt oracles. The log records source SHA-256 `18e2c15a142b3a262ff38a1e084d86bdc1a139ce030b0318f279dbcdb23f8980`. This job did not upload a separate artifact.
 - Job `137408195912` (`wat-stage02-calendar-runtime-trace`): three trace cases passed; observed event counts were 46, 54, and 70; all required seals were observed and none were missing.
 
-The trace artifact is `14779309057`, 66,834 bytes, SHA-256 `2a3d163485b610a4d8d8e4a1cfe5a27d3d91a43e8c9c6f98d8c72f6f8d8d3d9` as recorded in the historical result. The downloaded ZIP passed CRC validation. Its identity records project, branch, commit, run, and attempt. Its `source.json` identifies the original oracle WAT blob `70267bb5730678f81d6138a2224d6b8d9a193eb8`, raw SHA-256 `0947ed11e8c4245ee367ebb659780bfb2e297c9dd950e018ed875f11382eda1f`, and labels the instrumented module as a non-normative copy.
+The trace artifact is `14779309057`, 66,834 bytes, SHA-256 `2a3d163485b610a49290a087624b27514ef83c3543005e361ee39b2fc3b170ba` as recorded in the historical result. The downloaded ZIP passed CRC validation. Its identity records project, branch, commit, run, and attempt. Its `source.json` identifies the original oracle WAT blob `70267bb5730678f81d6138a2224d6b8d9a193eb8`, raw SHA-256 `0947ed11e8c4245ee367ebb659780bfb2e297c9dd950e018ed875f11382eda1f`, and labels the instrumented module as a non-normative copy.
 
 Crucially, the artifact's `native-results.json` explicitly records:
 - `independent_rank_oracle=true`
