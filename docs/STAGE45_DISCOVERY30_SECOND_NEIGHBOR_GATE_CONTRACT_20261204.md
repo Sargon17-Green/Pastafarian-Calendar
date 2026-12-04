@@ -11,7 +11,7 @@ The implementation under test remains unchanged. The oracle is the independent n
 
 ## Frozen predecessor
 
-The required sealed predecessor is commit 700d20392f97757c97dd7a92a3e343263bd12c4b. Its exact-SHA sealed-regression run is 47411880079, job 145326028916, artifact 15884006241. The artifact ZIP SHA-256 is 71ce1cddaeb7e54df8f69014ed6c6422d6d3ec0290caa7a4531dc47a1916985f and its ZIP CRC check passed. The artifact reports three prior phases and 60/60 prior-phase evidence items; the Stage44 sealed-regression transcript reports 5,027 assertions passed and zero failed. The regression status is PASS_NOT_ACCEPTED: the regression passed, while no new Stage44 candidate acceptance was claimed.
+The required sealed predecessor is commit 700d20392f97757c97dd7a92a3e343263bd12c4b. Its exact-SHA sealed-regression run is 47411880079, job 145326028916, artifact 15884006241. The artifact ZIP SHA-256 is 71ce1cddaeb7e54df8f69014ed6c6422d6d3ec0290caa7a4531dc47a1916985f and its ZIP CRC check passed. The artifact reports three prior phases and 60/60 prior-phase evidence items; the Stage44 sealed-regression transcript reports 5,027 assertions passed and zero failed. The regression status is PASS_NOT_ACCEPTED: the regression passed, while no new Stage44 candidate acceptance was claimed. The Stage45 job is a downstream job in canonical-names-lock.yml and requires the same-run stage44-candidate-execution reusable workflow to finish successfully on the exact same SHA. The research artifact records the canonical run ID and this dependency result.
 
 The test requires commit 700d20392f97757c97dd7a92a3e343263bd12c4b to be an ancestor of the checkout and DEVELOPMENT_STAGE.md to still report CURRENT_STAGE=44, LAST_COMPLETED_STAGE=44, STAGE44_NATIVE_ACCEPTANCE=IMPLEMENTING_SHA_ACCEPTED, and STAGE44_SEAL_COMMIT_NATIVE_RECHECK=PASS. The accepted Stage44 seal SHA is 5b6ac99b5746492f1ff58f155e063df8ac897c8e.
 
@@ -64,8 +64,8 @@ The test also enforces exact source/oracle context, endpoint, rectangle, grid, a
 - Windows PowerShell 5.1 on Windows.
 - Exact checked-out HEAD equals the workflow SHA; clean checkout before evidence generation.
 - The Stage44 sealed predecessor is an ancestor and its lifecycle metadata matches the values above.
-- The only changes since the Stage44 sealed predecessor are this research contract, its test, and its dedicated workflow.
-- Run the test once on the new exact SHA; no duplicate dispatch or rerun absent new evidence.
+- The only changes since the Stage44 sealed predecessor are this research contract, its test, and the Stage45 job added to canonical-names-lock.yml.
+- Run the test once on the new exact SHA, only after the same-run Stage44 sealed-regression reusable workflow succeeds; no duplicate dispatch or rerun absent new evidence.
 - Preserve transcript and metadata containing project ID, exact SHA, predecessor/recheck identity, runtime, all matrix counts, assertion counts, and explicit NOT_ACTIVATED / NOT_CLAIMED markers.
 - Verify the completed run, job, log, exact SHA, artifact identity, artifact SHA-256, and ZIP CRC before adjudicating the research result.
 

@@ -1362,3 +1362,87 @@ jobs:
       actions: read
       contents: read
 
+
+
+  stage45-second-neighbor-research:
+    name: Stage45 Discovery30 second-neighbor gate probe
+    needs:
+      - verify
+      - stage44-candidate-execution
+    if: >-
+      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.stage44_phase == 'SEAL_RECHECK_CANDIDATE' &&
+      needs.stage44-candidate-execution.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run exact-SHA Windows PowerShell 5.1 research matrix
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+            throw 'Stage45 requires Windows PowerShell 5.1'
+          }
+          $head = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) {
+            throw 'Stage45 workflow checkout SHA mismatch'
+          }
+          & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA
+          if (-not $?) { throw 'Stage45 research matrix failed' }
+
+      - name: Require exact Stage45 research evidence
+        if: success()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'stage45-research-metadata.txt'
+          if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Stage45 metadata missing' }
+          if (-not (Test-Path -LiteralPath 'stage45-research-transcript.txt' -PathType Leaf)) { throw 'Stage45 transcript missing' }
+          $lines = @(Get-Content -LiteralPath $path -Encoding ASCII)
+          $transcript = Get-Content -LiteralPath 'stage45-research-transcript.txt' -Raw
+          if ($transcript -cnotmatch '(?m)^STAGE45_RESULT=PASS_RESEARCH_ONLY$') { throw 'Stage45 research PASS marker missing' }
+          $required = @(
+            'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
+            'STAGE45_PHASE=RESEARCH_PREFLIGHT',
+            ('STAGE45_CHECKED_OUT_SHA=' + $env:GITHUB_SHA),
+            'STAGE45_BASE_SEALED_SHA=700d20392f97757c97dd7a92a3e343263bd12c4b',
+            'STAGE45_BASE_RECHECK_RUN=47411880079',
+            'STAGE45_BASE_RECHECK_JOB=145326028916',
+            'STAGE45_BASE_RECHECK_ARTIFACT=15884006241',
+            'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
+            'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
+            ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
+            'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
+            'STAGE45_SOURCE_CONTEXTS=96',
+            'STAGE45_ORACLE_CONTEXTS=96',
+            'STAGE45_ENDPOINTS=960',
+            'STAGE45_RECTANGLES=480',
+            'STAGE45_STRUCTURAL_GUARDS=67',
+            'STAGE45_ASSERTIONS_PASSED=6787',
+            'STAGE45_ASSERTIONS_FAILED=0',
+            'STAGE45_ACTIVATION=NOT_ACTIVATED',
+            'STAGE45_ACCEPTANCE=NOT_CLAIMED'
+          )
+          foreach ($expected in $required) {
+            if (@($lines | Where-Object { $_ -ceq $expected }).Count -ne 1) {
+              throw ('Stage45 evidence mismatch: ' + $expected)
+            }
+          }
+
+      - name: Retain Stage45 exact-SHA research evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-discovery30-research
+          path: |
+            stage45-research-metadata.txt
+            stage45-research-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: warn

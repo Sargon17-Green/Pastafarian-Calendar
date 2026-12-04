@@ -33,7 +33,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Stage45 could not inspect its bounded change set' }
     $changedPaths = @($changedOutput | ForEach-Object { [string]$_ } | Sort-Object)
     $expectedPaths = @(
-        '.github/workflows/powershell-tagalog-stage45-research.yml',
+        '.github/workflows/canonical-names-lock.yml',
         'docs/STAGE45_DISCOVERY30_SECOND_NEIGHBOR_GATE_CONTRACT_20261204.md',
         'tests/Stage45.Tests.ps1'
     )
@@ -218,6 +218,8 @@ try {
         throw 'Stage45 count gate mismatch'
     }
 
+    if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
+
     $evidenceLines45 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
         'STAGE45_PHASE=RESEARCH_PREFLIGHT',
@@ -229,6 +231,8 @@ try {
         'STAGE45_BASE_RECHECK_ARTIFACT_SHA256=71ce1cddaeb7e54df8f69014ed6c6422d6d3ec0290caa7a4531dc47a1916985f',
         'STAGE45_BASE_RECHECK_RUN_STATUS=COMPLETED_SUCCESS',
         'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
+        ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
+        'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
         'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
         'STAGE45_BASE_RECHECK_ASSERTIONS_PASSED=5027',
         'STAGE45_BASE_RECHECK_ASSERTIONS_FAILED=0',
