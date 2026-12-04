@@ -219,7 +219,7 @@ jobs:
           test "$actual_blob" = 'e23f013ab96b498b0ac365dbb1b25273c845e790'
           test "$actual_source" = '18e2c15a142b3a262ff38a1e084d86bdc1a139ce030b0318f279dbcdb23f8980'
           test "$actual_script" = '09d84b24ddd248f7b58cfbc9f4a6d4ec909bf308a89ca38debb52666fc7c5baf'
-          test "$actual_output" = '696734a1af12b2feda1b00d303178c1d09aa0254f2415c79601062e0188cd5f3'
+          test "$actual_output" = '68aacaea46b42ff92fc3fab76b09dc39b9dbd06cc30eae6d16d19e319c4a17b3'
           {
             printf 'PROJECT_ID\tPC-BRANCH-WAT-SPANISH\n'
             printf 'BRANCH\t%s\n' "$GITHUB_REF_NAME"
