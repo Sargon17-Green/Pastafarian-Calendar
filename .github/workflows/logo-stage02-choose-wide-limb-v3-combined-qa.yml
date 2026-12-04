@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Verify isolated QA-only scope and exact source locks
         shell: bash
@@ -28,7 +30,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-choose-wide-limb-combined-20261204"
           git merge-base --is-ancestor "$base" HEAD
-          test "$(git rev-list --count "$base"..HEAD)" = 2
+          test "$(git rev-list --count "$base"..HEAD)" = 3
           printf '%s\n' \
             '.github/workflows/logo-stage02-choose-wide-limb-v3-combined-qa.yml' \
             'qa/logo_choose_wide_limb_combined.py' | sort > "$d/expected-changes.txt"
@@ -125,6 +127,6 @@ jobs:
         if: always()
         with:
           name: choose-wide-limb-v3-combined-deep-native-evidence
-          path: \${{ runner.temp }}/cw-combined/
+          path: ${{ runner.temp }}/cw-combined/
           if-no-files-found: error
           retention-days: 30
