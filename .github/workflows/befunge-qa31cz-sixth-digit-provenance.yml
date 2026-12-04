@@ -1,0 +1,138 @@
+name: Befunge QA31CZ sixth-digit provenance
+
+on:
+  push:
+    branches:
+      - qa-befunge98-stage1-order-isolation-20261008
+    paths:
+      - ".github/workflows/befunge-qa31cz-sixth-digit-provenance.yml"
+      - "qa/QA31CZ_SIXTH_DIGIT_PROVENANCE_CONTRACT_2026-12-04.md"
+      - "qa/qa31cz_sixth_digit_provenance_native.py"
+      - "qa/qa31cz_independent_provenance_auditor.py"
+      - "qa/qa31cy_independent_telemetry_core.py"
+      - "qa/qa31cy_*.py"
+      - "qa/stage1_native_diverse_geometry.py"
+      - "qa/stage1_native_current_fork_route_differential.py"
+      - "src/work_counts.b98"
+      - "reference/work_counts.b98"
+      - "reference/save.b98"
+  workflow_dispatch:
+    inputs:
+      run_native:
+        description: "Run the four bounded Native candidates and eight Native references once, after self-tests"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  qa31cz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify branch and prepare output directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "qa-befunge98-stage1-order-isolation-20261008"
+          mkdir -p "$RUNNER_TEMP/qa31cz-out"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31cz-out/WORKFLOW_HEAD.txt"
+
+      - name: Download and verify exact PyFunge source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > "$RUNNER_TEMP/pyfunge-sdist-url.txt"
+          import json
+          import urllib.request
+          data=json.load(urllib.request.urlopen("https://pypi.org/pypi/pyfunge/0.5rc2/json",timeout=30))
+          items=[x for x in data["urls"] if x["packagetype"]=="sdist"]
+          assert len(items)==1, items
+          print(items[0]["url"])
+          PY
+          curl -fsSL "$(cat "$RUNNER_TEMP/pyfunge-sdist-url.txt")" -o "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz"
+          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/qa31cz-build"
+          cp "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" "$RUNNER_TEMP/qa31cz-build/pyfunge-0.5rc2.tar.gz"
+          cat > "$RUNNER_TEMP/qa31cz-build/Dockerfile" <<'DOCKER'
+          FROM python:2.7-slim
+          RUN mkdir -p /runtime /src /out
+          COPY pyfunge-0.5rc2.tar.gz /runtime/pyfunge-0.5rc2.tar.gz
+          RUN pip install --no-cache-dir /runtime/pyfunge-0.5rc2.tar.gz
+          WORKDIR /src
+          DOCKER
+          docker build --pull -t qa31cz-py2 "$RUNNER_TEMP/qa31cz-build"
+
+      - name: Python 3 auditor syntax check and self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/qa31cz_independent_provenance_auditor.py qa/qa31cy_independent_telemetry_core.py
+          PYTHONPATH=qa PYTHONDONTWRITEBYTECODE=1 python3 qa/qa31cz_independent_provenance_auditor.py --selftest
+
+      - name: Python 2.7 collector self-test (no Native execution)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --network none --cpus=1 --memory=1g --pids-limit=128 \
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
+            --workdir /src \
+            -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -e PYTHONPATH=/src/qa \
+            qa31cz-py2 python -u qa/qa31cz_sixth_digit_provenance_native.py --selftest
+
+      - name: Run four candidates and eight Native references exactly once
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_native == true }}
+        shell: bash
+        run: |
+          set +e
+          timeout --kill-after=5s 1200s docker run --rm \
+            --network none --cpus=1 --memory=1g --pids-limit=128 \
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/qa31cz-out",dst=/out \
+            --workdir /src \
+            -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -e PYTHONPATH=/src/qa \
+            -e QA_HEAD_SHA="$GITHUB_SHA" -e QA_WORKFLOW_SHA="$GITHUB_SHA" \
+            qa31cz-py2 python -u qa/qa31cz_sixth_digit_provenance_native.py \
+              --run-all --outdir /out --runtime /runtime/pyfunge-0.5rc2.tar.gz \
+            > "$RUNNER_TEMP/qa31cz-out/collector.log" 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31cz-out/COLLECTOR_EXIT_CODE.txt"
+          exit "$rc"
+
+      - name: Independent Python 3 audit of all four traces and eight references
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.run_native == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --network none --cpus=1 --memory=1g --pids-limit=128 \
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/qa31cz-out",dst=/out \
+            --workdir /src \
+            -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -e PYTHONPATH=/src/qa \
+            python:3.11-slim python /src/qa/qa31cz_independent_provenance_auditor.py \
+              --run-dir /out --source /src/src/work_counts.b98 \
+              --head "$GITHUB_SHA" --output /out/final_audit.json
+
+      - name: Upload all QA31CZ evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: QA31CZ-sixth-digit-provenance-${{ github.run_id }}
+          path: ${{ runner.temp }}/qa31cz-out/
+          if-no-files-found: warn
+          retention-days: 30
