@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git -C qa rev-parse HEAD^)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
+          test "$(git -C qa show -s --format=%P HEAD)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
           test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
           test "$(git -C source rev-parse HEAD:src/+pastafari/MonthWeavingDPPatchWrapper.m)" = add7a46e3b1320f8dd076a8cd144564e6394af15
           test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
