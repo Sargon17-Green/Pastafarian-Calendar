@@ -83,6 +83,7 @@ proc testPreviousRoutes() {
 proc testPair(const ref calculationDay: bigint,
               const ref targetDay: bigint) {
   const ctx = makeDiscovery03Context(calculationDay, targetDay);
+  const targetContext = makePatch02Context(calculationDay, targetDay, targetDay);
   const expectedCalculationTag = expectedDayTag(calculationDay);
   const expectedTargetTag = expectedDayTag(targetDay);
   const expectedLegacy =
@@ -95,6 +96,20 @@ proc testPair(const ref calculationDay: bigint,
   check(ctx.discovery03CalculationPatch02Verified &&
         ctx.discovery03TargetPatch02Verified,
         "שני התגים התקבלו משני הקשרי Patch 02 אמיתיים");
+  check(targetContext.status == MonsterStatus.patch02Only &&
+        targetContext.phase == MonsterPhase.stoppedAtPatch02Boundary &&
+        targetContext.branchTrace.size == 5 &&
+        targetContext.metrics.size == 5 &&
+        targetContext.metrics.get("patch02.calls", 0) == 1 &&
+        !targetContext.metrics.contains("discovery03.calls"),
+        "תצפית נפרדת על מסלול Patch 02 של יום היעד");
+  check(targetContext.branchTrace[0] == "BOOTSTRAP_DISPATCH" &&
+        targetContext.branchTrace[1] == "DISCOVERY_01_OLD_REMAINDER" &&
+        targetContext.branchTrace[2] == "PATCH_01_LIFT_ZERO" &&
+        targetContext.branchTrace[3] == "DISCOVERY_02_OLD_DAY_TAG" &&
+        targetContext.branchTrace[4] == "PATCH_02_RESTORE_ODD_DAY_TAG" &&
+        ctx.discovery03TargetTag == targetContext.patch02CorrectedOutput,
+        "עקבות היעד נשארים תצפיתיים ואינם מתערבבים במסלול החישוב");
   check(ctx.discovery03CalculationTag == expectedCalculationTag &&
         ctx.discovery03TargetTag == expectedTargetTag,
         "תגי Patch 02 תואמים לחוזה העצמאי");

@@ -235,9 +235,7 @@ module MonsterBootstrap {
     var calculationContext =
       makePatch02Context(calculationDay, targetDay, calculationDay);
     if calculationContext.status != MonsterStatus.patch02Only ||
-       calculationContext.phase != MonsterPhase.stoppedAtPatch02Boundary ||
-       calculationContext.branchTrace.size != 5 ||
-       calculationContext.metrics.get("patch02.calls", 0) != 1 {
+       calculationContext.phase != MonsterPhase.stoppedAtPatch02Boundary {
       calculationContext.status = MonsterStatus.failed;
       calculationContext.lastError =
         "Stage 6 did not receive a valid calculation-day Patch 02 context.";
@@ -246,9 +244,7 @@ module MonsterBootstrap {
 
     var targetContext = makePatch02Context(calculationDay, targetDay, targetDay);
     if targetContext.status != MonsterStatus.patch02Only ||
-       targetContext.phase != MonsterPhase.stoppedAtPatch02Boundary ||
-       targetContext.branchTrace.size != 5 ||
-       targetContext.metrics.get("patch02.calls", 0) != 1 {
+       targetContext.phase != MonsterPhase.stoppedAtPatch02Boundary {
       calculationContext.status = MonsterStatus.failed;
       calculationContext.lastError =
         "Stage 6 did not receive a valid target-day Patch 02 context.";

@@ -17,3 +17,7 @@ Preserved:
 - LegacyDayTag, Patch02Adapter, all Stage 1–5 test files and runners, NormativeOracle, canonical names lock contents, and all previous route semantics.
 - No Patch03 code or chronological correction.
 - No main, merge, release, or publication.
+
+Architecture constraint:
+- Production validates only predecessor status/phase. It does not read branchTrace or metrics for routing.
+- Stage 6 tests inspect calculation and target Patch02 traces/metrics independently as observational evidence.

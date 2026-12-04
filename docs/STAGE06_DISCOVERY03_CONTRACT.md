@@ -38,14 +38,15 @@ Output:
 - discovery03LegacyOutput: absolute difference between those two tags.
 - status discovery03Only and phase stoppedAtDiscovery03Boundary.
 
-The returned context records that both Patch02 contexts passed their status, boundary, trace, and metric checks. The legacy function accepts tags, not raw days, so its semantics are explicit.
+The returned context records that both Patch02 contexts passed their status and phase checks. Trace and metrics remain observational: production routing never reads them back to decide whether to proceed; tests inspect them independently. The legacy function accepts tags, not raw days, so its semantics are explicit.
 
 ## Isolated architecture
 
 - Add src/LegacyDistance.chpl with only oldDistance(abs(tag difference)).
 - Add Discovery03 phase/status and output fields to MonsterContext.
 - Add Discovery03Dispatcher and makeDiscovery03Context.
-- makeDiscovery03Context constructs two independent Patch02 contexts, validates each, and dispatches only their corrected tag outputs to oldDistance.
+- makeDiscovery03Context constructs two independent Patch02 contexts, validates each by status and phase, and dispatches only their corrected tag outputs to oldDistance.
+- Branch traces and metrics are never read by production control flow; the tests assert both contexts' traces and metrics as observational evidence.
 - Existing Bootstrap, Discovery01, Patch01, Discovery02, and Patch02 routes remain unchanged.
 - No Patch03 module, adapter, correction, or normative fallback is added.
 - Normative chronology is used only in tests and the independent Python audit.
