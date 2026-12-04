@@ -1,9 +1,17 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=12
-CURRENT_KIND=DISCOVERY
-CURRENT_DISCOVERY=06
-LAST_COMPLETED_STAGE=11
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+CURRENT_STAGE=13
+CURRENT_KIND=PATCH
+CURRENT_PATCH=06
+LAST_COMPLETED_DISCOVERY=06
+LAST_COMPLETED_STAGE=12
+EXPECTED_REPOSITORY_STATE=EXPECTED_GREEN
+STAGE12_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+STAGE12_TESTED_SHA=0a525a91f80b5843e91e21790cf942f7fbaff449
+STAGE12_CI_RUN_ID=47307651566
+STAGE12_CI_JOB_ID=144955653006
+STAGE12_ARTIFACT_SHA256=81584789e84a3c8ee492bdd01f7ae57385d91407fe9115fe4a0d3da9839c3b5b
+STAGE13_SCOPE=PATCH06_CANONICAL_PRIOR_ADAPTER
+STAGE13_STATUS=OPEN_NOT_ACCEPTED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -12,7 +20,7 @@ CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=SQL
 NATURAL_LANGUAGE=தமிழ்
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது; DISCOVERY05 இல் மறைந்த ஏழு சொட்டுகள் தலைகீழ் சேமிப்பில் உள்ளன; பழைய lookup 24/28 மற்றும் visible route 184/184 எதிர்பார்த்த வேறுபாட்டை நிரூபித்தது; PATCH05 இல் தலைகீழ் சேமிப்பை மாற்றாமல் 8-k வழியாக மறைந்த சொட்டுகள் அணுகப்படுகின்றன; 28/28 மறைந்த மதிப்புகள், 184/184 வெளிப்படையான சொட்டுகள் normative சோதனைகளில் வெற்றி; பழைய RED பாதை பாதுகாக்கப்பட்டது; DISCOVERY06 இன்னும் செயல்படுத்தப்படவில்லை
+MONSTER_ARCHITECTURE_GROWTH=ஒவ்வொரு அழைப்பிற்கும் தனி சூழல், அடிப்படை வழிமாற்றி, சரிபார்ப்பு மற்றும் பிழை உறை, அளவீடு மற்றும் பதிவு உறை சேர்க்கப்பட்டது; PATCH02 இல் MATERIALIZED CTE மூலம் old_day_tag ஒருமுறை materialize செய்து FOUNDATION guard-ஐ தனி கட்டமாக வைத்தல்; DISCOVERY03 இல் old_distance வழியை SQL MATERIALIZED handler மூலம் distance பாதையுடன் இணைத்து legacy divergence-ஐ தனியாக அளந்தல்; PATCH03 இல் old_distance ஒருமுறை materialize செய்து abs(t-c) உடன் ஒப்பிட்டு வேறுபட்டால் chronological fallback செய்து distance=d+1; distance route PATCH03 வழியாக மாற்றப்பட்டது; PATCH04 இல் பழைய ஐந்து கற்களையும் ஒரே snapshot ஆகப் பிடித்து, legacy handler-ஐ தனி clone மீது உண்மையாக அழைத்து garbage-ஐப் பெற்று, ஐந்து முடிவுகளையும் snapshot-இல் இருந்து முழுவதும் overwrite செய்து builder-ஐ PATCH04 வழியாக மாற்றியது; 46 வரிசை மற்றும் 230 புலங்கள் normative 230/230, பழைய legacy வேறுபாடு 45/46 மற்றும் 224/230 பாதுகாக்கப்பட்டது; DISCOVERY05 இல் மறைந்த ஏழு சொட்டுகள் தலைகீழ் சேமிப்பில் உள்ளன; பழைய lookup 24/28 மற்றும் visible route 184/184 எதிர்பார்த்த வேறுபாட்டை நிரூபித்தது; PATCH05 இல் தலைகீழ் சேமிப்பை மாற்றாமல் 8-k வழியாக மறைந்த சொட்டுகள் அணுகப்படுகின்றன; 28/28 மறைந்த மதிப்புகள், 184/184 வெளிப்படையான சொட்டுகள் normative சோதனைகளில் வெற்றி; பழைய RED பாதை பாதுகாக்கப்பட்டது; DISCOVERY06 இன்னும் செயல்படுத்தப்படவில்லை; Stage12 DISCOVERY06 accepted: legacy visible-only route 184/184 NULL across four cases; independent index oracle 138/138; Stage11 corrected and current production controls 184/184; Stage13/PATCH06 now current, canonical prior adapter only.
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=YES
 GIT_HISTORY_MUTATED=YES
