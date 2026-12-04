@@ -1,0 +1,193 @@
+{
+  "schema": "PC-BRANCH-V-AMHARIC-POST55-expansion-B-v1",
+  "owner_decision": "2026-12-04: alternative B, expanded verification and definition of supported domain; no publication",
+  "foundation": "-15055671",
+  "validated_candidate": "5b92a19cd10359098852fe38d51d0f42614de69a",
+  "documentation_baseline": "7cbd70b5fb2b63bcb1446c36b10e0f2fab9e9741",
+  "original_corpus_blob": "1a0922cb222a6f8681bd6998173234e55c04f8c3",
+  "original_corpus_sha256": "3551c96dcdb73cada70e60919d0b70d049d0ac95e6f3edd6f6c4565c26572905",
+  "fields": [
+    "year_number",
+    "cutlet_name",
+    "day_in_cutlet",
+    "month_name",
+    "day_in_month"
+  ],
+  "limits": {
+    "wall_seconds": 120,
+    "process_group_memory_bytes": 2147483648,
+    "sequential": true,
+    "retries": 0,
+    "first_timeout_or_oom": "STOP_REMAINDER_NOT_RUN"
+  },
+  "execution": {
+    "oracle": "independent locked date_oracle.js, numeric freeze ALL 24 before any candidate",
+    "mapping": "approved literal catalog docs blob 889e89aaf273a3cd43a50366314cffe061444202; map independently; five fields exact ordered UTF-8",
+    "candidate": "external clean public API, Linux x86_64 pinned V0.5.2 7647ce1; canonical constructor-created i64 inputs only",
+    "controls": "fresh cgroup-v2 per case; memory.max=2147483648, memory.swap.max=0, memory.oom.group=1; positive, timeout, aggregate OOM controls before each batch; no orphan, no nonzero memory.events delta in successful cases",
+    "failure": "stop on first mismatch, oracle error, timeout, OOM or other failure; preserve attempted evidence and list remaining NOT_RUN; never retry same locked case as acceptance evidence",
+    "order": "strict listed order; complete numeric freeze and approved mapping before candidate; no rerun of original 31",
+    "metrics": "wall time and cgroup memory_peak; disclose build scope separately; 120s hard test deadline is not an SLA"
+  },
+  "scope": {
+    "status": "PROPOSED_SAMPLE_ONLY_NOT_ACCEPTED",
+    "envelope": "A within F ±125000, |T-A| <=125000; not a claim of support for all combinations",
+    "accepted_domain": "only original 31 sampled pairs at present; no continuous-domain guarantee",
+    "tier_meanings": {
+      "1": "new near-anchor pairs at F±10000",
+      "2": "new adjacent/short offsets at F±100000",
+      "3": "cross outer original anchor with ±10000 offsets",
+      "4": "expand diagonal and relative offset to ±125000"
+    },
+    "performance": "record per-case maxima and margins; do not relax deadline or memory cap on failure; no SLA without worst-case bound or exhaustive evidence",
+    "excluded": "arbitrary raw BigInt structs, recoverable error guarantee, Windows/macOS, release, Stage56, main, merge, version/license change"
+  },
+  "expected_status": "NOT_GENERATED",
+  "candidate_status": "NOT_RUN",
+  "cases": [
+    {
+      "id": "B01",
+      "tier": 1,
+      "A": "-15065671",
+      "T": "-15065672"
+    },
+    {
+      "id": "B02",
+      "tier": 1,
+      "A": "-15065671",
+      "T": "-15065670"
+    },
+    {
+      "id": "B03",
+      "tier": 1,
+      "A": "-15065671",
+      "T": "-15066671"
+    },
+    {
+      "id": "B04",
+      "tier": 1,
+      "A": "-15065671",
+      "T": "-15064671"
+    },
+    {
+      "id": "B05",
+      "tier": 1,
+      "A": "-15045671",
+      "T": "-15045672"
+    },
+    {
+      "id": "B06",
+      "tier": 1,
+      "A": "-15045671",
+      "T": "-15045670"
+    },
+    {
+      "id": "B07",
+      "tier": 1,
+      "A": "-15045671",
+      "T": "-15046671"
+    },
+    {
+      "id": "B08",
+      "tier": 1,
+      "A": "-15045671",
+      "T": "-15044671"
+    },
+    {
+      "id": "B09",
+      "tier": 2,
+      "A": "-15155671",
+      "T": "-15155672"
+    },
+    {
+      "id": "B10",
+      "tier": 2,
+      "A": "-15155671",
+      "T": "-15155670"
+    },
+    {
+      "id": "B11",
+      "tier": 2,
+      "A": "-15155671",
+      "T": "-15156671"
+    },
+    {
+      "id": "B12",
+      "tier": 2,
+      "A": "-15155671",
+      "T": "-15154671"
+    },
+    {
+      "id": "B13",
+      "tier": 2,
+      "A": "-14955671",
+      "T": "-14955672"
+    },
+    {
+      "id": "B14",
+      "tier": 2,
+      "A": "-14955671",
+      "T": "-14955670"
+    },
+    {
+      "id": "B15",
+      "tier": 2,
+      "A": "-14955671",
+      "T": "-14956671"
+    },
+    {
+      "id": "B16",
+      "tier": 2,
+      "A": "-14955671",
+      "T": "-14954671"
+    },
+    {
+      "id": "B17",
+      "tier": 3,
+      "A": "-15155671",
+      "T": "-15165671"
+    },
+    {
+      "id": "B18",
+      "tier": 3,
+      "A": "-15155671",
+      "T": "-15145671"
+    },
+    {
+      "id": "B19",
+      "tier": 3,
+      "A": "-14955671",
+      "T": "-14965671"
+    },
+    {
+      "id": "B20",
+      "tier": 3,
+      "A": "-14955671",
+      "T": "-14945671"
+    },
+    {
+      "id": "B21",
+      "tier": 4,
+      "A": "-15055671",
+      "T": "-15180671"
+    },
+    {
+      "id": "B22",
+      "tier": 4,
+      "A": "-15055671",
+      "T": "-14930671"
+    },
+    {
+      "id": "B23",
+      "tier": 4,
+      "A": "-15180671",
+      "T": "-15180671"
+    },
+    {
+      "id": "B24",
+      "tier": 4,
+      "A": "-14930671",
+      "T": "-14930671"
+    }
+  ]
+}
