@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2725,6 +2725,119 @@ jobs:
         with:
           name: php-malay-stage56-sparse-karatsuba-extension-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-sparse-karatsuba-extension/
+          if-no-files-found: error
+          retention-days: 30
+
+
+  stage56-sparse-karatsuba-patched-source-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[sparse-patched-source-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact QA source candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - name: Checkout pinned production source
+        uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - name: Set up exact PHP 8.3.37
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+      - name: Run patched BigInt regression gates
+        shell: bash
+        run: |
+          set -uo pipefail
+          E="$RUNNER_TEMP/stage56-sparse-karatsuba-patched-source"
+          mkdir -p "$E"
+          : > "$E/failures.txt"
+          overall=0
+          preflight=0
+          fail() { printf '%s\n' "$*" >> "$E/failures.txt"; overall=1; }
+          run_gate() {
+            local name="$1"; shift
+            if timeout --kill-after=5s 180s "$@" > "$E/$name.stdout" 2> "$E/$name.stderr"; then
+              printf '0\n' > "$E/$name.exit"
+            else
+              local rc=$?
+              printf '%s\n' "$rc" > "$E/$name.exit"
+              fail "$name exited $rc"
+            fi
+          }
+
+          printf 'project_id=PC-BRANCH-PHP-MALAY\nrun_id=%s\nrun_attempt=%s\nref=%s\nsha=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF" "$GITHUB_SHA" > "$E/run-context.txt"
+          qa_head="$(git -C qa rev-parse HEAD 2>&1)" || qa_head=ERROR
+          prod_head="$(git -C prod rev-parse HEAD 2>&1)" || prod_head=ERROR
+          qa_source_blob="$(git -C qa rev-parse HEAD:src/BigInt.php 2>&1)" || qa_source_blob=ERROR
+          prod_source_blob="$(git -C prod rev-parse HEAD:src/BigInt.php 2>&1)" || prod_source_blob=ERROR
+          test_blob="$(git -C qa rev-parse HEAD:tests/bigint_karatsuba_sparse_regression.php 2>&1)" || test_blob=ERROR
+          printf 'qa_head=%s\nprod_head=%s\nqa_source_blob=%s\nprod_source_blob=%s\ntest_blob=%s\n' \
+            "$qa_head" "$prod_head" "$qa_source_blob" "$prod_source_blob" "$test_blob" > "$E/git-locks.txt"
+
+          [[ "$GITHUB_REF_NAME" == 'PHP+Bahasa-Melayu-source-shape-qa' ]] || { fail 'wrong QA branch'; preflight=1; }
+          [[ "$qa_head" == "$GITHUB_SHA" ]] || { fail 'QA HEAD differs from event SHA'; preflight=1; }
+          [[ "$prod_head" == 'fcaf1674d2c4125b6794fd37312f68d11aa2a8dd' ]] || { fail 'production HEAD differs from pinned commit'; preflight=1; }
+          [[ "$prod_source_blob" == '3ec9a816ed2c704998018abab36efa5a8e98d20c' ]] || { fail 'production source blob mismatch'; preflight=1; }
+          [[ "$qa_source_blob" == '049bdf73242b24a51357da1ab832df6c92c69d83' ]] || { fail 'QA patched source blob mismatch'; preflight=1; }
+          [[ "$test_blob" == '8952d2509933dad0e32f3adfece090b04a249638' ]] || { fail 'sparse regression test blob mismatch'; preflight=1; }
+
+          git -C qa status --porcelain > "$E/qa-status-before.txt"
+          git -C prod status --porcelain > "$E/prod-status-before.txt"
+          [[ ! -s "$E/qa-status-before.txt" && ! -s "$E/prod-status-before.txt" ]] || { fail 'checkout dirty before tests'; preflight=1; }
+          cp qa/src/BigInt.php "$E/BigInt.php"
+          cp qa/tests/bigint_karatsuba_sparse_regression.php "$E/bigint_karatsuba_sparse_regression.php"
+          cp qa/tests/stage01_tests.php "$E/stage01_tests.php"
+          cp qa/tests/bigint_division_regression.php "$E/bigint_division_regression.php"
+          sha256sum "$E/BigInt.php" "$E/bigint_karatsuba_sparse_regression.php" "$E/stage01_tests.php" "$E/bigint_division_regression.php" > "$E/source-sha256.txt"
+
+          php -v > "$E/php-version.txt" 2>&1
+          php -r 'echo PHP_VERSION, " ", PHP_INT_SIZE, PHP_EOL; if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8) exit(1);' > "$E/php-runtime-check.txt" 2>&1
+          [[ $? -eq 0 ]] || { fail 'runtime is not exact PHP 8.3.37 64-bit'; preflight=1; }
+          [[ "$(sha256sum "$E/BigInt.php" | awk '{print $1}')" == 'db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0' ]] || { fail 'QA source SHA256 differs from exact tested candidate'; preflight=1; }
+
+          if (( preflight == 0 )); then
+            cd "$GITHUB_WORKSPACE/qa"
+            run_gate php_lint_source php -l src/BigInt.php
+            run_gate php_lint_regression php -l tests/bigint_karatsuba_sparse_regression.php
+            run_gate sparse_karatsuba_regression php -d memory_limit=512M tests/bigint_karatsuba_sparse_regression.php
+            run_gate bigint_division_regression php -d memory_limit=512M tests/bigint_division_regression.php
+            run_gate stage01_tests php -d memory_limit=512M tests/stage01_tests.php
+          else
+            fail 'preflight failed; regression gates not run'
+            for name in php_lint_source php_lint_regression sparse_karatsuba_regression bigint_division_regression stage01_tests; do printf '125\n' > "$E/$name.exit"; done
+          fi
+
+          git -C qa status --porcelain > "$E/qa-status-after.txt"
+          git -C prod status --porcelain > "$E/prod-status-after.txt"
+          [[ ! -s "$E/qa-status-after.txt" && ! -s "$E/prod-status-after.txt" ]] || fail 'checkout changed during tests'
+          printf '%s\n' 'NOT_RUN: GMP/provider dispatch and Stage56 acceptance are outside this QA patch gate.' > "$E/provider-run.txt"
+          printf 'preflight_failed=%s\noverall=%s\n' "$preflight" "$overall" > "$E/exit.txt"
+          : > "$E/manifest-payload-count.txt"
+          (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd "$E" && wc -l < SHA256SUMS > manifest-payload-count.txt)
+          printf 'preflight_failed=%s\noverall=%s\n' "$preflight" "$overall" > "$E/exit.txt"
+          (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd "$E" && wc -l < SHA256SUMS > manifest-payload-count.txt)
+          (cd "$E" && find . -type f ! -name SHA256SUMS ! -name SHA256SUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum SHA256SUMS > SHA256SUMS.sha256 && sha256sum -c SHA256SUMS && sha256sum -c SHA256SUMS.sha256)
+          if (( overall != 0 )); then exit 1; fi
+      - name: Upload complete patched-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-sparse-karatsuba-patched-source-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-sparse-karatsuba-patched-source/
           if-no-files-found: error
           retention-days: 30
 
