@@ -157,10 +157,10 @@ function New-E2EStep {
 }
 function New-E2EJobs {
     param($Profile,[long]$RunId)
-    $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $preflightName = 'Stage44 bounded moving-gate preflight (not activation)'
     $preflightAdjudicationName = 'Stage44 trusted evidence adjudication (preflight)'
     $candidateCallName = 'Stage44 candidate workflow call'
-    $base = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
+    $base = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight' })
     $names = @($base); $names += $preflightName; $names += $preflightAdjudicationName
     $names += $candidateCallName; $names += $Profile.NumericalJob; $names += $Profile.Adjudicator
     if ($names.Count -ne 22) { throw 'E2E_EXPECTED_22_JOBS' }

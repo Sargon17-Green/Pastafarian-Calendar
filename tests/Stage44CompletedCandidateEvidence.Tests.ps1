@@ -62,7 +62,7 @@ $response=[pscustomobject]@{total_count=19;jobs=$jobs}
 $jobSet=Get-Stage44CandidateCompletedJobSet $response 12 ('a'*40) $profile
 if ($jobSet.Count -ne 19) { throw 'QA job set' }
 $passed++
-$preflightName='Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+$preflightName='Stage44 bounded moving-gate preflight (not activation)'
 $preflightAdjudicationName='Stage44 trusted evidence adjudication (preflight)'
 $candidateCallName='Stage44 candidate workflow call'
 $preflightJob=[pscustomobject]@{name=$preflightName;id=500;run_id=12;status='completed';conclusion='skipped';steps=@()}
@@ -85,6 +85,18 @@ $candidateCurrentRunJobs=@($jobs | ForEach-Object {
 })
 $extendedJobs=@($candidateCurrentRunJobs+$preflightJob+$preflightAdjudicationJob+$candidateCallJob)
 $extendedResponse=[pscustomobject]@{total_count=$extendedJobs.Count;jobs=$extendedJobs}
+# Regression for actual Actions jobs API topology observed on run 47264111196.
+$actualNames=@('Stage44 candidate workflow call / Stage44 candidate native','Stage44 candidate workflow call / Stage44 trusted evidence adjudication (native)')
+$sealProfile=Get-Stage44CandidateAcquisitionProfile 'SEAL'
+if ($profile.NumericalJob -cne $actualNames[0] -or $profile.Adjudicator -cne $actualNames[1] -or $sealProfile.NumericalJob -cne 'Stage44 candidate workflow call / Stage44 candidate seal' -or $sealProfile.Adjudicator -cne 'Stage44 candidate workflow call / Stage44 trusted evidence adjudication (seal)') { throw 'QA reusable workflow exact display names' }
+$actualJobs=@($candidateCurrentRunJobs+$preflightJob+$preflightAdjudicationJob)
+$actualResponse=[pscustomobject]@{total_count=21;jobs=$actualJobs}
+$actualSet=Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun
+if ($actualSet.Count -ne 21 -or -not $actualSet.ContainsKey($actualNames[0]) -or -not $actualSet.ContainsKey($actualNames[1])) { throw 'QA actual candidate topology' }
+$preflightJob.name='Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_JOB_COUNT'
+$preflightJob.name='Stage44 bounded moving-gate preflight (not activation)'
+Write-Host 'STAGE44_ACTUAL_CANDIDATE_JOB_TOPOLOGY=PASS_SYNTHETIC_21_JOB_API_SHAPE'
 $extendedSet=Get-Stage44CandidateCompletedJobSet $extendedResponse 12 ('a'*40) $profile -CurrentRun
 if ($extendedSet.Count -ne 22) { throw 'QA extended job set' }
 $passed++

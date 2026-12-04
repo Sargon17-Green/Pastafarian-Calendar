@@ -13,8 +13,8 @@ function Get-Stage44CandidateAcquisitionProfile {
             return [pscustomobject]@{
                 Phase='NATIVE'; Route='IMPLEMENTATION_CANDIDATE'
                 Shape='STAGE44_PENDING_SHAPE_ONLY'
-                NumericalJob='Stage44 candidate native / stage44-candidate'
-                Adjudicator='Stage44 trusted evidence adjudication (native) / stage44-adjudication'
+                NumericalJob='Stage44 candidate workflow call / Stage44 candidate native'
+                Adjudicator='Stage44 candidate workflow call / Stage44 trusted evidence adjudication (native)'
                 Artifact='powershell-tagalog-stage44-native-candidate'
                 ManifestArtifact='powershell-tagalog-stage44-native-trusted-evidence'
                 NumericalStep='Exact-SHA Stage44 implementation candidate'
@@ -25,8 +25,8 @@ function Get-Stage44CandidateAcquisitionProfile {
             return [pscustomobject]@{
                 Phase='SEAL'; Route='NATIVE_EVIDENCE_CANDIDATE'
                 Shape='STAGE44_IMPLEMENTING_SHAPE_ONLY'
-                NumericalJob='Stage44 candidate seal / stage44-candidate'
-                Adjudicator='Stage44 trusted evidence adjudication (seal) / stage44-adjudication'
+                NumericalJob='Stage44 candidate workflow call / Stage44 candidate seal'
+                Adjudicator='Stage44 candidate workflow call / Stage44 trusted evidence adjudication (seal)'
                 Artifact='powershell-tagalog-stage44-seal-candidate'
                 ManifestArtifact='powershell-tagalog-stage44-seal-trusted-evidence'
                 NumericalStep='Exact-SHA Stage44 native evidence candidate'
@@ -67,13 +67,14 @@ function Assert-Stage44CandidateRunIdentity {
 function Get-Stage44CandidateCompletedJobSet {
     param($Response,[long]$RunId,[string]$Sha,$Profile,[switch]$CurrentRun)
     $jobs = @($Response.jobs)
-    $preflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
+    $preflightName = 'Stage44 bounded moving-gate preflight (not activation)'
+    $frozenPreflightName = 'Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
     $preflightAdjudicationName = 'Stage44 trusted evidence adjudication (preflight)'
     $candidateCallName = 'Stage44 candidate workflow call'
     $preflightJobs = @($jobs | Where-Object { $_.name -ceq $preflightName })
     $preflightAdjudicationJobs = @($jobs | Where-Object { $_.name -ceq $preflightAdjudicationName })
     $candidateCallJobs = @($jobs | Where-Object { $_.name -ceq $candidateCallName })
-    $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $preflightName })
+    $required = @($script:Stage44TrustedEvidenceRequiredJobs | Where-Object { $_ -cne $frozenPreflightName })
     if ($required.Count -ne 17 -or $preflightJobs.Count -gt 1 -or
         $preflightAdjudicationJobs.Count -gt 1 -or $candidateCallJobs.Count -gt 1) {
         throw 'STAGE44_CANDIDATE_PREREQUISITE_TOPOLOGY'
