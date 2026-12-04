@@ -20,6 +20,16 @@ BufferedPlatform=native.BufferedPlatform
 
 ACTIVE_PIN = "7418e1ec5fe88fe5c14b75710dea2d5607527f28"
 HELPER_PIN = "bb626658309627704d0cdd2c162a1bdd16e1ad10"
+INTERPRETER_ADAPTER = "qa/stage1_native_current_fork_route_differential.py"
+INTERPRETER_ADAPTER_PIN = "3cedb2b0a35efac51dc53e75c2590d31fe538185"
+AUDIT_HELPERS = {
+    "qa/qa31cy_independent_telemetry_core.py":"896312cb0f6387d21bddc5c4b12b953a1b2c73ec",
+    "qa/qa31cy_direct_successor.py":"c3fec8effb049a5fb0f52271410b56ae31f5e050",
+    "qa/qa31cy_mode_successor.py":"a4128c67883fe9577ee94d60e03cd98b444b0558",
+    "qa/qa31cy_conditional_operands.py":"c0eabc60d9f42debca9da15df06f217323dbb1a4",
+    "qa/qa31cy_gate_receipt.py":"e83e4e76cbef6f47a602456094e45e9935bf8d56",
+    "qa/qa31cy_scan_dispatch_oracle.py":"a28d95823574c0fa435f44b18003d8b9a8130246"
+}
 COUNT_REF_PIN = "f941efc793c9eee4accf5d03873f8ed029b16725"
 SAVE_REF_PIN = "7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
@@ -85,10 +95,14 @@ def bounds(space):
 def verify_pins(runtime):
     code=open(SOURCE,"rb").read()
     helper=open("qa/stage1_native_diverse_geometry.py","rb").read()
+    adapter=open(INTERPRETER_ADAPTER,"rb").read()
     counts=open(REF_COUNTS,"rb").read()
     save=open(REF_SAVE,"rb").read()
     need(git_blob(code)==ACTIVE_PIN,"active source Git blob mismatch")
     need(git_blob(helper)==HELPER_PIN,"Native helper Git blob mismatch")
+    need(git_blob(adapter)==INTERPRETER_ADAPTER_PIN,"Native interpreter adapter Git blob mismatch")
+    for path,pin in AUDIT_HELPERS.items():
+        need(git_blob(open(path,"rb").read())==pin,"independent audit helper Git blob mismatch: "+path)
     need(git_blob(counts)==COUNT_REF_PIN and git_blob(save)==SAVE_REF_PIN,
          "Native reference Git blob mismatch")
     need(sha_file(runtime)==RUNTIME,"PyFunge runtime archive SHA mismatch")
@@ -436,6 +450,8 @@ def run_candidate(case, outdir, runtime):
         "expected_increments":increments,
         "source":ACTIVE_PIN,
         "helper":HELPER_PIN,
+        "interpreter_adapter":{"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN},
+        "audit_helpers":AUDIT_HELPERS,
         "references":{"work_counts":COUNT_REF_PIN,"save":SAVE_REF_PIN},
         "runtime":RUNTIME,
         "head":os.environ.get("QA_HEAD_SHA"),
@@ -596,6 +612,8 @@ def run_all(outdir,runtime):
         "head":os.environ.get("QA_HEAD_SHA"),
         "workflow_sha":os.environ.get("QA_WORKFLOW_SHA"),
         "source":ACTIVE_PIN,"runtime":RUNTIME,
+        "helper":HELPER_PIN,"interpreter_adapter":{"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN},
+        "audit_helpers":AUDIT_HELPERS,
         "candidate_runs":4,"candidate_exit_codes":candidate_exits,
         "reference_invocations":len(reference_receipts),
         "reference_exit_codes":reference_exits,
