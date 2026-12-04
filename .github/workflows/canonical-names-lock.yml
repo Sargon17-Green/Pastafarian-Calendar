@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -425,3 +425,88 @@ jobs:
             qa/clojure-dutch/discovery24_p3332_v1_native.edn
           if-no-files-found: warn
           retention-days: 90
+
+  clojure-dutch-p2122-raw-admission-probe:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[p2122-raw-admission-probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact source and isolated QA identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p2122-probe-evidence
+          {
+            echo "PROJECT_ID=PC-BRANCH-CLOJURE-DUTCH"
+            echo "SOURCE_SHA=$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git hash-object src/pastafari/p2122_admission.clj)" = dd5f4bc6702a0dcae058f75952a20919f45ceb0b
+            test "$(git hash-object qa/clojure-dutch/p2122_admission_probe.clj)" = 128163b4f13aa65578d978f04845aec8b550f851
+            test "$(git hash-object deps.edn)" = 57ecf9e3b710f0da839d5996f1895d1958a0a4d1
+            echo "SCOPE=RAW_PRE_ADMISSION_ONLY; DATE_NATIVE=NOT_RUN"
+          } | tee p2122-probe-evidence/identity.log
+      - name: Download exact historical artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 60 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/14697129391/zip" \
+            -o p2122-probe-evidence/input.zip
+          {
+            test "$(stat -c %s p2122-probe-evidence/input.zip)" = 34016
+            echo "d02e29e5b61286d76b946da75bdb19c7b1af5532978e934b5a6400304f0f0a47  p2122-probe-evidence/input.zip" | sha256sum -c -
+            unzip -t p2122-probe-evidence/input.zip
+          } | tee p2122-probe-evidence/input.log
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - name: Bounded standalone Clojure probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$PWD/p2122-probe-evidence"
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          test "$(id -u)" != 0
+          timeout --kill-after=5s 90s clojure -Spath > "$evidence/classpath.txt"
+          cp="$(cat "$evidence/classpath.txt")"
+          java -version 2>&1 | tee "$evidence/java.log"
+          unit="p2122-probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          set +e
+          sudo systemd-run --wait --pipe --unit="$unit" \
+            --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" \
+            --property=MemoryMax=768M --property=MemorySwapMax=0 \
+            --property=CPUQuota=200% --property=TasksMax=128 \
+            --property=RuntimeMaxSec=120s --property=TimeoutStopSec=5s \
+            /usr/bin/time -v "$JAVA_HOME/bin/java" -Xmx256m -XX:ActiveProcessorCount=2 \
+            -cp "$cp" clojure.main -i qa/clojure-dutch/p2122_admission_probe.clj \
+            -m p2122-admission-probe "$evidence/input.zip" 2>&1 | tee "$evidence/probe.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf 'PROBE_EXIT=%s\n' "$rc" | tee "$evidence/exit.txt"
+          sudo systemctl show "$unit.service" -p Result -p ExecMainStatus -p MemoryPeak -p CPUUsageNSec -p MemoryMax -p MemorySwapMax -p CPUQuotaPerSecUSec -p RuntimeMaxUSec > "$evidence/cgroup.txt" || true
+          test "$rc" = 0
+          grep -Fx 'PASS_RAW_PRE_ADMISSION_ONLY; byte mutations=6955; Native date/DP NOT RUN' "$evidence/probe.log"
+      - name: Preserve standalone QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clojure-dutch-p2122-raw-admission-probe
+          path: p2122-probe-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
