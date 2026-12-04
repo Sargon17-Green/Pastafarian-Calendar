@@ -21,7 +21,8 @@ REF_ROOT = ROOT / "ref41"
 MANIFEST_PATH = ROOT / "qa/issue29/v208_ref41_nine_compare.json"
 BRANCH = "qa/issue29-ref41-nine-crosscheck-v208"
 BASE = "bb7804974a58321c01a78fd4036019361231aa82"
-MESSAGE = "qa(issue29-v208): compare nine corrected-Ada receipts to fresh REF-41 Python"
+PARENT = "a1a9ff4bc1b7507ff783a66061c0e23c89487cff"
+MESSAGE = "fix(issue29-v208): parse diagnostic-prefixed receipt lines before fresh Python calls"
 EXPECTED_PATHS = {
     ".github/workflows/issue29-v208-ref41-nine-comparison.yml",
     "qa/issue29/v208_ref41_nine_compare.py",
@@ -59,7 +60,9 @@ def preflight():
     need(os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_RUN_ATTEMPT") == "1", "one push attempt only")
     need(os.environ.get("GITHUB_REF") == "refs/heads/" + BRANCH, "branch mismatch")
     need(git("rev-parse", "HEAD") == os.environ.get("GITHUB_SHA"), "HEAD/GITHUB_SHA mismatch")
-    need(git("rev-parse", "HEAD^") == BASE, "wrong parent; expected current Ada HEAD")
+    need(git("rev-parse", "HEAD^") == PARENT, "wrong harness-fix parent")
+    need(git("rev-parse", "HEAD~2") == BASE, "wrong corrected-Ada base")
+    need(git("rev-list", "--count", BASE + "..HEAD") == "2", "unexpected commit count")
     need(git("merge-base", BASE, "HEAD") == BASE, "wrong source ancestor")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     need(event.get("head_commit", {}).get("message") == MESSAGE, "activation commit message mismatch")
@@ -138,12 +141,15 @@ def verify_prior_ada_receipts(m):
     need(len(a204) == 7 and a204[:2] == [-15055671, -15057695], "v204 input mismatch")
     need(not z204.read("evidence/stderr.txt"), "v204 stderr not empty")
     need(b"Exit status: 0" in z204.read("evidence/time.txt"), "v204 process exit evidence missing")
-    out204 = z204.read("evidence/stdout.txt").decode("ascii").split()
-    need(out204[0] == "V204" and list(map(int, out204[1:])) == a204, "v204 stdout/result mismatch")
+    out204_lines = z204.read("evidence/stdout.txt").decode("ascii").splitlines()
+    out204 = next((line.split() for line in out204_lines if line.startswith("V204 ")), None)
+    need(out204 is not None and list(map(int, out204[1:])) == a204, "v204 stdout/result mismatch")
     actual[(a204[0], a204[1])] = a204[2:]
 
     r205 = json.loads(z205.read("evidence/result.json"))
-    need(r205.get("exit") == 0 and r205.get("attempted") == 8 and r205.get("matched") == 8, "v205 panel not PASS")
+    expected_v205_targets = [x["t"] for x in m["cases"] if x["source"] == "v205"]
+    actual_v205_targets = [x["t"] for x in r205.get("cases", [])]
+    need(r205.get("exit") == 0 and r205.get("attempted") == 8 and r205.get("matched") == 8 and actual_v205_targets == expected_v205_targets, "v205 panel count/order/set mismatch")
     for case in m["cases"]:
         if case["source"] != "v205":
             continue
@@ -155,8 +161,9 @@ def verify_prior_ada_receipts(m):
         need(len(actual_row) == 7 and actual_row[:2] == [case["c"], t], "v205 case input mismatch: " + str(t))
         need(not z205.read(base + "stderr.txt"), "v205 stderr not empty: " + str(t))
         need(b"Exit status: 0" in z205.read(base + "time.txt"), "v205 exit evidence missing: " + str(t))
-        stdout = z205.read(base + "stdout.txt").decode("ascii").split()
-        need(stdout[0] == "V205" and list(map(int, stdout[1:])) == actual_row, "v205 stdout/result mismatch: " + str(t))
+        stdout_lines = z205.read(base + "stdout.txt").decode("ascii").splitlines()
+        stdout = next((line.split() for line in stdout_lines if line.startswith("V205 ")), None)
+        need(stdout is not None and list(map(int, stdout[1:])) == actual_row, "v205 stdout/result mismatch: " + str(t))
         actual[(case["c"], t)] = actual_row[2:]
     need(len(actual) == 9, "prior corrected-Ada receipts do not cover nine unique pairs")
     for case in m["cases"]:

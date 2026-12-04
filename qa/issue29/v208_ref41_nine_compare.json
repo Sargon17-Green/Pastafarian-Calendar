@@ -1,6 +1,6 @@
 {
   "schema": "ISSUE29_REF41_NINE_FRESH_PYTHON_COMPARISONS/1",
-  "status": "PREPARED_NOT_RUN",
+  "status": "PREPARED_AFTER_PRE_REFERENCE_HARNESS_FIX",
   "purpose": "Run nine fresh calls to the frozen original REF-41 Python calendar_date_ids and compare them to already-executed corrected-Ada native receipts from v204/v205. No Ada process is run in this workflow.",
   "corrected_ada_baseline": {
     "branch": "Ada+తెలుగు",
@@ -167,5 +167,15 @@
     "soak": false,
     "engine_admission": false,
     "main_merge_release": false
-  }
+  },
+  "attempt_history": [
+    {
+      "run": 47314946357,
+      "head": "a1a9ff4bc1b7507ff783a66061c0e23c89487cff",
+      "conclusion": "FAILURE_BEFORE_REFERENCE_CALLS",
+      "artifact": 15830082308,
+      "artifact_sha256": "581b3fb0e47770169ad662f3650c388150ddabf02cf7b46ec3cc0ed0d22f64e6",
+      "finding": "Source/scope preflight and immutable artifact downloads passed; receipt parser incorrectly split the entire diagnostic-prefixed stdout instead of selecting the V204/V205 result line. Failure occurred before any REF-41 Python call. No Ada calls."
+    }
+  ]
 }
