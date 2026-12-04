@@ -1,0 +1,92 @@
+name: V Amharic Post55 expansion B five-field candidate differential
+on:
+  push:
+    branches:
+      - 'V\+አማርኛ'
+    paths:
+      - '.github/workflows/v-amharic-expansion-b-candidate.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  expansion-b-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history guarantees the frozen BASE commit is available to the provenance check.
+          fetch-depth: 0
+      - name: Download and verify frozen numeric oracle; map names from approved docs before candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_FILE: ${{ runner.temp }}/expansion-b-expected/expected-numeric.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/expansion-b-expected" "$RUNNER_TEMP/expansion-b-candidate-evidence"
+          archive="$RUNNER_TEMP/expansion-b-numeric-freeze.zip"
+          curl --fail --location --max-time 180 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15854211324/zip" \
+            -o "$archive"
+          echo "144f6287c7295497d723a0eb332b99448131615be3bbab4ec0f8d7c49395d2ea  $archive" | sha256sum -c -
+          unzip -tq "$archive"
+          unzip -q "$archive" -d "$RUNNER_TEMP/expansion-b-expected"
+          (cd "$RUNNER_TEMP/expansion-b-expected" && sha256sum -c expected-numeric.sha256)
+          echo "ce26337e37882a2c5b5a800172d6866cd0a606ea550dfe300ffdf0a54511d1f0  $EXPECTED_FILE" | sha256sum -c -
+          python3 -m py_compile qa/post55/expansion_b.py
+          python3 qa/post55/expansion_b.py prepare "$EXPECTED_FILE" ce26337e37882a2c5b5a800172d6866cd0a606ea550dfe300ffdf0a54511d1f0 30f9b5291e53408c4be94cee63d2efbcd358d2d8 "$RUNNER_TEMP/expansion-b-candidate-evidence/prepare"
+          sha256sum "$RUNNER_TEMP/expansion-b-candidate-evidence/prepare/expected-mapped.json" > "$RUNNER_TEMP/expansion-b-candidate-evidence/expected-mapped.sha256"
+      - name: Install immutable V 0.5.2 release binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v-post55"
+          curl --fail --location --max-time 180 https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip -o "$RUNNER_TEMP/v-post55/v_linux.zip"
+          echo "86caf9e70c3342d48ef19eb4f6c47b709f18c90ae86255520d5c29df6b482e23  $RUNNER_TEMP/v-post55/v_linux.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/v-post55/v_linux.zip" -d "$RUNNER_TEMP/v-post55"
+          vbin=$(find "$RUNNER_TEMP/v-post55" -type f -name v -print -quit)
+          test -n "$vbin"
+          chmod +x "$vbin"
+          test "$("$vbin" version)" = 'V 0.5.2 7647ce1'
+          echo "$(dirname "$vbin")" >> "$GITHUB_PATH"
+      - name: Build clean public API five-field consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          root=$(mktemp -d "$RUNNER_TEMP/post55-candidate.XXXXXX")
+          mkdir -p "$root/consumer" "$root/modules/pastafari" "$root/home"
+          cp "$GITHUB_WORKSPACE/qa/post55/candidate_numeric_consumer.v" "$root/consumer/main.v"
+          printf "Module {\n name: 'post55_full_candidate'\n version: '0.0.1'\n dependencies: []\n}\n" > "$root/consumer/v.mod"
+          find "$GITHUB_WORKSPACE/pastafari" -maxdepth 1 -type f -name '*.v' ! -name '*_test.v' -exec cp -t "$root/modules/pastafari" {} +
+          test -n "$(find "$root/modules/pastafari" -type f -print -quit)"
+          test -z "$(find "$root/modules" -name '*_test.v' -print -quit)"
+          export HOME="$root/home" VMODULES="$root/home/.vmodules"
+          cd "$root/consumer"
+          vbin=$(command -v v)
+          { uname -a; "$vbin" version; cc --version; printf 'consumer=%s\nmodule_path=%s\n' "$PWD" "$root/modules|@vlib"; } > "$RUNNER_TEMP/expansion-b-candidate-evidence/environment.txt"
+          /usr/bin/time -v -o "$RUNNER_TEMP/expansion-b-candidate-evidence/build-time.txt" timeout --signal=KILL 120s "$vbin" -path "$root/modules|@vlib" -o "$root/candidate-bin" main.v > "$RUNNER_TEMP/expansion-b-candidate-evidence/build.log" 2>&1
+          test -x "$root/candidate-bin"
+          echo "$root/candidate-bin" > "$RUNNER_TEMP/expansion-b-candidate-evidence/candidate-bin-path.txt"
+      - name: Run 24 frozen expansion B cases; each fresh process, 120s, 2-GiB cgroup; stop on first failure
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=$(cat "$RUNNER_TEMP/expansion-b-candidate-evidence/candidate-bin-path.txt")
+          sudo -n python3 qa/post55/expansion_b.py candidate \
+            "$(id -un)" \
+            "$candidate" \
+            "$RUNNER_TEMP/expansion-b-expected/expected-numeric.json" \
+            ce26337e37882a2c5b5a800172d6866cd0a606ea550dfe300ffdf0a54511d1f0 \
+            30f9b5291e53408c4be94cee63d2efbcd358d2d8 \
+            "$RUNNER_TEMP/expansion-b-candidate-evidence/prepare/expected-mapped.json" \
+            "$RUNNER_TEMP/expansion-b-candidate-evidence/run"
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post55-expansion-b-candidate
+          path: ${{ runner.temp }}/expansion-b-candidate-evidence/
