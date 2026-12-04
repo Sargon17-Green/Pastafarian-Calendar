@@ -50,7 +50,7 @@ The twelve lexical keys still lacking an exact candidate are: cutlet:8 papyrus; 
 
 A 2024 account of Oqaasileriffik’s terminology process describes the Secretariat as preparing terminology, subject-matter experts as quality-assuring it, and Oqaasiliortut as approving it. No qualified independent reviewer has assessed these 64 entries in this pass. Research evidence is not approval.
 
-Direct term-level Katersat/DAKA queries remain NOT_COMPLETED through this retrieval channel: the public pages expose interactive search interfaces, but this channel cannot submit the forms or retrieve verifiable term-level result sets. The old i-Term endpoint at taaguutit.iterm.dk reports that the service was closed after its contract ended. No zero-hit conclusion is claimed.
+Direct term-level Katersat/DAKA queries remain NOT_COMPLETED through this retrieval channel: the public pages expose interactive search interfaces, but this channel cannot submit the forms or retrieve verifiable term-level result sets. The 2024 Oqaasileriffik process paper still cites taaguutit.iterm.dk as the term database. A direct open attempt in this session failed, which is only a retrieval limitation; it does not establish that the service is closed. No zero-hit conclusion is claimed.
 
 ## 6. Counts and disposition
 
@@ -79,4 +79,4 @@ No source/RTL/ASIC/Stage 2/main/merge/release change, CI dispatch, or Native rer
 9. Tuperna Møller, “Terminologiudvikling i Grønland” (2024), terminology workflow and approval roles: https://tidsskrift.dk/sin/article/download/144193/189183/320425#page=4
 10. Oqaasileriffik personal-name entry for Sequssuna: https://oqaasileriffik.gl/en/personal-names/search/
 11. DAKA / Ordbogit dictionary interface: https://daka.gl/2018-kal-eng/
-12. Old i-Term endpoint status: https://taaguutit.iterm.dk/
+12. Term-database endpoint cited in Oqaasileriffik’s 2024 process paper: https://taaguutit.iterm.dk/
