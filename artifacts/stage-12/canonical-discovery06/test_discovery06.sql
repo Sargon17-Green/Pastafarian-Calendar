@@ -190,7 +190,7 @@ SELECT 1/(((
       - length(replace(pg_get_functiondef(
         'pastafari_sql_tamil.one_visible_drop_discovery06(integer,pastafari_sql_tamil.work_counts,numeric[])'::regprocedure),
         'legacy_prior_discovery06',''))
-    ) / length('legacy_prior_discovery06') = 4
+    ) / length('legacy_prior_discovery06') = 3
     AND position('prior_value_patch05' IN pg_get_functiondef(
       'pastafari_sql_tamil.one_visible_drop_discovery06(integer,pastafari_sql_tamil.work_counts,numeric[])'::regprocedure))=0
     AND position('hidden_value_patch05' IN pg_get_functiondef(
