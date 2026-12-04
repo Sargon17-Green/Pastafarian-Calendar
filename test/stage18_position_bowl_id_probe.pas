@@ -44,12 +44,13 @@ end;
 
 function ControlRejects(Value: Integer): Boolean;
 var
-  N: Integer;
+  I: Integer;
   EmptyOrder: TPastafariBowlOrder;
 begin
+  for I := 1 to 6 do EmptyOrder[I] := 0;
   Result := False;
   try
-    N := CorrectNextBowlById(EmptyOrder, Value);
+    CorrectNextBowlById(EmptyOrder, Value);
   except
     on E: ERangeError do Result := True;
   end;
@@ -57,12 +58,13 @@ end;
 
 function SeededRejects(Value: Integer): Boolean;
 var
-  N: Integer;
+  I: Integer;
   EmptyOrder: TPastafariBowlOrder;
 begin
+  for I := 1 to 6 do EmptyOrder[I] := 0;
   Result := False;
   try
-    N := Stage18SeededNextBowl(EmptyOrder, Value);
+    Stage18SeededNextBowl(EmptyOrder, Value);
   except
     on E: ERangeError do Result := True;
   end;

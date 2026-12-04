@@ -108,7 +108,8 @@ def verify(directory):
         correct = correct_next(order, bowl_id)
         seeded = seeded_next(order, bowl_id)
         classification = "SEEDED_MATCH" if correct == seeded else "SEEDED_RED"
-        if exp["order"] != order_text(order) or int(exp["drop_case"]) != int(exp["case_id"])-((bowl_id-1)):
+        expected_drop_case = (int(exp["case_id"]) - 1) // 6 + 1
+        if exp["order"] != order_text(order) or int(exp["drop_case"]) != expected_drop_case:
             raise AssertionError("oracle row identity")
         if (exp["correct_next"], exp["seeded_next"], exp["classification"]) != (str(correct),str(seeded),classification):
             raise AssertionError("oracle expectation")
