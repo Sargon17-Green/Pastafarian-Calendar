@@ -1,0 +1,57 @@
+name: Rust Azerbaijani DISCOVERY08 reconstructed QA
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'tests/reconstructed_discovery08_rank_boundary.rs'
+      - 'tools/reconstructed_discovery08_oracle.py'
+      - '.github/workflows/rust-az-reconstructed-discovery08.yml'
+permissions:
+  contents: read
+jobs:
+  reconstructed-discovery08:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Bounded isolated reconstruction
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq 'CURRENT_STAGE=16' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+          cargo fmt --all -- --check
+          set +e
+          timeout --kill-after=5s 480s cargo test --locked --test reconstructed_discovery08_rank_boundary reconstructed_rank_boundary_matrix -- --exact --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          test "$code" = 0
+          python3 tools/reconstructed_discovery08_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          grep -Fxq 'RECON08_ORACLE=PASS ROWS=720 SHIFTED=719 REJECTED=1 CORRECTED=720' evidence/oracle.txt
+          set +e
+          timeout --kill-after=5s 60s cargo test --locked --test reconstructed_discovery08_rank_boundary reconstructed_rank_boundary_strict_red -- --exact --ignored --nocapture --test-threads=1 > evidence/red.stdout.txt 2> evidence/red.stderr.txt
+          red=$?
+          set -e
+          printf '%s\n' "$red" > evidence/strict_red_exit.txt
+          test "$red" = 101
+          grep -Fq 'RECON08_UNADJUSTED_RANK_DIVERGENCE' evidence/red.stderr.txt
+          grep -Fq '1 failed' evidence/red.stdout.txt
+          printf 'RECONSTRUCTED_DISCOVERY08=PASS\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE17_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-reconstructed-discovery08
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

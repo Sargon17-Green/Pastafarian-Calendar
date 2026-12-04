@@ -1,0 +1,10 @@
+# Stage numbering reconciliation: DISCOVERY08 reconstruction candidate — 2026-12-04
+PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
+PARENT_SHA=a89000720b5a9f57320c4cdd7cc85758a90ac7b4
+STATUS=QA_CANDIDATE_NOT_ACCEPTED
+
+Original 06-implementation-prompt.md (2026-08-26): lines 345–367 require separate DISCOVERY and PATCH with a real regression divergence; lines 969–975 map 14/DISCOVERY07, 15/PATCH07, 16/DISCOVERY08, 17/PATCH08, 18/DISCOVERY09, 19/PATCH09. Lines 713–728 specify the zero-based permutation wrapper and subsequent bowlAlias. The branch's Stage16 candidate audit explicitly implemented PATCH08 instead of a new DISCOVERY08. Accepted HEAD records PATCH08 at 16/16. Neither that result nor the accepted history may be rewritten.
+
+The branch has the zero-based legacy callable (blob 404298ef42d71da3ffb1abce6ac3a8f5706e7410). The reconstructed wrong caller passes a one-based rank directly into that actual existing legacy callable; this is an isolated QA-only invocation, not a claim of a historical production RED. For ranks 1..719 the expected output is shifted one lexicographic permutation; rank 720 must reject. Correct wrapper must return rank1-1 for all 720. Independent oracle enumerates itertools.permutations; no foreign implementation fixture. Named ignored strict RED checks rank 1 and must exit 101 with the exact assertion marker; the default matrix is GREEN and emits actual outputs. Separate bounded workflow with identity and artifact evidence, no manual dispatch.
+
+Proposed reconciliation (not accepted): retain Stage16 PATCH08 acceptance as immutable branch history; use Stage17 to record the missing reconstructed DISCOVERY08 and re-adjudicate existing PATCH08 evidence, then return to canonical numbering at Stage18 DISCOVERY09. No PATCH09 production implementation before DISCOVERY09. No metadata counter changes in this QA candidate. Acceptance of a swapped discovery/patch historical sequence is not automatic; owner adjudication if required. No main, merge, release, historical RED claim, or production changes.
