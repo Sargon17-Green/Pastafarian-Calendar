@@ -24,6 +24,7 @@ expected_paths="$(printf '%s\n' \
   'docs/STAGE21_PATCH10_BOWL_SIMULTANEOUS_COMMIT_20261204.md' \
   'src/PastafariCalendar.pas' \
   'test/build_and_run_stage21_bowl_simultaneous_commit.sh' \
+  'test/build_and_run_stage19_position_bowl_id.sh' \
   'test/stage21_bowl_simultaneous_commit_probe.pas' | LC_ALL=C sort)"
 actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
 printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
@@ -38,7 +39,7 @@ git diff --quiet "$parent" HEAD -- \
   docs/stage20_bowl_simultaneous_commit_oracle.py \
   docs/STAGE20_DISCOVERY10_BOWL_SIMULTANEOUS_COMMIT_20261204.md \
   .github/workflows/stage20-native-object-pascal.yml \
-  test/stage19_position_bowl_id_probe.pas test/build_and_run_stage19_position_bowl_id.sh \
+  test/stage19_position_bowl_id_probe.pas \
   docs/stage19_position_bowl_id_oracle.py docs/STAGE19_PATCH09_POSITION_BOWL_ID_20261204.md \
   test/Stage18SeededLegacy.pas test/stage18_position_bowl_id_probe.pas \
   test/build_and_run_stage18_position_bowl_id.sh docs/stage18_position_bowl_id_oracle.py

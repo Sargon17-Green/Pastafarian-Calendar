@@ -9,6 +9,7 @@ on:
       - 'src/PastafariCalendar.pas'
       - 'test/stage21_bowl_simultaneous_commit_probe.pas'
       - 'test/build_and_run_stage21_bowl_simultaneous_commit.sh'
+      - 'test/build_and_run_stage19_position_bowl_id.sh'
       - 'test/build_and_run_stage14_regressions.sh'
 
 permissions:
@@ -53,6 +54,9 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Re-run exact-SHA Stage03 SAVE regression
+        shell: bash
+        run: bash test/build_and_run_stage03_save.sh
       - name: Re-run established accepted-stage regressions and Stage12 at its accepted historical SHA
         shell: bash
         run: bash test/build_and_run_stage14_regressions.sh
@@ -62,6 +66,7 @@ jobs:
         with:
           name: stage21-prior-accepted-stage-regressions
           path: |
+            evidence/stage03-native-fpc.log
             evidence/stage14-regressions.log
             evidence/stage05.log
             evidence/stage07.log
@@ -78,6 +83,8 @@ jobs:
             evidence/stage12-historical/
             evidence/stage13/
             evidence/stage15/
+            build/stage03_save_vectors.tsv
+            build/stage03_save_regression
             build/stage05/
             build/stage07/
             build/stage09/
