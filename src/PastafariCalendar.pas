@@ -17,6 +17,7 @@ type
   THiddenDropTrace = array[1..7, 0..7] of TBigInt;
   THiddenDropHistory = array[-6..0] of TBigInt;
   TCompletedVisibleHistory = array[1..46] of TBigInt;
+  TPastafariBowlOrder = array[1..6] of Integer;
 
   TBootstrapResult = record
     ContextCompleted: Boolean;
@@ -40,6 +41,8 @@ function PriorHistoryRead(const Hidden: THiddenDropHistory;
 { Stage15/PATCH07: passo lógico 1..11, índice de tabela 0..10. }
 function VisibleGrindStep(const X, Previous1, Previous3, Previous7: TBigInt;
   const Stones: TStoneSnapshot; Step: Integer): TBigInt;
+function BowlOrderForOrdinal(OneBasedOrdinal: Integer): TPastafariBowlOrder;
+function BowlOrderForDropValue(const DropValue: TBigInt): TPastafariBowlOrder;
 
 implementation
 
@@ -164,5 +167,45 @@ begin
   Raw := BigAdd(Raw, Stones[StoneKind[RowIndex]]);
   Result := BigSave(Raw);
 end;
+
+
+function BowlOrderForOrdinal(OneBasedOrdinal: Integer): TPastafariBowlOrder;
+const
+  FactorialBlock: array[1..6] of Integer = (120, 24, 6, 2, 1, 1);
+var
+  Available: array[1..6] of Integer;
+  Rank0, Remaining, Choice, I, J: Integer;
+begin
+  if (OneBasedOrdinal < 1) or (OneBasedOrdinal > 720) then
+    raise ERangeError.Create('Ordinal de permutação fora do intervalo 1..720.');
+  for I := 1 to 6 do
+    Available[I] := I;
+  Rank0 := OneBasedOrdinal - 1;
+  Remaining := 6;
+  for I := 1 to 6 do
+  begin
+    Choice := Rank0 div FactorialBlock[I];
+    Rank0 := Rank0 mod FactorialBlock[I];
+    if (Choice < 0) or (Choice >= Remaining) then
+      raise Exception.Create('Falha interna na seleção fatorádica.');
+    Result[I] := Available[Choice + 1];
+    for J := Choice + 1 to Remaining - 1 do
+      Available[J] := Available[J + 1];
+    Dec(Remaining);
+  end;
+end;
+
+function BowlOrderForDropValue(const DropValue: TBigInt): TPastafariBowlOrder;
+var
+  Remainder: TBigInt;
+  OneBasedOrdinal: Integer;
+begin
+  { BigRegularModPositive is the nonnegative remainder for signed inputs. }
+  Remainder := BigRegularModPositive(
+    BigSubtractInt64(DropValue, 1), BigFromInt64(720));
+  OneBasedOrdinal := Integer(BigToInt64Exact(Remainder)) + 1;
+  Result := BowlOrderForOrdinal(OneBasedOrdinal);
+end;
+
 
 end.
