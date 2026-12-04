@@ -1,0 +1,124 @@
+{
+  "schema": "SOAK_V326_USER_HOST_ACTIVE_JOB_QA_ACCEPTANCE/1",
+  "classification": "PASS_ACTIVE_JOB_QA_NOT_NATIVE_ADMITTED",
+  "source": {
+    "runner": "PC_ISSUE29_27_Windows_Active_Job_V326.cmd",
+    "bytes": 141185,
+    "sha256": "6ffea1dabe3b510bd4f798134ccde3cf7ae7ce6c65cec8cb224d62f396777189",
+    "embedded_probe_bytes": 14058,
+    "embedded_probe_sha256": "673378bd154b18f84036b671bbd264698cf749ea544d2bd90ce65fb3c5209d71",
+    "backend_sha256": "2ee4c5d862e81ce8de47c11569262dfab70eab70c40dc87c983eab0b2ee6ad10"
+  },
+  "host_run": {
+    "started_utc": "2026-12-04T09:15:03.9274256Z",
+    "ended_utc": "2026-12-04T09:26:16.7720712Z",
+    "status": "PASS_ACTIVE_JOB_QA_NOT_NATIVE_ADMITTED",
+    "archive_bytes": 1128419,
+    "archive_sha256": "63570da62e77233ed8a03c572b544ed85776ab9bfab1bf1b1fced5adcbc832b1",
+    "archive_members": 36,
+    "zip_crc": "PASS",
+    "logical_processors": 12,
+    "initial_ram_available_bytes": 2485157888,
+    "before_jdk_ram_available_bytes": 2472763392,
+    "disk_available_at_initial_guard_bytes": 40230273024,
+    "disk_required_bytes": 10737418240,
+    "python_version": "3.11.0",
+    "jdk_version": "21.0.8+9",
+    "jdk_bytes": 204850009,
+    "jdk_sha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "jdk_inventory_files": 490,
+    "jdk_inventory_bytes": 343359377,
+    "jdk_inventory_sha256": "51601f1ec15cfbd57ad8c525ea9af5f3b48e93a9441c942920aebd57e38ef5ae",
+    "python_inventory_files": 4931,
+    "python_inventory_bytes": 136917503,
+    "python_inventory_scope": "BASE_PREFIX_EXCEPT_LIB_SITE_PACKAGES_ISOLATED_QA_ONLY",
+    "python_inventory_sha256": "3bde23edfa3d60a9cd3bfe84176b718a084c6e17fadc8d0d85dd5e83771acc13",
+    "full_python_installation_inventory_verified": false,
+    "runtime_inventory_before_sha256": "4bbc95cc9f3418f277d5d166e90b0493a276f6512cb17a7390e566edc20f4de7",
+    "runtime_inventory_after_sha256": "4bbc95cc9f3418f277d5d166e90b0493a276f6512cb17a7390e566edc20f4de7",
+    "python_inventory_before_sha256": "3bde23edfa3d60a9cd3bfe84176b718a084c6e17fadc8d0d85dd5e83771acc13",
+    "python_inventory_after_sha256": "3bde23edfa3d60a9cd3bfe84176b718a084c6e17fadc8d0d85dd5e83771acc13",
+    "jdk_inventory_before_sha256": "51601f1ec15cfbd57ad8c525ea9af5f3b48e93a9441c942920aebd57e38ef5ae",
+    "jdk_inventory_after_sha256": "51601f1ec15cfbd57ad8c525ea9af5f3b48e93a9441c942920aebd57e38ef5ae"
+  },
+  "resource_wait": {
+    "policy": "RAM >= 2 GiB; poll every 10 seconds; require 2 consecutive passing samples; shared 30-minute budget",
+    "initial_powerShell_gate_ram_bytes": 2485157888,
+    "before_jdk_gate_ram_bytes": 2472763392,
+    "python_gate_first_sample_ram_bytes": 2221228032,
+    "below_threshold_samples": 40,
+    "elapsed_seconds": 400.25,
+    "passing_stable_samples": 2,
+    "final_ram_available_bytes": 2393862144,
+    "threshold_bytes": 2147483648,
+    "wait_recovery": "PASS_AFTER_WAIT",
+    "wait_budget_exhausted": false
+  },
+  "active_job": {
+    "tests_passed": 6,
+    "tests_total": 6,
+    "job_cpu_rate_readback": 500,
+    "active_process_limit": 1,
+    "normal_job_commit_cap_bytes": 1073741824,
+    "negative_job_commit_cap_bytes": 67108864,
+    "all_processes_assigned_before_resume": true,
+    "all_cleanup_exit_confirmed": true,
+    "tests": [
+      {
+        "name": "python-cpu",
+        "status": "PASS",
+        "exit_code": 0,
+        "wall_seconds": 3.093,
+        "cpu_seconds": 2,
+        "peak_job_commit_bytes": 7106560
+      },
+      {
+        "name": "python-child-denied",
+        "status": "PASS",
+        "exit_code": 0,
+        "stdout": "CHILD_DENIED",
+        "peak_job_commit_bytes": 8409088
+      },
+      {
+        "name": "python-memory-negative",
+        "status": "PASS",
+        "exit_code": 0,
+        "stdout": "MEMORY_REJECTED",
+        "requested_allocation_bytes": 100663296,
+        "peak_job_commit_bytes": 5656576
+      },
+      {
+        "name": "python-watchdog",
+        "status": "PASS_EXPECTED_TIMEOUT",
+        "exit_code": 124,
+        "wall_seconds": 3,
+        "peak_job_commit_bytes": 5627904
+      },
+      {
+        "name": "javac-fixture",
+        "status": "PASS",
+        "exit_code": 0,
+        "wall_seconds": 2.969,
+        "peak_job_commit_bytes": 101453824
+      },
+      {
+        "name": "jvm-fixture",
+        "status": "PASS",
+        "exit_code": 0,
+        "wall_seconds": 0.141,
+        "stdout": "QA\\t1\\nQA\\t2\\n",
+        "peak_job_commit_bytes": 206745600
+      }
+    ]
+  },
+  "limits": {
+    "calendar_imported": false,
+    "native_date_calls": 0,
+    "whole_year_credit": 0,
+    "admitted_engines": 0,
+    "independent_engine_credit": 0,
+    "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+    "scope": "Actual user-host Windows Job Object qualification only; no converter execution, native soak, whole-year credit or deployment admission."
+  },
+  "raw_host_archive": "Retained in the conversation attachment; not committed publicly because it contains local Windows profile paths."
+}
