@@ -226,7 +226,7 @@ jobs:
           test "$(git rev-parse HEAD:candidates/option-b/b07_failure_matrix_v1.json)" = 'b639322f74a94898d445ad95e207d5d299c6fe1a'
           test "$(git rev-parse HEAD:tests/stage02_b07_failure_probe.wat)" = '9e746544f8aa5b5f6f31272911d8ddb76189200b'
           test "$(git rev-parse HEAD:tests/stage02_b07_failure_matrix.mjs)" = '710c586f385df56739000f268e663f210f7119fb'
-          test "$(git rev-parse HEAD:tests/run_stage02_b07_failure_matrix.py)" = '393745a8d2fcf1b95db4892ca722b34ab33f8c1c'
+          test "$(git rev-parse HEAD:tests/run_stage02_b07_failure_matrix.py)" = '5f0147b51dd049605997086296a0edf7ea12ad1b'
           test "$(git rev-parse HEAD:artifacts/stage02-b07-failure-matrix-contract-20261204.md)" = '1944938c9bd9b0d8d7686985de89e2faaa2a3b27'
           test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
           test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
@@ -278,7 +278,7 @@ jobs:
           test "$(git rev-parse HEAD:tests/prepare_stage02_option_b_callsite.py)" = '807ed2ab0e529e5457fe7dad3e88da1e366fb129'
           test "$(git rev-parse HEAD:tests/run_stage02_b03_callsite_qa.py)" = '2a0df9cf48a6ab0e7203af141798c298f4fc5648'
           test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
-          test "$(git rev-parse HEAD:candidates/option-b/b07_failure_matrix_v1.json)" = '6072160d24ca805326d4cd1f7d9cd0a1dc49a37b'
+          test "$(git rev-parse HEAD:candidates/option-b/b07_failure_matrix_v1.json)" = 'b639322f74a94898d445ad95e207d5d299c6fe1a'
           printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\nGATE=B08_ENTRYPOINT_INVENTORY\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
       - name: Run static production dependency and entrypoint audit
         shell: bash
