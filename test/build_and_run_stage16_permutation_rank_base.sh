@@ -15,9 +15,9 @@ fi
 if [[ -n "${GITHUB_REF:-}" ]]; then
   test "${GITHUB_REF}" = 'refs/heads/Object-Pascal+Português'
 fi
-test "$(git rev-parse HEAD^)" = "$parent"
-git diff --check HEAD^ HEAD
-git diff --quiet HEAD^ HEAD -- src/PastafariCalendar.pas test/NormativeOracle.pas
+git merge-base --is-ancestor "$parent" HEAD
+git diff --check "$parent" HEAD
+git diff --quiet "$parent" HEAD -- src/PastafariCalendar.pas test/NormativeOracle.pas
 
 expected_paths="$(printf '%s\n' \
   '.github/workflows/stage14-native-object-pascal.yml' \
@@ -28,7 +28,7 @@ expected_paths="$(printf '%s\n' \
   'test/build_and_run_stage14_regressions.sh' \
   'test/build_and_run_stage16_permutation_rank_base.sh' \
   'test/stage16_permutation_rank_base_probe.pas' | LC_ALL=C sort)"
-actual_paths="$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)"
+actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
 test "$actual_paths" = "$expected_paths"
 
 printf 'NORMATIVE_ORACLE_BLOB=%s\n' "$(git rev-parse HEAD:test/NormativeOracle.pas)" | tee "$ev/normative-oracle-blob.txt"

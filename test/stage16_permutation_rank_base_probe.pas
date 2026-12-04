@@ -118,9 +118,9 @@ begin
         BigSubtractInt64(DropValue, 1), BigFromInt64(720));
       MappedRank := Integer(BigToInt64Exact(Remainder)) + 1;
       DropOrder := NormativeOracle.BowlOrderFromDrop(DropValue);
-      WriteLn(NativeDrops, QIndex, #9, QText, #9, Offset, #9,
-        BigToDecimal(DropValue), #9, MappedRank, #9, OrderText(DropOrder));
       Inc(DropCount);
+      WriteLn(NativeDrops, DropCount, #9, QText, #9, Offset, #9,
+        BigToDecimal(DropValue), #9, MappedRank, #9, OrderText(DropOrder));
     end;
   end;
   InvalidCount := 0;
