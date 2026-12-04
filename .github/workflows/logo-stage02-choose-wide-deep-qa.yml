@@ -1,0 +1,93 @@
+name: Logo CHOOSE.WIDE deep-k isolated QA
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-choose-wide-20261204
+    paths:
+      - qa/logo_choose_wide_deep_oracle.py
+      - qa/logo_choose_wide_candidate.logo
+      - qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md
+      - .github/workflows/logo-stage02-choose-wide-deep-qa.yml
+      - src/exact_integer.logo
+      - src/stage02_context.logo
+      - src/stage02_answer_at.logo
+permissions:
+  contents: read
+jobs:
+  choose-wide-deep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact source and independent host oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/cw-deep"
+          mkdir -p "$d"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-choose-wide-20261204"
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_answer_at.logo)" = f0951ba68a191667208b2a2b99b386c5336e49c2
+          test "$(git hash-object qa/logo_choose_wide_candidate.logo)" = 681c47f70c4fbc9059c8c4d42f8fb8f4073f6196
+          test "$(git hash-object qa/logo_choose_wide_deep_oracle.py)" = b2c310d00f2c9027f23ca5641670c34f40600712
+          test "$(git hash-object qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md)" = e9695208bec9b8376a674cc3e2290f9463c9bc51
+          git hash-object .github/workflows/logo-stage02-choose-wide-deep-qa.yml > "$d/workflow.blob"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source.sha"
+          sha256sum src/exact_integer.logo src/stage02_context.logo src/stage02_answer_at.logo qa/logo_choose_wide_candidate.logo qa/logo_choose_wide_deep_oracle.py qa/LOGO_CHOOSE_WIDE_DEEP_GATE.md .github/workflows/logo-stage02-choose-wide-deep-qa.yml > "$d/source-sha256.txt"
+          python3 qa/logo_choose_wide_deep_oracle.py --output "$d/fixture.logo" | tee "$d/host.log"
+          grep -Fxq 'CW_DEEP_HOST_SELFTEST_CASES 4548' "$d/host.log"
+          grep -Fxq 'CW_DEEP_HOST_CASES 37' "$d/host.log"
+          grep -Fxq 'CW_DEEP_LONG_REJECTION_CASES 14' "$d/host.log"
+          grep -Fxq 'CW_DEEP_TRANSITION_CASES 9' "$d/host.log"
+          grep -Fxq 'CW_DEEP_MAX_SKIP_BITS 8254' "$d/host.log"
+          grep -Fxq CW_DEEP_HOST_PASS "$d/host.log"
+          grep -Fxq 'CW_DEEP_NATIVE_EXPECTED 37' "$d/host.log"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/cw-deep/interpreter.sha"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Bounded deep-k Native differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/cw-deep"
+          set +e
+          (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" "$d/fixture.logo") > "$d/native.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$d/native-exit.txt"
+          cat "$d/native.log"
+          test "$rc" = 0
+          grep -Fxq 'CW_DEEP_NATIVE_CASES 37' "$d/native.log"
+          grep -Fxq 'CW_DEEP_NATIVE_CHECKS 185' "$d/native.log"
+          grep -Fxq CW_DEEP_NATIVE_PASS "$d/native.log"
+          ! grep -Ei 'CW_DEEP_FAIL|CW_DEEP_NATIVE_FAIL|CW_DEEP_NATIVE_COUNT_FAIL|CW_DEEP_NATIVE_CHECK_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too much recursion|out of memory' "$d/native.log"
+      - name: Manifest evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/cw-deep"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: choose-wide-deep-native-evidence
+          path: ${{ runner.temp }}/cw-deep/
+          if-no-files-found: error
+          retention-days: 30
