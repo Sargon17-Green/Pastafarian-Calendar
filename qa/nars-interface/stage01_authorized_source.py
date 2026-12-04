@@ -126,7 +126,9 @@ def load_locked_sources(repo_root: pathlib.Path, source_commit: str = SOURCE_COM
         raise ValueError("AUTHORIZED_RUNTIME_HELPER_SOURCE_DIFF_MISMATCH")
     previous_lock = "0f24aae0f2e45b8e816d4ecd27be154afa2fe94f"
     _run_git(repo_root, "merge-base", "--is-ancestor", previous_lock, source_commit)
-    if _run_git(repo_root, "diff", "--name-only", previous_lock, source_commit).decode("utf-8").splitlines() != ["test/stage01_tests.apl"]:
+    # The three authorized test edits precede the separate runtime-helper source edit.
+    # Check their historical interval independently; source_delta above forbids later test edits.
+    if _run_git(repo_root, "diff", "--name-only", previous_lock, previous_source_commit).decode("utf-8").splitlines() != ["test/stage01_tests.apl"]:
         raise ValueError("UNAUTHORIZED_TEST_DIFF")
     test_path = "test/stage01_tests.apl"
     old_test = _run_git(repo_root, "show", f"{previous_lock}:{test_path}")
