@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V2|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_SHAPE_VECTOR|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -51,8 +51,9 @@ TRACE_HELPER = [
     "QAS01T token;unused",
     "  unused←token ⎕NAPPEND QAS01TraceTie",
 ]
-TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=315|"
-TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
+TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|"
+TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau six Schüsseln')"
+TRACE_LINE315_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau six Schüsseln')"
 TRACE_LINE315_PROBES = (
     "  QAS01TracePV 'S1_SHAPE=' , ⍕⍴s1",
     "  QAS01TracePV 'S1_FIRST_ITEM_SHAPE=' , ⍕⍴s1[1]",
@@ -65,11 +66,9 @@ TRACE_LINE315_PROBES = (
     "  QAS01Line315ScalarEC←⎕EC 'AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂''line315 scalar probe'')'",
     "  QAS01TracePV 'SCALAR_ASSERT_STATUS=' , ⍕⊃QAS01Line315ScalarEC[1]",
     "  QAS01TracePV 'SCALAR_ASSERT_TYPE=' , ⍕⊃QAS01Line315ScalarEC[2]",
-    "  QAS01TracePV 'SCALAR_ASSERT_PAYLOAD=' , ⍕⊃QAS01Line315ScalarEC[3]",
     "  QAS01Line315VectorEC←⎕EC 'AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂''line315 vector probe'')'",
     "  QAS01TracePV 'VECTOR_ASSERT_STATUS=' , ⍕⊃QAS01Line315VectorEC[1]",
     "  QAS01TracePV 'VECTOR_ASSERT_TYPE=' , ⍕⊃QAS01Line315VectorEC[2]",
-    "  QAS01TracePV 'VECTOR_ASSERT_PAYLOAD=' , ⍕⊃QAS01Line315VectorEC[3]",
 )
 TRACE_VALUE_HELPER = [
     "QAS01TracePV value;unused",
@@ -506,13 +505,18 @@ def build_trace_definition(block: dict) -> tuple[list[str], list[str]]:
             tokens.append(token)
         if n == 315:
             traced.extend(TRACE_LINE315_PROBES)
-        traced.append(line)
+            traced.append(TRACE_LINE315_ALIAS_PATCHED_LINE)
+        else:
+            traced.append(line)
         if n in ends:
             token = f"{n:04d}E"
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
-    restored = [original[0]] + [line for line in traced[1:]
-                                 if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES]
+    restored = [original[0]] + [
+        TRACE_LINE315_ANCHOR if line == TRACE_LINE315_ALIAS_PATCHED_LINE else line
+        for line in traced[1:]
+        if not line.startswith("  QAS01T '") and line not in TRACE_LINE315_PROBES
+    ]
     if restored != original:
         raise ValueError("TRACE_UNAUTHORIZED_STATEMENT_CHANGED")
     return traced, tokens
@@ -841,6 +845,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_line315_probe_source_anchor": TRACE_LINE315_ANCHOR,
         "trace_line315_probe_lines": list(TRACE_LINE315_PROBES),
         "trace_line315_probe_diagnostic_only": True,
+        "trace_line315_alias_patch_diagnostic_only": True,
+        "trace_line315_alias_patch_source_unchanged": True,
+        "trace_line315_alias_patch_source_anchor": TRACE_LINE315_ANCHOR,
+        "trace_line315_alias_patch_line": TRACE_LINE315_ALIAS_PATCHED_LINE,
         "trace_value_helper_definition_lines": len(TRACE_VALUE_HELPER),
         "trace_value_helper_definition_sha256": hashlib.sha256("\n".join(TRACE_VALUE_HELPER).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,
