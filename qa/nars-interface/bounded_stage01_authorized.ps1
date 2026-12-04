@@ -193,12 +193,13 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=TRACE_ONLY_LINE315_SHAPE_VECTOR|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
-$line315Header=('APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=315|')
+$line315Header=('APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|')
 $line315Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
-if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 16 -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_PROBE_METADATA_CONTRACT_FAILED'}
+$line315AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
+if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 14 -or $meta.trace_line315_alias_patch_diagnostic_only -ne $true -or $meta.trace_line315_alias_patch_source_unchanged -ne $true -or $meta.trace_line315_alias_patch_source_anchor -cne $line315Anchor -or $meta.trace_line315_alias_patch_line -cne $line315AliasPatch -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_PROBE_METADATA_CONTRACT_FAILED'}
  $anchors=@(
    @{line=234;before="  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')";old='(⊂7)';new='(⊂,7)'},
    @{line=237;before="  AssertEqual (⊂46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')";old='(⊂46)';new='(⊂,46)'},
@@ -230,7 +231,7 @@ if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_
  $line315Text=[string]$suite.trace_line315_values
  $r['trace_line315_values_text']=$line315Text
  $r['trace_line315_values_header_exact']=($line315Text.StartsWith($line315Header,[StringComparison]::Ordinal))
- $line315Labels=@('S1_SHAPE=','S1_FIRST_ITEM_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE_RANK=','S1_FIRST_ITEM_CONTENT_DR=','S1_FIRST_ITEM_CONTENT=','SCALAR_SHAPE_MATCH=','VECTOR_SHAPE_MATCH=','SCALAR_ASSERT_STATUS=','SCALAR_ASSERT_TYPE=','SCALAR_ASSERT_PAYLOAD=','VECTOR_ASSERT_STATUS=','VECTOR_ASSERT_TYPE=','VECTOR_ASSERT_PAYLOAD=')
+ $line315Labels=@('S1_SHAPE=','S1_FIRST_ITEM_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE_RANK=','S1_FIRST_ITEM_CONTENT_DR=','S1_FIRST_ITEM_CONTENT=','SCALAR_SHAPE_MATCH=','VECTOR_SHAPE_MATCH=','SCALAR_ASSERT_STATUS=','SCALAR_ASSERT_TYPE=','VECTOR_ASSERT_STATUS=','VECTOR_ASSERT_TYPE=')
  $missingLine315=@($line315Labels | Where-Object { -not $line315Text.Contains($_) })
  $r['trace_line315_probe_records_exact']=($missingLine315.Count -eq 0)
  $r['trace_line315_probe_exact']=($r['trace_value_helper_compile_exact'] -and $r['trace_line315_values_header_exact'] -and $r['trace_line315_probe_records_exact'])
