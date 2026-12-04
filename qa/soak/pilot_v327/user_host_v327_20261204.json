@@ -70,10 +70,10 @@
     "status": "PREPARED_NOT_RUN",
     "mode": "evidence_only_no_fixture_or_JVM_rerun",
     "cmd_filename": "PC_ISSUE29_27_V328_RECONCILE.cmd",
-    "cmd_bytes": 20083,
-    "cmd_sha256": "9b554c3ea6eba7cc12b3b75a97d988e7103ec3dd2b480fad7251ba8d605df1d5",
-    "powershell_payload_bytes": 19793,
-    "powershell_payload_sha256": "cc3fc7dcd240b77cd6f3ffb1c9fbb9daa51d8372792ef16a2054a2628c5fa64a",
+    "cmd_bytes": 20249,
+    "cmd_sha256": "a5e879c45239e20628edc02307292c8436a45cb3cebd0eb505de22cbd3e845c2",
+    "powershell_payload_bytes": 19699,
+    "powershell_payload_sha256": "0a74b46ca72aceb699385b6668798b41be3e38309ca1da5c28e6e4ec765f031f",
     "checks": [
       "exact source ZIP SHA256 and 42-member readability",
       "all eight raw process receipts and output hashes",
@@ -82,7 +82,9 @@
       "JDK before/after inventory equality",
       "current scoped Python runtime inventory against the recorded 4,931-file baseline"
     ],
-    "pending_user_execution": true
+    "pending_user_execution": true,
+    "kit_filename": "PC_ISSUE29_27_V328_RECONCILE_KIT.zip",
+    "kit_bytes": 15258
   },
   "guard": {
     "main_modified": false,
