@@ -93,6 +93,41 @@ $actualJobs=@($candidateCurrentRunJobs+$preflightJob+$preflightAdjudicationJob)
 $actualResponse=[pscustomobject]@{total_count=21;jobs=$actualJobs}
 $actualSet=Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun
 if ($actualSet.Count -ne 21 -or -not $actualSet.ContainsKey($actualNames[0]) -or -not $actualSet.ContainsKey($actualNames[1])) { throw 'QA actual candidate topology' }
+
+# GitHub may omit the future manifest-retention step while the acquisition step is current.
+$currentStepCases=1 # The queued-retention shape was accepted by $actualSet above.
+$adjudicator=@($candidateCurrentRunJobs | Where-Object { $_.name -ceq $profile.Adjudicator })[0]
+$originalSteps=@($adjudicator.steps)
+$adjudicator.steps=@($originalSteps | Where-Object { $_.name -cne 'Retain candidate trusted manifest' })
+$missingStepSet=Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun
+if ($missingStepSet.Count -ne 21) { throw 'QA omitted future manifest-retention step' }
+$currentStepCases++
+$adjudicator.steps=@(
+    $originalSteps[0],
+    [pscustomobject]@{name='Retain candidate trusted manifest';status='in_progress';conclusion=$null}
+)
+Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED'
+$currentStepCases++
+$adjudicator.steps=@(
+    $originalSteps[0],
+    [pscustomobject]@{name='Retain candidate trusted manifest';status='completed';conclusion='success'}
+)
+Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED'
+$currentStepCases++
+$adjudicator.steps=@($originalSteps[0],$originalSteps[1],$originalSteps[1])
+Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_MANIFEST_STEP_DUPLICATE'
+$currentStepCases++
+$adjudicator.steps=@(
+    [pscustomobject]@{name='Independently acquire candidate evidence';status='queued';conclusion=$null},
+    $originalSteps[1]
+)
+Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_ACQUISITION_STEP_NOT_CURRENT'
+$currentStepCases++
+$adjudicator.steps=$originalSteps
+if ($currentStepCases -ne 6) { throw 'QA current-step case count' }
+Write-Host ('STAGE44_CANDIDATE_CURRENT_STEP_CASES_PASSED=' + $currentStepCases)
+Write-Host 'STAGE44_CANDIDATE_CURRENT_STEP_CASES_FAILED=0'
+Write-Host 'STAGE44_CANDIDATE_CURRENT_STEP_RESULT=PASS_SYNTHETIC_IN_FLIGHT_API_SHAPES'
 $preflightJob.name='Stage44 bounded moving-gate preflight (not activation) / stage44-preflight'
 Reject { Get-Stage44CandidateCompletedJobSet $actualResponse 12 ('a'*40) $profile -CurrentRun } 'STAGE44_CANDIDATE_JOB_COUNT'
 $preflightJob.name='Stage44 bounded moving-gate preflight (not activation)'

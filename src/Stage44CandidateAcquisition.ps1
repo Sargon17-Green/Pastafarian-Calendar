@@ -129,7 +129,14 @@ function Get-Stage44CandidateCompletedJobSet {
         if ($acquire.Count -ne 1 -or $acquire[0].status -cne 'in_progress' -or $null -ne $acquire[0].conclusion) {
             throw 'STAGE44_CANDIDATE_ACQUISITION_STEP_NOT_CURRENT'
         }
-        if ($retain.Count -ne 1 -or $retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion) {
+        if ($retain.Count -gt 1) {
+            throw 'STAGE44_CANDIDATE_MANIFEST_STEP_DUPLICATE'
+        }
+        # An in-flight jobs snapshot may omit a future step that has not started.
+        # The acquisition step above must still be current; if the later retention
+        # step is exposed, it must remain queued and have no conclusion. The
+        # manifest artifact is independently required to be absent below.
+        if ($retain.Count -eq 1 -and ($retain[0].status -cne 'queued' -or $null -ne $retain[0].conclusion)) {
             throw 'STAGE44_CANDIDATE_MANIFEST_STEP_ALREADY_STARTED'
         }
     } else {
