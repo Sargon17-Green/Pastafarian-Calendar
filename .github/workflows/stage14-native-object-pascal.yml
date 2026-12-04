@@ -1,4 +1,4 @@
-name: Stage14 Native Object Pascal - Grind Zero One
+name: Stage15 Native Object Pascal - Grind Zero One Patch
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
     paths:
       - '.github/workflows/stage14-native-object-pascal.yml'
       - 'DEVELOPMENT_STAGE.md'
+      - 'src/PastafariCalendar.pas'
+      - 'test/stage15_grind_zero_one_probe.pas'
+      - 'test/build_and_run_stage15_grind_zero_one.sh'
+      - 'docs/STAGE15_GRIND_ZERO_ONE_PATCH_20261204.md'
       - 'docs/STAGE14_INTENTIONAL_FAULT_20261202.md'
       - 'docs/stage14_grind_zero_one_oracle.py'
       - 'test/Stage14GrindSteps.pas'
@@ -20,7 +24,7 @@ permissions:
   contents: read
 
 jobs:
-  stage14-native-discovery:
+  stage15-native-patch:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -33,13 +37,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends fp-compiler
       - name: Independent oracle, bounded Native differential, full-chain controls and anchors
         shell: bash
-        run: bash test/build_and_run_stage14_grind_zero_one.sh
-      - name: Upload complete Stage14 evidence
+        run: bash test/build_and_run_stage15_grind_zero_one.sh
+      - name: Upload complete Stage15 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage14-grind-zero-one-native-evidence
-          path: evidence/stage14/
+          name: stage15-grind-zero-one-native-evidence
+          path: evidence/stage15/
           if-no-files-found: error
           retention-days: 30
 
@@ -61,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage14-prior-regressions-evidence
+          name: stage15-prior-regressions-evidence
           path: |
             evidence/stage14-regressions.log
             evidence/stage05.log

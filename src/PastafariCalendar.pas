@@ -37,6 +37,10 @@ function HiddenDropHistory(const CalculationDay, TargetDay: TBigInt;
 function PriorHistoryRead(const Hidden: THiddenDropHistory;
   const Visible: TCompletedVisibleHistory; I, Back: Integer): TBigInt;
 
+{ Stage15/PATCH07: passo lógico 1..11, índice de tabela 0..10. }
+function VisibleGrindStep(const X, Previous1, Previous3, Previous7: TBigInt;
+  const Stones: TStoneSnapshot; Step: Integer): TBigInt;
+
 implementation
 
 uses
@@ -135,6 +139,30 @@ begin
   { Stage13: p=0 is H1 at index 0; negative positions map H2..H7. }
   if P <= 0 then Result := BigClone(Hidden[P])
   else Result := BigClone(Visible[P]);
+end;
+
+function VisibleGrindStep(const X, Previous1, Previous3, Previous7: TBigInt;
+  const Stones: TStoneSnapshot; Step: Integer): TBigInt;
+const
+  A: array[0..10] of Integer = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37);
+  B: array[0..10] of Integer = (5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41);
+  C: array[0..10] of Integer = (7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43);
+  D: array[0..10] of Integer = (11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47);
+  StoneKind: array[0..10] of Integer = (1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1);
+var
+  RowIndex: Integer;
+  Raw: TBigInt;
+begin
+  if (Step < 1) or (Step > 11) then
+    raise ERangeError.Create('Passo lógico de moagem fora do intervalo.');
+  RowIndex := Step - 1;
+  Raw := BigSquare(X);
+  Raw := BigAdd(Raw, BigMultiplyInt64(X, A[RowIndex]));
+  Raw := BigAdd(Raw, BigMultiplyInt64(Previous1, B[RowIndex]));
+  Raw := BigAdd(Raw, BigMultiplyInt64(Previous3, C[RowIndex]));
+  Raw := BigAdd(Raw, BigMultiplyInt64(Previous7, D[RowIndex]));
+  Raw := BigAdd(Raw, Stones[StoneKind[RowIndex]]);
+  Result := BigSave(Raw);
 end;
 
 end.
