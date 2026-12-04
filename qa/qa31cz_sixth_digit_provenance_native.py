@@ -33,6 +33,9 @@ AUDIT_HELPERS = {
 COUNT_REF_PIN = "f941efc793c9eee4accf5d03873f8ed029b16725"
 SAVE_REF_PIN = "7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44"
 RUNTIME = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
+EXPECTED_RESOURCE_LIMITS = {"cgroup_version":2,"cpu_max":"100000 100000",
+    "memory_max":"1073741824","pids_max":"128","ipv4_default_routes":0,
+    "ipv6_default_routes":0}
 SOURCE = "src/work_counts.b98"
 REF_COUNTS = "reference/work_counts.b98"
 REF_SAVE = "reference/save.b98"
@@ -68,6 +71,35 @@ def sha_file(path):
                 break
             h.update(b)
     return h.hexdigest()
+
+def resource_limits():
+    def read(path):
+        with open(path,"r") as f:
+            return f.read().strip()
+    need(os.path.exists("/sys/fs/cgroup/cpu.max") and
+         os.path.exists("/sys/fs/cgroup/memory.max") and
+         os.path.exists("/sys/fs/cgroup/pids.max"),"cgroup v2 limits unavailable")
+    cpu=read("/sys/fs/cgroup/cpu.max")
+    memory=read("/sys/fs/cgroup/memory.max")
+    pids=read("/sys/fs/cgroup/pids.max")
+    ipv4=0
+    with open("/proc/net/route","r") as f:
+        lines=f.read().splitlines()[1:]
+    for line in lines:
+        fields=line.split()
+        if len(fields)>1 and fields[1]=="00000000":
+            ipv4+=1
+    ipv6=0
+    if os.path.exists("/proc/net/ipv6_route"):
+        with open("/proc/net/ipv6_route","r") as f:
+            for line in f:
+                fields=line.split()
+                if len(fields)>=10 and fields[0]=="0"*32 and fields[1].lower()=="00":
+                    ipv6+=1
+    result={"cgroup_version":2,"cpu_max":cpu,"memory_max":memory,
+            "pids_max":pids,"ipv4_default_routes":ipv4,"ipv6_default_routes":ipv6}
+    need(result==EXPECTED_RESOURCE_LIMITS,"actual cgroup/network limits differ: "+str(result))
+    return result
 
 def signed_fields(fields, shift):
     result=[]
@@ -109,6 +141,7 @@ def verify_pins(runtime):
     return code
 
 def selftest():
+    need(resource_limits()==EXPECTED_RESOURCE_LIMITS,"resource preflight selftest")
     pos=CASES[0]["fields"]
     neg=CASES[2]["fields"]
     need(force_indices(0)==[] and force_indices(33)==[0,5],"mask 33 selection")
@@ -125,6 +158,7 @@ def selftest():
     print("QA31CZ_COLLECTOR_SELFTEST_PASS cases=4 crossings=24 mask=33")
 
 def run_candidate(case, outdir, runtime):
+    limits=resource_limits()
     code=verify_pins(runtime)
     label=case["label"]
     fields=tuple(case["fields"])
@@ -454,6 +488,7 @@ def run_candidate(case, outdir, runtime):
         "audit_helpers":AUDIT_HELPERS,
         "references":{"work_counts":COUNT_REF_PIN,"save":SAVE_REF_PIN},
         "runtime":RUNTIME,
+        "resource_limits":limits,
         "head":os.environ.get("QA_HEAD_SHA"),
         "workflow_sha":os.environ.get("QA_WORKFLOW_SHA"),
         "stage1_accepted":False,
@@ -507,6 +542,7 @@ def native_reference(path, input_text, role, outdir, ref_blob):
     return receipt
 
 def run_all(outdir,runtime):
+    limits=resource_limits()
     selftest()
     verify_pins(runtime)
     os.makedirs(outdir) if not os.path.isdir(outdir) else None
@@ -611,7 +647,7 @@ def run_all(outdir,runtime):
         "project_id":"PC-BRANCH-BEFUNGE98-KYRGYZ",
         "head":os.environ.get("QA_HEAD_SHA"),
         "workflow_sha":os.environ.get("QA_WORKFLOW_SHA"),
-        "source":ACTIVE_PIN,"runtime":RUNTIME,
+        "source":ACTIVE_PIN,"runtime":RUNTIME,"resource_limits":limits,
         "helper":HELPER_PIN,"interpreter_adapter":{"path":INTERPRETER_ADAPTER,"blob":INTERPRETER_ADAPTER_PIN},
         "audit_helpers":AUDIT_HELPERS,
         "candidate_runs":4,"candidate_exit_codes":candidate_exits,
