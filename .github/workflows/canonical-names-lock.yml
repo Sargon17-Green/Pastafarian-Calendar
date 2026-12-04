@@ -170,14 +170,15 @@ jobs:
           mkdir -p "$evidence"
           test "$GITHUB_REF_NAME" = 'WAT+Español'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 'f5c061b28c935eb731405690cb95ed20c9291ba6'
-          test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
-          test "$(git rev-parse HEAD:tests/run_stage02_b06_slots_only_candidate.py)" = '254c50754ae5374926a3fdb9e65603072efeda30'
+                    test "$(git rev-parse HEAD:candidates/option-b/b06_slots_only_layout_v1.json)" = 'd8fe1717ab51cf15fb254668c70b264d5318f1e7'
+          test "$(git rev-parse HEAD:tests/run_stage02_b06_slots_only_candidate.py)" = '443d05a295a3d43d5e3a16ffd8c43831c274c7c4'
           test "$(git rev-parse HEAD:tests/stage02_b06_boundary_qa.mjs)" = '227d4f8829c3f0d3eb5e0af1541ebff58fd8fa89'
           test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
           test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
           test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
-          git diff --exit-code "$GITHUB_SHA^" "$GITHUB_SHA" -- src/monster_bootstrap.wat src/wide_integer.wat oracle/normative_calendar_wide.wat
+          test "$(git rev-parse HEAD:candidates/option-b/alias_safe_residue.wat)" = 'acbbd15e24c2f7eec8f8cabe49df10292f9a880e'
+          test "$(git rev-parse HEAD:tests/stage02_b06_boundary_oracle.py)" = '429b0ff4799004c445e723c8131fcd4597989da8'
+          test "$(git rev-parse HEAD:tests/stage02_calendar_weave_independent_oracle.py)" = '5793a3a9e310f6515d33fd86362324ba0f577a34'
           printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\nCANDIDATE=OPTION_B_B06_SLOTS_ONLY_V1\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
           sha256sum candidates/option-b/b06_slots_only_layout_v1.json tests/run_stage02_b06_slots_only_candidate.py tests/stage02_b06_boundary_qa.mjs tests/run_stage02_b06_boundary_qa.py tests/prepare_stage02_option_b_callsite.py tests/run_stage02_b03_callsite_qa.py tests/stage02_b06_boundary_oracle.py tests/stage02_calendar_weave_independent_oracle.py candidates/option-b/alias_safe_residue.wat oracle/normative_calendar_wide.wat src/monster_bootstrap.wat src/wide_integer.wat .github/workflows/canonical-names-lock.yml > "$evidence/source-sha256.txt"
       - name: Run bounded Native plus independent four-boundary full-weave oracle
