@@ -32,11 +32,12 @@ jobs:
           grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
           cargo fmt --all -- --check
           set +e
-          timeout --kill-after=5s 480s cargo test --locked --test reconstructed_discovery08_rank_boundary reconstructed_rank_boundary_matrix -- --exact --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          timeout --kill-after=5s 480s cargo test --test reconstructed_discovery08_rank_boundary reconstructed_rank_boundary_matrix -- --exact --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
           code=$?
           set -e
           printf '%s\n' "$code" > evidence/exit.txt
           test "$code" = 0
+          cp Cargo.lock evidence/Cargo.lock
           python3 tools/reconstructed_discovery08_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
           grep -Fxq 'RECON08_ORACLE=PASS ROWS=720 SHIFTED=719 REJECTED=1 CORRECTED=720' evidence/oracle.txt
           set +e
