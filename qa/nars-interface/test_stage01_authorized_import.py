@@ -151,10 +151,10 @@ class Stage01ChunkedTests(unittest.TestCase):
             "saved_sum_ab_helper_fx", "saved_sum_ab_values", "saved_sum_ab_fx", "saved_sum_ab_compile_ec", "saved_sum_ab_compile_et",
             "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec", "saved_sum_ab_ec",
             "saved_sum_ab_et", "saved_sum_ab_payload",
-            "subtest_probe_header", "subtest_stop",
-            "subtest_ownership_start", "subtest_ownership_ec", "subtest_ownership_et", "subtest_ownership_payload", "subtest_ownership_end",
-            "subtest_oracle_state_start", "subtest_oracle_state_ec", "subtest_oracle_state_et", "subtest_oracle_state_payload", "subtest_oracle_state_end",
-            "subtest_year_start", "subtest_year_ec", "subtest_year_et", "subtest_year_payload", "subtest_year_end"})
+            "subtest_probe_header",
+            "subtest_ownership_start", "subtest_ownership_ec", "subtest_ownership_et", "subtest_ownership_payload",
+            "subtest_oracle_state_start", "subtest_oracle_state_ec", "subtest_oracle_state_et", "subtest_oracle_state_payload",
+            "subtest_year_start", "subtest_year_ec", "subtest_year_et", "subtest_year_payload"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -216,10 +216,14 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertTrue(any(_codes(probe["ec_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["et_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["payload_path"]) in line for line in block_lines))
-            self.assertTrue(any(_codes(probe["end_path"]) in line for line in block_lines))
-            self.assertTrue(any(_codes(probe["stop_path"]) in line for line in block_lines))
+            self.assertTrue(any(_codes(probe["stop_token"]) in line for line in block_lines))
             self.assertIn("      QAS01SubtestStop←1", block_lines)
+            self.assertIn(f"      QAS01T '{probe['trace_end_token']}'", block_lines)
             self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_ERROR_STOP'", block_lines)
+            self.assertIn("      QAS01SubtestProbeTie", block_lines)
+            if probe["line"] == 325:
+                self.assertTrue(any(_codes(probe["complete_token"]) in line for line in block_lines))
+                self.assertIn("      ⎕ERROR 'QAS01_SUBTEST_DIAGNOSTIC_COMPLETE_STOP'", block_lines)
         candidate, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         traced, tokens = build_trace_definition(block, receipt["suite_paths"])
         _, _, programs = self.decode(candidate)
@@ -514,7 +518,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323+324+325_EC_ET_PAYLOAD_STOP_FIRST_ERROR|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|", receipt["trace_header"])
+        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323+324+325_EC_ET_PAYLOAD_STOP_OR_COMPLETE|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|", receipt["trace_header"])
+        self.assertIn("STOP=APPENDED_TO_HEADER_TIE", SUBTEST_PROBE_HEADER)
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
     def test_every_chunk_has_source_count_and_separate_exact_receipt(self):

@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V3|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323+324+325_EC_ET_PAYLOAD_STOP_FIRST_ERROR|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V4|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323+324+325_EC_ET_PAYLOAD_STOP_OR_COMPLETE|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -94,7 +94,7 @@ SUBTEST_PROBES = (
     (324, "RunStage01OracleStateTests", "oracle_state"),
     (325, "RunStage01YearTests", "year"),
 )
-SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINES=323,324,325|CAPTURE=EC_ET_PAYLOAD|STOP=FIRST_ERROR|"
+SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V2|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINES=323,324,325|CAPTURE=EC_ET_PAYLOAD|STOP=APPENDED_TO_HEADER_TIE|"
 
 
 def _marker_write(token: str, path: str) -> str:
@@ -107,53 +107,54 @@ def _write_expr(expr: str, path: str) -> str:
 
 def _default_trace_suite_paths() -> dict:
     base = pathlib.PureWindowsPath(r"D:\a\_temp\apl_german_stage01_trace")
-    paths = {
-        "subtest_probe_header": str(base.with_name(base.stem + "_subtest_probe_header.txt")),
-        "subtest_stop": str(base.with_name(base.stem + "_subtest_stop.txt")),
-    }
+    paths = {"subtest_probe_header": str(base.with_name(base.stem + "_subtest_probe_header.txt"))}
     for _, _, slug in SUBTEST_PROBES:
-        for phase in ("start", "ec", "et", "payload", "end"):
-            paths[f"subtest_{slug}_{phase}"] = str(
-                base.with_name(f"{base.stem}_subtest_{slug}_{phase}.txt")
-            )
+        for phase in ("start", "ec", "et", "payload"):
+            paths[f"subtest_{slug}_{phase}"] = str(base.with_name(f"{base.stem}_subtest_{slug}_{phase}.txt"))
     return paths
 
 
 def _subtest_probe_metadata(suite_paths: dict) -> list[dict]:
+    complete_token = f"APL_GERMAN_STAGE01_SUBTEST_COMPLETE_V2|SOURCE={SOURCE_COMMIT}|LINES=323,324,325|RESULT=ALL_RETURNED|"
     records = []
     for line, name, slug in SUBTEST_PROBES:
         records.append({
-            "line": line,
-            "name": name,
-            "slug": slug,
-            "start_token": f"APL_GERMAN_STAGE01_SUBTEST_V1|SOURCE={SOURCE_COMMIT}|LINE={line}|NAME={name}|PHASE=START",
-            "end_token": f"APL_GERMAN_STAGE01_SUBTEST_V1|SOURCE={SOURCE_COMMIT}|LINE={line}|NAME={name}|PHASE=END",
-            "stop_token": f"APL_GERMAN_STAGE01_SUBTEST_STOP_V1|SOURCE={SOURCE_COMMIT}|LINE={line}|NAME={name}|STOP=FIRST_ERROR_CAPTURED",
+            "line": line, "name": name, "slug": slug,
+            "start_token": f"APL_GERMAN_STAGE01_SUBTEST_V2|SOURCE={SOURCE_COMMIT}|LINE={line}|NAME={name}|PHASE=START",
+            "stop_token": f"APL_GERMAN_STAGE01_SUBTEST_STOP_V2|SOURCE={SOURCE_COMMIT}|LINE={line}|NAME={name}|STOP=FIRST_ERROR_CAPTURED",
+            "trace_end_token": f"{line:04d}E",
+            "complete_token": complete_token if line == 325 else None,
             "start_path": suite_paths[f"subtest_{slug}_start"],
             "ec_path": suite_paths[f"subtest_{slug}_ec"],
             "et_path": suite_paths[f"subtest_{slug}_et"],
             "payload_path": suite_paths[f"subtest_{slug}_payload"],
-            "end_path": suite_paths[f"subtest_{slug}_end"],
-            "stop_path": suite_paths["subtest_stop"],
         })
     return records
 
 
 def _subtest_probe_lines(probe: dict) -> list[str]:
     variable = "QAS01Subtest" + "".join(part.title() for part in probe["slug"].split("_")) + "EC"
-    return [
+    lines = [
         "  " + _marker_write(probe["start_token"], probe["start_path"]),
         f"  {variable}←⎕EC '{probe['name']}'",
         "  " + _write_expr(f"⊃{variable}[1]", probe["ec_path"]),
         "  " + _write_expr(f"⊃{variable}[2]", probe["et_path"]),
         "  " + _write_expr(f"⊃{variable}[3]", probe["payload_path"]),
-        "  " + _marker_write(probe["end_token"], probe["end_path"]),
         f"  :If 0=⊃{variable}[1]",
         "      QAS01SubtestStop←1",
-        "      " + _marker_write(probe["stop_token"], probe["stop_path"]),
+        f"      (⎕UCS {_codes(probe['stop_token'])}) ⎕NAPPEND QAS01SubtestProbeTie",
+        f"      QAS01T '{probe['trace_end_token']}'",
         "      ⎕ERROR 'QAS01_SUBTEST_ERROR_STOP'",
         "  :EndIf",
     ]
+    if probe["line"] == 325:
+        lines.extend([
+            "  QAS01SubtestStop←1",
+            f"  (⎕UCS {_codes(probe['complete_token'])}) ⎕NAPPEND QAS01SubtestProbeTie",
+            f"  QAS01T '{probe['trace_end_token']}'",
+            "  ⎕ERROR 'QAS01_SUBTEST_DIAGNOSTIC_COMPLETE_STOP'",
+        ])
+    return lines
 
 
 TRACE_VALUE_HELPER = [
@@ -729,9 +730,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                                 "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec",
                                 "saved_sum_ab_ec", "saved_sum_ab_et", "saved_sum_ab_payload") }
     suite_paths["subtest_probe_header"] = str(path_obj.with_name(f"{path_obj.stem}_suite_subtest_probe_header.txt"))
-    suite_paths["subtest_stop"] = str(path_obj.with_name(f"{path_obj.stem}_suite_subtest_stop.txt"))
     for _line, _name, _slug in SUBTEST_PROBES:
-        for _phase in ("start", "ec", "et", "payload", "end"):
+        for _phase in ("start", "ec", "et", "payload"):
             suite_paths[f"subtest_{_slug}_{_phase}"] = str(
                 path_obj.with_name(f"{path_obj.stem}_suite_subtest_{_slug}_{_phase}.txt")
             )
@@ -779,7 +779,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
         f"      QAS01TraceValueTie←(⎕UCS {_codes(suite_paths['trace_shape_values'])}) ⎕NCREATE 0",
-        f"      (⎕UCS {_codes(SUBTEST_PROBE_HEADER)}) ⎕NAPPEND ((⎕UCS {_codes(suite_paths['subtest_probe_header'])}) ⎕NCREATE 0)",
+        f"      QAS01SubtestProbeTie←(⎕UCS {_codes(suite_paths['subtest_probe_header'])}) ⎕NCREATE 0",
+        f"      (⎕UCS {_codes(SUBTEST_PROBE_HEADER)}) ⎕NAPPEND QAS01SubtestProbeTie",
         f"      QAS01TracePV ⎕UCS {_codes(TRACE_LINE315_HEADER)}",
         f"      QAS01T ⎕UCS {_codes(TRACE_HEADER)}",
         "      :If 'QAS01TraceMain'≡QAS01TraceName",
@@ -995,7 +996,6 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "subtest_probe_diagnostic_only": True,
         "subtest_probe_stop_after_first_error": True,
         "subtest_probe_original_source_unchanged": True,
-        "subtest_probe_stop_path": suite_paths["subtest_stop"],
         "trace_value_helper_definition_lines": len(TRACE_VALUE_HELPER),
         "trace_value_helper_definition_sha256": hashlib.sha256("\n".join(TRACE_VALUE_HELPER).encode("utf-8")).hexdigest(),
         "trace_diagnostic_only": True,

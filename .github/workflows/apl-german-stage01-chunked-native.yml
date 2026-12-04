@@ -105,6 +105,7 @@ jobs:
             $stopped=@($r.subtest_probes | Where-Object { $_.line -eq $r.subtest_stop_line })[0]
             if ($null -eq $stopped -or $stopped.ec_status -cne '0' -or $stopped.complete -ne $true) { throw 'SUBTEST_ERROR_CODE_NOT_CAPTURED' }
           }
+          if (($r.subtest_stop_exact -eq $true -or $r.subtest_complete_exact -eq $true) -and $r.subtest_helpers_skipped -ne $true) { throw 'ACCEPTED_HELPER_DIAGNOSTICS_REPEATED' }
           foreach($probe in $r.subtest_probes){
             Write-Output ('NATIVE_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CHARS='+([string]$probe.payload).Length+'|COMPLETE='+$probe.complete)
           }
