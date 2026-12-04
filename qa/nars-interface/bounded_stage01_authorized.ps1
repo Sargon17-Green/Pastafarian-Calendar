@@ -94,7 +94,7 @@ try {
  $r['candidate_sha256']=$csha
  $r['checkpoint_manifest_sha256']=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
  $r['outer_lx_chars']=[int]$meta.outer_lx_chars
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload','diagnostic_setup_helpers','diagnostic_setup_permutation','diagnostic_setup_poststir','diagnostic_setup_sauce','saved_sum_ab_helper_fx','saved_sum_ab_values','saved_sum_ab_fx','saved_sum_ab_compile_ec','saved_sum_ab_compile_et','saved_sum_ab_compile_payload','saved_sum_ab_diag_ec','saved_sum_ab_ec','saved_sum_ab_et','saved_sum_ab_payload')) {
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_line315_values','trace_value_helper_fx','trace_value_helper_compile_ec','trace_value_helper_compile_et','trace_value_helper_compile_payload','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload','diagnostic_setup_helpers','diagnostic_setup_permutation','diagnostic_setup_poststir','diagnostic_setup_sauce','saved_sum_ab_helper_fx','saved_sum_ab_values','saved_sum_ab_fx','saved_sum_ab_compile_ec','saved_sum_ab_compile_et','saved_sum_ab_compile_payload','saved_sum_ab_diag_ec','saved_sum_ab_ec','saved_sum_ab_et','saved_sum_ab_payload')) {
    $expectedPath=Join-Path $env:RUNNER_TEMP ('apl_german_stage01_chunked_suite_'+$key+'.txt')
    if($meta.suite_paths.$key -cne $expectedPath -or (Test-Path -LiteralPath $expectedPath)){throw 'SUITE_RECEIPT_PATH_INVALID_OR_PREEXISTS'}
  }
@@ -162,7 +162,7 @@ try {
  $finalSha=if($existsFinal){(Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
  $r['final_marker']=@{exists=[bool]$existsFinal;exact=[bool]$matchFinal;bytes=$actualFinal.Length;expected_bytes=$want.Length;sha256=$finalSha}
  $suite=@{}
- foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload','diagnostic_setup_helpers','diagnostic_setup_permutation','diagnostic_setup_poststir','diagnostic_setup_sauce','saved_sum_ab_helper_fx','saved_sum_ab_values','saved_sum_ab_fx','saved_sum_ab_compile_ec','saved_sum_ab_compile_et','saved_sum_ab_compile_payload','saved_sum_ab_diag_ec','saved_sum_ab_ec','saved_sum_ab_et','saved_sum_ab_payload')){
+ foreach($key in @('start','return','ec','et','payload','done','trace_helper_fx','trace_main_fx','trace_run_fx','trace','trace_line315_values','trace_value_helper_fx','trace_value_helper_compile_ec','trace_value_helper_compile_et','trace_value_helper_compile_payload','trace_ec','trace_et','trace_payload','trace_def_count','trace_compile_ec','trace_compile_et','trace_compile_payload','sauce_trace','sauce_trace_ec','sauce_trace_et','sauce_trace_payload','sauce_trace_def_count','sauce_trace_compile_ec','sauce_trace_compile_et','sauce_trace_compile_payload','sauce_trace_main_fx','poststir_trace','poststir_trace_helper_fx','poststir_trace_helper_compile_ec','poststir_trace_helper_compile_et','poststir_trace_helper_compile_payload','poststir_trace_main_fx','poststir_trace_def_count','poststir_trace_compile_ec','poststir_trace_compile_et','poststir_trace_compile_payload','permutation_trace','permutation_values','permutation_trace_helper_fx','permutation_trace_helper_compile_ec','permutation_trace_helper_compile_et','permutation_trace_helper_compile_payload','permutation_value_helper_fx','permutation_value_helper_compile_ec','permutation_value_helper_compile_et','permutation_value_helper_compile_payload','permutation_trace_main_fx','permutation_trace_def_count','permutation_trace_compile_ec','permutation_trace_compile_et','permutation_trace_compile_payload','diagnostic_setup_helpers','diagnostic_setup_permutation','diagnostic_setup_poststir','diagnostic_setup_sauce','saved_sum_ab_helper_fx','saved_sum_ab_values','saved_sum_ab_fx','saved_sum_ab_compile_ec','saved_sum_ab_compile_et','saved_sum_ab_compile_payload','saved_sum_ab_diag_ec','saved_sum_ab_ec','saved_sum_ab_et','saved_sum_ab_payload')){
    $path=[string]$meta.suite_paths.$key
    if(Test-Path -LiteralPath $path -PathType Leaf){
      Copy-Item -LiteralPath $path -Destination (Join-Path $Evidence ('suite_'+$key+'.txt')) -Force
@@ -182,15 +182,23 @@ try {
  $r['trace_compile_et']=$suite.trace_compile_et
  $r['trace_compile_payload']=$suite.trace_compile_payload
  $r['trace_compile_exact']=($suite.trace_helper_fx -ceq 'QAS01T' -and $suite.trace_main_fx -ceq 'QAS01TraceMain' -and $suite.trace_run_fx -ceq 'QAS01TraceRun' -and $suite.trace_def_count -ceq [string]$meta.trace_definition_lines -and $suite.trace_compile_ec -cin @('1','2'))
+ $r['trace_value_helper_fx']=$suite.trace_value_helper_fx
+ $r['trace_value_helper_compile_ec']=$suite.trace_value_helper_compile_ec
+ $r['trace_value_helper_compile_et']=$suite.trace_value_helper_compile_et
+ $r['trace_value_helper_compile_payload']=$suite.trace_value_helper_compile_payload
+ $r['trace_value_helper_compile_exact']=($suite.trace_value_helper_fx -ceq 'QAS01TracePV' -and $suite.trace_value_helper_compile_ec -cin @('1','2') -and $suite.trace_value_helper_compile_et -ceq '0 0' -and $suite.trace_value_helper_compile_payload -ceq 'QAS01TracePV')
  $r['trace_ec']=$suite.trace_ec
  $r['trace_et']=$suite.trace_et
  $r['trace_payload']=$suite.trace_payload
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=NONE|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V2|SOURCE='+$source+'|PATCH=NONE|PROBE=LINE315_SHAPE_SCALAR_VECTOR|LOCKED=LINE234+237+280|SPAN=278-288+312-316|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
+$line315Header=('APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=315|')
+$line315Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
+if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 16 -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_PROBE_METADATA_CONTRACT_FAILED'}
  $anchors=@(
    @{line=234;before="  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')";old='(⊂7)';new='(⊂,7)'},
    @{line=237;before="  AssertEqual (⊂46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')";old='(⊂46)';new='(⊂,46)'},
@@ -219,6 +227,13 @@ try {
      if($valid -and $n -lt $meta.trace_tokens.Count){$r['trace_next_expected']=$meta.trace_tokens[$n]}
    }
  }
+ $line315Text=[string]$suite.trace_line315_values
+ $r['trace_line315_values_text']=$line315Text
+ $r['trace_line315_values_header_exact']=($line315Text.StartsWith($line315Header,[StringComparison]::Ordinal))
+ $line315Labels=@('S1_SHAPE=','S1_FIRST_ITEM_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE=','S1_FIRST_ITEM_CONTENT_SHAPE_RANK=','S1_FIRST_ITEM_CONTENT_DR=','S1_FIRST_ITEM_CONTENT=','SCALAR_SHAPE_MATCH=','VECTOR_SHAPE_MATCH=','SCALAR_ASSERT_STATUS=','SCALAR_ASSERT_TYPE=','SCALAR_ASSERT_PAYLOAD=','VECTOR_ASSERT_STATUS=','VECTOR_ASSERT_TYPE=','VECTOR_ASSERT_PAYLOAD=')
+ $missingLine315=@($line315Labels | Where-Object { -not $line315Text.Contains($_) })
+ $r['trace_line315_probe_records_exact']=($missingLine315.Count -eq 0)
+ $r['trace_line315_probe_exact']=($r['trace_value_helper_compile_exact'] -and $r['trace_line315_values_header_exact'] -and $r['trace_line315_probe_records_exact'])
  $sauceTraceHeader=('APL_GERMAN_SAUCE_TRACE_V3|SOURCE='+$source+'|PATCH=TRACE_ONLY+POSTSTIR_ALIAS+SHAPE_CAPTURE|FUNCTION=Sauce|')
  $sauceSub=$meta.sauce_trace_substitution
  if($meta.sauce_trace_header -cne $sauceTraceHeader -or $meta.sauce_trace_tokens.Count -ne 18 -or $meta.sauce_trace_diagnostic_only -ne $true -or $meta.sauce_trace_value_capture -ne $true -or $sauceSub.before -cne '  final←PostStir12 after' -or $sauceSub.after -cne '  final←QAS01PostStir12Main after' -or $sauceSub.scope -cne 'TRANSIENT_QA_ALIAS_ONLY'){throw 'SAUCE_TRACE_METADATA_CONTRACT_FAILED'}
@@ -344,5 +359,7 @@ try {
  Write-Output ('STAGE01_POSTSTIR_TRACE_NEXT='+$r['poststir_trace_next_expected'])
  Write-Output ('STAGE01_PERMUTATION_TRACE_PREFIX_EXACT='+$r['permutation_trace_prefix_exact'])
  Write-Output ('STAGE01_PERMUTATION_TRACE_NEXT='+$r['permutation_trace_next_expected'])
+ Write-Output ('STAGE01_LINE315_PROBE_EXACT='+$r['trace_line315_probe_exact'])
+ Write-Output ('STAGE01_LINE315_PROBE_HEADER_EXACT='+$r['trace_line315_values_header_exact'])
  Write-Output ('STAGE01='+$r['stage01'])
 }
