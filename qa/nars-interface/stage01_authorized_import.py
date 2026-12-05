@@ -1304,8 +1304,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
 
 
 def build_ownership_line59_probe_definition(
-    traced: str, source_map: list[dict], qa_commit: str
-) -> tuple[str, dict]:
+    traced: list[str], source_map: list[dict], qa_commit: str
+) -> tuple[list[str], dict]:
     entry = next((item for item in source_map if item["source_line"] == 59), None)
     if entry is None or entry["statement"] != OWNERSHIP_LINE59_ANCHOR.strip():
         raise ValueError("OWNERSHIP_LINE59_SOURCE_ANCHOR_MISMATCH")
@@ -1317,18 +1317,18 @@ def build_ownership_line59_probe_definition(
     start_line = f"  QAS01T '{entry['start_token']}' ⋄ {OWNERSHIP_LINE59_ANCHOR.strip()} ⋄ QAS01T '{entry['end_token']}'"
     if traced.count(start_line) != 1:
         raise ValueError("OWNERSHIP_LINE59_TRACE_ANCHOR_NOT_UNIQUE")
-    lines = traced.splitlines()
+    lines = list(traced)
     index = lines.index(start_line)
-    replacement = [
+    replacement_lines = [
         f"  QAS01T '{entry['start_token']}'",
         *probes,
         OWNERSHIP_LINE59_ANCHOR,
         f"  QAS01T '{entry['end_token']}'",
     ]
-    lines[index:index + 1] = replacement
-    candidate = "\n".join(lines)
+    lines[index:index + 1] = replacement_lines
+    candidate = lines
 
-    reverse_lines = candidate.splitlines()
+    reverse_lines = list(candidate)
     for probe in probes:
         if reverse_lines.count(probe) != 1:
             raise ValueError("OWNERSHIP_LINE59_PROBE_NOT_UNIQUE")
@@ -1341,7 +1341,7 @@ def build_ownership_line59_probe_definition(
     if anchor_index != start_index + 1 or end_index != anchor_index + 1:
         raise ValueError("OWNERSHIP_LINE59_PROBE_REVERSE_ORDER_INVALID")
     reverse_lines[start_index:end_index + 1] = [start_line]
-    reverse_diff_exact = "\n".join(reverse_lines) == traced
+    reverse_diff_exact = reverse_lines == list(traced)
     if not reverse_diff_exact:
         raise ValueError("OWNERSHIP_LINE59_PROBE_REVERSE_DIFF_MISMATCH")
     return candidate, {

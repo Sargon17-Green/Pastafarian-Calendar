@@ -83,6 +83,7 @@ class Stage01ChunkedTests(unittest.TestCase):
     def test_runner_metadata_and_terminal_token_contract(self):
         _, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
         runner = (ROOT / "qa/nars-interface/bounded_stage01_authorized.ps1").read_text(encoding="utf-8-sig")
+        ownership_runner = (ROOT / "qa/nars-interface/bounded_stage01_ownership_line39.ps1").read_text(encoding="utf-8-sig")
         workflow = (ROOT / ".github/workflows/apl-german-stage01-chunked-native.yml").read_text(encoding="utf-8")
         expected_header = receipt["saved_sum_ab_header"]
         self.assertEqual(expected_header, "APL_GERMAN_POSTSTIR_SAVED_SUM_AB_V2|SOURCE=" + SOURCE_COMMIT
@@ -98,7 +99,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIn("$want.Length -ne 113", runner)
         self.assertIn("DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE", workflow)
         self.assertIn("NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED", workflow)
-        self.assertIn("trace_values_header_exact", runner)
+        self.assertIn("trace_values_header_exact", ownership_runner)
+        self.assertIn("ownership_line59_probe_values_captured", ownership_runner)
         self.assertIn("ownership_line59_probe_values_captured", workflow)
         self.assertNotIn("$token='" + STAGE01_MARKER + "'", workflow)
         self.assertNotEqual(receipt["stage01"], "ACCEPTED")
