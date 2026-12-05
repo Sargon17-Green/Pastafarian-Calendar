@@ -1,0 +1,86 @@
+name: FALSE Arabic Stage23 timeout phase probe
+
+on:
+  push:
+    branches: ['FALSE\\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-timeout-phase-probe.yml'
+      - 'tools/stage23_timeout_phase_probe.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-timeout-phase-probe
+  cancel-in-progress: false
+
+jobs:
+  timeout-phase-diagnostic:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: Build exact pinned FALSE runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_timeout_phase_probe/runtime_build upstream_src upstream
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          git -C upstream_src rev-parse HEAD > evidence/stage23_timeout_phase_probe/runtime_build/runtime_observed.txt
+          gcc --version > evidence/stage23_timeout_phase_probe/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/stage23_timeout_phase_probe/runtime_build/compiler_stdout.txt \
+            2> evidence/stage23_timeout_phase_probe/runtime_build/compiler_stderr.txt
+          test -x upstream/false_int
+          git -C upstream_src status --porcelain > evidence/stage23_timeout_phase_probe/runtime_build/runtime_worktree_status.txt
+          test ! -s evidence/stage23_timeout_phase_probe/runtime_build/runtime_worktree_status.txt
+          sha256sum upstream/false_int > evidence/stage23_timeout_phase_probe/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/stage23_timeout_phase_probe/runtime_build/false_int
+          printf '%s\\n' "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe/runtime_build/runtime_pin.txt
+      - name: Static checks and pinned oracle syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/stage23_timeout_phase_probe.py tools/stage23_full_differential.py tools/stage23_full_differential_batch.py source_lock/tools/stage23_measure.py source_lock/tools/stage23_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+      - name: Prepare exact pair-53 marker-only diagnostic
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_timeout_phase_probe.py --prepare-only
+      - name: Execute one bounded phase-localization diagnostic
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_timeout_phase_probe.py --execute-only
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-timeout-phase-probe-${{ github.run_id }}
+          path: |
+            evidence/stage23_timeout_phase_probe/
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
