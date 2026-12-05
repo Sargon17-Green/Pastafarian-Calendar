@@ -631,3 +631,38 @@ STAGE_18_STATE=FIXED_BOWL_POURS_IMPLEMENTED_NATIVE_PENDING
 STAGE_18_INPUT=first real visible drop from PATCH08, four prior date pairs and two live-order controls (rank 0 and 719).
 STAGE_18_CONTRACT=legacyPours reads fixed IDs 1..3; independent oracle reads the first three ordered IDs. Six inputs, 36 positions, predicted 13 mismatches and 5 active agreements plus 18 zero slots.
 STAGE_18_NEXT_ACTION=Audit automatic exact-source CI, regressions, explicit fixed-pour expected RED, both differential checks and retained artifact. PATCH09 bowl aliases follow acceptance.
+
+[2026-12-05 | STAGE18_DISCOVERY09_CLOSED_EXPECTED_RED]
+STAGE_18_STATE=CLOSED_EXPECTED_RED
+STAGE_18_CODE_HEAD=a4c1acf19a8da5462d1761baa2645fa61629d592
+STAGE_18_TREE=a8b219536a30c2b435b9d6ab39c37521c846e03a
+STAGE_18_CI_RUN=47523324908
+STAGE_18_NATIVE_JOB=145684239091; Stage1-18 execution steps COMPLETED_SUCCESS
+STAGE_18_EXECUTION_STEP=COMPLETED_SUCCESS
+STAGE_18_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
+STAGE_18_VERIFY_JOB=145684239342_COMPLETED_SUCCESS
+STAGE_18_GMP_RESEARCH_JOB=145684239354_COMPLETED_SUCCESS
+STAGE_18_NATIVE_CHECKS=153
+STAGE_18_NATIVE_EXIT=1_EXPECTED_RED
+STAGE_18_RUNNER_EXIT=0
+STAGE_18_INDEPENDENT_AUDIT=4/4 valid and divergent; boundary2/2
+STAGE_18_POUR_DIFFERENTIAL=36/36; 13 divergences; 5 active agreements; 18 zero
+STAGE_18_ARTIFACT_ID=15933859503
+STAGE_18_ARTIFACT_SHA256=8f0471b987f14df8d21fcc2a0b4f6096b7bcd701e3c719910947b88d525fa5bb
+STAGE_18_ARTIFACT_CRC=PASS_9_OF_9
+STAGE_18_ARTIFACT_MANIFEST=7/7
+STAGE_18_COMPILER=Chapel_2.10.0
+STAGE_18_CANONICAL_NAMES_LOCK=PASS
+STAGE_18_PRODUCTION_ORACLE_ISOLATION=PASS
+STAGE_18_RUN_OVERALL=SUCCESS; Stage6 acceptance NOT_CLAIMED
+
+[2026-12-05 | STAGE19_PATCH09_IMPLEMENTED_CI_PENDING]
+STAGE_19_STATE=IMPLEMENTED_CI_PENDING
+STAGE_19_KIND=PATCH
+STAGE_19_PATCH=09
+STAGE_19_BASE_HEAD=a4c1acf19a8da5462d1761baa2645fa61629d592
+STAGE_19_CONTRACT=bowlAlias[position]=order[position]; all legacy-position reads for pours resolve through the alias
+STAGE_19_SCOPE=first visible drop i=1 over four inherited pairs and two rank endpoints; six aliases; three active pours; three zero positions per case; no snapshot/pending/stir
+STAGE_19_EXPECTED_GREEN=36/36 aliases; 18/18 active pours; 18/18 zero positions; Stage18 fixed-ID scar preserved
+STAGE_19_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB; threads=2
+STAGE_19_NEXT_ACTION=Audit exact-head Stage1-18 regressions, Stage19 Native GREEN, independent Python differential, canonical names lock and artifact CRC/manifest. Stage20 DISCOVERY10 only after Stage19 acceptance. No main/merge/release.

@@ -20,3 +20,17 @@
 ## Походження виправлення контракту
 
 Початковий запуск 47516682182 мав чотири помилки підрахунку метрик. Архів 15931588518 має SHA-256 c4960bd73a96283165c92c9f05a7ef8c4aa1de2f3befebcabe6404d6ee0ff7c9. Виправлення ea33da9df693dbebfb8fd8a86f3dd266efcb6456 підтвердило 54 діагностичні перевірки зворотного рангу в запуску 47522619647. Архів 15933933323 має SHA-256 fa3f38b2acd308e0c139f7311712ad20b0b23a48f940515f26ddd452bffd02f3, CRC 9/9 та маніфест 7/7. Критерієм прийняття оригінального DISCOVERY09 є окреме спостереження доливань по позиціях.
+
+
+## קבלה — 2026-12-05
+
+Stage18 התקבל כ־CLOSED_EXPECTED_RED על הקומיט `a4c1acf19a8da5462d1761baa2645fa61629d592`, tree `a8b219536a30c2b435b9d6ab39c37521c846e03a`.
+
+- CI run `47523324908` הושלם בהצלחה; Native job `145684239091`, Stage1–18 execution steps completed successfully; verify job completed successfully.
+- Native Stage18: Chapel 2.10.0, 153 checks, Native exit 1 עם `STAGE_18_FIXED_POURS_EXPECTED_RED=CONFIRMED`; runner exit 0.
+- Independent rank audit: ארבעה מקרים תקינים וארבעה divergent, גבולות 0/719: שניים מתוך שניים.
+- Independent pour audit: 36/36 positions, 13 divergences, 5 active agreements, 18 zero positions.
+- Artifact `15933859503`, SHA-256 `8f0471b987f14df8d21fcc2a0b4f6096b7bcd701e3c719910947b88d525fa5bb`; CRC 9/9; manifest 7/7.
+- Canonical names lock, Stage17 regression preservation, and production-oracle isolation: PASS.
+
+Stage6 acceptance remains NOT_CLAIMED. Stage19 PATCH09 is the next authorized stage; no main/merge/release.

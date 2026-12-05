@@ -19,6 +19,7 @@ module MonsterBootstrap {
   use LegacyPermutationOrder;
   use Patch08Adapter;
   use LegacyBowlPours;
+  use Patch09BowlAlias;
 
   enum MonsterPhase {
     boot,
@@ -58,7 +59,9 @@ module MonsterBootstrap {
     patch08NormalizeOneBasedRank,
     stoppedAtPatch08Boundary,
     discovery09FixedBowlPours,
-    stoppedAtDiscovery09Boundary
+    stoppedAtDiscovery09Boundary,
+    patch09PositionToBowlAlias,
+    stoppedAtPatch09Boundary
   }
 
   enum MonsterStatus {
@@ -82,7 +85,8 @@ module MonsterBootstrap {
     patch07Only,
     discovery08Only,
     patch08Only,
-    discovery09Only
+    discovery09Only,
+    patch09Only
   }
 
   record MonsterContext {
@@ -171,6 +175,8 @@ module MonsterBootstrap {
     var patch08Order: [1..6] int;
     var discovery09OldBowls: [1..6] bigint;
     var discovery09Pours: [1..6] bigint;
+    var patch09BowlAlias: [1..6] int;
+    var patch09Pours: [1..6] bigint;
   }
 
   record BaseValidationManager {
@@ -873,4 +879,41 @@ module MonsterBootstrap {
     return ctx;
   }
 
+
+
+  // Етап 19, Patch09: legacy positions are redirected through the canonical bowl order.
+  record Patch09Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch09PositionToBowlAlias;
+      ctx.patch09BowlAlias = installOrderAliases(ctx.patch08Order);
+      ctx.patch09Pours = patchedPours(ctx.patch07InputIndex, ctx.patch08DropValue,
+                                      ctx.patch04StoneTable[ctx.patch07InputIndex],
+                                      ctx.discovery09OldBowls, ctx.patch09BowlAlias);
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "bowlAlias.calls");
+      ctx.branchTrace.pushBack("PATCH_09_POSITION_TO_BOWL_ALIAS");
+      ctx.status = MonsterStatus.patch09Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch09Boundary;
+    }
+  }
+
+  proc makePatch09Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery09Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery09Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery09Boundary ||
+       !ctx.patch08HasOrder || ctx.patch08OutOfRange ||
+       ctx.patch08LegacyRank0 < 0 || ctx.patch08LegacyRank0 > 719 ||
+       ctx.patch07InputIndex != 1 {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError = "Stage 19 did not receive the accepted Stage18 first-drop context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "patch09.calls");
+    var dispatcher: Patch09Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
 }
