@@ -28,8 +28,12 @@ function Run-Bounded([string]$file,[string[]]$argv,[int]$seconds){
     & taskkill.exe /PID $p.Id /T /F|Out-Null
     throw "process timeout $seconds"
   }
-  if($p.ExitCode -ne 0){throw "process exit $($p.ExitCode)"}
-  return $p.ExitCode
+  [void]$p.WaitForExit()
+  $p.Refresh()
+  $exitCode=$p.ExitCode
+  if($null -eq $exitCode){throw "process exit code unavailable for PID $($p.Id)"}
+  if([int]$exitCode -ne 0){throw "process exit $exitCode"}
+  return [int]$exitCode
 }
 if($Phase -eq 'Layout'){
   $before=@(Snapshot)

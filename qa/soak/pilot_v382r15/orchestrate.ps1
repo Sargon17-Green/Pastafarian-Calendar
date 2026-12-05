@@ -108,6 +108,10 @@ try{
   $r.status='CONTAINER_OFFLINE_LAYOUT_INSTALL_AND_FULL_INVENTORY_CAPTURED_NOT_ADMITTED'
 }catch{$r.error=$_.Exception.ToString();Write-Host $r.error}
 finally{
+  if($containerCreated){
+    try{[void](Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120);$r.containerEvidenceCopied='PASS'}catch{$r.containerEvidenceCopied='FAILED';$r.containerEvidenceCopyError=$_.Exception.Message}
+    try{$r.containerDockerLogs=Docker @('logs',$containerName) 30}catch{$r.containerDockerLogsError=$_.Exception.Message}
+  }
   try{if($containerCreated){[void](Docker @('rm','-f',$containerName) 120)};$r.containerCleanup='PASS'}catch{$r.containerCleanup='FAILED';$r.containerCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}
   if($pulled -and -not $imageWasPresent){try{[void](Docker @('image','rm','-f',$image) 180);$r.imageCleanup='PASS'}catch{$r.imageCleanup='FAILED';$r.imageCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}}else{$r.imageCleanup='PREEXISTING_OR_NOT_PULLED'}
   try{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction Stop};$r.tempCleanup=if(Test-Path -LiteralPath $tmp){'FAILED'}else{'PASS'}}catch{$r.tempCleanup='FAILED';$r.tempCleanupError=$_.Exception.Message}
