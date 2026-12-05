@@ -9,6 +9,7 @@ module MonsterBootstrap {
   use LegacyDistance;
   use Patch03Adapter;
   use LegacyStoneMutation;
+  use Patch04Adapter;
 
   enum MonsterPhase {
     boot,
@@ -28,7 +29,9 @@ module MonsterBootstrap {
     patch03CorrectLegacyDistance,
     stoppedAtPatch03Boundary,
     discovery04LegacyStoneMutation,
-    stoppedAtDiscovery04Boundary
+    stoppedAtDiscovery04Boundary,
+    patch04SnapshotStoneMutation,
+    stoppedAtPatch04Boundary
   }
 
   enum MonsterStatus {
@@ -42,7 +45,8 @@ module MonsterBootstrap {
     patch02Only,
     discovery03Only,
     patch03Only,
-    discovery04Only
+    discovery04Only,
+    patch04Only
   }
 
   record MonsterContext {
@@ -69,6 +73,7 @@ module MonsterBootstrap {
     var discovery03TargetPatch02Verified: bool = false;
     var patch03CorrectedOutput: bigint;
     var discovery04StoneTable: [1..46] StoneState;
+    var patch04StoneTable: [1..46] StoneState;
   }
 
   record BaseValidationManager {
@@ -323,6 +328,36 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Discovery04Dispatcher;
     metrics.bump(ctx, "discovery04.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+  // Етап 9, латка 04: snapshot виправляє результат, не змінюючи Stage 8.
+  // Історичний builder і його послідовна мутація залишаються доступними окремо.
+  record Patch04Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch04SnapshotStoneMutation;
+      ctx.patch04StoneTable = getStoneTableThroughPatch04Builder();
+      ctx.branchTrace.pushBack("PATCH_04_SNAPSHOT_STONE_MUTATION");
+      ctx.status = MonsterStatus.patch04Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch04Boundary;
+    }
+  }
+
+  proc makePatch04Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery04Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery04Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery04Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 9 did not receive a valid Discovery 04 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Patch04Dispatcher;
+    metrics.bump(ctx, "patch04.calls");
     dispatcher.dispatch(ctx);
     return ctx;
   }

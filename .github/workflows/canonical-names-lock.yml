@@ -8,6 +8,7 @@ on:
       - 'docs/STAGE06_DISCOVERY03_CONTRACT.md'
       - 'docs/STAGE07_PATCH03_CONTRACT.md'
       - 'docs/STAGE08_DISCOVERY04_CONTRACT.md'
+      - 'docs/STAGE09_PATCH04_CONTRACT.md'
       - 'README.md'
       - 'SPAGHETTI_DEVELOPMENT_HISTORY.md'
       - 'research/STAGE06_DISCOVERY03_DELTA.md'
@@ -213,6 +214,26 @@ jobs:
           path: |
             ${{ runner.temp }}/chapel-stage08-native.log
             ${{ runner.temp }}/chapel-stage08-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Execute Stage 9 Patch 04 Native GREEN differential
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage09-native.log"
+          bash test/run_stage09_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage09-native.log"
+          grep -Fxq 'STAGE_09_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage09-native.log"
+
+      - name: Retain Stage 9 Patch 04 Native evidence even on failure
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage09-patch04-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage09-native.log
+            ${{ runner.temp }}/chapel-stage09-evidence/
           if-no-files-found: warn
           retention-days: 30
 

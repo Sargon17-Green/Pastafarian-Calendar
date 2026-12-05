@@ -56,4 +56,13 @@ Patch03Adapter зберігає історичний результат Discover
 
 ## Етап 8 — Discovery 04 (закрито: CLOSED_EXPECTED_RED)
 
-LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 8 закрито як EXPECTED_RED: 46 рядків, 45 рядків розходяться з snapshot oracle, 224 різні поля; перший перехід має 4/5 розбіжностей. Native exit 1 очікуваний, runner exit 0, артефакт і маніфест перевірені. Stage 9 / Patch 04 — наступний окремий етап і ще не реалізований.
+LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 8 закрито як EXPECTED_RED: 46 рядків, 45 рядків розходяться з snapshot oracle, 224 різні поля; перший перехід має 4/5 розбіжностей. Native exit 1 очікуваний, runner exit 0, артефакт і маніфест перевірені. Stage 9 / Patch 04 — реалізовано окремий snapshot-адаптер; exact-head Native GREEN gate ще очікує перевірки.
+
+
+## Етап 9 — Patch 04 (реалізовано; Native pending)
+
+Patch04Adapter зберігає `mutateStonesWrong` і викликає його на окремій копії рядка. До виклику створюється snapshot; після нього всі п'ять полів результату перезаписуються формулами, що читають лише snapshot. Новий `getStoneTableThroughPatch04Builder` формує окрему виправлену таблицю на 46 рядків. Історичний `getStoneTableThroughLegacyBuilder` і `discovery04StoneTable` залишаються незмінними.
+
+`makePatch04Context` проходить через прийнятий Stage 8, перевіряє його status/phase і додає власну таблицю, межу, trace-подію та спостережну метрику. Metrics і branchTrace не беруть участі в семантичному рішенні. `NormativeOracle` залишається test-only і не імпортується production-кодом.
+
+Native acceptance pending: 46/46 рядків, 230/230 полів проти test-only NormativeOracle та незалежного Python-оракула; збереження Stage 8 expected-red scar (45/224, row 2 = 4/5); regressions Stage 1–8 та canonical names lock.

@@ -171,7 +171,18 @@ STAGE_08_NATIVE_MANIFEST=7/7; CRC PASS; source HEAD/tree exact
 STAGE_08_CANONICAL_NAMES_LOCK=PASS
 STAGE_08_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_08_ACCEPTANCE_SCOPE=Stage08 Native step completed SUCCESS and artifact independently verified; overall native-stage01 job remains IN_PROGRESS only on later independent research-only probes; no overall workflow SUCCESS claimed
-STAGE_09_STATE=NOT_STARTED
+STAGE_09_STATE=IMPLEMENTED_NATIVE_PENDING
 STAGE_09_KIND=PATCH
 STAGE_09_PATCH=04
-STAGE_09_NEXT_ACTION=Recover the exact canonical Patch04 contract from 06-implementation-prompt.md; preserve Stage08 legacy builder/scar; implement only the specified snapshot patch and patched builder; add Chapel Native GREEN differential against test-only NormativeOracle; retain Stage01-08 regressions. No Stage10, main, merge or release.
+STAGE_09_PRODUCTION_ROUTE=makePatch04Context->Patch04Adapter.getStoneTableThroughPatch04Builder
+STAGE_09_LEGACY_SCAR_PRESERVED=YES
+STAGE_09_FIX_APPLIED=YES_NATIVE_PENDING
+STAGE_09_ACCEPTANCE=Chapel 2.10.0; 46/46 rows and 230/230 fields equal test-only NormativeOracle; independent Python integer oracle; Stage08 scar remains 45 rows/224 fields and row2=4/5; Stage01-08 regressions; canonical names lock
+STAGE_09_NATIVE_RESULT=NOT_RUN
+STAGE_09_NEXT_ACTION=Audit the exact-head Stage09 Native job, log, artifact ZIP, manifest, source SHA/tree and independent differential; close Stage09 only after all gates pass. No Stage10, main, merge or release.
+
+## Етап 9 — Patch 04 (реалізовано; Native pending)
+
+Patch04Adapter.stonePatch фіксує копію п'яти каменів до виклику mutateStonesWrong на окремій копії. Після legacy-виклику всі п'ять полів перезаписуються лише з початкового snapshot через SAVE. getStoneTableThroughPatch04Builder створює окрему 46-рядкову виправлену таблицю. Старий mutateStonesWrong і getStoneTableThroughLegacyBuilder не змінені; makePatch04Context зберігає таблицю Stage 8 та додає окремі status/phase, trace і спостережну метрику.
+
+Native gate очікує 46/46 рядків і 230/230 полів, які збігаються з test-only NormativeOracle та незалежним Python-оракулом. Додатково перевіряється, що Stage 8 залишається відтворюваним scar: 45 divergent rows, 224 divergent fields і 4/5 у row 2. Компіляція обмежена 240 s, Native — 60 s, virtual memory — 4 GiB. Приймання очікує regressions Stage 1–8 і canonical names lock. До завершення exact-head Native evidence Stage 9 не прийнято.
