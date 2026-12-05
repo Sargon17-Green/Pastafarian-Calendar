@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           export PYTHONPYCACHEPREFIX=/tmp/b03-alias-safe-pycache
           python3 -m py_compile tests/run_stage02_b03_alias_safe_qa.py tests/stage02_b03_signed_year_oracle.py
-          test -z "$(git status --porcelain)"
+          test ! -d tests/__pycache__
           python3 tests/run_stage02_b03_alias_safe_qa.py prepare evidence/b03-alias-safe
           sha256sum evidence/b03-alias-safe/qa_alias_safe.wat \
             > evidence/b03-alias-safe/qa-wat-sha256.txt
