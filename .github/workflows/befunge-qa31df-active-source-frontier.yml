@@ -40,18 +40,18 @@ jobs:
         if: >-
           ${{ github.event_name == 'push' &&
               github.run_attempt == 1 &&
-              github.event.before == '8464d190a3556b262fe91092766b537e90c27198' &&
-              github.event.head_commit.message == 'QA31DF audit-only provenance binding for captured run 2026-12-05 8464d19' &&
+              github.event.before == '643e94ff5acbd4e63b97305e1dbdd4cf6a937bde' &&
+              github.event.head_commit.message == 'QA31DF audit-only QA31DE manifest field-name correction 2026-12-05 643e94f' &&
               !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_PARENT: 8464d190a3556b262fe91092766b537e90c27198
+          TRIGGER_PARENT: 643e94ff5acbd4e63b97305e1dbdd4cf6a937bde
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
-          test "$(git log -1 --format=%s)" = 'QA31DF audit-only provenance binding for captured run 2026-12-05 8464d19'
+          test "$(git log -1 --format=%s)" = 'QA31DF audit-only QA31DE manifest field-name correction 2026-12-05 643e94f'
           expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py')"
           actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
           test "$actual" = "$expected"

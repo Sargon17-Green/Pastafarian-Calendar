@@ -61,3 +61,9 @@ One CPU, 1 GiB memory, 128 PIDs, cgroup v2, network disabled, 300,000 steps and 
 - Audit-only run 47516051837, job 145661731344, downloaded the pinned Native-capture artifact and verified all 97 pre-audit SHA256SUMS entries; Python 3 self-test passed. The independent audit then stopped because it incorrectly required origin_run_id in new QA31DF receipts. New receipts correctly bind to workflow_sha/head; their candidate_origin_run_id is in the 17-case manifest and equals capture run 47515266012.
 - Audit artifact 15930732958, size 9,384,231 bytes, SHA-256 ddc65dfcefb629ff7c3b9909a7b3443415ad3b96853472c9418c6e576a7afdaa; ZIP CRC passed. No Native or reference process was executed in run 47516051837.
 - The corrected auditor now checks reused QA31DE receipts using origin_run_id/origin_case and original manifest fields, while new QA31DF receipts are bound by workflow_sha, head, branch, and manifest candidate_origin_run_id. It also pins the capture artifact's own metadata. The next run remains audit-only over artifact 15929599297.
+
+
+## Audit-only manifest field-name correction — 2026-12-05
+
+- Independent comparison of the original QA31DE manifest and all 17 candidate receipts established that the original case fields are candidate_output and raw_hex (not output and input_hex). The audit-only verifier now uses those exact field names and also requires every reused QA31DE case to be marked valid.
+- A separate offline check of the 17-case capture artifact confirmed all eight reused cases map to their exact QA31DE origin cases and all nine new receipts bind to workflow_sha/head and manifest candidate_origin_run_id=47515266012. No Native or reference process is rerun by this correction.

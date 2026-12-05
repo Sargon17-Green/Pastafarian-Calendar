@@ -299,11 +299,11 @@ def audit(run_dir,source_path,runtime_path,head):
                  receipt["origin_run_id"]==PRIOR_DE_RUN and
                  receipt["origin_case"]==origin,
                  label+": exact reused QA31DE provenance")
-            need(prior_case is not None and
+            need(prior_case is not None and prior_case["valid"] is True and
                  prior_case["trace_sha256"]==receipt["trace_sha256"] and
-                 prior_case["output"]==receipt["output"]==item["candidate_output"] and
+                 prior_case["candidate_output"]==receipt["output"]==item["candidate_output"] and
                  prior_case["fields"]==fields and
-                 prior_case["input_hex"]==item["raw_hex"],
+                 prior_case["raw_hex"]==item["raw_hex"],
                  label+": QA31DE original manifest/receipt parity")
         else:
             need(item["candidate_origin"]=="QA31DF_NEW_ACTIVE_SOURCE_NATIVE" and
