@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V5|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323_ONE_PER_RUN_EC_ET_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V6|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -51,7 +51,7 @@ TRACE_HELPER = [
     "QAS01T token;unused",
     "  unused←token ⎕NAPPEND QAS01TraceTie",
 ]
-TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|"
+TRACE_LINE315_HEADER = f"APL_GERMAN_STAGE01_LINE315_PRIOR_EVIDENCE_V1|SOURCE={SOURCE_COMMIT}|RUN=47441938506|PROBE=NOT_REPEATED|LINE=315|"
 TRACE_LINE315_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
 TRACE_LINE315_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
 TRACE_LINE315_PROBES = (
@@ -70,7 +70,7 @@ TRACE_LINE315_PROBES = (
     "  QAS01TracePV 'VECTOR_ASSERT_STATUS=' , ⍕⊃QAS01Line315VectorEC[1]",
     "  QAS01TracePV 'VECTOR_ASSERT_TYPE=' , ⍕⊃QAS01Line315VectorEC[2]",
 )
-TRACE_LINE316_HEADER = f"APL_GERMAN_STAGE01_LINE316_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=316|"
+TRACE_LINE316_HEADER = f"APL_GERMAN_STAGE01_LINE316_PRIOR_EVIDENCE_V1|SOURCE={SOURCE_COMMIT}|RUN=47441938506|PROBE=NOT_REPEATED|LINE=316|"
 TRACE_LINE316_ANCHOR = "  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 TRACE_LINE316_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 TRACE_LINE316_PROBES = (
@@ -104,7 +104,10 @@ def _write_expr(expr: str, path: str) -> str:
 
 
 def _write_payload_expr(expr: str, path: str) -> str:
-    return f"('P:' , ⍕({expr})) ⎕NAPPEND ((⎕UCS {_codes(path)}) ⎕NCREATE 0)"
+    # ⍕ may produce a rank-2 character matrix; do not catenate a rank-1 prefix.
+    # Write the raw formatted EC[3] payload, then use the following trace token
+    # as the independent receipt that the payload write completed.
+    return _write_expr(expr, path)
 
 
 def _default_trace_suite_paths() -> dict:
@@ -589,10 +592,10 @@ def build_trace_definition(block: dict, suite_paths: dict | None = None) -> tupl
             traced.append(f"  QAS01T '{token}'")
             tokens.append(token)
         if n == 315:
-            traced.extend(TRACE_LINE315_PROBES)
+            # A/B was independently proved in Native run 47441938506; reuse it.
             traced.append(TRACE_LINE315_ALIAS_PATCHED_LINE)
         elif n == 316:
-            traced.extend(TRACE_LINE316_PROBES)
+            # A/B was independently proved in Native run 47441938506; reuse it.
             traced.append(TRACE_LINE316_ALIAS_PATCHED_LINE)
         elif n in probe_blocks:
             traced.extend(probe_blocks[n])
@@ -949,6 +952,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_line316_alias_patch_source_unchanged": True,
         "trace_line316_alias_patch_source_anchor": TRACE_LINE316_ANCHOR,
         "trace_line316_alias_patch_line": TRACE_LINE316_ALIAS_PATCHED_LINE,
+        "trace_line315_probe_reused_from_run": 47441938506,
+        "trace_line315_probe_reexecuted": False,
+        "trace_line316_probe_reused_from_run": 47441938506,
+        "trace_line316_probe_reexecuted": False,
         "subtest_probe_header": SUBTEST_PROBE_HEADER,
         "subtest_probe_header_path": suite_paths["subtest_probe_header"],
         "subtest_probe_lines": subtest_probe_records,

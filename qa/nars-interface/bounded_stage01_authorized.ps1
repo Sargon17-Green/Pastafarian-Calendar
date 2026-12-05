@@ -193,13 +193,13 @@ try {
  $r['trace_prefix_exact']=$false
  $r['trace_events']=@()
  $r['trace_next_expected']=$null
- $traceHeader=('APL_GERMAN_STAGE01_TRACE_V5|SOURCE='+$source+'|PATCH=TRACE_ONLY_LINE315_316_SHAPE_VECTOR|PROBE=LINE315+LINE316_SHAPE_SCALAR_VECTOR|SUBTEST=323_ONE_PER_RUN_EC_ET_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|')
+ $traceHeader=('APL_GERMAN_STAGE01_TRACE_V6|SOURCE='+$source+'|PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|')
  $patch=$meta.trace_monkey_patch
  if($patch.scope -cne 'OWNER_AUTHORIZED_LOCKED_SOURCE_ONLY' -or $patch.original_acceptance_unchanged -ne $true -or $patch.patches.Count -ne 3){throw 'TRACE_MONKEY_PATCH_CONTRACT_FAILED'}
-$line315Header=('APL_GERMAN_STAGE01_LINE315_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|PATCH=TRACE_ALIAS_ONLY|LINE=315|')
+$line315Header=('APL_GERMAN_STAGE01_LINE315_PRIOR_EVIDENCE_V1|SOURCE='+$source+'|RUN=47441938506|PROBE=NOT_REPEATED|LINE=315|')
 $line315Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
 $line315AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')"
-$line316Header=('APL_GERMAN_STAGE01_LINE316_PROBE_V1|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=316|')
+$line316Header=('APL_GERMAN_STAGE01_LINE316_PRIOR_EVIDENCE_V1|SOURCE='+$source+'|RUN=47441938506|PROBE=NOT_REPEATED|LINE=316|')
 $line316Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 $line316AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 14 -or $meta.trace_line315_alias_patch_diagnostic_only -ne $true -or $meta.trace_line315_alias_patch_source_unchanged -ne $true -or $meta.trace_line315_alias_patch_source_anchor -cne $line315Anchor -or $meta.trace_line315_alias_patch_line -cne $line315AliasPatch -or $meta.trace_line316_probe_header -cne $line316Header -or $meta.trace_line316_probe_source_line -ne 316 -or $meta.trace_line316_probe_source_anchor -cne $line316Anchor -or $meta.trace_line316_probe_lines.Count -ne 14 -or $meta.trace_line316_probe_diagnostic_only -ne $true -or $meta.trace_line316_probe_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_diagnostic_only -ne $true -or $meta.trace_line316_alias_patch_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_source_anchor -cne $line316Anchor -or $meta.trace_line316_alias_patch_line -cne $line316AliasPatch -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_316_PROBE_METADATA_CONTRACT_FAILED'}
@@ -225,6 +225,7 @@ if($probe.line -ne $spec.line -or $probe.name -cne $spec.name -or $probe.slug -c
  }
  $r['trace_monkey_patch']=$patch
  if($meta.trace_header -cne $traceHeader -or $meta.trace_diagnostic_only -ne $true -or $meta.trace_tokens.Count -ne 150){throw 'TRACE_METADATA_CONTRACT_FAILED'}
+if($meta.trace_line315_probe_reused_from_run -ne 47441938506 -or $meta.trace_line315_probe_reexecuted -ne $false -or $meta.trace_line316_probe_reused_from_run -ne 47441938506 -or $meta.trace_line316_probe_reexecuted -ne $false){throw 'PRIOR_LINE315_316_PROBES_NOT_REUSED'}
  if($null -ne $suite.trace -and $suite.trace.StartsWith($traceHeader,[StringComparison]::Ordinal)){
    $body=$suite.trace.Substring($traceHeader.Length)
    if($body.Length % 5 -eq 0 -and $body.Length -le 5*$meta.trace_tokens.Count){
@@ -254,6 +255,10 @@ if($probe.line -ne $spec.line -or $probe.name -cne $spec.name -or $probe.slug -c
  $r['trace_line316_probe_records_exact']=($missingLine316.Count -eq 0)
  $r['trace_line316_probe_exact']=($r['trace_value_helper_compile_exact'] -and $r['trace_line316_values_header_exact'] -and $r['trace_line316_probe_records_exact'])
  $r['trace_shape_probe_exact']=($r['trace_line315_probe_exact'] -and $r['trace_line316_probe_exact'])
+ $r['trace_line315_probe_reused_from_run']=$meta.trace_line315_probe_reused_from_run
+ $r['trace_line315_probe_reexecuted']=$meta.trace_line315_probe_reexecuted
+ $r['trace_line316_probe_reused_from_run']=$meta.trace_line316_probe_reused_from_run
+ $r['trace_line316_probe_reexecuted']=$meta.trace_line316_probe_reexecuted
  $r['subtest_probe_header_exact']=($suite.subtest_probe_header -ceq $subtestProbeHeader)
  $r['subtest_probes']=@()
  $spec=$expectedSubtests[0];$prefix='subtest_'+$spec.slug+'_'
@@ -265,15 +270,15 @@ if($probe.line -ne $spec.line -or $probe.name -cne $spec.name -or $probe.slug -c
  $errorType=if($etExists){$etText.Trim()}else{$null}
  $ecValid=($ecStatus -cin @('0','1','2','3'))
  $etValid=($null -ne $errorType -and $errorType.Length -gt 0)
- $payloadPrefixExact=($payloadExists -and $payloadText.StartsWith('P:'))
- $payloadValue=if($payloadPrefixExact){$payloadText.Substring(2)}elseif($payloadExists){$payloadText}else{$null}
- $probeComplete=($startExact -and $ecValid -and $etValid -and $payloadPrefixExact)
- $r['subtest_payload_prefix_exact']=$payloadPrefixExact
+ $payloadCaptureExact=[bool]$payloadExists
+ $payloadValue=if($payloadCaptureExact){$payloadText}else{$null}
+ $probeComplete=($startExact -and $ecValid -and $etValid -and $payloadCaptureExact)
+ $r['subtest_payload_capture_exact']=$payloadCaptureExact
  $r['subtest_probes']=@(@{
    line=323;name='RunStage01OwnershipTests';slug='ownership'
    reached=[bool]$startExact;start_exact=[bool]$startExact
    ec_exists=[bool]$ecExists;et_exists=[bool]$etExists;payload_exists=[bool]$payloadExists
-   payload_prefix_exact=[bool]$payloadPrefixExact
+   payload_capture_exact=[bool]$payloadCaptureExact
    ec_status=$ecStatus;error_type=$errorType;payload=$payloadValue
    complete=[bool]$probeComplete
  })
@@ -408,10 +413,10 @@ if($probe.line -ne $spec.line -or $probe.name -cne $spec.name -or $probe.slug -c
  Write-Output ('STAGE01_POSTSTIR_TRACE_NEXT='+$r['poststir_trace_next_expected'])
  Write-Output ('STAGE01_PERMUTATION_TRACE_PREFIX_EXACT='+$r['permutation_trace_prefix_exact'])
  Write-Output ('STAGE01_PERMUTATION_TRACE_NEXT='+$r['permutation_trace_next_expected'])
- Write-Output ('STAGE01_LINE315_PROBE_EXACT='+$r['trace_line315_probe_exact'])
- Write-Output ('STAGE01_LINE316_PROBE_EXACT='+$r['trace_line316_probe_exact'])
+ Write-Output ('STAGE01_LINE315_PROBE_REUSED_FROM_RUN='+$r['trace_line315_probe_reused_from_run'])
+ Write-Output ('STAGE01_LINE316_PROBE_REUSED_FROM_RUN='+$r['trace_line316_probe_reused_from_run'])
+ Write-Output ('STAGE01_LINE315_316_PROBES_REEXECUTED=False')
  Write-Output ('STAGE01_LINE316_ALIAS_PATCH_EXACT='+$meta.trace_line316_alias_patch_diagnostic_only)
- Write-Output ('STAGE01_TRACE_SHAPE_PROBES_EXACT='+$r['trace_shape_probe_exact'])
  Write-Output ('STAGE01_LINE315_PROBE_HEADER_EXACT='+$r['trace_shape_values_header_exact'])
  Write-Output ('STAGE01_SUBTEST_PROBE_HEADER_EXACT='+$r['subtest_probe_header_exact'])
  foreach($probe in $r['subtest_probes']){Write-Output ('STAGE01_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|COMPLETE='+$probe.complete)}
