@@ -1198,7 +1198,8 @@ fn choose_month_lengths(
 type WeaveMemoKey =
   #(Int, Int, Int, Int)
 
-type ReferenceBinomialRows = Dict(#(Int, Int), List(Int))
+type ReferenceBinomialRows =
+  Dict(#(Int, Int), List(Int))
 
 // Seven bits hold every legal month length (4..123). The reference oracle
 // keeps its direct recursive legal-move enumeration, but stores the remaining
@@ -1561,7 +1562,14 @@ fn reference_build_binomial_rows_for_k(
 ) -> ReferenceBinomialRows {
   let first_weights = [1]
   let rows_with_first = dict.insert(rows, #(k, 0), first_weights)
-  reference_extend_binomial_rows(k, 1, max_total, 1, first_weights, rows_with_first)
+  reference_extend_binomial_rows(
+    k,
+    1,
+    max_total,
+    1,
+    first_weights,
+    rows_with_first,
+  )
 }
 
 fn reference_extend_binomial_rows(
@@ -1631,7 +1639,13 @@ fn reference_count_extensions(
   unopened_count: Int,
   binomial_rows: ReferenceBinomialRows,
 ) -> Int {
-  reference_count_extensions_loop(unopened, unopened_count, total, [1], binomial_rows)
+  reference_count_extensions_loop(
+    unopened,
+    unopened_count,
+    total,
+    [1],
+    binomial_rows,
+  )
 }
 
 // Sequential base-128 extraction keeps each digit read constant-width.
@@ -1710,7 +1724,12 @@ fn reference_count_with_prefix_factor(
         }
         Error(_) -> {
           let extension_count =
-            reference_count_extensions(total, unopened, unopened_count, binomial_rows)
+            reference_count_extensions(
+              total,
+              unopened,
+              unopened_count,
+              binomial_rows,
+            )
           let memo_with_suffix = dict.insert(memo, suffix_key, extension_count)
           let value = ways * extension_count
           #(value, dict.insert(memo_with_suffix, state_key, value))
@@ -2196,7 +2215,14 @@ pub fn month_weaving_unrank_for_test(
 pub fn month_weaving_rank_for_test(lengths: List(Int), word: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
   let binomial_rows = reference_binomial_rows(packed_lengths, month_count)
-  rank_weaving(packed_lengths, month_count, word, dict.new(), False, binomial_rows)
+  rank_weaving(
+    packed_lengths,
+    month_count,
+    word,
+    dict.new(),
+    False,
+    binomial_rows,
+  )
 }
 
 fn choose_month_weaving(
@@ -2221,7 +2247,14 @@ fn choose_month_weaving(
   let #(weaving, memo) =
     unrank_weaving(packed_lengths, month_count, rank, binomial_rows)
   let recovered_rank =
-    rank_weaving(packed_lengths, month_count, weaving, memo, True, binomial_rows)
+    rank_weaving(
+      packed_lengths,
+      month_count,
+      weaving,
+      memo,
+      True,
+      binomial_rows,
+    )
   case recovered_rank == rank {
     True -> weaving
     False -> panic as "Ne kongruas rango de teksado post malrangigo"
