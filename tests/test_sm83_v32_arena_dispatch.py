@@ -60,6 +60,9 @@ def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
         "wV32CountAddCarry": 1, "wV32CountAddCarryTemp": 1,
         "wV32CountByteA": 1, "wV32CountByteB": 1,
         "wV32CountByteSum": 1, "wV32CountExpectedIndex": 2,
+        "wV32CountChooseN": 2, "wV32CountChooseK": 2,
+        "wV32CountChooseBase": 2, "wV32CountChooseI": 2,
+        "wV32CountArithFactor": 2,
         "wV32CountTraceIndex": 1, "wV32CountTrace": 102,
     }
     values: dict[str, str] = {}
@@ -73,9 +76,9 @@ def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
     try:
         # MBC5 RAM bank register is at $4000; the ROM enabled SRAM at startup.
         emu.memory[0x4000] = 3
-        values["sram_bank3_result_a000_a003"] = bytes(emu.memory[0xA000 + i] for i in range(4)).hex()
-        values["sram_bank3_spare_a7d0_a7d3"] = bytes(emu.memory[0xA7D0 + i] for i in range(4)).hex()
-        values["sram_bank3_b2_aFA0_aFA3"] = bytes(emu.memory[0xAFA0 + i] for i in range(4)).hex()
+        values["sram_bank3_result_a000_a00f"] = bytes(emu.memory[0xA000 + i] for i in range(16)).hex()
+        values["sram_bank3_spare_a7d0_a7df"] = bytes(emu.memory[0xA7D0 + i] for i in range(16)).hex()
+        values["sram_bank3_b2_aFA0_aFAF"] = bytes(emu.memory[0xAFA0 + i] for i in range(16)).hex()
         emu.memory[0x4000] = 5
         values["sram_bank5_a000"] = f"0x{emu.memory[0xA000]:02x}"
         values["sram_bank5_a001"] = f"0x{emu.memory[0xA001]:02x}"
