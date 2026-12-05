@@ -1394,7 +1394,7 @@ fn reference_open_prefix_candidate_ways(
   opened_up_to: Int,
   closed_up_to: Int,
   ways: Int,
-) -> Dict(Int, Int) {
+) -> List(Int) {
   let candidates =
     reference_open_prefix_candidate_states_reverse(
       remaining,
@@ -1409,7 +1409,7 @@ fn reference_open_prefix_candidate_ways(
     ways,
     1,
     1,
-    dict.new(),
+    [],
   )
 }
 
@@ -1419,8 +1419,8 @@ fn reference_open_prefix_candidate_ways_loop(
   ways: Int,
   suffix_numerator: Int,
   suffix_denominator: Int,
-  acc: Dict(Int, Int),
-) -> Dict(Int, Int) {
+  acc: List(Int),
+) -> List(Int) {
   case candidates {
     [] -> acc
     [#(month_id, copies, prefix_before, prefix_after), ..rest] -> {
@@ -1439,7 +1439,7 @@ fn reference_open_prefix_candidate_ways_loop(
               / { denominator * suffix_denominator }
             }
           }
-          let next_acc = dict.insert(acc, month_id, candidate_ways)
+          let next_acc = [candidate_ways, ..acc]
           case month_id == closed_up_to + 1 {
             True -> next_acc
             False ->
@@ -1843,11 +1843,23 @@ fn unrank_weave_choice(
   closed_place: Int,
   rank: Int,
   prefix_factor: #(Int, Int, Int, Int),
-  opened_ways: Dict(Int, Int),
+  opened_ways: List(Int),
   memo: Dict(WeaveMemoKey, Int),
   binomial_rows: ReferenceBinomialRows,
   acc: List(Int),
 ) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
+  let next_opened_ways = case month_id <= opened_up_to {
+    True ->
+      case opened_ways {
+        [_, ..rest] -> rest
+        [] -> panic as "Mankas malfermita prefiksa vico por rango"
+      }
+    False ->
+      case opened_ways {
+        [] -> []
+        _ -> panic as "Neatenditaj malfermitaj prefiksaj valoroj post la limo"
+      }
+  }
   case month_id > max_month {
     True -> panic as "Nevalida rango por monata teksado"
     False ->
@@ -1875,10 +1887,9 @@ fn unrank_weave_choice(
           let #(total, ways, unopened, unopened_count) = prefix_factor
           let next_prefix_factor = case month_id <= opened_up_to {
             True -> {
-              let candidate_ways = case dict.get(opened_ways, month_id) {
-                Ok(value) -> value
-                Error(_) ->
-                  panic as "Mankas malfermita prefiksa faktoro por rango"
+              let candidate_ways = case opened_ways {
+                [value, .._] -> value
+                [] -> panic as "Mankas malfermita prefiksa faktoro por rango"
               }
               #(total - 1, candidate_ways, unopened, unopened_count)
             }
@@ -1919,7 +1930,7 @@ fn unrank_weave_choice(
                 closed_place,
                 rank - block,
                 prefix_factor,
-                opened_ways,
+                next_opened_ways,
                 next_memo,
                 binomial_rows,
                 acc,
@@ -1938,7 +1949,6 @@ fn unrank_weave_choice(
                 binomial_rows,
                 [month_id, ..acc],
               )
-          }
         }
         False ->
           unrank_weave_choice(
@@ -1953,7 +1963,7 @@ fn unrank_weave_choice(
             closed_place,
             rank,
             prefix_factor,
-            opened_ways,
+            next_opened_ways,
             memo,
             binomial_rows,
             acc,
