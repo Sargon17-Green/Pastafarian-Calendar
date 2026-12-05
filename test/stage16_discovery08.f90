@@ -1,7 +1,7 @@
 program stage16_discovery08
   use iso_fortran_env, only: int64
   use big_integer, only: BigInt, bi_from_int64, bi_from_string
-  use discovery08_permutation_unrank, only: oldPermutationUnrank0, legacyOrderFromValue
+  use discovery08_permutation_unrank, only: oldPermutationUnrank0Checked, legacyOrderFromValue
   implicit none
 
   integer, parameter :: EDGE_COUNT = 8
@@ -31,9 +31,9 @@ program stage16_discovery08
           '|', order(1), ',', order(2), ',', order(3), ',', order(4), ',', order(5), ',', order(6)
   end do
 
-  call oldPermutationUnrank0(-1_int64, order, status)
+  call oldPermutationUnrank0Checked(-1_int64, order, status)
   if (status /= 1 .or. any(order /= -1)) error stop 'rank -1 was not rejected'
-  call oldPermutationUnrank0(720_int64, order, status)
+  call oldPermutationUnrank0Checked(720_int64, order, status)
   if (status /= 1 .or. any(order /= -1)) error stop 'rank 720 was not rejected'
 
   write(*,'(A)') 'LEGACY_RANK_BOUNDS=PASS'
