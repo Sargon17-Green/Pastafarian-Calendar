@@ -117,6 +117,7 @@ $expect('invalid_month_id', 'QA_GMP_WORD_ID',
 $expect('first_last_order_violation', 'QA_GMP_OCCURRENCE_ORDER',
     static fn() => $negativeAdapter->rank($base, [2, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3]));
 $out['negative_controls'] = $negative;
+$out['php_memory_peak_bytes'] = memory_get_peak_usage(true);
 echo json_encode($out, JSON_THROW_ON_ERROR);
 '''
 
