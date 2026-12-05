@@ -36,25 +36,21 @@ proc sameCounts(const ref actual: HiddenWorkCounts,
          actual.direction == expected.direction;
 }
 
-proc calculationForCase(index: int): bigint {
-  select index {
-    when 1 do return FOUNDATION_DAY;
-    when 2 do return FOUNDATION_DAY + 2;
-    when 3 do return FOUNDATION_DAY + 12345;
-    when 4 do return FOUNDATION_DAY;
-    otherwise do halt("Невідомий тестовий випадок Stage 10.");
-  }
+proc calculationForCase(caseNumber: int): bigint {
+  if caseNumber == 1 then return FOUNDATION_DAY;
+  if caseNumber == 2 then return FOUNDATION_DAY + 2;
+  if caseNumber == 3 then return FOUNDATION_DAY + 12345;
+  if caseNumber == 4 then return FOUNDATION_DAY;
+  halt("Невідомий тестовий випадок Stage 10.");
   return FOUNDATION_DAY;
 }
 
-proc targetForCase(index: int): bigint {
-  select index {
-    when 1 do return FOUNDATION_DAY + 1;
-    when 2 do return FOUNDATION_DAY - 3;
-    when 3 do return FOUNDATION_DAY + 67890;
-    when 4 do return FOUNDATION_DAY;
-    otherwise do halt("Невідомий тестовий випадок Stage 10.");
-  }
+proc targetForCase(caseNumber: int): bigint {
+  if caseNumber == 1 then return FOUNDATION_DAY + 1;
+  if caseNumber == 2 then return FOUNDATION_DAY - 3;
+  if caseNumber == 3 then return FOUNDATION_DAY + 67890;
+  if caseNumber == 4 then return FOUNDATION_DAY;
+  halt("Невідомий тестовий випадок Stage 10.");
   return FOUNDATION_DAY;
 }
 
@@ -93,7 +89,6 @@ proc testRouteIsolation() {
     check(before.metrics.get(key, 0) == 1 &&
           after.metrics.get(key, 0) == 1,
           "попередню метрику збережено");
-  }
 
   check(after.discovery01Input == before.discovery01Input &&
         after.discovery01LegacyOutput == before.discovery01LegacyOutput &&

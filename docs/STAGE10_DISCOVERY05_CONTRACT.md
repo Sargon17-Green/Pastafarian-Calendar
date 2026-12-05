@@ -2,7 +2,7 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: ced2d6ba8fc6bbb61959203cb10b6bceea175ec3  
-Status: CI_IN_PROGRESS  
+Status: COMPILE_FIX_CI_PENDING  
 Дозвіл власника: отримано 2026-12-05
 Implementation HEAD: 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea
 Exact-head CI run: 47498267118 (IN_PROGRESS; Native job is still in package setup, Stage10 step pending)
@@ -69,3 +69,8 @@ Stage 10 навмисно читає рядок `k` безпосередньо �
 ## Межі
 
 Stage 10 додає лише DISCOVERY05. Він не додає `coeffForHidden`, не виправляє зворотні коефіцієнти й не реалізує Stage11/PATCH05. Без Stage12, main, merge, release, змін canonical names або імпорту production-oracle.
+
+
+## Перша спроба exact-head CI
+
+Run 47498267118 на HEAD 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea: verify job SUCCESS; Stage1–9 Native кроки SUCCESS; Stage10 compile зупинився до запуску Native. Артефакт15923397610 SHA256 56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5; runner.exit=1. Причини — зарезервований ідентифікатор `index` у двох тестових функціях і зайва закривальна дужка після однорядкового циклу. Native NOT_RUN; це не алгоритмічний результат. Виправлено лише тестовий синтаксис; потрібна одна автоматична перевірка нового HEAD.

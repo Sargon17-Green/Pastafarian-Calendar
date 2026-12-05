@@ -215,7 +215,7 @@ Run 47496376142 завершився COMPLETED/SUCCESS; native-stage01 job145600
 STAGE_10_AUTHORIZED=YES
 STAGE_10_KIND=DISCOVERY
 STAGE_10_DISCOVERY=05
-STAGE_10_STATE=IMPLEMENTED_CI_PENDING
+STAGE_10_STATE=IMPLEMENTED_COMPILE_FIX_CI_PENDING
 STAGE_10_LEGACY_SCAR=LEGACY_HIDDEN_COEFF_REVERSED read directly by near-first index without near/far translation
 STAGE_10_PRODUCTION_ROUTE=makeDiscovery05Context->LegacyHiddenDrops.buildHiddenDropsWithLegacyReversedCoefficients
 STAGE_10_FIX_APPLIED=NO
@@ -225,5 +225,13 @@ STAGE_10_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_10_BASE_HEAD=ced2d6ba8fc6bbb61959203cb10b6bceea175ec3
 STAGE_10_IMPLEMENTATION_HEAD=87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea
 STAGE_10_CI_RUN=47498267118
-STAGE_10_CI_STATUS=IN_PROGRESS
+STAGE_10_CI_STATUS=ATTEMPT1_COMPILE_FAILED_BEFORE_NATIVE
 STAGE_10_NEXT_ACTION=Audit the exact-head automatic run, Native expected-red marker, 28 output values, independent Python differential, Stage01-09 regressions, artifact CRC/manifest and canonical names lock. Close Stage10 only after completed exact-head evidence. Patch05 is Stage11 and is not included in this commit. No main/merge/release.
+
+STAGE_10_ATTEMPT_1_RUN=47498267118
+STAGE_10_ATTEMPT_1_RESULT=COMPILE_SYNTAX_FAILURE_BEFORE_NATIVE
+STAGE_10_ATTEMPT_1_ARTIFACT_ID=15923397610
+STAGE_10_ATTEMPT_1_ARTIFACT_SHA256=56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5
+STAGE_10_ATTEMPT_1_NATIVE=NOT_RUN
+STAGE_10_ATTEMPT_1_CAUSE=Chapel test used reserved identifier index in select functions and had one unmatched closing brace after a single-statement for loop; production modules parsed without reported errors
+STAGE_10_NEXT_ACTION=Corrected only Stage10 test syntax: rename index to caseNumber and remove unmatched brace. Run the exact new HEAD once; audit Native expected-red, independent Python differential and artifact. No Stage11 before acceptance.
