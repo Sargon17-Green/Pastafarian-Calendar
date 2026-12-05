@@ -1328,12 +1328,13 @@ fn reference_open_prefix_factor(
   opened_up_to: Int,
   month_count: Int,
 ) -> #(Int, Int, Int, Int) {
-  reference_open_prefix_loop(remaining, 1, 1, opened_up_to, month_count, 0, 1)
+  reference_open_prefix_loop(remaining, 1, opened_up_to, month_count, 0, 1)
 }
 
+// The packed vector is little-endian: consume sequential digits by shifting
+// one base-128 place, rather than dividing repeatedly by growing powers.
 fn reference_open_prefix_loop(
   remaining: Int,
-  place: Int,
   month_id: Int,
   opened_up_to: Int,
   month_count: Int,
@@ -1341,16 +1342,16 @@ fn reference_open_prefix_loop(
   ways: Int,
 ) -> #(Int, Int, Int, Int) {
   case month_id > opened_up_to {
-    True -> #(total, ways, remaining / place, month_count - opened_up_to)
+    True -> #(total, ways, remaining, month_count - opened_up_to)
     False -> {
-      let copies = weave_digit(remaining, place)
+      let copies = remaining % weave_digit_base
+      let next_remaining = remaining / weave_digit_base
       let next_ways = case copies == 0 {
         True -> ways
         False -> ways * weave_binomial(total + copies - 1, copies - 1)
       }
       reference_open_prefix_loop(
-        remaining,
-        place * weave_digit_base,
+        next_remaining,
         month_id + 1,
         opened_up_to,
         month_count,
@@ -1360,32 +1361,29 @@ fn reference_open_prefix_loop(
     }
   }
 }
-
 fn reference_open_prefix_candidate_states_reverse(
   remaining: Int,
   month_id: Int,
   opened_up_to: Int,
-  place: Int,
   prefix_total: Int,
   acc: List(#(Int, Int, Int, Int)),
 ) -> List(#(Int, Int, Int, Int)) {
   case month_id > opened_up_to {
     True -> acc
     False -> {
-      let copies = weave_digit(remaining, place)
+      let copies = remaining % weave_digit_base
+      let next_remaining = remaining / weave_digit_base
       let next_total = prefix_total + copies
       reference_open_prefix_candidate_states_reverse(
-        remaining,
+        next_remaining,
         month_id + 1,
         opened_up_to,
-        place * weave_digit_base,
         next_total,
         [#(month_id, copies, prefix_total, next_total), ..acc],
       )
     }
   }
 }
-
 fn reference_open_prefix_candidate_ways(
   remaining: Int,
   opened_up_to: Int,
@@ -1397,7 +1395,6 @@ fn reference_open_prefix_candidate_ways(
       remaining,
       1,
       opened_up_to,
-      1,
       0,
       [],
     )
@@ -1513,28 +1510,26 @@ fn reference_count_extensions(
   unopened: Int,
   unopened_count: Int,
 ) -> Int {
-  reference_count_extensions_loop(unopened, 1, 1, unopened_count, total, [1])
+  reference_count_extensions_loop(unopened, unopened_count, total, [1])
 }
 
+// Sequential base-128 extraction keeps each digit read constant-width.
 fn reference_count_extensions_loop(
   unopened: Int,
-  place: Int,
-  month_id: Int,
   unopened_count: Int,
   total: Int,
   previous: List(Int),
 ) -> Int {
-  case month_id > unopened_count {
+  case unopened_count == 0 {
     True -> sum_weave_distribution(previous, 0)
     False -> {
-      let copies = weave_digit(unopened, place)
+      let copies = unopened % weave_digit_base
+      let next_unopened = unopened / weave_digit_base
       case copies {
         0 ->
           reference_count_extensions_loop(
-            unopened,
-            place * weave_digit_base,
-            month_id + 1,
-            unopened_count,
+            next_unopened,
+            unopened_count - 1,
             total,
             previous,
           )
@@ -1546,10 +1541,8 @@ fn reference_count_extensions_loop(
               [],
             )
           reference_count_extensions_loop(
-            unopened,
-            place * weave_digit_base,
-            month_id + 1,
-            unopened_count,
+            next_unopened,
+            unopened_count - 1,
             total + 1,
             row,
           )
@@ -1559,10 +1552,8 @@ fn reference_count_extensions_loop(
           let row =
             reference_insert_row(total, copies, 1, previous, 0, weight, [0])
           reference_count_extensions_loop(
-            unopened,
-            place * weave_digit_base,
-            month_id + 1,
-            unopened_count,
+            next_unopened,
+            unopened_count - 1,
             total + copies,
             row,
           )
@@ -1571,7 +1562,6 @@ fn reference_count_extensions_loop(
     }
   }
 }
-
 fn reference_count_with_prefix_factor(
   remaining: Int,
   opened_up_to: Int,
