@@ -1475,8 +1475,6 @@ fn reference_singleton_row(
   }
 }
 
-// Insert a month whose final occurrence is fixed at the new end.
-// The row records the first-occurrence position of this newest month.
 // Build descending binomial-weight rows once per reference conversion.
 // Each (k, total) row shares its tail with the preceding total, so the table
 // stores O(unique month lengths * total days) list nodes rather than copying
@@ -1592,6 +1590,9 @@ fn reference_extend_binomial_rows(
   }
 }
 
+// Insert a month whose final occurrence is fixed at the new end.
+// The row records the first-occurrence position of this newest month.
+// Its binomial weights are read from the precomputed descending row. 
 fn reference_insert_row(
   total: Int,
   position: Int,
@@ -1918,6 +1919,7 @@ fn unrank_weave_choice(
                 binomial_rows,
                 [month_id, ..acc],
               )
+          }
         }
         False ->
           unrank_weave_choice(
