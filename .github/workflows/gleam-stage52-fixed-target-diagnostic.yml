@@ -1,0 +1,82 @@
+name: Gleam Stage52 exact fixed-target diagnostic
+on:
+  push:
+    branches: ['Gleam+Esperanto']
+    paths: ['.github/workflows/gleam-stage52-fixed-target-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  exact-cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d7f2b0a7e71b3d137cca256032f5733e60e9f216
+          persist-credentials: false
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Profile exact reference calls independently (diagnostic only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stage52-profile"
+          out="$RUNNER_TEMP/stage52-profile"
+          {
+            echo "DIAGNOSTIC_ONLY; not Native acceptance"
+            git rev-parse HEAD
+            test "$(git rev-parse HEAD)" = "d7f2b0a7e71b3d137cca256032f5733e60e9f216"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s ERTS ~s~n",[erlang:system_info(otp_release),erlang:system_info(version)]),halt().'
+            gleam build
+            find build/dev/erlang -name 'reference@calendar.beam' -print
+            test "$(find build/dev/erlang -name 'reference@calendar.beam' | wc -l)" -eq 1
+          } 2>&1 | tee "$out/setup.log"
+          cat > "$out/profile.eval" <<'ERL'
+          C = list_to_integer(os:getenv("CALC_DAY")),
+          T = list_to_integer(os:getenv("TARGET_DAY")),
+          Parent = self(),
+          Start = erlang:monotonic_time(millisecond),
+          {P,M} = spawn_monitor(fun() ->
+            R = 'reference@calendar':calendar_date(C,T),
+            Parent ! {result,self(),R}
+          end),
+          io:format("BEGIN calc=~p target=~p~n",[C,T]),
+          Loop = fun F() ->
+            receive
+              {result,P,R} ->
+                io:format("RESULT elapsed_ms=~p value=~p~n",[erlang:monotonic_time(millisecond)-Start,R]),
+                halt(0);
+              {'DOWN',M,process,P,Reason} ->
+                io:format("DOWN ~p~n",[Reason]),halt(1)
+            after 5000 ->
+              io:format("SAMPLE elapsed_ms=~p ~p~n",[erlang:monotonic_time(millisecond)-Start,
+                process_info(P,[current_stacktrace,reductions,memory,total_heap_size])]),
+              F()
+            end
+          end,
+          Loop().
+          ERL
+          # Third call first: the original aggregate test timed out at line 521.
+          # Per-case 90s; total case budget <= 270s, not an acceptance gate.
+          for delta in 500 -500 0; do
+            set +e
+            CALC_DAY=$((-15055671+delta)) TARGET_DAY=$((-15055671+750)) \
+              /usr/bin/time -v timeout --kill-after=2s 90s \
+              erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
+              > "$out/case_${delta}.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\n' "$delta" "$rc" | tee -a "$out/exits.tsv"
+            cat "$out/case_${delta}.log"
+          done
+          git diff --exit-code -- src test
+          echo "DIAGNOSTIC COMPLETE; consult per-case exit codes; no acceptance claim"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gleam-stage52-fixed-target-profile
+          path: ${{ runner.temp }}/stage52-profile
+          if-no-files-found: error
