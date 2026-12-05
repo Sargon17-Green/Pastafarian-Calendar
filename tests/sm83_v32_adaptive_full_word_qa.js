@@ -267,6 +267,7 @@ function createByteFrame(N,rank,lengths,options={}) {
   assert(rankBytes.length===rankLength,"byte suffix caller rank byte length mismatch");
   const firstMinusOne=BigInt(options.firstMinusOne||0),reservedBefore=pool.mem.slice(0,3).map(b=>b.slice());
   const callerState=Uint8Array.from([0x13,0x37,0x5A,0xC3,0xE1,0x08,0x91]);
+  const seedCache={valid:false};
   assert(pool.alloc(41,1)===0&&pool.select(41,0)===0,"byte suffix ring lease");
   pool.mem[3].set(encodeByteLE(N,B),0);
   pool.mem[3].set(encodeByteLE(firstMinusOne,16),B);
@@ -276,17 +277,21 @@ function createByteFrame(N,rank,lengths,options={}) {
   pool.mem[4].fill(0x5B,0,outputLength);
   const outputBefore=pool.mem[4].slice(0,outputLength);
   assert(pool.alloc(43,11)===0,"byte suffix scratch leases");
-  const totals={calls:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,oneSkips:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,bankSwitches:0,peakScratchBytes:0,maxScratchUsed:0,totalFourTProxy:0,maxFourTProxy:0,segmentCrossings:0};
+  const totals={calls:0,mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,oneSkips:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,bankSwitches:0,peakScratchBytes:0,maxScratchUsed:0,totalFourTProxy:0,maxFourTProxy:0,segmentCrossings:0,seedCacheEligibleCalls:0,seedCacheHits:0,seedCacheUpdates:0,seedCacheBytes:0,seedCacheReservedBytes:0};
   const trace=[];
   function count(S,L) {
-    const q=byteSuffix.count(S,L,{pool,rankLength,outputLength,callerState});
+    const q=byteSuffix.count(S,L,{pool,rankLength,outputLength,callerState,seedCache});
     assert(sameArray(pool.mem[3].slice(B+16,B+16+rankLength),rankBefore),"byte suffix changed caller rank");
     assert(sameArray(pool.mem[4].slice(0,outputLength),outputBefore),"byte suffix changed caller output");
     totals.calls++;
     for(const k of ["mulBytes","divBytes","addBytes","carrySteps","basePairs","addSubBytes","nodes","oneSkips"])totals[k]+=q.s[k];
     totals.readBytes+=q.readBytes;totals.writeBytes+=q.writeBytes;totals.scrubBytes+=q.scrubBytes;totals.scrubWrites+=q.scrubWrites;
-    totals.bankSwitches+=q.switches;totals.peakScratchBytes=Math.max(totals.peakScratchBytes,q.peak);
+    totals.bankSwitches+=q.switches;totals.peakScratchBytes=Math.max(totals.peakScratchBytes,q.peakLiveBytes||q.peak);
     totals.maxScratchUsed=Math.max(totals.maxScratchUsed,q.used);totals.totalFourTProxy+=q.floor;
+    totals.seedCacheEligibleCalls+=q.seedCacheEligible?1:0;
+    totals.seedCacheHits+=q.seedCacheHit?1:0;totals.seedCacheUpdates+=q.seedCacheUpdated?1:0;
+    totals.seedCacheBytes=Math.max(totals.seedCacheBytes,q.seedCacheBytes||0);
+    totals.seedCacheReservedBytes=Math.max(totals.seedCacheReservedBytes,q.seedCacheReservedBytes||0);
     totals.maxFourTProxy=Math.max(totals.maxFourTProxy,q.floor);totals.segmentCrossings+=q.crossings;
     trace.push({S,L:L.slice(),answer:q.answer.toString()});
     return q;
@@ -301,9 +306,18 @@ function createByteFrame(N,rank,lengths,options={}) {
     assert(pool.release(41)===0&&pool.release(43)===0,"byte suffix scratch release");
     assert(pool.selected===0&&pool.owner[3]===0&&pool.owner[4]===44&&pool.owner.slice(5).every(x=>x===0),"byte suffix owner leases not released/retained correctly");
     assert(pool.mem[3].every(x=>x===0)&&pool.mem.slice(5).every(b=>b.every(x=>x===0)),"byte suffix scratch lease not scrubbed");
+    const seedCacheScrubbed=pool.mem[3].slice(0,512).every(x=>x===0);
+    assert(seedCacheScrubbed,"persistent seed cache was not scrubbed");
+    if(totals.seedCacheEligibleCalls>0){
+      assert(totals.seedCacheHits===totals.seedCacheEligibleCalls-1,"four-label seed cache hit count mismatch");
+      assert(totals.seedCacheUpdates===totals.seedCacheHits,"four-label seed cache update count mismatch");
+    }
+    seedCache.valid=false;
     assert(sameArray(pool.mem[4].slice(0,packed.length),packed)&&pool.mem[4].subarray(packed.length).every(x=>x===0),"byte suffix published output/tail mismatch");
     assert(reservedBefore.every((b,i)=>sameArray(b,pool.mem[i])),"byte suffix changed reserved SRAM");
     return {...totals,rankBytes:rankLength,outputBytes:packed.length,scratchCapacity:11*8192+(8192-rankLength)+(8192-outputLength),
+      scratchArenaCapacity:11*8192+(8192-rankLength)+(8192-outputLength)-totals.seedCacheReservedBytes,
+      seedCacheScrubbed,seedCacheReservedBytes:totals.seedCacheReservedBytes,
       totalBankSwitches:pool.switches,releaseBankSwitches:pool.switches-releaseStart,allocationZeroBytes:13*8192,
       releaseZeroBytes:12*8192,outputTailScrubBytes:8192-outputLength,
       totalZeroBytes:13*8192+totals.scrubBytes+12*8192+(8192-outputLength),

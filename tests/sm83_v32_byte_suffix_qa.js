@@ -18,7 +18,19 @@ function suite(bankSource,directSource) {
    reservedBefore=p.mem.slice(0,3).map(b=>b.slice());callerBefore=external.callerState?Uint8Array.from(external.callerState):null;
   }else ok(p.alloc(41,1)===0&&p.alloc(42,1)===0&&p.alloc(43,11)===0,"alloc");
   const raw=api.createArena(p,rankLength,outputLength),io={readBytes:0,writeBytes:0};
-  const A={get(i){io.readBytes++;return raw.get(i)},set(i,v){io.writeBytes++;return raw.set(i,v)},slot:raw.slot,capacity:raw.capacity,used:raw.used,crossings:raw.crossings,peakUsed:raw.peakUsed,mark:raw.mark,rewind:raw.rewind};
+  // Reserve 512 bytes in the ring-owner scratch prefix for a persistent
+  // four-label seed. The caller rank starts at rankLength and is never aliased.
+  // Upper bound: 3376 bits (422 bytes) for S+sum(L)<=5778 and each L[i]<=123.
+  const CACHE_BYTES=512,cacheEnabled=Boolean(external&&external.seedCache);
+  const A=cacheEnabled?{
+   get(i){io.readBytes++;return raw.get(i+CACHE_BYTES)},
+   set(i,v){io.writeBytes++;return raw.set(i+CACHE_BYTES,v)},
+   slot(n){ok(raw.used()+n<=raw.capacity-CACHE_BYTES,"seed cache reserve");return raw.slot(n)},
+   capacity:raw.capacity-CACHE_BYTES,used:raw.used,crossings:raw.crossings,peakUsed:raw.peakUsed,mark:raw.mark,rewind:raw.rewind
+  }:{get(i){io.readBytes++;return raw.get(i)},set(i,v){io.writeBytes++;return raw.set(i,v)},slot:raw.slot,capacity:raw.capacity,used:raw.used,crossings:raw.crossings,peakUsed:raw.peakUsed,mark:raw.mark,rewind:raw.rewind};
+  const cacheSlot=cacheEnabled?{address:-CACHE_BYTES,length:CACHE_BYTES,n:external.seedCache.n||0}:null;
+  const cacheEligible=cacheEnabled&&L.length===4&&L.every(x=>x>1);
+  let seedCacheHit=false,seedCacheUpdated=false;
   const W=Math.ceil((4*(S+T[m])+32)/8),s={mulBytes:0,divBytes:0,addBytes:0,carrySteps:0,basePairs:0,addSubBytes:0,nodes:0,maxDepth:0,oneSkips:0};
   const slot=()=>({...A.slot(W),n:0}),get=(a,i)=>i<a.n?A.get(a.address+i):0;
   const put=(a,i,v)=>{ok(i<a.length,"overflow");A.set(a.address+i,v)};
@@ -27,6 +39,18 @@ function suite(bankSource,directSource) {
   function mulSmall(a,k){ok(Number.isInteger(k)&&k>=0&&k<=5778,"mulSmall");if(!k){a.n=0;return}let c=0;for(let i=0;i<a.n;i++){let v=get(a,i)*k+c;put(a,i,v&255);c=Math.floor(v/256);s.mulBytes++;if(c)s.carrySteps++}while(c){put(a,a.n++,c&255);c=Math.floor(c/256);s.carrySteps++}}
   function divSmall(a,k){ok(Number.isInteger(k)&&k>0&&k<=5778,"divSmall");let rem=0;for(let i=a.n-1;i>=0;i--){let v=rem*256+get(a,i);put(a,i,Math.floor(v/k));rem=v%k;s.divBytes++}ok(rem===0,"nonexact division");trim(a)}
   function ratio(a,n,d){if(!a.n||!n){a.n=0;return}if(n!==d){mulSmall(a,n);divSmall(a,d)}}
+  if(cacheEnabled){
+   const c=external.seedCache;
+   if(!cacheEligible)c.valid=false;
+   else if(c.valid&&Array.isArray(c.L)&&c.L.length===4&&c.L.every((x,i)=>x===L[i])){
+    if(c.S===S){cacheSlot.n=c.n;seedCacheHit=true}
+    else if(c.S===S+1){
+     cacheSlot.n=c.n;
+     ratio(cacheSlot,c.S,c.S+T[m]-2);
+     c.S=S;c.n=cacheSlot.n;seedCacheHit=true;seedCacheUpdated=true;
+    }else c.valid=false;
+   }else c.valid=false;
+  }
   function choose(a,n,k){a.n=0;if(k<0||k>n)return;a.n=1;put(a,0,1);k=Math.min(k,n-k);for(let i=1;i<=k;i++)ratio(a,n-k+i,i)}
   const isOne=a=>a.n===1&&get(a,0)===1;
   function multiply(a,b){
@@ -55,8 +79,21 @@ function suite(bankSource,directSource) {
    if(m===1)choose(part,S+L[0]-1,L[0]-1);
    else {
      const B=Array.from({length:m},slot),tmp=slot();
-     choose(B[1],S+T[m]-2,T[m]-2);
-     for(let i=2;i<=m;i++){choose(tmp,T[i]-3,r[i-1]-2);multiply(B[1],tmp)}
+     if(cacheEligible&&m===4&&seedCacheHit){
+      ok(cacheSlot.n<=B[1].length,"cached seed width");
+      for(let i=0;i<cacheSlot.n;i++)put(B[1],i,get(cacheSlot,i));
+      B[1].n=cacheSlot.n;
+     }else{
+      choose(B[1],S+T[m]-2,T[m]-2);
+      for(let i=2;i<=m;i++){choose(tmp,T[i]-3,r[i-1]-2);multiply(B[1],tmp)}
+      if(cacheEligible&&m===4){
+       ok(B[1].n<=CACHE_BYTES,"seed cache width");
+       cacheSlot.n=B[1].n;
+       for(let i=0;i<B[1].n;i++)put(cacheSlot,i,get(B[1],i));
+       external.seedCache.valid=true;external.seedCache.S=S;
+       external.seedCache.L=L.slice();external.seedCache.n=B[1].n;
+      }
+     }
      for(let k=2;k<=T[m-1]+1;k++){
       add(part,B[m-1]);if(k===T[m-1]+1)break;
       for(let j=m-1;j>=1;j--){
@@ -93,7 +130,12 @@ function suite(bankSource,directSource) {
   }
   const switches=p.switches-before;
   const floor=4*(s.mulBytes+s.divBytes+s.addBytes+s.basePairs+s.addSubBytes+s.carrySteps+switches);
-  return {answer,s,peak,used,crossings,switches,readBytes:io.readBytes,writeBytes:io.writeBytes,scrubBytes:used,scrubWrites,floor,scratchCapacity:A.capacity}
+  const cacheLen=cacheEligible&&external.seedCache.valid?external.seedCache.n:0;
+  return {answer,s,peak,peakLiveBytes:peak+cacheLen,used,crossings,switches,
+   readBytes:io.readBytes,writeBytes:io.writeBytes,scrubBytes:used,scrubWrites,floor,
+   scratchCapacity:A.capacity,fullScratchCapacity:raw.capacity,
+   seedCacheEligible:cacheEligible,seedCacheHit,seedCacheUpdated,
+   seedCacheBytes:cacheLen,seedCacheReservedBytes:cacheEnabled?CACHE_BYTES:0}
  }
  // Independent forward insertion oracle; binomial coefficients update by their own ratio.
  function oracle(S,L){let row=null,total=1n;for(const r of L){if(r===1){S++;row=Array(S+1).fill(0n);row[S]=total;continue}let next=Array(S+r+1).fill(0n),pref=row?0n:total,w=1n;for(let i=1;i<=r-2;i++)w=w*BigInt(S+i)/BigInt(i);total=0n;for(let k=1;k<=S+1;k++){if(row)pref+=row[k-1]||0n;next[k]=pref*w;total+=next[k];if(k<=S)w=w*BigInt(S+1-k)/BigInt(S+r-1-k)}row=next;S+=r}return total}

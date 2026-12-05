@@ -35,6 +35,9 @@ jobs:
       - name: Stage1 V32 exact shared-prefix synthetic differential
         timeout-minutes: 3
         run: node --max-old-space-size=512 tests/sm83_v32_shared_prefix_qa.js
+      - name: Stage1 V32 amortized descriptor coefficient independent oracle
+        timeout-minutes: 3
+        run: node --max-old-space-size=512 tests/sm83_v32_amortized_descriptor_qa.js --stress
       - name: Stage1 AC.1 actual structure sauce and 50-field differential
         timeout-minutes: 25
         shell: bash
