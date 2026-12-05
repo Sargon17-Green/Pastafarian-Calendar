@@ -2430,7 +2430,8 @@ jobs:
           python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
           php -v > "$E/php.txt"
           php --ri gmp > "$E/gmp.txt"
-          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || phpversion("gmp") !== "6.3.0") exit(1);'
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || !defined("GMP_VERSION") || GMP_VERSION !== "6.3.0") exit(1);'
+          php -r 'printf("PHP=%s; PHP_INT_SIZE=%d; GMP=%s\\n", PHP_VERSION, PHP_INT_SIZE, defined("GMP_VERSION") ? GMP_VERSION : "missing");' > "$E/runtime-lock.txt"
           test "$(php -r 'echo PHP_INT_SIZE;')" = 8
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             --header "Authorization: Bearer $GH_TOKEN" \
