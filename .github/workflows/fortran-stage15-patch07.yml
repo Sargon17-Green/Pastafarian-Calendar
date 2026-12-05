@@ -27,7 +27,19 @@ jobs:
           git merge-base --is-ancestor b6867159a346884eb906f665a6f0f3c1be4c8cd6 HEAD
           grep -Fxq 'CANONICAL_STAGE14_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE14_TESTED_SHA=b6867159a346884eb906f665a6f0f3c1be4c8cd6' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE15_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE15_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            :
+          elif grep -Fxq 'CANONICAL_STAGE15_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CANONICAL_STAGE15_TESTED_SHA=62db3afa469f23e0dca74cc7f84675d9b9742389' DEVELOPMENT_STAGE.md
+            test "$(git rev-parse HEAD:test/STAGE15_PATCH07_ACCEPTANCE.md)" = '70aab8e7f304d60af2e28e24c2289109209b3e28'
+            git diff --exit-code 62db3afa469f23e0dca74cc7f84675d9b9742389 HEAD -- \
+              src/patch07_grind_table.f90 \
+              test/STAGE15_PATCH07_CONTRACT.md test/stage15_patch07.f90 \
+              test/stage15_patch07_oracle.py
+          else
+            echo 'Invalid Stage15 lifecycle state' >&2
+            exit 1
+          fi
           test "$(git rev-parse HEAD:test/STAGE14_DISCOVERY07_ACCEPTANCE.md)" = '7f9c295e8915c09657f33a9cf3f88ec9b9d2f847'
           test "$(git rev-parse HEAD:test/STAGE14_DISCOVERY07_CONTRACT.md)" = '178419b06d4f525f52ac9a65b4c3ff643e9e44bf'
           test "$(git rev-parse HEAD:src/discovery07_grind_table.f90)" = 'b1ac219fef20b60c94d97d6dcb4d262531ffc7fa'
@@ -52,8 +64,8 @@ jobs:
             src/discovery07_grind_table.f90 src/patch07_grind_table.f90 \
             test/STAGE14_DISCOVERY07_ACCEPTANCE.md test/STAGE14_DISCOVERY07_CONTRACT.md \
             test/stage14_discovery07.f90 test/stage14_discovery07_oracle.py \
-            test/STAGE15_PATCH07_CONTRACT.md test/stage15_patch07.f90 \
-            test/stage15_patch07_oracle.py DEVELOPMENT_STAGE.md \
+            test/STAGE15_PATCH07_ACCEPTANCE.md test/STAGE15_PATCH07_CONTRACT.md \
+            test/stage15_patch07.f90 test/stage15_patch07_oracle.py DEVELOPMENT_STAGE.md \
             .github/workflows/fortran-stage14-discovery07.yml \
             .github/workflows/fortran-stage15-patch07.yml \
             .github/workflows/stage01-canonical-scroll-stir.yml \
