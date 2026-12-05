@@ -4,7 +4,7 @@ PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
 Base HEAD: 8da55057d34ae25f442b46caacad0b24383547aa
 Implementation HEAD: 3140d7cd30939f995aef930fa733db83997d909a
 Exact-head CI run: 47500882577 (QUEUED; not yet executed)  
-Status: CI_QUEUED  
+Status: CLOSED_EXPECTED_RED  
 Previous stage: Stage11 PATCH05 CLOSED_PASS
 
 ## Canonical contract
@@ -67,3 +67,10 @@ Production code does not import `NormativeOracle`; it is test-only. Independent 
 ## Scope
 
 Stage12 only. No Stage13/Patch06, main, merge, release, or canonical-name changes.
+
+
+## Stage 12 acceptance evidence
+
+Exact source HEAD `3140d7cd30939f995aef930fa733db83997d909a`; tree `5c24c870d2df827c8bec8f818f410f8127c77f81`; run `47500882577`; Native job `145614397560`; Stage12 Native step COMPLETED/SUCCESS. Verify145614397402 and GMP145614397618 SUCCESS. Native job/run overall remains IN_PROGRESS only on independent research-only tail; no overall workflow SUCCESS claim.
+
+Artifact15924667534 SHA256 `bb8469f01f6538466e8a751e02cb3445cadc41605b6107bfd11927f471ec1123`; ZIP CRC PASS; manifest7/7; source/tree exact. Chapel2.10.0; 52 checks; Native1 expected; runner0; valid production probe i=2/back=1/slot1 value `85810332001725416653016433262819893812`; three missing slots0,-2,-6, 3 EXPECTED_RED/0 MATCH; independent Python audit PASS; canonical names lock, production-oracle isolation and visible-only helper checks PASS. Stage12 CLOSED_EXPECTED_RED. Stage13 PATCH06 is separate and not started.

@@ -81,6 +81,9 @@ Stage 9 PATCH04 прийнято окремо; Stage 8 legacy scar збереж�
 Patch05 додає перекладач коефіцієнтів `8-k` і окремий corrected hidden storage, не змінюючи Stage10 legacy scar. Exact-head Native: 140 checks; 28/28 patched values відповідають normative oracle; Stage10 зберігає 24/28 divergences і 4 controls. Independent Python audit, canonical names lock, production-oracle isolation, artifact CRC і manifest7/7 — PASS. Run47499977348; artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`. Stage12 DISCOVERY06 — наступний окремий етап.
 
 
-## Stage 12 — Discovery 06 (CI_QUEUED)
+## Stage 12 — Discovery 06 (CLOSED_EXPECTED_RED)
 
 `legacyPrior(dropStore,i,back)` reads only visible `dropStore[i-back]`. The valid production probe uses i=2/back=1/slot1 and reads current corrected Patch05 hidden1. Three missing-history cases i=1/back=1,3,7 yield slots 0,-2,-6 and no value. No hidden fallback, `hiddenK=1-slot`, `priorPatch`, or visible-drop grind is included. Expected gate: 3 EXPECTED_RED, 0 MATCH; NormativeOracle remains test-only.
+
+
+Next in sequence: Stage13 PATCH06. Recover its exact canonical contract before implementation; Stage12 remains preserved as the visible-only expected-red scar.

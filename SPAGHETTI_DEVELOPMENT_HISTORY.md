@@ -117,3 +117,6 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 
 [2026-12-05 | STAGE12_EXACT_HEAD_CI_QUEUED] Implementation HEAD3140d7cd30939f995aef930fa733db83997d909a; exact automatic run47500882577 QUEUED. Stage12 Native not yet executed; no result claimed and no duplicate dispatch.
+
+
+[2026-12-05 | STAGE12_CLOSED_EXPECTED_RED_VERIFIED] Exact source HEAD3140d7cd30939f995aef930fa733db83997d909a; tree5c24c870d2df827c8bec8f818f410f8127c77f81; run47500882577. Stage1–12 execution steps COMPLETED/SUCCESS; Stage12 Native step SUCCESS; verify145614397402 SUCCESS; GMP145614397618 SUCCESS. Native job145614397560 and overall run remain IN_PROGRESS only on separate research-only tail; no overall workflow SUCCESS claim. Artifact15924667534 SHA256 bb8469f01f6538466e8a751e02cb3445cadc41605b6107bfd11927f471ec1123; ZIP CRC PASS; manifest7/7; source/tree exact; Chapel2.10.0; 52 checks; valid probe i2/back1/slot1 value85810332001725416653016433262819893812; missing slots0,-2,-6; 3 EXPECTED_RED/0 MATCH; Native1 expected; runner0; independent Python audit PASS; canonical names lock and visible-only isolation PASS. Stage12 CLOSED_EXPECTED_RED. Stage13 PATCH06 next; not started.
