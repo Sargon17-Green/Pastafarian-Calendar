@@ -45,7 +45,8 @@ def main():
     require("IntToStr(OpenedUpTo) + '/' + IntToStr(ClosedUpTo) + ':'" in state_key, 'StateKey prefix changed')
     count_all = method_body(families, r'function\s+TWeavingFamily\.CountAll\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', 'CountAll')
     normalized_count = re.sub(r'\s+', '', count_all)
-    require('CountState(FLengths,0,0)' in normalized_count, 'CountAll initial state is no longer (0,0)')
+    require('Remaining:=CloneIntArray(FLengths);' in normalized_count, 'CountAll no longer clones the full length vector')
+    require('CountState(Remaining,0,0)' in normalized_count, 'CountAll initial state is no longer (0,0)')
 
     hashkey = method_body(families, r'function\s+TWeavingFamily\.HashKey\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', 'HashKey')
     require('UInt64($CBF29CE484222325)' in hashkey, 'FNV-1a 64-bit offset basis changed')

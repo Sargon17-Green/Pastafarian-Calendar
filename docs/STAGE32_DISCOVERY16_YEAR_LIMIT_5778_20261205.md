@@ -42,3 +42,7 @@ Acceptance gates
 6. No production or legacy source is changed in this discovery.
 
 NEXT after acceptance: Stage33/PATCH16_YEAR_LIMIT_5778 (frozen plan row 33). No merge, main change, release, or publication.
+
+First bounded microprobe run
+- Run 47526531193/job 145694198656 on SHA c428f709d10dc66b3d144b578614c09899cae323: strict expected-red passed (exit 217, exact HashKey stack); FNV64 microprobe exited 0 and emitted AF63AD4C86019CAF. Artifact 15935491596 outer SHA-256 ae0ccfb9b2365f41aca47763c9ef31e2962a8d4d1156d5290cb7b255ed5243dd, outer CRC 44/44.
+- The Python oracle then failed only because it expected CountAll to call CountState(FLengths,0,0). The actual implementation clones FLengths into Remaining and calls CountState(Remaining,0,0). The oracle has been corrected to verify both operations. No production or legacy source change.
