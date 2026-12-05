@@ -96,6 +96,9 @@ def verify(root: Path) -> dict[str, int | str]:
                 "expected_direction_step":str(step),"wrong_linear_direction_step":str(wrong_step)
             })
 
+        if scenario_latch_ok:
+            latch_checks+=1
+
     invalid=(root/"invalid-checks.txt").read_text(encoding="utf-8").splitlines()
     if invalid!=["INVALID_PRODUCTION=2/2","INVALID_LEGACY=2/2"]: unexpected+=1
     if len(native_by_key)!=72: unexpected+=1
