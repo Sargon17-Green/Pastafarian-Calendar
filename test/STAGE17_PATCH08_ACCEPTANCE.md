@@ -88,3 +88,9 @@ These five regression artifacts do not contain internal manifests; their ZIP CRC
 - Full Stage01 remains **NOT ACCEPTED**.
 - No Stage18 specification was found in the repository's current DEVELOPMENT_STAGE, README, development history, test or source listings. Do not invent a new stage or recurrence. The next action is to recover the next defined step from the original project plan.
 - No merge, main-branch update or release is included in this acceptance.
+
+
+## Final run-status addendum — 2026-12-05
+
+- Canonical run `47530725794` subsequently completed with overall conclusion **success**. The eight required canonical jobs remain **8/8 completed/success**. All LEGACY diagnostics also reached terminal states: eight failed, two succeeded and one was skipped; these diagnostics are non-gating and did not affect the run conclusion.
+- Main run `47530725851` remains `in_progress` solely because independent full-date differential job `145707377470` is still running (at the last check, step 8, boundary contexts, was in progress). All Stage04–Stage17 jobs, including Stage15, Stage16 and Stage17 Native, are completed/success. No result is claimed for the independent full-date job.
