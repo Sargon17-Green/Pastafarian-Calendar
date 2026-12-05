@@ -134,7 +134,7 @@ jobs:
           assert len(rows) == 46 and len({r['id'] for r in rows}) == 46, 'STAGE5_CASE_COUNT_MISMATCH'
           assert all(r['result'] == 'PASS' for r in rows), 'STAGE5_CASE_FAILURE'
           assert sum(r['category'] == 'production' for r in rows) == 2, 'STAGE5_PRODUCTION_ERROR_COUNT'
-          assert all(r['provenance'] == 'EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION' and r['actual'].startswith('9302|') for r in rows if r['category'] == 'production'), 'STAGE5_PRODUCTION_ERROR_CONTRACT'
+          assert all(r['provenance'] == 'EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION_AND_RUNTIME_PATCH' and r['actual'].startswith('9302|') for r in rows if r['category'] == 'production'), 'STAGE5_PRODUCTION_ERROR_CONTRACT'
           print('STAGE5_EVIDENCE_CONTRACT_PASS 46/46; PROGRESS_COMPLETE; FULL_PRODUCTION_CALENDAR_NOT_IMPLEMENTED')
           PY
       - name: Upload Stage5 raw native evidence

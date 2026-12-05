@@ -84,7 +84,10 @@ def preflight(basic):
  wrapper=(basic/"Standard/CalendarSpaghetti.xba").read_text(encoding="utf-8")
  runtime=(basic/"Standard/Stage5Runtime.xba").read_text(encoding="utf-8")
  index=(basic/"Standard/script.xlb").read_text(encoding="utf-8")
- if "Option VBASupport 1" in core or "Option VBASupport 1" in runtime or "Option VBASupport 1" in wrapper:
+ def has_vba_directive(source):
+  body=source.split("<![CDATA[",1)[1].split("]]>",1)[0]
+  return any(line.strip() in ("Option VBASupport 1","Option VBASupport 0") for line in body.splitlines())
+ if has_vba_directive(core) or has_vba_directive(runtime) or has_vba_directive(wrapper):
   raise AssertionError("RUNTIME_PATCH_MUST_NOT_BE_PREAPPLIED")
  if "Stage5Runtime.Stage5RuntimeEnsureVBASupport()" not in wrapper:
   raise AssertionError("RUNTIME_PATCH_ENTRYPOINT_MISSING")
