@@ -193,8 +193,8 @@ to nd.integration
   nd.require (bi.eq (qa.nd.rank 47 5 :ids47) :rank47) [ask_5_33_roundtrip]
   nd.require ((count :names17) = 5) [ask_5_22_catalog_names]
   nd.require ((count :names47) = 5) [ask_5_33_catalog_names]
-  nd.require (bi.eq :total17 (bi.small 742560)) [ask_5_22_expected_total]
-  nd.require (bi.eq :total47 (bi.small 184072680)) [ask_5_33_expected_total]
+  nd.require (bi.eq :total17 (bi.make 1 [2560 74])) [ask_5_22_expected_total]
+  nd.require (bi.eq :total47 (bi.make 1 [2680 8407 1])) [ask_5_33_expected_total]
   nd.require (nd.sequence.valid 17 5 :ids17) [ask_5_22_distinct_ids]
   nd.require (nd.sequence.valid 47 5 :ids47) [ask_5_33_distinct_ids]
 
