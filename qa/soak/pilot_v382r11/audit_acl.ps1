@@ -346,7 +346,10 @@ function Control([string]$p,[bool]$dir,[uint32]$mask,[string]$expected){
 try{
   Add-Type -TypeDefinition $nativeSource -Language CSharp -ReferencedAssemblies @('System.dll','System.Core.dll','System.Security.dll')
   [V382R8Win32Audit.Native]::Initialize()
-  $pw='Aa1!'+[Guid]::NewGuid().ToString('N')+'Z9!'
+  $alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*'
+  $randomBytes=New-Object byte[] 10;$rng=[Security.Cryptography.RandomNumberGenerator]::Create()
+  try{$rng.GetBytes($randomBytes)}finally{$rng.Dispose()}
+  $pw='Aa1!'+(-join ($randomBytes|ForEach-Object {$alphabet[$_ % $alphabet.Length]}))
   & net.exe user $user $pw /add /expires:never|Out-Null
   if($LASTEXITCODE -ne 0){throw 'local user create'}
   $created=$true

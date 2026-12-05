@@ -24,10 +24,10 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r11-full-tree-isolation') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne 'f27ab22863394772078430784d11601f47058ebe') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne 'd3880b32d1c711f0c192be3a45054ea6b1bdb722') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r10/verify_stage.py).Trim() -ne 'a9be23f08a9ad77d85a06494757621c05fe07f1e') {throw 'R10 source lock'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
-          if (($actual -join '|') -ne '.github/workflows/soak-v382r11-full-tree-isolation.yml|qa/soak/pilot_v382r11/audit_acl.ps1|qa/soak/pilot_v382r11/stage_and_audit.py') {throw 'diff'}
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r11-full-tree-isolation.yml|qa/soak/pilot_v382r11/audit_acl.ps1') {throw 'diff'}
           if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 10GB) {throw 'resource gate'}
       - name: Download pins and audit only disposable C drive stage
         shell: pwsh
