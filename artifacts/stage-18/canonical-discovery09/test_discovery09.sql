@@ -201,16 +201,28 @@ WITH probes AS (
     SELECT old_bowls,raw_drop,drop_index
     FROM discovery09_real_expected
     WHERE case_id='foundation_equal' AND drop_index IN (1,46)
+), repeated_calls AS (
+    SELECT
+        a.order_ids AS order_a,
+        a.read_ids AS read_a,
+        a.pours AS pours_a,
+        b.order_ids AS order_b,
+        b.read_ids AS read_b,
+        b.pours AS pours_b
+    FROM probes p
+    CROSS JOIN LATERAL pastafari_sql_tamil.legacy_fixed_bowl_pour_probe_discovery09(
+        p.old_bowls,p.raw_drop,p.p_i
+    ) AS a
+    CROSS JOIN LATERAL pastafari_sql_tamil.legacy_fixed_bowl_pour_probe_discovery09(
+        p.old_bowls,p.raw_drop,p.p_i
+    ) AS b
 )
 SELECT 1/((count(*)=5 AND bool_and(
-    pastafari_sql_tamil.legacy_fixed_bowl_pour_probe_discovery09(
-        old_bowls,raw_drop,p_i
-    ) IS NOT DISTINCT FROM
-    pastafari_sql_tamil.legacy_fixed_bowl_pour_probe_discovery09(
-        old_bowls,raw_drop,p_i
-    )
+    order_a IS NOT DISTINCT FROM order_b
+    AND read_a IS NOT DISTINCT FROM read_b
+    AND pours_a IS NOT DISTINCT FROM pours_b
 ))::integer)
     AS discovery09_repeated_invocation_exact
-FROM probes;
+FROM repeated_calls;
 
 COMMIT;
