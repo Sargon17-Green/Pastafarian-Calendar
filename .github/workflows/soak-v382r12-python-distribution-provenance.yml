@@ -1,0 +1,78 @@
+name: V382R12 official Python 3.12.10 x64 installer provenance only
+on:
+  push:
+    branches: [qa/issue29-27-v382r12-python-distribution-provenance]
+    paths:
+      - .github/workflows/soak-v382r12-python-distribution-provenance.yml
+permissions:
+  contents: read
+jobs:
+  provenance:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard exact scope
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r12-python-distribution-provenance') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne 'e5a9993f00c4fd428a4e52c348ae56d39416ff27') {throw 'parent'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r12-python-distribution-provenance.yml|qa/soak/pilot_v382r12/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 10GB) {throw 'resource gate'}
+      - name: Acquire signed upstream installer and publication evidence without executing it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r12'
+          New-Item -ItemType Directory $out -Force|Out-Null
+          $tmp=Join-Path $env:RUNNER_TEMP ('v382r12-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $tmp|Out-Null
+          $base='https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe'
+          $expected='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
+          $r=[ordered]@{schema='V382R12_PYTHON_INSTALLER_PROVENANCE/1';githubSha=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;status='NOT_ACCEPTED';url=$base;expectedSha256=$expected;expectedMd5='5eddb0b6f12c852725de071ae681dde4';target_executions=0;installer_executions=0;python_production_closure='UNRESOLVED';qualification=$false;native_date_calls=0;whole_year_credit=0;STOP_NEW_NATIVE_SOAK_DISPATCH=$true}
+          try {
+            foreach($suffix in @('','.spdx.json','.sigstore','.asc')){
+              $name='python-3.12.10-amd64.exe'+$suffix
+              $cap=if($suffix -eq ''){40000000}else{2000000}
+              curl.exe -fSL --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize $cap ($base+$suffix) -o (Join-Path $tmp $name)
+              if($LASTEXITCODE -ne 0){throw "download $suffix"}
+            }
+            $exe=Join-Path $tmp 'python-3.12.10-amd64.exe'
+            $r.files=@(Get-ChildItem -LiteralPath $tmp -File|Sort-Object Name|ForEach-Object {[ordered]@{path=$_.Name;bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}})
+            $r.actualSha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            $r.actualMd5=(Get-FileHash -LiteralPath $exe -Algorithm MD5).Hash.ToLowerInvariant()
+            if($r.actualSha256 -ne $expected -or $r.actualMd5 -ne $r.expectedMd5){throw 'official publication hash mismatch'}
+            $sbom=Get-Content -LiteralPath ($exe+'.spdx.json') -Raw|ConvertFrom-Json
+            $pkg=@($sbom.packages|Where-Object {$_.SPDXID -eq 'SPDXRef-PACKAGE-cpython'})
+            if($pkg.Count -ne 1 -or $pkg[0].downloadLocation -ne $base -or $pkg[0].versionInfo -ne '3.12.10' -or $pkg[0].packageFileName -ne 'python-3.12.10-amd64.exe'){throw 'SBOM identity'}
+            $checks=@($pkg[0].checksums|Where-Object {$_.algorithm -eq 'SHA256'})
+            if($checks.Count -ne 1 -or $checks[0].checksumValue -ne $expected){throw 'SBOM digest mismatch'}
+            $r.sbomMatch=$true
+            $sig=Get-AuthenticodeSignature -LiteralPath $exe
+            $r.authenticode=[ordered]@{status=$sig.Status.ToString();statusMessage=$sig.StatusMessage;signatureType=$sig.SignatureType.ToString();subject=$sig.SignerCertificate.Subject;issuer=$sig.SignerCertificate.Issuer;thumbprint=$sig.SignerCertificate.Thumbprint;signerCertificateBase64=if($sig.SignerCertificate){[Convert]::ToBase64String($sig.SignerCertificate.RawData)}else{$null};timestampSubject=$sig.TimeStamperCertificate.Subject;timestampCertificateBase64=if($sig.TimeStamperCertificate){[Convert]::ToBase64String($sig.TimeStamperCertificate.RawData)}else{$null}}
+            $r.sigstoreVerification='NOT_RUN';$r.gpgVerification='NOT_RUN';$r.historicalRevocationVerified=$false
+            if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Python Software Foundation' -or -not $sig.TimeStamperCertificate){throw 'installer Authenticode check failed'}
+            if((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected){throw 'installer changed'}
+            Copy-Item -LiteralPath $exe,($exe+'.spdx.json'),($exe+'.sigstore'),($exe+'.asc') -Destination $out
+            $r.status='OFFICIAL_INSTALLER_PIN_AND_CURRENT_AUTHENTICODE_PASS_NOT_ADMITTED'
+          } catch {
+            $r.error=$_.Exception.ToString()
+            throw
+          } finally {
+            try{Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction Stop;$r.cleanup=if(Test-Path -LiteralPath $tmp){'FAILED'}else{'PASS'}}catch{$r.cleanup='FAILED';$r.cleanupError=$_.Exception.Message}
+            if($r.cleanup -ne 'PASS'){$r.status='NOT_ACCEPTED'}
+            $r|ConvertTo-Json -Depth 15|Set-Content -LiteralPath (Join-Path $out 'result.json') -Encoding utf8
+          }
+          if($r.status -notlike '*PASS_NOT_ADMITTED'){throw 'not accepted'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r12-python-provenance-${{ github.run_id }}
+          path: evidence/v382r12/
+          if-no-files-found: warn
+          retention-days: 90
