@@ -1364,8 +1364,8 @@ jobs:
 
 
 
-  stage45-second-neighbor-research:
-    name: Stage45 Discovery30 second-neighbor gate probe
+  stage45-second-neighbor-readiness:
+    name: Stage45 Discovery30 production readiness candidate
     needs:
       - verify
       - stage44-candidate-execution
@@ -1383,7 +1383,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run exact-SHA Windows PowerShell 5.1 research matrix
+      - name: Run exact-SHA Windows PowerShell 5.1 readiness matrix
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1395,22 +1395,22 @@ jobs:
             throw 'Stage45 workflow checkout SHA mismatch'
           }
           & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA
-          if (-not $?) { throw 'Stage45 research matrix failed' }
+          if (-not $?) { throw 'Stage45 readiness matrix failed' }
 
-      - name: Require exact Stage45 research evidence
+      - name: Require exact Stage45 readiness evidence
         if: success()
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $path = 'stage45-research-metadata.txt'
+          $path = 'stage45-readiness-metadata.txt'
           if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Stage45 metadata missing' }
-          if (-not (Test-Path -LiteralPath 'stage45-research-transcript.txt' -PathType Leaf)) { throw 'Stage45 transcript missing' }
+          if (-not (Test-Path -LiteralPath 'stage45-readiness-transcript.txt' -PathType Leaf)) { throw 'Stage45 transcript missing' }
           $lines = @(Get-Content -LiteralPath $path -Encoding ASCII)
-          $transcriptLines = @(Get-Content -LiteralPath 'stage45-research-transcript.txt')
-          if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_RESULT=PASS_RESEARCH_ONLY' }).Count -ne 1) { throw 'Stage45 research PASS marker missing or duplicated' }
+          $transcriptLines = @(Get-Content -LiteralPath 'stage45-readiness-transcript.txt')
+          if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_RESULT=PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED' }).Count -ne 1) { throw 'Stage45 readiness PASS marker missing or duplicated' }
           $required = @(
             'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-            'STAGE45_PHASE=RESEARCH_PREFLIGHT',
+            'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
             ('STAGE45_CHECKED_OUT_SHA=' + $env:GITHUB_SHA),
             'STAGE45_BASE_SEALED_SHA=700d20392f97757c97dd7a92a3e343263bd12c4b',
             'STAGE45_BASE_RECHECK_RUN=47411880079',
@@ -1420,29 +1420,40 @@ jobs:
             'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
             ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
             'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
+            'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
+            'STAGE45_SHORT_RANK_CASES=3840',
+            'STAGE45_WIDE_RANK_CASES=3840',
             'STAGE45_SOURCE_CONTEXTS=96',
             'STAGE45_ORACLE_CONTEXTS=96',
             'STAGE45_ENDPOINTS=960',
             'STAGE45_RECTANGLES=480',
             'STAGE45_STRUCTURAL_GUARDS=67',
-            'STAGE45_ASSERTIONS_PASSED=6787',
+            'STAGE45_ASSERTIONS_PASSED=45187',
             'STAGE45_ASSERTIONS_FAILED=0',
             'STAGE45_ACTIVATION=NOT_ACTIVATED',
             'STAGE45_ACCEPTANCE=NOT_CLAIMED'
           )
+          foreach ($prefix in @('STAGE45_SHORT_REJECTING_CASES=','STAGE45_WIDE_REJECTING_CASES=')) {
+            $matches45 = @($lines | Where-Object { $_.StartsWith($prefix,[System.StringComparison]::Ordinal) })
+            if ($matches45.Count -ne 1) { throw ('Stage45 missing rejection coverage: ' + $prefix) }
+            $count45 = 0
+            if (-not [int]::TryParse($matches45[0].Substring($prefix.Length),[ref]$count45) -or $count45 -le 0 -or $count45 -ge 3840) {
+              throw ('Stage45 invalid rejection coverage: ' + $prefix)
+            }
+          }
           foreach ($expected in $required) {
             if (@($lines | Where-Object { $_ -ceq $expected }).Count -ne 1) {
               throw ('Stage45 evidence mismatch: ' + $expected)
             }
           }
 
-      - name: Retain Stage45 exact-SHA research evidence
+      - name: Retain Stage45 exact-SHA readiness evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: powershell-tagalog-stage45-discovery30-research
+          name: powershell-tagalog-stage45-discovery30-readiness
           path: |
-            stage45-research-metadata.txt
-            stage45-research-transcript.txt
+            stage45-readiness-metadata.txt
+            stage45-readiness-transcript.txt
             DEVELOPMENT_STAGE.md
           if-no-files-found: warn

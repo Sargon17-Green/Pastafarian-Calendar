@@ -7,12 +7,12 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$transcriptPath = Join-Path $root 'stage45-research-transcript.txt'
-$metadataPath = Join-Path $root 'stage45-research-metadata.txt'
+$transcriptPath = Join-Path $root 'stage45-readiness-transcript.txt'
+$metadataPath = Join-Path $root 'stage45-readiness-metadata.txt'
 if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) { throw 'Stage45 runner temporary directory is missing' }
 if (-not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) { throw 'Stage45 runner temporary directory is unavailable' }
-$tempTranscriptPath = Join-Path $env:RUNNER_TEMP ('stage45-research-transcript-' + $env:GITHUB_RUN_ID + '.txt')
+$tempTranscriptPath = Join-Path $env:RUNNER_TEMP ('stage45-readiness-transcript-' + $env:GITHUB_RUN_ID + '.txt')
 Start-Transcript -Path $tempTranscriptPath -Force | Out-Null
 try {
     if ($env:OS -cne 'Windows_NT') { throw 'Stage45 requires Windows PowerShell 5.1 on Windows' }
@@ -103,9 +103,46 @@ try {
         return ('{0}|{1}|{2}|{3}' -f $DayIndex,$GateIndex,$OffsetIndex,$Seal)
     }
 
+    # Independent expected arithmetic from the normative stream, never the DUT stream.
+    function ExpectedRank45 {
+        param($Norm,[System.Numerics.BigInteger]$M,[System.Numerics.BigInteger]$N,[bool]$Wide)
+        $space = $M
+        $word = [System.Numerics.BigInteger]$Norm.First
+        if ($Wide) {
+            $space = $M * $M
+            $second = $word + [int]$Norm.Step
+            if ($second -eq 0) { $second = $M }
+            elseif ($second -gt $M) { $second = [System.Numerics.BigInteger]::One }
+            $word = $word + $M * ($second - 1)
+        }
+        $remainder = [System.Numerics.BigInteger]::Remainder($space,$N)
+        $limit = $space - $remainder
+        $accepted = $word
+        $rejected = [System.Numerics.BigInteger]::Zero
+        if ($word -gt $limit) {
+            if ($Norm.Step -eq 1) {
+                $rejected = $space + 1 - $word
+                $accepted = [System.Numerics.BigInteger]::One
+            } else {
+                $rejected = $word - $limit
+                $accepted = $limit
+            }
+        }
+        $rank = [System.Numerics.BigInteger]::Remainder(($accepted - 1),$N) + 1
+        return [pscustomobject]@{Rank=$rank;Accepted=$accepted;Rejected=$rejected;Limit=$limit;Composite=$word;Space=$space}
+    }
+
     $script:GuardCount45 = 0
     $modulus45 = [System.Numerics.BigInteger](Get-NormM)
-    if ($modulus45 -le 0) { throw 'Stage45 normative modulus is not positive' }
+    if ($modulus45 -le 5) { throw 'Stage45 normative modulus is too small for distinct family probes' }
+    $space45 = $modulus45 * $modulus45
+    $two45 = [System.Numerics.BigInteger]2
+    $shortFamilies45 = @([System.Numerics.BigInteger]1, ([System.Numerics.BigInteger]::Divide($modulus45,$two45)+1), ($modulus45-1), $modulus45)
+    $wideFamilies45 = @(($modulus45+1), ([System.Numerics.BigInteger]::Divide($space45,$two45)+1), ($space45-1), $space45)
+    $shortCount45 = 0
+    $wideCount45 = 0
+    $shortReject45 = 0
+    $wideReject45 = 0
 
     $foundation45 = [System.Numerics.BigInteger](Get-NormFoundationDay)
     $seed45 = Get-NormYear5000 -CalculationDay $foundation45
@@ -180,6 +217,30 @@ try {
                     Check45 ($actualContext45.legacyOrderMemoryWriteCount -eq 58) "Legacy writes $key45"
                     Check45 ($actualContext45.patch12InvocationCount -eq 1) "Patch12 count $key45"
 
+                    foreach ($n45 in $shortFamilies45) {
+                        $rank45 = Get-Patch13AcceptedRank -First $actual45.First -Step $actual45.Step -N $n45
+                        $wantRank45 = ExpectedRank45 $expected45 $modulus45 $n45 $false
+                        $rankLabel45 = "Short $key45 N=$n45"
+                        Check45 ($rank45.Rank -eq $wantRank45.Rank) "$rankLabel45 rank"
+                        Check45 ($rank45.Accepted -eq $wantRank45.Accepted) "$rankLabel45 accepted"
+                        Check45 ($rank45.RejectedAnswers -eq $wantRank45.Rejected) "$rankLabel45 rejected"
+                        Check45 ($rank45.Limit -eq $wantRank45.Limit) "$rankLabel45 limit"
+                        if ($wantRank45.Rejected -gt 0) { $shortReject45++ }
+                        $shortCount45++
+                    }
+                    foreach ($n45 in $wideFamilies45) {
+                        $rank45 = Get-Patch14WideAcceptedRank -First $actual45.First -Step $actual45.Step -N $n45
+                        $wantRank45 = ExpectedRank45 $expected45 $modulus45 $n45 $true
+                        $rankLabel45 = "Wide $key45 N=$n45"
+                        Check45 ($rank45.Rank -eq $wantRank45.Rank) "$rankLabel45 rank"
+                        Check45 ($rank45.Accepted -eq $wantRank45.Accepted) "$rankLabel45 accepted"
+                        Check45 ($rank45.RejectedCompositeWords -eq $wantRank45.Rejected) "$rankLabel45 rejected"
+                        Check45 ($rank45.Limit -eq $wantRank45.Limit) "$rankLabel45 limit"
+                        Check45 ($rank45.Composite -eq $wantRank45.Composite) "$rankLabel45 composite"
+                        Check45 ($rank45.Space -eq $wantRank45.Space) "$rankLabel45 space"
+                        if ($wantRank45.Rejected -gt 0) { $wideReject45++ }
+                        $wideCount45++
+                    }
                     $grid45[$key45] = [pscustomobject]@{ A=$actual45; W=$expected45 }
                     $endpointCount45++
                 }
@@ -208,6 +269,10 @@ try {
         }
     }
 
+    Write-Host "STAGE45_SHORT_RANK_CASES=$shortCount45"
+    Write-Host "STAGE45_WIDE_RANK_CASES=$wideCount45"
+    Write-Host "STAGE45_SHORT_REJECTING_CASES=$shortReject45"
+    Write-Host "STAGE45_WIDE_REJECTING_CASES=$wideReject45"
     Write-Host "STAGE45_SOURCE_CONTEXTS=$sourceCount45"
     Write-Host "STAGE45_ORACLE_CONTEXTS=$oracleCount45"
     Write-Host "STAGE45_ENDPOINTS=$endpointCount45"
@@ -218,13 +283,21 @@ try {
 
     if ($sourceCount45 -ne 96 -or $oracleCount45 -ne 96 -or $endpointCount45 -ne 960 -or
         $grid45.Count -ne 960 -or $rectangleCount45 -ne 480 -or $script:GuardCount45 -ne 67 -or
-        $script:StageTestPassed -ne 6787 -or $script:StageTestFailed -ne 0) {
+        $shortCount45 -ne 3840 -or $wideCount45 -ne 3840 -or
+        $shortReject45 -le 0 -or $shortReject45 -ge $shortCount45 -or
+        $wideReject45 -le 0 -or $wideReject45 -ge $wideCount45 -or
+        $script:StageTestPassed -ne 45187 -or $script:StageTestFailed -ne 0) {
         throw 'Stage45 count gate mismatch'
     }
 
     $evidenceLines45 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-        'STAGE45_PHASE=RESEARCH_PREFLIGHT',
+        'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
+        'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
+        ('STAGE45_SHORT_RANK_CASES=' + $shortCount45),
+        ('STAGE45_WIDE_RANK_CASES=' + $wideCount45),
+        ('STAGE45_SHORT_REJECTING_CASES=' + $shortReject45),
+        ('STAGE45_WIDE_REJECTING_CASES=' + $wideReject45),
         ('STAGE45_CHECKED_OUT_SHA=' + $head),
         ('STAGE45_BASE_SEALED_SHA=' + $baseSha),
         'STAGE45_BASE_RECHECK_RUN=47411880079',
@@ -256,7 +329,7 @@ try {
         'STAGE45_ACCEPTANCE=NOT_CLAIMED'
     )
     [System.IO.File]::WriteAllLines($metadataPath,[string[]]$evidenceLines45,[System.Text.Encoding]::ASCII)
-    Write-Host 'STAGE45_RESULT=PASS_RESEARCH_ONLY'
+    Write-Host 'STAGE45_RESULT=PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
 }
 finally {
     Stop-Transcript | Out-Null

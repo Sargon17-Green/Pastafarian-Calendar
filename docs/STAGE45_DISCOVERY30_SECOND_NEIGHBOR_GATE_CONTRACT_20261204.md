@@ -74,3 +74,14 @@ The test also enforces exact source/oracle context, endpoint, rectangle, grid, a
 A complete exact-SHA run with 6,787/6,787 assertions, all matrix counts exact, and zero failures establishes Stage45 research PASS only. It does not activate Stage45, alter LAST_COMPLETED_STAGE, accept a production change, or authorize main, merge, or release.
 
 If a mismatch appears, preserve the first failing tuple (calculation-day index, gate index, offset, seal), compare actual and independent normative values, and isolate the cause. Do not label a mismatch EXPECTED_RED or change production code without a demonstrated defect and the applicable project gate.
+
+
+## 2026-12-05 — Owner decision A: production-readiness candidate (not acceptance)
+
+The owner authorizes qualifying Stage45 for the production lifecycle. The historical research PASS at dfd98e871c5aaf3fad42b24ba0ba8077790f721b, run 47495427847 / job 145600325702 / artifact 15922253428 (ZIP SHA256 e21ab454cafc8ab9bee9356beee557468b245cd0c98685452e47477c75277ac6) remains research-only. No retroactive activation or new defect is claimed.
+
+Stage45 is evidence-only: the current production path already passes the stream matrix. No speculative source or oracle edits. Extend the existing three-path candidate, retaining all 6,787 original assertions and the exact Stage44 predecessor gate. At each of the 960 original endpoints, test the existing production rank kernels Get-Patch13AcceptedRank and Get-Patch14WideAcceptedRank using the actual stream. Compute expectations from the independent normative stream and separate Euclidean-remainder/wrap arithmetic. The candidate tests the kernels, not the full rank wrapper or the complete five-field date converter.
+
+Short families: 1, floor(M/2)+1, M-1, M; compare rank, accepted answer, rejection count, limit. Wide families: M+1, floor(M^2/2)+1, M^2-1, M^2; compare rank, accepted word, rejection count, limit, composite, space. Require 3,840 short and 3,840 wide cases and at least one rejecting and non-rejecting case per domain. No unsupported bowl IDs or uniformity claim. Additional assertions: 960*(4*4+4*6)=38,400; total 45,187, zero failures. Source/oracle contexts remain 96 each; no extra full context calculations. The 45-minute Windows PowerShell 5.1 CI bound is unchanged.
+
+The new artifact/metadata phase is PRODUCTION_READINESS_CANDIDATE with result PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED. Preserve CURRENT_STAGE=44, LAST_COMPLETED_STAGE=44, Stage44 seals, and NOT_ACTIVATED/NOT_CLAIMED. Require exact checkout, full predecessor regression, candidate completed job/log, archive SHA256/CRC, metadata and independent count audit. Only after adjudication design/validate the evidence-only activation and seal lifecycle with fail-closed metadata guards, without weakening any prior gate. No Stage46/main/merge/release; no duplicate dispatch. This is a new gate, not a replay of the research-only matrix.
