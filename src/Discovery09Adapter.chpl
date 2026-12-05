@@ -10,8 +10,8 @@ module Discovery09Adapter {
     var order: [1..6] int;
   }
 
-  // Discovery09 deliberately interprets the valid Stage17 rank from the end.
-  // Stage19 PATCH09 is responsible for correcting this legacy behavior.
+  // Retained for the reverse-rank diagnostic on ea33da9.
+  // The production Discovery09 route is implemented by LegacyBowlPours.
   proc legacyReverseLexicographicOrder(const ref rank0: bigint): Discovery09PermutationResult {
     var result: Discovery09PermutationResult;
     const lastRank: bigint = 719;

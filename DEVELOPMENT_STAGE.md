@@ -623,3 +623,11 @@ STAGE_18_SCOPE=first visible drop i=1 over four fixed day pairs; consume Stage17
 STAGE_18_EXPECTED_RED=4/4 valid permutations divergent from canonical; reverse-rank boundaries 2/2
 STAGE_18_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_18_NEXT_ACTION=Audit exact-head Stage1-17 regressions, Stage18 expected-red Native, independent Python differential, canonical lock and artifact CRC/manifest. Stage19 PATCH09 only after Stage18 acceptance. No main/merge/release.
+
+[2026-12-05 | STAGE18_CONTRACT_CORRECTION_FIXED_BOWL_POURS]
+STAGE_18_REVERSE_RANK_DIAGNOSTIC=54 checks, Native1/runner0, 4/4 valid and divergent, endpoints 2/2 on ea33da9df693dbebfb8fd8a86f3dd266efcb6456. Artifact15933933323. Retained as separate QA.
+STAGE_18_AUTHORITATIVE_SOURCE=06-implementation-prompt.md v3 lines 725–729, 969–975, 2006–2052, 3694–3726.
+STAGE_18_STATE=FIXED_BOWL_POURS_IMPLEMENTED_NATIVE_PENDING
+STAGE_18_INPUT=first real visible drop from PATCH08, four prior date pairs and two live-order controls (rank 0 and 719).
+STAGE_18_CONTRACT=legacyPours reads fixed IDs 1..3; independent oracle reads the first three ordered IDs. Six inputs, 36 positions, predicted 13 mismatches and 5 active agreements plus 18 zero slots.
+STAGE_18_NEXT_ACTION=Audit automatic exact-source CI, regressions, explicit fixed-pour expected RED, both differential checks and retained artifact. PATCH09 bowl aliases follow acceptance.

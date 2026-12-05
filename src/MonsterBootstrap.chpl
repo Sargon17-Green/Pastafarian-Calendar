@@ -18,7 +18,7 @@ module MonsterBootstrap {
   use Patch07Adapter;
   use LegacyPermutationOrder;
   use Patch08Adapter;
-  use Discovery09Adapter;
+  use LegacyBowlPours;
 
   enum MonsterPhase {
     boot,
@@ -57,7 +57,7 @@ module MonsterBootstrap {
     stoppedAtDiscovery08Boundary,
     patch08NormalizeOneBasedRank,
     stoppedAtPatch08Boundary,
-    discovery09ReverseLexicographicRank,
+    discovery09FixedBowlPours,
     stoppedAtDiscovery09Boundary
   }
 
@@ -169,11 +169,8 @@ module MonsterBootstrap {
     var patch08HasOrder: bool = false;
     var patch08OutOfRange: bool = false;
     var patch08Order: [1..6] int;
-    var discovery09InputRank0: bigint;
-    var discovery09ReverseRank0: bigint;
-    var discovery09HasOrder: bool = false;
-    var discovery09OutOfRange: bool = false;
-    var discovery09Order: [1..6] int;
+    var discovery09OldBowls: [1..6] bigint;
+    var discovery09Pours: [1..6] bigint;
   }
 
   record BaseValidationManager {
@@ -840,20 +837,18 @@ module MonsterBootstrap {
   }
 
 
-  // Stage 18, Discovery 09: reinterpret the valid Stage17 rank from the end.
+  // Етап 18: старий читач приймає позицію за постійний номер чаші.
   record Discovery09Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
-      ctx.phase = MonsterPhase.discovery09ReverseLexicographicRank;
-      const result = legacyReverseLexicographicOrder(ctx.patch08LegacyRank0);
-      ctx.discovery09InputRank0 = result.inputRank0;
-      ctx.discovery09ReverseRank0 = result.reverseRank0;
-      ctx.discovery09HasOrder = result.hasOrder;
-      ctx.discovery09OutOfRange = result.outOfRange;
-      ctx.discovery09Order = result.order;
-
+      ctx.phase = MonsterPhase.discovery09FixedBowlPours;
+      ctx.discovery09OldBowls = initialBowlsThroughOldFactory(ctx.discovery05Counts);
+      const reader: FixedBowlReader;
+      const i = ctx.patch07InputIndex;
+      ctx.discovery09Pours = legacyPours(i, ctx.patch08DropValue, ctx.patch04StoneTable[i],
+                                         ctx.discovery09OldBowls, reader);
       var metrics: BaseMetricsManager;
-      metrics.bump(ctx, "legacyReverseLexicographicOrder.calls");
-      ctx.branchTrace.pushBack("DISCOVERY_09_REVERSE_LEXICOGRAPHIC_RANK");
+      metrics.bump(ctx, "legacyFixedBowlPours.calls");
+      ctx.branchTrace.pushBack("DISCOVERY_09_FIXED_BOWL_POURS");
       ctx.status = MonsterStatus.discovery09Only;
       ctx.phase = MonsterPhase.stoppedAtDiscovery09Boundary;
     }

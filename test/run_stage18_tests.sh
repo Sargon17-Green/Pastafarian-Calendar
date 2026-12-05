@@ -54,7 +54,7 @@ done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
 if grep -Fq 'use NormativeOracle' \
-  src/MonsterBootstrap.chpl src/Discovery09Adapter.chpl \
+  src/MonsterBootstrap.chpl src/LegacyBowlPours.chpl src/Discovery09Adapter.chpl \
   src/LegacyPermutationOrder.chpl src/Patch08Adapter.chpl \
   src/Patch07Adapter.chpl src/Patch06Adapter.chpl \
   src/LegacyVisibleDrop.chpl src/LegacyPrior.chpl; then
@@ -74,12 +74,17 @@ grep -Fq 'regularMod(dropValue - 1, 720) + 1' src/Patch08Adapter.chpl
 grep -Fq 'const legacyRank0 = oneBased - 1' src/Patch08Adapter.chpl
 grep -Fq 'oldPermutationUnrank0(legacyRank0)' src/Patch08Adapter.chpl
 grep -Fq 'oldPermutationUnrank0(result.reverseRank0)' src/Discovery09Adapter.chpl
-grep -Fq 'legacyReverseLexicographicOrder(ctx.patch08LegacyRank0)' src/MonsterBootstrap.chpl
-grep -Fq 'DISCOVERY_09_REVERSE_LEXICOGRAPHIC_RANK' src/MonsterBootstrap.chpl
+if grep -Eq 'Discovery09Adapter|legacyReverseLexicographicOrder' src/MonsterBootstrap.chpl src/LegacyBowlPours.chpl; then
+  echo "The reverse-rank diagnostic must stay outside the production route." >&2
+  exit 1
+fi
+grep -Fq 'ctx.discovery09Pours = legacyPours(' src/MonsterBootstrap.chpl
+grep -Fq 'return oldBowls[position]' src/LegacyBowlPours.chpl
+grep -Fq 'DISCOVERY_09_FIXED_BOWL_POURS' src/MonsterBootstrap.chpl
 grep -Fq 'PATCH_08_ONE_BASED_RANK_NORMALIZATION' src/MonsterBootstrap.chpl
 echo 'STAGE_17_PATCH08_REGRESSION_PRESERVED=PASS' >> "$out/verify.log"
 echo 'STAGE_18_PRODUCTION_ORACLE_ISOLATION=PASS' >> "$out/verify.log"
-echo 'STAGE_18_REVERSE_RANK_ROUTE=PASS' >> "$out/verify.log"
+echo 'STAGE_18_FIXED_BOWL_ROUTE=PASS' >> "$out/verify.log"
 
 chpl --version > "$out/compiler.txt"
 grep -Fq '2.10.0' "$out/compiler.txt"
@@ -98,10 +103,13 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 18 Discovery09 must expose the expected reverse-order divergence (Native exit 1); received $native_exit." >&2
+  echo "Stage 18 Discovery09 must expose the expected fixed-bowl divergence (Native exit 1); received $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_18_DISCOVERY09_EXPECTED_RED=CONFIRMED' "$out/native.log"
-python3 test/stage18_discovery09_audit.py "$out/native.log" > "$out/differential.log"
+grep -Fxq 'STAGE_18_FIXED_POURS_EXPECTED_RED=CONFIRMED' "$out/native.log"
+python3 -B test/stage18_discovery09_audit.py "$out/native.log" > "$out/differential.log"
+python3 -B test/stage18_pours_audit.py "$out/native.log" >> "$out/differential.log"
+grep -Fxq 'STAGE_18_POUR_DIFFERENTIAL=PASS_EXPECTED_RED' "$out/differential.log"
 grep -Fxq 'STAGE_18_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED' "$out/differential.log"
 echo 'STAGE_18_NATIVE_GATE=PASS_EXPECTED_RED'

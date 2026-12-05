@@ -1,35 +1,17 @@
-# Stage 18 — DISCOVERY09 delta
+# DISCOVERY09 — дельта фіксованих чаш
 
-State: IMPLEMENTED_CI_PENDING.
+## Що припускали
 
-## Pre-run hypothesis
+Старий читач використовує числа 1, 2, 3 як постійні ідентифікатори чаш. У специфікації ці числа позначають позиції в порядку, успадкованому від PATCH08.
 
-The new legacy layer interprets a canonical zero-based rank as a reverse ordinal from the end of the lexicographic permutation list:
+## Попередній дослід
 
-reverseRank0 = 719 - rank0.
+Гілка спочатку досліджувала перестановку для 719−rank0. Запуск 47522619647 підтвердив окремий дослід у 4/4 випадків і на обох межах. Його початкові коміти, артефакт і перевірки збережено. Продукційний виклик makeDiscovery09Context тепер обчислює фіксовані доливання.
 
-This should preserve a valid six-ID permutation while producing a different order from the normative lexicographic rank.
+## Прогноз, який перевіряється до прийняття
 
-## Implemented layer
+Для другої успадкованої пари початок порядку дорівнює (2,4,3). Перші два доливання мають відхилитися, третє має збігтися. В усій вибірці незалежний розрахунок передбачає 13 розбіжностей та 5 збігів на активних позиціях і 18 нульових доливань. Відсутність будь-якого обов'язкового запису відхиляє запуск.
 
-Discovery09Adapter and Discovery09Dispatcher consume the valid PATCH08 rank and apply the reverse-rank interpretation. PATCH08 and the historical unranker are unchanged.
+## Доказ і межа етапу
 
-## Evidence
-
-Native and independent-oracle observations are pending the exact-head CI run. Do not pre-fill the discovered result or call the expected-red accepted before its evidence is audited.
-
-## What they thought
-
-PENDING_NATIVE_EVIDENCE.
-
-## What was discovered
-
-PENDING_NATIVE_EVIDENCE.
-
-## What they bypassed
-
-PENDING_NATIVE_EVIDENCE.
-
-## Why this is normatively equivalent
-
-Not applicable to this DISCOVERY stage: the reverse-rank path is intentionally non-equivalent and is expected to be corrected only by the subsequent PATCH09 stage.
+Під час підготовки коду Native для канонічного маршруту ще не оцінено. Критерії й обмеження наведено в docs/STAGE18_DISCOVERY09_CONTRACT.md. Механізм bowlAlias[position]=order[position] належить окремому PATCH09 після прийняття цього відкриття.
