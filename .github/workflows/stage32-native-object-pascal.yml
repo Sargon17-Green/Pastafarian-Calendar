@@ -1,0 +1,45 @@
+name: Stage32 Native Object Pascal — Year Limit 5778
+
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'test/stage32_year_limit_5778_probe.pas'
+      - 'test/stage32_expected_red_production_year_api.pas'
+      - 'test/build_and_run_stage32_year_limit_5778.sh'
+      - 'docs/stage32_year_limit_5778_oracle.py'
+      - 'docs/STAGE32_DISCOVERY16_YEAR_LIMIT_5778_20261205.md'
+      - '.github/workflows/stage32-native-object-pascal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage32-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Stage31 and Stage30 regression plus Stage32 legacy discovery
+        shell: bash
+        run: bash test/build_and_run_stage32_year_limit_5778.sh
+      - name: Upload Stage32 and prior-stage regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage32-year-limit-5778-evidence
+          path: |
+            evidence/stage30/**
+            evidence/stage31/**
+            evidence/stage32/**
+          if-no-files-found: warn
+          retention-days: 30

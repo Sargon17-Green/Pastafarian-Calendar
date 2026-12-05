@@ -4,8 +4,8 @@ Branch: Object-Pascal+Português
 Frozen plan: docs/CALENDAR_55_STAGES.csv, row 31
 Expected evidence: LEGACY_RETAINED_AND_FULL_REGRESSION_GREEN
 
-Status at implementation handoff
-PATCH_IMPLEMENTED_NATIVE_PENDING. Exact source SHA, Native run/job, and artifact identity are emitted by the Stage31 runner and will be recorded after completed verification.
+Status: ACCEPTED on exact verification SHA 4084d248cc695e645de165f482e2dfad2026085f.
+Acceptance record: docs/STAGE31_ACCEPTANCE_20261205.md.
 
 Engineering decision
 Stage30 established that BigDivModPositive is intentionally a positive-only primitive: a negative dividend raises ERangeError, and a non-positive divisor raises EDivByZero. That gate is part of the retained legacy contract and must not be weakened.
@@ -47,3 +47,9 @@ Acceptance gates
 7. Stage01 Native and any source-triggered prior workflows complete successfully on the exact patch SHA.
 
 No merge, main change, release, or publication is included in this stage.
+
+## Final acceptance result
+
+Stage31 Native run 47523858507/job 145685867530 succeeded on the exact SHA. The 139-row signed-division oracle and the 568-row Stage30 legacy-retention regression both matched with zero mismatches. Artifact 15934665894 was independently downloaded and audited: outer SHA-256 d8afaf8b46842397c8a3bccf59ab472dcaee09d3d12166b8643f28d4ea3cee44; outer CRC 30/30; Stage30 and Stage31 inner bundles and manifests passed. Same-SHA prior workflow regressions completed successfully; Stage11 and Stage13 retain their own independent acceptance-review note.
+
+NEXT: Stage32/DISCOVERY16_YEAR_LIMIT_5778, frozen plan row 32. No merge, main change, release, or publication.

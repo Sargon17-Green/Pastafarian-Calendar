@@ -72,18 +72,3 @@ NEXT: Stage31/PATCH15_NEGATIVE_GATE_SIGN is authorized by frozen plan row 31. Th
 
 
 Workflow dispatch note: this discovery is invoked through the branch's reusable Stage30 job; the one-time trigger commit is explicitly tagged `[stage30]` so accepted Stage29 Native is not rerun.
-
-## Final acceptance result
-
-Stage30 was accepted on exact verification SHA 843c80187b2587124e8e2c1c3c4e5f1d7734ef7f.
-- Native run 47523193081, job 145683834812: SUCCESS.
-- Artifact 15933604212, outer SHA-256 0b7e2086cbdce3bd3c7c215a04fb6617a75a1ded9c50185391e1fe9f1103ac4e.
-- 568/568 rows; zero mismatches; actual and expected TSV files byte-identical.
-- Negative-gate subprocess exit 217 with ERangeError.
-- BigInt.pas and NormativeOracle.pas source locks passed.
-- Outer ZIP CRC 16/16; inner bundle SHA-256 8745bbbf28538dec6056103c8ca728c93397a1d9048eb773f6e14adc127a8fec, CRC 13/13; manifest 12/12.
-- Stage01 regression run 47523193130/job 145683835090 and Canonical Names Lock run 47523193084/job 145683835013 both succeeded on the same SHA.
-
-The initial failed attempts were harness defects only: shallow checkout omitted HEAD^; FPC path flags were separated from their arguments; the probe emitted a partial OK prefix before conversion exceptions. Each was corrected, and the final exact-SHA run passed. No production BigInt or NormativeOracle source changed in Stage30.
-
-NEXT: Stage31/PATCH15_NEGATIVE_GATE_SIGN is authorized by frozen plan row 31. The patch adds a separate signed Euclidean division unit while retaining BigDivModPositive and its negative-input ERangeError gate. See docs/STAGE31_PATCH15_NEGATIVE_GATE_SIGN_20261205.md. No merge, main change, or publication.
