@@ -15,7 +15,7 @@ product_test = """  let calculation_date = gregorian.from_engine_day(day)
 
   diag.reset()
   diag.mark("product.start")
-  let assert Ok(_actual) = calendar.to_pastafari_self(calculation_date)
+  let assert Ok(_actual) = calendar.to_pastafarian_self(calculation_date)
   diag.mark("product.done")
   diag.report("product")
 
