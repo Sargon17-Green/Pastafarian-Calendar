@@ -219,6 +219,91 @@ jobs:
           sha256sum qa/logo_adjacent_year_walk_driver.logo > "$RUNNER_TEMP/gy/runtime-driver.sha256"
           git diff --stat -- qa/logo_adjacent_year_walk_driver.logo
 
+      - name: Verify latest timeout and memoize only repeated real SAUCE-ASK streams
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$RUNNER_TEMP/adjacent-timeout.zip"
+          curl -fsSL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15951158833/zip" -o "$latest"
+          printf '%s  %s\n' 99b27cd71405e4b5d272e718322911ea7db4f5323d88cd833c77b822a975bea8 "$latest" | sha256sum -c -
+          unzip -tq "$latest"
+          mkdir -p "$RUNNER_TEMP/adjacent-timeout"
+          unzip -q "$latest" -d "$RUNNER_TEMP/adjacent-timeout"
+          p="$RUNNER_TEMP/adjacent-timeout"
+          (cd "$p"; test "$(wc -l < manifest.sha256)" = 23; sha256sum -c manifest.sha256)
+          test "$(cat "$p/source-sha.txt")" = 2db4aa888059c01c8cc57c69ba508afb37852448
+          test "$(cat "$p/walk-native-exit.txt")" = 124
+          test "$(tail -n 1 "$p/walk-native.log")" = 'YW_PHASE walkPrevious'
+          cmp "$p/runtime-driver.logo" qa/logo_adjacent_year_walk_driver.logo
+          cp "$latest" "$RUNNER_TEMP/gy/adjacent-timeout.zip"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("qa/logo_adjacent_year_walk_candidate.logo")
+          original = p.read_text()
+          patched = original
+          pairs = []
+          for day, ask in [("openDay",11),("closeDay",12)]:
+              old = f'  localmake "ctx qa.up.sauce :calculationDay :{day}\n  if not (qa.ai.context.valid :ctx) [output []]\n  localmake "stream monster.stage02.ask :ctx 1 {ask}'
+              new = f'  localmake "memo qa.gw.memo.stream :calculationDay :{day} 1 {ask}\n  if not (first :memo) [output []]\n  localmake "stream last :memo'
+              assert patched.count(old) == 1
+              patched = patched.replace(old,new)
+              pairs.append((old,new))
+          extra = '''
+          ; Run-local exact-key memo, QA only. First use runs real sauce and ASK.
+          ; No record, rank, candidate-list, oracle or traversal result is cached.
+          make "YW.MEMO []
+          make "YW.MISSES 0
+          make "YW.HITS 0
+
+          to qa.gw.memo.stream :calc :day :p :q
+            localmake "key (list :calc :day :p :q)
+            foreach :YW.MEMO [
+              if equalp (first ?) :key [
+                make "YW.HITS (:YW.HITS + 1)
+                print (sentence [YW_MEMO_HIT] (list :p :q))
+                output last ?
+              ]
+            ]
+            make "YW.MISSES (:YW.MISSES + 1)
+            print (sentence [YW_MEMO_MISS] (list :p :q))
+            localmake "ctx qa.up.sauce :calc :day
+            if not (qa.ai.context.valid :ctx) [output (list "false [])]
+            print (sentence [YW_MEMO_SAUCE_DONE] (list :p :q))
+            localmake "stream monster.stage02.ask :ctx :p :q
+            print (sentence [YW_MEMO_ASK_DONE] (list :p :q))
+            localmake "value (list "true :stream)
+            make "YW.MEMO lput (list :key :value) :YW.MEMO
+            output :value
+          end
+          '''
+          assert 'to qa.gw.memo.stream' not in original
+          patched += extra
+          restored = patched.removesuffix(extra)
+          for old,new in pairs:
+              assert restored.count(new) == 1
+              restored = restored.replace(new,old)
+          assert restored == original
+          p.write_text(patched)
+          d = Path("qa/logo_adjacent_year_walk_driver.logo")
+          driver = d.read_text()
+          old = '  if :YW.FAIL [print [YW_FAIL CHECKS] stop]'
+          new = '  print (sentence [YW_MEMO_COUNTS] (list :YW.MISSES :YW.HITS))\n  if not (and (:YW.MISSES = 2) (:YW.HITS = 2)) [print [YW_FAIL MEMO_COUNTS] stop]\n' + old
+          assert driver.count(old) == 1
+          amended = driver.replace(old,new)
+          assert amended.count(new) == 1 and amended.replace(new,old) == driver
+          assert amended.count('yw.require ') == driver.count('yw.require ') == 34
+          d.write_text(amended)
+          PY
+          git diff -- qa/logo_adjacent_year_walk_candidate.logo > "$RUNNER_TEMP/gy/runtime-candidate.patch"
+          cp qa/logo_adjacent_year_walk_candidate.logo "$RUNNER_TEMP/gy/runtime-candidate.logo"
+          sha256sum qa/logo_adjacent_year_walk_candidate.logo > "$RUNNER_TEMP/gy/runtime-candidate.sha256"
+          git diff -- qa/logo_adjacent_year_walk_driver.logo > "$RUNNER_TEMP/gy/runtime-driver.patch"
+          cp qa/logo_adjacent_year_walk_driver.logo "$RUNNER_TEMP/gy/runtime-driver.logo"
+          sha256sum qa/logo_adjacent_year_walk_driver.logo > "$RUNNER_TEMP/gy/runtime-driver.sha256"
+          git diff --stat -- qa/logo_adjacent_year_walk_candidate.logo qa/logo_adjacent_year_walk_driver.logo
+
       - name: Native actual adjacent-year walk
         shell: bash
         run: |
@@ -232,6 +317,7 @@ jobs:
           echo "$code" > "$RUNNER_TEMP/gy/walk-native-exit.txt"
           cat "$log"
           test "$code" = 0
+          grep -Fxq 'YW_MEMO_COUNTS 2 2' "$log"
           grep -Fxq 'YW_NATIVE_CHECKS 33' "$log"
           grep -Fxq 'YW_NATIVE_PASIS' "$log"
           if grep -Ei 'YW_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
