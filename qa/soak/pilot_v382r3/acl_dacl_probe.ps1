@@ -409,7 +409,7 @@ try{
   pythonRoot=$pyRoot;pythonExecutable=$pyExe;pythonLocationEnvironment=$env:pythonLocation;javaHome=$javaHome;javaExecutable=$javaExe;javacExecutable=$javacExe
   targets=@($script:TargetResults);counts=$script:Counts;uniquePathsInspectedOrAttempted=$script:Records.Count;errorCount=$script:Errors.Count
   limitHit=$script:LimitHit;stopReason=$script:StopReason;maxTotalObjects=$script:MaxTotalObjects;maxTotalSeconds=$script:MaxTotalSeconds;maxDepth=$script:MaxDepth;maxOutputBytes=$script:MaxOutputBytes
-  aclModified=$false;sourceFilesModified=$false;fileContentsRead=$false;javaRuns=0;jvmRuns=0;nativeRuns=0;soakRuns=0;calendarRuns=0
+  aclModified=$false;sourceFilesModified=$false;fileContentsRead=$false;calendarJvmRuns=0;calendarNativeEngineRuns=0;soakRuns=0;calendarRuns=0
   evidenceClass='WINDOWS_CI_HOSTED_RUNNER_ONLY_NOT_USER_HOST_NOT_NATIVE_F'
   note='Read-only ACL/DACL evidence collection only. AccessCheck is DACL-only and is not authorization or admission to Native/Soak execution.'
   limitations=@(
