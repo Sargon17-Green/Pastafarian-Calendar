@@ -1306,48 +1306,191 @@ fn apply_weave_move(
   #(next_remaining, next_opened, next_closed, next_closed_place)
 }
 
-fn count_weavings(
+fn weave_binomial(n: Int, k: Int) -> Int {
+  let reduced_k = case k > n - k {
+    True -> n - k
+    False -> k
+  }
+  weave_binomial_loop(n, reduced_k, 1, 1)
+}
+
+fn weave_binomial_loop(n: Int, k: Int, i: Int, acc: Int) -> Int {
+  case i > k {
+    True -> acc
+    False ->
+      weave_binomial_loop(n, k, i + 1, acc * { n - i + 1 } / i)
+  }
+}
+
+// Factor the residual copies of already-opened months from the unopened suffix.
+// The suffix key is independent of the distribution among the opened prefix.
+fn reference_open_prefix_factor(
   remaining: Int,
   opened_up_to: Int,
-  closed_up_to: Int,
-  original: Int,
   month_count: Int,
-  closed_place: Int,
-  memo: Dict(WeaveMemoKey, Int),
-) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  case remaining == 0 {
-    True -> {
-      #(1, memo)
-    }
+) -> #(Int, Int, Int, Int) {
+  reference_open_prefix_loop(
+    remaining,
+    1,
+    1,
+    opened_up_to,
+    month_count,
+    0,
+    1,
+  )
+}
+
+fn reference_open_prefix_loop(
+  remaining: Int,
+  place: Int,
+  month_id: Int,
+  opened_up_to: Int,
+  month_count: Int,
+  total: Int,
+  ways: Int,
+) -> #(Int, Int, Int, Int) {
+  case month_id > opened_up_to {
+    True -> #(
+      total,
+      ways,
+      remaining / place,
+      month_count - opened_up_to,
+    )
     False -> {
-      let key = #(remaining, opened_up_to, closed_up_to)
-      case dict.get(memo, key) {
-        Ok(value) -> #(value, memo)
-        Error(_) -> {
-          // The first not-yet-closed month has place closed_place.
-          // Months beyond opened_up_to + 1 are not legal yet.
-          let first_month = closed_up_to + 1
-          let last_month = case opened_up_to < month_count {
-            True -> {
-              opened_up_to + 1
-            }
-            False -> {
-              month_count
-            }
-          }
-          count_weave_choices(
-            first_month,
-            last_month,
-            closed_place,
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            month_count,
-            closed_place,
-            memo,
+      let copies = weave_digit(remaining, place)
+      let next_ways = case copies == 0 {
+        True -> ways
+        False -> ways * weave_binomial(total + copies - 1, copies - 1)
+      }
+      reference_open_prefix_loop(
+        remaining,
+        place * weave_digit_base,
+        month_id + 1,
+        opened_up_to,
+        month_count,
+        total + copies,
+        next_ways,
+      )
+    }
+  }
+}
+
+fn sum_weave_distribution(items: List(Int), acc: Int) -> Int {
+  case items {
+    [] -> acc
+    [head, ..tail] ->
+      sum_weave_distribution(tail, acc + head)
+  }
+}
+
+fn reference_singleton_row(
+  zeros: Int,
+  ways: Int,
+  reversed: List(Int),
+) -> List(Int) {
+  case zeros == 0 {
+    True -> list.reverse([ways, ..reversed])
+    False -> reference_singleton_row(zeros - 1, ways, [0, ..reversed])
+  }
+}
+
+// Insert a month whose final occurrence is fixed at the new end.
+// The row records the first-occurrence position of this newest month.
+fn reference_insert_row(
+  total: Int,
+  copies: Int,
+  position: Int,
+  previous: List(Int),
+  prefix: Int,
+  weight: Int,
+  reversed: List(Int),
+) -> List(Int) {
+  let #(next_prefix, tail) = case previous {
+    [] -> #(prefix, [])
+    [head, ..rest] -> #(prefix + head, rest)
+  }
+  let next_reversed = [next_prefix * weight, ..reversed]
+  case position == total + 1 {
+    True -> list.reverse(next_reversed)
+    False -> {
+      let next_weight =
+        weight * { total - position + 1 } / { total - position + copies - 1 }
+      reference_insert_row(
+        total,
+        copies,
+        position + 1,
+        tail,
+        next_prefix,
+        next_weight,
+        next_reversed,
+      )
+    }
+  }
+}
+
+fn reference_count_extensions(
+  total: Int,
+  unopened: Int,
+  unopened_count: Int,
+) -> Int {
+  reference_count_extensions_loop(unopened, 1, 1, unopened_count, total, [1])
+}
+
+fn reference_count_extensions_loop(
+  unopened: Int,
+  place: Int,
+  month_id: Int,
+  unopened_count: Int,
+  total: Int,
+  previous: List(Int),
+) -> Int {
+  case month_id > unopened_count {
+    True -> sum_weave_distribution(previous, 0)
+    False -> {
+      let copies = weave_digit(unopened, place)
+      case copies {
+        0 ->
+          reference_count_extensions_loop(
+            unopened,
+            place * weave_digit_base,
+            month_id + 1,
+            unopened_count,
+            total,
+            previous,
+          )
+        1 -> {
+          let row = reference_singleton_row(
+            total + 1,
+            sum_weave_distribution(previous, 0),
+            [],
+          )
+          reference_count_extensions_loop(
+            unopened,
+            place * weave_digit_base,
+            month_id + 1,
+            unopened_count,
+            total + 1,
+            row,
+          )
+        }
+        _ -> {
+          let weight = weave_binomial(total + copies - 2, copies - 2)
+          let row = reference_insert_row(
+            total,
+            copies,
+            1,
+            previous,
             0,
-            key,
+            weight,
+            [0],
+          )
+          reference_count_extensions_loop(
+            unopened,
+            place * weave_digit_base,
+            month_id + 1,
+            unopened_count,
+            total + copies,
+            row,
           )
         }
       }
@@ -1355,88 +1498,24 @@ fn count_weavings(
   }
 }
 
-fn count_weave_choices(
-  month_id: Int,
-  max_month: Int,
-  place: Int,
+fn count_weavings(
   remaining: Int,
   opened_up_to: Int,
-  closed_up_to: Int,
-  original: Int,
+  _closed_up_to: Int,
+  _original: Int,
   month_count: Int,
-  closed_place: Int,
+  _closed_place: Int,
   memo: Dict(WeaveMemoKey, Int),
-  total: Int,
-  key: WeaveMemoKey,
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  case month_id > max_month {
-    True -> {
-      #(total, dict.insert(memo, key, total))
+  let #(total, ways, unopened, unopened_count) =
+    reference_open_prefix_factor(remaining, opened_up_to, month_count)
+  let key = #(total, unopened, unopened_count)
+  case dict.get(memo, key) {
+    Ok(value) -> #(ways * value, memo)
+    Error(_) -> {
+      let value = reference_count_extensions(total, unopened, unopened_count)
+      #(ways * value, dict.insert(memo, key, value))
     }
-    False ->
-      case
-        legal_weave_move(
-          remaining,
-          opened_up_to,
-          closed_up_to,
-          original,
-          month_id,
-          place,
-        )
-      {
-        True -> {
-          let #(next_remaining, next_opened, next_closed, next_closed_place) =
-            apply_weave_move(
-              remaining,
-              opened_up_to,
-              closed_up_to,
-              original,
-              month_id,
-              place,
-              closed_place,
-            )
-          let #(block, next_memo) =
-            count_weavings(
-              next_remaining,
-              next_opened,
-              next_closed,
-              original,
-              month_count,
-              next_closed_place,
-              memo,
-            )
-          count_weave_choices(
-            month_id + 1,
-            max_month,
-            place * weave_digit_base,
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            month_count,
-            closed_place,
-            next_memo,
-            total + block,
-            key,
-          )
-        }
-        False -> {
-          count_weave_choices(
-            month_id + 1,
-            max_month,
-            place * weave_digit_base,
-            remaining,
-            opened_up_to,
-            closed_up_to,
-            original,
-            month_count,
-            closed_place,
-            memo,
-            total,
-            key,
-          )
-        }
-      }
   }
 }
 
@@ -1470,18 +1549,12 @@ fn unrank_weaving_loop(
   acc: List(Int),
 ) -> List(Int) {
   case remaining == 0 {
-    True -> {
-      list.reverse(acc)
-    }
+    True -> list.reverse(acc)
     False -> {
       let first_month = closed_up_to + 1
       let max_month = case opened_up_to < month_count {
-        True -> {
-          opened_up_to + 1
-        }
-        False -> {
-          month_count
-        }
+        True -> opened_up_to + 1
+        False -> month_count
       }
       unrank_weave_choice(
         first_month,
@@ -1516,9 +1589,7 @@ fn unrank_weave_choice(
   acc: List(Int),
 ) -> List(Int) {
   case month_id > max_month {
-    True -> {
-      panic as "Nevalida rango por monata teksado"
-    }
+    True -> panic as "Nevalida rango por monata teksado"
     False ->
       case
         legal_weave_move(
@@ -1552,7 +1623,7 @@ fn unrank_weave_choice(
               memo,
             )
           case rank > block {
-            True -> {
+            True ->
               unrank_weave_choice(
                 month_id + 1,
                 max_month,
@@ -1567,8 +1638,7 @@ fn unrank_weave_choice(
                 next_memo,
                 acc,
               )
-            }
-            False -> {
+            False ->
               unrank_weaving_loop(
                 next_remaining,
                 next_opened,
@@ -1580,10 +1650,9 @@ fn unrank_weave_choice(
                 next_memo,
                 [month_id, ..acc],
               )
-            }
           }
         }
-        False -> {
+        False ->
           unrank_weave_choice(
             month_id + 1,
             max_month,
@@ -1598,7 +1667,195 @@ fn unrank_weave_choice(
             memo,
             acc,
           )
-        }
+      }
+  }
+}
+
+fn rank_weaving(
+  packed_lengths: Int,
+  month_count: Int,
+  word: List(Int),
+) -> Int {
+  rank_weaving_loop(
+    packed_lengths,
+    0,
+    0,
+    packed_lengths,
+    month_count,
+    1,
+    word,
+    dict.new(),
+    1,
+  )
+}
+
+fn rank_weaving_loop(
+  remaining: Int,
+  opened_up_to: Int,
+  closed_up_to: Int,
+  original: Int,
+  month_count: Int,
+  closed_place: Int,
+  word: List(Int),
+  memo: Dict(WeaveMemoKey, Int),
+  rank_acc: Int,
+) -> Int {
+  case word {
+    [] -> {
+      case remaining == 0 {
+        True -> rank_acc
+        False -> panic as "Nekompleta monata teksado por rangigo"
+      }
+    }
+    [chosen, ..rest] -> {
+      let first_month = closed_up_to + 1
+      let max_month = case opened_up_to < month_count {
+        True -> opened_up_to + 1
+        False -> month_count
+      }
+      rank_weave_choice(
+        first_month,
+        max_month,
+        closed_place,
+        remaining,
+        opened_up_to,
+        closed_up_to,
+        original,
+        month_count,
+        closed_place,
+        chosen,
+        rest,
+        memo,
+        rank_acc,
+      )
+    }
+  }
+}
+
+fn rank_weave_choice(
+  month_id: Int,
+  max_month: Int,
+  place: Int,
+  remaining: Int,
+  opened_up_to: Int,
+  closed_up_to: Int,
+  original: Int,
+  month_count: Int,
+  closed_place: Int,
+  chosen: Int,
+  rest: List(Int),
+  memo: Dict(WeaveMemoKey, Int),
+  rank_acc: Int,
+) -> Int {
+  case month_id > max_month {
+    True -> panic as "Nevalida vorto por monata teksada rango"
+    False ->
+      case month_id == chosen {
+        True ->
+          case
+            legal_weave_move(
+              remaining,
+              opened_up_to,
+              closed_up_to,
+              original,
+              month_id,
+              place,
+            )
+          {
+            True -> {
+              let #(next_remaining, next_opened, next_closed, next_closed_place) =
+                apply_weave_move(
+                  remaining,
+                  opened_up_to,
+                  closed_up_to,
+                  original,
+                  month_id,
+                  place,
+                  closed_place,
+                )
+              rank_weaving_loop(
+                next_remaining,
+                next_opened,
+                next_closed,
+                original,
+                month_count,
+                next_closed_place,
+                rest,
+                memo,
+                rank_acc,
+              )
+            }
+            False -> panic as "Nevalida elekto en monata teksada rango"
+          }
+        False ->
+          case month_id > chosen {
+            True -> panic as "Nevalida vorto por monata teksada rango"
+            False ->
+              case
+                legal_weave_move(
+                  remaining,
+                  opened_up_to,
+                  closed_up_to,
+                  original,
+                  month_id,
+                  place,
+                )
+              {
+                True -> {
+                  let #(next_remaining, next_opened, next_closed, next_closed_place) =
+                    apply_weave_move(
+                      remaining,
+                      opened_up_to,
+                      closed_up_to,
+                      original,
+                      month_id,
+                      place,
+                      closed_place,
+                    )
+                  let #(block, next_memo) =
+                    count_weavings(
+                      next_remaining,
+                      next_opened,
+                      next_closed,
+                      original,
+                      month_count,
+                      next_closed_place,
+                      memo,
+                    )
+                  rank_weave_choice(
+                    month_id + 1,
+                    max_month,
+                    place * weave_digit_base,
+                    remaining,
+                    opened_up_to,
+                    closed_up_to,
+                    original,
+                    month_count,
+                    closed_place,
+                    chosen,
+                    rest,
+                    next_memo,
+                    rank_acc + block,
+                  )
+                }
+                False ->
+                  rank_weave_choice(
+                    month_id + 1,
+                    max_month,
+                    place * weave_digit_base,
+                    remaining,
+                    opened_up_to,
+                    closed_up_to,
+                    original,
+                    month_count,
+                    closed_place,
+                    chosen,
+                    rest,
+                    memo,
+                    rank_acc,
+                  )
+              }
+          }
       }
   }
 }
@@ -1626,6 +1883,14 @@ pub fn month_weaving_unrank_for_test(
   unrank_weaving(packed_lengths, month_count, rank1)
 }
 
+pub fn month_weaving_rank_for_test(
+  lengths: List(Int),
+  word: List(Int),
+) -> Int {
+  let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
+  rank_weaving(packed_lengths, month_count, word)
+}
+
 fn choose_month_weaving(
   structure_sauce: core.SauceResult,
   month_lengths: List(Int),
@@ -1643,7 +1908,12 @@ fn choose_month_weaving(
     )
   let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  unrank_weaving(packed_lengths, month_count, rank)
+  let weaving = unrank_weaving(packed_lengths, month_count, rank)
+  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving)
+  case recovered_rank == rank {
+    True -> weaving
+    False -> panic as "Ne kongruas rango de teksado post malrangigo"
+  }
 }
 
 fn choose_month_names(

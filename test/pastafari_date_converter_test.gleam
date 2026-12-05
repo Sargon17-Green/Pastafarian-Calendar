@@ -418,6 +418,8 @@ fn assert_ranked_weave_words(
   case words {
     [] -> Nil
     [expected, ..rest] -> {
+      reference_calendar.month_weaving_rank_for_test(lengths, expected)
+      |> should.equal(rank)
       reference_calendar.month_weaving_unrank_for_test(lengths, rank)
       |> should.equal(expected)
       assert_ranked_weave_words(lengths, rest, rank + 1)
