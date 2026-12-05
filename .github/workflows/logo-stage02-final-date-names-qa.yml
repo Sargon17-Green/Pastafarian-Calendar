@@ -66,7 +66,7 @@ jobs:
           test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
           test "$(git hash-object qa/logo_final_date_names_host_audit.js)" = 48b214754b19f1a5341db4cf87ec576963dfcea0
           test "$(git hash-object qa/logo_final_date_names_candidate.logo)" = ec5271945286741866cc5ae7dd0ca4ddf1a89d24
-          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = f633fcff216938166b2cf7517f9901e88db0ffdc
+          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = 3bf0308b9cd3164f58a4a50f170e9bf87d2e2531
           test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = d89a7bf1e5d95ab5807d9f405704bc4e44aab96f
           test "$(git hash-object CANONICAL_NAMES_LOCK.sha256)" = 0d5b3dec0b01551b1304ee7104d08a57aa1f440b
           test "$(sha256sum src/source_language_catalog.logo | cut -d' ' -f1)" = 0d0b343b1d453f2e1bf47540ab262696ad16e74ba65b69c11551858203b6685d
