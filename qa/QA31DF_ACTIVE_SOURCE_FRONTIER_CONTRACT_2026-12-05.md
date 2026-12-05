@@ -40,3 +40,17 @@ One CPU, 1 GiB memory, 128 PIDs, cgroup v2, network disabled, 300,000 steps and 
 - First QA31DF attempt: run 47508198833, job 145637204238, failed in prior QA31DA verification before any new Native candidate execution; collector exit 1 and independent audit skipped. Artifact 15927861620 SHA-256 f03224900c92d80f86901ff0ea15d522086442515b604cc8749c9f7f98356292.
 - The downloaded QA31DA artifact 15886606929 was independently rehashed: outer ZIP SHA-256 9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082; ZIP CRC passed. The two embedded file hashes and replay schema above are measured from the archive, not inferred from prior notes.
 - This repair creates a new exact one-shot run on the new parent HEAD; run 47508198833 is not retried.
+
+
+## Native capture and audit-only repair — 2026-12-05
+
+- Run 47515266012, job 145659268981, on HEAD 4cb56533b7c129f8d992fd3562a38d9c09ddb7c0: one-shot gate PASS; collector exit 0. Exactly nine new active-source Native candidates passed; eight prior active-source traces were reused; 42 independent reference outputs were reused; exact 17-case corpus (14 valid, 3 invalid) assembled. No reference process rerun.
+- The first independent audit failed before geometry analysis because the auditor looked for reference_bundle/SHA256SUMS, while the collector intentionally stores the original list as reference_bundle/qa31de_SHA256SUMS and copies only the 24 reused input/stdout/trace files plus the original manifest. This is an audit-path defect, not a candidate or reference mismatch.
+- Preserved Native-capture artifact: 15929599297, 9,378,413 bytes, SHA-256 b924c70b6f1eb1ff3d0736e78017e2d593be851f3ec9a606e72317a714998a8f; ZIP CRC passed and all 97 pre-audit SHA256SUMS entries independently verified.
+- Audit-only replay consumes that exact artifact and verifies the 24 copied QA31DE files against its original 160-entry manifest. It does not rerun Native candidates or reference processes.
+
+## Audit-only replay protocol
+
+- QA31DF Native-capture artifact 15929599297 is the sole input to the replay audit. The workflow verifies its pinned metadata and all 97 pre-audit SHA256SUMS entries before execution.
+- The audit verifies the copied QA31DE manifest and checksum list, then checks the 24 reused input/stdout/trace files against the original 160-entry QA31DE manifest. No Native candidate or reference process is executed in this replay.
+- The independent audit is bounded to one CPU, 1 GiB memory, 128 PIDs, no network, and a read-only source/runtime mount.

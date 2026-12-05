@@ -16,6 +16,8 @@ PRIOR_DE_HEAD="0c2f065f2070a22d26e89c899987831531630c27"
 PRIOR_DE_RUN=47506794346
 PRIOR_DE_ARTIFACT=15926868795
 PRIOR_DE_DIGEST="sha256:491f24802cf9bae0280ff334248ffb668b8d1e286742dd745b2edc46c0f1b6a6"
+PRIOR_DE_MANIFEST_SHA="418c70001d0810ac097f2be3dcb90451e34fbc6ba1a5de42c9f06d7a380604f8"
+PRIOR_DE_SHA256SUMS_SHA="e667ebcdad03d67783e6aaa570d56833f57ce07b4f319d82f2b432282c32f7d4"
 PRIOR_DA_RUN=47420387943
 PRIOR_DA_ARTIFACT=15886606929
 PRIOR_DA_DIGEST="sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082"
@@ -52,16 +54,48 @@ def need(ok,why):
 def raw_for(fields):
     return ("%d %d %d %d\n" % fields).encode("ascii")
 
-def verify_sha_manifest(directory):
-    count=0
-    for line in base.read(os.path.join(directory,"SHA256SUMS")).splitlines():
+REUSED={
+ "mixed_small":"mixed_small",
+ "large_values":"large_127_edge",
+ "epoch_forward_one":"epoch_forward_one",
+ "epoch_reverse_one":"epoch_reverse_one",
+ "recent_anchor_equal":"recent_anchor_equal",
+ "recent_anchor_next":"recent_anchor_next",
+ "foundation_neighbor_forward":"foundation_neighbor_forward",
+ "foundation_neighbor_reverse":"foundation_neighbor_reverse"
+}
+
+def verify_qa31de_reused_subset(run_dir):
+    bundle=os.path.join(run_dir,"reference_bundle")
+    sums_path=os.path.join(bundle,"qa31de_SHA256SUMS")
+    need(base.sha_file(sums_path)==PRIOR_DE_SHA256SUMS_SHA,
+         "QA31DE copied SHA256SUMS file pin")
+    entries={}
+    for line in base.read(sums_path).decode("ascii").splitlines():
         expected,name=line.split("  ",1)
         if name.startswith("./"): name=name[2:]
-        path=os.path.join(directory,name)
-        need(os.path.isfile(path) and base.sha_file(path)==expected,
-             "prior QA31DE hash mismatch: "+name)
-        count+=1
-    need(count==160,"prior QA31DE SHA256SUMS count")
+        need(name not in entries,"duplicate QA31DE SHA256SUMS path: "+name)
+        entries[name]=expected
+    need(len(entries)==160,"QA31DE SHA256SUMS entry count")
+    manifest_path=os.path.join(bundle,"qa31de_manifest.json")
+    need(entries.get("manifest.json")==PRIOR_DE_MANIFEST_SHA and
+         base.sha_file(manifest_path)==PRIOR_DE_MANIFEST_SHA,
+         "QA31DE copied manifest SHA")
+    verified=0
+    for target,origin in REUSED.items():
+        for filename in ("input.txt","stdout.txt","trace.jsonl.gz"):
+            relative=origin+"/"+filename
+            expected=entries.get(relative)
+            path=os.path.join(run_dir,target,filename)
+            need(expected is not None and os.path.isfile(path) and
+                 base.sha_file(path)==expected,
+                 "QA31DE reused file SHA: "+relative)
+            verified+=1
+    need(verified==24,"QA31DE reused subset file count")
+    metadata=base.load_json(os.path.join(run_dir,"qa31de-artifact-metadata.json"))
+    need(metadata["id"]==PRIOR_DE_ARTIFACT and
+         metadata["digest"]==PRIOR_DE_DIGEST and metadata["expired"] is False,
+         "QA31DE artifact metadata identity")
 
 def verify_reference_bundle(run_dir):
     bundle=os.path.join(run_dir,"reference_bundle")
@@ -71,6 +105,10 @@ def verify_reference_bundle(run_dir):
          base.sha_file(rp)==PRIOR_DA_REPLAY_SHA,
          "QA31DA reference bundle hashes")
     replay=base.load_json(rp)
+    metadata=base.load_json(os.path.join(run_dir,"qa31da-artifact-metadata.json"))
+    need(metadata["id"]==PRIOR_DA_ARTIFACT and
+         metadata["digest"]==PRIOR_DA_DIGEST and metadata["expired"] is False,
+         "QA31DA artifact metadata identity")
     need(replay["schema"]=="befunge-stage1-diverse-independent-native-replay-v1" and
          replay["scope"]=="QA_ONLY_NOT_STAGE1_ACCEPTANCE" and
          replay["stage1_complete"] is False and
@@ -206,7 +244,10 @@ def audit(run_dir,source_path,runtime_path,head):
          prior_de_manifest["source_git_blob"]==base.SOURCE_BLOB and
          prior_de_manifest["source_sha256"]==base.SOURCE_SHA256,
          "QA31DE prior source/head pins")
-    verify_sha_manifest(os.path.dirname(os.path.join(run_dir,"reference_bundle","qa31de_manifest.json")))
+    verify_qa31de_reused_subset(run_dir)
+    prior_de_cases={x["case"]:x for x in prior_de_manifest["cases"]}
+    need(len(prior_de_cases)==9 and len(REUSED)==8,
+         "QA31DE reused manifest case roster")
 
     expected=[(label,list(fields),valid) for label,fields,valid in CASES]
     actual=[(c["case"],c["fields"],c["valid"]) for c in manifest["cases"]]

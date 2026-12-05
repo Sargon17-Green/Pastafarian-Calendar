@@ -1,5 +1,4 @@
-
-name: Befunge QA31DF active-source 17-case geometry frontier
+name: Befunge QA31DF active-source 17-case geometry audit replay
 
 on:
   push:
@@ -7,123 +6,57 @@ on:
       - qa-befunge98-stage1-order-isolation-20261008
     paths:
       - ".github/workflows/befunge-qa31df-active-source-frontier.yml"
-      - "qa/qa31df_active_source_frontier_collect.py"
       - "qa/qa31df_active_source_frontier_audit.py"
       - "qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md"
-      - "qa/QA31DE_ACTIVE_SOURCE_GEOMETRY_RESULTS_2026-12-05.md"
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: qa31df-${{ github.sha }}
+  group: qa31df-audit-replay-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
-  qa31df:
+  qa31df_audit_replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
         with:
           fetch-depth: 3
 
-      - name: Prepare output
+      - name: Prepare replay output
         shell: bash
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "qa-befunge98-stage1-order-isolation-20261008"
-          mkdir -p "$RUNNER_TEMP/qa31df-out"
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31df-out/WORKFLOW_HEAD.txt"
+          mkdir -p "$RUNNER_TEMP/qa31df-replay" "$RUNNER_TEMP/qa31df-existing"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31df-replay/AUDIT_WORKFLOW_HEAD.txt"
 
-      - name: Download and verify prior QA31DE and QA31DA evidence
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/prior-qa31de" "$RUNNER_TEMP/prior-qa31da"
-          gh run download 47506794346 --name QA31DE-active-source-geometry-47506794346 --dir "$RUNNER_TEMP/prior-qa31de"
-          gh run download 47420387943 --name befunge-kyrgyz-native-diverse-geometry --dir "$RUNNER_TEMP/prior-qa31da"
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15926868795" > "$RUNNER_TEMP/qa31df-out/qa31de-artifact-metadata.json"
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15886606929" > "$RUNNER_TEMP/qa31df-out/qa31da-artifact-metadata.json"
-          python3 - "$RUNNER_TEMP/qa31df-out/qa31de-artifact-metadata.json" "$RUNNER_TEMP/qa31df-out/qa31da-artifact-metadata.json" <<'PY'
-          import json,sys
-          a=json.load(open(sys.argv[1],encoding="utf-8"))
-          b=json.load(open(sys.argv[2],encoding="utf-8"))
-          assert a["id"]==15926868795 and a["digest"]=="sha256:491f24802cf9bae0280ff334248ffb668b8d1e286742dd745b2edc46c0f1b6a6"
-          assert b["id"]==15886606929 and b["digest"]=="sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082"
-          assert not a["expired"] and not b["expired"]
-          PY
-          printf '%s\n' 'PRIOR_ARTIFACT_METADATA_PASS' > "$RUNNER_TEMP/qa31df-out/PRIOR_ARTIFACT_PREFLIGHT.txt"
-
-      - name: Build isolated Python 2 PyFunge image
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY' > "$RUNNER_TEMP/pyfunge-sdist-url.txt"
-          import json,urllib.request
-          data=json.load(urllib.request.urlopen("https://pypi.org/pypi/pyfunge/0.5rc2/json",timeout=30))
-          items=[x for x in data["urls"] if x["packagetype"]=="sdist"]
-          assert len(items)==1
-          print(items[0]["url"])
-          PY
-          curl -fsSL "$(cat "$RUNNER_TEMP/pyfunge-sdist-url.txt")" -o "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz"
-          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/qa31df-build"
-          cp "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" "$RUNNER_TEMP/qa31df-build/pyfunge-0.5rc2.tar.gz"
-          cat > "$RUNNER_TEMP/qa31df-build/Dockerfile" <<'DOCKER'
-          FROM python:2.7-slim
-          RUN mkdir -p /runtime /src /out /prior_de /prior_da
-          COPY pyfunge-0.5rc2.tar.gz /runtime/pyfunge-0.5rc2.tar.gz
-          RUN pip install --no-cache-dir /runtime/pyfunge-0.5rc2.tar.gz
-          WORKDIR /src
-          DOCKER
-          docker build --pull -t qa31df-py2 "$RUNNER_TEMP/qa31df-build" > "$RUNNER_TEMP/qa31df-out/docker-build.log" 2>&1
-          printf '%s\n' 0 > "$RUNNER_TEMP/qa31df-out/DOCKER_BUILD_EXIT_CODE.txt"
-
-      - name: Python 3 audit syntax/self-test
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m py_compile qa/qa31df_active_source_frontier_collect.py qa/qa31df_active_source_frontier_audit.py
-          python3 qa/qa31df_active_source_frontier_audit.py --selftest | tee "$RUNNER_TEMP/qa31df-out/python3-selftest.log"
-
-      - name: Python 2 harness and exact 17-case preflight
-        shell: bash
-        run: |
-          set -euo pipefail
-          timeout --kill-after=5s 180s docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \
-            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
-            --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-            qa31df-py2 python -u qa/qa31df_active_source_frontier_collect.py --selftest \
-            > "$RUNNER_TEMP/qa31df-out/python2-selftest.log" 2>&1
-
-      - name: Authorize exact one-shot Native trace completion
-        id: native_gate
+      - name: Authorize exact one-shot audit-only replay
+        id: audit_gate
         if: >-
           ${{ github.event_name == 'push' &&
               github.run_attempt == 1 &&
-              github.event.before == 'e17b3b8ad6be9ec8af81bad9b75dd6d742cb8712' &&
-              github.event.head_commit.message == 'QA31DF repair verified QA31DA pins and replay schema 2026-12-05 e17b3b8' &&
+              github.event.before == '4cb56533b7c129f8d992fd3562a38d9c09ddb7c0' &&
+              github.event.head_commit.message == 'QA31DF audit-only replay of verified Native artifact 2026-12-05 4cb5653' &&
               !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_PARENT: e17b3b8ad6be9ec8af81bad9b75dd6d742cb8712
+          TRIGGER_PARENT: 4cb56533b7c129f8d992fd3562a38d9c09ddb7c0
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
-          test "$(git log -1 --format=%s)" = 'QA31DF repair verified QA31DA pins and replay schema 2026-12-05 e17b3b8'
-          expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py' 'qa/qa31df_active_source_frontier_collect.py')"
+          test "$(git log -1 --format=%s)" = 'QA31DF audit-only replay of verified Native artifact 2026-12-05 4cb5653'
+          expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py')"
           actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
           test "$actual" = "$expected"
-          timeout 30 gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/befunge-qa31df-active-source-frontier.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$RUNNER_TEMP/qa31df-out/one-shot-runs.json"
-          python3 - "$RUNNER_TEMP/qa31df-out/one-shot-runs.json" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PY'
+          timeout 30 gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/befunge-qa31df-active-source-frontier.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$RUNNER_TEMP/qa31df-replay/one-shot-runs.json"
+          python3 - "$RUNNER_TEMP/qa31df-replay/one-shot-runs.json" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PY'
           import json,sys
           d=json.load(open(sys.argv[1],encoding="utf-8"))
           assert d["total_count"]==1 and len(d["workflow_runs"])==1
@@ -132,72 +65,118 @@ jobs:
           assert r["event"]=="push" and r["run_attempt"]==1
           assert r["head_branch"]=="qa-befunge98-stage1-order-isolation-20261008"
           PY
-          printf '%s\n' 'ONE_SHOT_GATE_PASS' > "$RUNNER_TEMP/qa31df-out/ONE_SHOT_GATE.txt"
+          printf '%s\n' 'AUDIT_ONLY_ONE_SHOT_GATE_PASS' > "$RUNNER_TEMP/qa31df-replay/ONE_SHOT_AUDIT_GATE.txt"
           echo 'armed=true' >> "$GITHUB_OUTPUT"
 
-      - name: Collect nine missing active-source Native traces
-        id: collector
-        if: ${{ steps.native_gate.outputs.armed == 'true' && github.run_attempt == 1 }}
+      - name: Download and verify the existing Native-capture artifact
+        if: steps.audit_gate.outputs.armed == 'true'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          timeout --kill-after=5s 3000s docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \
-            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
-            --mount type=bind,src="$RUNNER_TEMP/prior-qa31de",dst=/prior_de,readonly \
-            --mount type=bind,src="$RUNNER_TEMP/prior-qa31da",dst=/prior_da,readonly \
-            --mount type=bind,src="$RUNNER_TEMP/qa31df-out",dst=/out \
-            --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-            -e QA_HEAD_SHA="$GITHUB_SHA" -e QA_WORKFLOW_SHA="$GITHUB_SHA" -e QA_RUN_ID="$GITHUB_RUN_ID" \
-            qa31df-py2 python -u qa/qa31df_active_source_frontier_collect.py --collect \
-              --prior-de /prior_de --prior-da /prior_da --outdir /out --runtime /runtime/pyfunge-0.5rc2.tar.gz \
-            > "$RUNNER_TEMP/qa31df-out/collector.log" 2>&1
-          rc=$?
-          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31df-out/COLLECTOR_EXIT_CODE.txt"
-          exit "$rc"
+          set -euo pipefail
+          gh run download 47515266012 --name QA31DF-active-source-frontier-47515266012 --dir "$RUNNER_TEMP/qa31df-existing"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15929599297" > "$RUNNER_TEMP/qa31df-replay/qa31df-artifact-metadata.json"
+          python3 - "$RUNNER_TEMP/qa31df-existing" "$RUNNER_TEMP/qa31df-replay/qa31df-artifact-metadata.json" <<'PY'
+          import hashlib,json,os,sys
+          root=sys.argv[1]
+          a=json.load(open(sys.argv[2],encoding="utf-8"))
+          assert a["id"]==15929599297
+          assert a["digest"]=="sha256:b924c70b6f1eb1ff3d0736e78017e2d593be851f3ec9a606e72317a714998a8f"
+          assert a["expired"] is False
+          assert a["workflow_run"]["id"]==47515266012
+          assert a["workflow_run"]["head_sha"]=="4cb56533b7c129f8d992fd3562a38d9c09ddb7c0"
+          seen=set()
+          with open(os.path.join(root,"SHA256SUMS"),encoding="ascii") as stream:
+              lines=stream.read().splitlines()
+          for line in lines:
+              expected,name=line.split("  ",1)
+              if name.startswith("./"): name=name[2:]
+              assert name not in seen, "duplicate path: "+name
+              path=os.path.join(root,name)
+              assert os.path.isfile(path), "missing: "+name
+              with open(path,"rb") as stream: actual=hashlib.sha256(stream.read()).hexdigest()
+              assert actual==expected, "SHA mismatch: "+name
+              seen.add(name)
+          assert len(seen)==97, "native-capture manifest entry count"
+          assert open(os.path.join(root,"COLLECTOR_EXIT_CODE.txt")).read().strip()=="0"
+          assert open(os.path.join(root,"AUDITOR_EXIT_CODE.txt")).read().strip()=="1"
+          assert open(os.path.join(root,"WORKFLOW_HEAD.txt")).read().strip()=="4cb56533b7c129f8d992fd3562a38d9c09ddb7c0"
+          assert open(os.path.join(root,"ONE_SHOT_GATE.txt")).read().strip()=="ONE_SHOT_GATE_PASS"
+          log=open(os.path.join(root,"auditor.log")).read()
+          assert "FileNotFoundError" in log and "/out/reference_bundle/SHA256SUMS" in log
+          manifest=json.load(open(os.path.join(root,"manifest.json"),encoding="utf-8"))
+          summary=json.load(open(os.path.join(root,"run_summary.json"),encoding="utf-8"))
+          assert manifest["head"]=="4cb56533b7c129f8d992fd3562a38d9c09ddb7c0"
+          assert manifest["candidate_native_runs_new"]==9 and manifest["candidate_native_runs_reused"]==8
+          assert manifest["total_case_traces"]==17 and manifest["reference_invocations_reused"]==42
+          assert manifest["reference_invocations_new"]==0 and manifest["stage1_accepted"] is False
+          assert summary["status"]=="PASS" and summary["valid_cases"]==14 and summary["invalid_cases"]==3
+          PY
+          printf '%s\n' 'AUDIT_ONLY_MODE_NO_NATIVE_RERUN' > "$RUNNER_TEMP/qa31df-existing/AUDIT_MODE.txt"
+          cp "$RUNNER_TEMP/qa31df-replay/AUDIT_WORKFLOW_HEAD.txt" "$RUNNER_TEMP/qa31df-existing/AUDIT_WORKFLOW_HEAD.txt"
+          cp "$RUNNER_TEMP/qa31df-replay/ONE_SHOT_AUDIT_GATE.txt" "$RUNNER_TEMP/qa31df-existing/ONE_SHOT_AUDIT_GATE.txt"
 
-      - name: Create pre-audit SHA256 manifest
-        if: always()
+      - name: Download and pin the PyFunge runtime for independent trace verification
+        if: steps.audit_gate.outputs.armed == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/qa31df-out"
-          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          python3 - <<'PY' > "$RUNNER_TEMP/qa31df-replay/pyfunge-sdist-url.txt"
+          import json,urllib.request
+          data=json.load(urllib.request.urlopen("https://pypi.org/pypi/pyfunge/0.5rc2/json",timeout=30))
+          items=[x for x in data["urls"] if x["packagetype"]=="sdist"]
+          assert len(items)==1
+          print(items[0]["url"])
+          PY
+          curl -fsSL "$(cat "$RUNNER_TEMP/qa31df-replay/pyfunge-sdist-url.txt")" -o "$RUNNER_TEMP/qa31df-replay/pyfunge-0.5rc2.tar.gz"
+          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/qa31df-replay/pyfunge-0.5rc2.tar.gz" | sha256sum -c -
 
-      - name: Independent Python 3 17-case trace/frontier audit
+      - name: Python 3 audit syntax and self-test
+        if: steps.audit_gate.outputs.armed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/qa31df_active_source_frontier_audit.py
+          python3 qa/qa31df_active_source_frontier_audit.py --selftest | tee "$RUNNER_TEMP/qa31df-replay/python3-selftest.log"
+
+      - name: Replay the independent audit on existing traces only
         id: auditor
-        if: ${{ always() && steps.native_gate.outputs.armed == 'true' && steps.collector.outcome == 'success' }}
+        if: steps.audit_gate.outputs.armed == 'true'
         shell: bash
         run: |
           set +e
           docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \
             --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
-            --mount type=bind,src="$RUNNER_TEMP/qa31df-out",dst=/out \
-            --mount type=bind,src="$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz",dst=/tmp/pyfunge-0.5rc2.tar.gz,readonly \
+            --mount type=bind,src="$RUNNER_TEMP/qa31df-existing",dst=/out \
+            --mount type=bind,src="$RUNNER_TEMP/qa31df-replay/pyfunge-0.5rc2.tar.gz",dst=/tmp/pyfunge-0.5rc2.tar.gz,readonly \
             --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-            python:3.11-slim python /src/qa/qa31df_active_source_frontier_audit.py --audit \
+            python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 \
+            python /src/qa/qa31df_active_source_frontier_audit.py --audit \
               --run-dir /out --source /src/src/work_counts.b98 \
-              --runtime /tmp/pyfunge-0.5rc2.tar.gz --head "$GITHUB_SHA" \
-            > "$RUNNER_TEMP/qa31df-out/auditor.log" 2>&1
+              --runtime /tmp/pyfunge-0.5rc2.tar.gz --head "4cb56533b7c129f8d992fd3562a38d9c09ddb7c0" \
+            > "$RUNNER_TEMP/qa31df-replay/auditor.log" 2>&1
           rc=$?
-          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31df-out/AUDITOR_EXIT_CODE.txt"
+          cp "$RUNNER_TEMP/qa31df-replay/auditor.log" "$RUNNER_TEMP/qa31df-existing/audit_replay.log"
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/qa31df-existing/AUDIT_REPLAY_EXIT_CODE.txt"
           exit "$rc"
 
-      - name: Finalize SHA256 manifest
-        if: always()
+      - name: Finalize audit-replay evidence manifest
+        if: always() && steps.audit_gate.outputs.armed == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/qa31df-out"
-          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > "$RUNNER_TEMP/qa31df-final-SHA256SUMS"
-          mv "$RUNNER_TEMP/qa31df-final-SHA256SUMS" SHA256SUMS
+          cd "$RUNNER_TEMP/qa31df-existing"
+          mv SHA256SUMS NATIVE_PRE_AUDIT_SHA256SUMS
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > "$RUNNER_TEMP/qa31df-replay/final-SHA256SUMS"
+          mv "$RUNNER_TEMP/qa31df-replay/final-SHA256SUMS" SHA256SUMS
 
-      - name: Upload QA31DF evidence, including failures
-        if: always()
+      - name: Upload audit-replay evidence
+        if: always() && steps.audit_gate.outputs.armed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: QA31DF-active-source-frontier-${{ github.run_id }}
-          path: ${{ runner.temp }}/qa31df-out/
-          if-no-files-found: warn
+          name: QA31DF-audit-replay-${{ github.run_id }}
+          path: ${{ runner.temp }}/qa31df-existing/
+          if-no-files-found: error
           retention-days: 30
