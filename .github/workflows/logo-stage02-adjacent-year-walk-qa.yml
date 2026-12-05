@@ -113,7 +113,8 @@ jobs:
           git ls-tree -r HEAD .github/workflows/logo-stage02-final-date-names-qa.yml .github/workflows/logo-stage02-adjacent-year-walk-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
           cp qa/anchor_record.logo qa/extended_gates.logo "$RUNNER_TEMP/gy/"
           cp "$RUNNER_TEMP/anchor-record.zip" "$RUNNER_TEMP/negative.zip" "$RUNNER_TEMP/positive.zip" "$RUNNER_TEMP/gy/"
-          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/"
+          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/gy/negative-extra_rows.logo"
+          cp "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/positive-extra_rows.logo"
           printf '%s\n' "Imported anchor and signed gate rows from completed artifacts only; no signed-gap replay. The prior combined-review artifact was excluded because its list wrapper was malformed." > "$RUNNER_TEMP/gy/predecessor.txt"
 
       - name: Verify exact source, lineage and QA-only scope
