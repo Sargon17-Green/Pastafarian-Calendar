@@ -3,8 +3,8 @@ CURRENT_STAGE=9
 CURRENT_KIND=PATCH
 CURRENT_PATCH=04
 LAST_COMPLETED_DISCOVERY=04
-LAST_COMPLETED_PATCH=03
-LAST_COMPLETED_STAGE=8
+LAST_COMPLETED_PATCH=04
+LAST_COMPLETED_STAGE=9
 EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -136,7 +136,7 @@ STAGE_08_PRODUCTION_ROUTE=makeDiscovery04Context->getStoneTableThroughLegacyBuil
 STAGE_08_FIX_APPLIED=NO
 STAGE_08_ACCEPTANCE=Chapel 2.10.0; 46-row legacy builder; row2 has 4/5 divergences; test-only snapshot oracle; Stage01-07 regressions; canonical names lock; production integration preserved
 STAGE_08_NATIVE_RESULT=PASS_EXPECTED_RED
-STAGE_08_NEXT_ACTION=Stage 8 Discovery04 is closed on its completed Native step and independently verified artifact. Stage 9 Patch04 is the next separate stage; recover and follow its exact canonical contract. Do not implement Stage 10 in the same response.
+STAGE_08_NEXT_ACTION=Stage 8 Discovery04 remains CLOSED_EXPECTED_RED; all three jobs in run 47441727944 are COMPLETED_SUCCESS. Stage 9 Patch04 is CLOSED_PASS. No Stage10 is opened.
 
 STAGE_08_ATTEMPT_1_RUN=47440508391
 STAGE_08_ATTEMPT_1_HEAD=34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72
@@ -159,7 +159,7 @@ STAGE_08_NATIVE_HEAD=ba449af8b3c5956a288760a14afc4f47ceeb05df
 STAGE_08_NATIVE_RUN=47441727944
 STAGE_08_NATIVE_JOB=145420898032
 STAGE_08_NATIVE_STEP=Execute Stage 8 Discovery 04 expected-red Native regression; completed SUCCESS
-STAGE_08_NATIVE_JOB_STATUS=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_TAIL
+STAGE_08_NATIVE_JOB_STATUS=COMPLETED_SUCCESS
 STAGE_08_NATIVE_ARTIFACT_ID=15897407812
 STAGE_08_NATIVE_ARTIFACT_SHA256=be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105
 STAGE_08_NATIVE_COMPILER=Chapel 2.10.0
@@ -170,19 +170,44 @@ STAGE_08_RUNNER_EXIT=0
 STAGE_08_NATIVE_MANIFEST=7/7; CRC PASS; source HEAD/tree exact
 STAGE_08_CANONICAL_NAMES_LOCK=PASS
 STAGE_08_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_08_ACCEPTANCE_SCOPE=Stage08 Native step completed SUCCESS and artifact independently verified; overall native-stage01 job remains IN_PROGRESS only on later independent research-only probes; no overall workflow SUCCESS claimed
-STAGE_09_STATE=IMPLEMENTED_NATIVE_PENDING
+STAGE_08_ACCEPTANCE_SCOPE=Run 47441727944: native-stage01 145420898032, verify 145420898210 and gmpy2-research 145420897701 all COMPLETED_SUCCESS; Stage08 expected-red Native artifact 15897407812 SHA256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105; CRC/manifest7/7; 30 checks; 46 rows; 45 divergent rows; 224 divergent fields; row2=4/5; Native exit1 expected; runner0
+STAGE_09_STATE=CLOSED_PASS
 STAGE_09_KIND=PATCH
 STAGE_09_PATCH=04
+STAGE_09_IMPLEMENTATION_COMMIT=142e505e569241200aa21c359d6372793577f1ed
+STAGE_09_TESTED_HEAD=a2272b52cefea43f1e8301527291527f27440b8e
+STAGE_09_TESTED_TREE=4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc
 STAGE_09_PRODUCTION_ROUTE=makePatch04Context->Patch04Adapter.getStoneTableThroughPatch04Builder
 STAGE_09_LEGACY_SCAR_PRESERVED=YES
-STAGE_09_FIX_APPLIED=YES_NATIVE_PENDING
-STAGE_09_ACCEPTANCE=Chapel 2.10.0; 46/46 rows and 230/230 fields equal test-only NormativeOracle; independent Python integer oracle; Stage08 scar remains 45 rows/224 fields and row2=4/5; Stage01-08 regressions; canonical names lock
-STAGE_09_NATIVE_RESULT=NOT_RUN
-STAGE_09_NEXT_ACTION=Audit the exact-head Stage09 Native job, log, artifact ZIP, manifest, source SHA/tree and independent differential; close Stage09 only after all gates pass. No Stage10, main, merge or release.
+STAGE_09_FIX_APPLIED=YES
+STAGE_09_RUN=47496376142
+STAGE_09_NATIVE_JOB=145600305896
+STAGE_09_NATIVE_STEP_STATUS=COMPLETED_SUCCESS
+STAGE_09_NATIVE_JOB_STATUS=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_TAIL
+STAGE_09_VERIFY_JOB=145600306135_COMPLETED_SUCCESS
+STAGE_09_GMP_JOB=145600306144_COMPLETED_SUCCESS
+STAGE_09_OVERALL_RUN_STATUS=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_TAIL
+STAGE_09_ARTIFACT_ID=15921948645
+STAGE_09_ARTIFACT_SHA256=c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776
+STAGE_09_ARTIFACT_CRC=PASS
+STAGE_09_ARTIFACT_MANIFEST=7/7
+STAGE_09_NATIVE_COMPILER=Chapel 2.10.0
+STAGE_09_NATIVE_EXIT=0
+STAGE_09_RUNNER_EXIT=0
+STAGE_09_CHECKS=72
+STAGE_09_DIFFERENTIAL=46/46 rows; 230/230 fields; 0 mismatches; independent Python oracle PASS
+STAGE_09_STAGE08_SCAR=45 divergent rows; 224 divergent fields; row2=4/5
+STAGE_09_CANONICAL_NAMES_LOCK=PASS
+STAGE_09_PRODUCTION_ORACLE_ISOLATION=PASS
+STAGE_09_ACCEPTANCE=Exact-head Native step SUCCESS; Stage01-08 regressions SUCCESS; 46-row/230-field differential GREEN; Stage08 expected-red scar preserved; artifact independently rehashed and manifest verified
+STAGE_09_FIRST_ATTEMPT_RUN=47496150673
+STAGE_09_FIRST_ATTEMPT_RESULT=Native runner and independent differential PASS; workflow wrapper failed only because printf emitted a literal escaped newline; fixed by workflow-only commit a2272b52cefea43f1e8301527291527f27440b8e
+STAGE_09_NEXT_ACTION=No Stage10, main, merge or release; await owner direction.
 
-## Етап 9 — Patch 04 (реалізовано; Native pending)
+## Етап 9 — Patch 04 (CLOSED_PASS)
 
-Patch04Adapter.stonePatch фіксує копію п'яти каменів до виклику mutateStonesWrong на окремій копії. Після legacy-виклику всі п'ять полів перезаписуються лише з початкового snapshot через SAVE. getStoneTableThroughPatch04Builder створює окрему 46-рядкову виправлену таблицю. Старий mutateStonesWrong і getStoneTableThroughLegacyBuilder не змінені; makePatch04Context зберігає таблицю Stage 8 та додає окремі status/phase, trace і спостережну метрику.
+Patch04Adapter.stonePatch фіксує snapshot п'яти каменів до виклику mutateStonesWrong на окремій копії. Після legacy-виклику всі п'ять полів перезаписуються лише з початкового snapshot через SAVE. getStoneTableThroughPatch04Builder створює окрему 46-рядкову виправлену таблицю. Старий mutateStonesWrong і getStoneTableThroughLegacyBuilder не змінені; makePatch04Context зберігає таблицю Stage 8 та додає окремі status/phase, trace і спостережну метрику.
 
-Native gate очікує 46/46 рядків і 230/230 полів, які збігаються з test-only NormativeOracle та незалежним Python-оракулом. Додатково перевіряється, що Stage 8 залишається відтворюваним scar: 45 divergent rows, 224 divergent fields і 4/5 у row 2. Компіляція обмежена 240 s, Native — 60 s, virtual memory — 4 GiB. Приймання очікує regressions Stage 1–8 і canonical names lock. До завершення exact-head Native evidence Stage 9 не прийнято.
+Точний Native HEAD: a2272b52cefea43f1e8301527291527f27440b8e; tree 4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Run 47496376142, Native job145600305896, Stage9 step COMPLETED_SUCCESS; verify145600306135 SUCCESS. Chapel 2.10.0, 72 checks, Native exit0, runner0. Артефакт15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, ZIP CRC PASS, manifest7/7, source/tree exact. Differential: 46/46 rows, 230/230 fields, 0 mismatches מול test-only NormativeOracle та незалежний Python oracle. Stage8 scar збережено: 45 divergent rows, 224 divergent fields, row2=4/5. Stage1–8 regressions та canonical names lock пройшли.
+
+Загальний native-stage01 job і run залишаються IN_PROGRESS лише на наступних незалежних research-only probes; це не є Stage9 gate і не оголошується як overall workflow SUCCESS. Stage9 прийнято в межах свого контракту. Stage10 не відкрито; main, merge і release не виконувалися.

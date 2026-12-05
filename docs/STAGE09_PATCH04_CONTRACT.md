@@ -3,7 +3,7 @@
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: 6e7296ae7ee2dacb394592f8f3e99e0c98f46a91  
 Stage 8 code/evidence HEAD: ba449af8b3c5956a288760a14afc4f47ceeb05df  
-Status: IMPLEMENTED_NATIVE_PENDING
+Status: CLOSED_PASS
 
 ## Канонічний контракт
 
@@ -40,3 +40,17 @@ Stage 8 `getStoneTableThroughLegacyBuilder`, `mutateStonesWrong` та `discovery
 ## Межі
 
 Stage 9 не включає Stage 10, main, merge, release або зміну canonical names. Неповний exact-head Native gate означає NOT_ACCEPTED.
+
+
+## Результат приймання
+
+- Implementation commit: `142e505e569241200aa21c359d6372793577f1ed`.
+- Exact tested HEAD/tree: `a2272b52cefea43f1e8301527291527f27440b8e` / `4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc`.
+- Run `47496376142`; Native job `145600305896`; Stage 9 Native step COMPLETED/SUCCESS; verify job `145600306135` SUCCESS.
+- Chapel 2.10.0; 72 checks; compile succeeded; Native exit 0; runner exit 0.
+- Artifact `15921948645`, SHA-256 `c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776`; ZIP CRC PASS; inner manifest 7/7; source/tree exact.
+- Native output: 46 rows; independent audit 230 fields, 0 mismatches; test-only NormativeOracle PASS; independent Python integer oracle PASS.
+- Stage 8 expected-red scar remains 45 divergent rows, 224 fields, row 2 = 4/5.
+- Stage 1–8 regression steps and canonical names lock succeeded.
+- The overall Native job/run remain IN_PROGRESS only on later independent research-only probes. This does not negate the completed Stage 9 gate; no overall workflow SUCCESS is claimed.
+- Stage 10 is not opened. No main, merge, or release.
