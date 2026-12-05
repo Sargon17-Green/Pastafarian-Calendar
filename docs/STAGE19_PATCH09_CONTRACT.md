@@ -51,7 +51,7 @@ Stage19 PATCH09 is accepted on code HEAD `d5f2c51da54a01fdd0397431485efd67b6b266
 - Stage19 Native step 38 completed success: 165 checks, Native exit 0, runner exit 0, Chapel 2.10.0.
 - Independent Python differential: 36/36 aliases, 18/18 active pours, 18/18 zero positions; Stage18 scar preserved (13 divergences, 5 agreements).
 - Canonical names lock and verify job completed success.
-- Artifact `15935874934`, SHA-256 `d277c8a80e7b6d3e78a8b9c3d23c93b84e8f30a24a4ecfcb7c56a0aab35e1147`; CRC 9/9; manifest 7/7.
+- Artifact `15935874934`, SHA-256 `d2772ce3b92f6e835a3ff142f5c188ecedd9a4d144a31e654b463fe8c5ee8ddf`; CRC 9/9; manifest 7/7.
 - The enclosing Native job and workflow remain `in_progress` only on the separate non-gating research-only tail. No overall workflow success is claimed; this does not invalidate the completed Stage1–19 acceptance gates.
 
 Stage20 DISCOVERY10 is next. Before implementation, recover the exact probe fixture and expected-red scope from the authoritative project contract; do not guess. Stage21 PATCH10 snapshot/pending logic remains out of scope. No Stage6 acceptance, main, merge, or release.
