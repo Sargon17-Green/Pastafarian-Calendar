@@ -486,7 +486,7 @@
     (and (= 41 (count profile)) (= 3700N days) (= 3332N position))
     :canonical-p2122-v1
     (and (= 45 (count profile)) (= 4244N days) (= 2122N position))
-    (and (<= (count profile) 33) (<= days 3569N) (<= position 520N)))
+    (and (<= (count profile) 33) (<= days 3569N) (<= position 520N))))
 
 (defn- prefix-kern-in-context
   "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
@@ -546,7 +546,7 @@
                     :heap-peak-used-bytes @(:peak-heap-bytes context)
                     :heap-delta-bytes (- @(:peak-heap-bytes context) baseline)
                     :collection-requests @(:collection-requests context)
-                    :elapsed-nanos (- (System/nanoTime) start)}))))))))
+                    :elapsed-nanos (- (System/nanoTime) start)})))))))
 (defn- whole-call-context
   ([] (whole-call-context nil))
   ([contract]
