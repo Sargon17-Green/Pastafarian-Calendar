@@ -836,6 +836,27 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "      :EndIf",
         "  :EndIf",
     ]
+    ownership_trace_assembly_part_size = 12
+    ownership_trace_parts = [
+        ownership_traced[i:i + ownership_trace_assembly_part_size]
+        for i in range(0, len(ownership_traced), ownership_trace_assembly_part_size)
+    ]
+    ownership_trace_part_programs = [
+        f"QAS01OwnershipTracePart{index:02d}←{nested_fx_expression(part)}"
+        for index, part in enumerate(ownership_trace_parts)
+    ]
+    ownership_trace_part_names = [f"QAS01OwnershipTracePart{index:02d}" for index in range(len(ownership_trace_parts))]
+    ownership_trace_assembly_program = write_expr(
+        "QAS01SetupOwnershipEC←⎕EC ⎕UCS " + _codes(
+            "QAS01OwnershipTraceDef←" + ",".join(ownership_trace_part_names)
+            + " ⋄ QAS01OwnershipTraceName←'' ⋄ QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'"
+            + " ⋄ " + _write_expr("QAS01OwnershipTraceName", suite_paths["ownership_trace_main_fx"])
+            + " ⋄ " + _write_expr("⍴QAS01OwnershipTraceDef", suite_paths["ownership_trace_def_count"])
+            + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", suite_paths["ownership_trace_compile_ec"])
+            + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", suite_paths["ownership_trace_compile_et"])
+        ),
+        suite_paths["diagnostic_setup_ownership"],
+    )
     diagnostic_programs = [
         write_expr("⎕FX " + nested_fx_expression(TRACE_HELPER), suite_paths["trace_helper_fx"]),
         "QAS01TraceName←''",
@@ -859,17 +880,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
             ),
             suite_paths["diagnostic_setup_helpers"],
         ),
-        write_expr(
-            "QAS01SetupOwnershipEC←⎕EC ⎕UCS " + _codes(
-                "QAS01OwnershipTraceName←'' ⋄ QAS01OwnershipTraceDef←" + nested_fx_expression(ownership_traced)
-                + " ⋄ QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'"
-                + " ⋄ " + _write_expr("QAS01OwnershipTraceName", suite_paths["ownership_trace_main_fx"])
-                + " ⋄ " + _write_expr("⍴QAS01OwnershipTraceDef", suite_paths["ownership_trace_def_count"])
-                + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", suite_paths["ownership_trace_compile_ec"])
-                + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", suite_paths["ownership_trace_compile_et"])
-            ),
-            suite_paths["diagnostic_setup_ownership"],
-        ),
+        *ownership_trace_part_programs,
+        ownership_trace_assembly_program,
         write_expr(
             "QAS01SetupPermutationEC←⎕EC ⎕UCS " + _codes(
                 "QAS01PermutationName←'' ⋄ QAS01PermutationDef←" + nested_fx_expression(permutation_traced)
@@ -1030,6 +1042,9 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "ownership_trace_definition_sha256": hashlib.sha256("\n".join(ownership_traced).encode("utf-8")).hexdigest(),
         "ownership_trace_statement_count": len(ownership_source_map),
         "ownership_trace_source_map": ownership_source_map,
+        "ownership_trace_assembly_chunks": len(ownership_trace_parts),
+        "ownership_trace_assembly_part_size": ownership_trace_assembly_part_size,
+        "ownership_trace_part_sizes": [len(part) for part in ownership_trace_parts],
         "ownership_trace_diagnostic_only": True,
         "ownership_trace_source_unchanged": True,
         "ownership_trace_path": suite_paths["ownership_trace"],
