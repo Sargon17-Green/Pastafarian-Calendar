@@ -29,7 +29,8 @@ jobs:
           expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
           actual_files="$(git diff --name-only c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD | LC_ALL=C sort)"
           test "$actual_files" = "$expected_files"
-          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src test/normative_reference.logo
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src
+          git diff --exit-code c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD -- test/normative_reference.logo
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
           test "$(git hash-object src/source_language_catalog.logo)" = 1e1bdde9c0c49cf14f0a51de8e16fb37f69b7625
           test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
