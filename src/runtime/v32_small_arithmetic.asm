@@ -54,10 +54,10 @@ V32MulSmall::
     ld a, [wV32ArithFactor+1]
     cp $16
     jr c, .factorBounded
-    jr nz, .invalid
+    jp nz, .invalid
     ld a, [wV32ArithFactor]
     cp $93
-    jr nc, .invalid
+    jp nc, .invalid
 .factorBounded:
     ; Multiplication by zero yields the canonical zero value.
     ld a, [wV32ArithFactor]
@@ -98,13 +98,13 @@ V32MulSmall::
     ld c, a
     ld a, b
     sbc a, c
-    jr c, .invalid
+    jp c, .invalid
     ld e, a
     or a
     jr nz, .capacityOk
     ld a, d
     cp 2
-    jr c, .invalid
+    jp c, .invalid
 .capacityOk:
     ; Cursor = slotOffset; remaining = length; carry = 0.
     ld a, [wV32ArithSlotOffset]
@@ -143,7 +143,7 @@ V32MulSmall::
     call V32ArenaReadChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
 
     ; Process the returned 1..256-byte chunk from low to high.
     ld a, [wV32ArenaChunkLen]
@@ -363,21 +363,21 @@ V32DivSmallExact::
     ld a, [wV32ArithDivisor+1]
     ld c, a
     or b
-    jr z, .invalid
+    jp z, .invalid
     ld a, c
     cp $16
     jr c, .divisorBounded
-    jr nz, .invalid
+    jp nz, .invalid
     ld a, [wV32ArithDivisor]
     cp $93
-    jr nc, .invalid
+    jp nc, .invalid
 .divisorBounded:
     ; Empty values divide exactly to zero.
     ld a, [wV32ArithLength]
     ld b, a
     ld a, [wV32ArithLength+1]
     or b
-    jr z, .success
+    jp z, .success
 
     ; Validate length <= capacity.
     ld a, [wV32ArithCapacity]
@@ -392,7 +392,7 @@ V32DivSmallExact::
     ld c, a
     ld a, b
     sbc a, c
-    jr c, .invalid
+    jp c, .invalid
 
     ; Build forward chunk-start table, max 48 entries.
     xor a
@@ -416,7 +416,7 @@ V32DivSmallExact::
     jr z, .chunkTableReady
     ld a, [wV32ArithChunkCount]
     cp 48
-    jr nc, .invalid
+    jp nc, .invalid
     ld [wV32ArithChunkIndex], a
     ; Store a requested cap of min(remaining,256) with each chunk start.
     ld a, [wV32ArithRemaining+1]
@@ -433,7 +433,7 @@ V32DivSmallExact::
     call V32ArenaPrepareChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
     call V32ArithChunkEntryPtr
     ld a, [wV32ArithCursor]
     ld [hli], a
@@ -461,7 +461,7 @@ V32DivSmallExact::
     call V32ArenaReadChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
     call V32ArithDivProcessChunk
     ld a, [wV32ArithChunkIndex]
     or a
@@ -475,7 +475,7 @@ V32DivSmallExact::
     ld b, a
     ld a, [wV32ArithRemainder+1]
     or b
-    jr nz, .nonExact
+    jp nz, .nonExact
 
     ; Pass 2: exact remainder is zero; write quotient chunks in place.
     xor a
@@ -489,12 +489,12 @@ V32DivSmallExact::
     call V32ArenaReadChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
     call V32ArithDivProcessChunk
     call V32ArenaWriteChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
     ld a, [wV32ArithChunkIndex]
     or a
     jr z, .trimQuotient
@@ -512,7 +512,7 @@ V32DivSmallExact::
     call V32ArenaReadChunk
     ld a, [wV32ArenaStatus]
     or a
-    jr nz, .dispatchFailure
+    jp nz, .dispatchFailure
 
     ; offsetWithin = chunkCursor - slotOffset (must fit 16 bits).
     ld a, [wV32ArenaCursor]
