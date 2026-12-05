@@ -2,8 +2,10 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: ced2d6ba8fc6bbb61959203cb10b6bceea175ec3  
-Status: IMPLEMENTED_CI_PENDING  
+Status: CI_IN_PROGRESS  
 Дозвіл власника: отримано 2026-12-05
+Implementation HEAD: 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea
+Exact-head CI run: 47498267118 (IN_PROGRESS; Native job is still in package setup, Stage10 step pending)
 
 ## Канонічне зіставлення
 

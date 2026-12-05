@@ -1,6 +1,7 @@
 TOTAL_STAGES=55
 CURRENT_STAGE=10
 CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=05
 CURRENT_PATCH=04
 LAST_COMPLETED_DISCOVERY=04
 LAST_COMPLETED_PATCH=04
@@ -210,7 +211,7 @@ Patch04Adapter.stonePatch фіксує snapshot п'яти каменів до в
 
 Точний Native HEAD: a2272b52cefea43f1e8301527291527f27440b8e; tree 4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Run 47496376142, Native job145600305896, Stage9 step COMPLETED_SUCCESS; verify145600306135 SUCCESS. Chapel 2.10.0, 72 checks, Native exit0, runner0. Артефакт15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, ZIP CRC PASS, manifest7/7, source/tree exact. Differential: 46/46 rows, 230/230 fields, 0 mismatches מול test-only NormativeOracle та незалежний Python oracle. Stage8 scar збережено: 45 divergent rows, 224 divergent fields, row2=4/5. Stage1–8 regressions та canonical names lock пройшли.
 
-Загальний native-stage01 job і run залишаються IN_PROGRESS лише на наступних незалежних research-only probes; це не є Stage9 gate і не оголошується як overall workflow SUCCESS. Stage9 прийнято в межах свого контракту. Stage10 не відкрито; main, merge і release не виконувалися.\nCURRENT_DISCOVERY=05\n
+Run 47496376142 завершився COMPLETED/SUCCESS; native-stage01 job145600305896, verify145600306135 і gmpy2-research145600306144 — COMPLETED/SUCCESS. Stage9 прийнято. Stage10 DISCOVERY05 авторизовано та відкрито; exact-head Native gate очікує CI. Main/merge/release не виконувалися.
 STAGE_10_AUTHORIZED=YES
 STAGE_10_KIND=DISCOVERY
 STAGE_10_DISCOVERY=05
@@ -222,4 +223,7 @@ STAGE_10_ACCEPTANCE=Chapel 2.10.0; four directed input pairs; seven hidden drops
 STAGE_10_NATIVE_RESULT=NOT_RUN_AT_COMMIT
 STAGE_10_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_10_BASE_HEAD=ced2d6ba8fc6bbb61959203cb10b6bceea175ec3
+STAGE_10_IMPLEMENTATION_HEAD=87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea
+STAGE_10_CI_RUN=47498267118
+STAGE_10_CI_STATUS=IN_PROGRESS
 STAGE_10_NEXT_ACTION=Audit the exact-head automatic run, Native expected-red marker, 28 output values, independent Python differential, Stage01-09 regressions, artifact CRC/manifest and canonical names lock. Close Stage10 only after completed exact-head evidence. Patch05 is Stage11 and is not included in this commit. No main/merge/release.
