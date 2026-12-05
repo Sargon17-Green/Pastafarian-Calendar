@@ -1,11 +1,11 @@
 STAGE32 / DISCOVERY16 — YEAR_LIMIT_5778
 Date: 2026-12-05
 Branch: Object-Pascal+Português
-Frozen plan: docs/CALENDAR_55_STAGES.csv, row 32
+Plan source: Stage32 label and expected-evidence wording from prior branch handoff; no frozen plan file is checked into this repository or found in the targeted connected-plan search.
 Expected evidence: EXPECTED_RED_AND_LIVE_LEGACY_PATH
 
 Status
-<ACCEPTED> on exact verification SHA af5f3d387fa5eb83d1d0160555f44330a2cef646. Native run 47526692089/job 145694703432 completed SUCCESS and its artifact was independently downloaded and audited. No production or legacy source has been modified.
+<ACCEPTED> on current exact verification SHA d9b1d56213912b7d301da025ce5f20c56dde9e04. Native run 47527354525/job 145696745303 completed SUCCESS; its artifact was independently downloaded and audited. No production or legacy source has been modified.
 
 Legacy year-limit finding
 test/NormativeCalendarOracle.pas defines YEAR_MIN_DAYS=252 and YEAR_MAX_DAYS=5778. TNormativeCalendar.ValidYearPair uses the inclusive predicate 252 <= L <= 5778 and requires a gate-index distance of at least six. Year5000, NextYear, and PreviousYear use YEAR_MAX_DAYS to bound their candidate searches.
@@ -49,14 +49,14 @@ First bounded microprobe run
 
 
 Final acceptance — 2026-12-05
-- Exact accepted SHA: af5f3d387fa5eb83d1d0160555f44330a2cef646.
-- Native run 47526692089, job 145694703432: completed SUCCESS, FPC 3.2.2.
+- Exact accepted SHA: d9b1d56213912b7d301da025ce5f20c56dde9e04.
+- Native run 47527354525, job 145696745303: completed SUCCESS, FPC 3.2.2.
 - Stage32 strict-mode expected-red: exit 217, EIntOverflow in NormativeFamilies.HashKey line 342; stack reaches FindSlot, MemoTryGet, CountState, CountAll, BuildYearStructure, CalendarDate.
 - FNV64 bounded microprobe: FNV64_FIRST_STEP|AF63AD4C86019CAF; independent Python source/output oracle: mismatches=0.
 - Stage31 regression: 139/139 actual equals expected. Stage30 regression: 568/568 actual equals expected; negative-gate control exit 217.
-- Artifact 15934649497, 27,715 bytes, outer SHA-256 e2e7d1f182543dbe24a7fe5f47434db964d4c1bee0d3b4a938ffc83ff1910dd2; outer CRC 50/50. Stage30 bundle CRC 13/13, manifest 12/12; Stage31 bundle CRC 11/11, manifest 10/10; Stage32 bundle CRC 17/17, manifest 16/16. All three bundle hashes are recorded in DEVELOPMENT_STAGE.md.
+- Artifact 15936240246, 27,703 bytes, outer SHA-256 3645875f966ff704a85afa30616e12ba7929b9b4db9cef7d5b05fdea50cce1c0; outer CRC 50/50. Stage30 bundle CRC 13/13, manifest 12/12; Stage31 bundle CRC 11/11, manifest 10/10; Stage32 bundle CRC 17/17, manifest 16/16. All three bundle hashes are recorded in DEVELOPMENT_STAGE.md.
 - The full unchecked CalendarDate diagnostic timed out at 180 seconds in run 47526013053; it is recorded, not treated as PASS, and is not an acceptance gate.
 - Stage32 source locks passed. No production or legacy source was changed; no merge/main/release occurred.
 
 Stage33 boundary
-The current repository and the targeted connected plan search did not reveal an authoritative frozen Stage33 row or prompt. Therefore no Stage33 scope is inferred and no Stage33 code is started. Retrieve the exact authorized Stage33 contract before proceeding.
+The current repository, Library search, and targeted connected Drive search did not reveal an authoritative frozen Stage33 row or prompt. Therefore no Stage33 scope is inferred and no Stage33 code is started. Retrieve the exact authorized Stage33 contract before proceeding.
