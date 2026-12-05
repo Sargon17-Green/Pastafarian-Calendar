@@ -18,6 +18,7 @@ module MonsterBootstrap {
   use Patch07Adapter;
   use LegacyPermutationOrder;
   use Patch08Adapter;
+  use Discovery09Adapter;
 
   enum MonsterPhase {
     boot,
@@ -55,7 +56,9 @@ module MonsterBootstrap {
     discovery08LegacyPermutationUnrank0,
     stoppedAtDiscovery08Boundary,
     patch08NormalizeOneBasedRank,
-    stoppedAtPatch08Boundary
+    stoppedAtPatch08Boundary,
+    discovery09ReverseLexicographicRank,
+    stoppedAtDiscovery09Boundary
   }
 
   enum MonsterStatus {
@@ -78,7 +81,8 @@ module MonsterBootstrap {
     discovery07Only,
     patch07Only,
     discovery08Only,
-    patch08Only
+    patch08Only,
+    discovery09Only
   }
 
   record MonsterContext {
@@ -165,6 +169,11 @@ module MonsterBootstrap {
     var patch08HasOrder: bool = false;
     var patch08OutOfRange: bool = false;
     var patch08Order: [1..6] int;
+    var discovery09InputRank0: bigint;
+    var discovery09ReverseRank0: bigint;
+    var discovery09HasOrder: bool = false;
+    var discovery09OutOfRange: bool = false;
+    var discovery09Order: [1..6] int;
   }
 
   record BaseValidationManager {
@@ -826,6 +835,45 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     metrics.bump(ctx, "patch08.calls");
     var dispatcher: Patch08Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Stage 18, Discovery 09: reinterpret the valid Stage17 rank from the end.
+  record Discovery09Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery09ReverseLexicographicRank;
+      const result = legacyReverseLexicographicOrder(ctx.patch08LegacyRank0);
+      ctx.discovery09InputRank0 = result.inputRank0;
+      ctx.discovery09ReverseRank0 = result.reverseRank0;
+      ctx.discovery09HasOrder = result.hasOrder;
+      ctx.discovery09OutOfRange = result.outOfRange;
+      ctx.discovery09Order = result.order;
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "legacyReverseLexicographicOrder.calls");
+      ctx.branchTrace.pushBack("DISCOVERY_09_REVERSE_LEXICOGRAPHIC_RANK");
+      ctx.status = MonsterStatus.discovery09Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery09Boundary;
+    }
+  }
+
+  proc makeDiscovery09Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch08Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch08Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch08Boundary ||
+       !ctx.patch08HasOrder || ctx.patch08OutOfRange ||
+       ctx.patch08LegacyRank0 < 0 || ctx.patch08LegacyRank0 > 719 {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError = "Stage 18 did not receive a valid Patch08 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "discovery09.calls");
+    var dispatcher: Discovery09Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }
