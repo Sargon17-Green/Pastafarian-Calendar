@@ -51,3 +51,8 @@ Run47499354138 на HEAD `ea6618737215c74ce53814b2c902858fff71759a`: Stage1–10
 ## תיקוני harness — שני ניסיונות compile
 
 Attempt 1 נכשל לפני Native בשל missing `do` בלולאת שימור Stage10. Attempt 2 תיקן זאת, אך נכשל לפני Native משום שלולאת metrics השתמשה ב-`do` ובכל זאת נסגרה ב-`}`, מה שגרם ל-parser cascade. תוקן כעת opener של לולאת metrics ל-`{`. שני הכשלים הם בקובץ הבדיקות בלבד; אין תוצאה סמנטית של Stage11 משני הניסיונות. נדרשת ריצת exact-head חדשה.
+
+
+## Третій exact-head запуск
+
+Після переведення всіх однорядкових циклів у testRouteIsolation на явні блоки створено HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`. Run47499977348 IN_PROGRESS: verify145611564297 SUCCESS; native145611564608 та GMP145611564663 IN_PROGRESS на етапі завантаження Chapel. Stage11 Native ще не виконувався; результат не заявляється.
