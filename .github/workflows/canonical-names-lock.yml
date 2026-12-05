@@ -608,7 +608,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[p2122-v1-native-pilot]')
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     permissions:
       contents: read
       actions: read
@@ -685,11 +685,12 @@ jobs:
           sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=600s /bin/bash "$runner" oracle "$evidence" timeout --kill-after=5s 590s python3 qa/clojure-dutch/p2122_five_field_oracle.py --input qa/clojure-dutch/p2122_v1_normative_input.json --output "$evidence/oracle.json" --edn-output qa/clojure-dutch/p2122_v1_five_field_oracle.edn
           grep -F "P2122_FIVE_FIELD_ORACLE PASS" "$evidence/oracle.log"
           cp qa/clojure-dutch/p2122_v1_five_field_oracle.edn p2122-v1-evidence/
-      - name: Stage 1 regression after independent oracle
+      - name: Full Stage 1 and Stage 2 regression with per-test timing
         shell: bash
         run: |
           set -euo pipefail
-          timeout --kill-after=5s 600s clojure -M:test 2>&1 | tee p2122-v1-evidence/stage1.log
+          timeout --kill-after=10s 2400s clojure -Sdeps '{:paths ["src" "test" "qa/clojure-dutch"]}' -M -m p2122-timed-test-runner 2>&1 | tee p2122-v1-evidence/stage1.log
+          grep -E '^TEST_TIMING ' p2122-v1-evidence/stage1.log
           grep -Fx "Alle Stage-1- en Stage-2-discoverytests zijn geslaagd." p2122-v1-evidence/stage1.log
       - name: One bounded P2122 Native pilot — legacy, one-under, exact cap
         shell: bash
