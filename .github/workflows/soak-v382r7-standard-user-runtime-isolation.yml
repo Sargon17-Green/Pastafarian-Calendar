@@ -1,0 +1,60 @@
+name: V382R7 Windows separate standard-user Runtime isolation
+on:
+  push:
+    branches:
+      - qa/issue29-27-v382r7-standard-user-token
+    paths:
+      - .github/workflows/soak-v382r7-standard-user-runtime-isolation.yml
+      - qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1
+permissions:
+  contents: read
+jobs:
+  standard-user-runtime-isolation:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated V382R7 candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Python 3.12.10 without executing it
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Setup Temurin JDK 17 without executing it
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify source and run under a distinct non-admin local account
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r7-standard-user-token'){throw 'Wrong branch'}
+          $base='15f28d4c1c66b6d645323ff8982268075efae2fc'
+          if((git merge-base HEAD $base).Trim() -ne $base){throw 'Unexpected base'}
+          $expected=@('.github/workflows/soak-v382r7-standard-user-runtime-isolation.yml','qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1')|Sort-Object
+          $actual=@(git diff --name-only $base HEAD|Sort-Object)
+          if(($actual -join '|') -ne ($expected -join '|')){throw "Unexpected diff: $($actual -join ',')"}
+          if((git rev-parse HEAD:qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1).Trim() -ne 'd16fff1edfde6242986db4d882a4a4affe0c52f1'){throw 'Script blob mismatch'}
+          $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r7\standard_user_runtime_isolation.ps1'
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors -join '; ')}
+          $py=(Get-Command python.exe -ErrorAction Stop).Source
+          if(-not (Test-Path -LiteralPath $py -PathType Leaf)){throw 'Python executable missing'}
+          if(-not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe') -PathType Leaf)){throw 'Java executable missing'}
+          if(-not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\server\jvm.dll') -PathType Leaf)){throw 'JVM DLL missing'}
+          Write-Host 'A temporary local standard user will be created and removed in the same job.'
+          Write-Host 'No Python or Java executable will be run.'
+          & $script -EvidenceRoot (Join-Path $env:GITHUB_WORKSPACE 'evidence\v382r7')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Upload V382R7 evidence including partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v382r7-standard-user-runtime-isolation-${{ github.run_id }}
+          path: evidence/v382r7/**
+          if-no-files-found: warn
+          retention-days: 90
