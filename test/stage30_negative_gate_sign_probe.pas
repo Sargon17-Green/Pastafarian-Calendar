@@ -34,6 +34,8 @@ const
 var
   I, J: Integer;
   A, B, Q, R, T: TBigInt;
+  U32Value: UInt32;
+  I64Value: Int64;
 
 procedure RunNormal;
 begin
@@ -89,7 +91,8 @@ begin
   begin
     A := BigFromDecimal(Values[I]);
     try
-      Writeln('U32|', Values[I], '|OK|', IntToStr(Int64(BigToUInt32Exact(A))));
+      U32Value := BigToUInt32Exact(A);
+      Writeln('U32|', Values[I], '|OK|', IntToStr(Int64(U32Value)));
     except
       on E: ERangeError do
         Writeln('U32|', Values[I], '|ERR|ERangeError');
@@ -100,7 +103,8 @@ begin
   begin
     A := BigFromDecimal(Values[I]);
     try
-      Writeln('I64|', Values[I], '|OK|', IntToStr(BigToInt64Exact(A)));
+      I64Value := BigToInt64Exact(A);
+      Writeln('I64|', Values[I], '|OK|', IntToStr(I64Value));
     except
       on E: ERangeError do
         Writeln('I64|', Values[I], '|ERR|ERangeError');
