@@ -1,0 +1,134 @@
+name: APL German Stage 1 ownership line59 scalar shim diagnostic (NO ACCEPTANCE / NO Stage2)
+on:
+  push:
+    branches:
+      - qa/apl-german-nars-interface-20261116
+    paths:
+      - '.github/workflows/apl-german-stage01-ownership-line59-shim.yml'
+      - 'qa/nars-interface/stage01_ownership_line59_shim.py'
+      - 'qa/nars-interface/test_stage01_ownership_line59_shim.py'
+      - 'qa/nars-interface/bounded_stage01_ownership_line59_shim.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ownership-line59-scalar-shim:
+    name: 95FX plus original ownership trace with two diagnostic-only scalar shims
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the commit contains QA-only files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $allowed=@(
+            '.github/workflows/apl-german-stage01-ownership-line59-shim.yml',
+            'qa/nars-interface/stage01_ownership_line59_shim.py',
+            'qa/nars-interface/test_stage01_ownership_line59_shim.py',
+            'qa/nars-interface/bounded_stage01_ownership_line59_shim.ps1'
+          )
+          $changed=@(git diff --name-only HEAD^ HEAD)
+          if($LASTEXITCODE -ne 0 -or $changed.Count -ne 4 -or @($changed | Where-Object {$_ -notin $allowed}).Count -ne 0) {
+            throw 'SCALAR_SHIM_COMMIT_CONTAINS_NON_QA_OR_UNEXPECTED_FILES'
+          }
+          Write-Output 'QA_ONLY_COMMIT_SCOPE_PASS'
+      - name: Fetch pinned official NARS installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $uri='https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe'
+          $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          $expectedBytes=9430788
+          $expectedSHA='28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release','ownership_line59_shim_evidence','font_bootstrap_evidence' | Out-Null
+          $downloaded=$false
+          for($attempt=1;$attempt -le 4;$attempt++){
+            try {
+              Invoke-WebRequest -Uri $uri -OutFile $installer -MaximumRedirection 3 -TimeoutSec 90
+              $bytes=(Get-Item -LiteralPath $installer).Length
+              $sha=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+              if($bytes -ne $expectedBytes -or $sha -cne $expectedSHA){ throw 'PINNED_INSTALLER_LOCK_FAILED' }
+              $downloaded=$true
+              break
+            } catch {
+              Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+              if($attempt -eq 4){ throw }
+              Start-Sleep -Seconds (3*$attempt)
+            }
+          }
+          if(-not $downloaded){ throw 'OFFICIAL_NARS_DOWNLOAD_EXHAUSTED_4_ATTEMPTS' }
+          Write-Output 'PINNED_PUBLISHER_INSTALLER_SHA_LOCK_PASS'
+      - name: Provision exact pinned NARS2000 and temporary APL font
+        shell: pwsh
+        run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
+      - name: Parse bounded Native runner PowerShell
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path './qa/nars-interface/bounded_stage01_ownership_line59_shim.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -gt 0) {
+            $errors | Format-List | Out-String | Write-Output
+            throw 'SCALAR_SHIM_RUNNER_POWERSHELL_PARSE_FAILED'
+          }
+          Write-Output 'SCALAR_SHIM_RUNNER_POWERSHELL_PARSE_PASS'
+      - name: Validate the isolated scalar-shim candidate builder
+        shell: pwsh
+        run: |
+          python -m unittest discover -s qa/nars-interface -p 'test_stage01_ownership_line59_shim.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'OWNERSHIP_LINE59_SCALAR_SHIM_UNIT_TESTS_FAILED' }
+      - name: Run one bounded Native ownership line59 scalar-shim diagnostic
+        shell: pwsh
+        run: ./qa/nars-interface/bounded_stage01_ownership_line59_shim.ps1 -Runtime verified_runtime -Evidence ownership_line59_shim_evidence
+      - name: Independently verify scalar-shim diagnostic receipts (NOT ACCEPTANCE)
+        shell: pwsh
+        run: |
+          $p='ownership_line59_shim_evidence/native_ownership_progress.json'
+          $candidate='ownership_line59_shim_evidence/ownership_candidate.json'
+          if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $candidate)) { throw 'SCALAR_SHIM_RECEIPTS_MISSING' }
+          $r=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
+          $c=Get-Content -LiteralPath $candidate -Raw | ConvertFrom-Json
+          $source='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
+          if ($r.source_commit -cne $source -or $c.source_commit -cne $source -or $r.qa_commit -cne $env:GITHUB_SHA -or $c.qa_commit -cne $env:GITHUB_SHA) { throw 'SCALAR_SHIM_SOURCE_OR_QA_COMMIT_LOCK_FAILED' }
+          if ($r.stage01 -cne 'NOT_ACCEPTED' -or $c.stage01 -cne 'NOT_ACCEPTED') { throw 'DIAGNOSTIC_CANNOT_ACCEPT_STAGE01' }
+          if ($c.schema -cne 'APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_V1' -or $r.schema -cne 'APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_NATIVE_V1') { throw 'SCALAR_SHIM_SCHEMA_INVALID' }
+          if ($c.function_count -ne 95 -or $c.unique_function_count -ne 95 -or $c.chunk_count -ne 23 -or $r.loaded_function_count -ne 95) { throw 'LOCKED_FX95_INVENTORY_FAILED' }
+          if ($c.scalar_shim_scope -cne 'DIAGNOSTIC_ONLY' -or $c.scalar_shim_source_unchanged -ne $true -or $c.scalar_shim_reverse_diff_exact -ne $true -or $c.scalar_shim_insertion_count -ne 1) { throw 'SCALAR_SHIM_SCOPE_OR_REVERSE_DIFF_FAILED' }
+          if (@($c.scalar_shim_functions).Count -ne 2 -or (@($c.scalar_shim_functions) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty') { throw 'SCALAR_SHIM_FUNCTION_INVENTORY_FAILED' }
+          if ($r.scalar_shim_header_exact -ne $true -or $r.pending_shim_fx_name -cne 'MonsterBasePendingIsEmpty' -or $r.rollback_shim_fx_name -cne 'MonsterBaseRollbackIsEmpty' -or $r.pending_shim_applied_exact -ne $true -or $r.rollback_shim_applied_exact -ne $true -or $r.pending_result_shape_probe_captured -ne $true) { throw 'SCALAR_SHIM_NATIVE_APPLICATION_FAILED' }
+          if ($r.ownership_line39_alias_passed -ne $true -or $r.line59_assertion_passed -ne $true -or $r.line60_assertion_passed -ne $true) { throw 'LINE39_LINE59_OR_LINE60_DID_NOT_PASS_UNDER_SHIM' }
+          if ($r.status -cne 'NATIVE_OWNERSHIP_LINE59_SCALAR_SHIM_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED' -or $r.diagnostic_complete -ne $true -or $r.process_terminated_after_done -ne $true -or $r.deadline_elapsed -ne $false) { throw 'SCALAR_SHIM_DIAGNOSTIC_NOT_COMPLETE_OR_PROCESS_NOT_STOPPED' }
+          if ($c.per_chunk_checkpoint_receipts_generated -ne 0 -or $c.original_suite_invoked -ne $false -or $c.a_b_probes_reexecuted -ne $false -or $c.helper_diagnostics_reexecuted -ne $false -or $c.final_113_byte_marker_generated -ne $false) { throw 'ACCEPTED_PROOFS_REPEATED_OR_STAGE1_MARKER_GENERATED' }
+          if ($r.ownership_trace_status -ceq 'STOPPED_IN_STATEMENT' -and $r.ownership_trace_failure_source_line -le 60) { throw 'SCALAR_SHIM_DID_NOT_ADVANCE_PAST_LINE60' }
+          Write-Output ('LINE59_ASSERTION_PASSED='+$r.line59_assertion_passed)
+          Write-Output ('LINE60_ASSERTION_PASSED='+$r.line60_assertion_passed)
+          Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
+          Write-Output ('NEXT_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
+          Write-Output 'NATIVE_SCALAR_SHIM_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
+      - name: Hash all native receipts and diagnostic evidence
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ownership_line59_shim_evidence,font_bootstrap_evidence | Out-Null
+          Get-ChildItem ownership_line59_shim_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.FullName)"
+          } | Set-Content -Encoding utf8 ownership_line59_shim_evidence.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-german-stage01-ownership-line59-scalar-shim-diagnostic-only
+          path: |
+            font_bootstrap_evidence/
+            ownership_line59_shim_evidence/
+            ownership_line59_shim_evidence.sha256
+          retention-days: 21

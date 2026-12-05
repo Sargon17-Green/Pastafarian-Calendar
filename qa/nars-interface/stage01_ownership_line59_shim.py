@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""QA-only runtime scalar shim for the two empty-state predicates; never Stage 1 acceptance."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+import stage01_authorized_import as base
+from stage01_authorized_source import SOURCE_COMMIT, fx_definition_lines, load_locked_sources
+from stage01_fx_prefix_probe import nested_fx_expression
+
+PENDING_SHIM_LINES = (
+    "∇ z←MonsterBasePendingIsEmpty ctx",
+    "  z←⊃0=⍴⊃ctx[CTX_PENDING]",
+    "∇",
+)
+ROLLBACK_SHIM_LINES = (
+    "∇ z←MonsterBaseRollbackIsEmpty ctx",
+    "  z←⊃0=⍴⊃ctx[CTX_ROLLBACK]",
+    "∇",
+)
+DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
+SETUP_PREFIX = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
+
+
+def _codes(value: str) -> str:
+    return base._codes(value)
+
+
+def _decode_codes(value: str) -> str:
+    tokens = value.split()
+    if not tokens or any(not token.isdecimal() for token in tokens):
+        raise ValueError("SCALAR_SHIM_UCS_PAYLOAD_INVALID")
+    try:
+        return "".join(chr(int(token)) for token in tokens)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("SCALAR_SHIM_UCS_CODEPOINT_INVALID") from exc
+
+
+def scalar_shim_header(qa_commit: str) -> str:
+    return (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_V1|SOURCE={SOURCE_COMMIT}"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=UNBOX_SINGLETON_BOOLEAN"
+        "|FUNCTIONS=MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty|"
+    )
+
+
+def scalar_shim_program(qa_commit: str) -> str:
+    header = scalar_shim_header(qa_commit)
+    return " ⋄ ".join((
+        "QAS01PendingShimName←⎕FX " + nested_fx_expression(list(PENDING_SHIM_LINES)),
+        "QAS01RollbackShimName←⎕FX " + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
+        "QAS01TracePV ⎕UCS " + _codes(header),
+        "QAS01TracePV 'PENDING_SHIM_FX_NAME=' , QAS01PendingShimName",
+        "QAS01TracePV 'ROLLBACK_SHIM_FX_NAME=' , QAS01RollbackShimName",
+        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ⍕'MonsterBasePendingIsEmpty'≡QAS01PendingShimName",
+        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ⍕'MonsterBaseRollbackIsEmpty'≡QAS01RollbackShimName",
+    ))
+
+
+def patch_workspace_candidate(
+    candidate_bytes: bytes, base_receipt: dict, qa_commit: str
+) -> tuple[bytes, dict]:
+    """Inject the runtime-only shim into the nested setup expression, with exact reverse-diff."""
+    text = candidate_bytes.decode("cp1252")
+    lines = text.splitlines(keepends=True)
+    long_globals = []
+    for index, line in enumerate(lines):
+        match = re.fullmatch(r"(:\d+)=V C (\d+) 1 (\d+) '(.*)'(\r\n|\n)?", line)
+        if match and len(match.group(4)) > 500000:
+            long_globals.append((index, match))
+    if len(long_globals) != 1:
+        raise ValueError("SCALAR_SHIM_LX_GLOBAL_NOT_UNIQUE")
+
+    line_index, match = long_globals[0]
+    global_name = match.group(1)
+    serialized = match.group(4)
+    ending = match.group(5) or ""
+    outer = serialized.replace("{quad}", "⎕").replace("{diamond}", "⋄")
+    if outer.replace("⎕", "{quad}").replace("⋄", "{diamond}") != serialized:
+        raise ValueError("SCALAR_SHIM_LX_ESCAPE_NOT_REVERSIBLE")
+    if len(outer) != int(match.group(2)) or match.group(2) != match.group(3):
+        raise ValueError("SCALAR_SHIM_LX_LENGTH_LOCK_FAILED")
+
+    parts = outer.split(" ⋄ ")
+    setup_matches = []
+    for index, part in enumerate(parts):
+        if not part.startswith("⎕EC ⎕UCS "):
+            continue
+        decoded = _decode_codes(part[len("⎕EC ⎕UCS "):])
+        if decoded.startswith(SETUP_PREFIX):
+            setup_matches.append((index, decoded))
+    if len(setup_matches) != 1:
+        raise ValueError("SCALAR_SHIM_SETUP_EXPRESSION_NOT_UNIQUE")
+
+    setup_index, setup_capture = setup_matches[0]
+    original_setup = _decode_codes(setup_capture[len(SETUP_PREFIX):])
+    setup = original_setup
+    old_setup_token = str(base_receipt["setup_success_token"])
+    new_setup_token = (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_SETUP_COMPLETE|SOURCE={SOURCE_COMMIT}"
+        "|FUNCTIONS=MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty|"
+    )
+    old_setup_codes = _codes(old_setup_token)
+    new_setup_codes = _codes(new_setup_token)
+    if setup.count(old_setup_codes) != 1:
+        raise ValueError("SCALAR_SHIM_SETUP_SUCCESS_TOKEN_NOT_UNIQUE")
+    setup = setup.replace(old_setup_codes, new_setup_codes, 1)
+
+    if setup.count(DIAGNOSTIC_INSERTION_ANCHOR) != 1:
+        raise ValueError("SCALAR_SHIM_TRACE_INSERTION_ANCHOR_NOT_UNIQUE")
+    injected = scalar_shim_program(qa_commit) + " ⋄ " + DIAGNOSTIC_INSERTION_ANCHOR
+    setup = setup.replace(DIAGNOSTIC_INSERTION_ANCHOR, injected, 1)
+
+    # Reversing both exact insertions must recover the original setup program byte-for-byte.
+    reversed_setup = setup.replace(injected, DIAGNOSTIC_INSERTION_ANCHOR, 1)
+    if reversed_setup.count(new_setup_codes) != 1:
+        raise ValueError("SCALAR_SHIM_SETUP_TOKEN_REVERSE_ANCHOR_INVALID")
+    reversed_setup = reversed_setup.replace(new_setup_codes, old_setup_codes, 1)
+    if reversed_setup != original_setup:
+        raise ValueError("SCALAR_SHIM_SETUP_REVERSE_DIFF_FAILED")
+
+    new_setup_capture = SETUP_PREFIX + _codes(setup)
+    parts[setup_index] = "⎕EC ⎕UCS " + _codes(new_setup_capture)
+
+    old_done_token = str(base_receipt["done_token"])
+    new_done_token = (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}|"
+    )
+    old_done_codes = _codes(old_done_token)
+    new_done_codes = _codes(new_done_token)
+    done_matches = 0
+    for index, part in enumerate(parts):
+        if not part.startswith("⎕EC ⎕UCS "):
+            continue
+        decoded = _decode_codes(part[len("⎕EC ⎕UCS "):])
+        if old_done_codes in decoded:
+            if decoded.count(old_done_codes) != 1:
+                raise ValueError("SCALAR_SHIM_DONE_TOKEN_NOT_UNIQUE_WITHIN_PROGRAM")
+            decoded = decoded.replace(old_done_codes, new_done_codes, 1)
+            parts[index] = "⎕EC ⎕UCS " + _codes(decoded)
+            done_matches += 1
+    if done_matches != 1:
+        raise ValueError("SCALAR_SHIM_DONE_TOKEN_OUTER_PROGRAM_NOT_UNIQUE")
+
+    outer_new = " ⋄ ".join(parts)
+    serialized_new = outer_new.replace("⎕", "{quad}").replace("⋄", "{diamond}")
+    if not serialized_new.isascii() or "'" in serialized_new or '"' in serialized_new:
+        raise ValueError("SCALAR_SHIM_OUTER_NOT_ASCII_QUOTE_FREE")
+    if serialized_new.replace("{quad}", "⎕").replace("{diamond}", "⋄") != outer_new:
+        raise ValueError("SCALAR_SHIM_OUTER_REVERSE_ESCAPE_FAILED")
+
+    lines[line_index] = (
+        f"{global_name}=V C {len(outer_new)} 1 {len(outer_new)} '{serialized_new}'{ending}"
+    )
+    patched = "".join(lines).encode("cp1252")
+    meta = {
+        "scalar_shim_header_token": scalar_shim_header(qa_commit),
+        "scalar_shim_program_sha256": hashlib.sha256(
+            scalar_shim_program(qa_commit).encode("utf-8")
+        ).hexdigest(),
+        "scalar_shim_functions": [
+            "MonsterBasePendingIsEmpty",
+            "MonsterBaseRollbackIsEmpty",
+        ],
+        "scalar_shim_definitions": {
+            "MonsterBasePendingIsEmpty": list(PENDING_SHIM_LINES),
+            "MonsterBaseRollbackIsEmpty": list(ROLLBACK_SHIM_LINES),
+        },
+        "scalar_shim_scope": "DIAGNOSTIC_ONLY",
+        "scalar_shim_source_unchanged": True,
+        "scalar_shim_reverse_diff_exact": True,
+        "scalar_shim_insertion_anchor": DIAGNOSTIC_INSERTION_ANCHOR,
+        "scalar_shim_insertion_count": 1,
+        "scalar_shim_setup_success_token": new_setup_token,
+        "scalar_shim_done_token": new_done_token,
+        "outer_lx_chars": len(outer_new),
+        "outer_lx_sha256": hashlib.sha256(outer_new.encode("utf-8")).hexdigest(),
+        "setup_program_sha256": hashlib.sha256(setup.encode("utf-8")).hexdigest(),
+        "candidate_sha256": hashlib.sha256(patched).hexdigest(),
+        "candidate_bytes": len(patched),
+    }
+    return patched, meta
+
+
+def _source_definition_metadata(root: pathlib.Path) -> dict:
+    locked = load_locked_sources(root)
+    expected = {
+        "MonsterBasePendingIsEmpty": "z←0=⍴⊃ctx[CTX_PENDING]",
+        "MonsterBaseRollbackIsEmpty": "z←0=⍴⊃ctx[CTX_ROLLBACK]",
+    }
+    result = {}
+    for name, expression in expected.items():
+        matches = [block for block in locked["blocks"] if block["name"] == name]
+        if len(matches) != 1:
+            raise ValueError(f"SCALAR_SHIM_SOURCE_FUNCTION_NOT_UNIQUE:{name}")
+        block = matches[0]
+        lines = fx_definition_lines(block)
+        if expression not in lines:
+            raise ValueError(f"SCALAR_SHIM_SOURCE_EXPRESSION_CHANGED:{name}")
+        result[name] = {
+            "path": block["path"],
+            "source_lines": [block["start_line"], block["end_line"]],
+            "source_definition_sha256": hashlib.sha256(
+                "\n".join(lines).encode("utf-8")
+            ).hexdigest(),
+            "original_expression": expression,
+        }
+    return result
+
+
+def build_candidate(
+    raw_workspace: bytes, root: pathlib.Path, marker: str, qa_commit: str
+) -> tuple[bytes, dict]:
+    source_metadata = _source_definition_metadata(root)
+    candidate, receipt = base.build_stage01_ownership_line39_candidate(
+        raw_workspace, root, marker, qa_commit
+    )
+    patched, patch_meta = patch_workspace_candidate(candidate, receipt, qa_commit)
+    receipt = dict(receipt)
+    receipt.update(patch_meta)
+    receipt.update({
+        "schema": "APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_V1",
+        "status": "GENERATED_NOT_NATIVE_VALIDATED",
+        "native_executed": False,
+        "stage01": "NOT_ACCEPTED",
+        "source_commit": SOURCE_COMMIT,
+        "qa_commit": qa_commit,
+        "scalar_shim_source_definitions": source_metadata,
+        "scalar_shim_applied_after_95_fx": True,
+        "scalar_shim_applied_after_initializers": True,
+        "scalar_shim_applied_before_ownership_trace": True,
+        "scalar_shim_unbox_operation": "⊃",
+        "scalar_shim_reloaded_from_clean_workspace_each_run": True,
+        "prior_native_diagnostic_run": 47519215545,
+        "prior_native_diagnostic_artifact_sha256": "2d2d8d64ae3df4bdbdbebaba7de555193d6146a01f6d5f83a6a7ea82607d5616",
+        "prior_line59_probe_values_sha256": "a79a87125c31d4b7d2cd9872d08771e91c81c70986613fc71228c804f4124fc7",
+        "original_suite_invoked": False,
+        "a_b_probes_reexecuted": False,
+        "helper_diagnostics_reexecuted": False,
+        "per_chunk_checkpoint_receipts_generated": 0,
+        "final_113_byte_marker_generated": False,
+        "candidate_sha256": hashlib.sha256(patched).hexdigest(),
+        "candidate_bytes": len(patched),
+    })
+    return patched, receipt
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo-root", type=pathlib.Path, required=True)
+    parser.add_argument("--source", type=pathlib.Path, required=True)
+    parser.add_argument("--candidate", type=pathlib.Path, required=True)
+    parser.add_argument("--receipt", type=pathlib.Path, required=True)
+    parser.add_argument("--marker", required=True)
+    parser.add_argument("--qa-commit", required=True)
+    args = parser.parse_args()
+    try:
+        candidate, receipt = build_candidate(
+            args.source.read_bytes(), args.repo_root.resolve(), args.marker, args.qa_commit
+        )
+        args.candidate.parent.mkdir(parents=True, exist_ok=True)
+        args.receipt.parent.mkdir(parents=True, exist_ok=True)
+        args.candidate.write_bytes(candidate)
+        args.receipt.write_bytes(
+            (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        )
+        print("OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_ONLY", receipt["candidate_sha256"])
+        return 0
+    except Exception as exc:
+        args.receipt.parent.mkdir(parents=True, exist_ok=True)
+        failure = {
+            "schema": "APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_V1",
+            "status": "GENERATION_FAILED",
+            "native_executed": False,
+            "stage01": "NOT_ACCEPTED",
+            "source_commit": SOURCE_COMMIT,
+            "qa_commit": args.qa_commit,
+            "error": f"{type(exc).__name__}:{exc}",
+        }
+        args.receipt.write_bytes(
+            (json.dumps(failure, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        )
+        print(failure["error"], file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

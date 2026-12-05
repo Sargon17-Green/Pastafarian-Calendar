@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import hashlib
+import pathlib
+import re
+import unittest
+
+from stage01_authorized_source import fx_definition_lines, load_locked_sources
+from stage01_ownership_line59_shim import (
+    DIAGNOSTIC_INSERTION_ANCHOR,
+    PENDING_SHIM_LINES,
+    ROLLBACK_SHIM_LINES,
+    _codes,
+    _decode_codes,
+    patch_workspace_candidate,
+    scalar_shim_header,
+)
+
+
+def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tuple[bytes, dict]:
+    setup_token = "OLD_SETUP_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
+    done_token = "OLD_DONE_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
+    setup_program = (
+        "QAS01TracePV ⎕UCS " + _codes(setup_token) + " ⋄ "
+        + trace_anchor
+    )
+    setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
+    setup_part = "⎕EC ⎕UCS " + _codes(setup_capture)
+    done_program = "QAS01Done←(⎕UCS " + _codes(done_token) + ")"
+    done_part = "⎕EC ⎕UCS " + _codes(done_program)
+    outer = setup_part + " ⋄ " + done_part + " ⋄ " + ("X" * 510000)
+    serialized = outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
+    line = f":433=V C {len(outer)} 1 {len(outer)} '{serialized}'\r\n"
+    candidate = ("HEADER\r\n" + line + "TRAILER\r\n").encode("cp1252")
+    receipt = {"setup_success_token": setup_token, "done_token": done_token}
+    return candidate, receipt
+
+
+def extract_outer_and_setup(candidate: bytes) -> tuple[str, str]:
+    text = candidate.decode("cp1252")
+    lines = text.splitlines()
+    found = []
+    for line in lines:
+        match = re.fullmatch(r":\d+=V C \d+ 1 \d+ '(.*)'", line)
+        if match and len(match.group(1)) > 500000:
+            found.append(match.group(1))
+    if len(found) != 1:
+        raise AssertionError("synthetic candidate global not unique")
+    outer = found[0].replace("{quad}", "⎕").replace("{diamond}", "⋄")
+    for part in outer.split(" ⋄ "):
+        if part.startswith("⎕EC ⎕UCS "):
+            decoded = _decode_codes(part[len("⎕EC ⎕UCS "):])
+            if decoded.startswith("QAS01OwnershipSetupEC←⎕EC ⎕UCS "):
+                setup_prefix = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
+                return outer, _decode_codes(decoded[len(setup_prefix):])
+    raise AssertionError("setup expression not found")
+
+
+class OwnershipLine59ScalarShimTests(unittest.TestCase):
+    def test_shim_definitions_only_unbox_the_existing_singleton_boolean(self):
+        self.assertEqual(PENDING_SHIM_LINES, (
+            "∇ z←MonsterBasePendingIsEmpty ctx",
+            "  z←⊃0=⍴⊃ctx[CTX_PENDING]",
+            "∇",
+        ))
+        self.assertEqual(ROLLBACK_SHIM_LINES, (
+            "∇ z←MonsterBaseRollbackIsEmpty ctx",
+            "  z←⊃0=⍴⊃ctx[CTX_ROLLBACK]",
+            "∇",
+        ))
+
+    def test_locked_source_expressions_are_exact_and_unchanged(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        locked = load_locked_sources(root)
+        expected = {
+            "MonsterBasePendingIsEmpty": "z←0=⍴⊃ctx[CTX_PENDING]",
+            "MonsterBaseRollbackIsEmpty": "z←0=⍴⊃ctx[CTX_ROLLBACK]",
+        }
+        for name, expression in expected.items():
+            blocks = [block for block in locked["blocks"] if block["name"] == name]
+            self.assertEqual(len(blocks), 1)
+            self.assertIn(expression, fx_definition_lines(blocks[0]))
+
+    def test_workspace_patch_is_unique_reversible_and_diagnostic_only(self):
+        candidate, receipt = synthetic_candidate()
+        original = bytes(candidate)
+        patched, meta = patch_workspace_candidate(candidate, receipt, "qa-test")
+        self.assertEqual(candidate, original)
+        self.assertNotEqual(patched, original)
+        self.assertTrue(meta["scalar_shim_reverse_diff_exact"])
+        self.assertTrue(meta["scalar_shim_source_unchanged"])
+        self.assertEqual(meta["scalar_shim_scope"], "DIAGNOSTIC_ONLY")
+        self.assertEqual(meta["scalar_shim_insertion_count"], 1)
+        self.assertEqual(
+            meta["scalar_shim_functions"],
+            ["MonsterBasePendingIsEmpty", "MonsterBaseRollbackIsEmpty"],
+        )
+        outer, setup = extract_outer_and_setup(patched)
+        self.assertIn("QAS01PendingShimName←⎕FX", setup)
+        self.assertIn("QAS01RollbackShimName←⎕FX", setup)
+        self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
+        self.assertLess(setup.index("QAS01PendingShimName←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
+        self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
+        self.assertIn(_codes(meta["scalar_shim_setup_success_token"]), setup)
+        decoded_outer_parts = [
+            _decode_codes(part[len("⎕EC ⎕UCS "):])
+            for part in outer.split(" ⋄ ")
+            if part.startswith("⎕EC ⎕UCS ")
+        ]
+        self.assertTrue(any(_codes(meta["scalar_shim_done_token"]) in part for part in decoded_outer_parts))
+        self.assertEqual(meta["candidate_sha256"], hashlib.sha256(patched).hexdigest())
+
+    def test_missing_trace_anchor_fails_closed(self):
+        candidate, receipt = synthetic_candidate("WRONG_ANCHOR")
+        with self.assertRaises(ValueError):
+            patch_workspace_candidate(candidate, receipt, "qa-test")
+
+    def test_ambiguous_workspace_global_fails_closed(self):
+        candidate, receipt = synthetic_candidate()
+        line = next(line for line in candidate.decode("cp1252").splitlines(keepends=True)
+                    if line.startswith(":433=V C "))
+        duplicated = (candidate.decode("cp1252") + line).encode("cp1252")
+        with self.assertRaises(ValueError):
+            patch_workspace_candidate(duplicated, receipt, "qa-test")
+
+
+if __name__ == "__main__":
+    unittest.main()
