@@ -4,7 +4,7 @@ PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
 Base HEAD: 8da55057d34ae25f442b46caacad0b24383547aa
 Implementation HEAD: 3140d7cd30939f995aef930fa733db83997d909a
 Exact-head CI run: 47500882577 (QUEUED; not yet executed)  
-Status: RANGE_HARDENING_CI_PENDING  
+Status: CLOSED_EXPECTED_RED  
 Previous stage: Stage11 PATCH05 CLOSED_PASS
 
 ## Canonical contract
@@ -79,3 +79,8 @@ Artifact15924667534 SHA256 `bb8469f01f6538466e8a751e02cb3445cadc41605b6107bfd119
 ## תיקון טווח האינדקסים החיוביים
 
 בדיקת Stage12 הראשונה עברה, אך סקירת הקוד גילתה שהטיפוס הוגבל בטעות ל-`[1..7]`. החוזה המקורי של visible history הוא 46 מקומות, ו-Patch06 יקרא גם slots חיוביים עד45. לכן `LegacyPrior` וה-store הייצורי הורחבו ל-`[1..46]`; בדיקות היחידה וה-oracle העצמאי מאמתים כעת slots 1,3,43,45. ה-expected-red נשאר ללא שינוי: slots 0,-2,-6 חסרים, ואין hidden fallback או Patch06 בשלב זה. נדרשת ריצת exact-head חדשה לפני פתיחת Stage13.
+
+
+## Final range-hardening acceptance
+
+Exact source HEAD `19d5e0e065b4406914bfce56919484c7435b95d2`; tree `712363b37ce94e9e8972fe568c072eb4052b178f`; run `47501792899`. Verify145617264467 and GMP145617264724 SUCCESS; Stage1–12 Native steps SUCCESS. Native job145617264661 remains in progress only on a separate research-only tail. Stage12 Native step SUCCESS; Chapel2.10.0; 54 checks; Native1 expected; runner0. Valid positive slots1,3,43,45 and missing slots0,-2,-6. Artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`; ZIP CRC PASS; manifest7/7; independent audit, canonical names lock and production-oracle isolation PASS. Stage12 is CLOSED_EXPECTED_RED. Stage13/Patch06 is next.

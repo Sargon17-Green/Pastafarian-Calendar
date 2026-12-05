@@ -91,3 +91,8 @@ Raw `legacyPrior` sees only visible `dropStore[i-back]`. The production proof is
 ## Stage 13 — Patch 06 (NOT_STARTED)
 
 The next contract must preserve the raw visible-only `legacyPrior` scar from Stage12 and add a separate corrected `priorPatch` route. The precise canonical contract must be recovered before implementation. No visible-drop grind or later-stage logic is included at this point.
+
+
+## Stage 12 — Discovery 06 (CLOSED_EXPECTED_RED)
+
+Exact-head range-hardening run47501792899 on HEAD `19d5e0e065b4406914bfce56919484c7435b95d2` passed: 54 checks; valid prior slots1,3,43,45; missing slots0,-2,-6; Native1 expected, runner0; independent Python audit, canonical names lock, production-oracle isolation, ZIP CRC and manifest7/7 PASS. Artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. The helper's positive range is the full1..46 visible store. Stage13/Patch06 is next.

@@ -87,3 +87,6 @@ Patch05 додає перекладач коефіцієнтів `8-k` і окр
 
 
 Next in sequence: Stage13 PATCH06. Recover its exact canonical contract before implementation; Stage12 remains preserved as the visible-only expected-red scar.
+
+
+Stage12 Discovery06 is CLOSED_EXPECTED_RED after exact-head range hardening: positive visible slots1,3,43,45 work; missing slots0,-2,-6 remain expected-red. Run47501792899; 54 checks; artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. Stage13 Patch06 is next.
