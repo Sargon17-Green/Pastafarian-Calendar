@@ -40,4 +40,3 @@ jobs:
           path: evidence/stage20/
           if-no-files-found: error
           retention-days: 30
-
