@@ -226,7 +226,6 @@ STAGE_10_BASE_HEAD=ced2d6ba8fc6bbb61959203cb10b6bceea175ec3
 STAGE_10_IMPLEMENTATION_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
 STAGE_10_CI_RUN=47498620520
 STAGE_10_CI_STATUS=STAGE10_STEP_COMPLETED_SUCCESS; OVERALL_RUN_IN_PROGRESS_ON_RESEARCH_ONLY_TAIL
-STAGE_10_NEXT_ACTION=Stage11 PATCH05 is implemented separately. Verify exact-head Native GREEN differential 28/28, independent Python audit, preserved Stage10 scar, Stage01-10 regressions, artifact and canonical names lock.
 
 STAGE_10_ATTEMPT_1_RUN=47498267118
 STAGE_10_ATTEMPT_1_RESULT=COMPILE_SYNTAX_FAILURE_BEFORE_NATIVE
@@ -234,7 +233,6 @@ STAGE_10_ATTEMPT_1_ARTIFACT_ID=15923397610
 STAGE_10_ATTEMPT_1_ARTIFACT_SHA256=56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5
 STAGE_10_ATTEMPT_1_NATIVE=NOT_RUN
 STAGE_10_ATTEMPT_1_CAUSE=Chapel test used reserved identifier index in select functions and had one unmatched closing brace after a single-statement for loop; production modules parsed without reported errors
-STAGE_10_NEXT_ACTION=Audit exact-head run47498620520: Stage1–9 regressions, Stage10 Native expected-red marker, 28 outputs, independent Python audit, artifact CRC/manifest and canonical names lock. No Stage11 before acceptance.
 
 STAGE_10_ATTEMPT_2_RUN=47498620520
 STAGE_10_ATTEMPT_2_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
@@ -266,7 +264,7 @@ STAGE_11_KIND=PATCH
 STAGE_11_PATCH=05
 STAGE_11_CORRECTION=coeffForHidden(k) reads LEGACY_HIDDEN_COEFF_REVERSED[8-k]; makeHiddenPatched builds a separate corrected hidden array
 STAGE_11_ACCEPTANCE=Four input pairs; patched hidden outputs 28/28 match normative; Stage10 legacy outputs remain 24/28 divergent with 4 controls; independent Python oracle; Stage01-10 regressions; canonical names lock; production oracle isolation
-STAGE_11_NATIVE_RESULT=NOT_RUN_AT_COMMIT
+STAGE_11_NATIVE_RESULT=PENDING_IN_RUN_47499354138
 STAGE_11_BASE_HEAD=e40efe736f0355531b7ff0ea4ea3c20b753dda8d
 STAGE_11_NEXT_ACTION=Audit exact-head run: Stage01-10 regressions, Native exit0, 28/28 patched values, 24/4 Stage10 scar, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage12/main/merge/release.
 
@@ -281,3 +279,11 @@ STAGE_10_RUNNER_EVIDENCE=compile PASS; Chapel2.10.0; canonical names PASS; produ
 STAGE_11_AUTHORIZED_BY_SEQUENCE=YES
 STAGE_11_PRODUCTION_ROUTE=makePatch05Context->Patch05Adapter.buildHiddenWithBackwardStorage
 STAGE_11_LEGACY_SCAR_PRESERVATION=Stage10 discovery05HiddenStorage unchanged
+
+STAGE_10_NEXT_ACTION=Stage10 CLOSED_EXPECTED_RED with independently verified 28 values, 24 divergences and 4 controls. Stage11 PATCH05 is implemented; exact-head CI run47499354138 is in progress.
+STAGE_11_IMPLEMENTATION_HEAD=ea6618737215c74ce53814b2c902858fff71759a
+STAGE_11_CI_RUN=47499354138
+STAGE_11_CI_STATUS=IN_PROGRESS
+STAGE_11_NATIVE_JOB=145609645486_IN_PROGRESS
+STAGE_11_VERIFY_JOB=145609645325_COMPLETED_SUCCESS
+STAGE_11_GMP_JOB=145609645139_IN_PROGRESS

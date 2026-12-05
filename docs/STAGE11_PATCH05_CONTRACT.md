@@ -1,8 +1,10 @@
 # Етап 11 — PATCH 05: переклад індексу прихованих коефіцієнтів
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d  
-Status: IMPLEMENTED_CI_PENDING  
+Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
+Implementation HEAD: ea6618737215c74ce53814b2c902858fff71759a
+Exact-head CI run: 47499354138 (IN_PROGRESS; verify job SUCCESS, Native job at Chapel package setup)  
+Status: CI_IN_PROGRESS  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
