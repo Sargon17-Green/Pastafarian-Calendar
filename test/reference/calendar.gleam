@@ -1882,7 +1882,7 @@ fn unrank_weave_choice(
           let next_prefix_factor = case month_id <= opened_up_to {
             True -> {
               let candidate_ways = case opened_ways {
-                [value, .._] -> value
+                [value, ..] -> value
                 [] -> panic as "Mankas malfermita prefiksa faktoro por rango"
               }
               #(total - 1, candidate_ways, unopened, unopened_count)
