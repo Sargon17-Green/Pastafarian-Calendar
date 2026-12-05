@@ -36,7 +36,7 @@ jobs:
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-final-date-audit-20261205"
           git merge-base --is-ancestor c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD
           git merge-base --is-ancestor ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD
-          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
+          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_adjacent_year_walk_candidate.logo qa/logo_adjacent_year_walk_driver.logo qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
           actual_files="$(git diff --name-only c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD | LC_ALL=C sort)"
           test "$actual_files" = "$expected_files"
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src
@@ -66,7 +66,7 @@ jobs:
           test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
           test "$(git hash-object qa/logo_final_date_names_host_audit.js)" = 48b214754b19f1a5341db4cf87ec576963dfcea0
           test "$(git hash-object qa/logo_final_date_names_candidate.logo)" = ec5271945286741866cc5ae7dd0ca4ddf1a89d24
-          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = 3bf0308b9cd3164f58a4a50f170e9bf87d2e2531
+          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = e306a78d66df6497e5eaa5e8b4da098fe2fbb58d
           test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = d89a7bf1e5d95ab5807d9f405704bc4e44aab96f
           test "$(git hash-object CANONICAL_NAMES_LOCK.sha256)" = 0d5b3dec0b01551b1304ee7104d08a57aa1f440b
           test "$(sha256sum src/source_language_catalog.logo | cut -d' ' -f1)" = 0d0b343b1d453f2e1bf47540ab262696ad16e74ba65b69c11551858203b6685d
