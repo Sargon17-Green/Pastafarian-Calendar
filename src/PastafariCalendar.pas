@@ -312,6 +312,7 @@ begin
 end;
 
 { Stage29/PATCH14: O(Places) base-M selection; never iterate over rejected ranks. }
+{ Closed form: rejection count never controls runtime; only Places does. }
 function ChooseRankWide(const Stream: TPastafariAnswerStream;
   const N: TBigInt): TBigInt;
 var

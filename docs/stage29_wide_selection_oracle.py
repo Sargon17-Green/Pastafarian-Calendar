@@ -116,6 +116,13 @@ def verify(root: Path) -> dict[str, int | str]:
                     "limit": str(limit), "space": str(space), "places": str(places),
                     "legacy_rejections": str(k),
                 })
+                if n_index == 5:
+                    high_rows.append({
+                        "scenario_id": str(sid), "bowl_id": str(bid), "N": str(n),
+                        "first": str(first), "direction_step": str(step), "wide": str(wide),
+                        "space": str(space), "limit": str(limit), "expected_rank": str(rank),
+                        "legacy_rejections": str(k),
+                    })
             for n_index, n in enumerate(INVALID_NS, 1):
                 row = invalid_by_key.get((sid, bid, n_index))
                 if row is None or int(row["N"]) != n or row["production_exception"] != "ERangeError" or row["legacy_exception"] != "ERangeError":
@@ -139,7 +146,7 @@ def verify(root: Path) -> dict[str, int | str]:
         unexpected += 1
     if max_k != EXPECTED_MAX_K or max_record != (9, 3, EXPECTED_MAX_FIRST, 1, EXPECTED_MAX_K):
         unexpected += 1
-    if len(expected_rows) != 360:
+    if len(expected_rows) != 360 or len(high_rows) != 72:
         unexpected += 1
 
     fields = ["scenario_id", "bowl_id", "n_index", "N", "expected_rank", "wide", "limit", "space", "places", "legacy_rejections"]

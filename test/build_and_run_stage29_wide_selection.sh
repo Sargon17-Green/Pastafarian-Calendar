@@ -28,7 +28,9 @@ if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
 git merge-base --is-ancestor "$parent" HEAD
 git diff --check "$parent" HEAD
-expected_paths="$(printf '%s\n' '.github/workflows/stage29-native-object-pascal.yml' 'docs/STAGE29_PATCH14_WIDE_SELECTION_20261205.md' 'docs/stage29_wide_selection_oracle.py' 'src/PastafariCalendar.pas' 'test/build_and_run_stage29_wide_selection.sh' 'test/stage29_wide_selection_probe.pas' | LC_ALL=C sort)"
+source_numstat="$(git diff --numstat "$parent" HEAD -- src/PastafariCalendar.pas)"
+test "$source_numstat" = "$(printf '48\t0\tsrc/PastafariCalendar.pas')"
+expected_paths="$(printf '%s\n' '.github/workflows/stage29-native-object-pascal.yml' 'DEVELOPMENT_STAGE.md' 'docs/STAGE29_PATCH14_WIDE_SELECTION_20261205.md' 'docs/stage29_wide_selection_oracle.py' 'src/PastafariCalendar.pas' 'test/build_and_run_stage29_wide_selection.sh' 'test/stage29_wide_selection_probe.pas' | LC_ALL=C sort)"
 actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
 printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
 test "$actual_paths" = "$expected_paths"
@@ -72,6 +74,7 @@ timeout 120s python3 docs/stage29_wide_selection_oracle.py verify "$ev" | tee "$
 grep -Fx 'streams=72 wide_queries=360 production=360/360 legacy_safe=288/288 high_oracle_only=72/72 invalid_n=216/216 invalid_stream=4/4 edge=4/4 safe_rejections=0 high_rejections=37/72 max_legacy_K=28940942851610455419556242392158413431049767479421910429339904078743150264322 max_case=scenario9_bowl3_direction_plus1 unexpected=0' "$ev/summary.txt"
 
 # Stage28 discovery regression: accepted legacy path remains intact on the patched production source.
+cp -a "$ev/stage20-inputs" "$ev/stage28-regression/"
 timeout 120s fpc -B -Mobjfpc -Sh -Cr -Co -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage29/stage28-regression" -FE"$PWD/build/stage29/stage28-regression" test/stage28_wide_selection_probe.pas 2>&1 | tee "$ev/stage28-regression/compile.log"
 set +e
 timeout 180s build/stage29/stage28-regression/stage28_wide_selection_probe normal "$ev/stage20-inputs/oracle_inputs.tsv" "$ev/stage28-regression/native.tsv" "$ev/stage28-regression/invalid.tsv" > "$ev/stage28-regression/native.stdout" 2> "$ev/stage28-regression/native.stderr"
