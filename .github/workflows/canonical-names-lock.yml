@@ -2533,6 +2533,185 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  stage56-provider-5001-lifetime-a-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: gmp
+          coverage: none
+      - name: Run exactly one bounded 5001 memory lifetime prototype A
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-provider-5001-lifetime-a"
+          mkdir -p "$E"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          test "$(git -C qa rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          printf '%s  %s\n' db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0 "$GITHUB_WORKSPACE/qa/src/BigInt.php" | sha256sum -c -
+          git -C prod rev-parse HEAD > "$E/prod-head.txt"
+          git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_memory_lifetime_a.py"
+          test "$(git -C qa hash-object "$R")" = 2a4ffe2f51fbebe4f7fcc659391691c4c3483e76
+          command -v readelf
+          command -v addr2line
+          printf '%s\n' "Owner approved A on 2026-12-05. One 5001 baseline with pinned BigInt and temporary checkpoint-lifetime patch; release stale aliases and checkpoint indices below start. Same 512MiB/900s limits, no pair rerun; exact seven frozen choices and stable structure required. No production acceptance." > "$E/fine-witness-scope.txt"
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
+          php -v > "$E/php.txt"
+          php --ri gmp > "$E/gmp.txt"
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || !defined("GMP_VERSION") || GMP_VERSION !== "6.3.0") exit(1);'
+          php -r 'printf("PHP=%s; PHP_INT_SIZE=%d; GMP=%s\\n", PHP_VERSION, PHP_INT_SIZE, defined("GMP_VERSION") ? GMP_VERSION : "missing");' > "$E/runtime-lock.txt"
+          test "$(php -r 'echo PHP_INT_SIZE;')" = 8
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --output "$E/external.zip" \
+            https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15263468829/zip
+          printf '%s  %s\n' 27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500 "$E/external.zip" | sha256sum -c -
+          unset GH_TOKEN
+          set +e
+          python3 -B "$R" --php-root "$GITHUB_WORKSPACE/prod" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+            --external-zip "$E/external.zip" --output "$E/diagnostic" \
+            > "$E/runner.stdout" 2> "$E/runner.stderr"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/runner.exit"
+          cat "$E/runner.stdout"
+          cat "$E/runner.stderr" >&2
+          (cd "$E"; find . -type f ! -name OUTER-SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > OUTER-SHA256SUMS)
+          test "$rc" -eq 0
+          test ! -s "$E/runner.stderr"
+          test -s "$E/diagnostic/provenance.json"
+          test -s "$E/diagnostic/diagnostic-result.txt"
+          test -s "$E/diagnostic/candidate-bigint-lint.txt"
+          test -s "$E/diagnostic/bigint-candidate.diff"
+          test -s "$E/diagnostic/worktree-scope-receipt.json"
+          cat "$E/diagnostic/diagnostic-result.txt"
+          python3 -B - "$E/diagnostic" <<'PY'
+          import json, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          rows = [json.loads(x) for x in (p / "syscall-failures.jsonl").read_text().splitlines()]
+          rec = json.loads((p / "provenance.json").read_text())
+          assert rows[0]["type"] == "start" and rows[-1]["type"] == "end", "INCOMPLETE_TRACE"
+          assert not any(x["type"] == "tracer_error" for x in rows)
+          assert rows[-1]["events"] == sum(x["type"] == "allocation_failure" for x in rows)
+          stops = [x for x in rows if x["type"] in ("syscall_entry","syscall_exit")]
+          assert len(stops) == rows[-1]["syscall_stops"]
+          assert [x["seq"] for x in stops] == list(range(1,len(stops)+1))
+          assert sum(x["type"] == "syscall_entry" for x in stops) == rows[-1]["syscall_entries"]
+          assert sum(x["type"] == "syscall_exit" for x in stops) == rows[-1]["syscall_exits"]
+          markers = [json.loads(x) for x in (p / "structure.json.rebuild-suffix.jsonl").read_text().splitlines()]
+          assert 0 < len(markers) <= 1024
+          assert [x["marker_seq"] for x in markers] == list(range(1,len(markers)+1))
+          assert all(a["timestamp_ns"] <= b["timestamp_ns"] for a,b in zip(markers,markers[1:]))
+          assert any(x["event"] == "row_start" for x in markers)
+          assert any(x["event"] == "row_end" for x in markers)
+          assert not any(x["event"] == "cap" for x in markers), "REBUILDSUFFIX_MARKERS_TRUNCATED"
+          assert rec["rebuild_suffix_marker_count"] == len(markers)
+          assert rec["production_provider_and_algorithm_sources_unchanged"] is True
+          assert rec["temporary_qa_copy_source_instrumented"] is True
+          assert rec["candidate_bigint_applied_to_baseline"] is True
+          candidate = rec["temporary_qa_bigint_candidate"]
+          assert candidate["baseline_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert candidate["candidate_blob"] == "049bdf73242b24a51357da1ab832df6c92c69d83"
+          assert candidate["candidate_sha256"] == "db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0"
+          assert candidate["temporary_worktree_only"] is True
+          scope = json.loads((p / "worktree-scope-receipt.json").read_text())
+          assert scope["before_restore"] == ["src/BigInt.php","src/Patches/MonthWeavingInterleaving56.php","tests/stage56_source_bound_php_year.php"]
+          assert scope["after_restore"] == ["tests/stage56_source_bound_php_year.php"]
+          assert scope["staged_empty"] is True and scope["untracked_empty"] is True
+          assert scope["restored_blob"] == "05a348188f1752c8f10699ea7b76ecd24ad44238"
+          assert scope["instrumented_blob"] != scope["restored_blob"]
+          assert scope["bigint_baseline_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert scope["bigint_baseline_sha256"] == "85c94eda4bb3d046954ac7561a322da26191548d7deabb423b3b40e1e4c0cefe"
+          assert scope["bigint_candidate_blob"] == "049bdf73242b24a51357da1ab832df6c92c69d83"
+          assert scope["bigint_candidate_sha256"] == "db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0"
+          assert scope["bigint_restored_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert scope["bigint_candidate_applied_to_baseline"] is True
+          assert scope["temporary_worktree_only"] is True
+          phases = [json.loads(x) for x in (p / "structure.json.phases.jsonl").read_text().splitlines()]
+          assert [(x["stage"],x["edge"]) for x in phases] == [(s,e) for s in ("provider","roundtrip_count","roundtrip_rank","roundtrip_unrank") for e in ("start","end")]
+          for x in rows:
+              if x["type"] == "allocation_failure":
+                  assert x["caller"]["ip_module"] and x["caller"]["stack_words"]
+                  assert x["caller"]["stack_error"] is None
+          print("FULL_SYSCALL_STOPS",len(stops))
+          assert rows[-1]["exit"] == rec["php_exit"] == 0
+          assert rec["stable_structure_matches"] and rec["structure_checks_pass"]
+          assert rec["year"] == 5001 and not rec["stage56_accepted"] and not rec["provider_accepted"]
+          failures = [x for x in rows if x["type"] == "allocation_failure" and x["proc"]["Name"].startswith("php")]
+          for x in failures:
+              assert x["proc"]["Max address space"].split()[:2] == ["536870912", "536870912"]
+              assert x["proc"]["Max cpu time"].split()[:2] == ["900", "900"]
+              assert x["proc"]["Max file size"].split()[:2] == ["2147483648", "2147483648"]
+          enomem = [x for x in failures if x["errno"] == 12]
+          assert rec["mmap_enomem_events"] == len(enomem)
+          print("PHP_ENOMEM_EVENTS", len(enomem))
+          if rec["mmap_enomem_warning"]:
+              print("SYSCALL_WITNESS_CAPTURED_DIAGNOSTIC_ONLY" if enomem else "MMAP_WARNING_WITHOUT_CAPTURED_SYSCALL")
+          else:
+              print("NO_MMAP_ENOMEM_IN_PATCHED_BIGINT_BASELINE" if not enomem else "SYSCALL_ENOMEM_WITHOUT_PHP_WARNING")
+          # Compare the seven actual choice tuples with the previously frozen independent oracle.
+          import hashlib
+          choices = {}
+          for line in (p / "structure.json.provider-phases.jsonl.choices.jsonl").read_text().splitlines():
+              d = json.loads(line)
+              assert d["stage"] not in choices and set(d["choice"]) == {"bowl","seal","count","stream_first","stream_step","rank"}
+              choices[d["stage"]] = d["choice"]
+          assert len(choices) == 7
+          assert hashlib.sha256(json.dumps(choices,sort_keys=True,separators=(",",":")).encode()).hexdigest() == "a693fd0687a995f8ca157267502de4813a8a934b7283805f45ec587143e73930", "FROZEN_SEVEN_CHOICES_MISMATCH"
+          assert rec["actual_stable_structure_sha256"] == "7eec10f59d0e9cfd9e432f9da6710b6dc5c8fcc28986d15f827e695fc4a3e0a9"
+          assert rec["address_space_bytes"] == 536870912 and rec["php_memory_limit"] == "512M" and rec["cpu_seconds"] == rec["wall_seconds"] == 900
+          stdout = (p / "stdout.txt").read_text().splitlines()
+          assert len(stdout) == 3
+          assert stdout[:2] == ["STAGE56_PHP_REAL_YEAR_BEGIN year=5001 source_commit=cc2cf0b422757a5e7c33218ce30cffa8f99c6786","STAGE56_PHP_CUTLET_ORACLE_PASS year=5001 gaps=10 cutlets=8 required_cut=none"]
+          tail = json.loads(stdout[2])
+          assert set(tail) == {"year","status","days","months","sha256","seconds","peak_bytes"}
+          assert (tail["year"],tail["status"],tail["days"],tail["months"]) == (5001,"PHP_REAL_YEAR_QA_PASS_NOT_STAGE56_ACCEPTANCE",5567,46)
+          assert tail["sha256"] == hashlib.sha256((p / "structure.json").read_bytes()).hexdigest()
+          assert tail["seconds"] > 0 and tail["peak_bytes"] > 0
+          assert rec["php_exit"] == 0 and rec["stderr_bytes"] == 0 and (p / "stderr.txt").stat().st_size == 0
+          assert not enomem and not rec["mmap_enomem_warning"], "ENOMEM_PERSISTS"
+          assert rec["temporary_qa_copy_source_instrumented"] and not rec["stage56_accepted"] and not rec["provider_accepted"]
+          print("MEMORY_LIFETIME_A_CANDIDATE_PASS_7_CHOICES_ZERO_ENOMEM_NOT_ACCEPTANCE")
+          PY
+      - name: Upload diagnostic evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-provider-5001-lifetime-a-patched-bigint-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-provider-5001-lifetime-a/
+          if-no-files-found: error
+          retention-days: 30
+
   stage56-op-marker-allocation-qa:
     if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[op-marker-allocation-only]')
     runs-on: ubuntu-latest
