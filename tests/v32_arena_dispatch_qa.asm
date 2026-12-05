@@ -2458,15 +2458,19 @@ V32CountScrubWorkspace::
 .scrubFailure:
     ld a,[wV32ArenaStatus]
     ld [wV32CountStatus],a
-    ld b,a
+    ; Encode the failing logical cursor in 32-byte units (bit7 marks scrub failure).
     ld a,[wV32CountScrubCursor+1]
-    swap a
     and $0f
-    ld c,a
-    ld a,b
     swap a
-    or c
-    add a,$80
+    srl a
+    ld b,a
+    ld a,[wV32CountScrubCursor]
+    and $e0
+    srl a
+    srl a
+    srl a
+    or b
+    or $80
     ld [wPhase],a
     ret
 
