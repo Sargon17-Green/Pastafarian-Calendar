@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-first-day]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -43,6 +43,13 @@ jobs:
           cli: 1.12.5.1664
       - name: Verify native toolchain
         run: clojure -Sdescribe
+      - name: Generate P2122 V1 normative input required by the full test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 120s clojure -Sdeps '{:paths ["src" "test"]}' -M -e "(require 'pastafari.alternatieve-p2122-v1-test) (pastafari.alternatieve-p2122-v1-test/write-normative-input!)" 2>&1 | tee qa/clojure-dutch/p2122_v1_normative_input_generation.log
+          test -s qa/clojure-dutch/p2122_v1_normative_input.edn
+          test -s qa/clojure-dutch/p2122_v1_normative_input.json
       - name: Native Stage 1 regression and Stage 2 DISCOVERY24 genuine end-to-end bounded numerical differential
         run: clojure -M:test
       - name: Generate independent p81/p82/p520 gap-convolution oracle
@@ -77,6 +84,9 @@ jobs:
             qa/clojure-dutch/discovery24_canonical_dp_input.json
             qa/clojure-dutch/discovery24_alternative_date_p81_oracle.edn
             qa/clojure-dutch/discovery24_alternative_date_p81_native.edn
+            qa/clojure-dutch/p2122_v1_normative_input.edn
+            qa/clojure-dutch/p2122_v1_normative_input.json
+            qa/clojure-dutch/p2122_v1_normative_input_generation.log
           if-no-files-found: warn
           retention-days: 90
 
