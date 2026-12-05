@@ -195,6 +195,7 @@ to nd.integration
   nd.require ((count :names47) = 5) [ask_5_33_catalog_names]
   ; Expected totals are canonical little-endian base-10000 BI literals; bi.small is one-limb only.
   ; Native gate must run on this exact QA branch revision.
+  ; Branch preflight includes both the names and adjacent-year QA file sets.
   nd.require (bi.eq :total17 (bi.make 1 [2560 74])) [ask_5_22_expected_total]
   nd.require (bi.eq :total47 (bi.make 1 [2680 8407 1])) [ask_5_33_expected_total]
   nd.require (nd.sequence.valid 17 5 :ids17) [ask_5_22_distinct_ids]
