@@ -9,13 +9,13 @@ module LegacyPrior {
     var value: bigint;
   }
 
-  proc legacyPrior(const ref dropStore: [1..7] bigint,
+  proc legacyPrior(const ref dropStore: [1..46] bigint,
                    i: int, back: int): LegacyPriorResult {
     const slot = i - back;
     var result: LegacyPriorResult;
     result.slot = slot;
 
-    if slot < 1 || slot > 7 {
+    if slot < 1 || slot > 46 {
       result.hasValue = false;
       result.value = 0;
       return result;

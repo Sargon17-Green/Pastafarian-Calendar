@@ -484,8 +484,8 @@ module MonsterBootstrap {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery06VisibleOnlyHistory;
 
-      var dropStore: [1..7] bigint;
-      for i in 1..7 do dropStore[i] = 0;
+      var dropStore: [1..46] bigint;
+      for i in 1..46 do dropStore[i] = 0;
 
       // The only production probe is valid: i=2, back=1, slot=1.
       // Slot 1 carries the corrected Patch05 hidden1 value as probe data.

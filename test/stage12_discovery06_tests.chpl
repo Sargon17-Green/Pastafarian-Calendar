@@ -19,13 +19,27 @@ proc check(condition: bool, description: string) {
 }
 
 proc testVisibleOnlyLegacyHelper() {
-  const store: [1..7] bigint = [101, 202, 303, 404, 505, 606, 707];
+  var store: [1..46] bigint;
+  for i in 1..46 do store[i] = i * 101;
+
   const one = legacyPrior(store, 2, 1);
   const three = legacyPrior(store, 4, 1);
+  const far = legacyPrior(store, 46, 3);
+  const last = legacyPrior(store, 46, 1);
+
   check(one.hasValue && one.slot == 1 && one.value == 101,
         "legacyPrior читає валідний видимий слот 1");
   check(three.hasValue && three.slot == 3 && three.value == 303,
         "legacyPrior читає валідний видимий слот 3");
+  check(far.hasValue && far.slot == 43 && far.value == 4343,
+        "legacyPrior читає валідний далекий видимий слот 43");
+  check(last.hasValue && last.slot == 45 && last.value == 4545,
+        "legacyPrior читає валідний крайній видимий слот 45");
+
+  writeln("STAGE_12_VALID|2|1|", one.slot, "|1|", one.value);
+  writeln("STAGE_12_VALID|4|1|", three.slot, "|1|", three.value);
+  writeln("STAGE_12_VALID|46|3|", far.slot, "|1|", far.value);
+  writeln("STAGE_12_VALID|46|1|", last.slot, "|1|", last.value);
 
   const backs: [1..3] int = [1, 3, 7];
   const slots: [1..3] int = [0, -2, -6];

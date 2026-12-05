@@ -67,6 +67,7 @@ def main() -> int:
         raise SystemExit("використання: stage12_discovery06_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
     probe = []
+    valid = []
     missing = []
     for line in log.splitlines():
         if line.startswith("STAGE_12_PROBE|"):
@@ -74,11 +75,25 @@ def main() -> int:
             if len(parts) != 6:
                 raise SystemExit("неправильний STAGE_12_PROBE")
             probe.append(tuple(int(x) for x in parts[1:]))
+        elif line.startswith("STAGE_12_VALID|"):
+            parts = line.split("|")
+            if len(parts) != 6:
+                raise SystemExit("неправильний STAGE_12_VALID")
+            valid.append(tuple(int(x) for x in parts[1:]))
         elif line.startswith("STAGE_12_MISSING|"):
             parts = line.split("|")
             if len(parts) != 8:
                 raise SystemExit("неправильний STAGE_12_MISSING")
             missing.append(tuple(int(x) for x in parts[1:]))
+
+    expected_valid = [
+        (2, 1, 1, 1, 101),
+        (4, 1, 3, 1, 303),
+        (46, 3, 43, 1, 4343),
+        (46, 1, 45, 1, 4545),
+    ]
+    if sorted(valid) != expected_valid:
+        raise SystemExit(f"positive visible-slot range mismatch: {valid}")
 
     if len(probe) != 1:
         raise SystemExit(f"очікувався один production probe, отримано {len(probe)}")
@@ -100,7 +115,7 @@ def main() -> int:
     if "NATIVE_EXIT=1" not in log:
         raise SystemExit("Native exit має бути expected 1")
 
-    print("STAGE_12_INDEPENDENT_AUDIT|production_probe=PASS|missing=3/3|red_slots=0,-2,-6")
+    print("STAGE_12_INDEPENDENT_AUDIT|valid_slots=1,3,43,45|production_probe=PASS|missing=3/3|red_slots=0,-2,-6")
     print("STAGE_12_DIFFERENTIAL_RESULT=PASS")
     return 0
 
