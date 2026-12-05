@@ -1086,7 +1086,7 @@ V32CountSuffix::
     ld [wV32CountStatus],a
     ld a,[wV32ArenaReady]
     or a
-    jp z,.arenaFailure
+    jp z,.notReady
     ld a,[wV32CountLabelCount]
     cp 5
     jp nc,.invalid
@@ -1244,8 +1244,16 @@ V32CountSuffix::
     ld a,2
     ld [wV32CountStatus],a
     ret
+.notReady:
+    ld a,3
+    ld [wV32CountStatus],a
+    ret
 .arenaFailure:
     ld a,[wV32ArenaStatus]
+    or a
+    jr nz,.arenaStatusReady
+    ld a,3
+.arenaStatusReady:
     ld [wV32CountStatus],a
     ret
 
@@ -1471,13 +1479,14 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountTempValue+1]
     cp b
-    jr c,.kBelowThreshold
-    jr nz,.kAtOrAboveThreshold
+    jr c,.kAtOrAboveThreshold
+    jr nz,.kBelowThreshold
     ld a,[wV32CountK]
     ld b,a
     ld a,[wV32CountTempValue]
     cp b
     jr c,.kBelowThreshold
+    jr nz,.kAtOrAboveThreshold
 .kAtOrAboveThreshold:
     xor a
     ld [wV32CountWorkLength],a
