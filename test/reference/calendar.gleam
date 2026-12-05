@@ -1943,6 +1943,7 @@ fn unrank_weave_choice(
                 binomial_rows,
                 [month_id, ..acc],
               )
+          }
         }
         False ->
           unrank_weave_choice(
