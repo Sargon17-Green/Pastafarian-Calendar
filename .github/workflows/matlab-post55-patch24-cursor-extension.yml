@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           path: qa
       - uses: actions/checkout@v4
         with:
@@ -26,7 +27,7 @@ jobs:
           path: source
       - name: Lock source and recover accepted ten-step cursor
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
