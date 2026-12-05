@@ -7,12 +7,12 @@ The owner approved an indirect runtime patch rather than adding `Option VBASuppo
 The public API remains `CalendarSpaghetti.calendarDateSpaghetti`. Its wrapper calls `Stage5Runtime.Stage5RuntimeEnsureVBASupport`, which calls a second function that:
 
 1. Reads the exact `CalendarSpaghettiCore` module from the active `Standard` Basic library.
-2. Verifies unique source markers for the expected `calendarDateSpaghetti` function and its exact 9302 error.
+2. Verifies the expected `calendarDateSpaghetti` function signature and exact 9302 error site.
 3. Inserts `Option VBASupport 1` immediately before `Option Explicit` in that module source.
 4. Replaces the module with `BasicLibraries.replaceByName`, stores the library container, and reads the module back.
-5. Fails closed on a read-only library, unexpected source, conflicting option, or failed persistence.
+5. Fails closed on an unexpected source, conflicting option, or failed persistence. The public wrapper returns the explicit sentinel `E_RUNTIME_VBASUPPORT_PATCH_FAILED` instead of invoking the unpatched implementation.
 
-Only when the public entry point is invoked does this patch run. The implementation module is patched before its function is called; it is not patched while it is executing. The patch is idempotent. A failed patch raises native Basic error 9303 rather than falling through to the old 91 behavior.
+Only when the public entry point is invoked does this patch run. The implementation module is patched before its function is called; it is not patched while it is executing. The patch is idempotent: later calls store/verify the existing directive without inserting another one.
 
 ## Why the indirection is necessary
 
@@ -26,8 +26,8 @@ Official references:
 ## Local isolated UNO test
 
 A disposable user Basic library was used to verify the indirection pattern:
-- First invocation: `9302|E_STAGE_02_DISCOVERY_ONLY|PATCHED_AND_STORED`
-- Second invocation: `9302|E_STAGE_02_DISCOVERY_ONLY|ALREADY_PATCHED_AND_STORED`
+- First invocation patched the implementation module and returned `9302|E_STAGE_02_DISCOVERY_ONLY|PATCHED`.
+- Second invocation returned the same result; the existing directive was not inserted again.
 - Public wrapper functions still delegated correctly.
 - The source patch persisted across a full LibreOffice process restart.
 

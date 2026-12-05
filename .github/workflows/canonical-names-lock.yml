@@ -130,7 +130,7 @@ jobs:
           runtime_patch = m.get('runtime_patch', {})
           assert runtime_patch.get('status') == 'PASS', 'STAGE5_RUNTIME_PATCH_NOT_VERIFIED'
           assert runtime_patch.get('target_module') == 'CalendarSpaghettiCore', 'STAGE5_RUNTIME_PATCH_TARGET_MISMATCH'
-          assert runtime_patch.get('observed_statuses') == ['PATCHED_AND_STORED', 'ALREADY_PATCHED_AND_STORED'], 'STAGE5_RUNTIME_PATCH_SEQUENCE_MISMATCH'
+          assert runtime_patch.get('observed_statuses') == ['PATCHED', 'PATCHED'], 'STAGE5_RUNTIME_PATCH_SEQUENCE_MISMATCH'
           assert len(rows) == 46 and len({r['id'] for r in rows}) == 46, 'STAGE5_CASE_COUNT_MISMATCH'
           assert all(r['result'] == 'PASS' for r in rows), 'STAGE5_CASE_FAILURE'
           assert sum(r['category'] == 'production' for r in rows) == 2, 'STAGE5_PRODUCTION_ERROR_COUNT'

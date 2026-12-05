@@ -66,13 +66,13 @@ Public Function S5Production(ByVal c As String, ByVal t As String) As String
  On Error GoTo expectedError
  Dim v As Variant
  v=CalendarSpaghetti.calendarDateSpaghetti(c,t)
- S5Production="UNEXPECTED_RETURN"
+ S5Production="UNEXPECTED_RETURN:" & CStr(v) & "|" & Stage5Runtime.Stage5RuntimePatchStatus()
  Exit Function
 expectedError:
  S5Production=CStr(Err) & "|" & Error$ & "|" & Stage5Runtime.Stage5RuntimePatchStatus()
 End Function
 """
-RUNTIME_PATCH_EXPECTED = ("PATCHED_AND_STORED", "ALREADY_PATCHED_AND_STORED")
+RUNTIME_PATCH_EXPECTED = ("PATCHED", "PATCHED")
 
 def sha(raw):
  return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()

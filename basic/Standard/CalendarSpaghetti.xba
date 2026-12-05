@@ -21,7 +21,10 @@ Public Function CalendarSpaghettiDiscovery01Remainder(ByVal x As String) As Stri
 End Function
 
 Public Function calendarDateSpaghetti(ByVal calculationDay As String, ByVal targetDay As String) As Variant
-    If Not Stage5Runtime.Stage5RuntimeEnsureVBASupport() Then Error 9303
+    If Not Stage5Runtime.Stage5RuntimeEnsureVBASupport() Then
+        calendarDateSpaghetti = "E_RUNTIME_VBASUPPORT_PATCH_FAILED"
+        Exit Function
+    End If
     calendarDateSpaghetti = CalendarSpaghettiCore.calendarDateSpaghetti(calculationDay, targetDay)
 End Function
 ]]></script:module>

@@ -5,71 +5,62 @@ Option Explicit
 
 Private Const PATCH_TARGET_MODULE As String = "CalendarSpaghettiCore"
 Private Const PATCH_SOURCE_MARKER As String = "Public Function calendarDateSpaghetti(ByVal calculationDay As String, ByVal targetDay As String) As Variant"
-Private Const PATCH_RAISE_MARKER As String = "Err.Raise 9302, ""calendarDateSpaghetti"", ""E_STAGE_02_DISCOVERY_ONLY"""
-Private patchOutcome As String
 
 Public Function Stage5RuntimeEnsureVBASupport() As Boolean
     Stage5RuntimeEnsureVBASupport = Stage5RuntimeApplyVBASupportPatch()
 End Function
 
-' Called only through the public CalendarSpaghetti entry point.
-' It changes the implementation module before that module is invoked.
+' This function patches the implementation module before that module is invoked.
 Private Function Stage5RuntimeApplyVBASupportPatch() As Boolean
     On Error GoTo PatchFailed
 
     Dim oStandard As Object
     Dim moduleSource As String
-    Dim lineBreak As String
     Dim explicitMarker As String
-    Dim optionMarker As String
-
-    patchOutcome = "PATCH_FAILED"
-    If Not BasicLibraries.hasByName("Standard") Then Exit Function
-    If BasicLibraries.isLibraryReadOnly("Standard") Then Exit Function
+    Dim raiseMarker As String
 
     oStandard = BasicLibraries.getByName("Standard")
     moduleSource = CStr(oStandard.getByName(PATCH_TARGET_MODULE))
 
-    lineBreak = Chr(10)
-    If InStr(moduleSource, Chr(13) & Chr(10)) > 0 Then lineBreak = Chr(13) & Chr(10)
-    explicitMarker = "Option Explicit" & lineBreak
-    optionMarker = "Option VBASupport 1" & lineBreak & explicitMarker
-
-    ' Idempotent path: persist/read back even if a previous session already patched it.
-    If InStr(moduleSource, optionMarker) > 0 Then
+    ' Already-patched path: persist and verify, without inserting a second directive.
+    If InStr(moduleSource, "Option VBASupport 1") > 0 Then
+        If InStr(moduleSource, "Option VBASupport 1") > InStr(moduleSource, "Option Explicit") Then Exit Function
         BasicLibraries.storeLibraries()
         moduleSource = CStr(oStandard.getByName(PATCH_TARGET_MODULE))
-        If InStr(moduleSource, optionMarker) = 0 Then Exit Function
-        patchOutcome = "ALREADY_PATCHED_AND_STORED"
+        If InStr(moduleSource, "Option VBASupport 1") = 0 Then Exit Function
+        If InStr(moduleSource, "Option VBASupport 1") > InStr(moduleSource, "Option Explicit") Then Exit Function
         Stage5RuntimeApplyVBASupportPatch = True
         Exit Function
     End If
 
-    ' Fail closed on an unexpected or already-conflicting source shape.
+    ' The source must match the one approved Stage5 error site; otherwise do nothing.
+    raiseMarker = "Err.Raise 9302, " & Chr(34) & "calendarDateSpaghetti" & Chr(34) & ", " & Chr(34) & "E_STAGE_02_DISCOVERY_ONLY" & Chr(34)
+    explicitMarker = "Option Explicit"
     If InStr(moduleSource, "Option VBASupport 0") > 0 Then Exit Function
-    If InStr(moduleSource, "Option VBASupport 1") > 0 Then Exit Function
+    If InStr(moduleSource, explicitMarker) = 0 Then Exit Function
+    If InStr(moduleSource, PATCH_SOURCE_MARKER) = 0 Then Exit Function
+    If InStr(moduleSource, raiseMarker) = 0 Then Exit Function
     If Len(moduleSource) - Len(Replace(moduleSource, explicitMarker, "")) <> Len(explicitMarker) Then Exit Function
     If Len(moduleSource) - Len(Replace(moduleSource, PATCH_SOURCE_MARKER, "")) <> Len(PATCH_SOURCE_MARKER) Then Exit Function
-    If Len(moduleSource) - Len(Replace(moduleSource, PATCH_RAISE_MARKER, "")) <> Len(PATCH_RAISE_MARKER) Then Exit Function
-    If InStr(moduleSource, "script:name=""CalendarSpaghettiCore""") = 0 Then Exit Function
+    If Len(moduleSource) - Len(Replace(moduleSource, raiseMarker, "")) <> Len(raiseMarker) Then Exit Function
 
-    ' Insert the compiler option immediately before Option Explicit, not in this module.
-    moduleSource = Replace(moduleSource, explicitMarker, "Option VBASupport 1" & lineBreak & explicitMarker, 1, 1)
+    ' Insert the compiler option at module scope, immediately before Option Explicit.
+    moduleSource = Replace(moduleSource, explicitMarker, "Option VBASupport 1" & Chr(10) & explicitMarker, 1, 1)
     oStandard.replaceByName PATCH_TARGET_MODULE, moduleSource
 
     moduleSource = CStr(oStandard.getByName(PATCH_TARGET_MODULE))
-    If InStr(moduleSource, optionMarker) = 0 Then Exit Function
+    If InStr(moduleSource, "Option VBASupport 1") = 0 Then Exit Function
+    If InStr(moduleSource, "Option VBASupport 1") > InStr(moduleSource, "Option Explicit") Then Exit Function
 
     BasicLibraries.storeLibraries()
     moduleSource = CStr(oStandard.getByName(PATCH_TARGET_MODULE))
-    If InStr(moduleSource, optionMarker) = 0 Then Exit Function
+    If InStr(moduleSource, "Option VBASupport 1") = 0 Then Exit Function
+    If InStr(moduleSource, "Option VBASupport 1") > InStr(moduleSource, "Option Explicit") Then Exit Function
 
-    patchOutcome = "PATCHED_AND_STORED"
     Stage5RuntimeApplyVBASupportPatch = True
     Exit Function
 
 PatchFailed:
-    patchOutcome = "PATCH_FAILED"
     Stage5RuntimeApplyVBASupportPatch = False
 End Function
 
@@ -78,21 +69,18 @@ Public Function Stage5RuntimePatchStatus() As String
 
     Dim oStandard As Object
     Dim moduleSource As String
-    Dim lineBreak As String
-    Dim optionMarker As String
+    Dim optionPos As Long
+    Dim explicitPos As Long
 
     oStandard = BasicLibraries.getByName("Standard")
     moduleSource = CStr(oStandard.getByName(PATCH_TARGET_MODULE))
-    lineBreak = Chr(10)
-    If InStr(moduleSource, Chr(13) & Chr(10)) > 0 Then lineBreak = Chr(13) & Chr(10)
-    optionMarker = "Option VBASupport 1" & lineBreak & "Option Explicit" & lineBreak
+    optionPos = InStr(moduleSource, "Option VBASupport 1")
+    explicitPos = InStr(moduleSource, "Option Explicit")
 
-    If InStr(moduleSource, optionMarker) = 0 Then
-        Stage5RuntimePatchStatus = "NOT_PATCHED"
-    ElseIf patchOutcome = "" Then
-        Stage5RuntimePatchStatus = "ALREADY_PATCHED_AND_STORED"
+    If optionPos > 0 And optionPos < explicitPos Then
+        Stage5RuntimePatchStatus = "PATCHED"
     Else
-        Stage5RuntimePatchStatus = patchOutcome
+        Stage5RuntimePatchStatus = "NOT_PATCHED"
     End If
     Exit Function
 
