@@ -1004,11 +1004,11 @@ INCLUDE "src/runtime/v32_small_arithmetic.asm"
 
 ; QA-only exact byte-suffix count kernel. The production interface remains
 ; isolated until this candidate passes the Native and resource gates.
-DEF V32_COUNT_SLOT_BYTES EQU 2893
-DEF V32_COUNT_SLOT_B EQU 2893
-DEF V32_COUNT_SLOT_B2 EQU 5786
-DEF V32_COUNT_SLOT_B3 EQU 8679
-DEF V32_COUNT_WORKSPACE_BYTES EQU 11572
+DEF V32_COUNT_SLOT_BYTES EQU 2000
+DEF V32_COUNT_SLOT_B EQU 2000
+DEF V32_COUNT_SLOT_B2 EQU 4000
+DEF V32_COUNT_SLOT_B3 EQU 6000
+DEF V32_COUNT_WORKSPACE_BYTES EQU 8000
 
 SECTION "V32 count state", WRAMX[$d430]
 wV32CountS:: ds 2
@@ -1138,26 +1138,26 @@ V32CountSuffix::
     inc [hl]
     jp .validateLoop
 .validated:
-    ; Four fixed 2893-byte slots fit in the 98,134-byte resolved arena.
+    ; Four 2000-byte slots fit in the 8022-byte free logical prefix (owner41+owner42).
     xor a
     ld [wV32CountValueOffset],a
     ld [wV32CountValueOffset+1],a
     ld [wV32CountValueOffset+2],a
-    ld a,$4d
+    ld a,$d0
     ld [wV32CountSpareOffset],a
-    ld a,$0b
+    ld a,$07
     ld [wV32CountSpareOffset+1],a
     xor a
     ld [wV32CountSpareOffset+2],a
-    ld a,$9a
+    ld a,$a0
     ld [wV32CountB2Offset],a
-    ld a,$16
+    ld a,$0f
     ld [wV32CountB2Offset+1],a
     xor a
     ld [wV32CountB2Offset+2],a
-    ld a,$e7
+    ld a,$70
     ld [wV32CountB3Offset],a
-    ld a,$21
+    ld a,$17
     ld [wV32CountB3Offset+1],a
     xor a
     ld [wV32CountB3Offset+2],a
@@ -1937,11 +1937,11 @@ V32CountAddInPlace::
     ld [wV32CountAddMaxLength+1],a
 .lengthReady:
     ld a,[wV32CountAddMaxLength+1]
-    cp $0b
+    cp $07
     jp c,.capacityOk
     jp nz,.capacityFailure
     ld a,[wV32CountAddMaxLength]
-    cp $4d
+    cp $d0
     jp nc,.capacityFailure
 .capacityOk:
     xor a
@@ -2355,9 +2355,9 @@ V32CountLoadArith::
     ld [wV32ArithSlotOffset+1],a
     ld a,[wV32CountWorkOffset+2]
     ld [wV32ArithSlotOffset+2],a
-    ld a,$4d
+    ld a,$d0
     ld [wV32ArithCapacity],a
-    ld a,$0b
+    ld a,$07
     ld [wV32ArithCapacity+1],a
     ld a,[wV32CountWorkLength]
     ld [wV32ArithLength],a
@@ -2375,14 +2375,17 @@ V32CountScrubWorkspace::
     dec bc
     ld a,b
     or c
-    jr nz,.scrubStage
+    jr z,.scrubStageDone
+    xor a
+    jr .scrubStage
+.scrubStageDone:
     xor a
     ld [wV32CountScrubCursor],a
     ld [wV32CountScrubCursor+1],a
     ld [wV32CountScrubCursor+2],a
-    ld a,$34
+    ld a,$40
     ld [wV32CountScrubRemaining],a
-    ld a,$2d
+    ld a,$1f
     ld [wV32CountScrubRemaining+1],a
 .scrubLoop:
     ld a,[wV32CountScrubRemaining]
@@ -2447,6 +2450,16 @@ V32CountScrubWorkspace::
 .scrubFailure:
     ld a,[wV32ArenaStatus]
     ld [wV32CountStatus],a
+    ld b,a
+    ld a,[wV32CountScrubCursor+1]
+    swap a
+    and $0f
+    ld c,a
+    ld a,b
+    swap a
+    or c
+    add a,$80
+    ld [wPhase],a
     ret
 
 ; QA helper: expected bytes are a Python-forward-oracle fixture in ROM.
@@ -2479,8 +2492,6 @@ QA_CountRun::
     ld a,[wV32CountStatus]
     or a
     jr z,.scrubOk
-    ld a,$d5
-    ld [wPhase],a
     jp QA_Failure
 .scrubOk:
     call QA_CountCheckScrub
@@ -2560,9 +2571,9 @@ QA_CountCheckScrub::
     ld [wV32CountScrubCursor],a
     ld [wV32CountScrubCursor+1],a
     ld [wV32CountScrubCursor+2],a
-    ld a,$34
+    ld a,$40
     ld [wV32CountScrubRemaining],a
-    ld a,$2d
+    ld a,$1f
     ld [wV32CountScrubRemaining+1],a
 .checkLoop:
     ld a,[wV32CountScrubRemaining]
