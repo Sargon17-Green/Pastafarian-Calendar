@@ -1,0 +1,206 @@
+name: MATLAB Post55 PATCH24 chunk8 verifier-only recovery QA
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-chunk8-recovery.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify-frozen-artifact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONINTMAXSTRDIGITS: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact failed run and accepted predecessor metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p evidence/recovery
+          api=https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions
+          for run in 47522434649 47515330160 47522434648; do
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/runs/$run" -o "evidence/recovery/run-$run.json"
+          done
+          jq -e '.status=="completed" and .conclusion=="failure" and .head_sha=="630aca55a294cfac8c3b5995608266c6c7164df2" and .head_branch=="MATLAB+Polski"' evidence/recovery/run-47522434649.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="fe181f89544c12881731ea2c4473f8c64f67a2b2"' evidence/recovery/run-47515330160.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="630aca55a294cfac8c3b5995608266c6c7164df2"' evidence/recovery/run-47522434648.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/jobs/145681542572" -o evidence/recovery/original-job.json
+          jq -e '.run_id==47522434649 and .status=="completed" and .conclusion=="failure" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="failure")' evidence/recovery/original-job.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/15934311123/zip" -o chunk8.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/15930887128/zip" -o prior.zip
+          printf '%s\n' '6d18aa03686e5479ac6cbfb5f900a8f699b637e806cf969236e69b20a61cafb1  chunk8.zip' 'a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37  prior.zip' | sha256sum -c -
+          unzip -t chunk8.zip
+          unzip -t prior.zip
+          unzip -q chunk8.zip -d evidence
+          test "$(cat evidence/qa.sha)" = 630aca55a294cfac8c3b5995608266c6c7164df2
+          test "$(cat evidence/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          python3 - <<'PY'
+          import zipfile,json
+          from pathlib import Path
+          with zipfile.ZipFile('prior.zip') as z:
+              assert z.testzip() is None and len(z.namelist())==12
+              assert z.read('qa.sha').decode().strip()=='fe181f89544c12881731ea2c4473f8c64f67a2b2'
+              assert z.read('source.sha').decode().strip()=='341927541dccc940bfc5e2b4073c21c647261278'
+              a=json.loads(z.read('extension/result.json'))[-1]
+          b=json.loads(Path('evidence/extension/cursor-input.json').read_text())
+          assert all(a[x]==b[y] for x,y in [('remaining','remaining'),('opened','openedUpTo'),('closed','closedUpTo'),('rank','rank'),('count','expectedCount')])
+          print('PREDECESSOR_EXACT')
+          PY
+          git rev-parse HEAD > evidence/recovery/qa-recovery.sha
+      - name: Independently verify frozen chunk8 evidence without Native rerun
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          timeout 300s python3 -u - <<'PY' | tee evidence/recovery/recovery-verifier.log
+          import json, math, sys, time
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          p=Path('evidence/extension')
+          rows=json.loads((p/'result.json').read_text())
+          w=json.loads((p/'watch.json').read_text())
+          ws=json.loads((p/'watch_started.json').read_text())
+          inp=json.loads((p/'cursor-input.json').read_text())
+          L=inp['originalLengths']; R=inp['remaining'].copy()
+          o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
+          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28] and inp['maxSteps']==5
+          assert inp['previousRunId']==47515330160
+          assert inp['previousArtifactId']==15930887128
+          assert inp['previousArtifactSha256']=='a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37'
+          assert inp['previousHeadSha']=='fe181f89544c12881731ea2c4473f8c64f67a2b2'
+          started=time.monotonic()
+          def reference_forward(R,o,c):
+              if c==len(R): return 1
+              n=R[c]; F=[0,1]+[0]*(n-1)
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(F); G=[0]*(n+m+1)
+                  if m==1: G[n+m]=total
+                  else:
+                      s=0
+                      for k in range(1,n+2):
+                          s+=F[k-1]
+                          e=s if j>o else total
+                          if e: G[k]=e*math.comb(n+m-k-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          def reference_reverse(R,o,c):
+              if c==len(R):return 1
+              n=R[c];F=[0]*n;F[-1]=1
+              for j in range(c+1,len(R)):
+                  m=R[j];total=sum(F);G=[0]*(n+m)
+                  if m==1:G[0]=total
+                  else:
+                      s=0
+                      for q in range(n+m-1,m-2,-1):
+                          d=q-m+1
+                          if d<n:s+=F[d]
+                          G[q]=(s if j>o else total)*math.comb(q-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          import functools, itertools
+          # Collapse fully unordered prefix rows to their totals using Vandermonde's
+          # hockey-stick binomial identity; retain the final prefix distribution.
+          # Cache only normalized suffix scalar counts and bounded binomial vectors.
+          @functools.lru_cache(maxsize=256)
+          def coeff(n,m):
+              k=m-2; v=1; out=[v]
+              for q in range(k+1,n+m-1):
+                  v=v*q//(q-k);out.append(v)
+              return tuple(out)
+          @functools.lru_cache(maxsize=512)
+          def suffix(n,m,tail,rev):
+              if m==0: F=[0]*(n-1)+[1] if rev else [0,1]+[0]*(n-1)
+              elif m==1:
+                  F=[1]+[0]*n if rev else [0]*(n+1)+[1];n+=m
+              else:
+                  cs=coeff(n,m);F=[0]*(m-1)+list(cs) if rev else [0]+list(reversed(cs))+[0]*(m-1);n+=m
+              for m in tail:
+                  if m==1: F=[sum(F)]+[0]*n if rev else [0]*(n+1)+[sum(F)]
+                  else:
+                      cs=coeff(n,m);s=0
+                      if rev:
+                          G=[0]*(n+m)
+                          for q in range(n+m-1,m-2,-1):
+                              d=q-m+1
+                              if d<n:s+=F[d]
+                              if s:G[q]=s*cs[q-m+1]
+                      else:
+                          G=[0]*(n+m+1)
+                          for k in range(1,n+2):
+                              s+=F[k-1]
+                              if s:G[k]=s*cs[n+1-k]
+                      F=G
+                  n+=m
+              return sum(F)
+          def normalized_count(R,o,c,rev):
+              if c==len(R):return 1
+              last=min(o,len(R)-1);n=R[c];total=1
+              if last==c:return suffix(n,0,tuple(R[c+1:]),rev)
+              for m in R[c+1:last]:
+                  n+=m;total*=math.comb(n-1,m-1)
+              return total*suffix(n,R[last],tuple(R[last+1:]),rev)
+          def count(R,o,c):return normalized_count(R,o,c,False)
+          def count_end(R,o,c):return normalized_count(R,o,c,True)
+          tests=0
+          for size in range(1,6):
+              for lengths in itertools.product(range(1,4),repeat=size):
+                  for cc in range(size+1):
+                      for oo in range(cc,size+1):
+                          rr=[0]*cc+list(lengths[cc:])
+                          assert reference_forward(rr,oo,cc)==reference_reverse(rr,oo,cc)==count(rr,oo,cc)==count_end(rr,oo,cc)
+                          tests+=1
+          assert tests==6651
+          print('SMALL_GEOMETRY_DIFFERENTIAL',tests,flush=True)
+          suffix.cache_clear();coeff.cache_clear()
+          assert count(R,o,c)==count_end(R,o,c)==int(inp['expectedCount'])
+          assert len(rows)==inp['maxSteps']==5
+          prefix=[];reuse=0
+          for row in rows:
+              before_c=c
+              choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
+              parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
+              blocks=[0]*len(L)
+              for j in choices:
+                  child=R.copy();n=child[j];child[j]-=1
+                  no=o+int(n==L[j]);nc=c+int(n==1)
+                  blocks[j]=count(child,no,nc)
+                  assert blocks[j]==count_end(child,no,nc)>0
+              assert len(row['blocks'])==len(L)==45
+              assert sum(blocks)==parent and list(map(int,row['blocks']))==blocks
+              for j in choices:
+                  if rank>blocks[j]:rank-=blocks[j]
+                  else:break
+              assert j in choices and 0<rank<=blocks[j]
+              n=R[j];R[j]-=1;o+=int(n==L[j]);c+=int(n==1);prefix.append(j+1)
+              assert row['prefix']==(prefix[0] if len(prefix)==1 else prefix)
+              assert row['remaining']==R and row['opened']==o and row['closed']==c
+              assert int(row['rank'])==rank and int(row['count'])==blocks[j]
+              assert 0<row['seconds']<=600
+              assert row['reused']>=0 and row['built']>=0
+              assert row['built']+row['reused']==len(L)-before_c-1
+              reuse+=row['reused']
+              print('STEP_VERIFIED',len(prefix),prefix[-1],len(choices),flush=True)
+          assert len(prefix)==5
+          assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
+          assert 0<rank<=int(rows[-1]['count'])
+          assert reuse==sum(r['reused'] for r in rows)
+          assert w['reason'] is None and w['samples']>0 and w['pid']==int((p/'matlab.pid').read_text())>0
+          assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          assert ws['limit_bytes']==3*1024**3 and ws['limit_seconds']==10000
+          assert 0<time.monotonic()-started<=300
+          print('INCREMENTAL_CURSOR_EXTENSION_ARTIFACT_ORACLE_PASS',prefix,'reused',reuse,
+                'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
+                'opened',o,'closed',c,'rankDigits',len(str(rank)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-chunk8-verifier-only-recovery
+          path: evidence/
+          retention-days: 30
