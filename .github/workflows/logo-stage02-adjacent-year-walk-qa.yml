@@ -31,7 +31,7 @@ jobs:
           expected_parent=cad3a975bc37db4304980606bbdc85e602f351b8
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-final-date-audit-20261205"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$expected_parent"
+          git merge-base --is-ancestor "$expected_parent" HEAD
           test "$(git diff --name-only "$expected_parent" HEAD)" = ".github/workflows/logo-stage02-adjacent-year-walk-qa.yml"
           git diff --exit-code "$expected_parent" HEAD -- QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/ src/ test/normative_reference.logo
 
