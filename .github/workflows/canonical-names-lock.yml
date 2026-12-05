@@ -2188,6 +2188,7 @@ jobs:
           retention-days: 30
 
   stage56-provider-paired-gmp-qa:
+    # Both backends use the same pinned BigInt candidate in disposable detached worktrees.
     name: Patched BigInt baseline vs GMP provider pair (QA only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-pair-only]')
     runs-on: ubuntu-latest
