@@ -1,0 +1,68 @@
+name: V Amharic internal source handoff readiness
+on:
+  push:
+    branches:
+      - 'V\+አማርኛ'
+    paths:
+      - 'qa/handoff/**'
+      - '.github/workflows/v-amharic-handoff.yml'
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build and verify deterministic archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m py_compile qa/handoff/build.py
+          python3 qa/handoff/build.py "$RUNNER_TEMP/v-handoff"
+          cd "$RUNNER_TEMP/v-handoff"
+          sha256sum -c archive.sha256
+          unzip -tq V-AMHARIC-INTERNAL-HANDOFF.zip
+          unzip -q V-AMHARIC-INTERNAL-HANDOFF.zip -d "$RUNNER_TEMP/handoff-clean"
+          cd "$RUNNER_TEMP/handoff-clean"
+          sha256sum -c SHA256SUMS
+      - name: Pinned compiler and extracted consumer only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v-toolchain"
+          curl --fail --location --max-time 180 https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip -o "$RUNNER_TEMP/v-toolchain/v_linux.zip"
+          echo "86caf9e70c3342d48ef19eb4f6c47b709f18c90ae86255520d5c29df6b482e23  $RUNNER_TEMP/v-toolchain/v_linux.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/v-toolchain/v_linux.zip" -d "$RUNNER_TEMP/v-toolchain"
+          vbin=$(find "$RUNNER_TEMP/v-toolchain" -type f -name v -print -quit)
+          test -n "$vbin"
+          chmod +x "$vbin"
+          test "$("$vbin" version)" = 'V 0.5.2 7647ce1'
+          root="$RUNNER_TEMP/handoff-clean"
+          evidence="$RUNNER_TEMP/v-handoff"
+          mkdir -p "$RUNNER_TEMP/handoff-home"
+          export HOME="$RUNNER_TEMP/handoff-home" VMODULES="$RUNNER_TEMP/handoff-home/.vmodules"
+          cd "$root/consumer"
+          { uname -a; "$vbin" version; cc --version; } > "$evidence/environment.txt"
+          set +e
+          timeout --signal=KILL 120s "$vbin" -path '@vlib' -o "$RUNNER_TEMP/negative" main.v > "$evidence/negative.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$evidence/negative-exit.txt"
+          test "$rc" -ne 0 && test "$rc" -ne 124 && test "$rc" -ne 137
+          grep -Ei 'cannot import module.*pastafari|module.*pastafari.*not found|cannot find module.*pastafari' "$evidence/negative.log"
+          test ! -e "$RUNNER_TEMP/negative"
+          /usr/bin/time -v -o "$evidence/build-time.txt" timeout --signal=KILL 120s "$vbin" -path "$root/modules|@vlib" -o "$RUNNER_TEMP/handoff-example" main.v > "$evidence/build.log" 2>&1
+          /usr/bin/time -v -o "$evidence/runtime.txt" timeout --signal=KILL 120s "$RUNNER_TEMP/handoff-example" | tee "$evidence/consumer.log"
+          grep -Fx 'POST55_EXTERNAL_IMPORT_PASS FIELDS=5 CASES=1' "$evidence/consumer.log"
+          echo 'HANDOFF_CANDIDATE_PASS_NOT_RELEASED' | tee "$evidence/status.txt"
+      - name: Preserve internal candidate only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v-amharic-internal-handoff-candidate
+          path: ${{ runner.temp }}/v-handoff/
+          if-no-files-found: error

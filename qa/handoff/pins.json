@@ -1,0 +1,84 @@
+{
+  "source_commit": "9d07aeff44a7461c8493883c7763f8a151966569",
+  "source_tree": "a6eb965e31a82f377fbf1e00171197aae623c281",
+  "files": {
+    "pastafari/answer_stream_discovery13.v": "be63d2e2981802ca88c7d1ab445a28370c3d1deb",
+    "pastafari/bigint.v": "0d006d64902fe3e8ef3fa1bc618caf7835cc8648",
+    "pastafari/bowl_stir_patch10.v": "b9dd47d06151195fa0e3dff364db6843ce668702",
+    "pastafari/day_tag_patch02.v": "f3972518ab5245a92cc0aa8416b1fe0784a3d89e",
+    "pastafari/discovery15_output_contract.v": "122763835326daa09b0576c0b4fb85169d254f94",
+    "pastafari/distance_patch03.v": "ef10ad7b6458ddb4f20ab050792de7e6060cf129",
+    "pastafari/grind_patch07.v": "09c5113df546557b64d24ab4f4a768c84aebaa0e",
+    "pastafari/hidden_patch05.v": "d92d51950aa131d0441a2fc2e290b64e88e09915",
+    "pastafari/legacy_biased_pick.v": "1948c9fa6194461ad3b11b22a510133d76083338",
+    "pastafari/legacy_bowl_stir.v": "d5978eb848d01bf7c333fa23d8d46a02e1d196b1",
+    "pastafari/legacy_day_tag.v": "7c9ebd8fb8ddaa78894162ea5712e0ef388da547",
+    "pastafari/legacy_distance.v": "451f1626df18c9f81be91b85aad31566d78fbed5",
+    "pastafari/legacy_grinds.v": "3bb1f10a1b31389e98b0ea20dbf3ae8d31196aeb",
+    "pastafari/legacy_hidden.v": "35eaf2d82af194c18b39bff06e41414fff5ddcb1",
+    "pastafari/legacy_next_bowl.v": "875175426ef1596efda09fc88da8139b2500c7ea",
+    "pastafari/legacy_permutation.v": "704ccb5b925b75c5b0ec867cf362796419e43e18",
+    "pastafari/legacy_post_stirs.v": "ee1db1f81e510738636ae0bff6af1a33ca184883",
+    "pastafari/legacy_pours.v": "7aa9baf6552fb23a91869a363ea27528eca12ca4",
+    "pastafari/legacy_prior.v": "2ad072c614412cd262dd6340c30160ffdca0b3a4",
+    "pastafari/legacy_remainder.v": "945a8b8ca1d5ed602cb0b8adc1e76bc3ff73691e",
+    "pastafari/legacy_stones.v": "28d7b453d7d49d2dff051671b2d38c442f248c54",
+    "pastafari/legacy_wide_order_discovery14.v": "d8e020382bb8d12f998031daa6dfb84c5f34aacc",
+    "pastafari/monster_base.v": "34879314d8184a2c1beef1d929b10a1d0ac9d42d",
+    "pastafari/next_bowl_patch12.v": "8178d84be4e4b33f978f8fc40789be030a3a44c9",
+    "pastafari/patch14_little_first.v": "32759b4fbecdc7c68483bcc1b7b911d69ffcf3bb",
+    "pastafari/patch15_numeric_date.v": "a2950a4fc1f6cefc095a870e92bc1dd0f35bc5bf",
+    "pastafari/patch15_sauce_chain.v": "de88d71293960c7e1c9cdd37360eaf066678c26d",
+    "pastafari/permutation_patch08.v": "4312ac1ee0869fd67c4040968b5f771f2644e9c6",
+    "pastafari/post_stir_patch11.v": "a0e7bb0a6ed67ef5a4b4ad31f5e15dfa6ad3598c",
+    "pastafari/pour_patch09.v": "8ca221b6d2ec2a738d913f3ebb28d96736b6d6c1",
+    "pastafari/prior_patch06.v": "ca51dc2ba9bdd8ff6b3e25ecfb75f77b3b795e47",
+    "pastafari/save_patch01.v": "ef7acf95510514afeaac502ea421356d2cdd6339",
+    "pastafari/short_rejection_patch13.v": "a32e6dab1e109554895422f72c20cbdf49326878",
+    "pastafari/source_language_catalog.v": "d6ff3e6452e363f9f1b25773f8ebcb9084e0bd89",
+    "pastafari/stone_patch04.v": "b1ddc1f96323ab88307fcd5891ebce68316d3d67",
+    "LICENSE": "121ab14bf688a5634ef7d32f86698c44dca5c4b3",
+    "v.mod": "121dc7817c36c16b93bd7c60c2c071a01c5e2d27",
+    "docs/SOURCE_LANGUAGE_CATALOG.md": "889e89aaf273a3cd43a50366314cffe061444202",
+    "qa/post55/external_consumer.v": "684832e7c8f4f445927ac99bfed474ce5a768ffb",
+    "qa/post55/PROVENANCE.md": "9c7c0c1c9ef88828640ac7bacb658d571178f87f",
+    "README.md": "5bb47bb915a82c8268a7995e50283429c2756c99",
+    "qa/post55/corpus.json": "1a0922cb222a6f8681bd6998173234e55c04f8c3",
+    "qa/post55/expansion_b_corpus.json": "b63ddcca2d500b65a45618790fb954ba0a76b26b"
+  },
+  "toolchain": {
+    "platform": "Ubuntu 24.04 x86_64",
+    "version": "V 0.5.2 7647ce1",
+    "url": "https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip",
+    "sha256": "86caf9e70c3342d48ef19eb4f6c47b709f18c90ae86255520d5c29df6b482e23"
+  },
+  "evidence": {
+    "original": {
+      "pairs": 31,
+      "fields": 155,
+      "candidate": {
+        "artifact": 15433836287,
+        "run": 46530447169
+      },
+      "numeric": {
+        "artifact": 15301562090,
+        "run": 46240253537
+      }
+    },
+    "expansion_b": {
+      "pairs": 24,
+      "fields": 120,
+      "candidate": {
+        "artifact": 15868761484,
+        "run": 47382834832,
+        "sha256": "121edb2aa839d787769e2b60fc5fafb594ad3ca8849ea5930693be401e37b83e"
+      },
+      "numeric": {
+        "artifact": 15854211324,
+        "run": 47360565768,
+        "sha256": "144f6287c7295497d723a0eb332b99448131615be3bbab4ec0f8d7c49395d2ea"
+      }
+    }
+  },
+  "release_authorized": false
+}
