@@ -747,8 +747,8 @@ Start:
 
     ld a,$c4
     ld [wPhase],a
-    ; 56-bit result exercises multi-byte coefficients and exact small division.
-    ld a,123
+    ; 66-bit result crosses S+T=256 and checks 16-bit denominator carries.
+    ld a,250
     ld [wV32CountS],a
     xor a
     ld [wV32CountS+1],a
@@ -762,9 +762,9 @@ Start:
     ld [wV32CountLengths+2],a
     ld a,5
     ld [wV32CountLengths+3],a
-    ld a,7
+    ld a,9
     ld [wV32CountExpectedLength],a
-    ld hl,QA_CountExpected56Bit
+    ld hl,QA_CountExpectedCrossByte
     ld a,l
     ld [wV32CountExpectedPtr],a
     ld a,h
@@ -1074,7 +1074,7 @@ QA_CountExpected90: db $5a
 QA_CountExpected3: db $03
 QA_CountExpected10: db $0a
 QA_CountExpected75625: db $69,$27,$01
-QA_CountExpected56Bit: db $a4,$48,$ce,$c0,$62,$a9,$ad
+QA_CountExpectedCrossByte: db $91,$2d,$46,$a4,$33,$5d,$2a,$56,$02
 
 SECTION "V32 count QA code", ROM0
 
@@ -1560,20 +1560,25 @@ V32CountProcessSegment::
     ld a,b
     sbc c
     ld [wV32CountNumerator+1],a
+    ; denominator = (priorS+Tm)-k; preserve addition carry before subtraction.
     ld a,[wV32CountPriorS]
     ld b,a
     ld a,[wV32CountTotal]
     add a,b
+    ld [wV32CountTempValue],a
+    ld a,[wV32CountPriorS+1]
+    ld b,a
+    ld a,[wV32CountTotal+1]
+    adc a,b
+    ld [wV32CountTempValue+1],a
+    ld a,[wV32CountTempValue]
     ld b,a
     ld a,[wV32CountK]
     ld c,a
     ld a,b
     sub c
     ld [wV32CountDenominator],a
-    ld a,[wV32CountPriorS+1]
-    ld b,a
-    ld a,[wV32CountTotal+1]
-    adc a,b
+    ld a,[wV32CountTempValue+1]
     ld b,a
     ld a,[wV32CountK+1]
     ld c,a
@@ -2449,18 +2454,38 @@ QA_CountRun::
     call V32CountSuffix
     ld a,[wV32CountStatus]
     or a
-    jp nz,QA_Failure
+    jr z,.statusOk
+    add a,$a0
+    ld [wPhase],a
+    jp QA_Failure
+.statusOk:
+    ld a,$d1
+    ld [wPhase],a
     ld a,[wV32CountResultLength]
     ld b,a
     ld a,[wV32CountExpectedLength]
     cp b
-    jp nz,QA_Failure
+    jr z,.lengthOk
+    ld a,$b0
+    ld [wPhase],a
+    jp QA_Failure
+.lengthOk:
+    ld a,$d3
+    ld [wPhase],a
     call QA_CountAssert
+    ld a,$d4
+    ld [wPhase],a
     call V32CountScrubWorkspace
     ld a,[wV32CountStatus]
     or a
-    jp nz,QA_Failure
+    jr z,.scrubOk
+    ld a,$d5
+    ld [wPhase],a
+    jp QA_Failure
+.scrubOk:
     call QA_CountCheckScrub
+    ld a,$d6
+    ld [wPhase],a
     ret
 
 QA_CountAssert::
@@ -2498,7 +2523,11 @@ QA_CountAssert::
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     or a
-    jp nz,QA_Failure
+    jr z,.readOk
+    ld a,$d7
+    ld [wPhase],a
+    jp QA_Failure
+.readOk:
     ld a,[wV32CountExpectedPtr]
     ld l,a
     ld a,[wV32CountExpectedPtr+1]
@@ -2513,7 +2542,12 @@ QA_CountAssert::
     ld b,a
     ld a,[wV32CountTempByte]
     cp b
-    jp nz,QA_Failure
+    jr z,.byteOk
+    ld a,[wV32CountExpectedIndex]
+    add a,$e0
+    ld [wPhase],a
+    jp QA_Failure
+.byteOk:
     ld hl,wV32CountExpectedIndex
     inc [hl]
     jr nz,.assertLoop
@@ -2547,7 +2581,11 @@ QA_CountCheckScrub::
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     or a
-    jp nz,QA_Failure
+    jr z,.scrubReadOk
+    ld a,$d8
+    ld [wPhase],a
+    jp QA_Failure
+.scrubReadOk:
     ld a,[wV32ArenaChunkLen]
     ld b,a
     ld a,[wV32ArenaChunkLen+1]
@@ -2565,7 +2603,11 @@ QA_CountCheckScrub::
 .zeroCheck:
     ld a,[hli]
     or a
-    jp nz,QA_Failure
+    jr z,.scrubByteOk
+    ld a,$d9
+    ld [wPhase],a
+    jp QA_Failure
+.scrubByteOk:
     dec bc
     ld a,b
     or c
