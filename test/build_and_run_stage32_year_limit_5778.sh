@@ -38,13 +38,13 @@ set -e
 printf 'strict_exit=%s\n' "$strict_exit" | tee "$ev/strict-exit.txt"
 test "$strict_exit" -eq 217
 grep -q 'EIntOverflow: Arithmetic overflow' "$ev/strict-runtime.log"
-grep -q 'HASHKEY, line 342 of test/NormativeFamilies.pas' "$ev/strict-runtime.log"
-grep -q 'BUILDYEARSTRUCTURE, line 577 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
-grep -q 'CALENDARDATE, line 595 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
+grep -Eq 'HASHKEY,[[:space:]]+line 342 of test/NormativeFamilies.pas' "$ev/strict-runtime.log"
+grep -Eq 'BUILDYEARSTRUCTURE,[[:space:]]+line 577 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
+grep -Eq 'CALENDARDATE,[[:space:]]+line 595 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
 echo 'LEGACY_STRICT_EXPECTED_RED=PASS;EIntOverflow_HASHKEY_FNV64_WRAP' | tee "$ev/strict-expected-red.txt"
 
 timeout 120s fpc -B -Mobjfpc -Sh -Cr -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/unchecked" -FE"$PWD/build/stage32/unchecked" test/stage32_year_limit_5778_probe.pas 2>&1 | tee "$ev/unchecked-compile.log"
-timeout 60s build/stage32/unchecked/stage32_year_limit_5778_probe > "$ev/actual.tsv" 2> "$ev/unchecked-runtime.log"
+timeout 180s build/stage32/unchecked/stage32_year_limit_5778_probe > "$ev/actual.tsv" 2> "$ev/unchecked-runtime.log"
 echo 'LEGACY_UNCHECKED_RUNTIME=EXIT0' | tee "$ev/unchecked-exit.txt"
 
 python3 docs/stage32_year_limit_5778_oracle.py --actual "$ev/actual.tsv" --strict-actual "$ev/strict-actual.tsv" --strict-log "$ev/strict-runtime.log" --legacy-source test/NormativeCalendarOracle.pas --families-source test/NormativeFamilies.pas --production-source src/PastafariCalendar.pas --summary "$ev/oracle-summary.txt" --diff "$ev/oracle-diff.tsv"

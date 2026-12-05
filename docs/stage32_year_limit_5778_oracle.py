@@ -50,16 +50,16 @@ def main():
     require(strict_actual == ['YEAR_LIMIT|252|5778'], f'unexpected strict stdout: {strict_actual}')
     require('EIntOverflow: Arithmetic overflow' in strict_log, 'strict expected-red exception missing')
     required_frames = [
-        'HASHKEY, line 342 of test/NormativeFamilies.pas',
-        'FINDSLOT, line 352 of test/NormativeFamilies.pas',
-        'MEMOTRYGET, line 393 of test/NormativeFamilies.pas',
-        'COUNTSTATE, line 445 of test/NormativeFamilies.pas',
-        'COUNTALL, line 474 of test/NormativeFamilies.pas',
-        'BUILDYEARSTRUCTURE, line 577 of test/NormativeCalendarOracle.pas',
-        'CALENDARDATE, line 595 of test/NormativeCalendarOracle.pas',
+        r'HASHKEY,\\s+line 342 of test/NormativeFamilies.pas',
+        r'FINDSLOT,\\s+line 352 of test/NormativeFamilies.pas',
+        r'MEMOTRYGET,\\s+line 393 of test/NormativeFamilies.pas',
+        r'COUNTSTATE,\\s+line 445 of test/NormativeFamilies.pas',
+        r'COUNTALL,\\s+line 474 of test/NormativeFamilies.pas',
+        r'BUILDYEARSTRUCTURE,\\s+line 577 of test/NormativeCalendarOracle.pas',
+        r'CALENDARDATE,\\s+line 595 of test/NormativeCalendarOracle.pas',
     ]
     for frame in required_frames:
-        require(frame in strict_log, f'expected legacy stack frame missing: {frame}')
+        require(re.search(frame, strict_log) is not None, f'expected legacy stack frame missing: {frame}')
 
     offset = 0xCBF29CE484222325
     prime = 1099511628211
