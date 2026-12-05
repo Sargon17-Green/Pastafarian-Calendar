@@ -90,3 +90,8 @@ Next in sequence: Stage13 PATCH06. Recover its exact canonical contract before i
 
 
 Stage12 Discovery06 is CLOSED_EXPECTED_RED after exact-head range hardening: positive visible slots1,3,43,45 work; missing slots0,-2,-6 remain expected-red. Run47501792899; 54 checks; artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. Stage13 Patch06 is next.
+
+
+## Stage 13 — Patch 06 (IMPLEMENTED_CI_PENDING)
+
+נוסף `priorPatch` נפרד: slot חיובי מועבר ל-`legacyPrior` הבלתי־משתנה; slot לא־חיובי מתורגם ל-`hiddenK=1-slot` ונקרא דרך `hiddenByNearness`. נבדקים שבעת האינדקסים הנסתרים בארבעה זוגות ימים (28 ערכים), וכן ענף positive slots1,3,43,45. ה-scar הגולמי של Stage12 נשמר. לא נוספה עדיין לוגיקת visible-drop grind או שלבים מאוחרים.

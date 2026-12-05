@@ -376,10 +376,10 @@ STAGE_12_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_12_LEGACY_PRIOR_VISIBLE_ONLY=PASS
 STAGE_12_STAGE01_11_REGRESSIONS=PASS
 STAGE_12_INDEPENDENT_PYTHON_AUDIT=PASS
-STAGE_13_STATE=NOT_STARTED
+STAGE_13_STATE=IMPLEMENTED_CI_PENDING
 STAGE_13_KIND=PATCH
 STAGE_13_PATCH=06
-STAGE_13_NEXT_ACTION=Recover the exact canonical Patch06 contract: retain raw visible prior; add a separate priorPatch route that maps nonpositive slot to hiddenK=1-slot and reads hiddenByNearness(hiddenStore, hiddenK); preserve Stage12 legacy scar; no visible-drop grind or later-stage logic until separately specified.
+STAGE_13_NEXT_ACTION=Audit exact-head CI: Stage1–12 regressions, Native exit0, 28/28 hidden mappings, positive slots1,3,43,45, Stage12 scar preservation, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage14/main/merge/release.
 
 STAGE_12_VERIFY_JOB=145617264467_COMPLETED_SUCCESS
 STAGE_12_GMP_JOB=145617264724_COMPLETED_SUCCESS
@@ -415,4 +415,18 @@ STAGE_12_NATIVE_JOB=145617264661_IN_PROGRESS_RESEARCH_ONLY_TAIL
 STAGE_12_OVERALL_RUN_STATUS=IN_PROGRESS_RESEARCH_ONLY_TAIL
 STAGE_12_NEXT_STAGE=13_PATCH06
 STAGE_13_STATE=NOT_STARTED
-STAGE_13_NEXT_ACTION=Implement priorPatch: positive slot delegates to full-range legacyPrior; nonpositive slot maps hiddenK=1-slot and reads hiddenByNearness. Preserve Stage12 legacy scar; no later-stage logic. No main/merge/release.
+STAGE_13_NEXT_ACTION=Audit exact-head CI: Stage1–12 regressions, Native exit0, 28/28 hidden mappings, positive slots1,3,43,45, Stage12 scar preservation, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage14/main/merge/release.
+
+STAGE_13_AUTHORIZED_BY_SEQUENCE=YES
+STAGE_13_KIND=PATCH
+STAGE_13_PATCH=06
+STAGE_13_PRODUCTION_ROUTE=makePatch06Context->Patch06Dispatcher->priorPatch
+STAGE_13_PATCH_RULE=slot>=1 delegates to full-range legacyPrior; slot<=0 maps hiddenK=1-slot through hiddenByNearness
+STAGE_13_FIX_SCOPE=priorPatch only; no visible-drop grind or later-stage logic
+STAGE_13_STAGE12_SCAR_PRESERVED=YES
+STAGE_13_ACCEPTANCE=Chapel2.10.0; four fixed day pairs; 7 hidden mappings per pair (28/28); positive slots1,3,43,45 delegate to legacyPrior; Stage12 raw missing slots0,-2,-6 preserved; independent Python audit; Stage01-12 regressions; canonical names lock; no production oracle import
+STAGE_13_EXPECTED_RESULT=GREEN
+STAGE_13_NATIVE_RESULT=NOT_RUN_AT_COMMIT
+STAGE_13_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
+STAGE_13_BASE_HEAD=35a3fffe5b62d51f9408c1231f5b26d8de2f7fab
+STAGE_13_NEXT_ACTION=Audit exact-head automatic run, 28 mapped values, positive branch probes, Stage12 scar, independent Python audit, Stage01-12 regressions, artifact CRC/manifest and canonical names lock. No Stage14 until Stage13 accepted. No main/merge/release.

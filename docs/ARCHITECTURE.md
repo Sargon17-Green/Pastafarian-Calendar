@@ -96,3 +96,8 @@ The next contract must preserve the raw visible-only `legacyPrior` scar from Sta
 ## Stage 12 — Discovery 06 (CLOSED_EXPECTED_RED)
 
 Exact-head range-hardening run47501792899 on HEAD `19d5e0e065b4406914bfce56919484c7435b95d2` passed: 54 checks; valid prior slots1,3,43,45; missing slots0,-2,-6; Native1 expected, runner0; independent Python audit, canonical names lock, production-oracle isolation, ZIP CRC and manifest7/7 PASS. Artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. The helper's positive range is the full1..46 visible store. Stage13/Patch06 is next.
+
+
+## Stage 13 — Patch 06 (IMPLEMENTED_CI_PENDING)
+
+Added a separate `priorPatch` adapter. For positive `slot=i-back`, it delegates to the unchanged full-range `legacyPrior`; for nonpositive slots it computes `hiddenK=1-slot` and reads `hiddenByNearness(hiddenStore, hiddenK)`. The real Patch06 dispatcher probes all seven hidden indices and a positive visible-history slot. Stage12's raw visible-only missing-history scar is retained unchanged. The gate covers 28 hidden mappings across four fixed day pairs, positive slots1,3,43,45, Stage1–12 regressions and an independent Python oracle. No visible-drop grind or later-stage logic is included.

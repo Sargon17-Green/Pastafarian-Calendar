@@ -13,6 +13,7 @@ module MonsterBootstrap {
   use LegacyHiddenDrops;
   use Patch05Adapter;
   use LegacyPrior;
+  use Patch06Adapter;
 
   enum MonsterPhase {
     boot,
@@ -40,7 +41,9 @@ module MonsterBootstrap {
     patch05CorrectHiddenCoefficients,
     stoppedAtPatch05Boundary,
     discovery06VisibleOnlyHistory,
-    stoppedAtDiscovery06Boundary
+    stoppedAtDiscovery06Boundary,
+    patch06MapNonpositiveHistoryToHidden,
+    stoppedAtPatch06Boundary
   }
 
   enum MonsterStatus {
@@ -58,7 +61,8 @@ module MonsterBootstrap {
     patch04Only,
     discovery05Only,
     patch05Only,
-    discovery06Only
+    discovery06Only,
+    patch06Only
   }
 
   record MonsterContext {
@@ -109,6 +113,18 @@ module MonsterBootstrap {
     var discovery06MissingSlots: [1..3] int;
     var discovery06MissingHasValue: [1..3] bool;
     var discovery06MissingValues: [1..3] bigint;
+    var discovery06DropStore: [1..46] bigint;
+    var patch06MappedValues: [1..7] bigint;
+    var patch06MappedSlots: [1..7] int;
+    var patch06MappedHiddenIndexes: [1..7] int;
+    var patch06MappedSourceKinds: [1..7] int;
+    var patch06MappedHasValue: [1..7] bool;
+    var patch06PositiveProbeSlot: int = 0;
+    var patch06PositiveProbeValue: bigint;
+    var patch06PositiveProbeHasValue: bool = false;
+    var patch06PositiveProbeSourceKind: int = 0;
+    var patch06HiddenMappingCount: int = 0;
+    var patch06PositiveReadCount: int = 0;
   }
 
   record BaseValidationManager {
@@ -490,6 +506,7 @@ module MonsterBootstrap {
       // The only production probe is valid: i=2, back=1, slot=1.
       // Slot 1 carries the corrected Patch05 hidden1 value as probe data.
       dropStore[1] = hiddenByNearness(ctx.patch05HiddenStorage, 1);
+      ctx.discovery06DropStore = dropStore;
       const probe = legacyPrior(dropStore, 2, 1);
       ctx.legacyPriorProbeI = 2;
       ctx.legacyPriorProbeBack = 1;
@@ -548,6 +565,64 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Discovery06Dispatcher;
     metrics.bump(ctx, "discovery06.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  record Patch06Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch06MapNonpositiveHistoryToHidden;
+      var metrics: BaseMetricsManager;
+
+      for k in 1..7 {
+        const result = priorPatch(ctx.discovery06DropStore,
+                                  ctx.patch05HiddenStorage,
+                                  1, k);
+        ctx.patch06MappedValues[k] = result.value;
+        ctx.patch06MappedSlots[k] = result.slot;
+        ctx.patch06MappedHiddenIndexes[k] = result.hiddenIndex;
+        ctx.patch06MappedSourceKinds[k] = result.sourceKind;
+        ctx.patch06MappedHasValue[k] = result.hasValue;
+        if result.hasValue && result.sourceKind == 2 then
+          ctx.patch06HiddenMappingCount += 1;
+        metrics.bump(ctx, "priorPatch.calls");
+      }
+
+      const positive = priorPatch(ctx.discovery06DropStore,
+                                  ctx.patch05HiddenStorage,
+                                  2, 1);
+      ctx.patch06PositiveProbeSlot = positive.slot;
+      ctx.patch06PositiveProbeValue = positive.value;
+      ctx.patch06PositiveProbeHasValue = positive.hasValue;
+      ctx.patch06PositiveProbeSourceKind = positive.sourceKind;
+      if positive.hasValue && positive.sourceKind == 1 then
+        ctx.patch06PositiveReadCount = 1;
+
+      ctx.legacyPriorInvocationCount += 1;
+      metrics.bump(ctx, "priorPatch.calls");
+      metrics.bump(ctx, "legacyPrior.calls");
+
+      ctx.branchTrace.pushBack("PATCH_06_MAP_NONPOSITIVE_PRIORS_TO_HIDDEN");
+      ctx.status = MonsterStatus.patch06Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch06Boundary;
+    }
+  }
+
+  proc makePatch06Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery06Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery06Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery06Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 13 did not receive a valid Discovery 06 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Patch06Dispatcher;
+    metrics.bump(ctx, "patch06.calls");
     dispatcher.dispatch(ctx);
     return ctx;
   }
