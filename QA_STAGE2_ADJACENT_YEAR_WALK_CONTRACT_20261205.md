@@ -49,3 +49,19 @@ The candidate must use the real production sauce/ASK/choose.short path. It must 
 Expected markers: Y_NATIVE_CHECKS 23; Y_NATIVE_PASIS; YW_NATIVE_CHECKS 33; YW_NATIVE_PASIS.
 
 A PASS accepts only this adjacent-year QA subgate. It does not accept month counts/lengths, weaving, cutlet materialization, the final five-field date, or Stage2.
+
+## Verified names-rank/unrank prerequisite evidence — 2026-12-05
+
+The names-rank/unrank Native subgate completed successfully before this adjacent-year run was enabled:
+
+- Exact QA commit: `580e94a0c1a3fbe1aa172fb06fbb21fe46b2ef60`
+- Branch: `qa/logo-ido-stage2-final-date-audit-20261205`
+- Push workflow run: `47523422011`; Native job: `145684540644`; both completed/success.
+- Host fixture: exhaustive 16,064 permutations, 256 real-catalog boundary checks, and 132 invalid-input checks.
+- Native phases: exhaustive 2,365 cases / 4,751 checks; boundary 256 cases + 132 invalid + 6 guards + 3 catalog checks (909 checks); integration 2 ASK cases / 19 checks. All three phase exit codes were 0. Aggregate markers: `ND_NATIVE_CHECKS 5679` and `ND_NATIVE_PASIS`.
+- Runtime: pinned UCBLogo commit `a0215433f07384e4c42fe247525867f11e6f32f7`; 1,200-second timeout per phase; 2 GiB virtual-address cap; build parallelism 2. Resource records: exhaustive 26.24 s / 11,888 KiB RSS; boundary 11:49.63 / 23,532 KiB RSS; integration 14:14.19 / 21,904 KiB RSS.
+- Evidence artifact `15934724935`, GitHub SHA-256 `a9376161e090e13bac8363c8415904d86e63c544ad580de39ce7294c44053597`; ZIP CRC passed and all 17/17 manifest entries matched. Its `source-sha.txt` equals the exact QA commit above.
+
+In that run, the `adjacent-year-walk` job was skipped because the push did not change one of its watched adjacent-year candidate/driver/contract paths. This was a path-filter skip, not a failed test and not an adjacent-year acceptance.
+
+This contract update deliberately changes a watched path. The next push must first pass `names-native` on its own exact new SHA; only then may `adjacent-year-walk` execute on that same SHA. The names Native result above is recorded as predecessor evidence, not substituted for the new exact-SHA run. This update changes no candidate, driver, production source, or normative-reference file.

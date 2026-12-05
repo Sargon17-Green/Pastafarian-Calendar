@@ -69,7 +69,7 @@ jobs:
           test "$(git hash-object qa/logo_final_date_names_candidate.logo)" = ec5271945286741866cc5ae7dd0ca4ddf1a89d24
           test "$(git hash-object qa/logo_final_date_names_driver.logo)" = c5108f3f5823f568e6854f729712d8f761ffdb91
           test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = 6e512737714b64219646dc9d88132f6e6eba6cef
-          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = a6c12a784e824b24d858988d054e904d2282db73
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = 774dc3d3c368a2f3c90ce2d74b80e826e2498586
           test "$(git hash-object CANONICAL_NAMES_LOCK.sha256)" = 0d5b3dec0b01551b1304ee7104d08a57aa1f440b
           test "$(sha256sum src/source_language_catalog.logo | cut -d' ' -f1)" = 0d0b343b1d453f2e1bf47540ab262696ad16e74ba65b69c11551858203b6685d
 
@@ -298,7 +298,7 @@ jobs:
           test "$(git hash-object qa/logo_year5000_adjacent_review_driver.logo)" = 8b7152a9b71d5d112b390b8f372ee8e33769d49f
           test "$(git hash-object qa/logo_adjacent_year_walk_candidate.logo)" = 78a8cee31fe683016e6a501e4e29217e978e2a15
           test "$(git hash-object qa/logo_adjacent_year_walk_driver.logo)" = 08382ebd71110f10f92196243bd8180e5d1c688d
-          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = a6c12a784e824b24d858988d054e904d2282db73
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = 774dc3d3c368a2f3c90ce2d74b80e826e2498586
           test "$(git hash-object qa/logo_final_date_names_driver.logo)" = c5108f3f5823f568e6854f729712d8f761ffdb91
           test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = 6e512737714b64219646dc9d88132f6e6eba6cef
 
