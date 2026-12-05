@@ -156,6 +156,39 @@
   (or (ns-resolve 'pastafari.alternatieve-prefix symbol)
       (throw (ex-info "Private test target missing" {:symbol symbol}))))
 
+
+(defn- reachable-states [profile]
+  (let [moves (private-var 'legal-moves)]
+    (loop [pending [[profile 0 0]]
+           seen #{}]
+      (if (empty? pending)
+        seen
+        (let [state (peek pending)
+              children (->> (moves state) (map second) distinct (remove seen))]
+          (recur (into (pop pending) children) (conj seen state)))))))
+
+(deftest p2122-optimized-suffix-equivalence
+  (let [context-fn (private-var 'new-context)
+        suffix-count (private-var 'suffix-count-inplace)
+        binomial (private-var 'binomial)
+        cached-binomial (private-var 'binomial-product-cached-exact)
+        weights-fn (private-var 'p2122-binomial-weights)
+        weight-context (assoc (context-fn) :budget-contract :canonical-p2122-v1)
+        weights (weights-fn weight-context 5 10)]
+    (is (= [1N 4N 10N 20N 35N 56N]
+           (mapv #(aget ^objects weights %) (range 6))))
+    (doseq [[n k] [[10 3] [123 50] [4243 120]]]
+      (is (= (binomial nil n k) (cached-binomial weight-context n k))))
+    (doseq [profile [[4 4] [4 5] [5 4] [4 4 4]]]
+      (let [legacy-context (context-fn)
+            p2122-context (assoc (context-fn) :budget-contract :canonical-p2122-v1)]
+        (doseq [state (reachable-states profile)]
+          (is (= (suffix-count state legacy-context)
+                 (suffix-count state p2122-context))
+              (str "profile=" profile " state=" state)))
+        (is (pos? (.size ^java.util.HashMap
+                         (:p2122-binomial-weight-cache p2122-context))))))))
+
 (defn- frame-string [profile position rank]
   (str "{\"profile\":[" (string/join "," (map str profile))
        "],\"p\":" position ",\"rank\":\"" rank "\"}"))

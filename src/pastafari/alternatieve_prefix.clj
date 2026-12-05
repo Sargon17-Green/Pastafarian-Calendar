@@ -2,7 +2,7 @@
   "Interne opt-in rekenkern; geen datumroute of publieke dispatcher."
   (:require [pastafari.maandweving :as weving]
             [pastafari.p2122-admission :as p2122])
-  (:import [java.util LinkedHashMap ArrayList Collections Arrays]
+  (:import [java.util LinkedHashMap HashMap ArrayList Collections Arrays]
            [java.nio.charset StandardCharsets]
            [java.security MessageDigest]
            [java.io ByteArrayInputStream SequenceInputStream PushbackInputStream]))
@@ -167,6 +167,7 @@
   ([] (new-context {}))
   ([{:keys [ledger watchdog]}]
    {:suffix-cache (new-lru-cache) :tail-cache (new-lru-cache)
+    :p2122-binomial-weight-cache (HashMap.)
     :writes (volatile! 0) :ledger ledger :ledger-holder (volatile! ledger) :watchdog watchdog
     :collection-armed? (volatile! true) :collection-requests (volatile! 0)
     :peak-heap-bytes (volatile! (or (:baseline-heap-bytes watchdog) (used-heap-bytes)))}))
@@ -198,16 +199,15 @@
                  (alt-mul context denominator i)))))))
 
 (defn- binomial-product-cached-exact [context n k]
-  ;; Only the canonical p3332 path calls this helper. Reuse its existing
-  ;; bounded suffix LRU for positive k! values (tagged keys cannot collide
-  ;; with [counts opened closed]). No new cache or capacity: at most 122
-  ;; distinct factorial keys, each <= 1464 bits, smaller than a suffix value.
-  ;; All arithmetic on a miss and every actual numerator/division operation
-  ;; are ledgered. Charge a control operation on every factorial lookup.
+  ;; Canonical P3332 and P2122 contracts use this exact product form.
+  ;; P2122 has n<=4243 and k<=121; its numerator product is <1456 bits,
+  ;; well below W=22470. P3332 remains within its separately admitted W.
+  ;; Reuse the bounded suffix LRU for contract-tagged k! values; no new
+  ;; cache capacity. All arithmetic is ledgered, including each cache lookup.
   (if (zero? k)
     1N
     (let [^LinkedHashMap cache (:suffix-cache context)
-          key [:p3332-factorial k]
+          key [(:budget-contract context) :binomial-factorial k]
           _ (control-op! context)
           cached (.get cache key)
           denominator (if (some? cached)
@@ -222,6 +222,33 @@
                           (recur (inc i)
                                  (alt-mul context acc (alt-add context offset i)))))]
       (alt-div-exact context numerator denominator))))
+
+
+(defn- p2122-binomial-weights [context k max-t]
+  ;; Cache C(t+k-2,k-2) for each unopened-month length. The sequence is
+  ;; extended lazily per call context; each exact arithmetic step is ledgered
+  ;; once, rather than recomputed for every suffix state.
+  (let [max-t (int max-t)
+        ^HashMap cache (:p2122-binomial-weight-cache context)
+        ^objects cached (.get cache k)
+        current-max (if (some? cached) (dec (alength cached)) -1)]
+    (if (>= current-max max-t)
+      cached
+      (let [^objects values (object-array (inc max-t))
+            _ (when cached
+                (System/arraycopy cached 0 values 0 (alength cached)))
+            start (if cached (alength cached) 1)]
+        (when-not cached (aset values 0 1N))
+        (loop [t start]
+          (when (<= t max-t)
+            (aset values t
+                  (alt-div-exact context
+                                 (alt-mul context (aget values (dec t))
+                                          (+ t k -2))
+                                 t))
+            (recur (inc t))))
+        (.put cache k values)
+        values))))
 
 (defn- tail-factor-inplace [active-days unopened-counts first-constrained? context]
   (watchdog-check! context)
@@ -293,6 +320,70 @@
                     (recur (+ n k) (next future) next-dp new-total (inc step))))))]
         (cache-put! cache key answer)))))
 
+
+(defn- tail-factor-p2122-inplace [active-days unopened-counts first-constrained? context]
+  ;; P2122-only suffix DP. The DP array is updated in descending a order:
+  ;; each old cell is read before the next iteration overwrites that index.
+  ;; One bounded array is reused across the future-month stages, avoiding
+  ;; repeated full-array copies while preserving the exact recurrence.
+  (watchdog-check! context)
+  (let [^LinkedHashMap cache (:tail-cache context)
+        future-counts (vec unopened-counts)
+        key [(int active-days) future-counts (boolean first-constrained?)]]
+    (if (.containsKey cache key)
+      (.get cache key)
+      (let [answer
+            (if (empty? future-counts)
+              1N
+              (let [max-n (+ (int active-days) (reduce + 0 (map int future-counts)))
+                    ^objects dp (object-array (inc max-n))
+                    _ (Arrays/fill dp 0N)]
+                (loop [n (int active-days)
+                       future (seq future-counts)
+                       total 1N
+                       step 0]
+                  (if (nil? future)
+                    total
+                    (let [k (int (first future))
+                          constrained? (or first-constrained? (pos? step))
+                          ^objects weights (when (>= k 2)
+                                             (p2122-binomial-weights context k max-n))
+                          new-total
+                          (loop [a n prefix total subtotal 0N]
+                            (if (neg? a)
+                              subtotal
+                              (let [t (- n a)
+                                    ways (if (>= k 2)
+                                           (aget weights t)
+                                           (if (zero? t) 1N 0N))
+                                    old (when (pos? step) (aget dp a))
+                                    factor (if (zero? step)
+                                             (if constrained?
+                                               (if (pos? a) 1N 0N)
+                                               total)
+                                             (if constrained? prefix total))
+                                    value (alt-mul context factor ways)
+                                    _ (aset dp (inc a) value)
+                                    _ (control-op! context)
+                                    next-prefix (if (and (pos? step) constrained?)
+                                                  (alt-sub context prefix old)
+                                                  prefix)]
+                                (recur (dec a) next-prefix
+                                       (alt-add context subtotal value)))))]
+                      (aset dp 0 0N)
+                      (let [next-writes (+ @(:writes context) (inc n))
+                            write-limit (get-in context [:resource-limits :write]
+                                                alternative-write-limit)]
+                        (when (> next-writes write-limit)
+                          (throw (ex-info "alternative DP cell-write budget exceeded"
+                                          {:code :alternative-dp-cell-write-budget-exceeded
+                                           :writes next-writes :limit write-limit})))
+                        (vreset! (:writes context) next-writes)
+                        (when (zero? (mod next-writes 256N))
+                          (watchdog-check! context)))
+                      (recur (+ n k) (next future) new-total (inc step)))))))]
+        (cache-put! cache key answer)))))
+
 (defn- suffix-count-inplace [state context]
   (watchdog-check! context)
   (let [^LinkedHashMap cache (:suffix-cache context)]
@@ -309,16 +400,19 @@
           (throw (ex-info "closed month still has remaining days" {:state state})))
         (when (some #(not (pos? %)) (subvec counts closed))
           (throw (ex-info "live month has no remaining days" {:state state})))
-        (let [answer
+        (let [tail-factor (if (= :canonical-p2122-v1 (:budget-contract context))
+                            tail-factor-p2122-inplace
+                            tail-factor-inplace)
+              answer
               (cond
                 (= closed month-count)
                 1N
 
                 (= opened closed)
-                (tail-factor-inplace (nth counts closed)
-                                     (subvec counts (inc closed))
-                                     true
-                                     context)
+                (tail-factor (nth counts closed)
+                             (subvec counts (inc closed))
+                             true
+                             context)
 
                 :else
                 (let [[active-days base]
@@ -330,14 +424,15 @@
                           (let [amount (nth counts index)
                                 next-active (alt-add context active-days amount)
                                 next-base (alt-mul context base
-                                              (if (= :canonical-p3332-v1 (:budget-contract context))
+                                              (if (#{:canonical-p3332-v1 :canonical-p2122-v1}
+                                                     (:budget-contract context))
                                                 (binomial-product-cached-exact context (dec next-active)
                                                                                (dec amount))
                                                 (binomial context (dec next-active)
                                                           (dec amount))))]
                             (recur (inc index) next-active next-base))))]
                   (alt-mul context base
-                           (tail-factor-inplace active-days (subvec counts opened) false context))))]
+                           (tail-factor active-days (subvec counts opened) false context))))]
           (cache-put! cache state answer))))))
 
 (defn- legal-moves [state]

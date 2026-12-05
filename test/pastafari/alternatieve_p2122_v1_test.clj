@@ -28,7 +28,10 @@
 
 (defn- require! [ok code details]
   (when-not ok
-    (throw (ex-info "p2122 v1 gate" (assoc details :code code)))))
+    (let [details (if (map? details) details {})]
+      (throw (ex-info "p2122 v1 gate"
+                      (cond-> (assoc details :code code)
+                        (:code details) (assoc :observed-code (:code details))))))))
 
 (defn- sha [s]
   (apply str (map #(format "%02x" (bit-and 255 (int %)))
