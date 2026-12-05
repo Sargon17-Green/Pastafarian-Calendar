@@ -69,7 +69,7 @@ def expected_case(c, t, stones):
             order46 = order
         old = bowls.copy()
         pours = [
-            save(drop*drop + stones[i-1][p]*old[order[p]] + (3,5,7)[p])
+            save(drop*drop + stones[i-1][p]*old[order[p]] + (3,5,7)[p]*i)
             if p < 3 else 0 for p in range(6)
         ]
         factors = [stones[i-1][p] for p in (0,1,2,3,4,0)]
@@ -141,6 +141,9 @@ def main():
     for marker in ("NATIVE_EXIT=1", "STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED"):
         if lines.count(marker) != 1:
             raise ValueError(f"Missing/duplicate {marker}")
+    coverage = "STAGE_22_COVERAGE|order_overwritten=6/6|successor_mismatch=30/36|controls=6/36"
+    if lines.count(coverage) != 1:
+        raise ValueError("Unexpected Discovery11 Native coverage marker")
 
     expected = expected_records()
     inputs, drops, poststirs, orders, successors, final_bowls, overwritten, mismatches, controls = expected
@@ -155,7 +158,7 @@ def main():
     if observed != (inputs, drops, poststirs, orders, successors, final_bowls):
         raise ValueError("Full 46-drop, post-stir, overwritten-order, successor or final-bowl differential mismatch")
     if (len(drops), len(poststirs), len(orders), len(successors), len(final_bowls),
-        overwritten, mismatches, controls) != (276, 72, 36, 36, 36, 6, 34, 2):
+        overwritten, mismatches, controls) != (276, 72, 36, 36, 36, 6, 30, 6):
         raise ValueError("Unexpected Discovery11 coverage")
 
     print("STAGE_22_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")

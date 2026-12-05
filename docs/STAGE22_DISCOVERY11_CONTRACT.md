@@ -25,8 +25,8 @@ The implementation records the order used for visible drop 46 for diagnostic com
 - Exact drop-46 order and final post-stir order for all six cases (36 positions).
 - Exact successor comparison for all six bowl IDs in all six cases (36 rows).
 - Exact six final bowl values for every case (36 values).
-- Independent Python oracle recomputes hidden values, all 46 sequential visible drops, every alias-based pour, every snapshot bowl update, and all 12 post-stirs.
-- Expected-red is accepted only if the drop-46 order is overwritten in 6/6 cases and the successor map differs in exactly 34/36 cases, with 2/36 controls.
+- Independent Python oracle recomputes hidden values, all 46 sequential visible drops, every alias-based pour (including the per-drop 3*i, 5*i, 7*i terms), every snapshot bowl update, and all 12 post-stirs.
+- Expected-red is accepted only if the drop-46 order is overwritten in 6/6 cases and the successor map differs in exactly 30/36 cases, with 6/36 controls.
 - Chapel 2.10.0; compile <=240s; Native <=120s; VM <=4GiB; two Chapel threads; runner0; canonical names lock PASS; artifact ZIP CRC and manifest verified.
 
 No Patch11 latch, Stage23, main, merge, release, or Stage6 acceptance is included here.

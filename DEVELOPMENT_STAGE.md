@@ -750,10 +750,10 @@ STAGE_22_KIND=DISCOVERY
 STAGE_22_DISCOVERY=11
 STAGE_22_CONTRACT=docs/STAGE22_DISCOVERY11_CONTRACT.md
 STAGE_22_SCOPE=46 sequential visible drops; Patch09 alias pours; Patch10 snapshot/pending updates; 12 post-stirs; deliberately overwritten mutable order; no Patch11 latch
-STAGE_22_EXPECTED_RED=drop46 order overwritten in 6/6; successor mismatch34/36; controls2/36
+STAGE_22_EXPECTED_RED=drop46 order overwritten in 6/6; successor mismatch30/36; controls6/36
 STAGE_22_ACCEPTANCE=Stage1-21 regression; Chapel2.10.0; Native exit1 expected-red marker; independent Python 276 drops+72 post-stirs+36 order positions+36 successors+36 final bowls; runner0; canonical lock; artifact CRC/manifest
 STAGE_22_STATE=IMPLEMENTED_CI_PENDING
-STAGE_22_NEXT_ACTION=Audit exact-head Stage1-22 regression, Native expected-red exit1/marker, independent full 46-drop and 12-post-stir differential, successor 34/36+2 controls, runner0, canonical names lock, artifact CRC/manifest. Patch11 is Stage23 only after Stage22 acceptance. No main/merge/release.
+STAGE_22_NEXT_ACTION=Audit exact-head Stage1-22 regression, Native expected-red exit1/marker, independent full 46-drop and 12-post-stir differential, successor 30/36+6 controls, runner0, canonical names lock, artifact CRC/manifest. Patch11 is Stage23 only after Stage22 acceptance. No main/merge/release.
 
 [2026-12-05 | STAGE22_FIRST_NATIVE_COMPILE_ATTEMPT_FAILED_SYNTAX_ONLY]
 STAGE_22_RUN=47568011624 exact HEAD2d4bcb7ca221e2b047d14dab272b405afe4b44ff
@@ -764,3 +764,14 @@ STAGE_22_REPAIR=replace terse if/else with explicit statement blocks and compare
 [2026-12-05 | STAGE22_SYNTAX_FIX_COMMITTED_CI_PENDING]
 STAGE_22_REPAIR_SCOPE=test/stage22_discovery11_tests.chpl only plus this evidence record
 STAGE_22_NEXT=Run the exact new HEAD once; verify compile, Native expected-red marker/exit1, independent Python full 46-drop/12-post-stir differential, runner0 and artifact CRC/manifest.
+
+[2026-12-05 | STAGE22_NATIVE_COMPLETED_ORACLE_EXPECTATION_MISMATCH]
+STAGE_22_RUN=47568542484 exact HEAD3867df31a912ef035dfc9539fc78c01c86dd7e17
+STAGE_22_ARTIFACT=15952684050 SHA256=c7b6f7a20f3cb8f9afe682df2a35ee7f26e31282a48c8a6c0b6784184278447c ZIP_CRC=8/8 MANIFEST=6/6
+STAGE_22_NATIVE=compiled; all 6 cases produced 276 drops,72 post-stirs,36 order positions,36 successor rows,36 final bowls. Native test halted before expected-red marker because its expected successor coverage was stale (34/36+2/36); observed output was 30/36 mismatches+6/36 controls.
+STAGE_22_INDEPENDENT_RECOMPUTATION=all six record sets exactly matched a corrected Python recomputation. Root cause in oracle: omitted multiplication by i in Patch09 pours (3*i,5*i,7*i); Native Patch09 implementation unchanged and correct.
+STAGE_22_FIX=correct Python oracle to include *i; update expected coverage to 30/36+6/36; no production code, fixture, input or Native algorithm changes. Stage22 remains NOT_ACCEPTED until new exact-head run.
+
+[2026-12-05 | STAGE22_ORACLE_COVERAGE_FIX_COMMITTED_CI_PENDING]
+STAGE_22_REPAIR_SCOPE=test expected counts, independent Python pour oracle, contract and this evidence record only
+STAGE_22_NEXT=Audit exact new HEAD; require Native exit1 with expected-red marker, corrected Python 276/276+72/72+36/36+36/36+36/36 differential, 30/36 successor mismatches+6 controls, runner0, canonical lock, artifact CRC/manifest.

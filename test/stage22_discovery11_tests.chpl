@@ -17,8 +17,8 @@ proc nextInOrder(const ref order: [1..6] int, queriedId: int): int {
     if order[position] == queriedId {
       var nextPosition = position + 1;
       if nextPosition > 6 {
-      nextPosition = 1;
-    }
+        nextPosition = 1;
+      }
       return order[nextPosition];
     }
   }
@@ -139,7 +139,10 @@ proc main() {
   }
 
   check(overwrittenCases == 6, "drop46 order overwritten in all six cases");
-  check(successorMismatches == 34 && successorControls == 2,
+  writeln("STAGE_22_COVERAGE|order_overwritten=", overwrittenCases,
+          "/6|successor_mismatch=", successorMismatches,
+          "/36|controls=", successorControls, "/36");
+  check(successorMismatches == 30 && successorControls == 6,
         "expected-red successor coverage");
   check(successorMismatches == 36 - successorControls,
         "successor mismatch/control partition");
