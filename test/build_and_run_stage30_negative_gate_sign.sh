@@ -21,7 +21,7 @@ git diff --quiet "$actual_parent" HEAD -- src/BigInt.pas src/PastafariCalendar.p
 printf '%s\n' 'LIVE_BIGINT_NEGATIVE_GATE_SOURCE_LOCK=PASS' | tee "$ev/source-lock.txt"
 fpc -iV | tee "$ev/fpc-version.txt"
 python3 -m py_compile docs/stage30_negative_gate_sign_oracle.py
-fpc -Fu src -FE build/stage30/native -FU build/stage30/native -o"build/stage30/native/stage30_negative_gate_sign_probe" test/stage30_negative_gate_sign_probe.pas 2>&1 | tee "$ev/compile.log"
+timeout 120s fpc -B -Mobjfpc -Sh -Cr -Co -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage30/native" -FE"$PWD/build/stage30/native" test/stage30_negative_gate_sign_probe.pas 2>&1 | tee "$ev/compile.log"
 build/stage30/native/stage30_negative_gate_sign_probe > "$ev/actual.tsv"
 set +e
 build/stage30/native/stage30_negative_gate_sign_probe --negative-gate-red > "$ev/negative-gate-red.log" 2>&1
