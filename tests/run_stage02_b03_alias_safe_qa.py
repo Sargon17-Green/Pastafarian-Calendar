@@ -2,6 +2,7 @@
 """Build a temporary alias-safe WAT copy and run bounded B03 QA."""
 import argparse, hashlib, json, os, pathlib, signal, subprocess, sys, time
 import stage02_b03_signed_year_oracle as base
+print('B03_ALIAS_SAFE_RUNNER_IMPORT_OK', flush=True)
 
 SRC = pathlib.Path('oracle/normative_calendar_wide.wat')
 SRC_BLOB = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
@@ -35,6 +36,7 @@ EXPORTS = r'''
             (i32.eqz (call $w_cmp (call $year_close_day (local.get $record)) (local.get $closeDay))))))))
   (func (export "qa_year_contains") (param $record i32) (param $day i32) (result i32)
     (call $year_interval_contains (local.get $record) (local.get $day)))
+  (func (export "qa_year_number_ptr") (param $r i32) (result i32) (call $year_number (local.get $r)))
   (func (export "qa_year_open_idx_ptr") (param $r i32) (result i32) (call $year_open_idx (local.get $r)))
   (func (export "qa_year_close_idx_ptr") (param $r i32) (result i32) (call $year_close_idx (local.get $r)))
   (func (export "qa_year_open_day_ptr") (param $r i32) (result i32) (call $year_open_day (local.get $r)))
@@ -233,19 +235,42 @@ def expected(out):
     )
     return data
 
-def prepare(out):
-    raw=SRC.read_bytes(); blob=subprocess.check_output(['git','rev-parse',f'HEAD:{SRC.as_posix()}'],text=True).strip()
+def prepare_impl(out):
+    print('PREPARE_STEP=read-source', flush=True)
+    raw=SRC.read_bytes()
+    print('PREPARE_STEP=read-git-blob', flush=True)
+    blob=subprocess.check_output(['git','rev-parse',f'HEAD:{SRC.as_posix()}'],text=True).strip()
+    print('PREPARE_BLOB='+blob, flush=True)
     if blob!=SRC_BLOB: raise RuntimeError(f'locked WAT blob mismatch: {blob}')
     s=raw.decode()
+    print('PREPARE_SOURCE_UTF8_OK', flush=True)
+    print('PREPARE_SCRATCH_CHECK='+json.dumps({'tmp8_present':'$TMP8' in s,'address_4672_present':'(i32.const 4672)' in s,'tmp7_count':s.count(TMP7),'r_add_small_count':s.count(OLD)}), flush=True)
     if '$TMP8' in s or '(i32.const 4672)' in s: raise RuntimeError('TMP8 address already used')
-    s=once(s,TMP7,TMP8,'TMP8 declaration'); s=once(s,OLD,NEW,'r_add_small scratch fix')
+    s=once(s,TMP7,TMP8,'TMP8 declaration')
+    print('PREPARE_TMP8_DECLARATION_OK', flush=True)
+    s=once(s,OLD,NEW,'r_add_small scratch fix')
+    print('PREPARE_ALIAS_FIX_OK', flush=True)
     if not s.rstrip().endswith(')'): raise RuntimeError('unexpected WAT module close')
-    patched=s.rstrip()[:-1]+'\n'+EXPORTS+'\n)\n'; (out/'qa_alias_safe.wat').write_text(patched)
+    patched=s.rstrip()[:-1]+'\n'+EXPORTS+'\n)\n'
+    (out/'qa_alias_safe.wat').write_text(patched)
+    print('PREPARE_WAT_WRITTEN', flush=True)
     receipt=dict(project_id='PC-BRANCH-WAT-SPANISH',scope='TEMPORARY_QA_COPY_ONLY',source_git_blob=blob,source_sha256=sha(raw),
       patched_copy_sha256=sha(patched.encode()),r_add_small_change='TMP1 -> TMP8 at 4672; original source unchanged',
       call_sites=16,sole_alias='initial_bowls line 464: operand a is TMP1',other_call_sites='15 non-aliasing; dst==a uses r_add TMP0 intermediate',
       independent_native_year_records=28,oracle_source_commit='73a3ff88d34133a002f9bf6151fcdf3452b7b777')
     (out/'prepare-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n'); print(json.dumps(receipt,separators=(',',':')))
+
+def prepare(out):
+    try:
+        prepare_impl(out)
+    except BaseException as exc:
+        message = type(exc).__name__ + ': ' + str(exc)
+        try:
+            (out/'prepare-error.txt').write_text(message + '\n')
+        except Exception:
+            pass
+        print('PREPARE_ERROR=' + message, file=sys.stderr, flush=True)
+        raise
 
 def rss(pid):
     try:
