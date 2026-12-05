@@ -3,7 +3,7 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "$(git rev-parse --show-toplevel)"
 mkdir -p build/stage27/native build/stage27/stage25 build/stage27/stage26 evidence/stage27
-ev=ev=evidence/stage27
+ev=evidence/stage27
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
 actual_parent="$(git rev-parse HEAD^)"
