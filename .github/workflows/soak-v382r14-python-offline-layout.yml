@@ -1,0 +1,40 @@
+name: V382R14 Python offline layout and read-only MSI database inventory
+on:
+  push:
+    branches: [qa/issue29-27-v382r14-python-offline-layout]
+    paths:
+      - .github/workflows/soak-v382r14-python-offline-layout.yml
+      - qa/soak/pilot_v382r14/**
+permissions:
+  contents: read
+jobs:
+  offline-layout:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard scope and resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r14-python-offline-layout') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne '4742148ed7ed210a50cd2b454724c67e04a1718a') {throw 'parent'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r14-python-offline-layout.yml|qa/soak/pilot_v382r14/layout.ps1|qa/soak/pilot_v382r14/msi_inventory.py|qa/soak/pilot_v382r14/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 10GB) {throw 'resource gate'}
+      - name: Offline layout only, no MSI installation
+        shell: pwsh
+        run: ./qa/soak/pilot_v382r14/layout.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r14-offline-layout-${{ github.run_id }}
+          path: evidence/v382r14/
+          if-no-files-found: warn
+          retention-days: 90
