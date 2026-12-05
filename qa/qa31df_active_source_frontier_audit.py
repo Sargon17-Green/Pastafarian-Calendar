@@ -69,6 +69,13 @@ REUSED={
  "foundation_neighbor_reverse":"foundation_neighbor_reverse"
 }
 
+def same_roster_fields(json_fields, contract_fields):
+    # JSON arrays decode as lists; CASES deliberately stores immutable tuples.
+    return (isinstance(json_fields, list) and
+            all(type(value) is int for value in json_fields) and
+            json_fields == list(contract_fields))
+
+
 def verify_qa31de_reused_subset(run_dir):
     bundle=os.path.join(run_dir,"reference_bundle")
     sums_path=os.path.join(bundle,"qa31de_SHA256SUMS")
@@ -273,6 +280,7 @@ def audit(run_dir,source_path,runtime_path,head):
     cross_out=collections.defaultdict(set)
     cross_in=collections.defaultdict(set)
     opcode_totals={key:0 for key in WATCHED}
+    required_totals=collections.Counter()
     fingerprints=set()
     coverage=[]
     total_steps=0
@@ -302,7 +310,7 @@ def audit(run_dir,source_path,runtime_path,head):
             need(prior_case is not None and prior_case["valid"] is True and
                  prior_case["trace_sha256"]==receipt["trace_sha256"] and
                  prior_case["candidate_output"]==receipt["output"]==item["candidate_output"] and
-                 prior_case["fields"]==fields and
+                 same_roster_fields(prior_case["fields"],fields) and
                  prior_case["raw_hex"]==item["raw_hex"],
                  label+": QA31DE original manifest/receipt parity")
         else:
@@ -341,6 +349,8 @@ def audit(run_dir,source_path,runtime_path,head):
              label+": changed executable code not later re-executed")
         for key in WATCHED:
             opcode_totals[key]+=op.get(key,0)
+        for key in REQUIRED_EXECUTED:
+            required_totals[key]+=op.get(key,0)
         fingerprints.add(stats["route_fingerprint"])
         for a,b in stats["arithmetic_edges"]:
             cross_out[a].add(b)
@@ -371,7 +381,7 @@ def audit(run_dir,source_path,runtime_path,head):
     joins={p for p,sources in cross_in.items() if len(sources)>1}
     dual=forks & joins
     observed_dual_cases=sum(1 for c in coverage if c["graph_merge_and_fork_nodes"]>=1)
-    required_missing=[op for op in REQUIRED_EXECUTED if opcode_totals.get(op,0)==0]
+    required_missing=[op for op in REQUIRED_EXECUTED if required_totals.get(op,0)==0]
     thresholds={
       "exact_17_case_corpus":len(coverage)==17,
       "valid_invalid_balance_14_3":sum(c["valid"] for c in coverage)==14 and sum(not c["valid"] for c in coverage)==3,
@@ -442,6 +452,10 @@ def audit(run_dir,source_path,runtime_path,head):
     return report,frontier
 
 def selftest():
+    roster=(1,1,0,1)
+    need(same_roster_fields(json.loads("[1,1,0,1]"),roster), "JSON roster parity")
+    for wrong in ([1,0,1,1], [1,1,0], [True,1,0,1], [1.0,1,0,1], roster):
+        need(not same_roster_fields(wrong,roster), "hostile roster accepted")
     rows=[
       {"tick":1,"pre":{"pos":[5,0],"delta":[1,0],"string":False},"raw":ord(">"),
        "stack":[],"pg":None,"post":{"pos":[6,0]}},

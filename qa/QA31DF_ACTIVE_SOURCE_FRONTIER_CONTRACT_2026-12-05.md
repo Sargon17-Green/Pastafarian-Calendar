@@ -67,3 +67,11 @@ One CPU, 1 GiB memory, 128 PIDs, cgroup v2, network disabled, 300,000 steps and 
 
 - Independent comparison of the original QA31DE manifest and all 17 candidate receipts established that the original case fields are candidate_output and raw_hex (not output and input_hex). The audit-only verifier now uses those exact field names and also requires every reused QA31DE case to be marked valid.
 - A separate offline check of the 17-case capture artifact confirmed all eight reused cases map to their exact QA31DE origin cases and all nine new receipts bind to workflow_sha/head and manifest candidate_origin_run_id=47515266012. No Native or reference process is rerun by this correction.
+
+
+## Audit-only typed roster parity repair — 2026-12-05
+
+- Run 47516635025/job 145663527105 failed in mixed_small original manifest/receipt parity after the exact 97-entry capture preflight and selftest succeeded. Artifact 15931434208 (9,384,987 bytes) SHA-256 5811aafaf1cf39de4469cf5e7e3c584e38f988413f5183dc6feee8c6e3473b8e was independently downloaded; ZIP CRC 105/105 and SHA256SUMS 104/104 passed.
+- Root cause: JSON manifest fields are lists, whereas CASES fields are tuples. All eight reused original manifest records matched the actual receipt/roster after list/tuple normalization, and all 17 candidate/reference outputs, raw input bytes and compressed trace hashes matched offline. The repaired predicate demands an integer JSON list equal to the contract tuple as a list; self-test includes changed, shortened, boolean, float and tuple inputs. No acceptance threshold is relaxed.
+- Also repair the missing-required-opcode diagnostic: required direction operators were not present in WATCHED, so querying its counter falsely reported them missing. Count REQUIRED_EXECUTED separately without changing any thresholds or watched totals.
+- Offline read-only spot verification of the 17 preserved gzip traces measured 685789 physical rows, all per-case arithmetic p/g/x and changed executable writes satisfying the minima; 9 forks, 8 joins, 3 dual nodes, 17 dual cases, 11 fingerprints; r=11, w=17, underscore=7, each stack-stack opcode=10. This is not the full independent trace audit nor Stage1 acceptance. Replay remains one-shot audit-only on artifact 15929599297; no Native/reference rerun.
