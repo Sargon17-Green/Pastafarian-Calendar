@@ -1,5 +1,6 @@
 name: Logo Stage2 Final Date Names QA (isolated)
 
+# Trigger exact-SHA Native only after the pinned driver and seven-file QA scope are synchronized.
 on:
   push:
     branches:
