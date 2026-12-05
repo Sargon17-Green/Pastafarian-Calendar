@@ -22,7 +22,7 @@ jobs:
   names-native:
     if: github.ref == 'refs/heads/qa/logo-ido-stage2-final-date-audit-20261205'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 70
     steps:
       - name: Checkout exact isolated QA commit
         uses: actions/checkout@v4
@@ -67,8 +67,9 @@ jobs:
           test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
           test "$(git hash-object qa/logo_final_date_names_host_audit.js)" = 48b214754b19f1a5341db4cf87ec576963dfcea0
           test "$(git hash-object qa/logo_final_date_names_candidate.logo)" = ec5271945286741866cc5ae7dd0ca4ddf1a89d24
-          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = e306a78d66df6497e5eaa5e8b4da098fe2fbb58d
-          test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = d89a7bf1e5d95ab5807d9f405704bc4e44aab96f
+          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = c5108f3f5823f568e6854f729712d8f761ffdb91
+          test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = 6e512737714b64219646dc9d88132f6e6eba6cef
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = a6c12a784e824b24d858988d054e904d2282db73
           test "$(git hash-object CANONICAL_NAMES_LOCK.sha256)" = 0d5b3dec0b01551b1304ee7104d08a57aa1f440b
           test "$(sha256sum src/source_language_catalog.logo | cut -d' ' -f1)" = 0d0b343b1d453f2e1bf47540ab262696ad16e74ba65b69c11551858203b6685d
 
@@ -96,32 +97,65 @@ jobs:
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
 
-      - name: Native literal enumeration, exact BI boundaries and ASK integration
+      - name: Run bounded Native shards and aggregate acceptance markers
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/nd"
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/nd/source-sha.txt"
-          git ls-tree -r HEAD .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md src qa test/normative_reference.logo > "$RUNNER_TEMP/nd/source-blobs.txt"
-          printf 'UCBLogo=a0215433f07384e4c42fe247525867f11e6f32f7\nwall_timeout=1200s\nvirtual_address_limit=2097152KiB\nbuild_jobs=2\n' > "$RUNNER_TEMP/nd/runtime.txt"
-          ulimit -v 2097152
-          log="$RUNNER_TEMP/nd/native.log"
-          set +e
-          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_final_date_names_driver.logo > "$log" 2>&1
-          code=$?
-          set -e
-          echo "$code" > "$RUNNER_TEMP/nd/native-exit.txt"
-          cat "$log"
-          test "$code" = 0
-          grep -Fxq 'ND_NATIVE_EXHAUSTIVE 2365' "$log"
-          grep -Fxq 'ND_NATIVE_BOUNDARY 256' "$log"
-          grep -Fxq 'ND_NATIVE_INVALID 132' "$log"
-          grep -Fxq 'ND_NATIVE_GUARDS 6' "$log"
-          grep -Fxq 'ND_NATIVE_CATALOG 3' "$log"
-          grep -Fxq 'ND_NATIVE_ASKS 2' "$log"
-          grep -Fxq 'ND_NATIVE_CHECKS 5679' "$log"
-          grep -Fxq 'ND_NATIVE_PASIS' "$log"
-          if grep -Ei 'ND_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          d="$RUNNER_TEMP/nd"
+          mkdir -p "$d"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree -r HEAD .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md src qa test/normative_reference.logo > "$d/source-blobs.txt"
+          printf 'UCBLogo=a0215433f07384e4c42fe247525867f11e6f32f7\nwall_timeout_per_phase=1200s\nvirtual_address_limit=2097152KiB\nbuild_jobs=2\nnative_phases=3\naggregate_checks=5679\n' > "$d/runtime.txt"
+
+          run_phase() {
+            local phase="$1"
+            local procedure="$2"
+            local script="$d/$phase.logo"
+            local log="$d/$phase.log"
+            cp qa/logo_final_date_names_driver.logo "$script"
+            printf '\n%s\n' "$procedure" >> "$script"
+            set +e
+            (ulimit -v 2097152; printf 'bye\n' | /usr/bin/time -v -o "$d/$phase-resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" "$script") > "$log" 2>&1
+            local code=$?
+            set -e
+            printf '%s\n' "$code" > "$d/$phase-exit.txt"
+            cat "$log"
+            test "$code" = 0
+            if grep -Ei 'ND_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs|out of memory' "$log"; then exit 1; fi
+          }
+
+          run_phase exhaustive nd.run.exhaustive
+          grep -Fxq 'ND_EXHAUSTIVE_CASES 2365' "$d/exhaustive.log"
+          grep -Fxq 'ND_EXHAUSTIVE_CHECKS 4751' "$d/exhaustive.log"
+          grep -Fxq ND_EXHAUSTIVE_PASIS "$d/exhaustive.log"
+
+          run_phase boundary nd.run.boundary
+          grep -Fxq 'ND_BOUNDARY_CASES 256' "$d/boundary.log"
+          grep -Fxq 'ND_INVALID_CASES 132' "$d/boundary.log"
+          grep -Fxq 'ND_GUARD_CHECKS 6' "$d/boundary.log"
+          grep -Fxq 'ND_CATALOG_CHECKS 3' "$d/boundary.log"
+          grep -Fxq 'ND_BOUNDARY_CHECKS 909' "$d/boundary.log"
+          grep -Fxq ND_BOUNDARY_PASIS "$d/boundary.log"
+
+          run_phase integration nd.run.integration
+          grep -Fxq 'ND_INTEGRATION_ASKS 2' "$d/integration.log"
+          grep -Fxq 'ND_INTEGRATION_CHECKS 19' "$d/integration.log"
+          grep -Fxq ND_INTEGRATION_PASIS "$d/integration.log"
+          grep -Fxq 'ND_STEP CANDIDATE_SAUCE_DONE' "$d/integration.log"
+          grep -Fxq 'ND_STEP NORMATIVE_SAUCE_DONE' "$d/integration.log"
+
+          {
+            printf '%s\n' \
+              'ND_NATIVE_EXHAUSTIVE 2365' \
+              'ND_NATIVE_BOUNDARY 256' \
+              'ND_NATIVE_INVALID 132' \
+              'ND_NATIVE_GUARDS 6' \
+              'ND_NATIVE_CATALOG 3' \
+              'ND_NATIVE_ASKS 2' \
+              'ND_NATIVE_CHECKS 5679' \
+              'ND_NATIVE_PASIS'
+          } > "$d/native.log"
+          cat "$d/native.log"
           echo "NATIVE_FINAL_DATE_NAMES=PASS"
 
       - name: Hash and preserve exact evidence
@@ -147,10 +181,14 @@ jobs:
           retention-days: 30
 
   adjacent-year-walk:
+    needs: names-native
     if: >-
-      contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_candidate.logo') ||
-      contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_driver.logo') ||
-      contains(toJSON(github.event), 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md')
+      needs.names-native.result == 'success' &&
+      (
+        contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_candidate.logo') ||
+        contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_driver.logo') ||
+        contains(toJSON(github.event), 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md')
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -260,7 +298,9 @@ jobs:
           test "$(git hash-object qa/logo_year5000_adjacent_review_driver.logo)" = 8b7152a9b71d5d112b390b8f372ee8e33769d49f
           test "$(git hash-object qa/logo_adjacent_year_walk_candidate.logo)" = 78a8cee31fe683016e6a501e4e29217e978e2a15
           test "$(git hash-object qa/logo_adjacent_year_walk_driver.logo)" = 08382ebd71110f10f92196243bd8180e5d1c688d
-          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = 3e905e1d036453ab4a9b2750f04e41db3945cfc7
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = a6c12a784e824b24d858988d054e904d2282db73
+          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = c5108f3f5823f568e6854f729712d8f761ffdb91
+          test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = 6e512737714b64219646dc9d88132f6e6eba6cef
 
       - name: Build pinned headless UCBLogo 6.2.5
         shell: bash

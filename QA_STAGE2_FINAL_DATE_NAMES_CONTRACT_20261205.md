@@ -32,12 +32,16 @@ The candidate must not call the normative oracle. Oracle calls are confined to t
 ## Independent acceptance evidence
 
 1. JavaScript BigInt host fixture: literal enumeration for n<=7 (16,064 permutations), 256 real-catalog boundary/inverse checks across all k for n=17 and n=47, and 132 invalid-rank/sequence checks.
-2. Logo Native: independent literal enumeration for n<=6 (2,365 permutations), exact rank and unrank comparisons for every enumerated sequence.
-3. Logo Native real-catalog boundaries: four ranks (first, last, ceiling midpoint, penultimate) for every k=1..17 and k=1..47, compared with the frozen normative unrank; 256 total boundary cases.
-4. Logo Native invalids: zero and one-past-total for every real-catalog k, plus duplicate, zero, out-of-range, and wrong-length sequences; 132 checks.
-5. Logo Native integration: real sauce/context comparison and both ASK calls, ranks, unranked IDs, catalog-name mapping, and roundtrips.
-6. Pinned UCBLogo 6.2.5 commit a0215433f07384e4c42fe247525867f11e6f32f7; Native wall timeout 1,200 seconds; virtual-address limit 2 GiB; build parallelism 2.
+2. Logo Native exhaustive shard: independent literal enumeration for n<=6 (2,365 permutations), exact candidate rank and unrank comparisons for every enumerated sequence. Expected 4,751 checks.
+3. Logo Native real-catalog boundary shard: four ranks (first, last, ceiling midpoint, penultimate) for every k=1..17 and k=1..47, compared with frozen normative nr.unrank.names. Expected 256 boundary cases, plus 132 invalid cases, 6 guards, and 3 catalog checks (909 checks total).
+4. Logo Native integration shard: real sauce/context comparison, both ASK calls, streams, ranks, unranked IDs, catalog-name mapping, expected totals, and roundtrips. Expected 2 ASK cases and 19 checks.
+5. The three Native shards run as separate UCBLogo processes on the same exact QA commit and pinned interpreter a0215433f07384e4c42fe247525867f11e6f32f7. Each process has a 1,200-second wall timeout and 2 GiB virtual-address cap; build parallelism is 2. Each phase has a separate line-buffered log, exit code, and /usr/bin/time -v resource record. The workflow emits aggregate Native markers only after all three processes exit 0 and all phase markers/counts match.
+6. Aggregate Native acceptance markers: ND_NATIVE_EXHAUSTIVE 2365; ND_NATIVE_BOUNDARY 256; ND_NATIVE_INVALID 132; ND_NATIVE_GUARDS 6; ND_NATIVE_CATALOG 3; ND_NATIVE_ASKS 2; ND_NATIVE_CHECKS 5679; ND_NATIVE_PASIS.
 
-Expected Native markers: ND_NATIVE_EXHAUSTIVE 2365; ND_NATIVE_BOUNDARY 256; ND_NATIVE_INVALID 132; ND_NATIVE_GUARDS 6; ND_NATIVE_CATALOG 3; ND_NATIVE_ASKS 2; ND_NATIVE_CHECKS 5679; ND_NATIVE_PASIS.
+## Evidence-based execution split
+
+The previous monolithic Native run 47515904919/job145661270190 at SHA 736b9bddb0532177fd0058c0c1e0137e5ebcc0e6 completed with exit 124 after its 1,200-second timeout. Its exact artifact 15931224292 had GitHub SHA-256 fc1d813f6d886a8e3872c7b6266aae7eb7f6a0159ee32b41680f6402a9d493aa; ZIP CRC passed; nd/manifest.sha256 was independently rehashed 6/6, and source-sha.txt matched 736b9bddb0532177fd0058c0c1e0137e5ebcc0e6. native-exit.txt was 124 and native.log was empty, so no assertion failure or mathematical mismatch was observed.
+
+The preceding accepted production-quintet Native run 47435232436/job145398583040 used the same pinned UCBLogo build and independently computed production and normative sauce contexts. Its verified artifact 15894678948 (SHA-256 b4fe7bcd4de6d80b7c82b3db8431d963c15a0879001244862f2d757b2d626285) recorded 857.39 CPU seconds, 857.46 seconds elapsed, 99% CPU, and 23,152 KiB maximum RSS. This establishes that the sauce integration is itself a long-running Native workload. The new split changes only scheduling and observability: it does not reduce the 5,679 checks, weaken the oracle, alter production source, or accept Stage2.
 
 A PASS here accepts only this isolated name-rank/unrank QA subgate. It does not accept Stage2, prove the full five-field calendar date, or authorize production promotion.

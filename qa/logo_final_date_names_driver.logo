@@ -40,7 +40,7 @@ to nd.require :ok :tag
   ]
 end
 
-; Independent literal enumeration; it does not use the candidate rank/unrank.
+; Independent literal enumeration; it does not use candidate rank/unrank.
 to nd.range :lo :hi
   if :lo > :hi [output []]
   output fput :lo nd.range (:lo + 1) :hi
@@ -67,6 +67,7 @@ to nd.literal.permutations :pool :k
 end
 
 to nd.exhaustive.domain :n :k
+  print sentence [ND_EXHAUSTIVE_DOMAIN_START] (list :n :k)
   localmake "total qa.nd.count :n :k
   localmake "expected bi.zero
   localmake "sequences nd.literal.permutations (nd.range 1 :n) :k
@@ -80,6 +81,7 @@ to nd.exhaustive.domain :n :k
     make "ND.EXHAUSTIVE (:ND.EXHAUSTIVE + 1)
   ]
   nd.require (bi.eq :total :expected) (list "literal_count :n :k)
+  print sentence [ND_EXHAUSTIVE_DOMAIN_DONE] (list :n :k :ND.EXHAUSTIVE :ND.CHECKS)
 end
 
 to nd.sequence.valid :n :k :ids
@@ -91,6 +93,7 @@ to nd.sequence.valid :n :k :ids
 end
 
 to nd.boundary.domain :n :k
+  print sentence [ND_BOUNDARY_DOMAIN_START] (list :n :k)
   localmake "total qa.nd.count :n :k
   localmake "middle bi.ceildiv :total (bi.small 2)
   localmake "ranks (list (bi.small 1) :total :middle (bi.sub :total (bi.small 1)))
@@ -109,6 +112,7 @@ to nd.boundary.domain :n :k
   nd.require (emptyp :below) (list "invalid_rank_zero :n :k)
   nd.require (emptyp :above) (list "invalid_rank_high :n :k)
   make "ND.INVALID (:ND.INVALID + 2)
+  print sentence [ND_BOUNDARY_DOMAIN_DONE] (list :n :k :ND.BOUNDARY :ND.INVALID :ND.CHECKS)
 end
 
 to nd.catalog.names :catalog :ids
@@ -151,9 +155,14 @@ to nd.guards
   make "ND.GUARDS 6
 end
 
+; Real pipeline integration is isolated from the combinatorial and boundary shards.
 to nd.integration
+  print [ND_STEP CANDIDATE_SAUCE_START]
   localmake "ctx qa.up.sauce nr.foundation nr.foundation
+  print [ND_STEP CANDIDATE_SAUCE_DONE]
+  print [ND_STEP NORMATIVE_SAUCE_START]
   localmake "oracle nr.sauce nr.foundation nr.foundation
+  print [ND_STEP NORMATIVE_SAUCE_DONE]
   nd.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [real_sauce_context]
   nd.require (nd.bowls.equal (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :oracle)) [real_sauce_bowls]
   nd.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :oracle)) [real_sauce_order]
@@ -195,7 +204,6 @@ to nd.integration
   nd.require ((count :names47) = 5) [ask_5_33_catalog_names]
   ; Expected totals are canonical little-endian base-10000 BI literals; bi.small is one-limb only.
   ; Native gate must run on this exact QA branch revision.
-  ; Branch preflight includes both the names and adjacent-year QA file sets.
   nd.require (bi.eq :total17 (bi.make 1 [2560 74])) [ask_5_22_expected_total]
   nd.require (bi.eq :total47 (bi.make 1 [2680 8407 1])) [ask_5_33_expected_total]
   nd.require (nd.sequence.valid 17 5 :ids17) [ask_5_22_distinct_ids]
@@ -206,12 +214,9 @@ to nd.integration
   make "ND.ASK 2
 end
 
-to nd.run
-  nd.require source.catalog.validp [catalog_indices]
-  nd.require ((count source.catalog.cutlets) = 17) [catalog_cutlets_17]
-  nd.require ((count source.catalog.months) = 47) [catalog_months_47]
-  make "ND.CATALOG 3
-
+; The workflow invokes exactly one phase per process and aggregates only all-phase PASS.
+to nd.run.exhaustive
+  print [ND_PHASE EXHAUSTIVE START]
   localmake "n 1
   while [:n <= 6] [
     localmake "k 1
@@ -221,6 +226,19 @@ to nd.run
     ]
     make "n (:n + 1)
   ]
+  if :ND.EXHAUSTIVE <> 2365 [print [ND_FAIL EXHAUSTIVE_COUNT] stop]
+  if :ND.CHECKS <> 4751 [print [ND_FAIL EXHAUSTIVE_CHECK_COUNT] stop]
+  print sentence [ND_EXHAUSTIVE_CASES] :ND.EXHAUSTIVE
+  print sentence [ND_EXHAUSTIVE_CHECKS] :ND.CHECKS
+  print [ND_EXHAUSTIVE_PASIS]
+end
+
+to nd.run.boundary
+  print [ND_PHASE BOUNDARY START]
+  nd.require source.catalog.validp [catalog_indices]
+  nd.require ((count source.catalog.cutlets) = 17) [catalog_cutlets_17]
+  nd.require ((count source.catalog.months) = 47) [catalog_months_47]
+  make "ND.CATALOG 3
 
   localmake "n 17
   localmake "k 1
@@ -237,16 +255,30 @@ to nd.run
 
   nd.invalid.sequences
   nd.guards
-  nd.integration
-
-  if :ND.FAIL [print [ND_FAIL CHECKS] stop]
-  print sentence [ND_NATIVE_EXHAUSTIVE] :ND.EXHAUSTIVE
-  print sentence [ND_NATIVE_BOUNDARY] :ND.BOUNDARY
-  print sentence [ND_NATIVE_INVALID] :ND.INVALID
-  print sentence [ND_NATIVE_GUARDS] :ND.GUARDS
-  print sentence [ND_NATIVE_CATALOG] :ND.CATALOG
-  print sentence [ND_NATIVE_ASKS] :ND.ASK
-  print sentence [ND_NATIVE_CHECKS] :ND.CHECKS
-  print [ND_NATIVE_PASIS]
+  if :ND.FAIL [print [ND_FAIL BOUNDARY_CHECKS] stop]
+  if :ND.BOUNDARY <> 256 [print [ND_FAIL BOUNDARY_COUNT] stop]
+  if :ND.INVALID <> 132 [print [ND_FAIL INVALID_COUNT] stop]
+  if :ND.GUARDS <> 6 [print [ND_FAIL GUARD_COUNT] stop]
+  if :ND.CATALOG <> 3 [print [ND_FAIL CATALOG_COUNT] stop]
+  if :ND.CHECKS <> 909 [print [ND_FAIL BOUNDARY_CHECK_COUNT] stop]
+  print sentence [ND_BOUNDARY_CASES] :ND.BOUNDARY
+  print sentence [ND_INVALID_CASES] :ND.INVALID
+  print sentence [ND_GUARD_CHECKS] :ND.GUARDS
+  print sentence [ND_CATALOG_CHECKS] :ND.CATALOG
+  print sentence [ND_BOUNDARY_CHECKS] :ND.CHECKS
+  print [ND_BOUNDARY_PASIS]
 end
-nd.run
+
+to nd.run.integration
+  print [ND_PHASE INTEGRATION START]
+  nd.integration
+  if :ND.FAIL [print [ND_FAIL INTEGRATION_CHECKS] stop]
+  if :ND.ASK <> 2 [print [ND_FAIL ASK_COUNT] stop]
+  if :ND.CHECKS <> 19 [print [ND_FAIL INTEGRATION_CHECK_COUNT] stop]
+  print sentence [ND_INTEGRATION_ASKS] :ND.ASK
+  print sentence [ND_INTEGRATION_CHECKS] :ND.CHECKS
+  print [ND_INTEGRATION_PASIS]
+end
+
+; No phase runs on load. The workflow appends one of:
+; nd.run.exhaustive / nd.run.boundary / nd.run.integration
