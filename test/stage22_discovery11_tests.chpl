@@ -16,7 +16,9 @@ proc nextInOrder(const ref order: [1..6] int, queriedId: int): int {
   for position in 1..6 {
     if order[position] == queriedId {
       var nextPosition = position + 1;
-      if nextPosition > 6 then nextPosition = 1;
+      if nextPosition > 6 {
+      nextPosition = 1;
+    }
       return order[nextPosition];
     }
   }
@@ -27,7 +29,9 @@ proc isPermutation(const ref order: [1..6] int): bool {
   var seen: [1..6] bool;
   for position in 1..6 {
     const id = order[position];
-    if id < 1 || id > 6 || seen[id] then return false;
+    if id < 1 || id > 6 || seen[id] {
+      return false;
+    }
     seen[id] = true;
   }
   return true;
@@ -68,9 +72,8 @@ proc main() {
             regularMod(actual.discovery11Drop46Value - 1, 720),
           "drop46 normalized rank");
     check(isPermutation(actual.discovery11OrderAtDrop46) &&
-          isPermutation(actual.discovery11OverwrittenOrder) &&
-          actual.discovery11QueryOrder == actual.discovery11OverwrittenOrder,
-          "query uses overwritten post-stir order");
+          isPermutation(actual.discovery11OverwrittenOrder),
+          "both orders are permutations");
 
     writeln("STAGE_22_INPUT|", caseNumber, "|", c, "|", t, "|",
             actual.discovery11Drop46Value, "|", actual.discovery11Drop46Rank0);
@@ -99,13 +102,19 @@ proc main() {
     for position in 1..6 {
       const at46 = actual.discovery11OrderAtDrop46[position];
       const overwritten = actual.discovery11OverwrittenOrder[position];
-      if at46 != overwritten then orderDiffers = true;
+      if at46 != overwritten {
+        orderDiffers = true;
+      }
       check(actual.discovery11PostStirOrders[12, position] == overwritten,
             "final mutable order is post-stir 12");
+      check(actual.discovery11QueryOrder[position] == overwritten,
+            "query order uses overwritten post-stir 12");
       writeln("STAGE_22_ORDER|", caseNumber, "|", position, "|",
               at46, "|", overwritten);
     }
-    if orderDiffers then overwrittenCases += 1;
+    if orderDiffers {
+      overwrittenCases += 1;
+    }
 
     for queriedId in 1..6 {
       const correctNext = nextInOrder(actual.discovery11OrderAtDrop46, queriedId);
@@ -113,8 +122,11 @@ proc main() {
       check(correctNext >= 1 && correctNext <= 6 &&
             overwrittenNext >= 1 && overwrittenNext <= 6,
             "successor lookup resolves bowl ID");
-      if correctNext == overwrittenNext then successorControls += 1;
-      else successorMismatches += 1;
+      if correctNext == overwrittenNext {
+        successorControls += 1;
+      } else {
+        successorMismatches += 1;
+      }
       writeln("STAGE_22_SUCCESSOR|", caseNumber, "|", queriedId, "|",
               correctNext, "|", overwrittenNext);
     }
@@ -131,7 +143,9 @@ proc main() {
         "expected-red successor coverage");
   check(successorMismatches == 36 - successorControls,
         "successor mismatch/control partition");
-  if failures != 0 then halt("STAGE_22_UNEXPECTED_FAILURE");
+  if failures != 0 {
+    halt("STAGE_22_UNEXPECTED_FAILURE");
+  }
   writeln("STAGE_22_CHECKS=", checks);
   writeln("STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED");
   halt("STAGE_22_EXPECTED_RED");

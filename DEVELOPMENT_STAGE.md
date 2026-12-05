@@ -754,3 +754,13 @@ STAGE_22_EXPECTED_RED=drop46 order overwritten in 6/6; successor mismatch34/36; 
 STAGE_22_ACCEPTANCE=Stage1-21 regression; Chapel2.10.0; Native exit1 expected-red marker; independent Python 276 drops+72 post-stirs+36 order positions+36 successors+36 final bowls; runner0; canonical lock; artifact CRC/manifest
 STAGE_22_STATE=IMPLEMENTED_CI_PENDING
 STAGE_22_NEXT_ACTION=Audit exact-head Stage1-22 regression, Native expected-red exit1/marker, independent full 46-drop and 12-post-stir differential, successor 34/36+2 controls, runner0, canonical names lock, artifact CRC/manifest. Patch11 is Stage23 only after Stage22 acceptance. No main/merge/release.
+
+[2026-12-05 | STAGE22_FIRST_NATIVE_COMPILE_ATTEMPT_FAILED_SYNTAX_ONLY]
+STAGE_22_RUN=47568011624 exact HEAD2d4bcb7ca221e2b047d14dab272b405afe4b44ff
+STAGE_22_ARTIFACT=15953247164 SHA256=c1f4be082b660c0b0c14386a1677d87f1503bfdb9352f83e17edd552cfbaa295 CRC=7/7 MANIFEST=5/5
+STAGE_22_COMPILE=FAILED at test/stage22_discovery11_tests.chpl:70; Chapel if-expression then/else branch type mismatch. Native not run; no expected-red claim.
+STAGE_22_REPAIR=replace terse if/else with explicit statement blocks and compare query order elementwise; no algorithm, formula, fixture, input or gate changes.
+
+[2026-12-05 | STAGE22_SYNTAX_FIX_COMMITTED_CI_PENDING]
+STAGE_22_REPAIR_SCOPE=test/stage22_discovery11_tests.chpl only plus this evidence record
+STAGE_22_NEXT=Run the exact new HEAD once; verify compile, Native expected-red marker/exit1, independent Python full 46-drop/12-post-stir differential, runner0 and artifact CRC/manifest.
