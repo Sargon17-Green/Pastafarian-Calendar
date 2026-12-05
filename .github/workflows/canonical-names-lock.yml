@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]' && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
