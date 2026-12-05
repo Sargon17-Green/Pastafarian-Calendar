@@ -1,0 +1,55 @@
+name: V382R11 full exact staged tree ACL handle audit
+on:
+  push:
+    branches: [qa/issue29-27-v382r11-full-tree-isolation]
+    paths:
+      - .github/workflows/soak-v382r11-full-tree-isolation.yml
+      - qa/soak/pilot_v382r11/**
+permissions:
+  contents: read
+jobs:
+  staged-acl-audit:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard and preflight
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r11-full-tree-isolation') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne 'f27ab22863394772078430784d11601f47058ebe') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r10/verify_stage.py).Trim() -ne 'a9be23f08a9ad77d85a06494757621c05fe07f1e') {throw 'R10 source lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r11-full-tree-isolation.yml|qa/soak/pilot_v382r11/audit_acl.ps1|qa/soak/pilot_v382r11/stage_and_audit.py') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 10GB) {throw 'resource gate'}
+      - name: Download pins and audit only disposable C drive stage
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r11-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $dir | Out-Null
+          try {
+            curl.exe -fSL --max-time 300 --max-filesize 220000000 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jdk_x64_windows_hotspot_21.0.8_9.zip' -o "$dir/jdk.zip"
+            if ($LASTEXITCODE -ne 0) {throw 'jdk download'}
+            curl.exe -fSL --max-time 180 --max-filesize 150000000 'https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip' -o "$dir/compiler.zip"
+            if ($LASTEXITCODE -ne 0) {throw 'compiler download'}
+            python -I -B -S qa/soak/pilot_v382r11/stage_and_audit.py --evidence evidence/v382r11 --baseline qa/soak/archive/v321-compile-only/v320.zip --jdk "$dir/jdk.zip" --compiler "$dir/compiler.zip"
+            if ($LASTEXITCODE -ne 0) {throw 'staged audit not accepted'}
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop
+            if (Test-Path -LiteralPath $dir) {throw 'input cleanup'}
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r11-staged-acl-${{ github.run_id }}
+          path: evidence/v382r11/
+          if-no-files-found: warn
+          retention-days: 90
