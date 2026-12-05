@@ -1,0 +1,356 @@
+{
+  "address_space_bytes": 2147483648,
+  "base_program_sha256": "a679f0ef6bee00db3324de13037715f944d5e9093a80bd85387c657179c4014d",
+  "binaries": {
+    "LTO": "d2396b6e694f0c3f15ea056337876e214da08b1541a47709308bf574f7b06374",
+    "O3": "b9b90202d36a191f542a14609a2ba769ea9829d9136ecc03f173fd2e7556e4ab",
+    "reference": "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f"
+  },
+  "build_flags": {
+    "LTO": [
+      "-Wall",
+      "-Wextra",
+      "-O3",
+      "-D_GNU_SOURCE",
+      "-I.",
+      "-Isrc",
+      "-flto=1"
+    ],
+    "O3": [
+      "-Wall",
+      "-Wextra",
+      "-O3",
+      "-D_GNU_SOURCE",
+      "-I.",
+      "-Isrc"
+    ]
+  },
+  "candidate_qualifies": false,
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "controls": [
+    {
+      "build": "reference",
+      "case": "0",
+      "exit": 0,
+      "program_sha256": "8d6eb6c8f8f7ef4ec8b0f7605fc143ae748df24d6418783bd84025332dc8da22",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "0",
+      "exit": 0,
+      "program_sha256": "8d6eb6c8f8f7ef4ec8b0f7605fc143ae748df24d6418783bd84025332dc8da22",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "0",
+      "exit": 0,
+      "program_sha256": "8d6eb6c8f8f7ef4ec8b0f7605fc143ae748df24d6418783bd84025332dc8da22",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "1",
+      "exit": 0,
+      "program_sha256": "448d3197da41b54d57864b6d2c196079fa2faa36717c3b8ba523a34ac5303dfb",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "1",
+      "exit": 0,
+      "program_sha256": "448d3197da41b54d57864b6d2c196079fa2faa36717c3b8ba523a34ac5303dfb",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "1",
+      "exit": 0,
+      "program_sha256": "448d3197da41b54d57864b6d2c196079fa2faa36717c3b8ba523a34ac5303dfb",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "7",
+      "exit": 0,
+      "program_sha256": "17e9af1888c3b526da7ff2bba2f21d575f9b205608b6d2514f16ff3717d77269",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "7",
+      "exit": 0,
+      "program_sha256": "17e9af1888c3b526da7ff2bba2f21d575f9b205608b6d2514f16ff3717d77269",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "7",
+      "exit": 0,
+      "program_sha256": "17e9af1888c3b526da7ff2bba2f21d575f9b205608b6d2514f16ff3717d77269",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "8",
+      "exit": 0,
+      "program_sha256": "d683ee8f1b353efd161dc49923059fa6ee50bf3a9ccc1b0057b84b8f00221e4c",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "8",
+      "exit": 0,
+      "program_sha256": "d683ee8f1b353efd161dc49923059fa6ee50bf3a9ccc1b0057b84b8f00221e4c",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "8",
+      "exit": 0,
+      "program_sha256": "d683ee8f1b353efd161dc49923059fa6ee50bf3a9ccc1b0057b84b8f00221e4c",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "9",
+      "exit": 0,
+      "program_sha256": "4e2642b1674c4b9bbb8f8df0bfd387898249d42cd872656de44749cd4a4f2125",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "9",
+      "exit": 0,
+      "program_sha256": "4e2642b1674c4b9bbb8f8df0bfd387898249d42cd872656de44749cd4a4f2125",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "9",
+      "exit": 0,
+      "program_sha256": "4e2642b1674c4b9bbb8f8df0bfd387898249d42cd872656de44749cd4a4f2125",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "511",
+      "exit": 0,
+      "program_sha256": "a8f6b2b1fab317d370e9639052e782f3c91cd8c7c4763900701f63766956d7c7",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "511",
+      "exit": 0,
+      "program_sha256": "a8f6b2b1fab317d370e9639052e782f3c91cd8c7c4763900701f63766956d7c7",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "511",
+      "exit": 0,
+      "program_sha256": "a8f6b2b1fab317d370e9639052e782f3c91cd8c7c4763900701f63766956d7c7",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "512",
+      "exit": 0,
+      "program_sha256": "29089185a8a67685b47dd5d4b1e0c9ca994a5ea68f5273d3349e78a90e1e77a4",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "512",
+      "exit": 0,
+      "program_sha256": "29089185a8a67685b47dd5d4b1e0c9ca994a5ea68f5273d3349e78a90e1e77a4",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "512",
+      "exit": 0,
+      "program_sha256": "29089185a8a67685b47dd5d4b1e0c9ca994a5ea68f5273d3349e78a90e1e77a4",
+      "stack_not_empty": false,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "reference",
+      "case": "one_drop_short",
+      "exit": 1,
+      "program_sha256": "96bf90aac5c906376572c6faae5db6c4bead1d29052d572079e85ccb80c40507",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;"
+    },
+    {
+      "build": "O3",
+      "case": "one_drop_short",
+      "exit": 1,
+      "program_sha256": "96bf90aac5c906376572c6faae5db6c4bead1d29052d572079e85ccb80c40507",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;"
+    },
+    {
+      "build": "LTO",
+      "case": "one_drop_short",
+      "exit": 1,
+      "program_sha256": "96bf90aac5c906376572c6faae5db6c4bead1d29052d572079e85ccb80c40507",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;"
+    },
+    {
+      "build": "reference",
+      "case": "valid_output_with_residue",
+      "exit": 1,
+      "program_sha256": "3570f0ebf4fafded80dec7e9f87b5ac3c537d8f1cf7d42f8104fd88bf53df1ae",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "O3",
+      "case": "valid_output_with_residue",
+      "exit": 1,
+      "program_sha256": "3570f0ebf4fafded80dec7e9f87b5ac3c537d8f1cf7d42f8104fd88bf53df1ae",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    },
+    {
+      "build": "LTO",
+      "case": "valid_output_with_residue",
+      "exit": 1,
+      "program_sha256": "3570f0ebf4fafded80dec7e9f87b5ac3c537d8f1cf7d42f8104fd88bf53df1ae",
+      "stack_not_empty": true,
+      "stdout": "S23_B;S23_E;Z0;S173;"
+    }
+  ],
+  "cpu": 0,
+  "diagnostic_only": true,
+  "input_digest": "c0689efdff5164bebf1567cb4ea81c2d9e5e02ee251d73ec239c33aad7a079ee",
+  "kernel": "6.18.64",
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "machine": "x86_64",
+  "median_cleanup_ratio": 0.9766399697896768,
+  "median_wall_ratio": 0.9802872303841705,
+  "paired_cleanup_ratios": [
+    1.0114807214171142,
+    0.964381849855293,
+    0.9888980897240608,
+    0.9435668528522199
+  ],
+  "phase_zip_sha256": "00c4f8856c8488ec7070722b9adba50ca455bbd6bc84e1e794561d8dce15abde",
+  "probe_script_sha256": "670680f6ecf74ae33fa4664b42f7b22a5f3cae8584f78c37eea48a034714ae54",
+  "project_id": "PC-BRANCH-FALSE-ARABIC",
+  "runtime_pin": "eb3135565a8670cced3f6bbca4dbf7b014c45634",
+  "stage_acceptance": false,
+  "status": "completed",
+  "timed_heap": 1048576,
+  "timed_program_sha256": "88eeb92f9d1e3a22d01561335235672df081a2ade13c53c2bb724a644788fe64",
+  "timeout_seconds": 30,
+  "timings": [
+    {
+      "build": "O3",
+      "cleanup_s": 1.3419501650000711,
+      "exit": 0,
+      "pair": 1,
+      "setup_s": 1.5613116250000303,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.9035756150000225
+    },
+    {
+      "build": "LTO",
+      "cleanup_s": 1.3573567210000874,
+      "exit": 0,
+      "pair": 1,
+      "setup_s": 1.4905559629999061,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.8483354509999117
+    },
+    {
+      "build": "LTO",
+      "cleanup_s": 1.2871167280000009,
+      "exit": 0,
+      "pair": 2,
+      "setup_s": 1.5068487879999566,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.7940894469999193
+    },
+    {
+      "build": "O3",
+      "cleanup_s": 1.3346546579999767,
+      "exit": 0,
+      "pair": 2,
+      "setup_s": 1.5175006410000833,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.8522778080000535
+    },
+    {
+      "build": "LTO",
+      "cleanup_s": 1.3476275320000468,
+      "exit": 0,
+      "pair": 3,
+      "setup_s": 1.5611655390000578,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.9089158890000135
+    },
+    {
+      "build": "O3",
+      "cleanup_s": 1.362756734999948,
+      "exit": 0,
+      "pair": 3,
+      "setup_s": 1.5375109060000796,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.9004311759999837
+    },
+    {
+      "build": "O3",
+      "cleanup_s": 1.3580967369999826,
+      "exit": 0,
+      "pair": 4,
+      "setup_s": 1.6025287250000702,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.9608035429999973
+    },
+    {
+      "build": "LTO",
+      "cleanup_s": 1.2814550639999425,
+      "exit": 0,
+      "pair": 4,
+      "setup_s": 1.5391473180000048,
+      "stderr": "",
+      "stdout": "S23_B;S23_E;Z0;S173;",
+      "wall_s": 2.820761867999977
+    }
+  ]
+}

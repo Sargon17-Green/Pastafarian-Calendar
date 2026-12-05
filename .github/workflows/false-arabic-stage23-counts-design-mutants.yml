@@ -1,0 +1,43 @@
+name: FALSE Arabic Stage23 counts design mutants
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-counts-design-mutants.yml'
+      - 'tools/stage23_counts_design_mutants.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: false-arabic-stage23-counts-design-mutants
+  cancel-in-progress: false
+jobs:
+  counts-design-mutants:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve the accepted byte-exact positive control
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15689559179/zip" > "$RUNNER_TEMP/accepted_pair0.zip"
+          printf '%s  %s\n' dfa87bdff3c8c1b7ceb477804593da7a7d98c18c3a4ca370e5a6adada589d700 "$RUNNER_TEMP/accepted_pair0.zip" | sha256sum -c -
+      - name: Execute two independent count witnesses against actual source mutations
+        run: python3 tools/stage23_counts_design_mutants.py "$RUNNER_TEMP/accepted_pair0.zip" evidence/stage23_counts_design_mutants
+      - name: Preserve programs, streams, provenance and partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-counts-design-mutants-${{ github.run_id }}
+          path: evidence/stage23_counts_design_mutants/
+          if-no-files-found: error
+          retention-days: 90
