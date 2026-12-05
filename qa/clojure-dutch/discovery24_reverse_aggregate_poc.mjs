@@ -11,9 +11,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 function check(ok,msg){if(!ok)throw Error(msg)}
 
-function model(profile,rank,target,limit=5000000){
+function model(profile,rank,target,limit=5000000,scalarLimit=5000000){
  const m=profile.length,N=profile.reduce((a,b)=>a+b,0);check(m>=2&&m<=47&&profile.every(k=>Number.isInteger(k)&&k>=2&&k<=123)&&target>=1&&target<=N,"domain");
- let cells=0,ops=0,legacy=0,refusal=null;const charge=(n=1)=>{if(cells+n>limit)throw Error("aggregate-cell-budget");cells+=n};const op=(n=1)=>{if(ops+n>5000000)throw Error("aggregate-scalar-budget");ops+=n};
+ let cells=0,ops=0,legacy=0,refusal=null;const charge=(n=1)=>{if(cells+n>limit)throw Error("aggregate-cell-budget");cells+=n};const op=(n=1)=>{if(ops+n>scalarLimit)throw Error("aggregate-scalar-budget");ops+=n};
  const sums=[0];for(const k of profile)sums.push(sums.at(-1)+k);
  const rows=Array(m+1);rows[m]=null;
  for(let i=m-1;i>=1;i--){const k=profile[i],row=[];let w=1n,acc=0n;for(let t=0;t<=sums[i];t++){charge();if(t){op(2);w=w*BigInt(t+k-2)/BigInt(t)}op(2);acc+=w*(i===m-1?1n:rows[i+1][t+k-1]);row.push(acc)}rows[i]=row}
@@ -44,8 +44,13 @@ if(process.argv[2]){
 const d=JSON.parse(readFileSync(process.argv[2],'utf8'));
 check(d.project_id==='PC-BRANCH-CLOJURE-DUTCH'&&d.source_sha==='f7bdac4b655942e05a240c2f3277403f0862e675','pinned diagnostic input');
 const a=model(d.profile,BigInt(d.weaving_rank),520);
-check(a.total===d.production_weaving_total,'root');check(forwardCount(d.profile,0,0).toString()===a.total,'independent forward root');
+const archived=JSON.parse(readFileSync(process.argv[3],'utf8'));
+check(archived.project_id===d.project_id&&archived.source_sha===d.source_sha&&String(archived.profile)===String(d.profile)&&archived.weaving_rank===d.weaving_rank&&archived.production_weaving_total===d.weaving_total,'archived result identity');
+check(a.total===d.weaving_total,'root');check(forwardCount(d.profile,0,0).toString()===a.total,'independent forward root');
 for(const [p,hash,month,day,bill] of [[81,'2d44e8c3ba6770c498098be3a463df3941d1079ee8c0bfbdd9c2010b87be8e1a',20,4,4995675],[82,'3408b680fac534e4c34ef0d123b6f09e05314be31210d82f14d2a61e84d8c219',20,5,5002652],[520,'65c683810ee69f740e38334bbc67969d4ac429bc7d7943646a2a02aa14d8ae0b',10,18,5218257]]){
 const s=a.snapshots[p];check(createHash('sha256').update(s.prefix.join(',')).digest('hex')===hash,'independent archived gap prefix '+p);check(s.month_id===month&&s.day_in_month===day&&s.legacy===bill,'pilot '+p);check(forwardCount(s.rest,s.opened,s.closed).toString()===s.suffix,'forward suffix residual');}
 check(a.refusal.position===82&&a.refusal.required===5002652,'legacy refusal');
-console.log(JSON.stringify({...a,status:'QA_AGGREGATE_MODEL_ONLY',source_sha:d.source_sha}));}
+const exact=model(d.profile,BigInt(d.weaving_rank),520,a.cells,a.ops);
+check(JSON.stringify(exact)===JSON.stringify(a),'exact combined cap');
+for(const [cellCap,scalarCap,expected] of [[a.cells-1,a.ops,'aggregate-cell-budget'],[a.cells,a.ops-1,'aggregate-scalar-budget']]){try{model(d.profile,BigInt(d.weaving_rank),520,cellCap,scalarCap);throw Error('missing canonical refusal')}catch(e){check(e.message===expected,'wrong canonical refusal: '+e.message)}}
+console.log(JSON.stringify({...a,controls:{exact_combined:true,cell_one_under:true,scalar_one_under:true},status:'QA_AGGREGATE_MODEL_ONLY',source_sha:d.source_sha}));}
