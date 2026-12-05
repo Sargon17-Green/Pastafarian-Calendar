@@ -3,8 +3,6 @@ on:
   push:
     branches: ['Object-Pascal\+Português']
     paths:
-      - '.github/workflows/stage26-native-object-pascal.yml'
-      - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE26_DISCOVERY13_SHORT_REJECTION_20261205.md'
       - 'docs/stage26_short_rejection_oracle.py'
       - 'test/build_and_run_stage26_short_rejection.sh'

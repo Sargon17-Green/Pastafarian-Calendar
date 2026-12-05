@@ -69,6 +69,8 @@ function NextBowlInSauceState(const Sauce: TPastafariSauceState;
   QueriedBowlId: Integer): Integer;
 function AskBowlInSauceState(const Sauce: TPastafariSauceState;
   QueriedBowlId, Seal: Integer): TPastafariAnswerStream;
+function ChooseRankShort(const Stream: TPastafariAnswerStream;
+  const N: TBigInt): TBigInt;
 
 implementation
 
@@ -284,6 +286,27 @@ begin
     Result.DirectionStep := 1
   else
     Result.DirectionStep := -1;
+end;
+
+function ChooseRankShort(const Stream: TPastafariAnswerStream;
+  const N: TBigInt): TBigInt;
+var
+  M, Q, Limit: TBigInt;
+begin
+  M := BigFromDecimal('170141183460469231731687303715884105727');
+  if (BigCompare(N, BigZero) <= 0) or (BigCompare(N, M) > 0) then
+    raise ERangeError.Create('N must be in 1..M.');
+  if (Stream.DirectionStep <> -1) and (Stream.DirectionStep <> 1) then
+    raise ERangeError.Create('DirectionStep must be -1 or +1.');
+  if (BigCompare(Stream.First, BigOne) < 0) or (BigCompare(Stream.First, M) > 0) then
+    raise ERangeError.Create('First must be in 1..M.');
+
+  Q := BigFloorDivPositive(M, N);
+  Limit := BigMultiply(Q, N);
+  if BigCompare(Stream.First, Limit) > 0 then
+    Exit(BigClone(N));
+  Result := BigAddInt64(
+    BigRegularModPositive(BigSubtractInt64(Stream.First, 1), N), 1);
 end;
 
 

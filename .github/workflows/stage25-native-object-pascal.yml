@@ -5,7 +5,6 @@ on:
     paths:
       - 'docs/STAGE25_PATCH12_ASK_BOWL_CIRCULAR_20261205.md'
       - 'docs/stage25_ask_bowl_circular_oracle.py'
-      - 'src/PastafariCalendar.pas'
       - 'test/build_and_run_stage25_ask_bowl_circular.sh'
       - 'test/stage25_ask_bowl_circular_probe.pas'
 permissions:
