@@ -77,7 +77,10 @@ module pcal_sauce_engine (
             phase<=IDLE; step<=0; bowls_packed<='0; order_packed<='0;
         end else case(phase)
             IDLE: if(req_valid) begin
-                cwide=$signed(calculation_day); twide=$signed(target_day);
+                cwide={{320{calculation_day[63]}},calculation_day};
+                twide={{320{target_day[63]}},target_day};
+                // No result from the preceding request is exposed while busy.
+                bowls_packed<='0; order_packed<='0;
                 cnt_c=day_count(cwide); cnt_t=day_count(twide);
                 delta=twide-cwide;
                 distance_count=(delta<0?-delta:delta)+384'sd1;

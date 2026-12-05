@@ -17,6 +17,7 @@ module tb_production_sauce;
             calculation_day=c; target_day=t; req_valid=1;
             @(negedge clk);
             if(req_ready || done) $fatal(1,"BUSY id=%0d",id);
+            if(bowls_packed!=='0 || order_packed!=='0) $fatal(1,"STALE_OUTPUT id=%0d",id);
             // Change inputs and keep request asserted while busy.
             calculation_day=~c; target_day=~t;
             cycles=0;
