@@ -78,6 +78,7 @@ test "$rc" -eq 0
 test ! -s "$ev/native.stderr"
 grep -Fx 'scenarios=12 queries=72 production_next=72/72 production_first=72/72 production_step=72/72 final_bowls=72/72 latch=12/12 invalid_production=2/2 invalid_legacy=2/2 unexpected=0' "$ev/native.stdout"
 timeout 120s python3 docs/stage25_ask_bowl_circular_oracle.py verify "$ev" | tee "$ev/summary.txt"
+grep -Fx 'scenarios=12 queries=72 production_ask_bowl=72/72 production_next=72/72 legacy_ask_bowl=72/72 final_bowls=72/72 latch=12/12 linear_clamp_red=12 match=60 direction_red=9 unexpected=0' "$ev/summary.txt"
 
 python3 - "$ev" <<'PYZIP'
 from pathlib import Path
