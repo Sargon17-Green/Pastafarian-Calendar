@@ -9,6 +9,7 @@ source = gzip.decompress(archive.read_bytes()).decode("utf-8")
 # Pin the exact current reference implementation and bound this reference-only run.
 source = source.replace('BASE_SHA = "cb61971e7db03b674d65b32bd798fb7b5b37632a"', 'BASE_SHA = "707fde1d1b8f3c7760a3ff4fc72e70d478e2be8b"')
 source = source.replace("150000", "180000")
+source = source.replace("150_000", "180_000")
 source = source.replace("import pastafari/calendar\n", "")
 source = source.replace("import pastafari/gregorian\n", "")
 product_test = """  let calculation_date = gregorian.from_engine_day(day)
@@ -104,8 +105,8 @@ new_reference = '''        patch_file(tmp, "test/reference/calendar.gleam", [
                 'count-weavings',
             ),
             (
-                'fn choose_month_weaving(month_lengths: List(Int), structure_sauce: Sauce) -> List(Int) {\\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n',
-                'fn choose_month_weaving(month_lengths: List(Int), structure_sauce: Sauce) -> List(Int) {\\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n  stage52_diag_mark("reference.binomial_rows")\\n',
+                '  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n',
+                '  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n  stage52_diag_mark("reference.binomial_rows")\\n',
                 'mark-binomial-rows',
             ),
             (
