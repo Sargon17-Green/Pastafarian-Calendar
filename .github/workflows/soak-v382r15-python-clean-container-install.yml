@@ -24,11 +24,11 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r15-python-clean-container-install') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne '3494d2ababade25ef534744cd1207e12741f4087') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne '46abeeb2f28e5d44690e3fe423ce04968f660197') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v287/runtime_probe.py).Trim() -ne '7921a05ed737d9d4cf4122747ea597d7e8c7814b') {throw 'V287 inventory lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v289/annual_owner.py).Trim() -ne 'e146086543b47a11684520fa05e44c542c8471cd') {throw 'V289 owner lock'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
-          if (($actual -join '|') -ne '.github/workflows/soak-v382r15-python-clean-container-install.yml') {throw 'diff'}
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r15-python-clean-container-install.yml|qa/soak/pilot_v382r15/orchestrate.ps1') {throw 'diff'}
           if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 12GB) {throw 'resource gate'}
       - name: Disposable Windows container offline layout, isolated install, copy and inventory
         shell: pwsh

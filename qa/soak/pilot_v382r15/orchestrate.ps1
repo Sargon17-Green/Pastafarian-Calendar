@@ -67,12 +67,14 @@ try{
   $sig=Get-AuthenticodeSignature -LiteralPath $installer
   if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ne 'DE01DAAE82D04F466A576E178F6B07A839238953'){throw 'host installer signature'}
   $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\container.ps1'
-  $null=Docker @('create','--isolation=process','--memory=4g','--cpus=2','--name',$containerName,$image,'cmd.exe','/c','timeout /t 1500 /nobreak >nul') 60
+  $null=Docker @('create','--isolation=process','--memory=4g','--cpus=2','--name',$containerName,$image,'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe','-NoLogo','-NoProfile','-Command','Start-Sleep -Seconds 1500') 60
   $containerCreated=$true
   $null=Docker @('start',$containerName) 60
-  $state=(Docker @('inspect','--format','{{.State.Status}}',$containerName) 30).Trim()
-  if($state -ne 'running'){$logs=Docker @('logs',$containerName) 30;throw "container did not stay running: $state $logs"}
-  $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-Command','New-Item -ItemType Directory -Force C:\work | Out-Null') 60
+  $state=(Docker @('inspect','--format','{{.State.Status}}|{{.State.ExitCode}}|{{.State.Error}}',$containerName) 30).Trim()
+  $r.containerStateAfterStart=$state
+  if(-not $state.StartsWith('running|')){$logs=Docker @('logs',$containerName) 30;throw "container did not stay running: $state $logs"}
+  $powershell='C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+  $null=Docker @('exec',$containerName,$powershell,'-NoLogo','-NoProfile','-Command','New-Item -ItemType Directory -Force C:\work | Out-Null') 60
   $null=Docker @('cp',$installer,("$($containerName):C:\work\python-3.12.10-amd64.exe")) 120
   $null=Docker @('cp',$script,("$($containerName):C:\work\container.ps1")) 120
   $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File','C:\work\container.ps1','-Phase','Layout') 480 (Join-Path $out 'container-layout-exec.log')
