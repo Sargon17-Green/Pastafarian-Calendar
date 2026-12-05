@@ -1,0 +1,143 @@
+name: Fortran Stage17 Patch08 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage17-patch08-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify exact source and accepted Stage16 prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/source-parent.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          git merge-base --is-ancestor e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD
+          grep -Fxq 'CANONICAL_STAGE16_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE16_TESTED_SHA=e13e3d42e60e2406613623dd1ef8fa527f315feb' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_RECORD=test/STAGE16_DISCOVERY08_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_BLOB=a8896645e8adfb4ec9596c2801af67c533bcb23e' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE16_DISCOVERY08_ACCEPTANCE.md)" = 'a8896645e8adfb4ec9596c2801af67c533bcb23e'
+          git diff --exit-code e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD -- \
+            src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
+            test/STAGE16_DISCOVERY08_CONTRACT.md test/stage16_discovery08.f90 \
+            test/stage16_discovery08_oracle.py
+          grep -Fxq 'CANONICAL_STAGE17_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+          sha256sum \
+            src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
+            src/patch08_permutation_rank.f90 \
+            test/STAGE16_DISCOVERY08_ACCEPTANCE.md test/STAGE17_PATCH08_CONTRACT.md \
+            test/stage17_patch08.f90 test/stage17_patch08_oracle.py \
+            DEVELOPMENT_STAGE.md \
+            .github/workflows/fortran-stage16-discovery08.yml \
+            .github/workflows/fortran-stage17-patch08.yml \
+            .github/workflows/stage01-canonical-scroll-stir.yml \
+            > evidence/source-sha256.txt
+          cat evidence/source-commit.txt
+          cat evidence/source-tree.txt
+          cat evidence/source-parent.txt
+          cat evidence/source-ref.txt
+          cat evidence/source-sha256.txt
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+          cat evidence/compiler.txt
+      - name: Compile checked Patch08 Native probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build -c src/big_integer.f90 -o build/big_integer.o) > evidence/compile-bigint.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-bigint-exit.txt
+          cat evidence/compile-bigint.log
+          test "$rc" -eq 0
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build -c src/discovery08_permutation_unrank.f90 -o build/discovery08_permutation_unrank.o) > evidence/compile-discovery08.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-discovery08-exit.txt
+          cat evidence/compile-discovery08.log
+          test "$rc" -eq 0
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build -c src/patch08_permutation_rank.f90 -o build/patch08_permutation_rank.o) > evidence/compile-patch08.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-patch08-exit.txt
+          cat evidence/compile-patch08.log
+          test "$rc" -eq 0
+          set +e
+          (ulimit -v 1048576; timeout --kill-after=3s 30s gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build test/stage17_patch08.f90 build/big_integer.o build/discovery08_permutation_unrank.o build/patch08_permutation_rank.o -o build/stage17) > evidence/compile-probe.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-probe-exit.txt
+          cat evidence/compile-probe.log
+          test "$rc" -eq 0
+          test -x build/stage17
+      - name: Run bounded Native Patch08 probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o evidence/native-resource.log timeout --kill-after=3s 30s build/stage17) > evidence/native.stdout 2> evidence/native.stderr
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native-exit.txt
+          cat evidence/native.stdout
+          cat evidence/native.stderr
+          cat evidence/native-resource.log
+          test "$rc" -eq 0
+          test ! -s evidence/native.stderr
+          grep -Fxq 'PATCH08_RANK_BOUNDS=PASS' evidence/native.stdout
+          grep -Fxq 'PATCH08_PROBE_COMPLETE' evidence/native.stdout
+      - name: Self-test and run independent Patch08 oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile test/stage17_patch08_oracle.py
+          python3 -u test/stage17_patch08_oracle.py --self-test | tee evidence/oracle-selftest.log
+          grep -Fxq 'STAGE17_PATCH08_ORACLE_SELFTEST=10/10' evidence/oracle-selftest.log
+          set +e
+          (ulimit -v 1048576; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o evidence/oracle-resource.log timeout --kill-after=3s 60s python3 -u test/stage17_patch08_oracle.py build/stage17) > evidence/oracle.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/oracle-exit.txt
+          cat evidence/oracle.log
+          cat evidence/oracle-resource.log
+          test "$rc" -eq 0
+          grep -Fxq 'STAGE17_PATCH08_EXPECTED_NORMATIVE=720/720; LEGACY_DIVERGENCE=720/720; EDGE_CASES=8/8' evidence/oracle.log
+          grep -Fxq 'STAGE17_PATCH08_NATIVE_GATE_PASS' evidence/oracle.log
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage17-patch08-native-${{ github.sha }}.zip
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
