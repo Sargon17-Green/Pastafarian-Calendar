@@ -395,7 +395,7 @@ jobs:
           grep -Fxq 'STAGE_17_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage17-native.log"
 
       - name: Retain Stage 17 Patch 08 evidence even on failure
-        if: always() && github.ref == 'refs/heads/Chapel+Українська-мובה'
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
           name: chapel-stage17-patch08-evidence
