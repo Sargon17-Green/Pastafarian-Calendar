@@ -332,6 +332,7 @@ fn brute_weave_words(
       brute_weave_word_choices(
         remaining,
         original,
+        original,
         [],
         1,
         opened_up_to,
@@ -345,6 +346,7 @@ fn brute_weave_words(
 fn brute_weave_word_choices(
   remaining: List(Int),
   original: List(Int),
+  full_original: List(Int),
   reversed: List(Int),
   month_id: Int,
   opened_up_to: Int,
@@ -378,10 +380,13 @@ fn brute_weave_word_choices(
               closed_up_to
             }
           }
-          brute_weave_words(next_remaining, next_opened, next_closed, original, [
-            month_id,
-            ..reversed_word
-          ])
+          brute_weave_words(
+            next_remaining,
+            next_opened,
+            next_closed,
+            full_original,
+            [month_id, ..reversed_word],
+          )
         }
         False -> {
           []
@@ -392,6 +397,7 @@ fn brute_weave_word_choices(
         brute_weave_word_choices(
           rest,
           original_rest,
+          full_original,
           [n, ..reversed],
           month_id + 1,
           opened_up_to,
