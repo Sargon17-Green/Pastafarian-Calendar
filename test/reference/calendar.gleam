@@ -1427,9 +1427,12 @@ fn reference_open_prefix_candidate_ways_loop(
           let candidate_ways = case copies {
             0 -> panic as "Nevalida nula post fermita prefikso"
             1 -> ways * suffix_numerator / suffix_denominator
-            _ ->
-              ways * (copies - 1) * suffix_numerator
-                / ((prefix_after - 1) * suffix_denominator)
+            _ -> {
+              let copies_before_last = copies - 1
+              let denominator = prefix_after - 1
+              ways * copies_before_last * suffix_numerator
+                / { denominator * suffix_denominator }
+            }
           }
           let next_acc = dict.insert(acc, month_id, candidate_ways)
           case month_id == closed_up_to + 1 {
@@ -1440,7 +1443,7 @@ fn reference_open_prefix_candidate_ways_loop(
                 closed_up_to,
                 ways,
                 suffix_numerator * prefix_before,
-                suffix_denominator * (prefix_after - 1),
+                suffix_denominator * { prefix_after - 1 },
                 next_acc,
               )
           }
