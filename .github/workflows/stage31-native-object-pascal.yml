@@ -1,0 +1,44 @@
+name: Stage31 Native Object Pascal — Signed Division
+
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/BigIntSigned.pas'
+      - 'test/stage31_signed_division_probe.pas'
+      - 'test/build_and_run_stage31_signed_division.sh'
+      - 'docs/stage31_signed_division_oracle.py'
+      - 'docs/STAGE31_PATCH15_NEGATIVE_GATE_SIGN_20261205.md'
+      - '.github/workflows/stage31-native-object-pascal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage31-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Stage30 legacy retention and Stage31 signed division
+        shell: bash
+        run: bash test/build_and_run_stage31_signed_division.sh
+      - name: Upload Stage31 and Stage30 regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage31-signed-division-evidence
+          path: |
+            evidence/stage30/**
+            evidence/stage31/**
+          if-no-files-found: warn
+          retention-days: 30
