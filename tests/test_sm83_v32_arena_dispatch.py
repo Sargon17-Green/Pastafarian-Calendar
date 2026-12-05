@@ -17,7 +17,53 @@ SOURCES = [
     "src/runtime/v32_arena_dispatch.asm", "src/runtime/v32_small_arithmetic.asm",
 ]
 
-def write_artifact(result: str, frames: int, phase: int, error: str = "", product: bytes | None = None) -> None:
+
+
+def symbol_address(sym_file: Path, name: str) -> int:
+    for line in sym_file.read_text(encoding="utf-8").splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[-1] == name:
+            return int(fields[0].split(":", 1)[1], 16)
+    raise KeyError(f"symbol not found: {name}")
+
+def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
+    # Read the live WRAMX bank used by the QA ROM, then restore the selector.
+    old_svbk = emu.memory[0xFF70]
+    emu.memory[0xFF70] = 1
+    fields = {
+        "wResult": 1, "wPhase": 1,
+        "wV32ArenaStatus": 1, "wV32ArenaCursor": 3,
+        "wV32ArenaChunkLen": 2, "wV32ArenaMaxChunk": 1,
+        "wV32ArithStatus": 1, "wV32ArithLength": 2,
+        "wV32ArithDivisor": 2, "wV32ArithRemainder": 2,
+        "wV32ArithSlotOffset": 3, "wV32ArithChunkCount": 1,
+        "wV32ArithChunkIndex": 1, "wV32ArithDivBits": 1,
+        "wV32ArithDivByte": 1, "wV32ArithDivQuotient": 1,
+        "wV32CountS": 2, "wV32CountLabelCount": 1,
+        "wV32CountLengths": 4, "wV32CountStatus": 1,
+        "wV32CountResultLength": 2, "wV32CountValueLength": 2,
+        "wV32CountExpectedLength": 1, "wV32CountWorkLength": 2,
+        "wV32CountTotal": 2, "wV32CountK": 2,
+        "wV32CountNumerator": 2, "wV32CountDenominator": 2,
+    }
+    values: dict[str, str] = {}
+    try:
+        for name, size in fields.items():
+            address = symbol_address(OUT / "qa.sym", name)
+            raw = bytes(emu.memory[address + i] for i in range(size))
+            values[name] = f"0x{int.from_bytes(raw, 'little'):0{size * 2}x}"
+    finally:
+        emu.memory[0xFF70] = old_svbk
+    try:
+        # MBC5 RAM bank register is at $4000; the ROM enabled SRAM at startup.
+        emu.memory[0x4000] = 5
+        values["sram_bank5_a000"] = f"0x{emu.memory[0xA000]:02x}"
+        values["sram_bank5_a001"] = f"0x{emu.memory[0xA001]:02x}"
+    except Exception as exc:
+        values["sram_bank5_read_error"] = repr(exc)
+    return values
+
+def write_artifact(result: str, frames: int, phase: int, error: str = "", product: bytes | None = None, diagnostics: dict[str, str] | None = None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     source_sha = os.environ.get("GITHUB_SHA", "LOCAL_UNPINNED")
     (OUT / "SOURCE_SHA").write_text(source_sha + "\n", encoding="ascii")
@@ -32,6 +78,9 @@ def write_artifact(result: str, frames: int, phase: int, error: str = "", produc
         if result == "PASS" and product is not None else
         "V32_SMALL_ARITHMETIC=NOT_ACCEPTED\n"
     )
+    diagnostic_text = "".join(
+        f"diag_{key}={value}\n" for key, value in sorted((diagnostics or {}).items())
+    )
     (OUT / "QA.log").write_text(
         f"V32_ARENA_DISPATCH_ISOLATED_QA={result}\nframes={frames}\nphase={phase}\n"
         + arithmetic
@@ -45,7 +94,8 @@ def write_artifact(result: str, frames: int, phase: int, error: str = "", produc
         "release_scrub_banks3_15=PASS\n"
         "calendar_v32_native=NOT_EXECUTED\n"
         f"source_sha={source_sha}\n"
-        + (f"error={error}\n" if error else ""),
+        + (f"error={error}\n" if error else "")
+        + diagnostic_text,
         encoding="utf-8",
     )
     shutil.copy2(ASM, OUT / "v32_arena_dispatch_qa.asm")
@@ -85,6 +135,7 @@ def main() -> None:
         emu = PyBoy(str(rom), window="null")
         result = phase = frames = 0
         captured_product = None
+        diagnostics: dict[str, str] = {}
         try:
             for frames in range(1, 12001):
                 emu.tick()
@@ -98,13 +149,15 @@ def main() -> None:
                 expected_product = expected_value.to_bytes(302, "little")
                 if captured_product != expected_product:
                     raise RuntimeError("mulSmall product differs from independent Python integer oracle")
+            else:
+                diagnostics = collect_diagnostics(emu)
         finally:
             emu.stop()
         verdict = "PASS" if result == 0xA5 else "FAIL"
         write_artifact(
             verdict, frames, phase,
             "" if verdict == "PASS" else f"result=0x{result:02x}",
-            captured_product,
+            captured_product, diagnostics,
         )
         print((OUT / "QA.log").read_text(), end="")
         print(f"V32_ARENA_DISPATCH_ARTIFACT={OUT}")
@@ -112,7 +165,7 @@ def main() -> None:
         if verdict != "PASS":
             raise SystemExit(1)
     except Exception as exc:
-        write_artifact("FAIL", 0, 0, repr(exc), locals().get("captured_product"))
+        write_artifact("FAIL", 0, 0, repr(exc), locals().get("captured_product"), locals().get("diagnostics"))
         raise
 
 if __name__ == "__main__":
