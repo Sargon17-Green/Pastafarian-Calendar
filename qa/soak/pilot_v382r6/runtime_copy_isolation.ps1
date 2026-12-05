@@ -150,7 +150,7 @@ namespace V382R6Win32Audit {
    string prefix=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
    if(!full.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Target outside disposable root");
    string src=null;
-   if(replacementSource!=null){
+   if(!String.IsNullOrEmpty(replacementSource)){
     src=Path.GetFullPath(replacementSource);
     if(!src.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Replacement source outside disposable root");
    }
@@ -161,7 +161,7 @@ namespace V382R6Win32Audit {
      else if(operation=="DELETE")File.Delete(full);
      else if(operation=="RENAME")File.Move(full,full+".renamed");
      else if(operation=="CREATE"){using(FileStream fs=new FileStream(full,FileMode.CreateNew,FileAccess.Write,FileShare.None)){fs.WriteByte(65);}}
-     else if(operation=="REPLACE"){if(src==null)throw new InvalidOperationException("REPLACE requires source");File.Replace(src,full,null);}
+     else if(operation=="REPLACE"){if(String.IsNullOrEmpty(src))throw new InvalidOperationException("REPLACE requires source");File.Replace(src,full,null);}
      else throw new InvalidOperationException("Unknown operation");
     }
     result["status"]="ALLOW";
