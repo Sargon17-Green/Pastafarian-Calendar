@@ -1,0 +1,55 @@
+name: WAT Stage02 reconstructed SAVE(M) red-green
+on:
+  push:
+    branches:
+      - 'WAT\+Español'
+    paths:
+      - 'tests/stage02_reconstructed_save_m.py'
+      - '.github/workflows/wat-stage02-reconstructed-save-m.yml'
+permissions:
+  contents: read
+jobs:
+  red-green:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned WasmKit and WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          archive="$RUNNER_TEMP/wasmkit.tar.gz"
+          curl --fail --location --max-time 90 https://github.com/swiftwasm/WasmKit/releases/download/0.1.6/wasmkit-x86_64-swift-linux-musl.tar.gz -o "$archive"
+          echo "57085becd37769ed618a9057dee6d70303195e31d3b46d09dac1cfb5d477aa24  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/wasmkit-x86_64-swift-linux-musl"
+          test -x "$bin/wasmkit"
+          "$bin/wasmkit" --version | grep -F '0.1.6'
+          echo "$bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+      - name: Reconstruct exact known faulty branch in QA only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tests/stage02_reconstructed_save_m.py
+          python3 tests/stage02_reconstructed_save_m.py "$RUNNER_TEMP/reconstructed-save-m"
+          git diff --exit-code
+          cd "$RUNNER_TEMP/reconstructed-save-m"
+          grep -F '"reverse_diff_exact": true' summary.json
+      - name: Preserve receipts
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/reconstructed-save-m"
+          mkdir -p "$e"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$e/identity.txt"
+          cd "$e"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wat-stage02-reconstructed-save-m
+          path: ${{ runner.temp }}/reconstructed-save-m/
