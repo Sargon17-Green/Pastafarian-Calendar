@@ -5,7 +5,9 @@ Does not derive expected count/rank/stream from PHP candidate output.
 """
 import argparse, hashlib, importlib.util, json, math, subprocess, sys
 from pathlib import Path
-from provider_pair_runner import PROD,CANON,WITNESSES,blob,clean,need,sha
+from provider_pair_runner import (PROD,CANON,WITNESSES,blob,clean,need,sha,
+    B,P,H,BASELINE_BIGINT_BLOB,BASELINE_BIGINT_SHA256,
+    CANDIDATE_BIGINT_BLOB,CANDIDATE_BIGINT_SHA256)
 
 COUNT_PINS={
  4999:"21b3283a6083ed085deb3d0da4b85b992794159f306c33ab314f2be46fc25b34",
@@ -70,6 +72,30 @@ def compare(directory,trace,structure,year,backend):
     p=load_json(directory/"provenance.json")
     need(p["backend"]==backend and p["year"]==year and p["production_base"]==PROD
          and p["canonical_head"]==CANON,"PAIR_PROVENANCE")
+    need(p.get("candidate_bigint_applied_to_both_backends") is True and
+         p.get("baseline_bigint_blob")==BASELINE_BIGINT_BLOB and
+         p.get("baseline_bigint_sha256")==BASELINE_BIGINT_SHA256 and
+         p.get("candidate_bigint_blob")==CANDIDATE_BIGINT_BLOB and
+         p.get("candidate_bigint_sha256")==CANDIDATE_BIGINT_SHA256,
+         "PATCHED_BIGINT_PAIR_PROVENANCE")
+    overlay=p.get("overlay")
+    expected_paths=sorted([B] if backend=="baseline" else [B,P,H])
+    need(isinstance(overlay,dict) and overlay.get("changed_paths")==expected_paths,
+         "PATCHED_BIGINT_OVERLAY_SCOPE")
+    files=overlay.get("files")
+    need(isinstance(files,dict) and B in files,"PATCHED_BIGINT_OVERLAY_FILES")
+    bigint=files[B]
+    need(bigint.get("before_blob")==BASELINE_BIGINT_BLOB and
+         bigint.get("before_sha256")==BASELINE_BIGINT_SHA256 and
+         bigint.get("after_blob")==CANDIDATE_BIGINT_BLOB and
+         bigint.get("after_sha256")==CANDIDATE_BIGINT_SHA256,
+         "PATCHED_BIGINT_OVERLAY_BYTES")
+    if backend=="gmp":
+        need(files[P].get("before_blob")=="8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d" and
+             files[H].get("before_blob")=="020ee3cf81b4e7291bcb4b7ad4805eb385e08528" and
+             files[P].get("after_blob")!=files[P].get("before_blob") and
+             files[H].get("after_blob")!=files[H].get("before_blob"),
+             "GMP_PROVIDER_OVERLAY_SCOPE")
     if p["runner_exit"]!=0: return {"exit":p["runner_exit"],"status":"NOT_PASS"}
     d=load_json(directory/"structure.json")
     need(d["structure"]==structure,"ORDERED_STRUCTURE_MISMATCH_"+backend)
