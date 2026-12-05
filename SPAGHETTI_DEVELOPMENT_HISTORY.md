@@ -93,3 +93,6 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 
 [2026-12-05 | STAGE11_EXACT_HEAD_CI_DISPATCHED] Implementation HEADea6618737215c74ce53814b2c902858fff71759a; exact automatic run47499354138. Verify job145609645325 COMPLETED/SUCCESS; native-stage01 job145609645486 IN_PROGRESS at Chapel package download/verification; GMP research job145609645139 IN_PROGRESS. Stage11 Native step pending; no PASS claimed; no duplicate dispatch.
+
+
+[2026-12-05 | STAGE11_ATTEMPT1_COMPILE_SYNTAX_FAILURE_DIAGNOSED] Run47499354138 exact code HEADea6618737215c74ce53814b2c902858fff71759a. Stage1–10 Native steps completed SUCCESS; Stage11 compile stopped before Native because the single-statement `for k in 1..7` loop in testRouteIsolation omitted `do`; subsequent brace diagnostics were parser cascade. Native NOT_RUN; no algorithmic result. Artifact15924231263 SHA256 f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d, CRC PASS, runner1; canonical names lock and production-oracle isolation PASS. Fixed only the missing `do`; no formula/source algorithm changed.

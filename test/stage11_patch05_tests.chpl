@@ -129,7 +129,7 @@ proc testRouteIsolation() {
           "виправлену таблицю Stage 9 збережено");
   }
 
-  for k in 1..7
+  for k in 1..7 do
     check(hiddenByNearness(after.discovery05HiddenStorage, k) ==
           hiddenByNearness(before.discovery05HiddenStorage, k),
           "очікуваний дефект Stage 10 збережено");

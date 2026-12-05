@@ -4,7 +4,7 @@ PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
 Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
 Implementation HEAD: ea6618737215c74ce53814b2c902858fff71759a
 Exact-head CI run: 47499354138 (IN_PROGRESS; verify job SUCCESS, Native job at Chapel package setup)  
-Status: CI_IN_PROGRESS  
+Status: COMPILE_FIX_CI_PENDING  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
@@ -41,3 +41,8 @@ WorkCounts та 46-рядкова таблиця каменів походять
 ## Межі
 
 Це лише Stage11/PATCH05. Не відкривати Stage12 у межах цього commit. Без змін Stage10 legacy code, NormativeOracle production import, canonical names, main, merge або release.
+
+
+## Перша спроба exact-head CI
+
+Run47499354138 на HEAD `ea6618737215c74ce53814b2c902858fff71759a`: Stage1–10 regressions SUCCESS; Stage11 compile зупинився до Native через пропущене `do` у single-statement loop у testRouteIsolation. Артефакт15924231263 SHA256 `f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d`, CRC PASS, runner1; canonical names lock та production-oracle isolation PASS. Native NOT_RUN. Виправлено лише синтаксис тесту; новий exact-head запуск потрібен.
