@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """PC-BRANCH-PHP-MALAY: single-year QA-only syscall witness, NOT acceptance.
 
-Use existing pinned no-profile harness and unchanged prlimit/time command.
+Runs year 5001 baseline provider once with the exact patched BigInt candidate
+from the QA checkout, applied only to a disposable detached production worktree.
+The original production BigInt and instrumented interleaving source are restored
+before the base diagnostic's integrity checks. No production source edits.
 Tracer runs OUTSIDE tracee limits; stop at syscall exit, read /proc while stopped.
-Linux x86_64 only; bounded phase-only callback; no production source edits.
-The provider callback also selects the existing traced choice path; this is not a baseline equivalence proof.
-A syscall witness cannot by itself identify the PHP caller or prove a repair.
+Linux x86_64 only; bounded phase-only callback; no provider-pair rerun.
+Stack words are candidates, not unwound frames; this cannot prove a repair.
 """
 import ctypes
 import hashlib
@@ -23,6 +25,11 @@ import tempfile
 import time
 
 BASE_BLOB = "a53e1372b56f28772688b61e8a4251d00ce4cc52"
+BIGINT_PATH = "src/BigInt.php"
+BASELINE_BIGINT_BLOB = "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+BASELINE_BIGINT_SHA256 = "85c94eda4bb3d046954ac7561a322da26191548d7deabb423b3b40e1e4c0cefe"
+CANDIDATE_BIGINT_BLOB = "049bdf73242b24a51357da1ab832df6c92c69d83"
+CANDIDATE_BIGINT_SHA256 = "db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0"
 INTERLEAVING_PATH = "src/Patches/MonthWeavingInterleaving56.php"
 INTERLEAVING_BLOB = "05a348188f1752c8f10699ea7b76ecd24ad44238"
 REBUILD_SUFFIX_EVENT_CAP = 1024
@@ -474,9 +481,13 @@ def rebuild_suffix_analysis(out: Path, rows: list[dict], phases: list[dict],
     provenance["production_provider_and_algorithm_sources_unchanged"] = True
     provenance["temporary_qa_copy_source_instrumented"] = True
     provenance["temporary_qa_patch_scope"] = patch_info["patch_scope"]
-    provenance["temporary_qa_interleaving_source"] = {
-        k: v for k, v in patch_info.items() if k != "patch_scope"
-    }
+    provenance["temporary_qa_interleaving_source"] = patch_info["interleaving_source"]
+    provenance["temporary_qa_bigint_candidate"] = patch_info["bigint_candidate"]
+    provenance["candidate_bigint_applied_to_baseline"] = True
+    provenance["allocation_failure_events"] = len(attributions)
+    provenance["mmap_enomem_events"] = sum(
+        1 for item in attributions if item["failure_kind"] == "enomem"
+    )
     provenance["qa_profiling_disabled"] = False
     provenance["dp_rebuild_profiling_enabled"] = True
     provenance["unrank_bucket_profiling_enabled"] = False
@@ -531,6 +542,12 @@ def main():
     spec = importlib.util.spec_from_file_location("pinned_diagnostic", base_path)
     base = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(base)
+    qa_bigint_path = Path(__file__).resolve().parents[2] / BIGINT_PATH
+    candidate_bigint_bytes = qa_bigint_path.read_bytes()
+    if (base.SOURCE_BLOBS.get(BIGINT_PATH) != BASELINE_BIGINT_BLOB or
+            git_blob_sha(candidate_bigint_bytes) != CANDIDATE_BIGINT_BLOB or
+            hashlib.sha256(candidate_bigint_bytes).hexdigest() != CANDIDATE_BIGINT_SHA256):
+        raise RuntimeError("QA_BIGINT_CANDIDATE_LOCK")
     old_patch = base.no_profile_harness
     def phase_harness(original):
         patched = old_patch(original).decode("utf-8")
@@ -602,41 +619,69 @@ def main():
                 if before != [base.HARNESS]:
                     raise RuntimeError("TEMPORARY_WORKTREE_PREPATCH_SCOPE:"+repr(before))
                 source_path = worktree / INTERLEAVING_PATH
+                bigint_path = worktree / BIGINT_PATH
                 original_source = source_path.read_bytes()
                 original_blob = git_blob_sha(original_source)
                 if original_blob != INTERLEAVING_BLOB:
                     raise RuntimeError("INTERLEAVING_SOURCE_BLOB_DRIFT:"+original_blob)
+                original_bigint = bigint_path.read_bytes()
+                original_bigint_blob = git_blob_sha(original_bigint)
+                original_bigint_sha256 = hashlib.sha256(original_bigint).hexdigest()
+                if (original_bigint_blob != BASELINE_BIGINT_BLOB or
+                        original_bigint_sha256 != BASELINE_BIGINT_SHA256):
+                    raise RuntimeError("BASELINE_BIGINT_BLOB_DRIFT")
+                if (git_blob_sha(candidate_bigint_bytes) != CANDIDATE_BIGINT_BLOB or
+                        hashlib.sha256(candidate_bigint_bytes).hexdigest() != CANDIDATE_BIGINT_SHA256):
+                    raise RuntimeError("CANDIDATE_BIGINT_BYTES_DRIFT")
+
                 patched_source = patch_rebuild_suffix_source(original_source)
                 patched_blob = git_blob_sha(patched_source)
                 source_path.write_bytes(patched_source)
+                bigint_path.write_bytes(candidate_bigint_bytes)
                 lint = real_run([command[13],"-l",str(source_path)],capture_output=True,text=True,timeout=30)
                 if lint.returncode != 0:
                     raise RuntimeError("TEMPORARY_REBUILDSUFFIX_PHP_LINT:"+lint.stdout+lint.stderr)
+                bigint_lint = real_run([command[13],"-l",str(bigint_path)],capture_output=True,text=True,timeout=30)
+                if bigint_lint.returncode != 0:
+                    raise RuntimeError("TEMPORARY_CANDIDATE_BIGINT_PHP_LINT:"+bigint_lint.stdout+bigint_lint.stderr)
                 (out/"rebuild-suffix-source-lint.txt").write_text(lint.stdout.strip()+"\n")
-                expected_scope = sorted([base.HARNESS,INTERLEAVING_PATH])
+                (out/"candidate-bigint-lint.txt").write_text(bigint_lint.stdout.strip()+"\n")
+                expected_scope = sorted([base.HARNESS,INTERLEAVING_PATH,BIGINT_PATH])
                 changed = base.git(worktree,"diff","--name-only").decode().splitlines()
                 if sorted(changed) != expected_scope:
                     raise RuntimeError("TEMPORARY_WORKTREE_PATCH_SCOPE:"+repr(changed))
                 diff = base.git(worktree,"diff","--binary","--",INTERLEAVING_PATH)
                 (out/"rebuild-suffix-source.diff").write_bytes(diff)
+                bigint_diff = base.git(worktree,"diff","--binary","--",BIGINT_PATH)
+                (out/"bigint-candidate.diff").write_bytes(bigint_diff)
                 patch_info = {
                     "production_head":base.PROD,
-                    "path":INTERLEAVING_PATH,
-                    "original_blob":original_blob,
-                    "patched_blob":patched_blob,
-                    "original_sha256":hashlib.sha256(original_source).hexdigest(),
-                    "patched_sha256":hashlib.sha256(patched_source).hexdigest(),
-                    "temporary_worktree_only":True,
-                    "patch_scope":[base.HARNESS,INTERLEAVING_PATH],
+                    "patch_scope":expected_scope,
+                    "interleaving_source":{
+                        "path":INTERLEAVING_PATH,
+                        "original_blob":original_blob,
+                        "patched_blob":patched_blob,
+                        "original_sha256":hashlib.sha256(original_source).hexdigest(),
+                        "patched_sha256":hashlib.sha256(patched_source).hexdigest(),
+                        "temporary_worktree_only":True,
+                    },
+                    "bigint_candidate":{
+                        "path":BIGINT_PATH,
+                        "baseline_blob":original_bigint_blob,
+                        "baseline_sha256":original_bigint_sha256,
+                        "candidate_blob":CANDIDATE_BIGINT_BLOB,
+                        "candidate_sha256":CANDIDATE_BIGINT_SHA256,
+                        "candidate_from_qa_checkout":True,
+                        "temporary_worktree_only":True,
+                    },
                 }
                 # /usr/bin/time and timeout retained; tracer is outside prlimit.
                 traced = command[:8]+[sys.executable, str(Path(__file__).resolve()), "--trace",
                           str(out/"syscall-failures.jsonl"), "--"]+command[8:]
                 (out/"traced-command.json").write_text(json.dumps(traced, indent=2)+"\n")
                 result = real_run(traced, *args, **kwargs)
-                # Accept exactly the two instrumented files before restoring the
-                # temporary source. Keep the pinned base's original one-file
-                # scope and source-blob gates intact after restoration.
+                # Both QA-only source overlays are checked byte-for-byte, then
+                # restored before the pinned base diagnostic checks worktree scope.
                 after = base.git(worktree,"diff","HEAD","--name-only").decode().splitlines()
                 staged = base.git(worktree,"diff","--cached","--name-only")
                 untracked = base.git(worktree,"ls-files","--others","--exclude-standard")
@@ -644,12 +689,18 @@ def main():
                     raise RuntimeError("TEMPORARY_WORKTREE_POSTRUN_SCOPE:"+repr((after,staged,untracked)))
                 if git_blob_sha(source_path.read_bytes()) != patched_blob:
                     raise RuntimeError("TEMPORARY_INTERLEAVING_SOURCE_DRIFT")
+                if git_blob_sha(bigint_path.read_bytes()) != CANDIDATE_BIGINT_BLOB:
+                    raise RuntimeError("TEMPORARY_CANDIDATE_BIGINT_DRIFT")
                 source_path.write_bytes(original_source)
+                bigint_path.write_bytes(original_bigint)
                 restored = base.git(worktree,"diff","HEAD","--name-only").decode().splitlines()
-                if restored != [base.HARNESS] or source_path.read_bytes() != original_source:
+                if (restored != [base.HARNESS] or source_path.read_bytes() != original_source or
+                        bigint_path.read_bytes() != original_bigint):
                     raise RuntimeError("TEMPORARY_WORKTREE_RESTORE_SCOPE:"+repr(restored))
                 if git_blob_sha(source_path.read_bytes()) != INTERLEAVING_BLOB:
                     raise RuntimeError("TEMPORARY_INTERLEAVING_RESTORE_BLOB")
+                if git_blob_sha(bigint_path.read_bytes()) != BASELINE_BIGINT_BLOB:
+                    raise RuntimeError("TEMPORARY_BIGINT_RESTORE_BLOB")
                 (out/"worktree-scope-receipt.json").write_text(json.dumps({
                     "before_restore": sorted(after),
                     "after_restore": restored,
@@ -657,6 +708,12 @@ def main():
                     "untracked_empty": not untracked,
                     "instrumented_blob": patched_blob,
                     "restored_blob": original_blob,
+                    "bigint_baseline_blob": original_bigint_blob,
+                    "bigint_baseline_sha256": original_bigint_sha256,
+                    "bigint_candidate_blob": CANDIDATE_BIGINT_BLOB,
+                    "bigint_candidate_sha256": CANDIDATE_BIGINT_SHA256,
+                    "bigint_restored_blob": git_blob_sha(bigint_path.read_bytes()),
+                    "bigint_candidate_applied_to_baseline": True,
                     "temporary_worktree_only": True,
                 },indent=2,sort_keys=True)+"\n")
                 return result
