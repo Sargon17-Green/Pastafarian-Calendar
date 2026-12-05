@@ -24,7 +24,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r11-full-tree-isolation') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne 'd3880b32d1c711f0c192be3a45054ea6b1bdb722') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne '4778e4331eec9691dadd260d0cfe934f1b0f04d6') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r10/verify_stage.py).Trim() -ne 'a9be23f08a9ad77d85a06494757621c05fe07f1e') {throw 'R10 source lock'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
           if (($actual -join '|') -ne '.github/workflows/soak-v382r11-full-tree-isolation.yml|qa/soak/pilot_v382r11/audit_acl.ps1') {throw 'diff'}

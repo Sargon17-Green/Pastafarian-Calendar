@@ -315,12 +315,23 @@ $problems=[System.Collections.Generic.List[string]]::new()
 $user='v11_'+[Guid]::NewGuid().ToString('N').Substring(0,12)
 $created=$false;$cleanup='NOT_CREATED';$rc=90
 $watch=[Diagnostics.Stopwatch]::StartNew()
+function Get-Sha256([string]$Path) {
+  $sha=[Security.Cryptography.SHA256]::Create()
+  $stream=$null
+  try{
+    $stream=[IO.File]::OpenRead($Path)
+    return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','').ToLowerInvariant()
+  }finally{
+    if($null -ne $stream){$stream.Dispose()}
+    $sha.Dispose()
+  }
+}
 function Tick {if($watch.Elapsed.TotalSeconds -gt 420){throw 'ACL probe elapsed budget'}}
 function Probe([string]$p,[bool]$dir,[bool]$ancestor){
   Tick
   $before=[V382R8Win32Audit.Native]::Inspect($p)
   if($before.status -ne 'OK' -or $before.isReparsePoint -or $before.daclIsNull -or -not $before.daclPresent -or $before.ownerSid -eq $sid -or ($before.kind -ne $(if($dir){'DIRECTORY'}else{'FILE'})) -or (-not $dir -and $before.hardLinkCount -ne 1)){$problems.Add("object $p")}
-  $h1=if(-not $dir){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
+  $h1=if(-not $dir){Get-Sha256 $p}else{$null}
   $rights=[ordered]@{READ_DATA_OR_LIST=1;EXECUTE_OR_TRAVERSE=32;READ_ATTRIBUTES=128;READ_CONTROL=131072;WRITE_DATA_OR_ADD_FILE=2;APPEND_OR_ADD_DIR=4;WRITE_EA=16;WRITE_ATTRIBUTES=256;DELETE=65536;WRITE_DAC=262144;WRITE_OWNER=524288}
   if($dir){$rights['DELETE_CHILD']=64}
   $actual=[ordered]@{}
@@ -334,7 +345,7 @@ function Probe([string]$p,[bool]$dir,[bool]$ancestor){
     if($v.status -eq 'ALLOW' -and ($v.fileId -ne $before.fileId -or $v.volumeSerial -ne $before.volumeSerial)){$problems.Add("handle identity $p $name")}
   }
   $after=[V382R8Win32Audit.Native]::Inspect($p)
-  $h2=if(-not $dir){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}else{$null}
+  $h2=if(-not $dir){Get-Sha256 $p}else{$null}
   if($after.status -ne 'OK' -or $before.fileId -ne $after.fileId -or $before.volumeSerial -ne $after.volumeSerial -or $before.securityDescriptorSha256 -ne $after.securityDescriptorSha256 -or $h1 -ne $h2){$problems.Add("changed $p")}
   $rows.Add([ordered]@{path=$p;directory=$dir;ancestor=$ancestor;before=$before;after=$after;sha256Before=$h1;sha256After=$h2;actual=$actual})
 }
@@ -362,16 +373,15 @@ try{
   $runner=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
   if($runner -eq $sid -or $token.administratorsMember){throw 'not distinct standard account'}
   # Root is owned by runner; all descendants reset to inherit only protected root grants.
-  $acl=Get-Acl -LiteralPath $root
+  $acl=[Security.AccessControl.DirectorySecurity]::new()
   $acl.SetAccessRuleProtection($true,$false)
-  foreach($rule in @($acl.Access)){[void]$acl.RemoveAccessRuleSpecific($rule)}
   $acl.SetOwner([Security.Principal.SecurityIdentifier]::new($runner))
   foreach($s in @('S-1-5-18','S-1-5-32-544',$runner,$sid)){
     $rights=if($s -eq $sid){'ReadAndExecute'}else{'FullControl'}
     $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($s),[Security.AccessControl.FileSystemRights]$rights,'ContainerInherit,ObjectInherit','None','Allow')
     $acl.AddAccessRule($rule)
   }
-  Set-Acl -LiteralPath $root -AclObject $acl
+  [IO.Directory]::SetAccessControl($root,$acl)
   foreach($name in @('jdk','compiler')){
     $d=Join-Path $root $name
     & icacls.exe $d /reset /T /Q|Out-Null
