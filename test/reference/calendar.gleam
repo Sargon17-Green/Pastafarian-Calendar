@@ -1317,8 +1317,7 @@ fn weave_binomial(n: Int, k: Int) -> Int {
 fn weave_binomial_loop(n: Int, k: Int, i: Int, acc: Int) -> Int {
   case i > k {
     True -> acc
-    False ->
-      weave_binomial_loop(n, k, i + 1, acc * { n - i + 1 } / i)
+    False -> weave_binomial_loop(n, k, i + 1, acc * { n - i + 1 } / i)
   }
 }
 
@@ -1329,15 +1328,7 @@ fn reference_open_prefix_factor(
   opened_up_to: Int,
   month_count: Int,
 ) -> #(Int, Int, Int, Int) {
-  reference_open_prefix_loop(
-    remaining,
-    1,
-    1,
-    opened_up_to,
-    month_count,
-    0,
-    1,
-  )
+  reference_open_prefix_loop(remaining, 1, 1, opened_up_to, month_count, 0, 1)
 }
 
 fn reference_open_prefix_loop(
@@ -1350,12 +1341,7 @@ fn reference_open_prefix_loop(
   ways: Int,
 ) -> #(Int, Int, Int, Int) {
   case month_id > opened_up_to {
-    True -> #(
-      total,
-      ways,
-      remaining / place,
-      month_count - opened_up_to,
-    )
+    True -> #(total, ways, remaining / place, month_count - opened_up_to)
     False -> {
       let copies = weave_digit(remaining, place)
       let next_ways = case copies == 0 {
@@ -1378,8 +1364,7 @@ fn reference_open_prefix_loop(
 fn sum_weave_distribution(items: List(Int), acc: Int) -> Int {
   case items {
     [] -> acc
-    [head, ..tail] ->
-      sum_weave_distribution(tail, acc + head)
+    [head, ..tail] -> sum_weave_distribution(tail, acc + head)
   }
 }
 
@@ -1459,11 +1444,12 @@ fn reference_count_extensions_loop(
             previous,
           )
         1 -> {
-          let row = reference_singleton_row(
-            total + 1,
-            sum_weave_distribution(previous, 0),
-            [],
-          )
+          let row =
+            reference_singleton_row(
+              total + 1,
+              sum_weave_distribution(previous, 0),
+              [],
+            )
           reference_count_extensions_loop(
             unopened,
             place * weave_digit_base,
@@ -1475,15 +1461,8 @@ fn reference_count_extensions_loop(
         }
         _ -> {
           let weight = weave_binomial(total + copies - 2, copies - 2)
-          let row = reference_insert_row(
-            total,
-            copies,
-            1,
-            previous,
-            0,
-            weight,
-            [0],
-          )
+          let row =
+            reference_insert_row(total, copies, 1, previous, 0, weight, [0])
           reference_count_extensions_loop(
             unopened,
             place * weave_digit_base,
@@ -1671,11 +1650,7 @@ fn unrank_weave_choice(
   }
 }
 
-fn rank_weaving(
-  packed_lengths: Int,
-  month_count: Int,
-  word: List(Int),
-) -> Int {
+fn rank_weaving(packed_lengths: Int, month_count: Int, word: List(Int)) -> Int {
   rank_weaving_loop(
     packed_lengths,
     0,
@@ -1802,7 +1777,12 @@ fn rank_weave_choice(
                 )
               {
                 True -> {
-                  let #(next_remaining, next_opened, next_closed, next_closed_place) =
+                  let #(
+                    next_remaining,
+                    next_opened,
+                    next_closed,
+                    next_closed_place,
+                  ) =
                     apply_weave_move(
                       remaining,
                       opened_up_to,
@@ -1883,10 +1863,7 @@ pub fn month_weaving_unrank_for_test(
   unrank_weaving(packed_lengths, month_count, rank1)
 }
 
-pub fn month_weaving_rank_for_test(
-  lengths: List(Int),
-  word: List(Int),
-) -> Int {
+pub fn month_weaving_rank_for_test(lengths: List(Int), word: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
   rank_weaving(packed_lengths, month_count, word)
 }
