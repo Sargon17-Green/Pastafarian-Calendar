@@ -22,6 +22,9 @@ on:
       - 'rtl/pcal_sauce_engine.sv'
       - 'tests/tb_production_sauce.sv'
       - '.github/workflows/stage1-production-sauce.yml'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'tests/tb_production_choice.sv'
+      - '.github/workflows/stage1-production-choice.yml'
   workflow_dispatch:
 permissions:
   contents: read
