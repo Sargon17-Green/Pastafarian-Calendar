@@ -33,15 +33,30 @@ jobs:
             src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
             test/STAGE16_DISCOVERY08_CONTRACT.md test/stage16_discovery08.f90 \
             test/stage16_discovery08_oracle.py
-          grep -Fxq 'CANONICAL_STAGE17_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE17_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+          elif grep -Fxq 'CANONICAL_STAGE17_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CANONICAL_STAGE17_TESTED_SHA=db4059e8e95f6710feee4230dde3cece651144b1' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE17_ACCEPTANCE_RECORD=test/STAGE17_PATCH08_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE17_ACCEPTANCE_BLOB=a28437081e78d39d362188ff37582d2e603f5e8e' DEVELOPMENT_STAGE.md
+            test "$(git rev-parse HEAD:test/STAGE17_PATCH08_ACCEPTANCE.md)" = 'a28437081e78d39d362188ff37582d2e603f5e8e'
+            git merge-base --is-ancestor db4059e8e95f6710feee4230dde3cece651144b1 HEAD
+            grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md
+            git diff --exit-code db4059e8e95f6710feee4230dde3cece651144b1 HEAD -- \
+              src/patch08_permutation_rank.f90 test/STAGE17_PATCH08_CONTRACT.md \
+              test/stage17_patch08.f90 test/stage17_patch08_oracle.py
+          else
+            echo 'Invalid Stage17 lifecycle state' >&2
+            exit 1
+          fi
           sha256sum \
             src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
             src/patch08_permutation_rank.f90 \
             test/STAGE16_DISCOVERY08_ACCEPTANCE.md test/STAGE17_PATCH08_CONTRACT.md \
+            test/STAGE17_PATCH08_ACCEPTANCE.md \
             test/stage17_patch08.f90 test/stage17_patch08_oracle.py \
             DEVELOPMENT_STAGE.md \
             .github/workflows/fortran-stage16-discovery08.yml \
