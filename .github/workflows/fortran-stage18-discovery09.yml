@@ -1,0 +1,71 @@
+name: Fortran Stage18 Discovery09 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage18-discovery09-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Install compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+      - name: Exact source, compile, Native and independent oracle
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/source-parent.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          git merge-base --is-ancestor db4059e8e95f6710feee4230dde3cece651144b1 HEAD
+          test "$(git rev-parse HEAD:test/STAGE17_PATCH08_ACCEPTANCE.md)" = df0e6d58e71dfb13998e8710e549bf8d87737c01
+          grep -Fxq 'CANONICAL_STAGE17_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE18_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          git diff --exit-code db4059e8e95f6710feee4230dde3cece651144b1 HEAD -- src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 test/stage17_patch08.f90 test/stage17_patch08_oracle.py
+          sha256sum src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 src/discovery09_fixed_pours.f90 test/stage18_discovery09.f90 test/stage18_discovery09_oracle.py test/STAGE18_DISCOVERY09_PREFLIGHT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage18-discovery09.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+          cat evidence/source-commit.txt evidence/source-tree.txt evidence/source-parent.txt evidence/source-ref.txt evidence/source-sha256.txt
+          gfortran --version > evidence/compiler.txt
+          cat evidence/compiler.txt
+          run_bounded() {
+            local label="$1"; shift
+            local rc=0
+            (ulimit -v 524288; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "evidence/$label.resource" timeout --kill-after=3s 60s "$@") > "evidence/$label.stdout" 2> "evidence/$label.stderr" || rc=$?
+            printf '%s\n' "$rc" > "evidence/$label.exit"
+            cat "evidence/$label.stderr" "evidence/$label.resource"
+            test "$rc" -eq 0
+          }
+          run_bounded compile gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 src/discovery09_fixed_pours.f90 test/stage18_discovery09.f90 -o build/stage18
+          run_bounded selftest python3 test/stage18_discovery09_oracle.py --self-test
+          cat evidence/selftest.stdout
+          grep -Fxq 'STAGE18_ORACLE_SELFTEST_PASS' evidence/selftest.stdout
+          run_bounded native build/stage18
+          test ! -s evidence/native.stderr
+          run_bounded oracle python3 test/stage18_discovery09_oracle.py evidence/native.stdout
+          cat evidence/oracle.stdout
+          grep -Fxq 'STAGE18_NATIVE_GATE_PASS' evidence/oracle.stdout
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage18-discovery09-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

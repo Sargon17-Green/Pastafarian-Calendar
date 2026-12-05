@@ -56,10 +56,22 @@ jobs:
             grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_RECORD=test/STAGE16_DISCOVERY08_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
             grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_BLOB=a8896645e8adfb4ec9596c2801af67c533bcb23e' DEVELOPMENT_STAGE.md
             git merge-base --is-ancestor e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD
-            grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md
-            grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
-            grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
-            grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md && grep -Fxq 'CANONICAL_STAGE17_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
+              grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md && grep -Fxq 'CANONICAL_STAGE18_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_DISCOVERY=09' DEVELOPMENT_STAGE.md
+              grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE17_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE17_TESTED_SHA=db4059e8e95f6710feee4230dde3cece651144b1' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE17_PATCH08_ACCEPTANCE.md)" = 'df0e6d58e71dfb13998e8710e549bf8d87737c01'
+              git merge-base --is-ancestor db4059e8e95f6710feee4230dde3cece651144b1 HEAD
+            else
+              echo 'Invalid Stage16 accepted-state successor' >&2
+              exit 1
+            fi
             git diff --exit-code e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD -- \
               src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
               test/STAGE16_DISCOVERY08_CONTRACT.md test/stage16_discovery08.f90 \
