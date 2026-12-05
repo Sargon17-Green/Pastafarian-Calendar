@@ -1198,6 +1198,8 @@ fn choose_month_lengths(
 type WeaveMemoKey =
   #(Int, Int, Int, Int)
 
+type ReferenceBinomialRows = Dict(#(Int, Int), List(Int))
+
 // Seven bits hold every legal month length (4..123). The reference oracle
 // keeps its direct recursive legal-move enumeration, but stores the remaining
 // vector as one bounded-width integer so candidate access/update is O(1).
@@ -1475,34 +1477,149 @@ fn reference_singleton_row(
 
 // Insert a month whose final occurrence is fixed at the new end.
 // The row records the first-occurrence position of this newest month.
+// Build descending binomial-weight rows once per reference conversion.
+// Each (k, total) row shares its tail with the preceding total, so the table
+// stores O(unique month lengths * total days) list nodes rather than copying
+// every row. This removes a big-integer multiply/divide from every DP position.
+fn reference_sum_weave_lengths(remaining: Int, count: Int, total: Int) -> Int {
+  case count == 0 {
+    True -> total
+    False ->
+      reference_sum_weave_lengths(
+        remaining / weave_digit_base,
+        count - 1,
+        total + remaining % weave_digit_base,
+      )
+  }
+}
+
+fn reference_binomial_rows(
+  packed_lengths: Int,
+  month_count: Int,
+) -> ReferenceBinomialRows {
+  let max_total = reference_sum_weave_lengths(packed_lengths, month_count, 0)
+  reference_binomial_rows_loop(
+    packed_lengths,
+    month_count,
+    max_total,
+    dict.new(),
+    dict.new(),
+  )
+}
+
+fn reference_binomial_rows_loop(
+  remaining: Int,
+  count: Int,
+  max_total: Int,
+  seen: Dict(Int, Bool),
+  rows: ReferenceBinomialRows,
+) -> ReferenceBinomialRows {
+  case count == 0 {
+    True -> rows
+    False -> {
+      let copies = remaining % weave_digit_base
+      let next_remaining = remaining / weave_digit_base
+      case copies > 1 {
+        False ->
+          reference_binomial_rows_loop(
+            next_remaining,
+            count - 1,
+            max_total,
+            seen,
+            rows,
+          )
+        True ->
+          case dict.get(seen, copies) {
+            Ok(_) ->
+              reference_binomial_rows_loop(
+                next_remaining,
+                count - 1,
+                max_total,
+                seen,
+                rows,
+              )
+            Error(_) -> {
+              let next_seen = dict.insert(seen, copies, True)
+              let next_rows =
+                reference_build_binomial_rows_for_k(copies - 2, max_total, rows)
+              reference_binomial_rows_loop(
+                next_remaining,
+                count - 1,
+                max_total,
+                next_seen,
+                next_rows,
+              )
+            }
+          }
+      }
+    }
+  }
+}
+
+fn reference_build_binomial_rows_for_k(
+  k: Int,
+  max_total: Int,
+  rows: ReferenceBinomialRows,
+) -> ReferenceBinomialRows {
+  let first_weights = [1]
+  let rows_with_first = dict.insert(rows, #(k, 0), first_weights)
+  reference_extend_binomial_rows(k, 1, max_total, 1, first_weights, rows_with_first)
+}
+
+fn reference_extend_binomial_rows(
+  k: Int,
+  total: Int,
+  max_total: Int,
+  previous_value: Int,
+  previous_weights: List(Int),
+  rows: ReferenceBinomialRows,
+) -> ReferenceBinomialRows {
+  case total > max_total {
+    True -> rows
+    False -> {
+      let value = previous_value * (total + k) / total
+      let weights = [value, ..previous_weights]
+      let next_rows = dict.insert(rows, #(k, total), weights)
+      reference_extend_binomial_rows(
+        k,
+        total + 1,
+        max_total,
+        value,
+        weights,
+        next_rows,
+      )
+    }
+  }
+}
+
 fn reference_insert_row(
   total: Int,
-  copies: Int,
   position: Int,
   previous: List(Int),
   prefix: Int,
-  weight: Int,
+  weights: List(Int),
   reversed: List(Int),
 ) -> List(Int) {
   let #(next_prefix, tail) = case previous {
     [] -> #(prefix, [])
     [head, ..rest] -> #(prefix + head, rest)
   }
-  let next_reversed = [next_prefix * weight, ..reversed]
-  case position == total + 1 {
-    True -> list.reverse(next_reversed)
-    False -> {
-      let next_weight =
-        weight * { total - position + 1 } / { total - position + copies - 1 }
-      reference_insert_row(
-        total,
-        copies,
-        position + 1,
-        tail,
-        next_prefix,
-        next_weight,
-        next_reversed,
-      )
+  case weights {
+    [] -> panic as "Mankas binomia pezo en reference insertion row"
+    [weight, ..rest_weights] -> {
+      let next_reversed = [next_prefix * weight, ..reversed]
+      case position == total + 1 {
+        True -> list.reverse(next_reversed)
+        False ->
+          reference_insert_row(
+            total,
+            position + 1,
+            tail,
+            next_prefix,
+            rest_weights,
+            next_reversed,
+          )
+      }
     }
   }
 }
@@ -1511,8 +1628,9 @@ fn reference_count_extensions(
   total: Int,
   unopened: Int,
   unopened_count: Int,
+  binomial_rows: ReferenceBinomialRows,
 ) -> Int {
-  reference_count_extensions_loop(unopened, unopened_count, total, [1])
+  reference_count_extensions_loop(unopened, unopened_count, total, [1], binomial_rows)
 }
 
 // Sequential base-128 extraction keeps each digit read constant-width.
@@ -1521,6 +1639,7 @@ fn reference_count_extensions_loop(
   unopened_count: Int,
   total: Int,
   previous: List(Int),
+  binomial_rows: ReferenceBinomialRows,
 ) -> Int {
   case unopened_count == 0 {
     True -> sum_weave_distribution(previous, 0)
@@ -1534,6 +1653,7 @@ fn reference_count_extensions_loop(
             unopened_count - 1,
             total,
             previous,
+            binomial_rows,
           )
         1 -> {
           let row =
@@ -1547,17 +1667,21 @@ fn reference_count_extensions_loop(
             unopened_count - 1,
             total + 1,
             row,
+            binomial_rows,
           )
         }
         _ -> {
-          let weight = weave_binomial(total + copies - 2, copies - 2)
-          let row =
-            reference_insert_row(total, copies, 1, previous, 0, weight, [0])
+          let weights = case dict.get(binomial_rows, #(copies - 2, total)) {
+            Ok(value) -> value
+            Error(_) -> panic as "Mankas binomia pezvico por reference suffix"
+          }
+          let row = reference_insert_row(total, 1, previous, 0, weights, [0])
           reference_count_extensions_loop(
             next_unopened,
             unopened_count - 1,
             total + copies,
             row,
+            binomial_rows,
           )
         }
       }
@@ -1570,6 +1694,7 @@ fn reference_count_with_prefix_factor(
   opened_up_to: Int,
   prefix_factor: #(Int, Int, Int, Int),
   memo: Dict(WeaveMemoKey, Int),
+  binomial_rows: ReferenceBinomialRows,
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let state_key = #(1, remaining, opened_up_to, 0)
   case dict.get(memo, state_key) {
@@ -1584,7 +1709,7 @@ fn reference_count_with_prefix_factor(
         }
         Error(_) -> {
           let extension_count =
-            reference_count_extensions(total, unopened, unopened_count)
+            reference_count_extensions(total, unopened, unopened_count, binomial_rows)
           let memo_with_suffix = dict.insert(memo, suffix_key, extension_count)
           let value = ways * extension_count
           #(value, dict.insert(memo_with_suffix, state_key, value))
@@ -1602,6 +1727,7 @@ fn count_weavings(
   month_count: Int,
   _closed_place: Int,
   memo: Dict(WeaveMemoKey, Int),
+  binomial_rows: ReferenceBinomialRows,
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let prefix_factor =
     reference_open_prefix_factor(remaining, opened_up_to, month_count)
@@ -1610,6 +1736,7 @@ fn count_weavings(
     opened_up_to,
     prefix_factor,
     memo,
+    binomial_rows,
   )
 }
 
@@ -1617,6 +1744,7 @@ fn unrank_weaving(
   packed_lengths: Int,
   month_count: Int,
   rank1: Int,
+  binomial_rows: ReferenceBinomialRows,
 ) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   unrank_weaving_loop(
     packed_lengths,
@@ -1628,6 +1756,7 @@ fn unrank_weaving(
     rank1,
     #(0, 1, packed_lengths, month_count),
     dict.new(),
+    binomial_rows,
     [],
   )
 }
@@ -1642,6 +1771,7 @@ fn unrank_weaving_loop(
   rank: Int,
   prefix_factor: #(Int, Int, Int, Int),
   memo: Dict(WeaveMemoKey, Int),
+  binomial_rows: ReferenceBinomialRows,
   acc: List(Int),
 ) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   case remaining == 0 {
@@ -1674,6 +1804,7 @@ fn unrank_weaving_loop(
         prefix_factor,
         opened_ways,
         memo,
+        binomial_rows,
         acc,
       )
     }
@@ -1694,6 +1825,7 @@ fn unrank_weave_choice(
   prefix_factor: #(Int, Int, Int, Int),
   opened_ways: Dict(Int, Int),
   memo: Dict(WeaveMemoKey, Int),
+  binomial_rows: ReferenceBinomialRows,
   acc: List(Int),
 ) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   case month_id > max_month {
@@ -1751,6 +1883,7 @@ fn unrank_weave_choice(
               next_opened,
               next_prefix_factor,
               memo,
+              binomial_rows,
             )
           case rank > block {
             True ->
@@ -1768,6 +1901,7 @@ fn unrank_weave_choice(
                 prefix_factor,
                 opened_ways,
                 next_memo,
+                binomial_rows,
                 acc,
               )
             False ->
@@ -1781,9 +1915,9 @@ fn unrank_weave_choice(
                 rank,
                 next_prefix_factor,
                 next_memo,
+                binomial_rows,
                 [month_id, ..acc],
               )
-          }
         }
         False ->
           unrank_weave_choice(
@@ -1800,6 +1934,7 @@ fn unrank_weave_choice(
             prefix_factor,
             opened_ways,
             memo,
+            binomial_rows,
             acc,
           )
       }
@@ -1812,6 +1947,7 @@ fn rank_weaving(
   word: List(Int),
   memo: Dict(WeaveMemoKey, Int),
   reuse_unrank_cache: Bool,
+  binomial_rows: ReferenceBinomialRows,
 ) -> Int {
   rank_weaving_loop(
     packed_lengths,
@@ -1823,6 +1959,7 @@ fn rank_weaving(
     word,
     memo,
     reuse_unrank_cache,
+    binomial_rows,
     1,
   )
 }
@@ -1837,6 +1974,7 @@ fn rank_weaving_loop(
   word: List(Int),
   memo: Dict(WeaveMemoKey, Int),
   reuse_unrank_cache: Bool,
+  binomial_rows: ReferenceBinomialRows,
   rank_acc: Int,
 ) -> Int {
   case word {
@@ -1866,6 +2004,7 @@ fn rank_weaving_loop(
         rest,
         memo,
         reuse_unrank_cache,
+        binomial_rows,
         rank_acc,
       )
     }
@@ -1886,6 +2025,7 @@ fn rank_weave_choice(
   rest: List(Int),
   memo: Dict(WeaveMemoKey, Int),
   reuse_unrank_cache: Bool,
+  binomial_rows: ReferenceBinomialRows,
   rank_acc: Int,
 ) -> Int {
   case month_id > max_month {
@@ -1924,6 +2064,7 @@ fn rank_weave_choice(
                 rest,
                 memo,
                 reuse_unrank_cache,
+                binomial_rows,
                 rank_acc,
               )
             }
@@ -1977,6 +2118,7 @@ fn rank_weave_choice(
                         month_count,
                         next_closed_place,
                         memo,
+                        binomial_rows,
                       )
                   }
                   rank_weave_choice(
@@ -1993,6 +2135,7 @@ fn rank_weave_choice(
                     rest,
                     next_memo,
                     reuse_unrank_cache,
+                    binomial_rows,
                     rank_acc + block,
                   )
                 }
@@ -2011,6 +2154,7 @@ fn rank_weave_choice(
                     rest,
                     memo,
                     reuse_unrank_cache,
+                    binomial_rows,
                     rank_acc,
                   )
               }
@@ -2021,6 +2165,7 @@ fn rank_weave_choice(
 
 pub fn month_weaving_count_for_test(lengths: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
+  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)
   let #(count, _) =
     count_weavings(
       packed_lengths,
@@ -2030,6 +2175,7 @@ pub fn month_weaving_count_for_test(lengths: List(Int)) -> Int {
       month_count,
       1,
       dict.new(),
+      binomial_rows,
     )
   count
 }
@@ -2039,13 +2185,16 @@ pub fn month_weaving_unrank_for_test(
   rank1: Int,
 ) -> List(Int) {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
-  let #(word, _) = unrank_weaving(packed_lengths, month_count, rank1)
+  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)
+  let #(word, _) =
+    unrank_weaving(packed_lengths, month_count, rank1, binomial_rows)
   word
 }
 
 pub fn month_weaving_rank_for_test(lengths: List(Int), word: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
-  rank_weaving(packed_lengths, month_count, word, dict.new(), False)
+  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)
+  rank_weaving(packed_lengths, month_count, word, dict.new(), False, binomial_rows)
 }
 
 fn choose_month_weaving(
@@ -2053,6 +2202,7 @@ fn choose_month_weaving(
   month_lengths: List(Int),
 ) -> List(Int) {
   let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)
+  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)
   let #(count, _) =
     count_weavings(
       packed_lengths,
@@ -2062,12 +2212,14 @@ fn choose_month_weaving(
       month_count,
       1,
       dict.new(),
+      binomial_rows,
     )
   let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  let #(weaving, memo) = unrank_weaving(packed_lengths, month_count, rank)
+  let #(weaving, memo) =
+    unrank_weaving(packed_lengths, month_count, rank, binomial_rows)
   let recovered_rank =
-    rank_weaving(packed_lengths, month_count, weaving, memo, True)
+    rank_weaving(packed_lengths, month_count, weaving, memo, True, binomial_rows)
   case recovered_rank == rank {
     True -> weaving
     False -> panic as "Ne kongruas rango de teksado post malrangigo"
