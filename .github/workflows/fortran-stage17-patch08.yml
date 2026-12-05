@@ -57,6 +57,7 @@ jobs:
             src/patch08_permutation_rank.f90 \
             test/STAGE16_DISCOVERY08_ACCEPTANCE.md test/STAGE17_PATCH08_CONTRACT.md \
             test/STAGE17_PATCH08_ACCEPTANCE.md \
+            test/STAGE17_PATCH08_ACCEPTANCE.md \
             test/stage17_patch08.f90 test/stage17_patch08_oracle.py \
             DEVELOPMENT_STAGE.md \
             .github/workflows/fortran-stage16-discovery08.yml \
