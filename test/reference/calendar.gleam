@@ -1575,7 +1575,7 @@ fn reference_extend_binomial_rows(
   case total > max_total {
     True -> rows
     False -> {
-      let value = previous_value * (total + k) / total
+      let value = previous_value * { total + k } / total
       let weights = [value, ..previous_weights]
       let next_rows = dict.insert(rows, #(k, total), weights)
       reference_extend_binomial_rows(
