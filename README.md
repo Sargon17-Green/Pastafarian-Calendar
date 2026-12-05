@@ -74,3 +74,8 @@ Stage 9 PATCH04 прийнято окремо; Stage 8 legacy scar збереж�
 ## Етап 11 — Patch 05 (CI_QUEUED)
 
 Додано окремий виправлений маршрут `makePatch05Context`. `coeffForHidden(k)` читає зворотну legacy-таблицю за індексом `8-k`; `makeHiddenPatched` створює окремий corrected output і зберігає Stage10 legacy scar без змін. Очікується GREEN differential: 28/28 patched значень відповідають нормативному oracle; Stage10 має зберегти 24/28 історичних розбіжностей і 4 controls. Stage1–10 regressions та canonical names lock входять до exact-head CI.
+
+
+## Stage 11 — Patch 05 (CLOSED_PASS)
+
+Patch05 додає перекладач коефіцієнтів `8-k` і окремий corrected hidden storage, не змінюючи Stage10 legacy scar. Exact-head Native: 140 checks; 28/28 patched values відповідають normative oracle; Stage10 зберігає 24/28 divergences і 4 controls. Independent Python audit, canonical names lock, production-oracle isolation, artifact CRC і manifest7/7 — PASS. Run47499977348; artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`. Stage12 DISCOVERY06 — наступний окремий етап.

@@ -76,3 +76,8 @@ Patch04Adapter зберігає `mutateStonesWrong` і викликає його
 ## Етап 11 — Patch 05 (CI_QUEUED)
 
 `Patch05Adapter.coeffForHidden(k)` перекладає near-first індекс через `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`. `makeHiddenPatched` використовує ті самі accepted WorkCounts та 46-рядкову таблицю Patch04, додає п'ять каменів через checksum, застосовує SAVE і сім кроків grind з `hiddenStoneKind`. `buildHiddenWithBackwardStorage` зберігає результати у слотах 8-k; accessor `hiddenByNearness` зберігає near-first семантику. `makePatch05Context` додає лише окремі status/phase, trace і metric. Stage10 `discovery05HiddenStorage` залишається незмінним як історичний scar. Очікується GREEN differential 28/28 та незалежний Python oracle; Stage1–10 regressions і canonical names lock обов'язкові. Stage12 не відкрито.
+
+
+## Stage 11 — Patch 05 (CLOSED_PASS)
+
+`coeffForHidden(k)` reads `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`; the patched outputs are stored separately in backward slots. The exact-head Native gate on HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` passed 140 checks, 28/28 normative patched values, and preserved the Stage10 scar (24 divergences / 4 controls). Independent Python differential, canonical names lock and production-oracle isolation passed. Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`, ZIP CRC PASS, manifest7/7. The overall Native job remains in progress only on a separate research-only 4244 tail. Stage12 DISCOVERY06 is next; no Stage13 implementation is included here.

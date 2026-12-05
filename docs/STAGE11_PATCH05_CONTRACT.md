@@ -4,7 +4,9 @@ PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
 Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
 Attempt 1 HEAD: ea6618737215c74ce53814b2c902858fff71759a (run47499354138: compile syntax failure)
 Attempt 2 HEAD: d28d61f9f4dc50c21918739308c8ad8164f07e2c (run47499655366: compile syntax failure)
-Status: TEST_SYNTAX_CORRECTION_2_CI_PENDING  
+Accepted code HEAD: 349395aa93c321598662b9a88ffdcdded03ebdd3; tree 66a84146de689f8c219811f572c39f8453712bd2
+Exact-head CI run: 47499977348 (Stage11 step COMPLETED_SUCCESS)
+Status: CLOSED_PASS  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
@@ -56,3 +58,17 @@ Attempt 1 נכשל לפני Native בשל missing `do` בלולאת שימור S
 ## Третій exact-head запуск
 
 Після переведення всіх однорядкових циклів у testRouteIsolation на явні блоки створено HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`. Run47499977348 IN_PROGRESS: verify145611564297 SUCCESS; native145611564608 та GMP145611564663 IN_PROGRESS на етапі завантаження Chapel. Stage11 Native ще не виконувався; результат не заявляється.
+
+
+## קבלת Stage 11 — ראיות exact-head
+
+Run47499977348 על HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` / tree `66a84146de689f8c219811f572c39f8453712bd2`:
+- verify job145611564297 SUCCESS; gmpy2 job145611564663 SUCCESS.
+- Native job145611564608: כל שלבי Stage1–11 הושלמו SUCCESS; ה-job נשאר IN_PROGRESS רק על זנב מחקרי נפרד של 4244, שאינו חלק משערי Stage11.
+- Stage11 Native step SUCCESS; Chapel2.10.0; 140 checks; Native exit0; runner exit0.
+- Patched output 28/28 תואם test-only normative oracle; Stage10 legacy scar נשמר: 24 divergences ו-4 controls.
+- Independent Python audit: `STAGE_11_DIFFERENTIAL_RESULT=PASS`.
+- Canonical names lock ו-production-oracle isolation PASS.
+- Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`; ZIP CRC PASS; inner manifest7/7; SOURCE_HEAD/tree תואמים.
+
+Stage11 נסגר כ-`CLOSED_PASS`. אין לטעון שה-workflow כולו הסתיים; הזנב המחקרי נשאר נפרד. Stage12 DISCOVERY06 הוא השלב הבא לפי המפה המקורית.
