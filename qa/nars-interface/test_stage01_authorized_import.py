@@ -676,7 +676,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         )
         self.assertEqual(entry["statement"], OWNERSHIP_LINE59_ANCHOR.strip())
         self.assertEqual(line39_patched.count(expected), 1)
-        self.assertEqual(probed.count("QAS01TracePV 'A3_PENDING_EMPTY='"), 1)
+        self.assertIn(OWNERSHIP_LINE59_PROBES[6], probed)
         self.assertIn(OWNERSHIP_LINE59_ANCHOR, probed)
         self.assertEqual(meta["ownership_line59_probe_source_line"], 59)
         self.assertTrue(meta["ownership_line59_probe_diagnostic_only"])
@@ -703,7 +703,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(receipt["final_113_byte_marker_generated"])
         self.assertEqual(receipt["invoked_entrypoints"], [
             "SourceLanguageCatalogInit", "MonsterBootstrapInit", "OracleInit",
-            "Stage01FixturesInit", "QAS01OwnershipTraceMain",
+            "Stage01FixturesInit", "QAS01TracePV", "QAS01OwnershipTraceMain",
         ])
         self.assertEqual(receipt["ownership_trace_tokens"][28:30], ["O015S", "O015E"])
         self.assertTrue(receipt["ownership_line39_alias_reverse_diff_exact"])
@@ -716,7 +716,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIn("trace_value_helper_fx", receipt["evidence_paths"])
         self.assertTrue(receipt["load_gate_token"].endswith("|COUNT=95"))
         self.assertTrue(receipt["trace_header_token"].endswith("|SOURCE=" + SOURCE_COMMIT))
-        self.assertTrue(receipt["setup_success_token"].endswith("|ALIAS=QAS01OwnershipTraceMain"))
+        self.assertTrue(receipt["setup_success_token"].endswith("|ALIAS=QAS01OwnershipTraceMain|LINE59_PROBE=TRUE"))
         self.assertIn("trace_header_written", receipt["evidence_paths"])
         self.assertIn("setup_ec_full", receipt["evidence_paths"])
         self.assertIn("load_gate", receipt["evidence_paths"])
