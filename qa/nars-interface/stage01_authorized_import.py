@@ -102,7 +102,7 @@ OWNERSHIP_LINE39_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,2) (⊂⍴MonsterBaseS
 def ownership_line39_alias_header(qa_commit: str) -> str:
     return (
         f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_ALIAS_V1|SOURCE={SOURCE_COMMIT}"
-        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=(⊂2)->(⊂,2)"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=BOX_SCALAR_2_TO_BOX_VECTOR_2"
         "|ALIAS=QAS01OwnershipTraceMain|"
     )
 
@@ -1294,6 +1294,7 @@ def build_stage01_ownership_line39_candidate(
         "load_count": str(path_obj.with_name(path_obj.stem + "_load_count.txt")),
         "load_gate": str(path_obj.with_name(path_obj.stem + "_load_gate.txt")),
         "trace": str(path_obj.with_name(path_obj.stem + "_ownership_trace.txt")),
+        "trace_header_written": str(path_obj.with_name(path_obj.stem + "_trace_header_written.txt")),
         "trace_helper_fx": str(path_obj.with_name(path_obj.stem + "_trace_helper_fx.txt")),
         "trace_main_fx": str(path_obj.with_name(path_obj.stem + "_trace_main_fx.txt")),
         "trace_def_count": str(path_obj.with_name(path_obj.stem + "_trace_def_count.txt")),
@@ -1303,10 +1304,12 @@ def build_stage01_ownership_line39_candidate(
         "diag_et": str(path_obj.with_name(path_obj.stem + "_diag_et.txt")),
         "setup_ec": str(path_obj.with_name(path_obj.stem + "_setup_ec.txt")),
         "setup_et": str(path_obj.with_name(path_obj.stem + "_setup_et.txt")),
+        "setup_ec_full": str(path_obj.with_name(path_obj.stem + "_setup_ec_full.txt")),
         "setup_success": str(path_obj.with_name(path_obj.stem + "_setup_success.txt")),
         "done": str(path_obj.with_name(path_obj.stem + "_done.txt")),
     }
     load_gate_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_LOAD_95_OK|SOURCE={SOURCE_COMMIT}|COUNT=95"
+    trace_header_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_TRACE_HEADER_WRITTEN|SOURCE={SOURCE_COMMIT}"
     setup_success_token = (
         f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_SETUP_COMPLETE|SOURCE={SOURCE_COMMIT}"
         "|ALIAS=QAS01OwnershipTraceMain"
@@ -1365,6 +1368,7 @@ def build_stage01_ownership_line39_candidate(
         "Stage01FixturesInit",
         f"QAS01TraceTie←(⎕UCS {_codes(evidence_paths['trace'])}) ⎕NCREATE 0",
         f"(⎕UCS {_codes(alias_meta['ownership_line39_alias_header'])}) ⎕NAPPEND QAS01TraceTie",
+        _marker_write(trace_header_token, evidence_paths["trace_header_written"]),
         "QAS01TraceHelperName←⎕FX " + nested_fx_expression(TRACE_HELPER),
         *part_programs,
         "QAS01OwnershipTraceDef←" + ",".join(part_names),
@@ -1389,6 +1393,7 @@ def build_stage01_ownership_line39_candidate(
     receipt_programs = [
         _write_expr("⊃QAS01OwnershipSetupEC[1]", evidence_paths["setup_ec"]),
         _write_expr("⊃QAS01OwnershipSetupEC[2]", evidence_paths["setup_et"]),
+        _write_expr("QAS01OwnershipSetupEC", evidence_paths["setup_ec_full"]),
         _marker_write(
             f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}",
             evidence_paths["done"],
@@ -1461,6 +1466,7 @@ def build_stage01_ownership_line39_candidate(
         **alias_meta,
         "evidence_paths": evidence_paths,
         "load_gate_token": load_gate_token,
+        "trace_header_token": trace_header_token,
         "setup_success_token": setup_success_token,
         "done_token": done_token,
         "candidate_sha256": hashlib.sha256(candidate).hexdigest(),

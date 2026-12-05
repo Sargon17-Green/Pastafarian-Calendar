@@ -22,6 +22,9 @@ $r = [ordered]@{
     loaded_function_count = $null
     load_gate_exact = $false
     setup_success_exact = $false
+    trace_header_written_exact = $false
+    setup_et = $null
+    setup_ec_full = $null
     setup_ec = $null
     trace_helper_fx = $null
     ownership_trace_main_fx = $null
@@ -134,13 +137,19 @@ try {
     }
     $loadCountText = Read-EvidenceText ([string]$meta.evidence_paths.load_count)
     $loadGateText = Read-EvidenceText ([string]$meta.evidence_paths.load_gate)
+    $traceHeaderWrittenText = Read-EvidenceText ([string]$meta.evidence_paths.trace_header_written)
     $setupSuccessText = Read-EvidenceText ([string]$meta.evidence_paths.setup_success)
     $setupEcText = Read-EvidenceText ([string]$meta.evidence_paths.setup_ec)
+    $setupEtText = Read-EvidenceText ([string]$meta.evidence_paths.setup_et)
+    $setupEcFullText = Read-EvidenceText ([string]$meta.evidence_paths.setup_ec_full)
     $traceText = Read-EvidenceText ([string]$meta.evidence_paths.trace)
     $r['loaded_function_count'] = if ($null -ne $loadCountText) { [int]$loadCountText.Trim() } else { $null }
     $r['load_gate_exact'] = ($loadGateText -ceq [string]$meta.load_gate_token)
+    $r['trace_header_written_exact'] = ($traceHeaderWrittenText -ceq [string]$meta.trace_header_token)
     $r['setup_success_exact'] = ($setupSuccessText -ceq [string]$meta.setup_success_token)
     $r['setup_ec'] = if ($null -ne $setupEcText) { $setupEcText.Trim() } else { $null }
+    $r['setup_et'] = if ($null -ne $setupEtText) { $setupEtText.Trim() } else { $null }
+    $r['setup_ec_full'] = if ($null -ne $setupEcFullText) { $setupEcFullText.Trim() } else { $null }
     $r['trace_helper_fx'] = Read-EvidenceText ([string]$meta.evidence_paths.trace_helper_fx)
     $r['ownership_trace_main_fx'] = Read-EvidenceText ([string]$meta.evidence_paths.trace_main_fx)
     $r['ownership_trace_definition_count'] = Read-EvidenceText ([string]$meta.evidence_paths.trace_def_count)
@@ -204,7 +213,7 @@ try {
     $diagCompleteStatus = @('STOPPED_IN_STATEMENT', 'COMPLETED') -contains $traceStatus
     $r['diagnostic_complete'] = (
         $r['runtime_verified'] -and $r['interpreter_executed'] -and $r['done_marker_exact'] -and
-        -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['setup_success_exact'] -and
+        -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['trace_header_written_exact'] -and $r['setup_success_exact'] -and
         $r['loaded_function_count'] -eq 95 -and $r['trace_helper_fx'] -ceq 'QAS01T' -and
         $r['ownership_trace_main_fx'] -ceq 'QAS01OwnershipTraceMain' -and
         $r['ownership_trace_header_exact'] -and $r['ownership_trace_prefix_exact'] -and
