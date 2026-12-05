@@ -15,6 +15,7 @@ module MonsterBootstrap {
   use LegacyPrior;
   use Patch06Adapter;
   use LegacyVisibleDrop;
+  use Patch07Adapter;
 
   enum MonsterPhase {
     boot,
@@ -46,7 +47,9 @@ module MonsterBootstrap {
     patch06MapNonpositiveHistoryToHidden,
     stoppedAtPatch06Boundary,
     discovery07LegacyGrindIndexing,
-    stoppedAtDiscovery07Boundary
+    stoppedAtDiscovery07Boundary,
+    patch07SentinelVisibleGrind,
+    stoppedAtPatch07Boundary
   }
 
   enum MonsterStatus {
@@ -66,7 +69,8 @@ module MonsterBootstrap {
     patch05Only,
     discovery06Only,
     patch06Only,
-    discovery07Only
+    discovery07Only,
+    patch07Only
   }
 
   record MonsterContext {
@@ -136,6 +140,12 @@ module MonsterBootstrap {
     var discovery07BaseValue: bigint;
     var discovery07PartialValue: bigint;
     var discovery07GrindValues: [1..10] bigint;
+    var patch07InputIndex: int = 0;
+    var patch07VisibleDropHasValue: bool = false;
+    var patch07GrindsCompleted: int = 0;
+    var patch07BaseValue: bigint;
+    var patch07Value: bigint;
+    var patch07GrindValues: [1..11] bigint;
   }
 
   record BaseValidationManager {
@@ -679,6 +689,51 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     metrics.bump(ctx, "discovery07.calls");
     var dispatcher: Discovery07Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Stage 15, Patch 07: insert a sentinel at index zero and preserve
+  // the historical direct grind indexes 1..11.
+  record Patch07Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch07SentinelVisibleGrind;
+      const result = patchedVisibleDrop(ctx.discovery06DropStore,
+                                        ctx.patch05HiddenStorage,
+                                        ctx.discovery05Counts,
+                                        ctx.patch04StoneTable,
+                                        1);
+      ctx.patch07InputIndex = result.inputIndex;
+      ctx.patch07VisibleDropHasValue = result.hasValue;
+      ctx.patch07GrindsCompleted = result.grindsCompleted;
+      ctx.patch07BaseValue = result.baseValue;
+      ctx.patch07Value = result.value;
+      for grind in 1..11 do
+        ctx.patch07GrindValues[grind] = result.grindValues[grind];
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "patch07VisibleDrop.calls");
+      ctx.branchTrace.pushBack("PATCH_07_SENTINEL_GRIND_TABLE");
+      ctx.status = MonsterStatus.patch07Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch07Boundary;
+    }
+  }
+
+  proc makePatch07Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery07Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery07Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery07Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 15 did not receive a valid Discovery07 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "patch07.calls");
+    var dispatcher: Patch07Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }

@@ -2,7 +2,7 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: a6de3584baf85dd0547d47b0cb88f52247e8a68e  
-Status: IMPLEMENTED_CI_PENDING
+Status: CLOSED_EXPECTED_RED
 
 ## Canonical source and derivation
 
@@ -41,3 +41,12 @@ Stage14 adds only DISCOVERY07 / the legacy visible-grind indexing route. It does
 ## Attempt 1 adjudication
 
 Run 47507824466 on HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4 completed FAILURE before Native execution. The precise compile error was an undeclared test-only type `HiddenWorkCounts` at test line 38. Artifact 15927687435 SHA256 `2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac`; ZIP CRC PASS; manifest 5/5; Chapel 2.10.0; runner exit 1; Native NOT_RUN. This is a harness compile defect, not an expected-red result. The test now imports `HiddenWorkCounts` explicitly from `LegacyHiddenDrops`. Stage14 remains IMPLEMENTED_CI_PENDING.
+
+
+## Acceptance evidence
+
+Exact code HEAD `7e450250136623767ed1e7b33f3821e505741727`; tree `ce316e073565c47b9e9e9dccd7cfdaab2845378a`; run `47508270573`. Native job `145637429332` completed the Stage1–14 execution steps successfully; Stage14 execution step and evidence-upload step both COMPLETED/SUCCESS. Verify job `145637429348` and GMP research job `145637429168` completed SUCCESS. The Native job remained IN_PROGRESS on later research-only steps at adjudication time; this does not change the completed Stage14 step.
+
+Stage14 Native: Chapel 2.10.0; 72 checks; Native exit 1 with the exact expected-red marker; runner exit 0. Independent Python audit: 40/40 shifted grind values, 4/4 missing index-11 lookups, 0/4 complete visible drops. Canonical names lock, production-oracle isolation and Stage12 LegacyPrior preservation PASS.
+
+Artifact `15927459042`, SHA256 `792368f70ac1418bfa41c9ab13dddcd88a57cc25d906df7fab4da2263d46227c`; ZIP CRC PASS; manifest 7/7. Stage14 is CLOSED_EXPECTED_RED. Stage15 PATCH07 is the next stage.
