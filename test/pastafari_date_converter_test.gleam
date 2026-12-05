@@ -90,7 +90,11 @@ fn assert_matches_reference_batch(
     [], [] -> Nil
     [target_day, ..rest_targets], [actual, ..rest_actuals] -> {
       assert_date_matches_reference(calculation_day, target_day, actual)
-      assert_matches_reference_batch(calculation_day, rest_targets, rest_actuals)
+      assert_matches_reference_batch(
+        calculation_day,
+        rest_targets,
+        rest_actuals,
+      )
     }
     _, _ -> panic as "Malsama nombro de batch-rezultoj"
   }
