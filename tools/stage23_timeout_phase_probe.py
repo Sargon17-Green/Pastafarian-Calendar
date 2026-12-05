@@ -125,7 +125,7 @@ def prepare():
     body, outer_assertions = measure.fixture(row)
     assert body.count(PRE_OUTPUT_ANCHOR) == 1
     assert body.count(CLEANUP_ANCHOR) == 1
-    original_program = bigint + b"\\n" + bootstrap + b"\\n" + body.encode("utf-8")
+    original_program = bigint + b"\n" + bootstrap + b"\n" + body.encode("utf-8")
     original_sha = sha(original_program)
     assert original_sha == EXPECTED_ORIGINAL_PROGRAM_SHA, (
         "Generated original pair-53 fixture differs from the exact timed-out Native program",
@@ -134,21 +134,21 @@ def prepare():
 
     diagnostic_body = body.replace(
         PRE_OUTPUT_ANCHOR,
-        '"' + PRE_MARKER + ';' + '"\\n' + PRE_OUTPUT_ANCHOR,
+        '"' + PRE_MARKER + ';' + '"\n' + PRE_OUTPUT_ANCHOR,
         1,
     )
     diagnostic_body = diagnostic_body.replace(
         CLEANUP_ANCHOR,
-        '"' + CLEANUP_BEGIN_MARKER + ';' + '"\\n' + CLEANUP_ANCHOR
-        + '\\n"' + CLEANUP_END_MARKER + ';' + '"',
+        '"' + CLEANUP_BEGIN_MARKER + ';' + '"\n' + CLEANUP_ANCHOR
+        + '\n"' + CLEANUP_END_MARKER + ';' + '"',
         1,
     )
-    reverse = diagnostic_body.replace('"' + PRE_MARKER + ';' + '"\\n', "", 1)
-    reverse = reverse.replace('"' + CLEANUP_BEGIN_MARKER + ';' + '"\\n', "", 1)
-    reverse = reverse.replace('\\n"' + CLEANUP_END_MARKER + ';' + '"', "", 1)
+    reverse = diagnostic_body.replace('"' + PRE_MARKER + ';' + '"\n', "", 1)
+    reverse = reverse.replace('"' + CLEANUP_BEGIN_MARKER + ';' + '"\n', "", 1)
+    reverse = reverse.replace('\n"' + CLEANUP_END_MARKER + ';' + '"', "", 1)
     assert reverse == body, "Marker-only reverse diff failed"
 
-    diagnostic_program = bigint + b"\\n" + bootstrap + b"\\n" + diagnostic_body.encode("utf-8")
+    diagnostic_program = bigint + b"\n" + bootstrap + b"\n" + diagnostic_body.encode("utf-8")
     diagnostic_sha = sha(diagnostic_program)
     (EVIDENCE / "original_program.false").write_bytes(original_program)
     (EVIDENCE / "diagnostic_program.false").write_bytes(diagnostic_program)
@@ -158,7 +158,7 @@ def prepare():
     measure.framing_preflight()
 
     probe = EVIDENCE / "unbuffered_probe.false"
-    probe.write_text('"S23_UNBUFFERED_PROBE;' + '"\\n', encoding="utf-8")
+    probe.write_text('"S23_UNBUFFERED_PROBE;' + '"\n', encoding="utf-8")
     probe_run = subprocess.run(
         ["stdbuf", "-o0", "upstream/false_int", "-e", str(probe)],
         capture_output=True,
