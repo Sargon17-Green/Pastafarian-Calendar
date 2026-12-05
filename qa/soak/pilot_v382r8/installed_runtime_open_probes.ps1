@@ -320,7 +320,7 @@ function Add-DirectoryChain([string]$Leaf,[string]$StopAt){
 }
 function Probe-Object([string]$Path,[bool]$Directory){
   $info=[V382R8Win32Audit.Native]::Inspect($Path)
-  $entry=[ordered]@{path=$Path;kind=if($Directory){'DIRECTORY'}else{'FILE'};inspectStatus=$info.status;accessCheckComplete=$info.accessCheckComplete;securityDescriptorSha256=$info.securityDescriptorSha256;standardUserAccessCheck=$info.standardUserDaclAccessCheck}
+  $entry=[ordered]@{path=$Path;kind=if($Directory){'DIRECTORY'}else{'FILE'};inspectStatus=$info.status;accessCheckComplete=$info.accessCheckComplete;securityDescriptorSha256=$info.securityDescriptorSha256;ownerSid=$info.ownerSid;groupSid=$info.groupSid;daclPresent=$info.daclPresent;daclAceCount=$info.daclAceCount;daclProtected=$info.daclProtected;daclAutoInherited=$info.daclAutoInherited;sddlOwnerGroupDacl=$info.sddlOwnerGroupDacl;daclAcesOrdered=$info.daclAcesOrdered;standardUserAccessCheck=$info.standardUserDaclAccessCheck}
   if($info.status -ne 'OK' -or -not $info.accessCheckComplete){$entry['probeStatus']='INSPECT_INCOMPLETE';$objects.Add($entry);return}
   $rights=if($Directory){
     @(
