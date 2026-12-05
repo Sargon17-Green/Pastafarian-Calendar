@@ -6176,13 +6176,6 @@ BEGIN {
     }
     expect_exact("wide original 160-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
 
-    if (FAILURES) {
-        printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
-        exit 1
-    }
-    printf "PASS: %d AWK native boundary assertions\n", CASES
-}
-
     # 160-digit to 161-digit transition at M=2^127-1 (V161).
     # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
     # Boundary/backward 6117 decimal digits; rejection rank 1; wrap 6081.
@@ -6220,3 +6213,10 @@ BEGIN {
         QA_POWER=bi_mul(QA_POWER,M)
     }
     expect_exact("wide original 161-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+
+    if (FAILURES) {
+        printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
+        exit 1
+    }
+    printf "PASS: %d AWK native boundary assertions\n", CASES
+}
