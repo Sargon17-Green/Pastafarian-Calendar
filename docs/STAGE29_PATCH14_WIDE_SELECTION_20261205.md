@@ -48,3 +48,8 @@ Initial status: IMPLEMENTED_NATIVE_PENDING. Stage29 is not accepted until exact-
 ## Cross-stage direction correction (2026-12-05)
 
 The same legacy walk governs short and wide selection. ChooseRankShort is corrected alongside ChooseRankWide: for a rejected starting value, +1 wraps to rank 1 and -1 reaches rank N. Stage26/27/28 prior high-N oracle acceptances were reopened because their +1 formula was incorrect; corrected Stage26/27/28 workflows must pass on the same final SHA.
+
+
+## Final direction-aware Native acceptance (2026-12-05)
+
+**Decision:** Stage29/PATCH14_WIDE_SELECTION ACCEPTED on exact verification SHA 1008a6f059108d6bd5a1377b16fc6100e7302b7e. Run 47520115151, job 145674320555, artifact 15932623590, SHA256 badc4c895db73bb9259a98dc98a709bc592db28f60c578ad0f4bbafcd467feff. Production 360/360; legacy safe 288/288; high expected 72/72; invalid 216/216; invalid-stream 4/4; edge 4/4; Stage28 regression PASS. The corrected Stage28 high table has 37/72 rejections (17 step +1, 20 step -1), correct max K 14466931696945930991609869266072424949561160579677309156139393381469893165058, expected rank 1 for the maximum step+1 case. Outer artifact CRC PASS; manifest entries verified.

@@ -48,3 +48,10 @@ All pages of /Pending_User_Execution were enumerated. The only Object-Pascal pac
 **Decision:** Stage28 / DISCOVERY14_WIDE_SELECTION is ACCEPTED on exact SHA 715b6eb99973bdcb6fa393ffb1c0c279ceca88d3.
 
 **NEXT:** Stage29 / PATCH14_WIDE_SELECTION, frozen plan row 29. The production patch has not yet started.
+
+
+## Corrected direction-aware acceptance (2026-12-05)
+
+For Wide>Limit, step +1 wraps to 1 after K=Space-Wide+1 and returns rank 1; step -1 reaches Limit after K=Wide-Limit and returns rank N. Correct maximum K is 14466931696945930991609869266072424949561160579677309156139393381469893165058 at scenario 9 / bowl 3 / step +1, expected rank 1. The previous rank-N expectation for all rejected directions is superseded.
+
+**Decision:** ACCEPTED on exact verification SHA 1008a6f059108d6bd5a1377b16fc6100e7302b7e. Run 47520115168, job 145674320610, artifact 15932339121, SHA256 5f0ea20874405d143bb5fdad018675214d393dbae9d2c89be58b23807e8d442a. Safe 144/144, invalid 216/216, high expected 72/72, 37/72 rejections, watchdog timeout exit 124, zero mismatches.

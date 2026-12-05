@@ -44,3 +44,10 @@ The Python oracle uses Python integers, the frozen Stage20 canonical pre-stir bo
 - Strict UTF-8, manifest, ZIP CRC, and SHA256 audit.
 
 Initial implementation status: IMPLEMENTED_NATIVE_PENDING. Stage26 is not accepted until the exact-SHA Native run, expected timeout, independent oracle, and artifact audit complete.
+
+
+## Direction-aware correction and acceptance (2026-12-05)
+
+The legacy loop advances by DirectionStep and wraps in the positive ring. For First>Limit, step +1 first reaches 1 after K=M-First+1 and returns rank 1; step -1 reaches Limit after K=First-Limit and returns rank N. Correct maximum K is 85028982417459156745814465758609236204 at scenario 9 / bowl 3 / step +1, expected rank 1. The earlier step+1 formula and rank-N expectation were incorrect for 17 of 37 rejected streams and are superseded.
+
+**Corrected acceptance:** PASS on exact verification SHA 1008a6f059108d6bd5a1377b16fc6100e7302b7e; run 47520115181, job 145674320923, artifact 15932049649, artifact SHA256 ee0f92a8d8d6ccba1a0b0768588db64c6f68abb8a97f493b0bef3a7952e70a44. Safe 216/216, invalid 216/216, 37/72 high-N rejections, expected timeout exit 124, zero unexpected.

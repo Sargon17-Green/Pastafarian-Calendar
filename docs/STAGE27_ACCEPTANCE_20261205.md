@@ -41,3 +41,10 @@ The runner's exact changed-path/source-lock guard passed. Relative to the frozen
 **Decision:** Stage27 / PATCH13_SHORT_REJECTION is ACCEPTED on exact implementation SHA `599f0f5a6f80be866b9164ab64fb1331ec537a47`.
 
 **NEXT:** Stage28 / DISCOVERY14_WIDE_SELECTION, frozen plan row 28. No Stage29 patch is started by this acceptance record.
+
+
+## Corrected direction-aware acceptance (2026-12-05)
+
+The live legacy walk makes the high-N shortcut direction-sensitive: step +1 wraps to 1 after K=M-First+1 (rank 1), while step -1 reaches Limit after K=First-Limit (rank N). The corrected maximum K is 85028982417459156745814465758609236204 at scenario 9 / bowl 3 / step +1, expected rank 1. The previous direction-independent rank-N expectation is superseded.
+
+**Decision:** ACCEPTED on exact verification SHA 1008a6f059108d6bd5a1377b16fc6100e7302b7e. Run 47520115177, job 145674320942, artifact 15932449085, SHA256 7a7403b9bb18f6ec41f97f7577dd0ae2a9f786ad436ad7d21426f7bbdb929a6e. Safe 216/216, high 72/72, invalid 216/216, invalid-stream 2/2, zero unexpected. Embedded Stage26 regression PASS.

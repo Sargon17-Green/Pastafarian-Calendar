@@ -1,0 +1,32 @@
+name: Stage30 Native — Object Pascal Negative Gate Sign
+
+on:
+  push:
+    branches:
+      - 'Object-Pascal+Português'
+    paths:
+      - 'src/BigInt.pas'
+      - 'test/stage30_negative_gate_sign_probe.pas'
+      - 'test/build_and_run_stage30_negative_gate_sign.sh'
+      - 'docs/stage30_negative_gate_sign_oracle.py'
+      - 'docs/STAGE30_DISCOVERY15_NEGATIVE_GATE_SIGN_20261205.md'
+      - '.github/workflows/stage30-native-object-pascal.yml'
+  workflow_dispatch:
+
+jobs:
+  stage30:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Free Pascal
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler
+      - name: Stage30 native discovery
+        run: bash test/build_and_run_stage30_negative_gate_sign.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage30-negative-gate-sign-evidence
+          path: evidence/stage30/**
+          if-no-files-found: error
+          retention-days: 14
