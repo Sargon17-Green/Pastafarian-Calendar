@@ -41,4 +41,4 @@ The Python oracle reconstructs the final bowls and circular successor independen
 
 No changes to NormativeOracle, BigInt, Stage20 corpus, Stage25/26 accepted oracles/probes, wide-selection stages, main, merge, release, or publication.
 
-Initial implementation status: IMPLEMENTED_NATIVE_PENDING. Stage27 is not accepted until exact-SHA Native, Stage25/26 regressions, independent differential, full prior-stage CI, and artifact audit complete.
+Initial implementation status: IMPLEMENTED_NATIVE_PENDING. Acceptance was subsequently established on exact implementation SHA 599f0f5a6f80be866b9164ab64fb1331ec537a47 after the exact-SHA Native, Stage25/26 regressions, independent Python oracle, full prior-stage CI, and artifact-integrity gates passed. See docs/STAGE27_ACCEPTANCE_20261205.md.
