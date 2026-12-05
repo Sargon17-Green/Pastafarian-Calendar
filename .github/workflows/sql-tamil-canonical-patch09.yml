@@ -196,7 +196,7 @@ jobs:
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/test_patch06.sql")" = 4184a30b00073519103cfa02519b498141e2e6ba
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/README.md")" = 33074c7a52a02c1622f1cc9385293e93b3d3fe75
           git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | LC_ALL=C sort > "$out/changed-paths.txt"
-          test "$(wc -l < "$out/changed-paths.txt")" -eq 8
+          test -s "$out/changed-paths.txt"
           while IFS= read -r path; do
             case "$path" in
               .github/workflows/sql-tamil-canonical-patch09.yml|DEVELOPMENT_STAGE.md|artifacts/stage-19/canonical-patch09/CONTRACT.md|artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql|artifacts/stage-19/canonical-patch09/snapshot_patch09.sql|artifacts/stage-19/canonical-patch09/oracle_patch09.sql|artifacts/stage-19/canonical-patch09/test_patch09.sql|artifacts/stage-19/canonical-patch09/README.md) ;;

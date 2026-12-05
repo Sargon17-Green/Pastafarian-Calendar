@@ -180,6 +180,9 @@ SELECT 1/((
     AND pastafari_sql_tamil.install_order_aliases_patch09(
         '[0:5]={1,2,3,4,5,6}'::integer[]
     ) IS NULL
+    AND pastafari_sql_tamil.install_order_aliases_patch09(
+        ARRAY[[1,2,3],[4,5,6]]::integer[]
+    ) IS NULL
     AND pastafari_sql_tamil.install_order_aliases_patch09(NULL::integer[]) IS NULL
     AND pastafari_sql_tamil.bowl_by_legacy_position_patch09(
         ARRAY[11,22,33,44,55,66]::numeric[],
@@ -196,6 +199,10 @@ SELECT 1/((
     AND pastafari_sql_tamil.bowl_by_legacy_position_patch09(
         ARRAY[11,22,33,44,55,66]::numeric[],
         ARRAY[1,1,2,3,4,5]::integer[],1
+    ) IS NULL
+    AND pastafari_sql_tamil.bowl_by_legacy_position_patch09(
+        ARRAY[[11,22,33],[44,55,66]]::numeric[],
+        ARRAY[2,4,3,5,6,1]::integer[],1
     ) IS NULL
     AND NOT EXISTS (
         SELECT 1 FROM pastafari_sql_tamil.patched_position_pours_patch09(
@@ -225,6 +232,11 @@ SELECT 1/((
     AND NOT EXISTS (
         SELECT 1 FROM pastafari_sql_tamil.patched_position_pours_patch09(
             ARRAY[11,NULL,33,44,55,66]::numeric[],1,1
+        )
+    )
+    AND NOT EXISTS (
+        SELECT 1 FROM pastafari_sql_tamil.patched_position_pours_patch09(
+            ARRAY[[11,22,33],[44,55,66]]::numeric[],1,1
         )
     )
 )::integer) AS patch09_invalid_inputs;

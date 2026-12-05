@@ -13,7 +13,7 @@ AS $$
         WHEN array_ndims(p_order)=1
          AND array_lower(p_order,1)=1
          AND array_length(p_order,1)=6
-         AND array_position(p_order,NULL::integer) IS NULL
+         AND NOT EXISTS (SELECT 1 FROM unnest(p_order) AS u(v) WHERE v IS NULL)
          AND (
              SELECT array_agg(v ORDER BY v)
              FROM unnest(p_order) AS u(v)
@@ -37,7 +37,7 @@ AS $$
         WHEN array_ndims(p_bowls)=1
          AND array_lower(p_bowls,1)=1
          AND array_length(p_bowls,1)=6
-         AND array_position(p_bowls,NULL::numeric) IS NULL
+         AND NOT EXISTS (SELECT 1 FROM unnest(p_bowls) AS u(v) WHERE v IS NULL)
          AND p_position BETWEEN 1 AND 6
          AND pastafari_sql_tamil.install_order_aliases_patch09(p_alias) IS NOT NULL
         THEN p_bowls[p_alias[p_position]]
@@ -70,7 +70,7 @@ AS $$
           AND array_ndims(p_bowls)=1
           AND array_lower(p_bowls,1)=1
           AND array_length(p_bowls,1)=6
-          AND array_position(p_bowls,NULL::numeric) IS NULL
+          AND NOT EXISTS (SELECT 1 FROM unnest(p_bowls) AS u(v) WHERE v IS NULL)
     ),
     alias_snapshot AS MATERIALIZED (
         SELECT
@@ -118,9 +118,9 @@ AS $$
                 0::numeric,
                 0::numeric,
                 0::numeric
-            ]::numeric[] AS values
+            ]::numeric[] AS pour_values
         FROM stone_snapshot
     )
-    SELECT ids,aliases,reads,values
+    SELECT ids,aliases,reads,pour_values
     FROM pour_snapshot
 $$;
