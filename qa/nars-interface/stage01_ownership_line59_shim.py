@@ -42,7 +42,7 @@ def _decode_codes(value: str) -> str:
 
 def scalar_shim_header(qa_commit: str) -> str:
     return (
-        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_V1|SOURCE={SOURCE_COMMIT}"
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_DIRECT_ARGS_V2|SOURCE={SOURCE_COMMIT}"
         f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=WRAPPER_UNBOX_SINGLETON_BOOLEAN"
         "|WRAPPERS=QAS01PendingScalarIsEmpty,QAS01RollbackScalarIsEmpty"
         "|TARGETS=MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty|"
@@ -280,6 +280,8 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
     rewrite_pairs = []
     pending_assertion_count = 0
     rollback_assertion_count = 0
+    capture_assignments = {}
+    capture_variables = {59: ('QAS01D59Value', 'QAS01D59Args'), 60: ('QAS01D60Value', 'QAS01D60Args')}
     def rewrite_assertion(source_line: int, target_name: str, wrapper_name: str) -> None:
         nonlocal pending_assertion_count, rollback_assertion_count
         entry = next(item for item in source_map if int(item["source_line"]) == source_line)
@@ -294,7 +296,19 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         if len(candidates) != 1:
             raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_SOURCE_MAP_TARGETS_NOT_UNIQUE")
         index = candidates[0]
-        updated = original_traced[index].replace(statement, statement.replace(target_name, wrapper_name, 1), 1)
+        value_var, args_var = capture_variables[source_line]
+        target_call = target_name + " a3"
+        if not statement.startswith("AssertTrue ") or statement.count(target_call) != 1:
+            raise ValueError("DIRECT_ARGS_ASSERTION_ANCHOR_CHANGED")
+        # Measure the direct wrapper result exactly once; construct the same
+        # nested strand with the untouched locked German label. Pass that
+        # exact captured argument, not a fresh evaluation, to AssertTrue.
+        args_expression = statement[len("AssertTrue "):].replace(target_call, value_var, 1)
+        capture_assignments[source_line] = (
+            f"{value_var}←{wrapper_name} a3",
+            f"{args_var}←{args_expression}",
+        )
+        updated = original_traced[index].replace(statement, "AssertTrue " + args_var, 1)
         updated_traced[index] = updated
         if source_line == 59:
             pending_assertion_count += 1
@@ -303,20 +317,47 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
 
     rewrite_assertion(59, "MonsterBasePendingIsEmpty", "QAS01PendingScalarIsEmpty")
     rewrite_assertion(60, "MonsterBaseRollbackIsEmpty", "QAS01RollbackScalarIsEmpty")
+    # Both arguments are prepared before line 59 executes, so line 60's
+    # prospective argument is observable even when line 59 fails. The
+    # ordinary trace markers distinguish prepared from actually invoked.
+    capture_steps = []
+    for source_line in (59, 60):
+        value_var, args_var = capture_variables[source_line]
+        capture_steps.extend(capture_assignments[source_line])
+        for suffix, expr in (
+            ("VALUE", value_var),
+            ("SHAPE", f"⍴{value_var}"),
+            ("RANK", f"⍴⍴{value_var}"),
+            ("DR", f"⎕DR {value_var}"),
+            ("ARGS_SHAPE", f"⍴{args_var}"),
+            ("ARGS_RANK", f"⍴⍴{args_var}"),
+            ("CONDITION_VALUE", f"⊃{args_var}[1]"),
+            ("CONDITION_SHAPE", f"⍴⊃{args_var}[1]"),
+            ("CONDITION_RANK", f"⍴⍴⊃{args_var}[1]"),
+            ("LABEL_UCS", f"⎕UCS ⊃{args_var}[2]"),
+        ):
+            capture_steps.append(f"QAS01TracePV 'DIRECT_L{source_line}_{suffix}=' , ,⍕{expr}")
+    probe_slots = [i for i, line in enumerate(original_traced)
+                   if line in line59_meta["ownership_line59_probe_lines"] and " , ⍕" in line]
+    if len(probe_slots) != 19 or len(capture_steps) != 24:
+        raise ValueError("DIRECT_ARGS_PROBE_SLOT_COUNT_CHANGED")
+    # Preserve the established FX assembly line count. Insert at most two
+    # capture statements before each of the existing probe lines.
+    groups = [capture_steps[i:i+2] for i in range(0, len(capture_steps), 2)]
+    for slot_index, index in enumerate(probe_slots):
+        original_line = original_traced[index]
+        updated = original_line.replace(" , ⍕", " , ,⍕", 1)
+        if slot_index < len(groups):
+            updated = "  " + " ⋄ ".join(groups[slot_index] + [updated.lstrip()])
+        updated_traced[index] = updated
     for index, line in enumerate(original_traced):
         updated = updated_traced[index]
-        if line in line59_meta["ownership_line59_probe_lines"] and " , ⍕" in updated:
-            updated = updated.replace(" , ⍕", " , ,⍕", 1)
-            updated_traced[index] = updated
         if updated != line:
             rewrite_pairs.append((line, updated))
     if pending_assertion_count != 1 or rollback_assertion_count != 1:
         raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_TARGETS_NOT_UNIQUE")
     original_probe_lines = list(line59_meta["ownership_line59_probe_lines"])
-    updated_probe_lines = [
-        line.replace(" , ⍕", " , ,⍕", 1) if " , ⍕" in line else line
-        for line in original_probe_lines
-    ]
+    updated_probe_lines = [updated_traced[original_traced.index(line)] for line in original_probe_lines]
     reverse = list(updated_traced)
     for original_line, updated_line in reversed(rewrite_pairs):
         if reverse.count(updated_line) != 1:
@@ -347,6 +388,9 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "scalar_shim_trace_rewrite_count": len(rewrite_pairs),
         "scalar_shim_trace_rewrite_exact": True,
         "scalar_shim_trace_rewrites": rewrite_pairs,
+        "direct_args_capture_steps": capture_steps,
+        "direct_args_capture_before_assertion": True,
+        "direct_args_pass_same_value": True,
     }
 
 def build_candidate(

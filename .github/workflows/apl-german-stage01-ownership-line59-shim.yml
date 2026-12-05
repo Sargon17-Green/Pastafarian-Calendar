@@ -118,6 +118,44 @@ jobs:
           Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
           Write-Output ('NEXT_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
           Write-Output 'NATIVE_SCALAR_SHIM_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
+      - name: Verify direct wrapper and exact prepared argument receipts even on assertion failure
+        if: always()
+        shell: pwsh
+        run: |
+          $p='ownership_line59_shim_evidence/trace_values.txt'
+          $c='ownership_line59_shim_evidence/ownership_candidate.json'
+          if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $c)) { throw 'DIRECT_ARGS_RAW_EVIDENCE_MISSING' }
+          $meta=Get-Content -LiteralPath $c -Raw | ConvertFrom-Json
+          if ($meta.qa_commit -cne $env:GITHUB_SHA -or $meta.source_commit -cne 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c' -or $meta.stage01 -cne 'NOT_ACCEPTED' -or $meta.direct_args_capture_before_assertion -ne $true -or $meta.direct_args_pass_same_value -ne $true -or @($meta.direct_args_capture_steps).Count -ne 24) { throw 'DIRECT_ARGS_CANDIDATE_CONTRACT_FAILED' }
+          $raw=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $p).Path)
+          foreach($n in @(59,60)){
+            foreach($suffix in @('VALUE','SHAPE','RANK','DR','ARGS_SHAPE','ARGS_RANK','CONDITION_VALUE','CONDITION_SHAPE','CONDITION_RANK','LABEL_UCS')){
+              $key="DIRECT_L${n}_${suffix}="
+              $matches=[regex]::Matches($raw, '(?m)^'+[regex]::Escape($key)+'([^\r\n]*)\r?
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ownership_line59_shim_evidence,font_bootstrap_evidence | Out-Null
+          Get-ChildItem ownership_line59_shim_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.FullName)"
+          } | Set-Content -Encoding utf8 ownership_line59_shim_evidence.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-german-stage01-ownership-line59-scalar-shim-diagnostic-only
+          path: |
+            font_bootstrap_evidence/
+            ownership_line59_shim_evidence/
+            ownership_line59_shim_evidence.sha256
+          retention-days: 21
+)
+              if($matches.Count -ne 1){throw "DIRECT_ARGS_RECEIPT_NOT_UNIQUE:$key"}
+              if($suffix -notin @('SHAPE','CONDITION_SHAPE') -and [string]::IsNullOrWhiteSpace($matches[0].Groups[1].Value)){throw "DIRECT_ARGS_RECEIPT_EMPTY:$key"}
+              Write-Output $matches[0].Value
+            }
+          }
+          Write-Output 'DIRECT_ARGS_CAPTURE_COMPLETE_DIAGNOSTIC_ONLY'
       - name: Hash all native receipts and diagnostic evidence
         if: always()
         shell: pwsh

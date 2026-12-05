@@ -159,8 +159,32 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
         self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 21)
-        self.assertTrue(any("AssertTrue (⊂QAS01PendingScalarIsEmpty" in new for _, new in rewrites))
-        self.assertTrue(any("AssertTrue (⊂QAS01RollbackScalarIsEmpty" in new for _, new in rewrites))
+        self.assertTrue(any("AssertTrue QAS01D59Args" in new for _, new in rewrites))
+        self.assertTrue(any("AssertTrue QAS01D60Args" in new for _, new in rewrites))
+        steps = meta["direct_args_capture_steps"]
+        self.assertEqual(len(steps), 24)
+        self.assertTrue(meta["direct_args_capture_before_assertion"])
+        self.assertTrue(meta["direct_args_pass_same_value"])
+        for n, variable, wrapper, target in (
+            (59, "QAS01D59", "QAS01PendingScalarIsEmpty", "MonsterBasePendingIsEmpty"),
+            (60, "QAS01D60", "QAS01RollbackScalarIsEmpty", "MonsterBaseRollbackIsEmpty"),
+        ):
+            self.assertEqual(steps.count(f"{variable}Value←{wrapper} a3"), 1)
+            original = next(x["statement"] for x in source_map if x["source_line"] == n)
+            exact_args = original[len("AssertTrue "):].replace(target + " a3", variable + "Value", 1)
+            self.assertIn(f"{variable}Args←{exact_args}", steps)
+            for suffix in ("VALUE", "SHAPE", "RANK", "DR", "ARGS_SHAPE", "ARGS_RANK",
+                           "CONDITION_VALUE", "CONDITION_SHAPE", "CONDITION_RANK", "LABEL_UCS"):
+                self.assertEqual(sum(f"DIRECT_L{n}_{suffix}=" in step for step in steps), 1)
+        # Each measurement must be encoded in the candidate's rewritten trace
+        # before the first captured-argument assertion, in exact order.
+        combined = "\\n".join(new for _, new in rewrites)
+        cursor = -1
+        for step in steps:
+            position = combined.index(step, cursor + 1)
+            self.assertGreater(position, cursor)
+            cursor = position
+        self.assertGreater(combined.index("AssertTrue QAS01D59Args"), cursor)
         self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
         self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
 
