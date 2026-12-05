@@ -110,6 +110,10 @@ def main():
     Path(args.summary).write_text('\n'.join(summary) + '\n', encoding='utf-8')
     print('\n'.join(summary))
     if diff:
+        print('DIFF_BEGIN')
+        for item in diff[:40]:
+            print(item)
+        print('DIFF_END')
         raise SystemExit(1)
 
 if __name__ == '__main__':
