@@ -74,3 +74,35 @@ The two invalid prefixes differ only by the final LF. This isolates the physical
 - One-shot push gate is bound to the exact prior HEAD and exact commit message. No automatic retry. A failed run remains failed evidence; it is not retried without a new reason and changed test/runner evidence.
 
 This QA gate does not accept Stage 1. It does not close the remaining functional, geometric-spaghetti, or global semantic-owner requirements.
+
+
+
+## Native execution and independent audit — 2026-12-05
+
+- Workflow run 47505340793; job 145628235921; conclusion SUCCESS.
+- Artifact 15925764543, 690,790 bytes; ZIP SHA-256 a368fff5c1d7bde7db5d9f9ccf860223cebe5649cc425fe90c181f7ce3dda3e2. ZIP CRC: 47/47 members valid. The internal SHA256SUMS lists 46 members; all 46 hashes independently verified.
+- The one-shot gate passed. Python 3 self-test, Python 2 syntax/static test and PyFunge load/hook preflight passed. Collector exit 0; independent auditor exit 0.
+- Exactly three candidate Native executions and three Native reference invocations; total candidate trace length 52,282 steps. No QA31CT or QA31CZ rerun.
+
+### Candidate traces
+
+| Case | Input bytes | Steps | Time | Result |
+|---|---:|---:|---:|---|
+| two_field_eof | 7; ASCII 1 12345, no LF | 7,668 | 0.412 s | Seven -1 fields |
+| two_field_lf | 8; same prefix plus LF | 8,660 | 0.452 s | Seven -1 fields |
+| complete_lf | 16; 1 12345 0 67890 plus LF | 35,954 | 1.968 s | Exact match to three independent references |
+
+For two_field_eof, row26 first reset mem[3,49] to zero at tick 2504. The final pending-token digit then caused row14 p at (248,14) to write one at tick 6704. Row29 read mem[3,49]=1 at tick 6851 and transferred to row32. Row32 read mem[1,49]=1 at tick 6971. Row35 wrote 12345 to (11,49) at tick 7210 and incremented mem[1,49] to two at tick 7306. Row38 read two at tick 7401 and rejected the incomplete arity.
+
+For two_field_lf, row26 committed both fields; its final p at (344,26) reset mem[3,49] to zero at tick 8126. Row29 read zero at tick 8273. Neither row32 nor row35 appeared. Row38 read the committed count two.
+
+For complete_lf, row29 read zero, row38 read four and transferred to row41. Candidate output exactly matched the concatenation of:
+- reference/work_counts.b98 on the four-field input: 30086653, 30247123, 80236, 60333776, 3;
+- reference/save.b98 on 1 12345: 170141183460469231731687303715884093382;
+- reference/save.b98 on 0 67890: 67890.
+
+### Physical limits and final classification
+
+All three candidates recorded cgroup v2, cpu.max 100000 100000, memory.max 1073741824, pids.max 128, zero usable IPv4/IPv6 default routes and loopback-only networking. The independent audit replayed every fetched opcode against the pinned active source and every recorded p/g address, previous value, write/read result and stack effect; it also verified x/j transfers, trace SHA-256 and consecutive ticks.
+
+QA31DD subgate: PASS. The row32 EOF entry and row35 append are physically demonstrated on the active source. This is not full Stage 1 acceptance: stage1_accepted remains false; the full functional and geometric-spaghetti gates remain open.
