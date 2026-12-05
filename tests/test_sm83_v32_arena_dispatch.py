@@ -60,6 +60,7 @@ def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
         "wV32CountAddCarry": 1, "wV32CountAddCarryTemp": 1,
         "wV32CountByteA": 1, "wV32CountByteB": 1,
         "wV32CountByteSum": 1, "wV32CountExpectedIndex": 2,
+        "wV32CountTraceIndex": 1, "wV32CountTrace": 102,
     }
     values: dict[str, str] = {}
     try:

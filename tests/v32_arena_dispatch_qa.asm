@@ -1068,6 +1068,9 @@ wV32CountExpectedLength:: ds 1
 wV32CountExpectedIndex:: ds 2
 wV32CountScrubCursor:: ds 3
 wV32CountScrubRemaining:: ds 2
+wV32CountTraceIndex:: ds 1
+wV32CountTracePtr:: ds 2
+wV32CountTrace:: ds 102
 
 SECTION "V32 count QA expected", ROM0
 QA_CountExpected90: db $5a
@@ -1084,6 +1087,12 @@ SECTION "V32 count QA code", ROM0
 V32CountSuffix::
     xor a
     ld [wV32CountStatus],a
+    ld [wV32CountTraceIndex],a
+    ld hl,wV32CountTrace
+    ld a,l
+    ld [wV32CountTracePtr],a
+    ld a,h
+    ld [wV32CountTracePtr+1],a
     ld a,[wV32ArenaReady]
     or a
     jp z,.notReady
@@ -1402,6 +1411,10 @@ V32CountProcessSegment::
     ld a,[wV32CountStatus]
     or a
     ret nz
+    call V32CountTracePartAdd
+    ld a,[wV32CountStatus]
+    or a
+    ret nz
     ; Stop after adding the final k row.
     ld a,[wV32CountK+1]
     ld b,a
@@ -1632,6 +1645,128 @@ V32CountProcessSegment::
     ld [wV32CountValueLength+1],a
     ld a,b
     ld [wV32CountSpareLength+1],a
+    ret
+
+; QA-only trace of B1, part, and B2 after each part-add in S=10,[3,2,4,1].
+; Each 17-byte record is: k, carry, valueLen(2), partLen(2), B2Len(2),
+; then three bytes each from value, part, and B2.
+V32CountTracePartAdd::
+    ld a,[wV32CountS+1]
+    or a
+    ret nz
+    ld a,[wV32CountS]
+    cp 10
+    ret nz
+    ld a,[wV32CountLabelCount]
+    cp 4
+    ret nz
+    ld a,[wV32CountSegmentM]
+    cp 3
+    ret nz
+    ld a,[wV32CountSegmentStart]
+    or a
+    ret nz
+    ld a,[wV32CountTraceIndex]
+    cp 6
+    ret nc
+
+    ld a,[wV32CountTracePtr]
+    ld l,a
+    ld a,[wV32CountTracePtr+1]
+    ld h,a
+    ld a,[wV32CountK]
+    ld [hli],a
+    ld a,[wV32CountAddCarry]
+    ld [hli],a
+    ld a,[wV32CountValueLength]
+    ld [hli],a
+    ld a,[wV32CountValueLength+1]
+    ld [hli],a
+    ld a,[wV32CountSpareLength]
+    ld [hli],a
+    ld a,[wV32CountSpareLength+1]
+    ld [hli],a
+    ld a,[wV32CountB2Length]
+    ld [hli],a
+    ld a,[wV32CountB2Length+1]
+    ld [hli],a
+    ld a,l
+    ld [wV32CountTracePtr],a
+    ld a,h
+    ld [wV32CountTracePtr+1],a
+
+    call V32CountTraceReadValue
+    ld a,[wV32CountStatus]
+    or a
+    ret nz
+    call V32CountTraceReadSpare
+    ld a,[wV32CountStatus]
+    or a
+    ret nz
+    call V32CountTraceReadB2
+    ld a,[wV32CountStatus]
+    or a
+    ret nz
+    ld hl,wV32CountTraceIndex
+    inc [hl]
+    ret
+
+V32CountTraceReadValue::
+    ld a,[wV32CountValueOffset]
+    ld [wV32ArenaCursor],a
+    ld a,[wV32CountValueOffset+1]
+    ld [wV32ArenaCursor+1],a
+    ld a,[wV32CountValueOffset+2]
+    ld [wV32ArenaCursor+2],a
+    jp V32CountTraceReadSlot
+
+V32CountTraceReadSpare::
+    ld a,[wV32CountSpareOffset]
+    ld [wV32ArenaCursor],a
+    ld a,[wV32CountSpareOffset+1]
+    ld [wV32ArenaCursor+1],a
+    ld a,[wV32CountSpareOffset+2]
+    ld [wV32ArenaCursor+2],a
+    jp V32CountTraceReadSlot
+
+V32CountTraceReadB2::
+    ld a,[wV32CountB2Offset]
+    ld [wV32ArenaCursor],a
+    ld a,[wV32CountB2Offset+1]
+    ld [wV32ArenaCursor+1],a
+    ld a,[wV32CountB2Offset+2]
+    ld [wV32ArenaCursor+2],a
+    jp V32CountTraceReadSlot
+
+V32CountTraceReadSlot::
+    ld a,3
+    ld [wV32ArenaMaxChunk],a
+    call V32ArenaReadChunk
+    ld a,[wV32ArenaStatus]
+    or a
+    jr nz,.readFailed
+    call V32CountTraceCopyStage
+    ret
+.readFailed:
+    ld a,[wV32ArenaStatus]
+    ld [wV32CountStatus],a
+    ret
+
+V32CountTraceCopyStage::
+    ld a,[wV32CountTracePtr]
+    ld l,a
+    ld a,[wV32CountTracePtr+1]
+    ld h,a
+    ld a,[wV32ArenaStage]
+    ld [hli],a
+    ld a,[wV32ArenaStage+1]
+    ld [hli],a
+    ld a,[wV32ArenaStage+2]
+    ld [hli],a
+    ld a,l
+    ld [wV32CountTracePtr],a
+    ld a,h
+    ld [wV32CountTracePtr+1],a
     ret
 
 V32CountBuildT::
