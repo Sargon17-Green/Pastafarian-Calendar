@@ -97,12 +97,16 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
             ["MonsterBasePendingIsEmpty", "MonsterBaseRollbackIsEmpty"],
         )
         outer, setup = extract_outer_and_setup(patched)
+        self.assertIn("QAS01PendingShimErase←⎕EX", setup)
         self.assertIn("QAS01PendingShimName←⎕FX", setup)
+        self.assertIn("QAS01RollbackShimErase←⎕EX", setup)
         self.assertIn("QAS01RollbackShimName←⎕FX", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
         self.assertLess(setup.index("QAS01PendingShimName←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
         self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
         self.assertIn(_codes(meta["scalar_shim_setup_success_token"]), setup)
+        self.assertEqual(meta["setup_success_token"], meta["scalar_shim_setup_success_token"])
+        self.assertEqual(meta["done_token"], meta["scalar_shim_done_token"])
         decoded_outer_parts = [
             _decode_codes(part[len("⎕EC ⎕UCS "):])
             for part in outer.split(" ⋄ ")

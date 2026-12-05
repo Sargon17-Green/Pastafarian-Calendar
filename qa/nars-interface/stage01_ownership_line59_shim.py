@@ -44,7 +44,7 @@ def _decode_codes(value: str) -> str:
 def scalar_shim_header(qa_commit: str) -> str:
     return (
         f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_V1|SOURCE={SOURCE_COMMIT}"
-        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=UNBOX_SINGLETON_BOOLEAN"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=ERASE_AND_REDEFINE_UNBOX_SINGLETON_BOOLEAN"
         "|FUNCTIONS=MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty|"
     )
 
@@ -52,13 +52,17 @@ def scalar_shim_header(qa_commit: str) -> str:
 def scalar_shim_program(qa_commit: str) -> str:
     header = scalar_shim_header(qa_commit)
     return " ⋄ ".join((
+        "QAS01PendingShimErase←⎕EX 'MonsterBasePendingIsEmpty'",
         "QAS01PendingShimName←⎕FX " + nested_fx_expression(list(PENDING_SHIM_LINES)),
+        "QAS01RollbackShimErase←⎕EX 'MonsterBaseRollbackIsEmpty'",
         "QAS01RollbackShimName←⎕FX " + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
         "QAS01TracePV ⎕UCS " + _codes(header),
-        "QAS01TracePV 'PENDING_SHIM_FX_NAME=' , QAS01PendingShimName",
-        "QAS01TracePV 'ROLLBACK_SHIM_FX_NAME=' , QAS01RollbackShimName",
-        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ⍕'MonsterBasePendingIsEmpty'≡QAS01PendingShimName",
-        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ⍕'MonsterBaseRollbackIsEmpty'≡QAS01RollbackShimName",
+        "QAS01TracePV 'PENDING_SHIM_ERASE_RESULT=' , ,⍕QAS01PendingShimErase",
+        "QAS01TracePV 'ROLLBACK_SHIM_ERASE_RESULT=' , ,⍕QAS01RollbackShimErase",
+        "QAS01TracePV 'PENDING_SHIM_FX_NAME=' , ,⍕QAS01PendingShimName",
+        "QAS01TracePV 'ROLLBACK_SHIM_FX_NAME=' , ,⍕QAS01RollbackShimName",
+        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ⍕'MonsterBasePendingIsEmpty'≡,⍕QAS01PendingShimName",
+        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ⍕'MonsterBaseRollbackIsEmpty'≡,⍕QAS01RollbackShimName",
     ))
 
 
@@ -178,6 +182,8 @@ def patch_workspace_candidate(
         "scalar_shim_insertion_count": 1,
         "scalar_shim_setup_success_token": new_setup_token,
         "scalar_shim_done_token": new_done_token,
+        "setup_success_token": new_setup_token,
+        "done_token": new_done_token,
         "outer_lx_chars": len(outer_new),
         "outer_lx_sha256": hashlib.sha256(outer_new.encode("utf-8")).hexdigest(),
         "setup_program_sha256": hashlib.sha256(setup.encode("utf-8")).hexdigest(),
