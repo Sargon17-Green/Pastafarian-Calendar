@@ -23,6 +23,10 @@ $r = [ordered]@{
     load_gate_exact = $false
     setup_success_exact = $false
     trace_header_written_exact = $false
+    trace_value_helper_fx = $null
+    trace_values_header_exact = $false
+    ownership_line59_probe_values = $null
+    ownership_line59_probe_values_captured = $false
     setup_et = $null
     setup_ec_full = $null
     setup_ec = $null
@@ -138,6 +142,9 @@ try {
     $loadCountText = Read-EvidenceText ([string]$meta.evidence_paths.load_count)
     $loadGateText = Read-EvidenceText ([string]$meta.evidence_paths.load_gate)
     $traceHeaderWrittenText = Read-EvidenceText ([string]$meta.evidence_paths.trace_header_written)
+    $traceValueHelperFxText = Read-EvidenceText ([string]$meta.evidence_paths.trace_value_helper_fx)
+    $traceValuesText = Read-EvidenceText ([string]$meta.evidence_paths.trace_values)
+    $traceValuesFirstLine = if ($null -ne $traceValuesText) { ($traceValuesText -split "\`n", 2)[0].TrimEnd("\`r") } else { $null }
     $setupSuccessText = Read-EvidenceText ([string]$meta.evidence_paths.setup_success)
     $setupEcText = Read-EvidenceText ([string]$meta.evidence_paths.setup_ec)
     $setupEtText = Read-EvidenceText ([string]$meta.evidence_paths.setup_et)
@@ -146,6 +153,10 @@ try {
     $r['loaded_function_count'] = if ($null -ne $loadCountText) { [int]$loadCountText.Trim() } else { $null }
     $r['load_gate_exact'] = ($loadGateText -ceq [string]$meta.load_gate_token)
     $r['trace_header_written_exact'] = ($traceHeaderWrittenText -ceq [string]$meta.trace_header_token)
+    $r['trace_value_helper_fx'] = if ($null -ne $traceValueHelperFxText) { $traceValueHelperFxText.Trim() } else { $null }
+    $r['trace_values_header_exact'] = ($traceValuesFirstLine -ceq [string]$meta.trace_values_header_token)
+    $r['ownership_line59_probe_values'] = $traceValuesText
+    $r['ownership_line59_probe_values_captured'] = ($null -ne $traceValuesText -and $traceValuesText.Contains('A3_PENDING_EMPTY='))
     $r['setup_success_exact'] = ($setupSuccessText -ceq [string]$meta.setup_success_token)
     $r['setup_ec'] = if ($null -ne $setupEcText) { $setupEcText.Trim() } else { $null }
     $r['setup_et'] = if ($null -ne $setupEtText) { $setupEtText.Trim() } else { $null }
@@ -213,7 +224,9 @@ try {
     $diagCompleteStatus = @('STOPPED_IN_STATEMENT', 'COMPLETED') -contains $traceStatus
     $r['diagnostic_complete'] = (
         $r['runtime_verified'] -and $r['interpreter_executed'] -and $r['done_marker_exact'] -and
-        -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['trace_header_written_exact'] -and $r['setup_success_exact'] -and
+        -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['trace_header_written_exact'] -and
+        $r['trace_value_helper_fx'] -ceq 'QAS01TracePV' -and $r['trace_values_header_exact'] -and
+        $r['ownership_line59_probe_values_captured'] -and $r['setup_success_exact'] -and
         $r['loaded_function_count'] -eq 95 -and $r['trace_helper_fx'] -ceq 'QAS01T' -and
         $r['ownership_trace_main_fx'] -ceq 'QAS01OwnershipTraceMain' -and
         $r['ownership_trace_header_exact'] -and $r['ownership_trace_prefix_exact'] -and

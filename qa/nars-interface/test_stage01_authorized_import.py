@@ -9,6 +9,7 @@ from stage01_authorized_import import (
     TRACE_LINE315_PROBES, TRACE_LINE315_ALIAS_PATCHED_LINE, TRACE_LINE316_HEADER,
     TRACE_LINE316_ANCHOR, TRACE_LINE316_ALIAS_PATCHED_LINE, TRACE_LINE316_PROBES, TRACE_VALUE_HELPER,
     OWNERSHIP_LINE39_ANCHOR, OWNERSHIP_LINE39_ALIAS_PATCHED_LINE,
+    OWNERSHIP_LINE59_ANCHOR, OWNERSHIP_LINE59_PROBES, build_ownership_line59_probe_definition,
     SUBTEST_PROBES, SUBTEST_PROBE_HEADER, _default_trace_suite_paths, _subtest_probe_metadata, _subtest_probe_lines,
     build_stage01_chunked, build_trace_definition, build_ownership_trace_definition,
     build_ownership_line39_alias_definition, build_stage01_ownership_line39_candidate,
@@ -97,6 +98,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIn("$want.Length -ne 113", runner)
         self.assertIn("DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE", workflow)
         self.assertIn("NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED", workflow)
+        self.assertIn("trace_values_header_exact", runner)
+        self.assertIn("ownership_line59_probe_values_captured", workflow)
         self.assertNotIn("$token='" + STAGE01_MARKER + "'", workflow)
         self.assertNotEqual(receipt["stage01"], "ACCEPTED")
 
@@ -658,6 +661,28 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(meta["ownership_line39_alias_reverse_diff_exact"])
         self.assertFalse(meta["ownership_line39_alias_ab_probes_reexecuted"])
 
+    def test_ownership_line59_probe_is_diagnostic_only_and_reversible(self):
+        block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01OwnershipTests")
+        traced, tokens, source_map = build_ownership_trace_definition(block)
+        line39_patched, _ = build_ownership_line39_alias_definition(traced, source_map, "qa-test")
+        probed, meta = build_ownership_line59_probe_definition(line39_patched, source_map, "qa-test")
+        entry = next(item for item in source_map if item["source_line"] == 59)
+        expected = (
+            f"  QAS01T '{entry['start_token']}' ⋄ "
+            f"{OWNERSHIP_LINE59_ANCHOR.lstrip()} ⋄ "
+            f"QAS01T '{entry['end_token']}'"
+        )
+        self.assertEqual(entry["statement"], OWNERSHIP_LINE59_ANCHOR.strip())
+        self.assertEqual(line39_patched.count(expected), 1)
+        self.assertEqual(probed.count("QAS01TracePV 'A3_PENDING_EMPTY='"), 1)
+        self.assertIn(OWNERSHIP_LINE59_ANCHOR, probed)
+        self.assertEqual(meta["ownership_line59_probe_source_line"], 59)
+        self.assertTrue(meta["ownership_line59_probe_diagnostic_only"])
+        self.assertTrue(meta["ownership_line59_probe_source_unchanged"])
+        self.assertTrue(meta["ownership_line59_probe_reverse_diff_exact"])
+        self.assertTrue(meta["ownership_line59_probe_header"].isascii())
+        self.assertEqual(len(meta["ownership_line59_probe_lines"]), len(OWNERSHIP_LINE59_PROBES) + 1)
+
     def test_ownership_line39_candidate_reloads_runtime_without_repeating_accepted_receipts(self):
         candidate, receipt = build_stage01_ownership_line39_candidate(BASE, ROOT, MARKER, "qa-test")
         self.assertEqual(receipt["schema"], "APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1")
@@ -680,6 +705,13 @@ class Stage01ChunkedTests(unittest.TestCase):
         ])
         self.assertEqual(receipt["ownership_trace_tokens"][28:30], ["O015S", "O015E"])
         self.assertTrue(receipt["ownership_line39_alias_reverse_diff_exact"])
+        self.assertEqual(receipt["ownership_line59_probe_source_line"], 59)
+        self.assertTrue(receipt["ownership_line59_probe_diagnostic_only"])
+        self.assertTrue(receipt["ownership_line59_probe_source_unchanged"])
+        self.assertTrue(receipt["ownership_line59_probe_reverse_diff_exact"])
+        self.assertTrue(receipt["trace_values_header_token"].isascii())
+        self.assertIn("trace_values", receipt["evidence_paths"])
+        self.assertIn("trace_value_helper_fx", receipt["evidence_paths"])
         self.assertTrue(receipt["load_gate_token"].endswith("|COUNT=95"))
         self.assertTrue(receipt["trace_header_token"].endswith("|SOURCE=" + SOURCE_COMMIT))
         self.assertTrue(receipt["setup_success_token"].endswith("|ALIAS=QAS01OwnershipTraceMain"))

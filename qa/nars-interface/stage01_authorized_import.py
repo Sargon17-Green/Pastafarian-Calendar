@@ -125,6 +125,39 @@ OWNERSHIP_LINE39_PROBES = (
 )
 
 
+OWNERSHIP_LINE59_ANCHOR = "  AssertTrue (⊂MonsterBasePendingIsEmpty a3) (⊂'Nach erfolgreicher Bestätigung bleibt kein ausstehender Zustand zurück')"
+
+
+def ownership_line59_probe_header(qa_commit: str) -> str:
+    return (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_PROBE_V1|SOURCE={SOURCE_COMMIT}"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|LINE=59|CAPTURE=PENDING_ROLLBACK_STATUS_VALIDATION|"
+    )
+
+
+OWNERSHIP_LINE59_PROBES = (
+    "  QAS01TracePV 'A1_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a1",
+    "  QAS01TracePV 'A1_PENDING_SHAPE=' , ⍕⍴⊃a1[CTX_PENDING]",
+    "  QAS01TracePV 'A1_PENDING_VALUE=' , ⍕⊃a1[CTX_PENDING]",
+    "  QAS01TracePV 'A1_ROLLBACK_EMPTY=' , ⍕MonsterBaseRollbackIsEmpty a1",
+    "  QAS01TracePV 'A1_ROLLBACK_SHAPE=' , ⍕⍴⊃a1[CTX_ROLLBACK]",
+    "  QAS01TracePV 'A1_ROLLBACK_VALUE=' , ⍕⊃a1[CTX_ROLLBACK]",
+    "  QAS01TracePV 'A3_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a3",
+    "  QAS01TracePV 'A3_PENDING_SHAPE=' , ⍕⍴⊃a3[CTX_PENDING]",
+    "  QAS01TracePV 'A3_PENDING_VALUE=' , ⍕⊃a3[CTX_PENDING]",
+    "  QAS01TracePV 'A3_ROLLBACK_EMPTY=' , ⍕MonsterBaseRollbackIsEmpty a3",
+    "  QAS01TracePV 'A3_ROLLBACK_SHAPE=' , ⍕⍴⊃a3[CTX_ROLLBACK]",
+    "  QAS01TracePV 'A3_ROLLBACK_VALUE=' , ⍕⊃a3[CTX_ROLLBACK]",
+    "  QAS01TracePV 'A3_STATUS=' , ⍕⊃a3[CTX_STATUS]",
+    "  QAS01TracePV 'A3_LAST_ERROR_SHAPE=' , ⍕⍴⊃a3[CTX_LAST_ERROR]",
+    "  QAS01TracePV 'A3_VALID=' , ⍕MonsterBaseValidate a3",
+    "  QAS01TracePV 'A3_PENDING_EMPTY_SHAPE=' , ⍕⍴MonsterBasePendingIsEmpty a3",
+    "  QAS01TracePV 'A3_PENDING_EMPTY_DR=' , ⍕⎕DR MonsterBasePendingIsEmpty a3",
+    "  QAS01TracePV 'A3_SEMANTIC_SHAPE=' , ⍕⍴MonsterBaseSemanticState a3",
+    "  QAS01TracePV 'A1_A3_SEMANTIC_EQUAL=' , ⍕(MonsterBaseSemanticState a1)≡MonsterBaseSemanticState a3",
+)
+
+
 def _marker_write(token: str, path: str) -> str:
     return f"(⎕UCS {_codes(token)}) ⎕NAPPEND ((⎕UCS {_codes(path)}) ⎕NCREATE 0)"
 
@@ -1270,6 +1303,58 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     return candidate, receipt
 
 
+def build_ownership_line59_probe_definition(
+    traced: str, source_map: list[dict], qa_commit: str
+) -> tuple[str, dict]:
+    entry = next((item for item in source_map if item["source_line"] == 59), None)
+    if entry is None or entry["statement"] != OWNERSHIP_LINE59_ANCHOR.strip():
+        raise ValueError("OWNERSHIP_LINE59_SOURCE_ANCHOR_MISMATCH")
+    header = ownership_line59_probe_header(qa_commit)
+    probes = (
+        "  QAS01TracePV ⎕UCS " + _codes(header),
+        *OWNERSHIP_LINE59_PROBES,
+    )
+    start_line = f"  QAS01T '{entry['start_token']}' ⋄ {OWNERSHIP_LINE59_ANCHOR.strip()} ⋄ QAS01T '{entry['end_token']}'"
+    if traced.count(start_line) != 1:
+        raise ValueError("OWNERSHIP_LINE59_TRACE_ANCHOR_NOT_UNIQUE")
+    lines = traced.splitlines()
+    index = lines.index(start_line)
+    replacement = [
+        f"  QAS01T '{entry['start_token']}'",
+        *probes,
+        OWNERSHIP_LINE59_ANCHOR,
+        f"  QAS01T '{entry['end_token']}'",
+    ]
+    lines[index:index + 1] = replacement
+    candidate = "\n".join(lines)
+
+    reverse_lines = candidate.splitlines()
+    for probe in probes:
+        if reverse_lines.count(probe) != 1:
+            raise ValueError("OWNERSHIP_LINE59_PROBE_NOT_UNIQUE")
+        reverse_lines.remove(probe)
+    start_token_line = f"  QAS01T '{entry['start_token']}'"
+    end_token_line = f"  QAS01T '{entry['end_token']}'"
+    start_index = reverse_lines.index(start_token_line)
+    anchor_index = reverse_lines.index(OWNERSHIP_LINE59_ANCHOR, start_index + 1)
+    end_index = reverse_lines.index(end_token_line, anchor_index + 1)
+    if anchor_index != start_index + 1 or end_index != anchor_index + 1:
+        raise ValueError("OWNERSHIP_LINE59_PROBE_REVERSE_ORDER_INVALID")
+    reverse_lines[start_index:end_index + 1] = [start_line]
+    reverse_diff_exact = "\n".join(reverse_lines) == traced
+    if not reverse_diff_exact:
+        raise ValueError("OWNERSHIP_LINE59_PROBE_REVERSE_DIFF_MISMATCH")
+    return candidate, {
+        "ownership_line59_probe_source_line": 59,
+        "ownership_line59_probe_anchor": OWNERSHIP_LINE59_ANCHOR,
+        "ownership_line59_probe_header": header,
+        "ownership_line59_probe_lines": list(probes),
+        "ownership_line59_probe_diagnostic_only": True,
+        "ownership_line59_probe_source_unchanged": True,
+        "ownership_line59_probe_reverse_diff_exact": reverse_diff_exact,
+    }
+
+
 def build_stage01_ownership_line39_candidate(
     raw: bytes, root: pathlib.Path, marker: str, qa_commit: str = "LOCAL"
 ) -> tuple[bytes, dict]:
@@ -1294,6 +1379,8 @@ def build_stage01_ownership_line39_candidate(
         "load_count": str(path_obj.with_name(path_obj.stem + "_load_count.txt")),
         "load_gate": str(path_obj.with_name(path_obj.stem + "_load_gate.txt")),
         "trace": str(path_obj.with_name(path_obj.stem + "_ownership_trace.txt")),
+        "trace_values": str(path_obj.with_name(path_obj.stem + "_ownership_values.txt")),
+        "trace_value_helper_fx": str(path_obj.with_name(path_obj.stem + "_trace_value_helper_fx.txt")),
         "trace_header_written": str(path_obj.with_name(path_obj.stem + "_trace_header_written.txt")),
         "trace_helper_fx": str(path_obj.with_name(path_obj.stem + "_trace_helper_fx.txt")),
         "trace_main_fx": str(path_obj.with_name(path_obj.stem + "_trace_main_fx.txt")),
@@ -1310,9 +1397,10 @@ def build_stage01_ownership_line39_candidate(
     }
     load_gate_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_LOAD_95_OK|SOURCE={SOURCE_COMMIT}|COUNT=95"
     trace_header_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_TRACE_HEADER_WRITTEN|SOURCE={SOURCE_COMMIT}"
+    trace_values_header_token = ownership_line59_probe_header(qa_commit)
     setup_success_token = (
         f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_SETUP_COMPLETE|SOURCE={SOURCE_COMMIT}"
-        "|ALIAS=QAS01OwnershipTraceMain"
+        "|ALIAS=QAS01OwnershipTraceMain|LINE59_PROBE=TRUE"
     )
     if len(set(evidence_paths.values())) != len(evidence_paths):
         raise ValueError("OWNERSHIP_LINE39_EVIDENCE_PATH_COLLISION")
@@ -1347,6 +1435,9 @@ def build_stage01_ownership_line39_candidate(
     ownership_traced, alias_meta = build_ownership_line39_alias_definition(
         ownership_traced, ownership_source_map, qa_commit
     )
+    ownership_traced, line59_meta = build_ownership_line59_probe_definition(
+        ownership_traced, ownership_source_map, qa_commit
+    )
     part_size = 12
     ownership_parts = [
         ownership_traced[i:i + part_size]
@@ -1370,6 +1461,12 @@ def build_stage01_ownership_line39_candidate(
         f"(⎕UCS {_codes(alias_meta['ownership_line39_alias_header'])}) ⎕NAPPEND QAS01TraceTie",
         _marker_write(trace_header_token, evidence_paths["trace_header_written"]),
         "QAS01TraceHelperName←⎕FX " + nested_fx_expression(TRACE_HELPER),
+        f"QAS01TraceValueTie←(⎕UCS {_codes(evidence_paths['trace_values'])}) ⎕NCREATE 0",
+        "QAS01TraceValueName←''",
+        "QAS01TraceValueDef←" + nested_fx_expression(TRACE_VALUE_HELPER),
+        "QAS01TraceValueCompileEC←⎕EC 'QAS01TraceValueName←⎕FX QAS01TraceValueDef'",
+        f"QAS01TracePV ⎕UCS {_codes(trace_values_header_token)}",
+        _write_expr("QAS01TraceValueName", evidence_paths["trace_value_helper_fx"]),
         *part_programs,
         "QAS01OwnershipTraceDef←" + ",".join(part_names),
         "QAS01OwnershipTraceName←''",
@@ -1448,7 +1545,7 @@ def build_stage01_ownership_line39_candidate(
         "final_113_byte_marker_generated": False,
         "invoked_entrypoints": [
             "SourceLanguageCatalogInit", "MonsterBootstrapInit", "OracleInit",
-            "Stage01FixturesInit", "QAS01OwnershipTraceMain",
+            "Stage01FixturesInit", "QAS01TracePV", "QAS01OwnershipTraceMain",
         ],
         "ownership_trace_alias": "QAS01OwnershipTraceMain",
         "ownership_trace_header": alias_meta["ownership_line39_alias_header"],
@@ -1464,9 +1561,11 @@ def build_stage01_ownership_line39_candidate(
         "ownership_trace_diagnostic_only": True,
         "ownership_trace_source_unchanged": True,
         **alias_meta,
+        **line59_meta,
         "evidence_paths": evidence_paths,
         "load_gate_token": load_gate_token,
         "trace_header_token": trace_header_token,
+        "trace_values_header_token": trace_values_header_token,
         "setup_success_token": setup_success_token,
         "done_token": done_token,
         "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
