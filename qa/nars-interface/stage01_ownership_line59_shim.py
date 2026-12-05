@@ -278,18 +278,24 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
     rewrite_pairs = []
     pending_assertion_count = 0
     rollback_assertion_count = 0
+    pending_statement = next(item["statement"] for item in source_map if int(item["source_line"]) == 59)
+    rollback_statement = next(item["statement"] for item in source_map if int(item["source_line"]) == 60)
+    pending_indices = [i for i, line in enumerate(original_traced) if line.strip() == pending_statement]
+    rollback_indices = [i for i, line in enumerate(original_traced) if line.strip() == rollback_statement]
+    if len(pending_indices) != 1 or len(rollback_indices) != 1:
+        raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_SOURCE_MAP_TARGETS_NOT_UNIQUE")
+    pending_index = pending_indices[0]
+    rollback_index = rollback_indices[0]
+    updated_traced[pending_index] = original_traced[pending_index].replace("MonsterBasePendingIsEmpty", "QAS01PendingScalarIsEmpty", 1)
+    updated_traced[rollback_index] = original_traced[rollback_index].replace("MonsterBaseRollbackIsEmpty", "QAS01RollbackScalarIsEmpty", 1)
+    pending_assertion_count = 1
+    rollback_assertion_count = 1
     for index, line in enumerate(original_traced):
-        updated = line
-        if "AssertTrue (⊂MonsterBasePendingIsEmpty" in updated:
-            updated = updated.replace("MonsterBasePendingIsEmpty", "QAS01PendingScalarIsEmpty", 1)
-            pending_assertion_count += 1
-        if "AssertTrue (⊂MonsterBaseRollbackIsEmpty" in updated:
-            updated = updated.replace("MonsterBaseRollbackIsEmpty", "QAS01RollbackScalarIsEmpty", 1)
-            rollback_assertion_count += 1
+        updated = updated_traced[index]
         if line in line59_meta["ownership_line59_probe_lines"] and " , ⍕" in updated:
             updated = updated.replace(" , ⍕", " , ,⍕", 1)
-        if updated != line:
             updated_traced[index] = updated
+        if updated != line:
             rewrite_pairs.append((line, updated))
     if pending_assertion_count != 1 or rollback_assertion_count != 1:
         raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_TARGETS_NOT_UNIQUE")
