@@ -3,8 +3,6 @@ on:
   push:
     branches: ['Object-Pascal\+Português']
     paths:
-      - '.github/workflows/stage25-native-object-pascal.yml'
-      - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE25_PATCH12_ASK_BOWL_CIRCULAR_20261205.md'
       - 'docs/stage25_ask_bowl_circular_oracle.py'
       - 'src/PastafariCalendar.pas'
