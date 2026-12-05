@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Install WABT
         shell: bash
@@ -36,12 +36,12 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF_NAME" = 'WAT+Español'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 'd0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9'
+          git merge-base --is-ancestor 'd0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9' HEAD
           test -z "$(git status --porcelain)"
           evidence="evidence/b06-public-five-field-v2"
           mkdir -p "$evidence"
           test "$(git rev-parse HEAD:candidates/option-b/b06_public_five_field_v2.json)" = '47916312dd2c4063a33f60ee93cdcb4274841950'
-          test "$(git rev-parse HEAD:tests/run_stage02_b06_public_five_field_v2.py)" = '87d92e82f3b115790b58e1ee1f0fcda0cb716a3c'
+          test "$(git rev-parse HEAD:tests/run_stage02_b06_public_five_field_v2.py)" = '82611f2403ce673c6bd7d507b120f76e14e13ad4'
           test "$(git rev-parse HEAD:tests/run_stage02_b06_boundary_qa.py)" = 'd544991e0d82a8d72d4f9108510bb07dee507456'
           test "$(git rev-parse HEAD:tests/stage02_b06_boundary_qa.mjs)" = '227d4f8829c3f0d3eb5e0af1541ebff58fd8fa89'
           test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
@@ -78,6 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export PYTHONPYCACHEPREFIX=/tmp/b06-v2-pycache
           python3 -m py_compile \
             tests/run_stage02_b06_public_five_field_v2.py \
             tests/run_stage02_b06_boundary_qa.py \

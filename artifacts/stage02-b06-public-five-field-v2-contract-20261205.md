@@ -73,3 +73,10 @@ The historical witness is tied to run 46741817438, artifact 15538077087, and the
 ## Acceptance boundary
 
 A PASS here means only that this fresh QA-only B06 candidate passed the specified Native differential. It does not accept Stage02, open Stage03, change production integration, or authorize main/merge/release. Stage02 remains open until its other independent gates and whole-stage adjudication are satisfied.
+
+
+## Execution-history addendum
+
+The first V2 workflow attempt, run 47507786691 / job 145635919680, stopped during the runner preflight before compiling or executing the B06 Native cases. The Python syntax-check step had created untracked tests/__pycache__ files, and the runner correctly refused to proceed with an unexpectedly dirty checkout. This was a harness hygiene failure, not a calendar, oracle, WASM, or Native result. Its minimal artifact is 15926964914 (ZIP SHA-256 31d538a9b0ef85b805c444f0a3ae7fd9d76f036d34a66c2749d8286e0ae6736a).
+
+The workflow now directs Python bytecode cache output to /tmp/b06-v2-pycache. The runner also checks that the candidate base HEAD is an ancestor of the tested commit, so this narrowly scoped workflow fix does not require rewriting branch history. The next run is the first V2 Native execution; no B06 Native case was executed in attempt 47507786691.

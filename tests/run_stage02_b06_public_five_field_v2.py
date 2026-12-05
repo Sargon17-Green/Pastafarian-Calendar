@@ -44,6 +44,13 @@ PRIOR_FULL_PASS = {
     "native_elapsed_seconds": 15.995322,
     "native_peak_sampled_rss_bytes": 284622848,
 }
+PREVIOUS_PREFLIGHT_FAILURE = {
+    "run_id": 47507786691,
+    "job_id": 145635919680,
+    "artifact_id": 15926964914,
+    "artifact_sha256": "31d538a9b0ef85b805c444f0a3ae7fd9d76f036d34a66c2749d8286e0ae6736a",
+    "result": "preflight stopped before Native: py_compile created untracked tests/__pycache__ files; no B06 Native case ran",
+}
 
 ALLOWED_CHANGED_PATHS = {
     MANIFEST_REL,
@@ -131,8 +138,11 @@ def main() -> None:
     head_sha = git("rev-parse", "HEAD")
     parent_sha = git("rev-parse", "HEAD^")
     require(branch_name == BRANCH, "wrong branch")
-    require(parent_sha == "d0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9",
-            "candidate parent is not the verified current HEAD")
+    candidate_base_head = "d0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9"
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", candidate_base_head, head_sha],
+        cwd=ROOT, check=True,
+    )
     status_lines = git("status", "--porcelain", "--untracked-files=all").splitlines()
     dirty_lines = [
         line for line in status_lines
@@ -150,7 +160,8 @@ def main() -> None:
     manifest = json.loads(manifest_bytes)
     manifest_git_blob = git("rev-parse", "HEAD:" + MANIFEST_REL)
     require(manifest_git_blob == MANIFEST_BLOB, "candidate manifest Git blob mismatch")
-    require(manifest["created_from_head"] == parent_sha, "candidate is not derived from the current parent HEAD")
+    require(manifest["created_from_head"] == candidate_base_head,
+            "candidate base HEAD differs from the verified source HEAD")
     require(manifest["candidate_id"] == "OPTION_B_B06_PUBLIC_FIVE_FIELD_V2",
             "candidate ID mismatch")
     require(manifest["project_id"] == PROJECT and manifest["branch"] == BRANCH,
@@ -169,7 +180,7 @@ def main() -> None:
         require(actual_blob == expected_blob, "pinned source blob mismatch: " + path)
         require(parent_blob == actual_blob, "pinned source changed in candidate commit: " + path)
 
-    changed_paths = set(filter(None, git("diff", "--name-only", parent_sha, head_sha).splitlines()))
+    changed_paths = set(filter(None, git("diff", "--name-only", candidate_base_head, head_sha).splitlines()))
     require(changed_paths == ALLOWED_CHANGED_PATHS,
             "unexpected candidate commit path set: " + repr(sorted(changed_paths)))
 
@@ -270,6 +281,7 @@ def main() -> None:
         "branch": BRANCH,
         "head_sha": head_sha,
         "parent_sha": parent_sha,
+        "candidate_base_head": candidate_base_head,
         "run_id": os.environ.get("GITHUB_RUN_ID"),
         "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
         "candidate_id": manifest["candidate_id"],
@@ -356,6 +368,7 @@ def main() -> None:
         "independent_oracle": oracle_receipt,
         "historical_failure_witness": expected["historical_failure_witness"],
         "prior_full_weave_native_evidence": PRIOR_FULL_PASS,
+        "previous_preflight_failure": PREVIOUS_PREFLIGHT_FAILURE,
         "native_receipt": native_receipt,
         "native_gate": gate,
         "native_cases": case_records,
