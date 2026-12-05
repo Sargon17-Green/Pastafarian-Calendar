@@ -444,6 +444,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Execute Stage 20 Discovery 10 Native EXPECTED RED differential
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage20-native.log"
+          bash test/run_stage20_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage20-native.log"
+          grep -Fxq 'STAGE_20_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage20-native.log"
+
+      - name: Retain Stage 20 Discovery10 evidence even on failure
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage20-discovery10-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage20-native.log
+            ${{ runner.temp }}/chapel-stage20-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |
