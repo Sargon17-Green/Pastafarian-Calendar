@@ -52,5 +52,5 @@ Stage 9 не включає Stage 10, main, merge, release або зміну can
 - Native output: 46 rows; independent audit 230 fields, 0 mismatches; test-only NormativeOracle PASS; independent Python integer oracle PASS.
 - Stage 8 expected-red scar remains 45 divergent rows, 224 fields, row 2 = 4/5.
 - Stage 1–8 regression steps and canonical names lock succeeded.
-- The overall Native job/run remain IN_PROGRESS only on later independent research-only probes. This does not negate the completed Stage 9 gate; no overall workflow SUCCESS is claimed.
-- Stage 10 is not opened. No main, merge, or release.
+- The overall run 47496376142 later completed SUCCESS; native-stage01 job145600305896, verify145600306135 and gmpy2-research145600306144 are all COMPLETED/SUCCESS.
+- Stage 10 DISCOVERY05 was subsequently authorized by the owner and is tracked separately in docs/STAGE10_DISCOVERY05_CONTRACT.md. No main, merge, or release.

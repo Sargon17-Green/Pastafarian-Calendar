@@ -10,6 +10,7 @@ module MonsterBootstrap {
   use Patch03Adapter;
   use LegacyStoneMutation;
   use Patch04Adapter;
+  use LegacyHiddenDrops;
 
   enum MonsterPhase {
     boot,
@@ -31,7 +32,9 @@ module MonsterBootstrap {
     discovery04LegacyStoneMutation,
     stoppedAtDiscovery04Boundary,
     patch04SnapshotStoneMutation,
-    stoppedAtPatch04Boundary
+    stoppedAtPatch04Boundary,
+    discovery05LegacyHiddenCoefficients,
+    stoppedAtDiscovery05Boundary
   }
 
   enum MonsterStatus {
@@ -46,7 +49,8 @@ module MonsterBootstrap {
     discovery03Only,
     patch03Only,
     discovery04Only,
-    patch04Only
+    patch04Only,
+    discovery05Only
   }
 
   record MonsterContext {
@@ -74,6 +78,8 @@ module MonsterBootstrap {
     var patch03CorrectedOutput: bigint;
     var discovery04StoneTable: [1..46] StoneState;
     var patch04StoneTable: [1..46] StoneState;
+    var discovery05Counts: HiddenWorkCounts;
+    var discovery05HiddenStorage: [1..7] bigint;
   }
 
   record BaseValidationManager {
@@ -358,6 +364,53 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Patch04Dispatcher;
     metrics.bump(ctx, "patch04.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Етап 10, Discovery 05: таблиця коефіцієнтів прихованих крапель
+  // читається без перекладача near/far; виправлення належить лише Patch 05.
+  record Discovery05Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery05LegacyHiddenCoefficients;
+
+      var counts: HiddenWorkCounts;
+      counts.action = ctx.discovery03CalculationTag;
+      counts.target = ctx.discovery03TargetTag;
+      counts.distance = ctx.patch03CorrectedOutput;
+      counts.connection = counts.action + counts.target;
+      if ctx.targetDay < ctx.calculationDay then
+        counts.direction = 1;
+      else if ctx.targetDay == ctx.calculationDay then
+        counts.direction = 2;
+      else
+        counts.direction = 3;
+
+      ctx.discovery05Counts = counts;
+      ctx.discovery05HiddenStorage =
+        buildHiddenDropsWithLegacyReversedCoefficients(counts,
+                                                       ctx.patch04StoneTable);
+      ctx.branchTrace.pushBack("DISCOVERY_05_REVERSED_HIDDEN_COEFFICIENTS");
+      ctx.status = MonsterStatus.discovery05Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery05Boundary;
+    }
+  }
+
+  proc makeDiscovery05Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch04Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch04Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch04Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 10 did not receive a valid Patch 04 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Discovery05Dispatcher;
+    metrics.bump(ctx, "discovery05.calls");
     dispatcher.dispatch(ctx);
     return ctx;
   }

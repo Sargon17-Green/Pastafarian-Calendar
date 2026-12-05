@@ -1,6 +1,6 @@
 # Пастафаріанський календар — Chapel + українська
 
-Це незалежна лінія реалізації, створена з нуля за вбудованим нормативним описом. Завершено етапи 1–7 із 55: Stage 6 DISCOVERY03 закрито як EXPECTED RED, Stage 7 PATCH03 — CLOSED_PASS. Окремий checked production-weaving integration gate пройшов на HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Stage 8 DISCOVERY04 закрито як EXPECTED RED: legacy builder створює 46 рядків, 45 із них розходяться з нормативним snapshot; Native expected-red і артефакт перевірені. Stage 9 PATCH04 закрито як CLOSED_PASS: exact-head Native GREEN, 46/46 рядків і 230/230 полів без розбіжностей; Stage 8 expected-red scar збережено. Stage 10 не відкрито. Початково було підготовлено: початковий каркас, точна арифметика, тестовий нормативний еталон, заморожений каталог назв українською мовою та нейтральна інфраструктура майбутнього «монстра».
+Це незалежна лінія реалізації, створена з нуля за вбудованим нормативним описом. Завершено етапи 1–7 із 55: Stage 6 DISCOVERY03 закрито як EXPECTED RED, Stage 7 PATCH03 — CLOSED_PASS. Окремий checked production-weaving integration gate пройшов на HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Stage 8 DISCOVERY04 закрито як EXPECTED RED: legacy builder створює 46 рядків, 45 із них розходяться з нормативним snapshot; Native expected-red і артефакт перевірені. Stage 9 PATCH04 закрито як CLOSED_PASS: exact-head Native GREEN, 46/46 рядків і 230/230 полів без розбіжностей; Stage 8 expected-red scar збережено. Stage 10 DISCOVERY05 відкрито; точний Native expected-red gate очікує CI. Початково було підготовлено: початковий каркас, точна арифметика, тестовий нормативний еталон, заморожений каталог назв українською мовою та нейтральна інфраструктура майбутнього «монстра».
 
 ## Межі етапу 1
 
@@ -65,3 +65,7 @@ Native 42/42; історичний Stage 6 збережений; включна 
 Поточний legacy-дефект — послідовна in-place мутація п'яти каменів. Реальний builder повертає 46 рядків; нормативний snapshot та Patch 04 не додаються на цьому етапі. Див. docs/STAGE08_DISCOVERY04_CONTRACT.md.
 
 Наступний етап за послідовністю — Stage 9 PATCH04. Він не входить до Stage8 і ще не реалізований.
+
+## Етап 10 — Discovery 05 (IMPLEMENTED_CI_PENDING)
+
+Додано окремий legacy-маршрут прихованих крапель. Таблиця коефіцієнтів зберігається у зворотному порядку й читається без near/far-перекладача: це навмисний історичний дефект Stage 10. Маршрут проходить через прийнятий Patch 04, використовує його 46-рядкову таблицю каменів і зберігає Stage 8 та Stage 9 окремо. Чотири тестові пари мають показати 6/7 розбіжностей на кожній; центральний коефіцієнт k=4 є control. Test-only NormativeOracle та незалежний Python oracle перевіряють 28 значень. Patch 05 не додано. Очікується exact-head Native expected-red CI.

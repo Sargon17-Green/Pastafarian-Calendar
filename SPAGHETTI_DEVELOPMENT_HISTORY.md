@@ -64,3 +64,14 @@
 
 
 [2026-12-05 | STAGE08_DISCOVERY04_CLOSED_EXPECTED_RED_SCOPED] Exact HEAD ba449af8b3c5956a288760a14afc4f47ceeb05df; run 47441727944. Stage08 execution step completed SUCCESS in Native job145420898032; the job remains IN_PROGRESS only on later research-only probes, so no overall workflow SUCCESS is claimed. Artifact15897407812 SHA256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105; ZIP CRC valid, manifest7/7, SOURCE_HEAD/tree exact; Chapel2.10.0; 30 checks; 46 rows; 45 divergent rows; 224 differing fields; row2=4/5; expected marker; Native exit1 expected; runner exit0. Stage1–8 execution steps completed SUCCESS; verify145420898210 and GMP145420897701 SUCCESS. Stage6 and Stage7 artifacts on same HEAD independently rehashed and manifests verified. Production weaving integration preservation check PASS. Stage8 CLOSED_EXPECTED_RED; Stage9 PATCH04 next, not implemented.
+
+
+## Етап 9 — Patch 04 (закрито: CLOSED_PASS)
+
+Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, verify145600306135 і GMP145600306144 — COMPLETED/SUCCESS. Точний source HEAD a2272b52cefea43f1e8301527291527f27440b8e, tree4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc; Chapel2.10.0; 72 checks; Native exit0; artifact15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776; differential46/46 rows, 230/230 fields, 0 mismatches; Stage8 scar45/224 preserved.
+
+## Етап 10 — Discovery 05 (відкрито за дозволом власника)
+
+Канонічне зіставлення з оригінальним `06-implementation-prompt.md`: Stage10 = DISCOVERY05, наступний після Stage9 PATCH04. Історичний дефект — зворотна таблиця коефіцієнтів семи прихованих крапель читається прямим near-first індексом, без перекладача `8-k`. Новий Chapel-модуль `LegacyHiddenDrops` додає цей дефект до реального маршруту `makeDiscovery05Context`, який проходить через прийнятий `makePatch04Context`. П'ять лічильників беруться з попередніх прийнятих етапів; камені — з окремої виправленої таблиці Patch04. Зворотне зберігання прихованих значень має окремий accessor і не маскує помилку коефіцієнтів. Stage8/9 залишаються незмінними; `NormativeOracle` лишається test-only.
+
+Контракт перевіряє чотири пари днів, сім крапель на кожну, 6/7 розбіжностей і центральний control k=4 на кожній парі; незалежний Python oracle звіряє всі 28 значень із прямим зворотним коефіцієнтним маршрутом та з нормативними коефіцієнтами. Очікується Native exit1 з точним expected-red marker, але runner exit0 після незалежної перевірки. На момент підготовки цього коміту CI ще не запускався; Stage10 не прийнято до завершення exact-head Native gate. Stage11 PATCH05 не входить до цього етапу. Main/merge/release не виконувалися.
