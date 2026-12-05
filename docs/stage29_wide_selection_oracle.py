@@ -14,7 +14,7 @@ SAFE_NS = (M + 1, M2, M2 + 1, M3)
 HIGH_N = M2 // 2 + 1
 ALL_NS = SAFE_NS + (HIGH_N,)
 INVALID_NS = (0, -1, M)
-EXPECTED_MAX_K = 28940942851610455419556242392158413431049767479421910429339904078743150264322
+EXPECTED_MAX_K = 14466931696945930991609869266072424949561160579677309156139393381469893165058
 EXPECTED_MAX_FIRST = 85112201043010074985872837957274869524
 INVALID_STREAMS = ((0, 1), (M + 1, 1), (1, 0), (1, 2))
 EDGE_STREAMS = ((1, 1), (1, -1), (M, 1), (M, -1))
@@ -36,8 +36,9 @@ def choose_wide(first: int, step: int, n: int) -> tuple[int, int, int, int, int,
     limit = (space // n) * n
     if wide <= limit:
         return ((wide - 1) % n) + 1, 0, wide, limit, space, places
-    k = (space - wide + limit) if step == 1 else (wide - limit)
-    return n, k, wide, limit, space, places
+    if step == 1:
+        return 1, space - wide + 1, wide, limit, space, places
+    return n, wide - limit, wide, limit, space, places
 
 def verify(root: Path) -> dict[str, int | str]:
     source = root / "stage20-inputs"

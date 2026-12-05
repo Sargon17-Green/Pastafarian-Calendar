@@ -3,45 +3,27 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "$(git rev-parse --show-toplevel)"
 mkdir -p build/stage28/native evidence/stage28
-ev=evidence/stage28
-parent='b4fbf66bca593d47d129e6392385396a968d99ab'
-source_blob='6ebbd06839f4359b833575ad1b26ba53145b92ef'
-bigint_blob='6f7333e514a0dc2d6af0f0cbaaade230f372f189'
-normative_blob='cccddafdf05bc2eb409b060e6f873331b9e24d49'
-stage20_oracle_blob='3d9149a0cc1af3cc0dcbaebcc63e7fa4866b9df9'
-stage23_oracle_blob='d8cf22bfee8b2ca9b4a6a426db4b95c2e805ae69'
-stage25_oracle_blob='d81d4051ec47a13b4948330852a7093e12bcd584'
-stage27_oracle_blob='67a2bd8ffc507b40b7242b0c0f9bdf9ea2c14589'
-stage27_probe_blob='d6e3b2428f1068dac48cdde978462fb3040ee4bf'
+ev=ev=evidence/stage28
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
+actual_parent="$(git rev-parse HEAD^)"
 printf '%s\n' "$actual_head" | tee "$ev/source-sha.txt"
 printf '%s\n' "$actual_tree" | tee "$ev/tree-sha.txt"
-printf '%s\n' "$parent" | tee "$ev/parent-sha.txt"
+printf '%s\n' "$actual_parent" | tee "$ev/parent-sha.txt"
 gh_sha="$(printenv GITHUB_SHA || true)"
 gh_ref="$(printenv GITHUB_REF || true)"
 if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
-git merge-base --is-ancestor "$parent" HEAD
-git diff --check "$parent" HEAD
-expected_paths="$(printf '%s\n' '.github/workflows/stage28-native-object-pascal.yml' 'docs/STAGE28_DISCOVERY14_WIDE_SELECTION_20261205.md' 'docs/stage28_wide_selection_oracle.py' 'test/build_and_run_stage28_wide_selection.sh' 'test/stage28_wide_selection_probe.pas' | LC_ALL=C sort)"
-actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
-printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
-test "$actual_paths" = "$expected_paths"
-test "$(git rev-parse "$parent:src/PastafariCalendar.pas")" = "$source_blob"
-test "$(git rev-parse "$parent:src/BigInt.pas")" = "$bigint_blob"
-test "$(git rev-parse "$parent:test/NormativeOracle.pas")" = "$normative_blob"
-test "$(git rev-parse "$parent:docs/stage20_bowl_simultaneous_commit_oracle.py")" = "$stage20_oracle_blob"
-test "$(git rev-parse "$parent:docs/stage23_order_at46_patch_oracle.py")" = "$stage23_oracle_blob"
-test "$(git rev-parse "$parent:docs/stage25_ask_bowl_circular_oracle.py")" = "$stage25_oracle_blob"
-test "$(git rev-parse "$parent:docs/stage27_short_rejection_oracle.py")" = "$stage27_oracle_blob"
-test "$(git rev-parse "$parent:test/stage27_short_rejection_probe.pas")" = "$stage27_probe_blob"
-git diff --quiet "$parent" HEAD -- src/PastafariCalendar.pas src/BigInt.pas test/NormativeOracle.pas docs/stage20_bowl_simultaneous_commit_oracle.py docs/stage23_order_at46_patch_oracle.py docs/stage25_ask_bowl_circular_oracle.py docs/stage27_short_rejection_oracle.py test/stage27_short_rejection_probe.pas
-test -z "$(git diff --numstat "$parent" HEAD -- src/PastafariCalendar.pas)"
-grep -Fq 'function ChooseRankWide' test/NormativeOracle.pas
-grep -Fq 'while BigCompare(Wide, Limit) > 0 do' test/NormativeOracle.pas
-printf '%s\n' 'SOURCE_SCOPE_AND_ACCEPTED_STAGE_LOCKS=PASS' | tee "$ev/static-scope-guard.txt"
-
+git diff --check "$actual_parent" HEAD
+test "$(git rev-parse HEAD:src/BigInt.pas)" = '6f7333e514a0dc2d6af0f0cbaaade230f372f189'
+test "$(git rev-parse HEAD:test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
+test "$(git rev-parse HEAD:docs/stage20_bowl_simultaneous_commit_oracle.py)" = '3d9149a0cc1af3cc0dcbaebcc63e7fa4866b9df9'
+test "$(git rev-parse HEAD:docs/stage23_order_at46_patch_oracle.py)" = 'd8cf22bfee8b2ca9b4a6a426db4b95c2e805ae69'
+test "$(git rev-parse HEAD:docs/stage25_ask_bowl_circular_oracle.py)" = 'd81d4051ec47a13b4948330852a7093e12bcd584'
+test "$(git rev-parse HEAD:test/stage27_short_rejection_probe.pas)" = 'd6e3b2428f1068dac48cdde978462fb3040ee4bf'
+test "$(git rev-parse HEAD:test/stage28_wide_selection_probe.pas)" = '06fab656c23c1b876c0682095108a923c5e2221d'
+git diff --quiet "$actual_parent" HEAD -- src/BigInt.pas test/NormativeOracle.pas docs/stage20_bowl_simultaneous_commit_oracle.py docs/stage23_order_at46_patch_oracle.py docs/stage25_ask_bowl_circular_oracle.py test/stage27_short_rejection_probe.pas test/stage28_wide_selection_probe.pas
+printf '%s\n' 'REGRESSION_SCOPE_AND_FROZEN_LEGACY_LOCKS=PASS' | tee "$ev/static-scope-guard.txt"
 fpc -iV | tee "$ev/fpc-version.txt"
 test "$(cat "$ev/fpc-version.txt")" = '3.2.2'
 python3 --version | tee "$ev/python-version.txt"
@@ -62,7 +44,7 @@ test ! -s "$ev/native.stderr"
 grep -Fx 'scenarios=12 streams=72/72 safe_queries=144 safe_results=144/144 invalid_wide=216/216 unexpected=0' "$ev/native.stdout"
 
 timeout 120s python3 docs/stage28_wide_selection_oracle.py verify "$ev" | tee "$ev/summary.txt"
-grep -Fx 'streams=72 safe_queries=144 safe_results=144/144 invalid_wide=216/216 safe_rejections=0 high_n_rejections=37/72 max_legacy_K=28940942851610455419556242392158413431049767479421910429339904078743150264322 max_case=scenario9_bowl3_direction_plus1 unexpected=0' "$ev/summary.txt"
+grep -Fx 'streams=72 safe_queries=144 safe_results=144/144 invalid_wide=216/216 safe_rejections=0 high_n_rejections=37/72 max_legacy_K=14466931696945930991609869266072424949561160579677309156139393381469893165058 max_case=scenario9_bowl3_direction_plus1 unexpected=0' "$ev/summary.txt"
 
 set +e
 timeout --kill-after=1s 2s build/stage28/native/stage28_wide_selection_probe stall "$ev/stage20-inputs/oracle_inputs.tsv" > "$ev/timeout.stdout" 2> "$ev/timeout.stderr"

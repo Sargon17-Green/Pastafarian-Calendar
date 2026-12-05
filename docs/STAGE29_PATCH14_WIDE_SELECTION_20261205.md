@@ -18,7 +18,7 @@ Let M=2^127-1. Choose the smallest integer Places>=1 for which Space=M^Places>=N
 - Wide=1+sum((AnswerAt(j)-1)*M^j), j=0..Places-1
 - Limit=floor(Space/N)*N
 
-The exact legacy algorithm walks Wide by DirectionStep modulo Space until Wide<=Limit. Since DirectionStep is exactly +1 or -1, if Wide>Limit the first accepted value is Limit, whose rank is N. Otherwise the rank is ((Wide-1) mod N)+1. Production therefore computes Wide and Limit in O(Places) BigInt operations and returns N immediately when Wide>Limit. It must not iterate K times.
+The exact legacy algorithm walks Wide by DirectionStep modulo Space until Wide<=Limit. If Wide>Limit and DirectionStep=+1, it wraps and first reaches 1 after K=Space-Wide+1, so rank is 1. If DirectionStep=-1, it first reaches Limit after K=Wide-Limit, so rank is N. Otherwise rank is ((Wide-1) mod N)+1. Production computes Wide and Limit in O(Places) BigInt operations and returns the direction-correct rank immediately; it must not iterate K times.
 
 ## Native corpus and independent oracle
 
@@ -43,3 +43,8 @@ Also test N=0,-1,M against production and legacy (216/216 ERangeError), four inv
 
 No change to BigInt, NormativeOracle, accepted prior oracles/probes, plan, main, merge, release, or publication.
 Initial status: IMPLEMENTED_NATIVE_PENDING. Stage29 is not accepted until exact-SHA Native, Stage28/Stage27 regressions, all triggered prior-stage CI, independent oracle, and artifact audit complete.
+
+
+## Cross-stage direction correction (2026-12-05)
+
+The same legacy walk governs short and wide selection. ChooseRankShort is corrected alongside ChooseRankWide: for a rejected starting value, +1 wraps to rank 1 and -1 reaches rank N. Stage26/27/28 prior high-N oracle acceptances were reopened because their +1 formula was incorrect; corrected Stage26/27/28 workflows must pass on the same final SHA.

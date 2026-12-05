@@ -11,15 +11,15 @@ M=2**127-1
 SAFE_NS=(1,7,M)
 HIGH_N=M//2+1
 INVALID_NS=(0,-1,M+1)
-EXPECTED_MAX_K=170099574147693772611658117616551289067
+EXPECTED_MAX_K=85028982417459156745814465758609236204
 
 def choose_short(first: int, step: int, n: int) -> tuple[int,int]:
     if n<=0 or n>M: raise ValueError("ERangeError")
     limit=(M//n)*n
     if first<=limit:
         return ((first-1)%n)+1,0
-    k=(M-first+limit) if step==1 else (first-limit)
-    return n,k
+    k=(M-first+1) if step==1 else (first-limit)
+    return (1 if step==1 else n),k
 
 def verify(root: Path) -> dict[str,int|str]:
     stage20=root/"stage20-inputs"

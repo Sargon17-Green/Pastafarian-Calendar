@@ -3,36 +3,25 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "$(git rev-parse --show-toplevel)"
 mkdir -p build/stage26/native build/stage26/stage25 evidence/stage26
-ev=evidence/stage26
-parent='22d0f859c3692751c564507ac512885cf296176d'
-source_blob='93b49e490ff3ba24dbd240ed16d980d3f51b5959'
-normative_blob='cccddafdf05bc2eb409b060e6f873331b9e24d49'
-stage25_oracle_blob='d81d4051ec47a13b4948330852a7093e12bcd584'
-stage25_probe_blob='7fe552d6f05f333f7f5817432c7d74a70f7d362a'
+ev=ev=evidence/stage26
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
+actual_parent="$(git rev-parse HEAD^)"
 printf '%s\n' "$actual_head" | tee "$ev/source-sha.txt"
 printf '%s\n' "$actual_tree" | tee "$ev/tree-sha.txt"
-printf '%s\n' "$parent" | tee "$ev/parent-sha.txt"
+printf '%s\n' "$actual_parent" | tee "$ev/parent-sha.txt"
 gh_sha="$(printenv GITHUB_SHA || true)"
 gh_ref="$(printenv GITHUB_REF || true)"
 if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
-git merge-base --is-ancestor "$parent" HEAD
-git diff --check "$parent" HEAD
-expected_paths="$(printf '%s\n' '.github/workflows/stage25-native-object-pascal.yml' '.github/workflows/stage26-native-object-pascal.yml' 'DEVELOPMENT_STAGE.md' 'docs/STAGE26_DISCOVERY13_SHORT_REJECTION_20261205.md' 'docs/stage26_short_rejection_oracle.py' 'test/build_and_run_stage26_short_rejection.sh' 'test/stage26_short_rejection_probe.pas' | LC_ALL=C sort)"
-actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
-printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
-test "$actual_paths" = "$expected_paths"
-test "$(git rev-parse "$parent:src/PastafariCalendar.pas")" = "$source_blob"
-test "$(git rev-parse HEAD:src/PastafariCalendar.pas)" = "$source_blob"
-test "$(git rev-parse "$parent:test/NormativeOracle.pas")" = "$normative_blob"
-test "$(git rev-parse HEAD:test/NormativeOracle.pas)" = "$normative_blob"
-test "$(git rev-parse "$parent:docs/stage25_ask_bowl_circular_oracle.py")" = "$stage25_oracle_blob"
-test "$(git rev-parse "$parent:test/stage25_ask_bowl_circular_probe.pas")" = "$stage25_probe_blob"
-git diff --quiet "$parent" HEAD -- src/PastafariCalendar.pas src/BigInt.pas test/NormativeOracle.pas docs/stage25_ask_bowl_circular_oracle.py test/stage25_ask_bowl_circular_probe.pas
-printf '%s\n' 'PRODUCTION_AND_STAGE25_ACCEPTED_LOCKS=PASS' | tee "$ev/static-scope-guard.txt"
-
+git diff --check "$actual_parent" HEAD
+test "$(git rev-parse HEAD:src/BigInt.pas)" = '6f7333e514a0dc2d6af0f0cbaaade230f372f189'
+test "$(git rev-parse HEAD:test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
+test "$(git rev-parse HEAD:docs/stage25_ask_bowl_circular_oracle.py)" = 'd81d4051ec47a13b4948330852a7093e12bcd584'
+test "$(git rev-parse HEAD:test/stage25_ask_bowl_circular_probe.pas)" = '7fe552d6f05f333f7f5817432c7d74a70f7d362a'
+test "$(git rev-parse HEAD:test/stage26_short_rejection_probe.pas)" = '8e1c3fb94d6c3c2bf81ffae430d4f338182a27cf'
+git diff --quiet "$actual_parent" HEAD -- src/BigInt.pas test/NormativeOracle.pas docs/stage25_ask_bowl_circular_oracle.py test/stage25_ask_bowl_circular_probe.pas test/stage26_short_rejection_probe.pas
+printf '%s\n' 'REGRESSION_SCOPE_AND_FROZEN_LEGACY_LOCKS=PASS' | tee "$ev/static-scope-guard.txt"
 fpc -iV | tee "$ev/fpc-version.txt"
 test "$(cat "$ev/fpc-version.txt")" = '3.2.2'
 python3 --version | tee "$ev/python-version.txt"
@@ -78,7 +67,7 @@ grep -F 'ENTER_LEGACY_CHOOSE_RANK_SHORT scenario=9 bowl=3 seal=1' "$ev/timeout.s
 test ! -s "$ev/timeout.stderr"
 
 timeout 120s python3 docs/stage26_short_rejection_oracle.py verify "$ev" | tee "$ev/summary.txt"
-grep -Fx 'scenarios=12 streams=72 safe_queries=216 safe_rank=216/216 invalid_short=216/216 high_n_rejections=37/72 max_K=170099574147693772611658117616551289067 modulo_only_red=37 legacy_timeout=EXPECTED_124 unexpected=0' "$ev/summary.txt"
+grep -Fx 'scenarios=12 streams=72 safe_queries=216 safe_rank=216/216 invalid_short=216/216 high_n_rejections=37/72 max_K=85028982417459156745814465758609236204 modulo_only_red=37 legacy_timeout=EXPECTED_124 unexpected=0' "$ev/summary.txt"
 
 python3 - "$ev" <<'PYZIP'
 from pathlib import Path

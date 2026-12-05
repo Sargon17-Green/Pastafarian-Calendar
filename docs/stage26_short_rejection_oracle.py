@@ -11,7 +11,7 @@ M=2**127-1
 SAFE_NS=(1,7,M)
 INVALID_NS=(0,-1,M+1)
 HIGH_N=M//2+1
-EXPECTED_TIMEOUT_K=170099574147693772611658117616551289067
+EXPECTED_TIMEOUT_K=85028982417459156745814465758609236204
 
 def answer_at(first: int, step: int, k: int) -> int:
     return ((first-1+k*step)%M)+1
@@ -99,7 +99,7 @@ def verify(root: Path) -> dict[str,int|str]:
             if first<=limit:
                 k_high=0
             elif step==1:
-                k_high=M-first+limit
+                k_high=M-first+1
             else:
                 k_high=first-limit
             high_rejections+=int(k_high>0)
@@ -107,7 +107,7 @@ def verify(root: Path) -> dict[str,int|str]:
                 max_k=k_high
                 max_record=(sid,bid,first,step,k_high)
             if k_high>0:
-                correct_rank=HIGH_N
+                correct_rank=1 if step==1 else HIGH_N
             else:
                 correct_rank=first
             modulo_only=((first-1)%HIGH_N)+1

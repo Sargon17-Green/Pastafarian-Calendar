@@ -306,7 +306,11 @@ begin
   Q := BigFloorDivPositive(M, N);
   Limit := BigMultiply(Q, N);
   if BigCompare(Stream.First, Limit) > 0 then
+  begin
+    if Stream.DirectionStep = 1 then
+      Exit(BigOne);
     Exit(BigClone(N));
+  end;
   Result := BigAddInt64(
     BigRegularModPositive(BigSubtractInt64(Stream.First, 1), N), 1);
 end;
@@ -350,9 +354,13 @@ begin
 
   Q := BigFloorDivPositive(Space, N);
   Limit := BigMultiply(Q, N);
-  { If Wide is rejected, a +/-1 walk first reaches Limit; its rank is N. }
+  { If rejected, +1 wraps to 1; -1 descends to Limit. }
   if BigCompare(Wide, Limit) > 0 then
+  begin
+    if Stream.DirectionStep = 1 then
+      Exit(BigOne);
     Exit(BigClone(N));
+  end;
   Result := BigAddInt64(
     BigRegularModPositive(BigSubtractInt64(Wide, 1), N), 1);
 end;
