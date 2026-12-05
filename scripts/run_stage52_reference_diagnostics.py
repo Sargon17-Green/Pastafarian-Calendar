@@ -9,8 +9,8 @@ source = gzip.decompress(archive.read_bytes()).decode("utf-8")
 # Pin the exact current reference implementation and bound this reference-only run.
 source = source.replace('BASE_SHA = "cb61971e7db03b674d65b32bd798fb7b5b37632a"', 'BASE_SHA = "707fde1d1b8f3c7760a3ff4fc72e70d478e2be8b"')
 source = source.replace("150000", "180000")
-source = source.replace("import pastafari/calendar\\n", "")
-source = source.replace("import pastafari/gregorian\\n", "")
+source = source.replace("import pastafari/calendar\n", "")
+source = source.replace("import pastafari/gregorian\n", "")
 product_test = """  let calculation_date = gregorian.from_engine_day(day)
 
   diag.reset()
@@ -23,7 +23,7 @@ product_test = """  let calculation_date = gregorian.from_engine_day(day)
 """
 if source.count(product_test) != 1:
     raise RuntimeError("Could not isolate the product-only portion of the old diagnostic test")
-source = source.replace(product_test, "  diag.reset()\\n", 1)
+source = source.replace(product_test, "  diag.reset()\n", 1)
 
 product_start = source.index('        # Product implementation instrumentation:')
 reference_start = source.index('        # Independent reference implementation instrumentation.', product_start)
@@ -32,95 +32,95 @@ source = source[:product_start] + source[reference_start:]
 reference_start = source.index('        patch_file(tmp, "test/reference/calendar.gleam", [')
 core_start = source.index('        patch_file(tmp, "test/reference/core.gleam", [', reference_start)
 new_reference = '''        patch_file(tmp, "test/reference/calendar.gleam", [
-            ('import reference/sauce\\n', 'import reference/sauce\\n' + DECLS_CALENDAR + '\\n', 'ffi-declarations'),
+            ('import reference/sauce\n', 'import reference/sauce\n' + DECLS_CALENDAR + '\n', 'ffi-declarations'),
             (
-                'fn legal_weave_move(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  closed_up_to: Int,\\n  original: Int,\\n  month_id: Int,\\n  place: Int,\\n) -> Bool {\\n',
-                'fn legal_weave_move(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  closed_up_to: Int,\\n  original: Int,\\n  month_id: Int,\\n  place: Int,\\n) -> Bool {\\n  stage52_diag_inc("reference.legal_candidate")\\n',
+                'fn legal_weave_move(\n  remaining: Int,\n  opened_up_to: Int,\n  closed_up_to: Int,\n  original: Int,\n  month_id: Int,\n  place: Int,\n) -> Bool {\n',
+                'fn legal_weave_move(\n  remaining: Int,\n  opened_up_to: Int,\n  closed_up_to: Int,\n  original: Int,\n  month_id: Int,\n  place: Int,\n) -> Bool {\n  stage52_diag_inc("reference.legal_candidate")\n',
                 'legal-candidate',
             ),
             (
-                'fn apply_weave_move(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  closed_up_to: Int,\\n  original: Int,\\n  month_id: Int,\\n  place: Int,\\n  closed_place: Int,\\n) -> #(Int, Int, Int, Int) {\\n',
-                'fn apply_weave_move(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  closed_up_to: Int,\\n  original: Int,\\n  month_id: Int,\\n  place: Int,\\n  closed_place: Int,\\n) -> #(Int, Int, Int, Int) {\\n  stage52_diag_inc("reference.apply_move")\\n',
+                'fn apply_weave_move(\n  remaining: Int,\n  opened_up_to: Int,\n  closed_up_to: Int,\n  original: Int,\n  month_id: Int,\n  place: Int,\n  closed_place: Int,\n) -> #(Int, Int, Int, Int) {\n',
+                'fn apply_weave_move(\n  remaining: Int,\n  opened_up_to: Int,\n  closed_up_to: Int,\n  original: Int,\n  month_id: Int,\n  place: Int,\n  closed_place: Int,\n) -> #(Int, Int, Int, Int) {\n  stage52_diag_inc("reference.apply_move")\n',
                 'apply-move',
             ),
             (
-                'fn reference_open_prefix_factor(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  month_count: Int,\\n) -> #(Int, Int, Int, Int) {\\n',
-                'fn reference_open_prefix_factor(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  month_count: Int,\\n) -> #(Int, Int, Int, Int) {\\n  stage52_diag_inc("reference.open_prefix_factor")\\n',
+                'fn reference_open_prefix_factor(\n  remaining: Int,\n  opened_up_to: Int,\n  month_count: Int,\n) -> #(Int, Int, Int, Int) {\n',
+                'fn reference_open_prefix_factor(\n  remaining: Int,\n  opened_up_to: Int,\n  month_count: Int,\n) -> #(Int, Int, Int, Int) {\n  stage52_diag_inc("reference.open_prefix_factor")\n',
                 'open-prefix-factor',
             ),
             (
-                'fn reference_open_prefix_loop(\\n  remaining: Int,\\n  month_id: Int,\\n  opened_up_to: Int,\\n  month_count: Int,\\n  total: Int,\\n  ways: Int,\\n) -> #(Int, Int, Int, Int) {\\n',
-                'fn reference_open_prefix_loop(\\n  remaining: Int,\\n  month_id: Int,\\n  opened_up_to: Int,\\n  month_count: Int,\\n  total: Int,\\n  ways: Int,\\n) -> #(Int, Int, Int, Int) {\\n  stage52_diag_inc("reference.open_prefix_step")\\n',
+                'fn reference_open_prefix_loop(\n  remaining: Int,\n  month_id: Int,\n  opened_up_to: Int,\n  month_count: Int,\n  total: Int,\n  ways: Int,\n) -> #(Int, Int, Int, Int) {\n',
+                'fn reference_open_prefix_loop(\n  remaining: Int,\n  month_id: Int,\n  opened_up_to: Int,\n  month_count: Int,\n  total: Int,\n  ways: Int,\n) -> #(Int, Int, Int, Int) {\n  stage52_diag_inc("reference.open_prefix_step")\n',
                 'open-prefix-step',
             ),
             (
-                'fn reference_extend_binomial_rows(\\n  k: Int,\\n  total: Int,\\n  max_total: Int,\\n  previous_value: Int,\\n  previous_weights: List(Int),\\n  rows: ReferenceBinomialRows,\\n) -> ReferenceBinomialRows {\\n',
-                'fn reference_extend_binomial_rows(\\n  k: Int,\\n  total: Int,\\n  max_total: Int,\\n  previous_value: Int,\\n  previous_weights: List(Int),\\n  rows: ReferenceBinomialRows,\\n) -> ReferenceBinomialRows {\\n  stage52_diag_inc("reference.binomial_row_steps")\\n',
+                'fn reference_extend_binomial_rows(\n  k: Int,\n  total: Int,\n  max_total: Int,\n  previous_value: Int,\n  previous_weights: List(Int),\n  rows: ReferenceBinomialRows,\n) -> ReferenceBinomialRows {\n',
+                'fn reference_extend_binomial_rows(\n  k: Int,\n  total: Int,\n  max_total: Int,\n  previous_value: Int,\n  previous_weights: List(Int),\n  rows: ReferenceBinomialRows,\n) -> ReferenceBinomialRows {\n  stage52_diag_inc("reference.binomial_row_steps")\n',
                 'binomial-row-step',
             ),
             (
-                'fn reference_insert_row(\\n  total: Int,\\n  position: Int,\\n  previous: List(Int),\\n  prefix: Int,\\n  weights: List(Int),\\n  reversed: List(Int),\\n) -> List(Int) {\\n',
-                'fn reference_insert_row(\\n  total: Int,\\n  position: Int,\\n  previous: List(Int),\\n  prefix: Int,\\n  weights: List(Int),\\n  reversed: List(Int),\\n) -> List(Int) {\\n  stage52_diag_inc("reference.insert_row_calls")\\n',
+                'fn reference_insert_row(\n  total: Int,\n  position: Int,\n  previous: List(Int),\n  prefix: Int,\n  weights: List(Int),\n  reversed: List(Int),\n) -> List(Int) {\n',
+                'fn reference_insert_row(\n  total: Int,\n  position: Int,\n  previous: List(Int),\n  prefix: Int,\n  weights: List(Int),\n  reversed: List(Int),\n) -> List(Int) {\n  stage52_diag_inc("reference.insert_row_calls")\n',
                 'insert-row-call',
             ),
             (
-                '  let #(next_prefix, tail) = case previous {\\n',
-                '  stage52_diag_inc("reference.insert_row_steps")\\n  let #(next_prefix, tail) = case previous {\\n',
+                '  let #(next_prefix, tail) = case previous {\n',
+                '  stage52_diag_inc("reference.insert_row_steps")\n  let #(next_prefix, tail) = case previous {\n',
                 'insert-row-step',
             ),
             (
-                'fn reference_count_extensions(\\n  total: Int,\\n  unopened: Int,\\n  unopened_count: Int,\\n  binomial_rows: ReferenceBinomialRows,\\n) -> Int {\\n',
-                'fn reference_count_extensions(\\n  total: Int,\\n  unopened: Int,\\n  unopened_count: Int,\\n  binomial_rows: ReferenceBinomialRows,\\n) -> Int {\\n  stage52_diag_inc("reference.count_extensions")\\n',
+                'fn reference_count_extensions(\n  total: Int,\n  unopened: Int,\n  unopened_count: Int,\n  binomial_rows: ReferenceBinomialRows,\n) -> Int {\n',
+                'fn reference_count_extensions(\n  total: Int,\n  unopened: Int,\n  unopened_count: Int,\n  binomial_rows: ReferenceBinomialRows,\n) -> Int {\n  stage52_diag_inc("reference.count_extensions")\n',
                 'count-extensions',
             ),
             (
-                'fn reference_count_extensions_loop(\\n  unopened: Int,\\n  unopened_count: Int,\\n  total: Int,\\n  previous: List(Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> Int {\\n',
-                'fn reference_count_extensions_loop(\\n  unopened: Int,\\n  unopened_count: Int,\\n  total: Int,\\n  previous: List(Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> Int {\\n  stage52_diag_inc("reference.count_extensions_loop")\\n',
+                'fn reference_count_extensions_loop(\n  unopened: Int,\n  unopened_count: Int,\n  total: Int,\n  previous: List(Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> Int {\n',
+                'fn reference_count_extensions_loop(\n  unopened: Int,\n  unopened_count: Int,\n  total: Int,\n  previous: List(Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> Int {\n  stage52_diag_inc("reference.count_extensions_loop")\n',
                 'count-extensions-loop',
             ),
             (
-                'fn reference_count_with_prefix_factor(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  prefix_factor: #(Int, Int, Int, Int),\\n  memo: Dict(WeaveMemoKey, Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\\n  let state_key = #(1, remaining, opened_up_to, 0)\\n',
-                'fn reference_count_with_prefix_factor(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  prefix_factor: #(Int, Int, Int, Int),\\n  memo: Dict(WeaveMemoKey, Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\\n  stage52_diag_inc("reference.count_with_prefix_factor")\\n  let state_key = #(1, remaining, opened_up_to, 0)\\n',
+                'fn reference_count_with_prefix_factor(\n  remaining: Int,\n  opened_up_to: Int,\n  prefix_factor: #(Int, Int, Int, Int),\n  memo: Dict(WeaveMemoKey, Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\n  let state_key = #(1, remaining, opened_up_to, 0)\n',
+                'fn reference_count_with_prefix_factor(\n  remaining: Int,\n  opened_up_to: Int,\n  prefix_factor: #(Int, Int, Int, Int),\n  memo: Dict(WeaveMemoKey, Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\n  stage52_diag_inc("reference.count_with_prefix_factor")\n  let state_key = #(1, remaining, opened_up_to, 0)\n',
                 'count-prefix-factor',
             ),
             (
-                '  case dict.get(memo, state_key) {\\n    Ok(value) -> #(value, memo)\\n    Error(_) -> {\\n',
-                '  case dict.get(memo, state_key) {\\n    Ok(value) -> {\\n      stage52_diag_inc("reference.state_memo_hit")\\n      #(value, memo)\\n    }\\n    Error(_) -> {\\n      stage52_diag_inc("reference.state_memo_miss")\\n',
+                '  case dict.get(memo, state_key) {\n    Ok(value) -> #(value, memo)\n    Error(_) -> {\n',
+                '  case dict.get(memo, state_key) {\n    Ok(value) -> {\n      stage52_diag_inc("reference.state_memo_hit")\n      #(value, memo)\n    }\n    Error(_) -> {\n      stage52_diag_inc("reference.state_memo_miss")\n',
                 'state-memo',
             ),
             (
-                '      case dict.get(memo, suffix_key) {\\n        Ok(extension_count) -> {\\n',
-                '      case dict.get(memo, suffix_key) {\\n        Ok(extension_count) -> {\\n          stage52_diag_inc("reference.suffix_memo_hit")\\n',
+                '      case dict.get(memo, suffix_key) {\n        Ok(extension_count) -> {\n',
+                '      case dict.get(memo, suffix_key) {\n        Ok(extension_count) -> {\n          stage52_diag_inc("reference.suffix_memo_hit")\n',
                 'suffix-memo-hit',
             ),
             (
-                '        Error(_) -> {\\n          let extension_count =\\n',
-                '        Error(_) -> {\\n          stage52_diag_inc("reference.suffix_memo_miss")\\n          let extension_count =\\n',
+                '        Error(_) -> {\n          let extension_count =\n',
+                '        Error(_) -> {\n          stage52_diag_inc("reference.suffix_memo_miss")\n          let extension_count =\n',
                 'suffix-memo-miss',
             ),
             (
-                'fn count_weavings(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  _closed_up_to: Int,\\n  _original: Int,\\n  month_count: Int,\\n  _closed_place: Int,\\n  memo: Dict(WeaveMemoKey, Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\\n',
-                'fn count_weavings(\\n  remaining: Int,\\n  opened_up_to: Int,\\n  _closed_up_to: Int,\\n  _original: Int,\\n  month_count: Int,\\n  _closed_place: Int,\\n  memo: Dict(WeaveMemoKey, Int),\\n  binomial_rows: ReferenceBinomialRows,\\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\\n  stage52_diag_inc("reference.count_weavings")\\n',
+                'fn count_weavings(\n  remaining: Int,\n  opened_up_to: Int,\n  _closed_up_to: Int,\n  _original: Int,\n  month_count: Int,\n  _closed_place: Int,\n  memo: Dict(WeaveMemoKey, Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\n',
+                'fn count_weavings(\n  remaining: Int,\n  opened_up_to: Int,\n  _closed_up_to: Int,\n  _original: Int,\n  month_count: Int,\n  _closed_place: Int,\n  memo: Dict(WeaveMemoKey, Int),\n  binomial_rows: ReferenceBinomialRows,\n) -> #(Int, Dict(WeaveMemoKey, Int)) {\n  stage52_diag_inc("reference.count_weavings")\n',
                 'count-weavings',
             ),
             (
-                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n',
-                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\\n  stage52_diag_mark("reference.binomial_rows")\\n',
+                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n',
+                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n  stage52_diag_mark("reference.binomial_rows")\n',
                 'mark-binomial-rows',
             ),
             (
-                '  let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)\\n',
-                '  stage52_diag_mark("reference.weave_count")\\n  let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)\\n',
+                '  let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)\n',
+                '  stage52_diag_mark("reference.weave_count")\n  let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)\n',
                 'mark-weave-count',
             ),
             (
-                '  let #(weaving, memo) =\\n    unrank_weaving(packed_lengths, month_count, rank, binomial_rows)\\n',
-                '  let #(weaving, memo) =\\n    unrank_weaving(packed_lengths, month_count, rank, binomial_rows)\\n  stage52_diag_mark("reference.weave_unrank")\\n',
+                '  let #(weaving, memo) =\n    unrank_weaving(packed_lengths, month_count, rank, binomial_rows)\n',
+                '  let #(weaving, memo) =\n    unrank_weaving(packed_lengths, month_count, rank, binomial_rows)\n  stage52_diag_mark("reference.weave_unrank")\n',
                 'mark-weave-unrank',
             ),
             (
-                '  case recovered_rank == rank {\\n',
-                '  stage52_diag_mark("reference.weave_rank")\\n  case recovered_rank == rank {\\n',
+                '  case recovered_rank == rank {\n',
+                '  stage52_diag_mark("reference.weave_rank")\n  case recovered_rank == rank {\n',
                 'mark-weave-rank',
             ),
             *instrument_build_structure("reference"),
