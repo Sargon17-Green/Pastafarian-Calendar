@@ -1,0 +1,38 @@
+name: Stage29 Native Object Pascal - Wide Selection Patch
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage29-native-object-pascal.yml'
+      - 'docs/STAGE29_PATCH14_WIDE_SELECTION_20261205.md'
+      - 'docs/stage29_wide_selection_oracle.py'
+      - 'src/PastafariCalendar.pas'
+      - 'test/build_and_run_stage29_wide_selection.sh'
+      - 'test/stage29_wide_selection_probe.pas'
+permissions:
+  contents: read
+jobs:
+  stage29-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Wide-selection production patch and Stage28 regression
+        shell: bash
+        run: bash test/build_and_run_stage29_wide_selection.sh
+      - name: Upload Stage29 patch evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage29-wide-selection-evidence
+          path: evidence/stage29/
+          if-no-files-found: error
+          retention-days: 30

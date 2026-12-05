@@ -71,6 +71,8 @@ function AskBowlInSauceState(const Sauce: TPastafariSauceState;
   QueriedBowlId, Seal: Integer): TPastafariAnswerStream;
 function ChooseRankShort(const Stream: TPastafariAnswerStream;
   const N: TBigInt): TBigInt;
+function ChooseRankWide(const Stream: TPastafariAnswerStream;
+  const N: TBigInt): TBigInt;
 
 implementation
 
@@ -307,6 +309,51 @@ begin
     Exit(BigClone(N));
   Result := BigAddInt64(
     BigRegularModPositive(BigSubtractInt64(Stream.First, 1), N), 1);
+end;
+
+{ Stage29/PATCH14: O(Places) base-M selection; never iterate over rejected ranks. }
+function ChooseRankWide(const Stream: TPastafariAnswerStream;
+  const N: TBigInt): TBigInt;
+var
+  M, Space, Wide, Weight, Offset, DigitValue, Digit, Q, Limit: TBigInt;
+  Places, J: Integer;
+begin
+  M := BigFromDecimal('170141183460469231731687303715884105727');
+  if BigCompare(N, M) <= 0 then
+    raise ERangeError.Create('N must be greater than M for wide selection.');
+  if (Stream.DirectionStep <> -1) and (Stream.DirectionStep <> 1) then
+    raise ERangeError.Create('DirectionStep must be -1 or +1.');
+  if (BigCompare(Stream.First, BigOne) < 0) or (BigCompare(Stream.First, M) > 0) then
+    raise ERangeError.Create('First must be in 1..M.');
+
+  Places := 1;
+  Space := BigClone(M);
+  while BigCompare(Space, N) < 0 do
+  begin
+    if Places = High(Integer) then
+      raise ERangeError.Create('N requires too many base-M places.');
+    Inc(Places);
+    Space := BigMultiply(Space, M);
+  end;
+
+  Wide := BigOne;
+  Weight := BigOne;
+  for J := 0 to Places - 1 do
+  begin
+    Offset := BigMultiplyInt64(BigFromInt64(J), Stream.DirectionStep);
+    DigitValue := BigAdd(BigSubtractInt64(Stream.First, 1), Offset);
+    Digit := BigRegularModPositive(DigitValue, M);
+    Wide := BigAdd(Wide, BigMultiply(Digit, Weight));
+    Weight := BigMultiply(Weight, M);
+  end;
+
+  Q := BigFloorDivPositive(Space, N);
+  Limit := BigMultiply(Q, N);
+  { If Wide is rejected, a +/-1 walk first reaches Limit; its rank is N. }
+  if BigCompare(Wide, Limit) > 0 then
+    Exit(BigClone(N));
+  Result := BigAddInt64(
+    BigRegularModPositive(BigSubtractInt64(Wide, 1), N), 1);
 end;
 
 
