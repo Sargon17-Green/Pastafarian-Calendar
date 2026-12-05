@@ -482,6 +482,25 @@ jobs:
             ${{ runner.temp }}/chapel-stage21-evidence/
           if-no-files-found: warn
           retention-days: 30
+      - name: Execute Stage 22 Discovery11 Native EXPECTED RED differential
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage22-native.log"
+          bash test/run_stage22_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage22-native.log"
+          grep -Fxq 'STAGE_22_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage22-native.log"
+
+      - name: Retain Stage 22 Discovery11 evidence even on failure
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage22-discovery11-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage22-native.log
+            ${{ runner.temp }}/chapel-stage22-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash

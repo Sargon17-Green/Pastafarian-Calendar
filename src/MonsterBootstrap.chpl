@@ -22,6 +22,7 @@ module MonsterBootstrap {
   use Patch09BowlAlias;
   use LegacyBowlStir;
   use Patch10SnapshotBowlUpdate;
+  use LegacyPostStir12;
 
   enum MonsterPhase {
     boot,
@@ -67,7 +68,9 @@ module MonsterBootstrap {
     discovery10InPlaceBowlStir,
     stoppedAtDiscovery10Boundary,
     patch10SnapshotBowlUpdate,
-    stoppedAtPatch10Boundary
+    stoppedAtPatch10Boundary,
+    discovery11Order46Overwritten,
+    stoppedAtDiscovery11Boundary
   }
 
   enum MonsterStatus {
@@ -94,7 +97,8 @@ module MonsterBootstrap {
     discovery09Only,
     patch09Only,
     discovery10Only,
-    patch10Only
+    patch10Only,
+    discovery11Only
   }
 
   record MonsterContext {
@@ -187,6 +191,20 @@ module MonsterBootstrap {
     var patch09Pours: [1..6] bigint;
     var discovery10WorkingBowls: [1..6] bigint;
     var patch10PatchedBowls: [1..6] bigint;
+    var discovery11VisibleDrops: [1..46] bigint;
+    var discovery11OrderAtDrop46: [1..6] int;
+    var discovery11OverwrittenOrder: [1..6] int;
+    var discovery11QueryOrder: [1..6] int;
+    var discovery11PostStirSavedSums: [1..12] bigint;
+    var discovery11PostStirOrderNumbers: [1..12] bigint;
+    var discovery11PostStirOrders: [1..12, 1..6] int;
+    var discovery11FinalBowls: [1..6] bigint;
+    var discovery11Drop46Value: bigint;
+    var discovery11Drop46Rank0: bigint;
+    var discovery11VisibleDropCount: int = 0;
+    var discovery11PostStirCount: int = 0;
+    var discovery11SuccessorMismatchCount: int = 0;
+    var discovery11SuccessorControlCount: int = 0;
   }
 
   record BaseValidationManager {
@@ -979,6 +997,114 @@ module MonsterBootstrap {
     if ctx.status != MonsterStatus.discovery10Only ||
        ctx.phase != MonsterPhase.stoppedAtDiscovery10Boundary then return ctx;
     var dispatcher: Patch10Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+  proc discovery11NextInOrder(const ref order: [1..6] int, queriedId: int): int {
+    for position in 1..6 {
+      if order[position] == queriedId {
+        var nextPosition = position + 1;
+        if nextPosition > 6 then nextPosition = 1;
+        return order[nextPosition];
+      }
+    }
+    return 0;
+  }
+
+  record Discovery11Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery11Order46Overwritten;
+
+      if !ctx.patch07VisibleDropHasValue || ctx.patch07GrindsCompleted != 11 {
+        ctx.status = MonsterStatus.failed;
+        ctx.lastError = "Stage 22 did not receive the accepted first visible drop.";
+        return;
+      }
+
+      var visibleStore: [1..46] bigint;
+      visibleStore[1] = ctx.patch07Value;
+      ctx.discovery11VisibleDrops[1] = ctx.patch07Value;
+      var bowls = ctx.patch10PatchedBowls;
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "discovery11.visibleDrop.calls");
+      metrics.bump(ctx, "discovery11.permutation.calls");
+      metrics.bump(ctx, "discovery11.bowlUpdate.calls");
+
+      for i in 2..46 {
+        const dropResult = patchedVisibleDrop(visibleStore, ctx.patch05HiddenStorage,
+                                              ctx.discovery05Counts, ctx.patch04StoneTable, i);
+        if !dropResult.hasValue || dropResult.grindsCompleted != 11 {
+          ctx.status = MonsterStatus.failed;
+          ctx.lastError = "Discovery11 visible-drop sequence did not complete all 11 grinds.";
+          return;
+        }
+        visibleStore[i] = dropResult.value;
+        ctx.discovery11VisibleDrops[i] = dropResult.value;
+
+        const orderResult = patchedOrderFromDrop(dropResult.value);
+        if !orderResult.hasOrder || orderResult.outOfRange {
+          ctx.status = MonsterStatus.failed;
+          ctx.lastError = "Discovery11 could not normalize a visible-drop permutation.";
+          return;
+        }
+        const alias = installOrderAliases(orderResult.order);
+        const pours = patchedPours(i, dropResult.value, ctx.patch04StoneTable[i], bowls, alias);
+        legacySnapshotBowlUpdatePatched(i, dropResult.value, ctx.patch04StoneTable[i],
+                                        orderResult.order, pours, bowls);
+
+        metrics.bump(ctx, "discovery11.visibleDrop.calls");
+        metrics.bump(ctx, "discovery11.permutation.calls");
+        metrics.bump(ctx, "discovery11.bowlUpdate.calls");
+
+        if i == 46 {
+          ctx.discovery11Drop46Value = dropResult.value;
+          ctx.discovery11Drop46Rank0 = orderResult.legacyRank0;
+          ctx.discovery11OrderAtDrop46 = orderResult.order;
+        }
+      }
+
+      const post = legacyPostStir12(bowls);
+      ctx.discovery11FinalBowls = post.bowls;
+      ctx.discovery11OverwrittenOrder = post.finalOrder;
+      ctx.discovery11QueryOrder = post.finalOrder;
+      ctx.discovery11PostStirSavedSums = post.savedSums;
+      ctx.discovery11PostStirOrderNumbers = post.orderNumbers;
+      ctx.discovery11PostStirOrders = post.orders;
+      ctx.discovery11VisibleDropCount = 46;
+      ctx.discovery11PostStirCount = 12;
+
+      for stir in 1..12 do metrics.bump(ctx, "discovery11.postStir.calls");
+      metrics.bump(ctx, "discovery11.overwriteDetected.calls");
+
+      for queriedId in 1..6 {
+        const correctNext = discovery11NextInOrder(ctx.discovery11OrderAtDrop46, queriedId);
+        const overwrittenNext = discovery11NextInOrder(ctx.discovery11QueryOrder, queriedId);
+        if correctNext == overwrittenNext then
+          ctx.discovery11SuccessorControlCount += 1;
+        else
+          ctx.discovery11SuccessorMismatchCount += 1;
+      }
+
+      ctx.branchTrace.pushBack("DISCOVERY_11_ORDER_46_OVERWRITTEN_BY_POSTSTIR12");
+      ctx.status = MonsterStatus.discovery11Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery11Boundary;
+    }
+  }
+
+  proc makeDiscovery11Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch10Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch10Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch10Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError = "Stage 22 did not receive a valid Patch10 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "discovery11.calls");
+    var dispatcher: Discovery11Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }

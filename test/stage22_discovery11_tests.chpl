@@ -1,0 +1,138 @@
+use BigInteger;
+use ExactMath only FOUNDATION_DAY, regularMod;
+use MonsterBootstrap;
+
+var checks = 0;
+var failures = 0;
+proc check(condition: bool, description: string) {
+  checks += 1;
+  if !condition {
+    failures += 1;
+    writeln("FAIL: ", description);
+  }
+}
+
+proc nextInOrder(const ref order: [1..6] int, queriedId: int): int {
+  for position in 1..6 {
+    if order[position] == queriedId {
+      var nextPosition = position + 1;
+      if nextPosition > 6 then nextPosition = 1;
+      return order[nextPosition];
+    }
+  }
+  return 0;
+}
+
+proc isPermutation(const ref order: [1..6] int): bool {
+  var seen: [1..6] bool;
+  for position in 1..6 {
+    const id = order[position];
+    if id < 1 || id > 6 || seen[id] then return false;
+    seen[id] = true;
+  }
+  return true;
+}
+
+proc main() {
+  const offsetsC: [1..6] int = [0, 2, 12345, 0, 0, 0];
+  const offsetsT: [1..6] int = [1, -3, 67890, 0, 550, 1006];
+  var overwrittenCases = 0;
+  var successorMismatches = 0;
+  var successorControls = 0;
+
+  for caseNumber in 1..6 {
+    const c = FOUNDATION_DAY + offsetsC[caseNumber];
+    const t = FOUNDATION_DAY + offsetsT[caseNumber];
+    const actual = makeDiscovery11Context(c, t);
+
+    check(actual.status == MonsterStatus.discovery11Only &&
+          actual.phase == MonsterPhase.stoppedAtDiscovery11Boundary,
+          "Discovery11 boundary");
+    check(actual.discovery11VisibleDropCount == 46 &&
+          actual.discovery11PostStirCount == 12, "46 drops and 12 post-stirs");
+    check(actual.branchTrace.size == 22 &&
+          actual.branchTrace[20] == "PATCH_10_SNAPSHOT_BOWL_UPDATE" &&
+          actual.branchTrace[21] == "DISCOVERY_11_ORDER_46_OVERWRITTEN_BY_POSTSTIR12",
+          "Stage21 handoff and Discovery11 trace");
+    check(actual.metrics.get("discovery11.calls", 0) == 1 &&
+          actual.metrics.get("discovery11.visibleDrop.calls", 0) == 46 &&
+          actual.metrics.get("discovery11.permutation.calls", 0) == 46 &&
+          actual.metrics.get("discovery11.bowlUpdate.calls", 0) == 46 &&
+          actual.metrics.get("discovery11.postStir.calls", 0) == 12 &&
+          actual.metrics.get("discovery11.overwriteDetected.calls", 0) == 1,
+          "Discovery11 metrics");
+    check(actual.discovery11VisibleDrops[1] == actual.patch07Value,
+          "reuse accepted Stage21 first drop");
+    check(actual.discovery11Drop46Value == actual.discovery11VisibleDrops[46] &&
+          actual.discovery11Drop46Rank0 ==
+            regularMod(actual.discovery11Drop46Value - 1, 720),
+          "drop46 normalized rank");
+    check(isPermutation(actual.discovery11OrderAtDrop46) &&
+          isPermutation(actual.discovery11OverwrittenOrder) &&
+          actual.discovery11QueryOrder == actual.discovery11OverwrittenOrder,
+          "query uses overwritten post-stir order");
+
+    writeln("STAGE_22_INPUT|", caseNumber, "|", c, "|", t, "|",
+            actual.discovery11Drop46Value, "|", actual.discovery11Drop46Rank0);
+
+    for i in 1..46 {
+      check(actual.discovery11VisibleDrops[i] > 0, "visible drop present");
+      writeln("STAGE_22_DROP|", caseNumber, "|", i, "|",
+              actual.discovery11VisibleDrops[i]);
+    }
+
+    for stir in 1..12 {
+      check(actual.discovery11PostStirSavedSums[stir] > 0 &&
+            actual.discovery11PostStirOrderNumbers[stir] >= 1 &&
+            actual.discovery11PostStirOrderNumbers[stir] <= 720,
+            "post-stir saved sum and bounded order number");
+      var order: [1..6] int;
+      for position in 1..6 do
+        order[position] = actual.discovery11PostStirOrders[stir, position];
+      check(isPermutation(order), "post-stir order is a permutation");
+      writeln("STAGE_22_POSTSTIR|", caseNumber, "|", stir, "|",
+              actual.discovery11PostStirSavedSums[stir], "|",
+              actual.discovery11PostStirOrderNumbers[stir]);
+    }
+
+    var orderDiffers = false;
+    for position in 1..6 {
+      const at46 = actual.discovery11OrderAtDrop46[position];
+      const overwritten = actual.discovery11OverwrittenOrder[position];
+      if at46 != overwritten then orderDiffers = true;
+      check(actual.discovery11PostStirOrders[12, position] == overwritten,
+            "final mutable order is post-stir 12");
+      writeln("STAGE_22_ORDER|", caseNumber, "|", position, "|",
+              at46, "|", overwritten);
+    }
+    if orderDiffers then overwrittenCases += 1;
+
+    for queriedId in 1..6 {
+      const correctNext = nextInOrder(actual.discovery11OrderAtDrop46, queriedId);
+      const overwrittenNext = nextInOrder(actual.discovery11QueryOrder, queriedId);
+      check(correctNext >= 1 && correctNext <= 6 &&
+            overwrittenNext >= 1 && overwrittenNext <= 6,
+            "successor lookup resolves bowl ID");
+      if correctNext == overwrittenNext then successorControls += 1;
+      else successorMismatches += 1;
+      writeln("STAGE_22_SUCCESSOR|", caseNumber, "|", queriedId, "|",
+              correctNext, "|", overwrittenNext);
+    }
+
+    for bowlId in 1..6 {
+      check(actual.discovery11FinalBowls[bowlId] > 0, "final bowl is positive");
+      writeln("STAGE_22_FINAL_BOWL|", caseNumber, "|", bowlId, "|",
+              actual.discovery11FinalBowls[bowlId]);
+    }
+  }
+
+  check(overwrittenCases == 6, "drop46 order overwritten in all six cases");
+  check(successorMismatches == 34 && successorControls == 2,
+        "expected-red successor coverage");
+  check(successorMismatches == 36 - successorControls,
+        "successor mismatch/control partition");
+  if failures != 0 then halt("STAGE_22_UNEXPECTED_FAILURE");
+  writeln("STAGE_22_CHECKS=", checks);
+  writeln("STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED");
+  halt("STAGE_22_EXPECTED_RED");
+}
