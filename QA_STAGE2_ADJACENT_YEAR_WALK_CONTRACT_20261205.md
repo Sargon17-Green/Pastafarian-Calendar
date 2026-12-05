@@ -3,6 +3,8 @@
 Project: PC-BRANCH-LOGO-IDO
 Branch: qa/logo-ido-stage2-final-date-audit-20261205
 Runner: job `adjacent-year-walk` in `.github/workflows/logo-stage02-final-date-names-qa.yml` (existing branch-triggered workflow).
+
+The net QA-only file delta from base c786b65 is exactly seven paths: the existing names workflow, the two contracts, and the four names/adjacent-year candidate and driver files. No production source or normative-reference file is changed.
 Base: c786b65da541c4ebf4e103d3d2fc6a119ede3a85
 Scope: isolated QA only; no production changes, protected-branch changes, merge, release, or Stage2 acceptance.
 

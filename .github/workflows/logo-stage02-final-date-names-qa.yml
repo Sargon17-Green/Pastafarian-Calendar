@@ -235,7 +235,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-final-date-audit-20261205"
           git merge-base --is-ancestor c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD
-          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml .github/workflows/logo-stage02-adjacent-year-walk-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_adjacent_year_walk_candidate.logo qa/logo_adjacent_year_walk_driver.logo qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
+          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_adjacent_year_walk_candidate.logo qa/logo_adjacent_year_walk_driver.logo qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
           actual_files="$(git diff --name-only c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD | LC_ALL=C sort)"
           test "$actual_files" = "$expected_files"
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src
@@ -268,7 +268,7 @@ jobs:
           test "$(git hash-object qa/logo_year5000_adjacent_review_driver.logo)" = 8b7152a9b71d5d112b390b8f372ee8e33769d49f
           test "$(git hash-object qa/logo_adjacent_year_walk_candidate.logo)" = 78a8cee31fe683016e6a501e4e29217e978e2a15
           test "$(git hash-object qa/logo_adjacent_year_walk_driver.logo)" = 08382ebd71110f10f92196243bd8180e5d1c688d
-          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = d29fc31f8199553f52727fae33c71d92c61d064d
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = 3e905e1d036453ab4a9b2750f04e41db3945cfc7
 
       - name: Build pinned headless UCBLogo 6.2.5
         shell: bash
