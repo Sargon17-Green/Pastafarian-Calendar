@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 8
+name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 9
 on:
   push:
     branches:
@@ -25,7 +25,7 @@ jobs:
         with:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
-      - name: Lock source and recover accepted forty-step cursor
+      - name: Lock source and recover accepted forty-five-step cursor
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,26 +39,31 @@ jobs:
           mkdir -p prior/extension evidence/extension
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47515330160" -o prior/previous-run.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47528869699" -o prior/previous-run.json
           echo PREVIOUS_QA_RUN_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "fe181f89544c12881731ea2c4473f8c64f67a2b2" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "150a1351060a7f1c2713e1fad03b5f0166501fd2" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
           echo PREVIOUS_QA_RUN_METADATA_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47515330170" -o prior/previous-names-lock.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47528869641" -o prior/previous-names-lock.json
           echo PREVIOUS_NAMES_LOCK_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "fe181f89544c12881731ea2c4473f8c64f67a2b2"' prior/previous-names-lock.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "150a1351060a7f1c2713e1fad03b5f0166501fd2"' prior/previous-names-lock.json >/dev/null
           echo PREVIOUS_NAMES_LOCK_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15930887128/zip" -o extension.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15936321997/zip" -o extension.zip
           echo PRIOR_ARTIFACT_FETCHED
-          echo 'a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37  extension.zip' | sha256sum -c -
+          echo 'e3d8f2d318ff648a7e4d052b5e411804e4d60c89f1ef31b298850b802a17080e  extension.zip' | sha256sum -c -
           test -s extension.zip
           echo PRIOR_ARTIFACT_SHA256_OK
           unzip -t extension.zip
           echo PRIOR_ARTIFACT_ZIP_TEST_OK
           unzip -q extension.zip -d prior/extension
           test "$(cat prior/extension/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/extension/qa.sha)" = fe181f89544c12881731ea2c4473f8c64f67a2b2
+          test "$(cat prior/extension/qa.sha)" = 630aca55a294cfac8c3b5995608266c6c7164df2
+          test "$(cat prior/extension/recovery/qa-recovery.sha)" = 150a1351060a7f1c2713e1fad03b5f0166501fd2
+          grep -Fx "SMALL_GEOMETRY_DIFFERENTIAL 6651" prior/extension/recovery/recovery-verifier.log
+          grep -F "INCREMENTAL_CURSOR_EXTENSION_ARTIFACT_ORACLE_PASS [29, 8, 18, 30, 31]" prior/extension/recovery/recovery-verifier.log
+          jq -e '.id==47522434649 and .status=="completed" and .conclusion=="failure" and .head_sha=="630aca55a294cfac8c3b5995608266c6c7164df2"' prior/extension/recovery/run-47522434649.json >/dev/null
+          jq -e '.id==145681542572 and .run_id==47522434649 and .conclusion=="failure" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="failure")' prior/extension/recovery/original-job.json >/dev/null
           echo SOURCE_AND_QA_LOCKS_OK
-      - name: Prepare exact cursor input from accepted forty-step evidence
+      - name: Prepare exact cursor input from accepted forty-five-step evidence
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -68,16 +73,16 @@ jobs:
           base=Path('prior/extension/extension')
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
-          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23] and prior_input['maxSteps']==5
+          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28] and prior_input['maxSteps']==5
           assert len(rows)==5
-          expected_extension=[26,27,11,21,28]
+          expected_extension=[29,8,18,30,31]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
-          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28]
-          assert last['opened']==28 and last['closed']==0
+          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31]
+          assert last['opened']==31 and last['closed']==0
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
@@ -87,11 +92,14 @@ jobs:
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
                 'priorPrefix':prior_prefix,'maxSteps':5,
-                'previousRunId':47515330160,'previousArtifactId':15930887128,
-                'previousArtifactSha256':'a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37',
-                'previousHeadSha':'fe181f89544c12881731ea2c4473f8c64f67a2b2'}
+                'previousRunId':47528869699,'previousArtifactId':15936321997,
+                'previousArtifactSha256':'e3d8f2d318ff648a7e4d052b5e411804e4d60c89f1ef31b298850b802a17080e',
+                'previousHeadSha':'150a1351060a7f1c2713e1fad03b5f0166501fd2',
+                'previousNativeRunId':47522434649,'previousNativeJobId':145681542572,
+                'previousNativeArtifactId':15934311123,
+                'previousNativeHeadSha':'630aca55a294cfac8c3b5995608266c6c7164df2'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('RECOVERED_ACCEPTED_FORTY_STEP_CURSOR',data['priorPrefix'],
+          print('RECOVERED_ACCEPTED_FORTY_FIVE_STEP_CURSOR',data['priorPrefix'],
                 'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
       - name: Prepare MATLAB cursor-extension driver
@@ -212,7 +220,8 @@ jobs:
       - name: Independently verify actual rank, all child blocks and returned cursor
         run: |
           set -euo pipefail
-          timeout 300s python3 - <<'PY' | tee evidence/extension/verify.log
+          ulimit -v 2097152
+          timeout 300s python3 -u - <<'PY' | tee evidence/extension/verify.log
           import json, math, sys, time
           from pathlib import Path
           sys.set_int_max_str_digits(0)
@@ -223,13 +232,15 @@ jobs:
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28] and inp['maxSteps']==5
-          assert inp['previousRunId']==47515330160
-          assert inp['previousArtifactId']==15930887128
-          assert inp['previousArtifactSha256']=='a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37'
-          assert inp['previousHeadSha']=='fe181f89544c12881731ea2c4473f8c64f67a2b2'
+          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31] and inp['maxSteps']==5
+          assert inp['previousRunId']==47528869699
+          assert inp['previousArtifactId']==15936321997
+          assert inp['previousArtifactSha256']=='e3d8f2d318ff648a7e4d052b5e411804e4d60c89f1ef31b298850b802a17080e'
+          assert inp['previousHeadSha']=='150a1351060a7f1c2713e1fad03b5f0166501fd2'
+          assert inp['previousNativeRunId']==47522434649 and inp['previousNativeJobId']==145681542572
+          assert inp['previousNativeArtifactId']==15934311123 and inp['previousNativeHeadSha']=='630aca55a294cfac8c3b5995608266c6c7164df2'
           started=time.monotonic()
-          def count(R,o,c):
+          def reference_forward(R,o,c):
               if c==len(R): return 1
               n=R[c]; F=[0,1]+[0]*(n-1)
               for j in range(c+1,len(R)):
@@ -243,7 +254,7 @@ jobs:
                           if e: G[k]=e*math.comb(n+m-k-1,m-2)
                   F=G;n+=m
               return sum(F)
-          def count_end(R,o,c):
+          def reference_reverse(R,o,c):
               if c==len(R):return 1
               n=R[c];F=[0]*n;F[-1]=1
               for j in range(c+1,len(R)):
@@ -257,6 +268,61 @@ jobs:
                           G[q]=(s if j>o else total)*math.comb(q-1,m-2)
                   F=G;n+=m
               return sum(F)
+          import functools, itertools
+          # Collapse fully unordered prefix rows to their totals using Vandermonde's
+          # hockey-stick binomial identity; retain the final prefix distribution.
+          # Cache only normalized suffix scalar counts and bounded binomial vectors.
+          @functools.lru_cache(maxsize=256)
+          def coeff(n,m):
+              k=m-2; v=1; out=[v]
+              for q in range(k+1,n+m-1):
+                  v=v*q//(q-k);out.append(v)
+              return tuple(out)
+          @functools.lru_cache(maxsize=512)
+          def suffix(n,m,tail,rev):
+              if m==0: F=[0]*(n-1)+[1] if rev else [0,1]+[0]*(n-1)
+              elif m==1:
+                  F=[1]+[0]*n if rev else [0]*(n+1)+[1];n+=m
+              else:
+                  cs=coeff(n,m);F=[0]*(m-1)+list(cs) if rev else [0]+list(reversed(cs))+[0]*(m-1);n+=m
+              for m in tail:
+                  if m==1: F=[sum(F)]+[0]*n if rev else [0]*(n+1)+[sum(F)]
+                  else:
+                      cs=coeff(n,m);s=0
+                      if rev:
+                          G=[0]*(n+m)
+                          for q in range(n+m-1,m-2,-1):
+                              d=q-m+1
+                              if d<n:s+=F[d]
+                              if s:G[q]=s*cs[q-m+1]
+                      else:
+                          G=[0]*(n+m+1)
+                          for k in range(1,n+2):
+                              s+=F[k-1]
+                              if s:G[k]=s*cs[n+1-k]
+                      F=G
+                  n+=m
+              return sum(F)
+          def normalized_count(R,o,c,rev):
+              if c==len(R):return 1
+              last=min(o,len(R)-1);n=R[c];total=1
+              if last==c:return suffix(n,0,tuple(R[c+1:]),rev)
+              for m in R[c+1:last]:
+                  n+=m;total*=math.comb(n-1,m-1)
+              return total*suffix(n,R[last],tuple(R[last+1:]),rev)
+          def count(R,o,c):return normalized_count(R,o,c,False)
+          def count_end(R,o,c):return normalized_count(R,o,c,True)
+          tests=0
+          for size in range(1,6):
+              for lengths in itertools.product(range(1,4),repeat=size):
+                  for cc in range(size+1):
+                      for oo in range(cc,size+1):
+                          rr=[0]*cc+list(lengths[cc:])
+                          assert reference_forward(rr,oo,cc)==reference_reverse(rr,oo,cc)==count(rr,oo,cc)==count_end(rr,oo,cc)
+                          tests+=1
+          assert tests==6651
+          print('SMALL_GEOMETRY_DIFFERENTIAL',tests,flush=True)
+          suffix.cache_clear();coeff.cache_clear()
           assert count(R,o,c)==count_end(R,o,c)==int(inp['expectedCount'])
           assert len(rows)==inp['maxSteps']==5
           prefix=[];reuse=0
@@ -300,6 +366,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-actual-rank-incremental-cursor-extension-08
+          name: patch24-actual-rank-incremental-cursor-extension-09
           path: evidence/
           retention-days: 30
