@@ -94,6 +94,24 @@ SUBTEST_PROBES = (
 )
 SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V5|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_EC3_SHAPE_UCS_VECTOR|OWNERSHIP_TRACE=SEPARATE_TIE_STATEMENT_START_END|STOP=AFTER_SINGLE_CAPTURE|"
 OWNERSHIP_TRACE_HEADER = f"APL_GERMAN_STAGE01_OWNERSHIP_TRACE_V1|SOURCE={SOURCE_COMMIT}|FUNCTION=RunStage01OwnershipTests|ALIAS=QAS01OwnershipTraceMain|MODE=STATEMENT_START_END|"
+OWNERSHIP_LINE39_HEADER = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=39|MODE=SCALAR_VS_VECTOR_AB|"
+OWNERSHIP_LINE39_ANCHOR = "  AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂'Ein fremder Aufruf kann den bestätigten Zustand eines anderen Kontexts nicht erweitern')"
+OWNERSHIP_LINE39_PROBES = (
+    "  QAS01TracePV ⎕UCS " + " ".join(str(ord(char)) for char in OWNERSHIP_LINE39_HEADER),
+    "  QAS01TracePV 'OWNERSHIP_CTXB0_SHAPE=' , ⍕⍴ctxB0",
+    "  QAS01TracePV 'OWNERSHIP_SEMANTIC_SHAPE=' , ⍕⍴MonsterBaseSemanticState ctxB0",
+    "  QAS01TracePV 'OWNERSHIP_SEMANTIC_SHAPE_RANK=' , ⍕⍴⍴MonsterBaseSemanticState ctxB0",
+    "  QAS01TracePV 'OWNERSHIP_SEMANTIC_DR=' , ⍕⎕DR MonsterBaseSemanticState ctxB0",
+    "  QAS01TracePV 'OWNERSHIP_SEMANTIC_STATE=' , ⍕MonsterBaseSemanticState ctxB0",
+    "  QAS01TracePV 'OWNERSHIP_SCALAR_SHAPE_MATCH=' , ⍕(2≡⍴MonsterBaseSemanticState ctxB0)",
+    "  QAS01TracePV 'OWNERSHIP_VECTOR_SHAPE_MATCH=' , ⍕((,2)≡⍴MonsterBaseSemanticState ctxB0)",
+    "  QAS01OwnershipLine39ScalarEC←⎕EC 'AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂''line39 scalar probe'')'",
+    "  QAS01TracePV 'OWNERSHIP_SCALAR_ASSERT_STATUS=' , ⍕⊃QAS01OwnershipLine39ScalarEC[1]",
+    "  QAS01TracePV 'OWNERSHIP_SCALAR_ASSERT_TYPE=' , ⍕⊃QAS01OwnershipLine39ScalarEC[2]",
+    "  QAS01OwnershipLine39VectorEC←⎕EC 'AssertEqual (⊂,2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂''line39 vector probe'')'",
+    "  QAS01TracePV 'OWNERSHIP_VECTOR_ASSERT_STATUS=' , ⍕⊃QAS01OwnershipLine39VectorEC[1]",
+    "  QAS01TracePV 'OWNERSHIP_VECTOR_ASSERT_TYPE=' , ⍕⊃QAS01OwnershipLine39VectorEC[2]",
+)
 
 
 def _marker_write(token: str, path: str) -> str:
@@ -695,6 +713,60 @@ def build_ownership_trace_definition(block: dict) -> tuple[list[str], list[str],
     return traced, tokens, source_map
 
 
+def build_ownership_line39_probe_definition(traced: list[str], source_map: list[dict]) -> tuple[list[str], dict]:
+    matches = [entry for entry in source_map if entry["source_line"] == 39]
+    if len(matches) != 1 or matches[0]["statement"] != OWNERSHIP_LINE39_ANCHOR.strip():
+        raise ValueError("OWNERSHIP_LINE39_PROBE_SOURCE_ANCHOR_MISMATCH")
+    entry = matches[0]
+    indent = OWNERSHIP_LINE39_ANCHOR[:len(OWNERSHIP_LINE39_ANCHOR) - len(OWNERSHIP_LINE39_ANCHOR.lstrip())]
+    start = f"{indent}QAS01T '{entry['start_token']}'"
+    end = f"{indent}QAS01T '{entry['end_token']}'"
+    inline = f"{indent}QAS01T '{entry['start_token']}' ⋄ {OWNERSHIP_LINE39_ANCHOR.lstrip()} ⋄ QAS01T '{entry['end_token']}'"
+    if traced.count(inline) != 1 or len(OWNERSHIP_LINE39_PROBES) != 14:
+        raise ValueError("OWNERSHIP_LINE39_PROBE_INSERTION_ANCHOR_INVALID")
+
+    def reverse(candidate: list[str]) -> list[str]:
+        restored = [candidate[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
+        for line in candidate[1:]:
+            if line in OWNERSHIP_LINE39_PROBES:
+                continue
+            stripped = line.lstrip()
+            if stripped.startswith("QAS01T 'O") and line.endswith("'") and " ⋄ " not in line:
+                continue
+            if stripped.startswith("QAS01T 'O") and " ⋄ " in line:
+                prefix, remainder = line.split(" ⋄ ", 1)
+                statement, suffix = remainder.rsplit(" ⋄ QAS01T '", 1)
+                line_indent = prefix[:len(prefix) - len(prefix.lstrip())]
+                if not prefix.strip().endswith("S'") or not suffix.endswith("'"):
+                    raise ValueError("OWNERSHIP_LINE39_PROBE_REVERSE_MARKER_INVALID")
+                restored.append(line_indent + statement)
+                continue
+            restored.append(line)
+        return restored
+
+    patched = list(traced)
+    index = patched.index(inline)
+    patched[index:index + 1] = [start, *OWNERSHIP_LINE39_PROBES, OWNERSHIP_LINE39_ANCHOR, end]
+    if reverse(patched) != reverse(traced):
+        raise ValueError("OWNERSHIP_LINE39_PROBE_REVERSE_DIFF_FAILED")
+    if patched.count(OWNERSHIP_LINE39_ANCHOR) != 1:
+        raise ValueError("OWNERSHIP_LINE39_PROBE_SOURCE_DUPLICATION")
+    probe_index = patched.index(start)
+    expected_block = [start, *OWNERSHIP_LINE39_PROBES, OWNERSHIP_LINE39_ANCHOR, end]
+    if patched[probe_index:probe_index + len(expected_block)] != expected_block:
+        raise ValueError("OWNERSHIP_LINE39_PROBE_ORDER_INVALID")
+    return patched, {
+        "ownership_line39_probe_header": OWNERSHIP_LINE39_HEADER,
+        "ownership_line39_probe_source_line": 39,
+        "ownership_line39_probe_source_anchor": OWNERSHIP_LINE39_ANCHOR,
+        "ownership_line39_probe_lines": list(OWNERSHIP_LINE39_PROBES),
+        "ownership_line39_probe_diagnostic_only": True,
+        "ownership_line39_probe_source_unchanged": True,
+        "ownership_line39_probe_reexecuted": True,
+        "ownership_line39_probe_reverse_diff_exact": True,
+    }
+
+
 def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[bytes, dict]:
     locked = load_locked_sources(root)
     blocks = locked["blocks"]
@@ -817,6 +889,9 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     subtest_probe_records = _subtest_probe_metadata(suite_paths)
     ownership_traced, ownership_tokens, ownership_source_map = build_ownership_trace_definition(
         next(b for b in blocks if b["name"] == "RunStage01OwnershipTests")
+    )
+    ownership_traced, ownership_line39_probe = build_ownership_line39_probe_definition(
+        ownership_traced, ownership_source_map
     )
     sauce_traced, sauce_tokens = build_sauce_trace_definition(next(b for b in blocks if b["name"] == "Sauce"))
     poststir_traced, poststir_tokens = build_poststir_trace_definition(next(b for b in blocks if b["name"] == "PostStir12"))
@@ -1060,6 +1135,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "ownership_trace_part_sizes": [len(part) for part in ownership_trace_parts],
         "ownership_trace_diagnostic_only": True,
         "ownership_trace_source_unchanged": True,
+        **ownership_line39_probe,
         "ownership_trace_path": suite_paths["ownership_trace"],
         "trace_line315_probe_reused_from_run": 47441938506,
         "trace_line315_probe_reexecuted": False,
