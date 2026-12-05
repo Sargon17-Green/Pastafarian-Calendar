@@ -43,6 +43,32 @@ jobs:
           cli: 1.12.5.1664
       - name: Verify native toolchain
         run: clojure -Sdescribe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate P2122 root total required by normative input
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner="$PWD/qa/clojure-dutch/p2122_native_service.sh"
+          bash -n "$runner"
+          python3 -m py_compile qa/clojure-dutch/p2122_admission_check.py qa/clojure-dutch/p2122_root_total.py qa/clojure-dutch/p2122_five_field_oracle.py
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          test "$(id -u)" != 0
+          unit="p2122-root-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=120s /bin/bash "$runner" oracle "$PWD/p2122-v1-evidence/root" /bin/bash -c 'set -euo pipefail; timeout --kill-after=5s 90s python3 qa/clojure-dutch/p2122_admission_check.py > p2122-v1-evidence/admission-check.json; python3 qa/clojure-dutch/p2122_root_total.py --output qa/clojure-dutch/p2122_v1_root_total.txt --evidence p2122-v1-evidence/root-total.json'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          actual = json.loads(Path("p2122-v1-evidence/admission-check.json").read_text())
+          committed = json.loads(Path("qa/clojure-dutch/p2122_admission_check_result.json").read_text())
+          assert actual == committed
+          assert actual["verdict"] == "PASS_NUMERICAL_CHECKS_ONLY"
+          assert actual["root_sha256"] == "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+          assert (actual["B"], actual["W"], actual["Q"]) == (6765, 22470, 95446)
+          PY
+          cp qa/clojure-dutch/p2122_v1_root_total.txt p2122-v1-evidence/
       - name: Generate P2122 V1 normative input required by the full test suite
         shell: bash
         run: |
@@ -84,6 +110,10 @@ jobs:
             qa/clojure-dutch/discovery24_canonical_dp_input.json
             qa/clojure-dutch/discovery24_alternative_date_p81_oracle.edn
             qa/clojure-dutch/discovery24_alternative_date_p81_native.edn
+            qa/clojure-dutch/p2122_v1_root_total.txt
+            p2122-v1-evidence/admission-check.json
+            p2122-v1-evidence/root-total.json
+            p2122-v1-evidence/p2122_v1_root_total.txt
             qa/clojure-dutch/p2122_v1_normative_input.edn
             qa/clojure-dutch/p2122_v1_normative_input.json
             qa/clojure-dutch/p2122_v1_normative_input_generation.log
