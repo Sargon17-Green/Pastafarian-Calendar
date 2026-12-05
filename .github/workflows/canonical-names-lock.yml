@@ -2851,6 +2851,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Synthetic-only: no provider/year dispatch; no production integration.
   stage56-synthetic-gmp-adapter-parity-qa:
     name: Synthetic GMP adapter parity (QA only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')
