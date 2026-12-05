@@ -344,7 +344,7 @@ try{
  $pyExe=[IO.Path]::GetFullPath($env:V382R3_PYEXE)
  $javaHome=[IO.Path]::GetFullPath($env:JAVA_HOME)
  $javaExe=Join-Path $javaHome 'bin\java.exe';$javacExe=Join-Path $javaHome 'bin\javac.exe'
- $coord=Join-Path $repo 'coordinator';$out=$script:OutputDirectory
+ $coord=Join-Path $repo 'coordinator';$out=$script:OutputDirectory`n $script:Writer=[IO.StreamWriter]::new((Join-Path $out 'objects.jsonl'),$false,[Text.UTF8Encoding]::new($false))
  $pythonLocationPath=$env:pythonLocation
  if([string]::IsNullOrWhiteSpace($pythonLocationPath)){$pythonLocationPath=$pyRoot}
  $targets=@(
