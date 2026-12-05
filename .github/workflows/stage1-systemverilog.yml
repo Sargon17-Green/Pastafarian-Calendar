@@ -19,6 +19,9 @@ on:
       - 'tests/tb_weave_general_rank.sv'
       - 'tests/tb_weave_native_general_h.sv'
       - 'tests/tb_weave_native_general_lex.sv'
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'tests/tb_production_sauce.sv'
+      - '.github/workflows/stage1-production-sauce.yml'
   workflow_dispatch:
 permissions:
   contents: read
