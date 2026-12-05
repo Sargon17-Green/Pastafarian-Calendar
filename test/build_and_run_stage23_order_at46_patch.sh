@@ -22,7 +22,7 @@ if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
 git merge-base --is-ancestor "$parent" HEAD
 git diff --check "$parent" HEAD
-expected_paths="$(printf '%s\n' '.github/workflows/stage20-native-object-pascal.yml' '.github/workflows/stage21-native-object-pascal.yml' '.github/workflows/stage23-native-object-pascal.yml' 'DEVELOPMENT_STAGE.md' 'docs/STAGE23_PATCH11_ORDER_AT46_LATCH_20261205.md' 'docs/stage23_order_at46_patch_oracle.py' 'src/PastafariCalendar.pas' 'test/build_and_run_stage20_bowl_simultaneous_commit.sh' 'test/build_and_run_stage21_bowl_simultaneous_commit.sh' 'test/build_and_run_stage23_order_at46_patch.sh' 'test/stage23_order_at46_patch_probe.pas' | LC_ALL=C sort)"
+expected_paths="$(printf '%s\n' '.github/workflows/stage19-native-object-pascal.yml' '.github/workflows/stage20-native-object-pascal.yml' '.github/workflows/stage21-native-object-pascal.yml' '.github/workflows/stage23-native-object-pascal.yml' 'DEVELOPMENT_STAGE.md' 'docs/STAGE23_PATCH11_ORDER_AT46_LATCH_20261205.md' 'docs/stage23_order_at46_patch_oracle.py' 'src/PastafariCalendar.pas' 'test/build_and_run_stage20_bowl_simultaneous_commit.sh' 'test/build_and_run_stage21_bowl_simultaneous_commit.sh' 'test/build_and_run_stage23_order_at46_patch.sh' 'test/stage23_order_at46_patch_probe.pas' | LC_ALL=C sort)"
 actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
 printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
 test "$actual_paths" = "$expected_paths"

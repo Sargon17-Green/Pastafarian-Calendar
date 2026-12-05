@@ -5,6 +5,7 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - '.github/workflows/stage19-native-object-pascal.yml'
+      - '.github/workflows/stage21-native-object-pascal.yml'
       - 'docs/STAGE19_PATCH09_POSITION_BOWL_ID_20261204.md'
       - 'docs/stage19_position_bowl_id_oracle.py'
       - 'src/PastafariCalendar.pas'
