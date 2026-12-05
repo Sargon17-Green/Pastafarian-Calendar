@@ -171,7 +171,7 @@ namespace V382R8Win32Audit {
   }
   public static Dictionary<string,object> ProbeOpen(string path,uint desiredAccess,bool directory) {
    Dictionary<string,object> result=new Dictionary<string,object>{{"path",path},{"requestedMask","0x"+desiredAccess.ToString("X8")},{"directory",directory}};
-   SafeFileHandle h=IntPtr.Zero==IntPtr.Zero?null:null;
+   SafeFileHandle h=null;
    try {
     using(WindowsImpersonationContext context=WindowsIdentity.Impersonate(standardUserToken)) {
      h=CreateFileW(ExtendedPath(path),desiredAccess,SHARE_READ|SHARE_WRITE|SHARE_DELETE,IntPtr.Zero,OPEN_EXISTING,
