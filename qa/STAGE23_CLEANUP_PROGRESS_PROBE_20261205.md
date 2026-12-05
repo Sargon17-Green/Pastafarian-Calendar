@@ -10,7 +10,7 @@ The 2026-12-04 pre-cleanup diagnostic reached the final heap-output marker and e
 
 ## Frozen baseline and independent expected count
 
-The previously accepted exact interleaving Native run is:
+The previous successful exact interleaving Native diagnostic (not Stage23 acceptance) is:
 
 - Run: 46190011117
 - Job: 141118427437 (native / interleaving)
@@ -20,10 +20,18 @@ The previously accepted exact interleaving Native run is:
 - Source lock: 422874de123623dc262eecc80e3624fc9f02c281
 - Runtime: eb3135565a8670cced3f6bbca4dbf7b014c45634
 - Native exit: 0; elapsed: 569.238 seconds
+- Receipt classification: diagnostic_only=true; stage_acceptance=false
 - Emitted heap bits (LSB first): 000100010101101100111011001
 - Independent integer decode of those bits: 81,582,728
 
 The probe reconstructs the original full program from the frozen source lock and same-branch interleaving transformation, then requires the reconstructed program hash to equal the accepted baseline hash above. It also checks the 55-pair corpus and extended-oracle hashes. It does not execute that reconstructed program.
+
+
+The prior successful diagnostic's first complete stdout sample was observed at 465.195 seconds and process exit at 569.238 seconds, leaving 104.043 seconds after that output marker. This is not a separately instrumented cleanup duration.
+
+The later pre-cleanup diagnostic (run 47435189775) used the same source lock, runtime pin, original full-program SHA-256, 183 assertions, and original runtime binary SHA-256 a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f. Its diagnostic program differed only by the verified marker-only overlay. It reached cleanup begin at 518.731 seconds and was killed at 600.045 seconds, with 81.314 seconds between cleanup begin and process termination.
+
+The cleanup-only probe took 111.988 seconds with a test-only drop counter/progress patch. These timings are from separate runs and must not be added as if they were one measured full-process duration. The sum 518.731 + 111.988 = 630.719 seconds is indicative only. The earlier successful diagnostic completed in 569.238 seconds, demonstrating substantial run-to-run timing variation. The evidence shows that the cleanup loop completes from the cleanup-equivalent state and that the 600-second budget is sensitive to full-path timing; it does not establish the exact total duration of the timed-out run, nor does it accept the pair or Stage23.
 
 ## Why the isolated state is cleanup-equivalent
 

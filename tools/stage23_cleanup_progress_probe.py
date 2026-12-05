@@ -47,6 +47,8 @@ BASELINE = {
     "heap_cells": EXPECTED_HEAP_CELLS,
     "source_lock": SOURCE,
     "runtime_pin": RUNTIME,
+    "diagnostic_only": True,
+    "stage_acceptance": False,
 }
 
 QA_FILES = (
