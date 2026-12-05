@@ -1781,6 +1781,7 @@ fn unrank_weave_choice(
                 next_memo,
                 [month_id, ..acc],
               )
+            }
         }
         False ->
           unrank_weave_choice(
