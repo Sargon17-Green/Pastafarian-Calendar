@@ -45,9 +45,7 @@ fn build_binomial_weight_cache_for(
   max_total: Int,
 ) -> BinomialWeightCache {
   let max_copies = max_count_in(remaining, 0)
-  BinomialWeightCache(
-    build_binomial_rows(max_copies, max_total, 0, dict.new()),
-  )
+  BinomialWeightCache(build_binomial_rows(max_copies, max_total, 0, dict.new()))
 }
 
 fn max_count_in(items: List(Int), current: Int) -> Int {
