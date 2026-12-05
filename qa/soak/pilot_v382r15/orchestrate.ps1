@@ -14,7 +14,7 @@ function Invoke-Process([string]$file,[string[]]$argv,[int]$seconds,[string]$log
   $p=[Diagnostics.Process]::new();$p.StartInfo=$psi
   if(-not $p.Start()){throw "cannot start $file"}
   $ot=$p.StandardOutput.ReadToEndAsync();$et=$p.StandardError.ReadToEndAsync()
-  if(-not $p.WaitForExit($seconds*1000)){try{$p.Kill($true)}catch{};throw "timeout $seconds: $file"}
+  if(-not $p.WaitForExit($seconds*1000)){try{$p.Kill($true)}catch{};throw "timeout $($seconds): $file"}
   $p.WaitForExit();$stdout=$ot.GetAwaiter().GetResult();$stderr=$et.GetAwaiter().GetResult()
   if($logPath){@("EXIT=$($p.ExitCode)","STDOUT:",$stdout,"STDERR:",$stderr)|Set-Content -LiteralPath $logPath -Encoding utf8}
   if($p.ExitCode -ne 0){throw "$file exit $($p.ExitCode): $stderr"}
