@@ -510,3 +510,38 @@ STAGE_15_SCOPE=i=1 visible-drop probe over four fixed day pairs; no 46-drop time
 STAGE_15_EXPECTED_GREEN=44/44 grind values and 4/4 final visible drops
 STAGE_15_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_15_NEXT_ACTION=Audit exact-head Stage1-14 regressions, Stage15 Native green, independent Python differential, canonical lock, artifact CRC/manifest. Stage16 DISCOVERY08 only after Stage15 acceptance. No main/merge/release.
+
+
+[2026-12-05 | STAGE15_PATCH07_CLOSED_PASS]
+STAGE_15_STATE=CLOSED_PASS
+STAGE_15_CODE_HEAD=40378eef2b9596a6b837d10e5e8679e280c11083
+STAGE_15_TREE=c0cc4c19f1c1fab531739bdc0cec4be9228ff7e0
+STAGE_15_CI_RUN=47509041955
+STAGE_15_NATIVE_JOB=145639821286; Stage1-15 steps COMPLETED_SUCCESS
+STAGE_15_EXECUTION_STEP=COMPLETED_SUCCESS
+STAGE_15_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
+STAGE_15_VERIFY_JOB=145639821075_COMPLETED_SUCCESS
+STAGE_15_GMP_RESEARCH_JOB=145639821319_COMPLETED_SUCCESS
+STAGE_15_NATIVE_CHECKS=81
+STAGE_15_NATIVE_EXIT=0
+STAGE_15_RUNNER_EXIT=0
+STAGE_15_INDEPENDENT_AUDIT=44/44 grind values; 4/4 visible drops
+STAGE_15_ARTIFACT_ID=15928360659
+STAGE_15_ARTIFACT_SHA256=e65dbfe92eabf91b267afcff0880a25b0bb2b551e5d7744efc783fa068f57989
+STAGE_15_ARTIFACT_CRC=PASS
+STAGE_15_ARTIFACT_MANIFEST=7/7
+STAGE_15_CANONICAL_NAMES_LOCK=PASS
+STAGE_15_PRODUCTION_ORACLE_ISOLATION=PASS
+STAGE_15_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS; Stage6 acceptance NOT_CLAIMED.
+
+[2026-12-05 | STAGE16_DISCOVERY08_IMPLEMENTED_CI_PENDING]
+STAGE_16_STATE=IMPLEMENTED_CI_PENDING
+STAGE_16_KIND=DISCOVERY
+STAGE_16_DISCOVERY=08
+STAGE_16_BASE_HEAD=40378eef2b9596a6b837d10e5e8679e280c11083
+STAGE_16_CONTRACT=raw dropValue-1 passed to zero-based oldPermutationUnrank0, valid domain0..719
+STAGE_16_ROUTE=makeDiscovery08Context->Discovery08Dispatcher->legacyOrderFromDrop->oldPermutationUnrank0
+STAGE_16_SCOPE=first visible drop i=1 over four fixed day pairs; no modulo patch, bowl alias or pours
+STAGE_16_EXPECTED_RED=4/4 raw ranks >719; 4/4 no order
+STAGE_16_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
+STAGE_16_NEXT_ACTION=Audit exact-head Stage1-15 regressions, Stage16 expected-red Native, independent Python rank-domain differential, canonical lock and artifact CRC/manifest. Stage17 PATCH08 only after acceptance. No main/merge/release.

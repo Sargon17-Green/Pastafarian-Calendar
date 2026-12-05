@@ -16,6 +16,7 @@ module MonsterBootstrap {
   use Patch06Adapter;
   use LegacyVisibleDrop;
   use Patch07Adapter;
+  use LegacyPermutationOrder;
 
   enum MonsterPhase {
     boot,
@@ -49,7 +50,9 @@ module MonsterBootstrap {
     discovery07LegacyGrindIndexing,
     stoppedAtDiscovery07Boundary,
     patch07SentinelVisibleGrind,
-    stoppedAtPatch07Boundary
+    stoppedAtPatch07Boundary,
+    discovery08LegacyPermutationUnrank0,
+    stoppedAtDiscovery08Boundary
   }
 
   enum MonsterStatus {
@@ -70,7 +73,8 @@ module MonsterBootstrap {
     discovery06Only,
     patch06Only,
     discovery07Only,
-    patch07Only
+    patch07Only,
+    discovery08Only
   }
 
   record MonsterContext {
@@ -146,6 +150,11 @@ module MonsterBootstrap {
     var patch07BaseValue: bigint;
     var patch07Value: bigint;
     var patch07GrindValues: [1..11] bigint;
+    var discovery08DropValue: bigint;
+    var discovery08RawRank0: bigint;
+    var discovery08HasOrder: bool = false;
+    var discovery08OutOfRange: bool = false;
+    var discovery08Order: [1..6] int;
   }
 
   record BaseValidationManager {
@@ -734,6 +743,44 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     metrics.bump(ctx, "patch07.calls");
     var dispatcher: Patch07Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Stage 16, Discovery 08: preserve the raw zero-based legacy rank input.
+  record Discovery08Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery08LegacyPermutationUnrank0;
+      const result = legacyOrderFromDrop(ctx.patch07Value);
+      ctx.discovery08DropValue = ctx.patch07Value;
+      ctx.discovery08RawRank0 = result.rank0;
+      ctx.discovery08HasOrder = result.hasOrder;
+      ctx.discovery08OutOfRange = result.outOfRange;
+      ctx.discovery08Order = result.order;
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "legacyPermutationUnrank0.calls");
+      ctx.branchTrace.pushBack("DISCOVERY_08_RAW_DROP_MINUS_ONE_RANK");
+      ctx.status = MonsterStatus.discovery08Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery08Boundary;
+    }
+  }
+
+  proc makeDiscovery08Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch07Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch07Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch07Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 16 did not receive a valid Patch07 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "discovery08.calls");
+    var dispatcher: Discovery08Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }
