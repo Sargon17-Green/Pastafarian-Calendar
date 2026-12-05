@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <wchar.h>
 #include <stdlib.h>
+_Static_assert(ERROR_NOT_ENOUGH_QUOTA == 1816, "Win32 ERROR_NOT_ENOUGH_QUOTA must equal 1816");
 static int fail(const char *tag, DWORD e) {
     printf("FAIL %s win32_error=%lu\n", tag, (unsigned long)e);
     return 2;
@@ -152,7 +153,8 @@ int wmain(int argc, wchar_t **argv) {
         TerminateProcess(doomed.hProcess,102); WaitForSingleObject(doomed.hProcess,3000); CloseHandle(doomed.hProcess); return fail("KILL_ON_JOB_CLOSE_NOT_OBSERVED",kill_exit);
     }
     CloseHandle(doomed.hProcess);
-    printf("{\"status\":\"PASS_WINDOWS_JOB_OBJECT_PREFLIGHT_NO_F\",\"cpu_rate_readback\":500,\"cpu_cap_measured\":false,\"active_process_limit\":1,\"process_memory_limit_bytes\":1073741824,\"job_memory_limit_bytes\":1073741824,\"per_process_user_time_limit_seconds\":170,\"below_normal_priority\":true,\"second_assignment_rejected\":true,\"kill_on_job_close\":true,\"first_child_pid\":%lu,\"first_child_creation_filetime\":%llu,\"F_calls\":0}\n",
+    printf("{\"status\":\"PASS_WINDOWS_JOB_OBJECT_PREFLIGHT_NO_F\",\"cpu_rate_readback\":500,\"cpu_cap_measured\":false,\"active_process_limit\":1,\"process_memory_limit_bytes\":1073741824,\"job_memory_limit_bytes\":1073741824,\"per_process_user_time_limit_seconds\":170,\"below_normal_priority\":true,\"second_assignment_rejected\":true,\"second_assignment_error\":%lu,\"second_process_terminated_by_supervisor\":%s,\"second_process_exit_code\":%lu,\"kill_on_job_close\":true,\"first_child_pid\":%lu,\"first_child_creation_filetime\":%llu,\"F_calls\":0}\n",
+        (unsigned long)second_error,second_terminated ? "true" : "false",(unsigned long)second_exit,
         (unsigned long)first.dwProcessId,(unsigned long long)filetime_value(ct));
     return 0;
 }
