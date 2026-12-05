@@ -33,6 +33,8 @@ jobs:
           test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
           test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
           mkdir -p prior/capture prior/five evidence/extension
+          git -C source rev-parse HEAD > evidence/source.sha
+          git -C qa rev-parse HEAD > evidence/qa.sha
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15812458506/zip" -o capture.zip
           echo '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1  capture.zip' | sha256sum -c -
           unzip -t capture.zip
@@ -79,31 +81,86 @@ jobs:
           set -euo pipefail
           cat > evidence/extension/cursor_extension_probe.m <<'MATLAB'
           function cursor_extension_probe(base)
+          % QA only. q=N-p, d=oldN-f.
+          % Ordered row: V(d)=sum_{q=m-1}^{d+m-1} W(q)*C(q-1,m-2).
+          % Unchanged ordered suffixes retain the same end-coordinate values.
           out=fullfile(base,'evidence','extension');
-          f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0);
-          fprintf(f,'%d',feature('getpid')); fclose(f);
+          f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
           input=jsondecode(fileread(fullfile(out,'cursor-input.json')));
-          L=double(input.originalLengths(:).');
-          R=double(input.remaining(:).');
-          rank=pastafari.BigInt(input.rank);
-          timer=tic;
-          [piece,cursor]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint( ...
-              L,R,input.openedUpTo,input.closedUpTo,rank,input.maxSteps);
-          assert(numel(piece)==input.maxSteps && cursor.stepsComputed==input.maxSteps);
-          payload=struct('piece',piece,'cursor',struct( ...
-              'remaining',cursor.remaining, ...
-              'openedUpTo',cursor.openedUpTo, ...
-              'closedUpTo',cursor.closedUpTo, ...
-              'rank',char(cursor.rank), ...
-              'count',char(cursor.count), ...
-              'initialCount',char(cursor.initialCount), ...
-              'done',cursor.done, ...
-              'stepsComputed',cursor.stepsComputed));
-          f=fopen(fullfile(out,'result.json'),'w'); assert(f>0);
-          fprintf(f,'%s',jsonencode(payload)); fclose(f);
-          f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0);
-          fprintf(f,'%.9f\n',toc(timer)); fclose(f);
-          fprintf('CURSOR_EXTENSION_PIECE %s\n',mat2str(piece));
+          L=double(input.originalLengths(:).'); R=double(input.remaining(:).');
+          o=input.openedUpTo; c=input.closedUpTo; rank=pastafari.BigInt(input.rank); prefix=[];
+          expected=pastafari.BigInt(input.expectedCount);
+          cache=struct('rows',{cell(1,numel(L))},'R',R,'o',o);
+          rows=struct('prefix',{},'remaining',{},'opened',{},'closed',{},'rank',{},'count',{},'parent',{},'blocks',{},'reused',{},'built',{},'seconds',{}); timer=tic;
+          for step=1:input.maxSteps
+              t=tic;
+              [B,total,cache,reused,built]=blocks(R,o,c,cache);
+              assert(total==expected && rank>=pastafari.BigInt(1) && rank<=total);
+              choices=find(R>0 & ((R~=L) | ((1:numel(L))==o+1)) & ((R~=1) | ((1:numel(L))==c+1)));
+              assert(isequal(find(~cellfun(@isempty,B)),choices));
+              j=0; selected=pastafari.BigInt(0);
+              for k=choices
+                  if rank>B{k}, rank=rank-B{k}; else, j=k; selected=B{k}; break; end
+              end
+              assert(j>0); expected=selected;
+              n=R(j); R(j)=n-1; o=o+double(n==L(j)); c=c+double(n==1);
+              prefix(end+1)=j;
+              values=cell(1,numel(B));
+              for k=1:numel(B), if isempty(B{k}), values{k}='0'; else, values{k}=char(B{k}); end, end
+              rows(step)=struct('prefix',prefix,'remaining',R,'opened',o,'closed',c,'rank',char(rank),'count',char(selected),'parent',char(total),'blocks',{values},'reused',reused,'built',built,'seconds',toc(t));
+              f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(rows)); fclose(f);
+              fprintf('INCREMENTAL_STEP %d reused=%d built=%d elapsed=%.6f\n',step,reused,built,rows(step).seconds);
+          end
+          f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0); fprintf(f,'%.9f\n',toc(timer)); fclose(f);
+          end
+          function [B,total,newcache,reused,built]=blocks(R,o,c,cache)
+          K=numel(R); first=c+1; N=sum(R);
+          one=pastafari.BigInt(1); zero=pastafari.BigInt(0);
+          B=cell(1,K); W=repmat({one},1,N); T=cell(1,K); T{first}=one;
+          n=R(first);
+          for j=first+1:min(K,o+1)
+              m=R(j); n=n+m; T{j}=T{j-1}*binomial(n-1,m-1);
+          end
+          newcache=struct('rows',{cell(1,K)},'R',R,'o',o);
+          reused=0; built=0;
+          for j=K:-1:first+1
+              m=R(j); old=N-m; ordered=j>o+1;
+              saved=cache.rows{j};
+              if ordered && j>cache.o+1 && isequal(R(j:end),cache.R(j:end)) && numel(saved)>=old
+                  V=saved(1:old); reused=reused+1;
+              elseif m==1
+                  V=repmat(W(1),1,old); built=built+1;
+              else
+                  coef=one; accum=zero;
+                  if ordered, V=cell(1,old); end
+                  for d=0:old-1
+                      q=d+m-1;
+                      accum=accum+W{q+1}*coef;
+                      if ordered, V{d+1}=accum; end
+                      numerator=coef*pastafari.BigInt(q);
+                      [coef,rem]=numerator.floorDivMod(pastafari.BigInt(d+1));
+                      assert(rem.iszero());
+                  end
+                  if ~ordered
+                      B{j}=T{j-1}*coef*W{N};
+                      V=repmat({accum},1,old);
+                  end
+                  built=built+1;
+              end
+              if ordered, newcache.rows{j}=V; end
+              W=V; N=old;
+          end
+          B{first}=W{end}; total=zero;
+          for j=first:K
+              if ~isempty(B{j}), assert(B{j}>=one); total=total+B{j}; end
+          end
+          end
+          function v=binomial(n,k)
+          v=pastafari.BigInt(1); k=min(k,n-k);
+          for i=1:k
+              numerator=v*pastafari.BigInt(n-i+1);
+              [v,rem]=numerator.floorDivMod(pastafari.BigInt(i)); assert(rem.iszero());
+          end
           end
           MATLAB
       - name: Setup MATLAB R2026a
@@ -117,7 +174,7 @@ jobs:
           nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/extension > evidence/extension/watch.log 2>&1 < /dev/null &
           for i in {1..50}; do test ! -f evidence/extension/watch_started.json || exit 0; sleep 0.2; done
           exit 1
-      - name: Native actual-rank five-letter cursor extension
+      - name: Native incremental actual-rank five-letter cursor extension
         timeout-minutes: 10
         uses: matlab-actions/run-command@v3
         with:
@@ -139,18 +196,17 @@ jobs:
           set -euo pipefail
           timeout 300s python3 - <<'PY' | tee evidence/extension/verify.log
           import json, math, sys, time
-          from functools import lru_cache
           from pathlib import Path
           sys.set_int_max_str_digits(0)
           p=Path('evidence/extension')
+          rows=json.loads((p/'result.json').read_text())
+          w=json.loads((p/'watch.json').read_text())
           inp=json.loads((p/'cursor-input.json').read_text())
-          got=json.loads((p/'result.json').read_text())
-          L=inp['originalLengths']; R=list(inp['remaining'])
+          L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          initial_expected=int(inp['expectedCount']); max_steps=inp['maxSteps']
-          @lru_cache(maxsize=256)
-          def count(Rt,o,c):
-              R=list(Rt)
+          assert inp['priorPrefix']==[1,2,3,4,5] and inp['maxSteps']==5
+          started=time.monotonic()
+          def count(R,o,c):
               if c==len(R): return 1
               n=R[c]; F=[0,1]+[0]*(n-1)
               for j in range(c+1,len(R)):
@@ -162,77 +218,56 @@ jobs:
                           s+=F[k-1]
                           e=s if j>o else total
                           if e: G[k]=e*math.comb(n+m-k-1,m-2)
-                  F=G; n+=m
+                  F=G;n+=m
               return sum(F)
-          @lru_cache(maxsize=256)
-          def count_end(Rt,o,c):
-              R=list(Rt)
-              if c==len(R): return 1
-              n=R[c]; F=[0]*n; F[-1]=1
+          def count_end(R,o,c):
+              if c==len(R):return 1
+              n=R[c];F=[0]*n;F[-1]=1
               for j in range(c+1,len(R)):
-                  m=R[j]; total=sum(F); G=[0]*(n+m)
-                  if m==1: G[0]=total
+                  m=R[j];total=sum(F);G=[0]*(n+m)
+                  if m==1:G[0]=total
                   else:
                       s=0
                       for q in range(n+m-1,m-2,-1):
                           d=q-m+1
-                          if d<n: s+=F[d]
+                          if d<n:s+=F[d]
                           G[q]=(s if j>o else total)*math.comb(q-1,m-2)
-                  F=G; n+=m
+                  F=G;n+=m
               return sum(F)
-          started=time.monotonic()
-          parent=count(tuple(R),o,c)
-          assert parent==count_end(tuple(R),o,c)==initial_expected
-          initial_count=parent
-          piece=[]
-          for step in range(max_steps):
-              choices=[i for i in range(c,len(L))
-                       if R[i]>0 and (R[i]!=L[i] or i==o) and (R[i]!=1 or i==c)]
-              assert choices
-              blocks={}
-              for i in choices:
-                  child=R.copy(); n=child[i]; child[i]-=1
-                  no=o+int(n==L[i]); nc=c+int(n==1)
-                  block=count(tuple(child),no,nc)
-                  assert block>0
-                  blocks[i]=block
-              assert sum(blocks.values())==parent
-              selected=None
-              for i in choices:
-                  block=blocks[i]
-                  if rank>block: rank-=block
-                  else:
-                      selected=i; selected_block=block; break
-              assert selected is not None
-              child=R.copy(); n=child[selected]; child[selected]-=1
-              no=o+int(n==L[selected]); nc=c+int(n==1)
-              assert count_end(tuple(child),no,nc)==selected_block
-              R=child; o=no; c=nc; parent=selected_block
-              piece.append(selected+1)
-          verify_seconds=time.monotonic()-started
-          assert piece==[6,7,4,8,9]
-          assert got['piece']==piece
-          cursor=got['cursor']
-          assert cursor['remaining']==R
-          assert cursor['openedUpTo']==o==9 and cursor['closedUpTo']==c==0
-          assert cursor['rank']==str(rank) and cursor['count']==str(parent)
-          assert cursor['initialCount']==str(initial_count)
-          assert cursor['done'] is (not any(R))
-          assert cursor['stepsComputed']==5
-          assert 0<verify_seconds<=300
-          w=json.loads((p/'watch.json').read_text())
-          pid=int((p/'matlab.pid').read_text())
-          assert w['reason'] is None and w['samples']>0 and w['pid']==pid>0
+          assert count(R,o,c)==count_end(R,o,c)==int(inp['expectedCount'])
+          assert len(rows)==inp['maxSteps']==5
+          prefix=[];reuse=0
+          for row in rows:
+              choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
+              parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
+              blocks=[0]*len(L)
+              for j in choices:
+                  child=R.copy();n=child[j];child[j]-=1
+                  no=o+int(n==L[j]);nc=c+int(n==1)
+                  blocks[j]=count(child,no,nc)
+                  assert blocks[j]==count_end(child,no,nc)>0
+              assert sum(blocks)==parent and list(map(int,row['blocks']))==blocks
+              for j in choices:
+                  if rank>blocks[j]:rank-=blocks[j]
+                  else:break
+              n=R[j];R[j]-=1;o+=int(n==L[j]);c+=int(n==1);prefix.append(j+1)
+              assert row['prefix']==(prefix[0] if len(prefix)==1 else prefix)
+              assert row['remaining']==R and row['opened']==o and row['closed']==c
+              assert int(row['rank'])==rank and int(row['count'])==blocks[j]
+              assert 0<row['seconds']<=600
+              reuse+=row['reused']
+          assert prefix==[6,7,4,8,9] and o==9 and c==0
+          assert reuse==148 and [r['reused'] for r in rows]==[0,38,37,37,36]
+          assert all(r['built']+r['reused']==44 for r in rows)
+          assert w['reason'] is None and w['samples']>0 and w['pid']==int((p/'matlab.pid').read_text())>0
           assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
           assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
-          print('ACTUAL_RANK_CURSOR_EXTENSION_NATIVE_PASS',piece,'opened',o,'closed',c,
-                'rankDigits',len(str(rank)),'countDigits',len(str(parent)),
-                'watchSeconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
-                'oracleSeconds',round(verify_seconds,3))
+          assert 0<time.monotonic()-started<=300
+          print('INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS',prefix,'reused',reuse,'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-actual-rank-cursor-extension
+          name: patch24-actual-rank-incremental-cursor-extension
           path: evidence/
           retention-days: 30
