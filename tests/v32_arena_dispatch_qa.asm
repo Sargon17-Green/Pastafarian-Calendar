@@ -1352,8 +1352,8 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountSegmentM]
     cp b
+    ; Include i=m; exit only after i>m.
     jp c,.startRecurrence
-    jp z,.startRecurrence
     call V32CountLoadT
     ld a,[wV32CountTempValue]
     sub 3
@@ -1476,8 +1476,8 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountSegmentM]
     cp b
+    ; Include i=m; stop only when i>m.
     jp c,.afterI
-    jp z,.afterI
     ; threshold = T[i-1]+1; k >= threshold makes B[j] zero.
     ld a,[wV32CountI]
     dec a
