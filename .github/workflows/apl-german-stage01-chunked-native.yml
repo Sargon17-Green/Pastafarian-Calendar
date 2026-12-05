@@ -94,7 +94,8 @@ jobs:
           $source='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
           $header=('APL_GERMAN_STAGE01_OWNERSHIP_LINE39_ALIAS_V1|SOURCE='+$source+'|QA='+$env:GITHUB_SHA+'|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=(⊂2)->(⊂,2)|ALIAS=QAS01OwnershipTraceMain|')
           if ($r.source_commit -cne $source -or $c.source_commit -cne $source -or $r.qa_commit -cne $env:GITHUB_SHA -or $c.qa_commit -cne $env:GITHUB_SHA) { throw 'OWNERSHIP_LINE39_SOURCE_OR_QA_COMMIT_LOCK_FAILED' }
-          if ($r.status -cne 'NATIVE_OWNERSHIP_LINE39_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED' -or $r.diagnostic_complete -ne $true -or $r.stage01 -cne 'NOT_ACCEPTED') { throw 'OWNERSHIP_LINE39_DIAGNOSTIC_NOT_COMPLETE' }
+          if ($r.stage01 -cne 'NOT_ACCEPTED' -or $c.stage01 -cne 'NOT_ACCEPTED') { throw 'DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE' }
+          if ($r.status -cne 'NATIVE_OWNERSHIP_LINE39_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED' -or $r.diagnostic_complete -ne $true) { throw 'OWNERSHIP_LINE39_DIAGNOSTIC_NOT_COMPLETE' }
           if ($c.schema -cne 'APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1' -or $c.function_count -ne 95 -or $c.unique_function_count -ne 95 -or $c.chunk_count -ne 23) { throw 'OWNERSHIP_LINE39_LOCKED_RUNTIME_INVENTORY_FAILED' }
           if ($c.ownership_line39_alias_header -cne $header -or $c.ownership_line39_alias_source_line -ne 39 -or $c.ownership_line39_alias_diagnostic_only -ne $true -or $c.ownership_line39_alias_source_unchanged -ne $true -or $c.ownership_line39_alias_reverse_diff_exact -ne $true) { throw 'OWNERSHIP_LINE39_ALIAS_CONTRACT_FAILED' }
           if ($r.loaded_function_count -ne 95 -or @('1','2') -notcontains [string]$r.load_ec -or @('1','2') -notcontains [string]$r.setup_ec) { throw 'OWNERSHIP_LINE39_RUNTIME_SETUP_FAILED' }

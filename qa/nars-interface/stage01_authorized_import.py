@@ -1391,9 +1391,7 @@ def build_stage01_ownership_line39_candidate(
         raise ValueError("OWNERSHIP_LINE39_PROGRAM_TOO_LONG")
 
     setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
-    outer_programs = ["⎕EC ⎕UCS " + _codes(program) for program in chunk_programs]
-    outer_programs.extend([
-        setup_capture,
+    receipt_programs = [
         _write_expr("⊃QAS01OwnershipSetupEC[1]", evidence_paths["setup_ec"]),
         _write_expr("⊃QAS01OwnershipSetupEC[2]", evidence_paths["setup_et"]),
         _write_payload_expr("⊃QAS01OwnershipSetupEC[3]", evidence_paths["setup_payload"]),
@@ -1401,7 +1399,12 @@ def build_stage01_ownership_line39_candidate(
             f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}",
             evidence_paths["done"],
         ),
-    ])
+    ]
+    outer_programs = (
+        ["⎕EC ⎕UCS " + _codes(program) for program in chunk_programs]
+        + [setup_capture]
+        + ["⎕EC ⎕UCS " + _codes(program) for program in receipt_programs]
+    )
     outer = " ⋄ ".join(outer_programs)
     serialized = outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
     if serialized.replace("{diamond}", "⋄").replace("{quad}", "⎕") != outer:
