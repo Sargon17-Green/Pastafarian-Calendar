@@ -21,6 +21,16 @@ function Invoke-Process([string]$file,[string[]]$argv,[int]$seconds,[string]$log
   return $stdout.Trim()
 }
 function Docker([string[]]$argv,[int]$seconds=120,[string]$log=$null){return Invoke-Process $docker $argv $seconds $log}
+function Copy-ContainerEvidence {
+  $dest=Join-Path $tmp ('container-evidence-'+[Guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Force $dest|Out-Null
+  [void](Docker @('cp',("$($containerName):C:\work\evidence"),$dest) 120)
+  $source=Join-Path $dest 'evidence'
+  if(-not (Test-Path -LiteralPath $source)){$source=$dest}
+  foreach($item in Get-ChildItem -LiteralPath $source -Force){
+    Copy-Item -LiteralPath $item.FullName -Destination $out -Recurse -Force
+  }
+}
 function HostSnapshot {
   $rows=[System.Collections.Generic.List[object]]::new()
   foreach($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)){
@@ -95,7 +105,7 @@ try{
   $copyRoot=Join-Path $tmp 'copy';New-Item -ItemType Directory $copyRoot|Out-Null
   $null=Docker @('cp',("$($containerName):C:\work\layout"),$copyRoot) 240
   $layoutHost=Join-Path $copyRoot 'layout'
-  $null=Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120
+  Copy-ContainerEvidence
   $msiScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\msi_inventory.py'
   $null=Invoke-Process $audit @('-I','-B','-S',$msiScript,$layoutHost,$out) 240 (Join-Path $out 'msi-audit.log')
   $r.msiAudit='PASS'
@@ -108,7 +118,7 @@ try{
   $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File','C:\work\container.ps1','-Phase','Install') 600 (Join-Path $out 'container-install-exec.log')
   $null=Docker @('cp',("$($containerName):C:\Python312"),$copyRoot) 240
   $candidateHost=Join-Path $copyRoot 'Python312'
-  $null=Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120
+  Copy-ContainerEvidence
   $candidateScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\candidate_inventory.py'
   $reference=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\archive\v294-admission-evidence\v287.zip'
   $manifest=Join-Path $out 'installed-manifest.json'
@@ -123,7 +133,7 @@ try{
 }catch{$r.error=$_.Exception.ToString();Write-Host $r.error}
 finally{
   if($containerCreated){
-    try{[void](Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120);$r.containerEvidenceCopied='PASS'}catch{$r.containerEvidenceCopied='FAILED';$r.containerEvidenceCopyError=$_.Exception.Message}
+    try{Copy-ContainerEvidence;$r.containerEvidenceCopied='PASS'}catch{$r.containerEvidenceCopied='FAILED';$r.containerEvidenceCopyError=$_.Exception.Message}
     try{$r.containerDockerLogs=Docker @('logs',$containerName) 30}catch{$r.containerDockerLogsError=$_.Exception.Message}
   }
   try{if($containerCreated){[void](Docker @('rm','-f',$containerName) 120)};$r.containerCleanup='PASS'}catch{$r.containerCleanup='FAILED';$r.containerCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}
