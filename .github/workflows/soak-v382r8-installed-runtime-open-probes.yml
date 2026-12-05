@@ -1,0 +1,55 @@
+name: V382R8 read-only open probes on installed Runtime
+on:
+  push:
+    branches:
+      - qa/issue29-27-v382r8-installed-runtime-open-probes
+    paths:
+      - .github/workflows/soak-v382r8-installed-runtime-open-probes.yml
+      - qa/soak/pilot_v382r8/installed_runtime_open_probes.ps1
+permissions:
+  contents: read
+jobs:
+  installed-runtime-open-probes:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated V382R8 candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Python 3.12.10 without executing it
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Setup Temurin JDK 17 without executing it
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify pinned source and perform read-only access probes
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r8-installed-runtime-open-probes'){throw 'Wrong branch'}
+          $base='2a665a75d514602ea559480743dfbeb4fbc11a73'
+          if((git merge-base HEAD $base).Trim() -ne $base){throw 'Unexpected base'}
+          $expected=@('.github/workflows/soak-v382r8-installed-runtime-open-probes.yml','qa/soak/pilot_v382r8/installed_runtime_open_probes.ps1')|Sort-Object
+          $actual=@(git diff --name-only $base HEAD|Sort-Object)
+          if(($actual -join '|') -ne ($expected -join '|')){throw "Unexpected diff: $($actual -join ',')"}
+          if((git rev-parse HEAD:qa/soak/pilot_v382r8/installed_runtime_open_probes.ps1).Trim() -ne '227eace5dc76d2cf030aff756d791d20cc41b3d9'){throw 'Script blob mismatch'}
+          $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r8\installed_runtime_open_probes.ps1'
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors -join '; ')}
+          Write-Host 'Read-only CreateFileW probes only; no source file, ACL, or runtime execution.'
+          & $script -EvidenceRoot (Join-Path $env:GITHUB_WORKSPACE 'evidence\v382r8')
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+      - name: Upload V382R8 evidence including partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v382r8-installed-runtime-open-probes-${{ github.run_id }}
+          path: evidence/v382r8/**
+          if-no-files-found: warn
+          retention-days: 90
