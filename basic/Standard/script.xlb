@@ -5,6 +5,8 @@
  <library:element library:name="Fixtures"/>
  <library:element library:name="Catalog"/>
  <library:element library:name="BootstrapCore"/>
+ <library:element library:name="CalendarSpaghettiCore"/>
+ <library:element library:name="Stage5Runtime"/>
  <library:element library:name="CalendarSpaghetti"/>
  <library:element library:name="Oracle"/>
  <library:element library:name="Tests"/>

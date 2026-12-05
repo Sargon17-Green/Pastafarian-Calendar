@@ -22,7 +22,10 @@ F, SEED = -15055671, 0x20261118
 PROBE_TIMEOUTS = {"S5Day": 30, "S5Work": 30, "S5Gate": 240, "S5Year": 300, "S5Date": 300, "S5Production": 30}
 LOCKS = {
  "Standard/BigInt.xba": "b89dd817bb4f18fef6297d43ecfd04969e6cdca0",
- "Standard/CalendarSpaghetti.xba": "bc753e64dba2f691ec8916ffd8cc7e062bf681a2",
+ "Standard/CalendarSpaghetti.xba": "31a4e105a5aa0473e4b00e1a700bb43d2bd2f7a3",
+ "Standard/CalendarSpaghettiCore.xba": "4e992dfbe425abd6a22adebeef9b61bc1f2921f4",
+ "Standard/Stage5Runtime.xba": "810a257951c4296b2b225883acb6194caa214d5d",
+ "Standard/script.xlb": "1252be75c3ec6da1b5843b2ce2c7c1da2da1f834",
  "Standard/Tests.xba": "7a1efac6b851a97874589dc5e72ef8274b5c0fc5",
  "Standard/Catalog.xba": "d211dd28ab4a4bf4da5f9b16c35942aef4b6eb24",
  "Standard/Oracle.xba": "82dfc537453ad2b4653c4042ff63c2a115c913d0",
@@ -62,19 +65,37 @@ End Function
 Public Function S5Production(ByVal c As String, ByVal t As String) As String
  On Error GoTo expectedError
  Dim v As Variant
- v=calendarDateSpaghetti(c,t)
+ v=CalendarSpaghetti.calendarDateSpaghetti(c,t)
  S5Production="UNEXPECTED_RETURN"
  Exit Function
 expectedError:
- S5Production=CStr(Err) & "|" & Error$
+ S5Production=CStr(Err) & "|" & Error$ & "|" & Stage5Runtime.Stage5RuntimePatchStatus()
 End Function
 """
+RUNTIME_PATCH_EXPECTED = ("PATCHED_AND_STORED", "ALREADY_PATCHED_AND_STORED")
+
 def sha(raw):
  return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
 def preflight(basic):
  for path,expected in LOCKS.items():
   got=sha((basic/path).read_bytes())
   if got!=expected: raise AssertionError("SOURCE_LOCK_FAIL "+path+" "+got)
+ core=(basic/"Standard/CalendarSpaghettiCore.xba").read_text(encoding="utf-8")
+ wrapper=(basic/"Standard/CalendarSpaghetti.xba").read_text(encoding="utf-8")
+ runtime=(basic/"Standard/Stage5Runtime.xba").read_text(encoding="utf-8")
+ index=(basic/"Standard/script.xlb").read_text(encoding="utf-8")
+ if "Option VBASupport 1" in core or "Option VBASupport 1" in runtime or "Option VBASupport 1" in wrapper:
+  raise AssertionError("RUNTIME_PATCH_MUST_NOT_BE_PREAPPLIED")
+ if "Stage5Runtime.Stage5RuntimeEnsureVBASupport()" not in wrapper:
+  raise AssertionError("RUNTIME_PATCH_ENTRYPOINT_MISSING")
+ if "CalendarSpaghettiCore.calendarDateSpaghetti(" not in wrapper:
+  raise AssertionError("RUNTIME_PATCH_CORE_DELEGATION_MISSING")
+ if "oStandard.replaceByName PATCH_TARGET_MODULE" not in runtime:
+  raise AssertionError("RUNTIME_PATCH_REPLACEBYNAME_MISSING")
+ if "BasicLibraries.storeLibraries()" not in runtime:
+  raise AssertionError("RUNTIME_PATCH_PERSISTENCE_MISSING")
+ if "CalendarSpaghettiCore" not in index or "Stage5Runtime" not in index:
+  raise AssertionError("RUNTIME_PATCH_MODULE_INDEX_MISSING")
  txt=(basic/"Standard/Catalog.xba").read_text(encoding="utf-8")
  names=[]
  for label,count in (("cutletNames",17),("monthNames",47)):
@@ -150,8 +171,9 @@ def run(basic,out):
   print("[STAGE5] "+event,flush=True)
  progress("RUN_START")
  rows=[]; errors=[]
+ runtime_patch_statuses=[]
  counters=dict(independent_oracle_checks=0,structural_only_checks=0,boundary_checks=0,production_expected_error_checks=0,native_invocations=0)
- metadata=dict(stage=5,project="PC-BRANCH-BASIC-PUNJABI",source_stage3_lock="74aa087b81094f34eab9a0e04e395cc693dd83b1",parent_contract_commit="1be9a87bfa5ace1d905bf86fcd4b158a4f7e8455",candidate_commit=os.getenv("GITHUB_SHA","LOCAL"),blob_locks=LOCKS,seed=SEED,probe_timeouts_seconds=PROBE_TIMEOUTS,full_production_calendar="NOT_IMPLEMENTED")
+ metadata=dict(stage=5,project="PC-BRANCH-BASIC-PUNJABI",source_stage3_lock="74aa087b81094f34eab9a0e04e395cc693dd83b1",parent_contract_commit="1be9a87bfa5ace1d905bf86fcd4b158a4f7e8455",candidate_commit=os.getenv("GITHUB_SHA","LOCAL"),blob_locks=LOCKS,seed=SEED,probe_timeouts_seconds=PROBE_TIMEOUTS,full_production_calendar="NOT_IMPLEMENTED",runtime_patch=dict(target_module="CalendarSpaghettiCore",trigger="CalendarSpaghetti.calendarDateSpaghetti",mechanism="runtime BasicLibraries.replaceByName + BasicLibraries.storeLibraries",status="NOT_RUN",observed_statuses=[]))
  def check(id,cat,args,got,expected,provenance,passed,counter):
   counters[counter]+=1
   rows.append([id,cat,json.dumps(args,ensure_ascii=False,sort_keys=True),str(got),str(expected),provenance,"PASS" if passed else "FAIL"])
@@ -234,9 +256,13 @@ def run(basic,out):
      got=native("S5_WORK_%03d"%j,"S5Work",c,t); want="|".join(map(str,work(int(c),int(t))))
      check("S5_WORK_%03d"%j,"work",{"c":c,"t":t},got,want,"independent_python_int",got==want,"independent_oracle_checks")
     for j,(c,t) in enumerate(((str(F),str(F+1)),(str(F+1),str(F))),1):
-     got=native("S5_PROD_%03d"%j,"S5Production",c,t); code,sep,message=got.partition("|")
-     ok=sep=="|" and code=="9302" and "E_STAGE_02_DISCOVERY_ONLY" in message
-     check("S5_PROD_%03d"%j,"production",{"c":c,"t":t},got,"9302|E_STAGE_02_DISCOVERY_ONLY","EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION",ok,"production_expected_error_checks")
+     got=native("S5_PROD_%03d"%j,"S5Production",c,t); code,sep,tail=got.partition("|"); message,sep2,patch_status=tail.rpartition("|")
+     expected_patch_status=RUNTIME_PATCH_EXPECTED[j-1]
+     ok=sep=="|" and sep2=="|" and code=="9302" and "E_STAGE_02_DISCOVERY_ONLY" in message and patch_status==expected_patch_status
+     runtime_patch_statuses.append(patch_status)
+     check("S5_PROD_%03d"%j,"production",{"c":c,"t":t},got,"9302|E_STAGE_02_DISCOVERY_ONLY|"+expected_patch_status,"EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION_AND_RUNTIME_PATCH",ok,"production_expected_error_checks")
+    metadata["runtime_patch"]["observed_statuses"]=list(runtime_patch_statuses)
+    metadata["runtime_patch"]["status"]="PASS" if tuple(runtime_patch_statuses)==RUNTIME_PATCH_EXPECTED else "FAIL"
     for k in range(-3,4):
      v=native("S5_GATE_%+03d"%k,"S5Gate",k).split("|"); ok=False
      if len(v)==6:
@@ -268,6 +294,13 @@ def run(basic,out):
    w.writerow(("id","category","inputs_json","actual","expected","provenance","result"));w.writerows(rows)
   report=dict(stage=5,scope="CHARACTERIZATION_AND_STRUCTURAL_QA_ONLY",full_production_calendar="NOT_IMPLEMENTED_NOT_ACCEPTED",cases=len(rows),unique_cases=len({r[0] for r in rows}),**counters,failures=len(errors),errors=errors[:40])
   (out/"assertions.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+  metadata["runtime_patch"]["observed_statuses"]=list(runtime_patch_statuses)
+  if tuple(runtime_patch_statuses)==RUNTIME_PATCH_EXPECTED:
+   metadata["runtime_patch"]["status"]="PASS"
+  elif runtime_patch_statuses:
+   metadata["runtime_patch"]["status"]="FAIL"
+  else:
+   metadata["runtime_patch"]["status"]="NOT_RUN"
   (out/"source_metadata.json").write_text(json.dumps(metadata,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
   (out/"status.txt").write_text("PASS\n" if not errors else "FAILED\n",encoding="utf-8")
   progress("RUN_END status="+("PASS" if not errors else "FAILED")+" cases=%d failures=%d"%(len(rows),len(errors)))

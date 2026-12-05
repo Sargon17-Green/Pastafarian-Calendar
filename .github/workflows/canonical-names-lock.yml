@@ -127,6 +127,10 @@ jobs:
           assert m.get('full_production_calendar') == 'NOT_IMPLEMENTED', 'STAGE5_METADATA_MISREPRESENTED'
           assert m.get('source_stage3_lock') == '74aa087b81094f34eab9a0e04e395cc693dd83b1', 'STAGE5_SOURCE_LOCK_MISMATCH'
           assert m.get('candidate_commit') == os.environ['GITHUB_SHA'], 'STAGE5_COMMIT_MISMATCH'
+          runtime_patch = m.get('runtime_patch', {})
+          assert runtime_patch.get('status') == 'PASS', 'STAGE5_RUNTIME_PATCH_NOT_VERIFIED'
+          assert runtime_patch.get('target_module') == 'CalendarSpaghettiCore', 'STAGE5_RUNTIME_PATCH_TARGET_MISMATCH'
+          assert runtime_patch.get('observed_statuses') == ['PATCHED_AND_STORED', 'ALREADY_PATCHED_AND_STORED'], 'STAGE5_RUNTIME_PATCH_SEQUENCE_MISMATCH'
           assert len(rows) == 46 and len({r['id'] for r in rows}) == 46, 'STAGE5_CASE_COUNT_MISMATCH'
           assert all(r['result'] == 'PASS' for r in rows), 'STAGE5_CASE_FAILURE'
           assert sum(r['category'] == 'production' for r in rows) == 2, 'STAGE5_PRODUCTION_ERROR_COUNT'
