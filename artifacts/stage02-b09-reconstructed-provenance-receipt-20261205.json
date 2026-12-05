@@ -1,0 +1,17 @@
+{
+  "project_id": "PC-BRANCH-WAT-SPANISH",
+  "classification": "RECONSTRUCTED_NOT_ORIGINAL",
+  "archive": "WAT_Espanol_B09_RECONSTRUCTED_NOT_ORIGINAL_20261205.zip",
+  "bytes": 89800,
+  "sha256": "389f9be2c8ec6cc0c2f4b95f877409c9817a2acac3764b00abfbbd86bda8ef20",
+  "zip_crc_test": "PASS",
+  "zip_members": 11,
+  "member_crc_checks": "PASS",
+  "manifest_sha256": "d4f1c79a2f40e85e7756dc217cadda5c409aa264b8df8767e9773f3f18aa5fca",
+  "manifest_file_entries": 10,
+  "verification_script": "PASS",
+  "original_historical_zip_recovered": false,
+  "original_contemporaneous_manifest_recovered": false,
+  "stage02_accepted": false,
+  "stage03_opened": false
+}

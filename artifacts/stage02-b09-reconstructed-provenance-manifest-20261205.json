@@ -1,0 +1,40 @@
+{
+  "schema": "wat-stage02-reconstructed-provenance/v1",
+  "project_id": "PC-BRANCH-WAT-SPANISH",
+  "branch": "WAT+Español",
+  "classification": "RECONSTRUCTED_NOT_ORIGINAL",
+  "assembled_on": "2026-12-05",
+  "owner_authorization": "Explicit approval to create a new reconstructed provenance bundle; no retrospective original-archive claim.",
+  "original_archive_name": "WAT_Espanol_Stage02_Discovery01(1).zip",
+  "original_archive_recovered": false,
+  "original_contemporaneous_manifest_recovered": false,
+  "new_manifest_created_on": "2026-12-05",
+  "current_branch_head_at_assembly": "8ce1d1c400dcc54343ca0f652a3052aeb29d7201",
+  "recovered_selector_source": {
+    "commit": "8f5c14332f811fffe96f6701b9260c7b5e91dc5d",
+    "path": "tests/normative_selector.wat",
+    "git_blob": "2b67a790162f9e0e08644d501a90344e2d3b1c0d",
+    "raw_sha256": "2a8ff56939bd25986a8ef7c062d9c99dc18ea11f5a860b1e22d1df956e42cc42",
+    "bytes": 37478
+  },
+  "gate_conclusion": {
+    "b09": "RECONSTRUCTED_NOT_ORIGINAL_EVIDENCE_BUNDLE_CREATED",
+    "historical_original_archive_gate": "NOT_SATISFIED",
+    "stage02": "NOT_ACCEPTED",
+    "stage03": "NOT_OPENED",
+    "b10": "NOT_YET_ADJUDICATED"
+  },
+  "files": [
+    {"path":"README_RECONSTRUCTED_NOT_ORIGINAL.md","bytes":4650,"sha256":"fac6a05fc1f447804d475a0e16276af5a177490709541c43862a3a7d78e02634","crc32":"b8372fdd"},
+    {"path":"evidence/ci/ci_evidence_index.json","bytes":4155,"sha256":"249939f7a89563dd9f4e8399b8c75de46d164e42145fef9a317cefe3a8f9c3e5","crc32":"bfa19647"},
+    {"path":"evidence/ci/wat_calendar_runtime_trace_artifact_14779309057.zip","bytes":66834,"sha256":"2a3d163485b610a49290a087624b27514ef83c3543005e361ee39b2fc3b170ba","crc32":"fd9919de"},
+    {"path":"evidence/local/differential_evidence_20261104.json","bytes":35459,"sha256":"51461964a87829a7a1f4976b4236b312761d7421184af7db2f6e847b978f8e4e","crc32":"2a68086a"},
+    {"path":"evidence/local/integer_oracle_evidence_20261104.json","bytes":691,"sha256":"156b27c1843206b92e38c1838827c1249c319810a0c2c0805c73a17adbeae4c9","crc32":"f20b21c5"},
+    {"path":"evidence/local/native_evidence_20261104.json","bytes":6668,"sha256":"23c88c62a874991358d42fa640f0fa5bda8a23a2551623993169cef257bd4b70","crc32":"13195561"},
+    {"path":"source/normative_selector.wat","bytes":37478,"sha256":"2a8ff56939bd25986a8ef7c062d9c99dc18ea11f5a860b1e22d1df956e42cc42","crc32":"c445a4e5"},
+    {"path":"source/source_provenance.json","bytes":867,"sha256":"c46e51c73effbb24e99d5aa64dca45ddcf3d0b5ba3e5a065b49eb72bd9f8f1e6","crc32":"cdf38282"},
+    {"path":"source/stage02_differential_native.py","bytes":8976,"sha256":"500dca61c22131374834df7feeb3dfccfdc67a4cce8b6d5a2388f9b59358c426","crc32":"fe685b8c"},
+    {"path":"verify_bundle.py","bytes":6855,"sha256":"e6a873deabc74491eea7b5a0e18150642dc51814fae6b3870cf4d8315a75e30e","crc32":"da3ea86f"}
+  ],
+  "manifest_note": "This newly generated manifest inventories all package files except itself. Its own SHA-256 is recorded in the external BUNDLE_RECEIPT.json sidecar."
+}
