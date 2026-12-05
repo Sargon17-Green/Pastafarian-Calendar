@@ -1,0 +1,40 @@
+name: V382R5 Windows disposable ACL isolation fixtures
+on:
+  push:
+    branches: [qa/issue29-27-v382r5-isolation-fixtures]
+    paths:
+      - .github/workflows/soak-v382r5-fixture-isolation.yml
+      - qa/soak/pilot_v382r5/fixture_isolation.ps1
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Verify source and execute disposable fixtures only
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r5-isolation-fixtures') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne 'e9cd44a19ed06a2f3fca0eb7d229409fab7aa273') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r5/fixture_isolation.ps1).Trim() -ne 'a8ae44793d9dc68885955d78e0454bf3125be08d') {throw 'blob'}
+          $actual=@(git diff --name-only e9cd44a19ed06a2f3fca0eb7d229409fab7aa273 HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r5-fixture-isolation.yml|qa/soak/pilot_v382r5/fixture_isolation.ps1') {throw 'diff'}
+          $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r5\fixture_isolation.ps1'
+          $tokens=$null;$errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors)|Out-Null
+          if($errors.Count){throw ($errors -join '; ')}
+          & $script -EvidenceRoot (Join-Path $env:GITHUB_WORKSPACE 'v382r5-evidence')
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r5-fixtures-${{ github.run_id }}
+          path: v382r5-evidence/
+          if-no-files-found: warn
+          retention-days: 90
