@@ -1433,9 +1433,7 @@ fn reference_open_prefix_candidate_ways_loop(
             _ -> {
               let copies_before_last = copies - 1
               let denominator = prefix_after - 1
-              ways
-              * copies_before_last
-              * suffix_numerator
+              ways * copies_before_last * suffix_numerator
               / { denominator * suffix_denominator }
             }
           }
@@ -1849,22 +1847,18 @@ fn unrank_weave_choice(
   acc: List(Int),
 ) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   let next_opened_ways = case month_id <= opened_up_to {
-    True ->
-      case opened_ways {
+    True -> case opened_ways {
         [_, ..rest] -> rest
         [] -> panic as "Mankas malfermita prefiksa vico por rango"
       }
-    False ->
-      case opened_ways {
+    False -> case opened_ways {
         [] -> []
         _ -> panic as "Neatenditaj malfermitaj prefiksaj valoroj post la limo"
       }
   }
   case month_id > max_month {
     True -> panic as "Nevalida rango por monata teksado"
-    False ->
-      case
-        legal_weave_move(
+    False -> case legal_weave_move(
           remaining,
           opened_up_to,
           closed_up_to,
