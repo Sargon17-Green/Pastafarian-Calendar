@@ -20,7 +20,8 @@ $r = [ordered]@{
     deadline_elapsed = $false
     candidate_sha256 = $null
     loaded_function_count = $null
-    load_ec = $null
+    load_gate_exact = $false
+    setup_success_exact = $false
     setup_ec = $null
     trace_helper_fx = $null
     ownership_trace_main_fx = $null
@@ -132,11 +133,13 @@ try {
         return $null
     }
     $loadCountText = Read-EvidenceText ([string]$meta.evidence_paths.load_count)
-    $loadEcText = Read-EvidenceText ([string]$meta.evidence_paths.load_ec)
+    $loadGateText = Read-EvidenceText ([string]$meta.evidence_paths.load_gate)
+    $setupSuccessText = Read-EvidenceText ([string]$meta.evidence_paths.setup_success)
     $setupEcText = Read-EvidenceText ([string]$meta.evidence_paths.setup_ec)
     $traceText = Read-EvidenceText ([string]$meta.evidence_paths.trace)
     $r['loaded_function_count'] = if ($null -ne $loadCountText) { [int]$loadCountText.Trim() } else { $null }
-    $r['load_ec'] = if ($null -ne $loadEcText) { $loadEcText.Trim() } else { $null }
+    $r['load_gate_exact'] = ($loadGateText -ceq [string]$meta.load_gate_token)
+    $r['setup_success_exact'] = ($setupSuccessText -ceq [string]$meta.setup_success_token)
     $r['setup_ec'] = if ($null -ne $setupEcText) { $setupEcText.Trim() } else { $null }
     $r['trace_helper_fx'] = Read-EvidenceText ([string]$meta.evidence_paths.trace_helper_fx)
     $r['ownership_trace_main_fx'] = Read-EvidenceText ([string]$meta.evidence_paths.trace_main_fx)
@@ -198,15 +201,12 @@ try {
     $r['ownership_trace_failure_source_line'] = $failureLine
     $r['ownership_trace_failure_statement'] = $failureStatement
     $r['ownership_trace_next_expected'] = $nextExpected
-    $compileEc = if ($null -ne $r['ownership_trace_compile_ec']) { $r['ownership_trace_compile_ec'].Trim() } else { $null }
-    $compileEt = if ($null -ne $r['ownership_trace_compile_et']) { $r['ownership_trace_compile_et'].Trim() } else { $null }
     $diagCompleteStatus = @('STOPPED_IN_STATEMENT', 'COMPLETED') -contains $traceStatus
     $r['diagnostic_complete'] = (
         $r['runtime_verified'] -and $r['interpreter_executed'] -and $r['done_marker_exact'] -and
-        @('1','2') -contains $r['setup_ec'] -and @('1','2') -contains $r['load_ec'] -and
+        -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['setup_success_exact'] -and
         $r['loaded_function_count'] -eq 95 -and $r['trace_helper_fx'] -ceq 'QAS01T' -and
         $r['ownership_trace_main_fx'] -ceq 'QAS01OwnershipTraceMain' -and
-        @('1','2') -contains $compileEc -and $compileEt -ceq '0 0' -and
         $r['ownership_trace_header_exact'] -and $r['ownership_trace_prefix_exact'] -and
         $line39Passed -and $diagCompleteStatus -and
         ($traceStatus -ne 'STOPPED_IN_STATEMENT' -or $failureLine -gt 39) -and
@@ -223,6 +223,7 @@ try {
 } catch {
     $r['status'] = 'DIAGNOSTIC_RUNNER_ERROR'
     $r['errors'] += $_.Exception.Message
+    Write-Output ('OWNERSHIP_LINE39_RUNNER_ERROR=' + $_.Exception.Message)
 } finally {
     $r['stage01'] = 'NOT_ACCEPTED'
     $r | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath (Join-Path $Evidence 'native_ownership_progress.json') -Encoding utf8

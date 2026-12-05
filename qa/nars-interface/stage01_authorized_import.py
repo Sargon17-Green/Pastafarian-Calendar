@@ -1292,9 +1292,7 @@ def build_stage01_ownership_line39_candidate(
     path_obj = pathlib.PureWindowsPath(marker)
     evidence_paths = {
         "load_count": str(path_obj.with_name(path_obj.stem + "_load_count.txt")),
-        "load_ec": str(path_obj.with_name(path_obj.stem + "_load_ec.txt")),
-        "load_et": str(path_obj.with_name(path_obj.stem + "_load_et.txt")),
-        "load_payload": str(path_obj.with_name(path_obj.stem + "_load_payload.txt")),
+        "load_gate": str(path_obj.with_name(path_obj.stem + "_load_gate.txt")),
         "trace": str(path_obj.with_name(path_obj.stem + "_ownership_trace.txt")),
         "trace_helper_fx": str(path_obj.with_name(path_obj.stem + "_trace_helper_fx.txt")),
         "trace_main_fx": str(path_obj.with_name(path_obj.stem + "_trace_main_fx.txt")),
@@ -1303,12 +1301,16 @@ def build_stage01_ownership_line39_candidate(
         "trace_compile_et": str(path_obj.with_name(path_obj.stem + "_trace_compile_et.txt")),
         "diag_ec": str(path_obj.with_name(path_obj.stem + "_diag_ec.txt")),
         "diag_et": str(path_obj.with_name(path_obj.stem + "_diag_et.txt")),
-        "diag_payload": str(path_obj.with_name(path_obj.stem + "_diag_payload.txt")),
         "setup_ec": str(path_obj.with_name(path_obj.stem + "_setup_ec.txt")),
         "setup_et": str(path_obj.with_name(path_obj.stem + "_setup_et.txt")),
-        "setup_payload": str(path_obj.with_name(path_obj.stem + "_setup_payload.txt")),
+        "setup_success": str(path_obj.with_name(path_obj.stem + "_setup_success.txt")),
         "done": str(path_obj.with_name(path_obj.stem + "_done.txt")),
     }
+    load_gate_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_LOAD_95_OK|SOURCE={SOURCE_COMMIT}|COUNT=95"
+    setup_success_token = (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_SETUP_COMPLETE|SOURCE={SOURCE_COMMIT}"
+        "|ALIAS=QAS01OwnershipTraceMain"
+    )
     if len(set(evidence_paths.values())) != len(evidence_paths):
         raise ValueError("OWNERSHIP_LINE39_EVIDENCE_PATH_COLLISION")
 
@@ -1354,36 +1356,29 @@ def build_stage01_ownership_line39_candidate(
     ]
 
     setup_parts = [
-        "QAS01LoadEC←⎕EC '95 Stage01ChunkAssert 0'",
+        "95 Stage01ChunkAssert 0",
         _write_expr("Stage01PrefixCount", evidence_paths["load_count"]),
-        _write_expr("⊃QAS01LoadEC[1]", evidence_paths["load_ec"]),
-        _write_expr("⊃QAS01LoadEC[2]", evidence_paths["load_et"]),
-        _write_payload_expr("⊃QAS01LoadEC[3]", evidence_paths["load_payload"]),
-        ":If 0≠⊃QAS01LoadEC[1]",
-        "  SourceLanguageCatalogInit",
-        "  MonsterBootstrapInit",
-        "  OracleInit",
-        "  Stage01FixturesInit",
-        f"  QAS01TraceTie←(⎕UCS {_codes(evidence_paths['trace'])}) ⎕NCREATE 0",
-        f"  (⎕UCS {_codes(alias_meta['ownership_line39_alias_header'])}) ⎕NAPPEND QAS01TraceTie",
-        "  QAS01TraceHelperName←⎕FX " + nested_fx_expression(TRACE_HELPER),
-        *["  " + program for program in part_programs],
-        "  QAS01OwnershipTraceDef←" + ",".join(part_names),
-        "  QAS01OwnershipTraceName←''",
-        "  QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'",
-        "  QAS01OwnershipDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
-        "  :If 0≠⊃QAS01OwnershipTraceCompileEC[1]",
-        "      QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'",
-        "  :EndIf",
-        "  " + _write_expr("QAS01TraceHelperName", evidence_paths["trace_helper_fx"]),
-        "  " + _write_expr("QAS01OwnershipTraceName", evidence_paths["trace_main_fx"]),
-        "  " + _write_expr("⍴QAS01OwnershipTraceDef", evidence_paths["trace_def_count"]),
-        "  " + _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", evidence_paths["trace_compile_ec"]),
-        "  " + _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", evidence_paths["trace_compile_et"]),
-        "  " + _write_expr("⊃QAS01OwnershipDiagEC[1]", evidence_paths["diag_ec"]),
-        "  " + _write_expr("⊃QAS01OwnershipDiagEC[2]", evidence_paths["diag_et"]),
-        "  " + _write_payload_expr("⊃QAS01OwnershipDiagEC[3]", evidence_paths["diag_payload"]),
-        ":EndIf",
+        _marker_write(load_gate_token, evidence_paths["load_gate"]),
+        "SourceLanguageCatalogInit",
+        "MonsterBootstrapInit",
+        "OracleInit",
+        "Stage01FixturesInit",
+        f"QAS01TraceTie←(⎕UCS {_codes(evidence_paths['trace'])}) ⎕NCREATE 0",
+        f"(⎕UCS {_codes(alias_meta['ownership_line39_alias_header'])}) ⎕NAPPEND QAS01TraceTie",
+        "QAS01TraceHelperName←⎕FX " + nested_fx_expression(TRACE_HELPER),
+        *part_programs,
+        "QAS01OwnershipTraceDef←" + ",".join(part_names),
+        "QAS01OwnershipTraceName←''",
+        "QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'",
+        "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'",
+        _write_expr("QAS01TraceHelperName", evidence_paths["trace_helper_fx"]),
+        _write_expr("QAS01OwnershipTraceName", evidence_paths["trace_main_fx"]),
+        _write_expr("⍴QAS01OwnershipTraceDef", evidence_paths["trace_def_count"]),
+        _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", evidence_paths["trace_compile_ec"]),
+        _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", evidence_paths["trace_compile_et"]),
+        _write_expr("⊃QAS01OwnershipDiagEC[1]", evidence_paths["diag_ec"]),
+        _write_expr("⊃QAS01OwnershipDiagEC[2]", evidence_paths["diag_et"]),
+        _marker_write(setup_success_token, evidence_paths["setup_success"]),
     ]
     setup_program = " ⋄ ".join(setup_parts)
     programs = chunk_programs + [setup_program]
@@ -1394,7 +1389,6 @@ def build_stage01_ownership_line39_candidate(
     receipt_programs = [
         _write_expr("⊃QAS01OwnershipSetupEC[1]", evidence_paths["setup_ec"]),
         _write_expr("⊃QAS01OwnershipSetupEC[2]", evidence_paths["setup_et"]),
-        _write_payload_expr("⊃QAS01OwnershipSetupEC[3]", evidence_paths["setup_payload"]),
         _marker_write(
             f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}",
             evidence_paths["done"],
@@ -1466,6 +1460,8 @@ def build_stage01_ownership_line39_candidate(
         "ownership_trace_source_unchanged": True,
         **alias_meta,
         "evidence_paths": evidence_paths,
+        "load_gate_token": load_gate_token,
+        "setup_success_token": setup_success_token,
         "done_token": done_token,
         "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
         "workspace_source_sha256": base_meta["input_sha256"],
