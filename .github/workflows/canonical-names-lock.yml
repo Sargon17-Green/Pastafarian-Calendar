@@ -705,7 +705,7 @@ jobs:
           timeout --kill-after=5s 90s clojure -Sdeps '{:paths ["src" "test"]}' -Spath > "$evidence/classpath.txt"
           cp="$(cat "$evidence/classpath.txt")"
           unit="p2122-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=660s /bin/bash "$runner" native "$evidence" "$JAVA_HOME/bin/java" -Xmx512m -XX:ActiveProcessorCount=2 -cp "$cp" clojure.main -e "(require 'pastafari.alternatieve-p2122-v1-test) (pastafari.alternatieve-p2122-v1-test/run-native!)"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="GITHUB_RUN_ID=$GITHUB_RUN_ID" --setenv="P2122_NATIVE_EVIDENCE_PATH=$P2122_NATIVE_EVIDENCE_PATH" --unit="$unit" --property=MemoryMax=768M --property=RuntimeMaxSec=660s /bin/bash "$runner" native "$evidence" "$JAVA_HOME/bin/java" -Xmx512m -XX:ActiveProcessorCount=2 -cp "$cp" clojure.main -e "(require 'pastafari.alternatieve-p2122-v1-test) (pastafari.alternatieve-p2122-v1-test/run-native!)"
           grep -Fx 'P2122_V1_NATIVE PASS_CANONICAL_P2122_V1_ONLY' "$evidence/native.log"
           cp qa/clojure-dutch/discovery24_p2122_v1_native.edn "$evidence/"
       - name: Preserve exact-SHA P2122 Native evidence
