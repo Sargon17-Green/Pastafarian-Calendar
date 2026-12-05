@@ -43,7 +43,7 @@ TRACE_GROUPS = (
     *((n, n) for n in range(312, 317)), (318, 321), (323, 323), (324, 324), (325, 325),
     (327, 327),
 )
-TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V6|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
+TRACE_HEADER = f"APL_GERMAN_STAGE01_TRACE_V7|SOURCE={SOURCE_COMMIT}|PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|OWNERSHIP_TRACE=SEPARATE_TIE_STATEMENT_START_END|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|"
 PATCH_LINE = 234
 PATCH_BEFORE = "  AssertEqual (⊂7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
 PATCH_AFTER = "  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')"
@@ -92,7 +92,8 @@ TRACE_LINE316_PROBES = (
 SUBTEST_PROBES = (
     (323, "RunStage01OwnershipTests", "ownership"),
 )
-SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V4|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_EC3_SHAPE_UCS_VECTOR|STOP=AFTER_SINGLE_CAPTURE|"
+SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V5|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_EC3_SHAPE_UCS_VECTOR|OWNERSHIP_TRACE=SEPARATE_TIE_STATEMENT_START_END|STOP=AFTER_SINGLE_CAPTURE|"
+OWNERSHIP_TRACE_HEADER = f"APL_GERMAN_STAGE01_OWNERSHIP_TRACE_V1|SOURCE={SOURCE_COMMIT}|FUNCTION=RunStage01OwnershipTests|ALIAS=QAS01OwnershipTraceMain|MODE=STATEMENT_START_END|"
 
 
 def _marker_write(token: str, path: str) -> str:
@@ -113,7 +114,15 @@ def _write_payload_expr(expr: str, path: str) -> str:
 
 def _default_trace_suite_paths() -> dict:
     base = pathlib.PureWindowsPath(r"D:\a\_temp\apl_german_stage01_trace")
-    paths = {"subtest_probe_header": str(base.with_name(base.stem + "_subtest_probe_header.txt"))}
+    paths = {
+        "subtest_probe_header": str(base.with_name(base.stem + "_subtest_probe_header.txt")),
+        "ownership_trace": str(base.with_name(base.stem + "_ownership_trace.txt")),
+        "ownership_trace_main_fx": str(base.with_name(base.stem + "_ownership_trace_main_fx.txt")),
+        "ownership_trace_def_count": str(base.with_name(base.stem + "_ownership_trace_def_count.txt")),
+        "ownership_trace_compile_ec": str(base.with_name(base.stem + "_ownership_trace_compile_ec.txt")),
+        "ownership_trace_compile_et": str(base.with_name(base.stem + "_ownership_trace_compile_et.txt")),
+        "diagnostic_setup_ownership": str(base.with_name(base.stem + "_diagnostic_setup_ownership.txt")),
+    }
     for _, _, slug in SUBTEST_PROBES:
         for phase in ("start", "ec", "et", "payload"):
             paths[f"subtest_{slug}_{phase}"] = str(base.with_name(f"{base.stem}_subtest_{slug}_{phase}.txt"))
@@ -131,6 +140,8 @@ def _subtest_probe_metadata(suite_paths: dict) -> list[dict]:
             "ec_path": suite_paths[f"subtest_{slug}_ec"],
             "et_path": suite_paths[f"subtest_{slug}_et"],
             "payload_path": suite_paths[f"subtest_{slug}_payload"],
+            "execution_name": "QAS01OwnershipTraceMain",
+            "ownership_trace_path": suite_paths["ownership_trace"],
         })
     return records
 
@@ -139,7 +150,10 @@ def _subtest_probe_lines(probe: dict) -> list[str]:
     variable = "QAS01Subtest" + "".join(part.title() for part in probe["slug"].split("_")) + "EC"
     return [
         "  " + _marker_write(probe["start_token"], probe["start_path"]),
-        f"  {variable}←⎕EC '{probe['name']}'",
+        "  QAS01MainTraceTie←QAS01TraceTie",
+        "  QAS01TraceTie←QAS01OwnershipTraceTie",
+        f"  {variable}←⎕EC '{probe['execution_name']}'",
+        "  QAS01TraceTie←QAS01MainTraceTie",
         "  " + _write_expr(f"⊃{variable}[1]", probe["ec_path"]),
         "  " + _write_expr(f"⊃{variable}[2]", probe["et_path"]),
         "  " + _write_payload_expr(f"⊃{variable}[3]", probe["payload_path"]),
@@ -631,6 +645,43 @@ def build_trace_definition(block: dict, suite_paths: dict | None = None) -> tupl
     return traced, tokens
 
 
+def build_ownership_trace_definition(block: dict) -> tuple[list[str], list[str], list[dict]]:
+    if (block["name"], block["path"], block["start_line"], block["end_line"]) != (
+        "RunStage01OwnershipTests", "test/stage01_tests.apl", 21, 96
+    ):
+        raise ValueError("OWNERSHIP_TRACE_SOURCE_ANCHOR_MISMATCH")
+    original = fx_definition_lines(block)
+    if not original[0].startswith("RunStage01OwnershipTests;"):
+        raise ValueError("OWNERSHIP_TRACE_HEADER_MISMATCH")
+    traced = [original[0].replace("RunStage01OwnershipTests", "QAS01OwnershipTraceMain", 1)]
+    tokens = []
+    source_map = []
+    for index, line in enumerate(original[1:], 1):
+        if not line.strip():
+            traced.append(line)
+            continue
+        ordinal = len(source_map) + 1
+        start_token = f"O{ordinal:03d}S"
+        end_token = f"O{ordinal:03d}E"
+        traced.extend((f"  QAS01T '{start_token}'", line, f"  QAS01T '{end_token}'"))
+        tokens.extend((start_token, end_token))
+        source_map.append({
+            "ordinal": ordinal,
+            "source_line": block["start_line"] + index,
+            "statement": line.strip(),
+            "start_token": start_token,
+            "end_token": end_token,
+        })
+    restored = [traced[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
+    for line in traced[1:]:
+        if line.startswith("  QAS01T 'O") and line.endswith("'"):
+            continue
+        restored.append(line)
+    if restored != original or not source_map:
+        raise ValueError("OWNERSHIP_TRACE_REVERSE_DIFF_FAILED")
+    return traced, tokens, source_map
+
+
 def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[bytes, dict]:
     locked = load_locked_sources(root)
     blocks = locked["blocks"]
@@ -693,7 +744,10 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     # expression. If the original RunStage01Tests signals an APL error, the
     # marker expression that follows it must never execute.
     suite_paths = {name: str(path_obj.with_name(f"{path_obj.stem}_suite_{name}.txt"))
-                   for name in ("start", "return", "ec", "et", "payload", "done",
+                   for name in ("start", "return", "ec", "et", "payload", "done", "ownership_trace",
+                                "ownership_trace_main_fx", "ownership_trace_def_count",
+                                "ownership_trace_compile_ec", "ownership_trace_compile_et",
+                                "diagnostic_setup_ownership",
                                 "trace_helper_fx", "trace_main_fx", "trace_run_fx",
                                 "trace", "trace_shape_values",
                                 "trace_value_helper_fx", "trace_value_helper_compile_ec",
@@ -748,6 +802,9 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     # Its initializers run again; it can never serve as acceptance evidence.
     traced, trace_tokens = build_trace_definition(next(b for b in blocks if b["name"] == "RunStage01Tests"), suite_paths)
     subtest_probe_records = _subtest_probe_metadata(suite_paths)
+    ownership_traced, ownership_tokens, ownership_source_map = build_ownership_trace_definition(
+        next(b for b in blocks if b["name"] == "RunStage01OwnershipTests")
+    )
     sauce_traced, sauce_tokens = build_sauce_trace_definition(next(b for b in blocks if b["name"] == "Sauce"))
     poststir_traced, poststir_tokens = build_poststir_trace_definition(next(b for b in blocks if b["name"] == "PostStir12"))
     permutation_traced, permutation_tokens = build_permutation_trace_definition(next(b for b in blocks if b["name"] == "PermutationUnrank1"))
@@ -768,6 +825,8 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "  QAS01SavedSumABDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
         "  :If 0=⊃QAS01FinalEC[1]",
         f"      QAS01TraceTie←(⎕UCS {_codes(suite_paths['trace'])}) ⎕NCREATE 0",
+        f"      QAS01OwnershipTraceTie←(⎕UCS {_codes(suite_paths['ownership_trace'])}) ⎕NCREATE 0",
+        f"      (⎕UCS {_codes(OWNERSHIP_TRACE_HEADER)}) ⎕NAPPEND QAS01OwnershipTraceTie",
         f"      QAS01TraceValueTie←(⎕UCS {_codes(suite_paths['trace_shape_values'])}) ⎕NCREATE 0",
         f"      (⎕UCS {_codes(SUBTEST_PROBE_HEADER)}) ⎕NAPPEND ((⎕UCS {_codes(suite_paths['subtest_probe_header'])}) ⎕NCREATE 0)",
         f"      QAS01TracePV ⎕UCS {_codes(TRACE_LINE315_HEADER)}",
@@ -799,6 +858,17 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
                 + " ⋄ QAS01TraceValueCompileEC←⎕EC 'QAS01TraceValueName←⎕FX QAS01TraceValueDef'"
             ),
             suite_paths["diagnostic_setup_helpers"],
+        ),
+        write_expr(
+            "QAS01SetupOwnershipEC←⎕EC ⎕UCS " + _codes(
+                "QAS01OwnershipTraceName←'' ⋄ QAS01OwnershipTraceDef←" + nested_fx_expression(ownership_traced)
+                + " ⋄ QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'"
+                + " ⋄ " + _write_expr("QAS01OwnershipTraceName", suite_paths["ownership_trace_main_fx"])
+                + " ⋄ " + _write_expr("⍴QAS01OwnershipTraceDef", suite_paths["ownership_trace_def_count"])
+                + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", suite_paths["ownership_trace_compile_ec"])
+                + " ⋄ " + _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", suite_paths["ownership_trace_compile_et"])
+            ),
+            suite_paths["diagnostic_setup_ownership"],
         ),
         write_expr(
             "QAS01SetupPermutationEC←⎕EC ⎕UCS " + _codes(
@@ -953,12 +1023,24 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_line316_alias_patch_source_unchanged": True,
         "trace_line316_alias_patch_source_anchor": TRACE_LINE316_ANCHOR,
         "trace_line316_alias_patch_line": TRACE_LINE316_ALIAS_PATCHED_LINE,
+        "ownership_trace_header": OWNERSHIP_TRACE_HEADER,
+        "ownership_trace_alias": "QAS01OwnershipTraceMain",
+        "ownership_trace_tokens": ownership_tokens,
+        "ownership_trace_definition_lines": len(ownership_traced),
+        "ownership_trace_definition_sha256": hashlib.sha256("\n".join(ownership_traced).encode("utf-8")).hexdigest(),
+        "ownership_trace_statement_count": len(ownership_source_map),
+        "ownership_trace_source_map": ownership_source_map,
+        "ownership_trace_diagnostic_only": True,
+        "ownership_trace_source_unchanged": True,
+        "ownership_trace_path": suite_paths["ownership_trace"],
         "trace_line315_probe_reused_from_run": 47441938506,
         "trace_line315_probe_reexecuted": False,
         "trace_line316_probe_reused_from_run": 47441938506,
         "trace_line316_probe_reexecuted": False,
         "subtest_probe_header": SUBTEST_PROBE_HEADER,
         "subtest_probe_payload_encoding": "EC3_UCS_SHAPE_SENTINEL_V1",
+        "subtest_probe_ownership_trace_alias": "QAS01OwnershipTraceMain",
+        "subtest_probe_ownership_trace_separate_tie": True,
         "subtest_probe_header_path": suite_paths["subtest_probe_header"],
         "subtest_probe_lines": subtest_probe_records,
         "subtest_probe_count": len(SUBTEST_PROBES),

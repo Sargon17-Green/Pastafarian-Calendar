@@ -99,12 +99,17 @@ jobs:
           if ($r.suite_start_exact -ne $true -or $r.suite_status -cne 'RETURNED_ERROR' -or $r.suite_receipts_attempted_exact -ne $true -or $r.suite_return_exact -ne $false) { throw 'ORIGINAL_SUITE_ERROR_OR_RECEIPT_STATE_UNEXPECTED' }
           if ($r.trace_prefix_exact -ne $true -or $r.trace_line315_probe_reexecuted -ne $false -or $r.trace_line316_probe_reexecuted -ne $false -or $r.trace_line315_probe_reused_from_run -ne 47441938506 -or $r.trace_line316_probe_reused_from_run -ne 47441938506 -or $c.trace_line315_probe_reexecuted -ne $false -or $c.trace_line316_probe_reexecuted -ne $false) { throw 'TRACE_OR_PRIOR_PROBE_REUSE_NOT_EXACT' }
           if ($r.subtest_probe_header_exact -ne $true -or $r.subtest_probe_diagnostic_complete -ne $true -or $r.subtest_probe_completed_count -ne 1 -or $r.subtest_capture_exact -ne $true -or $r.subtest_payload_capture_exact -ne $true -or $r.subtest_payload_encoding -cne 'EC3_UCS_SHAPE_SENTINEL_V1' -or $c.subtest_probe_payload_encoding -cne 'EC3_UCS_SHAPE_SENTINEL_V1') { throw 'STAGE01_SUBTEST_EC_DIAGNOSTIC_INCOMPLETE' }
+          if ($c.ownership_trace_diagnostic_only -ne $true -or $c.ownership_trace_source_unchanged -ne $true -or $r.ownership_trace_compile_exact -ne $true -or $r.ownership_trace_header_exact -ne $true -or $r.ownership_trace_prefix_exact -ne $true -or $r.ownership_trace_status -cne 'STOPPED_IN_STATEMENT' -or $r.ownership_trace_failure_source_line -le 0 -or $r.ownership_trace_diagnostic_complete -ne $true) { throw 'STAGE01_OWNERSHIP_STATEMENT_TRACE_INCOMPLETE' }
           if ($r.saved_sum_ab_status -cne 'NOT_RUN_OR_NO_EC') { throw 'SAVED_SUM_AB_DIAGNOSTIC_WAS_REPEATED' }
           if ($r.subtest_helpers_skipped -ne $true) { throw 'ACCEPTED_HELPER_DIAGNOSTICS_REPEATED' }
           Write-Output ('SUBTEST_ERROR_CAPTURED='+$r.subtest_error_captured)
           Write-Output ('SUBTEST_PAYLOAD_CAPTURE_EXACT='+$r.subtest_payload_capture_exact)
           Write-Output ('SUBTEST_PAYLOAD_SHAPE='+($r.subtest_payload_shape -join 'x'))
           Write-Output ('SUBTEST_PAYLOAD_CODEPOINTS='+$r.subtest_payload_codepoint_count)
+          Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
+          Write-Output ('OWNERSHIP_TRACE_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
+          Write-Output ('OWNERSHIP_TRACE_FAILURE_TOKEN='+$r.ownership_trace_failure_token)
+          Write-Output ('OWNERSHIP_TRACE_FAILURE_STATEMENT='+$r.ownership_trace_failure_statement)
           foreach($probe in $r.subtest_probes){
             Write-Output ('NATIVE_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CHARS='+([string]$probe.payload).Length+'|COMPLETE='+$probe.complete)
           }

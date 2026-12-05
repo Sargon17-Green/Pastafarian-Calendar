@@ -5,11 +5,11 @@ import unittest
 from stage01_authorized_import import (
     PATCH_LINE, PATCH_BEFORE, PATCH_AFTER, LINE237_ANCHOR, LINE237_AFTER, TRACE_PATCHES, LINE280_ANCHOR, LINE280_AFTER,
     CHUNK_SIZE, TAIL_START, TAIL_CHUNK_SIZE, EXPECTED_CHUNK_BOUNDARIES,
-    STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, TRACE_LINE315_HEADER, TRACE_LINE315_ANCHOR,
+    STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, OWNERSHIP_TRACE_HEADER, TRACE_LINE315_HEADER, TRACE_LINE315_ANCHOR,
     TRACE_LINE315_PROBES, TRACE_LINE315_ALIAS_PATCHED_LINE, TRACE_LINE316_HEADER,
     TRACE_LINE316_ANCHOR, TRACE_LINE316_ALIAS_PATCHED_LINE, TRACE_LINE316_PROBES, TRACE_VALUE_HELPER,
     SUBTEST_PROBES, SUBTEST_PROBE_HEADER, _default_trace_suite_paths, _subtest_probe_metadata, _subtest_probe_lines,
-    build_stage01_chunked, build_trace_definition,
+    build_stage01_chunked, build_trace_definition, build_ownership_trace_definition,
     SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, SAUCE_TRACE_SUBSTITUTION, build_sauce_trace_definition,
     POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, POSTSTIR_TRACE_SUBSTITUTION, build_poststir_trace_definition,
     PERMUTATION_TRACE_HEADER, PERMUTATION_TRACE_HELPER, PERMUTATION_VALUE_HELPER, PERMUTATION_TRACE_STEPS,
@@ -106,7 +106,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(receipt["test_entrypoint"], "RunStage01Tests")
         self.assertEqual(receipt["final_expression"], "SAME_EC_AFTER_TEST")
         _, outer, programs = self.decode(candidate)
-        self.assertEqual(len(programs), 88 + receipt["trace_assembly_chunks"])
+        self.assertEqual(len(programs), 89 + receipt["trace_assembly_chunks"])
         self.assertEqual(outer.count("⎕EC ⎕UCS "), len(programs))
         self.assertNotIn("←", outer)
         self.assertNotIn("QAS01FinalEC", outer)
@@ -152,7 +152,9 @@ class Stage01ChunkedTests(unittest.TestCase):
             "saved_sum_ab_compile_payload", "saved_sum_ab_diag_ec", "saved_sum_ab_ec",
             "saved_sum_ab_et", "saved_sum_ab_payload",
             "subtest_probe_header",
-            "subtest_ownership_start", "subtest_ownership_ec", "subtest_ownership_et", "subtest_ownership_payload"})
+            "subtest_ownership_start", "subtest_ownership_ec", "subtest_ownership_et", "subtest_ownership_payload",
+            "ownership_trace", "ownership_trace_main_fx", "ownership_trace_def_count",
+            "ownership_trace_compile_ec", "ownership_trace_compile_et", "diagnostic_setup_ownership"})
         self.assertEqual(len(STAGE01_MARKER.encode("ascii")), 113)
         self.assertEqual(receipt["final_inner_sha256"], hashlib.sha256(final.encode("utf-8")).hexdigest())
         self.assertEqual(sum(program.count(" Stage01PrefixFix ") for program in programs), 95)
@@ -206,7 +208,10 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertEqual(traced[idx:idx+len(block_lines)], block_lines)
             self.assertEqual(traced[idx+len(block_lines)], f"  QAS01T '{probe['line']:04d}E'")
             variable = "QAS01Subtest" + "".join(part.title() for part in probe["slug"].split("_")) + "EC"
-            self.assertIn(f"  {variable}←⎕EC '{probe['name']}'", block_lines)
+            self.assertIn("  QAS01MainTraceTie←QAS01TraceTie", block_lines)
+            self.assertIn("  QAS01TraceTie←QAS01OwnershipTraceTie", block_lines)
+            self.assertIn(f"  {variable}←⎕EC '{probe['execution_name']}'", block_lines)
+            self.assertIn("  QAS01TraceTie←QAS01MainTraceTie", block_lines)
             self.assertTrue(any(_codes(probe["start_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["ec_path"]) in line for line in block_lines))
             self.assertTrue(any(_codes(probe["et_path"]) in line for line in block_lines))
@@ -260,7 +265,7 @@ class Stage01ChunkedTests(unittest.TestCase):
             self.assertIn(f"QAS01TraceCompileEC[{slot}]", programs[index])
         self.assertIn("QAS01TraceName", programs[end + 5])
         run = programs.index("QAS01TraceRun")
-        self.assertEqual(run, end + 12)
+        self.assertEqual(run, end + 13)
         for index, slot in enumerate((1, 2, 3), run + 1):
             self.assertIn(f"QAS01DiagEC[{slot}]", programs[index])
         self.assertNotIn(STAGE01_MARKER, "".join(programs[27:]))
@@ -286,6 +291,8 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertTrue(receipt["trace_line316_alias_patch_diagnostic_only"])
         self.assertEqual(receipt["subtest_probe_header"], SUBTEST_PROBE_HEADER)
         self.assertEqual(receipt["subtest_probe_payload_encoding"], "EC3_UCS_SHAPE_SENTINEL_V1")
+        self.assertEqual(receipt["subtest_probe_ownership_trace_alias"], "QAS01OwnershipTraceMain")
+        self.assertTrue(receipt["subtest_probe_ownership_trace_separate_tie"])
         self.assertEqual(receipt["subtest_probe_lines"], _subtest_probe_metadata(receipt["suite_paths"]))
         self.assertEqual(receipt["subtest_probe_count"], 1)
         self.assertTrue(receipt["subtest_probe_diagnostic_only"])
@@ -311,6 +318,12 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertIs(receipt["trace_line316_probe_reexecuted"], False)
         self.assertEqual(receipt["trace_value_helper_definition_lines"], len(TRACE_VALUE_HELPER))
         self.assertIn("PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED", receipt["trace_header"])
+        self.assertEqual(receipt["ownership_trace_header"], OWNERSHIP_TRACE_HEADER)
+        self.assertEqual(receipt["ownership_trace_alias"], "QAS01OwnershipTraceMain")
+        self.assertTrue(receipt["ownership_trace_diagnostic_only"])
+        self.assertTrue(receipt["ownership_trace_source_unchanged"])
+        self.assertEqual(receipt["ownership_trace_statement_count"], len(receipt["ownership_trace_source_map"]))
+        self.assertEqual(receipt["ownership_trace_tokens"], [token for i in range(1, receipt["ownership_trace_statement_count"]+1) for token in (f"O{i:03d}S", f"O{i:03d}E")])
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
         invalid = copy.deepcopy(block)
         invalid["lines"][315-171] = TRACE_LINE315_ANCHOR.replace("(⊂6)", "(⊂,6)", 1)
@@ -320,6 +333,31 @@ class Stage01ChunkedTests(unittest.TestCase):
         invalid316["lines"][316-171] = TRACE_LINE316_ANCHOR.replace("(⊂6)", "(⊂,6)", 1)
         with self.assertRaisesRegex(ValueError, "LINE316_PROBE_ANCHOR_MISMATCH"):
             build_trace_definition(invalid316)
+
+    def test_ownership_trace_definition_is_source_anchored_and_reversible(self):
+        block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01OwnershipTests")
+        source = fx_definition_lines(block)
+        traced, tokens, source_map = build_ownership_trace_definition(block)
+        self.assertEqual(traced[0], source[0].replace("RunStage01OwnershipTests", "QAS01OwnershipTraceMain", 1))
+        expected = [(block["start_line"] + i, line.strip())
+                    for i, line in enumerate(source[1:], 1) if line.strip()]
+        self.assertEqual([(item["source_line"], item["statement"]) for item in source_map], expected)
+        self.assertEqual(len(tokens), 2 * len(source_map))
+        self.assertEqual(tokens, [token for i in range(1, len(source_map)+1)
+                                  for token in (f"O{i:03d}S", f"O{i:03d}E")])
+        for item in source_map:
+            start = traced.index(f"  QAS01T '{item['start_token']}'")
+            self.assertEqual(traced[start+1].strip(), item["statement"])
+            self.assertEqual(traced[start+2], f"  QAS01T '{item['end_token']}'")
+        restored = [traced[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
+        restored.extend(line for line in traced[1:]
+                        if not (line.startswith("  QAS01T 'O") and line.endswith("'")))
+        self.assertEqual(restored, source)
+        _, receipt = build_stage01_chunked(BASE, ROOT, MARKER)
+        self.assertEqual(receipt["ownership_trace_header"], OWNERSHIP_TRACE_HEADER)
+        self.assertEqual(receipt["ownership_trace_tokens"], tokens)
+        self.assertEqual(receipt["ownership_trace_source_map"], source_map)
+        self.assertTrue(receipt["ownership_trace_source_unchanged"])
 
     def test_sauce_trace_alias_preserves_the_locked_sauce_statements(self):
         from stage01_fx_prefix_probe import nested_fx_expression
@@ -517,7 +555,7 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertFalse(any(key.startswith("probe_") for key in receipt["suite_paths"]))
         self.assertNotIn("QAS01Probe280_", "".join(programs))
         self.assertNotIn("QAS01Probe237_", "".join(programs))
-        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|", receipt["trace_header"])
+        self.assertIn("PATCH=TRACE_ONLY_LINE315_316_VECTOR_ALIAS|PRIOR_NATIVE=47441938506|PROBE=NOT_REPEATED|SUBTEST=323_ONE_PER_RUN_EC_ET_RAW_PAYLOAD_CAPTURE_STOP|OWNERSHIP_TRACE=SEPARATE_TIE_STATEMENT_START_END|LOCKED=LINE234+237+280|SPAN=278-288+312-316+323-325|", receipt["trace_header"])
         self.assertIn("STOP=AFTER_SINGLE_CAPTURE", SUBTEST_PROBE_HEADER)
         self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
 
