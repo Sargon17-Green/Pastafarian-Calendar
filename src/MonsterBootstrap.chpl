@@ -70,7 +70,11 @@ module MonsterBootstrap {
     patch10SnapshotBowlUpdate,
     stoppedAtPatch10Boundary,
     discovery11Order46Overwritten,
-    stoppedAtDiscovery11Boundary
+    stoppedAtDiscovery11Boundary,
+    discovery11PreparedBeforePostStir,
+    stoppedAtDiscovery11PreparedBoundary,
+    patch11LatchOrder46,
+    stoppedAtPatch11Boundary
   }
 
   enum MonsterStatus {
@@ -98,7 +102,9 @@ module MonsterBootstrap {
     patch09Only,
     discovery10Only,
     patch10Only,
-    discovery11Only
+    discovery11Only,
+    discovery11Prepared,
+    patch11Only
   }
 
   record MonsterContext {
@@ -192,6 +198,7 @@ module MonsterBootstrap {
     var discovery10WorkingBowls: [1..6] bigint;
     var patch10PatchedBowls: [1..6] bigint;
     var discovery11VisibleDrops: [1..46] bigint;
+    var discovery11PrePostStirBowls: [1..6] bigint;
     var discovery11OrderAtDrop46: [1..6] int;
     var discovery11OverwrittenOrder: [1..6] int;
     var discovery11QueryOrder: [1..6] int;
@@ -205,6 +212,17 @@ module MonsterBootstrap {
     var discovery11PostStirCount: int = 0;
     var discovery11SuccessorMismatchCount: int = 0;
     var discovery11SuccessorControlCount: int = 0;
+    var patch11OrderAt46Latch: [1..6] int;
+    var patch11PostStirFinalOrder: [1..6] int;
+    var patch11QueryOrder: [1..6] int;
+    var patch11PostStirSavedSums: [1..12] bigint;
+    var patch11PostStirOrderNumbers: [1..12] bigint;
+    var patch11PostStirOrders: [1..12, 1..6] int;
+    var patch11FinalBowls: [1..6] bigint;
+    var patch11LatchWriteCount: int = 0;
+    var patch11PostStirCount: int = 0;
+    var patch11SuccessorCorrectCount: int = 0;
+    var patch11SuccessorMismatchCount: int = 0;
   }
 
   record BaseValidationManager {
@@ -1012,13 +1030,13 @@ module MonsterBootstrap {
     return 0;
   }
 
-  record Discovery11Dispatcher {
+  record Discovery11PreparationDispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
-      ctx.phase = MonsterPhase.discovery11Order46Overwritten;
+      ctx.phase = MonsterPhase.discovery11PreparedBeforePostStir;
 
       if !ctx.patch07VisibleDropHasValue || ctx.patch07GrindsCompleted != 11 {
         ctx.status = MonsterStatus.failed;
-        ctx.lastError = "Stage 22 did not receive the accepted first visible drop.";
+        ctx.lastError = "Discovery11 did not receive the accepted first visible drop.";
         return;
       }
 
@@ -1064,16 +1082,43 @@ module MonsterBootstrap {
         }
       }
 
-      const post = legacyPostStir12(bowls);
+      ctx.discovery11PrePostStirBowls = bowls;
+      ctx.discovery11VisibleDropCount = 46;
+      ctx.status = MonsterStatus.discovery11Prepared;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery11PreparedBoundary;
+    }
+  }
+
+  proc makeDiscovery11PreparedContext(const ref calculationDay: bigint,
+                                      const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch10Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch10Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch10Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError = "Discovery11 preparation did not receive a valid Patch10 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "discovery11.calls");
+    var dispatcher: Discovery11PreparationDispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+  record Discovery11Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery11Order46Overwritten;
+      const post = legacyPostStir12(ctx.discovery11PrePostStirBowls);
       ctx.discovery11FinalBowls = post.bowls;
       ctx.discovery11OverwrittenOrder = post.finalOrder;
       ctx.discovery11QueryOrder = post.finalOrder;
       ctx.discovery11PostStirSavedSums = post.savedSums;
       ctx.discovery11PostStirOrderNumbers = post.orderNumbers;
       ctx.discovery11PostStirOrders = post.orders;
-      ctx.discovery11VisibleDropCount = 46;
       ctx.discovery11PostStirCount = 12;
 
+      var metrics: BaseMetricsManager;
       for stir in 1..12 do metrics.bump(ctx, "discovery11.postStir.calls");
       metrics.bump(ctx, "discovery11.overwriteDetected.calls");
 
@@ -1094,17 +1139,64 @@ module MonsterBootstrap {
 
   proc makeDiscovery11Context(const ref calculationDay: bigint,
                               const ref targetDay: bigint): MonsterContext {
-    var ctx = makePatch10Context(calculationDay, targetDay);
-    if ctx.status != MonsterStatus.patch10Only ||
-       ctx.phase != MonsterPhase.stoppedAtPatch10Boundary {
-      ctx.status = MonsterStatus.failed;
-      ctx.lastError = "Stage 22 did not receive a valid Patch10 context.";
-      return ctx;
-    }
+    var ctx = makeDiscovery11PreparedContext(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery11Prepared ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery11PreparedBoundary then return ctx;
 
-    var metrics: BaseMetricsManager;
-    metrics.bump(ctx, "discovery11.calls");
     var dispatcher: Discovery11Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+  record Patch11Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch11LatchOrder46;
+
+      // The one and only latch write occurs before any post-stir can replace order.
+      ctx.patch11OrderAt46Latch = ctx.discovery11OrderAtDrop46;
+      ctx.patch11LatchWriteCount = 1;
+
+      const post = legacyPostStir12(ctx.discovery11PrePostStirBowls);
+      ctx.patch11PostStirFinalOrder = post.finalOrder;
+      ctx.patch11FinalBowls = post.bowls;
+      ctx.patch11PostStirSavedSums = post.savedSums;
+      ctx.patch11PostStirOrderNumbers = post.orderNumbers;
+      ctx.patch11PostStirOrders = post.orders;
+      ctx.patch11PostStirCount = 12;
+
+      // The mutable post-stir order is deliberately not used for later queries.
+      ctx.patch11QueryOrder = ctx.patch11OrderAt46Latch;
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "patch11.calls");
+      metrics.bump(ctx, "patch11.latch.write.calls");
+      for stir in 1..12 do metrics.bump(ctx, "patch11.postStir.calls");
+
+      for queriedId in 1..6 {
+        const expectedNext = discovery11NextInOrder(ctx.patch11OrderAt46Latch, queriedId);
+        const actualNext = discovery11NextInOrder(ctx.patch11QueryOrder, queriedId);
+        metrics.bump(ctx, "patch11.query.calls");
+        if expectedNext == actualNext {
+          ctx.patch11SuccessorCorrectCount += 1;
+          metrics.bump(ctx, "patch11.query.correct.calls");
+        } else {
+          ctx.patch11SuccessorMismatchCount += 1;
+        }
+      }
+
+      ctx.branchTrace.pushBack("PATCH_11_LATCH_ORDER_AT_DROP46_BEFORE_POSTSTIR12");
+      ctx.status = MonsterStatus.patch11Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch11Boundary;
+    }
+  }
+
+  proc makePatch11Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery11PreparedContext(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery11Prepared ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery11PreparedBoundary then return ctx;
+
+    var dispatcher: Patch11Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }

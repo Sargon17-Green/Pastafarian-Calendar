@@ -11,9 +11,8 @@ module LegacyPostStir12 {
     var orders: [1..12, 1..6] int;
   }
 
-  // Discovery11 preserves the historical mutable-order behavior:
-  // each post-stir replaces order, so the returned finalOrder is stir 12,
-  // not the order used by visible drop 46. Patch11 will add the latch.
+  // Each post-stir replaces the returned mutable order; finalOrder is stir 12.
+  // Patch11 keeps its separate caller-owned drop-46 latch outside this result.
   proc legacyPostStir12(const ref initialBowls: [1..6] bigint): PostStir12Result {
     var result: PostStir12Result;
     result.bowls = initialBowls;

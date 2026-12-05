@@ -501,6 +501,25 @@ jobs:
             ${{ runner.temp }}/chapel-stage22-evidence/
           if-no-files-found: warn
           retention-days: 30
+      - name: Execute Stage 23 Patch11 Native GREEN differential
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage23-native.log"
+          bash test/run_stage23_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage23-native.log"
+          grep -Fxq 'STAGE_23_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage23-native.log"
+
+      - name: Retain Stage 23 Patch11 evidence even on failure
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage23-patch11-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage23-native.log
+            ${{ runner.temp }}/chapel-stage23-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
