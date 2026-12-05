@@ -13,7 +13,7 @@ The previous 17-case geometry artifact is used only for its independently execut
 ## Provenance and reuse
 
 - QA31DE run 47506794346, artifact 15926868795, digest sha256:491f24802cf9bae0280ff334248ffb668b8d1e286742dd745b2edc46c0f1b6a6. Its internal 160-entry SHA256SUMS is verified before reuse.
-- QA31DA run 47420387943, artifact 15886606929, digest sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082. Only diverse_manifest.json and native_diverse_independent_replay.json are reused. Their SHA-256 values are 7a18c8452ac0f9cfb5eae1b911ae18cda45a16e8f2a8a271f6a4c2639c4d8d5e and 2deb032c85f9c40a1a41d2d03b1f391b1c23d43c03f3c764a9b9a3b4b4b8e9c5.
+- QA31DA run 47420387943, artifact 15886606929, digest sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082. Only diverse_manifest.json and native_diverse_independent_replay.json are reused. Their verified SHA-256 values are 7a18c84567a6f7e136c136482b82796f902032c4166fa871c68639443cd7a340 and 2deb032c145572f39631e19f70214e4d6f4599a055f9626c738af9b3e4930496. Replay schema: befunge-stage1-diverse-independent-native-replay-v1; 17 records (14 valid, 3 invalid), 42 independent reference invocations; scope QA_ONLY_NOT_STAGE1_ACCEPTANCE and stage1_complete=false.
 - The reference replay pins reference/work_counts.b98 blob f941efc793c9eee4accf5d03873f8ed029b16725 and reference/save.b98 blob 7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44, matching the active branch's current pins.
 - Eight valid QA31DE candidate traces are reused: mixed_small, large_127_edge mapped to large_values, epoch_forward_one, epoch_reverse_one, recent_anchor_equal, recent_anchor_next, foundation_neighbor_forward, foundation_neighbor_reverse.
 - Nine new active-source candidate traces are collected: zero_equal, foundation_cross, forward_short, reverse_short, positive_negative, negative_positive, invalid_zero_sign, invalid_big_sign, invalid_target_zero_sign.
@@ -33,3 +33,10 @@ The frontier measurement is not Stage1 acceptance. Even if it measures PASS, cur
 ## Execution bounds
 
 One CPU, 1 GiB memory, 128 PIDs, cgroup v2, network disabled, 300,000 steps and 220 seconds per new candidate. Exactly nine new Native candidate executions; eight traces and 42 reference outputs are reused. No automatic retry, source mutation, reference mutation, merge, main, tag or release.
+
+
+## Preflight repair record — 2026-12-05
+
+- First QA31DF attempt: run 47508198833, job 145637204238, failed in prior QA31DA verification before any new Native candidate execution; collector exit 1 and independent audit skipped. Artifact 15927861620 SHA-256 f03224900c92d80f86901ff0ea15d522086442515b604cc8749c9f7f98356292.
+- The downloaded QA31DA artifact 15886606929 was independently rehashed: outer ZIP SHA-256 9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082; ZIP CRC passed. The two embedded file hashes and replay schema above are measured from the archive, not inferred from prior notes.
+- This repair creates a new exact one-shot run on the new parent HEAD; run 47508198833 is not retried.

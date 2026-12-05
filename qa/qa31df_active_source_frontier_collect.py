@@ -19,8 +19,8 @@ PRIOR_DE_DIGEST="sha256:491f24802cf9bae0280ff334248ffb668b8d1e286742dd745b2edc46
 PRIOR_DA_RUN=47420387943
 PRIOR_DA_ARTIFACT=15886606929
 PRIOR_DA_DIGEST="sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082"
-PRIOR_DA_MANIFEST_SHA="7a18c8452ac0f9cfb5eae1b911ae18cda45a16e8f2a8a271f6a4c2639c4d8d5e"
-PRIOR_DA_REPLAY_SHA="2deb032c85f9c40a1a41d2d03b1f391b1c23d43c03f3c764a9b9a3b4b4b8e9c5"
+PRIOR_DA_MANIFEST_SHA="7a18c84567a6f7e136c136482b82796f902032c4166fa871c68639443cd7a340"
+PRIOR_DA_REPLAY_SHA="2deb032c145572f39631e19f70214e4d6f4599a055f9626c738af9b3e4930496"
 
 CASES=[
  ("zero_equal",(0,0,0,0),True),
@@ -117,7 +117,7 @@ def verify_prior(prior_de,prior_da):
     replay=read_json(da_replay_path)
     base.need(da_manifest["schema"]=="befunge-stage1-diverse-native-v1",
               "prior QA31DA manifest schema")
-    base.need(replay["schema"]=="befunge-stage1-native-independent-replay-v1" and
+    base.need(replay["schema"]=="befunge-stage1-diverse-independent-native-replay-v1" and
               replay["scope"]=="QA_ONLY_NOT_STAGE1_ACCEPTANCE" and
               replay["stage1_complete"] is False and
               replay["native_production_reexecutions"]==17 and

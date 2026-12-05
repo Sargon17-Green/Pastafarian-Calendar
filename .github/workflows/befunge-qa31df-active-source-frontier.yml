@@ -107,19 +107,19 @@ jobs:
         if: >-
           ${{ github.event_name == 'push' &&
               github.run_attempt == 1 &&
-              github.event.before == '0c2f065f2070a22d26e89c899987831531630c27' &&
-              github.event.head_commit.message == 'QA31DF complete active-source 17-case frontier 2026-12-05 0c2f065' &&
+              github.event.before == 'e17b3b8ad6be9ec8af81bad9b75dd6d742cb8712' &&
+              github.event.head_commit.message == 'QA31DF repair verified QA31DA pins and replay schema 2026-12-05 e17b3b8' &&
               !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_PARENT: 0c2f065f2070a22d26e89c899987831531630c27
+          TRIGGER_PARENT: e17b3b8ad6be9ec8af81bad9b75dd6d742cb8712
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
-          test "$(git log -1 --format=%s)" = 'QA31DF complete active-source 17-case frontier 2026-12-05 0c2f065'
-          expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DE_ACTIVE_SOURCE_GEOMETRY_RESULTS_2026-12-05.md' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py' 'qa/qa31df_active_source_frontier_collect.py')"
+          test "$(git log -1 --format=%s)" = 'QA31DF repair verified QA31DA pins and replay schema 2026-12-05 e17b3b8'
+          expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py' 'qa/qa31df_active_source_frontier_collect.py')"
           actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
           test "$actual" = "$expected"
           timeout 30 gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/befunge-qa31df-active-source-frontier.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$RUNNER_TEMP/qa31df-out/one-shot-runs.json"
