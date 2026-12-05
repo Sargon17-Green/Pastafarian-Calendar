@@ -1,0 +1,43 @@
+name: V382R13 complete official Python installation inventory research only
+on:
+  push:
+    branches: [qa/issue29-27-v382r13-python-full-inventory]
+    paths:
+      - .github/workflows/soak-v382r13-python-full-inventory.yml
+      - qa/soak/pilot_v382r13/**
+permissions:
+  contents: read
+jobs:
+  full-inventory:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard parent, source contract and resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r13-python-full-inventory') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne '92b1d36bf9858dc8f87aabb0060776ac1ab6b27e') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v287/runtime_probe.py).Trim() -ne '7921a05ed737d9d4cf4122747ea597d7e8c7814b') {throw 'inventory source lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v289/annual_owner.py).Trim() -ne 'e146086543b47a11684520fa05e44c542c8471cd') {throw 'owner source lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r13-python-full-inventory.yml|qa/soak/pilot_v382r13/install_audit.ps1|qa/soak/pilot_v382r13/inventory.py|qa/soak/pilot_v382r13/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 10GB) {throw 'resource gate'}
+      - name: Install and audit exact candidate only on disposable Windows VM
+        shell: pwsh
+        run: |
+          ./qa/soak/pilot_v382r13/install_audit.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r13-python-full-inventory-${{ github.run_id }}
+          path: evidence/v382r13/
+          if-no-files-found: warn
+          retention-days: 90
