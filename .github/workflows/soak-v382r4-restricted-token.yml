@@ -62,7 +62,7 @@ jobs:
           $expectedBranch = 'refs/heads/qa/issue29-27-v382r4-restricted-token'
           if ($env:GITHUB_REF -ne $expectedBranch) { throw "Wrong ref: $env:GITHUB_REF" }
 
-          $expectedParent = '1b9494f944cbc0e8bcfc7565fa0767fab572f0ab'
+          $expectedParent = '29909aa06bb2136d547b0f92e0ebdbbd78b88905'
           $headParent = (git rev-parse HEAD^).Trim()
           if ($headParent -ne $expectedParent) { throw "Unexpected workflow commit parent: $headParent" }
 
@@ -79,7 +79,7 @@ jobs:
             throw "Unexpected isolated branch diff: $($actualPaths -join ', ')"
           }
 
-          $expectedScriptBlob = '9280126943a7f32758f4c6e50fe0fb69a66dbf4f'
+          $expectedScriptBlob = '037583eac005bfca38c88fe912dbe7895a111f73'
           $actualScriptBlob = (git rev-parse HEAD:qa/soak/pilot_v382r4/restricted_token_probe.ps1).Trim()
           if ($actualScriptBlob -ne $expectedScriptBlob) { throw "V382R4 script blob changed: $actualScriptBlob" }
 
