@@ -20,12 +20,10 @@ permissions:
 jobs:
   names-native:
     if: >-
-      contains(join(github.event.head_commit.added, ','), 'qa/logo_final_date_names_candidate.logo') ||
-      contains(join(github.event.head_commit.modified, ','), 'qa/logo_final_date_names_candidate.logo') ||
-      contains(join(github.event.head_commit.added, ','), 'qa/logo_final_date_names_driver.logo') ||
-      contains(join(github.event.head_commit.modified, ','), 'qa/logo_final_date_names_driver.logo') ||
-      contains(join(github.event.head_commit.added, ','), 'QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md') ||
-      contains(join(github.event.head_commit.modified, ','), 'QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md')
+      contains(toJSON(github.event), '.github/workflows/logo-stage02-final-date-names-qa.yml') ||
+      contains(toJSON(github.event), 'qa/logo_final_date_names_candidate.logo') ||
+      contains(toJSON(github.event), 'qa/logo_final_date_names_driver.logo') ||
+      contains(toJSON(github.event), 'QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -153,12 +151,9 @@ jobs:
 
   adjacent-year-walk:
     if: >-
-      contains(join(github.event.head_commit.added, ','), 'qa/logo_adjacent_year_walk_candidate.logo') ||
-      contains(join(github.event.head_commit.modified, ','), 'qa/logo_adjacent_year_walk_candidate.logo') ||
-      contains(join(github.event.head_commit.added, ','), 'qa/logo_adjacent_year_walk_driver.logo') ||
-      contains(join(github.event.head_commit.modified, ','), 'qa/logo_adjacent_year_walk_driver.logo') ||
-      contains(join(github.event.head_commit.added, ','), 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md') ||
-      contains(join(github.event.head_commit.modified, ','), 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md')
+      contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_candidate.logo') ||
+      contains(toJSON(github.event), 'qa/logo_adjacent_year_walk_driver.logo') ||
+      contains(toJSON(github.event), 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
