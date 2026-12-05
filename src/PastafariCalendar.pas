@@ -287,7 +287,7 @@ begin
 end;
 
 
-function Wrap1(Position, Size: Integer);
+function Wrap1(Position, Size: Integer): Integer;
 begin
   Result := ((Position - 1) mod Size + Size) mod Size + 1;
 end;
