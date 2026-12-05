@@ -131,25 +131,7 @@ jobs:
           foreach($n in @(59,60)){
             foreach($suffix in @('VALUE','SHAPE','RANK','DR','ARGS_SHAPE','ARGS_RANK','CONDITION_VALUE','CONDITION_SHAPE','CONDITION_RANK','LABEL_UCS')){
               $key="DIRECT_L${n}_${suffix}="
-              $matches=[regex]::Matches($raw, '(?m)^'+[regex]::Escape($key)+'([^\r\n]*)\r?
-        if: always()
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force ownership_line59_shim_evidence,font_bootstrap_evidence | Out-Null
-          Get-ChildItem ownership_line59_shim_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
-            $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            "$h  $($_.FullName)"
-          } | Set-Content -Encoding utf8 ownership_line59_shim_evidence.sha256
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: apl-german-stage01-ownership-line59-scalar-shim-diagnostic-only
-          path: |
-            font_bootstrap_evidence/
-            ownership_line59_shim_evidence/
-            ownership_line59_shim_evidence.sha256
-          retention-days: 21
-)
+              $matches=[regex]::Matches($raw, '(?m)^'+[regex]::Escape($key)+'([^\r\n]*)\r?$')
               if($matches.Count -ne 1){throw "DIRECT_ARGS_RECEIPT_NOT_UNIQUE:$key"}
               if($suffix -notin @('SHAPE','CONDITION_SHAPE') -and [string]::IsNullOrWhiteSpace($matches[0].Groups[1].Value)){throw "DIRECT_ARGS_RECEIPT_EMPTY:$key"}
               Write-Output $matches[0].Value
