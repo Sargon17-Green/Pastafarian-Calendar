@@ -1633,6 +1633,30 @@ fn reference_insert_row(
   }
 }
 
+// The final insertion needs only the total, not its position distribution.
+fn reference_insert_sum(
+  previous: List(Int),
+  prefix: Int,
+  weights: List(Int),
+  acc: Int,
+) -> Int {
+  case weights {
+    [] -> acc
+    [weight, ..rest_weights] -> {
+      let #(next_prefix, tail) = case previous {
+        [] -> #(prefix, [])
+        [head, ..rest] -> #(prefix + head, rest)
+      }
+      reference_insert_sum(
+        tail,
+        next_prefix,
+        rest_weights,
+        acc + next_prefix * weight,
+      )
+    }
+  }
+}
+
 fn reference_count_extensions(
   total: Int,
   unopened: Int,
@@ -1690,14 +1714,20 @@ fn reference_count_extensions_loop(
             Ok(value) -> value
             Error(_) -> panic as "Mankas binomia pezvico por reference suffix"
           }
-          let row = reference_insert_row(total, 1, previous, 0, weights, [0])
-          reference_count_extensions_loop(
-            next_unopened,
-            unopened_count - 1,
-            total + copies,
-            row,
-            binomial_rows,
-          )
+          case unopened_count == 1 {
+            True -> reference_insert_sum(previous, 0, weights, 0)
+            False -> {
+              let row =
+                reference_insert_row(total, 1, previous, 0, weights, [0])
+              reference_count_extensions_loop(
+                next_unopened,
+                unopened_count - 1,
+                total + copies,
+                row,
+                binomial_rows,
+              )
+            }
+          }
         }
       }
     }
