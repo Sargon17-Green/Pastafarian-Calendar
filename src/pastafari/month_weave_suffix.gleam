@@ -45,38 +45,37 @@ fn build_binomial_weight_cache_for(
   remaining: List(Int),
   max_total: Int,
 ) -> BinomialWeightCache {
-  BinomialWeightCache(build_binomial_rows(remaining, max_total, dict.new()))
+  let max_copies = max_count_in(remaining, 0)
+  BinomialWeightCache(
+    build_binomial_rows(max_copies, max_total, 0, dict.new()),
+  )
 }
 
-fn build_binomial_rows(
-  remaining: List(Int),
-  max_total: Int,
-  rows: Dict(Int, Array(Int)),
-) -> Dict(Int, Array(Int)) {
-  case remaining {
-    [] -> rows
+fn max_count_in(items: List(Int), current: Int) -> Int {
+  case items {
+    [] -> current
     [n, ..rest] -> {
-      let prefix_rows = case n > 0 {
-        True -> ensure_binomial_row(rows, n - 1, max_total)
-        False -> rows
+      let next = case n > current {
+        True -> n
+        False -> current
       }
-      let next_rows = case n > 1 {
-        True -> ensure_binomial_row(prefix_rows, n - 2, max_total)
-        False -> prefix_rows
-      }
-      build_binomial_rows(rest, max_total, next_rows)
+      max_count_in(rest, next)
     }
   }
 }
 
-fn ensure_binomial_row(
-  rows: Dict(Int, Array(Int)),
-  k: Int,
+fn build_binomial_rows(
+  max_copies: Int,
   max_total: Int,
+  k: Int,
+  rows: Dict(Int, Array(Int)),
 ) -> Dict(Int, Array(Int)) {
-  case dict.get(rows, k) {
-    Ok(_) -> rows
-    Error(_) -> dict.insert(rows, k, build_binomial_row(k, max_total))
+  case k >= max_copies {
+    True -> rows
+    False -> {
+      let next_rows = dict.insert(rows, k, build_binomial_row(k, max_total))
+      build_binomial_rows(max_copies, max_total, k + 1, next_rows)
+    }
   }
 }
 
