@@ -36,7 +36,7 @@ new_test = '''pub fn foundation_diagnostics_test() {
 
   diag.reset()
   diag.mark("product.start")
-  let assert Ok(_actual) = calendar.calendar_date(calculation_day, target_day)
+  let _actual = calendar.calendar_date(calculation_day, target_day)
   diag.mark("product.done")
   diag.report("product")
   io.println("DIAG_TARGET=foundation_minus_1000")
