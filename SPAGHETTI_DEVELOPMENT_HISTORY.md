@@ -84,3 +84,9 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 
 [2026-12-05 | STAGE10_ATTEMPT2_EXACT_HEAD_CI_IN_PROGRESS] Corrected test-only syntax commit HEAD4d73654272df7fd17e9157e6d1486463b3619d8d; exact automatic run47498620520. verify job145607321195 COMPLETED/SUCCESS; native-stage01 job145607321470 and gmpy2-research145607321385 IN_PROGRESS at Chapel package setup when checked. Stage10 Native step pending. No Stage10 result claimed; no duplicate dispatch.
+
+
+
+[2026-12-05 | STAGE10_CLOSED_EXPECTED_RED_VERIFIED] Exact code HEAD4d73654272df7fd17e9157e6d1486463b3619d8d, tree e7d2cbf4741cad05f76f5ede59985cabde99cfa7; run47498620520. Verify145607321195 SUCCESS; GMP145607321385 SUCCESS; Native job145607321470 remains IN_PROGRESS only on independent research-only tail. Stage1–10 execution steps all COMPLETED_SUCCESS. Stage10 step SUCCESS; artifact15923976459 SHA256 b68e14294030b3c928d66c4269e58cbfeaef8842cabb6c6ca659facbf553e893; ZIP CRC PASS; inner manifest7/7; source/tree exact; Chapel2.10.0; 124 checks; Native exit1 expected; runner0; canonical names lock PASS; production oracle isolation PASS. Independent recomputation of all 28 values: 24 divergences and 4 controls; Stage10 CLOSED_EXPECTED_RED. Overall run is not claimed SUCCESS due research-only tail.
+
+[2026-12-05 | STAGE11_PATCH05_IMPLEMENTED_CI_PENDING] After Stage10 acceptance, sequence permits Stage11 without separate approval. Added Patch05Adapter.coeffForHidden(k)=reversed[8-k], makeHiddenPatched and backward storage; added makePatch05Context with separate status/phase/trace/metric. Stage10 legacy route and scar remain unchanged. Added 4-case GREEN differential (28 patched outputs vs normative; preserve Stage10 24/4 scar), independent Python audit, bounded Native runner and exact-head CI step. Base HEAD e40efe736f0355531b7ff0ea4ea3c20b753dda8d; no Stage11 Native result yet. No Stage12/main/merge/release.

@@ -64,8 +64,13 @@ Native 42/42; історичний Stage 6 збережений; включна 
 
 Поточний legacy-дефект — послідовна in-place мутація п'яти каменів. Реальний builder повертає 46 рядків; нормативний snapshot та Patch 04 не додаються на цьому етапі. Див. docs/STAGE08_DISCOVERY04_CONTRACT.md.
 
-Наступний етап за послідовністю — Stage 9 PATCH04. Він не входить до Stage8 і ще не реалізований.
+Stage 9 PATCH04 прийнято окремо; Stage 8 legacy scar збережено.
 
-## Етап 10 — Discovery 05 (IMPLEMENTED_CI_PENDING)
+## Етап 10 — Discovery 05 (CLOSED_EXPECTED_RED)
 
-Додано окремий legacy-маршрут прихованих крапель. Таблиця коефіцієнтів зберігається у зворотному порядку й читається без near/far-перекладача: це навмисний історичний дефект Stage 10. Маршрут проходить через прийнятий Patch 04, використовує його 46-рядкову таблицю каменів і зберігає Stage 8 та Stage 9 окремо. Чотири тестові пари мають показати 6/7 розбіжностей на кожній; центральний коефіцієнт k=4 є control. Test-only NormativeOracle та незалежний Python oracle перевіряють 28 значень. Patch 05 не додано. Очікується exact-head Native expected-red CI.
+Додано окремий legacy-маршрут прихованих крапель. Таблиця коефіцієнтів зберігається у зворотному порядку й читається без near/far-перекладача: це навмисний історичний дефект Stage 10. Маршрут проходить через прийнятий Patch 04, використовує його 46-рядкову таблицю каменів і зберігає Stage 8 та Stage 9 окремо. Чотири тестові пари мають показати 6/7 розбіжностей на кожній; центральний коефіцієнт k=4 є control. Test-only NormativeOracle та незалежний Python oracle перевіряють 28 значень. Stage10 exact-head Native та незалежний аудит прийнято: 124 checks; 4 пари; 28 значень; 24 розбіжності та 4 controls; Native exit1 очікуваний; runner0; artifact15923976459 SHA256 b68e14294030b3c928d66c4269e58cbfeaef8842cabb6c6ca659facbf553e893. Stage11 Patch05 — окремий наступний етап.
+
+
+## Етап 11 — Patch 05 (IMPLEMENTED_CI_PENDING)
+
+Додано окремий виправлений маршрут `makePatch05Context`. `coeffForHidden(k)` читає зворотну legacy-таблицю за індексом `8-k`; `makeHiddenPatched` створює окремий corrected output і зберігає Stage10 legacy scar без змін. Очікується GREEN differential: 28/28 patched значень відповідають нормативному oracle; Stage10 має зберегти 24/28 історичних розбіжностей і 4 controls. Stage1–10 regressions та canonical names lock входять до exact-head CI.

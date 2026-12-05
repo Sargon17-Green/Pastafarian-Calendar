@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=10
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=11
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=05
-CURRENT_PATCH=04
-LAST_COMPLETED_DISCOVERY=04
+CURRENT_PATCH=05
+LAST_COMPLETED_DISCOVERY=05
 LAST_COMPLETED_PATCH=04
-LAST_COMPLETED_STAGE=9
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+LAST_COMPLETED_STAGE=10
+EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -203,7 +203,7 @@ STAGE_09_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_09_ACCEPTANCE=Exact-head Native step SUCCESS; Stage01-08 regressions SUCCESS; 46-row/230-field differential GREEN; Stage08 expected-red scar preserved; artifact independently rehashed and manifest verified
 STAGE_09_FIRST_ATTEMPT_RUN=47496150673
 STAGE_09_FIRST_ATTEMPT_RESULT=Native runner and independent differential PASS; workflow wrapper failed only because printf emitted a literal escaped newline; fixed by workflow-only commit a2272b52cefea43f1e8301527291527f27440b8e
-STAGE_09_NEXT_ACTION=Stage 10 DISCOVERY05 is authorized and implemented; wait for exact-head Native expected-red evidence. No Stage 11 before Stage 10 acceptance; no main/merge/release.
+STAGE_09_NEXT_ACTION=Stage 10 DISCOVERY05 and Stage 11 Patch05 are now accepted/under validation as recorded below. No Stage12 before Stage11 acceptance; no main/merge/release.
 
 ## Етап 9 — Patch 04 (CLOSED_PASS)
 
@@ -215,18 +215,18 @@ Run 47496376142 завершився COMPLETED/SUCCESS; native-stage01 job145600
 STAGE_10_AUTHORIZED=YES
 STAGE_10_KIND=DISCOVERY
 STAGE_10_DISCOVERY=05
-STAGE_10_STATE=IMPLEMENTED_CI_PENDING
+STAGE_10_STATE=CLOSED_EXPECTED_RED
 STAGE_10_LEGACY_SCAR=LEGACY_HIDDEN_COEFF_REVERSED read directly by near-first index without near/far translation
 STAGE_10_PRODUCTION_ROUTE=makeDiscovery05Context->LegacyHiddenDrops.buildHiddenDropsWithLegacyReversedCoefficients
 STAGE_10_FIX_APPLIED=NO
 STAGE_10_ACCEPTANCE=Chapel 2.10.0; four directed input pairs; seven hidden drops per pair; 6/7 coefficient divergences and middle k=4 control per pair; 24/28 total divergences; independent Python oracle; Stage01-09 regressions; canonical names lock; production oracle isolation
-STAGE_10_NATIVE_RESULT=PENDING_IN_RUN_47498620520
+STAGE_10_NATIVE_RESULT=PASS_EXPECTED_RED
 STAGE_10_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_10_BASE_HEAD=ced2d6ba8fc6bbb61959203cb10b6bceea175ec3
 STAGE_10_IMPLEMENTATION_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
 STAGE_10_CI_RUN=47498620520
-STAGE_10_CI_STATUS=IN_PROGRESS
-STAGE_10_NEXT_ACTION=Audit the exact-head automatic run, Native expected-red marker, 28 output values, independent Python differential, Stage01-09 regressions, artifact CRC/manifest and canonical names lock. Close Stage10 only after completed exact-head evidence. Patch05 is Stage11 and is not included in this commit. No main/merge/release.
+STAGE_10_CI_STATUS=STAGE10_STEP_COMPLETED_SUCCESS; OVERALL_RUN_IN_PROGRESS_ON_RESEARCH_ONLY_TAIL
+STAGE_10_NEXT_ACTION=Stage11 PATCH05 is implemented separately. Verify exact-head Native GREEN differential 28/28, independent Python audit, preserved Stage10 scar, Stage01-10 regressions, artifact and canonical names lock.
 
 STAGE_10_ATTEMPT_1_RUN=47498267118
 STAGE_10_ATTEMPT_1_RESULT=COMPILE_SYNTAX_FAILURE_BEFORE_NATIVE
@@ -241,3 +241,43 @@ STAGE_10_ATTEMPT_2_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
 STAGE_10_ATTEMPT_2_STATUS=IN_PROGRESS
 STAGE_10_ATTEMPT_2_VERIFY_JOB=145607321195_COMPLETED_SUCCESS
 STAGE_10_ATTEMPT_2_NATIVE_JOB=145607321470_IN_PROGRESS
+STAGE_10_NATIVE_STEP_STATUS=COMPLETED_SUCCESS
+STAGE_10_NATIVE_JOB_STATUS=IN_PROGRESS_RESEARCH_ONLY_TAIL
+STAGE_10_OVERALL_RUN_STATUS=IN_PROGRESS_RESEARCH_ONLY_TAIL
+STAGE_10_SOURCE_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
+STAGE_10_SOURCE_TREE=e7d2cbf4741cad05f76f5ede59985cabde99cfa7
+STAGE_10_ARTIFACT_ID=15923976459
+STAGE_10_ARTIFACT_SHA256=b68e14294030b3c928d66c4269e58cbfeaef8842cabb6c6ca659facbf553e893
+STAGE_10_ARTIFACT_CRC=PASS
+STAGE_10_ARTIFACT_MANIFEST=7/7
+STAGE_10_CHECKS=124
+STAGE_10_CASES=4
+STAGE_10_VALUES=28
+STAGE_10_DIVERGENT=24
+STAGE_10_CONTROLS=4
+STAGE_10_NATIVE_EXIT=1_EXPECTED
+STAGE_10_RUNNER_EXIT=0
+STAGE_10_CANONICAL_NAMES_LOCK=PASS
+STAGE_10_PRODUCTION_ORACLE_ISOLATION=PASS
+STAGE_10_STAGE01_09_REGRESSIONS=PASS
+STAGE_10_INDEPENDENT_PYTHON_AUDIT=PASS
+STAGE_11_STATE=IMPLEMENTED_CI_PENDING
+STAGE_11_KIND=PATCH
+STAGE_11_PATCH=05
+STAGE_11_CORRECTION=coeffForHidden(k) reads LEGACY_HIDDEN_COEFF_REVERSED[8-k]; makeHiddenPatched builds a separate corrected hidden array
+STAGE_11_ACCEPTANCE=Four input pairs; patched hidden outputs 28/28 match normative; Stage10 legacy outputs remain 24/28 divergent with 4 controls; independent Python oracle; Stage01-10 regressions; canonical names lock; production oracle isolation
+STAGE_11_NATIVE_RESULT=NOT_RUN_AT_COMMIT
+STAGE_11_BASE_HEAD=e40efe736f0355531b7ff0ea4ea3c20b753dda8d
+STAGE_11_NEXT_ACTION=Audit exact-head run: Stage01-10 regressions, Native exit0, 28/28 patched values, 24/4 Stage10 scar, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage12/main/merge/release.
+
+STAGE_10_VERIFY_JOB=145607321195_COMPLETED_SUCCESS
+STAGE_10_GMP_JOB=145607321385_COMPLETED_SUCCESS
+STAGE_10_ARTIFACT_ZIP_CRC=PASS
+STAGE_10_ARTIFACT_SHA256_RECOMPUTED=PASS
+STAGE_10_INDEPENDENT_RECOMPUTE=PASS
+STAGE_10_NATIVE_CHECKS=124
+STAGE_10_NATIVE_STEP=Execute Stage 10 Discovery 05 expected-red Native regression; completed SUCCESS
+STAGE_10_RUNNER_EVIDENCE=compile PASS; Chapel2.10.0; canonical names PASS; production oracle isolation PASS; Native exit1 expected; runner0
+STAGE_11_AUTHORIZED_BY_SEQUENCE=YES
+STAGE_11_PRODUCTION_ROUTE=makePatch05Context->Patch05Adapter.buildHiddenWithBackwardStorage
+STAGE_11_LEGACY_SCAR_PRESERVATION=Stage10 discovery05HiddenStorage unchanged

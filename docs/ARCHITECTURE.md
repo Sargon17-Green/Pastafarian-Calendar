@@ -68,6 +68,11 @@ Patch04Adapter зберігає `mutateStonesWrong` і викликає його
 Приймання Stage 9: run 47496376142, Native job145600305896, Native step COMPLETED_SUCCESS; verify145600306135 SUCCESS. Exact source HEAD a2272b52cefea43f1e8301527291527f27440b8e/tree4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Chapel2.10.0, 72 checks, Native exit0, runner0; artifact15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, CRC/manifest7/7. Differential 46/46 rows, 230/230 fields, 0 mismatches; Stage8 scar preserved 45/224, row2=4/5. Stage1–8 regressions and canonical names lock passed. Overall native job/run remain IN_PROGRESS only on later research-only probes; no overall workflow SUCCESS claim. Stage10 not opened; no main/merge/release.
 
 
-## Етап 10 — Discovery 05 (IMPLEMENTED_CI_PENDING)
+## Етап 10 — Discovery 05 (CLOSED_EXPECTED_RED)
 
 Новий `LegacyHiddenDrops` зберігає коефіцієнти прихованих крапель у зворотному порядку та навмисно індексує їх без near/far-перекладача. `makeDiscovery05Context` проходить через прийнятий `makePatch04Context`, бере виправлену таблицю каменів Patch 04 і попередні лічильники з контекстів Stage 6–9, а потім зупиняється на окремій межі Stage 10. Фізичне зберігання семи значень лишається зворотним із відповідним accessor; це не виправляє помилку коефіцієнтів. `NormativeOracle` використовується тільки в тестах. Очікуваний результат: 6/7 розбіжностей та один центральний control на кожній із чотирьох пар. Stage 11 / Patch 05 не реалізовано.
+
+
+## Етап 11 — Patch 05 (IMPLEMENTED_CI_PENDING)
+
+`Patch05Adapter.coeffForHidden(k)` перекладає near-first індекс через `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`. `makeHiddenPatched` використовує ті самі accepted WorkCounts та 46-рядкову таблицю Patch04, додає п'ять каменів через checksum, застосовує SAVE і сім кроків grind з `hiddenStoneKind`. `buildHiddenWithBackwardStorage` зберігає результати у слотах 8-k; accessor `hiddenByNearness` зберігає near-first семантику. `makePatch05Context` додає лише окремі status/phase, trace і metric. Stage10 `discovery05HiddenStorage` залишається незмінним як історичний scar. Очікується GREEN differential 28/28 та незалежний Python oracle; Stage1–10 regressions і canonical names lock обов'язкові. Stage12 не відкрито.

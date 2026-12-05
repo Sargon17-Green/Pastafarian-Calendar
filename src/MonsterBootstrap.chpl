@@ -11,6 +11,7 @@ module MonsterBootstrap {
   use LegacyStoneMutation;
   use Patch04Adapter;
   use LegacyHiddenDrops;
+  use Patch05Adapter;
 
   enum MonsterPhase {
     boot,
@@ -34,7 +35,9 @@ module MonsterBootstrap {
     patch04SnapshotStoneMutation,
     stoppedAtPatch04Boundary,
     discovery05LegacyHiddenCoefficients,
-    stoppedAtDiscovery05Boundary
+    stoppedAtDiscovery05Boundary,
+    patch05CorrectHiddenCoefficients,
+    stoppedAtPatch05Boundary
   }
 
   enum MonsterStatus {
@@ -50,7 +53,8 @@ module MonsterBootstrap {
     patch03Only,
     discovery04Only,
     patch04Only,
-    discovery05Only
+    discovery05Only,
+    patch05Only
   }
 
   record MonsterContext {
@@ -80,6 +84,7 @@ module MonsterBootstrap {
     var patch04StoneTable: [1..46] StoneState;
     var discovery05Counts: HiddenWorkCounts;
     var discovery05HiddenStorage: [1..7] bigint;
+    var patch05HiddenStorage: [1..7] bigint;
   }
 
   record BaseValidationManager {
@@ -411,6 +416,39 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Discovery05Dispatcher;
     metrics.bump(ctx, "discovery05.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Етап 11, Patch 05: виправний near/far-перекладач читає рядок 8-k.
+  // Discovery 05 лишається незмінним і доступним як історичний scar.
+  record Patch05Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch05CorrectHiddenCoefficients;
+      ctx.patch05HiddenStorage =
+        buildHiddenWithBackwardStorage(ctx.discovery05Counts,
+                                       ctx.patch04StoneTable);
+      ctx.branchTrace.pushBack("PATCH_05_HIDDEN_COEFFICIENT_INDEX_TRANSLATION");
+      ctx.status = MonsterStatus.patch05Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch05Boundary;
+    }
+  }
+
+  proc makePatch05Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery05Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery05Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery05Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 11 did not receive a valid Discovery 05 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Patch05Dispatcher;
+    metrics.bump(ctx, "patch05.calls");
     dispatcher.dispatch(ctx);
     return ctx;
   }

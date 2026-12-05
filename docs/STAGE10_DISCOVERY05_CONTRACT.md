@@ -2,7 +2,7 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: ced2d6ba8fc6bbb61959203cb10b6bceea175ec3  
-Status: CI_IN_PROGRESS  
+Status: CLOSED_EXPECTED_RED  
 Дозвіл власника: отримано 2026-12-05
 Implementation HEAD: 4d73654272df7fd17e9157e6d1486463b3619d8d
 Exact-head CI run: 47498620520 (IN_PROGRESS; verify job SUCCESS, Native job running)
@@ -80,3 +80,11 @@ Run 47498267118 на HEAD 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea: verify job S
 ## Повторний exact-head запуск
 
 Після вузького виправлення синтаксису тестів створено новий HEAD `4d73654272df7fd17e9157e6d1486463b3619d8d`. Run `47498620520`: verify job145607321195 COMPLETED/SUCCESS; native-stage01 job145607321470 IN_PROGRESS; Stage10 Native крок ще очікує попередні регресії. Stage10 не прийнято до завершення точного Native та незалежного аудиту.
+
+
+
+## Приймання Stage 10
+
+Exact code HEAD: `4d73654272df7fd17e9157e6d1486463b3619d8d`; tree: `e7d2cbf4741cad05f76f5ede59985cabde99cfa7`; run `47498620520`; Native job `145607321470`; Stage10 execution step COMPLETED/SUCCESS. Verify job145607321195 SUCCESS; GMP research job145607321385 SUCCESS. Native job/run overall remains IN_PROGRESS only on later research-only tail; no overall workflow SUCCESS claim.
+
+Artifact15923976459 SHA256 `b68e14294030b3c928d66c4269e58cbfeaef8842cabb6c6ca659facbf553e893`; downloaded ZIP SHA matches API digest; CRC PASS; inner manifest7/7; source HEAD/tree exact. Chapel2.10.0; 124 checks; Stage1–9 regressions SUCCESS; canonical names lock PASS; production oracle isolation PASS. Native exit1 expected; runner exit0. Independent recomputation: four cases, 28 values, 24 divergent and 4 controls. Stage10 is CLOSED_EXPECTED_RED. Stage11/PATCH05 is tracked separately; this Stage10 contract does not include its correction.
