@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA
+name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 2
 on:
   push:
     branches:
@@ -24,57 +24,63 @@ jobs:
         with:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
-      - name: Lock source and recover accepted five-step cursor
+      - name: Lock source and recover accepted ten-step cursor
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           set -euo pipefail
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C qa rev-parse HEAD^)" = aabe640ec526899bd1ea602237fa00a7282094d3
           test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
           test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
-          mkdir -p prior/capture prior/five evidence/extension
+          mkdir -p prior/extension evidence/extension
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15812458506/zip" -o capture.zip
-          echo '13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1  capture.zip' | sha256sum -c -
-          unzip -t capture.zip
-          unzip -q capture.zip -d prior/capture
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15855045538/zip" -o five.zip
-          echo '47bbc8505b3757a327651277c811443d6bbb0011256421249b1d2221a46dc500  five.zip' | sha256sum -c -
-          unzip -t five.zip
-          unzip -q five.zip -d prior/five
-          test "$(cat prior/capture/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/capture/qa.sha)" = 7d591da67d6d2cb23ee08f331d150a2c3c5e77c1
-          test "$(cat prior/five/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/five/qa.sha)" = 0957f235dfc686b3fefcc789a76088903913163b
-      - name: Prepare exact cursor input from accepted five-step evidence
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47495466236" -o prior/previous-run.json
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "aabe640ec526899bd1ea602237fa00a7282094d3" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47495466243" -o prior/previous-names-lock.json
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "aabe640ec526899bd1ea602237fa00a7282094d3"' prior/previous-names-lock.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15921942757/zip" -o extension.zip
+          echo '2bfa9a985cb256626addb39da1bd931f78f1db42d427d64067d4a6a0ea04ba7f  extension.zip' | sha256sum -c -
+          unzip -t extension.zip
+          unzip -q extension.zip -d prior/extension
+          test "$(cat prior/extension/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(cat prior/extension/qa.sha)" = aabe640ec526899bd1ea602237fa00a7282094d3
+      - name: Prepare exact cursor input from accepted ten-step evidence
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, sys
           from pathlib import Path
           sys.set_int_max_str_digits(0)
-          L=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
-          capture=json.loads(Path('prior/capture/capture/rank.json').read_text())
-          rows=json.loads(Path('prior/five/incremental/result.json').read_text())
-          assert capture['lengths']==L and capture['ghost_length']==4244 and capture['direction']==-1
+          base=Path('prior/extension/extension')
+          prior_input=json.loads((base/'cursor-input.json').read_text())
+          rows=json.loads((base/'result.json').read_text())
+          assert prior_input['priorPrefix']==[1,2,3,4,5] and prior_input['maxSteps']==5
           assert len(rows)==5
+          expected_extension=[6,7,4,8,9]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
-              assert prefix==list(range(1,i+1))
-          assert rows[0]['rank']==capture['rank']
+              assert prefix==expected_extension[:i]
           last=rows[-1]
-          assert last['prefix']==[1,2,3,4,5]
-          assert last['opened']==5 and last['closed']==0
-          assert len(last['remaining'])==45 and all(0<=r<=m for r,m in zip(last['remaining'],L))
+          prior_prefix=prior_input['priorPrefix']+expected_extension
+          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9]
+          assert last['opened']==9 and last['closed']==0
+          assert len(last['remaining'])==45
+          assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
           assert 0<int(last['rank'])<=int(last['count'])
-          data={'originalLengths':L,'remaining':last['remaining'],
+          data={'originalLengths':prior_input['originalLengths'],
+                'remaining':last['remaining'],
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
-                'priorPrefix':last['prefix'],'maxSteps':5}
+                'priorPrefix':prior_prefix,'maxSteps':5,
+                'previousRunId':47495466236,'previousArtifactId':15921942757,
+                'previousArtifactSha256':'2bfa9a985cb256626addb39da1bd931f78f1db42d427d64067d4a6a0ea04ba7f',
+                'previousHeadSha':'aabe640ec526899bd1ea602237fa00a7282094d3'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('RECOVERED_ACCEPTED_CURSOR',data['priorPrefix'],'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
+          print('RECOVERED_ACCEPTED_TEN_STEP_CURSOR',data['priorPrefix'],
+                'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
       - name: Prepare MATLAB cursor-extension driver
         run: |
@@ -174,7 +180,7 @@ jobs:
           nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/extension > evidence/extension/watch.log 2>&1 < /dev/null &
           for i in {1..50}; do test ! -f evidence/extension/watch_started.json || exit 0; sleep 0.2; done
           exit 1
-      - name: Native incremental actual-rank five-letter cursor extension
+      - name: Native incremental actual-rank next five-letter cursor extension
         timeout-minutes: 10
         uses: matlab-actions/run-command@v3
         with:
@@ -201,10 +207,15 @@ jobs:
           p=Path('evidence/extension')
           rows=json.loads((p/'result.json').read_text())
           w=json.loads((p/'watch.json').read_text())
+          ws=json.loads((p/'watch_started.json').read_text())
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert inp['priorPrefix']==[1,2,3,4,5] and inp['maxSteps']==5
+          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9] and inp['maxSteps']==5
+          assert inp['previousRunId']==47495466236
+          assert inp['previousArtifactId']==15921942757
+          assert inp['previousArtifactSha256']=='2bfa9a985cb256626addb39da1bd931f78f1db42d427d64067d4a6a0ea04ba7f'
+          assert inp['previousHeadSha']=='aabe640ec526899bd1ea602237fa00a7282094d3'
           started=time.monotonic()
           def count(R,o,c):
               if c==len(R): return 1
@@ -238,6 +249,7 @@ jobs:
           assert len(rows)==inp['maxSteps']==5
           prefix=[];reuse=0
           for row in rows:
+              before_c=c
               choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
               parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
               blocks=[0]*len(L)
@@ -246,28 +258,36 @@ jobs:
                   no=o+int(n==L[j]);nc=c+int(n==1)
                   blocks[j]=count(child,no,nc)
                   assert blocks[j]==count_end(child,no,nc)>0
+              assert len(row['blocks'])==len(L)==45
               assert sum(blocks)==parent and list(map(int,row['blocks']))==blocks
               for j in choices:
                   if rank>blocks[j]:rank-=blocks[j]
                   else:break
+              assert j in choices and 0<rank<=blocks[j]
               n=R[j];R[j]-=1;o+=int(n==L[j]);c+=int(n==1);prefix.append(j+1)
               assert row['prefix']==(prefix[0] if len(prefix)==1 else prefix)
               assert row['remaining']==R and row['opened']==o and row['closed']==c
               assert int(row['rank'])==rank and int(row['count'])==blocks[j]
               assert 0<row['seconds']<=600
+              assert row['reused']>=0 and row['built']>=0
+              assert row['built']+row['reused']==len(L)-before_c-1
               reuse+=row['reused']
-          assert prefix==[6,7,4,8,9] and o==9 and c==0
-          assert reuse==148 and [r['reused'] for r in rows]==[0,38,37,37,36]
-          assert all(r['built']+r['reused']==44 for r in rows)
+          assert len(prefix)==5
+          assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
+          assert 0<rank<=int(rows[-1]['count'])
+          assert reuse==sum(r['reused'] for r in rows)
           assert w['reason'] is None and w['samples']>0 and w['pid']==int((p/'matlab.pid').read_text())>0
           assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
           assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          assert ws['limit_bytes']==3*1024**3 and ws['limit_seconds']==10000
           assert 0<time.monotonic()-started<=300
-          print('INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS',prefix,'reused',reuse,'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'])
+          print('INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS',prefix,'reused',reuse,
+                'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
+                'opened',o,'closed',c,'rankDigits',len(str(rank)))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-actual-rank-incremental-cursor-extension
+          name: patch24-actual-rank-incremental-cursor-extension-02
           path: evidence/
           retention-days: 30
