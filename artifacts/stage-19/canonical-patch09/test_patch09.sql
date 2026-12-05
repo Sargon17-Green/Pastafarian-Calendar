@@ -286,7 +286,7 @@ SELECT 1/((count(*)=(SELECT count(*) FROM patch09_before_functions)
 FROM patch09_before_functions;
 
 SELECT 1/((count(*)=3
-    AND array_agg(p.proname ORDER BY p.proname)=ARRAY[
+    AND array_agg(p.proname::text ORDER BY p.proname::text)=ARRAY[
         'bowl_by_legacy_position_patch09',
         'install_order_aliases_patch09',
         'patched_position_pours_patch09'
