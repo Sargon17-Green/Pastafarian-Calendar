@@ -1,8 +1,10 @@
 # Stage 12 — DISCOVERY 06: visible-only legacy prior
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 8da55057d34ae25f442b46caacad0b24383547aa  
-Status: IMPLEMENTED_CI_PENDING  
+Base HEAD: 8da55057d34ae25f442b46caacad0b24383547aa
+Implementation HEAD: 3140d7cd30939f995aef930fa733db83997d909a
+Exact-head CI run: 47500882577 (QUEUED; not yet executed)  
+Status: CI_QUEUED  
 Previous stage: Stage11 PATCH05 CLOSED_PASS
 
 ## Canonical contract
