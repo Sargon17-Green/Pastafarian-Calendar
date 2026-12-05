@@ -248,7 +248,12 @@
                         :github-run-id (System/getenv "GITHUB_RUN_ID")
                         :stage2 :OPEN :stage2-accepted? false
                         :result :NOT_ACCEPTED})
-        save! #(spit output-path (str (pr-str @evidence) "\n"))]
+        evidence-path (System/getenv "P2122_NATIVE_EVIDENCE_PATH")
+        save! (fn []
+                (let [content (str (pr-str @evidence) "\n")]
+                  (spit output-path content)
+                  (when (and evidence-path (not= evidence-path output-path))
+                    (spit evidence-path content))))]
     (save!)
     (try
       (require! (and (re-matches #"[0-9a-f]{40}" (or source ""))
@@ -366,7 +371,12 @@
         (println "P2122_V1_NATIVE PASS_CANONICAL_P2122_V1_ONLY")
         @evidence)
       (catch Throwable e
-        (swap! evidence assoc :error-code (:code (ex-data e))
-               :error-message (.getMessage e))
-        (save!)
-        (throw e)))))
+        (let [data (ex-data e)]
+          (swap! evidence assoc :error-code (:code data)
+                 :error-message (.getMessage e)
+                 :error-data data)
+          (save!)
+          (println "P2122_V1_NATIVE_FAILURE"
+                   (pr-str (select-keys @evidence
+                                        [:error-code :error-message :error-data])))
+          (throw e)))))

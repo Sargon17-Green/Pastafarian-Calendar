@@ -694,6 +694,8 @@ jobs:
           grep -Fx "Alle Stage-1- en Stage-2-discoverytests zijn geslaagd." p2122-v1-evidence/stage1.log
       - name: One bounded P2122 Native pilot — legacy, one-under, exact cap
         shell: bash
+        env:
+          P2122_NATIVE_EVIDENCE_PATH: ${{ github.workspace }}/p2122-v1-evidence/native/native-result.edn
         run: |
           set -euo pipefail
           evidence="$PWD/p2122-v1-evidence/native"
