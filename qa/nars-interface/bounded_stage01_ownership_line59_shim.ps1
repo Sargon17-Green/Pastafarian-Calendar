@@ -46,6 +46,8 @@ $r = [ordered]@{
     rollback_shim_fx_result = $null
     pending_shim_nc = $null
     rollback_shim_nc = $null
+    pending_target_nc = $null
+    rollback_target_nc = $null
     trace_main_nc = $null
     pending_shim_applied_exact = $false
     rollback_shim_applied_exact = $false
@@ -107,7 +109,13 @@ try {
         $meta.scalar_shim_reverse_diff_exact -ne $true -or
         $meta.scalar_shim_insertion_count -ne 1 -or
         @($meta.scalar_shim_functions).Count -ne 2 -or
-        (@($meta.scalar_shim_functions) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty' -or
+        (@($meta.scalar_shim_functions) -join ',') -cne 'QAS01PendingScalarIsEmpty,QAS01RollbackScalarIsEmpty' -or
+        @($meta.scalar_shim_targets).Count -ne 2 -or
+        (@($meta.scalar_shim_targets) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty' -or
+        $meta.scalar_shim_trace_assertion_rewrite_exact -ne $true -or
+        $meta.scalar_shim_trace_assertion_rewrite_count -ne 2 -or
+        $meta.scalar_shim_trace_rewrite_exact -ne $true -or
+        $meta.scalar_shim_trace_rewrite_count -ne 21 -or
         $meta.scalar_shim_trace_probe_ravel_exact -ne $true -or
         $meta.scalar_shim_trace_probe_ravel_count -ne 19) {
         throw 'OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_METADATA_CONTRACT_FAILED'
@@ -188,6 +196,10 @@ try {
     $rollbackNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_SHIM_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
     $r['pending_shim_nc'] = if ($pendingNcMatch.Success) { $pendingNcMatch.Groups[1].Value.Trim() } else { $null }
     $r['rollback_shim_nc'] = if ($rollbackNcMatch.Success) { $rollbackNcMatch.Groups[1].Value.Trim() } else { $null }
+    $pendingTargetNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^PENDING_TARGET_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
+    $rollbackTargetNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_TARGET_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
+    $r['pending_target_nc'] = if ($pendingTargetNcMatch.Success) { $pendingTargetNcMatch.Groups[1].Value.Trim() } else { $null }
+    $r['rollback_target_nc'] = if ($rollbackTargetNcMatch.Success) { $rollbackTargetNcMatch.Groups[1].Value.Trim() } else { $null }
     $traceMainNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^TRACE_MAIN_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
     $r['trace_main_nc'] = if ($traceMainNcMatch.Success) { $traceMainNcMatch.Groups[1].Value.Trim() } else { $null }
     $r['pending_shim_applied_exact'] = ($null -ne $r['pending_shim_nc'] -and [int]$r['pending_shim_nc'] -gt 0 -and $traceValuesText.Contains('PENDING_SHIM_APPLIED=1'))

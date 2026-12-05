@@ -15,7 +15,9 @@ from stage01_ownership_line59_shim import (
     _decode_codes,
     patch_workspace_candidate,
     scalar_shim_header,
+    _ravel_trace_definition_metadata,
 )
+import stage01_authorized_import as base
 
 
 def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tuple[bytes, dict]:
@@ -65,13 +67,13 @@ def extract_outer_and_setup(candidate: bytes) -> tuple[str, str]:
 class OwnershipLine59ScalarShimTests(unittest.TestCase):
     def test_shim_definitions_only_unbox_the_existing_singleton_boolean(self):
         self.assertEqual(PENDING_SHIM_LINES, (
-            "∇ z←MonsterBasePendingIsEmpty ctx",
-            "  z←⊃(0=⍴⊃ctx[CTX_PENDING])",
+            "∇ z←QAS01PendingScalarIsEmpty ctx",
+            "  z←⊃(MonsterBasePendingIsEmpty ctx)",
             "∇",
         ))
         self.assertEqual(ROLLBACK_SHIM_LINES, (
-            "∇ z←MonsterBaseRollbackIsEmpty ctx",
-            "  z←⊃(0=⍴⊃ctx[CTX_ROLLBACK])",
+            "∇ z←QAS01RollbackScalarIsEmpty ctx",
+            "  z←⊃(MonsterBaseRollbackIsEmpty ctx)",
             "∇",
         ))
 
@@ -99,15 +101,18 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertEqual(meta["scalar_shim_insertion_count"], 1)
         self.assertEqual(
             meta["scalar_shim_functions"],
+            ["QAS01PendingScalarIsEmpty", "QAS01RollbackScalarIsEmpty"],
+        )
+        self.assertEqual(
+            meta["scalar_shim_targets"],
             ["MonsterBasePendingIsEmpty", "MonsterBaseRollbackIsEmpty"],
         )
         outer, setup = extract_outer_and_setup(patched)
-        self.assertIn("QAS01PendingShimErase←⎕EX", setup)
         self.assertIn("QAS01PendingShimDef←", setup)
         self.assertIn("QAS01PendingShimFXEC←⎕EC", setup)
         self.assertIn("PENDING_SHIM_FX_RESULT=", setup)
         self.assertIn("PENDING_SHIM_NC=", setup)
-        self.assertIn("QAS01RollbackShimErase←⎕EX", setup)
+        self.assertIn("PENDING_TARGET_NC=", setup)
         self.assertIn("QAS01RollbackShimDef←", setup)
         self.assertIn("QAS01RollbackShimFXEC←⎕EC", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
@@ -116,6 +121,8 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertIn(_codes("  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3"), setup)
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 1)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
+        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 1)
+        self.assertTrue(meta["scalar_shim_trace_reverse_diff_exact"])
         self.assertEqual(meta["ownership_line59_probe_lines"][0], "  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3")
         self.assertIn(_codes(meta["scalar_shim_setup_success_token"]), setup)
         self.assertEqual(meta["setup_success_token"], meta["scalar_shim_setup_success_token"])
@@ -127,6 +134,32 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         ]
         self.assertTrue(any(_codes(meta["scalar_shim_done_token"]) in part for part in decoded_outer_parts))
         self.assertEqual(meta["candidate_sha256"], hashlib.sha256(patched).hexdigest())
+
+    def test_trace_overlay_routes_only_the_two_assertions_and_ravels_probe_text(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        locked = load_locked_sources(root)
+        block = next(item for item in locked["blocks"] if item["name"] == "RunStage01OwnershipTests")
+        traced, tokens, source_map = base.build_ownership_trace_definition(block)
+        traced, _ = base.build_ownership_line39_alias_definition(traced, source_map, "qa-test")
+        traced, line59_meta = base.build_ownership_line59_probe_definition(traced, source_map, "qa-test")
+        receipt = {
+            "ownership_line59_probe_lines": line59_meta["ownership_line59_probe_lines"],
+            "ownership_trace_definition_lines": len(traced),
+            "ownership_trace_tokens": tokens,
+            "ownership_trace_source_map": source_map,
+            "ownership_trace_assembly_part_size": 12,
+        }
+        meta = _ravel_trace_definition_metadata(root, "qa-test", receipt)
+        rewrites = meta["scalar_shim_trace_rewrites"]
+        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 2)
+        self.assertTrue(meta["scalar_shim_trace_assertion_rewrite_exact"])
+        self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
+        self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
+        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 21)
+        self.assertTrue(any("AssertTrue (⊂QAS01PendingScalarIsEmpty" in new for _, new in rewrites))
+        self.assertTrue(any("AssertTrue (⊂QAS01RollbackScalarIsEmpty" in new for _, new in rewrites))
+        self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
+        self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
 
     def test_missing_trace_anchor_fails_closed(self):
         candidate, receipt = synthetic_candidate("WRONG_ANCHOR")
