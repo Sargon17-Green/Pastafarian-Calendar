@@ -73,6 +73,6 @@ Patch04Adapter зберігає `mutateStonesWrong` і викликає його
 Новий `LegacyHiddenDrops` зберігає коефіцієнти прихованих крапель у зворотному порядку та навмисно індексує їх без near/far-перекладача. `makeDiscovery05Context` проходить через прийнятий `makePatch04Context`, бере виправлену таблицю каменів Patch 04 і попередні лічильники з контекстів Stage 6–9, а потім зупиняється на окремій межі Stage 10. Фізичне зберігання семи значень лишається зворотним із відповідним accessor; це не виправляє помилку коефіцієнтів. `NormativeOracle` використовується тільки в тестах. Очікуваний результат: 6/7 розбіжностей та один центральний control на кожній із чотирьох пар. Stage 11 / Patch 05 не реалізовано.
 
 
-## Етап 11 — Patch 05 (COMPILE_FIX_CI_PENDING)
+## Етап 11 — Patch 05 (CI_QUEUED)
 
 `Patch05Adapter.coeffForHidden(k)` перекладає near-first індекс через `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`. `makeHiddenPatched` використовує ті самі accepted WorkCounts та 46-рядкову таблицю Patch04, додає п'ять каменів через checksum, застосовує SAVE і сім кроків grind з `hiddenStoneKind`. `buildHiddenWithBackwardStorage` зберігає результати у слотах 8-k; accessor `hiddenByNearness` зберігає near-first семантику. `makePatch05Context` додає лише окремі status/phase, trace і metric. Stage10 `discovery05HiddenStorage` залишається незмінним як історичний scar. Очікується GREEN differential 28/28 та незалежний Python oracle; Stage1–10 regressions і canonical names lock обов'язкові. Stage12 не відкрито.

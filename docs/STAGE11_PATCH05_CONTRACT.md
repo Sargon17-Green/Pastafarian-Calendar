@@ -2,9 +2,10 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
-Implementation HEAD: ea6618737215c74ce53814b2c902858fff71759a
+Implementation HEAD: d28d61f9f4dc50c21918739308c8ad8164f07e2c
+Exact-head CI run: 47499655366 (QUEUED; not yet executed)
 Exact-head CI run: 47499354138 (IN_PROGRESS; verify job SUCCESS, Native job at Chapel package setup)  
-Status: COMPILE_FIX_CI_PENDING  
+Status: CI_QUEUED  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
