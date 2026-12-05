@@ -2219,10 +2219,10 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.3.37'
           extensions: gmp
           coverage: none
-      - name: Retrieve frozen external witness archive and run isolated pair
+      - name: Verify exact sources and run patched BigInt baseline/GMP pair
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2235,9 +2235,19 @@ jobs:
           printf '%s\n' "$YEAR" > "$E/year.txt"
           git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
           test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          git -C prod rev-parse HEAD | tee "$E/production-head.txt"
+          git -C canonical rev-parse HEAD | tee "$E/canonical-head.txt"
+          test "$(cat "$E/production-head.txt")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(cat "$E/canonical-head.txt")" = cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          test "$(git -C qa rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          test "$(git -C prod rev-parse HEAD:src/BigInt.php)" = 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          test "$(git -C prod rev-parse HEAD:src/Patches/YearStructureProvider56.php)" = 8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d
+          test "$(git -C prod rev-parse HEAD:tests/stage56_source_bound_php_year.php)" = 020ee3cf81b4e7291bcb4b7ad4805eb385e08528
           php -v > "$E/php.txt"
           php --ri gmp > "$E/gmp.txt"
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || !extension_loaded("gmp")) exit(1);'
           test "$(php -r 'echo PHP_INT_SIZE;')" = 8
+          sha256sum qa/src/BigInt.php prod/src/BigInt.php > "$E/bigint-source-sha256.txt"
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             --header "Authorization: Bearer $GH_TOKEN" \
             --header "Accept: application/vnd.github+json" \
@@ -2246,8 +2256,13 @@ jobs:
           printf '%s  %s\n' 27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500 "$E/external.zip" | sha256sum -c -
           unset GH_TOKEN
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_pair_runner.py)" = 2b70207cc610a60e9b78f1e0b3875f2f79e78f27
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_choice_trace_gate.py)" = 5fadf6c80121c6f9f30e8f5054f31c26554526c7
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_gmp_adapter.php)" = df4df92059bb448067d85fea2d620e3ae037330b
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/source_shape_gmp_worker.php)" = 09fbb522f1d1c7c0333e1484d26090380ee1d8c1
           python3 -B -c 'import ast,sys; [ast.parse(open(p).read(),filename=p) for p in sys.argv[1:]]' "$R/provider_pair_runner.py" "$R/provider_choice_trace_gate.py"
           php -l "$R/provider_gmp_adapter.php"
+          printf '%s\n' "Both baseline and GMP use the same patched BigInt candidate; only the GMP overlay changes provider and harness. All source edits are disposable detached worktrees." > "$E/overlay-contract.txt"
           if [[ "$YEAR" == 5000 ]]; then order=(baseline gmp); else order=(gmp baseline); fi
           printf '%s\n' "${order[@]}" > "$E/order.txt"
           set +e
@@ -2275,7 +2290,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: php-malay-stage56-provider-pair-${{ matrix.year }}-${{ github.sha }}
+          name: Patched BigInt baseline vs GMP provider pair (QA only)
+    # php-malay-stage56-provider-pair-patched-bigint-${{ matrix.year }}-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-pair/
           if-no-files-found: error
           retention-days: 30
