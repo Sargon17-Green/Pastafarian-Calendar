@@ -470,3 +470,7 @@ STAGE_14_SCOPE=i=1 probe over four fixed day pairs; no 46-drop timeline or bowl 
 STAGE_14_EXPECTED_RED=40/40 shifted intermediate values; 4/4 missing final grind index 11
 STAGE_14_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_14_NEXT_ACTION=Audit exact-head Native expected-red, independent Python differential, Stage1-13 regressions, artifact CRC/manifest and canonical names lock. Stage15 PATCH07 only after Stage14 acceptance. No main/merge/release.
+
+
+[2026-12-05 | STAGE14_ATTEMPT1_COMPILE_ONLY_FAILURE]
+Exact source HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4; run 47507824466 COMPLETED/FAILURE. Verify job145636040998 SUCCESS; Native job145636041254 FAILURE at Stage14 compile; GMP job145636041381 SUCCESS. Stage1–13 execution steps completed SUCCESS. Stage14 Native NOT_RUN. Artifact15927687435 SHA256 2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac; ZIP CRC PASS; manifest5/5; runner.exit=1; compiler Chapel2.10.0. Exact compile error: test/stage14_discovery07_tests.chpl:38, HiddenWorkCounts undeclared. Fixed test-only import from LegacyHiddenDrops; new exact-head run required. Stage14 remains NOT_ACCEPTED.

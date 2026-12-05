@@ -36,3 +36,8 @@ The real route is `makeDiscovery07Context -> Discovery07Dispatcher -> legacyVisi
 ## Boundaries
 
 Stage14 adds only DISCOVERY07 / the legacy visible-grind indexing route. It does not add the index-0 sentinel; that is Stage15 PATCH07. It does not build the 46 visible drops, implement permutation/rank, or touch bowls. No main, merge, release, or canonical-name changes.
+
+
+## Attempt 1 adjudication
+
+Run 47507824466 on HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4 completed FAILURE before Native execution. The precise compile error was an undeclared test-only type `HiddenWorkCounts` at test line 38. Artifact 15927687435 SHA256 `2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac`; ZIP CRC PASS; manifest 5/5; Chapel 2.10.0; runner exit 1; Native NOT_RUN. This is a harness compile defect, not an expected-red result. The test now imports `HiddenWorkCounts` explicitly from `LegacyHiddenDrops`. Stage14 remains IMPLEMENTED_CI_PENDING.

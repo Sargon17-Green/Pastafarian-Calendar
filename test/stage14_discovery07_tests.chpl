@@ -1,5 +1,6 @@
 use BigInteger;
 use ExactMath only FOUNDATION_DAY;
+use LegacyHiddenDrops only HiddenWorkCounts;
 use NormativeOracle only WorkCounts, buildStones, buildHiddenDrops,
                        buildVisibleDrops, workCounts;
 use MonsterBootstrap;
