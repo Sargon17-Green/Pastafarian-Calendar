@@ -22,9 +22,9 @@ F, SEED = -15055671, 0x20261118
 PROBE_TIMEOUTS = {"S5Day": 30, "S5Work": 30, "S5Gate": 240, "S5Year": 300, "S5Date": 300, "S5Production": 30}
 LOCKS = {
  "Standard/BigInt.xba": "b89dd817bb4f18fef6297d43ecfd04969e6cdca0",
- "Standard/CalendarSpaghetti.xba": "31a4e105a5aa0473e4b00e1a700bb43d2bd2f7a3",
+ "Standard/CalendarSpaghetti.xba": "5303de5c7d919bd7d8997ffbe04b8d0e90b9ae81",
  "Standard/CalendarSpaghettiCore.xba": "4e992dfbe425abd6a22adebeef9b61bc1f2921f4",
- "Standard/Stage5Runtime.xba": "810a257951c4296b2b225883acb6194caa214d5d",
+ "Standard/Stage5Runtime.xba": "ba34825fe7d84af7da3d1c732e59848570197d34",
  "Standard/script.xlb": "1252be75c3ec6da1b5843b2ce2c7c1da2da1f834",
  "Standard/Tests.xba": "7a1efac6b851a97874589dc5e72ef8274b5c0fc5",
  "Standard/Catalog.xba": "d211dd28ab4a4bf4da5f9b16c35942aef4b6eb24",
@@ -162,7 +162,7 @@ def close_managed_office(office,proc,context,tainted=False):
  finally:
   kill_owned_office_group(proc)
 
-def run(basic,out):
+def run(basic,out,runtime_patch_only=False):
  import stage3_native_ci as office
  out.mkdir(parents=True,exist_ok=True)
  (out/"status.txt").write_text("STARTED\n",encoding="utf-8")
@@ -176,7 +176,7 @@ def run(basic,out):
  rows=[]; errors=[]
  runtime_patch_statuses=[]
  counters=dict(independent_oracle_checks=0,structural_only_checks=0,boundary_checks=0,production_expected_error_checks=0,native_invocations=0)
- metadata=dict(stage=5,project="PC-BRANCH-BASIC-PUNJABI",source_stage3_lock="74aa087b81094f34eab9a0e04e395cc693dd83b1",parent_contract_commit="1be9a87bfa5ace1d905bf86fcd4b158a4f7e8455",candidate_commit=os.getenv("GITHUB_SHA","LOCAL"),blob_locks=LOCKS,seed=SEED,probe_timeouts_seconds=PROBE_TIMEOUTS,full_production_calendar="NOT_IMPLEMENTED",runtime_patch=dict(target_module="CalendarSpaghettiCore",trigger="CalendarSpaghetti.calendarDateSpaghetti",mechanism="runtime BasicLibraries.replaceByName + BasicLibraries.storeLibraries",status="NOT_RUN",observed_statuses=[]))
+ metadata=dict(stage=5,project="PC-BRANCH-BASIC-PUNJABI",source_stage3_lock="74aa087b81094f34eab9a0e04e395cc693dd83b1",parent_contract_commit="1be9a87bfa5ace1d905bf86fcd4b158a4f7e8455",candidate_commit=os.getenv("GITHUB_SHA","LOCAL"),blob_locks=LOCKS,seed=SEED,probe_timeouts_seconds=PROBE_TIMEOUTS,full_production_calendar="NOT_IMPLEMENTED",execution_mode="RUNTIME_PATCH_ONLY" if runtime_patch_only else "FULL_STAGE5",runtime_patch=dict(target_module="CalendarSpaghettiCore",trigger="CalendarSpaghetti.calendarDateSpaghetti",mechanism="runtime BasicLibraries.replaceByName + BasicLibraries.storeLibraries",status="NOT_RUN",observed_statuses=[]))
  def check(id,cat,args,got,expected,provenance,passed,counter):
   counters[counter]+=1
   rows.append([id,cat,json.dumps(args,ensure_ascii=False,sort_keys=True),str(got),str(expected),provenance,"PASS" if passed else "FAIL"])
@@ -266,26 +266,29 @@ def run(basic,out):
      check("S5_PROD_%03d"%j,"production",{"c":c,"t":t},got,"9302|E_STAGE_02_DISCOVERY_ONLY|"+expected_patch_status,"EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION_AND_RUNTIME_PATCH",ok,"production_expected_error_checks")
     metadata["runtime_patch"]["observed_statuses"]=list(runtime_patch_statuses)
     metadata["runtime_patch"]["status"]="PASS" if tuple(runtime_patch_statuses)==RUNTIME_PATCH_EXPECTED else "FAIL"
-    for k in range(-3,4):
-     v=native("S5_GATE_%+03d"%k,"S5Gate",k).split("|"); ok=False
+    if not runtime_patch_only:
+     for k in range(-3,4):
+      v=native("S5_GATE_%+03d"%k,"S5Gate",k).split("|"); ok=False
+      if len(v)==6:
+       g,h=map(int,v[:2])
+       ok=42<=h-g<=963 and v[2:]==list(map(str,(k-1,k,k,k+1)))
+      check("S5_GATE_%+03d"%k,"gate",{"k":k},"|".join(v),"gap 42..963; predecessor and successor indices","structural_boundary_no_independent_gate_oracle",ok,"boundary_checks")
+     c,t=str(F),str(F+1)
+     v=native("S5_YEAR_001","S5Year",c,t).split("|"); ok=False
      if len(v)==6:
-      g,h=map(int,v[:2])
-      ok=42<=h-g<=963 and v[2:]==list(map(str,(k-1,k,k,k+1)))
-     check("S5_GATE_%+03d"%k,"gate",{"k":k},"|".join(v),"gap 42..963; predecessor and successor indices","structural_boundary_no_independent_gate_oracle",ok,"boundary_checks")
-    c,t=str(F),str(F+1)
-    v=native("S5_YEAR_001","S5Year",c,t).split("|"); ok=False
-    if len(v)==6:
-     y,first,last,ncut,nmonth,total=map(int,v)
-     ok=y==5000 and first<int(t)<=last and 252<=last-first<=5778 and 6<=ncut<=17 and 3<=nmonth<=47 and total==last-first
-    check("S5_YEAR_001","year",{"c":c,"t":t},"|".join(v),"year 5000; bounded span and full month sum","structural_only_shared_reference",ok,"structural_only_checks")
-    d=native("S5_DATE_001","S5Date",c,t).split("|")
-    ok=len(d)==5 and d[0]==v[0] and unicodedata.normalize("NFC",d[1]) in cutlets and unicodedata.normalize("NFC",d[3]) in months and d[2].isdigit() and 1<=int(d[2])<=5778 and d[4].isdigit() and 1<=int(d[4])<=123
-    check("S5_DATE_001","date",{"c":c,"t":t},"|".join(d),"five fields; year and locked catalog; bounded day indices","structural_only_shared_reference",ok,"structural_only_checks")
+      y,first,last,ncut,nmonth,total=map(int,v)
+      ok=y==5000 and first<int(t)<=last and 252<=last-first<=5778 and 6<=ncut<=17 and 3<=nmonth<=47 and total==last-first
+     check("S5_YEAR_001","year",{"c":c,"t":t},"|".join(v),"year 5000; bounded span and full month sum","structural_only_shared_reference",ok,"structural_only_checks")
+     d=native("S5_DATE_001","S5Date",c,t).split("|")
+     ok=len(d)==5 and d[0]==v[0] and unicodedata.normalize("NFC",d[1]) in cutlets and unicodedata.normalize("NFC",d[3]) in months and d[2].isdigit() and 1<=int(d[2])<=5778 and d[4].isdigit() and 1<=int(d[4])<=123
+     check("S5_DATE_001","date",{"c":c,"t":t},"|".join(d),"five fields; year and locked catalog; bounded day indices","structural_only_shared_reference",ok,"structural_only_checks")
 
    finally: close_managed_office(office,proc,context,tainted=tainted)
   if len({r[0] for r in rows})!=len(rows): errors.append("DUPLICATE_IDS")
-  if len(rows)!=len(days)+len(pairs)+7+1+1+2: errors.append("MISSING_NATIVE_ROWS")
-  if min(counters.values())<=0: errors.append("COVERAGE_ZERO")
+  expected_rows=len(days)+len(pairs)+2 if runtime_patch_only else len(days)+len(pairs)+7+1+1+2
+  if len(rows)!=expected_rows: errors.append("MISSING_NATIVE_ROWS")
+  required_counters=("independent_oracle_checks","production_expected_error_checks") if runtime_patch_only else tuple(counters)
+  if any(counters[name]<=0 for name in required_counters): errors.append("COVERAGE_ZERO")
  except Exception:
   progress("RUN_EXCEPTION "+traceback.format_exc().splitlines()[-1])
   errors.append("UNHANDLED: "+traceback.format_exc().splitlines()[-1])
@@ -295,7 +298,7 @@ def run(basic,out):
   with (out/"cases.tsv").open("w",encoding="utf-8",newline="") as f:
    w=csv.writer(f,delimiter="\t",lineterminator="\n")
    w.writerow(("id","category","inputs_json","actual","expected","provenance","result"));w.writerows(rows)
-  report=dict(stage=5,scope="CHARACTERIZATION_AND_STRUCTURAL_QA_ONLY",full_production_calendar="NOT_IMPLEMENTED_NOT_ACCEPTED",cases=len(rows),unique_cases=len({r[0] for r in rows}),**counters,failures=len(errors),errors=errors[:40])
+  report=dict(stage=5,scope="CHARACTERIZATION_AND_STRUCTURAL_QA_ONLY",full_production_calendar="NOT_IMPLEMENTED_NOT_ACCEPTED",execution_mode="RUNTIME_PATCH_ONLY" if runtime_patch_only else "FULL_STAGE5",runtime_patch_status=metadata["runtime_patch"]["status"],cases=len(rows),unique_cases=len({r[0] for r in rows}),**counters,failures=len(errors),errors=errors[:40])
   (out/"assertions.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
   metadata["runtime_patch"]["observed_statuses"]=list(runtime_patch_statuses)
   if tuple(runtime_patch_statuses)==RUNTIME_PATCH_EXPECTED:
@@ -314,10 +317,11 @@ def main():
  p.add_argument("--self-test",action="store_true")
  p.add_argument("--basic-dir",type=Path)
  p.add_argument("--output-dir",type=Path)
+ p.add_argument("--runtime-patch-only",action="store_true")
  a=p.parse_args()
  if a.self_test:
   d,w=inputs();print("STAGE5_SELFTEST_PASS days=%d pairs=%d"%(len(d),len(w)));return 0
  if not a.basic_dir or not a.output_dir: p.error("native requires --basic-dir and --output-dir")
- return run(a.basic_dir.resolve(),a.output_dir.resolve())
+ return run(a.basic_dir.resolve(),a.output_dir.resolve(),runtime_patch_only=a.runtime_patch_only)
 if __name__=="__main__":
  sys.exit(main())

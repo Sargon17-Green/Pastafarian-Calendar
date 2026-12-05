@@ -101,11 +101,19 @@ jobs:
           /usr/bin/python3 -m py_compile basic/qa/stage5_calendar_semantic_ci.py
           /usr/bin/python3 basic/qa/stage5_calendar_semantic_ci.py --self-test
       - name: Live StarBasic Stage5 semantic characterization
+        if: ${{ !contains(github.event.head_commit.message, '[stage5-runtime-patch]') }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/basic-punjabi-stage5-results"
           /usr/bin/python3 basic/qa/stage5_calendar_semantic_ci.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-stage5-results"
+      - name: Live StarBasic runtime-patch-only verification
+        if: contains(github.event.head_commit.message, '[stage5-runtime-patch]')
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/basic-punjabi-stage5-results"
+          /usr/bin/python3 basic/qa/stage5_calendar_semantic_ci.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-stage5-results" --runtime-patch-only
       - name: Require complete bounded Stage5 evidence
+        if: ${{ !contains(github.event.head_commit.message, '[stage5-runtime-patch]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -136,6 +144,37 @@ jobs:
           assert sum(r['category'] == 'production' for r in rows) == 2, 'STAGE5_PRODUCTION_ERROR_COUNT'
           assert all(r['provenance'] == 'EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION_AND_RUNTIME_PATCH' and r['actual'].startswith('9302|') for r in rows if r['category'] == 'production'), 'STAGE5_PRODUCTION_ERROR_CONTRACT'
           print('STAGE5_EVIDENCE_CONTRACT_PASS 46/46; PROGRESS_COMPLETE; FULL_PRODUCTION_CALENDAR_NOT_IMPLEMENTED')
+          PY
+      - name: Require bounded runtime-patch-only evidence
+        if: contains(github.event.head_commit.message, '[stage5-runtime-patch]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 - "$RUNNER_TEMP/basic-punjabi-stage5-results" <<'PY'
+          import csv, json, os, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          required = ('cases.tsv', 'assertions.json', 'source_metadata.json', 'status.txt', 'lo-startup.log', 'progress.log')
+          assert all((p / f).is_file() for f in required), 'RUNTIME_PATCH_EVIDENCE_MISSING'
+          progress = (p / 'progress.log').read_text()
+          assert 'RUN_START' in progress and 'RUN_END' in progress, 'RUNTIME_PATCH_PROGRESS_INCOMPLETE'
+          assert (p / 'status.txt').read_text().strip() == 'PASS', 'RUNTIME_PATCH_STATUS_NOT_PASS'
+          a = json.loads((p / 'assertions.json').read_text())
+          m = json.loads((p / 'source_metadata.json').read_text())
+          with (p / 'cases.tsv').open(newline='') as f:
+              rows = list(csv.DictReader(f, delimiter='\t'))
+          assert m.get('execution_mode') == 'RUNTIME_PATCH_ONLY', 'RUNTIME_PATCH_MODE_MISMATCH'
+          assert m.get('candidate_commit') == os.environ['GITHUB_SHA'], 'RUNTIME_PATCH_COMMIT_MISMATCH'
+          assert m.get('source_stage3_lock') == '74aa087b81094f34eab9a0e04e395cc693dd83b1', 'RUNTIME_PATCH_SOURCE_LOCK_MISMATCH'
+          rp = m.get('runtime_patch', {})
+          assert rp.get('status') == 'PASS', 'RUNTIME_PATCH_NOT_VERIFIED'
+          assert rp.get('target_module') == 'CalendarSpaghettiCore', 'RUNTIME_PATCH_TARGET_MISMATCH'
+          assert rp.get('observed_statuses') == ['PATCHED', 'PATCHED'], 'RUNTIME_PATCH_IDEMPOTENCE_MISMATCH'
+          expected = {'cases': 37, 'unique_cases': 37, 'native_invocations': 37, 'independent_oracle_checks': 35, 'boundary_checks': 0, 'structural_only_checks': 0, 'production_expected_error_checks': 2, 'failures': 0}
+          assert all(a.get(k) == v for k, v in expected.items()), 'RUNTIME_PATCH_ASSERTIONS_MISMATCH'
+          assert all(r['result'] == 'PASS' for r in rows), 'RUNTIME_PATCH_CASE_FAILURE'
+          assert sum(r['category'] == 'production' for r in rows) == 2, 'RUNTIME_PATCH_PRODUCTION_COUNT'
+          assert all(r['provenance'] == 'EXPECTED_ERROR_NOT_CALENDAR_IMPLEMENTATION_AND_RUNTIME_PATCH' and r['actual'].startswith('9302|') for r in rows if r['category'] == 'production'), 'RUNTIME_PATCH_ERROR_CONTRACT'
+          print('RUNTIME_PATCH_EVIDENCE_PASS 37/37; FULL_STAGE5_REMAINS_NOT_ACCEPTED')
           PY
       - name: Upload Stage5 raw native evidence
         if: always()

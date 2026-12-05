@@ -31,7 +31,7 @@ A disposable user Basic library was used to verify the indirection pattern:
 - Public wrapper functions still delegated correctly.
 - The source patch persisted across a full LibreOffice process restart.
 
-This was a reduced integration fixture, not the full 46-case Stage5 acceptance run.
+This was a reduced integration fixture, not the full 46-case Stage5 acceptance run. The repository runner also supports --runtime-patch-only: 35 independent oracle probes plus the two production error-path calls, deliberately excluding the previously known 240-second S5Gate cost probe. This targeted mode does not change or satisfy the full Stage5 acceptance gate.
 
 ## Acceptance boundary
 
