@@ -25,6 +25,9 @@ on:
       - 'rtl/pcal_choice_engine.sv'
       - 'tests/tb_production_choice.sv'
       - '.github/workflows/stage1-production-choice.yml'
+      - 'rtl/pcal_gate_engine.sv'
+      - 'tests/tb_production_gate.sv'
+      - '.github/workflows/stage1-production-gate.yml'
   workflow_dispatch:
 permissions:
   contents: read
