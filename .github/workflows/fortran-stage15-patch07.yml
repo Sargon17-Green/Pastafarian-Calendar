@@ -44,7 +44,6 @@ jobs:
             test/stage14_discovery07_oracle.py
           git diff --exit-code 81f32e63f120fc8846c2b31d1a0586645aff7bf4 HEAD -- \
             src/discovery06_history.f90 src/patch05_hidden.f90 src/patch06_history.f90 \
-            # The acceptance record postdates the tested Stage13 SHA and is blob-pinned above.
             test/STAGE13_PATCH06_CONTRACT.md \
             test/stage13_patch06.f90 test/stage13_patch06_invalid.f90 \
             test/stage13_patch06_oracle.py \
