@@ -6,7 +6,7 @@ import ctypes, hashlib, json, os, resource, signal, struct, subprocess, sys, tem
 from pathlib import Path
 from op_marker_preflight import ptrace, MAGIC
 
-LOCK = "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+LOCK = "049bdf73242b24a51357da1ab832df6c92c69d83"
 PAIRS = [(1,1),(24,24),(32,32),(32,33),(33,33),(24,128),(33,128),(64,64),(128,128),(256,256)]
 MODES = ("idle","marker_only","chained","split","marked")
 CAP = 512*1024*1024
