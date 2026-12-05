@@ -1,0 +1,7 @@
+# QA31CY direct literal successor regression — 2026-11-28
+
+Scope: synthetic controls only; production unchanged. Historical parent 7cae7a47dd51fab91195c815daa4f51d44310e99, auditor blob 2ef8e09439d0c47a0f51c868fa50520b66aedab8 verified locally with git hash-object. Python3 py_compile and original selftest: 12 positive and 6 rejected hostile. New regression on exact parent: 1 positive accepted, 4 forged traces incorrectly accepted (digit halt, skip adjacent executable cell, illegal delta, illegal queue mode). Each forged trace has a recomputed gzip SHA256 and event counts; source is deliberately synthetic b"1@@\\n", with temporary synthetic blob pin, never represented as production evidence.
+
+Patched auditor: local py_compile, original 12/6 controls and new 1/4 controls pass. Expected local blobs: core 9f4d498c0ff73ef602c2176bdba0ef70a82e438c; regression 0c687adc5096242d46ec906651ed779cf303cbaa. Run from qa: python3 qa31cy_independent_telemetry_core.py --selftest; python3 qa31cy_literal_successor_regression.py.
+
+Contract: direct decimal opcode outside string mode cannot halt or modify delta, offset, string/queue/invert modes. If next cell on current ray is in bounds and neither blank nor semicolon, the next physical fetch must be exactly that cell. This is not a full successor oracle; nested k dispatch completeness, scan/wrap/comment paths, blocks, mutation ownership, full stack provenance, 64/17 frozen corpus reconciliation and bounded runner remain unresolved. No CI or Native dispatch, no Stage1 acceptance, 662 unresolved unchanged.

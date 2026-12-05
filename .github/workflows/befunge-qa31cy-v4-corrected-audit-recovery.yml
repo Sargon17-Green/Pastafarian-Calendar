@@ -1,0 +1,101 @@
+name: Befunge QA31CY V4 corrected-run frozen audit recovery
+on:
+  push:
+    branches: [qa-befunge98-stage1-order-isolation-20261008]
+    paths:
+      - '.github/workflows/befunge-qa31cy-v4-corrected-audit-recovery.yml'
+      - 'qa/qa31cy_v4_recover_frozen.py'
+      - 'qa/qa31cy_v4_gate_boundary_probe.py'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: befunge-qa31cy-v4-corrected-audit-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {shard: 4, artifact: 15812699763, cases: '42 43 44'}
+          - {shard: 6, artifact: 15812684750, cases: '60 61 62'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Replay only the three missing audits from one archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.shard }}
+          ARTIFACT: ${{ matrix.artifact }}
+          CASES: ${{ matrix.cases }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/corrected-recovery-$SHARD"
+          mkdir -p "$out"
+          image='python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7'
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            for i in $CASES; do
+              c="cy4-audit-$SHARD-$i"
+              if timeout 8 docker container inspect "$c" >/dev/null 2>&1; then
+                timeout 10 docker rm -f "$c" >> "$out/cleanup.log" 2>&1 || rc=1
+              fi
+            done
+            echo "exit_code=$rc" >> "$out/exits.txt"
+            (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF_NAME" > "$out/recovery_identity.txt"
+          printf '%s\n' "$image" > "$out/image.txt"
+          timeout 90 gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/input-$SHARD.zip"
+          timeout 60 python3 qa/qa31cy_v4_recover_frozen.py prepare "$SHARD" "$out" --archive "$RUNNER_TEMP/input-$SHARD.zip"
+          timeout 20 docker info --format '{{json .}}' > "$out/docker_info.json"
+          python3 - "$out/docker_info.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          assert d["OSType"]=="linux" and all(d[k] is True for k in ("MemoryLimit","CpuCfsQuota","PidsLimit"))
+          PY
+          timeout 120 docker pull "$image" > "$out/docker_pull.log"
+          if [ "$SHARD" = 4 ]; then
+            timeout 180 python3 qa/qa31cy_v4_gate_boundary_probe.py --mode docker > "$out/gate_boundary.json"
+          fi
+          for i in $CASES; do
+            c="cy4-audit-$SHARD-$i"
+            timeout 20 docker create --name "$c" --memory=1g --cpus=1 --pids-limit=128 --network=none \
+              --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work,readonly" \
+              --mount "type=bind,source=$out/input,target=/input,readonly" \
+              -e PYTHONDONTWRITEBYTECODE=1 -w /work "$image" sh -ceu '
+                test "$(cat /sys/fs/cgroup/memory.max)" = 1073741824
+                test "$(cat /sys/fs/cgroup/pids.max)" = 128
+                read quota period < /sys/fs/cgroup/cpu.max
+                test "$quota" != max && test "$quota" = "$period"
+                cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/pids.max /sys/fs/cgroup/cpu.max >&2
+                exec python qa/qa31cy_independent_telemetry_core.py --source src/interleaved_work_counts.b98 --head 580711cbed658cbadaa2c4d12a8c5122ea292468 --receipt "/input/$1.json" --trace "/input/$1.jsonl.gz"
+              ' sh "$(printf '%03d' "$i")" > "$out/$i.id"
+            timeout 10 docker inspect "$c" > "$out/$i.before.json"
+            test "$(timeout 10 docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}} {{.HostConfig.NetworkMode}}' "$c")" = '1073741824 1000000000 128 none'
+            timeout -k 3 300 docker start -a "$c" > "$out/audit-$i.pending" 2> "$out/$i.stderr"
+            timeout 10 docker inspect "$c" > "$out/$i.after.json"
+            test "$(timeout 10 docker inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}' "$c")" = 'exited 0 false'
+            mv "$out/audit-$i.pending" "$out/audit-$i.json"
+            echo "audit_case_$i=0" >> "$out/exits.txt"
+            timeout 10 docker rm "$c" >> "$out/cleanup.log"
+          done
+          timeout 120 python3 qa/qa31cy_v4_recover_frozen.py reconcile "$SHARD" "$out"
+          echo "reconciliation=0" >> "$out/exits.txt"
+      - name: Upload recovery evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: befunge-qa31cy-v4-corrected-frozen-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/corrected-recovery-${{ matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 30
