@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]' && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2851,3 +2851,72 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  stage56-synthetic-gmp-adapter-parity-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: gmp
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact QA source and bounded runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="synthetic-gmp-adapter-evidence"
+          mkdir -p "$E"
+          printf '%s\n' "$GITHUB_SHA" > "$E/qa-head.txt"
+          printf '%s\n' "$GITHUB_REF" > "$E/ref.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = 'PHP+Bahasa-Melayu-source-shape-qa'
+          git status --porcelain > "$E/git-status-before.txt"
+          test ! -s "$E/git-status-before.txt"
+          test "$(git rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/provider_gmp_adapter.php)" = df4df92059bb448067d85fea2d620e3ae037330b
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/source_shape_gmp_worker.php)" = 09fbb522f1d1c7c0333e1484d26090380ee1d8c1
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/synthetic_gmp_adapter_parity_gate.py)" = ad677b7cb25b97c36d92035da499b3acad88272b
+          php -v > "$E/php-version.txt" 2>&1
+          php --ri gmp > "$E/gmp-info.txt" 2>&1
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || !extension_loaded("gmp")) exit(1);'
+          python3 --version > "$E/python-version.txt"
+          sha256sum src/BigInt.php tools/stage56_gmp_qa/provider_gmp_adapter.php tools/stage56_gmp_qa/source_shape_gmp_worker.php tools/stage56_gmp_qa/synthetic_gmp_adapter_parity_gate.py > "$E/source-sha256.txt"
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), filename=sys.argv[1])' tools/stage56_gmp_qa/synthetic_gmp_adapter_parity_gate.py
+      - name: Run synthetic GMP adapter parity against independent Python oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="synthetic-gmp-adapter-evidence"
+          set +e
+          timeout --signal=TERM --kill-after=5s 600s python3 -B tools/stage56_gmp_qa/synthetic_gmp_adapter_parity_gate.py "$E" > "$E/gate.stdout.jsonl" 2> "$E/gate.stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/gate.exit-code.txt"
+          test "$rc" -eq 0
+          test ! -s "$E/gate.stderr.txt"
+          test -s "$E/result.json"
+          grep -q '"status": "SYNTHETIC_GMP_ADAPTER_PARITY_PASS"' "$E/result.json"
+          python3 -B -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["qualification"]=="SYNTHETIC_QA_ONLY_NO_PROVIDER_NO_REAL_YEAR_NO_STAGE56_ACCEPTANCE"; assert d["production_source_modified"] is False; assert d["provider_executed"] is False; assert d["real_year_vectors_executed"]==[]; assert d["stage56_accepted"] is False; assert d["rank_unrank_pairs"]>=1301' "$E/result.json"
+          git status --porcelain > "$E/git-status-after.txt"
+          test ! -s "$E/git-status-after.txt"
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd "$E" && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-stage56-synthetic-gmp-adapter-parity-${{ github.sha }}
+          path: synthetic-gmp-adapter-evidence/
+          if-no-files-found: warn
+          retention-days: 30
