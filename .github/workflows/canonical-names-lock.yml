@@ -2405,7 +2405,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.3.37'
           extensions: gmp
           coverage: none
       - name: Run exactly one bounded rebuildSuffix-row and ELF diagnostic
@@ -2418,16 +2418,19 @@ jobs:
           mkdir -p "$E"
           git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
           test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          test "$(git -C qa rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          printf '%s  %s\n' db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0 "$GITHUB_WORKSPACE/qa/src/BigInt.php" | sha256sum -c -
           git -C prod rev-parse HEAD > "$E/prod-head.txt"
           git -C canonical rev-parse HEAD > "$E/canonical-head.txt"
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa/provider_5001_syscall_witness.py"
-          test "$(git -C qa hash-object "$R")" = 45ee60fc63eafaffade54983c6a8974e3eb639f9
+          test "$(git -C qa hash-object "$R")" = 7b3ea79af0f4ddb821de078e65dc98d8155ad0f1
           command -v readelf
           command -v addr2line
-          printf '%s\n' "Provider fine-phase callback plus bounded rebuildSuffix markers (start,row_start,row_end,end), hard cap 1024 events; enabled only in the pinned temporary detached QA worktree. No production checkout edits; no per-cell profiling or unrank buckets. Stack words are candidates, not unwound frames. Diagnostic-only, not provider or Stage56 acceptance." > "$E/fine-witness-scope.txt"
+          printf '%s\n' "One 5001 baseline run with QA BigInt candidate blob 049bdf / SHA256 db465b10; candidate and bounded rebuildSuffix instrumentation applied only in detached temporary worktree, both restored before base integrity checks. Provider fine-phase callback; hard cap 1024 DP markers; syscall trace outside 512MiB/900s tracee limits. No 4999/5000 or GMP rerun. ELF offsets/symbols and stack-word candidates are diagnostic, not unwound frames. No production checkout edits; diagnostic-only, not provider or Stage56 acceptance." > "$E/fine-witness-scope.txt"
           python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R"
           php -v > "$E/php.txt"
           php --ri gmp > "$E/gmp.txt"
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || phpversion("gmp") !== "6.3.0") exit(1);'
           test "$(php -r 'echo PHP_INT_SIZE;')" = 8
           curl --fail --silent --show-error --location --retry 2 --max-time 90 \
             --header "Authorization: Bearer $GH_TOKEN" \
@@ -2450,6 +2453,9 @@ jobs:
           test ! -s "$E/runner.stderr"
           test -s "$E/diagnostic/provenance.json"
           test -s "$E/diagnostic/diagnostic-result.txt"
+          test -s "$E/diagnostic/candidate-bigint-lint.txt"
+          test -s "$E/diagnostic/bigint-candidate.diff"
+          test -s "$E/diagnostic/worktree-scope-receipt.json"
           cat "$E/diagnostic/diagnostic-result.txt"
           python3 -B - "$E/diagnostic" <<'PY'
           import json, sys
@@ -2475,12 +2481,24 @@ jobs:
           assert rec["rebuild_suffix_marker_count"] == len(markers)
           assert rec["production_provider_and_algorithm_sources_unchanged"] is True
           assert rec["temporary_qa_copy_source_instrumented"] is True
+          assert rec["candidate_bigint_applied_to_baseline"] is True
+          candidate = rec["temporary_qa_bigint_candidate"]
+          assert candidate["baseline_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert candidate["candidate_blob"] == "049bdf73242b24a51357da1ab832df6c92c69d83"
+          assert candidate["candidate_sha256"] == "db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0"
+          assert candidate["temporary_worktree_only"] is True
           scope = json.loads((p / "worktree-scope-receipt.json").read_text())
-          assert scope["before_restore"] == ["src/Patches/MonthWeavingInterleaving56.php","tests/stage56_source_bound_php_year.php"]
+          assert scope["before_restore"] == ["src/BigInt.php","src/Patches/MonthWeavingInterleaving56.php","tests/stage56_source_bound_php_year.php"]
           assert scope["after_restore"] == ["tests/stage56_source_bound_php_year.php"]
           assert scope["staged_empty"] is True and scope["untracked_empty"] is True
           assert scope["restored_blob"] == "05a348188f1752c8f10699ea7b76ecd24ad44238"
           assert scope["instrumented_blob"] != scope["restored_blob"]
+          assert scope["bigint_baseline_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert scope["bigint_baseline_sha256"] == "85c94eda4bb3d046954ac7561a322da26191548d7deabb423b3b40e1e4c0cefe"
+          assert scope["bigint_candidate_blob"] == "049bdf73242b24a51357da1ab832df6c92c69d83"
+          assert scope["bigint_candidate_sha256"] == "db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0"
+          assert scope["bigint_restored_blob"] == "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          assert scope["bigint_candidate_applied_to_baseline"] is True
           assert scope["temporary_worktree_only"] is True
           phases = [json.loads(x) for x in (p / "structure.json.phases.jsonl").read_text().splitlines()]
           assert [(x["stage"],x["edge"]) for x in phases] == [(s,e) for s in ("provider","roundtrip_count","roundtrip_rank","roundtrip_unrank") for e in ("start","end")]
@@ -2498,14 +2516,18 @@ jobs:
               assert x["proc"]["Max cpu time"].split()[:2] == ["900", "900"]
               assert x["proc"]["Max file size"].split()[:2] == ["2147483648", "2147483648"]
           enomem = [x for x in failures if x["errno"] == 12]
+          assert rec["mmap_enomem_events"] == len(enomem)
           print("PHP_ENOMEM_EVENTS", len(enomem))
-          print("SYSCALL_WITNESS_CAPTURED_DIAGNOSTIC_ONLY" if enomem and rec["mmap_enomem_warning"] else "SYSCALL_WITNESS_INCONCLUSIVE")
+          if rec["mmap_enomem_warning"]:
+              print("SYSCALL_WITNESS_CAPTURED_DIAGNOSTIC_ONLY" if enomem else "MMAP_WARNING_WITHOUT_CAPTURED_SYSCALL")
+          else:
+              print("NO_MMAP_ENOMEM_IN_PATCHED_BIGINT_BASELINE" if not enomem else "SYSCALL_ENOMEM_WITHOUT_PHP_WARNING")
           PY
       - name: Upload diagnostic evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: php-malay-stage56-provider-5001-syscall-${{ github.sha }}
+          name: php-malay-stage56-provider-5001-syscall-patched-bigint-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-5001-syscall/
           if-no-files-found: error
           retention-days: 30
