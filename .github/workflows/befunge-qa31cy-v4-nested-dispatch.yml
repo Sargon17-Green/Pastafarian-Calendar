@@ -1,0 +1,309 @@
+name: Befunge QA31CY v4 nested-dispatch 9-shard bounded Native
+on:
+  push:
+    branches: [qa-befunge98-stage1-order-isolation-20261008]
+    paths:
+      - '.github/workflows/befunge-qa31cy-v4-nested-dispatch.yml'
+      - 'qa/qa31cy_production_telemetry_capture.py'
+      - 'qa/qa31cy_independent_telemetry_core.py'
+      - 'qa/qa31cy_scan_dispatch_oracle.py'
+      - 'qa/qa31cy_nested_dispatch_regression.py'
+      - 'qa/QA31CY_V4_NESTED_DISPATCH_CONTRACT.md'
+      - 'qa/qa31cy_direct_successor.py'
+      - 'qa/qa31cy_mode_successor.py'
+      - 'qa/qa31cy_conditional_operands.py'
+      - 'qa/qa31cy_gate_receipt.py'
+      - 'qa/qa31cy_gate_receipt_unit_regression.py'
+      - 'qa/qa31cy_gate_receipt_integration_regression.py'
+      - 'qa/qa31cy_conditional_operands_regression.py'
+      - 'qa/qa31cy_fixed_successor_regression.py'
+      - 'qa/stage1_native_current_fork_route_differential.py'
+      - 'qa/stage1_native_diverse_geometry.py'
+      - 'src/interleaved_work_counts.b98'
+permissions:
+  contents: read
+concurrency:
+  group: befunge-qa31cy-v4-nested-dispatch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bounded-shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate isolation and run one bounded v4 shard
+        shell: bash
+        run: |
+          set -euo pipefail
+          shard='${{ matrix.shard }}'
+          start=$((shard * 9))
+          end=$((start + 9))
+          out="$RUNNER_TEMP/qa31cy-v4-shard-$shard"
+          mkdir -p "$out"
+          for i in $(seq "$start" "$((end-1))"); do
+            mkdir -p "$out/$(printf 'case%03d' "$i")"
+          done
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            for c in "qa31cy-v4-probe-$shard" "qa31cy-v4-controls-$shard" "qa31cy-v4-native-$shard" "qa31cy-v4-audit-$shard"; do
+              timeout 10 docker rm -f "$c" >> "$out/cleanup.log" 2>&1 || true
+            done
+            printf 'exit_code=%s\n' "$rc" >> "$out/exit_codes.txt"
+            if [ "$rc" -eq 0 ]; then echo PASS > "$out/status.txt"; else echo FAIL > "$out/status.txt"; fi
+            (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          export QA_HEAD_SHA=580711cbed658cbadaa2c4d12a8c5122ea292468
+          export QA_WORKFLOW_SHA="$GITHUB_SHA"
+          echo PC-BRANCH-BEFUNGE98-KYRGYZ > "$out/project_id.txt"
+          echo "$GITHUB_SHA" > "$out/workflow_commit.txt"
+          echo "$QA_HEAD_SHA" > "$out/qa_source_lock_commit.txt"
+          echo "$GITHUB_REF_NAME" > "$out/branch.txt"
+          echo "$shard $start $end" > "$out/shard_range.txt"
+          git rev-parse HEAD > "$out/source_commit.txt"
+          test "$(cat "$out/source_commit.txt")" = "$GITHUB_SHA"
+          git fetch --no-tags --depth=1 origin "$QA_HEAD_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$QA_HEAD_SHA"
+          git diff --quiet "$QA_HEAD_SHA" "$GITHUB_SHA" -- src/interleaved_work_counts.b98
+          cat > "$out/git_blob_pins.txt" <<'PINS'
+          560d6aa5807a7f766213a33835cce85eab0fa40c src/interleaved_work_counts.b98
+          9fd21bd888f74ab7b58a1b79aaa8c6a15a2f9285 qa/qa31cy_production_telemetry_capture.py
+          896312cb0f6387d21bddc5c4b12b953a1b2c73ec qa/qa31cy_independent_telemetry_core.py
+          a28d95823574c0fa435f44b18003d8b9a8130246 qa/qa31cy_scan_dispatch_oracle.py
+          38ff3409dffd39c72e4ed8b4e88e1681aa2d9109 qa/qa31cy_nested_dispatch_regression.py
+          7d89dfab7102c5d66475c02a83c3763714b76a1a qa/QA31CY_V4_NESTED_DISPATCH_CONTRACT.md
+          c3fec8effb049a5fb0f52271410b56ae31f5e050 qa/qa31cy_direct_successor.py
+          a4128c67883fe9577ee94d60e03cd98b444b0558 qa/qa31cy_mode_successor.py
+          c0eabc60d9f42debca9da15df06f217323dbb1a4 qa/qa31cy_conditional_operands.py
+          e83e4e76cbef6f47a602456094e45e9935bf8d56 qa/qa31cy_gate_receipt.py
+          9cd7ef9c25822ea52fb703b4d104e47f8d26ae72 qa/qa31cy_gate_receipt_unit_regression.py
+          2cb41e2f642828c6eff700eeb01d455ce1b4831a qa/qa31cy_gate_receipt_integration_regression.py
+          d34f284a727176c380de39ef1e93831a8d3f43c8 qa/qa31cy_conditional_operands_regression.py
+          386806cff5ca4965aa762ddd7c3b8e2f5e973614 qa/qa31cy_fixed_successor_regression.py
+          3cedb2b0a35efac51dc53e75c2590d31fe538185 qa/stage1_native_current_fork_route_differential.py
+          bb626658309627704d0cdd2c162a1bdd16e1ad10 qa/stage1_native_diverse_geometry.py
+          PINS
+          while read -r expected file; do
+            actual=$(git hash-object "$file")
+            test "$expected" = "$actual"
+            echo "$actual $file"
+          done < "$out/git_blob_pins.txt"
+          timeout 20 docker info --format '{{json .}}' > "$out/docker_info.json"
+          python3 - "$out/docker_info.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          assert d["OSType"]=="linux"
+          assert all(d.get(k) is True for k in ("MemoryLimit","CpuCfsQuota","PidsLimit"))
+          PY
+          curl --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 10485760 -fsSL 'https://files.pythonhosted.org/packages/source/P/PyFunge/PyFunge-0.5-rc2.tar.gz' -o "$out/PyFunge-0.5-rc2.tar.gz"
+          (cd "$out" && echo 'e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  PyFunge-0.5-rc2.tar.gz' | sha256sum -c -)
+          cat > "$out/run_case.sh" <<'CASE'
+          #!/bin/sh
+          set -eu
+          runtime="$1"
+          pip install --no-cache-dir --no-index --no-deps "$runtime" > /out/pip_install.log 2>&1
+          python -c 'compile(open("qa/qa31cy_production_telemetry_capture.py").read(), "qa/qa31cy_production_telemetry_capture.py", "exec")'
+          python -c 'compile(open("/out/run_shard.py").read(), "/out/run_shard.py", "exec")'
+          python -u /out/run_shard.py
+          CASE
+          cat > "$out/run_shard.py" <<'NATIVE'
+          import os
+          import signal
+          import sys
+          import time
+          sys.path.insert(0, "/work/qa")
+          import qa31cy_production_telemetry_capture as capture
+          shard=int(os.environ["QA_SHARD"])
+          start=shard*9
+          end=start+9
+          def run_case(index):
+              started=time.time()
+              print("NATIVE_CASE_%d_START"%index)
+              sys.stdout.flush()
+              def expired(signum,frame):
+                  raise SystemExit(124)
+              signal.signal(signal.SIGALRM,expired)
+              signal.alarm(50)
+              try:
+                  capture.run(index,"/out/case%03d"%index,
+                              "/out/PyFunge-0.5-rc2.tar.gz")
+              finally:
+                  signal.alarm(0)
+              print("NATIVE_CASE_%d_EXIT=0 ELAPSED_SECONDS=%.3f"%
+                    (index,time.time()-started))
+              sys.stdout.flush()
+          for index in range(start,end):
+              run_case(index)
+          NATIVE
+          cat > "$out/run_controls.sh" <<'CONTROLS'
+          #!/bin/sh
+          set -eu
+          python - <<'PY'
+          from pathlib import Path
+          files = [
+           "qa/qa31cy_production_telemetry_capture.py",
+           "qa/qa31cy_independent_telemetry_core.py",
+           "qa/qa31cy_scan_dispatch_oracle.py",
+           "qa/qa31cy_nested_dispatch_regression.py",
+           "qa/qa31cy_direct_successor.py",
+           "qa/qa31cy_mode_successor.py",
+           "qa/qa31cy_conditional_operands.py",
+           "qa/qa31cy_gate_receipt.py",
+           "qa/qa31cy_gate_receipt_unit_regression.py",
+           "qa/qa31cy_gate_receipt_integration_regression.py",
+           "qa/qa31cy_conditional_operands_regression.py",
+           "qa/qa31cy_fixed_successor_regression.py",
+           "qa/stage1_native_current_fork_route_differential.py",
+           "qa/stage1_native_diverse_geometry.py",
+          ]
+          for name in files:
+              compile(Path(name).read_bytes(), name, "exec")
+          print("PYTHON3_COMPILE_PASS",len(files))
+          PY
+          python qa/qa31cy_independent_telemetry_core.py --selftest
+          python qa/qa31cy_nested_dispatch_regression.py
+          python qa/qa31cy_gate_receipt_unit_regression.py
+          python qa/qa31cy_gate_receipt_integration_regression.py
+          python qa/qa31cy_conditional_operands_regression.py
+          python qa/qa31cy_fixed_successor_regression.py
+          echo CONTROLS_PASS
+          CONTROLS
+          cat > "$out/run_audit.sh" <<'AUDIT'
+          #!/bin/sh
+          set -eu
+          for i in $(seq "$QA_START" "$((QA_END-1))"); do
+            d=$(printf '/out/case%03d' "$i")
+            python qa/qa31cy_independent_telemetry_core.py --source src/interleaved_work_counts.b98 --trace "$d/$(printf '%03d' "$i").jsonl.gz" --receipt "$d/$(printf '%03d' "$i").json" --head "$QA_HEAD_SHA" > "$d/audit.json"
+          done
+          AUDIT
+          for f in run_case.sh run_controls.sh run_audit.sh; do bash -n "$out/$f"; done
+          timeout 300 docker pull python:2.7-slim > "$out/docker_pull_py2.out" 2> "$out/docker_pull_py2.err"
+          timeout 300 docker pull python:3.13-slim > "$out/docker_pull_py3.out" 2> "$out/docker_pull_py3.err"
+          docker image inspect python:2.7-slim python:3.13-slim > "$out/images.json"
+          create_bounded() {
+            timeout 20 docker create --memory=1g --cpus=1 --pids-limit=128 --network=none "$@"
+          }
+          check_config() {
+            timeout 10 docker inspect "$1" > "$out/$1.inspect.json"
+            python3 - "$out/$1.inspect.json" <<'PY'
+          import json,sys
+          c=json.load(open(sys.argv[1]))[0]["HostConfig"]
+          assert c["Memory"]==1073741824 and c["NanoCpus"]==1000000000 and c["PidsLimit"]==128 and c["NetworkMode"]=="none"
+          PY
+          }
+          probe="qa31cy-v4-probe-$shard"
+          controls="qa31cy-v4-controls-$shard"
+          native="qa31cy-v4-native-$shard"
+          audit="qa31cy-v4-audit-$shard"
+          create_bounded --name "$probe" python:2.7-slim sh -ceu 'test "$(cat /sys/fs/cgroup/memory.max)" = 1073741824; test "$(cat /sys/fs/cgroup/pids.max)" = 128; set -- $(cat /sys/fs/cgroup/cpu.max); test "$1" = "$2"; test "$1" != max; cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/pids.max /sys/fs/cgroup/cpu.max' > "$out/probe_id.txt"
+          check_config "$probe"
+          timeout -s KILL 20 docker start -a "$probe" > "$out/probe.log" 2>&1
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$probe")" = 0
+          echo ENVIRONMENT_PREFLIGHT_PASS > "$out/preflight_status.txt"
+          timeout 10 docker rm "$probe" >/dev/null
+          create_job() {
+            create_bounded --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work,readonly" --mount "type=bind,source=$out,target=/out" -w /work -e PYTHONDONTWRITEBYTECODE=1 -e "QA_HEAD_SHA=$QA_HEAD_SHA" -e "QA_WORKFLOW_SHA=$QA_WORKFLOW_SHA" "$@"
+          }
+          # Fail closed on the actual container status AND exact final success marker.
+          require_controls_pass() {
+            test "$1" = 0 && test -s "$2" && test "$(tail -n 1 "$2")" = CONTROLS_PASS
+          }
+          printf 'CONTROLS_PASS\n' > "$out/gate_test_marker.txt"
+          printf 'FAIL\n' > "$out/gate_test_bad_marker.txt"
+          if require_controls_pass 17 "$out/gate_test_marker.txt"; then exit 91; fi
+          if require_controls_pass 0 "$out/gate_test_bad_marker.txt"; then exit 92; fi
+          if require_controls_pass 0 "$out/gate_test_missing.txt"; then exit 93; fi
+          require_controls_pass 0 "$out/gate_test_marker.txt"
+          echo CONTROL_GATE_NEGATIVE_3_POSITIVE_1_PASS > "$out/control_gate_test.txt"
+          create_job --name "$controls" python:3.13-slim sh /out/run_controls.sh > "$out/controls_id.txt"
+          check_config "$controls"
+          timeout -s KILL 300 docker start -a "$controls" > "$out/python3_controls.out" 2> "$out/python3_controls.err"
+          require_controls_pass "$(docker inspect -f '{{.State.ExitCode}}' "$controls")" "$out/python3_controls.out"
+          echo "python3_controls_shard_$shard=0" >> "$out/exit_codes.txt"
+          echo CONTROLS_BEFORE_NATIVE_PASS > "$out/control_order_status.txt"
+          create_job --name "$native" -e "QA_SHARD=$shard" -e PYFUNGE_NO_PSYCO=1 python:2.7-slim sh /out/run_case.sh /out/PyFunge-0.5-rc2.tar.gz > "$out/native_id.txt"
+          check_config "$native"
+          timeout -s KILL 520 docker start -a "$native" > "$out/native_container.out" 2> "$out/native_container.err"
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$native")" = 0
+          echo "native_shard_$shard=0" >> "$out/exit_codes.txt"
+          create_job --name "$audit" -e "QA_START=$start" -e "QA_END=$end" python:3.13-slim sh /out/run_audit.sh > "$out/audit_id.txt"
+          check_config "$audit"
+          timeout -s KILL 300 docker start -a "$audit" > "$out/python3_audit.out" 2> "$out/python3_audit.err"
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$audit")" = 0
+          echo "python3_audit_shard_$shard=0" >> "$out/exit_codes.txt"
+          python3 - "$out" "$QA_HEAD_SHA" "$QA_WORKFLOW_SHA" "$start" "$end" <<'PY'
+          import json,sys,pathlib,gzip,hashlib,collections
+          out=pathlib.Path(sys.argv[1])
+          head,workflow=sys.argv[2:4]
+          start,end=map(int,sys.argv[4:6])
+          seen=[]
+          for i in range(start,end):
+              d=out/("case%03d"%i)
+              r=json.loads((d/("%03d.json"%i)).read_text())
+              a=json.loads((d/"audit.json").read_text())
+              assert r["schema"]=="qa31cy-production-telemetry-v4"
+              assert r["index"]==i and r["head"]==head and r["workflow_commit"]==workflow
+              assert r["source"]=="560d6aa5807a7f766213a33835cce85eab0fa40c"
+              assert r["runtime"]=="e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
+              assert r["stage1_accepted"] is False
+              assert r["dispatch_schema"]=="qa31cy-dispatch-record-v1"
+              assert r["family"]==("owner" if i<64 else "geometry")
+              assert r["opposite"] is (i<64 and bool(i%2))
+              if not r["opposite"]:
+                  assert r["reference_equal"] is True
+              assert a["nested_dispatch_schema"] is True and a["stage1_accepted"] is False
+              assert a["k_rows"]==1
+              assert a["dispatch_count"]==r["dispatch_count"]
+              assert a["nested_dispatch_count"]==r["nested_dispatch_count"]
+              assert a["dispatch_counts"]==r["dispatch_counts"]
+              trace=d/("%03d.jsonl.gz"%i)
+              assert hashlib.sha256(trace.read_bytes()).hexdigest()==r["trace_sha256"]
+              ticks=0
+              counts=collections.Counter()
+              dispatch_counts=collections.Counter()
+              nested=0
+              conditional=0
+              with gzip.open(trace,"rt",encoding="utf-8") as stream:
+                  for line in stream:
+                      row=json.loads(line)
+                      ticks+=1
+                      assert len(row)==6 and row[0]==ticks
+                      for event in row[3]:
+                          counts[event[0]]+=1
+                          conditional+=int(event[0]=="command" and event[1] in ("_","|","w"))
+                      for record in row[5]:
+                          dispatch_counts[record["op"]]+=1
+                          nested+=int(record["depth"]>0)
+              assert ticks==r["ticks"]==a["ticks"]
+              assert counts==r["event_counts"]==a["counts"]
+              assert dict(dispatch_counts)==r["dispatch_counts"]
+              assert sum(dispatch_counts.values())==r["dispatch_count"]
+              assert nested==r["nested_dispatch_count"]
+              assert conditional==a["conditional_frames"]
+              if r["family"]=="owner":
+                  assert len(r["gate"])==1 and r["event_counts"]["gate"]==1
+              seen.append(i)
+              with (out/"exit_codes.txt").open("a") as f:
+                  f.write("receipt_and_audit_case_%d=0\n"%i)
+              print("CASE",i,"PASS ticks",ticks,"dispatches",r["dispatch_count"],
+                    "nested",nested,"stage1_accepted=false")
+          assert seen==list(range(start,end)) and len(set(seen))==9
+          print("SHARD_PASS",start,end,"cases",len(seen))
+          PY
+          echo 'BOUNDED V4 NESTED-DISPATCH ONLY; NOT STAGE1 ACCEPTANCE'
+      - name: Upload bounded v4 shard evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: befunge-qa31cy-v4-nested-dispatch-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/qa31cy-v4-shard-${{ matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 30

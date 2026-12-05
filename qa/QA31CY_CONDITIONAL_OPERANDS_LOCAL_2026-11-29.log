@@ -1,0 +1,12 @@
+Python 3.13.5
+qa31cy_conditional_operands.py 04074813f8e0bdb5dde1c9cae0f7fd0060b9d71f
+qa31cy_conditional_operands_regression.py 9f2b9545b3dacd30ba1a44204abaa3a05e2b4390
+qa31cy_direct_successor.py c3fec8effb049a5fb0f52271410b56ae31f5e050
+qa31cy_fixed_successor_regression.py 386806cff5ca4965aa762ddd7c3b8e2f5e973614
+qa31cy_independent_telemetry_core.py cc25a29993996f336d5942930864cab76478ce2a
+qa31cy_mode_successor.py a4128c67883fe9577ee94d60e03cd98b444b0558
+qa31cy_mode_successor_regression.py 4187ea344564ea6b64bea1fafa48e3c5833bdbb4
+{"synthetic_positive": 12, "synthetic_hostile": 6, "literal_walk_positive": 10, "literal_walk_hostile": 31, "direct_successor_positive": 4, "direct_successor_hostile": 32, "stage1_accepted": false}
+{"baseline": false, "hostile_rejected": 75, "hostile_survived": 0, "positive": 25, "stage1_accepted": false}
+{"positive": 4, "hostile_rejected": 18, "hostile_survived": [], "stage1_accepted": false}
+{"integrated_positive": 12, "integrated_hostile_rejected": 96, "legacy_geometry_wrong_direction_survived": 12, "queue_local_positive": 10, "queue_local_hostile_rejected": 10, "stage1_accepted": false}
