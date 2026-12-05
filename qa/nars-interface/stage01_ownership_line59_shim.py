@@ -278,18 +278,29 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
     rewrite_pairs = []
     pending_assertion_count = 0
     rollback_assertion_count = 0
-    pending_statement = next(item["statement"] for item in source_map if int(item["source_line"]) == 59)
-    rollback_statement = next(item["statement"] for item in source_map if int(item["source_line"]) == 60)
-    pending_indices = [i for i, line in enumerate(original_traced) if line.strip() == pending_statement]
-    rollback_indices = [i for i, line in enumerate(original_traced) if line.strip() == rollback_statement]
-    if len(pending_indices) != 1 or len(rollback_indices) != 1:
-        raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_SOURCE_MAP_TARGETS_NOT_UNIQUE")
-    pending_index = pending_indices[0]
-    rollback_index = rollback_indices[0]
-    updated_traced[pending_index] = original_traced[pending_index].replace("MonsterBasePendingIsEmpty", "QAS01PendingScalarIsEmpty", 1)
-    updated_traced[rollback_index] = original_traced[rollback_index].replace("MonsterBaseRollbackIsEmpty", "QAS01RollbackScalarIsEmpty", 1)
-    pending_assertion_count = 1
-    rollback_assertion_count = 1
+    def rewrite_assertion(source_line: int, target_name: str, wrapper_name: str) -> None:
+        nonlocal pending_assertion_count, rollback_assertion_count
+        entry = next(item for item in source_map if int(item["source_line"]) == source_line)
+        start_marker = entry["start_token"]
+        end_marker = entry["end_token"]
+        start_indices = [i for i, line in enumerate(original_traced) if start_marker in line]
+        end_indices = [i for i, line in enumerate(original_traced) if end_marker in line]
+        if len(start_indices) != 1 or len(end_indices) != 1 or start_indices[0] > end_indices[0]:
+            raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_MARKER_TARGETS_NOT_UNIQUE")
+        statement = entry["statement"]
+        candidates = [i for i in range(start_indices[0], end_indices[0] + 1) if statement in original_traced[i]]
+        if len(candidates) != 1:
+            raise ValueError("SCALAR_SHIM_TRACE_ASSERTION_SOURCE_MAP_TARGETS_NOT_UNIQUE")
+        index = candidates[0]
+        updated = original_traced[index].replace(statement, statement.replace(target_name, wrapper_name, 1), 1)
+        updated_traced[index] = updated
+        if source_line == 59:
+            pending_assertion_count += 1
+        else:
+            rollback_assertion_count += 1
+
+    rewrite_assertion(59, "MonsterBasePendingIsEmpty", "QAS01PendingScalarIsEmpty")
+    rewrite_assertion(60, "MonsterBaseRollbackIsEmpty", "QAS01RollbackScalarIsEmpty")
     for index, line in enumerate(original_traced):
         updated = updated_traced[index]
         if line in line59_meta["ownership_line59_probe_lines"] and " , ⍕" in updated:
