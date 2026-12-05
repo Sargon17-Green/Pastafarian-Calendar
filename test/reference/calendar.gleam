@@ -1501,8 +1501,7 @@ fn count_weavings(
         Error(_) -> {
           let extension_count =
             reference_count_extensions(total, unopened, unopened_count)
-          let memo_with_suffix =
-            dict.insert(memo, suffix_key, extension_count)
+          let memo_with_suffix = dict.insert(memo, suffix_key, extension_count)
           let value = ways * extension_count
           #(value, dict.insert(memo_with_suffix, state_key, value))
         }
