@@ -13,6 +13,7 @@ proc check(condition: bool, description: string) {
   else {
     failures += 1;
     writeln("ПОМИЛКА: ", description);
+  }
 }
 
 proc sameOrder(const ref actual: [1..6] int,
