@@ -54,3 +54,10 @@ One CPU, 1 GiB memory, 128 PIDs, cgroup v2, network disabled, 300,000 steps and 
 - QA31DF Native-capture artifact 15929599297 is the sole input to the replay audit. The workflow verifies its pinned metadata and all 97 pre-audit SHA256SUMS entries before execution.
 - The audit verifies the copied QA31DE manifest and checksum list, then checks the 24 reused input/stdout/trace files against the original 160-entry QA31DE manifest. No Native candidate or reference process is executed in this replay.
 - The independent audit is bounded to one CPU, 1 GiB memory, 128 PIDs, no network, and a read-only source/runtime mount.
+
+
+## Audit-only provenance correction — 2026-12-05
+
+- Audit-only run 47516051837, job 145661731344, downloaded the pinned Native-capture artifact and verified all 97 pre-audit SHA256SUMS entries; Python 3 self-test passed. The independent audit then stopped because it incorrectly required origin_run_id in new QA31DF receipts. New receipts correctly bind to workflow_sha/head; their candidate_origin_run_id is in the 17-case manifest and equals capture run 47515266012.
+- Audit artifact 15930732958, size 9,384,231 bytes, SHA-256 ddc65dfcefb629ff7c3b9909a7b3443415ad3b96853472c9418c6e576a7afdaa; ZIP CRC passed. No Native or reference process was executed in run 47516051837.
+- The corrected auditor now checks reused QA31DE receipts using origin_run_id/origin_case and original manifest fields, while new QA31DF receipts are bound by workflow_sha, head, branch, and manifest candidate_origin_run_id. It also pins the capture artifact's own metadata. The next run remains audit-only over artifact 15929599297.

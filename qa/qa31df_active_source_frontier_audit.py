@@ -18,6 +18,10 @@ PRIOR_DE_ARTIFACT=15926868795
 PRIOR_DE_DIGEST="sha256:491f24802cf9bae0280ff334248ffb668b8d1e286742dd745b2edc46c0f1b6a6"
 PRIOR_DE_MANIFEST_SHA="418c70001d0810ac097f2be3dcb90451e34fbc6ba1a5de42c9f06d7a380604f8"
 PRIOR_DE_SHA256SUMS_SHA="e667ebcdad03d67783e6aaa570d56833f57ce07b4f319d82f2b432282c32f7d4"
+CAPTURE_HEAD="4cb56533b7c129f8d992fd3562a38d9c09ddb7c0"
+CAPTURE_RUN=47515266012
+CAPTURE_ARTIFACT=15929599297
+CAPTURE_DIGEST="sha256:b924c70b6f1eb1ff3d0736e78017e2d593be851f3ec9a606e72317a714998a8f"
 PRIOR_DA_RUN=47420387943
 PRIOR_DA_ARTIFACT=15886606929
 PRIOR_DA_DIGEST="sha256:9c88dbb305a9e08b05e2ff4454b402a98e943a72b6454a991136024c4175e082"
@@ -94,7 +98,9 @@ def verify_qa31de_reused_subset(run_dir):
     need(verified==24,"QA31DE reused subset file count")
     metadata=base.load_json(os.path.join(run_dir,"qa31de-artifact-metadata.json"))
     need(metadata["id"]==PRIOR_DE_ARTIFACT and
-         metadata["digest"]==PRIOR_DE_DIGEST and metadata["expired"] is False,
+         metadata["digest"]==PRIOR_DE_DIGEST and metadata["expired"] is False and
+         metadata["workflow_run"]["id"]==PRIOR_DE_RUN and
+         metadata["workflow_run"]["head_sha"]==PRIOR_DE_HEAD,
          "QA31DE artifact metadata identity")
 
 def verify_reference_bundle(run_dir):
@@ -107,7 +113,8 @@ def verify_reference_bundle(run_dir):
     replay=base.load_json(rp)
     metadata=base.load_json(os.path.join(run_dir,"qa31da-artifact-metadata.json"))
     need(metadata["id"]==PRIOR_DA_ARTIFACT and
-         metadata["digest"]==PRIOR_DA_DIGEST and metadata["expired"] is False,
+         metadata["digest"]==PRIOR_DA_DIGEST and metadata["expired"] is False and
+         metadata["workflow_run"]["id"]==PRIOR_DA_RUN,
          "QA31DA artifact metadata identity")
     need(replay["schema"]=="befunge-stage1-diverse-independent-native-replay-v1" and
          replay["scope"]=="QA_ONLY_NOT_STAGE1_ACCEPTANCE" and
@@ -210,6 +217,14 @@ def audit(run_dir,source_path,runtime_path,head):
     source_lines=source.decode("ascii").splitlines()
     manifest=base.load_json(os.path.join(run_dir,"manifest.json"))
     summary=base.load_json(os.path.join(run_dir,"run_summary.json"))
+    need(head==CAPTURE_HEAD,"audit HEAD does not match pinned capture HEAD")
+    capture_meta=base.load_json(os.path.join(run_dir,"QA31DF_CAPTURE_ARTIFACT_METADATA.json"))
+    need(capture_meta["id"]==CAPTURE_ARTIFACT and
+         capture_meta["digest"]==CAPTURE_DIGEST and
+         capture_meta["expired"] is False and
+         capture_meta["workflow_run"]["id"]==CAPTURE_RUN and
+         capture_meta["workflow_run"]["head_sha"]==CAPTURE_HEAD,
+         "QA31DF Native-capture artifact metadata identity")
     need(manifest["schema"]=="qa31df-active-source-17-case-v1" and
          manifest["project_id"]==PROJECT and manifest["branch"]==BRANCH and
          manifest["head"]==head and manifest["status"]=="PASS",
@@ -276,13 +291,27 @@ def audit(run_dir,source_path,runtime_path,head):
              receipt["runtime_sha256"]==base.RUNTIME_SHA256,
              label+": candidate receipt/source pins")
         if item["candidate_origin"]=="QA31DE_ACTIVE_SOURCE_ARTIFACT":
-            need(receipt["head"]==PRIOR_DE_HEAD and
-                 receipt["origin_run_id"]==PRIOR_DE_RUN,
-                 label+": reused QA31DE provenance")
+            origin=REUSED.get(label)
+            prior_case=prior_de_cases.get(origin)
+            need(origin is not None and
+                 item["candidate_origin_run_id"]==PRIOR_DE_RUN and
+                 receipt["head"]==PRIOR_DE_HEAD and
+                 receipt["origin_run_id"]==PRIOR_DE_RUN and
+                 receipt["origin_case"]==origin,
+                 label+": exact reused QA31DE provenance")
+            need(prior_case is not None and
+                 prior_case["trace_sha256"]==receipt["trace_sha256"] and
+                 prior_case["output"]==receipt["output"]==item["candidate_output"] and
+                 prior_case["fields"]==fields and
+                 prior_case["input_hex"]==item["raw_hex"],
+                 label+": QA31DE original manifest/receipt parity")
         else:
-            need(receipt["head"]==head and
-                 receipt["origin_run_id"]>0,
-                 label+": new QA31DF provenance")
+            need(item["candidate_origin"]=="QA31DF_NEW_ACTIVE_SOURCE_NATIVE" and
+                 item["candidate_origin_run_id"]==CAPTURE_RUN and
+                 receipt["head"]==head and
+                 receipt["workflow_sha"]==head and
+                 receipt["branch"]==BRANCH,
+                 label+": new QA31DF capture provenance")
         need(receipt["trace_sha256"]==item["candidate_trace_sha256"] and
              receipt["output"]==item["candidate_output"]==item["reference_output"],
              label+": output/trace manifest match")
@@ -324,6 +353,7 @@ def audit(run_dir,source_path,runtime_path,head):
         coverage.append({
             "case":label,"valid":valid,
             "candidate_origin":item["candidate_origin"],
+            "candidate_origin_run_id":item["candidate_origin_run_id"],
             "native_trace_sha256":receipt["trace_sha256"],
             "arithmetic_steps":stats["arithmetic_steps"],
             "unique_executed_cells":stats["arithmetic_unique_coordinates"],

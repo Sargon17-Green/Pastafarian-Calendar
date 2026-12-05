@@ -40,18 +40,18 @@ jobs:
         if: >-
           ${{ github.event_name == 'push' &&
               github.run_attempt == 1 &&
-              github.event.before == '4cb56533b7c129f8d992fd3562a38d9c09ddb7c0' &&
-              github.event.head_commit.message == 'QA31DF audit-only replay of verified Native artifact 2026-12-05 4cb5653' &&
+              github.event.before == '8464d190a3556b262fe91092766b537e90c27198' &&
+              github.event.head_commit.message == 'QA31DF audit-only provenance binding for captured run 2026-12-05 8464d19' &&
               !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_PARENT: 4cb56533b7c129f8d992fd3562a38d9c09ddb7c0
+          TRIGGER_PARENT: 8464d190a3556b262fe91092766b537e90c27198
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
-          test "$(git log -1 --format=%s)" = 'QA31DF audit-only replay of verified Native artifact 2026-12-05 4cb5653'
+          test "$(git log -1 --format=%s)" = 'QA31DF audit-only provenance binding for captured run 2026-12-05 8464d19'
           expected="$(printf '%s\n' '.github/workflows/befunge-qa31df-active-source-frontier.yml' 'qa/QA31DF_ACTIVE_SOURCE_FRONTIER_CONTRACT_2026-12-05.md' 'qa/qa31df_active_source_frontier_audit.py')"
           actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
           test "$actual" = "$expected"
@@ -115,6 +115,7 @@ jobs:
           PY
           printf '%s\n' 'AUDIT_ONLY_MODE_NO_NATIVE_RERUN' > "$RUNNER_TEMP/qa31df-existing/AUDIT_MODE.txt"
           cp "$RUNNER_TEMP/qa31df-replay/AUDIT_WORKFLOW_HEAD.txt" "$RUNNER_TEMP/qa31df-existing/AUDIT_WORKFLOW_HEAD.txt"
+          cp "$RUNNER_TEMP/qa31df-replay/qa31df-artifact-metadata.json" "$RUNNER_TEMP/qa31df-existing/QA31DF_CAPTURE_ARTIFACT_METADATA.json"
           cp "$RUNNER_TEMP/qa31df-replay/ONE_SHOT_AUDIT_GATE.txt" "$RUNNER_TEMP/qa31df-existing/ONE_SHOT_AUDIT_GATE.txt"
 
       - name: Download and pin the PyFunge runtime for independent trace verification
