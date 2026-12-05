@@ -24,7 +24,7 @@ The previous successful exact interleaving Native diagnostic (not Stage23 accept
 - Emitted heap bits (LSB first): 000100010101101100111011001
 - Independent integer decode of those bits: 81,582,728
 
-The probe reconstructs the original full program from the frozen source lock and same-branch interleaving transformation, then requires the reconstructed program hash to equal the accepted baseline hash above. It also checks the 55-pair corpus and extended-oracle hashes. It does not execute that reconstructed program.
+The probe reconstructs the original full program from the frozen source lock and same-branch interleaving transformation, then requires the reconstructed program hash to equal the prior successful diagnostic program hash above. It also checks the 55-pair corpus and extended-oracle hashes. It does not execute that reconstructed program.
 
 
 The prior successful diagnostic's first complete stdout sample was observed at 465.195 seconds and process exit at 569.238 seconds, leaving 104.043 seconds after that output marker. This is not a separately instrumented cleanup duration.
