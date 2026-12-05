@@ -34,7 +34,7 @@ def self_test():
         len(set(table)) == 720,
         table[0] == (1, 2, 3, 4, 5, 6),
         table[-1] == (6, 5, 4, 3, 2, 1),
-        all(tuple(sorted(item)) == item for item in table),
+        all(tuple(sorted(item)) == (1, 2, 3, 4, 5, 6) for item in table),
         all(table[i] < table[i + 1] for i in range(719)),
         (1 % 720) == 1,
         ((1 - 1) % 720) == 0,
