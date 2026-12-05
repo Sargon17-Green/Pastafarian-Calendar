@@ -3,12 +3,8 @@ on:
   push:
     branches: ['Object-Pascal\+Português']
     paths:
-      - '.github/workflows/stage23-native-object-pascal.yml'
-      - '.github/workflows/stage20-native-object-pascal.yml'
-      - '.github/workflows/stage21-native-object-pascal.yml'
       - 'docs/STAGE23_PATCH11_ORDER_AT46_LATCH_20261205.md'
       - 'docs/stage23_order_at46_patch_oracle.py'
-      - 'src/PastafariCalendar.pas'
       - 'test/build_and_run_stage23_order_at46_patch.sh'
       - 'test/stage23_order_at46_patch_probe.pas'
 permissions:

@@ -3,8 +3,6 @@ on:
   push:
     branches: ['Object-Pascal\+Português']
     paths:
-      - '.github/workflows/stage24-native-object-pascal.yml'
-      - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE24_DISCOVERY12_NEXT_BOWL_CIRCULAR_20261205.md'
       - 'docs/stage24_next_bowl_circular_oracle.py'
       - 'test/build_and_run_stage24_next_bowl_circular.sh'

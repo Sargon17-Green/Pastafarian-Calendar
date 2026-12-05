@@ -5,6 +5,7 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - '.github/workflows/stage20-native-object-pascal.yml'
+      - 'src/PastafariCalendar.pas'
       - 'docs/STAGE20_DISCOVERY10_BOWL_SIMULTANEOUS_COMMIT_20261204.md'
       - 'docs/stage20_bowl_simultaneous_commit_oracle.py'
       - 'test/Stage20BowlCommitAdapters.pas'

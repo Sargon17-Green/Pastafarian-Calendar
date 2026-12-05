@@ -27,6 +27,11 @@ type
     OrderAtDrop46: TPastafariBowlOrder;
   end;
 
+  TPastafariAnswerStream = record
+    First: TBigInt;
+    DirectionStep: Integer;
+  end;
+
   TBootstrapResult = record
     ContextCompleted: Boolean;
     SourceCatalogVersion: string;
@@ -62,6 +67,8 @@ procedure ApplyPostStir12(var Sauce: TPastafariSauceState;
   out States: TPastafariPostStirTrace);
 function NextBowlInSauceState(const Sauce: TPastafariSauceState;
   QueriedBowlId: Integer): Integer;
+function AskBowlInSauceState(const Sauce: TPastafariSauceState;
+  QueriedBowlId, Seal: Integer): TPastafariAnswerStream;
 
 implementation
 
@@ -254,8 +261,33 @@ begin
   Result := NextBowlInDrop46Order(Sauce.OrderAtDrop46, QueriedBowlId);
 end;
 
+function AskBowlInSauceState(const Sauce: TPastafariSauceState;
+  QueriedBowlId, Seal: Integer): TPastafariAnswerStream;
+var
+  NextId: Integer;
+  X, DirectionNumber, R2: TBigInt;
+begin
+  NextId := NextBowlInSauceState(Sauce, QueriedBowlId);
+  X := BigAddInt64(Sauce.Bowls[QueriedBowlId], Seal + 181);
+  X := BigSquare(X);
+  X := BigAdd(X, BigMultiplyInt64(Sauce.Bowls[NextId], 179));
+  X := BigAddInt64(X, Seal);
+  Result.First := BigSave(X);
 
-function Wrap1(Position, Size: Integer): Integer;
+  DirectionNumber := BigAddInt64(Result.First, Seal + 1 + 193);
+  DirectionNumber := BigSquare(DirectionNumber);
+  DirectionNumber := BigAdd(DirectionNumber, BigMultiplyInt64(Result.First, 193));
+  DirectionNumber := BigAdd(DirectionNumber, BigMultiplyInt64(Sauce.Bowls[6], 197));
+  DirectionNumber := BigSave(DirectionNumber);
+  R2 := BigRegularModPositive(DirectionNumber, BigFromInt64(2));
+  if BigToInt64Exact(R2) = 1 then
+    Result.DirectionStep := 1
+  else
+    Result.DirectionStep := -1;
+end;
+
+
+function Wrap1(Position, Size: Integer);
 begin
   Result := ((Position - 1) mod Size + Size) mod Size + 1;
 end;
