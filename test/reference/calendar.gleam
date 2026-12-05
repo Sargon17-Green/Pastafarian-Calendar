@@ -1667,6 +1667,7 @@ fn rank_weaving(
   month_count: Int,
   word: List(Int),
   memo: Dict(WeaveMemoKey, Int),
+  reuse_unrank_cache: Bool,
 ) -> Int {
   rank_weaving_loop(
     packed_lengths,
@@ -1677,6 +1678,7 @@ fn rank_weaving(
     1,
     word,
     memo,
+    reuse_unrank_cache,
     1,
   )
 }
@@ -1690,6 +1692,7 @@ fn rank_weaving_loop(
   closed_place: Int,
   word: List(Int),
   memo: Dict(WeaveMemoKey, Int),
+  reuse_unrank_cache: Bool,
   rank_acc: Int,
 ) -> Int {
   case word {
@@ -1718,6 +1721,7 @@ fn rank_weaving_loop(
         chosen,
         rest,
         memo,
+        reuse_unrank_cache,
         rank_acc,
       )
     }
@@ -1737,6 +1741,7 @@ fn rank_weave_choice(
   chosen: Int,
   rest: List(Int),
   memo: Dict(WeaveMemoKey, Int),
+  reuse_unrank_cache: Bool,
   rank_acc: Int,
 ) -> Int {
   case month_id > max_month {
@@ -1774,6 +1779,7 @@ fn rank_weave_choice(
                 next_closed_place,
                 rest,
                 memo,
+                reuse_unrank_cache,
                 rank_acc,
               )
             }
@@ -1809,16 +1815,26 @@ fn rank_weave_choice(
                       place,
                       closed_place,
                     )
-                  let #(block, next_memo) =
-                    count_weavings(
-                      next_remaining,
-                      next_opened,
-                      next_closed,
-                      original,
-                      month_count,
-                      next_closed_place,
-                      memo,
-                    )
+                  let #(block, next_memo) = case reuse_unrank_cache {
+                    True -> {
+                      let state_key = #(1, next_remaining, next_opened, 0)
+                      case dict.get(memo, state_key) {
+                        Ok(value) -> #(value, memo)
+                        Error(_) ->
+                          panic as "Mankas rangiga blok-kalkulo el unrank-memoro"
+                      }
+                    }
+                    False ->
+                      count_weavings(
+                        next_remaining,
+                        next_opened,
+                        next_closed,
+                        original,
+                        month_count,
+                        next_closed_place,
+                        memo,
+                      )
+                  }
                   rank_weave_choice(
                     month_id + 1,
                     max_month,
@@ -1832,6 +1848,7 @@ fn rank_weave_choice(
                     chosen,
                     rest,
                     next_memo,
+                    reuse_unrank_cache,
                     rank_acc + block,
                   )
                 }
@@ -1849,6 +1866,7 @@ fn rank_weave_choice(
                     chosen,
                     rest,
                     memo,
+                    reuse_unrank_cache,
                     rank_acc,
                   )
               }
@@ -1883,7 +1901,7 @@ pub fn month_weaving_unrank_for_test(
 
 pub fn month_weaving_rank_for_test(lengths: List(Int), word: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
-  rank_weaving(packed_lengths, month_count, word, dict.new())
+  rank_weaving(packed_lengths, month_count, word, dict.new(), False)
 }
 
 fn choose_month_weaving(
@@ -1904,7 +1922,7 @@ fn choose_month_weaving(
   let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
   let #(weaving, memo) = unrank_weaving(packed_lengths, month_count, rank)
-  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving, memo)
+  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving, memo, True)
   case recovered_rank == rank {
     True -> weaving
     False -> panic as "Ne kongruas rango de teksado post malrangigo"
