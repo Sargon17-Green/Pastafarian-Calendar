@@ -5,8 +5,8 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - 'test/stage32_year_limit_5778_probe.pas'
-      - 'test/stage32_expected_red_production_year_api.pas'
       - 'test/build_and_run_stage32_year_limit_5778.sh'
+      - 'test/NormativeFamilies.pas'
       - 'docs/stage32_year_limit_5778_oracle.py'
       - 'docs/STAGE32_DISCOVERY16_YEAR_LIMIT_5778_20261205.md'
       - '.github/workflows/stage32-native-object-pascal.yml'
