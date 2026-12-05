@@ -45,5 +45,5 @@ jobs:
           retention-days: 30
 
   stage30-native:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.modified, 'src/BigInt.pas') || contains(github.event.head_commit.modified, 'test/stage30_negative_gate_sign_probe.pas') || contains(github.event.head_commit.modified, 'test/build_and_run_stage30_negative_gate_sign.sh') || contains(github.event.head_commit.modified, 'docs/stage30_negative_gate_sign_oracle.py') || contains(github.event.head_commit.modified, 'docs/STAGE30_DISCOVERY15_NEGATIVE_GATE_SIGN_20261205.md') || contains(github.event.head_commit.modified, '.github/workflows/stage30-native-object-pascal.yml') || contains(github.event.head_commit.modified, '.github/workflows/stage29-native-object-pascal.yml')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[stage30]')
     uses: ./.github/workflows/stage30-native-object-pascal.yml

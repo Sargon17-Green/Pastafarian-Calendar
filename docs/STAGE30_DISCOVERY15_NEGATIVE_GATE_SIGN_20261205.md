@@ -56,3 +56,6 @@ Accept Stage30 only if:
 5. The evidence bundle has a complete SHA-256 manifest and passes ZIP CRC validation.
 
 NEXT: run this discovery on the exact branch HEAD; no PATCH15, merge, main change, or publication is authorized by this stage.
+
+
+Workflow dispatch note: this discovery is invoked through the branch's reusable Stage30 job; the one-time trigger commit is explicitly tagged `[stage30]` so accepted Stage29 Native is not rerun.
