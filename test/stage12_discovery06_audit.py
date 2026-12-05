@@ -92,7 +92,7 @@ def main() -> int:
         (46, 3, 43, 1, 4343),
         (46, 1, 45, 1, 4545),
     ]
-    if sorted(valid) != expected_valid:
+    if sorted(valid) != sorted(expected_valid):
         raise SystemExit(f"positive visible-slot range mismatch: {valid}")
 
     if len(probe) != 1:
