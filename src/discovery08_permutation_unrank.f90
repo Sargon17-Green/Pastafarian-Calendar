@@ -8,6 +8,7 @@ module discovery08_permutation_unrank
   integer(int64), parameter :: PERMUTATION_COUNT = 720_int64
 
   public :: oldPermutationUnrank0
+  public :: oldPermutationUnrank0Checked
   public :: legacyRankFromValue
   public :: legacyOrderFromValue
 
@@ -32,10 +33,28 @@ contains
     integer, intent(out) :: status
 
     rank0 = legacyRankFromValue(value)
-    call oldPermutationUnrank0(rank0, order, status)
+    order = oldPermutationUnrank0(rank0)
+    status = 0
   end subroutine legacyOrderFromValue
 
-  subroutine oldPermutationUnrank0(rank0, order, status)
+  function oldPermutationUnrank0(rank0) result(order)
+    integer(int64), intent(in) :: rank0
+    integer :: order(ITEM_COUNT)
+    integer :: status
+
+    call unrank0_impl(rank0, order, status)
+    if (status /= 0) error stop 'oldPermutationUnrank0 rank must be in 0..719'
+  end function oldPermutationUnrank0
+
+  subroutine oldPermutationUnrank0Checked(rank0, order, status)
+    integer(int64), intent(in) :: rank0
+    integer, intent(out) :: order(ITEM_COUNT)
+    integer, intent(out) :: status
+
+    call unrank0_impl(rank0, order, status)
+  end subroutine oldPermutationUnrank0Checked
+
+  subroutine unrank0_impl(rank0, order, status)
     integer(int64), intent(in) :: rank0
     integer, intent(out) :: order(ITEM_COUNT)
     integer, intent(out) :: status
@@ -62,7 +81,7 @@ contains
     end do
 
     status = 0
-  end subroutine oldPermutationUnrank0
+  end subroutine unrank0_impl
 
   integer(int64) function factorial_small(n) result(value)
     integer, intent(in) :: n
