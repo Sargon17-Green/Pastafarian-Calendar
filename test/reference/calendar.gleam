@@ -2381,6 +2381,16 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> CalendarDate {
   let #(year, state) =
     find_target_year(calculation_day, target_day, initial_state)
   let #(structure, _) = build_year_structure(calculation_day, year, state)
+  calendar_date_from_structure(structure, target_day)
+}
+
+pub fn calendar_date_from_structure(
+  structure: YearStructure,
+  target_day: Int,
+) -> CalendarDate {
+  let year = structure.year
+  let assert True =
+    target_day > year.open_gate_day && target_day <= year.close_gate_day
   let cutlet = cutlet_for_day(structure.cutlets, target_day)
   let day_in_cutlet = target_day - cutlet.first_day + 1
   let year_offset0 = target_day - { year.open_gate_day + 1 }
@@ -2395,4 +2405,45 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> CalendarDate {
     month_name: source_language_catalog.month_name(month_index),
     day_in_month: day_in_month,
   )
+}
+
+// Cache only within a fixed calculation day and the exact gate interval.
+pub fn calendar_dates(
+  calculation_day: Int,
+  target_days: List(Int),
+) -> List(CalendarDate) {
+  calendar_dates_loop(calculation_day, target_days, [], [])
+}
+
+fn calendar_dates_loop(
+  calculation_day: Int,
+  target_days: List(Int),
+  structures: List(YearStructure),
+  reversed: List(CalendarDate),
+) -> List(CalendarDate) {
+  case target_days {
+    [] -> list.reverse(reversed)
+    [target_day, ..rest] -> {
+      let #(structure, next_structures) = case
+        list.find(structures, fn(s) {
+          target_day > s.year.open_gate_day && target_day <= s.year.close_gate_day
+        })
+      {
+        Ok(found) -> #(found, structures)
+        Error(_) -> {
+          let #(year, state) =
+            find_target_year(calculation_day, target_day, new_gate_state())
+          let #(built, _) = build_year_structure(calculation_day, year, state)
+          #(built, [built, ..structures])
+        }
+      }
+      let date = calendar_date_from_structure(structure, target_day)
+      calendar_dates_loop(
+        calculation_day,
+        rest,
+        next_structures,
+        [date, ..reversed],
+      )
+    }
+  }
 }

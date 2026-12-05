@@ -59,12 +59,10 @@ fn walk_gregorian_cycle(
   }
 }
 
-fn assert_date_matches_reference(
-  calculation_day: Int,
-  target_day: Int,
+fn assert_date_fields(
   actual: calendar.PastafarianDate,
+  expected: reference_calendar.CalendarDate,
 ) {
-  let expected = reference_calendar.calendar_date(calculation_day, target_day)
   actual.year_number |> should.equal(expected.year_number)
   actual.cutlet_name |> should.equal(expected.cutlet_name)
   actual.day_in_cutlet |> should.equal(expected.day_in_cutlet)
@@ -78,73 +76,49 @@ fn assert_date_matches_reference(
 
 fn assert_matches_reference(calculation_day: Int, target_day: Int) {
   let actual = calendar.calendar_date(calculation_day, target_day)
-  assert_date_matches_reference(calculation_day, target_day, actual)
+  let expected = reference_calendar.calendar_date(calculation_day, target_day)
+  assert_date_fields(actual, expected)
 }
 
 fn assert_matches_reference_batch(
-  calculation_day: Int,
-  target_days: List(Int),
+  expected: List(reference_calendar.CalendarDate),
   actuals: List(calendar.PastafarianDate),
 ) {
-  case target_days, actuals {
+  case expected, actuals {
     [], [] -> Nil
-    [target_day, ..rest_targets], [actual, ..rest_actuals] -> {
-      assert_date_matches_reference(calculation_day, target_day, actual)
-      assert_matches_reference_batch(
-        calculation_day,
-        rest_targets,
-        rest_actuals,
-      )
+    [date, ..rest_dates], [actual, ..rest_actuals] -> {
+      assert_date_fields(actual, date)
+      assert_matches_reference_batch(rest_dates, rest_actuals)
     }
     _, _ -> panic as "Malsama nombro de batch-rezultoj"
   }
 }
 
-fn assert_cutlet_boundaries(
-  calculation_day: Int,
-  cutlets: List(reference_calendar.Cutlet),
-) {
+fn cutlet_boundary_days(cutlets: List(reference_calendar.Cutlet)) -> List(Int) {
   case cutlets {
-    [] -> Nil
-    [cutlet, ..rest] -> {
-      assert_matches_reference(calculation_day, cutlet.first_day)
-      assert_matches_reference(calculation_day, cutlet.last_day)
-      assert_cutlet_boundaries(calculation_day, rest)
-    }
+    [] -> []
+    [cutlet, ..rest] -> [
+      cutlet.first_day,
+      cutlet.last_day,
+      ..cutlet_boundary_days(rest)
+    ]
   }
 }
 
-fn integer_at(items: List(Int), index: Int) -> Int {
-  let assert [value, ..] = list.drop(items, index - 1)
-  value
-}
-
-fn assert_month_boundaries(
-  calculation_day: Int,
-  year: reference_calendar.Year,
+fn month_boundary_days(
   weaving: List(Int),
-  position: Int,
+  day: Int,
   previous_month: Int,
-) {
-  case position > list.length(weaving) {
-    True -> Nil
-    False -> {
-      let current_month = integer_at(weaving, position)
-      case position == 1 || current_month != previous_month {
-        True ->
-          assert_matches_reference(
-            calculation_day,
-            year.open_gate_day + position,
-          )
-        False -> Nil
+  reversed: List(Int),
+) -> List(Int) {
+  case weaving {
+    [] -> list.reverse(reversed)
+    [month, ..rest] -> {
+      let next = case month != previous_month {
+        True -> [day, ..reversed]
+        False -> reversed
       }
-      assert_month_boundaries(
-        calculation_day,
-        year,
-        weaving,
-        position + 1,
-        current_month,
-      )
+      month_boundary_days(rest, day + 1, month, next)
     }
   }
 }
@@ -536,7 +510,8 @@ pub fn calendar_fixed_calculation_vary_target_test() {
     calculation_day + 1000,
   ]
   let actuals = calendar.calendar_dates(calculation_day, target_days)
-  assert_matches_reference_batch(calculation_day, target_days, actuals)
+  let expected = reference_calendar.calendar_dates(calculation_day, target_days)
+  assert_matches_reference_batch(expected, actuals)
 }
 
 pub fn calendar_fixed_target_vary_calculation_test() {
@@ -619,10 +594,23 @@ pub fn calendar_year_cutlet_and_month_boundaries_test() {
     )
   let #(structure, _) =
     reference_calendar.build_year_structure(calculation_day, year, state)
-  assert_matches_reference(calculation_day, year.open_gate_day + 1)
-  assert_matches_reference(calculation_day, year.close_gate_day)
-  assert_cutlet_boundaries(calculation_day, structure.cutlets)
-  assert_month_boundaries(calculation_day, year, structure.month_weaving, 1, 0)
+  let days = list.append(
+    [year.open_gate_day + 1, year.close_gate_day],
+    list.append(
+      cutlet_boundary_days(structure.cutlets),
+      month_boundary_days(
+        structure.month_weaving,
+        year.open_gate_day + 1,
+        0,
+        [],
+      ),
+    ),
+  )
+  let expected = list.map(days, fn(day) {
+    reference_calendar.calendar_date_from_structure(structure, day)
+  })
+  let actuals = calendar.calendar_dates(calculation_day, days)
+  assert_matches_reference_batch(expected, actuals)
 }
 
 pub fn calendar_repeated_calls_are_stable_test() {
