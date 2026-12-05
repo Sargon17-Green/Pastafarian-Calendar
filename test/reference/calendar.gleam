@@ -1361,6 +1361,7 @@ fn reference_open_prefix_loop(
     }
   }
 }
+
 fn reference_open_prefix_candidate_states_reverse(
   remaining: Int,
   month_id: Int,
@@ -1384,6 +1385,7 @@ fn reference_open_prefix_candidate_states_reverse(
     }
   }
 }
+
 fn reference_open_prefix_candidate_ways(
   remaining: Int,
   opened_up_to: Int,
@@ -1562,6 +1564,7 @@ fn reference_count_extensions_loop(
     }
   }
 }
+
 fn reference_count_with_prefix_factor(
   remaining: Int,
   opened_up_to: Int,
