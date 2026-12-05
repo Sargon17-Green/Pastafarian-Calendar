@@ -125,7 +125,7 @@ def main() -> int:
         (46, 3, 43, 4343, 1),
         (46, 1, 45, 4545, 1),
     ]
-    if sorted(helper_valid) != expected_valid:
+    if sorted(helper_valid) != sorted(expected_valid):
         raise SystemExit("positive LegacyPrior delegation probes mismatch")
 
     expected_hidden_fixture = [(k, 1-k, k, k*1000, 2) for k in range(1, 8)]

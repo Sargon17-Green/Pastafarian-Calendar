@@ -306,7 +306,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'SOURCE_HEAD=%s\\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage13-native.log"
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage13-native.log"
           bash test/run_stage13_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage13-native.log"
           grep -Fxq 'STAGE_13_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage13-native.log"
 
