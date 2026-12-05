@@ -1245,7 +1245,7 @@ V32CountSuffix::
     ld [wV32CountStatus],a
     ret
 .arenaFailure:
-    ld a,3
+    ld a,[wV32ArenaStatus]
     ld [wV32CountStatus],a
     ret
 
@@ -1274,12 +1274,16 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountTotal]
     add a,b
-    sub 1
-    ld [wV32CountChooseN],a
+    ld [wV32CountTempValue],a
     ld a,[wV32CountPriorS+1]
     ld b,a
     ld a,[wV32CountTotal+1]
     adc a,b
+    ld [wV32CountTempValue+1],a
+    ld a,[wV32CountTempValue]
+    sub 1
+    ld [wV32CountChooseN],a
+    ld a,[wV32CountTempValue+1]
     sbc 0
     ld [wV32CountChooseN+1],a
     ld a,1
@@ -1305,12 +1309,16 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountTotal]
     add a,b
-    sub 2
-    ld [wV32CountChooseN],a
+    ld [wV32CountTempValue],a
     ld a,[wV32CountPriorS+1]
     ld b,a
     ld a,[wV32CountTotal+1]
     adc a,b
+    ld [wV32CountTempValue+1],a
+    ld a,[wV32CountTempValue]
+    sub 2
+    ld [wV32CountChooseN],a
+    ld a,[wV32CountTempValue+1]
     sbc 0
     ld [wV32CountChooseN+1],a
     ld a,1
@@ -1361,7 +1369,7 @@ V32CountProcessSegment::
     dec a
     call V32CountLoadT
     ld a,[wV32CountTempValue]
-    inc a
+    add a,1
     ld [wV32CountEndK],a
     ld a,[wV32CountTempValue+1]
     adc 0
@@ -1454,7 +1462,7 @@ V32CountProcessSegment::
     dec a
     call V32CountLoadT
     ld a,[wV32CountTempValue]
-    inc a
+    add a,1
     ld [wV32CountTempValue],a
     ld a,[wV32CountTempValue+1]
     adc 0
@@ -1497,6 +1505,11 @@ V32CountProcessSegment::
     call V32CountLoadT
     ld a,[wV32CountTempValue]
     sub 1
+    ld [wV32CountTempValue],a
+    ld a,[wV32CountTempValue+1]
+    sbc 0
+    ld [wV32CountTempValue+1],a
+    ld a,[wV32CountTempValue]
     ld b,a
     ld a,[wV32CountK]
     ld c,a
@@ -1504,7 +1517,6 @@ V32CountProcessSegment::
     sub c
     ld [wV32CountDenominator],a
     ld a,[wV32CountTempValue+1]
-    sbc 0
     ld b,a
     ld a,[wV32CountK+1]
     ld c,a
@@ -1570,7 +1582,7 @@ V32CountProcessSegment::
 .incrementK:
     ld hl,wV32CountK
     inc [hl]
-    jr nz,.recurrenceK
+    jp nz,.recurrenceK
     inc hl
     inc [hl]
     jp .recurrenceK
@@ -2001,7 +2013,7 @@ V32CountAddInPlace::
     jp nz,.arenaFailure
     ld hl,wV32CountAddIndex
     inc [hl]
-    jr nz,.addLoop
+    jp nz,.addLoop
     inc hl
     inc [hl]
     jp .addLoop
@@ -2020,7 +2032,7 @@ V32CountAddInPlace::
     or a
     jp nz,.arenaFailure
     ld a,[wV32CountAddMaxLength]
-    inc a
+    add a,1
     ld [wV32CountAddDstLength],a
     ld a,[wV32CountAddMaxLength+1]
     adc 0
