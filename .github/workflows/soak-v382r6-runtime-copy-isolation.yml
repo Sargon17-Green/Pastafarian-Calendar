@@ -32,7 +32,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r6-runtime-copy-isolation'){throw "Wrong ref: $env:GITHUB_REF"}
-          if((git rev-parse HEAD^).Trim() -ne '1fce845c9192e8fc2f006b51d059d634a5269375'){throw 'Unexpected parent'}
+          if((git rev-parse HEAD^).Trim() -ne '7390079fdb933bd74f8b811794eeeea7c2334a16'){throw 'Unexpected parent'}
           $base='1fce845c9192e8fc2f006b51d059d634a5269375'
           if((git merge-base HEAD $base).Trim() -ne $base){throw 'Unexpected base'}
           $expected=@('.github/workflows/soak-v382r6-runtime-copy-isolation.yml','qa/soak/pilot_v382r6/runtime_copy_isolation.ps1')|Sort-Object
