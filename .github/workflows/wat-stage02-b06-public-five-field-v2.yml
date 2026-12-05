@@ -1,0 +1,100 @@
+name: WAT Stage02 B06 public five-field Native QA V2
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wat-stage02-b06-public-five-field-v2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  public-five-field-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          wat2wasm --version
+          wasm-validate --version
+          python3 --version
+          node --version
+
+      - name: Lock exact candidate, parent HEAD, and immutable source pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = 'WAT+Español'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'd0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9'
+          test -z "$(git status --porcelain)"
+          evidence="evidence/b06-public-five-field-v2"
+          mkdir -p "$evidence"
+          test "$(git rev-parse HEAD:candidates/option-b/b06_public_five_field_v2.json)" = '47916312dd2c4063a33f60ee93cdcb4274841950'
+          test "$(git rev-parse HEAD:tests/run_stage02_b06_public_five_field_v2.py)" = '87d92e82f3b115790b58e1ee1f0fcda0cb716a3c'
+          test "$(git rev-parse HEAD:tests/run_stage02_b06_boundary_qa.py)" = 'd544991e0d82a8d72d4f9108510bb07dee507456'
+          test "$(git rev-parse HEAD:tests/stage02_b06_boundary_qa.mjs)" = '227d4f8829c3f0d3eb5e0af1541ebff58fd8fa89'
+          test "$(git rev-parse HEAD:oracle/normative_calendar_wide.wat)" = '70267bb5730678f81d6138a2224d6b8d9a193eb8'
+          test "$(git rev-parse HEAD:candidates/option-b/alias_safe_residue.wat)" = 'acbbd15e24c2f7eec8f8cabe49df10292f9a880e'
+          test "$(git rev-parse HEAD:tests/stage02_b06_boundary_oracle.py)" = '429b0ff4799004c445e723c8131fcd4597989da8'
+          test "$(git rev-parse HEAD:tests/stage02_calendar_weave_independent_oracle.py)" = '5793a3a9e310f6515d33fd86362324ba0f577a34'
+          test "$(git rev-parse HEAD:tests/prepare_stage02_option_b_callsite.py)" = '807ed2ab0e529e5457fe7dad3e88da1e366fb129'
+          test "$(git rev-parse HEAD:tests/run_stage02_b03_callsite_qa.py)" = '2a0df9cf48a6ab0e7203af141798c298f4fc5648'
+          test "$(git rev-parse HEAD:tests/run_stage02_b03_alias_safe_qa.py)" = 'ecb8db4a2d2547dba3605ef1032b23401a98950e'
+          test "$(git rev-parse HEAD:tests/stage02_b03_signed_year_oracle.py)" = '5e74848e5a121af6968c6bddf0989f66007b6fbb'
+          test "$(git rev-parse HEAD:src/monster_bootstrap.wat)" = 'a803abe599de3b8df4f9ad0afd1136c2442cb2aa'
+          test "$(git rev-parse HEAD:src/wide_integer.wat)" = '511e005f4cb47829aeb0d225d590774c64789027'
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nPARENT=%s\nRUN=%s\nATTEMPT=%s\nCANDIDATE=OPTION_B_B06_PUBLIC_FIVE_FIELD_V2\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$(git rev-parse HEAD^)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
+          sha256sum \
+            candidates/option-b/b06_public_five_field_v2.json \
+            tests/run_stage02_b06_public_five_field_v2.py \
+            tests/run_stage02_b06_boundary_qa.py \
+            tests/stage02_b06_boundary_qa.mjs \
+            tests/stage02_b06_boundary_oracle.py \
+            tests/stage02_calendar_weave_independent_oracle.py \
+            tests/prepare_stage02_option_b_callsite.py \
+            tests/run_stage02_b03_callsite_qa.py \
+            tests/run_stage02_b03_alias_safe_qa.py \
+            tests/stage02_b03_signed_year_oracle.py \
+            candidates/option-b/alias_safe_residue.wat \
+            oracle/normative_calendar_wide.wat \
+            src/monster_bootstrap.wat \
+            src/wide_integer.wat \
+            .github/workflows/wat-stage02-b06-public-five-field-v2.yml \
+            .github/workflows/canonical-names-lock.yml \
+            > "$evidence/source-sha256.txt"
+
+      - name: Build fresh candidate and run five public fields against independent full-weave oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            tests/run_stage02_b06_public_five_field_v2.py \
+            tests/run_stage02_b06_boundary_qa.py \
+            tests/prepare_stage02_option_b_callsite.py \
+            tests/run_stage02_b03_callsite_qa.py \
+            tests/run_stage02_b03_alias_safe_qa.py \
+            tests/stage02_b03_signed_year_oracle.py \
+            tests/stage02_b06_boundary_oracle.py \
+            tests/stage02_calendar_weave_independent_oracle.py
+          node --check tests/stage02_b06_boundary_qa.mjs
+          python3 tests/run_stage02_b06_public_five_field_v2.py evidence/b06-public-five-field-v2
+
+      - name: Preserve fresh candidate, full Native records, and all hashes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-b06-public-five-field-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/b06-public-five-field-v2/
+          retention-days: 30
+          if-no-files-found: error

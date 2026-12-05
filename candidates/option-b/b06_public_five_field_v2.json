@@ -1,0 +1,168 @@
+{
+  "schema": "wat-stage02-b06-public-five-field-candidate/v2",
+  "candidate_id": "OPTION_B_B06_PUBLIC_FIVE_FIELD_V2",
+  "project_id": "PC-BRANCH-WAT-SPANISH",
+  "branch": "WAT+Español",
+  "version": 2,
+  "status": "QA_ONLY_CANDIDATE_NOT_ACCEPTED",
+  "layout_kind": "FULL_RELOCATION_GUARDED",
+  "created_from_head": "d0ccd1cd18b72cb2289193b8b1e62c76f0f7b5f9",
+  "derivation": "Fresh temporary candidate generated from the pinned normative WAT and the existing Option B local-limb adapter. The candidate relocates only the three QA buffer globals s_WF_OUT, s_CT_SLOTS_A, and s_CT_SLOTS_B; it does not modify production source, bootstrap, or DEVELOPMENT_STAGE.",
+  "source_pins": {
+    "normative_calendar_wide_wat": {
+      "path": "oracle/normative_calendar_wide.wat",
+      "git_blob": "70267bb5730678f81d6138a2224d6b8d9a193eb8"
+    },
+    "option_b_residue_wat": {
+      "path": "candidates/option-b/alias_safe_residue.wat",
+      "git_blob": "acbbd15e24c2f7eec8f8cabe49df10292f9a880e"
+    },
+    "b06_boundary_oracle": {
+      "path": "tests/stage02_b06_boundary_oracle.py",
+      "git_blob": "429b0ff4799004c445e723c8131fcd4597989da8"
+    },
+    "independent_weave_oracle": {
+      "path": "tests/stage02_calendar_weave_independent_oracle.py",
+      "git_blob": "5793a3a9e310f6515d33fd86362324ba0f577a34"
+    },
+    "option_b_callsite_adapter": {
+      "path": "tests/prepare_stage02_option_b_callsite.py",
+      "git_blob": "807ed2ab0e529e5457fe7dad3e88da1e366fb129"
+    },
+    "option_b_callsite_qa": {
+      "path": "tests/run_stage02_b03_callsite_qa.py",
+      "git_blob": "2a0df9cf48a6ab0e7203af141798c298f4fc5648"
+    },
+    "alias_safe_qa_helper": {
+      "path": "tests/run_stage02_b03_alias_safe_qa.py",
+      "git_blob": "ecb8db4a2d2547dba3605ef1032b23401a98950e"
+    },
+    "signed_year_oracle": {
+      "path": "tests/stage02_b03_signed_year_oracle.py",
+      "git_blob": "5e74848e5a121af6968c6bddf0989f66007b6fbb"
+    },
+    "b06_boundary_helper": {
+      "path": "tests/run_stage02_b06_boundary_qa.py",
+      "git_blob": "d544991e0d82a8d72d4f9108510bb07dee507456"
+    },
+    "b06_native_node_helper": {
+      "path": "tests/stage02_b06_boundary_qa.mjs",
+      "git_blob": "227d4f8829c3f0d3eb5e0af1541ebff58fd8fa89"
+    },
+    "bootstrap": {
+      "path": "src/monster_bootstrap.wat",
+      "git_blob": "a803abe599de3b8df4f9ad0afd1136c2442cb2aa"
+    },
+    "wide_integer": {
+      "path": "src/wide_integer.wat",
+      "git_blob": "511e005f4cb47829aeb0d225d590774c64789027"
+    }
+  },
+  "relocations": [
+    {
+      "symbol": "s_WF_OUT",
+      "from": 213000,
+      "to": 49000000,
+      "element": "i32",
+      "element_bytes": 4,
+      "capacity_elements": 5778,
+      "capacity_bytes": 23112
+    },
+    {
+      "symbol": "s_CT_SLOTS_A",
+      "from": 1000000,
+      "to": 49040000,
+      "element": "i32",
+      "element_bytes": 4,
+      "capacity_elements": 5778,
+      "capacity_bytes": 23112
+    },
+    {
+      "symbol": "s_CT_SLOTS_B",
+      "from": 1020000,
+      "to": 49064000,
+      "element": "i32",
+      "element_bytes": 4,
+      "capacity_elements": 5778,
+      "capacity_bytes": 23112
+    }
+  ],
+  "expected_addresses": {
+    "s_WF_OUT": 49000000,
+    "s_WF_COUNTS": 233000,
+    "s_WF_FIRSTPOS": 234000,
+    "s_WF_LASTPOS": 235000,
+    "s_CT_SLOTS_A": 49040000,
+    "s_CT_SLOTS_B": 49064000,
+    "s_CT_Q": 1040000,
+    "s_CT_PREFIX_BASE": 1100000
+  },
+  "guard_zones": {
+    "output_before": {"start": 48999936, "bytes": 64, "sentinel": 31001},
+    "output_after": {"start": 49023112, "bytes": 64, "sentinel": 31002},
+    "slots_a_before": {"start": 49039936, "bytes": 64, "sentinel": 31003},
+    "slots_a_after": {"start": 49063112, "bytes": 64, "sentinel": 31004},
+    "slots_b_before": {"start": 49063936, "bytes": 64, "sentinel": 31005},
+    "slots_b_after": {"start": 49087112, "bytes": 64, "sentinel": 31006}
+  },
+  "trace_reservation": {
+    "base": 49600000,
+    "end_exclusive": 49608272,
+    "record_capacity": 256,
+    "record_bytes": 32
+  },
+  "limits": {
+    "max_year_length": 5778,
+    "compile_timeout_seconds": 60,
+    "validate_timeout_seconds": 30,
+    "oracle_address_space_limit_bytes": 805306368,
+    "oracle_cpu_limit_seconds": 90,
+    "oracle_wall_watchdog_seconds": 120,
+    "native_watchdog_seconds": 180,
+    "native_rss_limit_bytes": 1073741824,
+    "node_heap_limit_mib": 256
+  },
+  "test_cases": [
+    {"label": "previous-close", "year": 4999, "role": "previous-year-final-day"},
+    {"label": "current-open+1", "year": 5000, "role": "current-year-first-day"},
+    {"label": "current-close", "year": 5000, "role": "current-year-final-day"},
+    {"label": "next-open+1", "year": 5001, "role": "next-year-first-day"},
+    {"label": "historical-closing+1-year5001", "year": 5001, "role": "explicit-fresh-instance-retest-of-original-public-api-oob-witness", "same_target_as": "next-open+1"}
+  ],
+  "historical_failure_witness": {
+    "source_run_id": 46741817438,
+    "source_artifact_id": 15538077087,
+    "source_wasm_sha256": "09df98e5da566bd1b9b42c73a9b11c425c681ec02f4d44f996d7abccc4b84be5",
+    "target_day": -15053458,
+    "expected_fields": ["5001", 9, 1, 41, 1],
+    "historical_observation": "real public-API out-of-bounds trap; not an expected-red",
+    "retest_case": "historical-closing+1-year5001"
+  },
+  "prior_full_weave_native_evidence": {
+    "run_id": 47361555968,
+    "job_id": 145140152797,
+    "artifact_id": 15855767846,
+    "head_sha": "7abdb52e78bca9c8b245229d829159ea1b3a7f11",
+    "artifact_sha256": "377d57e94b0a8b5752ad61eddd54f65e931454b35b0af96415e0f0efe1983f12",
+    "result": "four boundary cases, all five public fields and full weave PASS; includes target -15053458",
+    "native_elapsed_seconds": 15.995322,
+    "native_peak_sampled_rss_bytes": 284622848,
+    "stage02_accepted": false
+  },
+  "oracle_contract": {
+    "calendar": "tests/stage02_b06_boundary_oracle.py independently derives directional seals, year gates, cutlet partition/names, month lengths/names, and the five expected public fields without reading WAT output",
+    "weave": "tests/stage02_calendar_weave_independent_oracle.py independently counts and fully unranks the month weave; the complete word and its SHA-256 are compared",
+    "cross_check": "boundary endpoint fields are independently reconstructed from the complete month word and gate offsets",
+    "wat_output_used_to_derive_expected": false,
+    "native_instance_policy": "a fresh WebAssembly instance is used for each of the five case records"
+  },
+  "invariants": {
+    "normative_oracle_source_unchanged": true,
+    "bootstrap_unchanged": true,
+    "wide_integer_source_unchanged": true,
+    "production_integration": false,
+    "stage02_accepted": false,
+    "stage03_opened": false,
+    "main_merge_release": false
+  }
+}
