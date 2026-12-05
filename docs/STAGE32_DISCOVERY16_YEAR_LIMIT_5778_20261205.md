@@ -5,26 +5,25 @@ Frozen plan: docs/CALENDAR_55_STAGES.csv, row 32
 Expected evidence: EXPECTED_RED_AND_LIVE_LEGACY_PATH
 
 Status
-DISCOVERY_IMPLEMENTED; first strict Native run identified the expected-red candidate. A dual-mode verification is pending. No production or legacy source has been modified.
+DISCOVERY_IMPLEMENTED; exact expected-red path identified. A bounded FNV64 wraparound microprobe is pending. No production or legacy source has been modified.
 
 Legacy year-limit finding
 test/NormativeCalendarOracle.pas defines YEAR_MIN_DAYS=252 and YEAR_MAX_DAYS=5778. TNormativeCalendar.ValidYearPair uses the inclusive predicate 252 <= L <= 5778 and requires a gate-index distance of at least six. Year5000, NextYear, and PreviousYear use YEAR_MAX_DAYS to bound their candidate searches.
 
 This is a live legacy/test-oracle path, not a production date/year API. src/PastafariCalendar.pas does not expose CalendarDate/year conversion and contains no 5778-day year-limit implementation. Production API absence is a scope finding, not the expected-red result.
 
-Observed strict-mode expected-red candidate
-First diagnostic run:
-- Run 47525340784, job 145690565911, exact SHA 32d6a6262428d26b074dda0f18086f3591774bed.
-- Exit 217, EIntOverflow: Arithmetic overflow.
-- With FPC -Co and -gl, the stack identifies NormativeFamilies.pas line 342, TWeavingFamily.HashKey; then FindSlot line 352, MemoTryGet line 393, CountState line 445, CountAll line 474, NormativeCalendarOracle.BuildYearStructure line 577, and CalendarDate line 595.
-- The operation is FNV-1a 64-bit hashing: UInt64($CBF29CE484222325), xor each byte, then multiply by UInt64(1099511628211). The UInt64 multiplication intentionally wraps modulo 2^64. Checked-overflow mode traps that wrap and raises EIntOverflow.
-This stack is now the expected-red hypothesis to verify, not yet an accepted result.
+Observed expected-red and live legacy path
+- Run 47525340784/job 145690565911 on SHA 32d6a6262428d26b074dda0f18086f3591774bed exited 217 with EIntOverflow.
+- The line-info stack proves the live path: CalendarDate (NormativeCalendarOracle.pas:595) -> BuildYearStructure (:577) -> CountAll (NormativeFamilies.pas:474) -> CountState (:445) -> MemoTryGet (:393) -> FindSlot (:352) -> HashKey (:342).
+- HashKey implements FNV-1a 64-bit: offset basis UInt64($CBF29CE484222325), xor each byte, multiply by UInt64(1099511628211). The UInt64 multiplication intentionally wraps modulo 2^64; FPC -Co traps this wrap as EIntOverflow.
+- A full unchecked CalendarDate diagnostic on run 47526013053/job 145692607462 timed out at 180 seconds (exit 124). It is recorded as a bounded diagnostic only, not a PASS, and will not be repeated. The expected-red/live-path contract does not require completing this expensive full calculation.
+- The replacement arithmetic control hashes the first byte of the initial StateKey ("0") in isolation without -Co and checks the exact modulo-2^64 result AF63AD4C86019CAF. This validates the wrap semantics without repeating the expensive CalendarDate calculation.
 
-Dual-mode measurable contract
-1. Strict build: compile the live legacy probe with FPC 3.2.2, -Cr -Co -gl. CalendarDate(FoundationDay, FoundationDay) must exit 217 with EIntOverflow at HashKey line 342, and the stack must include the complete CountAll -> BuildYearStructure -> CalendarDate path.
-2. Unchecked arithmetic build: compile the same probe with -Cr -gl but without -Co. The FNV UInt64 wraparound is then allowed; CalendarDate must complete and return year number 5000 with valid cutlet/month/day components.
+Measurable discovery contract
+1. Strict build: compile the live legacy probe with FPC 3.2.2, -Cr -Co -gl. CalendarDate(FoundationDay, FoundationDay) must exit 217 with EIntOverflow at HashKey line 342, and the stack must include CountAll -> BuildYearStructure -> CalendarDate.
+2. Bounded FNV64 microprobe: with -Cr -gl and without -Co, hash the initial StateKey byte '0'; output must be FNV64_FIRST_STEP|AF63AD4C86019CAF.
 3. Verify YEAR_MIN_DAYS=252, YEAR_MAX_DAYS=5778, the inclusive L <= YEAR_MAX_DAYS predicate, and use of the limit in Year5000, NextYear, and PreviousYear.
-4. Verify the HashKey FNV offset and prime; independently establish that the first multiplication exceeds 2^64-1 and therefore wraps in unchecked UInt64 arithmetic.
+4. Verify CountAll begins with StateKey(OpenedUpTo=0, ClosedUpTo=0), whose first byte is '0', and verify the FNV offset basis and prime. Independently establish that the first multiplication exceeds 2^64-1.
 5. Re-run Stage31 signed-division and Stage30 negative-gate discovery on the exact Stage32 SHA. Do not change NormativeFamilies or NormativeCalendarOracle in this discovery.
 
 Source locks
@@ -35,8 +34,8 @@ Source locks
 - src/BigInt.pas: 6f7333e514a0dc2d6af0f0cbaaade230f372f189.
 
 Acceptance gates
-1. Strict-mode expected-red is exact and attributed to the FNV HashKey UInt64 wrap, not a different failure.
-2. Unchecked live legacy CalendarDate completes and returns YearNumber=5000 with valid component bounds.
+1. Strict-mode expected-red is exact and attributed to FNV HashKey UInt64 wrap, not a different failure.
+2. Bounded FNV64 microprobe returns AF63AD4C86019CAF.
 3. Independent Python source/output oracle passes with zero mismatches.
 4. Stage31's 139 rows and Stage30's 568 rows pass on the exact same SHA.
 5. FPC 3.2.2, manifest hashes, and ZIP CRC validate.

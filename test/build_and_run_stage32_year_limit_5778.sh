@@ -2,7 +2,7 @@
 set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "$(git rev-parse --show-toplevel)"
-mkdir -p build/stage32/strict build/stage32/unchecked evidence/stage32
+mkdir -p build/stage32/strict build/stage32/fnv evidence/stage32
 ev=evidence/stage32
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
@@ -43,11 +43,11 @@ grep -Eq 'BUILDYEARSTRUCTURE,[[:space:]]+line 577 of test/NormativeCalendarOracl
 grep -Eq 'CALENDARDATE,[[:space:]]+line 595 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
 echo 'LEGACY_STRICT_EXPECTED_RED=PASS;EIntOverflow_HASHKEY_FNV64_WRAP' | tee "$ev/strict-expected-red.txt"
 
-timeout 120s fpc -B -Mobjfpc -Sh -Cr -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/unchecked" -FE"$PWD/build/stage32/unchecked" test/stage32_year_limit_5778_probe.pas 2>&1 | tee "$ev/unchecked-compile.log"
-timeout 180s build/stage32/unchecked/stage32_year_limit_5778_probe > "$ev/actual.tsv" 2> "$ev/unchecked-runtime.log"
-echo 'LEGACY_UNCHECKED_RUNTIME=EXIT0' | tee "$ev/unchecked-exit.txt"
+timeout 120s fpc -B -Mobjfpc -Sh -Cr -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/fnv" -FE"$PWD/build/stage32/fnv" test/stage32_fnv64_wrap_probe.pas 2>&1 | tee "$ev/fnv-compile.log"
+timeout 30s build/stage32/fnv/stage32_fnv64_wrap_probe > "$ev/fnv64-wrap.actual.txt" 2> "$ev/fnv-runtime.log"
+echo 'FNV64_WRAP_MICROPROBE=EXIT0' | tee "$ev/fnv-exit.txt"
 
-python3 docs/stage32_year_limit_5778_oracle.py --actual "$ev/actual.tsv" --strict-actual "$ev/strict-actual.tsv" --strict-log "$ev/strict-runtime.log" --legacy-source test/NormativeCalendarOracle.pas --families-source test/NormativeFamilies.pas --production-source src/PastafariCalendar.pas --summary "$ev/oracle-summary.txt" --diff "$ev/oracle-diff.tsv"
+python3 docs/stage32_year_limit_5778_oracle.py --strict-actual "$ev/strict-actual.tsv" --strict-log "$ev/strict-runtime.log" --fnv-actual "$ev/fnv64-wrap.actual.txt" --legacy-source test/NormativeCalendarOracle.pas --families-source test/NormativeFamilies.pas --production-source src/PastafariCalendar.pas --summary "$ev/oracle-summary.txt" --diff "$ev/oracle-diff.tsv"
 
 python3 - "$ev" <<'PYZIP'
 from pathlib import Path

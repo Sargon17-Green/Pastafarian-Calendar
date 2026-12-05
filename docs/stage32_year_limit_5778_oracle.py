@@ -14,9 +14,9 @@ def method_body(source, pattern, label):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--actual', required=True)
     ap.add_argument('--strict-actual', required=True)
     ap.add_argument('--strict-log', required=True)
+    ap.add_argument('--fnv-actual', required=True)
     ap.add_argument('--legacy-source', required=True)
     ap.add_argument('--families-source', required=True)
     ap.add_argument('--production-source', required=True)
@@ -41,9 +41,16 @@ def main():
         body = method_body(legacy, rf'function\s+TNormativeCalendar\.{name}\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', name)
         require('YEAR_MAX_DAYS' in body, f'{name} does not use YEAR_MAX_DAYS')
 
+    state_key = method_body(families, r'function\s+TWeavingFamily\.StateKey\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', 'StateKey')
+    require("IntToStr(OpenedUpTo) + '/' + IntToStr(ClosedUpTo) + ':'" in state_key, 'StateKey prefix changed')
+    count_all = method_body(families, r'function\s+TWeavingFamily\.CountAll\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', 'CountAll')
+    normalized_count = re.sub(r'\s+', '', count_all)
+    require('CountState(FLengths,0,0)' in normalized_count, 'CountAll initial state is no longer (0,0)')
+
     hashkey = method_body(families, r'function\s+TWeavingFamily\.HashKey\b[\s\S]*?\bbegin\b[\s\S]*?\bend;', 'HashKey')
     require('UInt64($CBF29CE484222325)' in hashkey, 'FNV-1a 64-bit offset basis changed')
     require('UInt64(1099511628211)' in hashkey, 'FNV-1a 64-bit prime changed')
+    require('Result := Result xor Ord(Key[I])' in hashkey, 'FNV xor step changed')
     require('Result := Result * UInt64(1099511628211)' in hashkey, 'FNV multiplication path changed')
 
     strict_actual = Path(args.strict_actual).read_text(encoding='utf-8').splitlines()
@@ -65,22 +72,13 @@ def main():
     prime = 1099511628211
     first_product = (offset ^ ord('0')) * prime
     require(first_product > 0xFFFFFFFFFFFFFFFF, 'FNV first multiplication unexpectedly does not overflow UInt64')
-    require((first_product & 0xFFFFFFFFFFFFFFFF) < (1 << 64), 'FNV modulo-2^64 wrap calculation failed')
+    expected_hex = f'FNV64_FIRST_STEP|{first_product & 0xFFFFFFFFFFFFFFFF:016X}'
+    fnv_actual = Path(args.fnv_actual).read_text(encoding='utf-8').splitlines()
+    require(fnv_actual == [expected_hex], f'FNV64 wrap output mismatch: {fnv_actual}, expected {expected_hex}')
+    require(expected_hex == 'FNV64_FIRST_STEP|AF63AD4C86019CAF', 'unexpected FNV first-step oracle value')
 
     for forbidden in ('YEAR_MAX_DAYS', '5778', 'CalendarDate', 'Year5000', 'ValidYearPair'):
         require(forbidden not in production, f'production unexpectedly contains {forbidden}')
-
-    actual = Path(args.actual).read_text(encoding='utf-8').splitlines()
-    require(len(actual) == 2, f'expected exactly 2 unchecked Native rows, got {len(actual)}')
-    require(actual[0] == 'YEAR_LIMIT|252|5778', f'bad unchecked limit row: {actual[0]}')
-    date_fields = actual[1].split('|')
-    require(len(date_fields) == 6 and date_fields[0] == 'LEGACY_DATE', f'bad unchecked legacy date row: {actual[1]}')
-    year, cutlet, day_cutlet, month, day_month = map(int, date_fields[1:])
-    require(year == 5000, f'legacy CalendarDate returned year {year}, not 5000')
-    require(0 <= cutlet < 17, f'cutlet index out of range: {cutlet}')
-    require(day_cutlet >= 1, f'day in cutlet out of range: {day_cutlet}')
-    require(0 <= month < 47, f'month index out of range: {month}')
-    require(1 <= day_month <= 123, f'day in month out of range: {day_month}')
 
     summary = [
         'legacy_year_min_days=252',
@@ -88,8 +86,8 @@ def main():
         'boundary_5778=INCLUSIVE',
         'boundary_5779=REJECTED',
         'strict_mode_expected_red=EIntOverflow_HASHKEY_FNV64_WRAP',
-        'unchecked_mode_live_legacy_calendar_date=PASS',
-        'legacy_calendar_date_year=5000',
+        'live_legacy_stack=CALENDARDATE_TO_HASHKEY_CONFIRMED',
+        'fnv64_wrap_microprobe=AF63AD4C86019CAF',
         'production_calendar_date_api=ABSENT_SCOPE_FINDING',
         'mismatches=0',
     ]

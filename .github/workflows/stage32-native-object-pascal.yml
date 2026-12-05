@@ -5,6 +5,7 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - 'test/stage32_year_limit_5778_probe.pas'
+      - 'test/stage32_fnv64_wrap_probe.pas'
       - 'test/build_and_run_stage32_year_limit_5778.sh'
       - 'test/NormativeFamilies.pas'
       - 'docs/stage32_year_limit_5778_oracle.py'
