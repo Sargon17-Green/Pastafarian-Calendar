@@ -1,0 +1,249 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_final_date_names_candidate.logo
+
+make "ND.CHECKS 0
+make "ND.FAIL "false
+make "ND.EXHAUSTIVE 0
+make "ND.BOUNDARY 0
+make "ND.INVALID 0
+make "ND.GUARDS 0
+make "ND.CATALOG 0
+make "ND.ASK 0
+
+to nd.require :ok :tag
+  make "ND.CHECKS (:ND.CHECKS + 1)
+  if not :ok [
+    make "ND.FAIL "true
+    print sentence [ND_FAIL] :tag
+  ]
+end
+
+; Independent literal enumeration; it does not use the candidate rank/unrank.
+to nd.range :lo :hi
+  if :lo > :hi [output []]
+  output fput :lo nd.range (:lo + 1) :hi
+end
+
+to nd.literal.remove :items :value
+  if emptyp :items [output []]
+  if equalp (first :items) :value [output butfirst :items]
+  output fput (first :items) (nd.literal.remove (butfirst :items) :value)
+end
+
+to nd.literal.permutations :pool :k
+  if :k = 0 [output (list [])]
+  localmake "out []
+  foreach :pool [
+    localmake "head ?
+    localmake "remaining nd.literal.remove :pool :head
+    localmake "tails nd.literal.permutations :remaining (:k - 1)
+    foreach :tails [
+      make "out lput (fput :head ?) :out
+    ]
+  ]
+  output :out
+end
+
+to nd.exhaustive.domain :n :k
+  localmake "total qa.nd.count :n :k
+  localmake "expected bi.zero
+  localmake "sequences nd.literal.permutations (nd.range 1 :n) :k
+  foreach :sequences [
+    localmake "sequence ?
+    make "expected bi.add :expected (bi.small 1)
+    localmake "gotRank qa.nd.rank :n :k :sequence
+    localmake "gotSequence qa.nd.unrank :n :k :expected
+    nd.require (and (monster.stage02.bi.canonical :gotRank) (bi.eq :gotRank :expected)) (list "literal_rank :n :k :expected)
+    nd.require (equalp :gotSequence :sequence) (list "literal_unrank :n :k :expected)
+    make "ND.EXHAUSTIVE (:ND.EXHAUSTIVE + 1)
+  ]
+  nd.require (bi.eq :total :expected) (list "literal_count :n :k)
+end
+
+to nd.sequence.valid :n :k :ids
+  if not listp :ids [output "false]
+  if (count :ids) <> :k [output "false]
+  localmake "rank qa.nd.rank :n :k :ids
+  if not (monster.stage02.bi.canonical :rank) [output "false]
+  output "true
+end
+
+to nd.boundary.domain :n :k
+  localmake "total qa.nd.count :n :k
+  localmake "middle bi.ceildiv :total (bi.small 2)
+  localmake "ranks (list (bi.small 1) :total :middle (bi.sub :total (bi.small 1)))
+  foreach :ranks [
+    localmake "rank1 ?
+    localmake "ids qa.nd.unrank :n :k :rank1
+    localmake "back qa.nd.rank :n :k :ids
+    localmake "normative nr.unrank.names :n :k :rank1
+    nd.require (bi.eq :back :rank1) (list "boundary_rank :n :k :rank1)
+    nd.require (equalp :ids :normative) (list "boundary_unrank :n :k :rank1)
+    nd.require (nd.sequence.valid :n :k :ids) (list "boundary_sequence :n :k :rank1)
+    make "ND.BOUNDARY (:ND.BOUNDARY + 1)
+  ]
+  localmake "below qa.nd.unrank :n :k bi.zero
+  localmake "above qa.nd.unrank :n :k (bi.add :total (bi.small 1))
+  nd.require (emptyp :below) (list "invalid_rank_zero :n :k)
+  nd.require (emptyp :above) (list "invalid_rank_high :n :k)
+  make "ND.INVALID (:ND.INVALID + 2)
+end
+
+to nd.catalog.names :catalog :ids
+  if emptyp :ids [output []]
+  localmake "name source.catalog.lookup :catalog (first :ids)
+  if emptyp :name [output []]
+  output fput (first :name) (nd.catalog.names :catalog (butfirst :ids))
+end
+
+to nd.bowls.equal :a :b
+  if not listp :a [output "false]
+  if not listp :b [output "false]
+  if (count :a) <> 6 [output "false]
+  if (count :b) <> 6 [output "false]
+  repeat 6 [
+    if not (equalp (item repcount :a) (item repcount :b)) [output "false]
+  ]
+  output "true
+end
+
+to nd.invalid.sequences
+  localmake "bad1 qa.nd.rank 47 2 [1 1]
+  localmake "bad2 qa.nd.rank 47 2 [0 2]
+  localmake "bad3 qa.nd.rank 47 2 [1 48]
+  localmake "bad4 qa.nd.rank 47 2 [1]
+  nd.require (emptyp :bad1) [invalid_duplicate]
+  nd.require (emptyp :bad2) [invalid_zero_id]
+  nd.require (emptyp :bad3) [invalid_high_id]
+  nd.require (emptyp :bad4) [invalid_length]
+  make "ND.INVALID (:ND.INVALID + 4)
+end
+
+to nd.guards
+  nd.require (emptyp (qa.nd.count 48 5)) [guard_catalog_limit]
+  nd.require (emptyp (qa.nd.count 17 18)) [guard_k_limit]
+  nd.require (not (qa.nd.domain.valid 0 1)) [guard_zero_catalog]
+  nd.require (emptyp (qa.nd.rank 17 2 [1 2.5])) [guard_noninteger_id]
+  nd.require (emptyp (qa.nd.unrank 17 5 (list 1 [1 0]))) [guard_noncanonical_bi]
+  nd.require (emptyp (qa.nd.ask.select [] 17 5 22)) [guard_invalid_context]
+  make "ND.GUARDS 6
+end
+
+to nd.integration
+  localmake "ctx qa.up.sauce nr.foundation nr.foundation
+  localmake "oracle nr.sauce nr.foundation nr.foundation
+  nd.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [real_sauce_context]
+  nd.require (nd.bowls.equal (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :oracle)) [real_sauce_bowls]
+  nd.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :oracle)) [real_sauce_order]
+
+  localmake "selected17 qa.nd.ask.select :ctx 17 5 22
+  localmake "selected47 qa.nd.ask.select :ctx 47 5 33
+  if not (and (listp :selected17) ((count :selected17) = 4)) [print [ND_FAIL ASK_5_22_EMPTY] stop]
+  if not (and (listp :selected47) ((count :selected47) = 4)) [print [ND_FAIL ASK_5_33_EMPTY] stop]
+
+  localmake "total17 first :selected17
+  localmake "stream17 item 2 :selected17
+  localmake "rank17 item 3 :selected17
+  localmake "ids17 item 4 :selected17
+  localmake "names17 nd.catalog.names source.catalog.cutlets :ids17
+  localmake "oracleStream17 nr.ask :oracle 5 22
+  localmake "oracleRank17 nr.choose.rank :oracleStream17 :total17
+  localmake "oracleIds17 nr.unrank.names 17 5 :oracleRank17
+
+  localmake "total47 first :selected47
+  localmake "stream47 item 2 :selected47
+  localmake "rank47 item 3 :selected47
+  localmake "ids47 item 4 :selected47
+  localmake "names47 nd.catalog.names source.catalog.months :ids47
+  localmake "oracleStream47 nr.ask :oracle 5 33
+  localmake "oracleRank47 nr.choose.rank :oracleStream47 :total47
+  localmake "oracleIds47 nr.unrank.names 47 5 :oracleRank47
+
+  nd.require (equalp :stream17 :oracleStream17) [ask_5_22_stream]
+  nd.require (equalp :stream47 :oracleStream47) [ask_5_33_stream]
+  nd.require (bi.eq :total17 (qa.nd.count 17 5)) [ask_5_22_count]
+  nd.require (bi.eq :total47 (qa.nd.count 47 5)) [ask_5_33_count]
+  nd.require (bi.eq :rank17 :oracleRank17) [ask_5_22_rank]
+  nd.require (bi.eq :rank47 :oracleRank47) [ask_5_33_rank]
+  nd.require (equalp :ids17 :oracleIds17) [ask_5_22_unrank]
+  nd.require (equalp :ids47 :oracleIds47) [ask_5_33_unrank]
+  nd.require (bi.eq (qa.nd.rank 17 5 :ids17) :rank17) [ask_5_22_roundtrip]
+  nd.require (bi.eq (qa.nd.rank 47 5 :ids47) :rank47) [ask_5_33_roundtrip]
+  nd.require ((count :names17) = 5) [ask_5_22_catalog_names]
+  nd.require ((count :names47) = 5) [ask_5_33_catalog_names]
+  nd.require (bi.eq :total17 (bi.small 742560)) [ask_5_22_expected_total]
+  nd.require (bi.eq :total47 (bi.small 184072680)) [ask_5_33_expected_total]
+  nd.require (nd.sequence.valid 17 5 :ids17) [ask_5_22_distinct_ids]
+  nd.require (nd.sequence.valid 47 5 :ids47) [ask_5_33_distinct_ids]
+
+  print sentence [ND_ASK_5_22] (list :stream17 :total17 :rank17 :ids17 :names17)
+  print sentence [ND_ASK_5_33] (list :stream47 :total47 :rank47 :ids47 :names47)
+  make "ND.ASK 2
+end
+
+to nd.run
+  nd.require source.catalog.validp [catalog_indices]
+  nd.require ((count source.catalog.cutlets) = 17) [catalog_cutlets_17]
+  nd.require ((count source.catalog.months) = 47) [catalog_months_47]
+  make "ND.CATALOG 3
+
+  localmake "n 1
+  while [:n <= 6] [
+    localmake "k 1
+    while [:k <= :n] [
+      nd.exhaustive.domain :n :k
+      make "k (:k + 1)
+    ]
+    make "n (:n + 1)
+  ]
+
+  localmake "n 17
+  localmake "k 1
+  while [:k <= :n] [
+    nd.boundary.domain :n :k
+    make "k (:k + 1)
+  ]
+  make "n 47
+  make "k 1
+  while [:k <= :n] [
+    nd.boundary.domain :n :k
+    make "k (:k + 1)
+  ]
+
+  nd.invalid.sequences
+  nd.guards
+  nd.integration
+
+  if :ND.FAIL [print [ND_FAIL CHECKS] stop]
+  print sentence [ND_NATIVE_EXHAUSTIVE] :ND.EXHAUSTIVE
+  print sentence [ND_NATIVE_BOUNDARY] :ND.BOUNDARY
+  print sentence [ND_NATIVE_INVALID] :ND.INVALID
+  print sentence [ND_NATIVE_GUARDS] :ND.GUARDS
+  print sentence [ND_NATIVE_CATALOG] :ND.CATALOG
+  print sentence [ND_NATIVE_ASKS] :ND.ASK
+  print sentence [ND_NATIVE_CHECKS] :ND.CHECKS
+  print [ND_NATIVE_PASIS]
+end
+nd.run

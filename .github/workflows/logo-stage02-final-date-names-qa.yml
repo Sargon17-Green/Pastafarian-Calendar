@@ -1,0 +1,135 @@
+name: Logo Stage2 Final Date Names QA (isolated)
+
+on:
+  push:
+    branches:
+      - 'qa/logo-ido-stage2-final-date-audit-20261205'
+
+permissions:
+  contents: read
+
+jobs:
+  names-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact isolated QA commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify exact branch, parent, source locks and QA-only scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-final-date-audit-20261205"
+          test "$(git rev-parse HEAD^)" = c786b65da541c4ebf4e103d3d2fc6a119ede3a85
+          git merge-base --is-ancestor ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD
+          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
+          actual_files="$(git diff --name-only c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD | LC_ALL=C sort)"
+          test "$actual_files" = "$expected_files"
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src test/normative_reference.logo
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/source_language_catalog.logo)" = 1e1bdde9c0c49cf14f0a51de8e16fb37f69b7625
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_counts.logo)" = 38a9f380ee62e39b31b9d247ff90a7111729e471
+          test "$(git hash-object src/stage02_stones.logo)" = ab569ef24d41cbe165fa743fdba4848943164c98
+          test "$(git hash-object src/stage02_hidden.logo)" = 54414e11b93869c649e617cfaaab017297bba25a
+          test "$(git hash-object src/stage02_visible_prefix.logo)" = 4f9cea70147722809e396e4e925e868834c848b1
+          test "$(git hash-object src/stage02_visible_ten.logo)" = 8ff5a4daba93e2c2fe2affcec28f563cf9adeb18
+          test "$(git hash-object src/stage02_visible_fifteen.logo)" = af57c76dc9e315c767c6ccb6097db35deeb2024c
+          test "$(git hash-object src/stage02_visible_twenty.logo)" = 5e1ff693d9563a3e5f56944eb8f72853a573d645
+          test "$(git hash-object src/stage02_visible_twentyfive.logo)" = 984dd38bb926a4c3244e3d105901939fcd0cc144
+          test "$(git hash-object src/stage02_visible_thirty.logo)" = 4fb8cb90411916927ca3547fc167b403ce2be1a1
+          test "$(git hash-object src/stage02_visible_thirtyfive.logo)" = 5c58c41abd5d63fb48dc9bcf11e7620dcf783f78
+          test "$(git hash-object src/stage02_visible_forty.logo)" = 08b473fcbc8d5890fdb90aaddf765808f9c555d7
+          test "$(git hash-object src/stage02_visible_fortyfive.logo)" = 5f21b5a5ac811e5ca15329e6717f24cfe9368a2b
+          test "$(git hash-object src/stage02_visible_fortysix.logo)" = 2864484f64234a17625045e16f3756eccc5db847
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_final_date_names_host_audit.js)" = 48b214754b19f1a5341db4cf87ec576963dfcea0
+          test "$(git hash-object qa/logo_final_date_names_candidate.logo)" = ec5271945286741866cc5ae7dd0ca4ddf1a89d24
+          test "$(git hash-object qa/logo_final_date_names_driver.logo)" = 483c062f7fc61adea10552d6b284d772c54bd755
+          test "$(git hash-object QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md)" = 5b4b0e45fd0fdacbb4a7796a461a220ac0c8b4d1
+          test "$(git hash-object CANONICAL_NAMES_LOCK.sha256)" = 0d5b3dec0b01551b1304ee7104d08a57aa1f440b
+          test "$(sha256sum src/source_language_catalog.logo | cut -d' ' -f1)" = 0d0b343b1d453f2e1bf47540ab262696ad16e74ba65b69c11551858203b6685d
+
+      - name: Independent mixed-radix BigInt host fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          node qa/logo_final_date_names_host_audit.js | tee "$RUNNER_TEMP/names-host.log"
+          grep -Fxq '{"exhaustive":16064,"boundary":256,"invalid":132}' "$RUNNER_TEMP/names-host.log"
+
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+      - name: Native literal enumeration, exact BI boundaries and ASK integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nd"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/nd/source-sha.txt"
+          git ls-tree -r HEAD .github/workflows/logo-stage02-final-date-names-qa.yml QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md src qa test/normative_reference.logo > "$RUNNER_TEMP/nd/source-blobs.txt"
+          printf 'UCBLogo=a0215433f07384e4c42fe247525867f11e6f32f7\nwall_timeout=1200s\nvirtual_address_limit=2097152KiB\nbuild_jobs=2\n' > "$RUNNER_TEMP/nd/runtime.txt"
+          ulimit -v 2097152
+          log="$RUNNER_TEMP/nd/native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_final_date_names_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/nd/native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'ND_NATIVE_EXHAUSTIVE 2365' "$log"
+          grep -Fxq 'ND_NATIVE_BOUNDARY 256' "$log"
+          grep -Fxq 'ND_NATIVE_INVALID 132' "$log"
+          grep -Fxq 'ND_NATIVE_GUARDS 6' "$log"
+          grep -Fxq 'ND_NATIVE_CATALOG 3' "$log"
+          grep -Fxq 'ND_NATIVE_ASKS 2' "$log"
+          grep -Fxq 'ND_NATIVE_CHECKS 5679' "$log"
+          grep -Fxq 'ND_NATIVE_PASIS' "$log"
+          if grep -Ei 'ND_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          echo "NATIVE_FINAL_DATE_NAMES=PASS"
+
+      - name: Hash and preserve exact evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -d "$RUNNER_TEMP/nd"; then
+            if test -f "$RUNNER_TEMP/names-host.log"; then cp "$RUNNER_TEMP/names-host.log" "$RUNNER_TEMP/nd/names-host.log"; fi
+            cd "$RUNNER_TEMP/nd"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+
+      - name: Upload Native and host evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logo-stage2-final-date-names-evidence
+          path: |
+            ${{ runner.temp }}/nd/
+            ${{ runner.temp }}/names-host.log
+          if-no-files-found: warn
+          retention-days: 30

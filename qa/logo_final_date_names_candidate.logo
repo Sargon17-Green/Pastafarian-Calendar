@@ -1,0 +1,125 @@
+; QA-only Appendix A ordered-distinct catalog-name rank/unrank.
+; IDs are 1-based; order is lexicographic; ranks and counts are exact BI.
+; This file is isolated QA and is not production code.
+
+to qa.nd.domain.valid :n :k
+  if not numberp :n [output "false]
+  if not (equalp :n (int :n)) [output "false]
+  if or (:n < 1) (:n > 47) [output "false]
+  if not numberp :k [output "false]
+  if not (equalp :k (int :k)) [output "false]
+  if or (:k < 1) (:k > :n) [output "false]
+  output "true
+end
+
+; P(n,k) = n*(n-1)*...*(n-k+1), with P(n,0)=1.
+to qa.nd.count :n :k
+  if not numberp :n [output []]
+  if not (equalp :n (int :n)) [output []]
+  if or (:n < 0) (:n > 47) [output []]
+  if not numberp :k [output []]
+  if not (equalp :k (int :k)) [output []]
+  if or (:k < 0) (:k > :n) [output []]
+  output qa.nd.count.work :n :k 1 (bi.small 1)
+end
+
+to qa.nd.count.work :n :k :i :acc
+  if :i > :k [output :acc]
+  output qa.nd.count.work :n :k (:i + 1) (bi.mul.small :acc (:n - :i + 1))
+end
+
+to qa.nd.ids :i :n
+  if :i > :n [output []]
+  output fput :i qa.nd.ids (:i + 1) :n
+end
+
+to qa.nd.position :items :value :index
+  if emptyp :items [output 0]
+  if equalp (first :items) :value [output :index]
+  output qa.nd.position (butfirst :items) :value (:index + 1)
+end
+
+to qa.nd.remove.at :items :index
+  if :index = 1 [output butfirst :items]
+  output fput (first :items) (qa.nd.remove.at (butfirst :items) (:index - 1))
+end
+
+; One-based lexicographic rank of an ordered sequence of distinct IDs.
+to qa.nd.rank :n :k :ids
+  if not (qa.nd.domain.valid :n :k) [output []]
+  if not listp :ids [output []]
+  if (count :ids) <> :k [output []]
+  localmake "pool qa.nd.ids 1 :n
+  localmake "rest :ids
+  localmake "rank0 bi.zero
+  localmake "position 1
+  while [not emptyp :rest] [
+    localmake "id first :rest
+    if not numberp :id [output []]
+    if not (equalp :id (int :id)) [output []]
+    if or (:id < 1) (:id > :n) [output []]
+    localmake "index qa.nd.position :pool :id 1
+    if :index = 0 [output []]
+    localmake "block qa.nd.count (:n - :position) (:k - :position)
+    if not (monster.stage02.bi.canonical :block) [output []]
+    localmake "offset bi.mul.small :block (:index - 1)
+    make "rank0 bi.add :rank0 :offset
+    make "pool qa.nd.remove.at :pool :index
+    make "rest butfirst :rest
+    make "position (:position + 1)
+  ]
+  output bi.add :rank0 (bi.small 1)
+end
+
+; Exact inverse. Only the small factoradic digit is converted to a Logo small integer.
+to qa.nd.unrank :n :k :rank1
+  if not (qa.nd.domain.valid :n :k) [output []]
+  if not (monster.stage02.bi.canonical :rank1) [output []]
+  localmake "total qa.nd.count :n :k
+  if not (monster.stage02.bi.canonical :total) [output []]
+  if bi.lt :rank1 (bi.small 1) [output []]
+  if bi.gt :rank1 :total [output []]
+  localmake "zeroBased bi.sub :rank1 (bi.small 1)
+  localmake "pool qa.nd.ids 1 :n
+  localmake "out []
+  localmake "position 1
+  while [:position <= :k] [
+    localmake "block qa.nd.count (:n - :position) (:k - :position)
+    if not (monster.stage02.bi.canonical :block) [output []]
+    localmake "qr bi.divmod.floor :zeroBased :block
+    localmake "digit bi.to.small (first :qr)
+    if or (:digit < 0) (:digit >= (count :pool)) [output []]
+    localmake "index (:digit + 1)
+    make "out lput (item :index :pool) :out
+    make "pool qa.nd.remove.at :pool :index
+    make "zeroBased last :qr
+    make "position (:position + 1)
+  ]
+  if not (bi.eq :zeroBased bi.zero) [output []]
+  output :out
+end
+
+; QA integration: ASK(ctx,5,seal) -> exact D21 rank -> ordered catalog IDs.
+; seal 22 is paired with the 17-cutlet catalog; seal 33 with the 47-month catalog.
+to qa.nd.ask.select :ctx :n :k :seal
+  if not (qa.nd.domain.valid :n :k) [output []]
+  if not listp :ctx [output []]
+  if not (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [output []]
+  localmake "stream monster.stage02.ask :ctx 5 :seal
+  if not listp :stream [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "total qa.nd.count :n :k
+  if not (monster.stage02.bi.canonical :total) [output []]
+  if bi.gt :total nr.M [output []]
+  localmake "rank monster.stage02.choose.short :stream :total
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if bi.lt :rank (bi.small 1) [output []]
+  if bi.gt :rank :total [output []]
+  localmake "ids qa.nd.unrank :n :k :rank
+  if not listp :ids [output []]
+  if (count :ids) <> :k [output []]
+  localmake "back qa.nd.rank :n :k :ids
+  if not (monster.stage02.bi.canonical :back) [output []]
+  if not (bi.eq :back :rank) [output []]
+  output (list :total :stream :rank :ids)
+end
