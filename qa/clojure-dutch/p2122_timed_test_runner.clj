@@ -17,5 +17,5 @@
                                           (:name metadata)
                                           " elapsed_ms="
                                           (quot elapsed 1000000)))
-                            (flush)))))]
+                            (flush))))))]
       (apply existing/-main args))))
