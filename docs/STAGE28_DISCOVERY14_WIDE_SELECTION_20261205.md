@@ -43,4 +43,4 @@ It checks all 144 safe Native results, all 216 invalid-domain checks, all 72 hig
 - Strict UTF-8, manifest, ZIP CRC, SHA256, exact changed-path and source/oracle locks.
 - No production source, BigInt, NormativeOracle, Stage20 corpus, accepted Stage23/25/27 oracle or probe changes; no main, merge, release, or publication.
 
-Initial status: IMPLEMENTED_NATIVE_PENDING. Stage28 is not accepted until the exact-SHA Native safe controls, expected timeout, independent oracle, and artifact audit complete.
+Initial status at implementation commit 715b6eb99973bdcb6fa393ffb1c0c279ceca88d3: IMPLEMENTED_NATIVE_PENDING. Stage28 was accepted on that exact SHA after the Native safe controls, bounded expected timeout, independent Python oracle, and artifact-integrity gates passed. See docs/STAGE28_ACCEPTANCE_20261205.md.
