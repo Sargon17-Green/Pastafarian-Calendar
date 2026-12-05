@@ -1,11 +1,10 @@
-import gleam/array.{type Array}
 import gleam/dict.{type Dict}
 
 // Ekzakta sufiksa kalkulo kiam ĉiuj monatoj jam malfermiĝis.
 // Enmetu la sekvan pozitivan monaton en la antaŭan vorton:
 // ĝia lasta apero devas esti la nova lasta simbolo.
 pub opaque type BinomialWeightCache {
-  BinomialWeightCache(Dict(Int, Array(Int)))
+  BinomialWeightCache(Dict(#(Int, Int), List(Int)))
 }
 
 pub fn count(remaining: List(Int)) -> Int {
@@ -31,9 +30,9 @@ fn binomial_loop(n: Int, k: Int, i: Int, acc: Int) -> Int {
   }
 }
 
-// La tabelo estas komuna al la tuta unranking:
-// k -> [C(k,k), C(k+1,k), ..., C(max_total+k,k)].
-// Ĝi forigas grandajn dividojn el ĉiu inserta vico kaj el ĉiu prefiksa faktoro.
+// La tabelo konservas por ĉiu #(k,total) la vicon
+// [C(total+k,k), C(total-1+k,k), ..., C(k,k)].
+// Ĉiu nova vico kunhavas sian vostan liston kun la antaŭa.
 pub fn build_binomial_weight_cache(
   remaining: List(Int),
 ) -> BinomialWeightCache {
@@ -46,7 +45,9 @@ fn build_binomial_weight_cache_for(
   max_total: Int,
 ) -> BinomialWeightCache {
   let max_copies = max_count_in(remaining, 0)
-  BinomialWeightCache(build_binomial_rows(max_copies, max_total, 0, dict.new()))
+  BinomialWeightCache(
+    build_binomial_rows(max_copies, max_total, 0, dict.new()),
+  )
 }
 
 fn max_count_in(items: List(Int), current: Int) -> Int {
@@ -66,39 +67,36 @@ fn build_binomial_rows(
   max_copies: Int,
   max_total: Int,
   k: Int,
-  rows: Dict(Int, Array(Int)),
-) -> Dict(Int, Array(Int)) {
+  rows: Dict(#(Int, Int), List(Int)),
+) -> Dict(#(Int, Int), List(Int)) {
   case k >= max_copies {
     True -> rows
     False -> {
-      let next_rows = dict.insert(rows, k, build_binomial_row(k, max_total))
+      let next_rows = build_binomial_rows_for_k(k, max_total, 0, [1], rows)
       build_binomial_rows(max_copies, max_total, k + 1, next_rows)
     }
   }
 }
 
-fn build_binomial_row(k: Int, max_total: Int) -> Array(Int) {
-  build_binomial_row_loop(k, 1, max_total, 1, array.from_list([1]))
-}
-
-fn build_binomial_row_loop(
+fn build_binomial_rows_for_k(
   k: Int,
-  m: Int,
   max_total: Int,
-  previous: Int,
-  weights: Array(Int),
-) -> Array(Int) {
-  case m > max_total {
-    True -> weights
+  total: Int,
+  previous: List(Int),
+  rows: Dict(#(Int, Int), List(Int)),
+) -> Dict(#(Int, Int), List(Int)) {
+  case total > max_total {
+    True -> rows
     False -> {
-      let next = previous * { m + k } / m
-      build_binomial_row_loop(
-        k,
-        m + 1,
-        max_total,
-        next,
-        array.push(weights, next),
-      )
+      let row = case total {
+        0 -> [1]
+        _ -> {
+          let assert [previous_head, ..] = previous
+          [previous_head * { total + k } / total, ..previous]
+        }
+      }
+      let next_rows = dict.insert(rows, #(k, total), row)
+      build_binomial_rows_for_k(k, max_total, total + 1, row, next_rows)
     }
   }
 }
@@ -152,7 +150,7 @@ fn count_open_prefix(
   opened: Int,
   total: Int,
   ways: Int,
-  rows: Dict(Int, Array(Int)),
+  rows: Dict(#(Int, Int), List(Int)),
 ) -> #(Int, Int, List(Int)) {
   case remaining, opened > 0 {
     [], _ -> #(total, ways, [])
@@ -160,8 +158,8 @@ fn count_open_prefix(
       let next_ways = case n {
         0 -> ways
         _ -> {
-          let assert Ok(weights) = dict.get(rows, n - 1)
-          let assert Ok(weight) = array.get(weights, total)
+          let assert Ok(weights) = dict.get(rows, #(n - 1, total))
+          let assert [weight, ..] = weights
           ways * weight
         }
       }
@@ -182,7 +180,7 @@ fn count_unopened(
   remaining: List(Int),
   total: Int,
   previous: List(Int),
-  rows: Dict(Int, Array(Int)),
+  rows: Dict(#(Int, Int), List(Int)),
 ) -> Int {
   case remaining {
     [] -> sum_counts(previous, 0)
@@ -192,8 +190,8 @@ fn count_unopened(
       count_unopened(rest, total + 1, row, rows)
     }
     [n, ..rest] -> {
-      let assert Ok(weights) = dict.get(rows, n - 2)
-      let row = insertion_row(total, n, 1, previous, 0, weights, [0])
+      let assert Ok(weights) = dict.get(rows, #(n - 2, total))
+      let row = insertion_row(total, 1, previous, 0, weights, [0])
       count_unopened(rest, total + n, row, rows)
     }
   }
@@ -215,30 +213,27 @@ fn reverse_counts(items: List(Int), acc: List(Int)) -> List(Int) {
 
 fn insertion_row(
   total: Int,
-  copies: Int,
   position: Int,
   previous: List(Int),
   prefix: Int,
-  weights: Array(Int),
+  weights: List(Int),
   acc: List(Int),
 ) -> List(Int) {
   let #(next_prefix, tail) = case previous {
     [] -> #(prefix, [])
     [n, ..rest] -> #(prefix + n, rest)
   }
-  let weight_index = total - position + 1
-  let assert Ok(weight) = array.get(weights, weight_index)
+  let assert [weight, ..rest_weights] = weights
   let next_acc = [next_prefix * weight, ..acc]
   case position == total + 1 {
     True -> reverse_counts(next_acc, [])
     False ->
       insertion_row(
         total,
-        copies,
         position + 1,
         tail,
         next_prefix,
-        weights,
+        rest_weights,
         next_acc,
       )
   }
