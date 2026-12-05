@@ -65,7 +65,7 @@ AS $$
         WHERE p_i BETWEEN 1 AND 46
           AND p_drop = trunc(p_drop)
           AND p_drop <> 'NaN'::numeric
-          AND p_drop >= 0
+          AND p_drop >= 1
           AND p_drop <= 170141183460469231731687303715884105727::numeric
           AND array_ndims(p_bowls)=1
           AND array_lower(p_bowls,1)=1

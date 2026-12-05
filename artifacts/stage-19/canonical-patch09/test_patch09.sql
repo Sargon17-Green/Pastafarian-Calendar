@@ -216,6 +216,11 @@ SELECT 1/((
     )
     AND NOT EXISTS (
         SELECT 1 FROM pastafari_sql_tamil.patched_position_pours_patch09(
+            ARRAY[11,22,33,44,55,66]::numeric[],0,1
+        )
+    )
+    AND NOT EXISTS (
+        SELECT 1 FROM pastafari_sql_tamil.patched_position_pours_patch09(
             ARRAY[11,22,33,44,55,66]::numeric[],-1,1
         )
     )

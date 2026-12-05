@@ -2,8 +2,8 @@
 CREATE TEMP TABLE patch09_edge_expected AS
 WITH edge_values(raw_drop) AS (
     VALUES
-      (0::numeric),
       (1::numeric),
+      (2::numeric),
       (720::numeric),
       (721::numeric),
       (1440::numeric),
