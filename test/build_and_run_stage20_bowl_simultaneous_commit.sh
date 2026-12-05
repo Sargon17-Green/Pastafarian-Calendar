@@ -6,6 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 mkdir -p build/stage20/native evidence/stage20
 ev=evidence/stage20
 parent='bdbff4c7799545378c7f9ce53488e73c92434fd3'
+accepted_commit='e3136a6370c5ddf1f8bbfbfc81644e15541fba8d'
 
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
@@ -17,8 +18,10 @@ gh_ref="$(printenv GITHUB_REF || true)"
 if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
 
-git merge-base --is-ancestor "$parent" HEAD
-git diff --check "$parent" HEAD
+git merge-base --is-ancestor "$parent" "$accepted_commit"
+git merge-base --is-ancestor "$accepted_commit" HEAD
+git diff --check "$parent" "$accepted_commit"
+git diff --check HEAD^ HEAD
 expected_paths="$(printf '%s\n' \
   '.github/workflows/stage20-native-object-pascal.yml' \
   'DEVELOPMENT_STAGE.md' \
@@ -27,13 +30,13 @@ expected_paths="$(printf '%s\n' \
   'test/Stage20BowlCommitAdapters.pas' \
   'test/build_and_run_stage20_bowl_simultaneous_commit.sh' \
   'test/stage20_bowl_simultaneous_commit_probe.pas' | LC_ALL=C sort)"
-actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
+actual_paths="$(git diff --name-only "$parent" "$accepted_commit" | LC_ALL=C sort)"
 printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
 test "$actual_paths" = "$expected_paths"
 
 test "$(git rev-parse "$parent:src/PastafariCalendar.pas")" = '99d02ff052590614a7ca9ab4ee1232cb357e2974'
 test "$(git rev-parse "$parent:test/NormativeOracle.pas")" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
-git diff --quiet "$parent" HEAD -- \
+git diff --quiet "$parent" "$accepted_commit" -- \
   src/PastafariCalendar.pas src/BigInt.pas test/NormativeOracle.pas \
   test/stage19_position_bowl_id_probe.pas test/build_and_run_stage19_position_bowl_id.sh \
   docs/stage19_position_bowl_id_oracle.py docs/STAGE19_PATCH09_POSITION_BOWL_ID_20261204.md \

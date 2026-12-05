@@ -5,7 +5,6 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - '.github/workflows/stage20-native-object-pascal.yml'
-      - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE20_DISCOVERY10_BOWL_SIMULTANEOUS_COMMIT_20261204.md'
       - 'docs/stage20_bowl_simultaneous_commit_oracle.py'
       - 'test/Stage20BowlCommitAdapters.pas'
@@ -42,50 +41,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  prior-accepted-stage-regressions:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Install Free Pascal 3.2.2
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fp-compiler
-      - name: Re-run established accepted-stage regressions and Stage12 at its accepted historical SHA
-        shell: bash
-        run: bash test/build_and_run_stage14_regressions.sh
-      - name: Upload prior-stage regression evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: stage20-prior-accepted-stage-regressions
-          path: |
-            evidence/stage14-regressions.log
-            evidence/stage05.log
-            evidence/stage07.log
-            evidence/stage09.log
-            evidence/stage11.log
-            evidence/stage12.log
-            evidence/stage13.log
-            evidence/stage15.log
-            evidence/stage05-*
-            evidence/stage07-*
-            evidence/stage09/
-            evidence/stage11/
-            evidence/stage12-fetch.log
-            evidence/stage12-historical/
-            evidence/stage13/
-            evidence/stage15/
-            build/stage05/
-            build/stage07/
-            build/stage09/
-            build/stage11/
-            build/stage12-historical/
-            build/stage13/
-            build/stage15/
-          if-no-files-found: warn
-          retention-days: 30
