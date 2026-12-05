@@ -27,12 +27,14 @@ for key,e in expected.items():
     legacy=1 if q==6 else q+1
     assert int(e["expected_next_id"])==correct
     assert int(e["legacy_next_id"])==legacy
-    assert int(a["selected_next_id"])==correct, key
-    assert int(a["legacy_next_id"])==legacy, key
+    selected_value=int(a["selected_next_id"])
+    legacy_value=int(a["legacy_next_id"])
+    assert selected_value==correct, key
+    assert legacy_value==legacy, key
     assert arr(a["order_context"])==latch, key
-    selected_matches+=int(a["selected_next_id"]==correct)
-    legacy_matches+=int(a["legacy_next_id"]==correct)
-    legacy_mismatches+=int(a["legacy_next_id"]!=correct)
+    selected_matches+=int(selected_value==correct)
+    legacy_matches+=int(legacy_value==correct)
+    legacy_mismatches+=int(legacy_value!=correct)
 
 assert selected_matches==24
 assert legacy_matches==5 and legacy_mismatches==19
