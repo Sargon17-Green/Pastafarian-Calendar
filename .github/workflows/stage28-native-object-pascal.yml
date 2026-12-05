@@ -1,0 +1,37 @@
+name: Stage28 Native Object Pascal - Wide Selection Discovery
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage28-native-object-pascal.yml'
+      - 'docs/STAGE28_DISCOVERY14_WIDE_SELECTION_20261205.md'
+      - 'docs/stage28_wide_selection_oracle.py'
+      - 'test/build_and_run_stage28_wide_selection.sh'
+      - 'test/stage28_wide_selection_probe.pas'
+permissions:
+  contents: read
+jobs:
+  stage28-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: Wide-selection safe controls and bounded legacy expected-red
+        shell: bash
+        run: bash test/build_and_run_stage28_wide_selection.sh
+      - name: Upload Stage28 discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage28-wide-selection-evidence
+          path: evidence/stage28/
+          if-no-files-found: error
+          retention-days: 30
