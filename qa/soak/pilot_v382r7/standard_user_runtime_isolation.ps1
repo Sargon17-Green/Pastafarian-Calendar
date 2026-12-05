@@ -382,10 +382,11 @@ try{
   Add-Type -TypeDefinition $nativeSource -Language CSharp -ReferencedAssemblies @('System.dll','System.Core.dll','System.Security.dll')
   [V382R7Win32Audit.Native]::Initialize()
   $username='v382r7_'+[Guid]::NewGuid().ToString('N').Substring(0,12)
-  $randomBytes=New-Object byte[] 32
+  $alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*'
+  $randomBytes=New-Object byte[] 10
   $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
   try{$rng.GetBytes($randomBytes)}finally{$rng.Dispose()}
-  $password=[Convert]::ToBase64String($randomBytes)+'Aa1!'
+  $password='Aa1!'+(-join ($randomBytes | ForEach-Object {$alphabet[$_ % $alphabet.Length]}))
   $createOutput=& net.exe user $username $password /add /expires:never
   if($LASTEXITCODE -ne 0){throw "Local standard-user creation failed: $($createOutput -join ' ')"}
   $userCreated=$true

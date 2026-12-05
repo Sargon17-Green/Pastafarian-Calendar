@@ -37,7 +37,7 @@ jobs:
           $expected=@('.github/workflows/soak-v382r7-standard-user-runtime-isolation.yml','qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1')|Sort-Object
           $actual=@(git diff --name-only $base HEAD|Sort-Object)
           if(($actual -join '|') -ne ($expected -join '|')){throw "Unexpected diff: $($actual -join ',')"}
-          if((git rev-parse HEAD:qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1).Trim() -ne 'd16fff1edfde6242986db4d882a4a4affe0c52f1'){throw 'Script blob mismatch'}
+          if((git rev-parse HEAD:qa/soak/pilot_v382r7/standard_user_runtime_isolation.ps1).Trim() -ne 'dce374259180a1ba3867e8ec66601dacb51fa907'){throw 'Script blob mismatch'}
           $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r7\standard_user_runtime_isolation.ps1'
           $tokens=$null;$errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$errors)|Out-Null
