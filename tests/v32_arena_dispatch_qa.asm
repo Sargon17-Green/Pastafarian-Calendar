@@ -1354,6 +1354,8 @@ V32CountProcessSegment::
     cp b
     ; Include i=m; exit only after i>m.
     jp c,.startRecurrence
+    ; CP above leaves A=M; restore I before indexing T[I].
+    ld a,[wV32CountI]
     call V32CountLoadT
     ld a,[wV32CountTempValue]
     sub 3
