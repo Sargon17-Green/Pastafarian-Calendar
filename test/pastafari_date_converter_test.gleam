@@ -59,8 +59,11 @@ fn walk_gregorian_cycle(
   }
 }
 
-fn assert_matches_reference(calculation_day: Int, target_day: Int) {
-  let actual = calendar.calendar_date(calculation_day, target_day)
+fn assert_date_matches_reference(
+  calculation_day: Int,
+  target_day: Int,
+  actual: calendar.PastafarianDate,
+) {
   let expected = reference_calendar.calendar_date(calculation_day, target_day)
   actual.year_number |> should.equal(expected.year_number)
   actual.cutlet_name |> should.equal(expected.cutlet_name)
@@ -71,6 +74,26 @@ fn assert_matches_reference(calculation_day: Int, target_day: Int) {
   |> should.equal(actual.cutlet_name)
   source_language_catalog.month_name(actual.month_index)
   |> should.equal(actual.month_name)
+}
+
+fn assert_matches_reference(calculation_day: Int, target_day: Int) {
+  let actual = calendar.calendar_date(calculation_day, target_day)
+  assert_date_matches_reference(calculation_day, target_day, actual)
+}
+
+fn assert_matches_reference_batch(
+  calculation_day: Int,
+  target_days: List(Int),
+  actuals: List(calendar.PastafarianDate),
+) {
+  case target_days, actuals {
+    [], [] -> Nil
+    [target_day, ..rest_targets], [actual, ..rest_actuals] -> {
+      assert_date_matches_reference(calculation_day, target_day, actual)
+      assert_matches_reference_batch(calculation_day, rest_targets, rest_actuals)
+    }
+    _, _ -> panic as "Malsama nombro de batch-rezultoj"
+  }
 }
 
 fn assert_cutlet_boundaries(
@@ -501,11 +524,15 @@ pub fn calendar_asymmetric_calculation_and_target_test() {
 
 pub fn calendar_fixed_calculation_vary_target_test() {
   let calculation_day = reference_core.foundation_day
-  assert_matches_reference(calculation_day, calculation_day - 1000)
-  assert_matches_reference(calculation_day, calculation_day - 1)
-  assert_matches_reference(calculation_day, calculation_day)
-  assert_matches_reference(calculation_day, calculation_day + 1)
-  assert_matches_reference(calculation_day, calculation_day + 1000)
+  let target_days = [
+    calculation_day - 1000,
+    calculation_day - 1,
+    calculation_day,
+    calculation_day + 1,
+    calculation_day + 1000,
+  ]
+  let actuals = calendar.calendar_dates(calculation_day, target_days)
+  assert_matches_reference_batch(calculation_day, target_days, actuals)
 }
 
 pub fn calendar_fixed_target_vary_calculation_test() {

@@ -1694,11 +1694,48 @@ fn occurrence_loop(
   }
 }
 
-pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
-  let initial_state = new_gate_state()
-  let #(year, state) =
-    find_target_year(calculation_day, target_day, initial_state)
-  let #(structure, _) = build_year_structure(calculation_day, year, state)
+pub fn calendar_dates(
+  calculation_day: Int,
+  target_days: List(Int),
+) -> List(PastafarianDate) {
+  calendar_dates_loop(calculation_day, target_days, dict.new(), [])
+}
+
+fn calendar_dates_loop(
+  calculation_day: Int,
+  target_days: List(Int),
+  structures: Dict(Int, YearStructure),
+  acc: List(PastafarianDate),
+) -> List(PastafarianDate) {
+  case target_days {
+    [] -> list.reverse(acc)
+    [target_day, ..rest] -> {
+      let #(year, state) =
+        find_target_year(calculation_day, target_day, new_gate_state())
+      let #(structure, next_structures) =
+        case dict.get(structures, year.number) {
+          Ok(structure) -> #(structure, structures)
+          Error(_) -> {
+            let #(structure, _) = build_year_structure(calculation_day, year, state)
+            #(structure, dict.insert(structures, year.number, structure))
+          }
+        }
+      let date = calendar_date_from_structure(structure, target_day)
+      calendar_dates_loop(
+        calculation_day,
+        rest,
+        next_structures,
+        [date, ..acc],
+      )
+    }
+  }
+}
+
+fn calendar_date_from_structure(
+  structure: YearStructure,
+  target_day: Int,
+) -> PastafarianDate {
+  let year = structure.year
   let cutlet = cutlet_for_day(structure.cutlets, target_day)
   let day_in_cutlet = target_day - cutlet.first_day + 1
   let year_offset0 = target_day - { year.open_gate_day + 1 }
@@ -1715,6 +1752,11 @@ pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
     month_name: source_language_catalog.month_name(month_index),
     day_in_month: day_in_month,
   )
+}
+
+pub fn calendar_date(calculation_day: Int, target_day: Int) -> PastafarianDate {
+  let assert [date] = calendar_dates(calculation_day, [target_day])
+  date
 }
 
 fn walk_year_number(
