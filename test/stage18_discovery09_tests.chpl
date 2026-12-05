@@ -142,8 +142,8 @@ proc testDiscovery09Route() {
           after.branchTrace.size == 18 &&
           after.branchTrace[17] == "DISCOVERY_09_REVERSE_LEXICOGRAPHIC_RANK",
           "נוספה רק נקודת trace אחת עבור Discovery09");
-    check(before.metrics.size == 22 &&
-          after.metrics.size == 24 &&
+    check(before.metrics.size == 24 &&
+          after.metrics.size == before.metrics.size + 2 &&
           after.metrics.get("discovery09.calls", 0) == 1 &&
           after.metrics.get("legacyReverseLexicographicOrder.calls", 0) == 1,
           "נוספו רק שתי מדידות Discovery09");
