@@ -171,7 +171,7 @@ jobs:
             esac
           done < "$out/changed-paths.txt"
           test "$(git rev-parse "$stage15_base:DEVELOPMENT_STAGE.md")" = 730a0e4da04b11e44fb4a578afacbf427872c569
-          test "$(git rev-parse "$GITHUB_SHA:DEVELOPMENT_STAGE.md")" = 22ae8816a2a6b9eaf14f005567c50d424c5ebdc1
+          test "$(git rev-parse "$GITHUB_SHA:DEVELOPMENT_STAGE.md")" = 9fe40f84b60ad5d4ba2ca13aad37e15ebe7533ab
           test "$(git rev-parse "$stage16_base:DEVELOPMENT_STAGE.md")" = c538989d57e40c44f560cd9049fda0aea0db8296
           test "$(git rev-parse "$stage17_base:DEVELOPMENT_STAGE.md")" = 8d0de249c13cca6c71fc1101e74d0e08d525d659
           printf 'STAGE15_BASE=%s\n' "$stage15_base" > "$out/stage15-base.txt"
@@ -251,8 +251,10 @@ jobs:
             artifacts/stage-18/canonical-discovery09/oracle_discovery09.sql \
             artifacts/stage-18/canonical-discovery09/test_discovery09.sql \
             artifacts/stage-18/canonical-discovery09/README.md; do
+            test -s "$path"
             expected="$(git rev-parse "$GITHUB_SHA:$path")"
             test -n "$expected"
+            mkdir -p "$src/$(dirname "$path")"
             cp "$path" "$src/$path"
             actual="$(git hash-object "$src/$path")"
             test "$actual" = "$expected"
