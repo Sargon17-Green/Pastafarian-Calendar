@@ -1,0 +1,36 @@
+name: Stage52 target-minus-1000 bounded diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/stage52-target-minus1000-20261205
+
+permissions:
+  contents: read
+
+jobs:
+  target-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact diagnostic commit and history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned Gleam and OTP
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Run isolated bounded target diagnostics
+        run: |
+          set -euo pipefail
+          python3 scripts/run_stage52_target_diagnostics.py 2>&1 | tee stage52-target-diagnostics.log
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: stage52-target-diagnostics
+          path: stage52-target-diagnostics.log
+          if-no-files-found: error
