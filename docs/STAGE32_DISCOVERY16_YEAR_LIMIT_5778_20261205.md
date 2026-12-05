@@ -5,7 +5,7 @@ Frozen plan: docs/CALENDAR_55_STAGES.csv, row 32
 Expected evidence: EXPECTED_RED_AND_LIVE_LEGACY_PATH
 
 Status
-DISCOVERY_IMPLEMENTED; exact expected-red path identified. A bounded FNV64 wraparound microprobe is pending. No production or legacy source has been modified.
+<ACCEPTED> on exact verification SHA af5f3d387fa5eb83d1d0160555f44330a2cef646. Native run 47526692089/job 145694703432 completed SUCCESS and its artifact was independently downloaded and audited. No production or legacy source has been modified.
 
 Legacy year-limit finding
 test/NormativeCalendarOracle.pas defines YEAR_MIN_DAYS=252 and YEAR_MAX_DAYS=5778. TNormativeCalendar.ValidYearPair uses the inclusive predicate 252 <= L <= 5778 and requires a gate-index distance of at least six. Year5000, NextYear, and PreviousYear use YEAR_MAX_DAYS to bound their candidate searches.
@@ -41,8 +41,22 @@ Acceptance gates
 5. FPC 3.2.2, manifest hashes, and ZIP CRC validate.
 6. No production or legacy source is changed in this discovery.
 
-NEXT after acceptance: Stage33/PATCH16_YEAR_LIMIT_5778 (frozen plan row 33). No merge, main change, release, or publication.
+NEXT: recover and verify the authoritative frozen Stage33 plan row and implementation prompt. The prior assumption that Stage33 is PATCH16_YEAR_LIMIT_5778 was not verified against an authoritative plan and is withdrawn. No Stage33 code has been started. No merge, main change, release, or publication.
 
 First bounded microprobe run
 - Run 47526531193/job 145694198656 on SHA c428f709d10dc66b3d144b578614c09899cae323: strict expected-red passed (exit 217, exact HashKey stack); FNV64 microprobe exited 0 and emitted AF63AD4C86019CAF. Artifact 15935491596 outer SHA-256 ae0ccfb9b2365f41aca47763c9ef31e2962a8d4d1156d5290cb7b255ed5243dd, outer CRC 44/44.
 - The Python oracle then failed only because it expected CountAll to call CountState(FLengths,0,0). The actual implementation clones FLengths into Remaining and calls CountState(Remaining,0,0). The oracle has been corrected to verify both operations. No production or legacy source change.
+
+
+Final acceptance — 2026-12-05
+- Exact accepted SHA: af5f3d387fa5eb83d1d0160555f44330a2cef646.
+- Native run 47526692089, job 145694703432: completed SUCCESS, FPC 3.2.2.
+- Stage32 strict-mode expected-red: exit 217, EIntOverflow in NormativeFamilies.HashKey line 342; stack reaches FindSlot, MemoTryGet, CountState, CountAll, BuildYearStructure, CalendarDate.
+- FNV64 bounded microprobe: FNV64_FIRST_STEP|AF63AD4C86019CAF; independent Python source/output oracle: mismatches=0.
+- Stage31 regression: 139/139 actual equals expected. Stage30 regression: 568/568 actual equals expected; negative-gate control exit 217.
+- Artifact 15934649497, 27,715 bytes, outer SHA-256 e2e7d1f182543dbe24a7fe5f47434db964d4c1bee0d3b4a938ffc83ff1910dd2; outer CRC 50/50. Stage30 bundle CRC 13/13, manifest 12/12; Stage31 bundle CRC 11/11, manifest 10/10; Stage32 bundle CRC 17/17, manifest 16/16. All three bundle hashes are recorded in DEVELOPMENT_STAGE.md.
+- The full unchecked CalendarDate diagnostic timed out at 180 seconds in run 47526013053; it is recorded, not treated as PASS, and is not an acceptance gate.
+- Stage32 source locks passed. No production or legacy source was changed; no merge/main/release occurred.
+
+Stage33 boundary
+The current repository and the targeted connected plan search did not reveal an authoritative frozen Stage33 row or prompt. Therefore no Stage33 scope is inferred and no Stage33 code is started. Retrieve the exact authorized Stage33 contract before proceeding.
