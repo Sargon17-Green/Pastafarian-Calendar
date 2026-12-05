@@ -349,23 +349,27 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(tokens, [token for i in range(1, len(source_map)+1)
                                   for token in (f"O{i:03d}S", f"O{i:03d}E")])
         for item in source_map:
+            original_line = source[item["source_line"] - block["start_line"]]
+            indent = original_line[:len(original_line) - len(original_line.lstrip())]
             if "⍝" in item["statement"]:
-                start = traced.index(f"  QAS01T '{item['start_token']}'")
+                start = traced.index(f"{indent}QAS01T '{item['start_token']}'")
                 self.assertEqual(traced[start+1].strip(), item["statement"])
-                self.assertEqual(traced[start+2], f"  QAS01T '{item['end_token']}'")
+                self.assertEqual(traced[start+2], f"{indent}QAS01T '{item['end_token']}'")
             else:
-                inline = f"  QAS01T '{item['start_token']}' ⋄ {item['statement']} ⋄ QAS01T '{item['end_token']}'"
+                inline = f"{indent}QAS01T '{item['start_token']}' ⋄ {original_line.lstrip()} ⋄ QAS01T '{item['end_token']}'"
                 self.assertIn(inline, traced)
         restored = [traced[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
         for line in traced[1:]:
-            if line.startswith("  QAS01T 'O") and line.endswith("'"):
+            stripped = line.lstrip()
+            if stripped.startswith("QAS01T 'O") and line.endswith("'") and " ⋄ " not in line:
                 continue
-            if line.startswith("  QAS01T 'O") and " ⋄ " in line:
+            if stripped.startswith("QAS01T 'O") and " ⋄ " in line:
                 prefix, remainder = line.split(" ⋄ ", 1)
                 statement, suffix = remainder.rsplit(" ⋄ QAS01T '", 1)
-                self.assertTrue(prefix.endswith("S'"))
+                indent = prefix[:len(prefix) - len(prefix.lstrip())]
+                self.assertTrue(prefix.strip().endswith("S'"))
                 self.assertTrue(suffix.endswith("'"))
-                restored.append("  " + statement)
+                restored.append(indent + statement)
             else:
                 restored.append(line)
         self.assertEqual(restored, source)
