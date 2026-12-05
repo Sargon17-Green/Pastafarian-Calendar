@@ -78,7 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \
+          timeout --kill-after=5s 180s docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \
             --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \
             --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
@@ -91,19 +91,19 @@ jobs:
         if: >-
           ${{ github.event_name == 'push' &&
               github.run_attempt == 1 &&
-              github.event.before == 'dd0f0fbf16de73aec95c70d0373a777ea15bc890' &&
-              github.event.head_commit.message == 'QA31DD corrected one-shot Native EOF-dispatch probe 2026-12-05 dd0f0fb' &&
+              github.event.before == 'ee9ad92224105e641dfbe7b4542604b6bc8d0281' &&
+              github.event.head_commit.message == 'QA31DD Python2 compatibility and trace-audit correction 2026-12-05 ee9ad922' &&
               !github.event.forced && !github.event.created && !github.event.deleted }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_PARENT: dd0f0fbf16de73aec95c70d0373a777ea15bc890
+          TRIGGER_PARENT: ee9ad92224105e641dfbe7b4542604b6bc8d0281
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
-          test "$(git log -1 --format=%s)" = 'QA31DD corrected one-shot Native EOF-dispatch probe 2026-12-05 dd0f0fb'
-          expected="$(printf '%s\n' '.github/workflows/befunge-qa31dd-eof-dispatch.yml')"
+          test "$(git log -1 --format=%s)" = 'QA31DD Python2 compatibility and trace-audit correction 2026-12-05 ee9ad922'
+          expected="$(printf '%s\n' '.github/workflows/befunge-qa31dd-eof-dispatch.yml' 'qa/qa31dd_eof_dispatch.py')"
           actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
           test "$actual" = "$expected"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31dd-out/EXECUTION_COMMIT.txt"

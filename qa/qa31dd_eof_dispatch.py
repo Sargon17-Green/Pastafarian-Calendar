@@ -33,7 +33,7 @@ SAVE_SHA256 = "899459e3877c29d54267c1942fe0b413875df78c43697ecdd8c481673655ac9f"
 RUNTIME_SHA256 = "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac"
 RUNTIME_PATH = "/runtime/pyfunge-0.5rc2.tar.gz"
 ERROR_OUTPUT = ["-1"] * 7
-GRAMMAR = re.compile(rb"[ \t\r\n]*([0-9]+)[ \t\r\n]+([0-9]+)[ \t\r\n]+([0-9]+)[ \t\r\n]+([0-9]+)[ \t\r\n]*\Z")
+GRAMMAR = re.compile(u"[ \\t\\r\\n]*([0-9]+)[ \\t\\r\\n]+([0-9]+)[ \\t\\r\\n]+([0-9]+)[ \\t\\r\\n]+([0-9]+)[ \\t\\r\\n]*\\Z")
 COMMAND = ["pyfunge", "--disable-fprint", "--no-concurrent",
            "--no-filesystem", "-v98", "-d2"]
 INPUTS = [
@@ -79,6 +79,10 @@ def sha_file(path):
                 break
             h.update(block)
     return h.hexdigest()
+
+def hex_text(data):
+    value = binascii.hexlify(data)
+    return value if isinstance(value, str) else value.decode("ascii")
 
 def git_blob(data):
     prefix = ("blob %d\0" % len(data)).encode("ascii")
@@ -238,7 +242,11 @@ def static_contract(source):
     }
 
 def parse_valid_fields(raw):
-    match = GRAMMAR.match(raw)
+    try:
+        text = raw.decode("ascii")
+    except (AttributeError, UnicodeDecodeError):
+        return None
+    match = GRAMMAR.match(text)
     if match is None or match.end() != len(raw):
         return None
     fields = [int(value) for value in match.groups()]
@@ -394,7 +402,7 @@ def collect_candidate(label, raw, outdir, runtime):
     output_raw = stdout.getvalue()
     receipt = {
         "project_id": PROJECT, "branch": BRANCH, "case": label,
-        "raw_hex": binascii.hexlify(raw),
+        "raw_hex": hex_text(raw),
         "source_git_blob": SOURCE_BLOB, "source_sha256": SOURCE_SHA256,
         "count_reference_blob": COUNT_BLOB, "save_reference_blob": SAVE_BLOB,
         "runtime_sha256": RUNTIME_SHA256,
@@ -418,7 +426,7 @@ def run_child(label, raw, outdir, runtime):
     command = [
         "timeout", "--kill-after=5s", "220s", sys.executable,
         os.path.abspath(__file__), "--candidate", label,
-        binascii.hexlify(raw), case_dir, runtime
+        hex_text(raw), case_dir, runtime
     ]
     log_path = os.path.join(case_dir, "candidate.log")
     with open(log_path, "wb") as log:
@@ -434,7 +442,7 @@ def native_reference(path, raw, label, outdir, blob):
     output, error = process.communicate(raw)
     receipt = {
         "role": label, "path": path, "reference_blob": blob,
-        "raw_hex": binascii.hexlify(raw), "exit_code": process.returncode,
+        "raw_hex": hex_text(raw), "exit_code": process.returncode,
         "elapsed_seconds": time.time() - started,
         "stdout": output, "stderr_sha256": sha256(error),
         "output": output.split()
@@ -669,9 +677,12 @@ def audit_route(label, rows, trace_result):
         return "EOF -> row6 -> row29(mem3=1) -> row32(mem1=1) -> row35 -> row38(count=2) -> row44"
 
     if label == "two_field_lf":
-        reset = one_at(rows, (344, 26), "p")
-        need(reset["pg"]["xy"] == [3, 49] and reset["pg"]["value"] == 0,
-             "LF path did not clear pending-token flag")
+        resets = [r for r in rows if r["pre"]["pos"] == [344, 26] and
+                  r["raw"] == ord("p")]
+        need(len(resets) == 2 and all(
+            r["pg"]["xy"] == [3, 49] and r["pg"]["value"] == 0
+            for r in resets),
+             "LF path must commit both fields and clear pending-token flag")
         row29 = one_at(rows, (57, 29), "g")
         need(row29["pg"]["xy"] == [3, 49] and row29["pg"]["after"] == 0,
              "LF row29 gate was not zero")
@@ -730,7 +741,7 @@ def audit_all(run_dir, source_path, runtime_path, head):
         case_dir = os.path.join(run_dir, label)
         receipt = load_json(os.path.join(case_dir, "candidate_receipt.json"))
         need(read(os.path.join(case_dir, "input.txt")) == raw and
-             receipt["raw_hex"] == binascii.hexlify(raw),
+             receipt["raw_hex"] == hex_text(raw),
              label + ": exact raw input")
         need(receipt["head"] == head and
              receipt["source_git_blob"] == SOURCE_BLOB and
@@ -772,9 +783,35 @@ def audit_all(run_dir, source_path, runtime_path, head):
     print(json.dumps(result, sort_keys=True))
     return result
 
+def python2_harness_selftest(source):
+    if sys.version_info[0] != 2:
+        return
+    from funge.languages.funge98 import Befunge98
+    from funge.platform import BufferedPlatform
+    from funge.program import Program
+    stdout = StringIO.StringIO()
+    program = Program(Befunge98, platform=BufferedPlatform(
+        [], {}, stdin=StringIO.StringIO(""), stdout=stdout))
+    program.load_code(source)
+    program.create_ip()
+    need(len(program.ips) == 1, "PyFunge harness IP count")
+    ip = program.ips[0]
+    need(len(state(ip)["pos"]) == 2 and int(program.space.get(ip.position)) >= 0,
+         "PyFunge harness source load/state")
+    list(ip.stack[-1])
+    old_step = program.execute_step
+    def sentinel(self):
+        return None
+    program.execute_step = sentinel.__get__(program, program.__class__)
+    need(callable(program.execute_step), "PyFunge execute_step hook binding")
+    program.execute_step = old_step
+    need(hex_text("1") == "31", "Python 2/3 hex text conversion")
+    print("QA31DD_PYFUNGE_HARNESS_PASS load/state/hook binding; no instruction executed")
+
 def selftest():
     source = read(SOURCE)
     verify_source_pins(source)
+    python2_harness_selftest(source)
     static = static_contract(source)
     need(parse_valid_fields(INPUTS[0][1]) is None and
          parse_valid_fields(INPUTS[1][1]) is None,
