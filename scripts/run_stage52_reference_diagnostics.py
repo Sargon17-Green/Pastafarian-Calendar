@@ -104,8 +104,8 @@ new_reference = '''        patch_file(tmp, "test/reference/calendar.gleam", [
                 'count-weavings',
             ),
             (
-                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n',
-                '  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n  stage52_diag_mark("reference.binomial_rows")\n',
+                'fn choose_month_weaving(month_lengths: List(Int), structure_sauce: Sauce) -> List(Int) {\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n',
+                'fn choose_month_weaving(month_lengths: List(Int), structure_sauce: Sauce) -> List(Int) {\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\n  let binomial_rows = reference_binomial_rows(packed_lengths, month_count)\n  stage52_diag_mark("reference.binomial_rows")\n',
                 'mark-binomial-rows',
             ),
             (
