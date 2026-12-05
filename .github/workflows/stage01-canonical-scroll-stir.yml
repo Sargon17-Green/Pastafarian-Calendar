@@ -565,6 +565,6 @@ jobs:
     uses: ./.github/workflows/fortran-stage15-patch07.yml
   stage16-discovery08:
     needs: stage15-patch07
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage15-patch07.result == 'success' }}
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage15-patch07.result == 'success' }}
     uses: ./.github/workflows/fortran-stage16-discovery08.yml
 
