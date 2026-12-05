@@ -19,11 +19,7 @@ permissions:
 
 jobs:
   names-native:
-    if: >-
-      contains(toJSON(github.event), '.github/workflows/logo-stage02-final-date-names-qa.yml') ||
-      contains(toJSON(github.event), 'qa/logo_final_date_names_candidate.logo') ||
-      contains(toJSON(github.event), 'qa/logo_final_date_names_driver.logo') ||
-      contains(toJSON(github.event), 'QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md')
+    if: github.ref == 'refs/heads/qa/logo-ido-stage2-final-date-audit-20261205'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
