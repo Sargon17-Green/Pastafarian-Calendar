@@ -1,0 +1,196 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_gate_year_candidate.logo
+load "qa/anchor_record.logo
+load "qa/extended_gates.logo
+load "qa/logo_adjacent_year_walk_candidate.logo
+
+make "YW.CHECKS 0
+make "YW.FAIL "false
+
+to yw.require :ok :tag
+  make "YW.CHECKS (:YW.CHECKS + 1)
+  if not :ok [
+    make "YW.FAIL "true
+    print sentence [YW_FAIL] :tag
+  ]
+end
+
+to yw.base.table
+  localmake "table qa.gy.seed
+  localmake "day nr.foundation
+  localmake "idx 0
+  foreach [503 441 329 759 433 890 558 414 488 51 546 746] [
+    make "idx (:idx - 1)
+    make "day bi.sub :day (bi.small ?)
+    make "table fput (list :idx :day) :table
+  ]
+  make "day nr.foundation
+  make "idx 0
+  foreach [345 818 831 218 854 136 674 649 617 763 451] [
+    make "idx (:idx + 1)
+    make "day bi.add :day (bi.small ?)
+    make "table lput (list :idx :day) :table
+  ]
+  output sentence (sentence :Y.NEG.ROWS :table) :Y.POS.ROWS
+end
+
+to yw.oracle.install :table
+  nr.gate.reset
+  foreach :table [
+    nr.gate.store (bi.small (first ?)) (last ?)
+  ]
+  make "NR.MIN.GATE bi.small (first (first :table))
+  make "NR.MAX.GATE bi.small (first (last :table))
+end
+
+to yw.table.valid :table
+  if (count :table) <> 31 [output "false]
+  localmake "expected -15
+  foreach :table [
+    if (first ?) <> :expected [output "false]
+    if not (monster.stage02.bi.canonical (last ?)) [output "false]
+    make "expected (:expected + 1)
+  ]
+  if :expected <> 16 [output "false]
+  localmake "previous last (first :table)
+  foreach (butfirst :table) [
+    if not (bi.gt (last ?) :previous) [output "false]
+    make "previous last ?
+  ]
+  output "true
+end
+
+to yw.oracle.next.detail :calculationDay :known
+  localmake "openIndex nr.year.close.index :known
+  localmake "candidates nr.next.candidates :openIndex (bi.add :openIndex (bi.small 1))
+  localmake "openDay nr.year.close.day :known
+  localmake "s nr.sauce :calculationDay :openDay
+  localmake "stream nr.ask :s 1 11
+  localmake "rank nr.choose.rank :stream (bi.small (count :candidates))
+  localmake "closeIndex item (bi.to.small :rank) :candidates
+  localmake "record nr.year.make (bi.add (nr.year.number :known) (bi.small 1)) :openIndex :closeIndex
+  output (list :candidates :stream :rank :record)
+end
+
+to yw.oracle.previous.detail :calculationDay :known
+  localmake "closeIndex nr.year.open.index :known
+  localmake "candidates nr.previous.candidates :closeIndex (bi.sub :closeIndex (bi.small 1))
+  localmake "closeDay nr.year.open.day :known
+  localmake "s nr.sauce :calculationDay :closeDay
+  localmake "stream nr.ask :s 1 12
+  localmake "rank nr.choose.rank :stream (bi.small (count :candidates))
+  localmake "openIndex item (bi.to.small :rank) :candidates
+  localmake "record nr.year.make (bi.sub (nr.year.number :known) (bi.small 1)) :openIndex :closeIndex
+  output (list :candidates :stream :rank :record)
+end
+
+to yw.run
+  localmake "report :Y.ANCHOR.REPORT
+  localmake "anchor last :report
+  localmake "table yw.base.table
+  localmake "openIndex bi.to.small (item 2 :anchor)
+  localmake "closeIndex bi.to.small (item 3 :anchor)
+  localmake "openDay item 4 :anchor
+  localmake "closeDay item 5 :anchor
+
+  yw.require ((first :report) = 43) [anchor_candidate_count]
+  yw.require (bi.eq (first :anchor) (bi.small 5000)) [anchor_year]
+  yw.require (bi.eq (item 2 :anchor) (bi.small -4)) [anchor_open_index]
+  yw.require (bi.eq (item 3 :anchor) (bi.small 4)) [anchor_close_index]
+  yw.require (bi.eq :openDay (qa.gw.day :table :openIndex)) [anchor_open_day]
+  yw.require (bi.eq :closeDay (qa.gw.day :table :closeIndex)) [anchor_close_day]
+  yw.require ((count :table) = 31) [gate_table_rows]
+  yw.require (yw.table.valid :table) [gate_table_order_and_days]
+
+  yw.oracle.install :table
+  localmake "oracleAnchor nr.year5000 nr.foundation
+  yw.require (equalp :oracleAnchor :report) [current_normative_anchor]
+
+  localmake "nextDetail qa.gw.next.detail :table nr.foundation :anchor
+  localmake "oracleNext yw.oracle.next.detail nr.foundation :anchor
+  if not (and (listp :nextDetail) ((count :nextDetail) = 4)) [print [YW_FAIL NEXT_DETAIL_EMPTY] stop]
+  if not (and (listp :oracleNext) ((count :oracleNext) = 4)) [print [YW_FAIL ORACLE_NEXT_EMPTY] stop]
+  yw.require ((count :nextDetail) = 4) [next_detail_shape]
+  yw.require ((count :oracleNext) = 4) [oracle_next_detail_shape]
+  localmake "nextCandidates first :nextDetail
+  localmake "nextStream item 2 :nextDetail
+  localmake "nextRank item 3 :nextDetail
+  localmake "nextYear last :nextDetail
+  localmake "oracleNextCandidates first :oracleNext
+  localmake "oracleNextStream item 2 :oracleNext
+  localmake "oracleNextRank item 3 :oracleNext
+  localmake "oracleNextYear last :oracleNext
+
+  yw.require (equalp :nextCandidates :oracleNextCandidates) [next_candidate_indices]
+  yw.require (equalp :nextStream :oracleNextStream) [next_ask_stream]
+  yw.require (bi.eq :nextRank :oracleNextRank) [next_rank]
+  yw.require (qa.gw.year.equal :nextYear :oracleNextYear) [next_year_record]
+  yw.require (bi.eq (item 2 :nextYear) (item 3 :anchor)) [next_open_index_continuity]
+  yw.require (bi.eq (item 4 :nextYear) (item 5 :anchor)) [next_open_day_continuity]
+  yw.require (bi.eq (first :nextYear) (bi.add (first :anchor) (bi.small 1))) [next_year_number]
+
+  localmake "previousDetail qa.gw.previous.detail :table nr.foundation :anchor
+  localmake "oraclePrevious yw.oracle.previous.detail nr.foundation :anchor
+  if not (and (listp :previousDetail) ((count :previousDetail) = 4)) [print [YW_FAIL PREVIOUS_DETAIL_EMPTY] stop]
+  if not (and (listp :oraclePrevious) ((count :oraclePrevious) = 4)) [print [YW_FAIL ORACLE_PREVIOUS_EMPTY] stop]
+  yw.require ((count :previousDetail) = 4) [previous_detail_shape]
+  yw.require ((count :oraclePrevious) = 4) [oracle_previous_detail_shape]
+  localmake "previousCandidates first :previousDetail
+  localmake "previousStream item 2 :previousDetail
+  localmake "previousRank item 3 :previousDetail
+  localmake "previousYear last :previousDetail
+  localmake "oraclePreviousCandidates first :oraclePrevious
+  localmake "oraclePreviousStream item 2 :oraclePrevious
+  localmake "oraclePreviousRank item 3 :oraclePrevious
+  localmake "oraclePreviousYear last :oraclePrevious
+
+  yw.require (equalp :previousCandidates :oraclePreviousCandidates) [previous_candidate_indices]
+  yw.require (equalp :previousStream :oraclePreviousStream) [previous_ask_stream]
+  yw.require (bi.eq :previousRank :oraclePreviousRank) [previous_rank]
+  yw.require (qa.gw.year.equal :previousYear :oraclePreviousYear) [previous_year_record]
+  yw.require (bi.eq (item 3 :previousYear) (item 2 :anchor)) [previous_close_index_continuity]
+  yw.require (bi.eq (item 5 :previousYear) (item 4 :anchor)) [previous_close_day_continuity]
+  yw.require (bi.eq (first :previousYear) (bi.sub (first :anchor) (bi.small 1))) [previous_year_number]
+
+  yw.require (qa.gw.year.equal (qa.gw.find.year.cached :openDay :anchor :previousYear :nextYear) :previousYear) [find_open_boundary]
+  yw.require (qa.gw.year.equal (qa.gw.find.year.cached (bi.add :openDay (bi.small 1)) :anchor :previousYear :nextYear) :anchor) [find_open_plus_one]
+  yw.require (qa.gw.year.equal (qa.gw.find.year.cached :closeDay :anchor :previousYear :nextYear) :anchor) [find_close_boundary]
+  yw.require (qa.gw.year.equal (qa.gw.find.year.cached (bi.add :closeDay (bi.small 1)) :anchor :previousYear :nextYear) :nextYear) [find_close_plus_one]
+
+  localmake "walkPrevious qa.gw.find.year :table nr.foundation :openDay :anchor 2
+  localmake "walkNext qa.gw.find.year :table nr.foundation (bi.add :closeDay (bi.small 1)) :anchor 2
+  yw.require (qa.gw.year.equal :walkPrevious :previousYear) [find_year_walk_backward]
+  yw.require (qa.gw.year.equal :walkNext :nextYear) [find_year_walk_forward]
+
+  print sentence [YW_NEXT_DETAIL] (list :nextCandidates :nextStream :nextRank :nextYear)
+  print sentence [YW_PREVIOUS_DETAIL] (list :previousCandidates :previousStream :previousRank :previousYear)
+  print sentence [YW_FIND_BOUNDARIES] (list :openDay (bi.add :openDay (bi.small 1)) :closeDay (bi.add :closeDay (bi.small 1)))
+  if :YW.FAIL [print [YW_FAIL CHECKS] stop]
+  print sentence [YW_NATIVE_CHECKS] :YW.CHECKS
+  print [YW_NATIVE_PASIS]
+end
+yw.run

@@ -1,0 +1,158 @@
+; Isolated QA candidate for actual adjacent-year selection and walking.
+; Inputs are a trusted ascending [small-index, BI-day] gate table and a
+; validated five-field year record. No normative nr.* calls are permitted here.
+
+to qa.gw.day :table :index
+  if emptyp :table [output []]
+  localmake "entry first :table
+  if equalp (first :entry) :index [output last :entry]
+  output qa.gw.day (butfirst :table) :index
+end
+
+to qa.gw.year.valid.pair :table :openIndex :closeIndex
+  if not numberp :openIndex [output "false]
+  if not numberp :closeIndex [output "false]
+  if :closeIndex - :openIndex < 6 [output "false]
+  localmake "openDay qa.gw.day :table :openIndex
+  localmake "closeDay qa.gw.day :table :closeIndex
+  if or (emptyp :openDay) (emptyp :closeDay) [output "false]
+  localmake "len bi.sub :closeDay :openDay
+  if bi.lt :len (bi.small 252) [output "false]
+  if bi.gt :len (bi.small 5778) [output "false]
+  output "true
+end
+
+to qa.gw.next.candidates :table :openIndex :j
+  localmake "openDay qa.gw.day :table :openIndex
+  localmake "closeDay qa.gw.day :table :j
+  if or (emptyp :openDay) (emptyp :closeDay) [output []]
+  localmake "len bi.sub :closeDay :openDay
+  if bi.gt :len (bi.small 5778) [output []]
+  localmake "rest qa.gw.next.candidates :table :openIndex (:j + 1)
+  if qa.gw.year.valid.pair :table :openIndex :j [
+    output fput (bi.small :j) :rest
+  ]
+  output :rest
+end
+
+to qa.gw.previous.candidates :table :closeIndex :i
+  localmake "openDay qa.gw.day :table :i
+  localmake "closeDay qa.gw.day :table :closeIndex
+  if or (emptyp :openDay) (emptyp :closeDay) [output []]
+  localmake "len bi.sub :closeDay :openDay
+  if bi.gt :len (bi.small 5778) [output []]
+  localmake "rest qa.gw.previous.candidates :table :closeIndex (:i - 1)
+  if qa.gw.year.valid.pair :table :i :closeIndex [
+    output fput (bi.small :i) :rest
+  ]
+  output :rest
+end
+
+to qa.gw.record.valid :record
+  if not listp :record [output "false]
+  if (count :record) <> 5 [output "false]
+  localmake "ok "true
+  foreach :record [
+    if not (monster.stage02.bi.canonical ?) [make "ok "false]
+  ]
+  output :ok
+end
+
+; Detail = [candidate-index-list, ASK stream, one-based rank, year record].
+to qa.gw.next.detail :table :calculationDay :known
+  if not (qa.gw.record.valid :known) [output []]
+  localmake "openIndexBI item 3 :known
+  localmake "openIndex bi.to.small :openIndexBI
+  localmake "openDay qa.gw.day :table :openIndex
+  if emptyp :openDay [output []]
+  localmake "candidates qa.gw.next.candidates :table :openIndex (:openIndex + 1)
+  if emptyp :candidates [output []]
+  localmake "ctx qa.up.sauce :calculationDay :openDay
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "stream monster.stage02.ask :ctx 1 11
+  localmake "rank monster.stage02.choose.short :stream (bi.small (count :candidates))
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if or (bi.lt :rank (bi.small 1)) (bi.gt :rank (bi.small (count :candidates))) [output []]
+  localmake "closeIndexBI item (bi.to.small :rank) :candidates
+  localmake "closeIndex bi.to.small :closeIndexBI
+  localmake "closeDay qa.gw.day :table :closeIndex
+  if emptyp :closeDay [output []]
+  localmake "record (list (bi.add (first :known) (bi.small 1)) :openIndexBI :closeIndexBI :openDay :closeDay)
+  output (list :candidates :stream :rank :record)
+end
+
+to qa.gw.previous.detail :table :calculationDay :known
+  if not (qa.gw.record.valid :known) [output []]
+  localmake "closeIndexBI item 2 :known
+  localmake "closeIndex bi.to.small :closeIndexBI
+  localmake "closeDay qa.gw.day :table :closeIndex
+  if emptyp :closeDay [output []]
+  localmake "candidates qa.gw.previous.candidates :table :closeIndex (:closeIndex - 1)
+  if emptyp :candidates [output []]
+  localmake "ctx qa.up.sauce :calculationDay :closeDay
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "stream monster.stage02.ask :ctx 1 12
+  localmake "rank monster.stage02.choose.short :stream (bi.small (count :candidates))
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if or (bi.lt :rank (bi.small 1)) (bi.gt :rank (bi.small (count :candidates))) [output []]
+  localmake "openIndexBI item (bi.to.small :rank) :candidates
+  localmake "openIndex bi.to.small :openIndexBI
+  localmake "openDay qa.gw.day :table :openIndex
+  if emptyp :openDay [output []]
+  localmake "record (list (bi.sub (first :known) (bi.small 1)) :openIndexBI :closeIndexBI :openDay :closeDay)
+  output (list :candidates :stream :rank :record)
+end
+
+to qa.gw.next.year :table :calculationDay :known
+  localmake "detail qa.gw.next.detail :table :calculationDay :known
+  if emptyp :detail [output []]
+  output last :detail
+end
+
+to qa.gw.previous.year :table :calculationDay :known
+  localmake "detail qa.gw.previous.detail :table :calculationDay :known
+  if emptyp :detail [output []]
+  output last :detail
+end
+
+; Pure boundary router, also useful when adjacent records have already been
+; materialized by a caller and should not be recalculated.
+to qa.gw.find.year.cached :targetDay :known :previous :next
+  if not (monster.stage02.bi.canonical :targetDay) [output []]
+  if not (qa.gw.record.valid :known) [output []]
+  if bi.gt :targetDay (item 5 :known) [
+    if not (qa.gw.record.valid :next) [output []]
+    output :next
+  ]
+  if bi.le :targetDay (item 4 :known) [
+    if not (qa.gw.record.valid :previous) [output []]
+    output :previous
+  ]
+  output :known
+end
+
+to qa.gw.find.year :table :calculationDay :targetDay :year :steps
+  if not (monster.stage02.bi.canonical :targetDay) [output []]
+  if not (qa.gw.record.valid :year) [output []]
+  if :steps < 0 [output []]
+  if bi.gt :targetDay (item 5 :year) [
+    localmake "next qa.gw.next.year :table :calculationDay :year
+    if emptyp :next [output []]
+    output qa.gw.find.year :table :calculationDay :targetDay :next (:steps - 1)
+  ]
+  if bi.le :targetDay (item 4 :year) [
+    localmake "previous qa.gw.previous.year :table :calculationDay :year
+    if emptyp :previous [output []]
+    output qa.gw.find.year :table :calculationDay :targetDay :previous (:steps - 1)
+  ]
+  output :year
+end
+
+to qa.gw.year.equal :a :b
+  if not (qa.gw.record.valid :a) [output "false]
+  if not (qa.gw.record.valid :b) [output "false]
+  repeat 5 [
+    if not (bi.eq (item repcount :a) (item repcount :b)) [output "false]
+  ]
+  output "true
+end

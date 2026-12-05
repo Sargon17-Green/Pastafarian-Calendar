@@ -1,0 +1,199 @@
+name: Logo Stage2 Adjacent Year Walk QA (isolated)
+
+on:
+  push:
+    branches:
+      - 'qa/logo-ido-stage2-final-date-audit-20261205'
+    paths:
+      - 'qa/logo_adjacent_year_walk_candidate.logo'
+      - 'qa/logo_adjacent_year_walk_driver.logo'
+      - 'QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md'
+      - '.github/workflows/logo-stage02-adjacent-year-walk-qa.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  adjacent-year-walk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout exact isolated QA commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import immutable completed Native evidence without replay
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          import_zip() {
+            local id="$1" digest="$2" dir="$3" count="$4"
+            local archive="$RUNNER_TEMP/$dir.zip"
+            curl -fsSL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/$id/zip" -o "$archive"
+            printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
+            unzip -tq "$archive"
+            mkdir -p "$RUNNER_TEMP/$dir"
+            unzip -q "$archive" -d "$RUNNER_TEMP/$dir"
+            (cd "$RUNNER_TEMP/$dir"; test "$(wc -l < manifest.sha256)" = "$count"; sha256sum -c manifest.sha256)
+          }
+          import_zip 15539081132 0b6fb8a34fecc63e9035d2982211dee1664c793958c22cc2a381ca16361b030d anchor-record 4
+          import_zip 15541791325 28b90a6eee92a53bb14ecd9cfe03f80fb3afeccccd092a698df2dede0b95afac negative 6
+          import_zip 15543243791 7c37b992797acfeb4b8d877baf60b2ad1ca4426b6015037bdeb7971b7b1c19bf positive 6
+          printf '%s  %s\n' db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c "$RUNNER_TEMP/anchor-record/anchor.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/anchor-record/anchor.zip"
+          mkdir -p "$RUNNER_TEMP/anchor-inner"
+          unzip -q "$RUNNER_TEMP/anchor-record/anchor.zip" -d "$RUNNER_TEMP/anchor-inner"
+          (cd "$RUNNER_TEMP/anchor-inner"; test "$(wc -l < manifest.sha256)" = 7; sha256sum -c manifest.sha256; test "$(cat source-sha.txt)" = 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a; test "$(sed -n '2p' anchor.txt)" = "$(sed -n '4p' anchor.txt)")
+          for dir in negative positive; do
+            d="$RUNNER_TEMP/$dir"
+            test "$(cat "$d/source-sha.txt")" = ef915b7ad096f5699744fa4cea914b95b373850c
+            grep -Fxq '100644 blob 8436275f5cb80e76d13b95c71b686d62e5ae0be7	qa/logo_gate_year_candidate.logo' "$d/source-blobs.txt"
+            grep -Fxq '100644 blob d00b7507f3d36d56bde6e22209dfb3ee1688a874	qa/logo_real_sauce_candidate.logo' "$d/source-blobs.txt"
+            grep -Fxq '100644 blob 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376	test/normative_reference.logo' "$d/source-blobs.txt"
+            test "$(cat "$d/native-exit.txt")" = 0
+            grep -Fxq 'Y_NATIVE_CHECKS 10' "$d/native.log"
+            grep -Fxq 'Y_NATIVE_PASIS' "$d/native.log"
+            test "$(grep -c '^Y_EXTRA_ROWS ' "$d/native.log")" = 1
+            rows="$(sed -n 's/^Y_EXTRA_ROWS //p' "$d/native.log")"
+            test -n "$rows"
+            test "$rows" != "[]"
+            test "$(cat "$d/extra_rows.logo")" = "make \"Y.EXTRA.ROWS $rows"
+            if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$d/native.log"; then exit 1; fi
+          done
+          neg="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/negative/extra_rows.logo" | tail -n 1)"
+          pos="$(sed -n 's/^make "Y.EXTRA.ROWS //p' "$RUNNER_TEMP/positive/extra_rows.logo" | tail -n 1)"
+          test -n "$neg"
+          test -n "$pos"
+          test "$neg" != "[]"
+          test "$pos" != "[]"
+          # Restore the single outer list bracket omitted by Logo PRINT.
+          printf 'make "Y.NEG.ROWS [%s]\nmake "Y.POS.ROWS [%s]\n' "$neg" "$pos" > qa/extended_gates.logo
+          cp "$RUNNER_TEMP/anchor-record/anchor_record.logo" qa/anchor_record.logo
+          test "$(sha256sum qa/anchor_record.logo | cut -d' ' -f1)" = 8d78e8e88a8da95a783ca6e1b4845fae713fa7333af605e6751472d72a9dfa1b
+          test "$(sha256sum qa/extended_gates.logo | cut -d' ' -f1)" = b58fd534f4f8ef0c6c9f4fbdb78f4559441fde32abeccefd53f3e7e0a11a700b
+          grep -Fq 'make "Y.NEG.ROWS [[' qa/extended_gates.logo
+          grep -Fq 'make "Y.POS.ROWS [[' qa/extended_gates.logo
+          mkdir -p "$RUNNER_TEMP/gy"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/gy/source-sha.txt"
+          git ls-tree -r HEAD .github/workflows/logo-stage02-adjacent-year-walk-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md src qa test/normative_reference.logo > "$RUNNER_TEMP/gy/source-blobs.txt"
+          cp qa/anchor_record.logo qa/extended_gates.logo "$RUNNER_TEMP/gy/"
+          cp "$RUNNER_TEMP/anchor-record.zip" "$RUNNER_TEMP/negative.zip" "$RUNNER_TEMP/positive.zip" "$RUNNER_TEMP/gy/"
+          cp "$RUNNER_TEMP/negative/extra_rows.logo" "$RUNNER_TEMP/positive/extra_rows.logo" "$RUNNER_TEMP/gy/"
+          printf '%s\n' "Imported anchor and signed gate rows from completed artifacts only; no signed-gap replay. The prior combined-review artifact was excluded because its list wrapper was malformed." > "$RUNNER_TEMP/gy/predecessor.txt"
+
+      - name: Verify exact source, lineage and QA-only scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/qa/logo-ido-stage2-final-date-audit-20261205"
+          git merge-base --is-ancestor c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD
+          expected_files="$(printf '%s\n' .github/workflows/logo-stage02-final-date-names-qa.yml .github/workflows/logo-stage02-adjacent-year-walk-qa.yml QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md QA_STAGE2_FINAL_DATE_NAMES_CONTRACT_20261205.md qa/logo_adjacent_year_walk_candidate.logo qa/logo_adjacent_year_walk_driver.logo qa/logo_final_date_names_candidate.logo qa/logo_final_date_names_driver.logo | LC_ALL=C sort)"
+          actual_files="$(git diff --name-only c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD | LC_ALL=C sort)"
+          test "$actual_files" = "$expected_files"
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src
+          git diff --exit-code c786b65da541c4ebf4e103d3d2fc6a119ede3a85 HEAD -- test/normative_reference.logo
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_counts.logo)" = 38a9f380ee62e39b31b9d247ff90a7111729e471
+          test "$(git hash-object src/stage02_stones.logo)" = ab569ef24d41cbe165fa743fdba4848943164c98
+          test "$(git hash-object src/stage02_hidden.logo)" = 54414e11b93869c649e617cfaaab017297bba25a
+          test "$(git hash-object src/stage02_visible_prefix.logo)" = 4f9cea70147722809e396e4e925e868834c848b1
+          test "$(git hash-object src/stage02_visible_ten.logo)" = 8ff5a4daba93e2c2fe2affcec28f563cf9adeb18
+          test "$(git hash-object src/stage02_visible_fifteen.logo)" = af57c76dc9e315c767c6ccb6097db35deeb2024c
+          test "$(git hash-object src/stage02_visible_twenty.logo)" = 5e1ff693d9563a3e5f56944eb8f72853a573d645
+          test "$(git hash-object src/stage02_visible_twentyfive.logo)" = 984dd38bb926a4c3244e3d105901939fcd0cc144
+          test "$(git hash-object src/stage02_visible_thirty.logo)" = 4fb8cb90411916927ca3547fc167b403ce2be1a1
+          test "$(git hash-object src/stage02_visible_thirtyfive.logo)" = 5c58c41abd5d63fb48dc9bcf11e7620dcf783f78
+          test "$(git hash-object src/stage02_visible_forty.logo)" = 08b473fcbc8d5890fdb90aaddf765808f9c555d7
+          test "$(git hash-object src/stage02_visible_fortyfive.logo)" = 5f21b5a5ac811e5ca15329e6717f24cfe9368a2b
+          test "$(git hash-object src/stage02_visible_fortysix.logo)" = 2864484f64234a17625045e16f3756eccc5db847
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_ask21_cutlet_candidate.logo)" = 44e0046bb768c56fe8984e41549b389c64ed0f4e
+          test "$(git hash-object qa/logo_year5000_adjacent_review_driver.logo)" = 8b7152a9b71d5d112b390b8f372ee8e33769d49f
+          test "$(git hash-object qa/logo_adjacent_year_walk_candidate.logo)" = 78a8cee31fe683016e6a501e4e29217e978e2a15
+          test "$(git hash-object qa/logo_adjacent_year_walk_driver.logo)" = 08382ebd71110f10f92196243bd8180e5d1c688d
+          test "$(git hash-object QA_STAGE2_ADJACENT_YEAR_WALK_CONTRACT_20261205.md)" = ff91a3fac7254922e3432b71855b930117130f95
+
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+      - name: Native no-replay imported gate adjudication
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          log="$RUNNER_TEMP/gy/review-native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_year5000_adjacent_review_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/review-native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'Y_NATIVE_CHECKS 23' "$log"
+          grep -Fxq 'Y_NATIVE_PASIS' "$log"
+          if grep -Ei 'Y_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+
+      - name: Native actual adjacent-year walk
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          log="$RUNNER_TEMP/gy/walk-native.log"
+          set +e
+          printf 'bye\n' | timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" qa/logo_adjacent_year_walk_driver.logo > "$log" 2>&1
+          code=$?
+          set -e
+          echo "$code" > "$RUNNER_TEMP/gy/walk-native-exit.txt"
+          cat "$log"
+          test "$code" = 0
+          grep -Fxq 'YW_NATIVE_CHECKS 33' "$log"
+          grep -Fxq 'YW_NATIVE_PASIS' "$log"
+          if grep -Ei 'YW_FAIL|FALIIS|ERORO:|You don.t say what to do with|I don.t know how +to|not enough inputs|doesn.t like|too many inputs' "$log"; then exit 1; fi
+          echo "ADJACENT_YEAR_WALK=PASS"
+
+      - name: Hash and preserve exact evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -d "$RUNNER_TEMP/gy"; then
+            cd "$RUNNER_TEMP/gy"
+            find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          fi
+
+      - name: Upload adjacent-year evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logo-stage2-adjacent-year-walk-evidence
+          path: ${{ runner.temp }}/gy/
+          if-no-files-found: warn
+          retention-days: 30
