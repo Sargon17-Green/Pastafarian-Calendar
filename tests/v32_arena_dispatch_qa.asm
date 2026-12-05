@@ -2399,8 +2399,16 @@ V32CountScrubWorkspace::
     ld [wV32ArenaCursor+1],a
     ld a,[wV32CountScrubCursor+2]
     ld [wV32ArenaCursor+2],a
+    ld a,[wV32CountScrubRemaining+1]
+    or a
+    jr nz,.scrubFullChunk
+    ld a,[wV32CountScrubRemaining]
+    ld [wV32ArenaMaxChunk],a
+    jr .scrubChunkReady
+.scrubFullChunk:
     xor a
     ld [wV32ArenaMaxChunk],a
+.scrubChunkReady:
     call V32ArenaWriteChunk
     ld a,[wV32ArenaStatus]
     or a
@@ -2587,8 +2595,16 @@ QA_CountCheckScrub::
     ld [wV32ArenaCursor+1],a
     ld a,[wV32CountScrubCursor+2]
     ld [wV32ArenaCursor+2],a
+    ld a,[wV32CountScrubRemaining+1]
+    or a
+    jr nz,.checkFullChunk
+    ld a,[wV32CountScrubRemaining]
+    ld [wV32ArenaMaxChunk],a
+    jr .checkChunkReady
+.checkFullChunk:
     xor a
     ld [wV32ArenaMaxChunk],a
+.checkChunkReady:
     call V32ArenaReadChunk
     ld a,[wV32ArenaStatus]
     or a
