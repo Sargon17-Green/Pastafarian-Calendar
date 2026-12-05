@@ -1392,14 +1392,15 @@ fn reference_open_prefix_candidate_ways(
   closed_up_to: Int,
   ways: Int,
 ) -> Dict(Int, Int) {
-  let candidates = reference_open_prefix_candidate_states_reverse(
-    remaining,
-    1,
-    opened_up_to,
-    1,
-    0,
-    [],
-  )
+  let candidates =
+    reference_open_prefix_candidate_states_reverse(
+      remaining,
+      1,
+      opened_up_to,
+      1,
+      0,
+      [],
+    )
   reference_open_prefix_candidate_ways_loop(
     candidates,
     closed_up_to,
@@ -1430,8 +1431,10 @@ fn reference_open_prefix_candidate_ways_loop(
             _ -> {
               let copies_before_last = copies - 1
               let denominator = prefix_after - 1
-              ways * copies_before_last * suffix_numerator
-                / { denominator * suffix_denominator }
+              ways
+              * copies_before_last
+              * suffix_numerator
+              / { denominator * suffix_denominator }
             }
           }
           let next_acc = dict.insert(acc, month_id, candidate_ways)
@@ -1609,7 +1612,12 @@ fn count_weavings(
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let prefix_factor =
     reference_open_prefix_factor(remaining, opened_up_to, month_count)
-  reference_count_with_prefix_factor(remaining, opened_up_to, prefix_factor, memo)
+  reference_count_with_prefix_factor(
+    remaining,
+    opened_up_to,
+    prefix_factor,
+    memo,
+  )
 }
 
 fn unrank_weaving(
@@ -1652,12 +1660,13 @@ fn unrank_weaving_loop(
         False -> month_count
       }
       let #(_, ways, _, _) = prefix_factor
-      let opened_ways = reference_open_prefix_candidate_ways(
-        remaining,
-        opened_up_to,
-        closed_up_to,
-        ways,
-      )
+      let opened_ways =
+        reference_open_prefix_candidate_ways(
+          remaining,
+          opened_up_to,
+          closed_up_to,
+          ways,
+        )
       unrank_weave_choice(
         first_month,
         max_month,
@@ -1732,8 +1741,7 @@ fn unrank_weave_choice(
               let copies = weave_digit(remaining, place)
               let next_total = total + copies - 1
               let next_ways = case copies > 1 {
-                True ->
-                  ways * weave_binomial(total + copies - 2, copies - 2)
+                True -> ways * weave_binomial(total + copies - 2, copies - 2)
                 False -> ways
               }
               #(
@@ -1744,12 +1752,13 @@ fn unrank_weave_choice(
               )
             }
           }
-          let #(block, next_memo) = reference_count_with_prefix_factor(
-            next_remaining,
-            next_opened,
-            next_prefix_factor,
-            memo,
-          )
+          let #(block, next_memo) =
+            reference_count_with_prefix_factor(
+              next_remaining,
+              next_opened,
+              next_prefix_factor,
+              memo,
+            )
           case rank > block {
             True ->
               unrank_weave_choice(
@@ -1781,7 +1790,7 @@ fn unrank_weave_choice(
                 next_memo,
                 [month_id, ..acc],
               )
-            }
+          }
         }
         False ->
           unrank_weave_choice(
