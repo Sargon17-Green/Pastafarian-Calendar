@@ -92,7 +92,7 @@ TRACE_LINE316_PROBES = (
 SUBTEST_PROBES = (
     (323, "RunStage01OwnershipTests", "ownership"),
 )
-SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V3|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_PAYLOAD|STOP=AFTER_SINGLE_CAPTURE|"
+SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V4|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_EC3_SHAPE_UCS_VECTOR|STOP=AFTER_SINGLE_CAPTURE|"
 
 
 def _marker_write(token: str, path: str) -> str:
@@ -104,10 +104,11 @@ def _write_expr(expr: str, path: str) -> str:
 
 
 def _write_payload_expr(expr: str, path: str) -> str:
-    # ⍕ may produce a rank-2 character matrix; do not catenate a rank-1 prefix.
-    # Write the raw formatted EC[3] payload, then use the following trace token
-    # as the independent receipt that the payload write completed.
-    return _write_expr(expr, path)
+    # EC[3] is ⎕EM: a three-row character matrix on error. Encode its shape
+    # and flattened Unicode codepoints as one numeric vector so native-file
+    # capture never depends on appending a rank-2 character matrix.
+    encoded = f"8000001 , (⍴({expr})) , 8000002 , (⎕UCS , ({expr}))"
+    return _write_expr(encoded, path)
 
 
 def _default_trace_suite_paths() -> dict:
@@ -957,6 +958,7 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
         "trace_line316_probe_reused_from_run": 47441938506,
         "trace_line316_probe_reexecuted": False,
         "subtest_probe_header": SUBTEST_PROBE_HEADER,
+        "subtest_probe_payload_encoding": "EC3_UCS_SHAPE_SENTINEL_V1",
         "subtest_probe_header_path": suite_paths["subtest_probe_header"],
         "subtest_probe_lines": subtest_probe_records,
         "subtest_probe_count": len(SUBTEST_PROBES),

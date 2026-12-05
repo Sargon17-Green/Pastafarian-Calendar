@@ -203,11 +203,11 @@ $line316Header=('APL_GERMAN_STAGE01_LINE316_PRIOR_EVIDENCE_V1|SOURCE='+$source+'
 $line316Anchor="  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 $line316AliasPatch="  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')"
 if($meta.trace_line315_probe_header -cne $line315Header -or $meta.trace_line315_probe_source_line -ne 315 -or $meta.trace_line315_probe_source_anchor -cne $line315Anchor -or $meta.trace_line315_probe_diagnostic_only -ne $true -or $meta.trace_line315_probe_lines.Count -ne 14 -or $meta.trace_line315_alias_patch_diagnostic_only -ne $true -or $meta.trace_line315_alias_patch_source_unchanged -ne $true -or $meta.trace_line315_alias_patch_source_anchor -cne $line315Anchor -or $meta.trace_line315_alias_patch_line -cne $line315AliasPatch -or $meta.trace_line316_probe_header -cne $line316Header -or $meta.trace_line316_probe_source_line -ne 316 -or $meta.trace_line316_probe_source_anchor -cne $line316Anchor -or $meta.trace_line316_probe_lines.Count -ne 14 -or $meta.trace_line316_probe_diagnostic_only -ne $true -or $meta.trace_line316_probe_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_diagnostic_only -ne $true -or $meta.trace_line316_alias_patch_source_unchanged -ne $true -or $meta.trace_line316_alias_patch_source_anchor -cne $line316Anchor -or $meta.trace_line316_alias_patch_line -cne $line316AliasPatch -or $meta.trace_value_helper_definition_lines -ne 2){throw 'TRACE_LINE315_316_PROBE_METADATA_CONTRACT_FAILED'}
-$subtestProbeHeader=('APL_GERMAN_STAGE01_SUBTEST_PROBE_V3|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_PAYLOAD|STOP=AFTER_SINGLE_CAPTURE|')
+$subtestProbeHeader=('APL_GERMAN_STAGE01_SUBTEST_PROBE_V4|SOURCE='+$source+'|SCOPE=DIAGNOSTIC_ONLY|LINE=323|CAPTURE=EC_ET_EC3_SHAPE_UCS_VECTOR|STOP=AFTER_SINGLE_CAPTURE|')
 $expectedSubtests=@(
   @{line=323;name='RunStage01OwnershipTests';slug='ownership'}
 )
-if($meta.subtest_probe_header -cne $subtestProbeHeader -or $meta.subtest_probe_count -ne 1 -or $meta.subtest_probe_diagnostic_only -ne $true -or $meta.subtest_probe_one_per_run -ne $true -or $meta.subtest_probe_stop_after_capture -ne $true -or $meta.subtest_probe_original_source_unchanged -ne $true -or $meta.subtest_probe_lines.Count -ne 1 -or $meta.subtest_probe_header_path -cne $meta.suite_paths.subtest_probe_header){throw 'SUBTEST_PROBE_METADATA_CONTRACT_FAILED'}
+if($meta.subtest_probe_header -cne $subtestProbeHeader -or $meta.subtest_probe_payload_encoding -cne 'EC3_UCS_SHAPE_SENTINEL_V1' -or $meta.subtest_probe_count -ne 1 -or $meta.subtest_probe_diagnostic_only -ne $true -or $meta.subtest_probe_one_per_run -ne $true -or $meta.subtest_probe_stop_after_capture -ne $true -or $meta.subtest_probe_original_source_unchanged -ne $true -or $meta.subtest_probe_lines.Count -ne 1 -or $meta.subtest_probe_header_path -cne $meta.suite_paths.subtest_probe_header){throw 'SUBTEST_PROBE_METADATA_CONTRACT_FAILED'}
 $spec=$expectedSubtests[0];$probe=$meta.subtest_probe_lines[0];$prefix='subtest_'+$spec.slug+'_'
 $start=('APL_GERMAN_STAGE01_SUBTEST_V3|SOURCE='+$source+'|LINE='+$spec.line+'|NAME='+$spec.name+'|PHASE=START')
 $traceEnd=('{0:D4}E' -f [int]$spec.line)
@@ -270,15 +270,38 @@ if($meta.trace_line315_probe_reused_from_run -ne 47441938506 -or $meta.trace_lin
  $errorType=if($etExists){$etText.Trim()}else{$null}
  $ecValid=($ecStatus -cin @('0','1','2','3'))
  $etValid=($null -ne $errorType -and $errorType.Length -gt 0)
- $payloadCaptureExact=[bool]$payloadExists
- $payloadValue=if($payloadCaptureExact){$payloadText}else{$null}
+ $payloadNumbers=@()
+ if($payloadExists){
+   $payloadNumbers=@([regex]::Matches([string]$payloadText,'(?<!\d)\d+(?!\d)') | ForEach-Object { [int64]$_.Value })
+ }
+ $payloadShape=@()
+ $payloadCodepoints=@()
+ $payloadCaptureExact=$false
+ $payloadValue=$null
+ if($payloadNumbers.Count -ge 4 -and $payloadNumbers[0] -eq 8000001 -and $payloadNumbers[3] -eq 8000002){
+   $payloadRows=[int]$payloadNumbers[1]
+   $payloadCols=[int]$payloadNumbers[2]
+   if($payloadRows -gt 0 -and $payloadCols -gt 0 -and $payloadNumbers.Count -eq (4 + ($payloadRows*$payloadCols))){
+     $payloadShape=@($payloadRows,$payloadCols)
+     $payloadCodepoints=@($payloadNumbers[4..($payloadNumbers.Count-1)])
+     $payloadCaptureExact=$true
+     $payloadValue=$payloadText
+   }
+ }
  $probeComplete=($startExact -and $ecValid -and $etValid -and $payloadCaptureExact)
  $r['subtest_payload_capture_exact']=$payloadCaptureExact
+ $r['subtest_payload_encoding']='EC3_UCS_SHAPE_SENTINEL_V1'
+ $r['subtest_payload_shape']=$payloadShape
+ $r['subtest_payload_codepoint_count']=$payloadCodepoints.Count
  $r['subtest_probes']=@(@{
    line=323;name='RunStage01OwnershipTests';slug='ownership'
    reached=[bool]$startExact;start_exact=[bool]$startExact
    ec_exists=[bool]$ecExists;et_exists=[bool]$etExists;payload_exists=[bool]$payloadExists
    payload_capture_exact=[bool]$payloadCaptureExact
+   payload_encoding='EC3_UCS_SHAPE_SENTINEL_V1'
+   payload_shape=@($payloadShape)
+   payload_codepoint_count=$payloadCodepoints.Count
+   payload_codepoints=@($payloadCodepoints)
    ec_status=$ecStatus;error_type=$errorType;payload=$payloadValue
    complete=[bool]$probeComplete
  })
@@ -419,7 +442,11 @@ if($meta.trace_line315_probe_reused_from_run -ne 47441938506 -or $meta.trace_lin
  Write-Output ('STAGE01_LINE316_ALIAS_PATCH_EXACT='+$meta.trace_line316_alias_patch_diagnostic_only)
  Write-Output ('STAGE01_LINE315_PROBE_HEADER_EXACT='+$r['trace_shape_values_header_exact'])
  Write-Output ('STAGE01_SUBTEST_PROBE_HEADER_EXACT='+$r['subtest_probe_header_exact'])
- foreach($probe in $r['subtest_probes']){Write-Output ('STAGE01_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|COMPLETE='+$probe.complete)}
+ Write-Output ('STAGE01_SUBTEST_PAYLOAD_CAPTURE_EXACT='+$r['subtest_payload_capture_exact'])
+ Write-Output ('STAGE01_SUBTEST_PAYLOAD_ENCODING='+$r['subtest_payload_encoding'])
+ Write-Output ('STAGE01_SUBTEST_PAYLOAD_SHAPE='+($r['subtest_payload_shape'] -join 'x'))
+ Write-Output ('STAGE01_SUBTEST_PAYLOAD_CODEPOINTS='+$r['subtest_payload_codepoint_count'])
+ foreach($probe in $r['subtest_probes']){Write-Output ('STAGE01_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CODEPOINTS='+$probe.payload_codepoint_count+'|COMPLETE='+$probe.complete)}
  Write-Output ('STAGE01_SUBTEST_CAPTURE_EXACT='+$r['subtest_capture_exact'])
  Write-Output ('STAGE01_SUBTEST_ERROR_CAPTURED='+$r['subtest_error_captured'])
  Write-Output ('STAGE01_SUBTEST_PROBE_DIAGNOSTIC_COMPLETE='+$r['subtest_probe_diagnostic_complete'])
