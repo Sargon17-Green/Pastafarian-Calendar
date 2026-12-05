@@ -1406,8 +1406,8 @@ jobs:
           if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Stage45 metadata missing' }
           if (-not (Test-Path -LiteralPath 'stage45-research-transcript.txt' -PathType Leaf)) { throw 'Stage45 transcript missing' }
           $lines = @(Get-Content -LiteralPath $path -Encoding ASCII)
-          $transcript = Get-Content -LiteralPath 'stage45-research-transcript.txt' -Raw
-          if ($transcript -cnotmatch '(?m)^STAGE45_RESULT=PASS_RESEARCH_ONLY$') { throw 'Stage45 research PASS marker missing' }
+          $transcriptLines = @(Get-Content -LiteralPath 'stage45-research-transcript.txt')
+          if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_RESULT=PASS_RESEARCH_ONLY' }).Count -ne 1) { throw 'Stage45 research PASS marker missing or duplicated' }
           $required = @(
             'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
             'STAGE45_PHASE=RESEARCH_PREFLIGHT',
