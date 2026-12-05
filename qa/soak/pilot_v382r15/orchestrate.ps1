@@ -3,7 +3,7 @@ if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows'){throw 'Windo
 $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r15';New-Item -ItemType Directory -Force $out|Out-Null
 $tmp=Join-Path $env:RUNNER_TEMP ('v382r15-'+[Guid]::NewGuid().ToString('N'))
 $containerName='v382r15-'+[Guid]::NewGuid().ToString('N').Substring(0,12)
-$image='mcr.microsoft.com/windows/servercore:ltsc2025'
+$image='mcr.microsoft.com/windows/servercore@sha256:a43c2d41a3d6e940dec865731e2f5db5c3e03f705f5300ef0b5817d3e01ecfb1'
 $pin='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
 $docker=$null;$audit=$null;$installer=Join-Path $tmp 'python-3.12.10-amd64.exe'
 $containerCreated=$false;$imageWasPresent=$false;$pulled=$false
@@ -67,9 +67,12 @@ try{
   $sig=Get-AuthenticodeSignature -LiteralPath $installer
   if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ne 'DE01DAAE82D04F466A576E178F6B07A839238953'){throw 'host installer signature'}
   $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\container.ps1'
-  $null=Docker @('create','--isolation=process','--memory=4g','--cpus=2','--name',$containerName,$image,'powershell.exe','-NoLogo','-NoProfile','-Command','New-Item -ItemType Directory -Force C:\work | Out-Null; Start-Sleep -Seconds 1500') 60
+  $null=Docker @('create','--isolation=process','--memory=4g','--cpus=2','--name',$containerName,$image,'cmd.exe','/c','timeout /t 1500 /nobreak >nul') 60
   $containerCreated=$true
   $null=Docker @('start',$containerName) 60
+  $state=(Docker @('inspect','--format','{{.State.Status}}',$containerName) 30).Trim()
+  if($state -ne 'running'){$logs=Docker @('logs',$containerName) 30;throw "container did not stay running: $state $logs"}
+  $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-Command','New-Item -ItemType Directory -Force C:\work | Out-Null') 60
   $null=Docker @('cp',$installer,("$($containerName):C:\work\python-3.12.10-amd64.exe")) 120
   $null=Docker @('cp',$script,("$($containerName):C:\work\container.ps1")) 120
   $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File','C:\work\container.ps1','-Phase','Layout') 480 (Join-Path $out 'container-layout-exec.log')
