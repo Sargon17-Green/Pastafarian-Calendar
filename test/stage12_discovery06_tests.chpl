@@ -1,0 +1,158 @@
+use BigInteger;
+use ExactMath only FOUNDATION_DAY;
+use LegacyPrior;
+use LegacyHiddenDrops only hiddenByNearness;
+use MonsterBootstrap;
+use NormativeOracle only WorkCounts, buildStones, buildHiddenDrops, workCounts;
+
+var checks = 0;
+var failures = 0;
+
+proc check(condition: bool, description: string) {
+  checks += 1;
+  if condition then
+    writeln("ГАРАЗД: ", description);
+  else {
+    failures += 1;
+    writeln("ПОМИЛКА: ", description);
+  }
+}
+
+proc testVisibleOnlyLegacyHelper() {
+  const store: [1..7] bigint = [101, 202, 303, 404, 505, 606, 707];
+  const one = legacyPrior(store, 2, 1);
+  const three = legacyPrior(store, 4, 1);
+  check(one.hasValue && one.slot == 1 && one.value == 101,
+        "legacyPrior читає валідний видимий слот 1");
+  check(three.hasValue && three.slot == 3 && three.value == 303,
+        "legacyPrior читає валідний видимий слот 3");
+
+  const backs: [1..3] int = [1, 3, 7];
+  const slots: [1..3] int = [0, -2, -6];
+  for caseNumber in 1..3 {
+    const result = legacyPrior(store, 1, backs[caseNumber]);
+    check(result.slot == slots[caseNumber] &&
+          !result.hasValue && result.value == 0,
+          "raw visible-only helper повертає missing для nonpositive slot");
+  }
+}
+
+proc testDiscovery06ProductionAndExpectedRed() {
+  const calculationDay = FOUNDATION_DAY;
+  const targetDay = FOUNDATION_DAY + 1;
+  const context = makeDiscovery06Context(calculationDay, targetDay);
+  const referenceStones = buildStones();
+  const expectedCounts = workCounts(calculationDay, targetDay);
+  const expectedHidden = buildHiddenDrops(expectedCounts, referenceStones);
+
+  check(context.status == MonsterStatus.discovery06Only &&
+        context.phase == MonsterPhase.stoppedAtDiscovery06Boundary,
+        "Discovery 06 зупиняється на власній межі");
+  check(context.discovery06ProductionProbeCalls == 1 &&
+        context.legacyPriorProbeI == 2 &&
+        context.legacyPriorProbeBack == 1 &&
+        context.discovery06ProductionProbeSlot == 1 &&
+        context.legacyPriorProbeSlot == 1 &&
+        context.legacyPriorProbeHasValue &&
+        context.legacyPriorProbeValue == expectedHidden[1],
+        "production probe i=2/back=1 реально читає visible slot 1 з Patch05 hidden1");
+  check(context.discovery06ExpectedRedCount == 3 &&
+        context.discovery06MatchCount == 0 &&
+        context.legacyPriorInvocationCount == 4,
+        "рівно три missing-history scar cases та один валідний production probe");
+
+  const expectedBacks: [1..3] int = [1, 3, 7];
+  const expectedSlots: [1..3] int = [0, -2, -6];
+  const expectedHiddenLabels: [1..3] int = [1, 3, 7];
+
+  for caseNumber in 1..3 {
+    const slot = expectedSlots[caseNumber];
+    var hasValueFlag = 0;
+    if context.discovery06MissingHasValue[caseNumber] then hasValueFlag = 1;
+    check(context.discovery06MissingI[caseNumber] == 1 &&
+          context.discovery06MissingBacks[caseNumber] == expectedBacks[caseNumber] &&
+          context.discovery06MissingSlots[caseNumber] == slot &&
+          !context.discovery06MissingHasValue[caseNumber] &&
+          context.discovery06MissingValues[caseNumber] == 0,
+          "Discovery06 зберігає missing slot без hidden fallback");
+    writeln("STAGE_12_MISSING|", caseNumber, "|1|",
+            expectedBacks[caseNumber], "|", slot, "|",
+            hasValueFlag, "|", context.discovery06MissingValues[caseNumber],
+            "|", expectedHiddenLabels[caseNumber]);
+  }
+
+  var probeFlag = 0;
+  if context.legacyPriorProbeHasValue then probeFlag = 1;
+  writeln("STAGE_12_PROBE|2|1|",
+          context.discovery06ProductionProbeSlot, "|",
+          probeFlag, "|", context.legacyPriorProbeValue);
+  writeln("STAGE_12_COUNTS|",
+          context.discovery06ExpectedRedCount, "|",
+          context.discovery06MatchCount, "|0,-2,-6");
+
+  check(context.legacyPriorI == 1 &&
+        context.legacyPriorBack == 7 &&
+        context.legacyPriorSlot == -6 &&
+        !context.legacyPriorHasValue &&
+        context.legacyPriorValue == 0,
+        "останній invocation-owned legacyPrior scar збережено");
+  check(context.metrics.get("discovery06.calls", 0) == 1 &&
+        context.metrics.get("discovery06.productionProbe.calls", 0) == 1 &&
+        context.metrics.get("legacyPrior.calls", 0) == 4,
+        "метрики Discovery06 відображають один production probe і чотири виклики");
+}
+
+proc testRouteIsolation() {
+  const calculationDay = FOUNDATION_DAY;
+  const targetDay = FOUNDATION_DAY + 1;
+  const before = makePatch05Context(calculationDay, targetDay);
+  const after = makeDiscovery06Context(calculationDay, targetDay);
+
+  check(before.status == MonsterStatus.patch05Only &&
+        after.status == MonsterStatus.discovery06Only,
+        "Stage11 Patch05 та Stage12 Discovery06 мають окремі status");
+  check(before.branchTrace.size == 11 &&
+        after.branchTrace.size == 12 &&
+        after.branchTrace[11] == "DISCOVERY_06_VISIBLE_ONLY_LEGACY_PRIOR",
+        "додано лише одну подію трасування Stage12");
+  if before.branchTrace.size == 11 && after.branchTrace.size == 12 {
+    for i in 0..10 {
+      check(after.branchTrace[i] == before.branchTrace[i],
+            "історичний trace prefix Stage1–11 збережено");
+    }
+  }
+
+  check(before.metrics.size == 11 && after.metrics.size == 14,
+        "Stage12 додає лише три нові metric keys");
+  for key in ["bootstrap.calls", "discovery01.calls", "patch01.calls",
+              "discovery02.calls", "patch02.calls", "discovery03.calls",
+              "patch03.calls", "discovery04.calls", "patch04.calls",
+              "discovery05.calls", "patch05.calls"] {
+    check(before.metrics.get(key, 0) == 1 &&
+          after.metrics.get(key, 0) == 1,
+          "попередню метрику збережено");
+  }
+
+  for k in 1..7 {
+    check(hiddenByNearness(after.patch05HiddenStorage, k) ==
+          hiddenByNearness(before.patch05HiddenStorage, k),
+          "corrected Patch05 hidden output не змінено");
+    check(hiddenByNearness(after.discovery05HiddenStorage, k) ==
+          hiddenByNearness(before.discovery05HiddenStorage, k),
+          "legacy Discovery05 scar не змінено");
+  }
+}
+
+proc main() {
+  writeln("Stage 12 DISCOVERY06: visible-only legacy prior history");
+  testVisibleOnlyLegacyHelper();
+  testDiscovery06ProductionAndExpectedRed();
+  testRouteIsolation();
+
+  if failures != 0 then
+    halt("STAGE_12_DISCOVERY_06_FAILED: кількість помилок=" + failures:string);
+
+  writeln("STAGE_12_CHECKS=", checks);
+  writeln("STAGE_12_DISCOVERY06_EXPECTED_RED=CONFIRMED");
+  halt("DISCOVERY06_EXPECTED_RED: legacyPrior cannot resolve nonpositive visible-history slots");
+}

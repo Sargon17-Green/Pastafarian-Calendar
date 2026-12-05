@@ -72,3 +72,11 @@ Run47499977348 על HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` / tree `66a8
 - Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`; ZIP CRC PASS; inner manifest7/7; SOURCE_HEAD/tree תואמים.
 
 Stage11 נסגר כ-`CLOSED_PASS`. אין לטעון שה-workflow כולו הסתיים; הזנב המחקרי נשאר נפרד. Stage12 DISCOVERY06 הוא השלב הבא לפי המפה המקורית.
+
+
+
+## Stage 11 acceptance evidence
+
+Exact code HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`; tree `66a84146de689f8c219811f572c39f8453712bd2`; run `47499977348`; Native job `145611564608`; Stage11 step COMPLETED/SUCCESS. Verify145611564297 and GMP145611564663 SUCCESS. Native job/run overall remains IN_PROGRESS only on independent research-only tail; no overall workflow SUCCESS claim.
+
+Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`; ZIP CRC PASS; manifest7/7; source/tree exact. Chapel2.10.0; 140 checks; Native0; runner0; patched28/28; Stage10 scar24/4; independent Python recompute PASS; canonical names lock and production-oracle isolation PASS. Stage11 CLOSED_PASS. Stage12 is a separate Discovery06 stage.

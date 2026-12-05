@@ -12,6 +12,7 @@ module MonsterBootstrap {
   use Patch04Adapter;
   use LegacyHiddenDrops;
   use Patch05Adapter;
+  use LegacyPrior;
 
   enum MonsterPhase {
     boot,
@@ -37,7 +38,9 @@ module MonsterBootstrap {
     discovery05LegacyHiddenCoefficients,
     stoppedAtDiscovery05Boundary,
     patch05CorrectHiddenCoefficients,
-    stoppedAtPatch05Boundary
+    stoppedAtPatch05Boundary,
+    discovery06VisibleOnlyHistory,
+    stoppedAtDiscovery06Boundary
   }
 
   enum MonsterStatus {
@@ -54,7 +57,8 @@ module MonsterBootstrap {
     discovery04Only,
     patch04Only,
     discovery05Only,
-    patch05Only
+    patch05Only,
+    discovery06Only
   }
 
   record MonsterContext {
@@ -85,6 +89,26 @@ module MonsterBootstrap {
     var discovery05Counts: HiddenWorkCounts;
     var discovery05HiddenStorage: [1..7] bigint;
     var patch05HiddenStorage: [1..7] bigint;
+    var legacyPriorI: int = 0;
+    var legacyPriorBack: int = 0;
+    var legacyPriorSlot: int = 0;
+    var legacyPriorHasValue: bool = false;
+    var legacyPriorValue: bigint;
+    var legacyPriorProbeI: int = 0;
+    var legacyPriorProbeBack: int = 0;
+    var legacyPriorProbeSlot: int = 0;
+    var legacyPriorProbeHasValue: bool = false;
+    var legacyPriorProbeValue: bigint;
+    var legacyPriorInvocationCount: int = 0;
+    var discovery06ProductionProbeSlot: int = 0;
+    var discovery06ProductionProbeCalls: int = 0;
+    var discovery06ExpectedRedCount: int = 0;
+    var discovery06MatchCount: int = 0;
+    var discovery06MissingI: [1..3] int;
+    var discovery06MissingBacks: [1..3] int;
+    var discovery06MissingSlots: [1..3] int;
+    var discovery06MissingHasValue: [1..3] bool;
+    var discovery06MissingValues: [1..3] bigint;
   }
 
   record BaseValidationManager {
@@ -449,6 +473,81 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Patch05Dispatcher;
     metrics.bump(ctx, "patch05.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Stage 12, Discovery 06: raw history helper sees only the visible dropStore.
+  // No hiddenK mapping or fallback is performed in this discovery stage.
+  record Discovery06Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery06VisibleOnlyHistory;
+
+      var dropStore: [1..7] bigint;
+      for i in 1..7 do dropStore[i] = 0;
+
+      // The only production probe is valid: i=2, back=1, slot=1.
+      // Slot 1 carries the corrected Patch05 hidden1 value as probe data.
+      dropStore[1] = hiddenByNearness(ctx.patch05HiddenStorage, 1);
+      const probe = legacyPrior(dropStore, 2, 1);
+      ctx.legacyPriorProbeI = 2;
+      ctx.legacyPriorProbeBack = 1;
+      ctx.legacyPriorProbeSlot = probe.slot;
+      ctx.legacyPriorProbeHasValue = probe.hasValue;
+      ctx.legacyPriorProbeValue = probe.value;
+      ctx.discovery06ProductionProbeSlot = probe.slot;
+      ctx.discovery06ProductionProbeCalls = 1;
+      ctx.legacyPriorInvocationCount += 1;
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "discovery06.productionProbe.calls");
+      metrics.bump(ctx, "legacyPrior.calls");
+
+      const missingBacks: [1..3] int = [1, 3, 7];
+      for caseNumber in 1..3 {
+        const back = missingBacks[caseNumber];
+        const result = legacyPrior(dropStore, 1, back);
+        ctx.discovery06MissingI[caseNumber] = 1;
+        ctx.discovery06MissingBacks[caseNumber] = back;
+        ctx.discovery06MissingSlots[caseNumber] = result.slot;
+        ctx.discovery06MissingHasValue[caseNumber] = result.hasValue;
+        ctx.discovery06MissingValues[caseNumber] = result.value;
+
+        ctx.legacyPriorI = 1;
+        ctx.legacyPriorBack = back;
+        ctx.legacyPriorSlot = result.slot;
+        ctx.legacyPriorHasValue = result.hasValue;
+        ctx.legacyPriorValue = result.value;
+        ctx.legacyPriorInvocationCount += 1;
+        metrics.bump(ctx, "legacyPrior.calls");
+
+        if result.hasValue then
+          ctx.discovery06MatchCount += 1;
+        else
+          ctx.discovery06ExpectedRedCount += 1;
+      }
+
+      ctx.branchTrace.pushBack("DISCOVERY_06_VISIBLE_ONLY_LEGACY_PRIOR");
+      ctx.status = MonsterStatus.discovery06Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery06Boundary;
+    }
+  }
+
+  proc makeDiscovery06Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch05Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch05Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch05Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 12 did not receive a valid Patch 05 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    var dispatcher: Discovery06Dispatcher;
+    metrics.bump(ctx, "discovery06.calls");
     dispatcher.dispatch(ctx);
     return ctx;
   }

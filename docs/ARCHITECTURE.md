@@ -81,3 +81,8 @@ Patch04Adapter зберігає `mutateStonesWrong` і викликає його
 ## Stage 11 — Patch 05 (CLOSED_PASS)
 
 `coeffForHidden(k)` reads `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`; the patched outputs are stored separately in backward slots. The exact-head Native gate on HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` passed 140 checks, 28/28 normative patched values, and preserved the Stage10 scar (24 divergences / 4 controls). Independent Python differential, canonical names lock and production-oracle isolation passed. Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`, ZIP CRC PASS, manifest7/7. The overall Native job remains in progress only on a separate research-only 4244 tail. Stage12 DISCOVERY06 is next; no Stage13 implementation is included here.
+
+
+## Stage 12 — Discovery 06 (IMPLEMENTED_CI_PENDING)
+
+Raw `legacyPrior` sees only visible `dropStore[i-back]`. The production proof is one valid probe i=2/back=1/slot1 containing corrected Patch05 hidden1. Three missing-history cases produce slots 0,-2,-6 with no value; no hidden fallback, `priorPatch`, or visible-drop grind is present. Expected gate: 3 EXPECTED_RED, 0 MATCH, independent Python audit, Stage1–11 regressions and canonical names lock.
