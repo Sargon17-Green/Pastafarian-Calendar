@@ -1922,7 +1922,8 @@ fn choose_month_weaving(
   let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
   let #(weaving, memo) = unrank_weaving(packed_lengths, month_count, rank)
-  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving, memo, True)
+  let recovered_rank =
+    rank_weaving(packed_lengths, month_count, weaving, memo, True)
   case recovered_rank == rank {
     True -> weaving
     False -> panic as "Ne kongruas rango de teksado post malrangigo"
