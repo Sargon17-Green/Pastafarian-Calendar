@@ -1,0 +1,113 @@
+$ErrorActionPreference='Stop'
+if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows'){throw 'Windows CI only'}
+$out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r15';New-Item -ItemType Directory -Force $out|Out-Null
+$tmp=Join-Path $env:RUNNER_TEMP ('v382r15-'+[Guid]::NewGuid().ToString('N'))
+$containerName='v382r15-'+[Guid]::NewGuid().ToString('N').Substring(0,12)
+$image='mcr.microsoft.com/windows/servercore:ltsc2025'
+$pin='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
+$docker=$null;$audit=$null;$installer=Join-Path $tmp 'python-3.12.10-amd64.exe'
+$containerCreated=$false;$imageWasPresent=$false;$pulled=$false
+$r=[ordered]@{schema='V382R15_HOST_ORCHESTRATION/1';status='NOT_ACCEPTED';githubSha=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;containerImage=$image;containerIsolation='process';containerMemoryBytes=4294967296;containerCpuLimit=2;candidateInterpreterDirectInvocations=0;installerInternalCandidatePythonInvocationUnknown=$true;nativeDateCalls=0;wholeYearCredit=0;qualification=$false;STOP_NEW_NATIVE_SOAK_DISPATCH=$true}
+function Invoke-Process([string]$file,[string[]]$argv,[int]$seconds,[string]$logPath=$null){
+  $psi=[Diagnostics.ProcessStartInfo]::new();$psi.FileName=$file;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true
+  foreach($a in $argv){[void]$psi.ArgumentList.Add([string]$a)}
+  $p=[Diagnostics.Process]::new();$p.StartInfo=$psi
+  if(-not $p.Start()){throw "cannot start $file"}
+  $ot=$p.StandardOutput.ReadToEndAsync();$et=$p.StandardError.ReadToEndAsync()
+  if(-not $p.WaitForExit($seconds*1000)){try{$p.Kill($true)}catch{};throw "timeout $seconds: $file"}
+  $p.WaitForExit();$stdout=$ot.GetAwaiter().GetResult();$stderr=$et.GetAwaiter().GetResult()
+  if($logPath){@("EXIT=$($p.ExitCode)","STDOUT:",$stdout,"STDERR:",$stderr)|Set-Content -LiteralPath $logPath -Encoding utf8}
+  if($p.ExitCode -ne 0){throw "$file exit $($p.ExitCode): $stderr"}
+  return $stdout.Trim()
+}
+function Docker([string[]]$argv,[int]$seconds=120,[string]$log=$null){return Invoke-Process $docker $argv $seconds $log}
+function HostSnapshot {
+  $rows=[System.Collections.Generic.List[object]]::new()
+  foreach($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)){
+    foreach($view in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)){
+      $b=[Microsoft.Win32.RegistryKey]::OpenBaseKey($hive,$view)
+      try{
+        $k=$b.OpenSubKey('SOFTWARE\Python\PythonCore')
+        if($k){try{
+          foreach($tag in @($k.GetSubKeyNames()|Sort-Object)){
+            $p=$k.OpenSubKey($tag+'\InstallPath')
+            if($p){try{$rows.Add([ordered]@{hive=$hive.ToString();view=$view.ToString();tag=$tag;path=$p.GetValue('');exe=$p.GetValue('ExecutablePath')})}finally{$p.Dispose()}}
+          }
+        }finally{$k.Dispose()}}
+      }finally{$b.Dispose()}
+    }
+  }
+  return @($rows.ToArray())
+}
+try{
+  New-Item -ItemType Directory -Force $tmp|Out-Null
+  $r.hostRegistryBefore=@(HostSnapshot)
+  $docker=(Get-Command docker.exe -ErrorAction Stop).Source
+  $audit=(Get-Command python.exe -ErrorAction Stop).Source
+  $r.auditPython=$audit
+  $ver=Invoke-Process $audit @('-I','-c','import sys;print(".".join(map(str,sys.version_info[:3])))') 15
+  if($ver -ne '3.12.10'){throw "audit Python version $ver"}
+  $r.auditPythonVersion=$ver
+  $r.auditPythonHashBefore=(Get-FileHash -LiteralPath $audit -Algorithm SHA256).Hash.ToLowerInvariant()
+  $free=[IO.DriveInfo]::new('C:\').AvailableFreeSpace;$r.hostFreeBytesBefore=$free
+  if((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or $free -lt 12GB){throw 'host resource gate'}
+  $os=(Get-CimInstance Win32_OperatingSystem).Version;$r.hostOSVersion=$os
+  $osType=Docker @('info','--format','{{.OSType}}') 30
+  if($osType -ne 'windows'){throw "Docker OSType is $osType, expected windows"}
+  $r.dockerInfo=Docker @('info','--format','{{.OperatingSystem}}|{{.ServerVersion}}|{{.DockerRootDir}}') 30
+  try{[void](Docker @('image','inspect',$image) 30);$imageWasPresent=$true}catch{$imageWasPresent=$false}
+  $r.imagePreexisting=$imageWasPresent
+  if(-not $imageWasPresent){$r.dockerPull=Docker @('pull',$image) 600 (Join-Path $out 'docker-pull.log');$pulled=$true}
+  $imgRaw=Docker @('image','inspect','--format','{{json .}}',$image) 30
+  $img=$imgRaw|ConvertFrom-Json
+  $r.imageId=$img.Id;$r.imageRepoDigests=$img.RepoDigests;$r.imageOsVersion=$img.OsVersion
+  if($img.Os -ne 'windows' -or -not $img.OsVersion.StartsWith(($os.Split('.')[0..2] -join '.'))){throw 'container image/host OS mismatch'}
+  $null=Invoke-Process (Get-Command curl.exe).Source @('-fSL','--proto','=https','--proto-redir','=https','--max-time','120','--max-filesize','40000000','https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe','-o',$installer) 150
+  if((Get-Item -LiteralPath $installer).Length -ne 26964224 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin){throw 'installer pin'}
+  $sig=Get-AuthenticodeSignature -LiteralPath $installer
+  if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ne 'DE01DAAE82D04F466A576E178F6B07A839238953'){throw 'host installer signature'}
+  $script=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\container.ps1'
+  $null=Docker @('create','--isolation=process','--memory=4g','--cpus=2','--name',$containerName,$image,'powershell.exe','-NoLogo','-NoProfile','-Command','New-Item -ItemType Directory -Force C:\work | Out-Null; Start-Sleep -Seconds 1500') 60
+  $containerCreated=$true
+  $null=Docker @('start',$containerName) 60
+  $null=Docker @('cp',$installer,("$($containerName):C:\work\python-3.12.10-amd64.exe")) 120
+  $null=Docker @('cp',$script,("$($containerName):C:\work\container.ps1")) 120
+  $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File','C:\work\container.ps1','-Phase','Layout') 480 (Join-Path $out 'container-layout-exec.log')
+  $copyRoot=Join-Path $tmp 'copy';New-Item -ItemType Directory $copyRoot|Out-Null
+  $null=Docker @('cp',("$($containerName):C:\work\layout"),$copyRoot) 240
+  $layoutHost=Join-Path $copyRoot 'layout'
+  $null=Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120
+  $msiScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\msi_inventory.py'
+  $null=Invoke-Process $audit @('-I','-B','-S',$msiScript,$layoutHost,$out) 240 (Join-Path $out 'msi-audit.log')
+  $r.msiAudit='PASS'
+  $nets=(Docker @('inspect','--format','{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}',$containerName) 30).Trim()
+  $r.networkBeforeInstall=$nets
+  foreach($net in @($nets -split '\s+'|Where-Object {$_})){[void](Docker @('network','disconnect','-f',$net,$containerName) 60)}
+  $netsAfter=(Docker @('inspect','--format','{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}',$containerName) 30).Trim()
+  if($netsAfter){throw "container still network-attached: $netsAfter"}
+  $r.networkDisconnectedBeforeInstall=$true
+  $null=Docker @('exec',$containerName,'powershell.exe','-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File','C:\work\container.ps1','-Phase','Install') 600 (Join-Path $out 'container-install-exec.log')
+  $null=Docker @('cp',("$($containerName):C:\Python312"),$copyRoot) 240
+  $candidateHost=Join-Path $copyRoot 'Python312'
+  $null=Docker @('cp',("$($containerName):C:\work\evidence\."),$out) 120
+  $candidateScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\candidate_inventory.py'
+  $reference=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\archive\v294-admission-evidence\v287.zip'
+  $manifest=Join-Path $out 'installed-manifest.json'
+  $null=Invoke-Process $audit @('-I','-B','-S',$candidateScript,'--root',$candidateHost,'--reference',$reference,'--evidence',$out,'--container-manifest',$manifest) 360 (Join-Path $out 'candidate-audit.log')
+  $r.candidateInventory='PASS'
+  if((Get-FileHash -LiteralPath $audit -Algorithm SHA256).Hash.ToLowerInvariant() -ne $r.auditPythonHashBefore){throw 'host audit interpreter changed'}
+  $r.hostRegistryAfter=@(HostSnapshot)
+  $r.hostRegistryUnchanged=(ConvertTo-Json -InputObject $r.hostRegistryBefore -Compress -Depth 8) -ceq (ConvertTo-Json -InputObject $r.hostRegistryAfter -Compress -Depth 8)
+  if(-not $r.hostRegistryUnchanged){throw 'host Python registry changed'}
+  $r.auditPythonHashAfter=(Get-FileHash -LiteralPath $audit -Algorithm SHA256).Hash.ToLowerInvariant()
+  $r.status='CONTAINER_OFFLINE_LAYOUT_INSTALL_AND_FULL_INVENTORY_CAPTURED_NOT_ADMITTED'
+}catch{$r.error=$_.Exception.ToString();Write-Host $r.error}
+finally{
+  try{if($containerCreated){[void](Docker @('rm','-f',$containerName) 120)};$r.containerCleanup='PASS'}catch{$r.containerCleanup='FAILED';$r.containerCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}
+  if($pulled -and -not $imageWasPresent){try{[void](Docker @('image','rm','-f',$image) 180);$r.imageCleanup='PASS'}catch{$r.imageCleanup='FAILED';$r.imageCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}}else{$r.imageCleanup='PREEXISTING_OR_NOT_PULLED'}
+  try{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction Stop};$r.tempCleanup=if(Test-Path -LiteralPath $tmp){'FAILED'}else{'PASS'}}catch{$r.tempCleanup='FAILED';$r.tempCleanupError=$_.Exception.Message}
+  if($r.tempCleanup -ne 'PASS'){$r.status='NOT_ACCEPTED'}
+  if(-not $r.hostRegistryAfter){$r.hostRegistryAfter=@(HostSnapshot);$r.hostRegistryUnchanged=(ConvertTo-Json -InputObject $r.hostRegistryBefore -Compress -Depth 8) -ceq (ConvertTo-Json -InputObject $r.hostRegistryAfter -Compress -Depth 8)}
+  $r|ConvertTo-Json -Depth 18|Set-Content -LiteralPath (Join-Path $out 'result.json') -Encoding utf8
+}
+if($r.status -ne 'CONTAINER_OFFLINE_LAYOUT_INSTALL_AND_FULL_INVENTORY_CAPTURED_NOT_ADMITTED' -or $r.containerCleanup -ne 'PASS' -or $r.tempCleanup -ne 'PASS'){throw 'V382R15 not accepted'}
