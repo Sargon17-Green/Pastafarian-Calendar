@@ -317,7 +317,8 @@ pub fn month_weave_partially_opened_exact_count_test() {
   brute_partial([5, 3, 4], 0, 0) |> should.equal(799)
   brute_partial([3, 3, 4], 2, 0) |> should.equal(840)
 
-  let original_cache1 = month_weave_suffix.build_binomial_weight_cache([3, 4, 4])
+  let original_cache1 =
+    month_weave_suffix.build_binomial_weight_cache([3, 4, 4])
   let #(total1, ways1, unopened1) =
     month_weave_suffix.open_prefix_factor_with_cache(
       [1, 3, 4],
@@ -333,7 +334,8 @@ pub fn month_weave_partially_opened_exact_count_test() {
     )
   cached1 |> should.equal(brute_partial([1, 3, 4], 2, 0))
 
-  let original_cache2 = month_weave_suffix.build_binomial_weight_cache([5, 5, 5])
+  let original_cache2 =
+    month_weave_suffix.build_binomial_weight_cache([5, 5, 5])
   let #(total2, ways2, unopened2) =
     month_weave_suffix.open_prefix_factor_with_cache(
       [2, 5, 5],

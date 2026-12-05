@@ -1581,7 +1581,8 @@ fn choose_month_weaving(
   structure_sauce: sauce.SauceResult,
   month_lengths: List(Int),
 ) -> List(Int) {
-  let weight_cache = month_weave_suffix.build_binomial_weight_cache(month_lengths)
+  let weight_cache =
+    month_weave_suffix.build_binomial_weight_cache(month_lengths)
   let #(count, memo) =
     count_weavings(month_lengths, 0, 0, month_lengths, dict.new(), weight_cache)
   let stream = sauce.ask_bowl(structure_sauce, 4, seal_month_weaving)
