@@ -1,0 +1,187 @@
+name: Befunge QA31DD EOF dispatch into row32
+
+on:
+  push:
+    branches:
+      - qa-befunge98-stage1-order-isolation-20261008
+    paths:
+      - ".github/workflows/befunge-qa31dd-eof-dispatch.yml"
+      - "qa/qa31dd_eof_dispatch.py"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: qa31dd-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  qa31dd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+
+      - name: Verify branch and prepare output directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "qa-befunge98-stage1-order-isolation-20261008"
+          mkdir -p "$RUNNER_TEMP/qa31dd-out"
+          printf '%s\\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31dd-out/WORKFLOW_HEAD.txt"
+
+      - name: Download and pin PyFunge runtime; build isolated Python 2 image
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > "$RUNNER_TEMP/pyfunge-sdist-url.txt"
+          import json
+          import urllib.request
+          data=json.load(urllib.request.urlopen("https://pypi.org/pypi/pyfunge/0.5rc2/json",timeout=30))
+          items=[x for x in data["urls"] if x["packagetype"]=="sdist"]
+          assert len(items)==1, items
+          print(items[0]["url"])
+          PY
+          curl -fsSL "$(cat "$RUNNER_TEMP/pyfunge-sdist-url.txt")" -o "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz"
+          echo "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac  $RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" | sha256sum -c - > "$RUNNER_TEMP/qa31dd-out/PYFUNGE_RUNTIME_SHA256_CHECK.txt"
+          sha256sum "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" > "$RUNNER_TEMP/qa31dd-out/PYFUNGE_RUNTIME_SHA256.txt"
+          mkdir -p "$RUNNER_TEMP/qa31dd-build"
+          cp "$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz" "$RUNNER_TEMP/qa31dd-build/pyfunge-0.5rc2.tar.gz"
+          cat > "$RUNNER_TEMP/qa31dd-build/Dockerfile" <<'DOCKER'
+          FROM python:2.7-slim
+          RUN mkdir -p /runtime /src /out
+          COPY pyfunge-0.5rc2.tar.gz /runtime/pyfunge-0.5rc2.tar.gz
+          RUN pip install --no-cache-dir /runtime/pyfunge-0.5rc2.tar.gz
+          WORKDIR /src
+          DOCKER
+          set +e
+          docker build --pull -t qa31dd-py2 "$RUNNER_TEMP/qa31dd-build" > "$RUNNER_TEMP/qa31dd-out/docker-build.log" 2>&1
+          rc=$?
+          printf '%s\\n' "$rc" > "$RUNNER_TEMP/qa31dd-out/DOCKER_BUILD_EXIT_CODE.txt"
+          exit "$rc"
+
+      - name: Python 3 syntax check and independent static/oracle self-test
+        id: py3_selftest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/qa31dd_eof_dispatch.py
+          python3 qa/qa31dd_eof_dispatch.py --selftest | tee "$RUNNER_TEMP/qa31dd-out/python3-selftest.log"
+          printf '%s\\n' 0 > "$RUNNER_TEMP/qa31dd-out/PYTHON3_SELFTEST_EXIT_CODE.txt"
+
+      - name: Python 2 collector syntax and static self-test (no Native execution)
+        id: py2_selftest
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \\
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \\
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \\
+            --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \\
+            qa31dd-py2 python -u qa/qa31dd_eof_dispatch.py --selftest \\
+            > "$RUNNER_TEMP/qa31dd-out/python2-selftest.log" 2>&1
+          printf '%s\\n' 0 > "$RUNNER_TEMP/qa31dd-out/PYTHON2_SELFTEST_EXIT_CODE.txt"
+
+      - name: Authorize the exact one-shot Native push
+        id: native_gate
+        if: >-
+          ${{ github.event_name == 'push' &&
+              github.run_attempt == 1 &&
+              github.event.before == 'aa2bd5db5cc1c24498cda9a38cea1d9eafea4b40' &&
+              github.event.head_commit.message == 'QA31DD owner-approved one-shot Native EOF-dispatch probe 2026-12-05 aa2bd5d' &&
+              !github.event.forced && !github.event.created && !github.event.deleted }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_PARENT: aa2bd5db5cc1c24498cda9a38cea1d9eafea4b40
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $TRIGGER_PARENT"
+          test "$(git log -1 --format=%s)" = 'QA31DD owner-approved one-shot Native EOF-dispatch probe 2026-12-05 aa2bd5d'
+          expected="$(printf '%s\\n' '.github/workflows/befunge-qa31dd-eof-dispatch.yml' 'qa/QA31DD_EOF_DISPATCH_CONTRACT_2026-12-05.md' 'qa/qa31dd_eof_dispatch.py')"
+          actual="$(git diff --name-only "$TRIGGER_PARENT" HEAD)"
+          test "$actual" = "$expected"
+          printf '%s\\n' "$GITHUB_SHA" > "$RUNNER_TEMP/qa31dd-out/EXECUTION_COMMIT.txt"
+          timeout 30 gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/befunge-qa31dd-eof-dispatch.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$RUNNER_TEMP/qa31dd-out/one-shot-runs.json"
+          python3 - "$RUNNER_TEMP/qa31dd-out/one-shot-runs.json" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              data=json.load(stream)
+          assert data["total_count"] == 1 and len(data["workflow_runs"]) == 1, "duplicate or missing run"
+          run=data["workflow_runs"][0]
+          assert str(run["id"]) == sys.argv[2] and run["head_sha"] == sys.argv[3]
+          assert run["event"] == "push" and run["run_attempt"] == 1
+          assert run["head_branch"] == "qa-befunge98-stage1-order-isolation-20261008"
+          PY
+          printf '%s\\n' 'ONE_SHOT_GATE_PASS' > "$RUNNER_TEMP/qa31dd-out/ONE_SHOT_GATE.txt"
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Run three bounded Native candidates and three independent references once
+        id: collector
+        if: ${{ steps.native_gate.outputs.armed == 'true' && github.run_attempt == 1 }}
+        shell: bash
+        run: |
+          set +e
+          timeout --kill-after=5s 1200s docker run --rm \\
+            --network none --cpus=1 --memory=1g --pids-limit=128 \\
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \\
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \\
+            --mount type=bind,src="$RUNNER_TEMP/qa31dd-out",dst=/out \\
+            --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \\
+            -e QA_HEAD_SHA="$GITHUB_SHA" -e QA_WORKFLOW_SHA="$GITHUB_SHA" \\
+            qa31dd-py2 python -u qa/qa31dd_eof_dispatch.py --collect --outdir /out --runtime /runtime/pyfunge-0.5rc2.tar.gz \\
+            > "$RUNNER_TEMP/qa31dd-out/collector.log" 2>&1
+          rc=$?
+          printf '%s\\n' "$rc" > "$RUNNER_TEMP/qa31dd-out/COLLECTOR_EXIT_CODE.txt"
+          exit "$rc"
+
+      - name: Create pre-audit SHA-256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qa31dd-out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Independent Python 3 physical trace and output audit
+        id: auditor
+        if: ${{ always() && steps.native_gate.outputs.armed == 'true' && steps.collector.outcome == 'success' }}
+        shell: bash
+        run: |
+          set +e
+          docker run --rm --network none --cpus=1 --memory=1g --pids-limit=128 \\
+            --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \\
+            --mount type=bind,src="$GITHUB_WORKSPACE",dst=/src,readonly \\
+            --mount type=bind,src="$RUNNER_TEMP/qa31dd-out",dst=/out \\
+            --mount type=bind,src="$RUNNER_TEMP/pyfunge-0.5rc2.tar.gz",dst=/runtime/pyfunge-0.5rc2.tar.gz,readonly \\
+            --workdir /src -e HOME=/tmp -e TMPDIR=/tmp -e PYTHONDONTWRITEBYTECODE=1 \\
+            python:3.11-slim python /src/qa/qa31dd_eof_dispatch.py --audit \\
+              --run-dir /out --source /src/src/work_counts.b98 \\
+              --runtime /runtime/pyfunge-0.5rc2.tar.gz --head "$GITHUB_SHA" \\
+            > "$RUNNER_TEMP/qa31dd-out/auditor.log" 2>&1
+          rc=$?
+          printf '%s\\n' "$rc" > "$RUNNER_TEMP/qa31dd-out/AUDITOR_EXIT_CODE.txt"
+          exit "$rc"
+
+      - name: Finalize SHA-256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qa31dd-out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > "$RUNNER_TEMP/qa31dd-final-SHA256SUMS"
+          mv "$RUNNER_TEMP/qa31dd-final-SHA256SUMS" SHA256SUMS
+
+      - name: Upload QA31DD evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: QA31DD-eof-dispatch-${{ github.run_id }}
+          path: ${{ runner.temp }}/qa31dd-out/
+          if-no-files-found: warn
+          retention-days: 30
