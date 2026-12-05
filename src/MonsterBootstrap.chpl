@@ -17,6 +17,7 @@ module MonsterBootstrap {
   use LegacyVisibleDrop;
   use Patch07Adapter;
   use LegacyPermutationOrder;
+  use Patch08Adapter;
 
   enum MonsterPhase {
     boot,
@@ -52,7 +53,9 @@ module MonsterBootstrap {
     patch07SentinelVisibleGrind,
     stoppedAtPatch07Boundary,
     discovery08LegacyPermutationUnrank0,
-    stoppedAtDiscovery08Boundary
+    stoppedAtDiscovery08Boundary,
+    patch08NormalizeOneBasedRank,
+    stoppedAtPatch08Boundary
   }
 
   enum MonsterStatus {
@@ -74,7 +77,8 @@ module MonsterBootstrap {
     patch06Only,
     discovery07Only,
     patch07Only,
-    discovery08Only
+    discovery08Only,
+    patch08Only
   }
 
   record MonsterContext {
@@ -155,6 +159,12 @@ module MonsterBootstrap {
     var discovery08HasOrder: bool = false;
     var discovery08OutOfRange: bool = false;
     var discovery08Order: [1..6] int;
+    var patch08DropValue: bigint;
+    var patch08OneBasedOrderNumber: bigint;
+    var patch08LegacyRank0: bigint;
+    var patch08HasOrder: bool = false;
+    var patch08OutOfRange: bool = false;
+    var patch08Order: [1..6] int;
   }
 
   record BaseValidationManager {
@@ -781,6 +791,41 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     metrics.bump(ctx, "discovery08.calls");
     var dispatcher: Discovery08Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  record Patch08Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch08NormalizeOneBasedRank;
+      const result = patchedOrderFromDrop(ctx.discovery08DropValue);
+      ctx.patch08DropValue = result.dropValue;
+      ctx.patch08OneBasedOrderNumber = result.oneBasedOrderNumber;
+      ctx.patch08LegacyRank0 = result.legacyRank0;
+      ctx.patch08HasOrder = result.hasOrder;
+      ctx.patch08OutOfRange = result.outOfRange;
+      ctx.patch08Order = result.order;
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "patch08PermutationOrder.calls");
+      ctx.branchTrace.pushBack("PATCH_08_ONE_BASED_RANK_NORMALIZATION");
+      ctx.status = MonsterStatus.patch08Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch08Boundary;
+    }
+  }
+
+  proc makePatch08Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery08Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery08Only ||
+       !ctx.discovery08OutOfRange || ctx.discovery08HasOrder {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError = "Patch08 did not receive the expected raw-rank Discovery08 result.";
+      return ctx;
+    }
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "patch08.calls");
+    var dispatcher: Patch08Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }

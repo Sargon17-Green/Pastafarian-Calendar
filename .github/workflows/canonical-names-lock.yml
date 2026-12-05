@@ -384,6 +384,27 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+      - name: Execute Stage 17 Patch 08 Native GREEN differential
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage17-native.log"
+          bash test/run_stage17_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage17-native.log"
+          grep -Fxq 'STAGE_17_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage17-native.log"
+
+      - name: Retain Stage 17 Patch 08 evidence even on failure
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мובה'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage17-patch08-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage17-native.log
+            ${{ runner.temp }}/chapel-stage17-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |
