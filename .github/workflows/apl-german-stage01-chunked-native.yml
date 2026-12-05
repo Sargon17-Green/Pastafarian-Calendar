@@ -106,6 +106,7 @@ jobs:
           Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
           Write-Output ('NEXT_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
           Write-Output ('NEXT_FAILURE_STATEMENT='+$r.ownership_trace_failure_statement)
+          Write-Output 'NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
           Write-Output 'APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
       - name: Hash all diagnostic receipts
         if: always()

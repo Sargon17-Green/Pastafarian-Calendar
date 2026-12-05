@@ -1390,7 +1390,7 @@ def build_stage01_ownership_line39_candidate(
     if any(len(program) >= 65000 for program in programs):
         raise ValueError("OWNERSHIP_LINE39_PROGRAM_TOO_LONG")
 
-    setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
+    setup_capture_program = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
     receipt_programs = [
         _write_expr("⊃QAS01OwnershipSetupEC[1]", evidence_paths["setup_ec"]),
         _write_expr("⊃QAS01OwnershipSetupEC[2]", evidence_paths["setup_et"]),
@@ -1402,7 +1402,7 @@ def build_stage01_ownership_line39_candidate(
     ]
     outer_programs = (
         ["⎕EC ⎕UCS " + _codes(program) for program in chunk_programs]
-        + [setup_capture]
+        + ["⎕EC ⎕UCS " + _codes(setup_capture_program)]
         + ["⎕EC ⎕UCS " + _codes(program) for program in receipt_programs]
     )
     outer = " ⋄ ".join(outer_programs)
