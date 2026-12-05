@@ -109,7 +109,7 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertIn("QAS01RollbackShimErase←⎕EX", setup)
         self.assertIn("QAS01RollbackShimFXResult←⎕FX", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
-        self.assertLess(setup.index("QAS01PendingShimName←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
+        self.assertLess(setup.index("QAS01PendingShimFXResult←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
         self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
         self.assertIn(_codes("  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3"), setup)
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 1)
