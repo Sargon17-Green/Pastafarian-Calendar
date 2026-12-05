@@ -20,6 +20,7 @@ using System.Text;
 using Microsoft.Win32.SafeHandles;
 namespace V382R6Win32Audit {
  public static class Native {
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool MoveFileExW(string existing,string replacement,uint flags);
   const uint READ_CONTROL=0x00020000, FILE_READ_ATTRIBUTES=0x00000080;
   const uint SHARE_READ=1, SHARE_WRITE=2, SHARE_DELETE=4, OPEN_EXISTING=3;
   const uint BACKUP_SEMANTICS=0x02000000, OPEN_REPARSE=0x00200000;
@@ -161,12 +162,13 @@ namespace V382R6Win32Audit {
      else if(operation=="DELETE")File.Delete(full);
      else if(operation=="RENAME")File.Move(full,full+".renamed");
      else if(operation=="CREATE"){using(FileStream fs=new FileStream(full,FileMode.CreateNew,FileAccess.Write,FileShare.None)){fs.WriteByte(65);}}
-     else if(operation=="REPLACE"){if(String.IsNullOrEmpty(src))throw new InvalidOperationException("REPLACE requires source");File.Replace(src,full,null);}
+     else if(operation=="REPLACE"){if(String.IsNullOrEmpty(src))throw new InvalidOperationException("REPLACE requires source");if(!MoveFileExW(src,full,0x1|0x8))throw new Win32Exception(Marshal.GetLastWin32Error(),"MoveFileExW(REPLACE_EXISTING)");}
      else throw new InvalidOperationException("Unknown operation");
     }
-    result["status"]="ALLOW";
+    result["status"]="ALLOW";if(operation=="REPLACE")result["api"]="MoveFileExW_REPLACE_EXISTING_WRITE_THROUGH";
    } catch(UnauthorizedAccessException ex){result["status"]="DENY";result["error"]=ex.Message;result["hresult"]=ex.HResult;}
      catch(IOException ex){result["status"]=(ex.HResult==unchecked((int)0x80070005))?"DENY":"ERROR";result["error"]=ex.Message;result["hresult"]=ex.HResult;}
+     catch(Win32Exception ex){result["status"]=ex.NativeErrorCode==5?"DENY":"ERROR";result["error"]=ex.Message;result["win32Error"]=ex.NativeErrorCode;}
    return result;
   }
   public static void Close() { if(restrictedToken!=IntPtr.Zero){CloseHandle(restrictedToken);restrictedToken=IntPtr.Zero;} if(accessToken!=IntPtr.Zero){CloseHandle(accessToken);accessToken=IntPtr.Zero;} }
