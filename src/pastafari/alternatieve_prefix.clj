@@ -488,6 +488,7 @@
     (and (= 45 (count profile)) (= 4244N days) (= 2122N position))
     (and (<= (count profile) 33) (<= days 3569N) (<= position 520N))))
 
+;; Keep this helper at namespace top level: both public prefix routes call its Var directly.
 (defn- prefix-kern-in-context
   "Interne, getypeerde opt-in kern. Transport en echte datumadapter volgen apart.
    Geen automatische terugval. Legacy validatie en groepskosten blijven behouden."
