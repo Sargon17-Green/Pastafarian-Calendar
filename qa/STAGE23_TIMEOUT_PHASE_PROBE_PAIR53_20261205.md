@@ -11,7 +11,7 @@
 
 ## Result
 
-<badge color="warning">DIAGNOSTIC ONLY — NOT NATIVE PASS</badge>
+**DIAGNOSTIC ONLY — NOT NATIVE PASS**
 
 - The process emitted the full-path success marker and the cleanup-begin marker at **514.729911 s**, while the process was still alive.
 - The measured heap count at that point was **81,388,361 cells**.
