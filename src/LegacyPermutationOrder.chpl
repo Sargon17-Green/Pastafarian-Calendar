@@ -36,8 +36,8 @@ module LegacyPermutationOrder {
       workingRank = workingRank % block;
       result.order[position] = remaining[q + 1];
       if q + 1 < slotsLeft {
-        for index in (q + 1)..(slotsLeft - 1) do
-          remaining[index] = remaining[index + 1];
+        for shiftPos in (q + 1)..(slotsLeft - 1) do
+          remaining[shiftPos] = remaining[shiftPos + 1];
       }
     }
 

@@ -38,3 +38,8 @@ The safe adapter records an invalid rank as `outOfRange=true, hasOrder=false` in
 ## Boundaries
 
 Stage16 adds only DISCOVERY08 and the raw zero-based legacy unrank route. It does not apply modulo normalization, change the unrank algorithm, create a bowl alias, pour or stir bowls. Stage17 PATCH08 applies the explicit normalization chain. No main, merge or release.
+
+
+## Attempt 1 adjudication
+
+[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] Code HEAD cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d; run47509873628; Native job145642466301 FAILURE at Stage1 compile preflight. Exact error: src/LegacyPermutationOrder.chpl:39 syntax error near 'in', caused by Chapel reserved loop identifier `index`. Stage1 Native tests and Stage16 Native NOT_RUN; no expected-red claim. Artifact15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804; CRC PASS; 3 members. Fix: rename loop variable to shiftPos; use typed bigint boundary constants and explicit output flags. Stage16 remains IMPLEMENTED_CI_PENDING.

@@ -545,3 +545,6 @@ STAGE_16_SCOPE=first visible drop i=1 over four fixed day pairs; no modulo patch
 STAGE_16_EXPECTED_RED=4/4 raw ranks >719; 4/4 no order
 STAGE_16_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_16_NEXT_ACTION=Audit exact-head Stage1-15 regressions, Stage16 expected-red Native, independent Python rank-domain differential, canonical lock and artifact CRC/manifest. Stage17 PATCH08 only after acceptance. No main/merge/release.
+
+
+[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] Code HEAD cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d; run47509873628; Native job145642466301 FAILURE at Stage1 compile preflight. Exact error: src/LegacyPermutationOrder.chpl:39 syntax error near 'in', caused by Chapel reserved loop identifier `index`. Stage1 Native tests and Stage16 Native NOT_RUN; no expected-red claim. Artifact15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804; CRC PASS; 3 members. Fix: rename loop variable to shiftPos; use typed bigint boundary constants and explicit output flags. Stage16 remains IMPLEMENTED_CI_PENDING.

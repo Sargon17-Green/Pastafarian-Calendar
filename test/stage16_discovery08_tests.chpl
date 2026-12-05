@@ -43,8 +43,10 @@ proc targetForCase(caseNumber: int): bigint {
 }
 
 proc testLegacyUnrankValidDomain() {
-  const first = oldPermutationUnrank0(new bigint(0));
-  const last = oldPermutationUnrank0(new bigint(719));
+  const zeroRank: bigint = 0;
+  const lastRank: bigint = 719;
+  const first = oldPermutationUnrank0(zeroRank);
+  const last = oldPermutationUnrank0(lastRank);
   const normativeFirst = permutationUnrank1(1);
   const normativeLast = permutationUnrank1(720);
 
@@ -103,11 +105,13 @@ proc testDiscovery08RawRankRoute() {
           after.metrics.get("legacyPermutationUnrank0.calls", 0) == 1,
           "נוספו רק שתי מדידות Discovery08");
 
+    var outOfRangeFlag = 0;
+    var hasOrderFlag = 0;
+    if after.discovery08OutOfRange then outOfRangeFlag = 1;
+    if after.discovery08HasOrder then hasOrderFlag = 1;
     writeln("STAGE_16_DROP|", caseNumber, "|", after.discovery08DropValue);
     writeln("STAGE_16_RAW_RANK0|", caseNumber, "|", after.discovery08RawRank0);
-    writeln("STAGE_16_RESULT|", caseNumber, "|",
-            if after.discovery08OutOfRange then 1 else 0, "|",
-            if after.discovery08HasOrder then 1 else 0);
+    writeln("STAGE_16_RESULT|", caseNumber, "|", outOfRangeFlag, "|", hasOrderFlag);
   }
 }
 
