@@ -67,14 +67,12 @@ def extract_outer_and_setup(candidate: bytes) -> tuple[str, str]:
 class OwnershipLine59ScalarShimTests(unittest.TestCase):
     def test_shim_definitions_only_unbox_the_existing_singleton_boolean(self):
         self.assertEqual(PENDING_SHIM_LINES, (
-            "∇ z←QAS01PendingScalarIsEmpty ctx",
-            "  z←⊃(MonsterBasePendingIsEmpty ctx)",
-            "∇",
+            "z←QAS01PendingScalarIsEmpty ctx",
+            "z←⊃MonsterBasePendingIsEmpty ctx",
         ))
         self.assertEqual(ROLLBACK_SHIM_LINES, (
-            "∇ z←QAS01RollbackScalarIsEmpty ctx",
-            "  z←⊃(MonsterBaseRollbackIsEmpty ctx)",
-            "∇",
+            "z←QAS01RollbackScalarIsEmpty ctx",
+            "z←⊃MonsterBaseRollbackIsEmpty ctx",
         ))
 
     def test_locked_source_expressions_are_exact_and_unchanged(self):

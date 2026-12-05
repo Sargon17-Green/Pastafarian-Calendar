@@ -14,14 +14,12 @@ from stage01_authorized_source import SOURCE_COMMIT, fx_definition_lines, load_l
 from stage01_fx_prefix_probe import nested_fx_expression
 
 PENDING_SHIM_LINES = (
-    "∇ z←QAS01PendingScalarIsEmpty ctx",
-    "  z←⊃(MonsterBasePendingIsEmpty ctx)",
-    "∇",
+    "z←QAS01PendingScalarIsEmpty ctx",
+    "z←⊃MonsterBasePendingIsEmpty ctx",
 )
 ROLLBACK_SHIM_LINES = (
-    "∇ z←QAS01RollbackScalarIsEmpty ctx",
-    "  z←⊃(MonsterBaseRollbackIsEmpty ctx)",
-    "∇",
+    "z←QAS01RollbackScalarIsEmpty ctx",
+    "z←⊃MonsterBaseRollbackIsEmpty ctx",
 )
 DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
 SETUP_PREFIX = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
