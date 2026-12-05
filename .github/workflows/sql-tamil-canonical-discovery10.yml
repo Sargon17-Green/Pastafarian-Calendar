@@ -1,0 +1,664 @@
+name: SQL தமிழ் — கட்டம் 20 DISCOVERY10
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - 'artifacts/stage-15/canonical-patch07/**'
+      - 'artifacts/stage-16/canonical-discovery08/**'
+      - 'artifacts/stage-17/canonical-patch08/**'
+      - 'artifacts/stage-18/canonical-discovery09/**'
+      - 'artifacts/stage-19/canonical-patch09/**'
+      - 'artifacts/stage-19/STAGE19_PATCH09_ACCEPTANCE_20261205.md'
+      - 'artifacts/stage-20/canonical-discovery10/**'
+      - 'artifacts/stage-20/STAGE20_DISCOVERY10_ACCEPTANCE_20261205.md'
+      - 'DEVELOPMENT_STAGE.md'
+      - '.github/workflows/sql-tamil-canonical-discovery10.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-canonical-discovery10-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  isolated-discovery10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Stage01–19 history and DISCOVERY10 source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=a44f27dfd24d92ae9b81af17e4252f741dc4bd27
+          stage15_base=e2494cc0d6bb4e11ca01082d9e71987a6adba545
+          stage16_base=0216e0039e22ff689c4abc9e711faa17fa97316b
+          stage17_base=e0d03988af0378c83c044e302efbf34e18459cf4
+          stage17_tested_sha=5ce85c2aec74428177bae1209070ab61dcda701a
+          stage17_acceptance_commit=a55d81b5bfdc4d5854d2153971f8c3d068b744b3
+          stage18_tested_sha=89f2e3aef17a95c7250dff01676430c4112055e5
+          stage18_acceptance_commit=44575dfb61b56a4729a200fcc748e6fdedb7c0a3
+          stage18_report_blob=72abbd1ff0227ba32bb77dd4af5e5c6e3d24d66d
+          stage18_development_blob=6e49d5a6a25b962e55bbf548852b9915088ce5b5
+          stage17_report_blob=0fb2240e538378ba9f8a04c3152db58dd43f731c
+          stage10_origin=8cc80cb1c8ba0630a02541b3b5fab7a591eafb46
+          stage10_tested_sha=a0cab028e31f515c60656e6e5e309ff79759e703
+          stage10_report_commit=4335dc0581fb8ade10f3a93c0a825053d216337a
+          stage11_tested_sha=41ebcf239be2392d33e6d13dc5c17c47a0493ac0
+          stage12_tested_sha=0a525a91f80b5843e91e21790cf942f7fbaff449
+          stage13_base=989d5638389c71caf3d6df0a729d5b7ff3378b26
+          stage12_report_blob=346b63dd8fcf0bf471ceffaafc13c89c125f4d8e
+          development_blob=f7d949b047809e38e55cfa7c6b87ac51973e94e0
+          stage12_artifact_sha256=81584789e84a3c8ee492bdd01f7ae57385d91407fe9115fe4a0d3da9839c3b5b
+          out="$RUNNER_TEMP/discovery10-evidence"
+          src="$RUNNER_TEMP/discovery10-src"
+          mkdir -p "$out" "$src"
+          chmod 777 "$out"
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$stage10_origin^")" = "$base"
+          git merge-base --is-ancestor "$stage10_origin" HEAD
+          git merge-base --is-ancestor "$stage10_tested_sha" HEAD
+          git merge-base --is-ancestor "$stage10_report_commit" HEAD
+          git merge-base --is-ancestor 1673cafce901b354a1a7bf9bbefef4b85681e410 HEAD
+          git merge-base --is-ancestor "$base" HEAD
+          git merge-base --is-ancestor "$stage11_tested_sha" HEAD
+          git merge-base --is-ancestor "$stage13_base" HEAD
+          git merge-base --is-ancestor "$stage12_tested_sha" HEAD
+          grep -qx 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
+          grep -qx 'LAST_COMPLETED_DISCOVERY=09' DEVELOPMENT_STAGE.md
+          grep -qx 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md
+          grep -qx 'EXPECTED_REPOSITORY_STATE=GREEN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE12_ACCEPTANCE=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE12_TESTED_SHA=0a525a91f80b5843e91e21790cf942f7fbaff449' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE12_CI_RUN_ID=47307651566' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE12_CI_JOB_ID=144955653006' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE12_ARTIFACT_SHA256=81584789e84a3c8ee492bdd01f7ae57385d91407fe9115fe4a0d3da9839c3b5b' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE13_SCOPE=PATCH06_CANONICAL_PRIOR_ADAPTER' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE13_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_SCOPE=DISCOVERY07_GRIND_TABLE_INDEXING' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_TESTED_SHA=0ab96b2b715e6679733803c790d9cee898ef8d2b' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_CI_RUN_ID=47382816270' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_CI_JOB_ID=145215151943' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_ARTIFACT_ID=15862599577' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE14_ARTIFACT_SHA256=0dec679bf47bf7830800e009d7283fb456b22e1f489a323d6710be8d1a230069' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_SCOPE=PATCH07_GRIND_TABLE_INDEXING' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_TESTED_SHA=0efd7987d0a4d41d5b84c3b45e320f414a4d31cf' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_CI_RUN_ID=47413018838' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_CI_JOB_ID=145321284663' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_ARTIFACT_ID=15883207753' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_ARTIFACT_SHA256=7ced5d98dd6d2117f242db2e0d071af6dc2343d9ecac7ecc80ab8421b6169f83' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_SCOPE=DISCOVERY08_RAW_DROP_TO_ZERO_BASED_PERMUTATION_RANK' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_EXPECTED_RED=720_OF_720_SYNTHETIC_AND_184_OF_184_FROZEN_VISIBLE_DROPS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ORACLE=INDEPENDENT_TEST_SCHEMA_BOWL_ORDER_FROM_DROP' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_TESTED_SHA=e0d03988af0378c83c044e302efbf34e18459cf4' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_CI_RUN_ID=47435644947' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_CI_JOB_ID=145401142119' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ARTIFACT_ID=15895319799' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ARTIFACT_SHA256=f59e1c1df04ac00cd0d21c6c8c0e474f0bbd748ad37f31ece3035ff229ce18a8' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ARTIFACT_SIZE=73102' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ARTIFACT_CRC=37/37' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ARTIFACT_MANIFEST=36/36' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_SOURCE_GIT_LOCKS=6' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_SOURCE_SHA256_ENTRIES=133' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_CHANGED_PATHS=8' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_REFERENCE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_CANDIDATE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_EXPECTED_RED_COUNTS=720/720;184/184;6/6' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_PRODUCTION_ISOLATION=4/4' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE16_ACCEPTANCE_REPORT=artifacts/stage-16/STAGE16_DISCOVERY08_ACCEPTANCE_20261204.md' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_SCOPE=PATCH08_ZERO_BASED_PERMUTATION_RANK_ADAPTER' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_EXPECTED_GREEN=720_OF_720_SYNTHETIC_AND_184_OF_184_FROZEN_VISIBLE_DROPS_AND_6_OF_6_EDGES' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ORACLE=INDEPENDENT_TEST_SCHEMA_BOWL_ORDER_FROM_DROP' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_TESTED_SHA=5ce85c2aec74428177bae1209070ab61dcda701a' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_CI_RUN_ID=47439614069' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_CI_JOB_ID=145413581795' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ARTIFACT_ID=15897206043' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ARTIFACT_SHA256=6dadf0c1f3f7d3e423ccbc260cf565b7dab57197dfcad147ca972ef936acec57' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ARTIFACT_CRC=44/44' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ARTIFACT_MANIFEST=43/43' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_REFERENCE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_CANDIDATE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_INDEPENDENT_COUNTS=720/720;184/184;6/6' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE17_ACCEPTANCE_REPORT=artifacts/stage-17/STAGE17_PATCH08_ACCEPTANCE_20261205.md' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_SCOPE=DISCOVERY09_FIXED_BOWL_IDS_INSTEAD_OF_ORDER_POSITIONS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_EXPECTED_RED=720_SYNTHETIC_PERMUTATIONS_AND_184_FROZEN_REAL_DROPS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_ORACLE=INDEPENDENT_TEST_SCHEMA_ORDER_POSITION_TO_BOWL_POUR' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_CONTRACT=artifacts/stage-18/canonical-discovery09/CONTRACT.md' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_TESTED_SHA=89f2e3aef17a95c7250dff01676430c4112055e5' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_CI_RUN_ID=47507697662' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_CI_JOB_ID=145635641977' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_ARTIFACT_ID=15927925433' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_ARTIFACT_SHA256=8a917ba0b51b32aaa759ff7da6da3c78aeaf8e8e864ac89dcd4a850dfc8ad706' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_ARTIFACT_CRC=49/49' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_ARTIFACT_MANIFEST=48/48' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_REFERENCE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_CANDIDATE_EXIT=0' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE18_NATIVE_STATUS=NOT_RUN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_SCOPE=PATCH09_ORDER_POSITION_TO_PHYSICAL_BOWL_ALIAS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_EXPECTED_GREEN=720_SYNTHETIC_AND_184_FROZEN_REAL_AND_9_EDGE' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ORACLE=INDEPENDENT_STAGE18_DISCOVERY09_REFERENCE' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_RUNTIME_VERIFICATION=PASS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_FUNCTIONS=3' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_PRODUCTION_SQL_CHANGED=NO' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_PATCH10=NOT_IMPLEMENTED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_MAIN_MERGE_RELEASE=NOT_PERFORMED' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_PATCH=10' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_STATUS=READY' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_TESTED_SHA=cecf423a0c00c205402a73c52f3008b8f96935e6' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_STATUS=PASS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_RUN_ID=47516731616' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_JOB_ID=145667281987' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_SHA256=593780e8cced09274e3e6e36d61db1ea7e35f5c2592b55737732115cae2abf80' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_CRC=54/54' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_MANIFEST=53/53' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_INDEPENDENT_COUNTS=720/720;184/184;9/9;5424/5424' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_LEGACY_SCAR_COUNTS=714/720;184/184' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_NAMES_LOCK_STATUS=PASS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_SCOPE=DISCOVERY10_IN_PLACE_BOWL_CONTAMINATION' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_STATUS=READY_NOT_STARTED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_EXPECTED_RED=IN_PLACE_VS_SNAPSHOT_DIVERGENCE_TO_BE_MEASURED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_ORACLE=INDEPENDENT_TEST_SCHEMA_FROZEN_SNAPSHOT' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_PATCH10=NOT_IMPLEMENTED_RESERVED_FOR_STAGE21' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE15_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
+          git merge-base --is-ancestor 85f245a5da299842812c903346f555382d311c00 HEAD
+          git merge-base --is-ancestor "$stage15_base" HEAD
+          git merge-base --is-ancestor "$stage16_base" HEAD
+          git merge-base --is-ancestor "$stage17_base" HEAD
+          git merge-base --is-ancestor "$stage17_tested_sha" HEAD
+          git merge-base --is-ancestor "$stage17_acceptance_commit" HEAD
+          git merge-base --is-ancestor "$stage18_tested_sha" HEAD
+          git merge-base --is-ancestor "$stage18_acceptance_commit" HEAD
+          test "$(git rev-parse "$stage17_acceptance_commit:artifacts/stage-17/STAGE17_PATCH08_ACCEPTANCE_20261205.md")" = "$stage17_report_blob"
+          test "$(git rev-parse "$stage18_acceptance_commit:artifacts/stage-18/STAGE18_DISCOVERY09_ACCEPTANCE_20261205.md")" = "$stage18_report_blob"
+          test "$(git rev-parse "$stage18_acceptance_commit:DEVELOPMENT_STAGE.md")" = "$stage18_development_blob"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/STAGE13_PATCH06_ACCEPTANCE_20261204.md")" = 1c824e9669b3b6fbb4996fb87a6e15d341d4fb29
+          test "$(git rev-parse "$stage10_report_commit:artifacts/stage-10/STAGE10_DISCOVERY05_ACCEPTANCE_20261202.md")" = 6f4d1f203bf2ffd6954f4f9d07c3f47575fa585e
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/11_canonical_discovery05.sql")" = 246cdf0e0dba4d8c632f9480232f3aedc6c57321
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/snapshot_discovery05.sql")" = 7a5d5fb68783d8f498b090dc0125233dd7ff79ff
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/fixture_discovery05.sql")" = df269663359db5f20911f92997478b5e82aebabd
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/oracle_discovery05.sql")" = 31c623a32010c99c4ee4c1df1ade46d9658268c2
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/test_discovery05.sql")" = f6838d03ca6643b468e54445eb2178eb49fc1fd9
+          test "$(git rev-parse "$stage10_tested_sha:artifacts/stage-10/canonical-discovery05/README.md")" = 32f825f55a86265390025e7749d4ac42a9dfa4b9
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/12_canonical_patch05.sql")" = f3e1b25022649a0eb3f47189d07f80b6ebb4da9e
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/snapshot_patch05.sql")" = 53325660d6173b87360d194cdcfcbf0505e7b3f7
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/test_patch05.sql")" = dc31a4ac4ff1fb5066c48ccf463102c66915e05c
+          readme_blob="$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/canonical-patch05/README.md")"
+          test "$readme_blob" = 12494af0b227bda94658f36bf41297bd91ace681 || test "$readme_blob" = 9ffe04ab120ea7eb1e6c2686c1ad7cab921d77dc
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-11/STAGE11_PATCH05_ACCEPTANCE_20261204.md")" = 069777cecd9c13a0a0f356814785406eb30e4d4b
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/CONTRACT.md")" = 07695aaf2373b3ad7890c397f17d4a403f18e80c
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/06_canonical_discovery06.sql")" = 07bf093893922442eafda704bb7062f31c400609
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/snapshot_discovery06.sql")" = f23078ab5ae61a2af99b0182a8386190beefe8eb
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/fixture_discovery06.sql")" = 3329e739860b0fd74822453bdc481980786ee9ba
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/oracle_discovery06.sql")" = a4b6521662094b83baef05de54cca28749d647de
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/test_discovery06.sql")" = 5dfb7848d3294b91035302de61e3b8399978fb03
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-12/canonical-discovery06/README.md")" = 5dd2775ca089a69deee8ee8139ca48c064de0931
+          test "$(git rev-parse "$stage13_base:DEVELOPMENT_STAGE.md")" = "$development_blob"
+          test "$(git rev-parse "$stage13_base:artifacts/stage-12/STAGE12_DISCOVERY06_ACCEPTANCE_20261204.md")" = "$stage12_report_blob"
+          test "$(git rev-parse "$stage12_tested_sha:artifacts/stage-12/canonical-discovery06/06_canonical_discovery06.sql")" = 07bf093893922442eafda704bb7062f31c400609
+          test "$(git rev-parse "$stage12_tested_sha:artifacts/stage-12/canonical-discovery06/test_discovery06.sql")" = 5dfb7848d3294b91035302de61e3b8399978fb03
+          test "$(git rev-parse "$stage12_tested_sha:.github/workflows/sql-tamil-canonical-discovery06.yml")" = b2187829046449687b95b9e4f366e94aba1d6e5e
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/CONTRACT.md")" = 4b8a2ad5f14a5270cd6dc225547d4808fc38e012
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/13_canonical_patch06.sql")" = 22a1f87682fed36dde49fa8bb6ff4e5e37c5022f
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/snapshot_patch06.sql")" = f25eacb1afea2ae82edfe28b4de0a71ecc0791ba
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/test_patch06.sql")" = 4184a30b00073519103cfa02519b498141e2e6ba
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-13/canonical-patch06/README.md")" = 33074c7a52a02c1622f1cc9385293e93b3d3fe75
+          git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | LC_ALL=C sort > "$out/changed-paths.txt"
+          test -s "$out/changed-paths.txt"
+          while IFS= read -r path; do
+            case "$path" in
+              .github/workflows/sql-tamil-canonical-discovery10.yml|DEVELOPMENT_STAGE.md|artifacts/stage-19/STAGE19_PATCH09_ACCEPTANCE_20261205.md|artifacts/stage-19/canonical-patch09/CONTRACT.md|artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql|artifacts/stage-19/canonical-patch09/snapshot_patch09.sql|artifacts/stage-19/canonical-patch09/oracle_patch09.sql|artifacts/stage-19/canonical-patch09/test_patch09.sql|artifacts/stage-19/canonical-patch09/README.md|artifacts/stage-20/canonical-discovery10/CONTRACT.md|artifacts/stage-20/canonical-discovery10/20_canonical_discovery10.sql|artifacts/stage-20/canonical-discovery10/snapshot_discovery10.sql|artifacts/stage-20/canonical-discovery10/fixture_discovery10.sql|artifacts/stage-20/canonical-discovery10/oracle_discovery10.sql|artifacts/stage-20/canonical-discovery10/test_discovery10.sql|artifacts/stage-20/canonical-discovery10/README.md) ;;
+              *) printf 'OUT_OF_SCOPE_PATH=%s\n' "$path"; exit 1 ;;
+            esac
+          done < "$out/changed-paths.txt"
+          test "$(git rev-parse "$stage15_base:DEVELOPMENT_STAGE.md")" = 730a0e4da04b11e44fb4a578afacbf427872c569
+          test "$(git rev-parse "$stage18_acceptance_commit:DEVELOPMENT_STAGE.md")" = "$stage18_development_blob"
+          test "$(git rev-parse "$stage16_base:DEVELOPMENT_STAGE.md")" = c538989d57e40c44f560cd9049fda0aea0db8296
+          test "$(git rev-parse "$stage17_base:DEVELOPMENT_STAGE.md")" = 8d0de249c13cca6c71fc1101e74d0e08d525d659
+          printf 'STAGE15_BASE=%s\n' "$stage15_base" > "$out/stage15-base.txt"
+          : > "$out/stage14-source-git-locks.txt"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/canonical-discovery07/14_canonical_discovery07.sql")" = 8f6bbbf16992a62ec944d17391495c4dcd269873
+          cp "artifacts/stage-14/canonical-discovery07/14_canonical_discovery07.sql" "$src/14_canonical_discovery07.sql"
+          test "$(git hash-object "$src/14_canonical_discovery07.sql")" = 8f6bbbf16992a62ec944d17391495c4dcd269873
+          printf '%s %s\n' '8f6bbbf16992a62ec944d17391495c4dcd269873' 'artifacts/stage-14/canonical-discovery07/14_canonical_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/canonical-discovery07/oracle_discovery07.sql")" = f71ce86ff93297eb8fa20ba9af90f94caf227108
+          cp "artifacts/stage-14/canonical-discovery07/oracle_discovery07.sql" "$src/oracle_discovery07.sql"
+          test "$(git hash-object "$src/oracle_discovery07.sql")" = f71ce86ff93297eb8fa20ba9af90f94caf227108
+          printf '%s %s\n' 'f71ce86ff93297eb8fa20ba9af90f94caf227108' 'artifacts/stage-14/canonical-discovery07/oracle_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/canonical-discovery07/test_discovery07.sql")" = 5476e079df2e50d6b1ebb050cd3173e1afd0ac52
+          cp "artifacts/stage-14/canonical-discovery07/test_discovery07.sql" "$src/test_discovery07.sql"
+          test "$(git hash-object "$src/test_discovery07.sql")" = 5476e079df2e50d6b1ebb050cd3173e1afd0ac52
+          printf '%s %s\n' '5476e079df2e50d6b1ebb050cd3173e1afd0ac52' 'artifacts/stage-14/canonical-discovery07/test_discovery07.sql' >> "$out/stage14-source-git-locks.txt"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-14/STAGE14_DISCOVERY07_ACCEPTANCE_20261204.md")" = ede8d69b8ebfafbdf83c9fc8bc7edcb75312377c
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-15/STAGE15_PATCH07_ACCEPTANCE_20261204.md")" = 8eb720abfe161b6def8300121de668b00c6dbe20
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-16/STAGE16_DISCOVERY08_ACCEPTANCE_20261204.md")" = 342130b93de026bd427f5deae7bba0b1b649e1d4
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-16/canonical-discovery08/README.md")" = 3f2aefbb9b247510f7aca703e082e525f445e5b3
+          : > "$out/stage15-source-git-locks.txt"
+          for path in artifacts/stage-15/canonical-patch07/CONTRACT.md artifacts/stage-15/canonical-patch07/15_canonical_patch07.sql artifacts/stage-15/canonical-patch07/snapshot_patch07.sql artifacts/stage-15/canonical-patch07/test_patch07.sql artifacts/stage-15/canonical-patch07/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage15-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-15/canonical-patch07/15_canonical_patch07.sql" "$src/15_canonical_patch07.sql"
+          cp "$src/artifacts/stage-15/canonical-patch07/snapshot_patch07.sql" "$src/snapshot_patch07.sql"
+          cp "$src/artifacts/stage-15/canonical-patch07/test_patch07.sql" "$src/test_patch07.sql"
+          : > "$out/stage16-source-git-locks.txt"
+          for path in \
+            artifacts/stage-16/canonical-discovery08/CONTRACT.md \
+            artifacts/stage-16/canonical-discovery08/16_canonical_discovery08.sql \
+            artifacts/stage-16/canonical-discovery08/snapshot_discovery08.sql \
+            artifacts/stage-16/canonical-discovery08/oracle_discovery08.sql \
+            artifacts/stage-16/canonical-discovery08/test_discovery08.sql \
+            artifacts/stage-16/canonical-discovery08/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage16-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-16/canonical-discovery08/16_canonical_discovery08.sql" "$src/16_canonical_discovery08.sql"
+          cp "$src/artifacts/stage-16/canonical-discovery08/snapshot_discovery08.sql" "$src/snapshot_discovery08.sql"
+          cp "$src/artifacts/stage-16/canonical-discovery08/oracle_discovery08.sql" "$src/oracle_discovery08.sql"
+          cp "$src/artifacts/stage-16/canonical-discovery08/test_discovery08.sql" "$src/test_discovery08.sql"
+          : > "$out/stage17-source-git-locks.txt"
+          for path in \
+            artifacts/stage-17/canonical-patch08/CONTRACT.md \
+            artifacts/stage-17/canonical-patch08/17_canonical_patch08.sql \
+            artifacts/stage-17/canonical-patch08/snapshot_patch08.sql \
+            artifacts/stage-17/canonical-patch08/oracle_patch08.sql \
+            artifacts/stage-17/canonical-patch08/test_patch08.sql \
+            artifacts/stage-17/canonical-patch08/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage17-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-17/canonical-patch08/17_canonical_patch08.sql" "$src/17_canonical_patch08.sql"
+          cp "$src/artifacts/stage-17/canonical-patch08/snapshot_patch08.sql" "$src/snapshot_patch08.sql"
+          cp "$src/artifacts/stage-17/canonical-patch08/oracle_patch08.sql" "$src/oracle_patch08.sql"
+          cp "$src/artifacts/stage-17/canonical-patch08/test_patch08.sql" "$src/test_patch08.sql"
+          : > "$out/stage18-source-git-locks.txt"
+          for path in \
+            artifacts/stage-18/canonical-discovery09/CONTRACT.md \
+            artifacts/stage-18/canonical-discovery09/18_canonical_discovery09.sql \
+            artifacts/stage-18/canonical-discovery09/snapshot_discovery09.sql \
+            artifacts/stage-18/canonical-discovery09/fixture_discovery09.sql \
+            artifacts/stage-18/canonical-discovery09/oracle_discovery09.sql \
+            artifacts/stage-18/canonical-discovery09/test_discovery09.sql \
+            artifacts/stage-18/canonical-discovery09/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            test -n "$expected"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            actual="$(git hash-object "$src/$path")"
+            test "$actual" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage18-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-18/canonical-discovery09/18_canonical_discovery09.sql" "$src/18_canonical_discovery09.sql"
+          cp "$src/artifacts/stage-18/canonical-discovery09/snapshot_discovery09.sql" "$src/snapshot_discovery09.sql"
+          cp "$src/artifacts/stage-18/canonical-discovery09/fixture_discovery09.sql" "$src/fixture_discovery09.sql"
+          cp "$src/artifacts/stage-18/canonical-discovery09/oracle_discovery09.sql" "$src/oracle_discovery09.sql"
+          cp "$src/artifacts/stage-18/canonical-discovery09/test_discovery09.sql" "$src/test_discovery09.sql"
+          : > "$out/stage19-source-git-locks.txt"
+          for path in \
+            artifacts/stage-19/canonical-patch09/CONTRACT.md \
+            artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql \
+            artifacts/stage-19/canonical-patch09/snapshot_patch09.sql \
+            artifacts/stage-19/canonical-patch09/oracle_patch09.sql \
+            artifacts/stage-19/canonical-patch09/test_patch09.sql \
+            artifacts/stage-19/canonical-patch09/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            test -n "$expected"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            actual="$(git hash-object "$src/$path")"
+            test "$actual" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage19-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql" "$src/19_canonical_patch09.sql"
+          cp "$src/artifacts/stage-19/canonical-patch09/snapshot_patch09.sql" "$src/snapshot_patch09.sql"
+          cp "$src/artifacts/stage-19/canonical-patch09/oracle_patch09.sql" "$src/oracle_patch09.sql"
+          cp "$src/artifacts/stage-19/canonical-patch09/test_patch09.sql" "$src/test_patch09.sql"
+          : > "$out/stage20-source-git-locks.txt"
+          for path in \
+            artifacts/stage-20/canonical-discovery10/CONTRACT.md \
+            artifacts/stage-20/canonical-discovery10/20_canonical_discovery10.sql \
+            artifacts/stage-20/canonical-discovery10/snapshot_discovery10.sql \
+            artifacts/stage-20/canonical-discovery10/fixture_discovery10.sql \
+            artifacts/stage-20/canonical-discovery10/oracle_discovery10.sql \
+            artifacts/stage-20/canonical-discovery10/test_discovery10.sql \
+            artifacts/stage-20/canonical-discovery10/README.md; do
+            test -s "$path"
+            expected="$(git rev-parse "$GITHUB_SHA:$path")"
+            test -n "$expected"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            actual="$(git hash-object "$src/$path")"
+            test "$actual" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage20-source-git-locks.txt"
+          done
+          cp "$src/artifacts/stage-20/canonical-discovery10/20_canonical_discovery10.sql" "$src/20_canonical_discovery10.sql"
+          cp "$src/artifacts/stage-20/canonical-discovery10/snapshot_discovery10.sql" "$src/snapshot_discovery10.sql"
+          cp "$src/artifacts/stage-20/canonical-discovery10/fixture_discovery10.sql" "$src/fixture_discovery10.sql"
+          cp "$src/artifacts/stage-20/canonical-discovery10/oracle_discovery10.sql" "$src/oracle_discovery10.sql"
+          cp "$src/artifacts/stage-20/canonical-discovery10/test_discovery10.sql" "$src/test_discovery10.sql"
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-08/STAGE08_DISCOVERY04_ACCEPTANCE_20261130.md")" = f2fb96854f94d8f0f3ddd044a5e7c202ef9e7b36
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-09/STAGE09_PATCH04_ACCEPTANCE_20261130.md")" = 240e8e778cd92914283989212e5e5df99c5ce218
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-02/STAGE02_DISCOVERY01_RECONSTRUCTION_ADDITIONAL_EVIDENCE_20261130.md")" = ed33fddc0ebdd610bcec8a4165d5d6edd4c39a23
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nCHECKOUT=%s\nSTAGE11_TESTED_SHA=%s\nSTAGE12_TESTED_SHA=%s\nSTAGE12_REPORT_BLOB=%s\nSTAGE12_ARTIFACT_SHA256=%s\nSTAGE13_BASE=%s\nSTAGE10_TESTED_SHA=%s\nSTAGE10_REPORT_COMMIT=%s\nSTAGE10_ORIGIN=%s\nBASE=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$stage11_tested_sha" "$stage12_tested_sha" "$stage12_report_blob" "$stage12_artifact_sha256" "$stage13_base" "$stage10_tested_sha" "$stage10_report_commit" "$stage10_origin" "$base" | tee "$out/versions.txt"
+          while read -r expected path; do
+            mkdir -p "$src/$(dirname "$path")"
+            git show "$base:$path" > "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path"
+          done <<'LOCKS' | tee "$out/prior-source-git-locks.txt"
+          9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5 sql/00_schema.sql
+          b28730931e26ee65eaf9108621320d73f458ba07 sql/01_source_language_catalog.sql
+          3367fe9c34e830b0bd99049ebef64398d150cd79 sql/02_monster_bootstrap.sql
+          72ae68d3ec009f65f081a099c8bf06e0dd3ed9d6 sql/03_stage02_production_core.sql
+          caed82dc41d7a259953dc817d5e0722038821310 sql/04_stage02_stone_states.sql
+          f465b466d4a00e24baa689561725a12e5478bf55 sql/05_stage02_hidden_drop.sql
+          caf2991b2ae89f99074d80814655d162f6c68b78 sql/06_stage02_visible_drops.sql
+          ce17bf6fd166451b6904411c5e29d1b26d92e278 sql/test/10_normative_reference.sql
+          e198492857a0236284d25642f0e69e8c0bcc2ea7 sql/test/20_stage01_tests.sql
+          28a1a36f05afed1c1d4feffc585b54e657a44f00 sql/test/25_saved_sum_discriminator.sql
+          52dbe7659240826ec73a71e800bccef121123a15 sql/test/30_stage01_heavy_reference.sql
+          08115ed0461efb5f47e76abc174737156b4b1188 sql/test/40_production_isolation.sql
+          1ce2241ce7bfc22283028e4c881a0f5fa593a33e artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql
+          70cd4e2740da8fc45e830cf1157478a1fdb702af artifacts/stage-02/canonical-discovery01/test_discovery01.sql
+          33d6eee1aa83a502e2df74888708348955e8c5f2 artifacts/stage-02/canonical-discovery01/oracle_discovery01.sql
+          fa5eecee2f01510e6f17bd8ef50fa99f2e979e39 artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql
+          71427b627934d6053d4fe4fb4f4575e2e6b11420 artifacts/stage-03/canonical-patch01/test_patch01.sql
+          a6fcd3f38e10cd850b3d1e285b2acdb1651b264c artifacts/stage-03/canonical-patch01/oracle_patch01.sql
+          ea256d9044b11b8465e43331d9545d37761e7d75 artifacts/stage-04/canonical-discovery02/05_canonical_discovery02.sql
+          c824ec625368965b3db4bcd6d3f3698f79c8ba0a artifacts/stage-04/canonical-discovery02/test_discovery02.sql
+          c6c30cffb4d3fa03c936b19ea441012a18636aa2 artifacts/stage-04/canonical-discovery02/oracle_discovery02.sql
+          cdc1c41b11c399fbfe0da7994c8ff6efab48d041 artifacts/stage-05/canonical-patch02/06_canonical_patch02.sql
+          0b32d200a4d43b64f41d2625d2ec8663eb2997e1 artifacts/stage-05/canonical-patch02/test_patch02.sql
+          6f78d5dad77e042086bcf2ba340e6f2458127965 artifacts/stage-05/canonical-patch02/oracle_patch02.sql
+          6b8cfe88027775248ed00159a73eaaf487a95564 artifacts/stage-05/canonical-patch02/snapshot_patch02.sql
+          13b0f1ea3d1c0c7af2b60940ed20a8d5fcf35218 artifacts/stage-06/canonical-discovery03/07_canonical_discovery03.sql
+          80dacb7fda9d4ed546af37ce4af65ec5176e65fa artifacts/stage-06/canonical-discovery03/test_discovery03.sql
+          026cb59a685957b1a0e5f26fdf6f39d70f3c8df5 artifacts/stage-06/canonical-discovery03/oracle_discovery03.sql
+          293ca2ba95a50be87b22237617ea7d139cdf5074 artifacts/stage-06/canonical-discovery03/snapshot_discovery03.sql
+          c7be2d75c2404924e63deb7e8a219e00e585962b artifacts/stage-07/canonical-patch03/08_canonical_patch03.sql
+          49a0fdf249870fc4664920c8b73f129965d27afe artifacts/stage-07/canonical-patch03/test_patch03.sql
+          fe9bf88635feb760c4d4f3bd3713a74c44f21902 artifacts/stage-07/canonical-patch03/oracle_patch03.sql
+          68d1e40696c49a04042fd820156bfb7eb0951267 artifacts/stage-07/canonical-patch03/snapshot_patch03.sql
+          1d35069909714cb5dad19257c62ed113979c921c artifacts/stage-08/canonical-discovery04/09_canonical_discovery04.sql
+          6a47c75ff2b43b0bfdd245c8523d07f68b30da8c artifacts/stage-08/canonical-discovery04/snapshot_discovery04.sql
+          e8cfc0314192fedce511704398fb41b3b58ba2a6 artifacts/stage-08/canonical-discovery04/fixture_discovery04.sql
+          bd8cc24224924fdb2265bdf09bb0be8d7fa1574a artifacts/stage-08/canonical-discovery04/test_discovery04.sql
+          bd0adbc55c1f254a600cbd6d0b228ede4e73d4db artifacts/stage-08/canonical-discovery04/oracle_discovery04.sql
+          bcfe898f9c313c5265116e9321008ea3735d036d artifacts/stage-08/canonical-discovery04/README.md
+          07857d4889860d91d96d63381d18e31b5d80e122 artifacts/stage-09/canonical-patch04/10_canonical_patch04.sql
+          7c8d24b033972834f355f502ceac9ffdc741ba0d artifacts/stage-09/canonical-patch04/snapshot_patch04.sql
+          a024cdfd36a8700f40b5fb7942521ce49b4a0758 artifacts/stage-09/canonical-patch04/test_patch04.sql
+          a0c20a9bdb5cb3a96be02296f24d5d22529a42ba artifacts/stage-09/canonical-patch04/README.md
+          LOCKS
+          for path in \
+            artifacts/stage-10/canonical-discovery05/11_canonical_discovery05.sql \
+            artifacts/stage-10/canonical-discovery05/snapshot_discovery05.sql \
+            artifacts/stage-10/canonical-discovery05/fixture_discovery05.sql \
+            artifacts/stage-10/canonical-discovery05/oracle_discovery05.sql \
+            artifacts/stage-10/canonical-discovery05/test_discovery05.sql \
+            artifacts/stage-10/canonical-discovery05/README.md; do
+            test -s "$path"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+          done
+          for path in \
+            artifacts/stage-11/canonical-patch05/12_canonical_patch05.sql \
+            artifacts/stage-11/canonical-patch05/snapshot_patch05.sql \
+            artifacts/stage-11/canonical-patch05/test_patch05.sql \
+            artifacts/stage-11/canonical-patch05/README.md; do
+            test -s "$path"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+          done
+          cp "$src/artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql" "$src/03_canonical_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/test_discovery01.sql" "$src/test_discovery01.sql"
+          cp "$src/artifacts/stage-02/canonical-discovery01/oracle_discovery01.sql" "$src/oracle_discovery01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql" "$src/04_canonical_patch01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/test_patch01.sql" "$src/test_patch01.sql"
+          cp "$src/artifacts/stage-03/canonical-patch01/oracle_patch01.sql" "$src/oracle_patch01.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/05_canonical_discovery02.sql" "$src/05_canonical_discovery02.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/test_discovery02.sql" "$src/test_discovery02.sql"
+          cp "$src/artifacts/stage-04/canonical-discovery02/oracle_discovery02.sql" "$src/oracle_discovery02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/06_canonical_patch02.sql" "$src/06_canonical_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/test_patch02.sql" "$src/test_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/oracle_patch02.sql" "$src/oracle_patch02.sql"
+          cp "$src/artifacts/stage-05/canonical-patch02/snapshot_patch02.sql" "$src/snapshot_patch02.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/07_canonical_discovery03.sql" "$src/07_canonical_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/test_discovery03.sql" "$src/test_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/oracle_discovery03.sql" "$src/oracle_discovery03.sql"
+          cp "$src/artifacts/stage-06/canonical-discovery03/snapshot_discovery03.sql" "$src/snapshot_discovery03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/08_canonical_patch03.sql" "$src/08_canonical_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/test_patch03.sql" "$src/test_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/oracle_patch03.sql" "$src/oracle_patch03.sql"
+          cp "$src/artifacts/stage-07/canonical-patch03/snapshot_patch03.sql" "$src/snapshot_patch03.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/09_canonical_discovery04.sql" "$src/09_canonical_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/snapshot_discovery04.sql" "$src/snapshot_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/fixture_discovery04.sql" "$src/fixture_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/test_discovery04.sql" "$src/test_discovery04.sql"
+          cp "$src/artifacts/stage-08/canonical-discovery04/oracle_discovery04.sql" "$src/oracle_discovery04.sql"
+          cp "$src/artifacts/stage-09/canonical-patch04/10_canonical_patch04.sql" "$src/10_canonical_patch04.sql"
+          cp "$src/artifacts/stage-09/canonical-patch04/snapshot_patch04.sql" "$src/snapshot_patch04.sql"
+          cp "$src/artifacts/stage-09/canonical-patch04/test_patch04.sql" "$src/test_patch04.sql"
+          cp "$src/artifacts/stage-10/canonical-discovery05/11_canonical_discovery05.sql" "$src/11_canonical_discovery05.sql"
+          cp "$src/artifacts/stage-10/canonical-discovery05/snapshot_discovery05.sql" "$src/snapshot_discovery05.sql"
+          cp "$src/artifacts/stage-10/canonical-discovery05/fixture_discovery05.sql" "$src/fixture_discovery05.sql"
+          cp "$src/artifacts/stage-10/canonical-discovery05/oracle_discovery05.sql" "$src/oracle_discovery05.sql"
+          cp "$src/artifacts/stage-10/canonical-discovery05/test_discovery05.sql" "$src/test_discovery05.sql"
+          cp "$src/artifacts/stage-11/canonical-patch05/12_canonical_patch05.sql" "$src/12_canonical_patch05.sql"
+          cp "$src/artifacts/stage-11/canonical-patch05/snapshot_patch05.sql" "$src/snapshot_patch05.sql"
+          cp "$src/artifacts/stage-11/canonical-patch05/test_patch05.sql" "$src/test_patch05.sql"
+          for path in \
+            artifacts/stage-12/canonical-discovery06/CONTRACT.md \
+            artifacts/stage-12/canonical-discovery06/06_canonical_discovery06.sql \
+            artifacts/stage-12/canonical-discovery06/snapshot_discovery06.sql \
+            artifacts/stage-12/canonical-discovery06/fixture_discovery06.sql \
+            artifacts/stage-12/canonical-discovery06/oracle_discovery06.sql \
+            artifacts/stage-12/canonical-discovery06/test_discovery06.sql \
+            artifacts/stage-12/canonical-discovery06/README.md; do
+            test -s "$path"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+          done
+          cp "$src/artifacts/stage-12/canonical-discovery06/06_canonical_discovery06.sql" "$src/06_canonical_discovery06.sql"
+          cp "$src/artifacts/stage-12/canonical-discovery06/snapshot_discovery06.sql" "$src/snapshot_discovery06.sql"
+          cp "$src/artifacts/stage-12/canonical-discovery06/fixture_discovery06.sql" "$src/fixture_discovery06.sql"
+          cp "$src/artifacts/stage-12/canonical-discovery06/oracle_discovery06.sql" "$src/oracle_discovery06.sql"
+          cp "$src/artifacts/stage-12/canonical-discovery06/test_discovery06.sql" "$src/test_discovery06.sql"
+          for path in \
+            artifacts/stage-13/canonical-patch06/CONTRACT.md \
+            artifacts/stage-13/canonical-patch06/13_canonical_patch06.sql \
+            artifacts/stage-13/canonical-patch06/snapshot_patch06.sql \
+            artifacts/stage-13/canonical-patch06/test_patch06.sql \
+            artifacts/stage-13/canonical-patch06/README.md; do
+            test -s "$path"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+          done
+          cp "$src/artifacts/stage-13/canonical-patch06/13_canonical_patch06.sql" "$src/13_canonical_patch06.sql"
+          cp "$src/artifacts/stage-13/canonical-patch06/snapshot_patch06.sql" "$src/snapshot_patch06.sql"
+          cp "$src/artifacts/stage-13/canonical-patch06/test_patch06.sql" "$src/test_patch06.sql"
+          mkdir -p "$src/stage10"
+          cp "$src/artifacts/stage-10/canonical-discovery05/README.md" "$src/stage10/README.md"
+          # Restore the exact accepted adapter from the locked PATCH01 source, not an inline shell SQL string.
+          test "$(grep -c '^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$' "$src/04_canonical_patch01.sql")" -eq 1
+          sed -n '/^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$/,$p' "$src/04_canonical_patch01.sql" > "$src/restore_patch01_save_value.sql"
+          test "$(wc -l < "$src/restore_patch01_save_value.sql")" -eq 5
+          test -s "$src/restore_patch01_save_value.sql"
+          (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
+          docker run -d --name sql-tamil-discovery10 --network none --cpus 2 --memory 2g \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -v "$src:/work:ro" -v "$out:/evidence" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-discovery10 pg_isready -q -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-discovery10 postgres --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-discovery10 psql --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-discovery10 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE baseline_ref'
+          docker exec -u postgres sql-tamil-discovery10 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE candidate_prod'
+      - name: DISCOVERY09-க்கான தனித்த normative oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery10-evidence"
+          rc=0
+          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-discovery10 \
+            psql -X -v ON_ERROR_STOP=1 -d baseline_ref \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql \
+            -f /work/sql/02_monster_bootstrap.sql -f /work/sql/test/10_normative_reference.sql \
+            -f /work/sql/test/20_stage01_tests.sql \
+            -c 'SELECT 1/((count(*)=52 AND bool_and(ok))::integer) AS ordinary_52_of_52 FROM stage01_assertions' \
+            -f /work/sql/test/25_saved_sum_discriminator.sql \
+            -c 'SELECT 1/((count(*)=7 AND bool_and(ok))::integer) AS saved_sum_7_of_7 FROM saved_sum_discriminator_assertions' \
+            -f /work/sql/test/30_stage01_heavy_reference.sql \
+            -f /work/oracle_discovery01.sql -f /work/oracle_patch01.sql \
+            -f /work/oracle_discovery02.sql -f /work/oracle_patch02.sql \
+            -f /work/oracle_discovery03.sql -f /work/oracle_patch03.sql \
+            -f /work/fixture_discovery04.sql -f /work/oracle_discovery04.sql \
+            -f /work/fixture_discovery05.sql -f /work/oracle_discovery05.sql \
+            -f /work/fixture_discovery06.sql -f /work/oracle_discovery06.sql \
+            -f /work/oracle_discovery07.sql \
+             -f /work/oracle_discovery08.sql \
+             -f /work/oracle_patch08.sql \
+             -f /work/fixture_discovery09.sql -f /work/oracle_discovery09.sql \
+             -f /work/oracle_patch09.sql \
+             -f /work/fixture_discovery10.sql -f /work/oracle_discovery10.sql \
+            > "$out/reference.txt" 2>&1 || rc=$?
+          cat "$out/reference.txt"
+          printf 'REFERENCE_EXIT=%s\n' "$rc" | tee "$out/reference-exit.txt"
+          exit "$rc"
+      - name: Stage01–19 regressions and Stage20 DISCOVERY10 candidate
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery10-evidence"
+          rc=0
+          if ! docker inspect sql-tamil-discovery10 >/dev/null 2>&1; then
+            printf 'CANDIDATE_EXIT=SKIPPED_CONTAINER_NOT_CREATED\n' | tee "$out/candidate-exit.txt"
+            exit 0
+          fi
+          timeout 900s docker exec -e PGOPTIONS='-c statement_timeout=600000' -u postgres sql-tamil-discovery10 \
+            psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -f /work/sql/00_schema.sql -f /work/sql/01_source_language_catalog.sql \
+            -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/03_canonical_discovery01.sql -f /work/test_discovery01.sql \
+            -f /work/04_canonical_patch01.sql -f /work/test_patch01.sql \
+            -f /work/05_canonical_discovery02.sql -f /work/test_discovery02.sql \
+            -f /work/snapshot_patch02.sql -f /work/06_canonical_patch02.sql -f /work/test_patch02.sql \
+            -f /work/snapshot_discovery03.sql -f /work/07_canonical_discovery03.sql -f /work/test_discovery03.sql \
+            -f /work/snapshot_patch03.sql -f /work/08_canonical_patch03.sql -f /work/test_patch03.sql \
+            -f /work/snapshot_discovery04.sql -f /work/09_canonical_discovery04.sql \
+            -f /work/fixture_discovery04.sql -f /work/test_discovery04.sql \
+            -f /work/snapshot_patch04.sql -f /work/10_canonical_patch04.sql -f /work/test_patch04.sql \
+            -f /work/sql/03_stage02_production_core.sql \
+            -f /work/sql/04_stage02_stone_states.sql \
+            -f /work/sql/05_stage02_hidden_drop.sql \
+            -f /work/sql/06_stage02_visible_drops.sql \
+            -f /work/restore_patch01_save_value.sql \
+            -f /work/fixture_discovery05.sql -f /work/snapshot_discovery05.sql \
+            -f /work/11_canonical_discovery05.sql -f /work/test_discovery05.sql \
+            -f /work/snapshot_patch05.sql -f /work/12_canonical_patch05.sql -f /work/test_patch05.sql \
+            -f /work/fixture_discovery06.sql \
+            -f /work/snapshot_discovery06.sql -f /work/06_canonical_discovery06.sql -f /work/test_discovery06.sql \
+            -f /work/snapshot_patch06.sql -f /work/13_canonical_patch06.sql -f /work/test_patch06.sql \
+            -f /work/test_discovery07.sql \
+            -f /work/snapshot_patch07.sql \
+            -f /work/15_canonical_patch07.sql \
+            -f /work/test_patch07.sql \
+             -f /work/snapshot_discovery08.sql \
+             -f /work/16_canonical_discovery08.sql \
+             -f /work/test_discovery08.sql \
+             -f /work/snapshot_patch08.sql \
+             -f /work/17_canonical_patch08.sql \
+             -f /work/test_patch08.sql \
+             -f /work/snapshot_discovery09.sql \
+             -f /work/18_canonical_discovery09.sql \
+             -f /work/test_discovery09.sql \
+             -f /work/snapshot_patch09.sql \
+             -f /work/19_canonical_patch09.sql \
+             -f /work/test_patch09.sql \
+             -f /work/snapshot_discovery10.sql \
+             -f /work/20_canonical_discovery10.sql \
+             -f /work/test_discovery10.sql \
+            -f /work/sql/test/40_production_isolation.sql \
+            -c 'SELECT 1/((count(*)=4 AND bool_and(ok))::integer) AS isolation_4_of_4 FROM stage01_production_isolation_assertions' \
+            > "$out/candidate.txt" 2>&1 || rc=$?
+          cat "$out/candidate.txt"
+          printf 'CANDIDATE_EXIT=%s\n' "$rc" | tee "$out/candidate-exit.txt"
+          exit "$rc"
+      - name: Stage01–19 regression and Stage20 DISCOVERY10 gates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/discovery10-evidence"
+          test "$(cat "$out/reference-exit.txt" 2>/dev/null || true)" = 'REFERENCE_EXIT=0'
+          test "$(cat "$out/candidate-exit.txt" 2>/dev/null || true)" = 'CANDIDATE_EXIT=0'
+          for marker in ordinary_52_of_52 saved_sum_7_of_7 independent_patch03_oracle_16_of_16 discovery04_normative_230_of_230 discovery05_oracle_184_of_184 discovery05_hidden_oracle_28_of_28 discovery05_hidden_reverse_red_observed discovery05_visible_red_observed discovery06_independent_index_oracle_138 discovery07_normative_rows_11 discovery07_normative_trace_42 discovery08_normative_rank_720_of_720 discovery08_normative_real_184_of_184 discovery08_edge_oracle_6_of_6 patch08_normative_rank_720_of_720 patch08_normative_real_184_of_184 patch08_edge_oracle_6_of_6 discovery09_fixture_permutation_ranks_720_of_720 discovery09_oracle_permutations_720_of_720 discovery09_oracle_synthetic_red_observed discovery09_oracle_real_184_of_184 discovery09_oracle_real_red_observed patch09_edge_oracle_9_of_9 discovery10_fixture_synthetic_720_of_720 discovery10_fixture_real_184_of_184 discovery10_oracle_synthetic_720_of_720 discovery10_oracle_synthetic_expected_red_observed discovery10_oracle_real_184_of_184 discovery10_oracle_real_expected_red_observed; do
+            grep -q "$marker" "$out/reference.txt"
+          done
+          for marker in discovery04_expected_red_rows_45_of_46 patch04_green_rows_46_of_46 patch04_green_fields_230_of_230 legacy_preserved_230_of_230 isolation_4_of_4 discovery05_patch01_save_restored_3_of_3 discovery05_hidden_store_reverse_28_of_28 discovery05_hidden_production_control_28_of_28 discovery05_hidden_expected_red_observed discovery05_legacy_route_matches_oracle_184_of_184 discovery05_current_production_control_184_of_184 discovery05_expected_red_observed discovery05_previous_definitions_unchanged discovery05_sql_immutable_strict discovery05_route_scope discovery05_repeated_invocation_exact patch05_four_frozen_cases patch05_hidden_lookup_28_of_28 patch05_prior_history_28_of_28 patch05_production_hidden_control_28_of_28 patch05_hidden_legacy_red_24_of_28 patch05_corrected_route_184_of_184 patch05_legacy_route_preserved_184_of_184 patch05_legacy_expected_red_184_of_184 patch05_current_production_control_184_of_184 patch05_positive_prefix_46_of_46 patch05_output_length_46_of_46 patch05_output_bounds_184_of_184 patch05_repeated_invocation_exact patch05_previous_definitions_unchanged patch05_sql_immutable_strict patch05_route_scope patch05_invalid_domains discovery06_legacy_index_11_null_127_visible discovery06_stage11_corrected_index_138_of_138 discovery06_positive_history_unchanged_127_of_127 discovery06_hidden_control_distinct_11_of_11 discovery06_index_fixture_distinct discovery06_legacy_index_boundaries discovery06_legacy_history_expected_red_184_null_of_184 discovery06_stage11_corrected_control_184_of_184 discovery06_current_production_control_184_of_184 discovery06_invalid_route_domains discovery06_repeated_invocation_exact discovery06_sql_immutable_strict discovery06_route_scope discovery06_previous_definitions_unchanged patch06_adapter_138_of_138 patch06_positive_history_127_of_127 patch06_hidden_history_11_of_11 patch06_hidden_k_1_3_7 patch06_production_positive_probe_4_of_4 patch06_hidden_production_probe_12_of_12 patch06_invalid_domains patch06_immutable_strict patch06_function_count_plus_one patch06_single_new_function patch06_route_scope patch06_previous_definitions_unchanged discovery07_index_divergence_11 discovery07_bounds discovery07_trace_expected_red discovery07_real_expected_red_4 discovery07_previous_definitions_unchanged discovery07_new_functions_3 patch07_rows_12_of_12 patch07_normative_rows_11_of_11 patch07_sentinel_bounds patch07_trace_normative_22_of_22 patch07_real_production_4_of_4 patch07_repeat_exact_4_of_4 patch07_legacy_red_preserved patch07_invalid_domains patch07_immutable_strict patch07_function_count_plus_three patch07_three_new_functions patch07_route_scope patch07_previous_definitions_unchanged discovery08_rank_expected_red_720_of_720 discovery08_real_expected_red_184_of_184 discovery08_edge_expected_red_6_of_6 discovery08_boundaries discovery08_previous_definitions_unchanged discovery08_new_functions_2 discovery08_sql_immutable_strict discovery08_route_scope patch08_rank_expected_green_720_of_720 patch08_real_expected_green_184_of_184 patch08_edge_expected_green_6_of_6 patch08_boundaries patch08_previous_definitions_unchanged patch08_new_functions_1 patch08_sql_immutable_strict patch08_chain_explicit patch08_legacy_red_preserved discovery09_synthetic_order_match_720_of_720 discovery09_synthetic_fixed_route_720_of_720 discovery09_synthetic_position_red_714_of_720 discovery09_synthetic_first_red_rank_7 discovery09_synthetic_numeric_expected_red_observed discovery09_real_position_red_184_of_184 discovery09_real_order_match_184_of_184 discovery09_real_fixed_route_184_of_184 discovery09_real_numeric_expected_red_observed discovery09_previous_definitions_unchanged discovery09_new_function_1 discovery09_sql_immutable_strict discovery09_route_scope discovery09_patch09_and_patch10_absent discovery09_repeated_invocation_exact patch09_synthetic_order_green_720_of_720 patch09_synthetic_alias_green_720_of_720 patch09_synthetic_position_reads_green_720_of_720 patch09_synthetic_pours_green_720_of_720 patch09_synthetic_legacy_scar_preserved_720_of_720 patch09_synthetic_legacy_red_preserved_714_of_720 patch09_real_order_green_184_of_184 patch09_real_alias_green_184_of_184 patch09_real_position_reads_green_184_of_184 patch09_real_pours_green_184_of_184 patch09_real_legacy_scar_preserved_184_of_184 patch09_real_legacy_red_preserved_184_of_184 patch09_alias_reads_all_positions_5424_of_5424 patch09_edges_9_of_9 patch09_invalid_inputs patch09_repeated_invocation_exact patch09_previous_definitions_unchanged patch09_new_functions_3 patch09_sql_immutable_strict patch09_alias_route_scope patch09_patch10_absent discovery10_synthetic_order_and_pours_green_720_of_720 discovery10_synthetic_in_place_trace_green_720_of_720 discovery10_synthetic_expected_red_observed discovery10_real_order_and_pours_green_184_of_184 discovery10_real_in_place_trace_green_184_of_184 discovery10_real_expected_red_observed discovery10_repeated_invocation_exact discovery10_invalid_inputs discovery10_previous_definitions_unchanged discovery10_new_function_1 discovery10_sql_immutable_strict discovery10_legacy_route_scope discovery10_patch10_absent; do
+            grep -q "$marker" "$out/candidate.txt"
+          done
+          test -s "$out/discovery05_expected.csv"
+          test -s "$out/discovery05_hidden_expected.csv"
+          test -s "$out/discovery06_index_expected.csv"
+          test -s "$out/discovery06_index_actual.csv"
+          test -s "$out/discovery06_visible_outputs.csv"
+          test -s "$out/discovery06_case_summary.csv"
+          test -s "$out/patch06_index_actual.csv"
+          test -s "$out/patch06_production_probe.csv"
+          test -s "$out/patch06_hidden_probe.csv"
+          for csv in discovery07_normative_rows discovery07_expected_trace discovery07_row_actual discovery07_trace_actual discovery07_real_actual patch07_row_actual patch07_trace_actual patch07_real_actual discovery08_rank_expected discovery08_real_expected discovery08_edge_expected discovery08_rank_actual discovery08_real_actual discovery08_edge_actual patch08_rank_expected patch08_real_expected patch08_edge_expected patch08_rank_actual patch08_real_actual patch08_edge_actual discovery09_permutation_expected discovery09_real_expected discovery09_permutation_actual discovery09_real_actual discovery10_synthetic_expected discovery10_real_expected discovery10_synthetic_actual discovery10_real_actual; do
+            test -s "$out/$csv.csv"
+          done
+          test -s "$out/stage18-source-git-locks.txt"
+          test -s "$out/stage19-source-git-locks.txt"
+          test -s "$out/stage20-source-git-locks.txt"
+          test -s "$out/patch09_edge_expected.csv"
+          for csv in patch09_permutation_actual patch09_real_actual patch09_edge_actual; do test -s "$out/$csv.csv"; done
+          printf 'STAGE18_DISCOVERY09_EXPECTED_RED=PASS\nSTAGE19_PATCH09_GREEN=PASS\nSTAGE20_DISCOVERY10_EXPECTED_RED=PASS\n' | tee "$out/acceptance-summary.txt"
+      - name: Stage20 evidence hashes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/discovery10-evidence"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-canonical-discovery10-${{ github.run_id }}
+          path: ${{ runner.temp }}/discovery10-evidence/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Remove DISCOVERY10 isolated environment
+        if: always()
+        run: docker rm -f sql-tamil-discovery10 2>/dev/null || true
