@@ -421,7 +421,7 @@ def run_native(program_path):
         "stdout_bytes": len(stdout),
         "stderr_bytes": len(stderr),
         "heap_cells": heap_cells,
-        "expected_heap_cells": EXPECTED_HEAP_CELLS,
+        "expected_heap_cells": None,
         "marker_positions_bytes": positions,
         "marker_events": marker_events,
         "marker_ordered": markers_ordered,
