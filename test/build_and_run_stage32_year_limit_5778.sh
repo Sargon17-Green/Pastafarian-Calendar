@@ -28,8 +28,16 @@ bash test/build_and_run_stage31_signed_division.sh
 fpc -iV | tee "$ev/fpc-version.txt"
 test "$(cat "$ev/fpc-version.txt")" = '3.2.2'
 python3 -m py_compile docs/stage32_year_limit_5778_oracle.py
-timeout 120s fpc -B -Mobjfpc -Sh -Cr -Co -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/native" -FE"$PWD/build/stage32/native" test/stage32_year_limit_5778_probe.pas 2>&1 | tee "$ev/compile.log"
-build/stage32/native/stage32_year_limit_5778_probe > "$ev/actual.tsv"
+timeout 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/native" -FE"$PWD/build/stage32/native" test/stage32_year_limit_5778_probe.pas 2>&1 | tee "$ev/compile.log"
+set +e
+timeout 60s build/stage32/native/stage32_year_limit_5778_probe > "$ev/actual.tsv" 2> "$ev/legacy-runtime.log"
+legacy_exit=$?
+set -e
+printf 'legacy_calendar_date_exit=%s\n' "$legacy_exit" | tee "$ev/legacy-runtime-exit.txt"
+if [[ "$legacy_exit" -ne 0 ]]; then
+  cat "$ev/legacy-runtime.log"
+  exit "$legacy_exit"
+fi
 
 if timeout 60s fpc -B -Mobjfpc -Sh -Cr -Co -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/native" -FE"$PWD/build/stage32/native" test/stage32_expected_red_production_year_api.pas > "$ev/expected-red.log" 2>&1; then
   echo 'PRODUCTION_YEAR_API_UNEXPECTED_GREEN' | tee "$ev/expected-red-result.txt"
