@@ -2877,13 +2877,14 @@ jobs:
         run: |
           set -euo pipefail
           E="synthetic-gmp-adapter-evidence"
+          git status --porcelain --untracked-files=all > "$RUNNER_TEMP/synthetic-gmp-git-status-before.txt"
+          test ! -s "$RUNNER_TEMP/synthetic-gmp-git-status-before.txt"
           mkdir -p "$E"
+          cp "$RUNNER_TEMP/synthetic-gmp-git-status-before.txt" "$E/git-status-before.txt"
           printf '%s\n' "$GITHUB_SHA" > "$E/qa-head.txt"
           printf '%s\n' "$GITHUB_REF" > "$E/ref.txt"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF_NAME" = 'PHP+Bahasa-Melayu-source-shape-qa'
-          git status --porcelain > "$E/git-status-before.txt"
-          test ! -s "$E/git-status-before.txt"
           test "$(git rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
           test "$(git rev-parse HEAD:tools/stage56_gmp_qa/provider_gmp_adapter.php)" = df4df92059bb448067d85fea2d620e3ae037330b
           test "$(git rev-parse HEAD:tools/stage56_gmp_qa/source_shape_gmp_worker.php)" = 09fbb522f1d1c7c0333e1484d26090380ee1d8c1
@@ -2909,7 +2910,7 @@ jobs:
           test -s "$E/result.json"
           grep -q '"status": "SYNTHETIC_GMP_ADAPTER_PARITY_PASS"' "$E/result.json"
           python3 -B -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["qualification"]=="SYNTHETIC_QA_ONLY_NO_PROVIDER_NO_REAL_YEAR_NO_STAGE56_ACCEPTANCE"; assert d["production_source_modified"] is False; assert d["provider_executed"] is False; assert d["real_year_vectors_executed"]==[]; assert d["stage56_accepted"] is False; assert d["rank_unrank_pairs"]>=1301' "$E/result.json"
-          git status --porcelain > "$E/git-status-after.txt"
+          git status --porcelain --untracked-files=all | awk '$1 != "??" || $2 !~ /^synthetic-gmp-adapter-evidence(\/|$)/' > "$E/git-status-after.txt"
           test ! -s "$E/git-status-after.txt"
           (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           (cd "$E" && sha256sum -c SHA256SUMS)
