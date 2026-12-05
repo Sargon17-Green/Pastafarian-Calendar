@@ -104,7 +104,7 @@ proc testRouteIsolation() {
   for key in ["bootstrap.calls", "discovery01.calls", "patch01.calls",
               "discovery02.calls", "patch02.calls", "discovery03.calls",
               "patch03.calls", "discovery04.calls", "patch04.calls",
-              "discovery05.calls"] do
+              "discovery05.calls"] {
     check(before.metrics.get(key, 0) == 1 &&
           after.metrics.get(key, 0) == 1,
           "попередню метрику збережено");

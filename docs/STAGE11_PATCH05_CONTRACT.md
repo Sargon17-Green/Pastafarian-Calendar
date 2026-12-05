@@ -2,10 +2,9 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
-Implementation HEAD: d28d61f9f4dc50c21918739308c8ad8164f07e2c
-Exact-head CI run: 47499655366 (QUEUED; not yet executed)
-Exact-head CI run: 47499354138 (IN_PROGRESS; verify job SUCCESS, Native job at Chapel package setup)  
-Status: CI_QUEUED  
+Attempt 1 HEAD: ea6618737215c74ce53814b2c902858fff71759a (run47499354138: compile syntax failure)
+Attempt 2 HEAD: d28d61f9f4dc50c21918739308c8ad8164f07e2c (run47499655366: compile syntax failure)
+Status: TEST_SYNTAX_CORRECTION_2_CI_PENDING  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
@@ -47,3 +46,8 @@ WorkCounts та 46-рядкова таблиця каменів походять
 ## Перша спроба exact-head CI
 
 Run47499354138 на HEAD `ea6618737215c74ce53814b2c902858fff71759a`: Stage1–10 regressions SUCCESS; Stage11 compile зупинився до Native через пропущене `do` у single-statement loop у testRouteIsolation. Артефакт15924231263 SHA256 `f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d`, CRC PASS, runner1; canonical names lock та production-oracle isolation PASS. Native NOT_RUN. Виправлено лише синтаксис тесту; новий exact-head запуск потрібен.
+
+
+## תיקוני harness — שני ניסיונות compile
+
+Attempt 1 נכשל לפני Native בשל missing `do` בלולאת שימור Stage10. Attempt 2 תיקן זאת, אך נכשל לפני Native משום שלולאת metrics השתמשה ב-`do` ובכל זאת נסגרה ב-`}`, מה שגרם ל-parser cascade. תוקן כעת opener של לולאת metrics ל-`{`. שני הכשלים הם בקובץ הבדיקות בלבד; אין תוצאה סמנטית של Stage11 משני הניסיונות. נדרשת ריצת exact-head חדשה.

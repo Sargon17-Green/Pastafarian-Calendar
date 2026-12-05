@@ -99,3 +99,6 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 
 [2026-12-05 | STAGE11_ATTEMPT2_EXACT_HEAD_CI_QUEUED] Test-only missing-do correction commit HEADd28d61f9f4dc50c21918739308c8ad8164f07e2c; exact automatic run47499655366 QUEUED. No duplicate dispatch; Stage11 Native not run yet.
+
+
+[2026-12-05 | STAGE11_ATTEMPT2_COMPILE_SYNTAX_FAILURE_DIAGNOSED] Exact test HEAD d28d61f9f4dc50c21918739308c8ad8164f07e2c; run47499655366; verify145610569631 SUCCESS; Stage1–10 Native steps SUCCESS; Stage11 compile failed before Native. The earlier missing-do correction exposed a second malformed for-block: the metrics loop used `do` but was closed with `}`, closing the containing proc and producing parser-cascade errors at lines136,173,186. Artifact15924446329 SHA256 549b33db613d5e6f078d62fcdda9ef7afa677694828eacaf1e0e37de8104ac82; runner.exit=1; compile.log contains three syntax diagnostics; Native NOT_RUN. Corrected only the metrics loop opener from `do` to `{`; Stage11 production algorithm and Patch05 adapter unchanged. New exact-head CI required; no rerun on the failed SHA.
