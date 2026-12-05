@@ -6,7 +6,7 @@ $containerName='v382r15-'+[Guid]::NewGuid().ToString('N').Substring(0,12)
 $image='mcr.microsoft.com/windows/servercore@sha256:a43c2d41a3d6e940dec865731e2f5db5c3e03f705f5300ef0b5817d3e01ecfb1'
 $pin='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
 $docker=$null;$audit=$null;$installer=Join-Path $tmp 'python-3.12.10-amd64.exe'
-$containerCreated=$false;$imageWasPresent=$false;$pulled=$false
+$containerCreated=$false;$imageWasPresent=$false;$pulled=$false;$dockerServiceStarted=$false
 $r=[ordered]@{schema='V382R15_HOST_ORCHESTRATION/1';status='NOT_ACCEPTED';githubSha=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;containerImage=$image;containerIsolation='process';containerMemoryBytes=4294967296;containerCpuLimit=2;candidateInterpreterDirectInvocations=0;installerInternalCandidatePythonInvocationUnknown=$true;nativeDateCalls=0;wholeYearCredit=0;qualification=$false;STOP_NEW_NATIVE_SOAK_DISPATCH=$true}
 function Invoke-Process([string]$file,[string[]]$argv,[int]$seconds,[string]$logPath=$null){
   $psi=[Diagnostics.ProcessStartInfo]::new();$psi.FileName=$file;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true
@@ -43,6 +43,20 @@ try{
   New-Item -ItemType Directory -Force $tmp|Out-Null
   $r.hostRegistryBefore=@(HostSnapshot)
   $docker=(Get-Command docker.exe -ErrorAction Stop).Source
+  $svc=Get-Service -Name docker -ErrorAction Stop
+  $r.dockerServiceInitial=$svc.Status.ToString()
+  if($svc.Status -ne 'Running'){
+    Start-Service -Name docker
+    $dockerServiceStarted=$true
+    $svc=Get-Service -Name docker
+    $svc.WaitForStatus('Running',[TimeSpan]::FromSeconds(90))
+  }
+  $pipeWatch=[Diagnostics.Stopwatch]::StartNew()
+  while(-not (Test-Path -LiteralPath '\\.\pipe\docker_engine')){
+    if($pipeWatch.Elapsed.TotalSeconds -gt 90){throw 'Docker engine pipe did not appear'}
+    Start-Sleep -Seconds 2
+  }
+  $r.dockerPipeReady=$true
   $audit=(Get-Command python.exe -ErrorAction Stop).Source
   $r.auditPython=$audit
   $ver=Invoke-Process $audit @('-I','-c','import sys;print(".".join(map(str,sys.version_info[:3])))') 15
@@ -114,6 +128,9 @@ finally{
   }
   try{if($containerCreated){[void](Docker @('rm','-f',$containerName) 120)};$r.containerCleanup='PASS'}catch{$r.containerCleanup='FAILED';$r.containerCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}
   if($pulled -and -not $imageWasPresent){try{[void](Docker @('image','rm','-f',$image) 180);$r.imageCleanup='PASS'}catch{$r.imageCleanup='FAILED';$r.imageCleanupError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}}else{$r.imageCleanup='PREEXISTING_OR_NOT_PULLED'}
+  if($dockerServiceStarted){
+    try{Stop-Service -Name docker -Force -ErrorAction Stop;(Get-Service -Name docker).WaitForStatus('Stopped',[TimeSpan]::FromSeconds(90));$r.dockerServiceRestore='PASS'}catch{$r.dockerServiceRestore='FAILED';$r.dockerServiceRestoreError=$_.Exception.Message;$r.status='NOT_ACCEPTED'}
+  }else{$r.dockerServiceRestore='NOT_STARTED_BY_JOB'}
   try{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction Stop};$r.tempCleanup=if(Test-Path -LiteralPath $tmp){'FAILED'}else{'PASS'}}catch{$r.tempCleanup='FAILED';$r.tempCleanupError=$_.Exception.Message}
   if($r.tempCleanup -ne 'PASS'){$r.status='NOT_ACCEPTED'}
   if(-not $r.hostRegistryAfter){$r.hostRegistryAfter=@(HostSnapshot);$r.hostRegistryUnchanged=(ConvertTo-Json -InputObject $r.hostRegistryBefore -Compress -Depth 8) -ceq (ConvertTo-Json -InputObject $r.hostRegistryAfter -Compress -Depth 8)}
