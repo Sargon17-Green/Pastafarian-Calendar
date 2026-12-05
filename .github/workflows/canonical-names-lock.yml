@@ -2527,12 +2527,22 @@ jobs:
           test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
           git -C prod rev-parse HEAD | tee "$E/prod-head.txt"
           test "$(cat "$E/prod-head.txt")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C prod rev-parse HEAD:src/BigInt.php)" = 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          test "$(git -C qa rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
           R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
-          test "$(git -C qa hash-object "$R/op_marker_allocation_experiment.py")" = ef03ee3260d783511acd450f04c0df6d2c0fc34f
+          test "$(git -C qa hash-object "$R/op_marker_allocation_experiment.py")" = f997a812dba23224d3187a71059ef447083c89e5
           test "$(git -C qa hash-object "$R/op_marker_preflight.py")" = 19b28260fdf3f9d9e7254e48fe5a927a31dc70f2
-          git -C prod ls-tree -r HEAD | awk '$3=="3ec9a816ed2c704998018abab36efa5a8e98d20c" {print}' > "$E/source-tree-entry.txt"
-          test "$(wc -l < "$E/source-tree-entry.txt")" = 1
-          git -C prod cat-file blob 3ec9a816ed2c704998018abab36efa5a8e98d20c > "$E/BigInt.php"
+          git -C prod ls-tree -r HEAD | awk '$3=="3ec9a816ed2c704998018abab36efa5a8e98d20c" {print}' > "$E/production-source-tree-entry.txt"
+          test "$(wc -l < "$E/production-source-tree-entry.txt")" = 1
+          git -C qa ls-tree -r HEAD | awk '$3=="049bdf73242b24a51357da1ab832df6c92c69d83" {print}' > "$E/qa-source-tree-entry.txt"
+          test "$(wc -l < "$E/qa-source-tree-entry.txt")" = 1
+          git -C prod cat-file blob 3ec9a816ed2c704998018abab36efa5a8e98d20c > "$E/production-BigInt.php"
+          git -C qa cat-file blob 049bdf73242b24a51357da1ab832df6c92c69d83 > "$E/BigInt.php"
+          test "$(sha256sum "$E/BigInt.php" | cut -d" " -f1)" = db465b10a1c3e1177a049caed9532a7128f107a2c76bbd52c6be590b0fc883b0
+          test "$(sha256sum "$E/production-BigInt.php" | cut -d" " -f1)" = 85c94eda4bb3d046954ac7561a322da26191548d7deabb423b3b40e1e4c0cefe
+          cp "$R/op_marker_allocation_experiment.py" "$E/op_marker_allocation_experiment.py"
+          cp "$R/op_marker_preflight.py" "$E/op_marker_preflight.py"
+          printf 'qa_source_blob=049bdf73242b24a51357da1ab832df6c92c69d83\\nproduction_source_blob=3ec9a816ed2c704998018abab36efa5a8e98d20c\\n' > "$E/source-locks.txt"
           php -v | tee "$E/php.txt"
           php -d ffi.enable=true --ri ffi > "$E/ffi.txt"
           python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R/op_marker_allocation_experiment.py"
