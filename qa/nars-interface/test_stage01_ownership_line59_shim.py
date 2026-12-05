@@ -66,12 +66,12 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
     def test_shim_definitions_only_unbox_the_existing_singleton_boolean(self):
         self.assertEqual(PENDING_SHIM_LINES, (
             "∇ z←MonsterBasePendingIsEmpty ctx",
-            "  z←⊃0=⍴⊃ctx[CTX_PENDING]",
+            "  z←⊃(0=⍴⊃ctx[CTX_PENDING])",
             "∇",
         ))
         self.assertEqual(ROLLBACK_SHIM_LINES, (
             "∇ z←MonsterBaseRollbackIsEmpty ctx",
-            "  z←⊃0=⍴⊃ctx[CTX_ROLLBACK]",
+            "  z←⊃(0=⍴⊃ctx[CTX_ROLLBACK])",
             "∇",
         ))
 
@@ -103,13 +103,15 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         )
         outer, setup = extract_outer_and_setup(patched)
         self.assertIn("QAS01PendingShimErase←⎕EX", setup)
-        self.assertIn("QAS01PendingShimFXResult←⎕FX", setup)
+        self.assertIn("QAS01PendingShimDef←", setup)
+        self.assertIn("QAS01PendingShimFXEC←⎕EC", setup)
         self.assertIn("PENDING_SHIM_FX_RESULT=", setup)
         self.assertIn("PENDING_SHIM_NC=", setup)
         self.assertIn("QAS01RollbackShimErase←⎕EX", setup)
-        self.assertIn("QAS01RollbackShimFXResult←⎕FX", setup)
+        self.assertIn("QAS01RollbackShimDef←", setup)
+        self.assertIn("QAS01RollbackShimFXEC←⎕EC", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
-        self.assertLess(setup.index("QAS01PendingShimFXResult←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
+        self.assertLess(setup.index("QAS01PendingShimFXEC←⎕EC"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
         self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
         self.assertIn(_codes("  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3"), setup)
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 1)

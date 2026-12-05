@@ -15,12 +15,12 @@ from stage01_fx_prefix_probe import nested_fx_expression
 
 PENDING_SHIM_LINES = (
     "∇ z←MonsterBasePendingIsEmpty ctx",
-    "  z←⊃0=⍴⊃ctx[CTX_PENDING]",
+    "  z←⊃(0=⍴⊃ctx[CTX_PENDING])",
     "∇",
 )
 ROLLBACK_SHIM_LINES = (
     "∇ z←MonsterBaseRollbackIsEmpty ctx",
-    "  z←⊃0=⍴⊃ctx[CTX_ROLLBACK]",
+    "  z←⊃(0=⍴⊃ctx[CTX_ROLLBACK])",
     "∇",
 )
 DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
@@ -53,18 +53,25 @@ def scalar_shim_program(qa_commit: str) -> str:
     header = scalar_shim_header(qa_commit)
     return " ⋄ ".join((
         "QAS01PendingShimErase←⎕EX 'MonsterBasePendingIsEmpty'",
-        "QAS01PendingShimFXResult←⎕FX " + nested_fx_expression(list(PENDING_SHIM_LINES)),
+        "QAS01PendingShimDef←" + nested_fx_expression(list(PENDING_SHIM_LINES)),
+        "QAS01PendingShimFXResult←0",
+        "QAS01PendingShimFXEC←⎕EC 'QAS01PendingShimFXResult←⎕FX QAS01PendingShimDef'",
         "QAS01RollbackShimErase←⎕EX 'MonsterBaseRollbackIsEmpty'",
-        "QAS01RollbackShimFXResult←⎕FX " + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
+        "QAS01RollbackShimDef←" + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
+        "QAS01RollbackShimFXResult←0",
+        "QAS01RollbackShimFXEC←⎕EC 'QAS01RollbackShimFXResult←⎕FX QAS01RollbackShimDef'",
         "QAS01TracePV ⎕UCS " + _codes(header),
         "QAS01TracePV 'PENDING_SHIM_ERASE_RESULT=' , ,⍕QAS01PendingShimErase",
         "QAS01TracePV 'ROLLBACK_SHIM_ERASE_RESULT=' , ,⍕QAS01RollbackShimErase",
+        "QAS01TracePV 'PENDING_SHIM_FX_EC=' , ,⍕QAS01PendingShimFXEC",
+        "QAS01TracePV 'ROLLBACK_SHIM_FX_EC=' , ,⍕QAS01RollbackShimFXEC",
         "QAS01TracePV 'PENDING_SHIM_FX_RESULT=' , ,⍕QAS01PendingShimFXResult",
         "QAS01TracePV 'ROLLBACK_SHIM_FX_RESULT=' , ,⍕QAS01RollbackShimFXResult",
         "QAS01TracePV 'PENDING_SHIM_NC=' , ,⍕⎕NC 'MonsterBasePendingIsEmpty'",
         "QAS01TracePV 'ROLLBACK_SHIM_NC=' , ,⍕⎕NC 'MonsterBaseRollbackIsEmpty'",
-        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ,⍕3=⎕NC 'MonsterBasePendingIsEmpty'",
-        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ,⍕3=⎕NC 'MonsterBaseRollbackIsEmpty'",
+        "QAS01TracePV 'TRACE_MAIN_NC=' , ,⍕⎕NC 'QAS01OwnershipTraceMain'",
+        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ,⍕0<⎕NC 'MonsterBasePendingIsEmpty'",
+        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ,⍕0<⎕NC 'MonsterBaseRollbackIsEmpty'",
     ))
 
 

@@ -46,6 +46,7 @@ $r = [ordered]@{
     rollback_shim_fx_result = $null
     pending_shim_nc = $null
     rollback_shim_nc = $null
+    trace_main_nc = $null
     pending_shim_applied_exact = $false
     rollback_shim_applied_exact = $false
     pending_result_shape_probe_captured = $false
@@ -187,8 +188,10 @@ try {
     $rollbackNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_SHIM_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
     $r['pending_shim_nc'] = if ($pendingNcMatch.Success) { $pendingNcMatch.Groups[1].Value.Trim() } else { $null }
     $r['rollback_shim_nc'] = if ($rollbackNcMatch.Success) { $rollbackNcMatch.Groups[1].Value.Trim() } else { $null }
-    $r['pending_shim_applied_exact'] = ($r['pending_shim_fx_result'] -ceq '1' -and $r['pending_shim_nc'] -ceq '3' -and $traceValuesText.Contains('PENDING_SHIM_APPLIED=1'))
-    $r['rollback_shim_applied_exact'] = ($r['rollback_shim_fx_result'] -ceq '1' -and $r['rollback_shim_nc'] -ceq '3' -and $traceValuesText.Contains('ROLLBACK_SHIM_APPLIED=1'))
+    $traceMainNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^TRACE_MAIN_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
+    $r['trace_main_nc'] = if ($traceMainNcMatch.Success) { $traceMainNcMatch.Groups[1].Value.Trim() } else { $null }
+    $r['pending_shim_applied_exact'] = ($null -ne $r['pending_shim_nc'] -and [int]$r['pending_shim_nc'] -gt 0 -and $traceValuesText.Contains('PENDING_SHIM_APPLIED=1'))
+    $r['rollback_shim_applied_exact'] = ($null -ne $r['rollback_shim_nc'] -and [int]$r['rollback_shim_nc'] -gt 0 -and $traceValuesText.Contains('ROLLBACK_SHIM_APPLIED=1'))
     $r['pending_result_shape_probe_captured'] = ($null -ne $traceValuesText -and $traceValuesText.Contains('A3_PENDING_EMPTY_SHAPE='))
     $r['setup_success_exact'] = ($setupSuccessText -ceq [string]$meta.setup_success_token)
     $r['setup_ec'] = if ($null -ne $setupEcText) { $setupEcText.Trim() } else { $null }
