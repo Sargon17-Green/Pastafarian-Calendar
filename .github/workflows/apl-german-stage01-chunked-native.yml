@@ -1,4 +1,4 @@
-name: APL German native Stage 1 diagnostics (NO ACCEPTANCE / NO Stage2)
+name: APL German native Stage 1 ownership line39 diagnostic (NO ACCEPTANCE / NO Stage2)
 on:
   push:
     branches:
@@ -7,16 +7,16 @@ on:
       - '.github/workflows/apl-german-stage01-chunked-native.yml'
       - 'qa/nars-interface/stage01_authorized_import.py'
       - 'qa/nars-interface/test_stage01_authorized_import.py'
-      - 'qa/nars-interface/bounded_stage01_authorized.ps1'
+      - 'qa/nars-interface/bounded_stage01_ownership_line39.ps1'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
-  stage01-native:
-    name: source-locked-95-FX-native-run
+  ownership-line39-native:
+    name: source-locked-ownership-line39-native-diagnostic
     runs-on: windows-2022
-    timeout-minutes: 24
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
           $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
           $expectedBytes=9430788
           $expectedSHA='28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'
-          New-Item -ItemType Directory -Force 'pinned_release/verified_release','stage01_chunked_evidence' | Out-Null
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release','ownership_line39_evidence','font_bootstrap_evidence' | Out-Null
           $failures=@()
           try {
             $downloaded=$false
@@ -69,66 +69,58 @@ jobs:
               status='PRE_NATIVE_BOOTSTRAP_FAILURE'
               message=$_.Exception.Message
               failures=$failures
-            } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath 'stage01_chunked_evidence/bootstrap_failure.json' -Encoding utf8
+            } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath 'ownership_line39_evidence/bootstrap_failure.json' -Encoding utf8
             throw
           }
       - name: Provision exact pinned NARS2000 and temporary APL font
         shell: pwsh
         run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
-      - name: Validate locked five source files and Stage 1 marker ordering
+      - name: Validate source-locked diagnostic builder
         shell: pwsh
         run: |
           python -m unittest discover -s qa/nars-interface -p 'test_stage01_authorized_import.py' -v
-          if ($LASTEXITCODE -ne 0) { throw 'STAGE01_CHUNKED_UNIT_TESTS_FAILED' }
-      - name: Run native NARS2000 exact 95 function chunks and original Stage 1 suite (diagnostic only)
+          if ($LASTEXITCODE -ne 0) { throw 'OWNERSHIP_LINE39_UNIT_TESTS_FAILED' }
+      - name: Run one bounded Native ownership line39 alias diagnostic
         shell: pwsh
-        run: ./qa/nars-interface/bounded_stage01_authorized.ps1 -Runtime verified_runtime -Evidence stage01_chunked_evidence
-      - name: Independently verify bounded native Stage 1 diagnostics (NOT ACCEPTANCE)
+        run: ./qa/nars-interface/bounded_stage01_ownership_line39.ps1 -Runtime verified_runtime -Evidence ownership_line39_evidence
+      - name: Independently verify Native ownership line39 diagnostic (NOT ACCEPTANCE)
         shell: pwsh
         run: |
-          $p='stage01_chunked_evidence/native_fx_progress.json'
-          $candidate='stage01_chunked_evidence/progress_candidate.json'
-          if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $candidate)) { throw 'STAGE01_RECEIPTS_MISSING' }
+          $p='ownership_line39_evidence/native_ownership_progress.json'
+          $candidate='ownership_line39_evidence/ownership_candidate.json'
+          if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $candidate)) { throw 'OWNERSHIP_LINE39_RECEIPTS_MISSING' }
           $r=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
           $c=Get-Content -LiteralPath $candidate -Raw | ConvertFrom-Json
           $source='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
-          if ($r.source_commit -cne $source -or $c.source_commit -cne $source -or $c.source_file_count -ne 5 -or $r.qa_commit -cne $env:GITHUB_SHA) { throw 'STAGE01_SOURCE_OR_QA_COMMIT_LOCK_FAILED' }
-          if ($r.stage01 -cne 'NOT_ACCEPTED' -or $r.status -cne 'NATIVE_STAGE01_CHUNKED_NOT_ACCEPTED' -or $r.final_marker.exact -ne $false -or $r.final_marker.exists -ne $false) { throw 'DIAGNOSTIC_WORKFLOW_MUST_NOT_CLAIM_STAGE01_ACCEPTANCE' }
-          if ($r.native_fx -cne 'CONFIRMED' -or $r.last_contiguous_after -ne 95 -or $r.noncontiguous_exact -ne $false -or $r.checkpoints.Count -ne 23 -or $c.chunk_count -ne 23 -or $c.tail_chunk_size -ne 1 -or $c.function_count -ne 95 -or $c.unique_function_count -ne 95) { throw 'NATIVE_95_FX_PRECONDITION_NOT_CONFIRMED' }
-          if (@($r.checkpoints | Where-Object { $_.exact -ne $true }).Count -ne 0) { throw 'STAGE01_CHUNK_MARKER_MISMATCH' }
-          if ($r.suite_start_exact -ne $true -or $r.suite_status -cne 'RETURNED_ERROR' -or $r.suite_receipts_attempted_exact -ne $true -or $r.suite_return_exact -ne $false) { throw 'ORIGINAL_SUITE_ERROR_OR_RECEIPT_STATE_UNEXPECTED' }
-          if ($r.trace_prefix_exact -ne $true -or $r.trace_line315_probe_reexecuted -ne $false -or $r.trace_line316_probe_reexecuted -ne $false -or $r.trace_line315_probe_reused_from_run -ne 47441938506 -or $r.trace_line316_probe_reused_from_run -ne 47441938506 -or $c.trace_line315_probe_reexecuted -ne $false -or $c.trace_line316_probe_reexecuted -ne $false) { throw 'TRACE_OR_PRIOR_PROBE_REUSE_NOT_EXACT' }
-          if ($r.subtest_probe_header_exact -ne $true -or $r.subtest_probe_diagnostic_complete -ne $true -or $r.subtest_probe_completed_count -ne 1 -or $r.subtest_capture_exact -ne $true -or $r.subtest_payload_capture_exact -ne $true -or $r.subtest_payload_encoding -cne 'EC3_UCS_SHAPE_SENTINEL_V1' -or $c.subtest_probe_payload_encoding -cne 'EC3_UCS_SHAPE_SENTINEL_V1') { throw 'STAGE01_SUBTEST_EC_DIAGNOSTIC_INCOMPLETE' }
-          if ($c.ownership_trace_diagnostic_only -ne $true -or $c.ownership_trace_source_unchanged -ne $true -or $r.ownership_trace_compile_exact -ne $true -or $r.ownership_trace_header_exact -ne $true -or $r.ownership_trace_prefix_exact -ne $true -or $r.ownership_trace_status -cne 'STOPPED_IN_STATEMENT' -or $r.ownership_trace_failure_source_line -le 0 -or $r.ownership_trace_diagnostic_complete -ne $true) { throw 'STAGE01_OWNERSHIP_STATEMENT_TRACE_INCOMPLETE' }
-          if ($r.saved_sum_ab_status -cne 'NOT_RUN_OR_NO_EC') { throw 'SAVED_SUM_AB_DIAGNOSTIC_WAS_REPEATED' }
-          if ($r.subtest_helpers_skipped -ne $true) { throw 'ACCEPTED_HELPER_DIAGNOSTICS_REPEATED' }
-          Write-Output ('SUBTEST_ERROR_CAPTURED='+$r.subtest_error_captured)
-          Write-Output ('SUBTEST_PAYLOAD_CAPTURE_EXACT='+$r.subtest_payload_capture_exact)
-          Write-Output ('SUBTEST_PAYLOAD_SHAPE='+($r.subtest_payload_shape -join 'x'))
-          Write-Output ('SUBTEST_PAYLOAD_CODEPOINTS='+$r.subtest_payload_codepoint_count)
+          $header=('APL_GERMAN_STAGE01_OWNERSHIP_LINE39_ALIAS_V1|SOURCE='+$source+'|QA='+$env:GITHUB_SHA+'|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=(⊂2)->(⊂,2)|ALIAS=QAS01OwnershipTraceMain|')
+          if ($r.source_commit -cne $source -or $c.source_commit -cne $source -or $r.qa_commit -cne $env:GITHUB_SHA -or $c.qa_commit -cne $env:GITHUB_SHA) { throw 'OWNERSHIP_LINE39_SOURCE_OR_QA_COMMIT_LOCK_FAILED' }
+          if ($r.status -cne 'NATIVE_OWNERSHIP_LINE39_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED' -or $r.diagnostic_complete -ne $true -or $r.stage01 -cne 'NOT_ACCEPTED') { throw 'OWNERSHIP_LINE39_DIAGNOSTIC_NOT_COMPLETE' }
+          if ($c.schema -cne 'APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1' -or $c.function_count -ne 95 -or $c.unique_function_count -ne 95 -or $c.chunk_count -ne 23) { throw 'OWNERSHIP_LINE39_LOCKED_RUNTIME_INVENTORY_FAILED' }
+          if ($c.ownership_line39_alias_header -cne $header -or $c.ownership_line39_alias_source_line -ne 39 -or $c.ownership_line39_alias_diagnostic_only -ne $true -or $c.ownership_line39_alias_source_unchanged -ne $true -or $c.ownership_line39_alias_reverse_diff_exact -ne $true) { throw 'OWNERSHIP_LINE39_ALIAS_CONTRACT_FAILED' }
+          if ($r.loaded_function_count -ne 95 -or @('1','2') -notcontains [string]$r.load_ec -or @('1','2') -notcontains [string]$r.setup_ec) { throw 'OWNERSHIP_LINE39_RUNTIME_SETUP_FAILED' }
+          if ($r.ownership_trace_header_exact -ne $true -or $r.ownership_trace_prefix_exact -ne $true -or $r.ownership_line39_alias_passed -ne $true -or @('STOPPED_IN_STATEMENT','COMPLETED') -notcontains $r.ownership_trace_status) { throw 'OWNERSHIP_LINE39_TRACE_DID_NOT_ADVANCE' }
+          if ($r.ownership_trace_status -ceq 'STOPPED_IN_STATEMENT' -and $r.ownership_trace_failure_source_line -le 39) { throw 'OWNERSHIP_LINE39_ALIAS_DID_NOT_PASS' }
+          if ($c.per_chunk_checkpoint_receipts_generated -ne 0 -or $r.per_chunk_checkpoint_receipts_generated -ne 0 -or $c.original_suite_invoked -ne $false -or $r.original_suite_invoked -ne $false -or $c.a_b_probes_reexecuted -ne $false -or $r.a_b_probes_reexecuted -ne $false -or $c.helper_diagnostics_reexecuted -ne $false -or $r.helper_diagnostics_reexecuted -ne $false -or $c.final_113_byte_marker_generated -ne $false) { throw 'PREVIOUS_ACCEPTED_PROOFS_WERE_REPEATED_OR_ACCEPTANCE_WAS_CLAIMED' }
+          Write-Output ('OWNERSHIP_LINE39_ALIAS_PASSED='+$r.ownership_line39_alias_passed)
           Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
-          Write-Output ('OWNERSHIP_TRACE_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
-          Write-Output ('OWNERSHIP_TRACE_FAILURE_TOKEN='+$r.ownership_trace_failure_token)
-          Write-Output ('OWNERSHIP_TRACE_FAILURE_STATEMENT='+$r.ownership_trace_failure_statement)
-          foreach($probe in $r.subtest_probes){
-            Write-Output ('NATIVE_SUBTEST_PROBE='+$probe.name+'|EC='+$probe.ec_status+'|ET='+$probe.error_type+'|PAYLOAD_CHARS='+([string]$probe.payload).Length+'|COMPLETE='+$probe.complete)
-          }
-          Write-Output 'APL_GERMAN_STAGE01_NATIVE_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
-      - name: Hash all receipts and native markers
+          Write-Output ('NEXT_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
+          Write-Output ('NEXT_FAILURE_STATEMENT='+$r.ownership_trace_failure_statement)
+          Write-Output 'APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
+      - name: Hash all diagnostic receipts
         if: always()
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force stage01_chunked_evidence,font_bootstrap_evidence | Out-Null
-          Get-ChildItem stage01_chunked_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
+          New-Item -ItemType Directory -Force ownership_line39_evidence,font_bootstrap_evidence | Out-Null
+          Get-ChildItem ownership_line39_evidence,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
             $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$h  $($_.FullName)"
-          } | Set-Content -Encoding utf8 stage01_chunked_evidence.sha256
+          } | Set-Content -Encoding utf8 ownership_line39_evidence.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apl-german-stage01-chunked-native-receipts
+          name: apl-german-stage01-ownership-line39-native-diagnostic
           path: |
             font_bootstrap_evidence/
-            stage01_chunked_evidence/
-            stage01_chunked_evidence.sha256
+            ownership_line39_evidence/
+            ownership_line39_evidence.sha256
           retention-days: 21

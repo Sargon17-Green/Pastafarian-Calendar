@@ -8,8 +8,10 @@ from stage01_authorized_import import (
     STAGE01_MARKER, TRACE_HEADER, TRACE_GROUPS, OWNERSHIP_TRACE_HEADER, TRACE_LINE315_HEADER, TRACE_LINE315_ANCHOR,
     TRACE_LINE315_PROBES, TRACE_LINE315_ALIAS_PATCHED_LINE, TRACE_LINE316_HEADER,
     TRACE_LINE316_ANCHOR, TRACE_LINE316_ALIAS_PATCHED_LINE, TRACE_LINE316_PROBES, TRACE_VALUE_HELPER,
+    OWNERSHIP_LINE39_ANCHOR, OWNERSHIP_LINE39_ALIAS_PATCHED_LINE,
     SUBTEST_PROBES, SUBTEST_PROBE_HEADER, _default_trace_suite_paths, _subtest_probe_metadata, _subtest_probe_lines,
     build_stage01_chunked, build_trace_definition, build_ownership_trace_definition,
+    build_ownership_line39_alias_definition, build_stage01_ownership_line39_candidate,
     SAUCE_TRACE_HEADER, SAUCE_TRACE_STEPS, SAUCE_TRACE_TOKENS, SAUCE_TRACE_SUBSTITUTION, build_sauce_trace_definition,
     POSTSTIR_TRACE_HEADER, POSTSTIR_TRACE_HELPER, POSTSTIR_TRACE_STEPS, POSTSTIR_TRACE_TOKENS, POSTSTIR_TRACE_SUBSTITUTION, build_poststir_trace_definition,
     PERMUTATION_TRACE_HEADER, PERMUTATION_TRACE_HELPER, PERMUTATION_VALUE_HELPER, PERMUTATION_TRACE_STEPS,
@@ -633,6 +635,56 @@ class Stage01ChunkedTests(unittest.TestCase):
         self.assertEqual(ra, rb)
         c, _ = build_stage01_chunked(BASE.replace(b"\n", b"\r\n"), ROOT, MARKER)
         self.assertNotIn(b"\n", c.replace(b"\r\n", b""))
+
+
+
+    def test_ownership_line39_alias_patch_is_exact_and_reversible(self):
+        block = next(b for b in self.locked["blocks"] if b["name"] == "RunStage01OwnershipTests")
+        traced, tokens, source_map = build_ownership_trace_definition(block)
+        patched, meta = build_ownership_line39_alias_definition(traced, source_map, "qa-test")
+        entry = next(item for item in source_map if item["source_line"] == 39)
+        expected = (
+            f"  QAS01T '{entry['start_token']}' ⋄ "
+            f"{OWNERSHIP_LINE39_ALIAS_PATCHED_LINE.lstrip()} ⋄ "
+            f"QAS01T '{entry['end_token']}'"
+        )
+        self.assertEqual(entry["statement"], OWNERSHIP_LINE39_ANCHOR.strip())
+        self.assertEqual(patched.count(expected), 1)
+        self.assertEqual(tokens[28:30], ["O015S", "O015E"])
+        self.assertIn("|QA=qa-test|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=(⊂2)->(⊂,2)|", meta["ownership_line39_alias_header"])
+        self.assertTrue(meta["ownership_line39_alias_diagnostic_only"])
+        self.assertTrue(meta["ownership_line39_alias_source_unchanged"])
+        self.assertTrue(meta["ownership_line39_alias_reverse_diff_exact"])
+        self.assertFalse(meta["ownership_line39_alias_ab_probes_reexecuted"])
+
+    def test_ownership_line39_candidate_reloads_runtime_without_repeating_accepted_receipts(self):
+        candidate, receipt = build_stage01_ownership_line39_candidate(BASE, ROOT, MARKER, "qa-test")
+        self.assertEqual(receipt["schema"], "APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1")
+        self.assertEqual(receipt["source_commit"], SOURCE_COMMIT)
+        self.assertEqual(receipt["qa_commit"], "qa-test")
+        self.assertEqual(receipt["function_count"], 95)
+        self.assertEqual(receipt["unique_function_count"], 95)
+        self.assertEqual(receipt["chunk_count"], 23)
+        self.assertEqual(len(receipt["chunk_boundaries"]), 23)
+        self.assertEqual(receipt["per_chunk_checkpoint_receipts_generated"], 0)
+        self.assertEqual(receipt["runtime_import_mode"], "CLEAN_WORKSPACE_RUNTIME_PREREQUISITE_ONLY")
+        self.assertEqual(receipt["prior_95_fx_load_receipt_run"], 47507877278)
+        self.assertFalse(receipt["original_suite_invoked"])
+        self.assertFalse(receipt["a_b_probes_reexecuted"])
+        self.assertFalse(receipt["helper_diagnostics_reexecuted"])
+        self.assertFalse(receipt["final_113_byte_marker_generated"])
+        self.assertEqual(receipt["invoked_entrypoints"], [
+            "SourceLanguageCatalogInit", "MonsterBootstrapInit", "OracleInit",
+            "Stage01FixturesInit", "QAS01OwnershipTraceMain",
+        ])
+        self.assertEqual(receipt["ownership_trace_tokens"][28:30], ["O015S", "O015E"])
+        self.assertTrue(receipt["ownership_line39_alias_reverse_diff_exact"])
+        self.assertEqual(receipt["candidate_sha256"], hashlib.sha256(candidate).hexdigest())
+        self.assertTrue(receipt["max_chunk_inner_chars"] < 65000)
+        self.assertEqual(len(set(receipt["evidence_paths"].values())), len(receipt["evidence_paths"]))
+        self.assertEqual(receipt["stage01"], "NOT_ACCEPTED")
+        self.assertNotIn(STAGE01_MARKER.encode("ascii"), candidate)
+
 
 
 if __name__ == "__main__":

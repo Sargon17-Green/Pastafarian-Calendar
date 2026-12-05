@@ -96,6 +96,17 @@ SUBTEST_PROBE_HEADER = f"APL_GERMAN_STAGE01_SUBTEST_PROBE_V5|SOURCE={SOURCE_COMM
 OWNERSHIP_TRACE_HEADER = f"APL_GERMAN_STAGE01_OWNERSHIP_TRACE_V1|SOURCE={SOURCE_COMMIT}|FUNCTION=RunStage01OwnershipTests|ALIAS=QAS01OwnershipTraceMain|MODE=STATEMENT_START_END|"
 OWNERSHIP_LINE39_HEADER = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_PROBE_V1|SOURCE={SOURCE_COMMIT}|SCOPE=DIAGNOSTIC_ONLY|LINE=39|MODE=SCALAR_VS_VECTOR_AB|"
 OWNERSHIP_LINE39_ANCHOR = "  AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂'Ein fremder Aufruf kann den bestätigten Zustand eines anderen Kontexts nicht erweitern')"
+OWNERSHIP_LINE39_ALIAS_PATCHED_LINE = "  AssertEqual (⊂,2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂'Ein fremder Aufruf kann den bestätigten Zustand eines anderen Kontexts nicht erweitern')"
+
+
+def ownership_line39_alias_header(qa_commit: str) -> str:
+    return (
+        f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_ALIAS_V1|SOURCE={SOURCE_COMMIT}"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|LINE=39|PATCH=(⊂2)->(⊂,2)"
+        "|ALIAS=QAS01OwnershipTraceMain|"
+    )
+
+
 OWNERSHIP_LINE39_PROBES = (
     "  QAS01TracePV ⎕UCS " + " ".join(str(ord(char)) for char in OWNERSHIP_LINE39_HEADER),
     "  QAS01TracePV 'OWNERSHIP_CTXB0_SHAPE=' , ⍕⍴ctxB0",
@@ -767,6 +778,63 @@ def build_ownership_line39_probe_definition(traced: list[str], source_map: list[
     }
 
 
+def build_ownership_line39_alias_definition(
+    traced: list[str], source_map: list[dict], qa_commit: str = "LOCAL"
+) -> tuple[list[str], dict]:
+    matches = [entry for entry in source_map if entry["source_line"] == 39]
+    if len(matches) != 1 or matches[0]["statement"] != OWNERSHIP_LINE39_ANCHOR.strip():
+        raise ValueError("OWNERSHIP_LINE39_ALIAS_SOURCE_ANCHOR_MISMATCH")
+    entry = matches[0]
+    indent = OWNERSHIP_LINE39_ANCHOR[:len(OWNERSHIP_LINE39_ANCHOR) - len(OWNERSHIP_LINE39_ANCHOR.lstrip())]
+    before = (
+        f"{indent}QAS01T '{entry['start_token']}' ⋄ "
+        f"{OWNERSHIP_LINE39_ANCHOR.lstrip()} ⋄ QAS01T '{entry['end_token']}'"
+    )
+    after = (
+        f"{indent}QAS01T '{entry['start_token']}' ⋄ "
+        f"{OWNERSHIP_LINE39_ALIAS_PATCHED_LINE.lstrip()} ⋄ QAS01T '{entry['end_token']}'"
+    )
+    if traced.count(before) != 1:
+        raise ValueError("OWNERSHIP_LINE39_ALIAS_INSERTION_ANCHOR_INVALID")
+
+    patched = list(traced)
+    patched[patched.index(before)] = after
+
+    def reverse(candidate: list[str]) -> list[str]:
+        restored = [candidate[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
+        for line in candidate[1:]:
+            stripped = line.lstrip()
+            if stripped.startswith("QAS01T 'O") and line.endswith("'") and " ⋄ " not in line:
+                continue
+            if stripped.startswith("QAS01T 'O") and " ⋄ " in line:
+                prefix, remainder = line.split(" ⋄ ", 1)
+                statement, suffix = remainder.rsplit(" ⋄ QAS01T '", 1)
+                line_indent = prefix[:len(prefix) - len(prefix.lstrip())]
+                if not prefix.strip().endswith("S'") or not suffix.endswith("'"):
+                    raise ValueError("OWNERSHIP_LINE39_ALIAS_REVERSE_MARKER_INVALID")
+                if statement == OWNERSHIP_LINE39_ALIAS_PATCHED_LINE.lstrip():
+                    statement = OWNERSHIP_LINE39_ANCHOR.lstrip()
+                restored.append(line_indent + statement)
+                continue
+            restored.append(line)
+        return restored
+
+    if reverse(patched) != reverse(traced):
+        raise ValueError("OWNERSHIP_LINE39_ALIAS_REVERSE_DIFF_FAILED")
+    if patched.count(after) != 1 or patched.count(before) != 0:
+        raise ValueError("OWNERSHIP_LINE39_ALIAS_PATCH_CARDINALITY_INVALID")
+    return patched, {
+        "ownership_line39_alias_header": ownership_line39_alias_header(qa_commit),
+        "ownership_line39_alias_source_line": 39,
+        "ownership_line39_alias_source_anchor": OWNERSHIP_LINE39_ANCHOR,
+        "ownership_line39_alias_patched_line": OWNERSHIP_LINE39_ALIAS_PATCHED_LINE,
+        "ownership_line39_alias_diagnostic_only": True,
+        "ownership_line39_alias_source_unchanged": True,
+        "ownership_line39_alias_reverse_diff_exact": True,
+        "ownership_line39_alias_ab_probes_reexecuted": False,
+    }
+
+
 def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[bytes, dict]:
     locked = load_locked_sources(root)
     blocks = locked["blocks"]
@@ -1202,6 +1270,210 @@ def build_stage01_chunked(raw: bytes, root: pathlib.Path, marker: str) -> tuple[
     return candidate, receipt
 
 
+def build_stage01_ownership_line39_candidate(
+    raw: bytes, root: pathlib.Path, marker: str, qa_commit: str = "LOCAL"
+) -> tuple[bytes, dict]:
+    locked = load_locked_sources(root)
+    blocks = locked["blocks"]
+    manifest = locked["manifest"]
+    if len(blocks) != EXPECTED_TOTAL_FUNCTIONS or len(manifest["ordered_files"]) != 5:
+        raise ValueError("OWNERSHIP_LINE39_SOURCE_LOCK_COUNT_INVALID")
+    names = [block["name"] for block in blocks]
+    if len(set(names)) != EXPECTED_TOTAL_FUNCTIONS:
+        raise ValueError("OWNERSHIP_LINE39_LOCKED_FUNCTION_INVENTORY_INVALID")
+    required = {
+        "SourceLanguageCatalogInit", "MonsterBootstrapInit", "OracleInit",
+        "Stage01FixturesInit", "RunStage01OwnershipTests",
+    }
+    if not required.issubset(set(names)):
+        raise ValueError("OWNERSHIP_LINE39_REQUIRED_ENTRYPOINT_MISSING")
+
+    base, base_meta = make_canary(raw, marker, mode="display")
+    path_obj = pathlib.PureWindowsPath(marker)
+    evidence_paths = {
+        "load_count": str(path_obj.with_name(path_obj.stem + "_load_count.txt")),
+        "load_ec": str(path_obj.with_name(path_obj.stem + "_load_ec.txt")),
+        "load_et": str(path_obj.with_name(path_obj.stem + "_load_et.txt")),
+        "load_payload": str(path_obj.with_name(path_obj.stem + "_load_payload.txt")),
+        "trace": str(path_obj.with_name(path_obj.stem + "_ownership_trace.txt")),
+        "trace_helper_fx": str(path_obj.with_name(path_obj.stem + "_trace_helper_fx.txt")),
+        "trace_main_fx": str(path_obj.with_name(path_obj.stem + "_trace_main_fx.txt")),
+        "trace_def_count": str(path_obj.with_name(path_obj.stem + "_trace_def_count.txt")),
+        "trace_compile_ec": str(path_obj.with_name(path_obj.stem + "_trace_compile_ec.txt")),
+        "trace_compile_et": str(path_obj.with_name(path_obj.stem + "_trace_compile_et.txt")),
+        "diag_ec": str(path_obj.with_name(path_obj.stem + "_diag_ec.txt")),
+        "diag_et": str(path_obj.with_name(path_obj.stem + "_diag_et.txt")),
+        "diag_payload": str(path_obj.with_name(path_obj.stem + "_diag_payload.txt")),
+        "setup_ec": str(path_obj.with_name(path_obj.stem + "_setup_ec.txt")),
+        "setup_et": str(path_obj.with_name(path_obj.stem + "_setup_et.txt")),
+        "setup_payload": str(path_obj.with_name(path_obj.stem + "_setup_payload.txt")),
+        "done": str(path_obj.with_name(path_obj.stem + "_done.txt")),
+    }
+    if len(set(evidence_paths.values())) != len(evidence_paths):
+        raise ValueError("OWNERSHIP_LINE39_EVIDENCE_PATH_COLLISION")
+
+    ranges = [(start, start + CHUNK_SIZE) for start in range(0, TAIL_START, CHUNK_SIZE)]
+    ranges.extend(
+        (start, start + TAIL_CHUNK_SIZE)
+        for start in range(TAIL_START, EXPECTED_TOTAL_FUNCTIONS, TAIL_CHUNK_SIZE)
+    )
+    if tuple(after for _, after in ranges) != EXPECTED_CHUNK_BOUNDARIES:
+        raise ValueError("OWNERSHIP_LINE39_CHUNK_BOUNDARIES_CHANGED")
+
+    chunk_programs = []
+    for start, after in ranges:
+        parts = []
+        if start == 0:
+            parts.extend([
+                "⎕FX " + nested_fx_expression(PREFIX_HELPER),
+                "⎕FX " + nested_fx_expression(ASSERT_HELPER),
+                "Stage01PrefixCount←0",
+            ])
+        for block in blocks[start:after]:
+            parts.append(
+                f"(⎕UCS {_codes(block['name'])}) Stage01PrefixFix "
+                + nested_fx_expression(fx_definition_lines(block))
+            )
+        chunk_programs.append(" ⋄ ".join(parts))
+
+    ownership_traced, ownership_tokens, ownership_source_map = build_ownership_trace_definition(
+        next(block for block in blocks if block["name"] == "RunStage01OwnershipTests")
+    )
+    ownership_traced, alias_meta = build_ownership_line39_alias_definition(
+        ownership_traced, ownership_source_map, qa_commit
+    )
+    part_size = 12
+    ownership_parts = [
+        ownership_traced[i:i + part_size]
+        for i in range(0, len(ownership_traced), part_size)
+    ]
+    part_names = [f"QAS01OwnershipTracePart{index:02d}" for index in range(len(ownership_parts))]
+    part_programs = [
+        f"{name}←{nested_fx_expression(part)}"
+        for name, part in zip(part_names, ownership_parts)
+    ]
+
+    setup_parts = [
+        "QAS01LoadEC←⎕EC '95 Stage01ChunkAssert 0'",
+        _write_expr("Stage01PrefixCount", evidence_paths["load_count"]),
+        _write_expr("⊃QAS01LoadEC[1]", evidence_paths["load_ec"]),
+        _write_expr("⊃QAS01LoadEC[2]", evidence_paths["load_et"]),
+        _write_payload_expr("⊃QAS01LoadEC[3]", evidence_paths["load_payload"]),
+        ":If 0≠⊃QAS01LoadEC[1]",
+        "  SourceLanguageCatalogInit",
+        "  MonsterBootstrapInit",
+        "  OracleInit",
+        "  Stage01FixturesInit",
+        f"  QAS01TraceTie←(⎕UCS {_codes(evidence_paths['trace'])}) ⎕NCREATE 0",
+        f"  (⎕UCS {_codes(alias_meta['ownership_line39_alias_header'])}) ⎕NAPPEND QAS01TraceTie",
+        "  QAS01TraceHelperName←⎕FX " + nested_fx_expression(TRACE_HELPER),
+        *["  " + program for program in part_programs],
+        "  QAS01OwnershipTraceDef←" + ",".join(part_names),
+        "  QAS01OwnershipTraceName←''",
+        "  QAS01OwnershipTraceCompileEC←⎕EC 'QAS01OwnershipTraceName←⎕FX QAS01OwnershipTraceDef'",
+        "  QAS01OwnershipDiagEC←(⊂¯1),(⊂0),(⊂'NOT_RUN')",
+        "  :If 0≠⊃QAS01OwnershipTraceCompileEC[1]",
+        "      QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'",
+        "  :EndIf",
+        "  " + _write_expr("QAS01TraceHelperName", evidence_paths["trace_helper_fx"]),
+        "  " + _write_expr("QAS01OwnershipTraceName", evidence_paths["trace_main_fx"]),
+        "  " + _write_expr("⍴QAS01OwnershipTraceDef", evidence_paths["trace_def_count"]),
+        "  " + _write_expr("⊃QAS01OwnershipTraceCompileEC[1]", evidence_paths["trace_compile_ec"]),
+        "  " + _write_expr("⊃QAS01OwnershipTraceCompileEC[2]", evidence_paths["trace_compile_et"]),
+        "  " + _write_expr("⊃QAS01OwnershipDiagEC[1]", evidence_paths["diag_ec"]),
+        "  " + _write_expr("⊃QAS01OwnershipDiagEC[2]", evidence_paths["diag_et"]),
+        "  " + _write_payload_expr("⊃QAS01OwnershipDiagEC[3]", evidence_paths["diag_payload"]),
+        ":EndIf",
+    ]
+    setup_program = " ⋄ ".join(setup_parts)
+    programs = chunk_programs + [setup_program]
+    if any(len(program) >= 65000 for program in programs):
+        raise ValueError("OWNERSHIP_LINE39_PROGRAM_TOO_LONG")
+
+    setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
+    outer_programs = ["⎕EC ⎕UCS " + _codes(program) for program in chunk_programs]
+    outer_programs.extend([
+        setup_capture,
+        _write_expr("⊃QAS01OwnershipSetupEC[1]", evidence_paths["setup_ec"]),
+        _write_expr("⊃QAS01OwnershipSetupEC[2]", evidence_paths["setup_et"]),
+        _write_payload_expr("⊃QAS01OwnershipSetupEC[3]", evidence_paths["setup_payload"]),
+        _marker_write(
+            f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}",
+            evidence_paths["done"],
+        ),
+    ])
+    outer = " ⋄ ".join(outer_programs)
+    serialized = outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
+    if serialized.replace("{diamond}", "⋄").replace("{quad}", "⎕") != outer:
+        raise ValueError("OWNERSHIP_LINE39_LX_ESCAPE_NOT_REVERSIBLE")
+    if not serialized.isascii() or "'" in serialized or '"' in serialized:
+        raise ValueError("OWNERSHIP_LINE39_LX_NOT_ASCII_QUOTE_FREE")
+
+    gid = base_meta["lx_new_global"]
+    prefix = f":{gid}=V C "
+    lines = base.decode("cp1252").splitlines(keepends=True)
+    hits = 0
+    for index, line in enumerate(lines):
+        if line.startswith(prefix):
+            ending = "\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""
+            lines[index] = f":{gid}=V C {len(outer)} 1 {len(outer)} '{serialized}'" + ending
+            hits += 1
+    if hits != 1:
+        raise ValueError("OWNERSHIP_LINE39_LX_GLOBAL_NOT_UNIQUE")
+    candidate = "".join(lines).encode("cp1252")
+    done_token = f"APL_GERMAN_STAGE01_OWNERSHIP_LINE39_DIAGNOSTIC_DONE|SOURCE={SOURCE_COMMIT}"
+    receipt = {
+        "schema": "APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1",
+        "status": "GENERATED_NOT_NATIVE_VALIDATED",
+        "native_executed": False,
+        "stage01": "NOT_ACCEPTED",
+        "source_commit": SOURCE_COMMIT,
+        "qa_commit": qa_commit,
+        "source_file_count": 5,
+        "source_manifest_sha256": manifest["manifest_sha256"],
+        "function_count": EXPECTED_TOTAL_FUNCTIONS,
+        "unique_function_count": len(set(names)),
+        "function_names": names,
+        "chunk_count": len(chunk_programs),
+        "chunk_boundaries": list(EXPECTED_CHUNK_BOUNDARIES),
+        "chunk_inner_sha256": [hashlib.sha256(program.encode("utf-8")).hexdigest() for program in chunk_programs],
+        "runtime_import_mode": "CLEAN_WORKSPACE_RUNTIME_PREREQUISITE_ONLY",
+        "prior_95_fx_load_receipt_run": 47507877278,
+        "per_chunk_checkpoint_receipts_generated": 0,
+        "original_suite_invoked": False,
+        "a_b_probes_reexecuted": False,
+        "helper_diagnostics_reexecuted": False,
+        "final_113_byte_marker_generated": False,
+        "invoked_entrypoints": [
+            "SourceLanguageCatalogInit", "MonsterBootstrapInit", "OracleInit",
+            "Stage01FixturesInit", "QAS01OwnershipTraceMain",
+        ],
+        "ownership_trace_alias": "QAS01OwnershipTraceMain",
+        "ownership_trace_header": alias_meta["ownership_line39_alias_header"],
+        "ownership_trace_tokens": ownership_tokens,
+        "ownership_trace_definition_lines": len(ownership_traced),
+        "ownership_trace_definition_sha256": hashlib.sha256(
+            "\n".join(ownership_traced).encode("utf-8")
+        ).hexdigest(),
+        "ownership_trace_statement_count": len(ownership_source_map),
+        "ownership_trace_source_map": ownership_source_map,
+        "ownership_trace_assembly_part_size": part_size,
+        "ownership_trace_part_sizes": [len(part) for part in ownership_parts],
+        "ownership_trace_diagnostic_only": True,
+        "ownership_trace_source_unchanged": True,
+        **alias_meta,
+        "evidence_paths": evidence_paths,
+        "done_token": done_token,
+        "candidate_sha256": hashlib.sha256(candidate).hexdigest(),
+        "workspace_source_sha256": base_meta["input_sha256"],
+        "outer_lx_chars": len(outer),
+        "outer_lx_sha256": hashlib.sha256(outer.encode("utf-8")).hexdigest(),
+        "max_chunk_inner_chars": max(len(program) for program in programs),
+        "setup_program_sha256": hashlib.sha256(setup_program.encode("utf-8")).hexdigest(),
+    }
+    return candidate, receipt
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", type=pathlib.Path, required=True)
@@ -1209,21 +1481,36 @@ def main() -> int:
     parser.add_argument("--candidate", type=pathlib.Path, required=True)
     parser.add_argument("--receipt", type=pathlib.Path, required=True)
     parser.add_argument("--marker", required=True)
+    parser.add_argument("--ownership-line39-diagnostic", action="store_true")
+    parser.add_argument("--qa-commit", default="LOCAL")
     args = parser.parse_args()
     try:
-        candidate, receipt = build_stage01_chunked(
-            args.source.read_bytes(), args.repo_root.resolve(), args.marker
-        )
+        if args.ownership_line39_diagnostic:
+            candidate, receipt = build_stage01_ownership_line39_candidate(
+                args.source.read_bytes(), args.repo_root.resolve(), args.marker, args.qa_commit
+            )
+        else:
+            candidate, receipt = build_stage01_chunked(
+                args.source.read_bytes(), args.repo_root.resolve(), args.marker
+            )
         args.candidate.parent.mkdir(parents=True, exist_ok=True)
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         args.candidate.write_bytes(candidate)
         args.receipt.write_bytes((json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
-        print("STAGE01_CHUNKED_CANDIDATE_ONLY", receipt["candidate_sha256"])
+        print(
+            "OWNERSHIP_LINE39_DIAGNOSTIC_CANDIDATE_ONLY" if args.ownership_line39_diagnostic
+            else "STAGE01_CHUNKED_CANDIDATE_ONLY",
+            receipt["candidate_sha256"],
+        )
         return 0
     except Exception as exc:
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         failure = {
-            "schema": "APL_GERMAN_STAGE01_CHUNKED_CANDIDATE_V1",
+            "schema": (
+                "APL_GERMAN_STAGE01_OWNERSHIP_LINE39_CANDIDATE_V1"
+                if args.ownership_line39_diagnostic
+                else "APL_GERMAN_STAGE01_CHUNKED_CANDIDATE_V1"
+            ),
             "status": "GENERATION_FAILED",
             "native_executed": False,
             "stage01": "NOT_ACCEPTED",
