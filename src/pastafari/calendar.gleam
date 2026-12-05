@@ -1536,7 +1536,7 @@ fn unrank_weave_choice(
                 next_closed,
                 original,
                 rank,
-                dict.new(),
+                next_memo,
                 [month_id, ..acc],
               )
             }
