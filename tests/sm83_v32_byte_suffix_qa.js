@@ -144,6 +144,45 @@ function suite(bankSource,directSource) {
  for(let S=0;S<=3;S++)for(let m=0;m<=4;m++)for(let i=0;i<3**m;i++)test(S,Array.from({length:m},(_,j)=>1+Math.floor(i/3**j)%3));
  for(const [S,L] of [[0,[123,123,123]],[5409,[123,123,123]],[5286,[123,123,123,123]],[3877,[98,122,105]],[0,[123,123,123,123]],[5410,[123,1,123,121]],[5531,[1,123,1,122]],[5532,[123,123]]])test(S,L,true);
  ok(totals.oneSkips>0,"multiply-by-one identity path was not exercised");
- return {totals,profiles,nativeExecution:false,scope:"0–4 labels including singleton barriers; byte reads/writes and scratch scrub measured; 4T proxy includes modeled carry steps and bank switches; not timing"};
+ function seedCacheProfileRun(useCache){
+  const pool=new api.Pool();
+  ok(pool.alloc(41,1)===0&&pool.alloc(42,1)===0&&pool.alloc(43,11)===0,"seed-cache test leases");
+  const rankLength=4028,outputLength=4334;
+  const rankBytes=Uint8Array.from({length:rankLength},(_,i)=>(i*29+7)&255);
+  const outputBytes=Uint8Array.from({length:outputLength},(_,i)=>(i*13+0x5B)&255);
+  pool.mem[3].set(rankBytes,rankLength);pool.mem[4].set(outputBytes,0);
+  const callerState=Uint8Array.from([0x13,0x37,0x5A,0xC3,0xE1,0x08,0x91]);
+  const external={pool,rankLength,outputLength,callerState};
+  if(useCache)external.seedCache={valid:false};
+  const L=[123,123,123,123],S0=5286,metrics={calls:0,cacheEligibleCalls:0,cacheHits:0,cacheUpdates:0,basePairs:0,mulBytes:0,divBytes:0,addBytes:0,addSubBytes:0,carrySteps:0,nodes:0,readBytes:0,writeBytes:0,scrubBytes:0,scrubWrites:0,bankSwitches:0,fourTProxy:0,peakLiveBytes:0,seedCacheBytes:0,seedCacheReservedBytes:0};
+  for(let i=0;i<20;i++){
+   const S=S0-i,q=count(S,L,external),expected=oracle(S,L),independent=direct.suffix(S,L,0,{slots:0,ops:0});
+   ok(q.answer===expected&&expected===independent,"seed-cache independent differential "+S);
+   ok(q.seedCacheEligible===useCache,"seed-cache eligibility mismatch");
+   if(useCache){ok(q.seedCacheHit===(i>0)&&q.seedCacheUpdated===(i>0),"seed-cache transition mismatch "+i);}
+   else ok(!q.seedCacheHit&&!q.seedCacheUpdated,"uncached baseline unexpectedly hit cache");
+   metrics.calls++;metrics.cacheEligibleCalls+=q.seedCacheEligible?1:0;metrics.cacheHits+=q.seedCacheHit?1:0;metrics.cacheUpdates+=q.seedCacheUpdated?1:0;
+   for(const k of ["basePairs","mulBytes","divBytes","addBytes","addSubBytes","carrySteps","nodes","readBytes","writeBytes","scrubBytes","scrubWrites"])metrics[k]+=q.s[k]||q[k]||0;
+   metrics.bankSwitches+=q.switches;metrics.fourTProxy+=q.floor;metrics.peakLiveBytes=Math.max(metrics.peakLiveBytes,q.peakLiveBytes);
+   metrics.seedCacheBytes=Math.max(metrics.seedCacheBytes,q.seedCacheBytes||0);metrics.seedCacheReservedBytes=Math.max(metrics.seedCacheReservedBytes,q.seedCacheReservedBytes||0);
+   ok(q.peakLiveBytes<=q.fullScratchCapacity,"seed-cache peak exceeds full arena");
+  }
+  ok(equal(pool.mem[3].slice(rankLength,2*rankLength),rankBytes),"seed-cache rank preservation");
+  ok(equal(pool.mem[4].slice(0,outputLength),outputBytes),"seed-cache output preservation");
+  ok(pool.release(41)===0&&pool.release(43)===0,"seed-cache ring/scratch release");
+  ok(pool.mem[3].every(x=>x===0)&&pool.mem.slice(5).every(x=>x.every(v=>v===0)),"seed-cache ring/scratch scrub");
+  ok(equal(pool.mem[4].slice(0,outputLength),outputBytes),"seed-cache output owner retained");
+  if(useCache)ok(!external.seedCache.valid||metrics.cacheHits===19,"seed-cache metadata");
+  ok(pool.release(42)===0,"seed-cache output release");
+  return metrics;
+ }
+ const seedCacheBaseline=seedCacheProfileRun(false),seedCacheCached=seedCacheProfileRun(true);
+ const seedCacheBasePairReduction=1-seedCacheCached.basePairs/seedCacheBaseline.basePairs;
+ const seedCacheFourTReduction=1-seedCacheCached.fourTProxy/seedCacheBaseline.fourTProxy;
+ ok(seedCacheCached.cacheEligibleCalls===20&&seedCacheCached.cacheHits===19&&seedCacheCached.cacheUpdates===19,"seed-cache 20-state reuse gate");
+ ok(seedCacheCached.seedCacheBytes<=512&&seedCacheCached.seedCacheReservedBytes===512,"seed-cache bounded storage gate");
+ ok(seedCacheBasePairReduction>0.90&&seedCacheFourTReduction>0.08,"seed-cache improvement gate");
+ const seedCacheProfile={baseline:seedCacheBaseline,cached:seedCacheCached,basePairReduction:seedCacheBasePairReduction,fourTReduction:seedCacheFourTReduction,oracleCases:20,independentOracle:true,nativeExecution:false};
+ return {totals,profiles,seedCacheProfile,nativeExecution:false,scope:"0–4 labels including singleton barriers; byte reads/writes and scratch scrub measured; 4T proxy includes modeled carry steps and bank switches; not timing"};
 }
 if(typeof require!=="undefined"&&require.main===module){const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');console.log('HOST_V32_BYTE_SUFFIX='+JSON.stringify(suite(read('sm83_v32_byte_bank_invocation_qa.js'),read('sm83_v32_shared_prefix_qa.js'))));}
