@@ -97,6 +97,11 @@ SELECT count(*) FILTER (
 ) AS discovery10_synthetic_trace_red_rows
 FROM discovery10_synthetic_actual;
 
+SELECT 1/((count(*) FILTER (
+    WHERE actual_trace IS DISTINCT FROM snapshot_trace
+)>0)::integer) AS discovery10_synthetic_trace_expected_red_observed
+FROM discovery10_synthetic_actual;
+
 SELECT min(g.position) AS discovery10_synthetic_first_trace_divergence_position
 FROM discovery10_synthetic_actual e
 CROSS JOIN generate_series(1,6) AS g(position)
@@ -138,6 +143,11 @@ FROM discovery10_real_actual;
 SELECT count(*) FILTER (
     WHERE legacy_trace IS DISTINCT FROM snapshot_trace
 ) AS discovery10_real_trace_red_rows
+FROM discovery10_real_actual;
+
+SELECT 1/((count(*) FILTER (
+    WHERE actual_trace IS DISTINCT FROM snapshot_trace
+)>0)::integer) AS discovery10_real_trace_expected_red_observed
 FROM discovery10_real_actual;
 
 SELECT min(g.position) AS discovery10_real_first_trace_divergence_position
@@ -346,6 +356,12 @@ SELECT 1/((position('order_patch_from_value_patch08' IN pg_get_functiondef(
     AND position('pastafari_sql_tamil_test' IN pg_get_functiondef(
         'pastafari_sql_tamil.legacy_in_place_bowl_stir_probe_discovery10(numeric[],numeric,integer,numeric[],integer[],numeric[])'::regprocedure
     ))=0
+    AND position('vaultold' IN lower(pg_get_functiondef(
+        'pastafari_sql_tamil.legacy_in_place_bowl_stir_probe_discovery10(numeric[],numeric,integer,numeric[],integer[],numeric[])'::regprocedure
+    )))=0
+    AND position('pending' IN lower(pg_get_functiondef(
+        'pastafari_sql_tamil.legacy_in_place_bowl_stir_probe_discovery10(numeric[],numeric,integer,numeric[],integer[],numeric[])'::regprocedure
+    )))=0
 )::integer) AS discovery10_legacy_route_scope;
 
 SELECT 1/((NOT EXISTS (

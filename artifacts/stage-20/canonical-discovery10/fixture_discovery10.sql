@@ -14,7 +14,7 @@ SELECT
         pastafari_sql_tamil_test.stone_value(e.stone_index,5)
     ]::numeric[] AS stones,
     e.normative_pours AS pours
-FROM discovery09_permutation_expected e;
+FROM discovery09_synthetic_expected e;
 
 SELECT 1/((count(*)=720
     AND count(DISTINCT rank1)=720
