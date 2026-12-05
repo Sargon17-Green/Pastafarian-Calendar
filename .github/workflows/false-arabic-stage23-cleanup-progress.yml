@@ -1,0 +1,77 @@
+name: FALSE Arabic Stage23 cleanup progress probe
+
+on:
+  push:
+    branches:
+      - 'FALSE+العربية'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage23-cleanup-progress-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup-progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+      PYTHONPATH: source_lock/tools
+    steps:
+      - name: Checkout branch HEAD
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout frozen Stage23 source lock
+        uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+
+      - name: Fetch exact pinned FALSE runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git init -q upstream_src
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --depth 1 origin "$RUNTIME_PIN"
+          git -C upstream_src checkout --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          git -C upstream_src status --porcelain > runtime_worktree_status.txt
+          test ! -s runtime_worktree_status.txt
+
+      - name: Static checks and frozen imports
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git -C source_lock rev-parse HEAD)" = 422874de123623dc262eecc80e3624fc9f02c281
+          python3 -m py_compile tools/stage23_cleanup_progress_probe.py tools/stage23_full_differential.py tools/stage23_replay_mutant_prepare.py source_lock/tools/stage23_measure.py source_lock/tools/stage23_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+          gcc --version > gcc_version.txt
+          command -v stdbuf > stdbuf_path.txt
+
+      - name: Run state-equivalent cleanup progress probe
+        shell: bash
+        run: python3 tools/stage23_cleanup_progress_probe.py
+
+      - name: Preserve cleanup evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-cleanup-progress-${{ github.run_id }}
+          path: |
+            evidence/stage23_cleanup_progress/
+            runtime_worktree_status.txt
+            gcc_version.txt
+            stdbuf_path.txt
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
