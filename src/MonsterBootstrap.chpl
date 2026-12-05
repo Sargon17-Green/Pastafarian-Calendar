@@ -14,6 +14,7 @@ module MonsterBootstrap {
   use Patch05Adapter;
   use LegacyPrior;
   use Patch06Adapter;
+  use LegacyVisibleDrop;
 
   enum MonsterPhase {
     boot,
@@ -43,7 +44,9 @@ module MonsterBootstrap {
     discovery06VisibleOnlyHistory,
     stoppedAtDiscovery06Boundary,
     patch06MapNonpositiveHistoryToHidden,
-    stoppedAtPatch06Boundary
+    stoppedAtPatch06Boundary,
+    discovery07LegacyGrindIndexing,
+    stoppedAtDiscovery07Boundary
   }
 
   enum MonsterStatus {
@@ -62,7 +65,8 @@ module MonsterBootstrap {
     discovery05Only,
     patch05Only,
     discovery06Only,
-    patch06Only
+    patch06Only,
+    discovery07Only
   }
 
   record MonsterContext {
@@ -125,6 +129,13 @@ module MonsterBootstrap {
     var patch06PositiveProbeSourceKind: int = 0;
     var patch06HiddenMappingCount: int = 0;
     var patch06PositiveReadCount: int = 0;
+    var discovery07InputIndex: int = 0;
+    var discovery07VisibleDropHasValue: bool = false;
+    var discovery07GrindsCompleted: int = 0;
+    var discovery07MissingGrindIndex: int = 0;
+    var discovery07BaseValue: bigint;
+    var discovery07PartialValue: bigint;
+    var discovery07GrindValues: [1..10] bigint;
   }
 
   record BaseValidationManager {
@@ -623,6 +634,51 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     var dispatcher: Patch06Dispatcher;
     metrics.bump(ctx, "patch06.calls");
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+
+  // Stage 14, Discovery 07: preserve the legacy direct grind index.
+  record Discovery07Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.discovery07LegacyGrindIndexing;
+      const result = legacyVisibleDrop(ctx.discovery06DropStore,
+                                       ctx.patch05HiddenStorage,
+                                       ctx.discovery05Counts,
+                                       ctx.patch04StoneTable,
+                                       1);
+      ctx.discovery07InputIndex = result.inputIndex;
+      ctx.discovery07VisibleDropHasValue = result.hasValue;
+      ctx.discovery07GrindsCompleted = result.grindsCompleted;
+      ctx.discovery07MissingGrindIndex = result.missingGrindIndex;
+      ctx.discovery07BaseValue = result.baseValue;
+      ctx.discovery07PartialValue = result.partialValue;
+      for grind in 1..10 do
+        ctx.discovery07GrindValues[grind] = result.grindValues[grind];
+
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "legacyVisibleDrop.calls");
+      ctx.branchTrace.pushBack("DISCOVERY_07_LEGACY_GRIND_INDEXING");
+      ctx.status = MonsterStatus.discovery07Only;
+      ctx.phase = MonsterPhase.stoppedAtDiscovery07Boundary;
+    }
+  }
+
+  proc makeDiscovery07Context(const ref calculationDay: bigint,
+                              const ref targetDay: bigint): MonsterContext {
+    var ctx = makePatch06Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.patch06Only ||
+       ctx.phase != MonsterPhase.stoppedAtPatch06Boundary {
+      ctx.status = MonsterStatus.failed;
+      ctx.lastError =
+        "Stage 14 did not receive a valid Patch 06 context.";
+      return ctx;
+    }
+
+    var metrics: BaseMetricsManager;
+    metrics.bump(ctx, "discovery07.calls");
+    var dispatcher: Discovery07Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }

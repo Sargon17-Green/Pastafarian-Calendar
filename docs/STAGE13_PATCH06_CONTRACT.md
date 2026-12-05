@@ -2,7 +2,7 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: 35a3fffe5b62d51f9408c1231f5b26d8de2f7fab  
-Status: IMPLEMENTED_CI_PENDING
+Status: CLOSED_PASS
 
 ## Canonical contract
 
@@ -53,3 +53,14 @@ No visible-drop grind, visible-drop recurrence, or later-stage code is included 
 ## Boundaries
 
 Stage13 adds only PATCH06 / `priorPatch`. It does not change Stage12 `legacyPrior`, does not add the visible-drop grind or recurrence, and does not implement Stage14. No main, merge, release, or canonical-name changes.
+
+
+## Acceptance evidence
+
+Exact source HEAD `a6de3584baf85dd0547d47b0cb88f52247e8a68e`; tree `1cf98cf4515fc43354e442a4e07597fc02df23af`; run `47503148937` (`COMPLETED/SUCCESS`). Native job `145621459266`, verify job `145621459488`, and GMP research job `145621459496` all completed SUCCESS. All Stage1–13 execution steps completed successfully.
+
+Stage13 Native: Chapel 2.10.0; 182 checks; Native exit 0; runner exit 0. Independent Python differential: 28/28 hidden mappings, four positive probes, 4/4 positive LegacyPrior helper probes and 7/7 hidden-index helper probes. Stage12 scar preserved; production-oracle isolation and canonical names lock PASS.
+
+Artifact `15925287473`, SHA256 `f26222c73301ed23c4049632c42a80a0084473588a252fcfdd0045ee7f34246d`; ZIP CRC PASS; manifest 7/7. Stage12 same-run artifact `15925851738`, SHA256 `350ab8c07f8c90283e11497584b51c1134f03056af3928c90a04af76e8b2c88a`; 54 checks; expected-red slots 0,-2,-6; Native exit 1 expected; runner exit 0; manifest 7/7.
+
+Stage13 is CLOSED_PASS. Stage14 DISCOVERY07 is the next stage. No main, merge, or release.
