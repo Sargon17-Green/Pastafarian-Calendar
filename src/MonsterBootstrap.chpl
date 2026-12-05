@@ -21,6 +21,7 @@ module MonsterBootstrap {
   use LegacyBowlPours;
   use Patch09BowlAlias;
   use LegacyBowlStir;
+  use Patch10SnapshotBowlUpdate;
 
   enum MonsterPhase {
     boot,
@@ -64,7 +65,9 @@ module MonsterBootstrap {
     patch09PositionToBowlAlias,
     stoppedAtPatch09Boundary,
     discovery10InPlaceBowlStir,
-    stoppedAtDiscovery10Boundary
+    stoppedAtDiscovery10Boundary,
+    patch10SnapshotBowlUpdate,
+    stoppedAtPatch10Boundary
   }
 
   enum MonsterStatus {
@@ -90,7 +93,8 @@ module MonsterBootstrap {
     patch08Only,
     discovery09Only,
     patch09Only,
-    discovery10Only
+    discovery10Only,
+    patch10Only
   }
 
   record MonsterContext {
@@ -182,6 +186,7 @@ module MonsterBootstrap {
     var patch09BowlAlias: [1..6] int;
     var patch09Pours: [1..6] bigint;
     var discovery10WorkingBowls: [1..6] bigint;
+    var patch10PatchedBowls: [1..6] bigint;
   }
 
   record BaseValidationManager {
@@ -947,6 +952,33 @@ module MonsterBootstrap {
     var metrics: BaseMetricsManager;
     metrics.bump(ctx, "discovery10.calls");
     var dispatcher: Discovery10Dispatcher;
+    dispatcher.dispatch(ctx);
+    return ctx;
+  }
+
+  record Patch10Dispatcher {
+    proc ref dispatch(ref ctx: MonsterContext) {
+      ctx.phase = MonsterPhase.patch10SnapshotBowlUpdate;
+      ctx.patch10PatchedBowls = ctx.discovery09OldBowls;
+      legacySnapshotBowlUpdatePatched(ctx.patch07InputIndex, ctx.patch08DropValue,
+                                      ctx.patch04StoneTable[ctx.patch07InputIndex],
+                                      ctx.patch08Order, ctx.patch09Pours,
+                                      ctx.patch10PatchedBowls);
+      var metrics: BaseMetricsManager;
+      metrics.bump(ctx, "patch10.calls");
+      metrics.bump(ctx, "snapshotBowlUpdate.calls");
+      ctx.branchTrace.pushBack("PATCH_10_SNAPSHOT_BOWL_UPDATE");
+      ctx.status = MonsterStatus.patch10Only;
+      ctx.phase = MonsterPhase.stoppedAtPatch10Boundary;
+    }
+  }
+
+  proc makePatch10Context(const ref calculationDay: bigint,
+                          const ref targetDay: bigint): MonsterContext {
+    var ctx = makeDiscovery10Context(calculationDay, targetDay);
+    if ctx.status != MonsterStatus.discovery10Only ||
+       ctx.phase != MonsterPhase.stoppedAtDiscovery10Boundary then return ctx;
+    var dispatcher: Patch10Dispatcher;
     dispatcher.dispatch(ctx);
     return ctx;
   }
