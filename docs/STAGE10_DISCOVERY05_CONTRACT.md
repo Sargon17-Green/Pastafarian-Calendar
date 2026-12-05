@@ -2,9 +2,10 @@
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
 Base HEAD: ced2d6ba8fc6bbb61959203cb10b6bceea175ec3  
-Status: COMPILE_FIX_CI_PENDING  
+Status: CI_IN_PROGRESS  
 Дозвіл власника: отримано 2026-12-05
-Implementation HEAD: 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea
+Implementation HEAD: 4d73654272df7fd17e9157e6d1486463b3619d8d
+Exact-head CI run: 47498620520 (IN_PROGRESS; verify job SUCCESS, Native job running)
 Exact-head CI run: 47498267118 (IN_PROGRESS; Native job is still in package setup, Stage10 step pending)
 
 ## Канонічне зіставлення
@@ -74,3 +75,8 @@ Stage 10 додає лише DISCOVERY05. Він не додає `coeffForHidden
 ## Перша спроба exact-head CI
 
 Run 47498267118 на HEAD 87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea: verify job SUCCESS; Stage1–9 Native кроки SUCCESS; Stage10 compile зупинився до запуску Native. Артефакт15923397610 SHA256 56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5; runner.exit=1. Причини — зарезервований ідентифікатор `index` у двох тестових функціях і зайва закривальна дужка після однорядкового циклу. Native NOT_RUN; це не алгоритмічний результат. Виправлено лише тестовий синтаксис; потрібна одна автоматична перевірка нового HEAD.
+
+
+## Повторний exact-head запуск
+
+Після вузького виправлення синтаксису тестів створено новий HEAD `4d73654272df7fd17e9157e6d1486463b3619d8d`. Run `47498620520`: verify job145607321195 COMPLETED/SUCCESS; native-stage01 job145607321470 IN_PROGRESS; Stage10 Native крок ще очікує попередні регресії. Stage10 не прийнято до завершення точного Native та незалежного аудиту.

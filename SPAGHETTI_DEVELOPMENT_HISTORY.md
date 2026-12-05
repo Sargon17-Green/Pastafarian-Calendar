@@ -81,3 +81,6 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 
 [2026-12-05 | STAGE10_ATTEMPT1_COMPILE_SYNTAX_FAILURE_DIAGNOSED] Run47498267118 exact code HEAD87692b8e7e8a6b3a9ac17cb4f420fcb8a97f9bea; verify145606218033 SUCCESS; Stage1–9 Native steps SUCCESS. Stage10 compilation failed before Native: reserved identifier `index` in two select-based case functions and one unmatched closing brace after a single-statement for loop. Native NOT_RUN; no algorithmic result or expected-red claim. Artifact15923397610 SHA256 56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5, runner.exit=1, manifest verified. Corrected only test syntax: replace select/index with explicit caseNumber conditionals and remove the unmatched brace. No Stage10 rerun on the same SHA; new code SHA will receive one automatic regression run.
+
+
+[2026-12-05 | STAGE10_ATTEMPT2_EXACT_HEAD_CI_IN_PROGRESS] Corrected test-only syntax commit HEAD4d73654272df7fd17e9157e6d1486463b3619d8d; exact automatic run47498620520. verify job145607321195 COMPLETED/SUCCESS; native-stage01 job145607321470 and gmpy2-research145607321385 IN_PROGRESS at Chapel package setup when checked. Stage10 Native step pending. No Stage10 result claimed; no duplicate dispatch.
