@@ -1423,14 +1423,24 @@ fn count_weavings(
   _closed_up_to: Int,
   _original: List(Int),
   memo: Dict(WeaveMemoKey, Int),
+  weight_cache: month_weave_suffix.BinomialWeightCache,
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let #(total, ways, unopened) =
-    month_weave_suffix.open_prefix_factor(remaining, opened_up_to)
+    month_weave_suffix.open_prefix_factor_with_cache(
+      remaining,
+      opened_up_to,
+      weight_cache,
+    )
   let key = #(total, unopened)
   case dict.get(memo, key) {
     Ok(value) -> #(ways * value, memo)
     Error(_) -> {
-      let value = month_weave_suffix.count_extensions(total, unopened)
+      let value =
+        month_weave_suffix.count_extensions_with_cache(
+          total,
+          unopened,
+          weight_cache,
+        )
       #(ways * value, dict.insert(memo, key, value))
     }
   }
@@ -1440,8 +1450,9 @@ fn unrank_weaving(
   lengths: List(Int),
   rank1: Int,
   memo: Dict(WeaveMemoKey, Int),
+  weight_cache: month_weave_suffix.BinomialWeightCache,
 ) -> List(Int) {
-  unrank_weaving_loop(lengths, 0, 0, lengths, rank1, memo, [])
+  unrank_weaving_loop(lengths, 0, 0, lengths, rank1, memo, weight_cache, [])
 }
 
 fn unrank_weaving_loop(
@@ -1451,6 +1462,7 @@ fn unrank_weaving_loop(
   original: List(Int),
   rank: Int,
   memo: Dict(WeaveMemoKey, Int),
+  weight_cache: month_weave_suffix.BinomialWeightCache,
   acc: List(Int),
 ) -> List(Int) {
   case all_zero(remaining) {
@@ -1467,6 +1479,7 @@ fn unrank_weaving_loop(
         original,
         rank,
         memo,
+        weight_cache,
         acc,
       )
     }
@@ -1482,6 +1495,7 @@ fn unrank_weave_choice(
   original: List(Int),
   rank: Int,
   memo: Dict(WeaveMemoKey, Int),
+  weight_cache: month_weave_suffix.BinomialWeightCache,
   acc: List(Int),
 ) -> List(Int) {
   case month_id > max_month {
@@ -1514,6 +1528,7 @@ fn unrank_weave_choice(
               next_closed,
               original,
               memo,
+              weight_cache,
             )
           case rank > block {
             True -> {
@@ -1526,6 +1541,7 @@ fn unrank_weave_choice(
                 original,
                 rank - block,
                 next_memo,
+                weight_cache,
                 acc,
               )
             }
@@ -1537,6 +1553,7 @@ fn unrank_weave_choice(
                 original,
                 rank,
                 next_memo,
+                weight_cache,
                 [month_id, ..acc],
               )
             }
@@ -1552,6 +1569,7 @@ fn unrank_weave_choice(
             original,
             rank,
             memo,
+            weight_cache,
             acc,
           )
         }
@@ -1563,11 +1581,12 @@ fn choose_month_weaving(
   structure_sauce: sauce.SauceResult,
   month_lengths: List(Int),
 ) -> List(Int) {
+  let weight_cache = month_weave_suffix.build_binomial_weight_cache(month_lengths)
   let #(count, memo) =
-    count_weavings(month_lengths, 0, 0, month_lengths, dict.new())
+    count_weavings(month_lengths, 0, 0, month_lengths, dict.new(), weight_cache)
   let stream = sauce.ask_bowl(structure_sauce, 4, seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  unrank_weaving(month_lengths, rank, memo)
+  unrank_weaving(month_lengths, rank, memo, weight_cache)
 }
 
 fn choose_month_names(

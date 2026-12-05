@@ -313,6 +313,9 @@ pub fn month_weave_partially_opened_exact_count_test() {
   brute_partial([3, 3, 3], 0, 0) |> should.equal(71)
   brute_partial([1, 2, 3], 0, 0) |> should.equal(3)
   brute_partial([2, 2, 2, 2], 0, 0) |> should.equal(14)
+  brute_partial([4, 4, 4], 0, 0) |> should.equal(1301)
+  brute_partial([5, 3, 4], 0, 0) |> should.equal(799)
+  brute_partial([3, 3, 4], 2, 0) |> should.equal(840)
 }
 
 // Small-state list oracle: enumerate legal moves directly, without packed
