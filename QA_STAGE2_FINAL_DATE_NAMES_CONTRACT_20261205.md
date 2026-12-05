@@ -3,7 +3,7 @@
 Project: PC-BRANCH-LOGO-IDO
 Branch: qa/logo-ido-stage2-final-date-audit-20261205
 Parent: c786b65da541c4ebf4e103d3d2fc6a119ede3a85
-Scope: isolated QA only. No production source, protected branch, merge, release, or Stage2 acceptance.
+Scope: isolated QA only. No production source, protected branch, merge, release, or Stage2 acceptance. The QA branch already contains the frozen normative-reference update at c786b65; this gate preserves that oracle unchanged while requiring all production src blobs to remain identical to canonical ad001c6.
 
 ## Mathematical contract
 
