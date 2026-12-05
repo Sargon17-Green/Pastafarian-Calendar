@@ -22,6 +22,7 @@ ROLLBACK_SHIM_LINES = (
     "z←⊃MonsterBaseRollbackIsEmpty ctx",
 )
 DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
+SHIM_INSERTION_ANCHOR = "QAS01OwnershipTraceName←''"
 SETUP_PREFIX = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
 
 
@@ -66,7 +67,6 @@ def scalar_shim_program(qa_commit: str) -> str:
         "QAS01TracePV 'ROLLBACK_SHIM_NC=' , ,⍕⎕NC 'QAS01RollbackScalarIsEmpty'",
         "QAS01TracePV 'PENDING_TARGET_NC=' , ,⍕⎕NC 'MonsterBasePendingIsEmpty'",
         "QAS01TracePV 'ROLLBACK_TARGET_NC=' , ,⍕⎕NC 'MonsterBaseRollbackIsEmpty'",
-        "QAS01TracePV 'TRACE_MAIN_NC=' , ,⍕⎕NC 'QAS01OwnershipTraceMain'",
         "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ,⍕0<⎕NC 'QAS01PendingScalarIsEmpty'",
         "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ,⍕0<⎕NC 'QAS01RollbackScalarIsEmpty'",
     ))
@@ -140,11 +140,13 @@ def patch_workspace_candidate(
 
     if setup.count(DIAGNOSTIC_INSERTION_ANCHOR) != 1:
         raise ValueError("SCALAR_SHIM_TRACE_INSERTION_ANCHOR_NOT_UNIQUE")
-    injected = scalar_shim_program(qa_commit) + " ⋄ " + DIAGNOSTIC_INSERTION_ANCHOR
-    setup = setup.replace(DIAGNOSTIC_INSERTION_ANCHOR, injected, 1)
+    if setup.count(SHIM_INSERTION_ANCHOR) != 1:
+        raise ValueError("SCALAR_SHIM_PRE_TRACE_ANCHOR_NOT_UNIQUE")
+    injected = scalar_shim_program(qa_commit) + " ⋄ " + SHIM_INSERTION_ANCHOR
+    setup = setup.replace(SHIM_INSERTION_ANCHOR, injected, 1)
 
     # Reversing both exact insertions must recover the original setup program byte-for-byte.
-    reversed_setup = setup.replace(injected, DIAGNOSTIC_INSERTION_ANCHOR, 1)
+    reversed_setup = setup.replace(injected, SHIM_INSERTION_ANCHOR, 1)
     for original_line, updated_line in reversed(trace_rewrites):
         updated_codes = _codes(updated_line)
         if reversed_setup.count(updated_codes) != 1:
@@ -210,8 +212,10 @@ def patch_workspace_candidate(
         "scalar_shim_scope": "DIAGNOSTIC_ONLY",
         "scalar_shim_source_unchanged": True,
         "scalar_shim_reverse_diff_exact": True,
-        "scalar_shim_insertion_anchor": DIAGNOSTIC_INSERTION_ANCHOR,
+        "scalar_shim_insertion_anchor": SHIM_INSERTION_ANCHOR,
         "scalar_shim_insertion_count": 1,
+        "scalar_shim_applied_before_trace_compile": True,
+        "scalar_shim_applied_after_95_fx": True,
         "scalar_shim_setup_success_token": new_setup_token,
         "scalar_shim_done_token": new_done_token,
         "ownership_line59_probe_lines": updated_probe_lines,

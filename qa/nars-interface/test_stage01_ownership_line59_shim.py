@@ -9,6 +9,7 @@ import unittest
 from stage01_authorized_source import fx_definition_lines, load_locked_sources
 from stage01_ownership_line59_shim import (
     DIAGNOSTIC_INSERTION_ANCHOR,
+    SHIM_INSERTION_ANCHOR,
     PENDING_SHIM_LINES,
     ROLLBACK_SHIM_LINES,
     _codes,
@@ -27,6 +28,7 @@ def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tupl
     setup_program = (
         "QAS01TracePV ⎕UCS " + _codes(setup_token) + " ⋄ "
         + "QAS01ProbeDef←⎕UCS " + _codes(probe_line) + " ⋄ "
+        + SHIM_INSERTION_ANCHOR + " ⋄ "
         + trace_anchor
     )
     setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
@@ -114,8 +116,11 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertIn("QAS01RollbackShimDef←", setup)
         self.assertIn("QAS01RollbackShimFXEC←⎕EC", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
-        self.assertLess(setup.index("QAS01PendingShimFXEC←⎕EC"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
+        self.assertLess(setup.index("QAS01PendingShimFXEC←⎕EC"), setup.index(SHIM_INSERTION_ANCHOR))
+        self.assertLess(setup.index(SHIM_INSERTION_ANCHOR), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
+        self.assertEqual(setup.count(SHIM_INSERTION_ANCHOR), 1)
         self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
+        self.assertTrue(meta["scalar_shim_applied_before_trace_compile"])
         self.assertIn(_codes("  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3"), setup)
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 1)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])

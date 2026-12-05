@@ -112,6 +112,9 @@ try {
         (@($meta.scalar_shim_functions) -join ',') -cne 'QAS01PendingScalarIsEmpty,QAS01RollbackScalarIsEmpty' -or
         @($meta.scalar_shim_targets).Count -ne 2 -or
         (@($meta.scalar_shim_targets) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty' -or
+        $meta.scalar_shim_applied_before_trace_compile -ne $true -or
+        $meta.scalar_shim_applied_after_95_fx -ne $true -or
+        $meta.scalar_shim_insertion_anchor -cne "QAS01OwnershipTraceName←''" -or
         $meta.scalar_shim_trace_assertion_rewrite_exact -ne $true -or
         $meta.scalar_shim_trace_assertion_rewrite_count -ne 2 -or
         $meta.scalar_shim_trace_rewrite_exact -ne $true -or
