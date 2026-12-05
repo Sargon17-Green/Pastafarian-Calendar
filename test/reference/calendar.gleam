@@ -2426,7 +2426,8 @@ fn calendar_dates_loop(
     [target_day, ..rest] -> {
       let #(structure, next_structures) = case
         list.find(structures, fn(s) {
-          target_day > s.year.open_gate_day && target_day <= s.year.close_gate_day
+          target_day > s.year.open_gate_day
+          && target_day <= s.year.close_gate_day
         })
       {
         Ok(found) -> #(found, structures)
@@ -2438,12 +2439,10 @@ fn calendar_dates_loop(
         }
       }
       let date = calendar_date_from_structure(structure, target_day)
-      calendar_dates_loop(
-        calculation_day,
-        rest,
-        next_structures,
-        [date, ..reversed],
-      )
+      calendar_dates_loop(calculation_day, rest, next_structures, [
+        date,
+        ..reversed
+      ])
     }
   }
 }

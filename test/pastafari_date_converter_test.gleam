@@ -594,21 +594,23 @@ pub fn calendar_year_cutlet_and_month_boundaries_test() {
     )
   let #(structure, _) =
     reference_calendar.build_year_structure(calculation_day, year, state)
-  let days = list.append(
-    [year.open_gate_day + 1, year.close_gate_day],
+  let days =
     list.append(
-      cutlet_boundary_days(structure.cutlets),
-      month_boundary_days(
-        structure.month_weaving,
-        year.open_gate_day + 1,
-        0,
-        [],
+      [year.open_gate_day + 1, year.close_gate_day],
+      list.append(
+        cutlet_boundary_days(structure.cutlets),
+        month_boundary_days(
+          structure.month_weaving,
+          year.open_gate_day + 1,
+          0,
+          [],
+        ),
       ),
-    ),
-  )
-  let expected = list.map(days, fn(day) {
-    reference_calendar.calendar_date_from_structure(structure, day)
-  })
+    )
+  let expected =
+    list.map(days, fn(day) {
+      reference_calendar.calendar_date_from_structure(structure, day)
+    })
   let actuals = calendar.calendar_dates(calculation_day, days)
   assert_matches_reference_batch(expected, actuals)
 }
