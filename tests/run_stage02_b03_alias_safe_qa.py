@@ -89,7 +89,7 @@ def expected(out):
 
     oracle = subprocess.run(
         [sys.executable, 'tests/stage02_b03_signed_year_oracle.py',
-         '--steps', '5001', '--directional'],
+         '--steps', '5001', '--all', '--directional'],
         check=True, capture_output=True, text=True, timeout=120,
     )
     (out / 'year-oracle.jsonl').write_text(oracle.stdout)
@@ -98,11 +98,21 @@ def expected(out):
     years = {}
     forward = {}
     backward = {}
+    traversal_records = []
     for line in oracle.stdout.splitlines():
         try:
             item = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if 'step' in item and 'open_index' in item and int(item['step']) < 28:
+            step = int(item['step'])
+            if step != len(traversal_records):
+                raise RuntimeError('nonsequential independent traversal oracle record')
+            traversal_records.append({
+                'step': step,
+                **{field: int(item[field]) for field in
+                   ('year', 'open_index', 'close_index', 'open_day', 'close_day', 'length')}
+            })
         kind = item.get('kind')
         if kind == 'FORWARD_SEAL11_ORACLE':
             key = item['source_year']
@@ -178,6 +188,21 @@ def expected(out):
         if record != years[target_year]:
             raise RuntimeError('backward directional record differs from sequential oracle chain: ' + key)
 
+    if len(traversal_records) != 28:
+        raise RuntimeError('expected 28 independent traversal records, got ' + str(len(traversal_records)))
+    for step, record in enumerate(traversal_records):
+        if record['step'] != step or record['year'] != 5000 - step:
+            raise RuntimeError('independent traversal year/step mismatch at ' + str(step))
+        if not (252 <= record['length'] <= 5778
+                and record['close_index'] - record['open_index'] >= 6
+                and record['close_day'] - record['open_day'] == record['length']):
+            raise RuntimeError('independent traversal bounds mismatch at ' + str(step))
+        if step:
+            newer = traversal_records[step - 1]
+            if (record['close_index'] != newer['open_index']
+                    or record['close_day'] != newer['open_day']):
+                raise RuntimeError('independent traversal continuity mismatch at ' + str(step))
+
     data = dict(
         scope='INDEPENDENT_FIXED_WORK_DAY_SAUCE_SELECTOR_AND_YEAR_BOUNDARIES',
         work_day=c,
@@ -193,6 +218,14 @@ def expected(out):
             records=years,
             forward_seal11=forward,
             backward_seal12=backward,
+        ),
+        traversal_differential=dict(
+            scope='FIRST_28_YEARS_FROM_YEAR_5000_BACKWARD',
+            direction='wide_previous_year / Scroll seal 12',
+            oracle_source_commit='73a3ff88d34133a002f9bf6151fcdf3452b7b777',
+            oracle_source_blob='291353f4e5a83bb3d958b7f98e32040ee00b9f8a',
+            record_count=len(traversal_records),
+            records=traversal_records,
         ),
     )
     (out / 'expected.json').write_text(
@@ -210,7 +243,8 @@ def prepare(out):
     patched=s.rstrip()[:-1]+'\n'+EXPORTS+'\n)\n'; (out/'qa_alias_safe.wat').write_text(patched)
     receipt=dict(project_id='PC-BRANCH-WAT-SPANISH',scope='TEMPORARY_QA_COPY_ONLY',source_git_blob=blob,source_sha256=sha(raw),
       patched_copy_sha256=sha(patched.encode()),r_add_small_change='TMP1 -> TMP8 at 4672; original source unchanged',
-      call_sites=16,sole_alias='initial_bowls line 464: operand a is TMP1',other_call_sites='15 non-aliasing; dst==a uses r_add TMP0 intermediate')
+      call_sites=16,sole_alias='initial_bowls line 464: operand a is TMP1',other_call_sites='15 non-aliasing; dst==a uses r_add TMP0 intermediate',
+      independent_native_year_records=28,oracle_source_commit='73a3ff88d34133a002f9bf6151fcdf3452b7b777')
     (out/'prepare-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n'); print(json.dumps(receipt,separators=(',',':')))
 
 def rss(pid):

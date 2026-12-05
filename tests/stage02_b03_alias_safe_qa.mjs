@@ -17,10 +17,37 @@ function readResidue(pointer) {
   return value.toString();
 }
 function readBowls() { return Array.from({ length: 6 }, (_, i) => readResidue(28672 + 64 * i)); }
+function readWide(pointer) {
+  const b = e.memory.buffer;
+  assert(Number.isInteger(pointer) && pointer > 0 && pointer + 12 <= b.byteLength);
+  const d = new DataView(b);
+  const sign = d.getInt32(pointer, true);
+  const n = d.getUint32(pointer + 4, true);
+  const capacity = d.getUint32(pointer + 8, true);
+  assert([-1, 0, 1].includes(sign) && n <= capacity && capacity >= 1 && capacity <= 1024);
+  assert(pointer + 12 + 4 * capacity <= b.byteLength);
+  assert.equal(sign === 0, n === 0);
+  let value = 0n;
+  for (let i = n - 1; i >= 0; i -= 1) {
+    const limb = d.getUint32(pointer + 12 + 4 * i, true);
+    assert(limb < 2 ** 30 && (i !== n - 1 || limb !== 0));
+    value = (value << 30n) + BigInt(limb);
+  }
+  return BigInt(sign) * value;
+}
 function readOrder46() { const d = view(); return Array.from({ length: 6 }, (_, i) => d.getUint32(30784 + 4 * i, true)); }
 function wide(x) { return e.wide_day_from_i64(BigInt(x)); }
 function makeYear(r) {
   return e.qa_year_new(wide(r.year), wide(r.open_index), wide(r.close_index), wide(r.open_day), wide(r.close_day));
+}
+function readYearFields(record) {
+  return [
+    readWide(e.qa_year_number_ptr(record)),
+    readWide(e.qa_year_open_idx_ptr(record)),
+    readWide(e.qa_year_close_idx_ptr(record)),
+    readWide(e.qa_year_open_day_ptr(record)),
+    readWide(e.qa_year_close_day_ptr(record)),
+  ];
 }
 function assertYear(record, r, label) {
   const ok = e.qa_year_matches(record, wide(r.year), wide(r.open_index), wide(r.close_index), wide(r.open_day), wide(r.close_day));
@@ -86,6 +113,63 @@ emit('SIGNED_YEAR_ZERO_MINUS_ONE_DIFFERENTIAL_PASS', {
   previous_transitions: 2, all_five_fields: true,
   open_excluded_close_included: true, adjacent_open_close_indices_and_days: true,
 });
+// Bounded independent differential: the first 28 years from the year-5000 anchor.
+// The Python oracle derives these records from the pinned Scroll rules without WAT.
+const traversal = expected.traversal_differential;
+assert.equal(traversal.scope, 'FIRST_28_YEARS_FROM_YEAR_5000_BACKWARD');
+assert.equal(traversal.record_count, 28);
+assert.equal(traversal.records.length, 28);
+const traversalFoundation = wide(expected.work_day);
+assert.equal(readWide(traversalFoundation), BigInt(expected.work_day));
+let traversalYear = e.wide_year5000(traversalFoundation);
+let newerFields = null;
+let traversalPasses = 0;
+const yearFieldNames = ['year', 'open_index', 'close_index', 'open_day', 'close_day'];
+for (const [step, target] of traversal.records.entries()) {
+  const actual = readYearFields(traversalYear);
+  const wanted = yearFieldNames.map(name => BigInt(target[name]));
+  const matched = actual.every((value, index) => value === wanted[index]);
+  emit(matched ? 'YEAR_TRAVERSAL_RECORD_PASS' : 'YEAR_TRAVERSAL_RECORD_MISMATCH', {
+    step, expected: wanted.map(String), actual: actual.map(String),
+    length: String(actual[4] - actual[3]),
+  });
+  assert.deepEqual(actual, wanted, `independent five-field year traversal mismatch at step ${step}, year ${target.year}`);
+  assert.equal(actual[0], 5000n - BigInt(step));
+  assert.equal(actual[4] - actual[3], BigInt(target.length));
+  assert(actual[4] - actual[3] >= 252n && actual[4] - actual[3] <= 5778n);
+  assert(actual[2] - actual[1] >= 6n);
+  assert.equal(e.qa_year_contains(traversalYear, e.qa_year_open_day_ptr(traversalYear)), 0,
+    `year ${target.year} opening day must be excluded`);
+  assert.equal(e.qa_year_contains(traversalYear, e.qa_year_close_day_ptr(traversalYear)), 1,
+    `year ${target.year} closing day must be included`);
+  if (newerFields) {
+    assert.equal(actual[2], newerFields[1], `year ${target.year} close index must equal newer open index`);
+    assert.equal(actual[4], newerFields[3], `year ${target.year} close day must equal newer open day`);
+  }
+  const sourceSnapshot = actual.slice();
+  newerFields = sourceSnapshot;
+  traversalPasses += 1;
+  if (step < traversal.records.length - 1) {
+    const older = e.wide_previous_year(traversalFoundation, traversalYear);
+    assert.deepEqual(readYearFields(traversalYear), sourceSnapshot,
+      `source year ${target.year} mutated during previous-year calculation`);
+    assert.equal(readWide(traversalFoundation), BigInt(expected.work_day),
+      'fixed work-day foundation mutated during traversal');
+    traversalYear = older;
+  }
+}
+emit('B03_28_YEAR_TRAVERSAL_DIFFERENTIAL_PASS', {
+  scope: 'TEMPORARY_QA_COPY_ONLY',
+  records: traversalPasses,
+  years: '5000..4973',
+  all_five_year_record_fields: true,
+  independent_oracle: 'Scroll seal 12',
+  continuity: true,
+  open_excluded_close_included: true,
+  source_records_immutable: true,
+  full_stage02_accepted: false,
+});
+
 // Directional contracts: compare next() against the independent seal-11 oracle,
  // never against a record selected via seal 12. Preserve mismatch as diagnostic.
 const forward = expected.year_boundaries.forward_seal11;
@@ -110,5 +194,7 @@ for (const [label, source] of [['1',year1],['0',year0],['-1',yearMinus1]]) {
 emit('B03_ALIAS_SAFE_QA_PASS', {
   scope: 'TEMPORARY_QA_COPY_ONLY', original_locked_wat_modified: false,
   initial_bowls: 6, final_bowls: 6, order46: 6, selector_probes: 8,
-  signed_years: [1, 0, -1], previous_transitions: 2, forward_transitions: 3, inverse_required: false, full_stage02_accepted: false,
+  signed_years: [1, 0, -1], previous_transitions: 2, forward_transitions: 3,
+  traversal_records: 28, traversal_all_five_year_fields: true,
+  inverse_required: false, full_stage02_accepted: false,
 });

@@ -42,6 +42,7 @@ jobs:
             tests/run_stage02_b03_alias_safe_qa.py \
             tests/stage02_b03_alias_safe_qa.mjs \
             artifacts/stage02-b03-alias-safe-qa-contract-20261129.md \
+            artifacts/stage02-b03-28-year-native-differential-contract-20261205.md \
             .github/workflows/canonical-names-lock.yml \
             .github/workflows/wat-stage02-b03-alias-safe-qa.yml \
             > evidence/b03-alias-safe/committed-source-sha256.txt
@@ -50,7 +51,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile tests/run_stage02_b03_alias_safe_qa.py
+          export PYTHONPYCACHEPREFIX=/tmp/b03-alias-safe-pycache
+          python3 -m py_compile tests/run_stage02_b03_alias_safe_qa.py tests/stage02_b03_signed_year_oracle.py
+          test -z "$(git status --porcelain)"
           python3 tests/run_stage02_b03_alias_safe_qa.py prepare evidence/b03-alias-safe
           sha256sum evidence/b03-alias-safe/qa_alias_safe.wat \
             > evidence/b03-alias-safe/qa-wat-sha256.txt
