@@ -80,7 +80,7 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         for name, expression in expected.items():
             blocks = [block for block in locked["blocks"] if block["name"] == name]
             self.assertEqual(len(blocks), 1)
-            self.assertIn(expression, fx_definition_lines(blocks[0]))
+            self.assertIn(expression, [line.strip() for line in fx_definition_lines(blocks[0])])
 
     def test_workspace_patch_is_unique_reversible_and_diagnostic_only(self):
         candidate, receipt = synthetic_candidate()

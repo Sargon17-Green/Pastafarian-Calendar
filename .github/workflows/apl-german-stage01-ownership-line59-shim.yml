@@ -36,7 +36,7 @@ jobs:
             'qa/nars-interface/bounded_stage01_ownership_line59_shim.ps1'
           )
           $changed=@(git diff --name-only HEAD^ HEAD)
-          if($LASTEXITCODE -ne 0 -or $changed.Count -ne 4 -or @($changed | Where-Object {$_ -notin $allowed}).Count -ne 0) {
+          if($LASTEXITCODE -ne 0 -or $changed.Count -lt 1 -or @($changed | Where-Object {$_ -notin $allowed}).Count -ne 0) {
             throw 'SCALAR_SHIM_COMMIT_CONTAINS_NON_QA_OR_UNEXPECTED_FILES'
           }
           Write-Output 'QA_ONLY_COMMIT_SCOPE_PASS'

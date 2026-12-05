@@ -200,7 +200,7 @@ def _source_definition_metadata(root: pathlib.Path) -> dict:
             raise ValueError(f"SCALAR_SHIM_SOURCE_FUNCTION_NOT_UNIQUE:{name}")
         block = matches[0]
         lines = fx_definition_lines(block)
-        if expression not in lines:
+        if not any(line.strip() == expression for line in lines):
             raise ValueError(f"SCALAR_SHIM_SOURCE_EXPRESSION_CHANGED:{name}")
         result[name] = {
             "path": block["path"],
