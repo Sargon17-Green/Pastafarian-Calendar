@@ -247,8 +247,8 @@ if source.count("spawn_reference/1") != 1:
 source = source.replace("spawn_reference/1", "spawn_reference/2", 1)
 
 test_fn = 'pub fn foundation_diagnostics_test() {'
-test_fn_new = '''fn run_reference(day: Int) -> Nil {
-  let _ = reference_calendar.calendar_date(day, day)
+test_fn_new = '''fn run_reference(target_day: Int) -> Nil {
+  let _ = reference_calendar.calendar_date(reference_core.foundation_day, target_day)
   Nil
 }
 
@@ -258,7 +258,7 @@ if source.count(test_fn) != 1:
 source = source.replace(test_fn, test_fn_new, 1)
 if source.count('diag.spawn_reference(day)') != 1:
     raise RuntimeError("Could not find the diagnostic spawn call")
-source = source.replace('diag.spawn_reference(day)', 'diag.spawn_reference(run_reference, day)', 1)
+source = source.replace('diag.spawn_reference(day)', 'diag.spawn_reference(run_reference, day - 1000)', 1)
 
 # Run the diagnostic directly from the test entrypoint, bypassing Gleeunit's per-test timeout.
 test_write = '        (test_dir / "stage52_diagnostic_test.gleam").write_text(DIAGNOSTIC_TEST, encoding="utf-8")\n'
