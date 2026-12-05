@@ -26,7 +26,14 @@ jobs:
           git merge-base --is-ancestor 81f32e63f120fc8846c2b31d1a0586645aff7bf4 HEAD
           grep -Fxq 'CANONICAL_STAGE13_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE13_TESTED_SHA=81f32e63f120fc8846c2b31d1a0586645aff7bf4' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE14_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE14_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            :
+          elif grep -Fxq 'CANONICAL_STAGE14_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CANONICAL_STAGE14_TESTED_SHA=b6867159a346884eb906f665a6f0f3c1be4c8cd6' DEVELOPMENT_STAGE.md
+          else
+            echo 'Invalid Stage14 lifecycle state' >&2
+            exit 1
+          fi
           test "$(git rev-parse HEAD:test/STAGE13_PATCH06_ACCEPTANCE.md)" = '2a138ac61d04385ebf9bfaa6a434f375dd55bba8'
           test "$(git rev-parse HEAD:test/STAGE13_PATCH06_CONTRACT.md)" = '450039177028273221bec0c3475fa3899521877f'
           test "$(git rev-parse HEAD:src/discovery06_history.f90)" = 'b77312d0ccdbcf73a1edbd0a1306c8c1f01d9564'

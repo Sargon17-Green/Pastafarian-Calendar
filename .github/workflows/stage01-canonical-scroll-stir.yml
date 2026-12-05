@@ -558,3 +558,8 @@ jobs:
     needs: [stage12-discovery06, stage13-patch06]
     if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage12-discovery06.result == 'success' && needs.stage13-patch06.result == 'skipped' }}
     uses: ./.github/workflows/fortran-stage14-discovery07.yml
+
+  stage15-patch07:
+    needs: [stage14-discovery07, stage13-patch06]
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage14-discovery07.result == 'success' && needs.stage13-patch06.result == 'skipped' }}
+    uses: ./.github/workflows/fortran-stage15-patch07.yml
