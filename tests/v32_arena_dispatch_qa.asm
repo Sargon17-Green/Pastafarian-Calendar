@@ -1485,8 +1485,8 @@ V32CountProcessSegment::
     ld b,a
     ld a,[wV32CountTempValue]
     cp b
-    jr c,.kBelowThreshold
-    jr nz,.kAtOrAboveThreshold
+    jr c,.kAtOrAboveThreshold
+    jr nz,.kBelowThreshold
 .kAtOrAboveThreshold:
     xor a
     ld [wV32CountWorkLength],a
