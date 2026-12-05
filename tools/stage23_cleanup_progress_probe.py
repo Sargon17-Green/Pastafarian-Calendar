@@ -55,6 +55,7 @@ QA_FILES = (
     "tools/stage23_replay_mutant_prepare.py",
     "tools/stage23_cleanup_progress_probe.py",
     ".github/workflows/false-arabic-stage23-cleanup-progress.yml",
+    ".github/workflows/canonical-names-lock.yml",
     "qa/STAGE23_CLEANUP_PROGRESS_PROBE_20261205.md",
 )
 

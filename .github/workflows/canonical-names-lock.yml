@@ -249,3 +249,11 @@ jobs:
     uses: ./.github/workflows/false-arabic-normative-counts.yml
     permissions:
       contents: read
+  false-arabic-stage23-cleanup-progress:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/FALSE+العربية' &&
+      contains(github.event.head_commit.message, '[false-arabic-cleanup-progress]')
+    uses: ./.github/workflows/false-arabic-stage23-cleanup-progress.yml
+    permissions:
+      contents: read

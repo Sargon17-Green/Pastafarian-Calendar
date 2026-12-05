@@ -6,7 +6,7 @@ Classification: QA-only Native diagnostic; not a Stage23 acceptance gate.
 
 ## Why this probe exists
 
-The 2026-12-04 pre-cleanup diagnostic reached the final heap-output marker and entered the existing cleanup loop, but exhausted its 600-second watchdog before the loop-end marker. The full MIN/MAX fixture is expensive to construct. This probe isolates only the cleanup phase; it does not rerun the pair or repeat the full differential fixture.
+The 2026-12-04 pre-cleanup diagnostic reached the final heap-output marker and entered the existing cleanup loop, but exhausted its 600-second watchdog before the loop-end marker. The full MIN/MAX fixture is expensive to construct. This probe isolates only the cleanup phase; it does not rerun the pair or repeat the full differential fixture. It is invoked as a reusable workflow by the existing canonical-names-lock workflow, gated to this branch and the commit marker [false-arabic-cleanup-progress].
 
 ## Frozen baseline and independent expected count
 

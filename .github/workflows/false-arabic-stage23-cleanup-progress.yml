@@ -1,16 +1,10 @@
 name: FALSE Arabic Stage23 cleanup progress probe
 
 on:
-  push:
-    branches:
-      - 'FALSE+العربية'
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: stage23-cleanup-progress-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   cleanup-progress:
