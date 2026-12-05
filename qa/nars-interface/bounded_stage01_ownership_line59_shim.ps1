@@ -42,8 +42,10 @@ $r = [ordered]@{
     ownership_trace_prefix_exact = $false
     ownership_line39_alias_passed = $false
     scalar_shim_header_exact = $false
-    pending_shim_fx_name = $null
-    rollback_shim_fx_name = $null
+    pending_shim_fx_result = $null
+    rollback_shim_fx_result = $null
+    pending_shim_nc = $null
+    rollback_shim_nc = $null
     pending_shim_applied_exact = $false
     rollback_shim_applied_exact = $false
     pending_result_shape_probe_captured = $false
@@ -104,7 +106,9 @@ try {
         $meta.scalar_shim_reverse_diff_exact -ne $true -or
         $meta.scalar_shim_insertion_count -ne 1 -or
         @($meta.scalar_shim_functions).Count -ne 2 -or
-        (@($meta.scalar_shim_functions) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty') {
+        (@($meta.scalar_shim_functions) -join ',') -cne 'MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty' -or
+        $meta.scalar_shim_trace_probe_ravel_exact -ne $true -or
+        $meta.scalar_shim_trace_probe_ravel_count -ne 19) {
         throw 'OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_METADATA_CONTRACT_FAILED'
     }
     $candidateSha = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -175,12 +179,16 @@ try {
     $r['ownership_line59_probe_values_captured'] = ($null -ne $traceValuesText -and $traceValuesText.Contains('A3_PENDING_EMPTY='))
     $shimHeader = [string]$meta.scalar_shim_header_token
     $r['scalar_shim_header_exact'] = ($null -ne $traceValuesText -and $traceValuesText.Contains($shimHeader))
-    $pendingShimMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^PENDING_SHIM_FX_NAME=(.+)$') } else { [regex]::Match('', '(?!)') }
-    $rollbackShimMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_SHIM_FX_NAME=(.+)$') } else { [regex]::Match('', '(?!)') }
-    $r['pending_shim_fx_name'] = if ($pendingShimMatch.Success) { $pendingShimMatch.Groups[1].Value.Trim() } else { $null }
-    $r['rollback_shim_fx_name'] = if ($rollbackShimMatch.Success) { $rollbackShimMatch.Groups[1].Value.Trim() } else { $null }
-    $r['pending_shim_applied_exact'] = ($r['pending_shim_fx_name'] -ceq 'MonsterBasePendingIsEmpty' -and $traceValuesText.Contains('PENDING_SHIM_APPLIED=1'))
-    $r['rollback_shim_applied_exact'] = ($r['rollback_shim_fx_name'] -ceq 'MonsterBaseRollbackIsEmpty' -and $traceValuesText.Contains('ROLLBACK_SHIM_APPLIED=1'))
+    $pendingShimMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^PENDING_SHIM_FX_RESULT=(.+)$') } else { [regex]::Match('', '(?!)') }
+    $rollbackShimMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_SHIM_FX_RESULT=(.+)$') } else { [regex]::Match('', '(?!)') }
+    $r['pending_shim_fx_result'] = if ($pendingShimMatch.Success) { $pendingShimMatch.Groups[1].Value.Trim() } else { $null }
+    $r['rollback_shim_fx_result'] = if ($rollbackShimMatch.Success) { $rollbackShimMatch.Groups[1].Value.Trim() } else { $null }
+    $pendingNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^PENDING_SHIM_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
+    $rollbackNcMatch = if ($null -ne $traceValuesText) { [regex]::Match($traceValuesText, '(?m)^ROLLBACK_SHIM_NC=(\d+)$') } else { [regex]::Match('', '(?!)') }
+    $r['pending_shim_nc'] = if ($pendingNcMatch.Success) { $pendingNcMatch.Groups[1].Value.Trim() } else { $null }
+    $r['rollback_shim_nc'] = if ($rollbackNcMatch.Success) { $rollbackNcMatch.Groups[1].Value.Trim() } else { $null }
+    $r['pending_shim_applied_exact'] = ($r['pending_shim_fx_result'] -ceq '1' -and $r['pending_shim_nc'] -ceq '3' -and $traceValuesText.Contains('PENDING_SHIM_APPLIED=1'))
+    $r['rollback_shim_applied_exact'] = ($r['rollback_shim_fx_result'] -ceq '1' -and $r['rollback_shim_nc'] -ceq '3' -and $traceValuesText.Contains('ROLLBACK_SHIM_APPLIED=1'))
     $r['pending_result_shape_probe_captured'] = ($null -ne $traceValuesText -and $traceValuesText.Contains('A3_PENDING_EMPTY_SHAPE='))
     $r['setup_success_exact'] = ($setupSuccessText -ceq [string]$meta.setup_success_token)
     $r['setup_ec'] = if ($null -ne $setupEcText) { $setupEcText.Trim() } else { $null }

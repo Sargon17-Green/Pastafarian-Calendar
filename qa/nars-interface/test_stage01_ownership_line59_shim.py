@@ -21,8 +21,10 @@ from stage01_ownership_line59_shim import (
 def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tuple[bytes, dict]:
     setup_token = "OLD_SETUP_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
     done_token = "OLD_DONE_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
+    probe_line = "  QAS01TracePV 'A3_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a3"
     setup_program = (
         "QAS01TracePV ⎕UCS " + _codes(setup_token) + " ⋄ "
+        + "QAS01ProbeDef←⎕UCS " + _codes(probe_line) + " ⋄ "
         + trace_anchor
     )
     setup_capture = "QAS01OwnershipSetupEC←⎕EC ⎕UCS " + _codes(setup_program)
@@ -33,9 +35,12 @@ def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tupl
     serialized = outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
     line = f":433=V C {len(outer)} 1 {len(outer)} '{serialized}'\r\n"
     candidate = ("HEADER\r\n" + line + "TRAILER\r\n").encode("cp1252")
-    receipt = {"setup_success_token": setup_token, "done_token": done_token}
+    receipt = {
+        "setup_success_token": setup_token,
+        "done_token": done_token,
+        "ownership_line59_probe_lines": [probe_line],
+    }
     return candidate, receipt
-
 
 def extract_outer_and_setup(candidate: bytes) -> tuple[str, str]:
     text = candidate.decode("cp1252")
@@ -99,11 +104,17 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         outer, setup = extract_outer_and_setup(patched)
         self.assertIn("QAS01PendingShimErase←⎕EX", setup)
         self.assertIn("QAS01PendingShimName←⎕FX", setup)
+        self.assertIn("PENDING_SHIM_FX_RESULT=", setup)
+        self.assertIn("PENDING_SHIM_NC=", setup)
         self.assertIn("QAS01RollbackShimErase←⎕EX", setup)
         self.assertIn("QAS01RollbackShimName←⎕FX", setup)
         self.assertIn(_codes(scalar_shim_header("qa-test")), setup)
         self.assertLess(setup.index("QAS01PendingShimName←⎕FX"), setup.index(DIAGNOSTIC_INSERTION_ANCHOR))
         self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
+        self.assertIn(_codes("  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3"), setup)
+        self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 1)
+        self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
+        self.assertEqual(meta["ownership_line59_probe_lines"][0], "  QAS01TracePV 'A3_PENDING_EMPTY=' , ,⍕MonsterBasePendingIsEmpty a3")
         self.assertIn(_codes(meta["scalar_shim_setup_success_token"]), setup)
         self.assertEqual(meta["setup_success_token"], meta["scalar_shim_setup_success_token"])
         self.assertEqual(meta["done_token"], meta["scalar_shim_done_token"])

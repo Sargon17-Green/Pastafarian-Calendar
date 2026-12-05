@@ -53,17 +53,37 @@ def scalar_shim_program(qa_commit: str) -> str:
     header = scalar_shim_header(qa_commit)
     return " ⋄ ".join((
         "QAS01PendingShimErase←⎕EX 'MonsterBasePendingIsEmpty'",
-        "QAS01PendingShimName←⎕FX " + nested_fx_expression(list(PENDING_SHIM_LINES)),
+        "QAS01PendingShimFXResult←⎕FX " + nested_fx_expression(list(PENDING_SHIM_LINES)),
         "QAS01RollbackShimErase←⎕EX 'MonsterBaseRollbackIsEmpty'",
-        "QAS01RollbackShimName←⎕FX " + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
+        "QAS01RollbackShimFXResult←⎕FX " + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
         "QAS01TracePV ⎕UCS " + _codes(header),
         "QAS01TracePV 'PENDING_SHIM_ERASE_RESULT=' , ,⍕QAS01PendingShimErase",
         "QAS01TracePV 'ROLLBACK_SHIM_ERASE_RESULT=' , ,⍕QAS01RollbackShimErase",
-        "QAS01TracePV 'PENDING_SHIM_FX_NAME=' , ,⍕QAS01PendingShimName",
-        "QAS01TracePV 'ROLLBACK_SHIM_FX_NAME=' , ,⍕QAS01RollbackShimName",
-        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ⍕'MonsterBasePendingIsEmpty'≡,⍕QAS01PendingShimName",
-        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ⍕'MonsterBaseRollbackIsEmpty'≡,⍕QAS01RollbackShimName",
+        "QAS01TracePV 'PENDING_SHIM_FX_RESULT=' , ,⍕QAS01PendingShimFXResult",
+        "QAS01TracePV 'ROLLBACK_SHIM_FX_RESULT=' , ,⍕QAS01RollbackShimFXResult",
+        "QAS01TracePV 'PENDING_SHIM_NC=' , ,⍕⎕NC 'MonsterBasePendingIsEmpty'",
+        "QAS01TracePV 'ROLLBACK_SHIM_NC=' , ,⍕⎕NC 'MonsterBaseRollbackIsEmpty'",
+        "QAS01TracePV 'PENDING_SHIM_APPLIED=' , ,⍕3=⎕NC 'MonsterBasePendingIsEmpty'",
+        "QAS01TracePV 'ROLLBACK_SHIM_APPLIED=' , ,⍕3=⎕NC 'MonsterBaseRollbackIsEmpty'",
     ))
+
+
+def _ravel_line59_probe_lines(setup: str, base_receipt: dict) -> tuple[str, list[str], list[tuple[str, str]]]:
+    original_lines = list(base_receipt.get("ownership_line59_probe_lines", []))
+    updated_lines = []
+    rewrites = []
+    for line in original_lines:
+        if " , ⍕" in line:
+            updated = line.replace(" , ⍕", " , ,⍕", 1)
+            old_codes = _codes(line)
+            if setup.count(old_codes) != 1:
+                raise ValueError("SCALAR_SHIM_TRACE_PROBE_REWRITE_ANCHOR_NOT_UNIQUE")
+            setup = setup.replace(old_codes, _codes(updated), 1)
+            rewrites.append((line, updated))
+            updated_lines.append(updated)
+        else:
+            updated_lines.append(line)
+    return setup, updated_lines, rewrites
 
 
 def patch_workspace_candidate(
@@ -114,6 +134,7 @@ def patch_workspace_candidate(
     if setup.count(old_setup_codes) != 1:
         raise ValueError("SCALAR_SHIM_SETUP_SUCCESS_TOKEN_NOT_UNIQUE")
     setup = setup.replace(old_setup_codes, new_setup_codes, 1)
+    setup, updated_probe_lines, probe_rewrites = _ravel_line59_probe_lines(setup, base_receipt)
 
     if setup.count(DIAGNOSTIC_INSERTION_ANCHOR) != 1:
         raise ValueError("SCALAR_SHIM_TRACE_INSERTION_ANCHOR_NOT_UNIQUE")
@@ -122,6 +143,11 @@ def patch_workspace_candidate(
 
     # Reversing both exact insertions must recover the original setup program byte-for-byte.
     reversed_setup = setup.replace(injected, DIAGNOSTIC_INSERTION_ANCHOR, 1)
+    for original_probe, updated_probe in reversed(probe_rewrites):
+        updated_codes = _codes(updated_probe)
+        if reversed_setup.count(updated_codes) != 1:
+            raise ValueError("SCALAR_SHIM_TRACE_PROBE_REVERSE_ANCHOR_INVALID")
+        reversed_setup = reversed_setup.replace(updated_codes, _codes(original_probe), 1)
     if reversed_setup.count(new_setup_codes) != 1:
         raise ValueError("SCALAR_SHIM_SETUP_TOKEN_REVERSE_ANCHOR_INVALID")
     reversed_setup = reversed_setup.replace(new_setup_codes, old_setup_codes, 1)
@@ -182,6 +208,10 @@ def patch_workspace_candidate(
         "scalar_shim_insertion_count": 1,
         "scalar_shim_setup_success_token": new_setup_token,
         "scalar_shim_done_token": new_done_token,
+        "ownership_line59_probe_lines": updated_probe_lines,
+        "ownership_line59_probe_reverse_diff_exact": True,
+        "scalar_shim_trace_probe_ravel_count": len(probe_rewrites),
+        "scalar_shim_trace_probe_ravel_exact": True,
         "setup_success_token": new_setup_token,
         "done_token": new_done_token,
         "outer_lx_chars": len(outer_new),
@@ -219,6 +249,53 @@ def _source_definition_metadata(root: pathlib.Path) -> dict:
     return result
 
 
+def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_receipt: dict) -> dict:
+    locked = load_locked_sources(root)
+    test_block = next(block for block in locked["blocks"] if block["name"] == "RunStage01OwnershipTests")
+    traced, tokens, source_map = base.build_ownership_trace_definition(test_block)
+    traced, _alias_meta = base.build_ownership_line39_alias_definition(traced, source_map, qa_commit)
+    traced, line59_meta = base.build_ownership_line59_probe_definition(traced, source_map, qa_commit)
+    if list(line59_meta["ownership_line59_probe_lines"]) != list(base_receipt["ownership_line59_probe_lines"]):
+        raise ValueError("SCALAR_SHIM_TRACE_PROBE_BASELINE_MISMATCH")
+    if len(traced) != int(base_receipt["ownership_trace_definition_lines"]):
+        raise ValueError("SCALAR_SHIM_TRACE_DEFINITION_COUNT_MISMATCH")
+    if tokens != base_receipt["ownership_trace_tokens"] or source_map != base_receipt["ownership_trace_source_map"]:
+        raise ValueError("SCALAR_SHIM_TRACE_SOURCE_MAP_MISMATCH")
+    original_traced = list(traced)
+    updated_traced = list(traced)
+    updated_probe_lines = []
+    rewrite_count = 0
+    for probe in line59_meta["ownership_line59_probe_lines"]:
+        updated = probe.replace(" , ⍕", " , ,⍕", 1) if " , ⍕" in probe else probe
+        if updated != probe:
+            if updated_traced.count(probe) != 1:
+                raise ValueError("SCALAR_SHIM_TRACE_DEFINITION_PROBE_NOT_UNIQUE")
+            updated_traced[updated_traced.index(probe)] = updated
+            rewrite_count += 1
+        updated_probe_lines.append(updated)
+    reverse = list(updated_traced)
+    for original_probe, updated_probe in zip(line59_meta["ownership_line59_probe_lines"], updated_probe_lines):
+        if original_probe != updated_probe:
+            if reverse.count(updated_probe) != 1:
+                raise ValueError("SCALAR_SHIM_TRACE_DEFINITION_REVERSE_NOT_UNIQUE")
+            reverse[reverse.index(updated_probe)] = original_probe
+    if reverse != original_traced:
+        raise ValueError("SCALAR_SHIM_TRACE_DEFINITION_REVERSE_DIFF_FAILED")
+    part_size = int(base_receipt["ownership_trace_assembly_part_size"])
+    parts = [updated_traced[i:i + part_size] for i in range(0, len(updated_traced), part_size)]
+    return {
+        "ownership_trace_definition_lines": len(updated_traced),
+        "ownership_trace_definition_sha256": hashlib.sha256("\n".join(updated_traced).encode("utf-8")).hexdigest(),
+        "ownership_trace_tokens": tokens,
+        "ownership_trace_source_map": source_map,
+        "ownership_trace_part_sizes": [len(part) for part in parts],
+        "ownership_line59_probe_lines": updated_probe_lines,
+        "ownership_line59_probe_reverse_diff_exact": True,
+        "scalar_shim_trace_probe_ravel_count": rewrite_count,
+        "scalar_shim_trace_probe_ravel_exact": True,
+    }
+
+
 def build_candidate(
     raw_workspace: bytes, root: pathlib.Path, marker: str, qa_commit: str
 ) -> tuple[bytes, dict]:
@@ -227,8 +304,12 @@ def build_candidate(
         raw_workspace, root, marker, qa_commit
     )
     patched, patch_meta = patch_workspace_candidate(candidate, receipt, qa_commit)
+    trace_meta = _ravel_trace_definition_metadata(root, qa_commit, receipt)
+    if trace_meta["ownership_line59_probe_lines"] != patch_meta["ownership_line59_probe_lines"]:
+        raise ValueError("SCALAR_SHIM_TRACE_PROBE_PATCH_METADATA_MISMATCH")
     receipt = dict(receipt)
     receipt.update(patch_meta)
+    receipt.update(trace_meta)
     receipt.update({
         "schema": "APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_V1",
         "status": "GENERATED_NOT_NATIVE_VALIDATED",
