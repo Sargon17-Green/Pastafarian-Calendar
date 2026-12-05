@@ -1,16 +1,7 @@
 name: Stage30 Native — Object Pascal Negative Gate Sign
 
 on:
-  push:
-    branches:
-      - 'Object-Pascal+Português'
-    paths:
-      - 'src/BigInt.pas'
-      - 'test/stage30_negative_gate_sign_probe.pas'
-      - 'test/build_and_run_stage30_negative_gate_sign.sh'
-      - 'docs/stage30_negative_gate_sign_oracle.py'
-      - 'docs/STAGE30_DISCOVERY15_NEGATIVE_GATE_SIGN_20261205.md'
-      - '.github/workflows/stage30-native-object-pascal.yml'
+  workflow_call:
   workflow_dispatch:
 
 jobs:
