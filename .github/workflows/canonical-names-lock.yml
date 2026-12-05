@@ -2188,6 +2188,7 @@ jobs:
           retention-days: 30
 
   stage56-provider-paired-gmp-qa:
+    name: Patched BigInt baseline vs GMP provider pair (QA only)
     if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-pair-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -2290,8 +2291,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Patched BigInt baseline vs GMP provider pair (QA only)
-    # php-malay-stage56-provider-pair-patched-bigint-${{ matrix.year }}-${{ github.sha }}
+          name: php-malay-stage56-provider-pair-patched-bigint-${{ matrix.year }}-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-pair/
           if-no-files-found: error
           retention-days: 30
