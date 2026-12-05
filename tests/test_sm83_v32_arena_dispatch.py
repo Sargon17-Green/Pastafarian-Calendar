@@ -45,6 +45,21 @@ def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
         "wV32CountExpectedLength": 1, "wV32CountWorkLength": 2,
         "wV32CountTotal": 2, "wV32CountK": 2,
         "wV32CountNumerator": 2, "wV32CountDenominator": 2,
+        "wV32CountPriorS": 2, "wV32CountSegmentStart": 1,
+        "wV32CountSegmentM": 1, "wV32CountReverse": 4,
+        "wV32CountT": 10, "wV32CountJ": 1, "wV32CountI": 1,
+        "wV32CountWorkId": 1, "wV32CountWorkOffset": 3,
+        "wV32CountResultOffset": 3, "wV32CountValueOffset": 3,
+        "wV32CountSpareOffset": 3, "wV32CountB2Offset": 3,
+        "wV32CountB3Offset": 3, "wV32CountSpareLength": 2,
+        "wV32CountB2Length": 2, "wV32CountB3Length": 2,
+        "wV32CountAddDstId": 1, "wV32CountAddSrcId": 1,
+        "wV32CountAddDstOffset": 3, "wV32CountAddSrcOffset": 3,
+        "wV32CountAddDstLength": 2, "wV32CountAddSrcLength": 2,
+        "wV32CountAddMaxLength": 2, "wV32CountAddIndex": 2,
+        "wV32CountAddCarry": 1, "wV32CountAddCarryTemp": 1,
+        "wV32CountByteA": 1, "wV32CountByteB": 1,
+        "wV32CountByteSum": 1, "wV32CountExpectedIndex": 2,
     }
     values: dict[str, str] = {}
     try:
@@ -56,6 +71,10 @@ def collect_diagnostics(emu: PyBoy) -> dict[str, str]:
         emu.memory[0xFF70] = old_svbk
     try:
         # MBC5 RAM bank register is at $4000; the ROM enabled SRAM at startup.
+        emu.memory[0x4000] = 3
+        values["sram_bank3_result_a000_a003"] = bytes(emu.memory[0xA000 + i] for i in range(4)).hex()
+        values["sram_bank3_spare_a7d0_a7d3"] = bytes(emu.memory[0xA7D0 + i] for i in range(4)).hex()
+        values["sram_bank3_b2_aFA0_aFA3"] = bytes(emu.memory[0xAFA0 + i] for i in range(4)).hex()
         emu.memory[0x4000] = 5
         values["sram_bank5_a000"] = f"0x{emu.memory[0xA000]:02x}"
         values["sram_bank5_a001"] = f"0x{emu.memory[0xA001]:02x}"
