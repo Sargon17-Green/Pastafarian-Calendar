@@ -16,7 +16,7 @@ jobs:
       - name: Checkout isolated V382R6 candidate
         uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 0
           persist-credentials: false
       - name: Setup Python 3.12.10 without running it
         uses: actions/setup-python@v5
