@@ -20,6 +20,12 @@ type
   TPastafariBowlOrder = array[1..6] of Integer;
   TPastafariBowls = array[1..6] of TBigInt;
   TPastafariBowlStateTrace = array[1..46] of TPastafariBowls;
+  TPastafariPostStirTrace = array[1..12] of TPastafariBowls;
+
+  TPastafariSauceState = record
+    Bowls: TPastafariBowls;
+    OrderAtDrop46: TPastafariBowlOrder;
+  end;
 
   TBootstrapResult = record
     ContextCompleted: Boolean;
@@ -52,6 +58,10 @@ procedure ApplyVisibleDropsToBowls(
   const Stones: TStoneSnapshotTable;
   out OrderAtDrop46: TPastafariBowlOrder;
   out States: TPastafariBowlStateTrace);
+procedure ApplyPostStir12(var Sauce: TPastafariSauceState;
+  out States: TPastafariPostStirTrace);
+function NextBowlInSauceState(const Sauce: TPastafariSauceState;
+  QueriedBowlId: Integer): Integer;
 
 implementation
 
@@ -238,9 +248,54 @@ end;
 
 
 
+function NextBowlInSauceState(const Sauce: TPastafariSauceState;
+  QueriedBowlId: Integer): Integer;
+begin
+  Result := NextBowlInDrop46Order(Sauce.OrderAtDrop46, QueriedBowlId);
+end;
+
+
 function Wrap1(Position, Size: Integer): Integer;
 begin
   Result := ((Position - 1) mod Size + Size) mod Size + 1;
+end;
+
+procedure ApplyPostStir12(var Sauce: TPastafariSauceState;
+  out States: TPastafariPostStirTrace);
+var
+  Stir, Position, BowlId, PreviousId, NextId: Integer;
+  Snapshot, Updated: TPastafariBowls;
+  SavedBowlSum, S, CrossTerm, X: TBigInt;
+  Order: TPastafariBowlOrder;
+begin
+  for Stir := 1 to 12 do
+  begin
+    { Every position in a stir reads the same immutable six-bowl snapshot. }
+    Snapshot := Sauce.Bowls;
+    SavedBowlSum := BigZero;
+    for BowlId := 1 to 6 do
+      SavedBowlSum := BigAdd(SavedBowlSum, Snapshot[BowlId]);
+    SavedBowlSum := BigSave(BigAddInt64(SavedBowlSum, 149 * Stir));
+    Order := BowlOrderForDropValue(SavedBowlSum);
+    for Position := 1 to 6 do
+    begin
+      BowlId := Order[Position];
+      PreviousId := Order[Wrap1(Position - 1, 6)];
+      NextId := Order[Wrap1(Position + 1, 6)];
+      S := BigClone(Snapshot[BowlId]);
+      S := BigAdd(S, BigMultiplyInt64(Snapshot[PreviousId], 3));
+      S := BigAdd(S, BigMultiplyInt64(Snapshot[NextId], 5));
+      S := BigAdd(S, SavedBowlSum);
+      S := BigAddInt64(S, Stir + Position * Position);
+      CrossTerm := BigMultiply(Snapshot[PreviousId], Snapshot[NextId]);
+      X := BigSquare(S);
+      X := BigAdd(X, BigMultiplyInt64(CrossTerm, 7));
+      Updated[BowlId] := BigSave(X);
+    end;
+    { Commit all six new bowl values together; the drop-46 order stays latched. }
+    Sauce.Bowls := Updated;
+    States[Stir] := Sauce.Bowls;
+  end;
 end;
 
 procedure ApplyVisibleDropsToBowls(

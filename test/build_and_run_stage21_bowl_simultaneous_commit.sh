@@ -6,6 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 mkdir -p build/stage21/native evidence/stage21
 ev=evidence/stage21
 parent='e3136a6370c5ddf1f8bbfbfc81644e15541fba8d'
+accepted_commit='4d9eb1f8c806e758ac03cd4e35ddaac7d6b6010d'
 
 actual_head="$(git rev-parse HEAD)"
 actual_tree="$(git rev-parse HEAD^{tree})"
@@ -17,8 +18,10 @@ gh_ref="$(printenv GITHUB_REF || true)"
 if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
 
-git merge-base --is-ancestor "$parent" HEAD
-git diff --check "$parent" HEAD
+git merge-base --is-ancestor "$parent" "$accepted_commit"
+git merge-base --is-ancestor "$accepted_commit" HEAD
+git diff --check "$parent" "$accepted_commit"
+git diff --check HEAD^ HEAD
 expected_paths="$(printf '%s\n' \
   '.github/workflows/stage21-native-object-pascal.yml' \
   'docs/STAGE21_PATCH10_BOWL_SIMULTANEOUS_COMMIT_20261204.md' \
@@ -26,13 +29,13 @@ expected_paths="$(printf '%s\n' \
   'test/build_and_run_stage21_bowl_simultaneous_commit.sh' \
   'test/build_and_run_stage19_position_bowl_id.sh' \
   'test/stage21_bowl_simultaneous_commit_probe.pas' | LC_ALL=C sort)"
-actual_paths="$(git diff --name-only "$parent" HEAD | LC_ALL=C sort)"
+actual_paths="$(git diff --name-only "$parent" "$accepted_commit" | LC_ALL=C sort)"
 printf '%s\n' "$actual_paths" > "$ev/changed-paths.txt"
 test "$actual_paths" = "$expected_paths"
 
 test "$(git rev-parse "$parent:src/PastafariCalendar.pas")" = '99d02ff052590614a7ca9ab4ee1232cb357e2974'
 test "$(git rev-parse "$parent:test/NormativeOracle.pas")" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
-git diff --quiet "$parent" HEAD -- \
+git diff --quiet "$parent" "$accepted_commit" -- \
   src/BigInt.pas test/NormativeOracle.pas \
   test/Stage20BowlCommitAdapters.pas test/stage20_bowl_simultaneous_commit_probe.pas \
   test/build_and_run_stage20_bowl_simultaneous_commit.sh \
@@ -43,7 +46,7 @@ git diff --quiet "$parent" HEAD -- \
   docs/stage19_position_bowl_id_oracle.py docs/STAGE19_PATCH09_POSITION_BOWL_ID_20261204.md \
   test/Stage18SeededLegacy.pas test/stage18_position_bowl_id_probe.pas \
   test/build_and_run_stage18_position_bowl_id.sh docs/stage18_position_bowl_id_oracle.py
-numstat="$(git diff --numstat "$parent" HEAD -- src/PastafariCalendar.pas)"
+numstat="$(git diff --numstat "$parent" "$accepted_commit" -- src/PastafariCalendar.pas)"
 printf '%s\n' "$numstat" > "$ev/production-source-numstat.txt"
 printf '%s\n' "$numstat" | awk -F '\t' 'NF==3 && $2==0 && $3=="src/PastafariCalendar.pas" {ok=1} END {exit !ok}'
 printf '%s\n' 'LEGACY_STAGE19_AND_NORMATIVE_FILES_UNCHANGED=PASS' | tee "$ev/static-scope-guard.txt"

@@ -1,0 +1,39 @@
+name: Stage23 Native Object Pascal - PostStir12 OrderAtDrop46
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage23-native-object-pascal.yml'
+      - 'DEVELOPMENT_STAGE.md'
+      - 'docs/STAGE23_PATCH11_ORDER_AT46_LATCH_20261205.md'
+      - 'docs/stage23_order_at46_patch_oracle.py'
+      - 'src/PastafariCalendar.pas'
+      - 'test/build_and_run_stage23_order_at46_patch.sh'
+      - 'test/stage23_order_at46_patch_probe.pas'
+permissions:
+  contents: read
+jobs:
+  stage23-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Free Pascal 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+      - name: PostStir12 production integration, order latch, and Stage22 regression
+        shell: bash
+        run: bash test/build_and_run_stage23_order_at46_patch.sh
+      - name: Upload Stage23 PATCH11 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage23-order-at46-patch-evidence
+          path: evidence/stage23/
+          if-no-files-found: error
+          retention-days: 30
