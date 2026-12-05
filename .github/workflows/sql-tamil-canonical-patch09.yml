@@ -9,6 +9,7 @@ on:
       - 'artifacts/stage-17/canonical-patch08/**'
       - 'artifacts/stage-18/canonical-discovery09/**'
       - 'artifacts/stage-19/canonical-patch09/**'
+      - 'artifacts/stage-19/STAGE19_PATCH09_ACCEPTANCE_20261205.md'
       - 'DEVELOPMENT_STAGE.md'
       - '.github/workflows/sql-tamil-canonical-patch09.yml'
 permissions:
@@ -63,11 +64,11 @@ jobs:
           git merge-base --is-ancestor "$stage11_tested_sha" HEAD
           git merge-base --is-ancestor "$stage13_base" HEAD
           git merge-base --is-ancestor "$stage12_tested_sha" HEAD
-          grep -qx 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md
-          grep -qx 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
-          grep -qx 'CURRENT_PATCH=09' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
           grep -qx 'LAST_COMPLETED_DISCOVERY=09' DEVELOPMENT_STAGE.md
-          grep -qx 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
+          grep -qx 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md
           grep -qx 'EXPECTED_REPOSITORY_STATE=GREEN' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE12_ACCEPTANCE=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE12_TESTED_SHA=0a525a91f80b5843e91e21790cf942f7fbaff449' DEVELOPMENT_STAGE.md
@@ -140,18 +141,33 @@ jobs:
           grep -qx 'STAGE18_CANDIDATE_EXIT=0' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE18_NATIVE_STATUS=NOT_RUN' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_SCOPE=PATCH09_ORDER_POSITION_TO_PHYSICAL_BOWL_ALIAS' DEVELOPMENT_STAGE.md
-          grep -qx 'STAGE19_STATUS=IMPLEMENTED_NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_EXPECTED_GREEN=720_SYNTHETIC_AND_184_FROZEN_REAL_AND_9_EDGE' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_ORACLE=INDEPENDENT_STAGE18_DISCOVERY09_REFERENCE' DEVELOPMENT_STAGE.md
-          grep -qx 'STAGE19_RUNTIME_VERIFICATION=AWAITING' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_RUNTIME_VERIFICATION=PASS' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_FUNCTIONS=3' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_PRODUCTION_SQL_CHANGED=NO' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_PATCH10=NOT_IMPLEMENTED' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE19_MAIN_MERGE_RELEASE=NOT_PERFORMED' DEVELOPMENT_STAGE.md
-          grep -qx 'NEXT_STAGE=19' DEVELOPMENT_STAGE.md
-          grep -qx 'NEXT_KIND=PATCH' DEVELOPMENT_STAGE.md
-          grep -qx 'NEXT_PATCH=09' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -qx 'NEXT_PATCH=10' DEVELOPMENT_STAGE.md
           grep -qx 'NEXT_STATUS=READY' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_TESTED_SHA=cecf423a0c00c205402a73c52f3008b8f96935e6' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_STATUS=PASS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_RUN_ID=47516731616' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_CI_JOB_ID=145667281987' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_SHA256=593780e8cced09274e3e6e36d61db1ea7e35f5c2592b55737732115cae2abf80' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_CRC=54/54' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_ARTIFACT_MANIFEST=53/53' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_INDEPENDENT_COUNTS=720/720;184/184;9/9;5424/5424' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_LEGACY_SCAR_COUNTS=714/720;184/184' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE19_NAMES_LOCK_STATUS=PASS' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_SCOPE=DISCOVERY10_IN_PLACE_BOWL_CONTAMINATION' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_STATUS=READY_NOT_STARTED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_EXPECTED_RED=IN_PLACE_VS_SNAPSHOT_DIVERGENCE_TO_BE_MEASURED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_ORACLE=INDEPENDENT_TEST_SCHEMA_FROZEN_SNAPSHOT' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE20_PATCH10=NOT_IMPLEMENTED_RESERVED_FOR_STAGE21' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE15_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
           git merge-base --is-ancestor 85f245a5da299842812c903346f555382d311c00 HEAD
           git merge-base --is-ancestor "$stage15_base" HEAD
@@ -199,7 +215,7 @@ jobs:
           test -s "$out/changed-paths.txt"
           while IFS= read -r path; do
             case "$path" in
-              .github/workflows/sql-tamil-canonical-patch09.yml|DEVELOPMENT_STAGE.md|artifacts/stage-19/canonical-patch09/CONTRACT.md|artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql|artifacts/stage-19/canonical-patch09/snapshot_patch09.sql|artifacts/stage-19/canonical-patch09/oracle_patch09.sql|artifacts/stage-19/canonical-patch09/test_patch09.sql|artifacts/stage-19/canonical-patch09/README.md) ;;
+              .github/workflows/sql-tamil-canonical-patch09.yml|DEVELOPMENT_STAGE.md|artifacts/stage-19/STAGE19_PATCH09_ACCEPTANCE_20261205.md|artifacts/stage-19/canonical-patch09/CONTRACT.md|artifacts/stage-19/canonical-patch09/19_canonical_patch09.sql|artifacts/stage-19/canonical-patch09/snapshot_patch09.sql|artifacts/stage-19/canonical-patch09/oracle_patch09.sql|artifacts/stage-19/canonical-patch09/test_patch09.sql|artifacts/stage-19/canonical-patch09/README.md) ;;
               *) printf 'OUT_OF_SCOPE_PATH=%s\n' "$path"; exit 1 ;;
             esac
           done < "$out/changed-paths.txt"
