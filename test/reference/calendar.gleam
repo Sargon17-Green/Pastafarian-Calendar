@@ -1196,7 +1196,7 @@ fn choose_month_lengths(
 }
 
 type WeaveMemoKey =
-  #(Int, Int, Int)
+  #(Int, Int, Int, Int)
 
 // Seven bits hold every legal month length (4..123). The reference oracle
 // keeps its direct recursive legal-move enumeration, but stores the remaining
@@ -1486,14 +1486,27 @@ fn count_weavings(
   _closed_place: Int,
   memo: Dict(WeaveMemoKey, Int),
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
-  let #(total, ways, unopened, unopened_count) =
-    reference_open_prefix_factor(remaining, opened_up_to, month_count)
-  let key = #(total, unopened, unopened_count)
-  case dict.get(memo, key) {
-    Ok(value) -> #(ways * value, memo)
+  let state_key = #(1, remaining, opened_up_to, 0)
+  case dict.get(memo, state_key) {
+    Ok(value) -> #(value, memo)
     Error(_) -> {
-      let value = reference_count_extensions(total, unopened, unopened_count)
-      #(ways * value, dict.insert(memo, key, value))
+      let #(total, ways, unopened, unopened_count) =
+        reference_open_prefix_factor(remaining, opened_up_to, month_count)
+      let suffix_key = #(0, total, unopened, unopened_count)
+      case dict.get(memo, suffix_key) {
+        Ok(extension_count) -> {
+          let value = ways * extension_count
+          #(value, dict.insert(memo, state_key, value))
+        }
+        Error(_) -> {
+          let extension_count =
+            reference_count_extensions(total, unopened, unopened_count)
+          let memo_with_suffix =
+            dict.insert(memo, suffix_key, extension_count)
+          let value = ways * extension_count
+          #(value, dict.insert(memo_with_suffix, state_key, value))
+        }
+      }
     }
   }
 }
@@ -1502,7 +1515,7 @@ fn unrank_weaving(
   packed_lengths: Int,
   month_count: Int,
   rank1: Int,
-) -> List(Int) {
+) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   unrank_weaving_loop(
     packed_lengths,
     0,
@@ -1526,9 +1539,9 @@ fn unrank_weaving_loop(
   rank: Int,
   memo: Dict(WeaveMemoKey, Int),
   acc: List(Int),
-) -> List(Int) {
+) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   case remaining == 0 {
-    True -> list.reverse(acc)
+    True -> #(list.reverse(acc), memo)
     False -> {
       let first_month = closed_up_to + 1
       let max_month = case opened_up_to < month_count {
@@ -1566,7 +1579,7 @@ fn unrank_weave_choice(
   rank: Int,
   memo: Dict(WeaveMemoKey, Int),
   acc: List(Int),
-) -> List(Int) {
+) -> #(List(Int), Dict(WeaveMemoKey, Int)) {
   case month_id > max_month {
     True -> panic as "Nevalida rango por monata teksado"
     False ->
@@ -1650,7 +1663,12 @@ fn unrank_weave_choice(
   }
 }
 
-fn rank_weaving(packed_lengths: Int, month_count: Int, word: List(Int)) -> Int {
+fn rank_weaving(
+  packed_lengths: Int,
+  month_count: Int,
+  word: List(Int),
+  memo: Dict(WeaveMemoKey, Int),
+) -> Int {
   rank_weaving_loop(
     packed_lengths,
     0,
@@ -1659,7 +1677,7 @@ fn rank_weaving(packed_lengths: Int, month_count: Int, word: List(Int)) -> Int {
     month_count,
     1,
     word,
-    dict.new(),
+    memo,
     1,
   )
 }
@@ -1860,12 +1878,13 @@ pub fn month_weaving_unrank_for_test(
   rank1: Int,
 ) -> List(Int) {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
-  unrank_weaving(packed_lengths, month_count, rank1)
+  let #(word, _) = unrank_weaving(packed_lengths, month_count, rank1)
+  word
 }
 
 pub fn month_weaving_rank_for_test(lengths: List(Int), word: List(Int)) -> Int {
   let #(packed_lengths, month_count) = pack_weave_lengths(lengths)
-  rank_weaving(packed_lengths, month_count, word)
+  rank_weaving(packed_lengths, month_count, word, dict.new())
 }
 
 fn choose_month_weaving(
@@ -1885,8 +1904,8 @@ fn choose_month_weaving(
     )
   let stream = sauce.ask_bowl(structure_sauce, 4, core.seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  let weaving = unrank_weaving(packed_lengths, month_count, rank)
-  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving)
+  let #(weaving, memo) = unrank_weaving(packed_lengths, month_count, rank)
+  let recovered_rank = rank_weaving(packed_lengths, month_count, weaving, memo)
   case recovered_rank == rank {
     True -> weaving
     False -> panic as "Ne kongruas rango de teksado post malrangigo"
