@@ -46,15 +46,32 @@ jobs:
             test/STAGE13_PATCH06_CONTRACT.md test/stage13_patch06.f90 \
             test/stage13_patch06_invalid.f90 test/stage13_patch06_oracle.py \
             .github/workflows/fortran-stage13-patch06.yml
-          grep -Fxq 'CANONICAL_STAGE16_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_STAGE=16' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_DISCOVERY=08' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=15' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE16_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=16' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_DISCOVERY=08' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=15' DEVELOPMENT_STAGE.md
+          elif grep -Fxq 'CANONICAL_STAGE16_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CANONICAL_STAGE16_TESTED_SHA=e13e3d42e60e2406613623dd1ef8fa527f315feb' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_RECORD=test/STAGE16_DISCOVERY08_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE16_ACCEPTANCE_BLOB=a8896645e8adfb4ec9596c2801af67c533bcb23e' DEVELOPMENT_STAGE.md
+            git merge-base --is-ancestor e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD
+            grep -Fxq 'CURRENT_STAGE=17' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=08' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=16' DEVELOPMENT_STAGE.md
+            git diff --exit-code e13e3d42e60e2406613623dd1ef8fa527f315feb HEAD -- \
+              src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
+              test/STAGE16_DISCOVERY08_CONTRACT.md test/stage16_discovery08.f90 \
+              test/stage16_discovery08_oracle.py
+          else
+            echo 'Invalid Stage16 lifecycle state' >&2
+            exit 1
+          fi
           sha256sum \
             src/big_integer.f90 src/discovery08_permutation_unrank.f90 \
-            test/STAGE16_DISCOVERY08_CONTRACT.md test/stage16_discovery08.f90 \
-            test/stage16_discovery08_oracle.py \
+            test/STAGE16_DISCOVERY08_CONTRACT.md test/STAGE16_DISCOVERY08_ACCEPTANCE.md \
+            test/stage16_discovery08.f90 test/stage16_discovery08_oracle.py \
             src/patch07_grind_table.f90 test/STAGE15_PATCH07_ACCEPTANCE.md \
             test/STAGE15_PATCH07_CONTRACT.md test/stage15_patch07.f90 \
             test/stage15_patch07_oracle.py \
