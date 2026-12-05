@@ -663,7 +663,10 @@ def build_ownership_trace_definition(block: dict) -> tuple[list[str], list[str],
         ordinal = len(source_map) + 1
         start_token = f"O{ordinal:03d}S"
         end_token = f"O{ordinal:03d}E"
-        traced.extend((f"  QAS01T '{start_token}'", line, f"  QAS01T '{end_token}'"))
+        if "⍝" in line:
+            traced.extend((f"  QAS01T '{start_token}'", line, f"  QAS01T '{end_token}'"))
+        else:
+            traced.append(f"  QAS01T '{start_token}' ⋄ {line.strip()} ⋄ QAS01T '{end_token}'")
         tokens.extend((start_token, end_token))
         source_map.append({
             "ordinal": ordinal,
@@ -675,6 +678,13 @@ def build_ownership_trace_definition(block: dict) -> tuple[list[str], list[str],
     restored = [traced[0].replace("QAS01OwnershipTraceMain", "RunStage01OwnershipTests", 1)]
     for line in traced[1:]:
         if line.startswith("  QAS01T 'O") and line.endswith("'"):
+            continue
+        if line.startswith("  QAS01T 'O") and " ⋄ " in line:
+            prefix, remainder = line.split(" ⋄ ", 1)
+            statement, suffix = remainder.rsplit(" ⋄ QAS01T '", 1)
+            if not prefix.endswith("S'") or not suffix.endswith("'"):
+                raise ValueError("OWNERSHIP_TRACE_INLINE_MARKER_MALFORMED")
+            restored.append("  " + statement)
             continue
         restored.append(line)
     if restored != original or not source_map:
