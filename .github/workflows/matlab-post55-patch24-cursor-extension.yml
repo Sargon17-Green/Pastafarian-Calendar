@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 7
+name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 8
 on:
   push:
     branches:
@@ -25,7 +25,7 @@ jobs:
         with:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
-      - name: Lock source and recover accepted thirty-five-step cursor
+      - name: Lock source and recover accepted forty-step cursor
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,26 +39,26 @@ jobs:
           mkdir -p prior/extension evidence/extension
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47513814854" -o prior/previous-run.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47515330160" -o prior/previous-run.json
           echo PREVIOUS_QA_RUN_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "279b3e0d248ed2d392283e2697d6edd0599b0c9f" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "fe181f89544c12881731ea2c4473f8c64f67a2b2" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
           echo PREVIOUS_QA_RUN_METADATA_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47513814846" -o prior/previous-names-lock.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/47515330170" -o prior/previous-names-lock.json
           echo PREVIOUS_NAMES_LOCK_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "279b3e0d248ed2d392283e2697d6edd0599b0c9f"' prior/previous-names-lock.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "fe181f89544c12881731ea2c4473f8c64f67a2b2"' prior/previous-names-lock.json >/dev/null
           echo PREVIOUS_NAMES_LOCK_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15930686117/zip" -o extension.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15930887128/zip" -o extension.zip
           echo PRIOR_ARTIFACT_FETCHED
-          echo '7a400d628fdf91596ab3addc95df844ebc53cab0627b971206ee8fd4a0fe6476  extension.zip' | sha256sum -c -
+          echo 'a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37  extension.zip' | sha256sum -c -
           test -s extension.zip
           echo PRIOR_ARTIFACT_SHA256_OK
           unzip -t extension.zip
           echo PRIOR_ARTIFACT_ZIP_TEST_OK
           unzip -q extension.zip -d prior/extension
           test "$(cat prior/extension/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/extension/qa.sha)" = 279b3e0d248ed2d392283e2697d6edd0599b0c9f
+          test "$(cat prior/extension/qa.sha)" = fe181f89544c12881731ea2c4473f8c64f67a2b2
           echo SOURCE_AND_QA_LOCKS_OK
-      - name: Prepare exact cursor input from accepted thirty-five-step evidence
+      - name: Prepare exact cursor input from accepted forty-step evidence
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -68,16 +68,16 @@ jobs:
           base=Path('prior/extension/extension')
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
-          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22] and prior_input['maxSteps']==5
+          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23] and prior_input['maxSteps']==5
           assert len(rows)==5
-          expected_extension=[23,24,4,25,23]
+          expected_extension=[26,27,11,21,28]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
-          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23]
-          assert last['opened']==25 and last['closed']==0
+          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28]
+          assert last['opened']==28 and last['closed']==0
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
@@ -87,11 +87,11 @@ jobs:
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
                 'priorPrefix':prior_prefix,'maxSteps':5,
-                'previousRunId':47513814854,'previousArtifactId':15930686117,
-                'previousArtifactSha256':'7a400d628fdf91596ab3addc95df844ebc53cab0627b971206ee8fd4a0fe6476',
-                'previousHeadSha':'279b3e0d248ed2d392283e2697d6edd0599b0c9f'}
+                'previousRunId':47515330160,'previousArtifactId':15930887128,
+                'previousArtifactSha256':'a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37',
+                'previousHeadSha':'fe181f89544c12881731ea2c4473f8c64f67a2b2'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('RECOVERED_ACCEPTED_THIRTY_FIVE_STEP_CURSOR',data['priorPrefix'],
+          print('RECOVERED_ACCEPTED_FORTY_STEP_CURSOR',data['priorPrefix'],
                 'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
       - name: Prepare MATLAB cursor-extension driver
@@ -223,11 +223,11 @@ jobs:
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23] and inp['maxSteps']==5
-          assert inp['previousRunId']==47513814854
-          assert inp['previousArtifactId']==15930686117
-          assert inp['previousArtifactSha256']=='7a400d628fdf91596ab3addc95df844ebc53cab0627b971206ee8fd4a0fe6476'
-          assert inp['previousHeadSha']=='279b3e0d248ed2d392283e2697d6edd0599b0c9f'
+          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28] and inp['maxSteps']==5
+          assert inp['previousRunId']==47515330160
+          assert inp['previousArtifactId']==15930887128
+          assert inp['previousArtifactSha256']=='a0409ee39c3942ab452c8d0ee0ee1c32023c05e013db0561a346a31dc9dd2b37'
+          assert inp['previousHeadSha']=='fe181f89544c12881731ea2c4473f8c64f67a2b2'
           started=time.monotonic()
           def count(R,o,c):
               if c==len(R): return 1
@@ -300,6 +300,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-actual-rank-incremental-cursor-extension-07
+          name: patch24-actual-rank-incremental-cursor-extension-08
           path: evidence/
           retention-days: 30
