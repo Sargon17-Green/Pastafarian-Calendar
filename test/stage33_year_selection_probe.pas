@@ -3,14 +3,33 @@ program stage33_year_selection_probe;
 uses SysUtils, BigInt, PastafariCalendar, Stage33YearSelection,
   Stage33YearLimitPatch, NormativeOracle, NormativeCalendarOracle;
 type TPair = record I,J,L:Int64; end;
+  TSyntheticGates = class(TSelecaoAnosPatch16)
+    EmptyMode:Boolean;
+    function Portao(K:Int64):TBigInt; override;
+  end;
+const SyntheticOffsets:array[0..10] of Int64=(0,42,84,126,168,251,252,5778,5779,5781,5782);
 var D:TSelecaoAnosPatch16; O:TGateCache; C:TBigInt; Base,Next,Prev:TSelecaoAno;
-  Checks:Int64;
+  Checks:Int64; Synthetic:Boolean;
+function FixtureDay(K:Int64; EmptyMode:Boolean):Int64;
+var N,Offset:Int64;
+begin
+  if (K < -12) or (K > 12) then raise ERangeError.Create('fixture envelope');
+  N:=Abs(K);
+  if EmptyMode then Offset:=6000*N
+  else if N<=10 then Offset:=SyntheticOffsets[N]
+  else Offset:=5782+6000*(N-10);
+  if K<0 then Offset:=-Offset;
+  Result:=FOUNDATION+Offset;
+end;
+function TSyntheticGates.Portao(K:Int64):TBigInt;
+begin Result:=BigFromInt64(FixtureDay(K,EmptyMode)); end;
 procedure Require(B:Boolean; const Msg:string);
 begin Inc(Checks); if not B then raise Exception.Create(Msg); end;
 function Day(K:Int64):Int64;
 var A,B:TBigInt;
 begin
-  A:=O.Gate(K); B:=D.Portao(K);
+  if Synthetic then A:=BigFromInt64(FixtureDay(K,False)) else A:=O.Gate(K);
+  B:=D.Portao(K);
   Require(BigCompare(A,B)=0,'gate '+IntToStr(K));
   Result:=BigToInt64Exact(A);
 end;
@@ -93,6 +112,64 @@ begin
   else ExpectedNumber:=BigFromInt64(4999);
   Require(BigCompare(S.Ano.Numero,ExpectedNumber)=0,'year number');
   WriteLn(Mode,#9,N,#9,R,#9,S.Ano.Par.IndiceAbertura,#9,S.Ano.Par.IndiceFecho);
+  if Synthetic then
+    for I:=0 to N-1 do WriteLn('SYN_PAIR',#9,Mode,#9,I+1,#9,Pairs[I].I,#9,Pairs[I].J,#9,Pairs[I].L);
+end;
+procedure CheckBoundary(const S:TSelecaoAno; Mode:Integer);
+var I,J,K:Integer; Found:Boolean; P:TCandidatoAno;
+const Lens:array[0..4] of Int64=(251,252,5778,5779,5781);
+begin
+  for K:=0 to High(Lens) do begin
+    J:=K+5; Found:=False;
+    for I:=0 to High(S.Candidatos) do begin
+      P:=S.Candidatos[I];
+      if ((Mode=12) and (P.IndiceAbertura=-J) and (P.IndiceFecho=0)) or
+         ((Mode<>12) and (P.IndiceAbertura=0) and (P.IndiceFecho=J)) then Found:=True;
+    end;
+    Require(FixtureDay(J,False)-FOUNDATION=Lens[K],'fixture length');
+    Require(Found=((K=1) or (K=2)),'boundary through selector '+IntToStr(Mode)+' '+IntToStr(Lens[K]));
+    WriteLn('SYN_BOUNDARY',#9,Mode,#9,Lens[K],#9,Ord(Found));
+  end;
+end;
+procedure SyntheticSuite;
+var G:TSyntheticGates; A,B:TAnoSelecionado; S:TSelecaoAno; Mode:Integer; Rejected:Boolean;
+  procedure Known(var Y:TAnoSelecionado; I,J:Int64; EmptyMode:Boolean);
+  begin
+    Y.Numero:=BigFromInt64(5000); Y.Par.IndiceAbertura:=I; Y.Par.IndiceFecho:=J;
+    Y.Par.Abertura:=BigFromInt64(FixtureDay(I,EmptyMode));
+    Y.Par.Fecho:=BigFromInt64(FixtureDay(J,EmptyMode));
+  end;
+begin
+  G:=TSyntheticGates.Create; D:=G; Synthetic:=True;
+  try
+    C:=BigFromInt64(FOUNDATION+1);
+    S:=D.Year5000(C); CheckSelection(S,10,0); CheckBoundary(S,10);
+    Known(A,-6,0,False); Known(B,0,6,False);
+    S:=D.NextYear(C,A); CheckSelection(S,11,0); CheckBoundary(S,11);
+    Require(BigCompare(S.Ano.Par.Abertura,A.Par.Fecho)=0,'synthetic shared forward');
+    S:=D.PreviousYear(C,B); CheckSelection(S,12,0); CheckBoundary(S,12);
+    Require(BigCompare(S.Ano.Par.Fecho,B.Par.Abertura)=0,'synthetic shared backward');
+    A.Par.Fecho:=BigAddInt64(A.Par.Fecho,1); B.Par.Abertura:=BigAddInt64(B.Par.Abertura,1);
+    for Mode:=11 to 12 do begin
+      Rejected:=False;
+      try
+        if Mode=11 then S:=D.NextYear(C,A) else S:=D.PreviousYear(C,B);
+      except on E:ERangeError do Rejected:=((Mode=11) and (E.Message='Fecho inconsistente.')) or ((Mode=12) and (E.Message='Abertura inconsistente.')); end;
+      Require(Rejected,'inconsistent anchor refusal'); WriteLn('SYN_INVALID',#9,Mode,#9,1);
+    end;
+    G.EmptyMode:=True; Known(A,-6,0,True); Known(B,0,6,True);
+    for Mode:=10 to 12 do begin
+      Rejected:=False;
+      try
+        case Mode of
+          10:S:=D.Year5000(C);
+          11:S:=D.NextYear(C,A);
+          12:S:=D.PreviousYear(C,B);
+        end;
+      except on E:ERangeError do Rejected:=E.Message='Sem candidatos de ano.'; end;
+      Require(Rejected,'empty selection refusal '+IntToStr(Mode)); WriteLn('SYN_EMPTY',#9,Mode,#9,1);
+    end;
+  finally G.Free; D:=nil; Synthetic:=False; end;
 end;
 var K:Integer; Dummy:TBigInt; Rejected:Boolean;
 begin
@@ -110,6 +187,8 @@ begin
     Rejected:=False;
     try Dummy:=D.Portao(4097); except on E:ERangeError do Rejected:=True; end;
     Require(Rejected,'bounded refusal');
-    WriteLn('CHECKS',#9,Checks);
+    WriteLn('REAL_CHECKS',#9,Checks);
   finally O.Free; D.Free; end;
+  SyntheticSuite;
+  WriteLn('CHECKS',#9,Checks);
 end.

@@ -26,7 +26,7 @@ type
       Selo: Integer; const Entrada: TCandidatosAno): TSelecaoAno;
   public
     constructor Create;
-    function Portao(K: Int64): TBigInt;
+    function Portao(K: Int64): TBigInt; virtual; { overridable gate source for bounded differential QA }
     function Year5000(const C: TBigInt): TSelecaoAno;
     function NextYear(const C: TBigInt; const Conhecido: TAnoSelecionado): TSelecaoAno;
     function PreviousYear(const C: TBigInt; const Conhecido: TAnoSelecionado): TSelecaoAno;
