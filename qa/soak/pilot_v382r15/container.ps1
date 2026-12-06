@@ -1,6 +1,10 @@
-param([Parameter(Mandatory=$true)][ValidateSet('Layout','Install')][string]$Phase)
+param([Parameter(Mandatory=$true)][ValidateSet('Controls','Layout','Install')][string]$Phase,[string]$WorkRoot='C:\work')
 $ErrorActionPreference='Stop'
-$work='C:\work';$layout=Join-Path $work 'layout';$evidence=Join-Path $work 'evidence'
+if($Phase -eq 'Controls'){
+  if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $WorkRoot -notmatch '^C:\\v382r15-control-[a-f0-9]{32}$'){throw 'host controls scope'}
+  if(Test-Path -LiteralPath $WorkRoot){throw 'host controls root already exists'}
+}elseif($WorkRoot -cne 'C:\work'){throw 'container work root scope'}
+$work=$WorkRoot;$layout=Join-Path $work 'layout';$evidence=Join-Path $work 'evidence'
 $installer=Join-Path $work 'python-3.12.10-amd64.exe'
 $pin='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
 New-Item -ItemType Directory -Force $evidence|Out-Null
@@ -26,12 +30,13 @@ function Invoke-ExitReceipt([string]$file,[string[]]$argv,[int]$seconds){
   $exitFile=Join-Path $work ('exit-'+[Guid]::NewGuid().ToString('N')+'.txt')
   $batchFile=Join-Path $work ('run-'+[Guid]::NewGuid().ToString('N')+'.cmd')
   $parts=@($file)+$argv
+  # Every allowed token is nonempty ASCII and has no whitespace or shell metacharacters.
+  # No quotes are necessary or permitted for the nested CMD built-in exit control.
   foreach($part in $parts){
-    if([string]$part -match '[\r\n"%!&|<>^()]'){throw 'unsafe argument for exact batch wrapper'}
+    if([string]$part -cnotmatch '^[A-Za-z0-9_./:\\=+-]+$'){throw 'unsafe argument for exact batch wrapper'}
   }
-  $quoted=@(foreach($part in $parts){'"'+[string]$part+'"'})
-  $command=$quoted -join ' '
-  $lines=@('@echo off','setlocal DisableDelayedExpansion',$command,'set "qa_rc=%errorlevel%"',('>"'+$exitFile+'" echo %qa_rc%'),'exit /b %qa_rc%')
+  $command=$parts -join ' '
+  $lines=@('@echo off','setlocal DisableDelayedExpansion','set "errorlevel="',$command,'set "qa_rc=%errorlevel%"',('>"'+$exitFile+'" echo %qa_rc%'),'exit /b %qa_rc%')
   [IO.File]::WriteAllLines($batchFile,$lines,[Text.Encoding]::ASCII)
   $p=Start-Process -FilePath 'C:\Windows\System32\cmd.exe' -ArgumentList @('/d','/c',$batchFile) -PassThru -NoNewWindow
   if(-not $p.WaitForExit($seconds*1000)){
@@ -42,7 +47,7 @@ function Invoke-ExitReceipt([string]$file,[string[]]$argv,[int]$seconds){
   $exitText=[IO.File]::ReadAllText($exitFile).Trim()
   $code=0
   if(-not [int]::TryParse($exitText,[ref]$code)){throw 'exit receipt invalid'}
-  $record=[ordered]@{file=$file;argv=$argv;exit=$code;receiptText=$exitText;wrapperPid=$p.Id}
+  $record=[ordered]@{phase=$Phase;file=$file;argv=$argv;command=$command;exit=$code;receiptText=$exitText;wrapperPid=$p.Id}
   $record|ConvertTo-Json -Depth 6 -Compress|Add-Content -LiteralPath (Join-Path $evidence 'exit-controls.jsonl') -Encoding UTF8
   Remove-Item -LiteralPath $exitFile,$batchFile -Force
   return $code
@@ -57,6 +62,7 @@ foreach($expected in @(0,37)){
   $control=Invoke-ExitReceipt 'C:\Windows\System32\cmd.exe' @('/d','/c','exit',([string]$expected)) 15
   if($control -ne $expected){throw "exit control failed expected $expected actual $control"}
 }
+if($Phase -eq 'Controls'){Write-Output 'HOST_EXIT_CONTROLS_PASS_0_AND_37';exit 0}
 if($Phase -eq 'Layout'){
   $before=@(Snapshot)
   if($before.Count -ne 0){throw 'clean container unexpectedly has PythonCore registration'}
