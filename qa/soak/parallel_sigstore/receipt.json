@@ -23,13 +23,11 @@
     "modifiedSignature": "REJECTED"
   },
   "limitations": [
-    "local embedded-key verification only; no trusted Fulcio chain, SET or signed checkpoint verification yet",
-    "local sigstore installation unavailable",
-    "Upstream requirements independently hashed; exact 4.5.1 client lock retained, full verification not yet executed",
-    "negative exits require log review",
-    "no historical Authenticode revocation proof"
+    "Trust result from official client CI logs and exact artifact; independent local checks limited to embedded-key math and Merkle proof.",
+    "Offline client mode disables TUF updates; not a network isolation experiment.",
+    "No historical Authenticode revocation verification or production trust admission."
   ],
-  "status": "LOCAL_MATH_PASS_FULL_CLIENT_PENDING",
+  "status": "SIGSTORE_CLIENT_VERIFICATION_PASS_NOT_ADMITTED",
   "issue29": "OPEN",
   "historical_revocation_verified": false,
   "trust_admitted": false,
@@ -59,5 +57,40 @@
     "lockSha256": "6c3cdeaddf7efa825d2422ab51a2a938f4355e42d7e8736117d3d5e7218e5dca",
     "unchangedVerifierBlob": "c97ad123dce4aa90585b2a2d7ed8000cc5c25b46",
     "scope": "Same hash-locked requirements and unchanged four verification cases. No relaxation of trust policy. Offline verification uses cached or bundled trust roots, not historical Authenticode revocation proof."
+  },
+  "completedAttempt": {
+    "commit": "2d25c0197664634dbead88ebc18d5c3d0604df43",
+    "run": 47715203696,
+    "job": 146289736340,
+    "artifact": 16014494265,
+    "bytes": 127464,
+    "sha256": "2caddcb13e16bf113441fc9612cc83eb2e790932316a787919aea88a86548df3",
+    "crc": "14/14",
+    "clientVersion": "4.5.1",
+    "cases": [
+      {
+        "label": "original",
+        "exit": 0,
+        "observed": "OK"
+      },
+      {
+        "label": "modified_artifact",
+        "exit": 1,
+        "observed": "Bundle message digest mismatch"
+      },
+      {
+        "label": "wrong_identity",
+        "exit": 1,
+        "observed": "Certificate's SANs do not match"
+      },
+      {
+        "label": "original_offline",
+        "exit": 0,
+        "observed": "OK; TUF updates not performed"
+      }
+    ],
+    "installerSha256": "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb",
+    "bundleSha256": "7afb12068e14450b609d752df3bfdebf3ccfe14d476fa6b951e8fdb77fc9f29d",
+    "status": "CLIENT_VERIFICATION_AND_CONTROLS_PASS_NOT_ADMITTED"
   }
 }

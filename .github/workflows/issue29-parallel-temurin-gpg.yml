@@ -1,0 +1,37 @@
+name: Issue29 parallel Temurin archive OpenPGP verification
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-temurin-gpg.yml
+      - qa/soak/parallel_temurin/**
+permissions:
+  contents: read
+jobs:
+  verify-temurin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact scope and bounded verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "2d25c0197664634dbead88ebc18d5c3d0604df43"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-temurin-gpg.yml|qa/soak/parallel_sigstore/receipt.json|qa/soak/parallel_temurin/verify.py"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_temurin"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-temurin-XXXXXX")"
+          trap 'gpgconf --homedir "$tmp/keyring" --kill all || true; rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          timeout 720s python3 -I -B -S qa/soak/parallel_temurin/verify.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-temurin-gpg-${{ github.run_id }}
+          path: evidence/parallel_temurin/
+          retention-days: 90
+          if-no-files-found: warn
