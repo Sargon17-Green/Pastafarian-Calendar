@@ -407,6 +407,36 @@ function Get-StageMetadataState {
     return New-StageMetadataStateResult -Success $true -ReasonCode 'OK_SHAPE_ONLY' -Profile 'SEALED_SHAPE_ONLY' -Values $values
 }
 
+# Stage45 ancestor-only bridge. The raw Stage44 classifier is not relaxed.
+# The complete pending byte digest is mandatory; no other Stage45 profile is accepted.
+function Get-Stage45MetadataRoute {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    switch -CaseSensitive ($digest) {
+        '0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05' { return 'PRODUCTION_READINESS_CANDIDATE' }
+        'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10' { return 'PENDING_NATIVE_CANDIDATE' }
+        default { return 'REJECT_STATE' }
+    }
+}
+function Get-Stage45AncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    if ((Get-Stage45MetadataRoute -Bytes $Bytes) -cne 'PENDING_NATIVE_CANDIDATE') {
+        throw 'STAGE45_PROJECTION_REQUIRES_EXACT_PENDING'
+    }
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $text = $utf8.GetString($Bytes)
+    $suffixStart = $text.IndexOf("`nSTAGE45_DISCOVERY=SECOND_NEIGHBOR_YEAR5000_GATE_INTERACTION`n",[StringComparison]::Ordinal)
+    if ($suffixStart -lt 0) { throw 'STAGE45_PROJECTION_SUFFIX_MISMATCH' }
+    $projected = $text.Substring(0,$suffixStart).Replace("CURRENT_STAGE=45`n","CURRENT_STAGE=44`n").Replace("CURRENT_DISCOVERY=30`n","CURRENT_DISCOVERY=29`n")
+    [byte[]]$result = $utf8.GetBytes($projected)
+    if ((Get-Stage45MetadataRoute -Bytes $result) -cne 'PRODUCTION_READINESS_CANDIDATE') {
+        throw 'STAGE45_PROJECTION_FROZEN_DIGEST_MISMATCH'
+    }
+    return ,$result
+}
+
 # Stage44 is classified independently; predecessor consumers see only the frozen
 # Stage43 map. Shape compatibility must not be interpreted as Stage44 acceptance.
 function Get-Stage43PredecessorCompatibilityState {
@@ -414,6 +444,17 @@ function Get-Stage43PredecessorCompatibilityState {
     param([Parameter(Mandatory=$true)][AllowNull()][AllowEmptyCollection()][byte[]]$Bytes,
           [Parameter(Mandatory=$true)][string]$RepositoryRoot)
 
+    # Only the exact pending Stage45 profile may be projected for ancestor consumers.
+    if ($null -ne $Bytes -and (Get-Stage45MetadataRoute -Bytes $Bytes) -ceq 'PENDING_NATIVE_CANDIDATE') {
+        [byte[]]$ancestorBytes = Get-Stage45AncestorMetadataBytes -Bytes $Bytes
+        $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $ancestorBytes -RepositoryRoot $RepositoryRoot
+        if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or
+            $ancestor.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') {
+            return New-StageMetadataStateResult -Success $false -ReasonCode 'STAGE45_INVALID_ANCESTOR' -Profile 'REJECT_STATE'
+        }
+        $ancestor | Add-Member -NotePropertyName Stage45Profile -NotePropertyValue 'PENDING_NATIVE_EXACT_ANCESTOR_ONLY'
+        return $ancestor
+    }
     $parsed = ConvertFrom-StrictStageMetadataBytes -Bytes $Bytes -RequiredKeys @('CURRENT_STAGE')
     if (-not $parsed.Success) {
         return Get-StageMetadataState -Bytes $Bytes -RepositoryRoot $RepositoryRoot

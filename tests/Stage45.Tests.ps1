@@ -39,10 +39,11 @@ try {
     $expectedPaths = @(
         '.github/workflows/canonical-names-lock.yml',
         'docs/STAGE45_DISCOVERY30_SECOND_NEIGHBOR_GATE_CONTRACT_20261204.md',
+        'src/StageMetadataState.ps1',
         'tests/Stage45.Tests.ps1'
     )
-    if ($changedPaths.Count -ne 3) { throw 'Stage45 change set must contain exactly three research-only paths' }
-    for ($pathIndex=0; $pathIndex -lt 3; $pathIndex++) {
+    if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }
+    for ($pathIndex=0; $pathIndex -lt $expectedPaths.Count; $pathIndex++) {
         if ($changedPaths[$pathIndex] -cne $expectedPaths[$pathIndex]) {
             throw ('Stage45 unexpected changed path: ' + $changedPaths[$pathIndex])
         }
@@ -150,8 +151,23 @@ try {
         throw 'Stage45 projection differs from exact sealed Stage44 bytes'
     }
     . (Join-Path $root 'src/StageMetadataState.ps1')
-    $direct45 = Get-Stage43PredecessorCompatibilityState -Bytes $pendingBytes45 -RepositoryRoot $root
-    if ($direct45.Success) { throw 'Unmodified ancestor classifier unexpectedly accepts unprojected Stage45' }
+    $direct45 = Get-Stage44MetadataState -Bytes $pendingBytes45 -RepositoryRoot $root
+    if ($direct45.Success) { throw 'Raw Stage44 classifier unexpectedly accepts unprojected Stage45' }
+    [byte[]]$liveProjection45 = Get-Stage45AncestorMetadataBytes -Bytes $pendingBytes45
+    if ([Convert]::ToBase64String($liveProjection45) -cne [Convert]::ToBase64String($ancestorBytes45)) {
+        throw 'Stage45 shared projection differs from independent QA projection'
+    }
+    $live45 = Get-Stage43PredecessorCompatibilityState -Bytes $pendingBytes45 -RepositoryRoot $root
+    if (-not $live45.Success -or $live45.Profile -cne 'SEALED_SHAPE_ONLY' -or
+        $live45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY' -or
+        $live45.Stage45Profile -cne 'PENDING_NATIVE_EXACT_ANCESTOR_ONLY') {
+        throw 'Stage45 live ancestor bridge did not preserve sealed compatibility'
+    }
+    if ((Get-Stage44ExecutionRoute -Bytes $pendingBytes45 -RepositoryRoot $root) -cne 'SEAL_RECHECK_CANDIDATE' -or
+        (Get-Stage45MetadataRoute -Bytes $pendingBytes45) -cne 'PENDING_NATIVE_CANDIDATE' -or
+        (Get-Stage45MetadataRoute -Bytes $metadataBytes) -cne 'PRODUCTION_READINESS_CANDIDATE') {
+        throw 'Stage45 distinct route or ancestor regression route mismatch'
+    }
     $ancestorState45 = Get-Stage43PredecessorCompatibilityState -Bytes $ancestorBytes45 -RepositoryRoot $root
     if (-not $ancestorState45.Success -or $ancestorState45.Profile -cne 'SEALED_SHAPE_ONLY' -or $ancestorState45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') {
         throw 'Stage45 exact ancestor projection did not retain both sealed profiles'
@@ -168,8 +184,14 @@ try {
             $projectionRejected45 = $true
         }
         if (-not $projectionRejected45) { throw ('Stage45 projection accepted mutated candidate: ' + $negativeName45) }
+        [byte[]]$mutatedBytes45 = $strictUtf8.GetBytes($negative45[$negativeName45])
+        if ((Get-Stage45MetadataRoute -Bytes $mutatedBytes45) -cne 'REJECT_STATE' -or
+            (Get-Stage43PredecessorCompatibilityState -Bytes $mutatedBytes45 -RepositoryRoot $root).Success) {
+            throw ('Stage45 live ancestor bridge accepted mutated candidate: ' + $negativeName45)
+        }
     }
     Write-Host 'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE'
+    Write-Host 'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE'
 
     $metadataLines = @($metadataText -split "\r?\n")
@@ -415,6 +437,8 @@ try {
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
         'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
         'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
+        'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
+        'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
         'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
         ('STAGE45_SHORT_RANK_CASES=' + $shortCount45),
         ('STAGE45_WIDE_RANK_CASES=' + $wideCount45),
