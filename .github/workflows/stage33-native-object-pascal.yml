@@ -1,0 +1,58 @@
+name: Stage33 Native Object Pascal — PATCH16 candidate filter
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage33YearLimitPatch.pas'
+      - 'test/stage33_year_limit_patch_probe.pas'
+      - 'docs/stage33_year_limit_patch_oracle.py'
+      - '.github/workflows/stage33-native-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage33-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install FPC
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          test "$(fpc -iV)" = 3.2.2
+      - name: Strict candidate-filter differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          test "$(git hash-object test/stage33_year_limit_patch_probe.pas)" = 'fbf60eabeda64a035898909161e365eea8475996'
+          test "$(git hash-object docs/stage33_year_limit_patch_oracle.py)" = '7b108c19b2ff0fce9516dceded25dd3fe50a79f2'
+          mkdir -p build/stage33 evidence/stage33
+          ev=evidence/stage33
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -FU"$PWD/build/stage33" -FE"$PWD/build/stage33" test/stage33_year_limit_patch_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 60s build/stage33/stage33_year_limit_patch_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          python3 docs/stage33_year_limit_patch_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          echo 'PARTIAL_SEAM_ONLY_NOT_STAGE33_ACCEPTANCE' | tee "$ev/status.txt"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Exact prior Stage30 through Stage32 regressions
+        run: bash test/build_and_run_stage32_year_limit_5778.sh
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage33-patch16-partial-seam-evidence
+          path: |
+            evidence/stage30/**
+            evidence/stage31/**
+            evidence/stage32/**
+            evidence/stage33/**
+          if-no-files-found: error
