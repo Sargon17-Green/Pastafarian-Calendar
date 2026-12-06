@@ -209,7 +209,7 @@ namespace V382R8Win32Audit {
         case "rmdir":ok=RemoveDirectoryW(ExtendedPath(src));if(!ok)error=Marshal.GetLastWin32Error();break;
         case "mkdir":ok=CreateDirectoryW(ExtendedPath(src),IntPtr.Zero);if(!ok)error=Marshal.GetLastWin32Error();break;
         case "create":case "overwrite":case "append":
-          uint access=operation=="append"?4u:2u;
+          uint access=operation=="overwrite"?0x40000000u:operation=="append"?4u:2u;
           uint disp=operation=="create"?1u:operation=="overwrite"?5u:3u;
           using(SafeFileHandle h=CreateFileW(ExtendedPath(src),access,7,IntPtr.Zero,disp,OPEN_REPARSE,IntPtr.Zero)){
             if(h.IsInvalid){error=Marshal.GetLastWin32Error();break;}
@@ -420,23 +420,10 @@ try{
   & icacls.exe $protected /reset /T /Q|Out-Null
   if($LASTEXITCODE -ne 0){throw 'protected inheritance'}
   $policy=[ordered]@{root=Snapshot $root;protected=Snapshot $protected;writable=Snapshot $writable;rootSddl=([V382R8Win32Audit.Native]::Inspect($root)).sddlOwnerGroupDacl;protectedSddl=([V382R8Win32Audit.Native]::Inspect($protected)).sddlOwnerGroupDacl;writableSddl=([V382R8Win32Audit.Native]::Inspect($writable)).sddlOwnerGroupDacl}
-  foreach($d in @($writable,$protected)){
-    $expected=$d -eq $writable;$tag=if($expected){'positive'}else{'protected'}
-    TestMutation "$tag-create" 'create' (Join-Path $d 'new.bin') '' $expected
-    TestMutation "$tag-overwrite" 'overwrite' (Join-Path $d 'overwrite.bin') '' $expected
-    TestMutation "$tag-append" 'append' (Join-Path $d 'append.bin') '' $expected
-    TestMutation "$tag-delete" 'delete' (Join-Path $d 'delete.bin') '' $expected
-    TestMutation "$tag-rename" 'rename' (Join-Path $d 'rename.bin') (Join-Path $d 'renamed.bin') $expected
-    TestMutation "$tag-replace" 'replace' (Join-Path $d 'replace-source.bin') (Join-Path $d 'replace-target.bin') $expected
-    TestMutation "$tag-mkdir" 'mkdir' (Join-Path $d 'newdir') '' $expected
-    TestMutation "$tag-rmdir" 'rmdir' (Join-Path $d 'empty') '' $expected
-    TestMutation "$tag-rename-dir" 'rename' (Join-Path $d 'rename-dir') (Join-Path $d 'renamed-dir') $expected
-  }
-  TestMutation 'writable-to-protected-replace' 'replace' (Join-Path $writable 'cross-source.bin') (Join-Path $protected 'replace-target.bin') $false
-  TestMutation 'writable-to-protected-insert' 'rename' (Join-Path $writable 'cross-source.bin') (Join-Path $protected 'cross-new.bin') $false
-  TestMutation 'protected-to-writable-rename' 'rename' (Join-Path $protected 'cross-source.bin') (Join-Path $writable 'cross-new.bin') $false
-  TestMutation 'protected-parent-rename' 'rename' $protected (Join-Path $root 'protected-renamed') $false
-  if($rows.Count -ne 22){throw 'fixture count'}
+  # Only the two invalid-parameter cases from R19 are reopened.
+  TestMutation 'positive-overwrite' 'overwrite' (Join-Path $writable 'overwrite.bin') '' $true
+  TestMutation 'protected-overwrite' 'overwrite' (Join-Path $protected 'overwrite.bin') '' $false
+  if($rows.Count -ne 2){throw 'fixture count'}
   $rc=if($problems.Count -eq 0){0}else{10}
 }catch{$problems.Add($_.Exception.ToString());Write-Host $_}
 finally{
@@ -445,6 +432,6 @@ finally{
   if($rootCreated){try{Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction Stop;if(Test-Path -LiteralPath $root){throw 'root remains'};$rootCleanup='PASS'}catch{$rootCleanup='FAILED';$rc=94}}
   $pw=$null
   ConvertTo-Json -InputObject @($rows.ToArray()) -Depth 15|Set-Content -LiteralPath (Join-Path $ev 'operations.json') -Encoding UTF8
-  [ordered]@{schema='V382R19_ACTUAL_MUTATION_FIXTURES/1';githubSha=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;token=$token;policy=$policy;operations=$rows.Count;problems=@($problems.ToArray());accountCleanup=$cleanup;rootCleanup=$rootCleanup;wallSeconds=$watch.Elapsed.TotalSeconds;status=if($rc -eq 0){'FIXTURE_MUTATION_CONTROLS_PASS_NOT_ADMITTED'}else{'NOT_ACCEPTED'};qualification=$false;actualCandidateMutationInvocations=0;native_date_calls=0;whole_year_credit=0;STOP_NEW_NATIVE_SOAK_DISPATCH=$true}|ConvertTo-Json -Depth 20|Set-Content -LiteralPath (Join-Path $ev 'result.json') -Encoding UTF8
+  [ordered]@{schema='V382R19_1_OVERWRITE_CONTROLS/1';priorRun=47709574975;priorArtifact=16012688300;priorArtifactSha256='e35db343e35a24fc70b013ce4353723606ca60cefcfb35f3f773679b88ee21f9';githubSha=$env:GITHUB_SHA;runId=$env:GITHUB_RUN_ID;token=$token;policy=$policy;operations=$rows.Count;problems=@($problems.ToArray());accountCleanup=$cleanup;rootCleanup=$rootCleanup;wallSeconds=$watch.Elapsed.TotalSeconds;status=if($rc -eq 0){'FIXTURE_MUTATION_CONTROLS_PASS_NOT_ADMITTED'}else{'NOT_ACCEPTED'};qualification=$false;actualCandidateMutationInvocations=0;native_date_calls=0;whole_year_credit=0;STOP_NEW_NATIVE_SOAK_DISPATCH=$true}|ConvertTo-Json -Depth 20|Set-Content -LiteralPath (Join-Path $ev 'result.json') -Encoding UTF8
 }
 exit $rc

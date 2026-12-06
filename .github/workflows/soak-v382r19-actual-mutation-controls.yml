@@ -21,7 +21,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r19-actual-mutation-controls') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne '8a38e98009c40ab39f14c3cc4fcaf7b6edde36be') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne '9532abdd02c4a0a2efcc727e55b9de72ae06d846') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r18/audit_acl.ps1).Trim() -ne '0d7ddc49ecb972bc291623b00599098315bd58a6') {throw 'R18 source lock'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
           if (($actual -join '|') -ne '.github/workflows/soak-v382r19-actual-mutation-controls.yml|qa/soak/pilot_v382r19/mutation_controls.ps1|qa/soak/pilot_v382r19/receipt.md') {throw 'diff'}
