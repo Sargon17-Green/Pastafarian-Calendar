@@ -820,3 +820,9 @@ STAGE_25_RUN=47706435253 COMPLETED_SUCCESS; Native763 exit0 runner0; differentia
 STAGE_26_SCOPE=isolated biased selector; 36 natural controls and 16 synthetic directed tail cases (13 divergences, 3 controls) are preflight predictions, not Native.
 STAGE_26_STATE=IMPLEMENTED_NATIVE_NOT_RUN
 STAGE_26_NEXT=Exact push regression, intentional Native exit1, independent differential and artifact CRC/manifest. No Patch13 before acceptance. No Stage6/main/merge/release.
+
+[2026-12-07 | STAGE26_CLOSED_EXPECTED_RED_STAGE27_PATCH13_IMPLEMENTED]
+Stage26 exact HEAD b44edace49775cce4da29d043d00427854e0d30c, run47709539728 COMPLETED/SUCCESS all three jobs; Native expected exit1 runner0; independent 36 natural /16 tail, directions15/21, scar13/3, rejected14; artifact16012233566 3825 bytes SHA256 36c1fe693e463c74b647f8efc6ccfcb14d5a5481456a90f09b91c318108ce820 CRC9/9 manifest7/7; independent cross-artifact recomputation from Stage25 bowls and successors.
+STAGE_27_CONTRACT=docs/STAGE27_PATCH13_CONTRACT.md
+STAGE_27_STATE=IMPLEMENTED_NATIVE_NOT_RUN
+STAGE_27_NEXT=Exact push Stage1–27 regression, Native GREEN, independent differential, CRC/manifest; no Stage28 before acceptance.

@@ -1,0 +1,7 @@
+# Stage27 PATCH13 — exact small-selection rejection
+
+Stage26 exact HEAD b44edace49775cce4da29d043d00427854e0d30c, run47709539728 COMPLETED/SUCCESS all three jobs; Native expected exit1 runner0; independent 36 natural /16 tail, directions15/21, scar13/3, rejected14; artifact16012233566 3825 bytes SHA256 36c1fe693e463c74b647f8efc6ccfcb14d5a5481456a90f09b91c318108ce820 CRC9/9 manifest7/7; independent cross-artifact recomputation from Stage25 bowls and successors.
+
+Contract recovered from Stage26 contract and prior Patch13 specification: for 1 <= N <= M, M=2^127-1, valid stream first in 1..M and step +/-1, calculate L=floor(M/N)*N. Advance on the same 1-based ring by the actual direction while x>L, then call unchanged biasedLegacyPick on accepted x. Return selected ID plus accepted state and exact count for QA. Invalid inputs halt; no wide selector, production promotion or Stage6 claim. The stepwise path can be very expensive for large surplus tails; bounded Native cases only, not a general performance claim.
+
+Gate: regress Stage1–26; 36 natural exact rows, 16 directed tails including 14 rejection cases (13 changed outputs, 3 unchanged), both directions, 8 domain boundary cases N=1,M,M-1,2. Independent Python oracle uses closed-form accepted state and rejection count, not candidate loop. Native exit0, unique GREEN marker, runner0, canonical/source locks, Chapel2.10.0, compile240s/run120s/4GiB VM/2 threads, archive CRC and manifest. No Stage28 before acceptance.
