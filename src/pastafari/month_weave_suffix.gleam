@@ -183,6 +183,11 @@ fn count_unopened(
   case remaining {
     [] -> sum_counts(previous, 0)
     [0, ..rest] -> count_unopened(rest, total, previous, rows)
+    [1] -> sum_counts(previous, 0)
+    [n] -> {
+      let assert Ok(weights) = dict.get(rows, #(n - 1, total))
+      final_weighted_sum(previous, weights, 0)
+    }
     [1, ..rest] -> {
       let row = singleton_row(total + 1, sum_counts(previous, 0), [])
       count_unopened(rest, total + 1, row, rows)
@@ -234,5 +239,22 @@ fn insertion_row(
         rest_weights,
         next_acc,
       )
+  }
+}
+
+// Sumu la finan enmetan vicon per la binoma sumidenteco:
+// sum(j=p..total, C(total-j+n-2,n-2)) = C(total-p+n-1,n-1).
+// Ne materialigu la finan distribuon; la antaŭaj vicoj restas senŝanĝaj.
+fn final_weighted_sum(
+  previous: List(Int),
+  weights: List(Int),
+  acc: Int,
+) -> Int {
+  case previous {
+    [] -> acc
+    [n, ..rest] -> {
+      let assert [weight, ..rest_weights] = weights
+      final_weighted_sum(rest, rest_weights, acc + n * weight)
+    }
   }
 }
