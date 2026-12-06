@@ -50,7 +50,15 @@ def main(out):
     text = raw.decode("utf-8")
     assert hashlib.sha1(("blob %d\0" % len(before)).encode()+before).hexdigest() == "6139ce8dab95ed36dc403541b114785d47904d1d"
     assert before.decode().count(OLD) == 1 and text.count(PATCH) == 1
-    assert text.replace(PATCH, OLD, 1).encode() == before
+    # DISCOVERY02: reverse only the exact independently anchored new day-tag delta.
+    # Historical PATCH01 reverse proof and all same-DUT Native probes remain intact.
+    proof_text = text
+    if "(func $oldDayTag " in text:
+        from stage04_discovery02_day_tag import OLD_DAY, NEW_DAY, PIN, blob
+        assert text.count(NEW_DAY) == 1
+        proof_text = text.replace(NEW_DAY, OLD_DAY, 1)
+        assert blob(proof_text.encode()) == PIN
+    assert proof_text.replace(PATCH, OLD, 1).encode() == before
     assert text.count("(func $oldRemainder ") == 1 and text.count("(call $oldRemainder ") == 1
     cases = {"m":M,"2m":2*M,"3m":3*M,"m_plus_1":M+1,"one":1,"m_minus_1":M-1,"2m_plus_1":2*M+1}
     probes, expected = [], {}

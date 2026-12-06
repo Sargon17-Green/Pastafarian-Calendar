@@ -997,14 +997,18 @@
         (local.set $bit (i32.sub (local.get $bit) (i32.const 1))) (br $bits)))
       (br $limbs))))
 
-  (func $day_count_wide (param $day i32) (param $foundation i32) (param $dst i32)
-    (local $cmpv i32) (local $d i32)
-    (local.set $cmpv (call $w_cmp (local.get $day) (local.get $foundation)))
-    (if (i32.eqz (local.get $cmpv)) (then (call $r_from_u64 (local.get $dst) (i64.const 1)) (return)))
+  ;; DISCOVERY02: etiqueta histórica errónea; aún no aplicar PATCH02.
+  ;; Para ABI i64 la magnitud duplicada cabe exactamente en el anillo M.
+  (func $oldDayTag (param $day i32) (param $foundation i32) (param $dst i32)
+    (local $d i32)
     (local.set $d (call $w_abs_diff (local.get $day) (local.get $foundation)))
+    ;; Cero literal de la etiqueta, NO SAVE(0)=M.
+    (if (i32.eqz (call $w_len (local.get $d))) (then (call $zero (local.get $dst)) (return)))
     (call $w_mag_to_saved (local.get $d) (local.get $dst))
-    (call $r_mul_small (local.get $dst) (local.get $dst) (i32.const 2))
-    (if (i32.gt_s (local.get $cmpv) (i32.const 0)) (then (call $r_add_small (local.get $dst) (local.get $dst) (i32.const 1)))))
+    (call $r_mul_small (local.get $dst) (local.get $dst) (i32.const 2)))
+
+  (func $day_count_wide (param $day i32) (param $foundation i32) (param $dst i32)
+    (call $oldDayTag (local.get $day) (local.get $foundation) (local.get $dst)))
 
   (func $work_counts_wide (param $c i32) (param $t i32)
     (local $f i32) (local $d i32) (local $cmpct i32)
