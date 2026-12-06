@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -385,4 +385,39 @@ jobs:
         with:
           name: basic-punjabi-stage5-first-sauce-trace
           path: ${{ runner.temp }}/basic-punjabi-stage5-first-sauce-trace/
+          if-no-files-found: error
+
+  stage5-drops-shadow-ab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]')
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install temporary LibreOffice and system pyuno
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno; print("PYUNO_READY")'
+      - name: Exact source locks and bounded shared-input native A/B
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = 287c68856ec54566f32255f8d40ba29a5620ddd1
+          /usr/bin/python3 -m py_compile basic/qa/stage5_drops_shadow_ab.py
+          ulimit -v 4194304
+          ulimit -t 420
+          timeout --kill-after=10s 480s /usr/bin/python3 basic/qa/stage5_drops_shadow_ab.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-drops-shadow-ab"
+          cd "$RUNNER_TEMP/basic-punjabi-drops-shadow-ab"
+          sha256sum -c SHA256SUMS
+          cat report.json
+          grep -Fx DROPS_SHADOW_EQUIVALENCE_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+      - name: Upload shadow evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-drops-shadow-ab
+          path: ${{ runner.temp }}/basic-punjabi-drops-shadow-ab/
           if-no-files-found: error
