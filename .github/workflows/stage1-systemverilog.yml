@@ -31,6 +31,9 @@ on:
       - 'rtl/pcal_year_engine.sv'
       - 'tests/tb_production_year.sv'
       - '.github/workflows/stage1-production-year.yml'
+      - 'rtl/pcal_cutlet_engine.sv'
+      - 'tests/tb_production_cutlet.sv'
+      - '.github/workflows/stage1-production-cutlet.yml'
   workflow_dispatch:
 permissions:
   contents: read
