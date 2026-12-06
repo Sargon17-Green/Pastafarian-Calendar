@@ -42,6 +42,7 @@ try{
   $ver=(Get-Item -LiteralPath $dark).VersionInfo
   $r.dark=[ordered]@{path=$dark;sha256=(Hash $dark);fileVersion=$ver.FileVersion;productVersion=$ver.ProductVersion;authenticode=(Get-AuthenticodeSignature -LiteralPath $dark).Status.ToString()}
   if($ver.FileVersion -notmatch '^3\.14\.1\.8722(?:\D|$)' -and $ver.ProductVersion -notmatch '^3\.14\.1\.8722(?:\D|$)'){throw 'QA WiX version mismatch'}
+  if($r.dark.sha256 -ne 'a5717db404e5b7cf10c40272d3a206bbe39a579fdb1dd378ba20a0c7419078e7'){throw 'observed QA extractor hash changed'}
   $extract=Join-Path $tmp 'extracted'
   New-Item -ItemType Directory $extract|Out-Null
   Run $dark @('-nologo','-x',$extract,$exe) 120 (Join-Path $out 'dark.log')
@@ -52,6 +53,23 @@ try{
   if(($regular|Measure-Object -Property Length -Sum).Sum -gt 1GB){throw 'extraction size'}
   $all=@(foreach($f in $regular){[ordered]@{path=[IO.Path]::GetRelativePath($extract,$f.FullName).Replace('\','/');bytes=$f.Length;sha256=(Hash $f.FullName)}})
   ConvertTo-Json -InputObject $all -Depth 5|Set-Content -LiteralPath (Join-Path $out 'extraction-inventory.json') -Encoding utf8
+  $pins=[ordered]@{
+    'core.msi'='0075fe3c252b2af487443a7fbf666c8055e2d111ce7a75de7df0a5d45efb8794'
+    'dev.msi'='77b151b8d36f8bb4cde20ee6f0ff0681a2f88b2072ceac6abaa8e173f5a1eb78'
+    'doc.msi'='c6f9335641ce6556947e065bc68b168a7d517ec017588fa5a9d3d2cd4bc75bfa'
+    'exe.msi'='64bef9bfc893cce8c697020fd4564a4e62c7f06e8f4b8ac3c5dfec37bdc56458'
+    'lib.msi'='699b862a3a0330114f8ddae9b92e394b4ee93341ba90e19710982cae62cd4079'
+    'pip.msi'='c508f2cbc48506a8ef518cb792c384bfa3634beae65cbfb2cf5f2a4ec1fca157'
+    'tcltk.msi'='55c96ffad69b1c834aa52e11b9ce41637a178ba6ad6607e83956044834276e2a'
+    'test.msi'='25d6055e5d4b1b8ffcfa1a746b55597ac2d1cb641ecd72efbd8208e0728d4457'
+  }
+  foreach($n in $pins.Keys){
+    $entries=@($all|Where-Object {$_.path -ceq ('AttachedContainer/'+$n)})
+    if($entries.Count -ne 1 -or $entries[0].sha256 -ne $pins[$n]){throw "prior observed payload hash mismatch $n"}
+  }
+  $burnManifest=Join-Path $extract 'UX\manifest.xml'
+  if((Hash $burnManifest) -ne 'a4a778f4f1b52d4a5589f1f3fbb920ea6372785211438cfd206de6081ea6649b'){throw 'prior manifest hash mismatch'}
+  Copy-Item -LiteralPath $burnManifest -Destination (Join-Path $out 'burn-manifest.xml')
   $required=[ordered]@{'core.msi'=2048000;'dev.msi'=397312;'doc.msi'=5963776;'exe.msi'=761856;'lib.msi'=7458816;'pip.msi'=294912;'tcltk.msi'=3584000;'test.msi'=5705728;'ucrt.msi'=552960}
   $selected=Join-Path $out 'payloads';New-Item -ItemType Directory $selected|Out-Null
   $official=Join-Path $tmp 'official';New-Item -ItemType Directory $official|Out-Null
@@ -62,18 +80,20 @@ try{
     Download $url $direct $required[$name] ($name+'-download')
     $ds=Get-AuthenticodeSignature -LiteralPath $direct
     $dh=Hash $direct
-    $matches=@($regular|Where-Object {$_.Name -ieq $name})
-    $embedded=@(foreach($f in $matches){[ordered]@{path=[IO.Path]::GetRelativePath($extract,$f.FullName).Replace('\','/');sha256=(Hash $f.FullName);bytes=$f.Length}})
+    $embeddedFiles=@($regular|Where-Object {$_.Name -ieq $name})
+    $embedded=@(foreach($f in $embeddedFiles){[ordered]@{path=[IO.Path]::GetRelativePath($extract,$f.FullName).Replace('\','/');sha256=(Hash $f.FullName);bytes=$f.Length}})
     $row=[ordered]@{name=$name;url=$url;officialBytes=$required[$name];officialSha256=$dh;officialSignature=$ds.Status.ToString();officialSigner=$ds.SignerCertificate.Subject;officialThumbprint=$ds.SignerCertificate.Thumbprint;embedded=$embedded;byteEqual=$false;origin='UNRESOLVED'}
     $rows.Add($row)
     ConvertTo-Json -InputObject $rows.ToArray() -Depth 8|Set-Content -LiteralPath (Join-Path $out 'payload-comparison.json') -Encoding utf8
     if($ds.Status -ne 'Valid' -or $ds.SignerCertificate.Subject -notmatch 'Python Software Foundation' -or -not $ds.TimeStamperCertificate){throw "official MSI signature $name"}
-    if($name -eq 'ucrt.msi' -and $matches.Count -eq 0){
+    if($name -eq 'ucrt.msi' -and $embeddedFiles.Count -eq 0){
       $row.origin='OFFICIAL_EXTERNAL';Copy-Item -LiteralPath $direct -Destination (Join-Path $selected $name)
     }else{
-      if($matches.Count -eq 0 -or @($embedded|Where-Object {$_.sha256 -ne $dh -or $_.bytes -ne $required[$name]}).Count){throw "embedded MSI missing or differs $name"}
+      if($embeddedFiles.Count -eq 0 -or @($embedded|Where-Object {$_.sha256 -ne $dh -or $_.bytes -ne $required[$name]}).Count){throw "embedded MSI missing or differs $name"}
       $row.byteEqual=$true;$row.origin='EMBEDDED_EQUALS_OFFICIAL'
-      Copy-Item -LiteralPath $matches[0].FullName -Destination (Join-Path $selected $name)
+      if($embeddedFiles.Count -ne 1 -or -not $embeddedFiles[0].FullName){throw "expected unique extracted payload $name"}
+      Copy-Item -LiteralPath $embeddedFiles[0].FullName -Destination (Join-Path $selected $name)
+      if((Hash (Join-Path $selected $name)) -ne $dh){throw "preserved payload mismatch $name"}
     }
     ConvertTo-Json -InputObject $rows.ToArray() -Depth 8|Set-Content -LiteralPath (Join-Path $out 'payload-comparison.json') -Encoding utf8
   }
@@ -82,7 +102,7 @@ try{
   $msi=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\msi_inventory.py'
   Run $audit @('-I','-B','-S',$msi,$selected,$out) 240 (Join-Path $out 'msi-audit.log')
   $r.payloadCount=$rows.Count;$r.status='EMBEDDED_AND_EXTERNAL_MSI_CAPTURED_NOT_ADMITTED'
-}catch{$r.error=$_.Exception.ToString();Write-Host $r.error}
+}catch{$r.error=$_.Exception.ToString();$r.errorPosition=$_.InvocationInfo.PositionMessage;$r.scriptStackTrace=$_.ScriptStackTrace;Write-Host $r.error;Write-Host $r.errorPosition}
 finally{
   try{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force};$r.cleanup=if(Test-Path -LiteralPath $tmp){'FAILED'}else{'PASS'}}catch{$r.cleanup='FAILED';$r.cleanupError=$_.Exception.Message}
   if($r.cleanup -ne 'PASS'){$r.status='NOT_ACCEPTED'}

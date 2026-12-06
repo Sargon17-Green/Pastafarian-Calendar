@@ -24,7 +24,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r16-embedded-msi-provenance') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne 'f2b275c4b1e49a1a691a475318152edc509940fd') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne 'a569a12580796a7f3e0cf4c657959ac6035e508a') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r15/msi_inventory.py).Trim() -ne 'f4cf7fa5fba57e8524253047a72a54b70eeb2a28') {throw 'MSI reader lock'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
           if (($actual -join '|') -ne '.github/workflows/soak-v382r16-embedded-msi-provenance.yml|qa/soak/pilot_v382r16/extract.ps1|qa/soak/pilot_v382r16/receipt.md') {throw 'diff'}
