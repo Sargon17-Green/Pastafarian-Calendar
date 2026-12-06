@@ -31,7 +31,10 @@ jobs:
           git merge-base --is-ancestor db4059e8e95f6710feee4230dde3cece651144b1 HEAD
           test "$(git rev-parse HEAD:test/STAGE17_PATCH08_ACCEPTANCE.md)" = df0e6d58e71dfb13998e8710e549bf8d87737c01
           grep -Fxq 'CANONICAL_STAGE17_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE18_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE18_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE18_DISCOVERY09_ACCEPTANCE.md)" = de016fba7b730fc1a93cee5dedc077704cfd77d1
+          git merge-base --is-ancestor ee3d24e25eb609ea9ea6bde9ef0c5bef1d4be928 HEAD
+          git diff --exit-code ee3d24e25eb609ea9ea6bde9ef0c5bef1d4be928 HEAD -- src/discovery09_fixed_pours.f90 test/stage18_discovery09.f90 test/stage18_discovery09_oracle.py test/STAGE18_DISCOVERY09_PREFLIGHT.md
           git diff --exit-code db4059e8e95f6710feee4230dde3cece651144b1 HEAD -- src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 test/stage17_patch08.f90 test/stage17_patch08_oracle.py
           sha256sum src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 src/discovery09_fixed_pours.f90 test/stage18_discovery09.f90 test/stage18_discovery09_oracle.py test/STAGE18_DISCOVERY09_PREFLIGHT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage18-discovery09.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
           cat evidence/source-commit.txt evidence/source-tree.txt evidence/source-parent.txt evidence/source-ref.txt evidence/source-sha256.txt
