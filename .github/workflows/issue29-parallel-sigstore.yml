@@ -1,0 +1,55 @@
+name: Issue29 parallel Sigstore detached signature verification
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-sigstore.yml
+      - qa/soak/parallel_sigstore/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-signature:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard exact scope
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "69e65decfc54b2d7e14f31222d7b323445f17e27"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-sigstore.yml|qa/soak/parallel_sigstore/receipt.json|qa/soak/parallel_sigstore/verify.py"
+      - name: Verify original archived signature and controls
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ev="$GITHUB_WORKSPACE/evidence/parallel_sigstore"
+          mkdir -p "$ev"
+          temp="$(mktemp -d "$RUNNER_TEMP/issue29-sigstore-XXXXXX")"
+          trap 'rm -rf -- "$temp"' EXIT
+          export XDG_CACHE_HOME="$temp/cache" XDG_DATA_HOME="$temp/data" XDG_CONFIG_HOME="$temp/config" PIP_NO_CACHE_DIR=1
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 26693610 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15951311548/zip' -o "$temp/prior.zip"
+          unset GH_TOKEN
+          python -m venv "$temp/venv"
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 1048576 'https://raw.githubusercontent.com/sigstore/sigstore-python/c2e3f93e0cbc27afdc2a52ed002e16a164c03c48/install/requirements.txt' -o "$ev/requirements.txt"
+          sha256sum "$ev/requirements.txt" > "$ev/requirements.sha256"
+          "$temp/venv/bin/python" -m pip install --require-hashes --only-binary=:all: --timeout 20 --retries 1 --report "$ev/install-report.json" -r "$ev/requirements.txt"
+          "$temp/venv/bin/python" -m pip freeze > "$ev/versions.txt"
+          "$temp/venv/bin/python" -c 'from importlib.metadata import version; assert version("sigstore") == "4.6.0"'
+          "$temp/venv/bin/python" -m sigstore --version > "$ev/client-version.txt"
+          "$temp/venv/bin/python" qa/soak/parallel_sigstore/verify.py "$temp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-parallel-sigstore-${{ github.run_id }}
+          path: evidence/parallel_sigstore/
+          if-no-files-found: warn
+          retention-days: 90

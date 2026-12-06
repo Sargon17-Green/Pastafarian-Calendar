@@ -1,0 +1,41 @@
+{
+  "schema": "ISSUE29_PARALLEL_SIGSTORE_PRECHECK/1",
+  "scope": "Independent signature research on existing artifact; API-set branch unchanged",
+  "sourceArtifact": 15951311548,
+  "archiveSha256": "24fa6d83a33db95bbee7a23babfd465c500e91321ef4dc67363a172bba40cc8f",
+  "installerSha256": "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb",
+  "bundleSha256": "7afb12068e14450b609d752df3bfdebf3ccfe14d476fa6b951e8fdb77fc9f29d",
+  "localChecks": {
+    "archiveCRC": "5/5",
+    "embeddedLeafECDSA": "PASS",
+    "curve": "secp256r1",
+    "identity": "thomas@python.org",
+    "issuer": "https://accounts.google.com",
+    "rekorBodyDigestSignatureAndCertificate": "PASS",
+    "merkleProofToEmbeddedRoot": "PASS",
+    "merkleRoot": "ff164579ab322a1b760b7b1208ee24e1f0212c0b91c42502e1aa5337b85cb76d",
+    "certificateValidityUTC": [
+      "2025-04-08T17:01:09Z",
+      "2025-04-08T17:11:09Z"
+    ],
+    "claimedIntegratedTimeUTC": "2025-04-08T17:01:10Z",
+    "modifiedArtifact": "REJECTED",
+    "modifiedSignature": "REJECTED"
+  },
+  "limitations": [
+    "local embedded-key verification only; no trusted Fulcio chain, SET or signed checkpoint verification yet",
+    "local sigstore installation unavailable",
+    "CI client 4.6.0 hash-locked upstream requirements download not independently confirmed; fail closed if unavailable",
+    "negative exits require log review",
+    "no historical Authenticode revocation proof"
+  ],
+  "status": "LOCAL_MATH_PASS_FULL_CLIENT_PENDING",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
