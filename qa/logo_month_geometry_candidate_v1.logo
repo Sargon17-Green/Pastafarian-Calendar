@@ -1,0 +1,100 @@
+; PC-BRANCH-LOGO-IDO | QA-only month geometry, v1.
+; Normative: L = closeDay-openDay; K in ceil(L/123)..min(47,floor(L/4)).
+; Month lengths in [4,123], ordered lexicographically, ranks one-based BI.
+; Shift each part by 4; width 120. Prefix count for first shifted part <= u
+; via inclusion-exclusion on remaining slots and hockey-stick identity.
+; Requires exact_integer.logo, qa/logo_cutlet_partition_candidate.logo
+; (existing branch-owned exact binomial), and canonical BI predicate.
+; Host model checked 16424 literal small-domain comparisons and 39
+; real L=4244 rank/inverse cases, K=35..47. Logo Native NOT_RUN.
+; Returns [] for invalid public input; count zero for impossible prefix.
+; No ASK, no source changes, no weave or full date claim.
+to qa.ml.intp :x
+  if not numberp :x [output "false]
+  output equalp :x (int :x)
+end
+
+to qa.ml.month.count.bounds :L
+  if not (qa.ml.intp :L) [output []]
+  if or (:L < 4) (:L > 5781) [output []]
+  localmake "lo int ((:L + 122) / 123)
+  localmake "hi int (:L / 4)
+  if :hi > 47 [make "hi 47]
+  output (list :lo :hi)
+end
+
+to qa.ml.domain :L :K
+  localmake "bounds qa.ml.month.count.bounds :L
+  if emptyp :bounds [output "false]
+  if not (qa.ml.intp :K) [output "false]
+  output and (:K >= first :bounds) (:K <= last :bounds)
+end
+
+; Internal generalized prefix for shifted total s and k>=1.
+to qa.ml.prefix :s :k :u
+  if or (:s < 0) (:u < 0) [output bi.zero]
+  if :s > (119 * :k) [output bi.zero]
+  if :u > 119 [make "u 119]
+  localmake "j 0
+  localmake "acc bi.zero
+  while [and (:j < :k) ((120 * :j) <= :s)] [
+    localmake "n (:s - (120 * :j) + :k - 1)
+    localmake "a qa.cp.choose :n (:k - 1)
+    localmake "b qa.cp.choose (:n - :u - 1) (:k - 1)
+    localmake "term bi.mul (qa.cp.choose (:k - 1) :j) (bi.sub :a :b)
+    ifelse (remainder :j 2) = 0 [make "acc bi.add :acc :term] [make "acc bi.sub :acc :term]
+    make "j (:j + 1)
+  ]
+  output :acc
+end
+
+to qa.ml.count :L :K
+  if not (qa.ml.domain :L :K) [output []]
+  output qa.ml.prefix (:L - 4 * :K) :K 119
+end
+
+to qa.ml.unrank :L :K :rank1
+  if not (qa.ml.domain :L :K) [output []]
+  if not (monster.stage02.bi.canonical :rank1) [output []]
+  if bi.lt :rank1 (bi.small 1) [output []]
+  if bi.gt :rank1 (qa.ml.count :L :K) [output []]
+  localmake "s (:L - 4 * :K)
+  localmake "k :K
+  localmake "r :rank1
+  localmake "out []
+  while [:k > 0] [
+    localmake "lo 0
+    localmake "hi 119
+    while [:lo < :hi] [
+      localmake "mid int ((:lo + :hi) / 2)
+      ifelse bi.ge (qa.ml.prefix :s :k :mid) :r [make "hi :mid] [make "lo (:mid + 1)]
+    ]
+    make "r bi.sub :r (qa.ml.prefix :s :k (:lo - 1))
+    make "out lput (:lo + 4) :out
+    make "s (:s - :lo)
+    make "k (:k - 1)
+  ]
+  if :s <> 0 [output []]
+  if not (bi.eq :r (bi.small 1)) [output []]
+  output :out
+end
+
+to qa.ml.rank :L :K :parts
+  if not (qa.ml.domain :L :K) [output []]
+  if not listp :parts [output []]
+  if (count :parts) <> :K [output []]
+  localmake "s (:L - 4 * :K)
+  localmake "k :K
+  localmake "r bi.small 1
+  foreach :parts [
+    if not (qa.ml.intp ?) [output []]
+    if or (? < 4) (? > 123) [output []]
+    localmake "x (? - 4)
+    if or (:x > :s) ((:s - :x) > (119 * (:k - 1))) [output []]
+    make "r bi.add :r (qa.ml.prefix :s :k (:x - 1))
+    make "s (:s - :x)
+    make "k (:k - 1)
+  ]
+  if :s <> 0 [output []]
+  output :r
+end
