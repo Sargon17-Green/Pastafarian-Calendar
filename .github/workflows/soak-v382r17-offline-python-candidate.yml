@@ -24,20 +24,29 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r17-offline-python-candidate') {throw 'branch'}
-          if ((git rev-parse HEAD^).Trim() -ne '92361e6232952d327a7b86a929274f4094174f06') {throw 'parent'}
+          if ((git rev-parse HEAD^).Trim() -ne '8ade9004de38b6e7ee2d987c621c0078e240cf19') {throw 'parent'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r15/orchestrate.ps1).Trim() -ne '2efc32794f525c11e61aa521cd57787907bb5afa') {throw 'previous orchestration lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r15/container.ps1).Trim() -ne '0e6e9e0f55c3ee56aa38685929f159c9d7169544') {throw 'previous container lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r15/candidate_inventory.py).Trim() -ne '04bb9a63ee3d69362df6c81e853ded4ea97cc012') {throw 'candidate inventory lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v287/runtime_probe.py).Trim() -ne '7921a05ed737d9d4cf4122747ea597d7e8c7814b') {throw 'V287 source lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v289/annual_owner.py).Trim() -ne 'e146086543b47a11684520fa05e44c542c8471cd') {throw 'V289 source lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v282/win_non_killing.py).Trim() -ne '9bf90a5b5bd544e079b05be3f42415a33e8debf2') {throw 'digest source lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r17/container.ps1).Trim() -ne 'b3c28261e9d365286346af842acfb7a655913463') {throw 'R17 installer unchanged'}
           $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
-          if (($actual -join '|') -ne '.github/workflows/soak-v382r17-offline-python-candidate.yml|qa/soak/pilot_v382r17/archive_candidate.py|qa/soak/pilot_v382r17/container.ps1|qa/soak/pilot_v382r17/offline-input-lock.json|qa/soak/pilot_v382r17/orchestrate.ps1|qa/soak/pilot_v382r17/receipt.md') {throw 'diff'}
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r17-offline-python-candidate.yml|qa/soak/pilot_v382r17/archive_candidate.py|qa/soak/pilot_v382r17/candidate_inventory.py|qa/soak/pilot_v382r17/orchestrate.ps1|qa/soak/pilot_v382r17/preflight.py|qa/soak/pilot_v382r17/receipt.md') {throw 'diff'}
           if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 12GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 5GB) {throw 'resource gate'}
           foreach($p in @('qa/soak/pilot_v382r17/orchestrate.ps1','qa/soak/pilot_v382r17/container.ps1')){
             $tokens=$null;$errors=$null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $p).Path,[ref]$tokens,[ref]$errors)
             if($errors.Count -ne 0){throw ($errors | Out-String)}
           }
+      - name: Inert positive and negative full audit fixture before Docker
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force evidence/v382r17 | Out-Null
+          & python -I -B -S qa/soak/pilot_v382r17/preflight.py 2>&1 | Tee-Object -FilePath evidence/v382r17/preflight.log
+          if($LASTEXITCODE -ne 0){throw 'preflight failed'}
       - name: Exact offline inputs, clean container install and full archive
         shell: pwsh
         run: ./qa/soak/pilot_v382r17/orchestrate.ps1

@@ -128,14 +128,17 @@ try{
   $null=Docker @('cp',("$($containerName):C:\Python312"),$copyRoot) 240
   $candidateHost=Join-Path $copyRoot 'Python312'
   Copy-ContainerEvidence
-  $candidateScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r15\candidate_inventory.py'
-  $reference=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\archive\v294-admission-evidence\v287.zip'
-  $manifest=Join-Path $out 'installed-manifest.json'
-  $null=Invoke-Process $audit @('-I','-B','-S',$candidateScript,'--root',$candidateHost,'--reference',$reference,'--evidence',$out,'--container-manifest',$manifest) 360 (Join-Path $out 'candidate-audit.log')
-  $r.candidateInventory='PASS'
   $archiveScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r17\archive_candidate.py'
   $null=Invoke-Process $audit @('-I','-B','-S',$archiveScript,$candidateHost,$out) 300 (Join-Path $out 'candidate-archive.log')
   $r.candidateArchive='PASS'
+  $candidateScript=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\pilot_v382r17\candidate_inventory.py'
+  $reference=Join-Path $env:GITHUB_WORKSPACE 'qa\soak\archive\v294-admission-evidence\v287.zip'
+  $manifest=Join-Path $out 'installed-manifest.json'
+  $null=Invoke-Process $audit @('-I','-B','-S',$candidateScript,'--root',$candidateHost,'--reference',$reference,'--evidence',$out,'--container-manifest',$manifest) 360 (Join-Path $out 'candidate-audit.log')
+  $summary=Get-Content -LiteralPath (Join-Path $out 'candidate-inventory-summary.json') -Raw|ConvertFrom-Json
+  $archiveReceipt=Get-Content -LiteralPath (Join-Path $out 'candidate-archive.json') -Raw|ConvertFrom-Json
+  if($summary.closure -cne $archiveReceipt.inventoryClosure -or $summary.files -ne $archiveReceipt.files -or $summary.bytes -ne $archiveReceipt.uncompressedBytes -or $summary.directories -ne $archiveReceipt.directories){throw 'archive and comparative audit disagree'}
+  $r.candidateInventory='PASS'
   if((Get-FileHash -LiteralPath $audit -Algorithm SHA256).Hash.ToLowerInvariant() -ne $r.auditPythonHashBefore){throw 'host audit interpreter changed'}
   $r.hostRegistryAfter=@(HostSnapshot)
   $r.hostRegistryUnchanged=(ConvertTo-Json -InputObject $r.hostRegistryBefore -Compress -Depth 8) -ceq (ConvertTo-Json -InputObject $r.hostRegistryAfter -Compress -Depth 8)
