@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Independent Discovery12 exact audit, reusing the accepted Stage22 mathematical oracle."""
+from pathlib import Path
+import sys
+
+from stage18_pours_audit import parse_rows
+from stage22_discovery11_audit import expected_records
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: stage23_patch11_audit.py NATIVE_LOG")
+    lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
+    for marker in ("NATIVE_EXIT=1", "STAGE_24_DISCOVERY12_EXPECTED_RED=CONFIRMED"):
+        if lines.count(marker) != 1:
+            raise ValueError(f"Missing/duplicate {marker}")
+    coverage = "STAGE_24_COVERAGE|latch_writes=6/6|order_preserved=6/6|poststir_overwrite=6/6|controls=10/36|mismatch=26/36"
+    if lines.count(coverage) != 1:
+        raise ValueError("Patch11 coverage marker mismatch")
+
+    inputs, drops, poststirs, orders, successors, final_bowls, overwritten, mismatches, controls = expected_records()
+    latches = {
+        key: (drop46_id, post_stir_id, drop46_id, drop46_id)
+        for key, (drop46_id, post_stir_id) in orders.items()
+    }
+    correct_successors = {
+        key: (correct_next, key[1] % 6 + 1)
+        for key, (correct_next, _overwritten_next) in successors.items()
+    }
+
+    per_case = [sum(a != b for (case, _), (a, b) in correct_successors.items() if case == c) for c in range(1, 7)]
+    if per_case != [5, 5, 5, 3, 3, 5] or sum(per_case) != 26:
+        raise ValueError("Discovery12 expected mismatch partition")
+    wraps = {}
+    for c in range(1, 7):
+        order = [orders[(c, p)][0] for p in range(1, 7)]
+        if sorted(order) != list(range(1, 7)):
+            raise ValueError("Invalid latch permutation")
+        if sorted(correct_successors[(c, q)][1] for q in range(1, 7)) != list(range(1, 7)):
+            raise ValueError("Invalid numerical successor permutation")
+        wraps[(c,)] = (order[-1], order[0], order[-1] % 6 + 1)
+    if parse_rows(lines, "STAGE_24_WRAP", 1, 3) != wraps:
+        raise ValueError("Wrap differential mismatch")
+    observed = (
+        parse_rows(lines, "STAGE_24_INPUT", 1, 4),
+        parse_rows(lines, "STAGE_24_DROP", 2, 1),
+        parse_rows(lines, "STAGE_24_POSTSTIR", 2, 2),
+        parse_rows(lines, "STAGE_24_LATCH", 2, 4),
+        parse_rows(lines, "STAGE_24_SUCCESSOR", 2, 2),
+        parse_rows(lines, "STAGE_24_FINAL_BOWL", 2, 1),
+    )
+    expected = (inputs, drops, poststirs, latches, correct_successors, final_bowls)
+    if observed != expected:
+        raise ValueError("Patch11 latch, post-stir, successor or final-bowl differential mismatch")
+    if (len(inputs), len(drops), len(poststirs), len(latches), len(correct_successors),
+        len(final_bowls), overwritten, mismatches, controls) != (6, 276, 72, 36, 36, 36, 6, 30, 6):
+        raise ValueError("Unexpected inherited Discovery11 oracle coverage")
+
+    print("STAGE_24_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")
+    print("STAGE_24_COVERAGE|drops=276/276|poststirs=72/72|latches=36/36|"
+          "successors=36/36|mismatch=26/36|controls=10/36|wrap=6/6|final_bowls=36/36|order46_preserved=6/6")
+
+if __name__ == "__main__":
+    main()

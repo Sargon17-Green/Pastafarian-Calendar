@@ -797,3 +797,11 @@ STAGE_23_SCOPE=shared 46-drop preparation; latch drop46 order once before post-s
 STAGE_23_ACCEPTANCE=Stage1-22 regression; Chapel2.10.0; Native exit0 GREEN marker; Python276 drops+72 post-stirs+36 latch positions+36 successor queries+36 final bowls; latch writes6/6; poststir overwrite6/6; successor correct36/36; runner0; canonical lock; artifact CRC/manifest
 STAGE_23_STATE=IMPLEMENTED_CI_PENDING
 STAGE_23_NEXT_ACTION=Audit exact-head Stage1-22 regression, Patch11 latch-before-poststir static guard, Native GREEN exit0, independent Python exact differential, six single-write latches, 36/36 successor queries, runner0 and artifact CRC/manifest. No main/merge/release.
+
+[2026-12-06 | STAGE24_DISCOVERY12_IMPLEMENTED_CI_PENDING]
+STAGE_24_CONTRACT=docs/STAGE24_DISCOVERY12_CONTRACT.md
+STAGE_24_PARENT=a73e8164797c2bdf8868408dd5ef9a2c23743ed4
+STAGE_24_SCOPE=isolated fixed-ID successor route retaining actual Patch11 context; historical routes unchanged
+STAGE_24_EXPECTED_RED_PREDICTION=26/36 mismatch;10/36 controls;5,5,5,3,3,5 per case;6/6 wrap rows
+STAGE_24_STATE=IMPLEMENTED_NATIVE_NOT_RUN
+STAGE_24_NEXT=Audit exact-head Stage1–24 regression, expected-red marker/exit1, Python full differential, runner0, source/canonical locks and artifact CRC/manifest. No Patch12 before acceptance. No Stage6/main/merge/release.
