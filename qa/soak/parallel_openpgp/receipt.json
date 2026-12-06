@@ -1,0 +1,60 @@
+{
+  "schema": "ISSUE29_PARALLEL_OPENPGP_RECEIPT/1",
+  "scope": "Independent local verification of detached signature over already archived installer bytes; no code execution or changes to blocked API-set work",
+  "artifact": {
+    "id": 15951311548,
+    "run": 47562982003,
+    "sha256": "24fa6d83a33db95bbee7a23babfd465c500e91321ef4dc67363a172bba40cc8f",
+    "crc": "5/5"
+  },
+  "installer": {
+    "bytes": 26964224,
+    "sha256": "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb",
+    "signature_sha256": "04221a7fcb84ac761178786d38c4eaa03983cb790e076e545be6fa099f93b828"
+  },
+  "key": {
+    "authority": "https://www.python.org/downloads/metadata/pgp/",
+    "source": "https://keybase.io/stevedower/pgp_keys.asc?fingerprint=7ed10b6531d7c8e1bc296021fc624643487034e5",
+    "acquisition": "ASCII armor transcribed from official linked public key response; direct file download failed; import and full fingerprint checked",
+    "armor_sha256": "6540096672a54a25e30f37e8700b98a94ba79b047b96a38df91db798f94a38e9",
+    "fingerprint": "7ED10B6531D7C8E1BC296021FC624643487034E5"
+  },
+  "verifier": "GnuPG 2.4.7 / libgcrypt 1.11.0",
+  "results": [
+    {
+      "case": "original",
+      "exit": 0,
+      "status": "VALIDSIG 7ED10B6531D7C8E1BC296021FC624643487034E5 2025-04-08 1744120624 0 4 0 1 8 00 7ED10B6531D7C8E1BC296021FC624643487034E5",
+      "trust": "TRUST_UNDEFINED; fingerprint pinned to official page"
+    },
+    {
+      "case": "one-bit modification at offset 13482112",
+      "sha256": "7d21faff455a2c3841505d0d136f66d83eadf8e18b893a02bf2fba75327a241d",
+      "exit": 1,
+      "status": "BADSIG"
+    },
+    {
+      "case": "empty isolated keyring",
+      "exit": 2,
+      "status": "NO_PUBKEY"
+    }
+  ],
+  "cleanup": "temporary keyrings, extracted installer and altered copy removed",
+  "status": "OPENPGP_MATHEMATICAL_VERIFICATION_PASS_NOT_ADMITTED",
+  "limitations": [
+    "no historical revocation proof",
+    "no independent Sigstore verification",
+    "no certificate trust chain claim",
+    "no current global OpenPGP revocation check",
+    "no runtime or OS admission"
+  ],
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
