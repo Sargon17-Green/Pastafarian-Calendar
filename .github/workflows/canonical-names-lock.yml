@@ -47,6 +47,9 @@ jobs:
       - name: Stage1 V32 adaptive full-word unrank, SRAM coexistence and SM83 cost model
         timeout-minutes: 25
         run: node --max-old-space-size=768 tests/sm83_v32_adaptive_full_word_qa.js "$RUNNER_TEMP/ac1-structures.log" "$RUNNER_TEMP/v32-adaptive-words.json"
+      - name: Stage1 V32 reversible diagonal count and unrank Host differential
+        timeout-minutes: 5
+        run: node --max-old-space-size=384 tests/sm83_v32_diagonal_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
       - name: Stage1 V32 byte-bank count-phase arithmetic and allocation QA
         timeout-minutes: 5
         run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_qa.js
