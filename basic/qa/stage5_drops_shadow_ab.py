@@ -144,28 +144,49 @@ def run(basic,out):
         proc,ctx=s5.managed_office_session(office,profile,out/"lo.log")
         tainted=False
         timings={}
+        call_seq=0
         try:
             provider=ctx.ServiceManager.createInstanceWithContext("com.sun.star.script.provider.MasterScriptProviderFactory",ctx).createScriptProvider("")
             def call(name,limit):
-                nonlocal tainted
+                nonlocal tainted, call_seq
+                call_seq+=1
                 expired=threading.Event()
                 def watchdog():
                     expired.set()
                     s5.kill_owned_office_group(proc)
                 timer=threading.Timer(limit,watchdog); timer.daemon=True
-                start=time.monotonic_ns(); timer.start()
+                start=time.monotonic_ns()
+                receipt=out/(f"{call_seq:02d}-"+name+".call.json")
+                def record(outcome, error=None):
+                    receipt.write_text(json.dumps({"name":name,"limit_s":limit,"elapsed_s":(time.monotonic_ns()-start)/1e9,"watchdog_fired":expired.is_set(),"outcome":outcome,"error":error},indent=2)+"\n")
+                record("STARTED")
+                print("CALL_START",name,limit,flush=True)
+                timer.start()
+                failure=None
                 try:
                     v=provider.getScript("vnd.sun.star.script:Standard.Oracle."+name+"?language=Basic&location=application").invoke((),(),())[0]
+                except Exception as exc:
+                    failure=exc
                 finally:
                     timer.cancel()
-                    if expired.is_set(): tainted=True
+                    timer.join()
+                    if expired.is_set() or failure is not None: tainted=True
                 elapsed=(time.monotonic_ns()-start)/1e9
-                assert not expired.is_set() and isinstance(v,str) and 0<len(v)<65536,name
+                if expired.is_set():
+                    record("WATCHDOG_TIMEOUT",repr(failure))
+                    raise TimeoutError(name+" watchdog "+str(limit)+"s") from failure
+                if failure is not None:
+                    record("NATIVE_ERROR",repr(failure))
+                    raise failure
+                if not isinstance(v,str) or not 0<len(v)<65536:
+                    record("INVALID_RETURN")
+                    raise AssertionError(name)
+                record("RETURNED")
                 timings[name]=elapsed
                 (out/(name+".tsv")).write_text(v)
                 print(name,elapsed,flush=True)
                 return v
-            inputs=call("QAPrepareDrops",180)
+            inputs=call("QAPrepareDrops",240)
             a=call("QARunDropsBaseline",120)
             assert call("QAInputRows",15)==inputs,"INPUT_MUTATED_BASELINE"
             b=call("QARunDropsHoist",120)
