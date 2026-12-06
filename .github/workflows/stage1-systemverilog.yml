@@ -28,6 +28,9 @@ on:
       - 'rtl/pcal_gate_engine.sv'
       - 'tests/tb_production_gate.sv'
       - '.github/workflows/stage1-production-gate.yml'
+      - 'rtl/pcal_year_engine.sv'
+      - 'tests/tb_production_year.sv'
+      - '.github/workflows/stage1-production-year.yml'
   workflow_dispatch:
 permissions:
   contents: read
