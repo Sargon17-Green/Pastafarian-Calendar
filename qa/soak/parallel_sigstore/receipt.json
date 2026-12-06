@@ -25,7 +25,7 @@
   "limitations": [
     "local embedded-key verification only; no trusted Fulcio chain, SET or signed checkpoint verification yet",
     "local sigstore installation unavailable",
-    "CI client 4.6.0 hash-locked upstream requirements download not independently confirmed; fail closed if unavailable",
+    "Upstream requirements independently hashed; exact 4.5.1 client lock retained, full verification not yet executed",
     "negative exits require log review",
     "no historical Authenticode revocation proof"
   ],
@@ -37,5 +37,27 @@
   "admitted_engines": 0,
   "native_date_calls": 0,
   "whole_year_credit": 0,
-  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "previousAttempt": {
+    "commit": "b12a440e056df00e3c2090d1fa724df2c8e80c8c",
+    "run": 47714384134,
+    "job": 146287141898,
+    "artifact": 16013389773,
+    "bytes": 124641,
+    "sha256": "4cc18d85ad75745c10c6c25ef9613023ad8aedcfbe819855b9efde460c9e0048",
+    "crc": "4/4",
+    "requirementsBytes": 46995,
+    "requirementsSha256": "6c3cdeaddf7efa825d2422ab51a2a938f4355e42d7e8736117d3d5e7218e5dca",
+    "installedPackages": 29,
+    "observedSigstoreVersion": "4.5.1",
+    "sigstoreWheelSha256": "02e000197b34980f1d382741d6f83c2fecbcef7debf7304f36a5253f3c892cd9",
+    "failure": "Version assertion expected 4.6.0 but pinned upstream lock installs 4.5.1. No client signature verification executed."
+  },
+  "correction": {
+    "version": "4.5.1",
+    "release": "https://github.com/sigstore/sigstore-python/releases/tag/v4.5.1",
+    "lockSha256": "6c3cdeaddf7efa825d2422ab51a2a938f4355e42d7e8736117d3d5e7218e5dca",
+    "unchangedVerifierBlob": "c97ad123dce4aa90585b2a2d7ed8000cc5c25b46",
+    "scope": "Same hash-locked requirements and unchanged four verification cases. No relaxation of trust policy. Offline verification uses cached or bundled trust roots, not historical Authenticode revocation proof."
+  }
 }

@@ -23,8 +23,9 @@ jobs:
       - name: Guard exact scope
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "69e65decfc54b2d7e14f31222d7b323445f17e27"
-          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-sigstore.yml|qa/soak/parallel_sigstore/receipt.json|qa/soak/parallel_sigstore/verify.py"
+          test "$(git rev-parse HEAD:qa/soak/parallel_sigstore/verify.py)" = "c97ad123dce4aa90585b2a2d7ed8000cc5c25b46"
+          test "$(git rev-parse HEAD^)" = "b12a440e056df00e3c2090d1fa724df2c8e80c8c"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-sigstore.yml|qa/soak/parallel_sigstore/receipt.json"
       - name: Verify original archived signature and controls
         shell: bash
         env:
@@ -40,10 +41,11 @@ jobs:
           unset GH_TOKEN
           python -m venv "$temp/venv"
           curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 1048576 'https://raw.githubusercontent.com/sigstore/sigstore-python/c2e3f93e0cbc27afdc2a52ed002e16a164c03c48/install/requirements.txt' -o "$ev/requirements.txt"
+          echo '6c3cdeaddf7efa825d2422ab51a2a938f4355e42d7e8736117d3d5e7218e5dca  '"$ev/requirements.txt" | sha256sum -c -
           sha256sum "$ev/requirements.txt" > "$ev/requirements.sha256"
           "$temp/venv/bin/python" -m pip install --require-hashes --only-binary=:all: --timeout 20 --retries 1 --report "$ev/install-report.json" -r "$ev/requirements.txt"
           "$temp/venv/bin/python" -m pip freeze > "$ev/versions.txt"
-          "$temp/venv/bin/python" -c 'from importlib.metadata import version; assert version("sigstore") == "4.6.0"'
+          "$temp/venv/bin/python" -c 'from importlib.metadata import version; assert version("sigstore") == "4.5.1"'
           "$temp/venv/bin/python" -m sigstore --version > "$ev/client-version.txt"
           "$temp/venv/bin/python" qa/soak/parallel_sigstore/verify.py "$temp" "$ev"
       - uses: actions/upload-artifact@v4
