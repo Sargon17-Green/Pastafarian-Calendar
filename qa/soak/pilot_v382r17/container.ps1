@@ -1,0 +1,111 @@
+param([Parameter(Mandatory=$true)][ValidateSet('Controls','Install')][string]$Phase,[string]$WorkRoot='C:\work')
+$ErrorActionPreference='Stop'
+if($Phase -eq 'Controls'){
+  if($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $WorkRoot -notmatch '^C:\\v382r15-control-[a-f0-9]{32}$'){throw 'host controls scope'}
+  if(Test-Path -LiteralPath $WorkRoot){throw 'host controls root already exists'}
+}elseif($WorkRoot -cne 'C:\work'){throw 'container work root scope'}
+$work=$WorkRoot;$layout=Join-Path $work 'layout';$evidence=Join-Path $work 'evidence'
+$installer=Join-Path $work 'python-3.12.10-amd64.exe'
+$pin='67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb'
+New-Item -ItemType Directory -Force $evidence|Out-Null
+function Snapshot {
+  $rows=[System.Collections.Generic.List[object]]::new()
+  foreach($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)){
+    foreach($view in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)){
+      $b=[Microsoft.Win32.RegistryKey]::OpenBaseKey($hive,$view)
+      try{
+        $k=$b.OpenSubKey('SOFTWARE\Python\PythonCore')
+        if($k){try{
+          foreach($tag in @($k.GetSubKeyNames()|Sort-Object)){
+            $p=$k.OpenSubKey($tag+'\InstallPath')
+            if($p){try{$rows.Add([ordered]@{hive=$hive.ToString();view=$view.ToString();tag=$tag;path=$p.GetValue('');exe=$p.GetValue('ExecutablePath')})}finally{$p.Dispose()}}
+          }
+        }finally{$k.Dispose()}}
+      }finally{$b.Dispose()}
+    }
+  }
+  return @($rows.ToArray())
+}
+function Invoke-ExitReceipt([string]$file,[string[]]$argv,[int]$seconds){
+  $exitFile=Join-Path $work ('exit-'+[Guid]::NewGuid().ToString('N')+'.txt')
+  $batchFile=Join-Path $work ('run-'+[Guid]::NewGuid().ToString('N')+'.cmd')
+  $parts=@($file)+$argv
+  # Every allowed token is nonempty ASCII and has no whitespace or shell metacharacters.
+  # No quotes are necessary or permitted for the nested CMD built-in exit control.
+  foreach($part in $parts){
+    if([string]$part -cnotmatch '^[A-Za-z0-9_./:\\=+-]+$'){throw 'unsafe argument for exact batch wrapper'}
+  }
+  $command=$parts -join ' '
+  $lines=@('@echo off','setlocal DisableDelayedExpansion','set "errorlevel="',$command,'set "qa_rc=%errorlevel%"',('>"'+$exitFile+'" echo %qa_rc%'),'exit /b %qa_rc%')
+  [IO.File]::WriteAllLines($batchFile,$lines,[Text.Encoding]::ASCII)
+  $p=Start-Process -FilePath 'C:\Windows\System32\cmd.exe' -ArgumentList @('/d','/c',$batchFile) -PassThru -NoNewWindow
+  if(-not $p.WaitForExit($seconds*1000)){
+    & taskkill.exe /PID $p.Id /T /F|Out-Null
+    throw "process timeout $seconds"
+  }
+  if(-not (Test-Path -LiteralPath $exitFile -PathType Leaf)){throw 'exit receipt absent'}
+  $exitText=[IO.File]::ReadAllText($exitFile).Trim()
+  $code=0
+  if(-not [int]::TryParse($exitText,[ref]$code)){throw 'exit receipt invalid'}
+  $record=[ordered]@{phase=$Phase;file=$file;argv=$argv;command=$command;exit=$code;receiptText=$exitText;wrapperPid=$p.Id}
+  $record|ConvertTo-Json -Depth 6 -Compress|Add-Content -LiteralPath (Join-Path $evidence 'exit-controls.jsonl') -Encoding UTF8
+  Remove-Item -LiteralPath $exitFile,$batchFile -Force
+  return $code
+}
+function Run-Bounded([string]$file,[string[]]$argv,[int]$seconds){
+  $code=Invoke-ExitReceipt $file $argv $seconds
+  if($code -ne 0){throw "process exit $code"}
+  return $code
+}
+# Native cmd /c exit fixtures exercise the identical wrapper without installer execution.
+foreach($expected in @(0,37)){
+  $control=Invoke-ExitReceipt 'C:\Windows\System32\cmd.exe' @('/d','/c','exit',([string]$expected)) 15
+  if($control -ne $expected){throw "exit control failed expected $expected actual $control"}
+}
+if($Phase -eq 'Controls'){Write-Output 'HOST_EXIT_CONTROLS_PASS_0_AND_37';exit 0}
+if($Phase -eq 'Install'){
+  $before=@(Snapshot)
+  if($before.Count -ne 0){throw 'PythonCore appeared before isolated install'}
+  $offlineExe=Join-Path $layout 'python-3.12.10-amd64.exe'
+  if(-not (Test-Path -LiteralPath $offlineExe -PathType Leaf)){throw 'offline bundle missing'}
+  if((Get-FileHash -LiteralPath $offlineExe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin){throw 'offline bundle hash'}
+  $external=Join-Path $layout 'ucrt.msi'
+  $ucrtPin='d5e66901416db2a5709bdfb9a7da7c511a68d490c0b6029e06b6b4091ced9616'
+  $members=@(Get-ChildItem -LiteralPath $layout -Force)
+  if($members.Count -ne 2 -or @($members|Where-Object {$_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)}).Count){throw 'offline input tree unexpected'}
+  if((Get-Item -LiteralPath $offlineExe).Length -ne 26964224 -or (Get-Item -LiteralPath $external).Length -ne 552960 -or (Get-FileHash -LiteralPath $external -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ucrtPin){throw 'offline input size/hash'}
+  if(Test-Path -LiteralPath 'C:\Python312'){throw 'candidate root already exists'}
+  $inputReceipt=[ordered]@{schema='V382R17_OFFLINE_INPUT/1';registryBefore=$before;files=@([ordered]@{name='python-3.12.10-amd64.exe';bytes=26964224;sha256=$pin},[ordered]@{name='ucrt.msi';bytes=552960;sha256=$ucrtPin});sourceArtifact=16009514035;layoutInvocations=0}
+  $inputReceipt|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $evidence 'offline-input-before.json') -Encoding utf8
+  $env:PIP_NO_INDEX='1';$env:PIP_DISABLE_PIP_VERSION_CHECK='1'
+  $args=@('/quiet','/norestart','/log',(Join-Path $evidence 'install.log'),
+    'InstallAllUsers=1','TargetDir=C:\Python312','LauncherOnly=0','Include_core=1','Include_exe=1','Include_lib=1',
+    'Include_dev=1','Include_doc=1','Include_pip=1','Include_test=1','Include_tcltk=1','Include_tools=1',
+    'Include_debug=0','Include_symbols=0','Include_launcher=0','InstallLauncherAllUsers=0',
+    'AssociateFiles=0','PrependPath=0','AppendPath=0','Shortcuts=0','CompileAll=0')
+  Push-Location -LiteralPath $layout
+  try{Run-Bounded $offlineExe $args 420}finally{Pop-Location}
+  if((Get-FileHash -LiteralPath $offlineExe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin -or (Get-FileHash -LiteralPath $external -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ucrtPin){throw 'offline input changed'}
+  $inputReceipt|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $evidence 'offline-input-after.json') -Encoding utf8
+  $after=@(Snapshot)
+  $reg=@($after|Where-Object {$_.hive -eq 'LocalMachine' -and $_.view -eq 'Registry64' -and $_.tag -eq '3.12'})
+  if($reg.Count -ne 1 -or [IO.Path]::GetFullPath([string]$reg[0].path).TrimEnd('\') -ine 'C:\Python312'){throw 'candidate registration mismatch'}
+  if(-not (Test-Path -LiteralPath 'C:\Python312\python.exe' -PathType Leaf)){throw 'python executable absent'}
+  $version=(Get-Item -LiteralPath 'C:\Python312\python.exe').VersionInfo
+  if($version.FileVersion -notlike '3.12.10*' -and $version.FileVersion -notlike '3.12.10150*'){throw "unexpected python.exe file version $($version.FileVersion)"}
+  $files=[System.Collections.Generic.List[object]]::new();$dirs=[System.Collections.Generic.List[string]]::new();$total=0;$watch=[Diagnostics.Stopwatch]::StartNew()
+  foreach($item in Get-ChildItem -LiteralPath 'C:\Python312' -Recurse -Force){
+    if($watch.Elapsed.TotalSeconds -gt 240){throw 'installed tree time budget'}
+    if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "installed reparse $($item.FullName)"}
+    $rel=$item.FullName.Substring('C:\Python312'.Length).TrimStart('\').Replace('\','/')
+    if($item.PSIsContainer){$dirs.Add($rel);continue}
+    $total+=$item.Length
+    if($files.Count -ge 50000 -or $total -gt 3GB){throw 'installed tree cap'}
+    $files.Add([ordered]@{path=$rel;bytes=$item.Length;sha256=(Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()})
+  }
+  $manifest=[ordered]@{schema='V382R17_INSTALLED_PYTHON_TREE/1';root='C:\Python312';files=$files.ToArray();directories=@($dirs.ToArray()|Sort-Object);fileCount=$files.Count;directoryCount=$dirs.Count;bytes=$total}
+  $manifest|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $evidence 'installed-manifest.json') -Encoding utf8
+  $result=[ordered]@{schema='V382R17_CONTAINER_INSTALL/1';phase='INSTALL';status='CANDIDATE_INSTALLED_IN_DISPOSABLE_CONTAINER';installerSha256=$pin;offlineInstallExit=0;registryBefore=$before;registryAfter=$after;registeredPath=$reg[0].path;pythonFileVersion=$version.FileVersion;pythonExeSha256=(Get-FileHash -LiteralPath 'C:\Python312\python.exe' -Algorithm SHA256).Hash.ToLowerInvariant();files=$files.Count;directories=$dirs.Count;bytes=$total;installerInvocations=1;candidatePythonDirectInvocations=0;installerInternalCandidatePythonInvocationUnknown=$true;nativeDateCalls=0;wholeYearCredit=0;qualification=$false}
+  $result|ConvertTo-Json -Depth 12|Set-Content -LiteralPath (Join-Path $evidence 'container-install.json') -Encoding utf8
+  exit 0
+}

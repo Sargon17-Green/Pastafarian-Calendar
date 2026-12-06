@@ -1,0 +1,51 @@
+name: V382R17 pinned offline Python installation and actual tree archive
+on:
+  push:
+    branches: [qa/issue29-27-v382r17-offline-python-candidate]
+    paths:
+      - .github/workflows/soak-v382r17-offline-python-candidate.yml
+      - qa/soak/pilot_v382r17/**
+permissions:
+  contents: read
+jobs:
+  offline-candidate:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard scope, sources, parser and resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r17-offline-python-candidate') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne '92361e6232952d327a7b86a929274f4094174f06') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r15/orchestrate.ps1).Trim() -ne '2efc32794f525c11e61aa521cd57787907bb5afa') {throw 'previous orchestration lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r15/container.ps1).Trim() -ne '0e6e9e0f55c3ee56aa38685929f159c9d7169544') {throw 'previous container lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r15/candidate_inventory.py).Trim() -ne '04bb9a63ee3d69362df6c81e853ded4ea97cc012') {throw 'candidate inventory lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v287/runtime_probe.py).Trim() -ne '7921a05ed737d9d4cf4122747ea597d7e8c7814b') {throw 'V287 source lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v289/annual_owner.py).Trim() -ne 'e146086543b47a11684520fa05e44c542c8471cd') {throw 'V289 source lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r17-offline-python-candidate.yml|qa/soak/pilot_v382r17/archive_candidate.py|qa/soak/pilot_v382r17/container.ps1|qa/soak/pilot_v382r17/offline-input-lock.json|qa/soak/pilot_v382r17/orchestrate.ps1|qa/soak/pilot_v382r17/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 12GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 5GB) {throw 'resource gate'}
+          foreach($p in @('qa/soak/pilot_v382r17/orchestrate.ps1','qa/soak/pilot_v382r17/container.ps1')){
+            $tokens=$null;$errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $p).Path,[ref]$tokens,[ref]$errors)
+            if($errors.Count -ne 0){throw ($errors | Out-String)}
+          }
+      - name: Exact offline inputs, clean container install and full archive
+        shell: pwsh
+        run: ./qa/soak/pilot_v382r17/orchestrate.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r17-offline-candidate-${{ github.run_id }}
+          path: evidence/v382r17/
+          if-no-files-found: warn
+          retention-days: 90
+          compression-level: 1

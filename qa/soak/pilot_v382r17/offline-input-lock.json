@@ -1,0 +1,27 @@
+{
+  "schema": "V382R17_OFFLINE_INPUT_LOCK/1",
+  "sourceCommit": "92361e6232952d327a7b86a929274f4094174f06",
+  "sourceRun": 47702449377,
+  "sourceArtifact": 16009514035,
+  "sourceArtifactBytes": 25930991,
+  "sourceArtifactSha256": "726a1f15ab9a8a697edc0e064e4cdba01c28dbb234c5c404f62c7c9280adde08",
+  "burnManifestSha256": "a4a778f4f1b52d4a5589f1f3fbb920ea6372785211438cfd206de6081ea6649b",
+  "manifestMatches": 18,
+  "signerThumbprint": "DE01DAAE82D04F466A576E178F6B07A839238953",
+  "inputs": [
+    {
+      "name": "python-3.12.10-amd64.exe",
+      "bytes": 26964224,
+      "sha256": "67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb"
+    },
+    {
+      "name": "ucrt.msi",
+      "bytes": 552960,
+      "sha256": "d5e66901416db2a5709bdfb9a7da7c511a68d490c0b6029e06b6b4091ced9616"
+    }
+  ],
+  "embeddedNormalPayloads": 8,
+  "externalNormalPayloads": 1,
+  "profile": "AllUsers, normal core/exe/dev/lib/test/doc/tcltk/pip, tools enabled, no launcher, debug, symbols, prepend/append PATH, shortcuts or compileall; UCRT conditional",
+  "qualification": false
+}
