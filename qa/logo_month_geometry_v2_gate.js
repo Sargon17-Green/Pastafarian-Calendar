@@ -17,8 +17,10 @@ const locks = {
 const git = (...args) => cp.execFileSync("git",args,{encoding:"utf8"}).trim();
 function checkLocks() {
   const head=git("rev-parse","HEAD");
-  if(process.env.GITHUB_SHA) assert.equal(head,process.env.GITHUB_SHA);
-  assert.equal(git("rev-parse","--abbrev-ref","HEAD"),"qa/logo-ido-stage2-final-date-audit-20261205");
+  if(process.env.GITHUB_SHA) {
+    assert.equal(head,process.env.GITHUB_SHA);
+    assert.equal(process.env.GITHUB_REF,"refs/heads/qa/logo-ido-stage2-final-date-audit-20261205");
+  } else assert.equal(git("rev-parse","--abbrev-ref","HEAD"),"qa/logo-ido-stage2-final-date-audit-20261205");
   cp.execFileSync("git",["merge-base","--is-ancestor","18b8750ace40d80ab228d654f806487f335fce6a","HEAD"]);
   cp.execFileSync("git",["diff","--exit-code","18b8750ace40d80ab228d654f806487f335fce6a","HEAD","--","src/","test/"]);
   for(const [p,h] of Object.entries(locks)){
