@@ -175,7 +175,17 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
             self.assertIn(f"{variable}Args←{exact_args}", steps)
             for suffix in ("VALUE", "SHAPE", "RANK", "DR", "ARGS_SHAPE", "ARGS_RANK",
                            "CONDITION_VALUE", "CONDITION_SHAPE", "CONDITION_RANK", "LABEL_UCS"):
-                self.assertEqual(sum(f"DIRECT_L{n}_{suffix}=" in step for step in steps), 1)
+                if suffix == "LABEL_UCS":
+                    self.assertEqual(steps.count(f"'DIRECT_L{n}' QAS01LabelIsolation QAS01D{n}Args"), 1)
+                else:
+                    self.assertEqual(sum(f"DIRECT_L{n}_{suffix}=" in step for step in steps), 1)
+            self.assertEqual(len(meta["label_isolation_locked_codepoints"][str(n)]), {59:70,60:74}[n])
+            self.assertTrue(any(f"DIRECT_L{n}_ASSERT_ABOUT_TO_INVOKE" in new and f"AssertTrue QAS01D{n}Args" in new and f"DIRECT_L{n}_ASSERT_RETURNED" in new for _,new in rewrites))
+        helper="\n".join(meta["label_isolation_helper_lines"])
+        for operation in ("CONDITION_EXTRACT","CONDITION_DEPTH","CONDITION_DR","LABEL_EXTRACT","LABEL_DEPTH","LABEL_DR","LABEL_RANK","LABEL_SHAPE","LABEL_CONVERT","LABEL_FORMAT","LABEL_APPEND"):
+            self.assertIn(f"_{operation}_BEGIN",helper)
+            self.assertIn(f"_{operation}') QAS01GuardReceipt ec",helper)
+        self.assertIn("_CAPTURE_COMPLETE",helper)
         # Each measurement must be encoded in the candidate's rewritten trace
         # before the first captured-argument assertion, in exact order.
         combined = "\\n".join(new for _, new in rewrites)
