@@ -1,0 +1,40 @@
+{
+  "schema": "ISSUE29_TEMURIN_GPG_RETRY/1",
+  "prior": {
+    "commit": "e98b0d0edf4d71b7eaf25acf9e5c0084034703ac",
+    "run": 47715444063,
+    "job": 146290517629,
+    "artifact": 16014413503,
+    "sha256": "3a545f5ecfc17507aef8f5e2de8853e644f7be88916f1fddb344201e5900c9e0",
+    "bytes": 462,
+    "conclusion": "FAILURE",
+    "reason": "HTTP 404 from Adoptium version metadata endpoint, before binary/signature acquisition"
+  },
+  "officialReleaseMetadata": {
+    "url": "https://api.github.com/repos/adoptium/temurin21-binaries/releases/tags/jdk-21.0.8%2B9",
+    "tag": "jdk-21.0.8+9",
+    "archiveAsset": 275280570,
+    "archiveBytes": 204850009,
+    "archiveSha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "signatureAsset": 275280513,
+    "signatureBytes": 310,
+    "signatureSha256": "1220b54e205d46dc1ef854325bcc1691ddc2dfd31069ed9ce3edcc9b6b09ffad",
+    "fingerprintAuthority": "https://adoptium.net/installation/gpg-verification",
+    "fingerprint": "3B04D753C9050D9A5D343F39843C48A565F8F04B"
+  },
+  "sigstoreGuard": {
+    "run": 47715443820,
+    "result": "guard failure before verification; unintentionally triggered by prior receipt update, no repeat signature verification; prior accepted run 47715203696 preserved"
+  },
+  "change": "Use verified official GitHub release asset metadata instead of unavailable Adoptium endpoint. Retain all original fingerprint, positive and negative signature checks; additionally pin exact detached signature bytes.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}

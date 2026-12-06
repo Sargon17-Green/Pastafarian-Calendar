@@ -20,8 +20,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "2d25c0197664634dbead88ebc18d5c3d0604df43"
-          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-temurin-gpg.yml|qa/soak/parallel_sigstore/receipt.json|qa/soak/parallel_temurin/verify.py"
+          test "$(git rev-parse HEAD^)" = "e98b0d0edf4d71b7eaf25acf9e5c0084034703ac"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-temurin-gpg.yml|qa/soak/parallel_temurin/receipt.json|qa/soak/parallel_temurin/verify.py"
           ev="$GITHUB_WORKSPACE/evidence/parallel_temurin"
           mkdir -p "$ev"
           tmp="$(mktemp -d "$RUNNER_TEMP/issue29-temurin-XXXXXX")"

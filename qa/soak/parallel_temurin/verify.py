@@ -23,15 +23,19 @@ def gpg(home,*args):
 result={"schema":"ISSUE29_TEMURIN_GPG/1","status":"NOT_ACCEPTED","githubSha":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"],"issuerFingerprint":FPR,"historical_revocation_verified":False,"trust_admitted":False,"system_images_qualified":False,"admitted_engines":0,"native_date_calls":0,"whole_year_credit":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"cases":[]}
 try:
     meta=ev/"release-metadata.json"
-    curl("https://api.adoptium.net/v3/assets/version/21.0.8%2B9?architecture=x64&heap_size=normal&image_type=jdk&jvm_impl=hotspot&os=windows&vendor=eclipse",meta,2097152)
-    entries=[b["package"] for r in json.loads(meta.read_text()) for b in r.get("binaries",[]) if b.get("architecture")=="x64" and b.get("os")=="windows" and b.get("image_type")=="jdk" and b.get("package",{}).get("name")==NAME]
-    require(len(entries)==1,"unique exact release metadata")
-    e=entries[0];norm=lambda u:u.replace("+","%2B")
-    require(e["checksum"]==PIN and e["size"]==204850009 and norm(e["link"])==URL and norm(e["signature_link"])==URL+".sig","release metadata identity")
+    curl("https://api.github.com/repos/adoptium/temurin21-binaries/releases/tags/jdk-21.0.8%2B9",meta,4194304)
+    release=json.loads(meta.read_text())
+    require(release["tag_name"]=="jdk-21.0.8+9" and not release["draft"] and not release["prerelease"],"exact official release")
+    for name,aid,size,hashval in [(NAME,275280570,204850009,PIN),(NAME+".sig",275280513,310,"1220b54e205d46dc1ef854325bcc1691ddc2dfd31069ed9ce3edcc9b6b09ffad")]:
+        entries=[a for a in release["assets"] if a["name"]==name]
+        require(len(entries)==1,"unique release asset "+name)
+        e=entries[0]
+        require(e["id"]==aid and e["size"]==size and e["digest"]=="sha256:"+hashval and e["browser_download_url"]==URL+name[len(NAME):],"asset identity "+name)
     src=root/NAME; sig=ev/(NAME+".sig"); key=ev/"adoptium-key.asc"
     curl(URL,src,204850009,300);curl(URL+".sig",sig,65536)
     curl("https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x"+FPR,key,1048576)
     require(src.stat().st_size==204850009 and digest(src)==PIN,"archive pin")
+    require(sig.stat().st_size==310 and digest(sig)=="1220b54e205d46dc1ef854325bcc1691ddc2dfd31069ed9ce3edcc9b6b09ffad","signature pin")
     result["archiveSha256"]=digest(src);result["signatureSha256"]=digest(sig);result["keySha256"]=digest(key)
     home=root/"keyring"; empty=root/"empty"
     home.mkdir(mode=0o700);empty.mkdir(mode=0o700)
