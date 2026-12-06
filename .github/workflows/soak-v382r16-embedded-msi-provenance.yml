@@ -1,0 +1,44 @@
+name: V382R16 static embedded MSI extraction and official comparison
+on:
+  push:
+    branches: [qa/issue29-27-v382r16-embedded-msi-provenance]
+    paths:
+      - .github/workflows/soak-v382r16-embedded-msi-provenance.yml
+      - qa/soak/pilot_v382r16/**
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: windows-2025
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard scope, resources and parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r16-embedded-msi-provenance') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne 'f2b275c4b1e49a1a691a475318152edc509940fd') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r15/msi_inventory.py).Trim() -ne 'f4cf7fa5fba57e8524253047a72a54b70eeb2a28') {throw 'MSI reader lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r16-embedded-msi-provenance.yml|qa/soak/pilot_v382r16/extract.ps1|qa/soak/pilot_v382r16/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 5GB) {throw 'resource gate'}
+          $tokens=$null;$errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/soak/pilot_v382r16/extract.ps1').Path,[ref]$tokens,[ref]$errors)
+          if($errors.Count -ne 0){throw ($errors | Out-String)}
+      - name: Static extraction, direct distribution equality and MSI read-only audit
+        shell: pwsh
+        run: ./qa/soak/pilot_v382r16/extract.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r16-embedded-msi-${{ github.run_id }}
+          path: evidence/v382r16/
+          if-no-files-found: warn
+          retention-days: 90
