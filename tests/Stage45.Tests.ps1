@@ -51,6 +51,81 @@ try {
     $metadataBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     $strictUtf8 = [System.Text.UTF8Encoding]::new($false,$true)
     $metadataText = $strictUtf8.GetString($metadataBytes)
+
+    # Exact frozen readiness and independently adjudicated pending proposal.
+    # This is byte-level classification, not Native acceptance or a seal.
+    function Get-Stage45LifecycleProfile {
+        param([byte[]]$Bytes)
+        $algorithm = [Security.Cryptography.SHA256]::Create()
+        try {
+            $digest = [BitConverter]::ToString($algorithm.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant()
+        } finally { $algorithm.Dispose() }
+        switch -CaseSensitive ($digest) {
+            '0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05' { return 'READINESS_FROZEN' }
+            'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10' { return 'PENDING_NATIVE_EXACT' }
+            default { return 'REJECT_STATE' }
+        }
+    }
+    if ((Get-Stage45LifecycleProfile -Bytes $metadataBytes) -cne 'READINESS_FROZEN') {
+        throw 'Stage45 preactivation lifecycle QA requires the frozen readiness metadata'
+    }
+    # Reconstruct the independently verified proposal; do not write it to the checkout.
+    $pendingText45 = $metadataText.Replace("CURRENT_STAGE=44`n","CURRENT_STAGE=45`n").Replace("CURRENT_DISCOVERY=29`n","CURRENT_DISCOVERY=30`n")
+    $pendingLines45 = @(
+        'STAGE45_DISCOVERY=SECOND_NEIGHBOR_YEAR5000_GATE_INTERACTION',
+        'STAGE45_PLANNING_STATUS=IMPLEMENTED_PREFLIGHT_VERIFIED',
+        'STAGE45_RUNTIME_VERIFICATION=PENDING_NATIVE',
+        'STAGE45_ACTIVATION=PENDING_NATIVE',
+        'STAGE45_NATIVE_ACCEPTANCE=NOT_CLAIMED',
+        'STAGE45_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN',
+        'STAGE45_READINESS_CI_SHA=0ada48deb7aa8dc0971abdef3dc75cdafa4d994c',
+        'STAGE45_READINESS_CANONICAL_RUN=47563647734',
+        'STAGE45_READINESS_JOB=145814348789',
+        'STAGE45_READINESS_ARTIFACT=15952235511',
+        'STAGE45_READINESS_ARTIFACT_SHA256=f10b5332b05bd6d89684d982576752b7f1daa2befd3a97ab1ec0137ba8460751',
+        'STAGE45_READINESS_STAGE44_JOB=145813184936',
+        'STAGE45_READINESS_STAGE44_ARTIFACT=15951815758',
+        'STAGE45_READINESS_STAGE44_ARTIFACT_SHA256=d597b4b9d76486a6f34a79d42b0ddc53caaf879736c73313fecac6c30417e239',
+        'STAGE45_READINESS_RUNTIME=5.1.26100.33822',
+        'STAGE45_READINESS_RESULT=PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED',
+        'STAGE45_READINESS_SHORT_RANK_CASES=3840',
+        'STAGE45_READINESS_WIDE_RANK_CASES=3840',
+        'STAGE45_READINESS_SHORT_REJECTING_CASES=472',
+        'STAGE45_READINESS_WIDE_REJECTING_CASES=472',
+        'STAGE45_READINESS_SOURCE_CONTEXTS=96',
+        'STAGE45_READINESS_ORACLE_CONTEXTS=96',
+        'STAGE45_READINESS_ENDPOINTS=960',
+        'STAGE45_READINESS_RECTANGLES=480',
+        'STAGE45_READINESS_STRUCTURAL_GUARDS=67',
+        'STAGE45_READINESS_ASSERTIONS_PASSED=45187',
+        'STAGE45_READINESS_ASSERTIONS_FAILED=0'
+    )
+    if ($pendingLines45.Count -ne 27) { throw 'Stage45 proposal inventory mismatch' }
+    $pendingText45 += "`n" + ($pendingLines45 -join "`n") + "`n"
+    if ((Get-Stage45LifecycleProfile -Bytes ($strictUtf8.GetBytes($pendingText45))) -cne 'PENDING_NATIVE_EXACT') {
+        throw 'Stage45 pending proposal does not match independently verified SHA256'
+    }
+    $negative45 = [ordered]@{
+        PrematureLast = $pendingText45.Replace("LAST_COMPLETED_STAGE=44`n","LAST_COMPLETED_STAGE=45`n")
+        PrematureAcceptance = $pendingText45.Replace('STAGE45_NATIVE_ACCEPTANCE=NOT_CLAIMED','STAGE45_NATIVE_ACCEPTANCE=IMPLEMENTING_SHA_ACCEPTED')
+        PrematureSeal = $pendingText45.Replace('STAGE45_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN','STAGE45_SEAL_COMMIT_NATIVE_RECHECK=PASS')
+        FrozenPredecessor = $pendingText45.Replace('STAGE44_SEAL_COMMIT_NATIVE_RECHECK=PASS','STAGE44_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN')
+        DuplicateKey = $pendingText45 + "CURRENT_STAGE=45`n"
+        ExtraKey = $pendingText45 + "UNAUTHORIZED_FIELD=YES`n"
+        MissingKey = $pendingText45.Replace("STAGE45_READINESS_ASSERTIONS_FAILED=0`n",'')
+        WrongDiscovery = $pendingText45.Replace("CURRENT_DISCOVERY=30`n","CURRENT_DISCOVERY=31`n")
+        ForgedArtifact = $pendingText45.Replace('STAGE45_READINESS_ARTIFACT=15952235511','STAGE45_READINESS_ARTIFACT=15952235512')
+        PrematureActivation = $pendingText45.Replace('STAGE45_ACTIVATION=PENDING_NATIVE','STAGE45_ACTIVATION=EVIDENCE_ONLY_CONFIRMED')
+    }
+    if ($negative45.Count -ne 10) { throw 'Stage45 negative inventory mismatch' }
+    foreach ($negativeName45 in $negative45.Keys) {
+        if ($negative45[$negativeName45] -ceq $pendingText45) { throw ('Stage45 negative control did not mutate: ' + $negativeName45) }
+        if ((Get-Stage45LifecycleProfile -Bytes ($strictUtf8.GetBytes($negative45[$negativeName45]))) -cne 'REJECT_STATE') {
+            throw ('Stage45 lifecycle negative control accepted: ' + $negativeName45)
+        }
+    }
+    Write-Host 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE'
+
     $metadataLines = @($metadataText -split "\r?\n")
     $requiredMetadata = [ordered]@{
         CURRENT_STAGE = '44'
@@ -293,6 +368,7 @@ try {
     $evidenceLines45 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
         'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
+        'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
         'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
         ('STAGE45_SHORT_RANK_CASES=' + $shortCount45),
         ('STAGE45_WIDE_RANK_CASES=' + $wideCount45),
