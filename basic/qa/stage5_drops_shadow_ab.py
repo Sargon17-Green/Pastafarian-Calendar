@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One shared real-input Drops A/B, temporary Oracle clones, not Stage5 acceptance."""
-import argparse, hashlib, itertools, json, os, pathlib, re, shutil, tempfile, threading, time, traceback
+import argparse, hashlib, itertools, json, os, pathlib, re, shutil, tempfile, threading, time, traceback, zipfile
 import stage3_native_ci as office
 import stage5_calendar_semantic_ci as s5
 M=170141183460469231731687303715884105727
@@ -8,8 +8,8 @@ MARK="]]></script:module>"
 DECL="    Dim drop As String, s As String, x As String"
 ROW="        If i = 46 Then order46 = order"
 START="        drop = CStr(visible(i))"
-LOG=ROW+"\n        For id = 1 To 6\n            QADropTrace = QADropTrace & CStr(bowls(id)) & Chr(9)\n        Next id\n        For id = 1 To 6\n            QADropTrace = QADropTrace & Trim(Str(order(id))) & Chr(9)\n        Next id\n        QADropTrace = QADropTrace & Chr(10)"
-GLOBALS="\nPrivate QADropTrace As String\n"
+LOG=ROW+"\n        For id = 1 To 6\n            QADropTrace = QADropTrace & CStr(bowls(id)) & Chr(9)\n        Next id\n        For id = 1 To 6\n            QADropTrace = QADropTrace & Trim(Str(order(id))) & Chr(9)\n        Next id\n        QADropTrace = QADropTrace & Chr(10)\n        QAWriteDropProgress i"
+GLOBALS="\nPrivate QADropTrace As String\nPrivate QADropProgressPath As String\n"
 PROBE='''
 Public Function QAPrepareDrops() As String
     Dim counts As Variant, hidden As Variant, b As Variant, v As Variant, st As Variant
@@ -48,7 +48,14 @@ Private Sub QADecodeInput(ByVal raw As String, ByRef b As Variant, ByRef v As Va
  Next i
  b = bb: v = vv: st = ss
 End Sub
-Public Function QARunDropsBaseline(ByVal raw As String) As String
+Private Sub QAWriteDropProgress(ByVal rowNumber As Long)
+    Dim h As Integer
+    h = FreeFile
+    Open QADropProgressPath For Append As #h
+    Print #h, Trim(Str(rowNumber))
+    Close #h
+End Sub
+Public Function QARunDropsBaseline(ByVal raw As String, ByVal progressPath As String) As String
     Dim b As Variant, v As Variant, st As Variant, result As Variant
     QADecodeInput raw,b,v,st
     If QAEncodeInput(b,v,st) <> raw Then
@@ -56,6 +63,7 @@ Public Function QARunDropsBaseline(ByVal raw As String) As String
         Exit Function
     End If
     QADropTrace = ""
+    QADropProgressPath = progressPath
     result = QADropsBaseline(b,v,st)
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsBaseline = "INPUT_MUTATED"
@@ -63,7 +71,7 @@ Public Function QARunDropsBaseline(ByVal raw As String) As String
     End If
     QARunDropsBaseline = QADropTrace
 End Function
-Public Function QARunDropsHoist(ByVal raw As String) As String
+Public Function QARunDropsHoist(ByVal raw As String, ByVal progressPath As String) As String
     Dim b As Variant, v As Variant, st As Variant, result As Variant
     QADecodeInput raw,b,v,st
     If QAEncodeInput(b,v,st) <> raw Then
@@ -71,6 +79,7 @@ Public Function QARunDropsHoist(ByVal raw As String) As String
         Exit Function
     End If
     QADropTrace = ""
+    QADropProgressPath = progressPath
     result = QADropsHoist(b,v,st)
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsHoist = "INPUT_MUTATED"
@@ -147,10 +156,32 @@ def verify(inputs,baseline,hoist):
         expected.append(bowls[:]+list(order))
     assert a==b==expected,"ROW_DIFFERENTIAL"
     return {"rows":46,"bowls":276,"order_positions":276,"independent_python":True,"all_exact":True}
-def run(basic,out):
+FROZEN_INPUT_SHA="fb16aa90f39d6787d260412a7dce223f94c3fe74c96d80dac88c5940561a6ab0"
+FROZEN_ZIP_SHA="585ce8557d85afb017771bb21e0d01bfcb108633ba0fbbaa26502a03b0a4ecc2"
+def frozen_input(archive,out):
+    raw=archive.read_bytes()
+    assert len(raw)==9329 and hashlib.sha256(raw).hexdigest()==FROZEN_ZIP_SHA,"FROZEN_ZIP_IDENTITY"
+    with zipfile.ZipFile(archive) as z:
+        names=z.namelist()
+        assert len(names)==len(set(names))==10 and z.testzip() is None,"FROZEN_ZIP_CRC"
+        manifest=dict((n,h) for h,n in (line.split("  ",1) for line in z.read("SHA256SUMS").decode("ascii").splitlines()))
+        assert len(manifest)==9 and set(manifest)==set(names)-{"SHA256SUMS"}
+        assert all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in manifest.items()),"FROZEN_MANIFEST"
+        assert json.loads(z.read("source-locks.json"))==s5.LOCKS,"FROZEN_SOURCE_LOCKS"
+        prep=json.loads(z.read("01-QAPrepareDrops.call.json"))
+        assert prep["outcome"]=="RETURNED" and prep["watchdog_fired"] is False
+        b=z.read("QAPrepareDrops.tsv")
+    assert len(b)==10262 and hashlib.sha256(b).hexdigest()==FROZEN_INPUT_SHA,"FROZEN_INPUT_IDENTITY"
+    inputs=b.decode("ascii")
+    assert all(1<=v<=M for row in parse(inputs,6,47) for v in row)
+    (out/"frozen-input.tsv").write_bytes(b)
+    (out/"frozen-input-provenance.json").write_text(json.dumps({"source_run":47711199038,"artifact_id":16013298279,"archive_sha256":FROZEN_ZIP_SHA,"input_sha256":FROZEN_INPUT_SHA,"crc_members":10,"manifest_entries":9,"fresh_prepare":False,"source_prep_receipt":prep},indent=2)+"\n")
+    return inputs
+def run(basic,out,archive):
     out.mkdir(parents=True,exist_ok=False)
     s5.preflight(basic)
     (out/"source-locks.json").write_text(json.dumps(s5.LOCKS,indent=2)+"\n")
+    inputs=frozen_input(archive,out)
     with tempfile.TemporaryDirectory(prefix="pc-basic-drop-ab-") as root:
         profile=pathlib.Path(root)/"profile"
         proc,ctx=s5.managed_office_session(office,profile,out/"lo.log")
@@ -175,14 +206,18 @@ def run(basic,out):
                 timer=threading.Timer(limit,watchdog); timer.daemon=True
                 start=time.monotonic_ns()
                 receipt=out/(f"{call_seq:02d}-"+name+".call.json")
+                progress=out/(f"{call_seq:02d}-"+name+".rows.txt")
+                def completed_rows():
+                    if not progress.exists(): return []
+                    return progress.read_text().splitlines()
                 def record(outcome, error=None):
-                    receipt.write_text(json.dumps({"name":name,"limit_s":limit,"elapsed_s":(time.monotonic_ns()-start)/1e9,"watchdog_fired":expired.is_set(),"outcome":outcome,"error":error,"input_sha256":hashlib.sha256(raw.encode()).hexdigest() if raw is not None else None},indent=2)+"\n")
+                    receipt.write_text(json.dumps({"name":name,"limit_s":limit,"elapsed_s":(time.monotonic_ns()-start)/1e9,"watchdog_fired":expired.is_set(),"outcome":outcome,"error":error,"input_sha256":hashlib.sha256(raw.encode()).hexdigest() if raw is not None else None,"completed_rows":completed_rows()},indent=2)+"\n")
                 record("STARTED")
                 print("CALL_START",name,limit,flush=True)
                 timer.start()
                 failure=None
                 try:
-                    v=provider.getScript("vnd.sun.star.script:Standard.Oracle."+name+"?language=Basic&location=application").invoke((raw,) if raw is not None else (),(),())[0]
+                    v=provider.getScript("vnd.sun.star.script:Standard.Oracle."+name+"?language=Basic&location=application").invoke((raw,str(progress.resolve())),(),())[0]
                 except Exception as exc:
                     failure=exc
                 finally:
@@ -200,7 +235,8 @@ def run(basic,out):
                     record("INVALID_RETURN",type(v).__name__+":"+repr(v)[:160])
                     raise AssertionError(name)
                 try:
-                    parse(v,6,47) if raw is None else parse(v,12,46)
+                    parse(v,12,46)
+                    assert completed_rows()==[str(i) for i in range(1,47)],"ROW_PROGRESS_MISMATCH"
                 except Exception as exc:
                     record("INVALID_RETURN",repr(exc)+":"+repr(v)[:160])
                     raise
@@ -209,22 +245,20 @@ def run(basic,out):
                 (out/(name+".tsv")).write_text(v)
                 print(name,elapsed,flush=True)
                 return v
-            inputs=call("QAPrepareDrops",240)
             input_hash=hashlib.sha256(inputs.encode()).hexdigest()
-            assert input_hash=="fb16aa90f39d6787d260412a7dce223f94c3fe74c96d80dac88c5940561a6ab0","REAL_INPUT_CHANGED"
-            assert all(1<=v<=M for row in parse(inputs,6,47) for v in row)
-            a=call("QARunDropsBaseline",120,inputs)
-            b=call("QARunDropsHoist",120,inputs)
+            assert input_hash==FROZEN_INPUT_SHA
+            a=call("QARunDropsBaseline",240,inputs)
+            b=call("QARunDropsHoist",240,inputs)
             report=verify(inputs,a,b)
-            report.update(input_sha256=input_hash,input_roundtrip_before_after_each_native_call=True,timings=timings,baseline_drop_square_calls_static=138,candidate_drop_square_calls_static=46,order=["baseline","hoist"],timing_scope="single sequential paired sample, includes identical row serialization/UNO; not a controlled repeat benchmark",speedup_fraction=1-timings["QARunDropsHoist"]/timings["QARunDropsBaseline"],source_locks=s5.LOCKS,head=os.environ.get("GITHUB_SHA","LOCAL"),stage5_accepted=False,production_changed=False)
+            report.update(input_sha256=input_hash,input_roundtrip_before_after_each_native_call=True,timings=timings,baseline_drop_square_calls_static=138,candidate_drop_square_calls_static=46,order=["baseline","hoist"],fresh_prepare=False,input_source_artifact=16013298279,timing_scope="single sequential paired sample on frozen real input, includes identical row serialization/UNO and row progress file writes; not a controlled repeat benchmark",speedup_fraction=1-timings["QARunDropsHoist"]/timings["QARunDropsBaseline"],source_locks=s5.LOCKS,head=os.environ.get("GITHUB_SHA","LOCAL"),stage5_accepted=False,production_changed=False)
             (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
         finally:
             s5.close_managed_office(office,proc,ctx,tainted=tainted)
     s5.preflight(basic)
     (out/"status.txt").write_text("DROPS_SHADOW_EQUIVALENCE_PASS_NOT_STAGE5_ACCEPTANCE\n")
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--basic-dir",type=pathlib.Path,required=True);p.add_argument("--output-dir",type=pathlib.Path,required=True);a=p.parse_args()
-    try: run(a.basic_dir.resolve(),a.output_dir.resolve())
+    p=argparse.ArgumentParser();p.add_argument("--basic-dir",type=pathlib.Path,required=True);p.add_argument("--output-dir",type=pathlib.Path,required=True);p.add_argument("--frozen-archive",type=pathlib.Path,required=True);a=p.parse_args()
+    try: run(a.basic_dir.resolve(),a.output_dir.resolve(),a.frozen_archive.resolve())
     except Exception:
         a.output_dir.mkdir(parents=True,exist_ok=True)
         (a.output_dir/"error.txt").write_text(traceback.format_exc())

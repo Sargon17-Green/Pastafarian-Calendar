@@ -390,6 +390,9 @@ jobs:
   stage5-drops-shadow-ab:
     if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]')
     needs: [verify]
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -401,15 +404,26 @@ jobs:
           sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
           libreoffice --version
           /usr/bin/python3 -c 'import uno; print("PYUNO_READY")'
-      - name: Exact source locks and bounded shared-input native A/B
+      - name: Fetch exact completed V20 evidence archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 60 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16013298279/zip" \
+            -o "$RUNNER_TEMP/basic-drops-frozen-v20.zip"
+          echo "585ce8557d85afb017771bb21e0d01bfcb108633ba0fbbaa26502a03b0a4ecc2  $RUNNER_TEMP/basic-drops-frozen-v20.zip" | sha256sum -c -
+      - name: Exact source locks and bounded frozen-input native A/B
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = d9e20ecd63759f4ca06e39c3682e442f6e5520a7
+          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = 6aedd770ced6b297b9f9d1b0a7239018d7ea3340
           /usr/bin/python3 -m py_compile basic/qa/stage5_drops_shadow_ab.py
           ulimit -v 4194304
           ulimit -t 420
-          timeout --kill-after=10s 540s /usr/bin/python3 basic/qa/stage5_drops_shadow_ab.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-drops-shadow-ab"
+          timeout --kill-after=10s 540s /usr/bin/python3 basic/qa/stage5_drops_shadow_ab.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-drops-shadow-ab" --frozen-archive "$RUNNER_TEMP/basic-drops-frozen-v20.zip"
           cd "$RUNNER_TEMP/basic-punjabi-drops-shadow-ab"
           sha256sum -c SHA256SUMS
           cat report.json
