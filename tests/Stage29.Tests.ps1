@@ -9,6 +9,11 @@ $stage43State = Assert-Stage43MetadataCompatibility -RepositoryRoot $root
 $stage43Allowed = @('PENDING_SHAPE_ONLY','IMPLEMENTING_SHA_SHAPE_ONLY','SEALED_SHAPE_ONLY') -ccontains $stage43State.Profile
 
 $metadata = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'DEVELOPMENT_STAGE.md')
+# Only the validated exact Stage45 pending profile gets its sealed ancestor view.
+if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+    [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md')))
+    $metadata = [Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45)
+}
 Assert-StageTrue -Condition ($metadata -match '(?m)^CURRENT_STAGE=(29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -Name 'Stage29 Patch14 opened'
 $stage29Awaiting = ($metadata -match '(?m)^LAST_COMPLETED_STAGE=28\s*$') -and ($metadata -match '(?m)^STAGE29_RUNTIME_VERIFICATION=AWAITING\s*$')
 $stage29Sealed = ($metadata -match '(?m)^LAST_COMPLETED_STAGE=(29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -and ($metadata -match '(?m)^STAGE29_RUNTIME_VERIFICATION=GREEN_CONFIRMED\s*$')

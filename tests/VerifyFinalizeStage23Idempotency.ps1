@@ -61,6 +61,11 @@ try {
     Test-CleanCheckout
 
     $lines = @(Get-Content -LiteralPath $stageFile -Encoding UTF8)
+    # Only the validated exact Stage45 pending profile gets its sealed ancestor view.
+    if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+        [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes($stageFile))
+        $lines = @([Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45) -split '\r?\n')
+    }
     $stage35Allowed = (($lines -contains 'CURRENT_STAGE=35') -and ($lines -contains 'LAST_COMPLETED_STAGE=34') -and ($lines -contains 'STAGE35_RUNTIME_VERIFICATION=PENDING_NATIVE') -and ($lines -contains 'STAGE34_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED')) -or (($lines -contains 'CURRENT_STAGE=35') -and ($lines -contains 'LAST_COMPLETED_STAGE=35') -and ($lines -contains 'STAGE35_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED') -and ($lines -contains 'STAGE34_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED'))
     if (($lines -contains 'CURRENT_STAGE=35') -and (-not $stage35Allowed)) { throw 'Stage35 metadata mismatch' }
     # Stage36 is valid only with its exact predecessor seal and consistent Native state.

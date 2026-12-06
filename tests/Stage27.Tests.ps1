@@ -9,6 +9,11 @@ $stage43State = Assert-Stage43MetadataCompatibility -RepositoryRoot $root
 $stage43Allowed = @('PENDING_SHAPE_ONLY','IMPLEMENTING_SHA_SHAPE_ONLY','SEALED_SHAPE_ONLY') -ccontains $stage43State.Profile
 
 $meta = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'DEVELOPMENT_STAGE.md')
+# Only the validated exact Stage45 pending profile gets its sealed ancestor view.
+if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+    [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md')))
+    $meta = [Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45)
+}
 Assert-StageTrue -Condition ($meta -match '(?m)^CURRENT_STAGE=(27|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -Name 'Stage27 opened'
 Assert-StageTrue -Condition ($meta -match '(?m)^LAST_COMPLETED_STAGE=(26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -Name 'Stage26 sealed, Stage27 awaiting or sealed'
 Assert-StageTrue -Condition ($meta -match '(?m)^STAGE26_RUNTIME_VERIFICATION=EXPECTED_RED_CONFIRMED\s*$') -Name 'Stage26 historical RED retained'

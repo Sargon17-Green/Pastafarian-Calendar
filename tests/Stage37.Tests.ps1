@@ -13,6 +13,11 @@ $stage44CompletedShape = ($stage43Allowed -and ($null -ne $stage43State.PSObject
 # Stage37 Native: pending, sealed or exact Stage38-successor predecessor recheck.
 # Oracle is the on-branch normative implementation, never the production stream.
 $md=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'DEVELOPMENT_STAGE.md')
+# Only the validated exact Stage45 pending profile gets its sealed ancestor view.
+if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+    [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md')))
+    $md = [Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45)
+}
 $stage37Pending = (($md -match '(?m)^CURRENT_STAGE=37\s*$') -and ($md -match '(?m)^LAST_COMPLETED_STAGE=36\s*$') -and ($md -match '(?m)^STAGE37_RUNTIME_VERIFICATION=PENDING_NATIVE\s*$') -and ($md -match '(?m)^STAGE36_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED\s*$') -and ($md -match '(?m)^STAGE35_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED\s*$'))
 $stage38Pending = (($md -match '(?m)^CURRENT_STAGE=38\s*$') -and ($md -match '(?m)^LAST_COMPLETED_STAGE=37\s*$') -and ($md -match '(?m)^STAGE38_RUNTIME_VERIFICATION=PENDING_NATIVE\s*$') -and ($md -match '(?m)^STAGE37_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED\s*$') -and ($md -match '(?m)^STAGE36_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED\s*$'))
 $stage39Sealed = (

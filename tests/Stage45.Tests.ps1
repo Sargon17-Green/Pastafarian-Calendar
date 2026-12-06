@@ -53,7 +53,14 @@ try {
         'src/Stage44PriorPhaseAcquisition.ps1',
         'src/Stage44TrustedExecution.ps1',
         'src/StageMetadataState.ps1',
-        'tests/Stage45.Tests.ps1'
+        'tests/Stage24.Tests.ps1',
+        'tests/Stage25.Tests.ps1',
+        'tests/Stage26.Tests.ps1',
+        'tests/Stage27.Tests.ps1',
+        'tests/Stage29.Tests.ps1',
+        'tests/Stage37.Tests.ps1',
+        'tests/Stage45.Tests.ps1',
+        'tests/VerifyFinalizeStage23Idempotency.ps1'
     )
     if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
     if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }

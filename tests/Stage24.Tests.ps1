@@ -14,6 +14,11 @@ function Get-Signature24 {
     return (($Values | ForEach-Object { [string]$_ }) -join ',')
 }
 $meta = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'DEVELOPMENT_STAGE.md')
+# Only the validated exact Stage45 pending profile gets its sealed ancestor view.
+if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+    [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md')))
+    $meta = [Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45)
+}
 Assert-StageTrue -Condition ($meta -match '(?m)^CURRENT_STAGE=(24|25|26|27|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -Name 'Stage24 opened'
 $preSeal = ($meta -match '(?m)^LAST_COMPLETED_STAGE=23\s*$') -and ($meta -match '(?m)^STAGE24_RUNTIME_VERIFICATION=AWAITING\s*$')
 $postSeal = ($meta -match '(?m)^LAST_COMPLETED_STAGE=(24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -and ($meta -match '(?m)^STAGE24_RUNTIME_VERIFICATION=EXPECTED_RED_CONFIRMED\s*$')
