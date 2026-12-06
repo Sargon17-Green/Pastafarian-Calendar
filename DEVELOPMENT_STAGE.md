@@ -805,3 +805,11 @@ STAGE_24_SCOPE=isolated fixed-ID successor route retaining actual Patch11 contex
 STAGE_24_EXPECTED_RED_PREDICTION=26/36 mismatch;10/36 controls;5,5,5,3,3,5 per case;6/6 wrap rows
 STAGE_24_STATE=IMPLEMENTED_NATIVE_NOT_RUN
 STAGE_24_NEXT=Audit exact-head Stage1–24 regression, expected-red marker/exit1, Python full differential, runner0, source/canonical locks and artifact CRC/manifest. No Patch12 before acceptance. No Stage6/main/merge/release.
+
+[2026-12-06 | STAGE24_CLOSED_EXPECTED_RED_STAGE25_PATCH12_IMPLEMENTED]
+STAGE_24_CODE_HEAD=777df9eed1a9f7b82087d2e0bf141ef6ecc4beed
+STAGE_24_RUN=47620775719 COMPLETED_SUCCESS; Native715 exit1 expected, runner0; differential26 mismatches/10 controls; artifact15975243078 SHA256=421c87eb542274e6c441d5d84a4c19e1a59d0b25fba6cca7c4e844931dfdec41 CRC9/9 MANIFEST7/7 (prior audited evidence)
+STAGE_25_CONTRACT=docs/STAGE25_PATCH12_CONTRACT.md
+STAGE_25_SCOPE=isolated latched circular successor; retain Discovery12 diagnostic scar and all prior routes
+STAGE_25_STATE=IMPLEMENTED_NATIVE_NOT_RUN
+STAGE_25_NEXT=Audit exact-head Stage1–25 regressions, Native exit0, independent differential 36/36 authoritative and 26/10 scar, wrap6/6, source locks and artifact CRC/manifest. No Stage6/main/merge/release.
