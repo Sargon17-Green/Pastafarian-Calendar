@@ -1,0 +1,44 @@
+name: V382R19 actual file and directory mutation controls
+on:
+  push:
+    branches: [qa/issue29-27-v382r19-actual-mutation-controls]
+    paths:
+      - .github/workflows/soak-v382r19-actual-mutation-controls.yml
+      - qa/soak/pilot_v382r19/**
+permissions:
+  contents: read
+jobs:
+  mutation-controls:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard parent, source and parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r19-actual-mutation-controls') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne '8a38e98009c40ab39f14c3cc4fcaf7b6edde36be') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r18/audit_acl.ps1).Trim() -ne '0d7ddc49ecb972bc291623b00599098315bd58a6') {throw 'R18 source lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r19-actual-mutation-controls.yml|qa/soak/pilot_v382r19/mutation_controls.ps1|qa/soak/pilot_v382r19/receipt.md') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 2GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 2GB) {throw 'resource gate'}
+          $tokens=$null;$errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/soak/pilot_v382r19/mutation_controls.ps1').Path,[ref]$tokens,[ref]$errors)
+          if($errors.Count -ne 0){throw ($errors|Out-String)}
+      - name: Standard account actual mutation fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File qa/soak/pilot_v382r19/mutation_controls.ps1
+          if($LASTEXITCODE -ne 0){throw 'mutation fixture not accepted'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r19-mutation-${{ github.run_id }}
+          path: evidence/v382r19/
+          if-no-files-found: warn
+          retention-days: 90
