@@ -1,0 +1,42 @@
+name: Stage1 production H root component (not full date)
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'tests/tb_production_h_root.sv'
+      - '.github/workflows/stage1-production-h-root.yml'
+permissions:
+  contents: read
+jobs:
+  h-root:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: timeout 600s sudo apt-get update && timeout 600s sudo apt-get install -y verilator
+      - name: Bounded production H root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-h-root
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-h-root/checked-head.txt
+          verilator --version > evidence-h-root/verilator-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s verilator --binary --timing -Wno-fatal -j 2 --top-module tb_production_h_root --Mdir /tmp/pcal-h-root rtl/pcal_h_root_engine.sv tests/tb_production_h_root.sv 2>&1 | tee evidence-h-root/compile.log
+          /usr/bin/time -v timeout -k 5s 60s /tmp/pcal-h-root/Vtb_production_h_root 2>&1 | tee evidence-h-root/small.log
+          test "$(grep -c '^PRODUCTION_H_SMALL_PASS ' evidence-h-root/small.log)" = 5
+          test "$(grep -c '^PRODUCTION_H_REJECT_PASS ' evidence-h-root/small.log)" = 4
+          test "$(grep -Fxc 'PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1' evidence-h-root/small.log)" = 1
+          /usr/bin/time -v timeout -k 5s 900s /tmp/pcal-h-root/Vtb_production_h_root +large +root=evidence-h-root/year5001.bin 2>&1 | tee evidence-h-root/large.log
+          test "$(grep -c '^PRODUCTION_H_LARGE_PASS ' evidence-h-root/large.log)" = 1
+          test "$(wc -c < evidence-h-root/year5001.bin)" = 4096
+          echo '3eb78cdfbc3dbbddc85e5779a250e9477a5c5b2bb28c2b9777f1315b1c1f7118  evidence-h-root/year5001.bin' | sha256sum -c | tee evidence-h-root/root-sha.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-h-root-evidence
+          path: evidence-h-root/
