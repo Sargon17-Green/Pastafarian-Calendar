@@ -1,0 +1,121 @@
+# INACTIVE QA DRAFT. Copy into existing workflow ONLY after independently adjudicating v1 terminal matrix.
+# Source workflow blob 9302aff4987270cc2b3b8f2c2ce3aa02a849361e; no change to original oracle or resource caps.
+name: Logo Stage02 Month Geometry Native QA v2
+run-name: Logo Stage02 month geometry v2 independent DP differential
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-month-geometry-qa.yml
+      - qa/logo_month_geometry_oracle.js
+      - qa/logo_month_geometry_candidate_v2.logo
+      - qa/logo_month_geometry_v2_gate.js
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: ["small", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47"]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require terminal exact v1 predecessor before Native
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mg"
+          mkdir -p "$d"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47699209472" --jq '{id,head_sha,head_branch,status,conclusion,run_attempt}' > "$d/v1-predecessor.json"
+          jq -e '.id == 47699209472 and .head_sha == "18abb1b062aacd3c81dc100d7dfcb7a16311f60b" and .head_branch == "qa/logo-ido-stage2-final-date-audit-20261205" and .status == "completed" and .conclusion != null and .run_attempt == 1' "$d/v1-predecessor.json"
+      - name: Exact QA lineage and source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor ba9eb7d238831feb710a185b720fb4de9829a0f6 HEAD
+          git diff --exit-code ba9eb7d238831feb710a185b720fb4de9829a0f6 HEAD -- src/ test/ qa/logo_month_geometry_candidate_v1.logo
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_month_geometry_candidate_v1.logo)" = 5619c662890146a27cd52e1284a43aa72fb6f1bc
+          test "$(git hash-object qa/logo_month_geometry_oracle.js)" = 4481e686a80229553b224c8a2491fb1d806a7bfb
+          git merge-base --is-ancestor 2440a80e591fd361332c5ab2fb433e4707a07ba2 HEAD
+          test "$(git rev-parse HEAD:qa/logo_month_geometry_v2_gate.js)" = 2e56413d6bea3d7069d7f98c33c110255431d79e
+          test "$(git hash-object qa/logo_month_geometry_v2_gate.js)" = 2e56413d6bea3d7069d7f98c33c110255431d79e
+          test "$(git hash-object qa/logo_month_geometry_candidate_v2.logo)" = 99e8c1477500d997ab3f8885c54f699b96d04ac8
+          mkdir -p "$RUNNER_TEMP/mg"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mg/source-sha.txt"
+          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo qa/logo_cutlet_partition_candidate.logo qa/logo_month_geometry_candidate_v1.logo qa/logo_month_geometry_oracle.js qa/logo_month_geometry_candidate_v2.logo qa/logo_month_geometry_v2_gate.js .github/workflows/logo-stage02-month-geometry-qa.yml > "$RUNNER_TEMP/mg/source-blobs.txt"
+          printf 'VA_KiB=2097152\nwall_seconds=2400\nshard=%s\n' "$SHARD" > "$RUNNER_TEMP/mg/limits.txt"
+      - name: Independent DP host oracle and generated differential driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          node qa/logo_month_geometry_v2_gate.js prepare "$SHARD" "$RUNNER_TEMP/mg"
+          cat "$RUNNER_TEMP/mg/host.log"
+          if [ "$SHARD" = small ]; then expected=106; else expected=9; fi
+          test "$(cat "$RUNNER_TEMP/mg/checks.txt")" = "$expected"
+          grep -Fq '"literalChecks":692,"boundChecks":5783,"real":39' "$RUNNER_TEMP/mg/host.log"
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          printf '%s\n' "$actual" > "$RUNNER_TEMP/mg/ucblogo-sha.txt"
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Native exact vector comparison under bounded resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mg"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/driver.logo") > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          cat "$d/native.log" "$d/resource.log"
+          test "$code" = 0
+          test "$(grep -Fxc "MG_NATIVE_CHECKS $(cat "$d/checks.txt")" "$d/native.log")" = 1
+          test "$(grep -Fxc MG_NATIVE_PASIS "$d/native.log")" = 1
+          ! grep -Fq MG_FAIL "$d/native.log"
+          node qa/logo_month_geometry_v2_gate.js verify "$SHARD" "$d" | tee "$d/trace-verification.log"
+      - name: Preserve SHA256 manifest even on failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mg"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - name: Upload per-shard evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logo-month-geometry-v2-${{ matrix.shard }}-${{ github.sha }}
+          path: ${{ runner.temp }}/mg/
+          if-no-files-found: error
