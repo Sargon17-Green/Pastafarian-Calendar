@@ -4,6 +4,8 @@ on:
     branches: ['Object-Pascal\+Português']
     paths:
       - 'src/Stage33YearLimitPatch.pas'
+      - 'src/Stage33YearSelection.pas'
+      - 'test/stage33_year_selection_probe.pas'
       - 'test/stage33_year_limit_patch_probe.pas'
       - 'docs/stage33_year_limit_patch_oracle.py'
       - '.github/workflows/stage33-native-object-pascal.yml'
@@ -43,16 +45,31 @@ jobs:
           python3 docs/stage33_year_limit_patch_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
           echo 'PARTIAL_SEAM_ONLY_NOT_STAGE33_ACCEPTANCE' | tee "$ev/status.txt"
           (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Strict bounded real-gate integration differential
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage33-integration evidence/stage33-integration
+          ev=evidence/stage33-integration
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas test/stage33_year_selection_probe.pas > "$ev/source-blobs.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage33-integration" -FE"$PWD/build/stage33-integration" test/stage33_year_selection_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage33-integration/stage33_year_selection_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
       - name: Exact prior Stage30 through Stage32 regressions
         run: bash test/build_and_run_stage32_year_limit_5778.sh
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage33-patch16-partial-seam-evidence
+          name: stage33-patch16-integration-evidence
           path: |
             evidence/stage30/**
             evidence/stage31/**
             evidence/stage32/**
             evidence/stage33/**
+            evidence/stage33-integration/**
           if-no-files-found: error
