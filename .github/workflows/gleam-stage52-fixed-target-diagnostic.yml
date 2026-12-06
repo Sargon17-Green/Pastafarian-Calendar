@@ -1,4 +1,4 @@
-name: Gleam Stage52 exact fixed-target diagnostic
+name: Gleam Stage52 paired fixed-target diagnostic
 on:
   push:
     branches: ['Gleam\+Esperanto']
@@ -8,17 +8,17 @@ permissions:
 jobs:
   exact-cases:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d7f2b0a7e71b3d137cca256032f5733e60e9f216
+          ref: bbe9688b698982eb0e3bdda04c8c86fd05178aea
           persist-credentials: false
       - uses: erlef/setup-beam@v1
         with:
           otp-version: '28'
           gleam-version: '1.18.1'
-      - name: Profile exact reference calls independently (diagnostic only)
+      - name: Profile exact product and reference calls independently (diagnostic only)
         shell: bash
         run: |
           set -euo pipefail
@@ -27,23 +27,28 @@ jobs:
           {
             echo "DIAGNOSTIC_ONLY; not Native acceptance"
             git rev-parse HEAD
-            test "$(git rev-parse HEAD)" = "d7f2b0a7e71b3d137cca256032f5733e60e9f216"
+            test "$(git rev-parse HEAD)" = "bbe9688b698982eb0e3bdda04c8c86fd05178aea"
             gleam --version
             erl -noshell -eval 'io:format("OTP ~s ERTS ~s~n",[erlang:system_info(otp_release),erlang:system_info(version)]),halt().'
             gleam build
             find build/dev/erlang -name 'reference@calendar.beam' -print
             test "$(find build/dev/erlang -name 'reference@calendar.beam' | wc -l)" -eq 1
+            test "$(find build/dev/erlang -name 'pastafari@calendar.beam' | wc -l)" -eq 1
           } 2>&1 | tee "$out/setup.log"
           cat > "$out/profile.eval" <<'ERL'
           C = list_to_integer(os:getenv("CALC_DAY")),
           T = list_to_integer(os:getenv("TARGET_DAY")),
+          Engine = os:getenv("PROFILE_ENGINE"),
           Parent = self(),
           Start = erlang:monotonic_time(millisecond),
           {P,M} = spawn_monitor(fun() ->
-            R = 'reference@calendar':calendar_date(C,T),
+            R = case Engine of
+              "product" -> 'pastafari@calendar':calendar_date(C,T);
+              "reference" -> 'reference@calendar':calendar_date(C,T)
+            end,
             Parent ! {result,self(),R}
           end),
-          io:format("BEGIN calc=~p target=~p~n",[C,T]),
+          io:format("BEGIN engine=~s calc=~p target=~p~n",[Engine,C,T]),
           Loop = fun F() ->
             receive
               {result,P,R} ->
@@ -59,24 +64,27 @@ jobs:
           end,
           Loop().
           ERL
-          # Third call first: the original aggregate test timed out at line 521.
-          # Per-case 90s; total case budget <= 270s, not an acceptance gate.
-          for delta in 500 -500 0; do
-            set +e
-            CALC_DAY=$((-15055671+delta)) TARGET_DAY=$((-15055671+750)) \
-              /usr/bin/time -v timeout --kill-after=2s 90s \
-              erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
-              > "$out/case_${delta}.log" 2>&1
-            rc=$?
-            set -e
-            printf '%s\t%s\n' "$delta" "$rc" | tee -a "$out/exits.tsv"
-            cat "$out/case_${delta}.log"
+          # Same three calculations and target as the original aggregate gate.
+          # Six independent cold calls: 90s each plus 2s kill grace.
+          printf 'engine\tdelta\texit\n' > "$out/exits.tsv"
+          for delta in -500 0 500; do
+            for engine in product reference; do
+              set +e
+              PROFILE_ENGINE="$engine" CALC_DAY=$((-15055671+delta)) TARGET_DAY=$((-15055671+750)) \
+                /usr/bin/time -v timeout --kill-after=2s 90s \
+                erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
+                > "$out/case_${delta}_${engine}.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\t%s\t%s\n' "$engine" "$delta" "$rc" | tee -a "$out/exits.tsv"
+              cat "$out/case_${delta}_${engine}.log"
+            done
           done
           git diff --exit-code -- src test
           echo "DIAGNOSTIC COMPLETE; consult per-case exit codes; no acceptance claim"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gleam-stage52-fixed-target-profile
+          name: gleam-stage52-paired-fixed-target-profile
           path: ${{ runner.temp }}/stage52-profile
           if-no-files-found: error
