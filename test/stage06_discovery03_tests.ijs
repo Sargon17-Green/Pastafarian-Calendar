@@ -23,8 +23,8 @@ stage06Ruleaza=: 3 : 0
     ctx=. c calendarDateSpaghettiBootstrap t
     (v -: k { martori) stage06Verifica 'martor legacy ',":k
     (n -: k { normativ) stage06Verifica 'oracle si fixture ',":k
-    (v -: c calendarDistantaSpaghete t) stage06Verifica 'ruta publica ',":k
-    (v -: monsterContextDistanta ctx) stage06Verifica 'context distanta ',":k
+    (n -: c calendarDistantaSpaghete t) stage06Verifica 'ruta publica ',":k
+    (n -: monsterContextDistanta ctx) stage06Verifica 'context distanta ',":k
     ((nr_dayCount c) -: monsterContextEtichetaCalcul ctx) stage06Verifica 'eticheta calcul ',":k
     ((nr_dayCount t) -: monsterContextEtichetaTinta ctx) stage06Verifica 'eticheta tinta ',":k
     (64 = 3!:0 v) stage06Verifica 'tip exact ',":k
@@ -32,23 +32,23 @@ stage06Ruleaza=: 3 : 0
       (v -: n) stage06Verifica 'control normativ ',":k
       echo 'GREEN_STAGE06: ',":k
     else.
-      (-. v -: n) stage06Verifica 'divergenta intentionata ',":k
-      echo 'RED_STAGE06: ',":k
+      ((-. v -: n) *. n -: c calendarDistantaSpaghete t) stage06Verifica 'divergenta legacy si reparatie ',":k
+      echo 'GREEN_STAGE06: ',":k
     end.
   end.
   mare=. 2x ^ 240
   c=. FOUNDATION_DAY - mare
   t=. FOUNDATION_DAY + mare
-  ((c calendarDistantaSpaghete t) -: 1x) stage06Verifica 'traversare foarte mare legacy'
+  ((c dispecerDistantaVeche t) -: 1x) stage06Verifica 'traversare foarte mare legacy'
   ((2 { c nr_workCounts t) -: 1x + 2x * mare) stage06Verifica 'traversare foarte mare normativ'
-  ((t calendarDistantaSpaghete c) -: 1x) stage06Verifica 'simetrie foarte mare'
+  ((t dispecerDistantaVeche c) -: 1x) stage06Verifica 'simetrie foarte mare'
   rat=. _15055670r1
   (128 = 3!:0 rat) stage06Verifica 'fixture rational'
   ((FOUNDATION_DAY calendarDistantaSpaghete rat) -: 2x) stage06Verifica 'rational intreg exact'
   ctx6=. FOUNDATION_DAY calendarDateSpaghettiBootstrap FOUNDATION_DAY
   ctx6b=. FOUNDATION_DAY calendarDateSpaghettiBootstrap FOUNDATION_DAY+2x
-  ((monsterContextDistanta ctx6) -: 0x) stage06Verifica 'context anterior intact'
-  ((monsterContextDistanta ctx6b) -: 4x) stage06Verifica 'context separat'
+  ((monsterContextDistanta ctx6) -: 1x) stage06Verifica 'context anterior intact'
+  ((monsterContextDistanta ctx6b) -: 3x) stage06Verifica 'context separat'
   ((monsterContextRestVechi ctx6) -: nr_save FOUNDATION_DAY) stage06Verifica 'SAVE nemodificat'
   (MONSTER_STATUS_NOT_INTEGRATED -: monsterContextStatus ctx6) stage06Verifica 'data publica neintegrata'
   respins=. 0
@@ -58,7 +58,7 @@ stage06Ruleaza=: 3 : 0
     respins=. 1
   end.
   (respins = 1) stage06Verifica 'fractia respinsa'
-  echo 'STAGE06_DISCOVERY03_EXPECTED_RED_COMPLETE'
+  echo 'STAGE06_PATCH03_GREEN_COMPLETE'
   1
 )
 stage06Ruleaza ''
