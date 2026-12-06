@@ -1,0 +1,275 @@
+name: FALSE Arabic Stage23 scalar leaf candidate block-cleanup diagnostic
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-leaf-candidate-block-cleanup.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-leaf-candidate-block-cleanup
+  cancel-in-progress: false
+
+jobs:
+  candidate-pairs:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: Build exact pinned FALSE runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build upstream_src upstream
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          git -C upstream_src rev-parse HEAD > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_observed.txt
+          gcc --version > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_stdout.txt \
+            2> evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_stderr.txt
+          test -x upstream/false_int
+          git -C upstream_src status --porcelain > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_worktree_status.txt
+          test ! -s evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_worktree_status.txt
+          sha256sum upstream/false_int > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/false_int
+          printf '%s\n' "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_pin.txt
+      - name: Static checks and bounded marker-only pair8 diagnostic
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/stage23_leaf_lifetime.py tools/stage23_full_differential_batch.py tools/stage23_full_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+          python3 - <<'PY'
+          import os, sys, json, hashlib, subprocess
+          from pathlib import Path
+          root=Path.cwd()
+          sys.path.insert(0,str(root/"tools"))
+          import stage23_full_differential_batch as batch
+          import stage23_leaf_lifetime as leaf
+          import stage23_timeout_phase_probe_instrumented_8 as phase
+          full, diff, measure = batch.full, batch.diff, batch.measure
+          head=os.environ["GITHUB_SHA"]
+          assert batch.git("rev-parse","HEAD")==head==os.environ["SOURCE_PIN"]
+          assert os.environ["GITHUB_REF"]=="refs/heads/FALSE+العربية"
+          assert batch.git("rev-parse","HEAD",cwd=batch.LOCK)==leaf.SOURCE==batch.SOURCE
+          assert batch.git("rev-parse","HEAD",cwd=root/"upstream_src")==leaf.RUNTIME==batch.RUNTIME
+          assert batch.LIMIT==measure.LIMIT==2*1024**3 and batch.TIMEOUT==600
+          assert Path(diff.__file__).resolve()==batch.LOCK/"tools/stage23_differential.py"
+          assert Path(measure.__file__).resolve()==batch.LOCK/"tools/stage23_measure.py"
+          assert full.diff is diff and diff.measure is measure
+          base=root/"evidence/stage23_leaf_candidate_block_cleanup"
+          base.mkdir(parents=True,exist_ok=False)
+          full.E=base
+          big=full.pinned("src/bigint.false","1e8de1147ba46cd0eb75a47f24673bbd9783946f")
+          boot=full.pinned("src/monster_bootstrap.false","f3e51dabc3c4afc95ad75ea79c572f5024f75a38")
+          js=full.pinned("tools/preintegration_op57_design_oracle.mjs","c04b450b40ec6b093fbc48e5f4c4212c427a2eca")
+          for name in ("test/normative_reference.false","tools/stage23_measure.py","tools/stage23_differential.py"):
+              full.pinned(name)
+          stones, rows, oracle_sha=full.corpus(js)
+          assert len(rows)==55 and oracle_sha==batch.EXTENDED_ORACLE_SHA
+          assert batch.sha((base/"corpus.json").read_bytes())==batch.CORPUS_SHA
+          candidate, changes=leaf.transform(big)
+          assert len(changes)==4 and [c["op"] for c in changes]==[1,2,3,4]
+          reverse=candidate.decode()
+          for c in reversed(changes):
+              assert reverse.count(c["new"])==1
+              reverse=reverse.replace(c["new"],c["old"],1)
+          assert reverse.encode()==big
+          (base/"candidate_bigint.false").write_bytes(candidate)
+          batch.dump(base/"reverse_diff.json",changes)
+          runtime=root/"upstream/false_int"
+          runtime_sha=batch.sha(runtime.read_bytes())
+          qa={}
+          for name in ("tools/stage23_leaf_lifetime.py","tools/stage23_full_differential_batch.py","tools/stage23_full_differential.py","tools/stage23_timeout_phase_probe_instrumented_8.py",".github/workflows/false-arabic-stage23-leaf-candidate-block-cleanup.yml"):
+              data=(root/name).read_bytes()
+              assert data==subprocess.check_output(["git","show",head+":"+name])
+              dest=base/"qa_source"/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(data)
+              qa[name]=batch.sha(data)
+          summary=dict(project_id="PC-BRANCH-FALSE-ARABIC",workflow_head=head,source_lock=leaf.SOURCE,runtime_pin=leaf.RUNTIME,runtime_sha256=runtime_sha,qa_source_sha256=qa,candidate_sha256=batch.sha(candidate),original_sha256=batch.sha(big),reverse_diff_exact=True,corpus_sha256=batch.CORPUS_SHA,extended_oracle_sha256=oracle_sha,stage_acceptance=False,production_promotion=False,results=[])
+          batch.dump(base/"receipt.json",summary)
+          for mode,index,pair in (("instrumented",8,[9223372036854775807,9223372036854775806]),):
+              row=rows[index]
+              assert row["pair"]==pair
+              e=base/f"{mode}_{index:02d}"
+              e.mkdir()
+              body,outer=measure.fixture(row)
+              inline=scalar=additional=0
+              if mode=="instrumented":
+                  instrumented,inline,scalar=diff.instrument(boot.decode(),stones,row)
+                  assert scalar==318 and inline==4769
+                  anchor="o;1+g;!v:o;2+g;!u:\n"
+                  assert body.count(anchor)==1
+                  extra=['v;y;<["S23_FULL_BOWLS_FRESH"0 0/]?','u;y;<["S23_FULL_ORDER_FRESH"0 0/]?','v;o;=["S23_FULL_BOWLS_ROOT_ALIAS"0 0/]?','u;o;=["S23_FULL_ORDER_ROOT_ALIAS"0 0/]?']
+                  body=body.replace(anchor,anchor+"\n".join(extra)+"\n",1)
+                  additional=len(extra)
+                  outer+=additional
+                  assert outer==151
+                  middle=instrumented.encode()
+              else:
+                  middle=boot
+              suffix=b"\n"+middle+b"\n"+body.encode()
+              original=big+suffix
+              if index==8:
+                  assert batch.sha(original)=="a679f0ef6bee00db3324de13037715f944d5e9093a80bd85387c657179c4014d"
+              assert body.endswith("[z;0>][%z;1-z:]#\n")
+              stack_guard=b'\xc2\xa70=~["S23_NONEMPTY"0 0/]?\n'
+              assert stack_guard not in suffix
+              program=candidate+suffix+stack_guard
+              assert big+program[len(candidate):-len(stack_guard)]==original
+              (e/"original_program.false").write_bytes(original)
+              p=e/"program.false"
+              p.write_bytes(program)
+              rec=dict(mode=mode,pair_index=index,pair=pair,scalar_checkpoints=scalar,inline_cell_assertions=inline,outer_assertions=outer,additional_table_assertions=additional,stack_empty_guard=True,original_program_sha256=batch.sha(original),program_sha256=batch.sha(program),reverse_diff_exact=True,timeout_seconds=600,address_space_limit_bytes=2*1024**3,native_executed=False,probe_pass=False,stage_acceptance=False,production_promotion=False)
+              batch.dump(e/"receipt.json",rec)
+              # New diagnostic, not a retry of the unobserved full-path gate.
+              # Failed run47706428194, artifact16012465480: exit124 600.126s,
+              # stdout/stderr empty, no RSS or heap. Exact archived candidate.
+              assert batch.sha(program)=="dd6b85cb13237051aa3d37cf7dc973853283d8c04502de2296cfbec912903492"
+              assert batch.sha(candidate)=="6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3"
+              # Local isolated prefix check on archived binary: original and
+              # candidate each reached end of counts assertions, deliberate
+              # divide-by-zero exit1 with QA_COUNTS_PREFIX_OK at 0.0155/0.0164s.
+              # Prefix-only result; no full path or elapsed comparison claim.
+              phase.EVIDENCE=e
+              phase.MARKERS=(
+                  ("counts_begin",b"QA_COUNTS_BEGIN;"),
+                  ("stones_begin",b"QA_STONES_BEGIN;"),
+                  ("hidden_begin",b"QA_HIDDEN_BEGIN;"),
+                  ("visible_begin",b"QA_VISIBLE_BEGIN;"),
+                  ("initial_begin",b"QA_INITIAL_BEGIN;"),
+                  ("weave_begin",b"QA_WEAVE_BEGIN;"),
+                  ("final_begin",b"QA_FINAL_BEGIN;"),
+                  ("pre_cleanup_begin",b"QA_OUTER_DONE;"),
+                  ("heap_output_begin",b"S23_HEAP_BITS_LSB="),
+                  ("full_path_ok",b"S23_FULL_PATH_OK"),
+                  ("cleanup_begin",b"QA_CLEANUP_BEGIN;"),
+                  ("cleanup_end",b"QA_CLEANUP_END;"),
+              )
+              anchors=(
+                  ("QA_COUNTS_BEGIN;",b" x;f;!y:\n"),
+                  ("QA_STONES_BEGIN;",b" z;b:0a;!b;24h;!!w:\n"),
+                  ("QA_HIDDEN_BEGIN;",b" z;b:y;a;!w;a;!b;29h;!!v:\n"),
+                  ("QA_VISIBLE_BEGIN;",b" z;b:y;a;!w;a;!v;a;!b;31h;!!u:\n"),
+                  ("QA_INITIAL_BEGIN;",b" z;b:y;a;!b;37h;!!t:\n"),
+                  ("QA_WEAVE_BEGIN;",b" z;b:t;a;!u;a;!w;a;!b;38h;!!s:\n"),
+                  ("QA_FINAL_BEGIN;",b" z;b:1a;!p;a;!b;39h;!!n:\n"),
+                  ("QA_OUTER_DONE;",b'z;r:"S23_HEAP_BITS_LSB="'),
+                  ("QA_CLEANUP_BEGIN;",b"[z;0>][%z;1-z:]#\n"),
+              )
+              diagnostic=program
+              inserts=[]
+              for tag,anchor in anchors:
+                  insert=b'"'+tag.encode()+b'"\n'
+                  assert diagnostic.count(anchor)==1 and insert not in diagnostic,tag
+                  diagnostic=diagnostic.replace(anchor,insert+anchor,1)
+                  inserts.append(insert)
+              end=b'"QA_CLEANUP_END;"\n'
+              assert end not in diagnostic
+              diagnostic+=end
+              reverse=diagnostic
+              for insert in reversed(inserts+[end]):
+                  assert reverse.count(insert)==1
+                  reverse=reverse.replace(insert,b"",1)
+              assert reverse==program
+              target=e/"diagnostic_program.false"
+              target.write_bytes(diagnostic)
+              rec.update(diagnostic_only=True,marker_only_reverse_diff=True,diagnostic_program_sha256=batch.sha(diagnostic),predicted_heap_cells=72684398,prior_failed_run=47706428194,prior_failed_artifact=16012465480)
+              batch.dump(e/"receipt.json",rec)
+              measure.E=e
+              measure.framing_preflight()
+              probe=e/"unbuffered_probe.false"
+              probe.write_bytes(b'"QA_UNBUFFERED_OK;"\n')
+              pre=subprocess.run(["stdbuf","-o0",str(runtime),"-e",str(probe)],capture_output=True,timeout=15,preexec_fn=measure.limits)
+              (e/"unbuffered_probe.stdout").write_bytes(pre.stdout)
+              (e/"unbuffered_probe.stderr").write_bytes(pre.stderr)
+              assert pre.returncode==0 and pre.stdout==b"QA_UNBUFFERED_OK;" and not pre.stderr
+              assert phase.TIMEOUT==batch.TIMEOUT and phase.LIMIT==batch.LIMIT
+              # QA-only equivalent cleanup: all cells are dropped, no exit/guard bypass.
+              # Archived phase run47709351358: full output at 515.763558s,
+              # 72684398 cells; cleanup absent at 600.0253s. Local archived
+              # binary pilot: 27/27 boundary cases and one short-drop mutant;
+              # median 262144-cell cleanup 0.27147s vs block32 0.01670s.
+              assert batch.sha(diagnostic)=="dcf3662637add2783146771909a4b99adf3bdda7a30f759c4a0783901f93b04d"
+              old_cleanup=b"[z;0>][%z;1-z:]#"
+              block=32
+              new_cleanup=b"[z;31>]["+b"%"*block+b"z;32-z:]#"+old_cleanup
+              assert diagnostic.count(old_cleanup)==1
+              assert b'QA_CLEANUP_BEGIN;"\n'+old_cleanup in diagnostic
+              assert b'QA_CLEANUP_END;' in diagnostic
+              assert diagnostic.count(stack_guard)==1
+              # Invariant: z == stack depth at loop head; 32 drops iff z>=32,
+              # then z-=32; remainder loop unchanged. Guard still executes.
+              checks=[]
+              for n in (0,1,15,16,17,31,32,33,63,64,65,262144):
+                  for mode0,cleanup in (("single",old_cleanup),("block32",new_cleanup)):
+                      test=e/f"cleanup_{n}_{mode0}.false"
+                      test.write_bytes(f"0z:[z;{n}<][7z;1+z:]#".encode()+cleanup+b'z;0=~["Z_BAD"0 0/]?'+stack_guard+b'"BLOCK_OK"\n')
+                      t=__import__("time").monotonic()
+                      result=subprocess.run([str(runtime),"-e",str(test)],capture_output=True,timeout=15,preexec_fn=measure.limits)
+                      checks.append(dict(n=n,mode=mode0,exit=result.returncode,seconds=__import__("time").monotonic()-t,program_sha256=batch.sha(test.read_bytes()),stdout=result.stdout.decode(),stderr=result.stderr.decode()))
+                      assert result.returncode==0 and result.stdout==b"BLOCK_OK" and not result.stderr
+              mutant=e/"cleanup_short_drop_mutant.false"
+              mutant.write_bytes(b"0z:[z;65<][7z;1+z:]#"+new_cleanup.replace(b"%"*32,b"%"*31,1)+stack_guard+b'"BLOCK_OK"\n')
+              result=subprocess.run([str(runtime),"-e",str(mutant)],capture_output=True,timeout=15,preexec_fn=measure.limits)
+              checks.append(dict(n=65,mode="short_drop_mutant",exit=result.returncode,program_sha256=batch.sha(mutant.read_bytes()),stdout=result.stdout.decode(),stderr=result.stderr.decode()))
+              assert result.returncode==1 and result.stdout==b"S23_NONEMPTY"
+              batch.dump(e/"cleanup_preflight.json",checks)
+              # Preserve exact marker-only prior diagnostic, then replace only
+              # the cleanup loop and prove the independent reverse diff.
+              (e/"prior_marker_only_program.false").write_bytes(diagnostic)
+              block_program=diagnostic.replace(old_cleanup,new_cleanup,1)
+              assert block_program.count(new_cleanup)==1
+              assert block_program.replace(new_cleanup,old_cleanup,1)==diagnostic
+              assert block_program.count(stack_guard)==1
+              target=e/"block_cleanup_program.false"
+              target.write_bytes(block_program)
+              rec.update(cleanup_block=block,cleanup_reverse_diff_exact=True,block_cleanup_program_sha256=batch.sha(block_program),prior_marker_only_program_sha256=batch.sha(diagnostic),marker_only_reverse_diff_applies_to_prior_program=True,modified_qa_cleanup=True,original_native_coverage_credit=False,preflight_cases=len(checks))
+              rec["marker_only_reverse_diff"]=False
+              batch.dump(e/"receipt.json",rec)
+              rec.update(phase.run_native(target))
+              rec["predicted_heap_match"]=rec["heap_cells"]==72684398 if rec["heap_cells"] is not None else None
+              rec["probe_pass"]=False  # diagnostic evidence only, never original gate credit
+              rec["diagnostic_pass"]=bool(rec["diagnostic_pass"] and rec["predicted_heap_match"])
+              batch.dump(e/"receipt.json",rec)
+              summary["results"].append(rec)
+              batch.dump(base/"receipt.json",summary)
+              print(json.dumps(rec,sort_keys=True),flush=True)
+              # Completed diagnostic can report a timeout without accepting the candidate.
+          PY
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-leaf-candidate-block-cleanup-${{ github.run_id }}
+          path: |
+            evidence/stage23_timeout_phase_probe_instrumented_8/
+            evidence/stage23_leaf_candidate_block_cleanup/
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
