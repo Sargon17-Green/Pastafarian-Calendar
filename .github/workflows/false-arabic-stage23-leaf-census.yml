@@ -95,7 +95,7 @@ jobs:
           src = Path("upstream_src/src/false.c").read_text()
           anchor = "    memset(&mbstate, 0, sizeof(mbstate));"
           assert src.count(anchor) == 1
-          patch = '''
+          patch = r'''
               /* QA census only: no FALSE stack/register mutation. */
               static unsigned long long count[4] = {0,0,0,0};
               static size_t snap = 0;
