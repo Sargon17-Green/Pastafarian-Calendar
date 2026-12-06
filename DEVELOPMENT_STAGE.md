@@ -813,3 +813,10 @@ STAGE_25_CONTRACT=docs/STAGE25_PATCH12_CONTRACT.md
 STAGE_25_SCOPE=isolated latched circular successor; retain Discovery12 diagnostic scar and all prior routes
 STAGE_25_STATE=IMPLEMENTED_NATIVE_NOT_RUN
 STAGE_25_NEXT=Audit exact-head Stage1–25 regressions, Native exit0, independent differential 36/36 authoritative and 26/10 scar, wrap6/6, source locks and artifact CRC/manifest. No Stage6/main/merge/release.
+
+[2026-12-07 | STAGE25_CLOSED_PASS_STAGE26_DISCOVERY13_IMPLEMENTED]
+STAGE_25_CODE_HEAD=ef9b211321f05cfaa1ba8513eb6648301dafc12b
+STAGE_25_RUN=47706435253 COMPLETED_SUCCESS; Native763 exit0 runner0; differential36/36 wrap6/6 scar26/10; artifact16012080068 SHA256=4b04bb0179026a6d7d32cb5b6036f67e2736754f8bb71336c3926fe18d9fe35f CRC9/9 MANIFEST7/7 independently checked.
+STAGE_26_SCOPE=isolated biased selector; 36 natural controls and 16 synthetic directed tail cases (13 divergences, 3 controls) are preflight predictions, not Native.
+STAGE_26_STATE=IMPLEMENTED_NATIVE_NOT_RUN
+STAGE_26_NEXT=Exact push regression, intentional Native exit1, independent differential and artifact CRC/manifest. No Patch13 before acceptance. No Stage6/main/merge/release.
