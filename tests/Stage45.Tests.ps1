@@ -39,6 +39,8 @@ try {
     $expectedPaths = @(
         '.github/workflows/canonical-names-lock.yml',
         'docs/STAGE45_DISCOVERY30_SECOND_NEIGHBOR_GATE_CONTRACT_20261204.md',
+        'src/Stage44PriorPhaseAcquisition.ps1',
+        'src/Stage44TrustedExecution.ps1',
         'src/StageMetadataState.ps1',
         'tests/Stage45.Tests.ps1'
     )

@@ -13,7 +13,11 @@ function Assert-Stage44TrustedCandidateRoute {
     )
     $route = Get-Stage44ExecutionRoute -Bytes $Bytes -RepositoryRoot $RepositoryRoot
     if ($route -cne $ExpectedRoute) { throw 'Stage44 candidate route mismatch' }
-    $state = Get-Stage44MetadataState -Bytes $Bytes -RepositoryRoot $RepositoryRoot
+    [byte[]]$stage44StateBytes = $Bytes
+    if ($route -ceq 'SEAL_RECHECK_CANDIDATE' -and (Get-Stage45MetadataRoute -Bytes $Bytes) -ceq 'PENDING_NATIVE_CANDIDATE') {
+        [byte[]]$stage44StateBytes = Get-Stage45AncestorMetadataBytes -Bytes $Bytes
+    }
+    $state = Get-Stage44MetadataState -Bytes $stage44StateBytes -RepositoryRoot $RepositoryRoot
     if (-not (Test-Stage44PhaseEvidenceBinding -State $state -TrustedEvidence $TrustedEvidence)) {
         throw 'Stage44 trusted phase evidence binding failed'
     }
