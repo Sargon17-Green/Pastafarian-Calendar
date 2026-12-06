@@ -1,0 +1,60 @@
+name: V382R18 exact archived Python staged tree ACL audit
+on:
+  push:
+    branches: [qa/issue29-27-v382r18-python-tree-isolation]
+    paths:
+      - .github/workflows/soak-v382r18-python-tree-isolation.yml
+      - qa/soak/pilot_v382r18/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  python-acl:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard parent, sources, scope and resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r18-python-tree-isolation') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne '3241ecad34dfa6daec990fbbb190c908a0e15e40') {throw 'parent'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r11/audit_acl.ps1).Trim() -ne '00276899e9ec5c1e46b1fcf9bf0388d151d5998d') {throw 'R11 source lock'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r18-python-tree-isolation.yml|qa/soak/pilot_v382r18/audit_acl.ps1|qa/soak/pilot_v382r18/receipt.md|qa/soak/pilot_v382r18/stage_and_audit.py') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or [IO.DriveInfo]::new('C:\').AvailableFreeSpace -lt 5GB) {throw 'resource gate'}
+          $tokens=$null;$errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/soak/pilot_v382r18/audit_acl.ps1').Path,[ref]$tokens,[ref]$errors)
+          if($errors.Count -ne 0){throw ($errors|Out-String)}
+      - name: Download exact prior artifact and audit staged bytes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r18-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $dir|Out-Null
+          try {
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 48033437 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16012730122/zip' -o "$dir/source.zip"
+            if($LASTEXITCODE -ne 0){throw 'artifact download'}
+            Remove-Item Env:GH_TOKEN
+            python -I -B -S qa/soak/pilot_v382r18/stage_and_audit.py --artifact "$dir/source.zip" --evidence evidence/v382r18
+            if($LASTEXITCODE -ne 0){throw 'staged audit not accepted'}
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop
+            if(Test-Path -LiteralPath $dir){throw 'input cleanup'}
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r18-python-acl-${{ github.run_id }}
+          path: evidence/v382r18/
+          if-no-files-found: warn
+          retention-days: 90
