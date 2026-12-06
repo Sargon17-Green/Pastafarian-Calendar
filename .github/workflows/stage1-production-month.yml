@@ -1,0 +1,37 @@
+name: Stage1 production month component (not full date)
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_month_engine.sv'
+      - 'tests/tb_production_month.sv'
+      - '.github/workflows/stage1-production-month.yml'
+permissions:
+  contents: read
+jobs:
+  month:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Bounded production month gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-month
+          git rev-parse HEAD > evidence-month/checked-head.txt
+          iverilog -V > evidence-month/iverilog-version.txt 2>&1
+          ulimit -v 3145728
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_production_month -o /tmp/pcal-month.vvp rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_engine.sv rtl/pcal_year_engine.sv rtl/pcal_cutlet_engine.sv rtl/pcal_month_engine.sv tests/tb_production_month.sv 2>&1 | tee evidence-month/compile.log
+          /usr/bin/time -v timeout -k 5s 600s vvp /tmp/pcal-month.vvp 2>&1 | tee evidence-month/run.log
+          for i in $(seq 1 21); do
+            test "$(grep -Fxc "PRODUCTION_MONTH_CASE_PASS id=$i" evidence-month/run.log)" = 1
+          done
+          test "$(grep -Fxc 'PRODUCTION_MONTH_PASS cases=21 reset_abort=1' evidence-month/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-month-evidence
+          path: evidence-month/
