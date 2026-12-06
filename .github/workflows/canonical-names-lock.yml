@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -2412,6 +2412,131 @@ jobs:
         with:
           name: php-malay-stage56-provider-5001-lifetime-pair-${{ matrix.year }}-${{ github.sha }}
           path: ${{ runner.temp }}/stage56-provider-5001-lifetime-pair/
+          if-no-files-found: error
+          retention-days: 30
+
+  stage56-provider-4999-5000-lifetime-pair-qa:
+    # Both backends use the same pinned BigInt candidate in disposable detached worktrees.
+    name: Owner-approved 4999/5000 lifetime-A baseline vs GMP (QA only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [4999, 5000]
+      max-parallel: 1
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: gmp
+          coverage: none
+      - name: Verify exact sources and run patched BigInt baseline/GMP pair
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YEAR: ${{ matrix.year }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stage56-provider-4999-5000-lifetime-pair"
+          mkdir -p "$E"
+          printf '%s\n' "$GITHUB_SHA" > "$E/workflow-head.txt"
+          printf '%s\n' "$YEAR" > "$E/year.txt"
+          git -C qa rev-parse HEAD | tee "$E/qa-head.txt"
+          test "$(cat "$E/qa-head.txt")" = "$GITHUB_SHA"
+          case "$YEAR" in 4999) old_artifact=15924002624; old_sha=3390ce71c5915c63a0725a52cdda67f1f7770eaeca7d315a8aa793c2f995ddcc ;; 5000) old_artifact=15923689147; old_sha=f0867747ff6ca1f6c03f019be572fdd19ea71994b2f0224a3b2768f2bad03a50 ;; *) exit 1 ;; esac
+          command -v strace
+          strace -V > "$E/strace-version.txt"
+          strace -qq -e trace=mmap,mremap,brk -o "$E/strace-preflight.txt" /bin/true
+          test -s "$E/strace-preflight.txt"
+          git -C prod rev-parse HEAD | tee "$E/production-head.txt"
+          git -C canonical rev-parse HEAD | tee "$E/canonical-head.txt"
+          test "$(cat "$E/production-head.txt")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(cat "$E/canonical-head.txt")" = cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          test "$(git -C qa rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          test "$(git -C prod rev-parse HEAD:src/BigInt.php)" = 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          test "$(git -C prod rev-parse HEAD:src/Patches/YearStructureProvider56.php)" = 8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d
+          test "$(git -C prod rev-parse HEAD:tests/stage56_source_bound_php_year.php)" = 020ee3cf81b4e7291bcb4b7ad4805eb385e08528
+          php -v > "$E/php.txt"
+          php --ri gmp > "$E/gmp.txt"
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || !defined("GMP_VERSION") || GMP_VERSION !== "6.3.0") exit(1);'
+          test "$(php -r 'echo PHP_INT_SIZE;')" = 8
+          sha256sum qa/src/BigInt.php prod/src/BigInt.php > "$E/bigint-source-sha256.txt"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --output "$E/external.zip" \
+            https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15263468829/zip
+          printf '%s  %s\n' 27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500 "$E/external.zip" | sha256sum -c -
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --output "$E/frozen-prior.zip" \
+            "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/$old_artifact/zip"
+          printf '%s  %s\n' "$old_sha" "$E/frozen-prior.zip" | sha256sum -c -
+          unset GH_TOKEN
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_4999_5000_lifetime_pair_runner.py)" = 76a66cbc77f8fb85a6c11ef4d863c36012888cfd
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_4999_5000_lifetime_pair_gate.py)" = 805097806ff6f5ab5d426b5a47b04604f148f1d4
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/provider_gmp_adapter.php)" = df4df92059bb448067d85fea2d620e3ae037330b
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/source_shape_gmp_worker.php)" = 09fbb522f1d1c7c0333e1484d26090380ee1d8c1
+          python3 -B -c 'import ast,sys; [ast.parse(open(p).read(),filename=p) for p in sys.argv[1:]]' "$R/provider_4999_5000_lifetime_pair_runner.py" "$R/provider_4999_5000_lifetime_pair_gate.py"
+          php -l "$R/provider_gmp_adapter.php"
+          printf '%s\n' "Owner approved 2026-12-06: exactly two year pairs 4999 and 5000, no 5001 replay. Both backends use identical pinned BigInt and three-anchor lifetime A patch; GMP alone overlays provider/harness. Disposable worktrees, original caps, allocation syscall traces, independent frozen choices and structure; no promotion." > "$E/overlay-contract.txt"
+          order=(gmp baseline)
+          printf '%s\n' "${order[@]}" > "$E/order.txt"
+          set +e
+          for backend in "${order[@]}"; do
+            python3 -B "$R/provider_4999_5000_lifetime_pair_runner.py" \
+              --php-root "$GITHUB_WORKSPACE/prod" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+              --external-zip "$E/external.zip" --output "$E/$backend" --year "$YEAR" --backend "$backend" \
+              > "$E/$backend.runner.stdout" 2> "$E/$backend.runner.stderr"
+            printf '%s\n' "$?" > "$E/$backend.runner.exit"
+          done
+          /usr/bin/time -v -o "$E/trace.resource.txt" timeout -k 2s 900s prlimit \
+            --as=536870912 --cpu=900 --fsize=2147483648 -- \
+            python3 -B "$R/provider_4999_5000_lifetime_pair_gate.py" --canonical-root "$GITHUB_WORKSPACE/canonical" \
+            --baseline "$E/baseline" --gmp "$E/gmp" --year "$YEAR" --frozen-pair-zip "$E/frozen-prior.zip" --output "$E/paired.json" \
+            > "$E/trace.stdout" 2> "$E/trace.stderr"
+          trc=$?
+          printf '%s\n' "$trc" > "$E/trace.exit"
+          set -e
+          (cd "$E"; find . -type f ! -name PAIR-SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > PAIR-SHA256SUMS)
+          test "$(cat "$E/baseline.runner.exit")" = 0
+          test "$(cat "$E/gmp.runner.exit")" = 0
+          test "$trc" -eq 0
+          test ! -s "$E/trace.stderr"
+          test ! -s "$E/baseline.runner.stderr"
+          test ! -s "$E/gmp.runner.stderr"
+          cat "$E/paired.json"
+      - name: Retain paired evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-provider-4999-5000-lifetime-pair-${{ matrix.year }}-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-provider-4999-5000-lifetime-pair/
           if-no-files-found: error
           retention-days: 30
 
