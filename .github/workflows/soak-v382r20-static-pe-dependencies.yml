@@ -1,0 +1,66 @@
+name: V382R20 static pinned PE dependency census
+on:
+  push:
+    branches: [qa/issue29-27-v382r20-static-pe-dependencies]
+    paths:
+      - .github/workflows/soak-v382r20-static-pe-dependencies.yml
+      - qa/soak/pilot_v382r20/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  static-pe:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard parent and resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r20-static-pe-dependencies') {throw 'branch'}
+          if ((git rev-parse HEAD^).Trim() -ne 'a668d3bd81297d7e7d2d95ba88d633021acced69') {throw 'parent'}
+          $actual=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if (($actual -join '|') -ne '.github/workflows/soak-v382r20-static-pe-dependencies.yml|qa/soak/pilot_v382r20/receipt.md|qa/soak/pilot_v382r20/static_pe.py|qa/soak/pilot_v382r20/system_observe.ps1') {throw 'diff'}
+          if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:RUNNER_TEMP)).AvailableFreeSpace -lt 3GB) {throw 'resource gate'}
+          $tokens=$null;$errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/soak/pilot_v382r20/system_observe.ps1').Path,[ref]$tokens,[ref]$errors)
+          if($errors.Count -ne 0){throw ($errors|Out-String)}
+      - name: Static read of exact distribution bytes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r20-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $dir|Out-Null
+          try {
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 48033437 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16012730122/zip' -o "$dir/python.zip"
+            if($LASTEXITCODE -ne 0){throw 'Python artifact download'}
+            Remove-Item Env:GH_TOKEN
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 300 --max-filesize 204850009 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jdk_x64_windows_hotspot_21.0.8_9.zip' -o "$dir/jdk.zip"
+            if($LASTEXITCODE -ne 0){throw 'JDK download'}
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 80024303 'https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip' -o "$dir/compiler.zip"
+            if($LASTEXITCODE -ne 0){throw 'compiler download'}
+            python -I -B -S qa/soak/pilot_v382r20/static_pe.py --python-artifact "$dir/python.zip" --baseline qa/soak/archive/v321-compile-only/v320.zip --jdk "$dir/jdk.zip" --compiler "$dir/compiler.zip" --evidence evidence/v382r20
+            if($LASTEXITCODE -ne 0){throw 'static PE census failed'}
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop
+            if(Test-Path -LiteralPath $dir){throw 'input cleanup'}
+          }
+      - name: Observe named System32 files without loading target images
+        shell: pwsh
+        run: ./qa/soak/pilot_v382r20/system_observe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r20-static-pe-${{ github.run_id }}
+          path: evidence/v382r20/
+          if-no-files-found: warn
+          retention-days: 90
