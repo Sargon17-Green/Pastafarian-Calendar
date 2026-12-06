@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bbe9688b698982eb0e3bdda04c8c86fd05178aea
+          ref: f9f7cea00a12b764e81786ba344a829768bc3a41
           persist-credentials: false
       - uses: erlef/setup-beam@v1
         with:
@@ -27,7 +27,7 @@ jobs:
           {
             echo "DIAGNOSTIC_ONLY; not Native acceptance"
             git rev-parse HEAD
-            test "$(git rev-parse HEAD)" = "bbe9688b698982eb0e3bdda04c8c86fd05178aea"
+            test "$(git rev-parse HEAD)" = "f9f7cea00a12b764e81786ba344a829768bc3a41"
             gleam --version
             erl -noshell -eval 'io:format("OTP ~s ERTS ~s~n",[erlang:system_info(otp_release),erlang:system_info(version)]),halt().'
             gleam build
@@ -56,7 +56,7 @@ jobs:
                 halt(0);
               {'DOWN',M,process,P,Reason} ->
                 io:format("DOWN ~p~n",[Reason]),halt(1)
-            after 5000 ->
+            after 1000 ->
               io:format("SAMPLE elapsed_ms=~p ~p~n",[erlang:monotonic_time(millisecond)-Start,
                 process_info(P,[current_stacktrace,reductions,memory,total_heap_size])]),
               F()
