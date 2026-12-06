@@ -124,6 +124,52 @@ try {
             throw ('Stage45 lifecycle negative control accepted: ' + $negativeName45)
         }
     }
+    # Exercise the ancestor classifier with an in-memory, byte-exact projection.
+    # No live Stage45 activation, metadata rewrite, or relaxed Stage44 classifier.
+    function Get-Stage45ExactAncestorProjection {
+        param([byte[]]$Bytes, [string]$Suffix)
+        if ((Get-Stage45LifecycleProfile -Bytes $Bytes) -cne 'PENDING_NATIVE_EXACT') {
+            throw 'STAGE45_PROJECTION_REQUIRES_EXACT_PENDING'
+        }
+        $candidateText = $strictUtf8.GetString($Bytes)
+        if (-not $candidateText.EndsWith($Suffix,[StringComparison]::Ordinal)) {
+            throw 'STAGE45_PROJECTION_SUFFIX_MISMATCH'
+        }
+        $projectedText = $candidateText.Substring(0,$candidateText.Length-$Suffix.Length)
+        $projectedText = $projectedText.Replace("CURRENT_STAGE=45`n","CURRENT_STAGE=44`n").Replace("CURRENT_DISCOVERY=30`n","CURRENT_DISCOVERY=29`n")
+        [byte[]]$projected = $strictUtf8.GetBytes($projectedText)
+        if ((Get-Stage45LifecycleProfile -Bytes $projected) -cne 'READINESS_FROZEN') {
+            throw 'STAGE45_PROJECTION_FROZEN_DIGEST_MISMATCH'
+        }
+        return ,$projected
+    }
+    $pendingSuffix45 = "`n" + ($pendingLines45 -join "`n") + "`n"
+    [byte[]]$pendingBytes45 = $strictUtf8.GetBytes($pendingText45)
+    [byte[]]$ancestorBytes45 = Get-Stage45ExactAncestorProjection -Bytes $pendingBytes45 -Suffix $pendingSuffix45
+    if ([Convert]::ToBase64String($ancestorBytes45) -cne [Convert]::ToBase64String($metadataBytes)) {
+        throw 'Stage45 projection differs from exact sealed Stage44 bytes'
+    }
+    . (Join-Path $root 'src/StageMetadataState.ps1')
+    $direct45 = Get-Stage43PredecessorCompatibilityState -Bytes $pendingBytes45 -RepositoryRoot $root
+    if ($direct45.Success) { throw 'Unmodified ancestor classifier unexpectedly accepts unprojected Stage45' }
+    $ancestorState45 = Get-Stage43PredecessorCompatibilityState -Bytes $ancestorBytes45 -RepositoryRoot $root
+    if (-not $ancestorState45.Success -or $ancestorState45.Profile -cne 'SEALED_SHAPE_ONLY' -or $ancestorState45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') {
+        throw 'Stage45 exact ancestor projection did not retain both sealed profiles'
+    }
+    if ((Get-Stage44ExecutionRoute -Bytes $ancestorBytes45 -RepositoryRoot $root) -cne 'SEAL_RECHECK_CANDIDATE') {
+        throw 'Stage45 exact ancestor projection did not retain Stage44 regression route'
+    }
+    foreach ($negativeName45 in $negative45.Keys) {
+        $projectionRejected45 = $false
+        try {
+            $null = Get-Stage45ExactAncestorProjection -Bytes ($strictUtf8.GetBytes($negative45[$negativeName45])) -Suffix $pendingSuffix45
+        } catch {
+            if ($_.Exception.Message -cne 'STAGE45_PROJECTION_REQUIRES_EXACT_PENDING') { throw }
+            $projectionRejected45 = $true
+        }
+        if (-not $projectionRejected45) { throw ('Stage45 projection accepted mutated candidate: ' + $negativeName45) }
+    }
+    Write-Host 'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE'
 
     $metadataLines = @($metadataText -split "\r?\n")
