@@ -21,6 +21,66 @@ ROLLBACK_SHIM_LINES = (
     "z←QAS01RollbackScalarIsEmpty ctx",
     "z←⊃MonsterBaseRollbackIsEmpty ctx",
 )
+GUARD_RECEIPT_LINES = [
+    "prefix QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_EC=',,⍕⊃ec[1]",
+    "  QAS01TracePV prefix,'_ET=',,⍕⊃ec[2]",
+    "  QAS01TracePV prefix,'_PAYLOAD_DR=',,⍕⎕DR ⊃ec[3]",
+    "  QAS01TracePV prefix,'_PAYLOAD_SHAPE=',,⍕⍴⊃ec[3]",
+    "  QAS01TracePV prefix,'_END'"
+]
+LABEL_ISOLATION_LINES = [
+    "prefix QAS01LabelIsolation args;ec;label;cond;ucs;payload;depth;dr;rank;shape",
+    "  label←''",
+    "  cond←0",
+    "  ucs←⍳0",
+    "  payload←''",
+    "  depth←¯1",
+    "  dr←¯1",
+    "  rank←¯1",
+    "  shape←⍳0",
+    "  QAS01TracePV prefix,'_CONDITION_EXTRACT_BEGIN'",
+    "  ec←⎕EC 'cond←⊃args[1]'",
+    "  (prefix,'_CONDITION_EXTRACT') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_CONDITION_DEPTH_BEGIN'",
+    "  ec←⎕EC 'depth←≡cond'",
+    "  (prefix,'_CONDITION_DEPTH') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_CONDITION_DEPTH_VALUE=',,⍕depth",
+    "  QAS01TracePV prefix,'_CONDITION_DR_BEGIN'",
+    "  ec←⎕EC 'dr←⎕DR cond'",
+    "  (prefix,'_CONDITION_DR') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_CONDITION_DR_VALUE=',,⍕dr",
+    "  QAS01TracePV prefix,'_LABEL_EXTRACT_BEGIN'",
+    "  ec←⎕EC 'label←⊃args[2]'",
+    "  (prefix,'_LABEL_EXTRACT') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_DEPTH_BEGIN'",
+    "  ec←⎕EC 'depth←≡label'",
+    "  (prefix,'_LABEL_DEPTH') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_DEPTH_VALUE=',,⍕depth",
+    "  QAS01TracePV prefix,'_LABEL_DR_BEGIN'",
+    "  ec←⎕EC 'dr←⎕DR label'",
+    "  (prefix,'_LABEL_DR') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_DR_VALUE=',,⍕dr",
+    "  QAS01TracePV prefix,'_LABEL_RANK_BEGIN'",
+    "  ec←⎕EC 'rank←⍴⍴label'",
+    "  (prefix,'_LABEL_RANK') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_RANK_VALUE=',,⍕rank",
+    "  QAS01TracePV prefix,'_LABEL_SHAPE_BEGIN'",
+    "  ec←⎕EC 'shape←⍴label'",
+    "  (prefix,'_LABEL_SHAPE') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_SHAPE_VALUE=',,⍕shape",
+    "  QAS01TracePV prefix,'_LABEL_CONVERT_BEGIN'",
+    "  ec←⎕EC 'ucs←⎕UCS label'",
+    "  (prefix,'_LABEL_CONVERT') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_FORMAT_BEGIN'",
+    "  ec←⎕EC 'payload←,⍕ucs'",
+    "  (prefix,'_LABEL_FORMAT') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_LABEL_APPEND_BEGIN'",
+    "  ec←⎕EC 'QAS01TracePV prefix,''_LABEL_UCS='',payload'",
+    "  (prefix,'_LABEL_APPEND') QAS01GuardReceipt ec",
+    "  QAS01TracePV prefix,'_CAPTURE_COMPLETE'"
+]
+# Owner-authorized one-run isolation; no source or assertion mutation.
 DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
 SHIM_INSERTION_ANCHOR = "QAS01OwnershipTraceName←''"
 SETUP_PREFIX = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
@@ -58,6 +118,12 @@ def scalar_shim_program(qa_commit: str) -> str:
         "QAS01RollbackShimDef←" + nested_fx_expression(list(ROLLBACK_SHIM_LINES)),
         "QAS01RollbackShimFXResult←0",
         "QAS01RollbackShimFXEC←⎕EC 'QAS01RollbackShimFXResult←⎕FX QAS01RollbackShimDef'",
+        "QAS01GuardReceiptDef←" + nested_fx_expression(list(GUARD_RECEIPT_LINES)),
+        "QAS01GuardReceiptFXEC←⎕EC 'QAS01GuardReceiptFXResult←⎕FX QAS01GuardReceiptDef'",
+        "QAS01LabelIsolationDef←" + nested_fx_expression(list(LABEL_ISOLATION_LINES)),
+        "QAS01LabelIsolationFXEC←⎕EC 'QAS01LabelIsolationFXResult←⎕FX QAS01LabelIsolationDef'",
+        "QAS01TracePV 'LABEL_ISOLATION_GUARD_FX=' , ,⍕QAS01GuardReceiptFXEC",
+        "QAS01TracePV 'LABEL_ISOLATION_FX=' , ,⍕QAS01LabelIsolationFXEC",
         "QAS01TracePV ⎕UCS " + _codes(header),
         "QAS01TracePV 'PENDING_SHIM_FX_EC=' , ,⍕QAS01PendingShimFXEC",
         "QAS01TracePV 'ROLLBACK_SHIM_FX_EC=' , ,⍕QAS01RollbackShimFXEC",
@@ -308,7 +374,8 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
             f"{value_var}←{wrapper_name} a3",
             f"{args_var}←{args_expression}",
         )
-        updated = original_traced[index].replace(statement, "AssertTrue " + args_var, 1)
+        assertion = f"QAS01TracePV 'DIRECT_L{source_line}_ASSERT_ABOUT_TO_INVOKE' ⋄ AssertTrue {args_var} ⋄ QAS01TracePV 'DIRECT_L{source_line}_ASSERT_RETURNED'"
+        updated = original_traced[index].replace(statement, assertion, 1)
         updated_traced[index] = updated
         if source_line == 59:
             pending_assertion_count += 1
@@ -336,7 +403,10 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
             ("CONDITION_RANK", f"⍴⍴⊃{args_var}[1]"),
             ("LABEL_UCS", f"⎕UCS ⊃{args_var}[2]"),
         ):
-            capture_steps.append(f"QAS01TracePV 'DIRECT_L{source_line}_{suffix}=' , ,⍕{expr}")
+            if suffix == "LABEL_UCS":
+                capture_steps.append(f"'DIRECT_L{source_line}' QAS01LabelIsolation {args_var}")
+            else:
+                capture_steps.append(f"QAS01TracePV 'DIRECT_L{source_line}_{suffix}=' , ,⍕{expr}")
     probe_slots = [i for i, line in enumerate(original_traced)
                    if line in line59_meta["ownership_line59_probe_lines"] and " , ⍕" in line]
     if len(probe_slots) != 19 or len(capture_steps) != 24:
@@ -391,6 +461,10 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "direct_args_capture_steps": capture_steps,
         "direct_args_capture_before_assertion": True,
         "direct_args_pass_same_value": True,
+        "label_isolation_scope": "QA_ONLY_GUARDED_EXTRACT_CONVERT_FORMAT_APPEND",
+        "label_isolation_helper_lines": LABEL_ISOLATION_LINES,
+        "label_isolation_receipt_lines": GUARD_RECEIPT_LINES,
+        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60)},
     }
 
 def build_candidate(
