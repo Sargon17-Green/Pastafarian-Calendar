@@ -1,7 +1,7 @@
 name: Gleam Stage52 exact fixed-target diagnostic
 on:
   push:
-    branches: ['Gleam+Esperanto']
+    branches: ['Gleam\+Esperanto']
     paths: ['.github/workflows/gleam-stage52-fixed-target-diagnostic.yml']
 permissions:
   contents: read
