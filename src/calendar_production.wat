@@ -299,8 +299,14 @@
     (call $set_limb (global.get $M) (i32.const 3) (i32.const 1073741823))
     (call $set_limb (global.get $M) (i32.const 4) (i32.const 127)))
 
-  (func $save_big (param $dst i32) (param $raw i32)
+  ;; PATCH01: conservar el resto histórico erróneo como función invocable.
+  (func $oldRemainder (param $dst i32) (param $raw i32)
     (call $divmod (global.get $TMP5) (global.get $TMP6) (local.get $raw) (global.get $M))
+    (call $copy (local.get $dst) (global.get $TMP6)))
+
+  ;; SAVE: reutiliza oldRemainder y representa el residuo cero mediante M.
+  (func $save_big (param $dst i32) (param $raw i32)
+    (call $oldRemainder (global.get $TMP6) (local.get $raw))
     (if (i32.eqz (call $len (global.get $TMP6))) (then (call $copy (local.get $dst) (global.get $M))) (else (call $copy (local.get $dst) (global.get $TMP6)))))
 
   (func $r_from_u64 (param $dst i32) (param $x i64) (call $from_u64 (global.get $TMP0) (local.get $x)) (call $save_big (local.get $dst) (global.get $TMP0)))
