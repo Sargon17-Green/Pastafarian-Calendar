@@ -37,6 +37,9 @@ on:
       - 'rtl/pcal_month_engine.sv'
       - 'tests/tb_production_month.sv'
       - '.github/workflows/stage1-production-month.yml'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'tests/tb_production_h_root.sv'
+      - '.github/workflows/stage1-production-h-root.yml'
   workflow_dispatch:
 permissions:
   contents: read
