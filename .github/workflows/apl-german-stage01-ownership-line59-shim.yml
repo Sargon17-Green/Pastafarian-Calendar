@@ -118,26 +118,49 @@ jobs:
           Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
           Write-Output ('NEXT_FAILURE_SOURCE_LINE='+$r.ownership_trace_failure_source_line)
           Write-Output 'NATIVE_SCALAR_SHIM_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED'
-      - name: Verify direct wrapper and exact prepared argument receipts even on assertion failure
+      - name: Verify guarded label receipts and invocation boundaries (diagnostic only)
         if: always()
         shell: pwsh
         run: |
-          $p='ownership_line59_shim_evidence/trace_values.txt'
-          $c='ownership_line59_shim_evidence/ownership_candidate.json'
-          if (-not (Test-Path -LiteralPath $p) -or -not (Test-Path -LiteralPath $c)) { throw 'DIRECT_ARGS_RAW_EVIDENCE_MISSING' }
-          $meta=Get-Content -LiteralPath $c -Raw | ConvertFrom-Json
-          if ($meta.qa_commit -cne $env:GITHUB_SHA -or $meta.source_commit -cne 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c' -or $meta.stage01 -cne 'NOT_ACCEPTED' -or $meta.direct_args_capture_before_assertion -ne $true -or $meta.direct_args_pass_same_value -ne $true -or @($meta.direct_args_capture_steps).Count -ne 24) { throw 'DIRECT_ARGS_CANDIDATE_CONTRACT_FAILED' }
-          $raw=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $p).Path)
-          foreach($n in @(59,60)){
-            foreach($suffix in @('VALUE','SHAPE','RANK','DR','ARGS_SHAPE','ARGS_RANK','CONDITION_VALUE','CONDITION_SHAPE','CONDITION_RANK','LABEL_UCS')){
-              $key="DIRECT_L${n}_${suffix}="
-              $matches=[regex]::Matches($raw, '(?m)^'+[regex]::Escape($key)+'([^\r\n]*)\r?$')
-              if($matches.Count -ne 1){throw "DIRECT_ARGS_RECEIPT_NOT_UNIQUE:$key"}
-              if($suffix -notin @('SHAPE','CONDITION_SHAPE') -and [string]::IsNullOrWhiteSpace($matches[0].Groups[1].Value)){throw "DIRECT_ARGS_RECEIPT_EMPTY:$key"}
-              Write-Output $matches[0].Value
-            }
-          }
-          Write-Output 'DIRECT_ARGS_CAPTURE_COMPLETE_DIAGNOSTIC_ONLY'
+          @'
+          import pathlib,json,re,os
+          p=pathlib.Path("ownership_line59_shim_evidence")
+          c=json.loads((p/"ownership_candidate.json").read_text(encoding="utf-8-sig"))
+          raw=(p/"trace_values.txt").read_text(encoding="utf-8-sig")
+          assert c["qa_commit"]==os.environ["GITHUB_SHA"] and c["source_commit"]=="b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
+          assert c["stage01"]=="NOT_ACCEPTED" and c["scalar_shim_reverse_diff_exact"] and c["direct_args_pass_same_value"] and len(c["direct_args_capture_steps"])==24
+          assert c["label_isolation_scope"]=="QA_ONLY_GUARDED_EXTRACT_CONVERT_FORMAT_APPEND"
+          lines=raw.splitlines()
+          ops=("CONDITION_EXTRACT","CONDITION_DEPTH","CONDITION_DR","LABEL_EXTRACT","LABEL_DEPTH","LABEL_DR","LABEL_RANK","LABEL_SHAPE","LABEL_CONVERT","LABEL_FORMAT","LABEL_APPEND")
+          report={}
+          for n,length in ((59,70),(60,74)):
+              prefix=f"DIRECT_L{n}"
+              expected=c["label_isolation_locked_codepoints"][str(n)]
+              assert len(expected)==length
+              def marker(key):
+                  return lines.count(prefix+"_"+key)
+              def field(key):
+                  v=[s.split("=",1)[1] for s in lines if s.startswith(prefix+"_"+key+"=")]
+                  assert len(v)<=1,(n,key,"DUPLICATE")
+                  return v[0] if v else None
+              receipts={}
+              for op in ops:
+                  begin,end=marker(op+"_BEGIN"),marker(op+"_END")
+                  assert 0<=end<=begin<=1
+                  ec,et=field(op+"_EC"),field(op+"_ET")
+                  receipts[op]={"begin":begin,"end":end,"ec":ec,"et":et,"payload_dr":field(op+"_PAYLOAD_DR"),"payload_shape":field(op+"_PAYLOAD_SHAPE")}
+                  if end: assert ec is not None and et is not None
+              label=field("LABEL_UCS")
+              label_match=label is not None and [int(v) for v in label.split()]==expected
+              cap=marker("CAPTURE_COMPLETE"); before=marker("ASSERT_ABOUT_TO_INVOKE"); after=marker("ASSERT_RETURNED")
+              assert 0<=after<=before<=1 and cap<=1
+              if before: assert cap==1
+              report[str(n)]={"operations":receipts,"locked_label_exact":label_match,"capture_complete":cap,"about_to_invoke":before,"returned":after}
+          (p/"guarded_label_adjudication.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report,indent=2))
+          assert all(v["locked_label_exact"] and v["capture_complete"] and all(x["end"] for x in v["operations"].values()) for v in report.values()),"PARTIAL_OR_INVALID_GUARDED_CAPTURE_DIAGNOSTIC_ONLY"
+          '@ | python -
+          if($LASTEXITCODE -ne 0){throw 'GUARDED_CAPTURE_DIAGNOSTIC_PARTIAL_OR_INVALID'}
       - name: Hash all native receipts and diagnostic evidence
         if: always()
         shell: pwsh
