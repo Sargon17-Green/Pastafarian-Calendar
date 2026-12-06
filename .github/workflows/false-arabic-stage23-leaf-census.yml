@@ -1,0 +1,215 @@
+name: FALSE Arabic Stage23 scalar leaf full-path census
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-leaf-census.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-leaf-census
+  cancel-in-progress: false
+
+jobs:
+  timeout-phase-diagnostic:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: Build exact pinned FALSE runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build upstream_src upstream
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          git -C upstream_src rev-parse HEAD > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_observed.txt
+          gcc --version > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_stdout.txt \
+            2> evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/compiler_stderr.txt
+          test -x upstream/false_int
+          git -C upstream_src status --porcelain > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_worktree_status.txt
+          test ! -s evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_worktree_status.txt
+          sha256sum upstream/false_int > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/false_int
+          printf '%s\n' "$RUNTIME_PIN" > evidence/stage23_timeout_phase_probe_instrumented_8/runtime_build/runtime_pin.txt
+      - name: Static checks and pinned oracle syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/stage23_timeout_phase_probe_instrumented_8.py tools/stage23_full_differential.py tools/stage23_full_differential_batch.py source_lock/tools/stage23_measure.py source_lock/tools/stage23_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+      - name: Prepare exact instrumented pair-8 marker-only diagnostic
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_timeout_phase_probe_instrumented_8.py --prepare-only
+      - name: Count scalar leaf invocations (QA runtime copy, original pair only)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, resource, signal, subprocess, time
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          import stage23_leaf_lifetime as leaf
+          import stage23_timeout_phase_probe_instrumented_8 as phase
+          
+          out = Path("evidence/stage23_leaf_census")
+          out.mkdir(parents=True, exist_ok=False)
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          def dump(n, x):
+              (out/n).write_text(json.dumps(x, indent=2) + "\n")
+          big = leaf.locked("src/bigint.false", "1e8de1147ba46cd0eb75a47f24673bbd9783946f")
+          boot = leaf.locked("src/monster_bootstrap.false", "f3e51dabc3c4afc95ad75ea79c572f5024f75a38")
+          rows = big.splitlines(keepends=True)
+          offsets = []
+          for n in (38,45,52,61):
+              assert rows[n-1] == b"[\n"
+              offsets.append(sum(map(len, rows[:n-1]))+1)
+          src = Path("upstream_src/src/false.c").read_text()
+          anchor = "    memset(&mbstate, 0, sizeof(mbstate));"
+          assert src.count(anchor) == 1
+          patch = '''
+              /* QA census only: no FALSE stack/register mutation. */
+              static unsigned long long count[4] = {0,0,0,0};
+              static size_t snap = 0;
+              static int initialized = 0;
+              if (!initialized) {
+                  const char *v = getenv("LIFE_SNAPSHOT_OFFSET");
+                  if (!v) abort();
+                  snap = (size_t)strtoull(v, NULL, 10);
+                  initialized = 1;
+              }
+              size_t off = (size_t)(s.buf - g_.config.str);
+              if (off == OFF0) ++count[0];
+              if (off == OFF1) ++count[1];
+              if (off == OFF2) ++count[2];
+              if (off == OFF3) ++count[3];
+              if (off == snap) {
+                  fprintf(stderr, "LIFE_COUNTS %llu %llu %llu %llu\n",
+                          count[0],count[1],count[2],count[3]);
+                  fflush(stderr);
+              }
+          '''
+          for i, n in enumerate(offsets):
+              patch = patch.replace("OFF"+str(i), str(n))
+          profile = '#include <stdio.h>\n' + src.replace(anchor, patch+anchor, 1)
+          assert profile.removeprefix('#include <stdio.h>\n').replace(patch, "", 1) == src
+          cpath = out/"false_profile.c"
+          cpath.write_text(profile)
+          (out/"false_original.c").write_text(src)
+          binary = out/"false_profile"
+          cmd = ["gcc","-Wall","-Wextra","-O3","-D_GNU_SOURCE","-Iupstream_src","-Iupstream_src/src",
+                 "upstream_src/interpreter.c",str(cpath),"upstream_src/utils/file.c",
+                 *["upstream_src/src/"+n+".c" for n in ("stack","slice","storage","token")],"-o",str(binary)]
+          build = subprocess.run(cmd, capture_output=True, timeout=60)
+          (out/"compiler.stdout").write_bytes(build.stdout)
+          (out/"compiler.stderr").write_bytes(build.stderr)
+          assert build.returncode == 0
+          dump("build.json", dict(runtime_pin=leaf.RUNTIME, original_c_sha256=sha(src.encode()),
+               profile_c_sha256=sha(profile.encode()), profile_binary_sha256=sha(binary.read_bytes()),
+               original_runtime_sha256=sha(Path("upstream/false_int").read_bytes()),
+               reverse_diff_exact=True, offsets=offsets, command=cmd))
+          sentinel = b"[{LIFE_COUNT_SNAPSHOT}]!\n"
+          cleanup = b"[z;0>][%z;1-z:]#"
+          def limits():
+              leaf.limits()
+              resource.setrlimit(resource.RLIMIT_FSIZE,(16*1024**2,16*1024**2))
+          def run(name, original, timeout):
+              assert original.startswith(big+b"\n") and original.count(cleanup)==1
+              assert sentinel not in original
+              pos = original.index(cleanup)
+              program = original[:pos]+sentinel+original[pos:]
+              assert program.replace(sentinel,b"",1)==original
+              pp=out/(name+".false")
+              pp.write_bytes(program)
+              env=dict(os.environ, LIFE_SNAPSHOT_OFFSET=str(pos+1))
+              t=time.monotonic()
+              samples=[]
+              with (out/(name+".stdout")).open("wb") as stdout, (out/(name+".stderr")).open("wb") as stderr:
+                  with subprocess.Popen(["stdbuf","-o0",str(binary),"-e",str(pp)],env=env,
+                                        stdout=stdout,stderr=stderr,start_new_session=True,preexec_fn=limits) as p:
+                      while p.poll() is None:
+                          elapsed=time.monotonic()-t
+                          if elapsed>=timeout:
+                              os.killpg(p.pid,signal.SIGKILL)
+                              p.wait()
+                              break
+                          samples.append(dict(seconds=elapsed,**phase.proc_snapshot(p.pid)))
+                          try:
+                              p.wait(timeout=min(1,max(0.001,timeout-elapsed)))
+                          except subprocess.TimeoutExpired:
+                              pass
+                      rc=124 if p.returncode==-signal.SIGKILL else p.returncode
+              stdout=(out/(name+".stdout")).read_bytes()
+              stderr=(out/(name+".stderr")).read_bytes()
+              matches=re.findall(rb"^LIFE_COUNTS (\d+) (\d+) (\d+) (\d+)\n",stderr,re.M)
+              count=list(map(int,matches[0])) if len(matches)==1 else None
+              residue=re.sub(rb"^LIFE_COUNTS \d+ \d+ \d+ \d+\n",b"",stderr,flags=re.M)
+              dump(name+".samples.json",samples)
+              r=dict(exit_code=rc,seconds=time.monotonic()-t,counts=count,stderr_residual_empty=not residue,
+                     original_sha256=sha(original),program_sha256=sha(program),stdout_sha256=sha(stdout),
+                     stderr_sha256=sha(stderr),reverse_diff_exact=True,
+                     peak_sampled_rss_kib=max((s["rss_kib"] or 0 for s in samples),default=0))
+              dump(name+".json",r)
+              return r,stdout
+          body,_,_=leaf.fixture(False)
+          control,stdout=run("control",big+b"\n"+boot+b"\n"+body,15)
+          assert control["exit_code"]==0 and stdout==b"LIFE_OK"
+          assert control["counts"]==[5,5,30,9] and control["stderr_residual_empty"]
+          p=phase.EVIDENCE/"diagnostic_program.false"
+          prepared=json.loads((phase.EVIDENCE/"prepared.json").read_text())
+          assert sha(p.read_bytes())==prepared["diagnostic_program_sha256"]
+          full,stdout=run("instrumented8",p.read_bytes(),600)
+          m=re.search(rb"S23_HEAP_BITS_LSB=([01]{1,31});S23_FULL_PATH_OK",stdout)
+          heap=int(m[1][::-1],2) if m else None
+          valid=(full["counts"] is not None and full["stderr_residual_empty"] and
+                 heap==80936959 and b"S23_CLEANUP_BEGIN;" in stdout and full["exit_code"] in (0,124))
+          saved=23*sum(full["counts"]) if valid else None
+          fraction=saved/heap if valid else None
+          receipt=dict(project_id=phase.PROJECT,workflow_head=os.environ["GITHUB_SHA"],
+              source_lock=leaf.SOURCE,runtime_pin=leaf.RUNTIME,control=control,full=full,
+              full_path_count_valid=valid,heap_cells=heap,estimated_saved_retained_cells=saved,
+              estimated_fraction=fraction,screening_threshold_fraction=0.10,
+              material_reduction_screen=(fraction>=0.10 if valid else False),
+              candidate_full_path_executed=False,stage_acceptance=False,production_promotion=False)
+          dump("receipt.json",receipt)
+          print(json.dumps(receipt),flush=True)
+          PY
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-leaf-census-${{ github.run_id }}
+          path: |
+            evidence/stage23_timeout_phase_probe_instrumented_8/
+            evidence/stage23_leaf_census/
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
