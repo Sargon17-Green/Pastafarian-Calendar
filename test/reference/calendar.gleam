@@ -1403,56 +1403,43 @@ fn reference_open_prefix_candidate_ways(
       0,
       [],
     )
-  reference_open_prefix_candidate_ways_loop(
-    candidates,
-    closed_up_to,
-    ways,
-    1,
-    1,
-    [],
-  )
+  reference_open_prefix_candidate_ways_loop(candidates, closed_up_to, ways, [])
 }
 
+// The residual mass counts completions starting in the still-unvisited
+// prefix. At each descending month, partition that integer mass into
+// completions starting here and completions starting in an earlier month.
+// A non-first singleton cannot close yet. For copies > 1 the exact share
+// is (copies - 1) / (prefix_after - 1); the complementary share is
+// prefix_before / (prefix_after - 1). No growing rational products needed.
 fn reference_open_prefix_candidate_ways_loop(
   candidates: List(#(Int, Int, Int, Int)),
   closed_up_to: Int,
-  ways: Int,
-  suffix_numerator: Int,
-  suffix_denominator: Int,
+  mass: Int,
   acc: List(Int),
 ) -> List(Int) {
   case candidates {
     [] -> acc
-    [#(month_id, copies, prefix_before, prefix_after), ..rest] -> {
+    [#(month_id, copies, _, prefix_after), ..rest] -> {
       case month_id <= closed_up_to {
         True -> acc
-        False -> {
-          let candidate_ways = case copies {
-            0 -> panic as "Nevalida nula post fermita prefikso"
-            1 -> ways * suffix_numerator / suffix_denominator
-            _ -> {
-              let copies_before_last = copies - 1
-              let denominator = prefix_after - 1
-              ways
-              * copies_before_last
-              * suffix_numerator
-              / { denominator * suffix_denominator }
-            }
-          }
-          let next_acc = [candidate_ways, ..acc]
+        False ->
           case month_id == closed_up_to + 1 {
-            True -> next_acc
-            False ->
+            True -> [mass, ..acc]
+            False -> {
+              let candidate_ways = case copies {
+                0 -> panic as "Nevalida nula post fermita prefikso"
+                1 -> 0
+                _ -> mass * { copies - 1 } / { prefix_after - 1 }
+              }
               reference_open_prefix_candidate_ways_loop(
                 rest,
                 closed_up_to,
-                ways,
-                suffix_numerator * prefix_before,
-                suffix_denominator * { prefix_after - 1 },
-                next_acc,
+                mass - candidate_ways,
+                [candidate_ways, ..acc],
               )
+            }
           }
-        }
       }
     }
   }
