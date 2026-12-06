@@ -53,10 +53,16 @@ def main(out):
     # DISCOVERY02: reverse only the exact independently anchored new day-tag delta.
     # Historical PATCH01 reverse proof and all same-DUT Native probes remain intact.
     proof_text = text
-    if "(func $oldDayTag " in text:
+    if ";; PATCH02: reutilizar oldDayTag sin modificarlo." in proof_text:
+        from stage05_patch02_day_tag import OLD_WRAPPER, PATCH_WRAPPER, PIN as PATCH02_PARENT_PIN
+        from stage04_discovery02_day_tag import blob
+        assert proof_text.count(PATCH_WRAPPER)==1
+        proof_text = proof_text.replace(PATCH_WRAPPER, OLD_WRAPPER, 1)
+        assert blob(proof_text.encode()) == PATCH02_PARENT_PIN
+    if "(func $oldDayTag " in proof_text:
         from stage04_discovery02_day_tag import OLD_DAY, NEW_DAY, PIN, blob
-        assert text.count(NEW_DAY) == 1
-        proof_text = text.replace(NEW_DAY, OLD_DAY, 1)
+        assert proof_text.count(NEW_DAY) == 1
+        proof_text = proof_text.replace(NEW_DAY, OLD_DAY, 1)
         assert blob(proof_text.encode()) == PIN
     assert proof_text.replace(PATCH, OLD, 1).encode() == before
     assert text.count("(func $oldRemainder ") == 1 and text.count("(call $oldRemainder ") == 1

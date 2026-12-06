@@ -5,8 +5,7 @@ on:
       - 'WAT\+Español'
     paths:
       - 'tests/stage04_discovery02_day_tag.py'
-      - '.github/workflows/wat-stage04-discovery02-day-tag.yml'
-      - 'src/calendar_production.wat'
+      # Historical RED gate: do not run against later patched production.
 permissions:
   contents: read
 jobs:

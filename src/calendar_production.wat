@@ -1007,8 +1007,15 @@
     (call $w_mag_to_saved (local.get $d) (local.get $dst))
     (call $r_mul_small (local.get $dst) (local.get $dst) (i32.const 2)))
 
+  ;; PATCH02: reutilizar oldDayTag sin modificarlo.
   (func $day_count_wide (param $day i32) (param $foundation i32) (param $dst i32)
-    (call $oldDayTag (local.get $day) (local.get $foundation) (local.get $dst)))
+    (local $cmpv i32)
+    (local.set $cmpv (call $w_cmp (local.get $day) (local.get $foundation)))
+    (call $oldDayTag (local.get $day) (local.get $foundation) (local.get $dst))
+    (if (i32.eqz (local.get $cmpv))
+      (then (call $r_from_u64 (local.get $dst) (i64.const 1)) (return)))
+    (if (i32.gt_s (local.get $cmpv) (i32.const 0))
+      (then (call $r_add_small (local.get $dst) (local.get $dst) (i32.const 1)))))
 
   (func $work_counts_wide (param $c i32) (param $t i32)
     (local $f i32) (local $d i32) (local $cmpct i32)
