@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       stage44_phase: ${{ steps.stage44-route.outputs.phase }}
+      stage45_phase: ${{ steps.stage44-route.outputs.phase45 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +31,11 @@ jobs:
           $phase = Get-Stage44ExecutionRoute -Bytes $bytes -RepositoryRoot (Get-Location).Path
           Write-Host ('STAGE44_EXECUTION_PHASE=' + $phase)
           ('phase=' + $phase) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          $phase45 = Get-Stage45MetadataRoute -Bytes $bytes
+          if ($phase -ceq 'SEAL_RECHECK_CANDIDATE' -and $phase45 -ceq 'REJECT_STATE') { throw 'Stage45 exact metadata route rejected' }
+          if ($phase45 -ceq 'PENDING_NATIVE_CANDIDATE' -and $phase -cne 'SEAL_RECHECK_CANDIDATE') { throw 'Stage45 requires Stage44 regression-only route' }
+          Write-Host ('STAGE45_EXECUTION_PHASE=' + $phase45)
+          ('phase45=' + $phase45) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Verify canonical names lock
         shell: bash
         run: |
@@ -1365,7 +1371,7 @@ jobs:
 
 
   stage45-second-neighbor-readiness:
-    name: Stage45 Discovery30 production readiness candidate
+    name: ${{ needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' && 'Stage45 Discovery30 pending native candidate' || 'Stage45 Discovery30 production readiness candidate' }}
     needs:
       - verify
       - stage44-candidate-execution
@@ -1375,9 +1381,12 @@ jobs:
       github.ref == 'refs/heads/PowerShell+Tagalog' &&
       needs.verify.result == 'success' &&
       needs.verify.outputs.stage44_phase == 'SEAL_RECHECK_CANDIDATE' &&
-      needs.stage44-candidate-execution.result == 'success'
+      needs.stage44-candidate-execution.result == 'success' &&
+      (needs.verify.outputs.stage45_phase == 'PRODUCTION_READINESS_CANDIDATE' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE')
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      STAGE45_EXECUTION_ROUTE: ${{ needs.verify.outputs.stage45_phase }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1394,7 +1403,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) {
             throw 'Stage45 workflow checkout SHA mismatch'
           }
-          & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA
+          & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA -ExecutionRoute $env:STAGE45_EXECUTION_ROUTE
           if (-not $?) { throw 'Stage45 readiness matrix failed' }
 
       - name: Require exact Stage45 readiness evidence
@@ -1402,19 +1411,31 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $path = 'stage45-readiness-metadata.txt'
+          . .\src\StageMetadataState.ps1
+          $bytes45 = [IO.File]::ReadAllBytes((Join-Path (Get-Location).Path 'DEVELOPMENT_STAGE.md'))
+          if ((Get-Stage45MetadataRoute -Bytes $bytes45) -cne $env:STAGE45_EXECUTION_ROUTE) { throw 'Stage45 evidence route mismatch' }
+          $prefix45 = 'stage45-readiness'
+          $result45 = 'PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
+          $activation45 = 'NOT_ACTIVATED'
+          if ($env:STAGE45_EXECUTION_ROUTE -ceq 'PENDING_NATIVE_CANDIDATE') {
+            $prefix45 = 'stage45-pending-native'
+            $result45 = 'PASS_PENDING_NATIVE_CANDIDATE_NOT_ACCEPTED'
+            $activation45 = 'PENDING_NATIVE'
+          } elseif ($env:STAGE45_EXECUTION_ROUTE -cne 'PRODUCTION_READINESS_CANDIDATE') { throw 'Stage45 unknown evidence route' }
+          $path = $prefix45 + '-metadata.txt'
+          $transcript45 = $prefix45 + '-transcript.txt'
           if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Stage45 metadata missing' }
-          if (-not (Test-Path -LiteralPath 'stage45-readiness-transcript.txt' -PathType Leaf)) { throw 'Stage45 transcript missing' }
+          if (-not (Test-Path -LiteralPath $transcript45 -PathType Leaf)) { throw 'Stage45 transcript missing' }
           $lines = @(Get-Content -LiteralPath $path -Encoding ASCII)
-          $transcriptLines = @(Get-Content -LiteralPath 'stage45-readiness-transcript.txt')
-          if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_RESULT=PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED' }).Count -ne 1) { throw 'Stage45 readiness PASS marker missing or duplicated' }
+          $transcriptLines = @(Get-Content -LiteralPath $transcript45)
+          if (@($transcriptLines | Where-Object { $_ -ceq ('STAGE45_RESULT=' + $result45) }).Count -ne 1) { throw 'Stage45 exact phase PASS marker missing or duplicated' }
           if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE' }).Count -ne 1) { throw 'Stage45 lifecycle QA marker missing or duplicated' }
           foreach ($marker45 in @('STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE')) {
             if (@($transcriptLines | Where-Object { $_ -ceq $marker45 }).Count -ne 1) { throw ('Stage45 QA marker missing or duplicated: ' + $marker45) }
           }
           $required = @(
             'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-            'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
+            ('STAGE45_PHASE=' + $env:STAGE45_EXECUTION_ROUTE),
             'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
             'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
             'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
@@ -1437,7 +1458,7 @@ jobs:
             'STAGE45_STRUCTURAL_GUARDS=67',
             'STAGE45_ASSERTIONS_PASSED=45187',
             'STAGE45_ASSERTIONS_FAILED=0',
-            'STAGE45_ACTIVATION=NOT_ACTIVATED',
+            ('STAGE45_ACTIVATION=' + $activation45),
             'STAGE45_ACCEPTANCE=NOT_CLAIMED'
           )
           foreach ($prefix in @('STAGE45_SHORT_REJECTING_CASES=','STAGE45_WIDE_REJECTING_CASES=')) {
@@ -1455,12 +1476,23 @@ jobs:
           }
 
       - name: Retain Stage45 exact-SHA readiness evidence
-        if: always()
+        if: always() && env.STAGE45_EXECUTION_ROUTE == 'PRODUCTION_READINESS_CANDIDATE'
         uses: actions/upload-artifact@v4
         with:
           name: powershell-tagalog-stage45-discovery30-readiness
           path: |
             stage45-readiness-metadata.txt
             stage45-readiness-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: warn
+
+      - name: Retain Stage45 exact-SHA pending Native evidence
+        if: always() && env.STAGE45_EXECUTION_ROUTE == 'PENDING_NATIVE_CANDIDATE'
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-discovery30-pending-native
+          path: |
+            stage45-pending-native-metadata.txt
+            stage45-pending-native-transcript.txt
             DEVELOPMENT_STAGE.md
           if-no-files-found: warn

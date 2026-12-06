@@ -2,17 +2,28 @@
 param(
     [Parameter(Mandatory=$true)]
     [ValidatePattern('\A[0-9a-f]{40}\z')]
-    [string]$ExpectedHead
+    [string]$ExpectedHead,
+    [Parameter(Mandatory=$true)]
+    [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE')]
+    [string]$ExecutionRoute
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$transcriptPath = Join-Path $root 'stage45-readiness-transcript.txt'
-$metadataPath = Join-Path $root 'stage45-readiness-metadata.txt'
+$prefix45 = 'stage45-readiness'
+$result45 = 'PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
+$activation45 = 'NOT_ACTIVATED'
+if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') {
+    $prefix45 = 'stage45-pending-native'
+    $result45 = 'PASS_PENDING_NATIVE_CANDIDATE_NOT_ACCEPTED'
+    $activation45 = 'PENDING_NATIVE'
+}
+$transcriptPath = Join-Path $root ($prefix45 + '-transcript.txt')
+$metadataPath = Join-Path $root ($prefix45 + '-metadata.txt')
 if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) { throw 'Stage45 runner temporary directory is missing' }
 if (-not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) { throw 'Stage45 runner temporary directory is unavailable' }
-$tempTranscriptPath = Join-Path $env:RUNNER_TEMP ('stage45-readiness-transcript-' + $env:GITHUB_RUN_ID + '.txt')
+$tempTranscriptPath = Join-Path $env:RUNNER_TEMP ($prefix45 + '-transcript-' + $env:GITHUB_RUN_ID + '.txt')
 Start-Transcript -Path $tempTranscriptPath -Force | Out-Null
 try {
     if ($env:OS -cne 'Windows_NT') { throw 'Stage45 requires Windows PowerShell 5.1 on Windows' }
@@ -44,6 +55,7 @@ try {
         'src/StageMetadataState.ps1',
         'tests/Stage45.Tests.ps1'
     )
+    if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
     if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }
     for ($pathIndex=0; $pathIndex -lt $expectedPaths.Count; $pathIndex++) {
         if ($changedPaths[$pathIndex] -cne $expectedPaths[$pathIndex]) {
@@ -69,9 +81,15 @@ try {
             default { return 'REJECT_STATE' }
         }
     }
-    if ((Get-Stage45LifecycleProfile -Bytes $metadataBytes) -cne 'READINESS_FROZEN') {
-        throw 'Stage45 preactivation lifecycle QA requires the frozen readiness metadata'
+    . (Join-Path $root 'src/StageMetadataState.ps1')
+    [byte[]]$liveMetadataBytes45 = $metadataBytes.Clone()
+    if ((Get-Stage45MetadataRoute -Bytes $liveMetadataBytes45) -cne $ExecutionRoute) { throw 'Stage45 live route mismatch' }
+    if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') {
+        if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne 'PENDING_NATIVE_EXACT') { throw 'Stage45 live pending digest mismatch' }
+        [byte[]]$metadataBytes = Get-Stage45AncestorMetadataBytes -Bytes $liveMetadataBytes45
+        $metadataText = $strictUtf8.GetString($metadataBytes)
     }
+    if ((Get-Stage45LifecycleProfile -Bytes $metadataBytes) -cne 'READINESS_FROZEN') { throw 'Stage45 frozen ancestor digest mismatch' }
     # Reconstruct the independently verified proposal; do not write it to the checkout.
     $pendingText45 = $metadataText.Replace("CURRENT_STAGE=44`n","CURRENT_STAGE=45`n").Replace("CURRENT_DISCOVERY=29`n","CURRENT_DISCOVERY=30`n")
     $pendingLines45 = @(
@@ -148,6 +166,7 @@ try {
     }
     $pendingSuffix45 = "`n" + ($pendingLines45 -join "`n") + "`n"
     [byte[]]$pendingBytes45 = $strictUtf8.GetBytes($pendingText45)
+    if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE' -and [Convert]::ToBase64String($pendingBytes45) -cne [Convert]::ToBase64String($liveMetadataBytes45)) { throw 'Stage45 live pending bytes differ from independent proposal' }
     [byte[]]$ancestorBytes45 = Get-Stage45ExactAncestorProjection -Bytes $pendingBytes45 -Suffix $pendingSuffix45
     if ([Convert]::ToBase64String($ancestorBytes45) -cne [Convert]::ToBase64String($metadataBytes)) {
         throw 'Stage45 projection differs from exact sealed Stage44 bytes'
@@ -437,7 +456,7 @@ try {
 
     $evidenceLines45 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-        'STAGE45_PHASE=PRODUCTION_READINESS_CANDIDATE',
+        ('STAGE45_PHASE=' + $ExecutionRoute),
         'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
         'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
         'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
@@ -473,11 +492,15 @@ try {
         ('STAGE45_STRUCTURAL_GUARDS=' + $script:GuardCount45),
         ('STAGE45_ASSERTIONS_PASSED=' + $script:StageTestPassed),
         ('STAGE45_ASSERTIONS_FAILED=' + $script:StageTestFailed),
-        'STAGE45_ACTIVATION=NOT_ACTIVATED',
+        ('STAGE45_ACTIVATION=' + $activation45),
         'STAGE45_ACCEPTANCE=NOT_CLAIMED'
     )
+    [byte[]]$afterMetadata45 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
+    if ([Convert]::ToBase64String($afterMetadata45) -cne [Convert]::ToBase64String($liveMetadataBytes45)) { throw 'Stage45 live metadata changed' }
+    $afterHead45 = ((& git -C $root rev-parse HEAD) -join '').Trim()
+    if ($LASTEXITCODE -ne 0 -or $afterHead45 -cne $head) { throw 'Stage45 checkout changed' }
     [System.IO.File]::WriteAllLines($metadataPath,[string[]]$evidenceLines45,[System.Text.Encoding]::ASCII)
-    Write-Host 'STAGE45_RESULT=PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
+    Write-Host ('STAGE45_RESULT=' + $result45)
 }
 finally {
     Stop-Transcript | Out-Null
