@@ -9,56 +9,73 @@ DECL="    Dim drop As String, s As String, x As String"
 ROW="        If i = 46 Then order46 = order"
 START="        drop = CStr(visible(i))"
 LOG=ROW+"\n        For id = 1 To 6\n            QADropTrace = QADropTrace & CStr(bowls(id)) & Chr(9)\n        Next id\n        For id = 1 To 6\n            QADropTrace = QADropTrace & Trim(Str(order(id))) & Chr(9)\n        Next id\n        QADropTrace = QADropTrace & Chr(10)"
-GLOBALS="\nPrivate QADropTrace As String\nPrivate QAStones As Variant\nPrivate QAVisible As Variant\nPrivate QABowls As Variant\nPrivate QAPrepared As Boolean\n"
+GLOBALS="\nPrivate QADropTrace As String\n"
 PROBE='''
 Public Function QAPrepareDrops() As String
-    Dim counts As Variant, hidden As Variant
-    Dim i As Long, j As Long, s As String
-    If QAPrepared Or gateReady Or oracleStoneReady Then
+    Dim counts As Variant, hidden As Variant, b As Variant, v As Variant, st As Variant
+    If gateReady Or oracleStoneReady Then
         QAPrepareDrops = "NOT_COLD"
         Exit Function
     End If
     counts = OracleWorkCounts("-15055671", "-15055672")
-    QAStones = OracleGetStoneTable()
-    hidden = OracleBuildHidden(counts, QAStones)
-    QAVisible = OracleBuildVisible(counts, QAStones, hidden)
-    QABowls = OracleInitialBowls(counts)
-    QAPrepared = True
-    QAPrepareDrops = QAInputRows()
+    st = OracleGetStoneTable()
+    hidden = OracleBuildHidden(counts, st)
+    v = OracleBuildVisible(counts, st, hidden)
+    b = OracleInitialBowls(counts)
+    QAPrepareDrops = QAEncodeInput(b,v,st)
 End Function
-Public Function QAInputRows() As String
-    Dim i As Long, j As Long, s As String
-    If Not QAPrepared Then
-        QAInputRows = "NOT_PREPARED"
+Private Function QAEncodeInput(ByRef b As Variant, ByRef v As Variant, ByRef st As Variant) As String
+ Dim i As Long, j As Long, s As String
+ For i = 1 To 6: s = s & CStr(b(i)) & Chr(9): Next i
+ s = s & Chr(10)
+ For i = 1 To 46
+  s = s & CStr(v(i)) & Chr(9)
+  For j = 1 To 5: s = s & CStr(st(i,j)) & Chr(9): Next j
+  s = s & Chr(10)
+ Next i
+ QAEncodeInput = s
+End Function
+Private Sub QADecodeInput(ByVal raw As String, ByRef b As Variant, ByRef v As Variant, ByRef st As Variant)
+ Dim rows As Variant, vals As Variant, i As Long, j As Long
+ Dim bb(1 To 6) As String, vv(1 To 46) As String, ss(1 To 46,1 To 5) As String
+ rows = Split(raw, Chr(10))
+ vals = Split(rows(0), Chr(9))
+ For i = 1 To 6: bb(i) = vals(i-1): Next i
+ For i = 1 To 46
+  vals = Split(rows(i), Chr(9))
+  vv(i) = vals(0)
+  For j = 1 To 5: ss(i,j) = vals(j): Next j
+ Next i
+ b = bb: v = vv: st = ss
+End Sub
+Public Function QARunDropsBaseline(ByVal raw As String) As String
+    Dim b As Variant, v As Variant, st As Variant, result As Variant
+    QADecodeInput raw,b,v,st
+    If QAEncodeInput(b,v,st) <> raw Then
+        QARunDropsBaseline = "INPUT_ROUNDTRIP_FAILED"
         Exit Function
     End If
-    For i = 1 To 6
-        s = s & CStr(QABowls(i)) & Chr(9)
-    Next i
-    s = s & Chr(10)
-    For i = 1 To 46
-        s = s & CStr(QAVisible(i)) & Chr(9)
-        For j = 1 To 5
-            s = s & CStr(QAStones(i,j)) & Chr(9)
-        Next j
-        s = s & Chr(10)
-    Next i
-    QAInputRows = s
-End Function
-Public Function QARunDropsBaseline() As String
-    Dim b As Variant, v As Variant, st As Variant, result As Variant
-    If Not QAPrepared Then Exit Function
-    b = QABowls: v = QAVisible: st = QAStones
     QADropTrace = ""
     result = QADropsBaseline(b,v,st)
+    If QAEncodeInput(b,v,st) <> raw Then
+        QARunDropsBaseline = "INPUT_MUTATED"
+        Exit Function
+    End If
     QARunDropsBaseline = QADropTrace
 End Function
-Public Function QARunDropsHoist() As String
+Public Function QARunDropsHoist(ByVal raw As String) As String
     Dim b As Variant, v As Variant, st As Variant, result As Variant
-    If Not QAPrepared Then Exit Function
-    b = QABowls: v = QAVisible: st = QAStones
+    QADecodeInput raw,b,v,st
+    If QAEncodeInput(b,v,st) <> raw Then
+        QARunDropsHoist = "INPUT_ROUNDTRIP_FAILED"
+        Exit Function
+    End If
     QADropTrace = ""
     result = QADropsHoist(b,v,st)
+    If QAEncodeInput(b,v,st) <> raw Then
+        QARunDropsHoist = "INPUT_MUTATED"
+        Exit Function
+    End If
     QARunDropsHoist = QADropTrace
 End Function
 '''
@@ -133,6 +150,7 @@ def verify(inputs,baseline,hoist):
 def run(basic,out):
     out.mkdir(parents=True,exist_ok=False)
     s5.preflight(basic)
+    (out/"source-locks.json").write_text(json.dumps(s5.LOCKS,indent=2)+"\n")
     with tempfile.TemporaryDirectory(prefix="pc-basic-drop-ab-") as root:
         profile=pathlib.Path(root)/"profile"
         proc,ctx=s5.managed_office_session(office,profile,out/"lo.log")
@@ -147,7 +165,7 @@ def run(basic,out):
         call_seq=0
         try:
             provider=ctx.ServiceManager.createInstanceWithContext("com.sun.star.script.provider.MasterScriptProviderFactory",ctx).createScriptProvider("")
-            def call(name,limit):
+            def call(name,limit,raw=None):
                 nonlocal tainted, call_seq
                 call_seq+=1
                 expired=threading.Event()
@@ -158,13 +176,13 @@ def run(basic,out):
                 start=time.monotonic_ns()
                 receipt=out/(f"{call_seq:02d}-"+name+".call.json")
                 def record(outcome, error=None):
-                    receipt.write_text(json.dumps({"name":name,"limit_s":limit,"elapsed_s":(time.monotonic_ns()-start)/1e9,"watchdog_fired":expired.is_set(),"outcome":outcome,"error":error},indent=2)+"\n")
+                    receipt.write_text(json.dumps({"name":name,"limit_s":limit,"elapsed_s":(time.monotonic_ns()-start)/1e9,"watchdog_fired":expired.is_set(),"outcome":outcome,"error":error,"input_sha256":hashlib.sha256(raw.encode()).hexdigest() if raw is not None else None},indent=2)+"\n")
                 record("STARTED")
                 print("CALL_START",name,limit,flush=True)
                 timer.start()
                 failure=None
                 try:
-                    v=provider.getScript("vnd.sun.star.script:Standard.Oracle."+name+"?language=Basic&location=application").invoke((),(),())[0]
+                    v=provider.getScript("vnd.sun.star.script:Standard.Oracle."+name+"?language=Basic&location=application").invoke((raw,) if raw is not None else (),(),())[0]
                 except Exception as exc:
                     failure=exc
                 finally:
@@ -179,20 +197,26 @@ def run(basic,out):
                     record("NATIVE_ERROR",repr(failure))
                     raise failure
                 if not isinstance(v,str) or not 0<len(v)<65536:
-                    record("INVALID_RETURN")
+                    record("INVALID_RETURN",type(v).__name__+":"+repr(v)[:160])
                     raise AssertionError(name)
+                try:
+                    parse(v,6,47) if raw is None else parse(v,12,46)
+                except Exception as exc:
+                    record("INVALID_RETURN",repr(exc)+":"+repr(v)[:160])
+                    raise
                 record("RETURNED")
                 timings[name]=elapsed
                 (out/(name+".tsv")).write_text(v)
                 print(name,elapsed,flush=True)
                 return v
             inputs=call("QAPrepareDrops",240)
-            a=call("QARunDropsBaseline",120)
-            assert call("QAInputRows",15)==inputs,"INPUT_MUTATED_BASELINE"
-            b=call("QARunDropsHoist",120)
-            assert call("QAInputRows",15)==inputs,"INPUT_MUTATED_HOIST"
+            input_hash=hashlib.sha256(inputs.encode()).hexdigest()
+            assert input_hash=="fb16aa90f39d6787d260412a7dce223f94c3fe74c96d80dac88c5940561a6ab0","REAL_INPUT_CHANGED"
+            assert all(1<=v<=M for row in parse(inputs,6,47) for v in row)
+            a=call("QARunDropsBaseline",120,inputs)
+            b=call("QARunDropsHoist",120,inputs)
             report=verify(inputs,a,b)
-            report.update(timings=timings,baseline_drop_square_calls_static=138,candidate_drop_square_calls_static=46,order=["baseline","hoist"],timing_scope="single sequential paired sample, includes identical row serialization/UNO; not a controlled repeat benchmark",speedup_fraction=1-timings["QARunDropsHoist"]/timings["QARunDropsBaseline"],source_locks=s5.LOCKS,head=os.environ.get("GITHUB_SHA","LOCAL"),stage5_accepted=False,production_changed=False)
+            report.update(input_sha256=input_hash,input_roundtrip_before_after_each_native_call=True,timings=timings,baseline_drop_square_calls_static=138,candidate_drop_square_calls_static=46,order=["baseline","hoist"],timing_scope="single sequential paired sample, includes identical row serialization/UNO; not a controlled repeat benchmark",speedup_fraction=1-timings["QARunDropsHoist"]/timings["QARunDropsBaseline"],source_locks=s5.LOCKS,head=os.environ.get("GITHUB_SHA","LOCAL"),stage5_accepted=False,production_changed=False)
             (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
         finally:
             s5.close_managed_office(office,proc,ctx,tainted=tainted)

@@ -405,7 +405,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = 8acc1522b17bc6b2de9e7d1641f82e33d8353d58
+          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = d9e20ecd63759f4ca06e39c3682e442f6e5520a7
           /usr/bin/python3 -m py_compile basic/qa/stage5_drops_shadow_ab.py
           ulimit -v 4194304
           ulimit -t 420
