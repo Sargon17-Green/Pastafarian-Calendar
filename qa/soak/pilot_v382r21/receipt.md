@@ -27,6 +27,12 @@ Branch: `qa/issue29-27-v382r21-api-set-system-dependencies`, based exactly on ac
 
 The first SYS-host retry workflow attempt, run `47896544454`, stopped at the Git ancestry guard. The branch retained the original R21 preparation commit `de4210b94e47482c146374b73671716989b21a1a` in addition to the four retry commits, so `HEAD~4` was not the R20 base. The job stopped before Python; no namespace parse or PE scan ran. The guard now verifies that the exact R20 commit is the merge-base ancestor and compares the exact four changed paths from that base, rather than assuming a fixed number of commits.
 
+## Second parser attempt — NOT_ACCEPTED
+
+Run `47896723535`, job `146901179438`, FAILURE in the namespace parse step after the ancestry guard passed. Artifact `16092789401`, 998 bytes, SHA-256 `216fc7e64f1b1153ea96b0073c8b12cee740f424bfaac05da2598a500a18878d`. The prior `.sys` value was accepted; the next actual namespace value exposed another legitimate host suffix, `winspool.drv`, and the strict allowlist stopped with `unsupported API-set host extension winspool.drv`. No namespace snapshot, contract mappings or PE scan was produced; signature observation was skipped. This is the same narrow parser-validation issue, not a PE parser failure.
+
+The next bounded retry explicitly classifies `.drv` as `user-mode-driver`, alongside `.dll` and `.sys`. The self-test now contains positive examples for all three suffixes and continues to reject `.exe`. `.drv` is checked in System32; `.sys` is checked in System32\\drivers then System32. No recursive search or arbitrary extension acceptance.
+
 ## Gates that remain closed
 
 The on-disk `apisetschema.dll` namespace is not the active PEB namespace. This retry does not call the API-set loader, resolve KnownDLL/SxS search order, prove architecture-specific runtime selection, or map/execute target images. Current Authenticode observations do not prove historical revocation status or trust admission.
