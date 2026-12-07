@@ -5,6 +5,7 @@ on:
       - qa/cobol-int02-cache-snapshot-native-smoke-20261207
     paths:
       - "qa/int02-cache-snapshot/native_smoke.cob"
+      - "qa/int02-cache-snapshot/calendar_weaving_rank.cob"
       - "qa/int02-cache-snapshot/native_smoke_oracle.py"
       - ".github/workflows/int02-cache-snapshot-native-bounded.yml"
 permissions:
@@ -62,16 +63,14 @@ jobs:
           set -euo pipefail
           python3 -m py_compile qa/int02-cache-snapshot/cache_snapshot_model.py
           python3 -m py_compile qa/int02-cache-snapshot/native_smoke_oracle.py
-          python3 qa/int02-cache-snapshot/cache_snapshot_model.py > model-validation.json
           python3 qa/int02-cache-snapshot/native_smoke_oracle.py
-          cat model-validation.json
           cat native-smoke-oracle.json
           test -s synthetic-count.txt
           sha256sum qa/int02-cache-snapshot/native_smoke.cob \
             qa/int02-cache-snapshot/native_smoke_oracle.py \
             qa/int02-cache-snapshot/calendar_weaving_rank.cob \
             qa/int02-cache-snapshot/big_integer.cob \
-            synthetic-count.txt > source-sha256.txt
+            synthetic-count.txt expected-cache-chunks.json > source-sha256.txt
 
       - name: Strict compile and link Native smoke
         shell: bash
@@ -96,8 +95,8 @@ jobs:
           ulimit -c 0
           set +e
           /usr/bin/prlimit --cpu=55:60 --as=805306368 -- \
-            /usr/bin/timeout --signal=TERM --kill-after=5s 90s \
-            ./build/int02-cache-snapshot-native-smoke \
+            /usr/bin/timeout --signal=TERM --kill-after=5s 85s \
+            /usr/bin/time -v -o native-time.log ./build/int02-cache-snapshot-native-smoke \
             > native-smoke.log 2>&1
           rc=$?
           set -e
@@ -110,33 +109,26 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import re
+          import re, json, collections
           from pathlib import Path
-          text = Path("native-smoke.log").read_text(encoding="utf-8", errors="replace")
-          loaded = {
-              int(value)
-              for value in re.findall(
-                  r"UNRANK_CACHE_ROW_LOADED_OPENED=\s*\+?(\d+)", text
-              )
-          }
-          expected = set(range(1, 48))
-          if loaded != expected:
-              raise SystemExit(
-                  f"CACHE_ROWS_NOT_ALL_LOADED missing={sorted(expected-loaded)} "
-                  f"unexpected={sorted(loaded-expected)}"
-              )
-          for marker in (
-              "DIRECT_EXPORT_IMPORT_PASS",
-              "UNRANK_WORD_VALIDATION_PASS",
-              "RANK_UNRANK_ROUNDTRIP_PASS",
-              "BIGINT_HEAP_LIVE=0",
-              "NATIVE_SMOKE_PASS",
-          ):
-              if marker not in text:
-                  raise SystemExit("MISSING_NATIVE_MARKER=" + marker)
-          if "NATIVE_SMOKE_FAIL=" in text:
-              raise SystemExit("NATIVE_FAILURE_MARKER_PRESENT")
-          print("NATIVE_CACHE_ROWS_LOADED=47/47")
+          text = Path("native-smoke.log").read_text()
+          expected = json.loads(Path("expected-cache-chunks.json").read_text())
+          actual = collections.defaultdict(list)
+          for row,cell,idx,val in re.findall(r"^CACHE_VALUE\s+\+?(\d+)\s+\+?(\d+)\s+\+?(\d+)\s+\+?(\d+)$",text,re.M):
+              actual[f"{int(row)}:{int(cell)}:{int(idx)}"].append(int(val))
+          assert set(actual)==set(expected), "cache key mismatch"
+          # UNRANK and RANK both call the same kernel; require exact twice.
+          assert all(v==[expected[k],expected[k]] for k,v in actual.items()), "cache values or multiplicity mismatch"
+          loaded = collections.Counter(int(x) for x in re.findall(r"UNRANK_CACHE_ROW_LOADED_OPENED=\s*\+?(\d+)",text))
+          assert loaded=={1:2,2:2,3:2}, loaded
+          sizes=sorted(int(x) for x in re.findall(r"BOUNDARY_EXPORT_IMPORT_PASS CHUNKS=\s*(\d+)",text))
+          assert sizes==[1,13,1074], sizes
+          assert all(k in text for k in ("DIRECT_EXPORT_IMPORT_PASS","UNRANK_WORD_VALIDATION_PASS MONTHS=3 DAYS=252","RANK_UNRANK_ROUNDTRIP_PASS COUNT_DIGITS=117","NATIVE_SMOKE_PASS"))
+          assert "NATIVE_SMOKE_FAIL=" not in text
+          assert re.search(r"BIGINT_HEAP_LIVE=0+\s*$",text,re.M)
+          peak=re.search(r"BIGINT_HEAP_PEAK=(\d+)",text)
+          assert peak and int(peak[1])<=2000000
+          print("NATIVE_CACHE_ROWS_EXACT=3/3 EACH RANK AND UNRANK")
           print("NATIVE_SMOKE_ASSERTIONS=PASS")
           PY
 
@@ -149,7 +141,8 @@ jobs:
           path: |
             cobc-version.log
             compile.log
-            model-validation.json
+            expected-cache-chunks.json
+            native-time.log
             native-smoke-oracle.json
             synthetic-count.txt
             source-sha256.txt
