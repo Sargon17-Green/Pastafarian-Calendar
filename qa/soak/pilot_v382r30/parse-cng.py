@@ -1,0 +1,199 @@
+"""Static PE census of cng.sys, a direct import of vmsvc.dll."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+R20_PARSER_GIT_BLOB_SHA1 = "42fd3215ff40f55aa7efce028cecf8625855bd56"
+R21_ARTIFACT_ID = 16094536537
+R21_ARTIFACT_SHA256 = "3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820"
+R25_ARTIFACT_ID = 16102462475
+R25_ARTIFACT_SHA256 = "6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b"
+R29_RUN_ID = 47918452294
+R29_ARTIFACT_ID = 16105195711
+R29_ARTIFACT_SHA256 = "f92eaad4a68bb8a39f01c2ceef0dbe1bc9f4f64e2a3a5cb1d43f4422a5f21a7d"
+EXPECTED_FILE_SHA256 = "0d2ce674fef68d695945e3836cec22264160d6f92977417a6f437c4f6a56ae7f"
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+def load_pinned_parser(path):
+    repo_path = str(path).replace("\\", "/")
+    canonical = subprocess.run(
+        ["git", "cat-file", "blob", "HEAD:" + repo_path],
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    ).stdout
+    digest = hashlib.sha1(b"blob " + str(len(canonical)).encode("ascii") + bytes([0]) + canonical).hexdigest()
+    if digest != R20_PARSER_GIT_BLOB_SHA1:
+        raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
+    tempdir = tempfile.TemporaryDirectory(prefix="r20-static-pe-")
+    canonical_path = Path(tempdir.name) / "static_pe.py"
+    canonical_path.write_bytes(canonical)
+    spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(canonical_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError("cannot load pinned R20 parser module")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module._canonical_source_tempdir = tempdir
+    if not callable(getattr(module, "parse_pe", None)):
+        raise RuntimeError("pinned parser parse_pe missing")
+    return module, digest
+
+def classify(name, prior_names, r25_names):
+    n = name.lower()
+    if n in prior_names:
+        return "PRESENT_IN_R21_41_IMAGE_INVENTORY"
+    if n in r25_names:
+        return "PRESENT_IN_R25_CHANGED_HOST_ONE_HOP_GRAPH"
+    if n.startswith("api-ms-win-") or n.startswith("ext-ms-win-"):
+        return "API_SET_CONTRACT_NOT_RESOLVED"
+    return "NOT_IN_PRIOR_GRAPH_INVENTORIES"
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--r29-observation", required=True)
+    ap.add_argument("--prior-dir", required=True)
+    ap.add_argument("--r25-dir", required=True)
+    ap.add_argument("--parser", required=True)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    result = {
+        "schema": "V382R30_CNG_STATIC_PE_CENSUS/1",
+        "status": "NOT_ACCEPTED",
+        "sources": {
+            "r21ArtifactId": R21_ARTIFACT_ID,
+            "r21ArtifactSha256": R21_ARTIFACT_SHA256,
+            "r25ArtifactId": R25_ARTIFACT_ID,
+            "r25ArtifactSha256": R25_ARTIFACT_SHA256,
+            "r29RunId": R29_RUN_ID,
+            "r29ArtifactId": R29_ARTIFACT_ID,
+            "r29ArtifactSha256": R29_ARTIFACT_SHA256,
+        },
+        "method": {
+            "parser": "qa/soak/pilot_v382r20/static_pe.py",
+            "parserGitBlobSha1Expected": R20_PARSER_GIT_BLOB_SHA1,
+            "parserGitBlobSha1Actual": None,
+            "staticOnly": True,
+            "imageMapping": False,
+            "targetModulesLoaded": [],
+            "targetExecutions": 0,
+            "nativeDateCalls": 0,
+            "wholeYearCredit": 0,
+            "independentEngineCredit": 0,
+            "historicalRevocationVerified": False,
+            "trustAdmitted": False,
+            "systemImagesQualified": False,
+            "admittedEngines": 0,
+            "STOP_NEW_NATIVE_SOAK_DISPATCH": True,
+        },
+    }
+    try:
+        obs = json.loads(Path(args.r29_observation).read_text(encoding="utf-8"))
+        if obs.get("schema") != "V382R29_CNG_DEPENDENCY_FILE_OBSERVATION/1":
+            raise ValueError("R29 schema mismatch")
+        if obs.get("source", {}).get("r28ArtifactId") != 16105195221:
+            raise ValueError("R29 upstream artifact identity mismatch")
+        if obs.get("status") != "CNG_DEPENDENCY_FILE_OBSERVED_NOT_ADMITTED":
+            raise ValueError("R29 status not accepted for static parse")
+        found = [
+            x for x in obs.get("candidateFiles", [])
+            if x.get("exists") is True and x.get("path", "").lower().endswith(r"\system32\drivers\cng.sys")
+        ]
+        if len(found) != 1:
+            raise ValueError("expected exactly one cng.sys at System32\\drivers")
+        file_obs = found[0]
+        path = Path(file_obs["path"]).resolve(strict=True)
+        raw = path.read_bytes()
+        digest = sha256(raw)
+        if len(raw) != int(file_obs["bytes"]):
+            raise ValueError("cng.sys size changed since R29")
+        if digest != EXPECTED_FILE_SHA256 or digest != str(file_obs["sha256Before"]).lower() or digest != str(file_obs["sha256After"]).lower():
+            raise ValueError("cng.sys SHA-256 changed since R29")
+        if file_obs.get("authenticodeStatus") != "Valid" or file_obs.get("hashStableDuringObservation") is not True:
+            raise ValueError("R29 cng.sys signature/hash gate not met")
+
+        prior = Path(args.prior_dir)
+        r25 = Path(args.r25_dir)
+        system_images = json.loads((prior / "system-images.json").read_text(encoding="utf-8"))
+        graph = json.loads((r25 / "one-hop-dependencies.json").read_text(encoding="utf-8"))
+        if graph.get("schema") != "V382R25_ONE_HOP_STATIC_PE_DEPENDENCIES/1":
+            raise ValueError("R25 graph schema mismatch")
+        prior_names = {str(x["name"]).lower() for x in system_images}
+        r25_names = {str(x["module"]).lower() for x in graph.get("edges", [])}
+
+        parser, parser_sha = load_pinned_parser(args.parser)
+        result["method"]["parserGitBlobSha1Actual"] = parser_sha
+        info = parser.parse_pe(raw)
+        if info is None:
+            raise ValueError("pinned parser did not identify cng.sys as PE")
+        if info.get("machine") != "0x8664" or info.get("pe32Plus") is not True or info.get("dll") is not False:
+            raise ValueError("cng.sys is not an x64 PE32+ driver image")
+        normal = list(info.get("normal", []))
+        delay = list(info.get("delay", []))
+        forwarders = list(info.get("forwarders", []))
+        edges = []
+        for name in normal:
+            edges.append({"source": "cng.sys", "relation": "normal-import", "module": name.lower(), "classification": classify(name, prior_names, r25_names)})
+        for name in delay:
+            edges.append({"source": "cng.sys", "relation": "delay-import", "module": name.lower(), "classification": classify(name, prior_names, r25_names)})
+        for forwarder in forwarders:
+            name = str(forwarder["module"]).lower()
+            edges.append({"source": "cng.sys", "relation": "export-forwarder", "module": name, "target": forwarder.get("target"), "classification": classify(name, prior_names, r25_names)})
+        result["image"] = {
+            "path": str(path),
+            "name": "cng.sys",
+            "bytes": len(raw),
+            "sha256": digest,
+            "machine": info["machine"],
+            "pe32Plus": info["pe32Plus"],
+            "dll": info["dll"],
+            "normalImports": normal,
+            "delayImports": delay,
+            "exportForwarders": forwarders,
+            "normalImportCount": len(normal),
+            "delayImportCount": len(delay),
+            "forwarderCount": len(forwarders),
+            "r29AuthenticodeStatus": file_obs.get("authenticodeStatus"),
+            "r29Signer": file_obs.get("signer"),
+            "r29TimestampSigner": file_obs.get("timestampSigner"),
+        }
+        result["oneHopDependencies"] = edges
+        counts = {}
+        for edge in edges:
+            counts[edge["classification"]] = counts.get(edge["classification"], 0) + 1
+        result["counts"] = {
+            "normalImportEdges": len(normal),
+            "delayImportEdges": len(delay),
+            "exportForwarderEdges": len(forwarders),
+            "totalOneHopEdges": len(edges),
+            "dependencyClassCounts": counts,
+        }
+        (out / "cng-one-hop.json").write_text(json.dumps({
+            "schema": "V382R30_CNG_ONE_HOP_DEPENDENCIES/1",
+            "edges": edges,
+            "dependencyClassCounts": counts,
+        }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        result["status"] = "CNG_STATIC_PE_CENSUS_CAPTURED_NOT_ADMITTED"
+    except Exception as exc:
+        result["failure"] = {
+            "type": type(exc).__name__,
+            "message": str(exc),
+            "traceback": traceback.format_exc(limit=8),
+        }
+    finally:
+        (out / "cng-pe-census.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print("V382R30_STATUS=" + str(result["status"]))
+    if "counts" in result:
+        print("V382R30_COUNTS=" + json.dumps(result["counts"], sort_keys=True))
+    print("V382R30_OUTPUT=" + str(out / "cng-pe-census.json"))
+    return 0 if result["status"] == "CNG_STATIC_PE_CENSUS_CAPTURED_NOT_ADMITTED" else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
