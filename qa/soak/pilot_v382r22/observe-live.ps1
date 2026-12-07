@@ -202,30 +202,7 @@ try {
             $receipt.queries=$results.ToArray()
             $receipt.queryCount=$results.Count
             $probeOriginal=$contracts[0]
-            $probeName=[regex]::Replace($probeOriginal,'(?i)\.dll
-          }
-        }
-      }
-    }
-  }
-} catch {
-  $receipt.status='NOT_ACCEPTED'
-  $receipt.failure=$_.Exception.ToString()
-} finally {
-  if($hQuery -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hQuery)}
-  if($hBootstrap -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hBootstrap)}
-}
-if($receipt.status -eq 'ACTIVE_SCHEMA_QUERY_CAPTURED_NOT_ADMITTED' -and $receipt.queryCount -ne 43){throw 'Incomplete active-schema query count'}
-$outPath=Join-Path $OutputDirectory 'live-api-set-query.json'
-$json=ConvertTo-Json -InputObject $receipt -Depth 16
-[System.IO.File]::WriteAllText($outPath,$json,[System.Text.UTF8Encoding]::new($false))
-Write-Host ("V382R22_STATUS={0}" -f $receipt.status)
-Write-Host ("V382R22_QUERY_COUNT={0}" -f $receipt.queryCount)
-Write-Host ("V382R22_HRESULT_S_OK={0}" -f $receipt.counts.sOk)
-Write-Host ("V382R22_HRESULT_FAILED={0}" -f $receipt.counts.failed)
-Write-Host ("V382R22_OUTPUT={0}" -f $outPath)
-if($receipt.status -eq 'NOT_ACCEPTED'){exit 1}
-,'')
+            $probeName=[regex]::Replace($probeOriginal,'(?i)\.dll$','')
             $receipt.suffixFormProbe=[ordered]@{sourceContract=$probeOriginal;queryContractWithDll=$probeOriginal;queryContractWithoutDll=$probeName}
             try {
               $probe=[ApiSetProbeNative]::InvokeGetApiSetModuleBaseName($pGet,$probeOriginal)

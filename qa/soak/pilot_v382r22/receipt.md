@@ -65,3 +65,10 @@ Run 47909154683, commit f8a59cd5b95ba4f433a6e1b21eda8f87610d9820, artifact 16100
 The C# ABI wrapper removed the first attempt's PowerShell binder defect. The active API-query modules and exports were resolved; all 43 source contracts returned IsApiSetImplemented=TRUE. All 43 GetApiSetModuleBaseName calls returned HRESULT 0x80004001 (E_NOTIMPL), with no host name. Runner build 26100 UBR 33828 exactly matched R21. No target modules were loaded and no target code executed.
 
 The next bounded diagnostic aligns exactly with Microsoft's published sample: use LoadLibraryExW with LOAD_LIBRARY_SEARCH_SYSTEM32 (0x800), and pass the conventional suffix-free contract name to GetApiSetModuleBaseName. It also runs a single suffix-form parity probe for the first known exact contract. This distinguishes a loader-search-policy/input-form issue from a function implementation that consistently returns E_NOTIMPL. If E_NOTIMPL persists, stop retrying this API and mark the supported live query unavailable in practice on this runner; do not interpret TRUE from IsApiSetImplemented as a function-level capability guarantee.
+
+
+## R22 attempt 3 — preflight parser error, no query executed
+
+Run 47909721565, commit 957434a3ff1dad50de2ebd08926d0960175e267a. The exact R21 ancestry and three-file guard passed, and the frozen artifact was fetched. PowerShell rejected the edited observer script at parse time because a JavaScript replacement operation truncated the regex literal in the generated file. No observer code ran and no API query was attempted. No target modules were loaded or executed. This is a source-generation defect only.
+
+The next commit restores the last valid C# wrapper and applies the suffix-free/System32 change with literal-safe replacement. This is the final bounded test of the documented API path before closing it as unavailable-in-practice on this runner if E_NOTIMPL persists.
