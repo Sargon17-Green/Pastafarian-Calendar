@@ -419,7 +419,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git hash-object basic/qa/stage5_drops_shadow_ab.py)" = 6aedd770ced6b297b9f9d1b0a7239018d7ea3340
+          actual_runner_blob="$(git hash-object basic/qa/stage5_drops_shadow_ab.py)"
+          expected_runner_blob=d3e702907c5c3fb9bd3e485c1a03a1da5bb9c1c6
+          echo "Drops runner blob: actual=$actual_runner_blob expected=$expected_runner_blob"
+          test "$actual_runner_blob" = "$expected_runner_blob"
           /usr/bin/python3 -m py_compile basic/qa/stage5_drops_shadow_ab.py
           ulimit -v 4194304
           ulimit -t 420
