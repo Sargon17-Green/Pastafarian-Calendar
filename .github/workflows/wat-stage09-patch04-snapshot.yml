@@ -2,14 +2,7 @@
 name: WAT Stage09 PATCH04 snapshot overwrite
 
 on:
-  push:
-    branches:
-      - 'WAT+Español'
-    paths:
-      - 'src/calendar_production.wat'
-      - 'tests/stage09_patch04_snapshot.py'
-      - '.github/workflows/wat-stage09-patch04-snapshot.yml'
-  workflow_dispatch: {}
+  workflow_call:
 
 permissions:
   contents: read
