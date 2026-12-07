@@ -72,3 +72,14 @@ The next bounded diagnostic aligns exactly with Microsoft's published sample: us
 Run 47909721565, commit 957434a3ff1dad50de2ebd08926d0960175e267a. The exact R21 ancestry and three-file guard passed, and the frozen artifact was fetched. PowerShell rejected the edited observer script at parse time because a JavaScript replacement operation truncated the regex literal in the generated file. No observer code ran and no API query was attempted. No target modules were loaded or executed. This is a source-generation defect only.
 
 The next commit restores the last valid C# wrapper and applies the suffix-free/System32 change with literal-safe replacement. This is the final bounded test of the documented API path before closing it as unavailable-in-practice on this runner if E_NOTIMPL persists.
+
+
+## R22 final adjudication — documented API returns E_NOTIMPL on pinned runner
+
+Run 47909970100, commit 74e3dc63680569d78f2b88d6a84b718b1a9f4fef, artifact 16099638037. Artifact ZIP SHA-256 9ed1535d7a1f084eac521bfa56927a6afe56516724b23eb9face682e2349d23f.
+
+The final bounded retry followed Microsoft's published sample exactly for module search policy: LoadLibraryExW with LOAD_LIBRARY_SEARCH_SYSTEM32 (0x00000800), and suffix-free contract names. A separate suffix parity probe repeated the first contract with .dll. Runner remained Windows Server 2025 build 26100 UBR 33828 x64. Both query-support API sets loaded as KERNELBASE.dll with SHA-256 144a2c1d4a22f595c7d40989c49a12a23df8ff1fb1fa4c03f1b9ae9757e77004; both exports resolved. IsApiSetImplemented returned TRUE for all 43 contracts. GetApiSetModuleBaseName returned E_NOTIMPL (0x80004001) for all 43 suffix-free calls and also for the .dll parity probe. No host name was returned.
+
+Adjudication: the supported query API is present as a contract/export but is unusable in practice on this pinned Windows Server 2025 runner. Do not interpret IsApiSetImplemented TRUE as proof that the host-name API is implemented, and do not interpret E_NOTIMPL as a contract mapping failure. Close the GetApiSetModuleBaseName path here; no further retries of this API.
+
+NEXT: V382R23 evaluates a separate read-only observer of the current process PEB ApiSetMap. It uses the build-pinned x64 PEB offset 0x68 and V6 namespace structures, validates the map bounds, compares the live map bytes to the on-disk .apiset section and R21 parsed namespace, and reports 43 original contract exact/hash-prefix candidates. This is undocumented/private-layout evidence, not a supported production API and not automatic loader-resolution or system-image admission. Keep all gates closed.
