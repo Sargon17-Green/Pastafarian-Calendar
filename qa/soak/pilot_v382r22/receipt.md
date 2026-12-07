@@ -44,6 +44,10 @@ The pinned [WinObjEx64 ntdll-derived implementation](https://github.com/hfiref0x
 
 This is reverse-engineered algorithm replay, not proof that the Windows loader executed the same resolution for a particular load event. R23 remains OPEN / NOT_ACCEPTED until the raw-table replay and alias selection are independently reviewed. Historical revocation, trust admission, system-image qualification and Native/Soak credit remain closed.
 
+## R23 preliminary raw-table analysis (pre-run; not acceptance)
+
+An offline inspection of the pinned R22 active PEB bytes found that the 43 requested contract names produce 43 unique hash values, each with one matching sorted hash-table entry; the selected entry's `HashNameLength` equals the stripped request-prefix length in every case. Those requests select 41 unique namespace entries (two pairs of minor-version requests share entries). The 23 names reported as missing by full-name lookup are therefore candidates for the v6 minor-suffix lookup path, not established unresolved imports. A preliminary comparison also found identical selected value arrays for all 43 requests between the active PEB bytes and the R21 parsed on-disk namespace. R23 must repeat these checks from raw disk and PEB namespace bytes, including the on-disk hash table, before this observation can be accepted.
+
 ## Safety and admission boundaries
 
 This is read-only process-memory inspection and static parsing. It does not execute target binaries, call the API-set loader, map target images, call Native calendar code, or produce Native / whole-year / independent-engine credit. It cannot establish actual loader resolution or system-image qualification.
