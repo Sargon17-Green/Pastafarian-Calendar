@@ -37,6 +37,7 @@ jobs:
             test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
             test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "df46473142323a374145e9bc9ebf9b65187f0eb4"
             test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
+            test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "58038ec8b10909ad1dd61b9111540c572c6f062f"
             echo "SOURCE_HEAD=0d577b642ca5938794455c581b035ba6791f1e69"
             gleam --version
             erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
@@ -138,25 +139,76 @@ jobs:
           p = Path("src/pastafari/month_weave_suffix.gleam")
           s = p.read_text()
 
-          call_marker = "let row = case previous {"
-          if s.count(call_marker) != 1:
-              raise SystemExit(f"expected one insertion_row call site, found {s.count(call_marker)}")
-          call_start = s.index(call_marker)
-          call_end = s.index("\n      }", call_start) + len("\n      }")
-          new_call = "\n".join([
-              "let row = case previous {",
-              "        [1] -> [0, ..weights]",
-              "        _ -> insertion_row(previous, 0, weights, [0])",
-              "      }",
-          ])
-          s = s[:call_start] + new_call + s[call_end:]
+          cache_type = """pub opaque type BinomialWeightCache {
+            BinomialWeightCache(Dict(#(Int, Int), List(Int)))
+          }"""
+          if s.count(cache_type) != 1:
+              raise SystemExit("BinomialWeightCache declaration not unique")
+          s = s.replace(
+              cache_type,
+              cache_type + """
 
-          fn_marker = "fn insertion_row("
-          if s.count(fn_marker) != 1:
-              raise SystemExit(f"expected one insertion_row function, found {s.count(fn_marker)}")
-          fn_start = s.index(fn_marker)
-          fn_end = s.index("\n// Sumu", fn_start)
-          new_fn = "\n".join([
+          // Compact representation: leading zeroes are implicit.
+          type SparseRow {
+            SparseRow(offset: Int, values: List(Int))
+          }""",
+          )
+
+          old_start_call = "count_unopened(unopened, total, [1], rows)"
+          if s.count(old_start_call) != 1:
+              raise SystemExit(f"expected one initial count_unopened call, found {s.count(old_start_call)}")
+          s = s.replace(
+              old_start_call,
+              "count_unopened(unopened, total, SparseRow(0, [1]), rows)",
+          )
+
+          tail_start = s.index("fn count_unopened(")
+          new_tail = "\n".join([
+              "fn count_unopened(",
+              "  remaining: List(Int),",
+              "  total: Int,",
+              "  previous: SparseRow,",
+              "  rows: Dict(#(Int, Int), List(Int)),",
+              ") -> Int {",
+              "  let SparseRow(offset, values) = previous",
+              "  case remaining {",
+              "    [] -> sum_counts(values, 0)",
+              "    [0, ..rest] -> count_unopened(rest, total, previous, rows)",
+              "    [1] -> sum_counts(values, 0)",
+              "    [n] -> {",
+              "      let assert Ok(weights) = dict.get(rows, #(n - 1, total))",
+              "      final_weighted_sum(values, drop_counts(weights, offset), 0)",
+              "    }",
+              "    [1, ..rest] -> {",
+              "      let ways = sum_counts(values, 0)",
+              "      count_unopened(rest, total + 1, SparseRow(total + 1, [ways]), rows)",
+              "    }",
+              "    [n, ..rest] -> {",
+              "      let assert Ok(weights) = dict.get(rows, #(n - 2, total))",
+              "      let row = case offset == 0 && { values == [1] } {",
+              "        True -> SparseRow(1, weights)",
+              "        False -> {",
+              "          let weights_tail = drop_counts(weights, offset)",
+              "          let next_values = insertion_row(values, 0, weights_tail, [])",
+              "          SparseRow(offset, next_values)",
+              "        }",
+              "      }",
+              "      count_unopened(rest, total + n, row, rows)",
+              "    }",
+              "  }",
+              "}",
+              "",
+              "fn drop_counts(items: List(Int), amount: Int) -> List(Int) {",
+              "  case amount == 0 {",
+              "    True -> items",
+              "    False ->",
+              "      case items {",
+              "        [] -> []",
+              "        [_, ..rest] -> drop_counts(rest, amount - 1)",
+              "      }",
+              "  }",
+              "}",
+              "",
               "fn insertion_row(",
               "  previous: List(Int),",
               "  prefix: Int,",
@@ -188,14 +240,31 @@ jobs:
               "      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])",
               "  }",
               "}",
+              "",
+              "fn reverse_counts(items: List(Int), acc: List(Int)) -> List(Int) {",
+              "  case items {",
+              "    [] -> acc",
+              "    [n, ..rest] -> reverse_counts(rest, [n, ..acc])",
+              "  }",
+              "}",
+              "",
+              "fn final_weighted_sum(",
+              "  previous: List(Int),",
+              "  weights: List(Int),",
+              "  acc: Int,",
+              ") -> Int {",
+              "  case previous {",
+              "    [] -> acc",
+              "    [n, ..rest] -> {",
+              "      let assert [weight, ..rest_weights] = weights",
+              "      final_weighted_sum(rest, rest_weights, acc + n * weight)",
+              "    }",
+              "  }",
+              "}",
           ])
-          if "fn insertion_row_empty(" in s:
-              raise SystemExit("candidate helper already exists")
-          s = s[:fn_start] + new_fn + s[fn_end:]
-          if "insertion_row(total, 1, previous, 0, weights, [0])" in s:
-              raise SystemExit("old insertion_row call remains")
+          s = s[:tail_start] + new_tail + "\n"
           p.write_text(s)
-          print("TEMPORARY_INSERTION_ROW_CANDIDATE=applied")
+          print("TEMPORARY_SPARSE_ROW_CANDIDATE=applied")
           PY
           gleam format
           gleam build
@@ -331,7 +400,7 @@ jobs:
           cat "$out/bounded-compile.log"
           cat "$out/countbounded-profile.log" 2>/dev/null || true
 
-      - name: Profile temporary InsertionRow candidate against exact baseline output
+      - name: Profile temporary sparse-row candidate against exact baseline output
         shell: bash
         run: |
           set -euo pipefail
