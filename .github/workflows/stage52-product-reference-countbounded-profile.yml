@@ -134,81 +134,67 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("src/pastafari/month_weave_suffix.gleam")
           s = p.read_text()
-          old_call = """let row = case previous {
-            [1] -> [0, ..weights]
-            _ -> insertion_row(total, 1, previous, 0, weights, [0])
-          }"""
-          new_call = """let row = case previous {
-            [1] -> [0, ..weights]
-            _ -> insertion_row(previous, 0, weights, [0])
-          }"""
-          old_fn = """fn insertion_row(
-            total: Int,
-            position: Int,
-            previous: List(Int),
-            prefix: Int,
-            weights: List(Int),
-            acc: List(Int),
-          ) -> List(Int) {
-            let #(next_prefix, tail) = case previous {
-              [] -> #(prefix, [])
-              [n, ..rest] -> #(prefix + n, rest)
-            }
-            let assert [weight, ..rest_weights] = weights
-            let next_acc = [next_prefix * weight, ..acc]
-            case position == total + 1 {
-              True -> reverse_counts(next_acc, [])
-              False ->
-                insertion_row(
-                  total,
-                  position + 1,
-                  tail,
-                  next_prefix,
-                  rest_weights,
-                  next_acc,
-                )
-            }
-          }"""
-          new_fn = """fn insertion_row(
-            previous: List(Int),
-            prefix: Int,
-            weights: List(Int),
-            acc: List(Int),
-          ) -> List(Int) {
-            case previous, weights {
-              [], [weight, ..rest_weights] ->
-                insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
-              [n, ..rest], [weight, ..rest_weights] -> {
-                let next_prefix = prefix + n
-                insertion_row(rest, next_prefix, rest_weights, [
-                  next_prefix * weight,
-                  ..acc
-                ])
-              }
-              _, [] -> reverse_counts(acc, [])
-            }
-          }
 
-          fn insertion_row_empty(
-            prefix: Int,
-            weights: List(Int),
-            acc: List(Int),
-          ) -> List(Int) {
-            case weights {
-              [] -> reverse_counts(acc, [])
-              [weight, ..rest_weights] ->
-                insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
-            }
-          }"""
-          if s.count(old_call) != 1:
-              raise SystemExit(f"expected one insertion_row call site, found {s.count(old_call)}")
-          if s.count(old_fn) != 1:
-              raise SystemExit(f"expected one insertion_row function, found {s.count(old_fn)}")
+          call_marker = "let row = case previous {"
+          if s.count(call_marker) != 1:
+              raise SystemExit(f"expected one insertion_row call site, found {s.count(call_marker)}")
+          call_start = s.index(call_marker)
+          call_end = s.index("\n      }", call_start) + len("\n      }")
+          new_call = "\n".join([
+              "let row = case previous {",
+              "        [1] -> [0, ..weights]",
+              "        _ -> insertion_row(previous, 0, weights, [0])",
+              "      }",
+          ])
+          s = s[:call_start] + new_call + s[call_end:]
+
+          fn_marker = "fn insertion_row("
+          if s.count(fn_marker) != 1:
+              raise SystemExit(f"expected one insertion_row function, found {s.count(fn_marker)}")
+          fn_start = s.index(fn_marker)
+          fn_end = s.index("\n// Sumu", fn_start)
+          new_fn = "\n".join([
+              "fn insertion_row(",
+              "  previous: List(Int),",
+              "  prefix: Int,",
+              "  weights: List(Int),",
+              "  acc: List(Int),",
+              ") -> List(Int) {",
+              "  case previous, weights {",
+              "    [], [weight, ..rest_weights] ->",
+              "      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])",
+              "    [n, ..rest], [weight, ..rest_weights] -> {",
+              "      let next_prefix = prefix + n",
+              "      insertion_row(rest, next_prefix, rest_weights, [",
+              "        next_prefix * weight,",
+              "        ..acc",
+              "      ])",
+              "    }",
+              "    _, [] -> reverse_counts(acc, [])",
+              "  }",
+              "}",
+              "",
+              "fn insertion_row_empty(",
+              "  prefix: Int,",
+              "  weights: List(Int),",
+              "  acc: List(Int),",
+              ") -> List(Int) {",
+              "  case weights {",
+              "    [] -> reverse_counts(acc, [])",
+              "    [weight, ..rest_weights] ->",
+              "      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])",
+              "  }",
+              "}",
+          ])
           if "fn insertion_row_empty(" in s:
               raise SystemExit("candidate helper already exists")
-          p.write_text(s.replace(old_call, new_call).replace(old_fn, new_fn))
+          s = s[:fn_start] + new_fn + s[fn_end:]
+          if "insertion_row(total, 1, previous, 0, weights, [0])" in s:
+              raise SystemExit("old insertion_row call remains")
+          p.write_text(s)
           print("TEMPORARY_INSERTION_ROW_CANDIDATE=applied")
           PY
           gleam format
