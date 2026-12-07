@@ -2,7 +2,7 @@ name: Stage1 production Month-to-H-root table pipeline
 
 on:
   push:
-    branches: ['pcal-never-match-while-portability-fix']
+    branches: ['SystemVerilog\+Kalaallisut']
     paths:
       - 'rtl/pcal_month_h_table_pipeline.sv'
       - 'rtl/pcal_month_engine.sv'
