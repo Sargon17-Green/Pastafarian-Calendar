@@ -1,6 +1,6 @@
 >>SOURCE FORMAT FREE
 identification division.
-program-id. INT02-CACHE-SNAPSHOT-NATIVE-SMOKE.
+program-id. INT02-CACHE-SMOKE.
 
 environment division.
 input-output section.
@@ -76,7 +76,7 @@ working-storage section.
 01 symbol-index binary-long signed.
 01 total-days binary-long unsigned value 752.
 01 expected-months binary-long unsigned value 47.
-01 expected-month-length binary-long unsigned value 16.
+01 expected-month-length binary-short unsigned value 16.
 01 expected-count-digits binary-long unsigned value 1095.
 01 expected-count-chunks binary-long unsigned value 122.
 01 allocation-limit pic 9(18) comp-5 value 2000000.

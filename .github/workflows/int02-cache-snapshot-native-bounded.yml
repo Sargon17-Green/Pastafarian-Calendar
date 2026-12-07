@@ -116,7 +116,7 @@ jobs:
           loaded = {
               int(value)
               for value in re.findall(
-                  r"UNRANK_CACHE_ROW_LOADED_OPENED=\\s*\\+?(\\d+)", text
+                  r"UNRANK_CACHE_ROW_LOADED_OPENED=\s*\+?(\d+)", text
               )
           }
           expected = set(range(1, 48))
