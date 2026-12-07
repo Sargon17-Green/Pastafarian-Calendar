@@ -23,3 +23,10 @@ Source: canonical general `06-implementation-prompt.md`, version 1, lines 822–
 - Retain Stage30–32 exact regressions and Names Lock.
 
 The overlay is never committed or imported into production. A seeded success proves repair sensitivity, not historical RED. Stage35 remains NOT_ACCEPTED until exact-SHA Native jobs, complete artifact verification and independent differential all pass.
+
+
+## First Native attempt — 2026-12-07
+
+Run 47877356311/job146832539419 on SHA cf3d431326cc9009063d435faa5a90be3ba4be3a: production baseline and QA-seeded Native steps both completed successfully. Each produced 12/12 cases, 746 candidates, 99 equal-length runs and zero differences; the baseline and seeded actual.tsv files were byte-identical. Both runtime stderr files were empty. Artifact 16084164701 SHA256 4c89466c7bc29086c7f0354d0a12a51049335ec0b24861d761a9ef88587e9714; ZIP CRC PASS; native manifest 7/7 and seeded manifest 8/8. The seed diff only adds a local variable and reverses the Year5000 enumeration in a temporary overlay.
+
+The same run's all-selector integration step and Stage33's parallel integration step exited 217 at line 94 of the independent test oracle. The failure was the test's compound Pascal `and` guard indexing `Pairs[N]` under complete boolean evaluation, not a production selector failure. Replaced it with a nested range guard. The Stage35 workflow now also requires the oracle's exact `NO_DUT_DIVERGENCE` line, so a nonzero differential cannot pass silently. Stage35 remains NOT_ACCEPTED pending the corrected rerun and the remaining regression jobs.

@@ -91,7 +91,10 @@ begin
   K:=0;
   while K<N do begin
     L:=K+1;
-    while (L<N) and (Pairs[L].L=Pairs[K].L) do Inc(L);
+    while L<N do begin
+      if Pairs[L].L<>Pairs[K].L then Break;
+      Inc(L);
+    end;
     for J:=K+1 to L-1 do begin
       X:=Pairs[J]; H:=J;
       while H>K do begin

@@ -47,6 +47,7 @@ jobs:
           timeout --kill-after=5s 240s build/stage35-native/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
           test ! -s "$ev/runtime.log"
           timeout --kill-after=5s 60s python3 docs/stage34_tie_discovery_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          grep -Fx 'NO_DUT_DIVERGENCE' "$ev/oracle.log"
           (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
       - name: QA-only reversed enumeration — PATCH17 must restore ties
         shell: bash
@@ -68,6 +69,7 @@ jobs:
           timeout --kill-after=5s 240s build/stage35-seeded/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
           test ! -s "$ev/runtime.log"
           timeout --kill-after=5s 60s python3 docs/stage34_tie_discovery_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          grep -Fx 'NO_DUT_DIVERGENCE' "$ev/oracle.log"
           git diff --exit-code -- src test/stage33_year_selection_probe.pas test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py
           (cd "$ev"; sha256sum *.txt *.log *.tsv *.diff > manifest.sha256)
       - name: All-selector Stage33 integration and normative rank
