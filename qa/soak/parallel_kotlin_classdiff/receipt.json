@@ -4,7 +4,7 @@
     "run": 47885957804,
     "commit": "64368c26c9fbf744a4f9abfa872efcb618aa66fa",
     "artifact": 16087949817,
-    "artifactSha256": "7c6f01a30894fb0e10fb74580c42f5e912802c9a0b5c9c28dab7412a362c6007,
+    "artifactSha256": "7c6f01a30894fb0e10fb74580c42f5e912802c9a0b5c9c28dab7412a362c6007",
     "status": "CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED",
     "allCommonClassesByteIdentical": false
   },
