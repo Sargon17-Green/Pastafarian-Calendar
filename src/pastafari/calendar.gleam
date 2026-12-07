@@ -1449,10 +1449,21 @@ fn count_weavings(
 fn unrank_weaving(
   lengths: List(Int),
   rank1: Int,
+  mass: Int,
   memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
 ) -> List(Int) {
-  unrank_weaving_loop(lengths, 0, 0, lengths, rank1, memo, weight_cache, [])
+  unrank_weaving_loop(
+    lengths,
+    0,
+    0,
+    lengths,
+    rank1,
+    mass,
+    memo,
+    weight_cache,
+    [],
+  )
 }
 
 fn unrank_weaving_loop(
@@ -1461,6 +1472,7 @@ fn unrank_weaving_loop(
   closed_up_to: Int,
   original: List(Int),
   rank: Int,
+  mass: Int,
   memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
   acc: List(Int),
@@ -1470,19 +1482,56 @@ fn unrank_weaving_loop(
       list.reverse(acc)
     }
     False -> {
+      let max_month =
+        last_legal_weave_move(
+          remaining,
+          opened_up_to,
+          closed_up_to,
+          original,
+          min_int(opened_up_to + 1, list.length(original)),
+        )
       unrank_weave_choice(
         closed_up_to + 1,
-        min_int(opened_up_to + 1, list.length(original)),
+        max_month,
         remaining,
         opened_up_to,
         closed_up_to,
         original,
         rank,
+        mass,
         memo,
         weight_cache,
         acc,
       )
     }
+  }
+}
+
+// La lasta laŭleĝa elekto ricevas la restantan mason de la rango.
+// Ĉiu kompleta vorto apartenas al precize unu sekva elekto.
+fn last_legal_weave_move(
+  remaining: List(Int),
+  opened_up_to: Int,
+  closed_up_to: Int,
+  original: List(Int),
+  month_id: Int,
+) -> Int {
+  case month_id <= closed_up_to {
+    True -> panic as "Neniu laŭleĝa monata elekto"
+    False ->
+      case
+        legal_weave_move(remaining, opened_up_to, closed_up_to, original, month_id)
+      {
+        True -> month_id
+        False ->
+          last_legal_weave_move(
+            remaining,
+            opened_up_to,
+            closed_up_to,
+            original,
+            month_id - 1,
+          )
+      }
   }
 }
 
@@ -1494,6 +1543,7 @@ fn unrank_weave_choice(
   closed_up_to: Int,
   original: List(Int),
   rank: Int,
+  mass: Int,
   memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
   acc: List(Int),
@@ -1521,15 +1571,18 @@ fn unrank_weave_choice(
               original,
               month_id,
             )
-          let #(block, next_memo) =
-            count_weavings(
-              next_remaining,
-              next_opened,
-              next_closed,
-              original,
-              memo,
-              weight_cache,
-            )
+          let #(block, next_memo) = case month_id == max_month {
+            True -> #(mass, memo)
+            False ->
+              count_weavings(
+                next_remaining,
+                next_opened,
+                next_closed,
+                original,
+                memo,
+                weight_cache,
+              )
+          }
           case rank > block {
             True -> {
               unrank_weave_choice(
@@ -1540,6 +1593,7 @@ fn unrank_weave_choice(
                 closed_up_to,
                 original,
                 rank - block,
+                mass - block,
                 next_memo,
                 weight_cache,
                 acc,
@@ -1552,6 +1606,7 @@ fn unrank_weave_choice(
                 next_closed,
                 original,
                 rank,
+                block,
                 next_memo,
                 weight_cache,
                 [month_id, ..acc],
@@ -1568,6 +1623,7 @@ fn unrank_weave_choice(
             closed_up_to,
             original,
             rank,
+            mass,
             memo,
             weight_cache,
             acc,
@@ -1587,7 +1643,7 @@ fn choose_month_weaving(
     count_weavings(month_lengths, 0, 0, month_lengths, dict.new(), weight_cache)
   let stream = sauce.ask_bowl(structure_sauce, 4, seal_month_weaving)
   let rank = sauce.choose_rank(stream, count)
-  unrank_weaving(month_lengths, rank, memo, weight_cache)
+  unrank_weaving(month_lengths, rank, count, memo, weight_cache)
 }
 
 fn choose_month_names(
