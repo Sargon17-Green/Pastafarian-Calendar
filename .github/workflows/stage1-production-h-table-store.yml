@@ -1,0 +1,39 @@
+name: Stage1 production H-table record store (not full date)
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_h_table_store.sv'
+      - 'tests/tb_pcal_h_table_store.sv'
+      - '.github/workflows/stage1-production-h-table-store.yml'
+permissions:
+  contents: read
+jobs:
+  h-table-store:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus
+        run: timeout 180s sudo apt-get update && timeout 180s sudo apt-get install -y iverilog
+      - name: Bounded record store simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-h-table-store
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-h-table-store/checked-head.txt
+          sha256sum rtl/pcal_h_table_store.sv tests/tb_pcal_h_table_store.sv > evidence-h-table-store/source-sha256.txt
+          iverilog -V > evidence-h-table-store/toolchain.txt 2>&1
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -Wall -s tb_pcal_h_table_store -o /tmp/h-table-store.vvp rtl/pcal_h_table_store.sv tests/tb_pcal_h_table_store.sv 2>&1 | tee evidence-h-table-store/compile.log
+          /usr/bin/time -v timeout -k 5s 60s vvp /tmp/h-table-store.vvp 2>&1 | tee evidence-h-table-store/run.log
+          test "$(grep -Fxc 'H_STORE_POSITIVE_PASS writes=11 reads=5 invalid_lookup=1' evidence-h-table-store/run.log)" = 1
+          test "$(grep -c '^H_STORE_REJECT_PASS code=' evidence-h-table-store/run.log)" = 8
+          test "$(grep -Fxc 'H_STORE_FINAL_PASS positive=1 negative=8 reset_abort=2' evidence-h-table-store/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-h-table-store-evidence
+          path: evidence-h-table-store/
