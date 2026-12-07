@@ -1,0 +1,137 @@
+{
+  "stage": "QA31DQ",
+  "independent_scope": "separate postfix evaluator, trace reconstruction, raw corpus comparison, and direct state/write assertions; not a second full-program execution",
+  "source_blob": "7418e1ec5fe88fe5c14b75710dea2d5607527f28",
+  "frozen_raw_inputs": 20,
+  "candidate_count": 8,
+  "unique_nonduplicate": 8,
+  "lexical_four_field": 8,
+  "source_paths_verified": 8,
+  "same_special_write_value": 0,
+  "full_state_equal": 0,
+  "native_eligible": 0,
+  "native_reference_ci_runs": 0,
+  "candidates": [
+    {
+      "offset": 3,
+      "byte": 9,
+      "sha256": "58285f87ce7ff1f99ffa3e1c4a01a02d2f1069e0f409460fbd5309193b1321cb",
+      "target": [
+        11,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 4,
+      "baseline_cursor": 5,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 3,
+      "byte": 10,
+      "sha256": "06ae061db0067e62358032a19b24b8d31a95b78633bdb8e8be49f82d7e962bd7",
+      "target": [
+        11,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 4,
+      "baseline_cursor": 5,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 3,
+      "byte": 13,
+      "sha256": "363c49d1755e8e149d8d3b1f9df8ceb8bed4f4490a6c4ce1fe5112a0556ea046",
+      "target": [
+        11,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 4,
+      "baseline_cursor": 5,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 3,
+      "byte": 32,
+      "sha256": "b53bf81fadb857ac3d5ca2e03fae9176372e5c31f8a3e0ab6dcd74634182dc2f",
+      "target": [
+        11,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 4,
+      "baseline_cursor": 5,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 8,
+      "byte": 9,
+      "sha256": "1cbe1b25ac74eeb0d6fa259e5e0a3029d5753eeb835ee99804075d309d3b5bc2",
+      "target": [
+        13,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 9,
+      "baseline_cursor": 10,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 8,
+      "byte": 10,
+      "sha256": "13b69b586e8ef986c38e62e70577f7db7c6bab9f60a6c8d872cc1c299db69a20",
+      "target": [
+        13,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 9,
+      "baseline_cursor": 10,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 8,
+      "byte": 13,
+      "sha256": "98c1c53fd643e353cae2f760ac63228ca9d09ac831be9824358e42b6eafc3a43",
+      "target": [
+        13,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 9,
+      "baseline_cursor": 10,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    },
+    {
+      "offset": 8,
+      "byte": 32,
+      "sha256": "ca7b4eecbcdfb980ca8191d0b26f1c144bc179fc6b1566c7fc997ee1abd97754",
+      "target": [
+        13,
+        49
+      ],
+      "value": 1,
+      "baseline_value": 10,
+      "cursor": 9,
+      "baseline_cursor": 10,
+      "full_state_equal": false,
+      "special_write_preserved": false
+    }
+  ],
+  "stage1_accepted": false
+}
