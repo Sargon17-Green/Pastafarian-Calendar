@@ -265,24 +265,31 @@ module pcal_weave_lex_engine(
 
    PREPARE: begin
     calc_valid=1;sum_work=0;first_work=0;
-    for(i=1;i<=started;i=i+1) begin
-     accum[i]=sum_work+remaining[i];
-     sum_work=accum[i];
-     if(first_work==0 && remaining[i]>0) first_work=i;
+    for(i=1;i<=47;i=i+1) begin
+     fast_child_factor[i]='0;child[i]='0;
+     if(i<=started) begin
+      accum[i]=sum_work+remaining[i];
+      sum_work=accum[i];
+      if(first_work==0 && remaining[i]>0) first_work=i;
+     end else accum[i]=0;
     end
-    for(i=started+1;i<=47;i=i+1) begin
-     accum[i]=0;fast_child_factor[i]='0;child[i]='0;
-    end
-    if(sum_work!=n || first_work==0) calc_valid=0;
-    if(calc_valid) begin
+    if(sum_work!=n) calc_valid=0;
+    if(calc_valid && first_work==0) begin
+     // All started months are exhausted; the next symbol must introduce
+     // the next month. The recurrence factor is exactly one in this state.
+     if(n!=0 || factor_value!=WIDTH'(1) || started>=m) calc_valid=0;
+     else first_active<=started+1;
+    end else if(calc_valid) begin
      first_active<=first_work;
      split_mass=factor_value;
-     for(i=started;i>first_work;i=i-1) begin
-      split_ratio_exact(split_mass,remaining[i]-1,accum[i]-1,fast_child_factor[i],calc_ok);
-      if(!calc_ok) calc_valid=0;
-      sub_checked(split_mass,fast_child_factor[i],tmp_wide,calc_ok2);
-      split_mass=tmp_wide;
-      if(!calc_ok2) calc_valid=0;
+     for(i=47;i>=1;i=i-1) begin
+      if(i<=started && i>first_work) begin
+       split_ratio_exact(split_mass,remaining[i]-1,accum[i]-1,fast_child_factor[i],calc_ok);
+       if(!calc_ok) calc_valid=0;
+       sub_checked(split_mass,fast_child_factor[i],tmp_wide,calc_ok2);
+       split_mass=tmp_wide;
+       if(!calc_ok2) calc_valid=0;
+      end
      end
      fast_child_factor[first_work]=split_mass;
     end
