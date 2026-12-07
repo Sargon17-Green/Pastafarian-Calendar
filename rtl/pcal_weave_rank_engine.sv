@@ -1,7 +1,7 @@
 // Production weave-rank stage.
 // The rank is Choice(bowl=4, seal=32, count=H-root) using Sauce(c, first_day).
 // first_day is the selected year's opening_day + 1; it is not the queried t.
-\`default_nettype none
+`default_nettype none
 module pcal_weave_rank_engine(
  input logic clk,reset_n,req_valid,
  output logic req_ready,
@@ -67,4 +67,4 @@ module pcal_weave_rank_engine(
   endcase
  end
 endmodule
-\`default_nettype wire
+`default_nettype wire
