@@ -119,15 +119,19 @@ jobs:
           assert row["pair"]==[9143044254397178396,8157967446595494971]
           e=base/"instrumented_32"
           e.mkdir()
-          body,outer=measure.fixture(row)
+          body,fixture_assertions=measure.fixture(row)
           instrumented,inline,scalar=diff.instrument(boot.decode(),stones,row)
           assert scalar==318 and inline>0
           anchor="o;1+g;!v:o;2+g;!u:\n"
           assert body.count(anchor)==1
           extra=['v;y;<["S23_FULL_BOWLS_FRESH"0 0/]?','u;y;<["S23_FULL_ORDER_FRESH"0 0/]?','v;o;=["S23_FULL_BOWLS_ROOT_ALIAS"0 0/]?','u;o;=["S23_FULL_ORDER_ROOT_ALIAS"0 0/]?']
           body=body.replace(anchor,anchor+"\n".join(extra)+"\n",1)
-          outer+=len(extra)
-          assert outer==151
+          # The pinned fixture contributes 146 in-program assertions; four explicit
+          # table freshness/root-alias assertions bring that to 150. The bounded
+          # native receipt separately validates one positive decoded heap marker.
+          heap_output_assertions=1
+          outer=fixture_assertions+len(extra)+heap_output_assertions
+          assert fixture_assertions==146 and len(extra)==4 and heap_output_assertions==1 and outer==151
           old_cleanup=b"[z;0>][%z;1-z:]#"
           new_cleanup=b"[z;31>]["+b"%"*32+b"z;32-z:]#"+old_cleanup
           guard=b'\xc2\xa70=~["S23_NONEMPTY"0 0/]?\n'
@@ -155,7 +159,7 @@ jobs:
           checks.append(dict(n=65,mutant=True,sha256=batch.sha(p.read_bytes()),exit=x.returncode,stdout=x.stdout.decode(),stderr=x.stderr.decode()))
           assert x.returncode==1 and x.stdout==b"S23_NONEMPTY"
           batch.dump(e/"cleanup_preflight.json",checks)
-          rec=dict(pair_index=32,pair=row["pair"],mode="instrumented",outer_assertions=outer,scalar_checkpoints=scalar,inline_cell_assertions=inline,additional_table_assertions=len(extra),historical_original_run=47264084818,historical_original_job=144810359394,historical_original_artifact=15821621057,original_program_sha256=batch.sha(original),single_cleanup_candidate_sha256=batch.sha(single),program_sha256=batch.sha(program),cleanup_reverse_diff_exact=True,stack_empty_guard=True,cleanup_block=32,modified_qa_cleanup=True,original_native_coverage_credit=False,stage_acceptance=False,production_promotion=False,prior_diagnostic_run=47711215931,prior_diagnostic_artifact=16013273119,prior_original53_run=47714203555,prior_original53_artifact=16014932672,timeout_seconds=600,address_space_limit_bytes=2*1024**3,native_executed=False,candidate_pass=False)
+          rec=dict(pair_index=32,pair=row["pair"],mode="instrumented",outer_assertions=outer,fixture_assertions=fixture_assertions,heap_output_assertions=heap_output_assertions,scalar_checkpoints=scalar,inline_cell_assertions=inline,additional_table_assertions=len(extra),historical_original_run=47264084818,historical_original_job=144810359394,historical_original_artifact=15821621057,original_program_sha256=batch.sha(original),single_cleanup_candidate_sha256=batch.sha(single),program_sha256=batch.sha(program),cleanup_reverse_diff_exact=True,stack_empty_guard=True,cleanup_block=32,modified_qa_cleanup=True,original_native_coverage_credit=False,stage_acceptance=False,production_promotion=False,prior_diagnostic_run=47711215931,prior_diagnostic_artifact=16013273119,prior_original53_run=47714203555,prior_original53_artifact=16014932672,timeout_seconds=600,address_space_limit_bytes=2*1024**3,native_executed=False,candidate_pass=False)
           batch.dump(e/"receipt.json",rec)
           rec.update(batch.run_native(e/"program.false",e))
           rec["candidate_pass"]=rec.pop("probe_pass")
