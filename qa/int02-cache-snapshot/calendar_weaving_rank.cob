@@ -13,16 +13,16 @@ local-storage section.
 01 cache-snapshot-table.
    02 cache-month occurs 47 times.
       03 cache-entry occurs 123 times.
-         04 cache-offset pic 9(9) comp-5.
-         04 cache-count pic 9(4) comp-5.
+         04 cache-offset pic 9(18) comp-5.
+         04 cache-count pic 9(18) comp-5.
 01 cache-snapshot-data.
    02 cache-chunk occurs 6208794 times pic 9(9) comp-5.
 01 cache-row-ready.
    02 cache-ready occurs 47 times pic 9.
-01 cache-used pic 9(9) comp-5 value 1.
+01 cache-used pic 9(18) comp-5 value 1.
 01 cache-cell-index pic 9(4) comp-5.
 01 cache-chunk-index pic 9(4) comp-5.
-01 cache-end pic 9(9) comp-5.
+01 cache-end pic 9(18) comp-5.
 01 scratch.
    02 h occurs 14 times.
       03 h-sign pic s9(4) comp-5.
