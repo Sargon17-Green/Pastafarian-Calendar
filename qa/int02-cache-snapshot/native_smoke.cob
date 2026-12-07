@@ -17,6 +17,7 @@ fd oracle-file.
 working-storage section.
 01 oracle-status pic xx.
 01 oracle-eof pic 9 value 0.
+01 oracle-digits pic 9(18) comp-5.
 
 01 svc-op pic x(16).
 01 svc-text pic x(8192).
@@ -112,6 +113,7 @@ main.
     move oracle-record to svc-text
     compute svc-len = function length(
         function trim(oracle-record trailing))
+    move svc-len to oracle-digits
     close oracle-file
     if svc-len not = expected-count-digits
         move "ORACLE_DIGIT_COUNT" to fail-reason
@@ -128,11 +130,14 @@ main.
         perform abort-test
     end-if
 
+    move oracle-digits to svc-len
     move "INIT-TEXT" to svc-op
     call "BIG-INTEGER-SERVICE" using
         svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
         svc-cmp svc-status
     if svc-status not = 0
+        display "INIT_COUNT_BIGINT_STATUS=" svc-status
+            " TEXT_LENGTH=" svc-len
         move "INIT_COUNT_BIGINT" to fail-reason
         perform abort-test
     end-if
