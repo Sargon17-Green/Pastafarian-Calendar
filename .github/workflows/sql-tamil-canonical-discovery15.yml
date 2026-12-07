@@ -966,11 +966,16 @@ jobs:
           test -s "$out/discovery15_gap_actual.csv"
           timeout 30s python3 /work/artifacts/stage-30/canonical-discovery15/audit_discovery15.py "$out" | tee "$out/discovery15-python-audit.txt"
           grep -qx 'DISCOVERY15_COORDINATE_AUDIT=PASS POSITIVE=10 NEGATIVE_RED=10' "$out/discovery15-python-audit.txt"
-          grep -Eq '^DISCOVERY15_GAP_PROBE_AUDIT=PASS CASES=8 LEGACY_GAP_DIVERGENCES=[0-4]/4        if: always()
+          grep -Eq '^DISCOVERY15_GAP_PROBE_AUDIT=PASS CASES=8 LEGACY_GAP_DIVERGENCES=[0-4]/4$' "$out/discovery15-python-audit.txt"
+          printf 'STAGE30_DISCOVERY15_COORDINATE_EXPECTED_RED=PASS\nSTAGE30_ONE_GATE_GAP_PROBES=PASS\n' | tee -a "$out/acceptance-summary.txt"
+      - name: Stage30 evidence hashes
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/discovery15-evidence"
+          out="$RUNNER_TEMP/discovery15-evidence"
+          mkdir -p "$out"
+          cd "$out"
           find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -980,24 +985,5 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Remove DISCOVERY15 isolated environment
-        if: always()
-        run: docker rm -f sql-tamil-discovery15 2>/dev/null || true
- "$out/discovery15-python-audit.txt"
-          printf 'STAGE30_DISCOVERY15_COORDINATE_EXPECTED_RED=PASS\nSTAGE30_ONE_GATE_GAP_PROBES=PASS\n' | tee -a "$out/acceptance-summary.txt"
-      - name: Stage30 evidence hashes
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/discovery15-evidence"
-          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sql-tamil-canonical-discovery15-${{ github.run_id }}
-          path: ${{ runner.temp }}/discovery15-evidence/
-          if-no-files-found: error
-          retention-days: 90
-      - name: Remove PATCH12 isolated environment
         if: always()
         run: docker rm -f sql-tamil-discovery15 2>/dev/null || true
