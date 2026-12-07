@@ -39,6 +39,7 @@ on:
       - '.github/workflows/stage1-production-month.yml'
       - 'rtl/pcal_h_root_engine.sv'
       - 'tests/tb_production_h_root.sv'
+      - 'tests/tb_production_h_root.cpp'
       - '.github/workflows/stage1-production-h-root.yml'
   workflow_dispatch:
 permissions:
