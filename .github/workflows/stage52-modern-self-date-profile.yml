@@ -1,0 +1,256 @@
+name: Stage52 exact-HEAD modern self-date product-reference profile
+
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-profile-20261207'
+    paths:
+      - '.github/workflows/stage52-modern-self-date-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  modern-self-date-profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - name: Checkout immutable production HEAD
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f3dd2314571a7208b8936919fe2a2164a767b2c7
+          persist-credentials: false
+
+      - name: Install pinned Gleam and Erlang OTP
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Add temporary modern-date diagnostics and build exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "f3dd2314571a7208b8936919fe2a2164a767b2c7"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "c367574e7fa8a06ba6d48e968b83dd0d038c4ec2"
+          test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
+          test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "99217cfc3aa00eff0c63967133490e93aa6c506c"
+          cp src/pastafari/calendar.gleam "$out/calendar.gleam.orig"
+          cp test/reference/calendar.gleam "$out/reference-calendar.gleam.orig"
+          sha256sum "$out/calendar.gleam.orig" "$out/reference-calendar.gleam.orig" > "$out/original-source-sha256.txt"
+          {
+            echo "SOURCE_HEAD=f3dd2314571a7208b8936919fe2a2164a767b2c7"
+            echo "PRODUCT_CALENDAR_BLOB=c367574e7fa8a06ba6d48e968b83dd0d038c4ec2"
+            echo "REFERENCE_CALENDAR_BLOB=f4292ca87606d115c3ded55753a5e3a9f892178d"
+            echo "TEST_BLOB=a78f76cdbed4710991de3233c47c3879d4146c20"
+            echo "MODERN_SELF_DATE=2026-12-01"
+            echo "ENGINE_DAY=739950"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+          } 2>&1 | tee "$out/setup.log"
+
+          cat >> src/pastafari/calendar.gleam <<'GLEAM'
+
+          // Temporary QA-only adapters for the exact modern-self-date timeout.
+          pub fn diagnostic_year_5000(calculation_day: Int) -> #(Int, Int, Int) {
+            let #(year, _) = year_5000(calculation_day, new_gate_state())
+            #(year.number, year.open_gate_day, year.close_gate_day)
+          }
+
+          pub fn diagnostic_calendar_date(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, String, Int, String, Int) {
+            let date = calendar_date(calculation_day, target_day)
+            #(
+              date.year_number,
+              date.cutlet_name,
+              date.day_in_cutlet,
+              date.month_name,
+              date.day_in_month,
+            )
+          }
+          GLEAM
+
+          cat >> test/reference/calendar.gleam <<'GLEAM'
+
+          // Temporary QA-only adapters; reference algorithm remains unchanged.
+          pub fn diagnostic_year_5000(calculation_day: Int) -> #(Int, Int, Int) {
+            let #(year, _) = year_5000(calculation_day, new_gate_state())
+            #(year.number, year.open_gate_day, year.close_gate_day)
+          }
+
+          pub fn diagnostic_calendar_date(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, String, Int, String, Int) {
+            let date = calendar_date(calculation_day, target_day)
+            #(
+              date.year_number,
+              date.cutlet_name,
+              date.day_in_cutlet,
+              date.month_name,
+              date.day_in_month,
+            )
+          }
+          GLEAM
+
+          set +e
+          gleam format > "$out/gleam-format.log" 2>&1
+          format_rc=$?
+          gleam build > "$out/gleam-build.log" 2>&1
+          build_rc=$?
+          set -e
+          printf 'gleam_format_exit=%s\ngleam_build_exit=%s\n' "$format_rc" "$build_rc" > "$out/build-status.txt"
+          cat "$out/gleam-format.log"
+          cat "$out/gleam-build.log"
+          test "$format_rc" -eq 0
+          test "$build_rc" -eq 0
+          git diff --check
+          git diff -- src test > "$out/temporary-diagnostic-source.patch"
+          test -s "$out/temporary-diagnostic-source.patch"
+          echo "TEMPORARY_MODERN_DIAGNOSTICS_BUILD=PASS" | tee -a "$out/build-status.txt"
+
+      - name: Profile exact modern self-date on product and independent reference
+        id: profile
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          cat > "$out/stage52_modern_profile.erl" <<'ERL'
+          -module(stage52_modern_profile).
+          -export([run/0]).
+
+          run() ->
+            Module = list_to_atom(os:getenv("PROFILE_MODULE")),
+            Engine = os:getenv("PROFILE_ENGINE"),
+            Kind = os:getenv("PROFILE_KIND"),
+            {Function, Args} = case Kind of
+              "year_5000" -> {diagnostic_year_5000, [739950]};
+              "calendar_date" -> {diagnostic_calendar_date, [739950, 739950]}
+            end,
+            ResultFile = os:getenv("RESULT_FILE"),
+            Parent = self(),
+            Started = erlang:monotonic_time(millisecond),
+            {Pid, Monitor} = spawn_monitor(fun() ->
+              Result = apply(Module, Function, Args),
+              Elapsed = erlang:monotonic_time(millisecond) - Started,
+              Parent ! {profile_result, self(), Result, Elapsed}
+            end),
+            wait_result(Engine, Kind, Pid, Monitor, Started, ResultFile).
+
+          wait_result(Engine, Kind, Pid, Monitor, Started, ResultFile) ->
+            receive
+              {profile_result, Pid, Result, Elapsed} ->
+                ok = file:write_file(ResultFile, term_to_binary(Result)),
+                erlang:demonitor(Monitor, [flush]),
+                io:format(
+                  "MODERN_PROFILE_RESULT engine=~s kind=~s elapsed_ms=~p result=~p result_hash=~p~n",
+                  [Engine, Kind, Elapsed, Result, erlang:phash2(Result)]
+                ),
+                halt(0);
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                io:format(
+                  "MODERN_PROFILE_DOWN engine=~s kind=~s reason=~p~n",
+                  [Engine, Kind, Reason]
+                ),
+                halt(1)
+            after 5000 ->
+              ElapsedNow = erlang:monotonic_time(millisecond) - Started,
+              Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
+              io:format(
+                "MODERN_PROFILE_SAMPLE engine=~s kind=~s elapsed_ms=~p process=~p~n",
+                [Engine, Kind, ElapsedNow, Sample]
+              ),
+              case ElapsedNow >= 170000 of
+                True ->
+                  exit(Pid, kill),
+                  receive
+                    {'DOWN', Monitor, process, Pid, _} -> ok
+                  after 2000 ->
+                    ok
+                  end,
+                  io:format(
+                    "MODERN_PROFILE_TIMEOUT engine=~s kind=~s elapsed_ms=~p~n",
+                    [Engine, Kind, ElapsedNow]
+                  ),
+                  halt(2);
+                False ->
+                  wait_result(Engine, Kind, Pid, Monitor, Started, ResultFile)
+              end
+            end.
+          ERL
+          erlc -o "$out" "$out/stage52_modern_profile.erl" > "$out/profile-compile.log" 2>&1
+          : > "$out/profile-exits.tsv"
+
+          profile_case() {
+            engine="$1"
+            module="$2"
+            kind="$3"
+            base="$out/$engine-$kind"
+            set +e
+            /usr/bin/time -v timeout --kill-after=2s 180s env \
+              PROFILE_MODULE="$module" \
+              PROFILE_ENGINE="$engine" \
+              PROFILE_KIND="$kind" \
+              RESULT_FILE="$base.term" \
+              erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_modern_profile run \
+              > "$base.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$base.exit"
+            printf '%s\t%s\t%s\n' "$engine" "$kind" "$rc" >> "$out/profile-exits.tsv"
+            grep -E '^(MODERN_PROFILE_RESULT|MODERN_PROFILE_SAMPLE|MODERN_PROFILE_DOWN|MODERN_PROFILE_TIMEOUT)|Maximum resident set size|Exit status' "$base.log" | sed -E 's/process=.*/process=<stack captured>/' || true
+          }
+
+          profile_case product 'pastafari@calendar' year_5000
+          profile_case reference 'reference@calendar' year_5000
+          profile_case product 'pastafari@calendar' calendar_date
+          profile_case reference 'reference@calendar' calendar_date
+
+          for kind in year_5000 calendar_date; do
+            left="$out/product-$kind.exit"
+            right="$out/reference-$kind.exit"
+            if [ "$(cat "$left")" = "0" ] && [ "$(cat "$right")" = "0" ]; then
+              if cmp -s "$out/product-$kind.term" "$out/reference-$kind.term"; then
+                echo "MODERN_PROFILE_EQUAL kind=$kind true" | tee -a "$out/profile-comparison.txt"
+              else
+                echo "MODERN_PROFILE_EQUAL kind=$kind false" | tee -a "$out/profile-comparison.txt"
+              fi
+            else
+              echo "MODERN_PROFILE_INCOMPLETE kind=$kind product_exit=$(cat "$left") reference_exit=$(cat "$right")" | tee -a "$out/profile-comparison.txt"
+            fi
+          done
+          find "$out" -maxdepth 1 -type f -name '*.term' -print0 | xargs -0 -r sha256sum > "$out/result-sha256.txt"
+          cat "$out/profile-exits.tsv"
+          cat "$out/profile-comparison.txt"
+
+      - name: Restore exact production sources and verify clean tree
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          if [ -f "$out/calendar.gleam.orig" ]; then
+            cp "$out/calendar.gleam.orig" src/pastafari/calendar.gleam
+          fi
+          if [ -f "$out/reference-calendar.gleam.orig" ]; then
+            cp "$out/reference-calendar.gleam.orig" test/reference/calendar.gleam
+          fi
+          test "$(git rev-parse HEAD)" = "f3dd2314571a7208b8936919fe2a2164a767b2c7"
+          git diff --exit-code -- src test
+          test -z "$(git status --porcelain -- src test)"
+          echo "RESTORED_PRODUCTION_SOURCE_TREE=CLEAN" | tee "$out/source-restore-status.txt"
+
+      - name: Upload exact modern self-date profile evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-exact-head-modern-self-date-profile
+          path: stage52-modern-profile
+          if-no-files-found: warn
+          compression-level: 6
