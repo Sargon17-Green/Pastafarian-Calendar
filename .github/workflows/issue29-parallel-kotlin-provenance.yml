@@ -1,0 +1,37 @@
+name: Issue29 parallel Kotlin release provenance crosswalk
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-provenance.yml
+      - qa/soak/parallel_kotlin/**
+permissions:
+  contents: read
+jobs:
+  verify-kotlin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and inspect release bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "d0b1b2b138f149a64b850172e29f5929d64efd55"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-provenance.yml|qa/soak/parallel_kotlin/receipt.json|qa/soak/parallel_kotlin/verify.py"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          timeout 480s python3 -I -B -S qa/soak/parallel_kotlin/verify.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-provenance-${{ github.run_id }}
+          path: evidence/parallel_kotlin/
+          retention-days: 90
+          if-no-files-found: warn

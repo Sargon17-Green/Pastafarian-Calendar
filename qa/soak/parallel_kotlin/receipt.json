@@ -1,0 +1,47 @@
+{
+  "schema": "ISSUE29_PARALLEL_KOTLIN_PROVENANCE/1",
+  "temurinAccepted": {
+    "commit": "d0b1b2b138f149a64b850172e29f5929d64efd55",
+    "run": 47715556062,
+    "job": 146290879555,
+    "artifact": 16015590088,
+    "bytes": 36963,
+    "sha256": "e32d0dbef3fbc47cdf8d730d098405e3ae4763f554237e74c27ecbecbf20bd5c",
+    "crc": "16/16",
+    "archiveSha256": "5dbb74a4edda94c2aae97a1e30f448db0ad9023a9466fe31a8c68377d9dfbac4",
+    "signatureBytes": 310,
+    "signatureSha256": "1220b54e205d46dc1ef854325bcc1691ddc2dfd31069ed9ce3edcc9b6b09ffad",
+    "keyBytes": 1838,
+    "keySha256": "466784df8a3cf06ce898ee6493140167db56a647edbad110b1f0566fd3555e46",
+    "fingerprint": "3B04D753C9050D9A5D343F39843C48A565F8F04B",
+    "signatureDate": "2025-07-16T11:09:51Z",
+    "algorithm": "RSA-2048/SHA-512",
+    "cases": [
+      "original exit0 VALIDSIG",
+      "modified exit1 BADSIG",
+      "empty keyring exit2 NO_PUBKEY"
+    ],
+    "trust": "TRUST_UNDEFINED; pinned publisher fingerprint",
+    "verificationScope": "Independent ZIP, metadata, key and signature byte hashes and status-log review. Original 204850009-byte archive not retained in artifact; full signature verified on CI, not locally repeated."
+  },
+  "kotlin": {
+    "release": "https://github.com/JetBrains/kotlin/releases/tag/v1.9.0",
+    "assetId": 115783464,
+    "bytes": 80024303,
+    "sha256": "1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8",
+    "checksumAsset": 115784450,
+    "spdxAsset": 115784355,
+    "mavenChecksumsAsset": 115784009,
+    "scope": "Official exact release checksum and member hash crosswalk. No detached ZIP signature listed among release assets. SPDX and Maven matches reported as potential component evidence, not equivalence of all artifacts or independent signatures. No compiler execution."
+  },
+  "status": "KOTLIN_CROSSWALK_PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
