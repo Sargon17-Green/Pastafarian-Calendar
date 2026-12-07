@@ -5,6 +5,7 @@ module tb_pcal_weave_rank_engine;
  logic [32767:0] choice_count,rank;
  string root_path,rank_path;
  integer fd,got,outfd,i,cycles,root_bits,rank_bits;
+ logic [7:0] root_byte;
 
  pcal_weave_rank_engine dut(
   .clk(clk),.reset_n(reset_n),.req_valid(req_valid),.req_ready(req_ready),
@@ -23,9 +24,15 @@ module tb_pcal_weave_rank_engine;
   #1 reset_n=1;
   fd=$fopen(root_path,"rb");
   if(fd==0) $fatal(1,"ROOT_OPEN_FAILED");
-  got=$fread(choice_count,fd);
+  choice_count='0;
+  for(i=0;i<4096;i=i+1) begin
+   got=$fread(root_byte,fd);
+   if(got!=1) $fatal(1,"ROOT_READ_SHORT");
+   choice_count[32767-(i*8)-:8]=root_byte;
+  end
+  got=$fread(root_byte,fd);
   $fclose(fd);
-  if(got!=4096) $fatal(1,"ROOT_READ_LENGTH");
+  if(got!=0) $fatal(1,"ROOT_READ_LONG");
   root_bits=0;
   for(i=32767;i>=0;i=i-1) if(choice_count[i] && root_bits==0) root_bits=i+1;
   if(root_bits!=22470) $fatal(1,"ROOT_BIT_LENGTH");
