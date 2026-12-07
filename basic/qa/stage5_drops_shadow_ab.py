@@ -56,7 +56,8 @@ Private Sub QAWriteDropProgress(ByVal rowNumber As Long)
     Close #h
 End Sub
 Public Function QARunDropsBaseline(ByVal raw As String, ByVal progressPath As String) As String
-    Dim b As Variant, v As Variant, st As Variant, result As Variant
+    Dim b As Variant, v As Variant, st As Variant, result As Variant, work As Variant
+    Dim workBowls(1 To 6) As String, i As Long
     QADecodeInput raw,b,v,st
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsBaseline = "INPUT_ROUNDTRIP_FAILED"
@@ -64,7 +65,15 @@ Public Function QARunDropsBaseline(ByVal raw As String, ByVal progressPath As St
     End If
     QADropTrace = ""
     QADropProgressPath = progressPath
-    result = QADropsBaseline(b,v,st)
+    ' Variant array assignment aliases storage in LibreOffice Basic.
+    ' Keep the decoded input immutable; only the six working bowls may change.
+    For i = 1 To 6: workBowls(i) = CStr(b(i)): Next i
+    work = workBowls
+    If QAEncodeInput(work,v,st) <> raw Then
+        QARunDropsBaseline = "WORK_COPY_FAILED"
+        Exit Function
+    End If
+    result = QADropsBaseline(work,v,st)
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsBaseline = "INPUT_MUTATED"
         Exit Function
@@ -72,7 +81,8 @@ Public Function QARunDropsBaseline(ByVal raw As String, ByVal progressPath As St
     QARunDropsBaseline = QADropTrace
 End Function
 Public Function QARunDropsHoist(ByVal raw As String, ByVal progressPath As String) As String
-    Dim b As Variant, v As Variant, st As Variant, result As Variant
+    Dim b As Variant, v As Variant, st As Variant, result As Variant, work As Variant
+    Dim workBowls(1 To 6) As String, i As Long
     QADecodeInput raw,b,v,st
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsHoist = "INPUT_ROUNDTRIP_FAILED"
@@ -80,7 +90,15 @@ Public Function QARunDropsHoist(ByVal raw As String, ByVal progressPath As Strin
     End If
     QADropTrace = ""
     QADropProgressPath = progressPath
-    result = QADropsHoist(b,v,st)
+    ' Variant array assignment aliases storage in LibreOffice Basic.
+    ' Keep the decoded input immutable; only the six working bowls may change.
+    For i = 1 To 6: workBowls(i) = CStr(b(i)): Next i
+    work = workBowls
+    If QAEncodeInput(work,v,st) <> raw Then
+        QARunDropsHoist = "WORK_COPY_FAILED"
+        Exit Function
+    End If
+    result = QADropsHoist(work,v,st)
     If QAEncodeInput(b,v,st) <> raw Then
         QARunDropsHoist = "INPUT_MUTATED"
         Exit Function
