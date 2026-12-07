@@ -475,3 +475,8 @@ jobs:
     uses: ./.github/workflows/wat-stage08-discovery04-stones.yml
     permissions:
       contents: read
+  wat-stage09-patch04:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage09-patch04]')"
+    uses: ./.github/workflows/wat-stage09-patch04-snapshot.yml
+    permissions:
+      contents: read
