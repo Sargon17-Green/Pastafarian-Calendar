@@ -129,7 +129,7 @@ jobs:
           raw=(p/"trace_values.txt").read_text(encoding="utf-8-sig")
           assert c["qa_commit"]==os.environ["GITHUB_SHA"] and c["source_commit"]=="b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
           assert c["stage01"]=="NOT_ACCEPTED" and c["scalar_shim_reverse_diff_exact"] and c["direct_args_pass_same_value"] and len(c["direct_args_capture_steps"])==24
-          assert c["label_isolation_scope"]=="QA_ONLY_GUARDED_EXTRACT_CONVERT_FORMAT_APPEND"
+          assert c["label_isolation_scope"]=="QA_ONLY_GUARDED_SINGLETON_FIRST_EXPLICIT_CAT"
           lines=raw.splitlines()
           ops=("CONDITION_EXTRACT","CONDITION_DEPTH","CONDITION_DR","LABEL_EXTRACT","LABEL_DEPTH","LABEL_DR","LABEL_RANK","LABEL_SHAPE","LABEL_CONVERT","LABEL_FORMAT","LABEL_APPEND")
           report={}
@@ -155,10 +155,15 @@ jobs:
               cap=marker("CAPTURE_COMPLETE"); before=marker("ASSERT_ABOUT_TO_INVOKE"); after=marker("ASSERT_RETURNED")
               assert 0<=after<=before<=1 and cap<=1
               if before: assert cap==1
-              report[str(n)]={"operations":receipts,"locked_label_exact":label_match,"capture_complete":cap,"about_to_invoke":before,"returned":after}
+              value=field("VALUE")
+              condition=field("CONDITION_VALUE")
+              simple=marker("SIMPLE_ARGS_VERIFIED")
+              scalar_exact=(value is not None and condition is not None and value.strip() in ("0","1") and condition.strip()==value.strip() and (field("RANK") or "").strip()=="0" and (field("DR") or "").strip()=="110" and (field("CONDITION_RANK") or "").strip()=="0" and (field("CONDITION_DR_VALUE") or "").strip()=="110")
+              label_shape_exact=((field("LABEL_DR_VALUE") or "").strip()=="1611" and (field("LABEL_RANK_VALUE") or "").strip()=="1" and (field("LABEL_SHAPE_VALUE") or "").strip()==str(length))
+              report[str(n)]={"operations":receipts,"locked_label_exact":label_match,"simple_args_verified":simple,"scalar_exact":scalar_exact,"label_shape_exact":label_shape_exact,"capture_complete":cap,"about_to_invoke":before,"returned":after}
           (p/"guarded_label_adjudication.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(report,indent=2))
-          assert all(v["locked_label_exact"] and v["capture_complete"] and all(x["end"] for x in v["operations"].values()) for v in report.values()),"PARTIAL_OR_INVALID_GUARDED_CAPTURE_DIAGNOSTIC_ONLY"
+          assert all(v["locked_label_exact"] and v["simple_args_verified"]==1 and v["scalar_exact"] and v["label_shape_exact"] and v["capture_complete"]==1 and v["about_to_invoke"]==1 and v["returned"]==1 and all(x["end"] for x in v["operations"].values()) for v in report.values()),"PARTIAL_OR_INVALID_GUARDED_CAPTURE_DIAGNOSTIC_ONLY"
           '@ | python -
           if($LASTEXITCODE -ne 0){throw 'GUARDED_CAPTURE_DIAGNOSTIC_PARTIAL_OR_INVALID'}
       - name: Hash all native receipts and diagnostic evidence

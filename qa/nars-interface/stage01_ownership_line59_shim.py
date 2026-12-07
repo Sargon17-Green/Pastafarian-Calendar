@@ -13,14 +13,35 @@ import stage01_authorized_import as base
 from stage01_authorized_source import SOURCE_COMMIT, fx_definition_lines, load_locked_sources
 from stage01_fx_prefix_probe import nested_fx_expression
 
-PENDING_SHIM_LINES = (
-    "z←QAS01PendingScalarIsEmpty ctx",
-    "z←⊃MonsterBasePendingIsEmpty ctx",
-)
-ROLLBACK_SHIM_LINES = (
-    "z←QAS01RollbackScalarIsEmpty ctx",
-    "z←⊃MonsterBaseRollbackIsEmpty ctx",
-)
+def _singleton_boolean_shim(name: str, target: str) -> tuple[str, ...]:
+    # NARS monadic disclose is Mix, not First. Reject all but the
+    # observed simple singleton Boolean vector, including nested values.
+    return (
+        f"z←{name} ctx;raw",
+        f"  raw←{target} ctx",
+        "  :If 1≠≢⍴raw",
+        "      ⎕ERROR 'QA: Bool Rang'",
+        "  :EndIf",
+        "  :If ~(,1)≡⍴raw",
+        "      ⎕ERROR 'QA: Bool Form'",
+        "  :EndIf",
+        "  :If 110≠⎕DR raw",
+        "      ⎕ERROR 'QA: Bool Typ'",
+        "  :EndIf",
+        "  :If ~∧/raw∊0 1",
+        "      ⎕ERROR 'QA: Bool Wert'",
+        "  :EndIf",
+        "  z←↑raw",
+        "  :If (0≠≢⍴z)∨110≠⎕DR z",
+        "      ⎕ERROR 'QA: Bool Skalar'",
+        "  :EndIf",
+        "  :If ~(,z)≡raw",
+        "      ⎕ERROR 'QA: Bool Identitaet'",
+        "  :EndIf",
+    )
+
+PENDING_SHIM_LINES = _singleton_boolean_shim("QAS01PendingScalarIsEmpty", "MonsterBasePendingIsEmpty")
+ROLLBACK_SHIM_LINES = _singleton_boolean_shim("QAS01RollbackScalarIsEmpty", "MonsterBaseRollbackIsEmpty")
 GUARD_RECEIPT_LINES = [
     "prefix QAS01GuardReceipt ec",
     "  QAS01TracePV prefix,'_EC=',,⍕⊃ec[1]",
@@ -62,7 +83,7 @@ LABEL_ISOLATION_LINES = [
     "  (prefix,'_LABEL_DR') QAS01GuardReceipt ec",
     "  QAS01TracePV prefix,'_LABEL_DR_VALUE=',,⍕dr",
     "  QAS01TracePV prefix,'_LABEL_RANK_BEGIN'",
-    "  ec←⎕EC 'rank←⍴⍴label'",
+    "  ec←⎕EC 'rank←≢⍴label'",
     "  (prefix,'_LABEL_RANK') QAS01GuardReceipt ec",
     "  QAS01TracePV prefix,'_LABEL_RANK_VALUE=',,⍕rank",
     "  QAS01TracePV prefix,'_LABEL_SHAPE_BEGIN'",
@@ -78,6 +99,34 @@ LABEL_ISOLATION_LINES = [
     "  QAS01TracePV prefix,'_LABEL_APPEND_BEGIN'",
     "  ec←⎕EC 'QAS01TracePV prefix,''_LABEL_UCS='',payload'",
     "  (prefix,'_LABEL_APPEND') QAS01GuardReceipt ec",
+    # Re-extract directly, exactly as the locked AssertTrue does. A failed
+    # guarded assignment must never turn a default value into proof.
+    "  cond←⊃args[1]",
+    "  label←⊃args[2]",
+    "  :If (0≠≢⍴cond)∨110≠⎕DR cond",
+    "      ⎕ERROR 'QA: Bedingung nicht skalar-boolesch'",
+    "  :EndIf",
+    "  :If ~cond∊0 1",
+    "      ⎕ERROR 'QA: Bedingung nicht boolesch'",
+    "  :EndIf",
+    "  :If (1≠≢⍴label)∨1611≠⎕DR label",
+    "      ⎕ERROR 'QA: Beschriftung nicht einfacher Zeichenvektor'",
+    "  :EndIf",
+    "  :If prefix≡'DIRECT_L59'",
+    "      :If ~label≡'Nach erfolgreicher Bestätigung bleibt kein ausstehender Zustand zurück'",
+    "          ⎕ERROR 'QA: Beschriftung 59 abweichend'",
+    "      :EndIf",
+    "  :ElseIf prefix≡'DIRECT_L60'",
+    "      :If ~label≡'Nach erfolgreicher Bestätigung bleibt keine Wiederherstellungskopie zurück'",
+    "          ⎕ERROR 'QA: Beschriftung 60 abweichend'",
+    "      :EndIf",
+    "  :Else",
+    "      ⎕ERROR 'QA: Unbekannte Zeile'",
+    "  :EndIf",
+    "  :If ~ucs≡⎕UCS label",
+    "      ⎕ERROR 'QA: Unicode abweichend'",
+    "  :EndIf",
+    "  QAS01TracePV prefix,'_SIMPLE_ARGS_VERIFIED'",
     "  QAS01TracePV prefix,'_CAPTURE_COMPLETE'"
 ]
 # Owner-authorized one-run isolation; no source or assertion mutation.
@@ -103,7 +152,7 @@ def _decode_codes(value: str) -> str:
 def scalar_shim_header(qa_commit: str) -> str:
     return (
         f"APL_GERMAN_STAGE01_OWNERSHIP_LINE59_SCALAR_SHIM_DIRECT_ARGS_V2|SOURCE={SOURCE_COMMIT}"
-        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=WRAPPER_UNBOX_SINGLETON_BOOLEAN"
+        f"|QA={qa_commit}|SCOPE=DIAGNOSTIC_ONLY|PATCH=GUARDED_SINGLETON_FIRST_EXPLICIT_CAT"
         "|WRAPPERS=QAS01PendingScalarIsEmpty,QAS01RollbackScalarIsEmpty"
         "|TARGETS=MonsterBasePendingIsEmpty,MonsterBaseRollbackIsEmpty|"
     )
@@ -366,10 +415,14 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         target_call = target_name + " a3"
         if not statement.startswith("AssertTrue ") or statement.count(target_call) != 1:
             raise ValueError("DIRECT_ARGS_ASSERTION_ANCHOR_CHANGED")
-        # Measure the direct wrapper result exactly once; construct the same
-        # nested strand with the untouched locked German label. Pass that
-        # exact captured argument, not a fresh evaluation, to AssertTrue.
-        args_expression = statement[len("AssertTrue "):].replace(target_call, value_var, 1)
+        # Measure the wrapper once. Explicit catenation avoids the old
+        # doubly nested strand, while retaining both original argument values.
+        original_args = statement[len("AssertTrue "):]
+        match = re.fullmatch(r"\(⊂" + re.escape(target_call) + r"\) \(⊂('(?:[^']|'')*')\)", original_args)
+        if match is None:
+            raise ValueError("DIRECT_ARGS_BOXED_CAT_ANCHOR_CHANGED")
+        label_literal = match.group(1)
+        args_expression = f"(,⊂{value_var}),(,⊂{label_literal})"
         capture_assignments[source_line] = (
             f"{value_var}←{wrapper_name} a3",
             f"{args_var}←{args_expression}",
@@ -461,7 +514,7 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "direct_args_capture_steps": capture_steps,
         "direct_args_capture_before_assertion": True,
         "direct_args_pass_same_value": True,
-        "label_isolation_scope": "QA_ONLY_GUARDED_EXTRACT_CONVERT_FORMAT_APPEND",
+        "label_isolation_scope": "QA_ONLY_GUARDED_SINGLETON_FIRST_EXPLICIT_CAT",
         "label_isolation_helper_lines": LABEL_ISOLATION_LINES,
         "label_isolation_receipt_lines": GUARD_RECEIPT_LINES,
         "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60)},
@@ -495,7 +548,7 @@ def build_candidate(
         "scalar_shim_applied_after_95_fx": True,
         "scalar_shim_applied_after_initializers": True,
         "scalar_shim_applied_before_ownership_trace": True,
-        "scalar_shim_unbox_operation": "⊃",
+        "scalar_shim_unbox_operation": "↑",
         "scalar_shim_reloaded_from_clean_workspace_each_run": True,
         "prior_native_diagnostic_run": 47519215545,
         "prior_native_diagnostic_artifact_sha256": "2d2d8d64ae3df4bdbdbebaba7de555193d6146a01f6d5f83a6a7ea82607d5616",

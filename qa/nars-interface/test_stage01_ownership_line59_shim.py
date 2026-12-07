@@ -68,14 +68,17 @@ def extract_outer_and_setup(candidate: bytes) -> tuple[str, str]:
 
 class OwnershipLine59ScalarShimTests(unittest.TestCase):
     def test_shim_definitions_only_unbox_the_existing_singleton_boolean(self):
-        self.assertEqual(PENDING_SHIM_LINES, (
-            "z←QAS01PendingScalarIsEmpty ctx",
-            "z←⊃MonsterBasePendingIsEmpty ctx",
-        ))
-        self.assertEqual(ROLLBACK_SHIM_LINES, (
-            "z←QAS01RollbackScalarIsEmpty ctx",
-            "z←⊃MonsterBaseRollbackIsEmpty ctx",
-        ))
+        for lines, name, target in (
+            (PENDING_SHIM_LINES, "QAS01PendingScalarIsEmpty", "MonsterBasePendingIsEmpty"),
+            (ROLLBACK_SHIM_LINES, "QAS01RollbackScalarIsEmpty", "MonsterBaseRollbackIsEmpty"),
+        ):
+            self.assertEqual(lines[0], f"z←{name} ctx;raw")
+            self.assertEqual(lines.count(f"  raw←{target} ctx"), 1)
+            for guard in ("1≠≢⍴raw", "~(,1)≡⍴raw", "110≠⎕DR raw", "~∧/raw∊0 1"):
+                self.assertTrue(any(guard in line for line in lines[:lines.index("  z←↑raw")]))
+            self.assertEqual(lines.count("  z←↑raw"), 1)
+            self.assertIn("  :If ~(,z)≡raw", lines)
+            self.assertNotIn(f"z←⊃{target} ctx", lines)
 
     def test_locked_source_expressions_are_exact_and_unchanged(self):
         root = pathlib.Path(__file__).resolve().parents[2]
@@ -171,8 +174,9 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         ):
             self.assertEqual(steps.count(f"{variable}Value←{wrapper} a3"), 1)
             original = next(x["statement"] for x in source_map if x["source_line"] == n)
-            exact_args = original[len("AssertTrue "):].replace(target + " a3", variable + "Value", 1)
-            self.assertIn(f"{variable}Args←{exact_args}", steps)
+            m = re.fullmatch(r"AssertTrue \(⊂" + re.escape(target + " a3") + r"\) \(⊂('(?:[^']|'')*')\)", original)
+            self.assertIsNotNone(m)
+            self.assertIn(f"{variable}Args←(,⊂{variable}Value),(,⊂{m.group(1)})", steps)
             for suffix in ("VALUE", "SHAPE", "RANK", "DR", "ARGS_SHAPE", "ARGS_RANK",
                            "CONDITION_VALUE", "CONDITION_SHAPE", "CONDITION_RANK", "LABEL_UCS"):
                 if suffix == "LABEL_UCS":
@@ -186,6 +190,10 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
             self.assertIn(f"_{operation}_BEGIN",helper)
             self.assertIn(f"_{operation}') QAS01GuardReceipt ec",helper)
         self.assertIn("_CAPTURE_COMPLETE",helper)
+        self.assertLess(helper.index("_SIMPLE_ARGS_VERIFIED"), helper.index("_CAPTURE_COMPLETE"))
+        self.assertIn("110≠⎕DR cond", helper)
+        self.assertIn("1611≠⎕DR label", helper)
+        self.assertIn("~ucs≡⎕UCS label", helper)
         # Each measurement must be encoded in the candidate's rewritten trace
         # before the first captured-argument assertion, in exact order.
         combined = "\\n".join(new for _, new in rewrites)
