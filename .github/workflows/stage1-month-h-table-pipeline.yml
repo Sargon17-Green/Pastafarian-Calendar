@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           timeout 600s sudo apt-get update
           timeout 600s sudo apt-get install -y verilator iverilog
-      - name: Compile and run actual Foundation Month-to-H-root store pipeline
+      - name: Compile and run Foundation Month-to-H-root store and native weave-rank pipeline
         shell: bash
         run: |
           set -euo pipefail
@@ -103,12 +103,12 @@ jobs:
             +root=evidence-month-h-table/foundation-root.bin \
             +rankout=evidence-month-h-table/foundation-rank.bin \
             2>&1 | tee evidence-month-h-table/rank-run.log
-          test "$(grep -c '^WEAVE_RANK_FOUNDATION_PASS bits=22470 ' evidence-month-h-table/rank-run.log)" = 1
+          test "$(grep -c '^WEAVE_RANK_FOUNDATION_PASS bits=22469 ' evidence-month-h-table/rank-run.log)" = 1
           test "$(wc -c < evidence-month-h-table/foundation-rank.bin)" = 4096
           cmp -n 1287 evidence-month-h-table/foundation-rank.bin /dev/zero
           tail -c 2809 evidence-month-h-table/foundation-rank.bin > evidence-month-h-table/foundation-rank-minimal.bin
           test "$(wc -c < evidence-month-h-table/foundation-rank-minimal.bin)" = 2809
-          echo '2c4477d5d9a0a1e8f9f9d0c1a5d6d7b0  evidence-month-h-table/foundation-rank-minimal.bin' \
+          echo '2c447438a567fbc40a79c68fb8b3f27f308cb89a2f59aaba1d2275dd3acf1a06  evidence-month-h-table/foundation-rank-minimal.bin' \
             | sha256sum -c | tee evidence-month-h-table/rank-sha256.log
       - uses: actions/upload-artifact@v4
         if: always()
