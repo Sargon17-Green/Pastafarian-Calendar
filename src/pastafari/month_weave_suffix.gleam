@@ -194,7 +194,12 @@ fn count_unopened(
     }
     [n, ..rest] -> {
       let assert Ok(weights) = dict.get(rows, #(n - 2, total))
-      let row = insertion_row(total, 1, previous, 0, weights, [0])
+      // La virtuala komenca vico [1] havas konstantan prefiksan sumon.
+      // Reuzu la neŝanĝeblan binoman vicon sen multiplikoj aŭ kopiado.
+      let row = case previous {
+        [1] -> [0, ..weights]
+        _ -> insertion_row(total, 1, previous, 0, weights, [0])
+      }
       count_unopened(rest, total + n, row, rows)
     }
   }
