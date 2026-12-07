@@ -728,7 +728,9 @@ jobs:
             test "$(git hash-object "$src/$path")" = "$expected"
             printf '%s %s\n' "$expected" "$path" >> "$out/stage30-production-sauce-git-locks.txt"
           done
-          test "$(git rev-parse HEAD^)" = 51cac35b3fa966e874274abd535eec5ccfa6a479
+          test "$(git rev-parse HEAD^)" = e92701bba6c84bc69ee4416d04079d6a48a66820
+          test "$(git rev-parse e92701bba6c84bc69ee4416d04079d6a48a66820^)" = 51cac35b3fa966e874274abd535eec5ccfa6a479
+          git diff --name-only e92701bba6c84bc69ee4416d04079d6a48a66820 "$GITHUB_SHA" | LC_ALL=C sort | diff - <(printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml')
           grep -qx 'STAGE31_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
           git merge-base --is-ancestor 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c HEAD
           git diff --name-only b65a3fc6e753cbd6f6013a9a745ed6e5fa902d97 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c | LC_ALL=C sort > "$out/stage31-changed-paths.txt"
@@ -744,7 +746,7 @@ jobs:
             printf '%s %s\n' "$expected" "$path" >> "$out/stage31-source-git-locks.txt"
           done
           test "$(wc -l < "$out/stage31-source-git-locks.txt")" -eq 5
-          git diff --name-only 51cac35b3fa966e874274abd535eec5ccfa6a479 "$GITHUB_SHA" | LC_ALL=C sort > "$out/stage32-changed-paths.txt"
+          git diff --name-only 51cac35b3fa966e874274abd535eec5ccfa6a479 e92701bba6c84bc69ee4416d04079d6a48a66820 | LC_ALL=C sort > "$out/stage32-changed-paths.txt"
           printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml' 'DEVELOPMENT_STAGE.md' 'artifacts/stage-32/canonical-discovery16/CONTRACT.md' 'artifacts/stage-32/canonical-discovery16/32_canonical_discovery16.sql' 'artifacts/stage-32/canonical-discovery16/snapshot_discovery16.sql' 'artifacts/stage-32/canonical-discovery16/test_discovery16.sql' 'artifacts/stage-32/canonical-discovery16/audit_discovery16.py' | LC_ALL=C sort | diff - "$out/stage32-changed-paths.txt"
           : > "$out/stage32-source-git-locks.txt"
           for f in CONTRACT.md 32_canonical_discovery16.sql snapshot_discovery16.sql test_discovery16.sql audit_discovery16.py; do
@@ -1050,26 +1052,7 @@ jobs:
           test "$rc" -eq 0
           for marker in discovery16_real_gap_controls discovery16_expected_red discovery16_repeat_exact discovery16_invalid_inputs discovery16_previous_definitions_unchanged discovery16_two_functions; do grep -q "$marker" "$out/discovery16.txt"; done
           timeout 30s python3 "$RUNNER_TEMP/discovery15-src/discovery16-audit_discovery16.py" "$out" | tee "$out/discovery16-python-audit.txt"
-          grep -Eq '^DISCOVERY16_INTEGER_AUDIT=PASS PAIRS=[0-9]+ SYNTHETIC_RED=3 REAL_RED=[0-9]+
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/discovery15-evidence"
-          mkdir -p "$out"
-          cd "$out"
-          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sql-tamil-canonical-discovery16-${{ github.run_id }}
-          path: ${{ runner.temp }}/discovery15-evidence/
-          if-no-files-found: error
-          retention-days: 90
-      - name: Remove DISCOVERY15 isolated environment
-        if: always()
-        run: docker rm -f sql-tamil-discovery15 2>/dev/null || true
- "$out/discovery16-python-audit.txt"
+          grep -Eq '^DISCOVERY16_INTEGER_AUDIT=PASS PAIRS=410 SYNTHETIC_RED=3 REAL_RED=[0-9]+$' "$out/discovery16-python-audit.txt"
           printf 'STAGE32_DISCOVERY16_EXPECTED_RED=PASS\n' | tee -a "$out/acceptance-summary.txt"
       - name: Stage32 evidence hashes
         if: always()
