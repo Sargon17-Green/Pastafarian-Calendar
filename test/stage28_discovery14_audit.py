@@ -167,7 +167,8 @@ def main():
         for step in (1, -1):
             accepted, rejected, rank = wide_number_edge(wide0, step, N, SPACE)
             if label == "space_M_squared":
-                expected = (1, 1) if step == 1 else (SPACE - 1, N)
+                # Both directions wrap into the acceptance range in exactly one step.
+                expected = (1, 1) if step == 1 else (SPACE - 1, 1)
                 if (accepted, rejected) != expected:
                     raise ValueError("M^2 wrap direction mismatch")
             else:
