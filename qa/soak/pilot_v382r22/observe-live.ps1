@@ -158,14 +158,28 @@ try {
               if($succeeded){$receipt.counts.sOk++}else{$receipt.counts.failed++}
               if($isPresent -eq $true){$receipt.counts.implementedTrue++}
               if($isPresent -eq $false){$receipt.counts.implementedFalse++}
+              $sourceItem=$mapping | Where-Object { [string]$_.contract -eq $original } | Select-Object -First 1
+              $staticStatus=[string]$sourceItem.status
+              $staticAllHosts=@($sourceItem.values | ForEach-Object { [string]$_.host } | Where-Object { $_ })
+              $staticDefaultHosts=@($sourceItem.values | Where-Object { [string]$_.alias -eq '' } | ForEach-Object { [string]$_.host } | Where-Object { $_ })
+              $staticDefaultMatch=$null
+              if($staticStatus -eq 'EXACT_NAMESPACE_ENTRY' -and $succeeded -and $staticDefaultHosts.Count -gt 0){
+                $staticDefaultMatch=($staticDefaultHosts -contains $hostName)
+              }
+              $queryStatus='CALL_EXCEPTION'
+              if($succeeded){$queryStatus='S_OK'}elseif($null -ne $hr){$queryStatus='FAILED_HRESULT'}
               $results.Add([ordered]@{
                 sourceContract=$original
                 queryContract=$queryName
+                staticNamespaceStatus=$staticStatus
+                staticDefaultHosts=$staticDefaultHosts
+                staticAllHosts=$staticAllHosts
+                staticDefaultHostMatch=$staticDefaultMatch
                 isApiSetImplemented=$isPresent
                 isApiSetImplementedError=$isPresentError
                 hresult=$hrHex
                 hresultSigned=$hr
-                status=if($succeeded){'S_OK'}elseif($null -ne $hr){'FAILED_HRESULT'}else{'CALL_EXCEPTION'}
+                status=$queryStatus
                 hostModuleBaseName=$hostName
                 actualNameLengthIncludingNull=$actualLength
                 callError=$callError
@@ -179,6 +193,9 @@ try {
       }
     }
   }
+} catch {
+  $receipt.status='NOT_ACCEPTED'
+  $receipt.failure=$_.Exception.ToString()
 } finally {
   if($hQuery -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hQuery)}
   if($hBootstrap -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hBootstrap)}
@@ -192,3 +209,4 @@ Write-Host ("V382R22_QUERY_COUNT={0}" -f $receipt.queryCount)
 Write-Host ("V382R22_HRESULT_S_OK={0}" -f $receipt.counts.sOk)
 Write-Host ("V382R22_HRESULT_FAILED={0}" -f $receipt.counts.failed)
 Write-Host ("V382R22_OUTPUT={0}" -f $outPath)
+if($receipt.status -eq 'NOT_ACCEPTED'){exit 1}
