@@ -405,8 +405,7 @@ fn first_gate_index_at_or_after(
   case low_index >= high_index_exclusive {
     True -> low_index
     False -> {
-      let middle_index =
-        low_index + { high_index_exclusive - low_index } / 2
+      let middle_index = low_index + { high_index_exclusive - low_index } / 2
       case gate_value(state, middle_index) >= target_day {
         True ->
           first_gate_index_at_or_after(
@@ -436,16 +435,10 @@ fn first_gate_index_after(
   case low_index >= high_index_exclusive {
     True -> low_index
     False -> {
-      let middle_index =
-        low_index + { high_index_exclusive - low_index } / 2
+      let middle_index = low_index + { high_index_exclusive - low_index } / 2
       case gate_value(state, middle_index) > target_day {
         True ->
-          first_gate_index_after(
-            state,
-            target_day,
-            low_index,
-            middle_index,
-          )
+          first_gate_index_after(state, target_day, low_index, middle_index)
         False ->
           first_gate_index_after(
             state,
@@ -529,11 +522,12 @@ fn collect_anchor_candidates(
       acc
     }
     False -> {
-      let first_close_for_open =
-        case open_index + min_gate_gaps_per_year > first_close_index {
-          True -> open_index + min_gate_gaps_per_year
-          False -> first_close_index
-        }
+      let first_close_for_open = case
+        open_index + min_gate_gaps_per_year > first_close_index
+      {
+        True -> open_index + min_gate_gaps_per_year
+        False -> first_close_index
+      }
       let with_open =
         collect_anchor_closes(
           state,
