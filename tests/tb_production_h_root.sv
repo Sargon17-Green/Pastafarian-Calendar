@@ -133,7 +133,13 @@ module tb_production_h_root;
    end
    if(error || root==0 || records!=129785) $fatal(1,"large root/records");
    f=$fopen(outpath,"wb");if(!f) $fatal(1,"output");
-   for(i=4095;i>=0;i=i-1) $fwrite(f,"%c",root[i*8+:8]);
+   // Keep this as a runtime loop. A constant-bound 4096-iteration for-loop
+   // inflated the timed-testbench C++ translation unit to 8.98MB.
+   i=4095;
+   while(i>=0) begin
+    $fwrite(f,"%c",root[i*8+:8]);
+    i=i-1;
+   end
    $fclose(f);
    $display("PRODUCTION_H_LARGE_PASS records=%0d cycles=%0d",records,cycles);
   end else begin
