@@ -310,7 +310,16 @@ fn brute_partial_choices(
   }
 }
 
+fn check_cached_suffix_count(remaining: List(Int)) {
+  let cache = month_weave_suffix.build_binomial_weight_cache(remaining)
+  month_weave_suffix.count_extensions_with_cache(0, remaining, cache)
+  |> should.equal(brute_suffix_count(remaining))
+}
 pub fn month_weave_partially_opened_exact_count_test() {
+  check_cached_suffix_count([1, 2, 2])
+  check_cached_suffix_count([2, 1, 2])
+  check_cached_suffix_count([1, 1, 2, 3])
+  check_cached_suffix_count([1, 0, 2, 2])
   brute_partial([3, 3, 3], 0, 0) |> should.equal(71)
   brute_partial([1, 2, 3], 0, 0) |> should.equal(3)
   brute_partial([2, 2, 2, 2], 0, 0) |> should.equal(14)

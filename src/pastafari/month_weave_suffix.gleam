@@ -7,6 +7,11 @@ pub opaque type BinomialWeightCache {
   BinomialWeightCache(Dict(#(Int, Int), List(Int)))
 }
 
+// Compact representation: leading zeroes are implicit.
+type SparseRow {
+  SparseRow(offset: Int, values: List(Int))
+}
+
 pub fn count(remaining: List(Int)) -> Int {
   count_loop(remaining, 0, 1)
 }
@@ -140,7 +145,7 @@ pub fn count_extensions_with_cache(
   weight_cache: BinomialWeightCache,
 ) -> Int {
   let BinomialWeightCache(rows) = weight_cache
-  count_unopened(unopened, total, [1], rows)
+  count_unopened(unopened, total, SparseRow(0, [1]), rows)
 }
 
 fn count_open_prefix(
@@ -177,38 +182,77 @@ fn sum_counts(items: List(Int), acc: Int) -> Int {
 fn count_unopened(
   remaining: List(Int),
   total: Int,
-  previous: List(Int),
+  previous: SparseRow,
   rows: Dict(#(Int, Int), List(Int)),
 ) -> Int {
+  let SparseRow(offset, values) = previous
   case remaining {
-    [] -> sum_counts(previous, 0)
+    [] -> sum_counts(values, 0)
     [0, ..rest] -> count_unopened(rest, total, previous, rows)
-    [1] -> sum_counts(previous, 0)
+    [1] -> sum_counts(values, 0)
     [n] -> {
       let assert Ok(weights) = dict.get(rows, #(n - 1, total))
-      final_weighted_sum(previous, weights, 0)
+      final_weighted_sum(values, drop_counts(weights, offset), 0)
     }
     [1, ..rest] -> {
-      let row = singleton_row(total + 1, sum_counts(previous, 0), [])
-      count_unopened(rest, total + 1, row, rows)
+      let ways = sum_counts(values, 0)
+      count_unopened(rest, total + 1, SparseRow(total + 1, [ways]), rows)
     }
     [n, ..rest] -> {
       let assert Ok(weights) = dict.get(rows, #(n - 2, total))
-      // La virtuala komenca vico [1] havas konstantan prefiksan sumon.
-      // Reuzu la neŝanĝeblan binoman vicon sen multiplikoj aŭ kopiado.
-      let row = case previous {
-        [1] -> [0, ..weights]
-        _ -> insertion_row(total, 1, previous, 0, weights, [0])
+      let row = case offset == 0 && { values == [1] } {
+        True -> SparseRow(1, weights)
+        False -> {
+          let weights_tail = drop_counts(weights, offset)
+          let next_values = insertion_row(values, 0, weights_tail, [])
+          SparseRow(offset + 1, next_values)
+        }
       }
       count_unopened(rest, total + n, row, rows)
     }
   }
 }
 
-fn singleton_row(zeros: Int, ways: Int, acc: List(Int)) -> List(Int) {
-  case zeros == 0 {
-    True -> reverse_counts([ways, ..acc], [])
-    False -> singleton_row(zeros - 1, ways, [0, ..acc])
+fn drop_counts(items: List(Int), amount: Int) -> List(Int) {
+  case amount == 0 {
+    True -> items
+    False ->
+      case items {
+        [] -> []
+        [_, ..rest] -> drop_counts(rest, amount - 1)
+      }
+  }
+}
+
+fn insertion_row(
+  previous: List(Int),
+  prefix: Int,
+  weights: List(Int),
+  acc: List(Int),
+) -> List(Int) {
+  case previous, weights {
+    [], [weight, ..rest_weights] ->
+      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
+    [n, ..rest], [weight, ..rest_weights] -> {
+      let next_prefix = prefix + n
+      insertion_row(rest, next_prefix, rest_weights, [
+        next_prefix * weight,
+        ..acc
+      ])
+    }
+    _, [] -> reverse_counts(acc, [])
+  }
+}
+
+fn insertion_row_empty(
+  prefix: Int,
+  weights: List(Int),
+  acc: List(Int),
+) -> List(Int) {
+  case weights {
+    [] -> reverse_counts(acc, [])
+    [weight, ..rest_weights] ->
+      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
   }
 }
 
@@ -219,37 +263,6 @@ fn reverse_counts(items: List(Int), acc: List(Int)) -> List(Int) {
   }
 }
 
-fn insertion_row(
-  total: Int,
-  position: Int,
-  previous: List(Int),
-  prefix: Int,
-  weights: List(Int),
-  acc: List(Int),
-) -> List(Int) {
-  let #(next_prefix, tail) = case previous {
-    [] -> #(prefix, [])
-    [n, ..rest] -> #(prefix + n, rest)
-  }
-  let assert [weight, ..rest_weights] = weights
-  let next_acc = [next_prefix * weight, ..acc]
-  case position == total + 1 {
-    True -> reverse_counts(next_acc, [])
-    False ->
-      insertion_row(
-        total,
-        position + 1,
-        tail,
-        next_prefix,
-        rest_weights,
-        next_acc,
-      )
-  }
-}
-
-// Sumu la finan enmetan vicon per la binoma sumidenteco:
-// sum(j=p..total, C(total-j+n-2,n-2)) = C(total-p+n-1,n-1).
-// Ne materialigu la finan distribuon; la antaŭaj vicoj restas senŝanĝaj.
 fn final_weighted_sum(
   previous: List(Int),
   weights: List(Int),

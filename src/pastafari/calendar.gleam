@@ -1252,10 +1252,10 @@ fn unrank_bounded(
   low: Int,
   high: Int,
   rank1: Int,
+  memo: Dict(BoundedMemoKey, Int),
 ) -> List(Int) {
-  unrank_bounded_loop(total, slots, low, high, rank1, dict.new(), [])
+  unrank_bounded_loop(total, slots, low, high, rank1, memo, [])
 }
-
 fn unrank_bounded_loop(
   rem: Int,
   slots: Int,
@@ -1324,7 +1324,7 @@ fn choose_month_lengths(
   month_count: Int,
 ) -> List(Int) {
   let length = year.close_gate_day - year.open_gate_day
-  let #(count, _) =
+  let #(count, memo) =
     count_bounded(
       length,
       month_count,
@@ -1334,7 +1334,7 @@ fn choose_month_lengths(
     )
   let stream = sauce.ask_bowl(structure_sauce, 3, seal_month_lengths)
   let rank = sauce.choose_rank(stream, count)
-  unrank_bounded(length, month_count, min_month_days, max_month_days, rank)
+  unrank_bounded(length, month_count, min_month_days, max_month_days, rank, memo)
 }
 
 type WeaveMemoKey =
