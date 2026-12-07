@@ -150,6 +150,7 @@ module pcal_h_table_address #(
                                 byte_offset_v = record_index_v << 12;
                                 table_bytes_v = records_v << 12;
 
+                                // Reserve the entire table interval, not only the selected record.
                                 if ((record_index_v >= records_v) ||
                                     (table_bytes_v == 0) ||
                                     (base_hold > (64'hffff_ffff_ffff_ffff -
