@@ -22,6 +22,8 @@ module pcal_h_table_address #(
     // Production binary H records are exactly 4096 bytes (32768 bits).
     // Rows are laid out in H-engine emission order: month_count down to 1,
     // with each row's copy index ascending from zero.
+    // This is a binary memory layout: one 32768-bit record per 4096-byte slot.
+    // QA text dumps use 8193-byte hex lines; those file offsets are not production addresses.
     //
     // For row s, cap[s] = sum(length[1..s]) - s and row_count[s]=cap[s]+1.
     // The zero-based table record index for (s,copies) is:
