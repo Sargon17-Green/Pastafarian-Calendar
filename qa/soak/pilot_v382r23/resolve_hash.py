@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# R23 dispatch marker: this bounded script replays the v6 hash lookup only; it does not invoke the Windows loader.
 import argparse
 import collections
 import hashlib
