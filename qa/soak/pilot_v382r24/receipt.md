@@ -36,3 +36,10 @@ For each present exact path, record file size, modification time, SHA-256 before
 - No Native date calls, no Soak, no production admission.
 
 Initial state: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission/credit flags remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH=true.
+
+
+## R24 attempt 1 — PowerShell automatic variable collision
+
+Run 47913227142, commit 142f776c8b7843cfe738af4892a276113afa37a9. R21/R23 artifact downloads and SHA-256 checks passed; exact-parent and changed-path guards passed. The observer stopped immediately because PowerShell reserves the automatic variable $Host (case-insensitive), and the script attempted to assign to $host. No host file was inspected, no signature query ran, and no target module was loaded. This is a local script naming defect only.
+
+The retry renames the local variable to $hostName and computes signer/timestamp certificate summaries before building the output record. The host list, exact paths and read-only observations are unchanged.

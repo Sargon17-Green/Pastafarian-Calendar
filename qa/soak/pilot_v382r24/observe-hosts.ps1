@@ -46,10 +46,10 @@ foreach($name in $changedShared){
     if($side -eq 'disk'){$entry=$staticEntries.PSObject.Properties[$name].Value}
     else{$entry=$activeEntries.PSObject.Properties[$name].Value}
     foreach($value in @($entry.values)){
-      $host=[string]$value.host
-      if(-not [string]::IsNullOrWhiteSpace($host)){
+      $hostName=[string]$value.host
+      if(-not [string]::IsNullOrWhiteSpace($hostName)){
         $hostSources.Add([ordered]@{
-          host=$host.ToLowerInvariant()
+          host=$hostName.ToLowerInvariant()
           side=$side
           entryName=$name
           alias=[string]$value.alias
@@ -66,14 +66,14 @@ $system32=Join-Path $sysRoot 'System32'
 $drivers=Join-Path $system32 'drivers'
 $observations=New-Object System.Collections.Generic.List[object]
 foreach($group in $hosts){
-  $host=[string]$group.Name
+  $hostName=[string]$group.Name
   $sources=@($group.Group)
-  $ext=[IO.Path]::GetExtension($host).ToLowerInvariant()
+  $ext=[IO.Path]::GetExtension($hostName).ToLowerInvariant()
   $candidatePaths=@()
-  if($ext -eq '.dll' -or $ext -eq '.drv'){$candidatePaths=@((Join-Path $system32 $host))}
-  elseif($ext -eq '.sys'){$candidatePaths=@((Join-Path $drivers $host),(Join-Path $system32 $host))}
+  if($ext -eq '.dll' -or $ext -eq '.drv'){$candidatePaths=@((Join-Path $system32 $hostName))}
+  elseif($ext -eq '.sys'){$candidatePaths=@((Join-Path $drivers $hostName),(Join-Path $system32 $hostName))}
   else{
-    $observations.Add([ordered]@{host=$host;sources=$sources;status='UNSUPPORTED_HOST_EXTENSION';candidatePaths=@();files=@()})
+    $observations.Add([ordered]@{host=$hostName;sources=$sources;status='UNSUPPORTED_HOST_EXTENSION';candidatePaths=@();files=@()})
     continue
   }
   $files=New-Object System.Collections.Generic.List[object]
@@ -88,8 +88,8 @@ foreach($group in $hosts){
       $version=[Diagnostics.FileVersionInfo]::GetVersionInfo($path)
       $signature=Get-AuthenticodeSignature -FilePath $path
       $after=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
-      $signer=$signer
-      $timestampSigner=$timestampSigner
+      $signer=Get-CertSummary $signature.SignerCertificate
+      $timestampSigner=Get-CertSummary $signature.TimeStamperCertificate
       $files.Add([ordered]@{
         path=$path
         exists=$true
@@ -102,15 +102,15 @@ foreach($group in $hosts){
         productVersion=$version.ProductVersion
         authenticodeStatus=[string]$signature.Status
         authenticodeStatusMessage=[string]$signature.StatusMessage
-        signer=Get-CertSummary $signature.SignerCertificate
-        timestampSigner=Get-CertSummary $signature.TimeStamperCertificate
+        signer=$signer
+        timestampSigner=$timestampSigner
       })
     } catch {
       $files.Add([ordered]@{path=$path;exists=$true;status='OBSERVATION_ERROR';error=$_.Exception.ToString()})
     }
   }
   $observations.Add([ordered]@{
-    host=$host
+    host=$hostName
     sources=$sources
     extension=$ext
     candidatePaths=$candidatePaths
