@@ -730,7 +730,8 @@ jobs:
           done
           test "$(git rev-parse HEAD^)" = e92701bba6c84bc69ee4416d04079d6a48a66820
           test "$(git rev-parse e92701bba6c84bc69ee4416d04079d6a48a66820^)" = 51cac35b3fa966e874274abd535eec5ccfa6a479
-          git diff --name-only e92701bba6c84bc69ee4416d04079d6a48a66820 "$GITHUB_SHA" | LC_ALL=C sort | diff - <(printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml')
+          git diff --name-only e92701bba6c84bc69ee4416d04079d6a48a66820 "$GITHUB_SHA" | LC_ALL=C sort > "$out/stage32-qa-followup-paths.txt"
+printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml' 'artifacts/stage-32/canonical-discovery16/test_discovery16.sql' | LC_ALL=C sort | diff - "$out/stage32-qa-followup-paths.txt"
           grep -qx 'STAGE31_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
           git merge-base --is-ancestor 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c HEAD
           git diff --name-only b65a3fc6e753cbd6f6013a9a745ed6e5fa902d97 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c | LC_ALL=C sort > "$out/stage31-changed-paths.txt"
@@ -1050,7 +1051,7 @@ jobs:
           cat "$out/discovery16.txt"
           printf 'DISCOVERY16_EXIT=%s\n' "$rc" | tee "$out/discovery16-exit.txt"
           test "$rc" -eq 0
-          for marker in discovery16_real_gap_controls discovery16_expected_red discovery16_repeat_exact discovery16_invalid_inputs discovery16_previous_definitions_unchanged discovery16_two_functions; do grep -q "$marker" "$out/discovery16.txt"; done
+          for marker in discovery16_real_gap_controls discovery16_real_coordinates_ordered discovery16_real_adjacent_gaps_exact discovery16_expected_red discovery16_repeat_exact discovery16_invalid_inputs discovery16_previous_definitions_unchanged discovery16_two_functions; do grep -q "$marker" "$out/discovery16.txt"; done
           timeout 30s python3 "$RUNNER_TEMP/discovery15-src/discovery16-audit_discovery16.py" "$out" | tee "$out/discovery16-python-audit.txt"
           grep -Eq '^DISCOVERY16_INTEGER_AUDIT=PASS PAIRS=410 SYNTHETIC_RED=3 REAL_RED=[0-9]+$' "$out/discovery16-python-audit.txt"
           printf 'STAGE32_DISCOVERY16_EXPECTED_RED=PASS\n' | tee -a "$out/acceptance-summary.txt"
