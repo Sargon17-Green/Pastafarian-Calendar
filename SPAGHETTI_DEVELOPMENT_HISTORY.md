@@ -40,6 +40,8 @@ La auditoría final retiró además los helpers internos sin referencias `$ws_bu
 
 La batería final completó el camino general `findTargetYear → year5000 → estructura → entrelazado → resolver` y las pruebas de precisión amplia. Después de traducir los últimos anglicismos de comentarios se revalidaron todos los módulos afectados. La etapa 1 termina sin código de `DISCOVERY 01`, sin llamadas de producción al oráculo y con el catálogo de idioma fuente congelado.
 
-## Stage06 / DISCOVERY03 (implementado; evidencia pendiente)
+## Etapa 6 — DISCOVERY03 (ACCEPTED_EXPECTED_RED)
 
-Se supuso que la distancia era la diferencia absoluta de tags. Se conectó esa hipótesis errónea al camino de producción para comprobarla; la corrección cronológica queda fuera de esta etapa. La divergencia y controles están definidos en el contrato de Stage06, pendientes de evidencia Native.
+Se confirmó que la diferencia absoluta entre los tags no equivale en general a la distancia cronológica. El camino rastreado sauce_wide → work_counts_wide → oldDistance conserva deliberadamente la hipótesis histórica: siete de diez pares divergen de la norma y tres son controles coincidentes. La aceptación certifica el descubrimiento, no la corrección del algoritmo.
+
+La evidencia Native se adjudicó en artifacts/stage06-discovery03-acceptance-20261207.md. Se conservaron oldDistance y todos los deltas anteriores; Stage07/PATCH03 queda abierto para corregir solo el tercer conteo.
