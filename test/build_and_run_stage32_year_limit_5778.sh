@@ -15,7 +15,7 @@ gh_ref="$(printenv GITHUB_REF || true)"
 if [[ -n "$gh_sha" ]]; then test "$actual_head" = "$gh_sha"; fi
 if [[ -n "$gh_ref" ]]; then test "$gh_ref" = 'refs/heads/Object-Pascal+Português'; fi
 
-test "$(git rev-parse HEAD:test/NormativeCalendarOracle.pas)" = '788d9b94da05991b764ade65ed6c4734e955c345'
+test "$(git rev-parse HEAD:test/NormativeCalendarOracle.pas)" = '69daca906b4f79f1a899a582cf087213ffe847ea'
 test "$(git rev-parse HEAD:test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
 test "$(git rev-parse HEAD:test/NormativeFamilies.pas)" = '88da459ef0e2b6829cda2f3c807ca218b69f8c7f'
 test "$(git rev-parse HEAD:src/PastafariCalendar.pas)" = 'f5d6d86a1ed5a6726f5c0bd464b88e35bc127105'
