@@ -88,6 +88,8 @@ foreach($group in $hosts){
       $version=[Diagnostics.FileVersionInfo]::GetVersionInfo($path)
       $signature=Get-AuthenticodeSignature -FilePath $path
       $after=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+      $signer=$signer
+      $timestampSigner=$timestampSigner
       $files.Add([ordered]@{
         path=$path
         exists=$true
