@@ -30,3 +30,10 @@ Initial status: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission/credit
 Run 47918897529 passed the exact-parent guard, pinned-parser Git blob check, and R21/R25 artifact downloads. The R29 ZIP was downloaded, but its SHA-256 was f92eaad4f5bf3fb9f05f43e4e0e26c2617b18f33ef19b59a3fee8f04dfd23d0e; the R30 constant contained an incorrectly transcribed digest. The workflow stopped before Python parsing. No cng.sys bytes were parsed.
 
 The retry corrects the R29 ZIP digest in the workflow, script and receipt. No parser or input scope changes.
+
+
+## R30 attempt 1 — IMAGE_FILE_DLL assumption for .sys
+
+Run 47919122504 passed the parent/parser guards and verified all three input ZIPs. The pinned parser parsed the file but the script rejected it because it assumed a .sys image must have IMAGE_FILE_DLL=false. That assumption is not a safe invariant for PE driver images. No image was loaded or executed; the parser's header fields were available, but the first artifact did not preserve them separately.
+
+The retry records machine, PE32+ and IMAGE_FILE_DLL independently, and requires only x64 PE32+ for this pinned Windows runner. It does not infer driver/user-mode classification from the DLL characteristic bit.

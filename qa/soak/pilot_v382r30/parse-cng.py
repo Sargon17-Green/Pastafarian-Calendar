@@ -133,8 +133,13 @@ def main():
         info = parser.parse_pe(raw)
         if info is None:
             raise ValueError("pinned parser did not identify cng.sys as PE")
-        if info.get("machine") != "0x8664" or info.get("pe32Plus") is not True or info.get("dll") is not False:
-            raise ValueError("cng.sys is not an x64 PE32+ driver image")
+        result["peHeaderProbe"] = {
+            "machine": info.get("machine"),
+            "pe32Plus": info.get("pe32Plus"),
+            "imageFileDllCharacteristic": info.get("dll"),
+        }
+        if info.get("machine") != "0x8664" or info.get("pe32Plus") is not True:
+            raise ValueError("cng.sys is not x64 PE32+: " + repr(result["peHeaderProbe"]))
         normal = list(info.get("normal", []))
         delay = list(info.get("delay", []))
         forwarders = list(info.get("forwarders", []))
