@@ -1,0 +1,64 @@
+name: V382R26 exact-path observation of new one-hop dependencies
+on:
+  push:
+    branches: [qa/issue29-27-v382r26-onehop-host-observation]
+    paths:
+      - .github/workflows/soak-v382r26-onehop-host-observation.yml
+      - qa/soak/pilot_v382r25/receipt.md
+      - qa/soak/pilot_v382r26/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  one-hop-host-observation:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard exact R25 parent and bounded observer files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r26-onehop-host-observation') { throw 'unexpected branch' }
+          $base='dc9e816d7cd87d1b733c78bf135e4cda3c176019'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R25 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r26-onehop-host-observation.yml','qa/soak/pilot_v382r25/receipt.md','qa/soak/pilot_v382r26/observe-onehop-hosts.ps1','qa/soak/pilot_v382r26/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded observation' }
+      - name: Fetch and verify R25 static PE evidence
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r26-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $zip=Join-Path $dir 'r25.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16102462475/zip' -o $zip
+            if ($LASTEXITCODE -ne 0) { throw "R25 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne '6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b') { throw "R25 artifact SHA-256 mismatch: $hash" }
+            $prior=Join-Path $dir 'r25'
+            Expand-Archive -LiteralPath $zip -DestinationPath $prior -Force
+            $graph=Join-Path $prior 'one-hop-dependencies.json'
+            if (-not (Test-Path -LiteralPath $graph -PathType Leaf)) { throw 'R25 one-hop graph missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r26'
+            & ./qa/soak/pilot_v382r26/observe-onehop-hosts.ps1 -DependencyGraphFile $graph -OutputDirectory $out
+            if ($LASTEXITCODE -ne 0) { throw "one-hop host observation exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r26-onehop-hosts-${{ github.run_id }}
+          path: evidence/v382r26/
+          if-no-files-found: warn
+          retention-days: 90
