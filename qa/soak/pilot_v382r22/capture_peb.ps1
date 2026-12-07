@@ -78,6 +78,21 @@ public static class V382R22Native
     [DllImport("kernel32.dll")]
     public static extern IntPtr GetCurrentProcess();
 
+    public static int ApiSetMapOffset()
+    {
+        return Marshal.OffsetOf(typeof(PEB_PREFIX), "ApiSetMap").ToInt32();
+    }
+
+    public static int PebBaseAddressOffset()
+    {
+        return Marshal.OffsetOf(typeof(PROCESS_BASIC_INFORMATION), "PebBaseAddress").ToInt32();
+    }
+
+    public static int ProcessBasicInformationSize()
+    {
+        return Marshal.SizeOf(typeof(PROCESS_BASIC_INFORMATION));
+    }
+
     public static byte[] Read(IntPtr address, int length)
     {
         if (length <= 0 || length > 16 * 1024 * 1024)
@@ -98,14 +113,14 @@ public static class V382R22Native
     }
 }
 '@
-$pebApiSetOffset = [Runtime.InteropServices.Marshal]::OffsetOf([type]'V382R22Native+PEB_PREFIX', 'ApiSetMap').ToInt32()
+$pebApiSetOffset = [V382R22Native]::ApiSetMapOffset()
 if ($pebApiSetOffset -ne 0x68) {
     throw ('PEB.ApiSetMap offset mismatch: 0x{0:X}' -f $pebApiSetOffset)
 }
 $pbi = New-Object 'V382R22Native+PROCESS_BASIC_INFORMATION'
 $returnLength = 0
-$pbiSize = [Runtime.InteropServices.Marshal]::SizeOf($pbi)
-$pbiPebOffset = [Runtime.InteropServices.Marshal]::OffsetOf([type]'V382R22Native+PROCESS_BASIC_INFORMATION', 'PebBaseAddress').ToInt32()
+$pbiSize = [V382R22Native]::ProcessBasicInformationSize()
+$pbiPebOffset = [V382R22Native]::PebBaseAddressOffset()
 if ($pbiPebOffset -ne 8 -or $pbiSize -ne 48) {
     throw "PROCESS_BASIC_INFORMATION layout mismatch: offset=$pbiPebOffset size=$pbiSize"
 }
