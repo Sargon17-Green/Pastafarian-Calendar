@@ -142,8 +142,8 @@ if ($entryOffset -lt 28 -or $entryOffset -ge $size -or $hashOffset -lt 28 -or $h
     throw 'Active PEB API-set offsets outside captured range'
 }
 $raw = [V382R22Native]::Read($mapPointer, [int]$size)
-if (-not [Linq.Enumerable]::SequenceEqual([byte[]]$header, [byte[]]$raw[0..27])) {
-    throw 'Active PEB API-set header changed between reads'
+for ($i = 0; $i -lt 28; $i++) {
+    if ($header[$i] -ne $raw[$i]) { throw 'Active PEB API-set header changed between reads' }
 }
 $resolvedOut = [IO.Path]::GetFullPath($OutDir)
 New-Item -ItemType Directory -Force -Path $resolvedOut | Out-Null
