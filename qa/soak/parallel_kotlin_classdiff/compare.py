@@ -92,6 +92,9 @@ def canonical_instructions(code,constant_pool,utf):
         start=pos;opcode=u1(pos);pos+=1;item={"offset":start,"opcode":opcode}
         if opcode==0x12:
             item["constant"]=cp_value(u1(pos));pos+=1
+        elif opcode==0x13:
+            item["opcode"]=0x12
+            item["constant"]=cp_value(u2(pos));pos+=2
         elif opcode in cp_u2:
             item["constant"]=cp_value(u2(pos));pos+=2
         elif opcode==0xb9:
@@ -229,10 +232,11 @@ def parse(b):
     for unused in range(q.u2()):
         a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,detail=attrs()
         methods.append((a,n,desc,tuple(sorted(an))))
-        if code is not None:codes[n+desc]=code
+        normalized_method_key=n+unshade(desc)
+        if code is not None:codes[normalized_method_key]=code
         if semantic is not None:
-            semantic_codes[n+desc]=semantic
-            semantic_details[n+desc]=detail
+            semantic_codes[normalized_method_key]=semantic
+            semantic_details[normalized_method_key]=detail
     ca,source,unused,semantic_unused,semantic_detail_unused=attrs();ck(q.i==len(b),"class tail")
     api={"minor":minor,"major":major,"access":access,"name":name,"super":sup,"interfaces":interfaces,"fields":sorted(fields),"methods":sorted(methods),"classAttributes":sorted(ca),"sourceFile":source}
     utf8_values=sorted({entry[1] for entry in cp if entry and entry[0]==1})
