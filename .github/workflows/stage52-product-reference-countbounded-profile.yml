@@ -1,0 +1,358 @@
+name: Stage52 exact-HEAD product-reference and CountBounded memo profile
+
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-profile-20261207'
+    paths:
+      - '.github/workflows/stage52-product-reference-countbounded-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout exact product and reference source SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0d577b642ca5938794455c581b035ba6791f1e69
+          persist-credentials: false
+
+      - name: Install exact Gleam and Erlang/OTP
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Add temporary CountBounded diagnostic wrappers and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-profile"
+          mkdir -p "$out"
+          {
+            test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
+            test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "df46473142323a374145e9bc9ebf9b65187f0eb4"
+            test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
+            echo "SOURCE_HEAD=0d577b642ca5938794455c581b035ba6791f1e69"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+          } 2>&1 | tee "$out/setup.log"
+
+          cp src/pastafari/calendar.gleam "$out/calendar.gleam.orig"
+          cp test/reference/calendar.gleam "$out/reference-calendar.gleam.orig"
+
+          cat >> src/pastafari/calendar.gleam <<'GLEAM'
+
+          // Diagnostic-only entry point. The only A/B difference is whether
+          // the memo populated by CountBounded is passed into unranking.
+          pub fn diagnostic_count_bounded(
+            total: Int,
+            slots: Int,
+            low: Int,
+            high: Int,
+            rank_mode: Int,
+            reuse_memo: Bool,
+          ) -> #(Int, List(Int)) {
+            let #(count, memo) = count_bounded(
+              total,
+              slots,
+              low,
+              high,
+              dict.new(),
+            )
+            let rank =
+              case rank_mode {
+                0 -> 1
+                1 -> count / 2
+                _ -> count
+              }
+            let selected_memo =
+              case reuse_memo {
+                True -> memo
+                False -> dict.new()
+              }
+            let lengths = unrank_bounded_loop(
+              total,
+              slots,
+              low,
+              high,
+              rank,
+              selected_memo,
+              [],
+            )
+            #(count, lengths)
+          }
+          GLEAM
+
+          cat >> test/reference/calendar.gleam <<'GLEAM'
+
+          // Diagnostic-only entry point. Independent reference implementation;
+          // the only A/B difference is whether CountBounded's memo is reused.
+          pub fn diagnostic_count_bounded(
+            total: Int,
+            slots: Int,
+            low: Int,
+            high: Int,
+            rank_mode: Int,
+            reuse_memo: Bool,
+          ) -> #(Int, List(Int)) {
+            let #(count, memo) = count_bounded(
+              total,
+              slots,
+              low,
+              high,
+              dict.new(),
+            )
+            let rank =
+              case rank_mode {
+                0 -> 1
+                1 -> count / 2
+                _ -> count
+              }
+            let selected_memo =
+              case reuse_memo {
+                True -> memo
+                False -> dict.new()
+              }
+            let lengths = unrank_bounded_loop(
+              total,
+              slots,
+              low,
+              high,
+              rank,
+              selected_memo,
+              [],
+            )
+            #(count, lengths)
+          }
+          GLEAM
+
+          gleam build
+          test "$(find build/dev/erlang -name 'pastafari@calendar.beam' | wc -l)" -eq 1
+          test "$(find build/dev/erlang -name 'reference@calendar.beam' | wc -l)" -eq 1
+          git diff -- src test > "$out/diagnostic-only-source.patch"
+          sha256sum "$out/calendar.gleam.orig" "$out/reference-calendar.gleam.orig" > "$out/original-source-sha256.txt"
+
+      - name: Profile CountBounded fresh versus reused memo
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-profile"
+          cat > "$out/bounded_profile.erl" <<'ERL'
+          -module(stage52_bounded_profile).
+          -export([run/0]).
+
+          run() ->
+            Product = profile_engine(product, 'pastafari@calendar'),
+            Reference = profile_engine(reference, 'reference@calendar'),
+            lists:foreach(
+              fun({Mode, ProductFresh, ProductReuse}) ->
+                {Mode, ReferenceFresh, ReferenceReuse} =
+                  lists:keyfind(Mode, 1, Reference),
+                true = (ProductFresh =:= ProductReuse),
+                true = (ReferenceFresh =:= ReferenceReuse),
+                true = (ProductFresh =:= ReferenceFresh),
+                true = (ProductReuse =:= ReferenceReuse),
+                io:format(
+                  "COUNT_BOUNDED_PRODUCT_REFERENCE_EQUAL rank_mode=~p~n",
+                  [Mode]
+                )
+              end,
+              Product
+            ),
+            io:format("COUNT_BOUNDED_DIAGNOSTIC_COMPLETE~n", []).
+
+          profile_engine(Name, Module) ->
+            lists:map(
+              fun(Mode) ->
+                Fresh = measure(Name, Module, Mode, false),
+                Reuse = measure(Name, Module, Mode, true),
+                FreshResult = maps:get(result, Fresh),
+                ReuseResult = maps:get(result, Reuse),
+                true = (FreshResult =:= ReuseResult),
+                Count = element(1, FreshResult),
+                Word = element(2, FreshResult),
+                io:format(
+                  "COUNT_BOUNDED engine=~p rank_mode=~p fresh_ms=~p reuse_ms=~p fresh_reductions=~p reuse_reductions=~p fresh_memory=~p reuse_memory=~p count_digits=~p word_length=~p equal=true~n",
+                  [
+                    Name,
+                    Mode,
+                    maps:get(elapsed_ms, Fresh),
+                    maps:get(elapsed_ms, Reuse),
+                    maps:get(reductions, Fresh),
+                    maps:get(reductions, Reuse),
+                    maps:get(memory, Fresh),
+                    maps:get(memory, Reuse),
+                    length(integer_to_list(Count)),
+                    length(Word)
+                  ]
+                ),
+                {Mode, FreshResult, ReuseResult}
+              end,
+              [0, 1, 2]
+            ).
+
+          measure(Name, Module, Mode, ReuseMemo) ->
+            Parent = self(),
+            Start = erlang:monotonic_time(millisecond),
+            {Pid, Monitor} = spawn_monitor(fun() ->
+              Reductions0 = element(1, erlang:statistics(reductions)),
+              Started = erlang:monotonic_time(millisecond),
+              Result = apply(
+                Module,
+                diagnostic_count_bounded,
+                [4244, 45, 4, 123, Mode, ReuseMemo]
+              ),
+              Elapsed = erlang:monotonic_time(millisecond) - Started,
+              Reductions1 = element(1, erlang:statistics(reductions)),
+              Info = process_info(self(), [memory, total_heap_size]),
+              Parent ! {
+                bounded_done,
+                self(),
+                Result,
+                Elapsed,
+                Reductions1 - Reductions0,
+                Info
+              }
+            end),
+            wait_measure(Name, Module, Mode, ReuseMemo, Pid, Monitor, Start).
+
+          wait_measure(Name, Module, Mode, ReuseMemo, Pid, Monitor, Start) ->
+            receive
+              {bounded_done, Pid, Result, Elapsed, Reductions, Info} ->
+                erlang:demonitor(Monitor, [flush]),
+                #{
+                  result => Result,
+                  elapsed_ms => Elapsed,
+                  reductions => Reductions,
+                  memory => proplists:get_value(memory, Info),
+                  heap => proplists:get_value(total_heap_size, Info)
+                };
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                erlang:error({bounded_profile_failed, Name, Module, Mode, ReuseMemo, Reason})
+            after 1000 ->
+              io:format(
+                "COUNT_BOUNDED_SAMPLE engine=~p rank_mode=~p reuse=~p elapsed_ms=~p process=~p~n",
+                [
+                  Name,
+                  Mode,
+                  ReuseMemo,
+                  erlang:monotonic_time(millisecond) - Start,
+                  process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size])
+                ]
+              ),
+              wait_measure(Name, Module, Mode, ReuseMemo, Pid, Monitor, Start)
+            end.
+          ERL
+
+          set +e
+          erlc -o "$out" "$out/bounded_profile.erl" > "$out/bounded-compile.log" 2>&1
+          compile_rc=$?
+          if [ "$compile_rc" -eq 0 ]; then
+            timeout --kill-after=2s 240s erl -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_bounded_profile run > "$out/countbounded-profile.log" 2>&1
+            bounded_rc=$?
+          else
+            bounded_rc=$compile_rc
+          fi
+          set -e
+          printf 'erlc_exit=%s\ncountbounded_exit=%s\n' "$compile_rc" "$bounded_rc" > "$out/countbounded-exits.txt"
+          cat "$out/bounded-compile.log"
+          cat "$out/countbounded-profile.log" 2>/dev/null || true
+
+      - name: Profile current product and reference on the fixed-target cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-profile"
+          cat > "$out/profile.eval" <<'ERL'
+          C = list_to_integer(os:getenv("CALC_DAY")),
+          T = list_to_integer(os:getenv("TARGET_DAY")),
+          Engine = os:getenv("PROFILE_ENGINE"),
+          ResultFile = os:getenv("RESULT_FILE"),
+          Parent = self(),
+          Start = erlang:monotonic_time(millisecond),
+          {P, M} = spawn_monitor(fun() ->
+            R = case Engine of
+              "product" -> 'pastafari@calendar':calendar_date(C, T);
+              "reference" -> 'reference@calendar':calendar_date(C, T)
+            end,
+            Parent ! {result, self(), R}
+          end),
+          io:format("BEGIN engine=~s calc=~p target=~p~n", [Engine, C, T]),
+          Loop = fun F() ->
+            receive
+              {result, P, R} ->
+                ok = file:write_file(ResultFile, term_to_binary(R)),
+                io:format(
+                  "RESULT elapsed_ms=~p result_hash=~p~n",
+                  [erlang:monotonic_time(millisecond) - Start, erlang:phash2(R)]
+                ),
+                halt(0);
+              {'DOWN', M, process, P, Reason} ->
+                io:format("DOWN ~p~n", [Reason]),
+                halt(1)
+            after 1000 ->
+              io:format(
+                "SAMPLE elapsed_ms=~p process=~p~n",
+                [
+                  erlang:monotonic_time(millisecond) - Start,
+                  process_info(P, [current_stacktrace, reductions, memory, total_heap_size])
+                ]
+              ),
+              F()
+            end
+          end,
+          Loop().
+          ERL
+
+          printf 'engine\tdelta\texit\n' > "$out/exits.tsv"
+          for delta in -500 0 500; do
+            for engine in product reference; do
+              result_file="$out/result_${delta}_${engine}.term"
+              set +e
+              /usr/bin/time -v timeout --kill-after=2s 90s env \
+                PROFILE_ENGINE="$engine" \
+                CALC_DAY=$((-15055671 + delta)) \
+                TARGET_DAY=$((-15055671 + 750)) \
+                RESULT_FILE="$result_file" \
+                erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
+                > "$out/case_${delta}_${engine}.log" 2>&1
+              rc=$?
+              set -e
+              printf '%s\t%s\t%s\n' "$engine" "$delta" "$rc" | tee -a "$out/exits.tsv"
+              if [ -f "$result_file" ]; then
+                sha256sum "$result_file" >> "$out/result-sha256.txt"
+              fi
+              cat "$out/case_${delta}_${engine}.log"
+            done
+          done
+          echo "DIAGNOSTIC COMPLETE; per-case exit codes, reductions, stack samples and RSS are evidence only, not Native acceptance."
+
+      - name: Restore diagnostic-only source additions and verify exact source tree
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-profile"
+          if [ -f "$out/calendar.gleam.orig" ]; then
+            cp "$out/calendar.gleam.orig" src/pastafari/calendar.gleam
+          fi
+          if [ -f "$out/reference-calendar.gleam.orig" ]; then
+            cp "$out/reference-calendar.gleam.orig" test/reference/calendar.gleam
+          fi
+          test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
+          git diff --exit-code -- src test
+          git diff --cached --exit-code -- src test
+          test -z "$(git ls-files --others --exclude-standard -- src test)"
+
+      - name: Preserve bounded and paired profile evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-current-head-countbounded-profile
+          path: ${{ runner.temp }}/stage52-profile
+          if-no-files-found: error
