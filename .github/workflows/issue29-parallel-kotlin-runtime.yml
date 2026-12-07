@@ -1,0 +1,40 @@
+name: Issue29 Kotlin plugin runtime packaging and source crosswalk
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-runtime.yml
+      - qa/soak/parallel_kotlin_runtime/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  runtime-packaging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and inspect runtime packaging
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "dee2b47067b7601fdb5887d0c06390c22ca7da4e"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-runtime.yml|qa/soak/parallel_kotlin_runtime/receipt.json|qa/soak/parallel_kotlin_runtime/verify.py"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_runtime"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-runtime-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          timeout 720s python3 -I -B -S qa/soak/parallel_kotlin_runtime/verify.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-runtime-${{ github.run_id }}
+          path: evidence/parallel_kotlin_runtime/
+          retention-days: 90
+          if-no-files-found: warn

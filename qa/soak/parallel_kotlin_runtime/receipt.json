@@ -1,0 +1,32 @@
+{
+  "schema": "ISSUE29_KOTLIN_RUNTIME_PREPARATION/1",
+  "prior": {
+    "commit": "dee2b47067b7601fdb5887d0c06390c22ca7da4e",
+    "run": 47877777788,
+    "artifact": 16086172263,
+    "artifactSha256": "db5a32b6e09f1a8ed13c21ee4b37aa0c0b82d76e76c237231915cb2f48c25f11",
+    "androidExtensions": {
+      "jarSourceFiles": 49,
+      "matchedCompilerSourceFiles": 40,
+      "unmatchedRuntimeSources": 9
+    },
+    "parcelize": {
+      "jarSourceFiles": 7,
+      "matchedRuntimeSourceFiles": 0,
+      "matchedRuntimeModuleSources": 7
+    }
+  },
+  "sourceTag": "JetBrains/kotlin v1.9.0",
+  "sourceCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+  "goal": "Extend Android Extensions source-tree mapping to include android-extensions-runtime and compare Maven runtime class bytes to the actual runtime JARs in the compiler distribution. Also check whether the nine Maven-only Parcelize classes are present in a separate distribution runtime JAR. No class loading or execution.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
