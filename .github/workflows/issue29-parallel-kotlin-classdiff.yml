@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 21
+          fetch-depth: 0
           persist-credentials: false
       - name: Guard and compare class-file metadata
         shell: bash
