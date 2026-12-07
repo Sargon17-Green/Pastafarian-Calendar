@@ -396,6 +396,68 @@ fn valid_year_pair(
   && length <= year_max_days
 }
 
+fn first_gate_index_at_or_after(
+  state: GateState,
+  target_day: Int,
+  low_index: Int,
+  high_index_exclusive: Int,
+) -> Int {
+  case low_index >= high_index_exclusive {
+    True -> low_index
+    False -> {
+      let middle_index =
+        low_index + { high_index_exclusive - low_index } / 2
+      case gate_value(state, middle_index) >= target_day {
+        True ->
+          first_gate_index_at_or_after(
+            state,
+            target_day,
+            low_index,
+            middle_index,
+          )
+        False ->
+          first_gate_index_at_or_after(
+            state,
+            target_day,
+            middle_index + 1,
+            high_index_exclusive,
+          )
+      }
+    }
+  }
+}
+
+fn first_gate_index_after(
+  state: GateState,
+  target_day: Int,
+  low_index: Int,
+  high_index_exclusive: Int,
+) -> Int {
+  case low_index >= high_index_exclusive {
+    True -> low_index
+    False -> {
+      let middle_index =
+        low_index + { high_index_exclusive - low_index } / 2
+      case gate_value(state, middle_index) > target_day {
+        True ->
+          first_gate_index_after(
+            state,
+            target_day,
+            low_index,
+            middle_index,
+          )
+        False ->
+          first_gate_index_after(
+            state,
+            target_day,
+            middle_index + 1,
+            high_index_exclusive,
+          )
+      }
+    }
+  }
+}
+
 pub fn year_5000(calculation_day: Int, state: GateState) -> #(Year, GateState) {
   let covered =
     ensure_gates_cover(
@@ -403,12 +465,37 @@ pub fn year_5000(calculation_day: Int, state: GateState) -> #(Year, GateState) {
       calculation_day - year_max_days,
       calculation_day + year_max_days,
     )
+  // A valid pair straddles calculation_day and is at most year_max_days long.
+  // Restrict both endpoints to that local window instead of scanning all history.
+  let first_open_index =
+    first_gate_index_at_or_after(
+      covered,
+      calculation_day - year_max_days,
+      covered.min_index,
+      covered.max_index + 1,
+    )
+  let first_close_index =
+    first_gate_index_at_or_after(
+      covered,
+      calculation_day,
+      covered.min_index,
+      covered.max_index + 1,
+    )
+  let first_close_after_max =
+    first_gate_index_after(
+      covered,
+      calculation_day + year_max_days,
+      first_close_index,
+      covered.max_index + 1,
+    )
   let candidates =
     collect_anchor_candidates(
       covered,
       calculation_day,
-      covered.min_index,
-      covered.max_index,
+      first_open_index,
+      first_close_index - 1,
+      first_close_index,
+      first_close_after_max - 1,
       [],
     )
   let sorted = sort_anchor_candidates(candidates, covered, [])
@@ -432,28 +519,37 @@ fn collect_anchor_candidates(
   state: GateState,
   calculation_day: Int,
   open_index: Int,
-  max_index: Int,
+  last_open_index: Int,
+  first_close_index: Int,
+  last_close_index: Int,
   acc: List(YearCandidate),
 ) -> List(YearCandidate) {
-  case open_index >= max_index {
+  case open_index > last_open_index {
     True -> {
       acc
     }
     False -> {
+      let first_close_for_open =
+        case open_index + min_gate_gaps_per_year > first_close_index {
+          True -> open_index + min_gate_gaps_per_year
+          False -> first_close_index
+        }
       let with_open =
         collect_anchor_closes(
           state,
           calculation_day,
           open_index,
-          open_index + 1,
-          max_index,
+          first_close_for_open,
+          last_close_index,
           acc,
         )
       collect_anchor_candidates(
         state,
         calculation_day,
         open_index + 1,
-        max_index,
+        last_open_index,
+        first_close_index,
+        last_close_index,
         with_open,
       )
     }
