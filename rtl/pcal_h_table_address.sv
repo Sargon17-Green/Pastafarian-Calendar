@@ -31,7 +31,7 @@ module pcal_h_table_address #(
     // record count is 137660 (attained by [123 x 46, 120]).
     localparam logic [63:0] RECORD_BYTES = 64'd4096;
     localparam logic [63:0] MAX_RECORDS  = 64'd137660;
-    localparam logic [63:0] MAX_DAYS64   = 64'(MAX_DAYS);
+    localparam logic [63:0] MAX_DAYS64   = MAX_DAYS;
 
     typedef enum logic [1:0] {IDLE, SCAN, RESP} state_t;
     state_t state;
