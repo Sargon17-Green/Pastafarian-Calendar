@@ -28,7 +28,7 @@ jobs:
           test "$(git hash-object src/Stage33YearSelection.pas)" = 'cdd29e0187c13d89969fd50b60af4e994575f971'
           test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
           test "$(git hash-object src/Stage39YearStructureCache.pas)" = 'afe81b1961bf845178dac1e098648cbb3bfc9a72'
-          test "$(git hash-object test/stage39_cache_guard_probe.pas)" = '16870000b68381c456ad5eba3d2f284842802916'
+          test "$(git hash-object test/stage39_cache_guard_probe.pas)" = 'f5d401ce1d8bf99c371bc5ec2de1783cdcd00ff2'
           test "$(git hash-object docs/stage39_cache_guard_oracle.py)" = '8714a313447c485d819f3e497e12f489368fbea9'
           test "$(git hash-object docs/STAGE39_PATCH19_SCOPE_20261207.md)" = '1da68abc3f11af20e74da0e47657ebf7789ab55f'
           mkdir -p build/stage39/units evidence/stage39
