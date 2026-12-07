@@ -1,0 +1,53 @@
+name: Stage1 production H-table address gate
+
+on:
+  push:
+    branches:
+      - 'SystemVerilog+Kalaallisut'
+    paths:
+      - 'rtl/pcal_h_table_address.sv'
+      - 'tests/tb_pcal_h_table_address.sv'
+      - '.github/workflows/stage1-production-h-table-address.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-h-table-address:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v iverilog >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y iverilog
+          fi
+          iverilog -V > /tmp/iverilog-version.txt 2>&1
+          cat /tmp/iverilog-version.txt
+
+      - name: Compile and run exact H-table address vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-h-table-address
+          git rev-parse HEAD > evidence-h-table-address/checked-head.txt
+          sha256sum rtl/pcal_h_table_address.sv tests/tb_pcal_h_table_address.sv > evidence-h-table-address/source-sha256.txt
+          cp /tmp/iverilog-version.txt evidence-h-table-address/toolchain.txt
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -Wall -s tb_pcal_h_table_address -o /tmp/h-table-address.vvp rtl/pcal_h_table_address.sv tests/tb_pcal_h_table_address.sv 2>&1 | tee evidence-h-table-address/compile.log
+          /usr/bin/time -v timeout -k 5s 60s vvp /tmp/h-table-address.vvp 2>&1 | tee evidence-h-table-address/run.log
+          test "$(grep -c '^H_TABLE_ADDRESS_PASS ' evidence-h-table-address/run.log)" = 13
+          test "$(grep -c '^H_TABLE_ADDRESS_REJECT_PASS ' evidence-h-table-address/run.log)" = 9
+          test "$(grep -c '^H_TABLE_ADDRESS_FINAL_PASS positive=13 negative=9 reset_abort=1 busy_capture=1$' evidence-h-table-address/run.log)" = 1
+
+      - name: Upload bounded evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-h-table-address-evidence
+          path: evidence-h-table-address/
+          if-no-files-found: error
+          retention-days: 14
