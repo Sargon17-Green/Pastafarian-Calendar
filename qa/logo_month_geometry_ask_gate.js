@@ -291,8 +291,8 @@ function parseStream(log, name) {
 }
 
 function streamParserSelfTest() {
-  const flat = parseStream('MGI_STREAM_FIX 1 [3179 2976] 1\\n', 'MGI_STREAM_FIX');
-  const nested = parseStream('MGI_STREAM_FIX [1 [3179 2976]] 1\\n', 'MGI_STREAM_FIX');
+  const flat = parseStream('MGI_STREAM_FIX 1 [3179 2976] 1', 'MGI_STREAM_FIX');
+  const nested = parseStream('MGI_STREAM_FIX [1 [3179 2976]] 1', 'MGI_STREAM_FIX');
   if (flat.first !== nested.first || flat.step !== nested.step) {
     throw new Error('flat/nested ASK stream parser mismatch');
   }
