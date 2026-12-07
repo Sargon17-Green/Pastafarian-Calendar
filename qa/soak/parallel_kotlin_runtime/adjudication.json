@@ -1,0 +1,91 @@
+{
+  "schema": "ISSUE29_KOTLIN_RUNTIME_ADJUDICATION/1",
+  "source": {
+    "commit": "7db936b47160737d150e39bb62c60c3a024d3c80",
+    "run": 47878108413,
+    "job": 146835172644,
+    "artifact": 16086760900,
+    "bytes": 5741,
+    "sha256": "ee0feae2386db0b0c4848eaab532349c136d3f513406fe9bccd95ddeb2a2d449",
+    "crc": "PASS",
+    "members": 1
+  },
+  "sourceCrosswalk": {
+    "androidExtensions": {
+      "sourceJarKotlinFiles": 49,
+      "exactTagSourceMatches": 49,
+      "compilerModuleFiles": 40,
+      "runtimeModuleFiles": 9,
+      "unmatched": 0
+    },
+    "parcelize": {
+      "sourceJarKotlinFiles": 7,
+      "exactTagSourceMatches": 7,
+      "compilerModuleFiles": 0,
+      "runtimeModuleFiles": 7,
+      "unmatched": 0
+    }
+  },
+  "distribution": {
+    "androidCompiler": {
+      "path": "kotlinc/lib/android-extensions-compiler.jar",
+      "bytes": 494659,
+      "sha256": "3c4b3ae5dc05a4c4b5a2ade5a700773c42a91732a2db7844c23e53a2dcf2c202",
+      "runtimeClasses": 12
+    },
+    "androidRuntime": {
+      "path": "kotlinc/lib/android-extensions-runtime.jar",
+      "bytes": 9711,
+      "sha256": "e6649b81dad59888e8b09d581638fd166af63c59d70717c71c57351c78667e79",
+      "runtimeClasses": 12
+    },
+    "androidCompilerRuntimeClassesIdenticalToRuntimeJar": 12,
+    "parcelizeCompiler": {
+      "path": "kotlinc/lib/parcelize-compiler.jar",
+      "bytes": 329160,
+      "sha256": "1ddaa66c19f4cd757b5a516c0c9d0e99d446bb5b9b3f0b85df7d40dc10eb98c0",
+      "runtimeClasses": 0
+    },
+    "parcelizeRuntime": {
+      "path": "kotlinc/lib/parcelize-runtime.jar",
+      "bytes": 6998,
+      "sha256": "fa690509c83219b99dcbe15222a338095a6f7c859877d4c1a7280179583693c0",
+      "runtimeClasses": 9
+    }
+  },
+  "mavenCandidates": {
+    "androidExtensions": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions:1.9.0",
+      "runtimeClasses": 12,
+      "exactMatchesToDistributionRuntime": 0,
+      "all12ClassHashesDiffer": true
+    },
+    "parcelizeCompiler": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-compiler:1.9.0",
+      "runtimeClasses": 9,
+      "exactMatchesToDistributionRuntime": 0,
+      "all9ClassHashesDiffer": true
+    }
+  },
+  "interpretation": {
+    "androidExtensions": "All 49 Maven source files exactly match the v1.9.0 source tree (40 compiler + 9 runtime). The distribution's compiler JAR and runtime JAR contain the same 12 runtime classes byte-for-byte. Maven candidate has the same 12 class names but all 12 byte hashes differ from distribution runtime. Source correspondence is proven; binary reproducibility is not.",
+    "parcelize": "All 7 source files in Maven compiler sources JAR are exactly the v1.9.0 parcelize-runtime sources, not compiler sources. Distribution separates compiler JAR and runtime JAR. Maven compiler candidate contains 9 runtime classes; distribution runtime JAR also contains 9, but all 9 byte hashes differ. Source correspondence and packaging origin are explained; binary reproducibility is not."
+  },
+  "limits": [
+    "No Java class loading or execution",
+    "Source-file identity does not prove binary build provenance",
+    "No signature verification of these plugin JARs",
+    "No historical Authenticode revocation proof"
+  ],
+  "status": "PLUGIN_SOURCE_ORIGIN_PASS_BINARY_REPRODUCIBILITY_OPEN_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Investigate the bytecode build difference for these two plugin pairs with class-file metadata and build configuration, without loading classes. Do not treat Maven class payload as interchangeable with compiler-distribution payload."
+}
