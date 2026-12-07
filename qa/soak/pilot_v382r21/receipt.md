@@ -2,7 +2,7 @@
 
 ## Accepted predecessor
 
-R20 `fa17bc6d642ce7ba7136d04c0aa8306ec0bebd01`, run `47710459844`, job `146274698074` SUCCESS. Independent archive verification: artifact `16013440092`, 47,295 bytes, SHA-256 `7e35f98fbdab0c40bac4e2a1a` (see pinned full digest below), CRC 8/8. R20 reconstructed the graph from 186 images (Python 59, JDK 127, compiler 0): 1,106 normal descriptors, 15 delay descriptors, 3,860 forwarded exports, 98 unique names, exact graph-reference equality. 43 API-set names; 40 system paths observed, unchanged before/after hashes; 15 absent System32 names had distribution-basename candidates. Build 26100 UBR 33828. No actual mapped-image proof.
+R20 `fa17bc6d642ce7ba7136d04c0aa8306ec0bebd01`, run `47710459844`, job `146274698074` SUCCESS. Independent archive verification: artifact `16013440092`, 47,295 bytes, SHA-256 `7e35f98fbdab0c40bac0e0727aa4c7797237e4525b280974f40a7d4329f28346`, CRC 8/8. R20 reconstructed the graph from 186 images (Python 59, JDK 127, compiler 0): 1,106 normal descriptors, 15 delay descriptors, 3,860 forwarded exports, 98 unique names, exact graph-reference equality. 43 API-set names; 40 system paths observed, unchanged before/after hashes; 15 absent System32 names had distribution-basename candidates. Build 26100 UBR 33828. No actual mapped-image proof.
 
 Pinned R20 archive SHA-256: `7e35f98fbdab0c40bac0e0727aa4c7797237e4525b280974f40a7d4329f28346`.
 
@@ -22,6 +22,10 @@ Branch: `qa/issue29-27-v382r21-api-set-system-dependencies`, based exactly on ac
 - Reuse the pinned R20 PE parser to statically inspect any present driver candidate; record missing candidates explicitly.
 - Observe Authenticode status and signer/timestamp certificate metadata for exact hashed files, including files in the two permitted directories. This remains a current signature observation, not a historical revocation verdict.
 - Retain all 43 contract mappings, aliases, flags, exact hashes and one-hop import/forwarder relationships. Do not claim API loader resolution.
+
+## Retry guard correction
+
+The first SYS-host retry workflow attempt, run `47896544454`, stopped at the Git ancestry guard. The branch retained the original R21 preparation commit `de4210b94e47482c146374b73671716989b21a1a` in addition to the four retry commits, so `HEAD~4` was not the R20 base. The job stopped before Python; no namespace parse or PE scan ran. The guard now verifies that the exact R20 commit is the merge-base ancestor and compares the exact four changed paths from that base, rather than assuming a fixed number of commits.
 
 ## Gates that remain closed
 
