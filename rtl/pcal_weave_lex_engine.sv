@@ -65,11 +65,11 @@ module pcal_weave_lex_engine(
  assign lookup_index=lookup_index_reg;
  assign result_ready=(state==LOOKUP_WAIT);
 
- function automatic logic [CWIDTH-1:0] exact_div_small(
-  input logic [CWIDTH-1:0] value,input integer divisor,output logic ok
+ task automatic exact_div_small(
+  input logic [CWIDTH-1:0] value,input integer divisor,
+  output logic [CWIDTH-1:0] quotient,output logic ok
  );
   logic [63:0] rem;
-  logic [CWIDTH-1:0] quotient;
   integer idx;
   begin
    ok=1;rem=0;quotient='0;
@@ -82,36 +82,39 @@ module pcal_weave_lex_engine(
     end
     if(rem!=0) ok=0;
    end
-   exact_div_small=ok ? quotient : '0;
+   if(!ok) quotient='0;
   end
- endfunction
+ endtask
 
- function automatic logic [CWIDTH-1:0] choose_exact(
-  input integer top,input integer bottom,output logic ok
+ task automatic choose_exact(
+  input integer top,input integer bottom,
+  output logic [CWIDTH-1:0] choose_value,output logic ok
  );
   logic [CWIDTH+31:0] wide_product;
-  logic [CWIDTH-1:0] value;
+  logic [CWIDTH-1:0] value,quotient;
   logic div_ok;
   integer idx;
   begin
-   ok=1;value=WIDTH'(1);wide_product='0;
+   ok=1;value=CWIDTH'(1);wide_product='0;quotient='0;
    if(top<0 || top>DAYS || bottom<0 || bottom>MAX_CHOOSEN || bottom>top) begin
     ok=0;value='0;
    end else begin
     for(idx=1;idx<=bottom;idx=idx+1) begin
      wide_product={{32{1'b0}},value}*(top-bottom+idx);
      if(wide_product[CWIDTH+31:CWIDTH]!='0) ok=0;
-     value=exact_div_small(wide_product[CWIDTH-1:0],idx,div_ok);
+     exact_div_small(wide_product[CWIDTH-1:0],idx,quotient,div_ok);
+     value=quotient;
      if(!div_ok) ok=0;
     end
    end
-   choose_exact=ok ? value : '0;
+   choose_value=ok ? value : '0;
   end
- endfunction
+ endtask
 
- function automatic logic [WIDTH-1:0] split_ratio_exact(
+ task automatic split_ratio_exact(
   input logic [WIDTH-1:0] x,input integer numerator,
-  input integer denominator,output logic ok
+  input integer denominator,output logic [WIDTH-1:0] quotient,
+  output logic ok
  );
   logic [WIDTH-1:0] y,q;
   logic [63:0] m_ratio,d_ratio,inv,qword,word;
@@ -153,12 +156,13 @@ module pcal_weave_lex_engine(
      if(carry!=128'sd0 || q>x) ok=0;
     end
    end
-   split_ratio_exact=ok ? q : '0;
+   quotient=ok ? q : '0;
   end
- endfunction
+ endtask
 
- function automatic logic [WIDTH-1:0] mul_checked(
-  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,output logic ok
+ task automatic mul_checked(
+  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,
+  output logic [WIDTH-1:0] product,output logic ok
  );
   logic [WIDTH-1:0] q;
   logic [255:0] aa,bb,carry;
@@ -195,29 +199,31 @@ module pcal_weave_lex_engine(
      end
     end
    end
-   mul_checked=ok ? q : '0;
+   product=ok ? q : '0;
   end
- endfunction
+ endtask
 
- function automatic logic [WIDTH-1:0] add_checked(
-  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,output logic ok
+ task automatic add_checked(
+  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,
+  output logic [WIDTH-1:0] result,output logic ok
  );
   logic [WIDTH:0] sum;
   begin
    sum={1'b0,a}+{1'b0,b};
    ok=!sum[WIDTH];
-   add_checked=sum[WIDTH-1:0];
+   result=sum[WIDTH-1:0];
   end
- endfunction
+ endtask
 
- function automatic logic [WIDTH-1:0] sub_checked(
-  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,output logic ok
+ task automatic sub_checked(
+  input logic [WIDTH-1:0] a,input logic [WIDTH-1:0] b,
+  output logic [WIDTH-1:0] result,output logic ok
  );
   begin
    ok=(a>=b);
-   sub_checked=ok ? (a-b) : '0;
+   result=ok ? (a-b) : '0;
   end
- endfunction
+ endtask
 
  always_ff @(posedge clk or negedge reset_n) begin
   if(!reset_n) begin
@@ -272,10 +278,10 @@ module pcal_weave_lex_engine(
      first_active<=first_work;
      split_mass=factor_value;
      for(i=started;i>first_work;i=i-1) begin
-      fast_child_factor[i]=split_ratio_exact(
-       split_mass,remaining[i]-1,accum[i]-1,calc_ok);
+      split_ratio_exact(split_mass,remaining[i]-1,accum[i]-1,fast_child_factor[i],calc_ok);
       if(!calc_ok) calc_valid=0;
-      split_mass=sub_checked(split_mass,fast_child_factor[i],calc_ok2);
+      sub_checked(split_mass,fast_child_factor[i],tmp_wide,calc_ok2);
+      split_mass=tmp_wide;
       if(!calc_ok2) calc_valid=0;
      end
      fast_child_factor[first_work]=split_mass;
@@ -300,7 +306,7 @@ module pcal_weave_lex_engine(
    end
 
    CHECK_PARENT: begin
-    tmp_wide=mul_checked(factor_value,h_parent,calc_ok);
+    mul_checked(factor_value,h_parent,tmp_wide,calc_ok);
     if(!calc_ok || tmp_wide!=parent_value) state<=FAILED;
     else if(n>0) begin
      lookup_kind<=LK_OLD;lookup_row_reg<=started;
@@ -312,24 +318,24 @@ module pcal_weave_lex_engine(
     calc_valid=1;old_sum_work='0;
     for(i=1;i<=started;i=i+1) begin
      if(remaining[i]>0) begin
-      child[i]=mul_checked(fast_child_factor[i],h_old,calc_ok);
+      mul_checked(fast_child_factor[i],h_old,child[i],calc_ok);
       if(!calc_ok) calc_valid=0;
-      old_sum_work=add_checked(old_sum_work,child[i],calc_ok2);
+      add_checked(old_sum_work,child[i],tmp_wide,calc_ok2);
+      old_sum_work=tmp_wide;
       if(!calc_ok2) calc_valid=0;
      end else child[i]='0;
     end
-    tmp_wide=sub_checked(parent_value,old_sum_work,calc_ok);
+    sub_checked(parent_value,old_sum_work,tmp_wide,calc_ok);
     if(!calc_ok) calc_valid=0;
     if(!calc_valid) state<=FAILED;
     else begin
      fresh_value<=tmp_wide;
      if(started<m) begin
-      choose_small=choose_exact(
-       n+lengths[started+1]-2,lengths[started+1]-2,calc_ok);
+      choose_exact(n+lengths[started+1]-2,lengths[started+1]-2,choose_small,calc_ok);
       if(!calc_ok) state<=FAILED;
       else begin
-       child_factor_value<=mul_checked(
-        factor_value,{{(WIDTH-CWIDTH){1'b0}},choose_small},calc_ok2);
+       mul_checked(factor_value,{{(WIDTH-CWIDTH){1'b0}},choose_small},tmp_wide,calc_ok2);
+       child_factor_value<=tmp_wide;
        if(!calc_ok2) state<=FAILED;
        else begin
         lookup_kind<=LK_FRESH;lookup_row_reg<=started+1;
@@ -342,7 +348,7 @@ module pcal_weave_lex_engine(
    end
 
    CALC_FRESH: begin
-    tmp_wide=mul_checked(child_factor_value,h_fresh,calc_ok);
+    mul_checked(child_factor_value,h_fresh,tmp_wide,calc_ok);
     if(!calc_ok || tmp_wide!=fresh_value) state<=FAILED;
     else state<=SELECT;
    end
@@ -356,7 +362,8 @@ module pcal_weave_lex_engine(
        choice_work=i;selected_count=child[i];
        selected_factor=fast_child_factor[i];found_old=1;
       end else begin
-       rank_work=sub_checked(rank_work,child[i],calc_ok);
+       sub_checked(rank_work,child[i],tmp_wide,calc_ok);
+       rank_work=tmp_wide;
        if(!calc_ok) calc_valid=0;
       end
      end
