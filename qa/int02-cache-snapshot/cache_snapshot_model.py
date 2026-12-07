@@ -133,7 +133,7 @@ def run():
       "safe_snapshot_cells":safe_cells,
       "safe_packed_chunk_capacity":capacity,
       "safe_packed_bytes_capacity":capacity*4,
-      "metadata_bytes_4byte_offset_2byte_count":safe_cells*6,
+      "metadata_bytes_8byte_offset_8byte_count":safe_cells*16,
       "baseline_estimated_service_calls":baseline_calls,
       "optimized_estimated_service_calls_including_export_import":optimized_calls,
       "estimated_service_call_reduction_factor":round(baseline_calls/optimized_calls,4),
