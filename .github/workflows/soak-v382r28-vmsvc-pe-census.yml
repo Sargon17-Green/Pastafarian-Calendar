@@ -1,0 +1,84 @@
+name: V382R28 static PE census of vmsvc.dll
+on:
+  push:
+    branches: [qa/issue29-27-v382r28-vmsvc-pe-census]
+    paths:
+      - .github/workflows/soak-v382r28-vmsvc-pe-census.yml
+      - qa/soak/pilot_v382r27/receipt.md
+      - qa/soak/pilot_v382r28/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  vmsvc-static-pe:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard exact R27 parent and pinned parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r28-vmsvc-pe-census') { throw 'unexpected branch' }
+          $base='c33ffdc11ca2e9c3430a95dc77cb938417b29912'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R27 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r28-vmsvc-pe-census.yml','qa/soak/pilot_v382r27/receipt.md','qa/soak/pilot_v382r28/parse-vmsvc.py','qa/soak/pilot_v382r28/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $parser='qa/soak/pilot_v382r20/static_pe.py'
+          $blob=(git rev-parse "HEAD:$parser").Trim()
+          if ($blob -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') { throw "pinned R20 parser Git blob SHA-1 mismatch: $blob" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded PE parse' }
+      - name: Fetch and verify R21 R25 and R27 evidence
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r28-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $r21zip=Join-Path $dir 'r21.zip'
+            $r25zip=Join-Path $dir 'r25.zip'
+            $r27zip=Join-Path $dir 'r27.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o $r21zip
+            if ($LASTEXITCODE -ne 0) { throw "R21 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16102462475/zip' -o $r25zip
+            if ($LASTEXITCODE -ne 0) { throw "R25 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16103627706/zip' -o $r27zip
+            if ($LASTEXITCODE -ne 0) { throw "R27 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $h21=(Get-FileHash -LiteralPath $r21zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h25=(Get-FileHash -LiteralPath $r25zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h27=(Get-FileHash -LiteralPath $r27zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
+            if ($h25 -ne '6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b') { throw "R25 SHA-256 mismatch: $h25" }
+            if ($h27 -ne 'dd6629ef386432a8a5fd83e47b4712e4e7f50eff2717ab6ae0f917a87038cb7f') { throw "R27 SHA-256 mismatch: $h27" }
+            $r21dir=Join-Path $dir 'r21'
+            $r25dir=Join-Path $dir 'r25'
+            $r27dir=Join-Path $dir 'r27'
+            Expand-Archive -LiteralPath $r21zip -DestinationPath $r21dir -Force
+            Expand-Archive -LiteralPath $r25zip -DestinationPath $r25dir -Force
+            Expand-Archive -LiteralPath $r27zip -DestinationPath $r27dir -Force
+            $r27obs=Join-Path $r27dir 'vmsvc-import-path-probe.json'
+            if (-not (Test-Path -LiteralPath $r27obs -PathType Leaf)) { throw 'R27 observation JSON missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r28'
+            python -I -B -S qa/soak/pilot_v382r28/parse-vmsvc.py --r27-observation $r27obs --prior-dir $r21dir --r25-dir $r25dir --parser qa/soak/pilot_v382r20/static_pe.py --out $out
+            if ($LASTEXITCODE -ne 0) { throw "vmsvc static PE census exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r28-vmsvc-pe-${{ github.run_id }}
+          path: evidence/v382r28/
+          if-no-files-found: warn
+          retention-days: 90
