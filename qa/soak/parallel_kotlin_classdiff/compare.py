@@ -456,7 +456,9 @@ try:
                 if not (class_attrs_equal and field_attrs_equal and method_attrs_equal) and len(attribute_difference_samples)<12:
                     differing_fields=sorted(set(a["fieldAttributeDetails"])|set(b["fieldAttributeDetails"]))
                     differing_methods=sorted(set(a["methodAttributeDetails"])|set(b["methodAttributeDetails"]))
-                    attribute_difference_samples.append({"class":name,"classAttributesEqual":class_attrs_equal,"fieldAttributeKeysDifferent":[k for k in differing_fields if a["fieldAttributeDetails"].get(k)!=b["fieldAttributeDetails"].get(k)][:8],"methodAttributeKeysDifferent":[k for k in differing_methods if a["methodAttributeDetails"].get(k)!=b["methodAttributeDetails"].get(k)][:8],"distributionUnparsed":a["unparsedAttributeNames"],"mavenUnparsed":b["unparsedAttributeNames"]})
+                    differing_field_values=[k for k in differing_fields if a["fieldAttributeDetails"].get(k)!=b["fieldAttributeDetails"].get(k)]
+                    differing_method_values=[k for k in differing_methods if a["methodAttributeDetails"].get(k)!=b["methodAttributeDetails"].get(k)]
+                    attribute_difference_samples.append({"class":name,"classAttributesEqual":class_attrs_equal,"distributionClassAttributeDetails":a["classAttributeDetails"] if not class_attrs_equal else None,"mavenClassAttributeDetails":b["classAttributeDetails"] if not class_attrs_equal else None,"fieldAttributeDifferences":[{"field":k,"distribution":a["fieldAttributeDetails"].get(k),"maven":b["fieldAttributeDetails"].get(k)} for k in differing_field_values[:4]],"methodAttributeDifferences":[{"method":k,"distribution":a["methodAttributeDetails"].get(k),"maven":b["methodAttributeDetails"].get(k)} for k in differing_method_values[:4]],"distributionUnparsed":a["unparsedAttributeNames"],"mavenUnparsed":b["unparsedAttributeNames"]})
                 if a["normalizedUtf8Values"]!=b["normalizedUtf8Values"] and len(utf8_residual_samples)<20:
                     method_attr_diffs=[]
                     for method_attr_key in sorted(set(a["methodAttributeDetails"])|set(b["methodAttributeDetails"])):
