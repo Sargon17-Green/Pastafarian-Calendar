@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   native-integration:
@@ -59,9 +60,9 @@ jobs:
           git merge-base --is-ancestor 2cdc595b28796690b20de4d403d5755f46432d1b HEAD
           git diff --exit-code 2cdc595b28796690b20de4d403d5755f46432d1b HEAD -- src/ test/
           test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = b888a521ddd5503cb0f23ff4554c8cec8490194a
-          test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 10b0da3dee3f42afaadff833e2b7ddef565988fd
-          test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 30ddb43f76886679d5325bd36d7337702761d303
-          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 55106f148a10a38fe38f5e34793c2a463f72bfce
+          test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 312eb2b863e9fb5b7ee38174c3bbcd888858b775
+          test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 13ea673b50d200f5313e1ceadaf946a13c65992d
+          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = df6974a7c56d2ef4c39c3bb9b0572f8caaaade61
           mkdir -p "$RUNNER_TEMP/mgi"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mgi/trigger-sha.txt"
 
@@ -91,21 +92,42 @@ jobs:
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
           echo "UCBOLOGO_SOURCE_SHA=$actual" > "$RUNNER_TEMP/mgi/ucblogo-sha.txt"
 
-      - name: Native CHOOSE.RANK short/wide independent vectors
+      - name: Import exact accepted CHOOSE.RANK 39 cases 156 assertions
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/mgi"
-          set +e
-          printf 'bye\n' | (ulimit -v 2097152; /usr/bin/time -v -o "$d/choose-rank-resource.log" timeout --signal=TERM --kill-after=5s 900s stdbuf -oL -eL "$LOGO_BIN" "$d/choose-rank-driver.logo") > "$d/choose-rank-native.log" 2>&1
-          code=$?
-          set -e
-          printf '%s\n' "$code" > "$d/choose-rank-exit.txt"
-          cat "$d/choose-rank-native.log" "$d/choose-rank-resource.log"
-          test "$code" = 0
-          grep -Fxq 'QR_NATIVE_CASES 39' "$d/choose-rank-native.log"
-          grep -Fxq 'QR_NATIVE_CHECKS 156' "$d/choose-rank-native.log"
-          grep -Fxq 'QR_NATIVE_PASS' "$d/choose-rank-native.log"
+          git diff --exit-code 107e19386a833ae67633a26e44af1305de4fb653 HEAD -- src/ test/ qa/logo_choose_rank_candidate.logo qa/logo_choose_wide_limb_candidate_v3.logo qa/logo_choose_rank_oracle.py
+          curl --fail --silent --show-error --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16090837533/zip" -o "$RUNNER_TEMP/mgi-qr-prior.zip"
+          python3 - "$RUNNER_TEMP/mgi-qr-prior.zip" "$d" <<'PY'
+          import hashlib, pathlib, sys, zipfile
+          p, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == 'a0ec6b38fdf21c7fc7621d0e3a86c5ca1cf5a53e0a8d5f342f401c9cc087f198'
+          with zipfile.ZipFile(p) as z:
+              assert len(z.namelist()) == 19 and z.testzip() is None
+              pairs = [line.split() for line in z.read('manifest.sha256').decode().splitlines()]
+              manifest = {name.removeprefix('./'): digest for digest, name in pairs}
+              assert len(pairs) == len(manifest) == 18
+              assert set(manifest) == set(z.namelist()) - {'manifest.sha256'}
+              assert all(hashlib.sha256(z.read(n)).hexdigest() == h for n, h in manifest.items())
+              assert z.read('source-sha.txt').decode().strip() == '107e19386a833ae67633a26e44af1305de4fb653'
+              assert z.read('trigger-sha.txt') == z.read('source-sha.txt')
+              assert z.read('ucblogo-sha.txt') == (d/'ucblogo-sha.txt').read_bytes()
+              assert z.read('limits.txt') == (d/'limits.txt').read_bytes()
+              for name in ('choose-rank-driver.logo', 'choose-rank-host.log'):
+                  assert z.read(name) == (d/name).read_bytes(), name
+              assert z.read('choose-rank-exit.txt').strip() == b'0'
+              log = z.read('choose-rank-native.log').decode().splitlines()
+              assert all(marker in log for marker in ('QR_NATIVE_CASES 39', 'QR_NATIVE_CHECKS 156', 'QR_NATIVE_PASS'))
+              assert sum(line.startswith('QR_CASE_START ') for line in log) == 39
+              assert b'Exit status: 0' in z.read('choose-rank-resource.log')
+              for name in ('choose-rank-exit.txt', 'choose-rank-native.log', 'choose-rank-resource.log'):
+                  (d/name).write_bytes(z.read(name))
+          (d/'choose-rank-import.txt').write_text('run=47885637061 job=146861834408 artifact=16090837533 source=107e19386a833ae67633a26e44af1305de4fb653 sha256=a0ec6b38fdf21c7fc7621d0e3a86c5ca1cf5a53e0a8d5f342f401c9cc087f198 CRC19 manifest18 driver_and_host_exact PASS\n')
+          print('QR_IMPORTED_EXACT 39 156')
+          PY
 
       - name: Native production ASK(3,30/31) and month geometry integration
         shell: bash

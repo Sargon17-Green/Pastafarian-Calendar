@@ -31,7 +31,7 @@ to qa.ml.choose.month.count :ctx :opening :closing
   if not (monster.stage02.bi.canonical :rank) [output []]
   if bi.lt :rank (bi.small 1) [output []]
   if bi.gt :rank :N [output []]
-  output (:minimum + bi.to.small :rank - 1)
+  output (:minimum + (bi.to.small :rank) - 1)
 end
 
 ; Month lengths use the real production ASK selector (3,31). Their exact

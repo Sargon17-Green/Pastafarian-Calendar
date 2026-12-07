@@ -46,8 +46,8 @@ const LOCKS = {
   'qa/logo_choose_rank_oracle.py': 'ab9bc2fcc9b3716b634b8e8e013594d13089ee3f',
   'qa/logo_month_geometry_candidate_v2.logo': '99e8c1477500d997ab3f8885c54f699b96d04ac8',
   'qa/logo_real_sauce_candidate.logo': 'd00b7507f3d36d56bde6e22209dfb3ee1688a874',
-  'qa/logo_month_geometry_ask_candidate.logo': '10b0da3dee3f42afaadff833e2b7ddef565988fd',
-  'qa/logo_month_geometry_ask_driver.logo': '30ddb43f76886679d5325bd36d7337702761d303',
+  'qa/logo_month_geometry_ask_candidate.logo': '312eb2b863e9fb5b7ee38174c3bbcd888858b775',
+  'qa/logo_month_geometry_ask_driver.logo': '13ea673b50d200f5313e1ceadaf946a13c65992d',
 };
 
 function git(args) {
@@ -380,7 +380,7 @@ function verify(dir) {
   }
   if (!native.split(/\r?\n/).includes('MGI_NATIVE_CHECKS 21') ||
       !native.split(/\r?\n/).includes('MGI_NATIVE_PASIS')) {
-    throw new Error('month ASK integration 24-check Native gate missing');
+    throw new Error('month ASK integration 21-check Native gate missing');
   }
 
   const stream30 = parseStream(native, 'MGI_STREAM30');
