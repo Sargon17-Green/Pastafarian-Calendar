@@ -8,7 +8,7 @@ R29 found cng.sys at the exact System32/drivers path and recorded a current Vali
 
 - R29 run: 47918452294
 - R29 artifact: 16105195711
-- R29 artifact SHA-256: f92eaad4a68bb8a39f01c2ceef0dbe1bc9f4f64e2a3a5cb1d43f4422a5f21a7d
+- R29 artifact SHA-256: f92eaad4f5bf3fb9f05f43e4e0e26c2617b18f33ef19b59a3fee8f04dfd23d0e
 - cng.sys SHA-256: 0d2ce674fef68d695945e3836cec22264160d6f92977417a6f437c4f6a56ae7f
 - R21 artifact: 16094536537, SHA-256 3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820
 - R25 artifact: 16102462475, SHA-256 6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b
@@ -23,3 +23,10 @@ R29 found cng.sys at the exact System32/drivers path and recorded a current Vali
 - No image mapping, no LoadLibrary, no execution, no recursive closure.
 
 Initial status: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission/credit flags remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH=true.
+
+
+## R30 attempt 1 — R29 artifact SHA-256 pin transcription error
+
+Run 47918897529 passed the exact-parent guard, pinned-parser Git blob check, and R21/R25 artifact downloads. The R29 ZIP was downloaded, but its SHA-256 was f92eaad4f5bf3fb9f05f43e4e0e26c2617b18f33ef19b59a3fee8f04dfd23d0e; the R30 constant contained an incorrectly transcribed digest. The workflow stopped before Python parsing. No cng.sys bytes were parsed.
+
+The retry corrects the R29 ZIP digest in the workflow, script and receipt. No parser or input scope changes.

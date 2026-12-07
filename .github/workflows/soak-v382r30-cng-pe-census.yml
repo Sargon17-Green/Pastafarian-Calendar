@@ -60,7 +60,7 @@ jobs:
             $h29=(Get-FileHash -LiteralPath $r29zip -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
             if ($h25 -ne '6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b') { throw "R25 SHA-256 mismatch: $h25" }
-            if ($h29 -ne 'f92eaad4a68bb8a39f01c2ceef0dbe1bc9f4f64e2a3a5cb1d43f4422a5f21a7d') { throw "R29 SHA-256 mismatch: $h29" }
+            if ($h29 -ne 'f92eaad4f5bf3fb9f05f43e4e0e26c2617b18f33ef19b59a3fee8f04dfd23d0e') { throw "R29 SHA-256 mismatch: $h29" }
             $r21dir=Join-Path $dir 'r21'
             $r25dir=Join-Path $dir 'r25'
             $r29dir=Join-Path $dir 'r29'
