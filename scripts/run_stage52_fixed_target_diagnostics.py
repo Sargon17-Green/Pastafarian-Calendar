@@ -359,7 +359,7 @@ def main() -> int:
              "import reference/sauce\n" + DECLS_CALENDAR + "\n", "ffi-declarations"),
             *instrument_build_structure("reference"),
             ("fn choose_month_weaving(\n  structure_sauce: core.SauceResult,\n  month_lengths: List(Int),\n) -> List(Int) {\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\n  let extension_counts = reference_extension_counts(packed_lengths, month_count)\n",
-             "fn choose_month_weaving(\n  structure_sauce: sauce.SauceResult,\n  month_lengths: List(Int),\n) -> List(Int) {\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\n  let extension_counts = reference_extension_counts(packed_lengths, month_count)\n  stage52_diag_mark(\"reference.extension_counts\")\n", "reference-extension-counts"),
+             "fn choose_month_weaving(\n  structure_sauce: core.SauceResult,\n  month_lengths: List(Int),\n) -> List(Int) {\n  let #(packed_lengths, month_count) = pack_weave_lengths(month_lengths)\n  let extension_counts = reference_extension_counts(packed_lengths, month_count)\n  stage52_diag_mark(\"reference.extension_counts\")\n", "reference-extension-counts"),
 
 
         ])
