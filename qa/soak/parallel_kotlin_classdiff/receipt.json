@@ -1,17 +1,56 @@
 {
-  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/5",
-  "finalStaticComparison": {
-    "run": 47891758438,
-    "commit": "34b308d1df410be621de24b7117f1dc9e5d8e09a",
-    "artifact": 16090179465,
-    "artifactSha256": "4fc512271ceae1c64e923cf3e08ccca8af1d017fc192c978794b00b737786914",
-    "artifactJsonSha256": "59b10d594e047b82068326dd3df5b3d04bacba4031fc276f4fdd0a4ceeb901cd",
+  "schema": "ISSUE29_KOTLIN_CLASSDIFF_EVIDENCE/6",
+  "previousDownloadFailure": {
+    "run": 47878568944,
+    "failure": "HTTP 429 from repo.maven.apache.org before class parsing",
+    "adjudication": "Infrastructure-only; retry used Google Cloud Storage mirror and SHA-256 pins"
+  },
+  "sourceEvidence": {
+    "sourceRepository": "JetBrains/kotlin",
+    "sourceTag": "v1.9.0",
+    "sourceTagCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+    "androidExtensionsSourceFiles": "49/49 exact Git blob matches",
+    "parcelizeSourceFiles": "7/7 exact Git blob matches"
+  },
+  "buildPipelineEvidence": {
+    "androidDistributionModule": "plugins/android-extensions/android-extensions-compiler",
+    "androidMavenModule": "prepare/android-extensions-compiler-gradle",
+    "parcelizeDistributionModule": "plugins/parcelize/parcelize-compiler",
+    "parcelizeMavenModule": "prepare/parcelize-compiler-gradle",
+    "distributionPackaging": "runtimeJar()",
+    "mavenPackaging": "runtimeJar(rewriteDefaultJarDepsToShadedCompiler())",
+    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt",
+    "conclusion": "The Maven publication uses the embeddable ShadowJar/ASM relocation pipeline; the compiler-distribution JARs use the non-embeddable runtimeJar pipeline."
+  },
+  "candidatePins": {
+    "androidExtensions": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions:1.9.0",
+      "sha256": "20675bbb2a7b6982a7144518a518b9a8965f90ae89b8c9878898012244a1ea33"
+    },
+    "parcelize": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-compiler:1.9.0",
+      "sha256": "937f568ed9b27049955b6c2829823e0ea539acfcfc2956ee6d3b69e61a9ec148"
+    }
+  },
+  "fullStaticComparison": {
+    "run": 47894858493,
+    "commit": "fb5f870765116671f1d1fbdbb7e2f28cd79e0c5c",
+    "artifact": 16091379742,
+    "artifactSha256": "6e84b78aaff031e35a654129eaf555f8c09a5f5adeaccf4eabffeb90af24cc3d",
+    "artifactJsonSha256": "2eb125105664d36da409110256e2b76dce060d2ffe9c136e4f8839827215796f",
+    "runConclusion": "success",
     "status": "CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
   },
   "results": {
     "commonClassPairs": 344,
     "byteIdenticalClassPairs": 0,
     "normalizedStructureIdenticalClasses": 344,
+    "classAttributeValueIdenticalClasses": 344,
+    "fieldAttributeValueIdenticalClasses": 344,
+    "methodAttributeValueIdenticalClasses": 344,
+    "allParsedAttributeValueIdenticalClasses": 344,
+    "unparsedAttributeCountsDistribution": {},
+    "unparsedAttributeCountsMaven": {},
     "semanticInstructionComparedMethodBodies": 2265,
     "semanticInstructionIdenticalMethodBodies": 2265,
     "semanticInstructionDifferentMethodBodies": 0,
@@ -20,35 +59,29 @@
       "androidCompiler": {
         "commonClasses": 209,
         "normalizedStructureIdentical": 209,
+        "classFieldMethodAttributesIdentical": 209,
         "semanticMethods": "1319/1319"
       },
       "androidRuntime": {
         "commonClasses": 12,
         "normalizedStructureIdentical": 12,
+        "classFieldMethodAttributesIdentical": 12,
         "semanticMethods": "11/11"
       },
       "parcelizeCompiler": {
         "commonClasses": 114,
         "normalizedStructureIdentical": 114,
+        "classFieldMethodAttributesIdentical": 114,
         "semanticMethods": "933/933"
       },
       "parcelizeRuntime": {
         "commonClasses": 9,
         "normalizedStructureIdentical": 9,
+        "classFieldMethodAttributesIdentical": 9,
         "semanticMethods": "2/2"
       }
-    }
-  },
-  "buildPipelineEvidence": {
-    "sourceTagCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
-    "androidDistributionModule": "plugins/android-extensions/android-extensions-compiler",
-    "androidMavenModule": "prepare/android-extensions-compiler-gradle",
-    "parcelizeDistributionModule": "plugins/parcelize/parcelize-compiler",
-    "parcelizeMavenModule": "prepare/parcelize-compiler-gradle",
-    "distributionPackaging": "runtimeJar()",
-    "mavenPackaging": "runtimeJar(rewriteDefaultJarDepsToShadedCompiler())",
-    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt",
-    "conclusion": "Maven publication and compiler-distribution JARs are built through different packaging pipelines; the Maven path applies ShadowJar/ASM dependency relocation."
+    },
+    "classFileMajorVersionPairs": "52/52 for every common class"
   },
   "remainingConstantPoolDifferences": {
     "affectedClasses": 3,
@@ -58,7 +91,8 @@
         "kotlin/comparisons/ComparisonsKt__ComparisonsKt",
         "compareBy",
         "(Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;"
-      ]
+      ],
+      "interpretation": "The residual class and NameAndType entries are unreferenced by the parsed class attributes or method instructions."
     },
     "parcelizeCompiler": [
       {
@@ -66,26 +100,28 @@
         "distributionOnlyUtf8": [
           "createMemberFunctionForParcelize",
           "(Lorg/jetbrains/kotlin/fir/symbols/impl/FirRegularClassSymbol;Lorg/jetbrains/kotlin/name/Name;Lorg/jetbrains/kotlin/fir/types/ConeKotlinType;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/fir/declarations/FirSimpleFunction;"
-        ]
+        ],
+        "interpretation": "The residual NameAndType chain is unreferenced by the parsed class attributes or method instructions."
       },
       {
         "class": "org/jetbrains/kotlin/parcelize/fir/FirParcelizeDeclarationGenerator$generateFunctions$lambda$4$$inlined$createMemberFunctionForParcelize$1.class",
         "distributionOnlyUtf8": [
           "createMemberFunctionForParcelize",
           "(Lorg/jetbrains/kotlin/fir/symbols/impl/FirRegularClassSymbol;Lorg/jetbrains/kotlin/name/Name;Lorg/jetbrains/kotlin/fir/types/ConeKotlinType;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/fir/declarations/FirSimpleFunction;"
-        ]
+        ],
+        "interpretation": "The residual NameAndType chain is unreferenced by the parsed class attributes or method instructions."
       }
     ],
-    "parsedMethodAttributeDifferences": 0,
-    "interpretation": "The distribution-only UTF8 entries are not used by the compared method instruction streams or the parsed class/method attributes; the javap samples show the relevant EnclosingMethod attributes point elsewhere. This is consistent with unused constant-pool entries being pruned during ASM/ShadowJar rewriting, not a method-body change."
+    "interpretation": "The three remaining constant-pool differences are unused entries; javap confirms the relevant class-level attributes are equal after CP-index normalization. Other direct binary differences are consistent with ShadowJar/ASM relocation, constant-pool reserialization, and order-insensitive attribute-table ordering."
   },
   "limitations": [
     "No class file in any pair is byte-for-byte identical.",
-    "StackMapTable encodings and all type-annotation/module/record attribute payloads were not fully normalized.",
-    "Instruction-level equality is not a substitute for full API metadata equivalence or runtime certification.",
+    "This is static class-file evidence, not a class-loading/JVM-verifier run or functional integration test.",
+    "StackMapTable entries were compared after offset normalization; compressed frame states were not expanded into a complete verifier-state lattice.",
+    "All attributes encountered in these JARs were parsed; no unparsed attribute names were observed. This does not claim support for every possible JVM attribute in other class-file versions.",
     "No Native or Soak execution was performed."
   ],
-  "status": "STATIC_BYTECODE_SEMANTICS_MATCH_PACKAGING_DIFFERENCES_EXPLAINED_NOT_ADMITTED",
+  "status": "STATIC_BYTECODE_AND_PARSED_METADATA_MATCH_PACKAGING_DIFFERENCES_EXPLAINED_NOT_ADMITTED",
   "issue29": "OPEN",
   "historical_revocation_verified": false,
   "trust_admitted": false,
@@ -95,5 +131,5 @@
   "whole_year_credit": 0,
   "independent_engine_credit": 0,
   "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
-  "next": "If a full metadata/API gate requires it, compare remaining StackMapTable, type-annotation, and other unparsed class attributes. Otherwise retain this as static evidence of packaging-induced binary differences. Do not run Native/Soak or promote to production."
+  "next": "Retain this as completed static Kotlin-binary evidence. Continue the separate API-set and historical-revocation gates from their own evidence and NEXT fields. Do not dispatch Native/Soak or promote to production."
 }
