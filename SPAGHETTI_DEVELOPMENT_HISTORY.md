@@ -63,3 +63,15 @@ El run 47881145287 instaló correctamente WasmKit 0.1.6 y WABT, pero la prueba t
 ### Siguiente secuencia: Stage08 / DISCOVERY04
 
 El árbol rastreado de WAT+Español y la búsqueda dirigida en Library no aportaron un contrato Stage08/DISCOVERY04 específico de esta rama. Los resultados de otras ramas se excluyeron deliberadamente. NEXT es recuperar el contrato original de WAT+Español; no crear un stage ni cambiar código por analogía.
+
+## Etapa 8 — DISCOVERY04 (ACCEPTED_EXPECTED_RED)
+
+Se conectó al camino real `sauce_wide → init_m → build_stones` la mutación secuencial `mutateStonesWrong`. El builder copia la fila anterior y modifica la fila nueva in-place, de modo que cada escritura alimenta la siguiente. El gate Native comparó las 230 celdas y todos sus limbs: 230/230 coinciden con el legacy; frente al oracle normativo, 224 divergen en 45 filas y seis coinciden. La fila semilla quedó intacta (5/5) y seis canaries permanecieron intactos. La reversión del delta reconstruye exactamente el Stage07 parent. Stage08 queda aceptada como descubrimiento EXPECTED_RED, no como algoritmo correcto.
+
+Evidencia: run 47897623451, job 146904355683, artifact 16093967810, SHA-256 `65ff8844ef2a27a740c60156a91a44e78612b5036db63eb41feb1ead8384efe3`. El ZIP descargado coincide con el digest de GitHub; todas las entradas de SHA256SUMS verifican. El gate ejecutó 55 comandos Native, כולם exit 0 ו־stderr ריק. Stage03–Stage07 se revalidaron en snapshots históricos exactos; el Stage02 semantic job pasó 111 Native y 83 oráculos BigInt.
+
+Los workflows automáticos históricos Stage03, Stage05 y Stage07 también se activaron al cambiar el source, pero fallaron únicamente en sus pins de blob históricos antes de ejecutar Native. No se usaron como evidencia de regresión; el workflow unificado reejecutó esos gates en sus snapshots exactos y todos pasaron.
+
+## Etapa 9 — PATCH04 (READY)
+
+NEXT: conservar `mutateStonesWrong` sin cambios; copiar los cinco valores `old` a un snapshot; ejecutar la llamada legacy real sobre la fila clonada; después sobrescribir las cinco salidas mediante fórmulas que lean exclusivamente el snapshot. No eliminar ni corregir la función legacy. La aceptación requiere 230/230 salidas normativas, comprobación independiente del legacy, snapshot exacto, canaries, compilación/validación del DUT y regresiones históricas.
