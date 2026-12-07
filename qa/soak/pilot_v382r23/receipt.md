@@ -74,3 +74,21 @@ No target modules were loaded or executed. No Native date calls or Soak calls. S
 ## R23 attempt 3
 
 The next commit only corrects the final console-summary key and records the 23/23 static-prefix comparison in the JSON, then repeats the same bounded observer once. It does not change the PEB read, parser, hash algorithm, or contract scope.
+
+
+## R23 attempt 3 — successful complete active PEB capture
+
+Run 47912416639, commit 45efaa38b800eb7590c087587b269baad29833c8, artifact 16101817249. Artifact ZIP SHA-256 be5c19b8e75cb3d2957707ed7f9cc7357143fd22c4d415bf5a4800180435d1e2. Workflow/job completed SUCCESS; artifact contains active-namespace.json and peb-apiset.json.
+
+Final measured result:
+- Windows Server 2025 Datacenter, build 26100 UBR 33828, x64.
+- PEB.ApiSetMap at offset 0x68 read successfully; NtQueryInformationProcess NTSTATUS 0; ReadProcessMemory returned the complete 127,672-byte V6 namespace.
+- Active namespace SHA-256: 5ba5041e11691e4228294e4c9c438ab5c8c4a6cb0b8b534bc0e9bd24e1acfbf7. 982 entries; hash factor 31; sorted hash table; 982/982 index coverage.
+- On-disk .apiset section is 127,008 bytes / 981 entries and is not byte-identical to the active PEB map.
+- Active vs R21/disk: 1 active-only entry (schemaext-win3-product-extension-clientcore; flags 4; no values), zero static-only entries, eight changed shared entries (six Hyper-V contract rows, two NTOS rows).
+- The eight changed values are preserved in peb-apiset.json and active-namespace.json. Hyper-V hosts added in the PEB: computecore.dll, vmcompute.dll, computenetwork.dll, computestorage.dll, vmdevicehost.dll. NTOS: dtrace.sys is present only in the disk schema; vmsvcext.sys is present in the active PEB schema.
+- 43/43 original contracts: 20 exact active entries and 23 unique hash-verified prefix matches; 0 ambiguous, 0 no-match. The 20 exact default-host mappings match R21 20/20. The 23 hash-verified candidate names and all alias/host/flags values match the R21 static prefix candidates 23/23.
+
+The successful workflow is evidence capture, not production acceptance. The PEB offset and structures remain undocumented/private and build-pinned. This proves the current process's active schema contents, not file presence, export validity, loader search-order behavior, importer-specific selection in all processes, or system-image qualification.
+
+NEXT: inspect the seven distinct host names introduced/removed by the eight changed entries at exact System32 / System32\drivers candidate paths only. Record existence, SHA-256, and current Authenticode status without loading any file. Historical revocation and trust admission remain separate closed gates.
