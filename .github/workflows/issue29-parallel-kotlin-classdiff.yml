@@ -15,14 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 4
           persist-credentials: false
       - name: Guard and compare class-file metadata
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "319bda3ba0b01f0221441d399f53ac1c5e957892"
-          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml|qa/soak/parallel_kotlin_classdiff/compare.py|qa/soak/parallel_kotlin_classdiff/receipt.json"
+          test "$(git rev-parse HEAD~3)" = "16e25a08a08983d830f43b0026583a9652fcb3db"
+          test "$(git rev-list --count HEAD~3..HEAD)" = "3"
+          test "$(git diff --name-only HEAD~3 HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml|qa/soak/parallel_kotlin_classdiff/compare.py|qa/soak/parallel_kotlin_classdiff/receipt.json"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml"
           ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_classdiff"
           mkdir -p "$ev"
           tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-classdiff-XXXXXX")"
