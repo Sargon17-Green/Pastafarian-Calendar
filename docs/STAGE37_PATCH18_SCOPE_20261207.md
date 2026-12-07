@@ -17,3 +17,8 @@ The production path must not use a 365-day guess, direct year-number jump, or sk
 - Stage35, Stage36 and Stage33 regression workflows are expected to run on the same production SHA.
 
 Stage37 remains NOT_ACCEPTED until Native, independent oracle, artifact/manifest verification and regression CI all pass. No main/merge/release.
+
+
+## Final acceptance — 2026-12-07
+
+Stage37 is `ACCEPTED_BOUNDED_PATCH18`. Exact Native run/artifact, 15/15 results, source hash, same-source Stage32/35/36 regressions, current-head Stage33 regression, and the explicit partial-only Stage33 status are recorded in `docs/STAGE37_ACCEPTANCE_20261207.md`.
