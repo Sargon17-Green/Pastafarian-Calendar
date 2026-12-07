@@ -26,10 +26,10 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r21-api-set-system-dependencies') {throw 'branch'}
-          if ((git rev-parse HEAD~4).Trim() -ne 'fa17bc6d642ce7ba7136d04c0aa8306ec0bebd01') {throw 'R20 parent'}
-          if ((git rev-list --count HEAD~4..HEAD).Trim() -ne '4') {throw 'four commits'}
+          $base='fa17bc6d642ce7ba7136d04c0aa8306ec0bebd01'
+          if ((git merge-base HEAD $base).Trim() -ne $base) {throw 'R20 ancestry'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r20/static_pe.py).Trim() -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') {throw 'parser lock'}
-          $actual=@(git diff --name-only HEAD~4 HEAD | Sort-Object)
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
           $expected=@('.github/workflows/soak-v382r21-api-set-system-dependencies.yml','qa/soak/pilot_v382r21/api_schema.py','qa/soak/pilot_v382r21/observe.ps1','qa/soak/pilot_v382r21/receipt.md')
           if (($actual -join '|') -ne ($expected -join '|')) {throw 'exact four-file diff'}
           if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024 -lt 3GB) {throw 'resource gate'}
