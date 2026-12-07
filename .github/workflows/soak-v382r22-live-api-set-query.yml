@@ -1,0 +1,64 @@
+name: V382R22 observer-only live API-set namespace query
+on:
+  push:
+    branches: [qa/issue29-27-v382r22-live-api-set-query]
+    paths:
+      - .github/workflows/soak-v382r22-live-api-set-query.yml
+      - qa/soak/pilot_v382r22/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  live-api-set-query:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard exact R21 parent and bounded observer files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r22-live-api-set-query') { throw 'unexpected branch' }
+          $base='03c99ba678991431543f6cb89687c73fab2ba4a3'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R21 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r22-live-api-set-query.yml','qa/soak/pilot_v382r22/observe-live.ps1','qa/soak/pilot_v382r22/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $last=@(git diff --name-only HEAD^ HEAD)
+          if ($last.Count -ne 1 -or $last[0] -ne '.github/workflows/soak-v382r22-live-api-set-query.yml') { throw 'workflow must be the final triggering commit' }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded observer' }
+      - name: Fetch and verify frozen R21 contract list
+        shell: pwsh
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r22-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $zip=Join-Path $dir 'r21.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o $zip
+            if ($LASTEXITCODE -ne 0) { throw "R21 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 artifact SHA-256 mismatch: $hash" }
+            Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+            $mapping=Join-Path $dir 'contract-mappings.json'
+            if (-not (Test-Path -LiteralPath $mapping -PathType Leaf)) { throw 'contract-mappings.json missing from frozen R21 artifact' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r22'
+            & ./qa/soak/pilot_v382r22/observe-live.ps1 -MappingFile $mapping -OutputDirectory $out
+            if ($LASTEXITCODE -ne 0) { throw "observer exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r22-live-api-set-\${{ github.run_id }}
+          path: evidence/v382r22/
+          if-no-files-found: warn
+          retention-days: 90
