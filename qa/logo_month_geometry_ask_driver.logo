@@ -1,0 +1,145 @@
+load "src/exact_integer.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_choose_wide_limb_candidate_v3.logo
+load "qa/logo_choose_rank_candidate.logo
+load "qa/logo_month_geometry_candidate_v2.logo
+load "qa/logo_month_geometry_ask_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+
+make "MGI.N 0
+make "MGI.FAIL "false
+
+to mgi.require :ok :tag
+  make "MGI.N (:MGI.N + 1)
+  if not :ok [
+    make "MGI.FAIL "true
+    print sentence [MGI_FAIL] :tag
+  ]
+end
+
+to mgi.bowls.equal :a :b
+  if not (listp :a) [output "false]
+  if not (listp :b) [output "false]
+  if (count :a) <> 6 [output "false]
+  if (count :b) <> 6 [output "false]
+  repeat 6 [
+    if not (equalp (item repcount :a) (item repcount :b)) [output "false]
+  ]
+  output "true
+end
+
+to mgi.sum :items
+  if emptyp :items [output 0]
+  output (first :items) + mgi.sum butfirst :items
+end
+
+to mgi.lengths.valid :items
+  if not (listp :items) [output "false]
+  if emptyp :items [output "false]
+  foreach :items [
+    if not (numberp ?) [output "false]
+    if not (equalp ? (int ?)) [output "false]
+    if or (? < 4) (? > 123) [output "false]
+  ]
+  output "true
+end
+
+to mgi.run
+  ; Frozen accepted Year-5000 anchor artifact 15539081132.
+  ; Outer SHA256 0b6fb8a34fecc63e9035d2982211dee1664c793958c22cc2a381ca16361b030d.
+  ; Anchor source SHA 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a is an ancestor
+  ; of this QA HEAD; the intervening diff changed no production source.
+  localmake "year (list (bi.small 5000) (bi.small -4) (bi.small 4) (bi.make -1 [7703 1505]) (bi.make -1 [3459 1505]))
+  localmake "openDay item 4 :year
+  localmake "closeDay item 5 :year
+  localmake "L bi.to.small bi.sub :closeDay :openDay
+  localmake "calc nr.foundation
+  localmake "firstDay bi.add :openDay (bi.small 1)
+
+  print [MGI_STEP PRODUCTION_SAUCE]
+  localmake "ctx qa.up.sauce :calc :firstDay
+  localmake "oracleSauce nr.sauce :calc :firstDay
+  if emptyp :ctx [print [MGI_FAIL EMPTY_PRODUCTION_CONTEXT] stop]
+  mgi.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [production_status]
+  mgi.require (equalp (monster.context.get :ctx "calculationDay) :calc) [calculation_day]
+  mgi.require (equalp (monster.context.get :ctx "targetDay) :firstDay) [target_day]
+  mgi.require (mgi.bowls.equal (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :oracleSauce)) [independent_sauce_bowls]
+  mgi.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :oracleSauce)) [independent_sauce_latch]
+
+  print [MGI_STEP REAL_ASK_3_30_AND_3_31]
+  localmake "stream30 monster.stage02.ask :ctx 3 30
+  localmake "oracleStream30 nr.ask :oracleSauce 3 30
+  localmake "stream31 monster.stage02.ask :ctx 3 31
+  localmake "oracleStream31 nr.ask :oracleSauce 3 31
+  mgi.require (equalp :stream30 :oracleStream30) [ask_3_30_exact_stream]
+  mgi.require (equalp :stream31 :oracleStream31) [ask_3_31_exact_stream]
+
+  localmake "bounds qa.ml.month.count.bounds :L
+  mgi.require (equalp :bounds [35 47]) [year5000_month_count_bounds]
+  localmake "monthN (last :bounds - first :bounds + 1)
+  mgi.require (:monthN = 13) [month_count_candidate_cardinality]
+  localmake "monthCountRank monster.stage02.choose.rank :stream30 (bi.small :monthN)
+  localmake "oracleMonthCountRank nr.choose.rank :oracleStream30 (bi.small :monthN)
+  mgi.require (bi.eq :monthCountRank :oracleMonthCountRank) [month_count_rank_independent]
+  localmake "monthCount qa.ml.choose.month.count :ctx :openDay :closeDay
+  localmake "oracleMonthCount nr.choose.month.count :oracleSauce :year
+  mgi.require (:monthCount = :oracleMonthCount) [month_count_selection]
+  mgi.require (and (:monthCount >= first :bounds) (:monthCount <= last :bounds)) [month_count_range]
+
+  print [MGI_STEP REAL_MONTH_LENGTH_RANK_AND_UNRANK]
+  localmake "lengthN qa.ml.count :L :monthCount
+  mgi.require (and (monster.stage02.bi.canonical :lengthN) (bi.gt :lengthN bi.zero)) [month_length_count_canonical_positive]
+  localmake "lengthRank monster.stage02.choose.rank :stream31 :lengthN
+  localmake "lengths qa.ml.choose.month.lengths :ctx :openDay :closeDay :monthCount
+  mgi.require (listp :lengths) [month_lengths_list]
+  if not listp :lengths [print [MGI_FAIL MONTH_LENGTHS_NOT_LIST] stop]
+  mgi.require ((count :lengths) = :monthCount) [month_lengths_count]
+  mgi.require (equalp (mgi.sum :lengths) :L) [month_lengths_sum]
+  mgi.require (mgi.lengths.valid :lengths) [month_lengths_bounds]
+
+  ; Explicit rejection boundaries for this wrapper; no broader input-domain claim.
+  localmake "badCtx monster.context.put :ctx "status "WRONG_STATUS
+  mgi.require (equalp (qa.ml.choose.month.count :badCtx :openDay :closeDay) []) [reject_wrong_status]
+  mgi.require (equalp (qa.ml.choose.month.count :ctx :closeDay :openDay) []) [reject_reversed_span]
+  mgi.require (equalp (qa.ml.choose.month.lengths :ctx :openDay :closeDay 0) []) [reject_zero_month_count]
+  mgi.require (equalp (qa.ml.year.span :openDay (bi.add :openDay (bi.small 5782))) []) [reject_span_over_limit]
+
+  print sentence [MGI_ANCHOR] 5000 -4 4 :L
+  print sentence [MGI_STREAM30] (first :stream30) (last :stream30)
+  print sentence [MGI_ORACLE_STREAM30] (first :oracleStream30) (last :oracleStream30)
+  print sentence [MGI_STREAM31] (first :stream31) (last :stream31)
+  print sentence [MGI_ORACLE_STREAM31] (first :oracleStream31) (last :oracleStream31)
+  print sentence [MGI_MONTH_COUNT_N] :monthN
+  print sentence [MGI_MONTH_COUNT_RANK] :monthCountRank
+  print sentence [MGI_MONTH_COUNT] :monthCount
+  print sentence [MGI_LENGTH_N] :lengthN
+  print sentence [MGI_LENGTH_RANK] :lengthRank
+  print sentence [MGI_MONTH_LENGTHS] :lengths
+  print sentence [MGI_SPAN] :L
+
+  if :MGI.FAIL [print [MGI_NATIVE_FAIL] stop]
+  if :MGI.N <> 21 [print [MGI_NATIVE_COUNT_FAIL] stop]
+  print sentence [MGI_NATIVE_CHECKS] :MGI.N
+  print [MGI_NATIVE_PASIS]
+end
+
+mgi.run

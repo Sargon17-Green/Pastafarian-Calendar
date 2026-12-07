@@ -1,0 +1,144 @@
+name: Logo Stage02 production ASK month-geometry integration QA
+
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-month-geometry-ask-qa.yml
+      - QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md
+      - qa/logo_month_geometry_ask_candidate.logo
+      - qa/logo_month_geometry_ask_driver.logo
+      - qa/logo_month_geometry_ask_gate.js
+      - qa/logo_choose_rank_candidate.logo
+      - qa/logo_choose_wide_limb_candidate_v3.logo
+      - qa/logo_choose_rank_oracle.py
+      - qa/logo_month_geometry_candidate_v2.logo
+      - qa/logo_real_sauce_candidate.logo
+      - src/exact_integer.logo
+      - src/monster_bootstrap.logo
+      - src/stage02_boundary.logo
+      - src/stage02_context.logo
+      - src/stage02_counts.logo
+      - src/stage02_stones.logo
+      - src/stage02_hidden.logo
+      - src/stage02_visible_prefix.logo
+      - src/stage02_visible_ten.logo
+      - src/stage02_visible_fifteen.logo
+      - src/stage02_visible_twenty.logo
+      - src/stage02_visible_twentyfive.logo
+      - src/stage02_visible_thirty.logo
+      - src/stage02_visible_thirtyfive.logo
+      - src/stage02_visible_forty.logo
+      - src/stage02_visible_fortyfive.logo
+      - src/stage02_visible_fortysix.logo
+      - src/stage02_sauce.logo
+      - src/stage02_ask.logo
+      - src/stage02_choose_short.logo
+      - test/normative_reference.logo
+
+permissions:
+  contents: read
+
+jobs:
+  native-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Checkout exact QA HEAD
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Exact branch, ancestry, QA-only scope and blob locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor 2cdc595b28796690b20de4d403d5755f46432d1b HEAD
+          git diff --exit-code 2cdc595b28796690b20de4d403d5755f46432d1b HEAD -- src/ test/
+          test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = 9ea61d2a8455f2ef55feaab3cf94d4063a9e9aee
+          test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 10b0da3dee3f42afaadff833e2b7ddef565988fd
+          test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 30ddb43f76886679d5325bd36d7337702761d303
+          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 55106f148a10a38fe38f5e34793c2a463f72bfce
+          mkdir -p "$RUNNER_TEMP/mgi"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mgi/trigger-sha.txt"
+
+      - name: Independent host DP preparation and exact source locks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node qa/logo_month_geometry_ask_gate.js prepare "$RUNNER_TEMP/mgi"
+          python3 qa/logo_choose_rank_oracle.py --output "$RUNNER_TEMP/mgi/choose-rank-driver.logo" > "$RUNNER_TEMP/mgi/choose-rank-host.log"
+          cat "$RUNNER_TEMP/mgi/host.log" "$RUNNER_TEMP/mgi/choose-rank-host.log"
+
+      - name: Build pinned headless UCBLogo 6.2.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          source_dir="$RUNNER_TEMP/ucblogo-source"
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
+          actual="$(git -C "$source_dir" rev-parse HEAD)"
+          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
+          cd "$source_dir"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+          echo "UCBOLOGO_SOURCE_SHA=$actual" > "$RUNNER_TEMP/mgi/ucblogo-sha.txt"
+
+      - name: Native CHOOSE.RANK short/wide independent vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mgi"
+          set +e
+          printf 'bye\n' | (ulimit -v 2097152; /usr/bin/time -v -o "$d/choose-rank-resource.log" timeout --signal=TERM --kill-after=5s 900s stdbuf -oL -eL "$LOGO_BIN" "$d/choose-rank-driver.logo") > "$d/choose-rank-native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/choose-rank-exit.txt"
+          cat "$d/choose-rank-native.log" "$d/choose-rank-resource.log"
+          test "$code" = 0
+          grep -Fxq 'QR_NATIVE_CASES 39' "$d/choose-rank-native.log"
+          grep -Fxq 'QR_NATIVE_CHECKS 156' "$d/choose-rank-native.log"
+          grep -Fxq 'QR_NATIVE_PASS' "$d/choose-rank-native.log"
+
+      - name: Native production ASK(3,30/31) and month geometry integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mgi"
+          set +e
+          printf 'bye\n' | (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/driver.logo") > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          cat "$d/native.log" "$d/resource.log"
+          test "$code" = 0
+          grep -Fxq 'MGI_NATIVE_CHECKS 21' "$d/native.log"
+          grep -Fxq 'MGI_NATIVE_PASIS' "$d/native.log"
+          node qa/logo_month_geometry_ask_gate.js verify "$d" | tee "$d/host-verify.log"
+
+      - name: Preserve exact evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mgi"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+
+      - name: Upload exact-SHA Native and oracle evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logo-month-ask-integration-${{ github.sha }}
+          path: ${{ runner.temp }}/mgi/
+          if-no-files-found: error
+          retention-days: 30

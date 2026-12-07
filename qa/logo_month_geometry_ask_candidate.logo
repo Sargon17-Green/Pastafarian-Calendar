@@ -1,0 +1,57 @@
+; PC-BRANCH-LOGO-IDO | QA-only integration of production ASK(3,30/31)
+; with the independently Native-accepted month-geometry v2 candidate.
+; No production source changes, no test-oracle calls, no full-date claim.
+
+; The Appendix-A year span is closeDay-openDay. Keep the public boundary
+; in canonical BI, then narrow only after proving the 4..5781 small range.
+to qa.ml.year.span :opening :closing
+  if not (monster.stage02.bi.canonical :opening) [output []]
+  if not (monster.stage02.bi.canonical :closing) [output []]
+  localmake "length bi.sub :closing :opening
+  if bi.lt :length (bi.small 4) [output []]
+  if bi.gt :length (bi.small 5781) [output []]
+  output bi.to.small :length
+end
+
+; Month count uses the real production ASK selector (3,30). The number of
+; eligible month counts is at most 13, so this dispatches through CHOOSE.SHORT.
+to qa.ml.choose.month.count :ctx :opening :closing
+  if not (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [output []]
+  localmake "L qa.ml.year.span :opening :closing
+  if emptyp :L [output []]
+  localmake "bounds qa.ml.month.count.bounds :L
+  if emptyp :bounds [output []]
+  localmake "minimum first :bounds
+  localmake "maximum last :bounds
+  localmake "N bi.small (:maximum - :minimum + 1)
+  localmake "stream monster.stage02.ask :ctx 3 30
+  if not (listp :stream) [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "rank monster.stage02.choose.rank :stream :N
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if bi.lt :rank (bi.small 1) [output []]
+  if bi.gt :rank :N [output []]
+  output (:minimum + bi.to.small :rank - 1)
+end
+
+; Month lengths use the real production ASK selector (3,31). Their exact
+; composition count may exceed M; the tested CHOOSE.RANK dispatcher selects
+; unrestricted CHOOSE.WIDE exactly when required. Geometry rank/unrank is the
+; Native-accepted v2 implementation; this wrapper only supplies the real rank.
+to qa.ml.choose.month.lengths :ctx :opening :closing :K
+  if not (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [output []]
+  localmake "L qa.ml.year.span :opening :closing
+  if emptyp :L [output []]
+  if not (qa.ml.domain :L :K) [output []]
+  localmake "N qa.ml.count :L :K
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if bi.eq :N bi.zero [output []]
+  localmake "stream monster.stage02.ask :ctx 3 31
+  if not (listp :stream) [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "rank monster.stage02.choose.rank :stream :N
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if bi.lt :rank (bi.small 1) [output []]
+  if bi.gt :rank :N [output []]
+  output qa.ml.unrank :L :K :rank
+end
