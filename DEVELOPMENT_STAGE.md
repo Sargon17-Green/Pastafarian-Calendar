@@ -1,11 +1,11 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=28
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=29
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=14
-CURRENT_PATCH=13
-LAST_COMPLETED_DISCOVERY=13
+CURRENT_PATCH=14
+LAST_COMPLETED_DISCOVERY=14
 LAST_COMPLETED_PATCH=13
-LAST_COMPLETED_STAGE=27
+LAST_COMPLETED_STAGE=28
 EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -867,3 +867,33 @@ STAGE_28_RESOURCE_LIMITS=compile<=240s;Native subprocess aggregate<=120s;VM<=4Gi
 STAGE_28_STATE=IMPLEMENTED_CI_PENDING
 STAGE_28_NATIVE_RESULT=NOT_YET_VERIFIED
 STAGE_28_NEXT=Audit exact-head Stage28 CI run: Stage1–27 regression, 36 expected rejections, 36 short controls, independent wide differential and M^2 edges, source locks, runner0, CRC/manifest. No Patch14 before acceptance; no Stage6/main/merge/release.
+
+
+## 2026-12-07 — Stage28 DISCOVERY14 closed; Stage29 PATCH14 ready
+
+STAGE_28_STATE=CLOSED_EXPECTED_RED
+STAGE_28_CODE_HEAD=006fc16a3660547c8aba48e989c573249b472891
+STAGE_28_TREE=bf918e4ff452f2142ae1b500e2c75b8c21ba1716
+STAGE_28_RUN=47908733312; workflow remains IN_PROGRESS only on bounded research-only tail after all Stage1–28 gating steps completed
+STAGE_28_NATIVE_JOB=146940133551; Stage27 step54 SUCCESS; Stage28 step56 SUCCESS; Stage28 artifact-retention step57 SUCCESS
+STAGE_28_VERIFY_JOB=146940134164 COMPLETED_SUCCESS
+STAGE_28_GMP_JOB=146940133994 COMPLETED_SUCCESS
+STAGE_28_NATIVE_COMPILER=Chapel 2.10.0
+STAGE_28_NATIVE_EXIT=1_INTENTIONAL_EXPECTED_RED
+STAGE_28_RUNNER_EXIT=0
+STAGE_28_NATIVE_COVERAGE=36/36 actual N>M calls rejected only by Patch13 small-selector guard; 36/36 short controls
+STAGE_28_DIFFERENTIAL=36/36 natural; directions15/21; ranks M+1:15,2:21; places2; space=M^2; limit=M^2-1; directed M^2 edges10/10
+STAGE_28_CANONICAL_NAMES_LOCK=PASS
+STAGE_28_SOURCE_ISOLATION=PASS
+STAGE_28_ARTIFACT_ID=16099702314
+STAGE_28_ARTIFACT_SHA256=0870f353258250b81e5399b708f56508644ed8b5c02c9f827272c1a316e51571
+STAGE_28_ARTIFACT_CRC=11/11
+STAGE_28_ARTIFACT_MANIFEST=9/9
+STAGE_28_ACCEPTANCE=CLOSED_EXPECTED_RED; Stage6 NOT_CLAIMED; no main/merge/release
+
+STAGE_29_STATE=NEXT_READY_FOR_PATCH14
+STAGE_29_KIND=PATCH
+STAGE_29_PATCH=14
+STAGE_29_AUTHORITATIVE_CONTRACT=06-implementation-prompt.md lines 770–786 and 2230–2250
+STAGE_29_SCOPE=Preserve Stage28 legacy path and all previous scars; add the real wide detour for N>M. Choose the smallest k with M^k>=N; build wide0=1+sum((answerAt(j)-1)*M^j) from the actual stream; limit=floor(M^k/N)*N; on rejection advance the same wide integer by signed ±1 modulo M^k without generating new digits; return regularMod(w-1,N)+1.
+STAGE_29_NEXT=Implement Patch14 as a separate adapter/detour, retain the Stage28 legacy route, add independent Chapel Native and Python oracle coverage for natural streams and directed rejection/wrap boundaries, then audit Stage1–29 regressions and artifact. No Stage30 before acceptance; no Stage6/main/merge/release.
