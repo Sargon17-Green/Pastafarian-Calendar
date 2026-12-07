@@ -348,12 +348,13 @@ def parse(b):
             return {"bootstrapMethods":values}
         return None
     def attrs():
-        names=[];source=None;code=None;semantic_code=None;semantic_detail=None;details=[]
+        names=[];source=None;code=None;semantic_code=None;semantic_detail=None;details=[];unparsed=[]
         for unused in range(q.u2()):
             name=utf(q.u2());size=q.u4();raw=q.take(size);names.append(name)
             if name=="SourceFile" and size==2:source=utf(int.from_bytes(raw,"big"))
             detail=attr_detail(name,raw)
             if detail is not None:details.append({"name":name,"value":detail})
+            elif name!="Code":unparsed.append(name)
             if name=="Code":
                 z=Reader(raw);max_stack=z.u2();max_locals=z.u2();body=z.take(z.u4());code=sha(body)
                 exceptions=[]
@@ -369,6 +370,7 @@ def parse(b):
                 for nested_name,nested_raw in nested_raws:
                     nested_detail=attr_detail(nested_name,nested_raw,offsets,len(body))
                     if nested_detail is not None:nested_details.append({"name":nested_name,"value":nested_detail})
+                    else:unparsed.append(nested_name)
                 details.append({"name":"Code","value":{"nestedAttributes":nested_details}})
                 canonical_exceptions=[]
                 for start_pc,end_pc,handler_pc,catch_type in exceptions:
@@ -379,29 +381,33 @@ def parse(b):
                 semantic={"maxStack":max_stack,"maxLocals":max_locals,"instructions":insns,"exceptions":canonical_exceptions}
                 semantic_code=sha(json.dumps(semantic,sort_keys=True).encode())
                 semantic_detail=semantic
-        return names,source,code,semantic_code,semantic_detail,details
+        return names,source,code,semantic_code,semantic_detail,details,unparsed
     access=q.u2();name=cn(q.u2());supidx=q.u2();sup=cn(supidx) if supidx else None
     interfaces=[cn(q.u2()) for unused in range(q.u2())]
-    fields=[]
+    fields=[];field_attribute_details={};unparsed_attributes=[]
     for unused in range(q.u2()):
-        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,semantic_detail,field_details=attrs()
+        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,semantic_detail,field_details,field_unparsed=attrs()
+        field_key=n+unshade(desc)
+        field_attribute_details[field_key]=field_details
+        unparsed_attributes.extend(field_unparsed)
         fields.append((a,n,desc,tuple(sorted(an))))
     methods=[];codes={};semantic_codes={};semantic_details={};method_attribute_details={}
     for unused in range(q.u2()):
-        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,detail,method_details=attrs()
+        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,detail,method_details,method_unparsed=attrs()
         methods.append((a,n,desc,tuple(sorted(an))))
         normalized_method_key=n+unshade(desc)
+        unparsed_attributes.extend(method_unparsed)
         if code is not None:codes[normalized_method_key]=code
         method_attribute_details[normalized_method_key]=method_details
         if semantic is not None:
             semantic_codes[normalized_method_key]=semantic
             semantic_details[normalized_method_key]=detail
-    ca,source,unused,semantic_unused,semantic_detail_unused,class_attribute_details=attrs();ck(q.i==len(b),"class tail")
+    ca,source,unused,semantic_unused,semantic_detail_unused,class_attribute_details,class_unparsed=attrs();unparsed_attributes.extend(class_unparsed);ck(q.i==len(b),"class tail")
     api={"minor":minor,"major":major,"access":access,"name":name,"super":sup,"interfaces":interfaces,"fields":sorted(fields),"methods":sorted(methods),"classAttributes":sorted(ca),"sourceFile":source}
     utf8_values=sorted({entry[1] for entry in cp if entry and entry[0]==1})
     class_names=sorted({utf(entry[1]) for entry in cp if entry and entry[0]==7})
     normalized_api=normalize(api)
-    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"structureDetails":api,"classAttributeDetails":class_attribute_details,"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"semanticCodes":semantic_codes,"semanticDetails":semantic_details,"methodAttributeDetails":method_attribute_details,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
+    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"structureDetails":api,"classAttributeDetails":class_attribute_details,"fieldAttributeDetails":field_attribute_details,"methodAttributeDetails":method_attribute_details,"unparsedAttributeNames":sorted(unparsed_attributes),"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"semanticCodes":semantic_codes,"semanticDetails":semantic_details,"methodAttributeDetails":method_attribute_details,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
 def jar_classes(raw,prefix=None):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         ck(z.testzip() is None,"jar CRC")
