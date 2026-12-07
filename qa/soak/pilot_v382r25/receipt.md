@@ -43,3 +43,10 @@ The next commit corrects the R24 artifact SHA-256 in both workflow and Python re
 Run 47915225401 passed the exact-parent guard, Git blob parser pin and both ZIP SHA-256 checks. Python stopped before parsing because the R24 JSON's self-reported r24ArtifactSha256 field omitted its final hexadecimal d, even though the downloaded R24 ZIP itself matched the correct pinned SHA-256 in the workflow. No host image was parsed.
 
 The retry trusts the externally verified ZIP digest and checks the R24 artifact/run IDs in its JSON, rather than requiring a self-referential digest field inside that artifact. It also constructs the Git blob SHA-1 preimage with bytes([0]) to avoid source-escape ambiguity.
+
+
+## R25 attempt 3 — incorrect expectation of R24's internal source fields
+
+Run 47915456405 passed the exact-parent guard, parser Git blob pin, and both artifact ZIP SHA-256 checks. Python stopped before parsing because the R24 observation JSON identifies its upstream source as R23 (run 47912416639, artifact 16101817249), not as itself. The workflow had already verified the R24 ZIP digest externally. No host image was parsed.
+
+The retry checks the actual R23 upstream run/artifact identity in the R24 JSON, retains the R24 ZIP SHA verification in the workflow, and uses the canonical Git blob preimage with bytes([0]).

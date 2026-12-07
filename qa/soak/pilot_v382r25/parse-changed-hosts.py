@@ -15,6 +15,9 @@ R20_PARSER_GIT_BLOB_SHA1 = "42fd3215ff40f55aa7efce028cecf8625855bd56"
 R21_ARTIFACT_ID = 16094536537
 R21_ARTIFACT_SHA256 = "3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820"
 R24_RUN_ID = 47913993530
+R23_RUN_ID = 47912416639
+R23_ARTIFACT_ID = 16101817249
+R23_ARTIFACT_SHA256 = "be5c19b8e75cb3d2957707ed7f9cc7357143fd22c4d415bf5a4800180435d1e2"
 R24_ARTIFACT_ID = 16102895764
 R24_ARTIFACT_SHA256 = "2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5d"
 
@@ -23,7 +26,7 @@ def sha256(data):
 
 def load_pinned_parser(path):
     raw = Path(path).read_bytes()
-    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
     if digest != R20_PARSER_GIT_BLOB_SHA1:
         raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
     spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(path))
@@ -84,8 +87,10 @@ def main():
         obs = json.loads(Path(args.host_observation).read_text(encoding="utf-8"))
         if obs.get("status") != "CHANGED_HOST_FILES_OBSERVED_NOT_ADMITTED":
             raise ValueError("R24 host observation status not accepted for analysis")
-        if obs.get("sources", {}).get("r24ArtifactId") != R24_ARTIFACT_ID or obs.get("sources", {}).get("r24RunId") != R24_RUN_ID:
-            raise ValueError("R24 source artifact identity mismatch")
+        if obs.get("sources", {}).get("r23ArtifactId") != R23_ARTIFACT_ID or obs.get("sources", {}).get("r23Run") != R23_RUN_ID:
+            raise ValueError("R23 source artifact identity mismatch")
+        if obs.get("sources", {}).get("r23ArtifactSha256") != R23_ARTIFACT_SHA256:
+            raise ValueError("R23 source artifact metadata mismatch")
         if obs.get("sources", {}).get("r21ArtifactSha256") != R21_ARTIFACT_SHA256:
             raise ValueError("R21 source artifact metadata mismatch")
         if obs.get("totals", {}).get("authenticodeValid") != 7:
