@@ -56,3 +56,12 @@ The first PowerShell-to-delegate invocation of GetApiSetModuleBaseName failed wi
 The retry moves both native delegate invocations into small C# wrapper methods, removing PowerShell's out/ref and delegate binder from the ABI boundary. It also materializes the 43 collected records through List.ToArray() and preserves per-contract call exceptions in the JSON output. Workflow guard remains pinned to the exact R21 parent and exact three-file diff; no Native/Soak dispatch.
 
 Current state: R22 observer retry prepared, awaiting one bounded Windows run. All Issue29 admission and credit fields remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH remains true.
+
+
+## R22 attempt 2 — exact Microsoft loading policy and suffix-free contract form
+
+Run 47909154683, commit f8a59cd5b95ba4f433a6e1b21eda8f87610d9820, artifact 16100650807. Artifact ZIP SHA-256 5183830dd1fec95c971ee3eb8a5552a4f88f481c9027110c1e6c119bca50c7e9; 1,770 bytes.
+
+The C# ABI wrapper removed the first attempt's PowerShell binder defect. The active API-query modules and exports were resolved; all 43 source contracts returned IsApiSetImplemented=TRUE. All 43 GetApiSetModuleBaseName calls returned HRESULT 0x80004001 (E_NOTIMPL), with no host name. Runner build 26100 UBR 33828 exactly matched R21. No target modules were loaded and no target code executed.
+
+The next bounded diagnostic aligns exactly with Microsoft's published sample: use LoadLibraryExW with LOAD_LIBRARY_SEARCH_SYSTEM32 (0x800), and pass the conventional suffix-free contract name to GetApiSetModuleBaseName. It also runs a single suffix-form parity probe for the first known exact contract. This distinguishes a loader-search-policy/input-form issue from a function implementation that consistently returns E_NOTIMPL. If E_NOTIMPL persists, stop retrying this API and mark the supported live query unavailable in practice on this runner; do not interpret TRUE from IsApiSetImplemented as a function-level capability guarantee.

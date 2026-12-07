@@ -16,8 +16,8 @@ using System;
 using System.Text;
 using System.Runtime.InteropServices;
 public static class ApiSetProbeNative {
-  [DllImport("kernel32.dll", EntryPoint="LoadLibraryW", CharSet=CharSet.Unicode, SetLastError=true)]
-  public static extern IntPtr LoadLibraryW(string name);
+  [DllImport("kernel32.dll", EntryPoint="LoadLibraryExW", CharSet=CharSet.Unicode, SetLastError=true)]
+  public static extern IntPtr LoadLibraryExW(string name, IntPtr file, UInt32 flags);
   [DllImport("kernel32.dll", EntryPoint="GetProcAddress", CharSet=CharSet.Ansi, ExactSpelling=true, SetLastError=true)]
   public static extern IntPtr GetProcAddress(IntPtr module, string name);
   [DllImport("kernel32.dll", EntryPoint="GetModuleFileNameW", CharSet=CharSet.Unicode, SetLastError=true)]
@@ -114,7 +114,7 @@ $receipt=[ordered]@{
 $hBootstrap=[IntPtr]::Zero
 $hQuery=[IntPtr]::Zero
 try {
-  $hBootstrap=[ApiSetProbeNative]::LoadLibraryW('api-ms-win-core-apiquery-l2-1-0.dll')
+  $hBootstrap=[ApiSetProbeNative]::LoadLibraryExW('api-ms-win-core-apiquery-l2-1-0.dll',[IntPtr]::Zero,[uint32]0x00000800)
   if($hBootstrap -eq [IntPtr]::Zero){
     $receipt.status='BLOCKED_BOOTSTRAP_QUERY_MODULE_UNAVAILABLE'
     $receipt.bootstrap.win32Error=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
@@ -134,7 +134,7 @@ try {
       if(-not $optionalAvailable){
         $receipt.status='BLOCKED_OPTIONAL_QUERY_API_NOT_IMPLEMENTED'
       } else {
-        $hQuery=[ApiSetProbeNative]::LoadLibraryW('api-ms-win-core-apiquery-l2-1-1.dll')
+        $hQuery=[ApiSetProbeNative]::LoadLibraryExW('api-ms-win-core-apiquery-l2-1-1.dll',[IntPtr]::Zero,[uint32]0x00000800)
         if($hQuery -eq [IntPtr]::Zero){
           $receipt.status='BLOCKED_OPTIONAL_QUERY_MODULE_LOAD_FAILED'
           $receipt.getApiSetModuleBaseName.win32Error=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
@@ -161,7 +161,7 @@ try {
               $hostName=''
               $callError=$null
               try {
-                $queryResult=[ApiSetProbeNative]::InvokeGetApiSetModuleBaseName($pGet,$original)
+                $queryResult=[ApiSetProbeNative]::InvokeGetApiSetModuleBaseName($pGet,$queryName)
                 $hr=[int]$queryResult.HResult
                 $actualLength=[uint32]$queryResult.ActualNameLength
                 $hrBits=([int64]$hr -band 4294967295L)
@@ -201,6 +201,42 @@ try {
             }
             $receipt.queries=$results.ToArray()
             $receipt.queryCount=$results.Count
+            $probeOriginal=$contracts[0]
+            $probeName=[regex]::Replace($probeOriginal,'(?i)\.dll
+          }
+        }
+      }
+    }
+  }
+} catch {
+  $receipt.status='NOT_ACCEPTED'
+  $receipt.failure=$_.Exception.ToString()
+} finally {
+  if($hQuery -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hQuery)}
+  if($hBootstrap -ne [IntPtr]::Zero){[void][ApiSetProbeNative]::FreeLibrary($hBootstrap)}
+}
+if($receipt.status -eq 'ACTIVE_SCHEMA_QUERY_CAPTURED_NOT_ADMITTED' -and $receipt.queryCount -ne 43){throw 'Incomplete active-schema query count'}
+$outPath=Join-Path $OutputDirectory 'live-api-set-query.json'
+$json=ConvertTo-Json -InputObject $receipt -Depth 16
+[System.IO.File]::WriteAllText($outPath,$json,[System.Text.UTF8Encoding]::new($false))
+Write-Host ("V382R22_STATUS={0}" -f $receipt.status)
+Write-Host ("V382R22_QUERY_COUNT={0}" -f $receipt.queryCount)
+Write-Host ("V382R22_HRESULT_S_OK={0}" -f $receipt.counts.sOk)
+Write-Host ("V382R22_HRESULT_FAILED={0}" -f $receipt.counts.failed)
+Write-Host ("V382R22_OUTPUT={0}" -f $outPath)
+if($receipt.status -eq 'NOT_ACCEPTED'){exit 1}
+,'')
+            $receipt.suffixFormProbe=[ordered]@{sourceContract=$probeOriginal;queryContractWithDll=$probeOriginal;queryContractWithoutDll=$probeName}
+            try {
+              $probe=[ApiSetProbeNative]::InvokeGetApiSetModuleBaseName($pGet,$probeOriginal)
+              $probeHr=[int]$probe.HResult
+              $probeBits=([int64]$probeHr -band 4294967295L)
+              $receipt.suffixFormProbe.withDllHresult=('0x{0:X8}' -f $probeBits)
+              $receipt.suffixFormProbe.withDllHost=[string]$probe.Host
+              $receipt.suffixFormProbe.withDllActualLength=[uint32]$probe.ActualNameLength
+            } catch {$receipt.suffixFormProbe.withDllException=$_.Exception.ToString()}
+            $receipt.queryInputMode='suffix-free'
+            $receipt.loadSearchPolicy='LOAD_LIBRARY_SEARCH_SYSTEM32 (0x00000800)'
             $receipt.status='ACTIVE_SCHEMA_QUERY_CAPTURED_NOT_ADMITTED'
           }
         }
