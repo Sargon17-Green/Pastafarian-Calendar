@@ -14,7 +14,7 @@ type
 
   TCacheRaceThread = class(TThread)
   private
-    FThreadId: Integer;
+    FWorkerId: Integer;
     FIterations: Integer;
   public
     WrongHits: Integer;
@@ -29,7 +29,7 @@ constructor TCacheRaceThread.Create(AThreadId, AIterations: Integer);
 begin
   inherited Create(True);
   FreeOnTerminate := False;
-  FThreadId := AThreadId;
+  FWorkerId := AThreadId;
   FIterations := AIterations;
   WrongHits := 0;
   Misses := 0;
@@ -49,9 +49,9 @@ begin
     for I := 1 to FIterations do
     begin
       CalculationDay := BigFromInt64(
-        1000000000 + FThreadId * 100000 + I);
+        1000000000 + FWorkerId * 100000 + I);
       OpenGate := BigFromInt64(
-        -2000000000 - FThreadId * 100000 - I);
+        -2000000000 - FWorkerId * 100000 - I);
       CloseGate := BigAddInt64(OpenGate, 10000);
       Year.Ano.Par.Abertura := OpenGate;
       Year.Ano.Par.Fecho := CloseGate;
