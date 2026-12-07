@@ -44,6 +44,9 @@ on:
       - 'tests/tb_pcal_h_table_address.sv'
       - '.github/workflows/stage1-production-h-table-address.yml'
       - '.github/workflows/stage1-production-h-root.yml'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'tests/tb_pcal_h_table_store.sv'
+      - '.github/workflows/stage1-production-h-table-store.yml'
   workflow_dispatch:
 permissions:
   contents: read
