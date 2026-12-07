@@ -1,0 +1,49 @@
+name: Stage52 fixed-target bounded diagnostics
+
+on:
+  push:
+    branches:
+      - diagnostics/stage52-fixed-target-20261207
+    paths:
+      - .github/workflows/stage52-fixed-target-diagnostics.yml
+      - scripts/run_stage52_fixed_target_diagnostics.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-target-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact diagnostic commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Erlang and Gleam
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "27.2"
+          gleam-version: "1.14.0"
+          rebar3-version: "3"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run bounded fixed-target diagnostics
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/run_stage52_fixed_target_diagnostics.py | tee stage52-fixed-target-diagnostics.log
+
+      - name: Upload diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage52-fixed-target-diagnostics
+          path: stage52-fixed-target-diagnostics.log
+          if-no-files-found: warn
