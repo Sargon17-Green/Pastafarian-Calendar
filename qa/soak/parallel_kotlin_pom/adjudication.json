@@ -1,0 +1,60 @@
+{
+  "schema": "ISSUE29_KOTLIN_POM_ADJUDICATION/1",
+  "source": {
+    "commit": "78fb1d01ec1e74f7c37c1999ce9c7f276c8d7524",
+    "run": 47877248813,
+    "job": 146832140260,
+    "artifact": 16084043909,
+    "bytes": 1298,
+    "sha256": "cff6b472671fa7ab81c5548d3b46310e3d4de771ccd8e810bab87509c1d49678",
+    "crc": "PASS",
+    "members": 1
+  },
+  "pomFindings": [
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions:1.9.0",
+      "pomSha256": "58e1c883726e91469520357de6ed17c3f9929c8e08b1174a27a3ad6ec0ebcd52",
+      "name": "Kotlin Android Extensions",
+      "runtimeDependency": "org.jetbrains.kotlin:kotlin-compiler-embeddable:1.9.0"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-compiler:1.9.0",
+      "pomSha256": "708e49e83a44db52185e06ec2a8344344b5259ffdb5b110b99df6cce62bb758b",
+      "name": "Kotlin Parcelize Compiler",
+      "runtimeDependency": "org.jetbrains.kotlin:kotlin-compiler-embeddable:1.9.0"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.0",
+      "pomSha256": "37752263f62cc3e3250856e288ee4a73d4102d726a77627034f94806c8c10aca",
+      "dependency": "org.jetbrains.kotlin:kotlin-stdlib-common:1.9.0"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-js:1.9.0",
+      "pomSha256": "e13399ac6f9bc18936c4e21c7d6dba8a013463e9c2f0668f573a38a7230de27d",
+      "dependency": "org.jetbrains.kotlin:kotlin-stdlib-common:1.9.0"
+    },
+    {
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.5.0",
+      "pomSha256": "53622e03778df8440fc012201a35bb4bdfe40164efec612bbefcdeecb2ffc2ab",
+      "dependency": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.5.0"
+    }
+  ],
+  "interpretation": {
+    "releaseCoordinates": "All five POMs confirm the expected Maven coordinates and release versions.",
+    "androidExtensions": "POM confirms Kotlin Android Extensions 1.9.0 and the expected Kotlin SCM; it does not explain 209 changed class payloads.",
+    "parcelize": "POM confirms Kotlin Parcelize Compiler 1.9.0. Nine Maven-only classes under kotlinx/parcelize map to the separate parcelize-runtime source module. The compiler POM has no explicit kotlin-parcelize-runtime dependency; packaging provenance remains unresolved.",
+    "stdlibSources": "Maven source artifacts are strict subsets of distribution sources; all overlapping files are byte-identical.",
+    "coroutines": "Maven artifact matches the distribution JAR byte-for-byte and the POM aligns to 1.5.0."
+  },
+  "next": "Inspect Maven source JARs for the two plugin artifacts and compare source file inventories with exact v1.9.0 source modules. Investigate class payload differences without loading classes.",
+  "status": "PARTIAL_COMPONENT_PROVENANCE_PASS_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
