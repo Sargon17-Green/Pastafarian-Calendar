@@ -55,7 +55,7 @@ jobs:
             $h21=(Get-FileHash -LiteralPath $r21zip -Algorithm SHA256).Hash.ToLowerInvariant()
             $h24=(Get-FileHash -LiteralPath $r24zip -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
-            if ($h24 -ne '2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5') { throw "R24 SHA-256 mismatch: $h24" }
+            if ($h24 -ne '2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5d') { throw "R24 SHA-256 mismatch: $h24" }
             $r21dir=Join-Path $dir 'r21'
             $r24dir=Join-Path $dir 'r24'
             Expand-Archive -LiteralPath $r21zip -DestinationPath $r21dir -Force
