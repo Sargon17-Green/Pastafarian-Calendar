@@ -360,14 +360,16 @@ def parse(b):
                 for unused2 in range(z.u2()):
                     start_pc=z.u2();end_pc=z.u2();handler_pc=z.u2();catch_type=z.u2()
                     exceptions.append((start_pc,end_pc,handler_pc,("Class",unshade(cn(catch_type))) if catch_type else None))
-                nested_names=[];nested_details=[]
+                nested_names=[];nested_raws=[]
                 for unused3 in range(z.u2()):
-                    nested_name=utf(z.u2());nested_raw=z.take(z.u4());nested_names.append(nested_name)
-                    nested_detail=attr_detail(nested_name,nested_raw)
-                    if nested_detail is not None:nested_details.append({"name":nested_name,"value":nested_detail})
-                details.append({"name":"Code","value":{"nestedAttributes":nested_details}})
+                    nested_name=utf(z.u2());nested_raw=z.take(z.u4());nested_names.append(nested_name);nested_raws.append((nested_name,nested_raw))
                 ck(z.i==len(raw),"code tail")
                 insns,offsets=canonical_instructions(body,cp,utf)
+                nested_details=[]
+                for nested_name,nested_raw in nested_raws:
+                    nested_detail=attr_detail(nested_name,nested_raw,offsets,len(body))
+                    if nested_detail is not None:nested_details.append({"name":nested_name,"value":nested_detail})
+                details.append({"name":"Code","value":{"nestedAttributes":nested_details}})
                 canonical_exceptions=[]
                 for start_pc,end_pc,handler_pc,catch_type in exceptions:
                     ck(start_pc in offsets and handler_pc in offsets,"exception handler offset")
