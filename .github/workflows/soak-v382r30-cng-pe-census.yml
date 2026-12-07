@@ -1,0 +1,84 @@
+name: V382R30 static PE census of cng.sys
+on:
+  push:
+    branches: [qa/issue29-27-v382r30-cng-pe-census]
+    paths:
+      - .github/workflows/soak-v382r30-cng-pe-census.yml
+      - qa/soak/pilot_v382r29/receipt.md
+      - qa/soak/pilot_v382r30/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cng-static-pe:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard exact R29 parent and pinned parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r30-cng-pe-census') { throw 'unexpected branch' }
+          $base='e106b0e79a5a3bd46a800a234721a0cc371e5849'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R29 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r30-cng-pe-census.yml','qa/soak/pilot_v382r29/receipt.md','qa/soak/pilot_v382r30/parse-cng.py','qa/soak/pilot_v382r30/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $parser='qa/soak/pilot_v382r20/static_pe.py'
+          $blob=(git rev-parse "HEAD:$parser").Trim()
+          if ($blob -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') { throw "pinned R20 parser Git blob SHA-1 mismatch: $blob" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded PE parse' }
+      - name: Fetch and verify R21 R25 and R29 evidence
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r30-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $r21zip=Join-Path $dir 'r21.zip'
+            $r25zip=Join-Path $dir 'r25.zip'
+            $r29zip=Join-Path $dir 'r29.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o $r21zip
+            if ($LASTEXITCODE -ne 0) { throw "R21 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16102462475/zip' -o $r25zip
+            if ($LASTEXITCODE -ne 0) { throw "R25 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16105195711/zip' -o $r29zip
+            if ($LASTEXITCODE -ne 0) { throw "R29 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $h21=(Get-FileHash -LiteralPath $r21zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h25=(Get-FileHash -LiteralPath $r25zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h29=(Get-FileHash -LiteralPath $r29zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
+            if ($h25 -ne '6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b') { throw "R25 SHA-256 mismatch: $h25" }
+            if ($h29 -ne 'f92eaad4a68bb8a39f01c2ceef0dbe1bc9f4f64e2a3a5cb1d43f4422a5f21a7d') { throw "R29 SHA-256 mismatch: $h29" }
+            $r21dir=Join-Path $dir 'r21'
+            $r25dir=Join-Path $dir 'r25'
+            $r29dir=Join-Path $dir 'r29'
+            Expand-Archive -LiteralPath $r21zip -DestinationPath $r21dir -Force
+            Expand-Archive -LiteralPath $r25zip -DestinationPath $r25dir -Force
+            Expand-Archive -LiteralPath $r29zip -DestinationPath $r29dir -Force
+            $r29obs=Join-Path $r29dir 'cng-dependency-file.json'
+            if (-not (Test-Path -LiteralPath $r29obs -PathType Leaf)) { throw 'R29 cng observation JSON missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r30'
+            python -I -B -S qa/soak/pilot_v382r30/parse-cng.py --r29-observation $r29obs --prior-dir $r21dir --r25-dir $r25dir --parser qa/soak/pilot_v382r20/static_pe.py --out $out
+            if ($LASTEXITCODE -ne 0) { throw "cng static PE census exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r30-cng-pe-${{ github.run_id }}
+          path: evidence/v382r30/
+          if-no-files-found: warn
+          retention-days: 90
