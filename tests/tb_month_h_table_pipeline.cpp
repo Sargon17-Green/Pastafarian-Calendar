@@ -9,7 +9,6 @@
 #include <string>
 #include <vector>
 
-static constexpr std::uint64_t kFoundation = 0xFFFFFFFFFF195A29ULL;
 static constexpr std::uint64_t kBaseAddress = 0x00100000ULL;
 static constexpr unsigned kWordsPerRecord = 1024;
 static constexpr unsigned kRecordBytes = 4096;
@@ -261,8 +260,7 @@ static void run_lookup(Vpcal_month_h_table_pipeline& dut,
                        bool inject_error, bool expect_error,
                        bool expect_root, bool expect_one) {
     require(dut.table_valid && dut.lookup_ready, "table not ready for lookup");
-    const std::size_t expected_record = (row >= 1U && row <= mem.lengths.size() &&
-        index <= 5778U) ? record_index_for(mem, row, index) : 0U;
+    const std::size_t expected_record = expect_error ? 0U : record_index_for(mem, row, index);
     const std::size_t reads_before = mem.reads;
     mem.inject_next_error = inject_error;
     dut.lookup_row = row;
