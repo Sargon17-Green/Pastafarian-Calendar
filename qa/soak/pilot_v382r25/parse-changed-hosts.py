@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 import sys
+import subprocess
 import traceback
 from pathlib import Path
 
@@ -25,10 +26,17 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 def load_pinned_parser(path):
-    raw = Path(path).read_bytes()
-    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
+    repo_path = str(path).replace("\\", "/")
+    canonical = subprocess.run(
+        ["git", "cat-file", "blob", "HEAD:" + repo_path],
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    ).stdout
+    digest = hashlib.sha1(b"blob " + str(len(canonical)).encode("ascii") + bytes([0]) + canonical).hexdigest()
     if digest != R20_PARSER_GIT_BLOB_SHA1:
         raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
+    working = Path(path).read_bytes()
+    if working.replace(b"\\r\\n", b"\\n") != canonical.replace(b"\\r\\n", b"\\n"):
+        raise ValueError("checked-out parser differs from canonical Git blob beyond line endings")
     spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(path))
     if spec is None or spec.loader is None:
         raise RuntimeError("cannot load pinned R20 parser module")

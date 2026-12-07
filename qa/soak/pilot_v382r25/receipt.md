@@ -50,3 +50,10 @@ The retry trusts the externally verified ZIP digest and checks the R24 artifact/
 Run 47915456405 passed the exact-parent guard, parser Git blob pin, and both artifact ZIP SHA-256 checks. Python stopped before parsing because the R24 observation JSON identifies its upstream source as R23 (run 47912416639, artifact 16101817249), not as itself. The workflow had already verified the R24 ZIP digest externally. No host image was parsed.
 
 The retry checks the actual R23 upstream run/artifact identity in the R24 JSON, retains the R24 ZIP SHA verification in the workflow, and uses the canonical Git blob preimage with bytes([0]).
+
+
+## R25 attempt 4 — Windows checkout line endings versus canonical Git blob
+
+Run 47915699494 passed the exact-parent guard, verified both evidence ZIPs, and verified the parser's Git blob SHA-1 with git rev-parse. Python then computed SHA-1 over the Windows working-tree bytes and got 7199ae623e57debf60e0fccb0244a80c1aa61ffb instead of the canonical blob 42fd3215ff40f55aa7efce028cecf8625855bd56. The difference is due to Git's Windows checkout line-ending conversion (CRLF); no PE parsing occurred.
+
+The retry obtains canonical parser bytes with git cat-file blob, verifies the Git blob SHA-1 over those exact bytes, then confirms the working-tree file differs only by CRLF/LF normalization before importing it. The parser logic and input file set remain unchanged.
