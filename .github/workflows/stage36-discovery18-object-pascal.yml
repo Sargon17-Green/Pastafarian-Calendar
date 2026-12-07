@@ -33,9 +33,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git hash-object src/Stage33YearSelection.pas)" = '92992e615ff24b6380d7a5245192b2162e7dd6e1'
           test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
-          test "$(git hash-object test/NormativeCalendarOracle.pas)" = '788d9b94da05991b764ade65ed6c4734e955c345'
+          test "$(git hash-object test/NormativeCalendarOracle.pas)" = '69daca906b4f79f1a899a582cf087213ffe847ea'
           test "$(git hash-object test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
-          test "$(git hash-object test/stage36_jump_discovery_probe.pas)" = '93240cd33f170f9ecec5b74681b65c0c5c5aa31a'
+          test "$(git hash-object test/stage36_jump_discovery_probe.pas)" = '947f3d5d057b1ab0e02b57bf9e2d2410197892a2'
           test "$(git hash-object docs/stage36_jump_discovery_oracle.py)" = 'c506051d09563d3fa2b1178ceb65ed2f7845d774'
           mkdir -p build/stage36/units evidence/stage36
           ev=evidence/stage36

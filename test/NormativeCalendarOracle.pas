@@ -105,6 +105,7 @@ type
   public
     constructor Create;
     destructor Destroy; override;
+    function LocateYear(const CalculationDay, TargetDay: TBigInt): TYear;
     function CalendarDate(const CalculationDay, TargetDay: TBigInt): TCalendarResult;
     property Gates: TGateCache read FGates;
   end;
@@ -484,6 +485,12 @@ begin
   if not ((BigCompare(Result.OpenGateDay, TargetDay) < 0) and
           (BigCompare(TargetDay, Result.CloseGateDay) <= 0)) then
     raise Exception.Create('O ano encontrado não contém o dia alvo no intervalo (aberto, fechado].');
+end;
+
+function TNormativeCalendar.LocateYear(const CalculationDay, TargetDay: TBigInt): TYear;
+begin
+  { Expose the existing recursive year locator without materializing cutlet/month structure. }
+  Result := FindTargetYear(CalculationDay, TargetDay);
 end;
 
 function CeilDivInt(A, B: Integer): Integer;

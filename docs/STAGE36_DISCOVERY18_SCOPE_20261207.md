@@ -17,3 +17,10 @@ Canonical development history for PATCH18 says a year is selected from the prece
 ## Acceptance
 
 The Native probe must compare all 12 targets with the independent normative calendar, verify exact gate indices/days, one-step transitions, boundary convention and the 64-step cap. A Python verifier independently recomputes the telemetry formula and validates all emitted rows and counts. No production source changes are permitted in Stage36. Stage36 remains NOT_ACCEPTED until exact-SHA Native, artifact/manifest verification and differential pass; only then may Stage37/PATCH18 begin.
+
+
+## First Native attempt — 2026-12-07
+
+Run 47880591319/job146843922874 compiled successfully with FPC 3.2.2 and exact source locks, but runtime exited 217 before emitting a case. The stack points to `NormativeFamilies.HashKey` line 342: FNV64 multiplication overflow under `-Co`, reached only because the probe called the full `TNormativeCalendar.CalendarDate` path and materialized unrelated cutlet/month structure. No year-selection result was produced; this is not a production selector failure.
+
+Correction: expose the existing private `FindTargetYear` as a test-oracle `LocateYear` wrapper returning the existing `TYear` record. The algorithm is unchanged; it avoids the unrelated full-structure/hash path while allowing exact comparison of year number, opening/closing gate indices and days. No production code or NormativeFamilies arithmetic is changed.

@@ -28,7 +28,7 @@ procedure VerifyTarget(G: TSelecaoAnosPatch16; O: TNormativeCalendar;
 var
   TargetDay, PreviousYearNumber: TBigInt;
   Current: TSelecaoAno;
-  OracleDate: TCalendarResult;
+  OracleYear: TYear;
   Steps, NextSteps, PreviousSteps: Int64;
   YearNumber, Guess365, GuessError: Int64;
   OracleOpenIndex, OracleCloseIndex, OracleTargetGateIndex: Int64;
@@ -67,21 +67,23 @@ begin
     'stepwise result does not contain target in (open,close]');
 
   { Independent oracle resolves the target year through its own recursive path. }
-  OracleDate := O.CalendarDate(CalculationDay, TargetDay);
-  Require(BigCompare(OracleDate.YearNumber, Current.Ano.Numero) = 0,
+  OracleYear := O.LocateYear(CalculationDay, TargetDay);
+  Require(BigCompare(OracleYear.Number, Current.Ano.Numero) = 0,
     'stepwise year number differs from NormativeCalendarOracle');
-  Require(O.Gates.ExactGateIndex(Current.Ano.Par.Abertura, OracleOpenIndex),
-    'production opening day is not an oracle gate');
-  Require(O.Gates.ExactGateIndex(Current.Ano.Par.Fecho, OracleCloseIndex),
-    'production closing day is not an oracle gate');
-  Require(OracleOpenIndex = Current.Ano.Par.IndiceAbertura,
+  Require(OracleYear.OpenGateIndex = Current.Ano.Par.IndiceAbertura,
     'opening gate index differs from oracle');
-  Require(OracleCloseIndex = Current.Ano.Par.IndiceFecho,
+  Require(OracleYear.CloseGateIndex = Current.Ano.Par.IndiceFecho,
     'closing gate index differs from oracle');
-  Require(BigCompare(O.Gates.Gate(OracleOpenIndex), Current.Ano.Par.Abertura) = 0,
+  Require(BigCompare(OracleYear.OpenGateDay, Current.Ano.Par.Abertura) = 0,
     'opening gate day differs from oracle');
-  Require(BigCompare(O.Gates.Gate(OracleCloseIndex), Current.Ano.Par.Fecho) = 0,
+  Require(BigCompare(OracleYear.CloseGateDay, Current.Ano.Par.Fecho) = 0,
     'closing gate day differs from oracle');
+  Require(O.Gates.ExactGateIndex(OracleYear.OpenGateDay, OracleOpenIndex) and
+          (OracleOpenIndex = OracleYear.OpenGateIndex),
+    'oracle opening day is not its exact cached gate');
+  Require(O.Gates.ExactGateIndex(OracleYear.CloseGateDay, OracleCloseIndex) and
+          (OracleCloseIndex = OracleYear.CloseGateIndex),
+    'oracle closing day is not its exact cached gate');
 
   YearNumber := BigToInt64Exact(Current.Ano.Numero);
   Require(Steps = Abs(YearNumber - 5000),
