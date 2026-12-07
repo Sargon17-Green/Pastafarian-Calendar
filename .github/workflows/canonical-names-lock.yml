@@ -46,6 +46,9 @@ jobs:
   native-stage01:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    # Earlier Python audits import branch-local modules; keep their bytecode out of the checkout.
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
