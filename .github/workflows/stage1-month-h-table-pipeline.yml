@@ -2,7 +2,7 @@ name: Stage1 production Month-to-H-root and weave-rank chain
 
 on:
   push:
-    branches: ['SystemVerilog\+Kalaallisut']
+    branches: ['pcal-never-match-rank-width-fix']
     paths:
       - 'rtl/pcal_month_h_table_pipeline.sv'
       - 'rtl/pcal_month_engine.sv'
