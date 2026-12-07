@@ -54,7 +54,7 @@ jobs:
           ulimit -S -v 3145728
           ulimit -H -v 3145728
           /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
-            flags=( -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 1 --unroll-stmts 1 )
+            flags=( -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 )
             verilator --cc --exe "${flags[@]}" --top-module pcal_month_h_table_pipeline --Mdir /tmp/pcal-month-h-table \
               "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" \
               "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" \
