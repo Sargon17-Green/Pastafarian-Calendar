@@ -40,6 +40,9 @@ on:
       - 'rtl/pcal_h_root_engine.sv'
       - 'tests/tb_production_h_root.sv'
       - 'tests/tb_production_h_root.cpp'
+      - 'rtl/pcal_h_table_address.sv'
+      - 'tests/tb_pcal_h_table_address.sv'
+      - '.github/workflows/stage1-production-h-table-address.yml'
       - '.github/workflows/stage1-production-h-root.yml'
   workflow_dispatch:
 permissions:
