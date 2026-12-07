@@ -1,0 +1,77 @@
+name: V382R25 static PE census of changed API-set hosts
+on:
+  push:
+    branches: [qa/issue29-27-v382r25-changed-host-pe-census]
+    paths:
+      - .github/workflows/soak-v382r25-changed-host-pe-census.yml
+      - qa/soak/pilot_v382r24/receipt.md
+      - qa/soak/pilot_v382r25/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  static-pe-census:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard exact R24 parent and pinned parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r25-changed-host-pe-census') { throw 'unexpected branch' }
+          $base='4e0565ae94026712a282aff398bb5562fbce1f3a'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R24 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r25-changed-host-pe-census.yml','qa/soak/pilot_v382r24/receipt.md','qa/soak/pilot_v382r25/parse-changed-hosts.py','qa/soak/pilot_v382r25/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $parser='qa/soak/pilot_v382r20/static_pe.py'
+          $hash=(Get-FileHash -LiteralPath $parser -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') { throw "pinned R20 parser hash mismatch: $hash" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded PE census' }
+      - name: Fetch and verify R21 and R24 evidence artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r25-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $r21zip=Join-Path $dir 'r21.zip'
+            $r24zip=Join-Path $dir 'r24.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o $r21zip
+            if ($LASTEXITCODE -ne 0) { throw "R21 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16102895764/zip' -o $r24zip
+            if ($LASTEXITCODE -ne 0) { throw "R24 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $h21=(Get-FileHash -LiteralPath $r21zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h24=(Get-FileHash -LiteralPath $r24zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
+            if ($h24 -ne '2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5') { throw "R24 SHA-256 mismatch: $h24" }
+            $r21dir=Join-Path $dir 'r21'
+            $r24dir=Join-Path $dir 'r24'
+            Expand-Archive -LiteralPath $r21zip -DestinationPath $r21dir -Force
+            Expand-Archive -LiteralPath $r24zip -DestinationPath $r24dir -Force
+            $hostObservation=Join-Path $r24dir 'changed-host-observations.json'
+            if (-not (Test-Path -LiteralPath $hostObservation -PathType Leaf)) { throw 'R24 host observation JSON missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r25'
+            python -I -B -S qa/soak/pilot_v382r25/parse-changed-hosts.py --host-observation $hostObservation --prior-dir $r21dir --parser qa/soak/pilot_v382r20/static_pe.py --out $out
+            if ($LASTEXITCODE -ne 0) { throw "static PE census exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r25-changed-host-pe-${{ github.run_id }}
+          path: evidence/v382r25/
+          if-no-files-found: warn
+          retention-days: 90
