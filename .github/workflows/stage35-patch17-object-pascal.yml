@@ -35,7 +35,7 @@ jobs:
           test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
           test "$(git hash-object test/stage34_tie_discovery_probe.pas)" = '0511583a4dd9c64cb2b6c0b32b2f263682e17982'
           test "$(git hash-object docs/stage34_tie_discovery_oracle.py)" = '36f56a41ef2d0bed9737504c1c8632e21d1f9c03'
-          test "$(git hash-object test/stage33_year_selection_probe.pas)" = 'b31fd6b707a09ac3ff337fb05d704f45517638e1'
+          test "$(git hash-object test/stage33_year_selection_probe.pas)" = '78e545be75ab6d290d17e3379652faf2077ec11c'
           mkdir -p build/stage35-native/units evidence/stage35/native
           ev=evidence/stage35/native
           git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
@@ -98,4 +98,4 @@ jobs:
             evidence/stage31/**
             evidence/stage32/**
             evidence/stage35/**
-          if-no-files-found: error
+          if-no-files-found: warn

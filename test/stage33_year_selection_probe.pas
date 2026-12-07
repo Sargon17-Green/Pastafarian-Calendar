@@ -82,6 +82,7 @@ begin
     until False;
     ExpectDay:=Q;
   end;
+  N:=Length(Pairs);
   { Independent stable length-only ordering, then PATCH17 tie-run repair. }
   for K:=High(Pairs) downto 1 do
     for I:=0 to K-1 do
@@ -105,7 +106,6 @@ begin
     end;
     K:=L;
   end;
-  N:=Length(Pairs);
   Require(N>0,'oracle empty');
   Require(Length(S.Candidatos)=N,'candidate count');
   Require(BigCompare(S.Contagem,BigFromInt64(N))=0,'rank count');
