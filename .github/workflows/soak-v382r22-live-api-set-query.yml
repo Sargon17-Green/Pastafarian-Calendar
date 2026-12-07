@@ -34,7 +34,7 @@ jobs:
       - name: Fetch and verify frozen R21 contract list
         shell: pwsh
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
           $dir=Join-Path $env:RUNNER_TEMP ('v382r22-input-'+[Guid]::NewGuid().ToString('N'))
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v382r22-live-api-set-\${{ github.run_id }}
+          name: v382r22-live-api-set-${{ github.run_id }}
           path: evidence/v382r22/
           if-no-files-found: warn
           retention-days: 90
