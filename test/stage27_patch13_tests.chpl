@@ -52,17 +52,17 @@ proc main() {
     }
   }
   // Additional exact boundary domains: N=1, N=M, N=M-1, and N=2, both directions.
-  for domain in 1..4 {
+  for domainIndex in 1..4 {
     var size = new bigint(1);
-    if domain == 2 then size = M;
-    if domain == 3 then size = M-1;
-    if domain == 4 then size = new bigint(2);
+    if domainIndex == 2 then size = M;
+    if domainIndex == 3 then size = M-1;
+    if domainIndex == 4 then size = new bigint(2);
     for dir in 1..2 {
       var stream: Discovery13Stream;
       stream.first = M;
       stream.step = if dir == 1 then 1 else -1;
       const actual = patch13Pick(stream, size);
-      writeln("STAGE_27_DOMAIN|", domain, "|", stream.step, "|", size, "|", stream.first, "|", actual.accepted, "|", actual.rejected, "|", actual.selected);
+      writeln("STAGE_27_DOMAIN|", domainIndex, "|", stream.step, "|", size, "|", stream.first, "|", actual.accepted, "|", actual.rejected, "|", actual.selected);
     }
   }
   if natural != 36 || positive != 15 || negative != 21 || mismatch != 13 || controls != 3 || rejectedCases != 14 then halt("STAGE_27_UNEXPECTED_FAILURE coverage");
