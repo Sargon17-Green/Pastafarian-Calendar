@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/soak-v382r21-api-set-system-dependencies.yml
       - qa/soak/pilot_v382r21/**
+      - qa/soak/pilot_v382r22/**
 permissions:
   contents: read
   actions: read
@@ -58,5 +59,62 @@ jobs:
         with:
           name: v382r21-schema-${{ github.run_id }}
           path: evidence/v382r21/
+          if-no-files-found: warn
+          retention-days: 90
+  active-peb:
+    if: startsWith(github.event.head_commit.message, 'RUN_R22')
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Guard R21 success, exact R22 files, and pinned parser
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r21-api-set-system-dependencies') {throw 'branch'}
+          $base='7fc2373dc78acb5ca475d5b3cdbec70af1445f61'
+          if ((git merge-base HEAD $base).Trim() -ne $base) {throw 'R21 evidence ancestry'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r21/api_schema.py).Trim() -ne '16aa5a7ed72fc84107e2f297b23138945bad3b62') {throw 'R21 schema parser lock'}
+          if ((git rev-parse HEAD:qa/soak/pilot_v382r20/static_pe.py).Trim() -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') {throw 'R20 PE parser lock'}
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r21-api-set-system-dependencies.yml','qa/soak/pilot_v382r22/capture_peb.ps1','qa/soak/pilot_v382r22/compare_peb.py','qa/soak/pilot_v382r22/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) {throw 'exact R22 four-file diff'}
+          $os=Get-CimInstance Win32_OperatingSystem
+          $cv=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+          if ($os.BuildNumber -ne '26100' -or $cv.UBR -ne 33828) {throw 'OS build/UBR drift'}
+          if ($os.FreePhysicalMemory*1024 -lt 3GB) {throw 'resource gate'}
+      - name: Capture active x64 PEB ApiSetMap read-only
+        shell: pwsh
+        run: ./qa/soak/pilot_v382r22/capture_peb.ps1 -OutDir evidence/v382r22
+      - name: Compare active PEB namespace with pinned R21 on-disk namespace
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r22-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $dir|Out-Null
+          try {
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 300000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o "$dir/r21.zip"
+            if($LASTEXITCODE -ne 0){throw 'R21 artifact download'}
+            $zipHash=(Get-FileHash -LiteralPath "$dir/r21.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if($zipHash -cne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820'){throw 'R21 artifact SHA-256'}
+            Remove-Item Env:GH_TOKEN
+            python -I -B -S qa/soak/pilot_v382r22/compare_peb.py --r21 "$dir/r21.zip" --peb evidence/v382r22/active-peb-namespace.bin --capture evidence/v382r22/active-peb-capture.json --out evidence/v382r22
+            if($LASTEXITCODE -ne 0){throw 'active PEB comparison not accepted'}
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r22-active-peb-${{ github.run_id }}
+          path: evidence/v382r22/
           if-no-files-found: warn
           retention-days: 90
