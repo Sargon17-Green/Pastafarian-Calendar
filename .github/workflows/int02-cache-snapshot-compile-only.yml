@@ -25,10 +25,12 @@ jobs:
           cobc --version
       - name: Strict compile rank overlay (no execution)
         run: |
+          set -euo pipefail
           mkdir -p build
           timeout --signal=TERM --kill-after=5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -c -o build/calendar_weaving_rank.o qa/int02-cache-snapshot/calendar_weaving_rank.cob 2>&1 | tee rank-compile.log
       - name: Strict compile BigInt overlay (no execution)
         run: |
+          set -euo pipefail
           timeout --signal=TERM --kill-after=5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -c -o build/big_integer.o qa/int02-cache-snapshot/big_integer.cob 2>&1 | tee bigint-compile.log
       - name: Upload model and compile-only evidence
         if: always()
