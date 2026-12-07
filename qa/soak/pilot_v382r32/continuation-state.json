@@ -1,0 +1,150 @@
+{
+  "schema": "ISSUE29_27_CONTINUATION_STATE/1",
+  "updated": "2026-12-07",
+  "branch": "qa/issue29-27-v382r32-continuation-checkpoint",
+  "issue29": "OPEN",
+  "productionAccepted": false,
+  "mainTouched": false,
+  "nativeDateCalls": 0,
+  "wholeYearCredit": 0,
+  "independentEngineCredit": 0,
+  "admittedEngines": 0,
+  "historicalRevocationVerified": false,
+  "trustAdmitted": false,
+  "systemImagesQualified": false,
+  "stopNewNativeSoakDispatch": true,
+  "kotlin": {
+    "sourceMatches": {
+      "androidExtensions": "49/49",
+      "parcelize": "7/7"
+    },
+    "commonClasses": 344,
+    "normalizedStructureAndAttributesIdentical": 344,
+    "semanticMethodBodiesCompared": 2265,
+    "semanticMethodBodiesIdentical": 2265,
+    "byteIdenticalClasses": 0,
+    "status": "CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED",
+    "run": 47894858493,
+    "artifact": 16091379742
+  },
+  "apiSet": {
+    "r21": {
+      "run": 47897031732,
+      "artifact": 16094536537,
+      "entries": 981
+    },
+    "r22": {
+      "run": 47909970100,
+      "documentedGetApiSetModuleBaseName": "E_NOTIMPL"
+    },
+    "r23": {
+      "run": 47912416639,
+      "artifact": 16101817249,
+      "activePebEntries": 982,
+      "activePebBytes": 127672,
+      "activeOnlyEntries": 1,
+      "changedSharedEntries": 8,
+      "originalContracts": 43,
+      "exactEntries": 20,
+      "uniqueHashVerifiedPrefixCandidates": 23,
+      "ambiguous": 0,
+      "missing": 0,
+      "exactHostMatchesAgainstR21": 20,
+      "prefixNameAndValueMatchesAgainstR21": 23,
+      "actualLoaderResolutionVerified": false
+    }
+  },
+  "changedHosts": {
+    "r24": {
+      "run": 47913993530,
+      "artifact": 16102895764,
+      "uniqueHosts": 7,
+      "filesPresent": 7,
+      "authenticodeValid": 7,
+      "stableHashes": 7
+    },
+    "r25": {
+      "run": 47916243936,
+      "artifact": 16102462475,
+      "hostImagesParsed": 7,
+      "normalImports": 190,
+      "delayImports": 24,
+      "forwarders": 0,
+      "uniqueOneHopEdges": 214,
+      "apiSetEdges": 175,
+      "previousInventoryEdges": 19,
+      "newPhysicalEdges": 20,
+      "newPhysicalNames": 12
+    },
+    "r26": {
+      "run": 47916711617,
+      "artifact": 16103830676,
+      "uniqueModules": 12,
+      "filesPresent": 11,
+      "authenticodeValid": 11,
+      "stableHashes": 11,
+      "missing": [
+        "vmsvc.dll"
+      ]
+    },
+    "r27": {
+      "run": 47917317896,
+      "artifact": 16103627706,
+      "vmsvcPath": "System32/drivers/vmsvc.dll",
+      "authenticode": "Valid",
+      "hyperVInstalled": true,
+      "vmms": "Running",
+      "vmcompute": "Running"
+    },
+    "r28": {
+      "run": 47918041577,
+      "artifact": 16105195221,
+      "vmsvcNormalImports": [
+        "cng.sys",
+        "securekernel.exe"
+      ],
+      "delayImports": 0,
+      "forwarders": 0
+    },
+    "r29": {
+      "run": 47918452294,
+      "artifact": 16105195711,
+      "cngPath": "System32/drivers/cng.sys",
+      "authenticode": "Valid"
+    },
+    "r30": {
+      "run": 47919403294,
+      "artifact": 16104573090,
+      "cngMachine": "0x8664",
+      "cngPe32Plus": true,
+      "cngImageFileDllCharacteristic": true,
+      "cngNormalImports": [
+        "ntoskrnl.exe",
+        "hal.dll",
+        "symcryptk.dll"
+      ],
+      "delayImports": 0,
+      "forwarders": 0
+    },
+    "r31": {
+      "run": 47919778727,
+      "artifact": 16105306956,
+      "filesPresent": 2,
+      "authenticodeValid": 2,
+      "stableHashes": 2,
+      "files": [
+        "hal.dll",
+        "symcryptk.dll"
+      ]
+    }
+  },
+  "staticImportChain": [
+    "vmsvcext.sys -> vmsvc.dll",
+    "vmsvc.dll -> cng.sys",
+    "vmsvc.dll -> securekernel.exe",
+    "cng.sys -> ntoskrnl.exe",
+    "cng.sys -> hal.dll",
+    "cng.sys -> symcryptk.dll"
+  ],
+  "interpretation": "Static import edges and exact-path/current-signature observations only. No module was loaded or executed. No recursive closure, loader search-order proof, historical revocation or trust admission."
+}
