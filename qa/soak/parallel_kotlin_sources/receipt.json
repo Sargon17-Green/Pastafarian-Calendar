@@ -1,0 +1,27 @@
+{
+  "schema": "ISSUE29_KOTLIN_PLUGIN_SOURCE_PREPARATION/1",
+  "previous": {
+    "commit": "07b729d9828c8ce25059e57ad4dc4b8402cd24c1",
+    "run": 47877248813,
+    "artifact": 16084043909,
+    "artifactSha256": "cff6b472671fa7ab81c5548d3b46310e3d4de771ccd8e810bab87509c1d49678",
+    "pomAudit": "5/5 POMs parsed; both compiler plugin coordinates 1.9.0; both depend on kotlin-compiler-embeddable 1.9.0"
+  },
+  "sourceTag": "JetBrains/kotlin v1.9.0",
+  "sourceCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+  "treePins": {
+    "androidExtensions": "c77708a3d652c066c53f422363f924c90b1ce5f0",
+    "parcelize": "b2fdd064b887347b40a6b9dd8de74a58419aca1d"
+  },
+  "purpose": "Compare source JAR source-file bytes to Git blob hashes in exact v1.9.0 source tree. This tests source correspondence only, not build provenance or binary reproducibility.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
