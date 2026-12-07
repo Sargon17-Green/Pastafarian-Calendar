@@ -139,11 +139,20 @@ jobs:
           p = Path("src/pastafari/month_weave_suffix.gleam")
           s = p.read_text()
 
-          cache_type = """pub opaque type BinomialWeightCache {
-            BinomialWeightCache(Dict(#(Int, Int), List(Int)))
-          }"""
-          if s.count(cache_type) != 1:
+          cache_marker = "pub opaque type BinomialWeightCache {"
+          if s.count(cache_marker) != 1:
               raise SystemExit("BinomialWeightCache declaration not unique")
+          cache_start = s.index(cache_marker)
+          cache_end = s.index("\\n}", cache_start) + 2
+          sparse_type = "\\n".join([
+              "",
+              "",
+              "// Compact representation: leading zeroes are implicit.",
+              "type SparseRow {",
+              "  SparseRow(offset: Int, values: List(Int))",
+              "}",
+          ])
+          s = s[:cache_end] + sparse_type + s[cache_end:]
           s = s.replace(
               cache_type,
               cache_type + """
