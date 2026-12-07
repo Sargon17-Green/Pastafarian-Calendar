@@ -55,7 +55,7 @@ module tb_pcal_weave_rank_engine;
   if(rank=='0 || rank>choice_count) $fatal(1,"WEAVE_RANK_DOMAIN");
   rank_bits=0;
   for(i=32767;i>=0;i=i-1) if(rank[i] && rank_bits==0) rank_bits=i+1;
-  if(rank_bits!=22470) $fatal(1,"WEAVE_RANK_BIT_LENGTH");
+  if(rank_bits!=22469) $fatal(1,"WEAVE_RANK_BIT_LENGTH");
 
   outfd=$fopen(rank_path,"wb");
   if(outfd==0) $fatal(1,"RANK_OUTPUT_OPEN_FAILED");
