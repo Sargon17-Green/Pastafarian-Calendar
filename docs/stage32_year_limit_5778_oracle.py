@@ -63,8 +63,8 @@ def main():
         r'MEMOTRYGET,\s+line 393 of test/NormativeFamilies.pas',
         r'COUNTSTATE,\s+line 445 of test/NormativeFamilies.pas',
         r'COUNTALL,\s+line 474 of test/NormativeFamilies.pas',
-        r'BUILDYEARSTRUCTURE,\s+line 577 of test/NormativeCalendarOracle.pas',
-        r'CALENDARDATE,\s+line 595 of test/NormativeCalendarOracle.pas',
+        r'BUILDYEARSTRUCTURE,\s+line 584 of test/NormativeCalendarOracle.pas',
+        r'CALENDARDATE,\s+line 602 of test/NormativeCalendarOracle.pas',
     ]
     for frame in required_frames:
         require(re.search(frame, strict_log) is not None, f'expected legacy stack frame missing: {frame}')

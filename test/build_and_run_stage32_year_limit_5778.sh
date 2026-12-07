@@ -39,8 +39,8 @@ printf 'strict_exit=%s\n' "$strict_exit" | tee "$ev/strict-exit.txt"
 test "$strict_exit" -eq 217
 grep -q 'EIntOverflow: Arithmetic overflow' "$ev/strict-runtime.log"
 grep -Eq 'HASHKEY,[[:space:]]+line 342 of test/NormativeFamilies.pas' "$ev/strict-runtime.log"
-grep -Eq 'BUILDYEARSTRUCTURE,[[:space:]]+line 577 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
-grep -Eq 'CALENDARDATE,[[:space:]]+line 595 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
+grep -Eq 'BUILDYEARSTRUCTURE,[[:space:]]+line 584 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
+grep -Eq 'CALENDARDATE,[[:space:]]+line 602 of test/NormativeCalendarOracle.pas' "$ev/strict-runtime.log"
 echo 'LEGACY_STRICT_EXPECTED_RED=PASS;EIntOverflow_HASHKEY_FNV64_WRAP' | tee "$ev/strict-expected-red.txt"
 
 timeout 120s fpc -B -Mobjfpc -Sh -Cr -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage32/fnv" -FE"$PWD/build/stage32/fnv" test/stage32_fnv64_wrap_probe.pas 2>&1 | tee "$ev/fnv-compile.log"
