@@ -2,7 +2,7 @@ name: Stage1 production H-root and H-table address components (not full date)
 
 on:
   push:
-    branches: ['SystemVerilog+Kalaallisut']
+    branches: ['SystemVerilog\\+Kalaallisut']
     paths:
       - 'rtl/pcal_h_root_engine.sv'
       - 'tests/tb_production_h_root.cpp'
