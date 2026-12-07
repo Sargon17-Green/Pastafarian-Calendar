@@ -1,0 +1,66 @@
+name: Stage39 Native Object Pascal - PATCH19 year-number cache guard
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage39YearStructureCache.pas'
+      - 'src/Stage33YearSelection.pas'
+      - 'src/Stage33YearLimitPatch.pas'
+      - 'src/PastafariCalendar.pas'
+      - 'src/Stage02WorkCounts.pas'
+      - 'src/BigInt.pas'
+      - 'test/stage39_cache_guard_probe.pas'
+      - 'docs/stage39_cache_guard_oracle.py'
+      - 'docs/STAGE39_PATCH19_SCOPE_20261207.md'
+      - '.github/workflows/stage39-patch19-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage39-patch19:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install FPC and thread units
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Native guarded cache, collision and concurrency tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/BigInt.pas)" = '6f7333e514a0dc2d6af0f0cbaaade230f372f189'
+          test "$(git hash-object src/PastafariCalendar.pas)" = 'f5d6d86a1ed5a6726f5c0bd464b88e35bc127105'
+          test "$(git hash-object src/Stage02WorkCounts.pas)" = 'b0f270facf5e1efa4fc7d800a8d8585943e08b34'
+          test "$(git hash-object src/Stage33YearSelection.pas)" = 'cdd29e0187c13d89969fd50b60af4e994575f971'
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          test "$(git hash-object src/Stage39YearStructureCache.pas)" = 'afe81b1961bf845178dac1e098648cbb3bfc9a72'
+          test "$(git hash-object test/stage39_cache_guard_probe.pas)" = '16870000b68381c456ad5eba3d2f284842802916'
+          test "$(git hash-object docs/stage39_cache_guard_oracle.py)" = '8714a313447c485d819f3e497e12f489368fbea9'
+          test "$(git hash-object docs/STAGE39_PATCH19_SCOPE_20261207.md)" = '1da68abc3f11af20e74da0e47657ebf7789ab55f'
+          mkdir -p build/stage39/units evidence/stage39
+          ev=evidence/stage39
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/BigInt.pas src/PastafariCalendar.pas src/Stage02WorkCounts.pas src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas src/Stage39YearStructureCache.pas test/stage39_cache_guard_probe.pas docs/stage39_cache_guard_oracle.py docs/STAGE39_PATCH19_SCOPE_20261207.md > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 300s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -FU"$PWD/build/stage39/units" -FE"$PWD/build/stage39" test/stage39_cache_guard_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 120s build/stage39/stage39_cache_guard_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage39_cache_guard_oracle.py "$ev/actual.tsv" src/Stage39YearStructureCache.pas test/stage39_cache_guard_probe.pas | tee "$ev/oracle.log"
+          grep -F 'STAGE39_PATCH19_PASS cases=16 threads=8 iterations=1000 wrong_hits=0' "$ev/oracle.log"
+          git diff --exit-code HEAD^ -- src/BigInt.pas src/PastafariCalendar.pas src/Stage02WorkCounts.pas src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage39-patch19-cache-evidence
+          path: evidence/stage39/**
+          if-no-files-found: warn
