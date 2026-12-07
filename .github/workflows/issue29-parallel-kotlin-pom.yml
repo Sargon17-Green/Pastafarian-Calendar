@@ -1,0 +1,42 @@
+name: Issue29 Kotlin Maven POM metadata audit
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-pom.yml
+      - qa/soak/parallel_kotlin_pom/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pom-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and inspect Maven POMs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "0165a8ece0ea73ccffd350aa9ffdecc48cf1291d"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-pom.yml|qa/soak/parallel_kotlin_pom/inspect.py|qa/soak/parallel_kotlin_pom/receipt.json"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_pom"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-pom-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 274179 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16042141127/zip' -o "$tmp/prior.zip"
+          unset GH_TOKEN
+          timeout 240s python3 -I -B -S qa/soak/parallel_kotlin_pom/inspect.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-pom-${{ github.run_id }}
+          path: evidence/parallel_kotlin_pom/
+          retention-days: 90
+          if-no-files-found: warn

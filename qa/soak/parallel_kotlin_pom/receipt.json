@@ -1,0 +1,38 @@
+{
+  "schema": "ISSUE29_KOTLIN_POM_PREPARATION/1",
+  "previousAdjudication": {
+    "commit": "0165a8ece0ea73ccffd350aa9ffdecc48cf1291d",
+    "coroutinesExact": true,
+    "stdlibSourceSubsets": true,
+    "androidExtensionsClassBytesDiffer": true,
+    "parcelizeRuntimePackagingExplained": true
+  },
+  "sourceBuildEvidence": {
+    "kotlinTag": "v1.9.0",
+    "commit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+    "androidExtensionsCompilerBuildBlob": "b043cb640d6729c2a0e8134c3f15dfd2fc060280",
+    "parcelizeCompilerBuildBlob": "896dd7b85f02479f0665cde62c079cbf65ae3e15",
+    "parcelizeRuntimeBuildBlob": "c7171f13f2da6d5d3d45ae33e1125eb1f9398b5f",
+    "parcelizeRuntimeArtifactId": "kotlin-parcelize-runtime",
+    "runtimeSourceFiles": [
+      "IgnoredOnParcel.kt",
+      "Parceler.kt",
+      "Parcelize.kt",
+      "RawValue.kt",
+      "TypeParceler.kt",
+      "WriteWith.kt",
+      "parcelableCreator.kt"
+    ]
+  },
+  "purpose": "Inspect authoritative Maven POM group/artifact/version, SCM and dependency declarations for exact candidate artifacts. No new candidate guessing, no class loading, no Java execution.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
