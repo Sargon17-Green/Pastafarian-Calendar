@@ -46,11 +46,11 @@ Se confirmó que la diferencia absoluta entre los tags no equivale en general a 
 
 La evidencia Native se adjudicó en artifacts/stage06-discovery03-acceptance-20261207.md. Se conservaron oldDistance y todos los deltas anteriores; Stage07/PATCH03 queda abierto para corregir solo el tercer conteo.
 
-## Etapa 7 — PATCH03 (implementado; aceptación Native pendiente)
+## Etapa 7 — PATCH03 (ACCEPTED_GREEN)
 
 Se añadió patchedDistance y se conectó solo al tercer conteo de work_counts_wide. oldDistance permanece invocable y sin cambios. El wrapper calcula |t-c| sobre los días originales, compara contra el legado, repara solo si diverge y suma uno. COUNT(5) se usa como scratch transitorio porque el sentido se escribe después; TMP7 se evita porque SAVE/DIVMOD lo utiliza internamente.
 
-El delta nuevo se revierte exactamente al blob Stage06 1ced0651216db0a72194e0c633aa08ba10f518da. La prueba paired Native compara legacy y patched contra un oracle entero independiente en diez pares, con los cinco campos y todos los limbs. Stage07 sigue NOT_ACCEPTED hasta completar los jobs naturales y verificar los artefactos.
+Aceptación Native: run 47881751991, job 146848046664, artifact 16085619233, SHA-256 18d619fed13e4f0da3e8d81c5d64d45b1a36168b74dd653621596856808a10bd. 42/42 comandos; legacy 7 RED + 3 controles, patched 10/10 GREEN; los otros cuatro campos permanecen exactos. La reversión reconstruye el blob Stage06 1ced0651216db0a72194e0c633aa08ba10f518da byte por byte. Regresiones PATCH01/PATCH02 y Canonical Names Lock completadas con éxito. La adjudicación detallada está en artifacts/stage07-patch03-acceptance-20261207.md.
 
 ### Incidencia de instalación inicial de PATCH03
 
@@ -59,3 +59,7 @@ El primer run natural 47880597636 falló en el paso de instalación, antes de co
 ### Segunda incidencia de preflight PATCH03
 
 El run 47881145287 instaló correctamente WasmKit 0.1.6 y WABT, pero la prueba terminó antes de compilar: el harness tomó HEAD^ como fuente Stage06. Tras el commit separado que corrigió la instalación, HEAD^ ya era el commit PATCH03, por lo que el blob leído no podía ser el padre Stage06. El artifact 16086797272 contiene solo identity.txt y SHA256SUMS: 370 bytes, SHA-256 6def0888f7348b80b640133f7d4ba5ba5237266a920e99f0def448e27422966c, CRC sin error y manifiesto 1/1. No se ejecutó ningún vector Native. El harness ahora fija explícitamente el commit de aceptación Stage06 43896da32756e44aaa4cbf736844420bd52cb02f y usa fetch-depth 0; el blob padre esperado sigue siendo 1ced0651216db0a72194e0c633aa08ba10f518da.
+
+### Siguiente secuencia: Stage08 / DISCOVERY04
+
+El árbol rastreado de WAT+Español y la búsqueda dirigida en Library no aportaron un contrato Stage08/DISCOVERY04 específico de esta rama. Los resultados de otras ramas se excluyeron deliberadamente. NEXT es recuperar el contrato original de WAT+Español; no crear un stage ni cambiar código por analogía.
