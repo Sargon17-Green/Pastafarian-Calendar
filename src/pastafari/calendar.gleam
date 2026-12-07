@@ -1520,7 +1520,13 @@ fn last_legal_weave_move(
     True -> panic as "Neniu laŭleĝa monata elekto"
     False ->
       case
-        legal_weave_move(remaining, opened_up_to, closed_up_to, original, month_id)
+        legal_weave_move(
+          remaining,
+          opened_up_to,
+          closed_up_to,
+          original,
+          month_id,
+        )
       {
         True -> month_id
         False ->
