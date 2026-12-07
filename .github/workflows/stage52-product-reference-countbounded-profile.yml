@@ -192,7 +192,7 @@ jobs:
               "        False -> {",
               "          let weights_tail = drop_counts(weights, offset)",
               "          let next_values = insertion_row(values, 0, weights_tail, [])",
-              "          SparseRow(offset, next_values)",
+              "          SparseRow(offset + 1, next_values)",
               "        }",
               "      }",
               "      count_unopened(rest, total + n, row, rows)",
@@ -438,6 +438,65 @@ jobs:
           ERL
           erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/sparse-diff.eval")" > "$out/sparse-diff.log" 2>&1
           cat "$out/sparse-diff.log"
+      - name: Profile corrected sparse-row candidate against exact baseline output
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-profile"
+          cat > "$out/candidate.eval" <<'ERL'
+          C = list_to_integer(os:getenv("CALC_DAY")),
+          T = list_to_integer(os:getenv("TARGET_DAY")),
+          ResultFile = os:getenv("RESULT_FILE"),
+          Parent = self(),
+          Start = erlang:monotonic_time(millisecond),
+          {P, M} = spawn_monitor(fun() ->
+            R = 'pastafari@calendar':calendar_date(C, T),
+            Parent ! {result, self(), R}
+          end),
+          io:format("BEGIN candidate=SparseRow calc=~p target=~p~n", [C, T]),
+          Loop = fun F() ->
+            receive
+              {result, P, R} ->
+                ok = file:write_file(ResultFile, term_to_binary(R)),
+                io:format(
+                  "RESULT elapsed_ms=~p result_hash=~p~n",
+                  [erlang:monotonic_time(millisecond) - Start, erlang:phash2(R)]
+                ),
+                halt(0);
+              {'DOWN', M, process, P, Reason} ->
+                io:format("DOWN ~p~n", [Reason]),
+                halt(1)
+            after 1000 ->
+              io:format(
+                "SAMPLE elapsed_ms=~p process=~p~n",
+                [
+                  erlang:monotonic_time(millisecond) - Start,
+                  process_info(P, [current_stacktrace, reductions, memory, total_heap_size])
+                ]
+              ),
+              F()
+            end
+          end,
+          Loop().
+          ERL
+
+          result_file="$out/candidate_-500_product.term"
+          set +e
+          /usr/bin/time -v timeout --kill-after=2s 90s env \
+            CALC_DAY=-15056171 \
+            TARGET_DAY=-15054921 \
+            RESULT_FILE="$result_file" \
+            erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/candidate.eval")" \
+            > "$out/sparse-row-candidate.log" 2>&1
+          rc=$?
+          set -e
+          printf 'candidate_exit=%s\n' "$rc" > "$out/sparse-row-candidate-exit.txt"
+          cat "$out/sparse-row-candidate.log"
+          test "$rc" -eq 0
+          test -f "$result_file"
+          actual="$(sha256sum "$result_file" | cut -d' ' -f1)"
+          printf 'baseline_sha256=c3f112e85c2984635cc996d551187a35247545eac50a318c0de86233ab33844e\ncandidate_sha256=%s\n' "$actual" > "$out/sparse-row-candidate-result.txt"
+          test "$actual" = "c3f112e85c2984635cc996d551187a35247545eac50a318c0de86233ab33844e"
       - name: Restore diagnostic-only source additions and verify exact source tree
         if: always()
         shell: bash
