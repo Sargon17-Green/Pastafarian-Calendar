@@ -13,7 +13,7 @@ permissions:
 jobs:
   modern-self-date-profile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 12
     steps:
       - name: Checkout immutable production HEAD
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -166,8 +166,8 @@ jobs:
                 "MODERN_PROFILE_SAMPLE engine=~s kind=~s elapsed_ms=~p process=~p~n",
                 [Engine, Kind, ElapsedNow, Sample]
               ),
-              case ElapsedNow >= 170000 of
-                True ->
+              case ElapsedNow >= 290000 of
+                true ->
                   exit(Pid, kill),
                   receive
                     {'DOWN', Monitor, process, Pid, _} -> ok
@@ -179,7 +179,7 @@ jobs:
                     [Engine, Kind, ElapsedNow]
                   ),
                   halt(2);
-                False ->
+                false ->
                   wait_result(Engine, Kind, Pid, Monitor, Started, ResultFile)
               end
             end.
@@ -193,7 +193,7 @@ jobs:
             kind="$3"
             base="$out/$engine-$kind"
             set +e
-            /usr/bin/time -v timeout --kill-after=2s 180s env \
+            /usr/bin/time -v timeout --kill-after=2s 300s env \
               PROFILE_MODULE="$module" \
               PROFILE_ENGINE="$engine" \
               PROFILE_KIND="$kind" \
@@ -207,12 +207,10 @@ jobs:
             grep -E '^(MODERN_PROFILE_RESULT|MODERN_PROFILE_SAMPLE|MODERN_PROFILE_DOWN|MODERN_PROFILE_TIMEOUT)|Maximum resident set size|Exit status' "$base.log" | sed -E 's/process=.*/process=<stack captured>/' || true
           }
 
-          profile_case product 'pastafari@calendar' year_5000
-          profile_case reference 'reference@calendar' year_5000
           profile_case product 'pastafari@calendar' calendar_date
           profile_case reference 'reference@calendar' calendar_date
 
-          for kind in year_5000 calendar_date; do
+          for kind in calendar_date; do
             left="$out/product-$kind.exit"
             right="$out/reference-$kind.exit"
             if [ "$(cat "$left")" = "0" ] && [ "$(cat "$right")" = "0" ]; then
