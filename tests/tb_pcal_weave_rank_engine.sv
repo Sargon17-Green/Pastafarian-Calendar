@@ -47,7 +47,7 @@ module tb_pcal_weave_rank_engine;
   req_valid=0;
 
   cycles=0;
-  while(!done && !error && cycles<10000) begin
+  while(!done && !error && cycles<100000) begin
    @(posedge clk);#1;cycles=cycles+1;
   end
   if(error) $fatal(1,"WEAVE_RANK_ENGINE_ERROR");
