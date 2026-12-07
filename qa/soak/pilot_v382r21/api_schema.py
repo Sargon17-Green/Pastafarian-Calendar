@@ -50,8 +50,8 @@ def schema(raw):
             vf,ao,al,to,tl=unpack(raw,"<5I",vo+20*j)
             alias=string(ao,al);host=string(to,tl)
             extension=host.rsplit(".",1)[-1] if "." in host else ""
-            check(not host or extension in ("dll","sys"),"unsupported API-set host extension "+host)
-            host_kind="user-mode-dll" if extension=="dll" else "sys-driver-candidate" if extension=="sys" else "empty"
+            check(not host or extension in ("dll","sys","drv"),"unsupported API-set host extension "+host)
+            host_kind="user-mode-dll" if extension=="dll" else "sys-driver-candidate" if extension=="sys" else "user-mode-driver" if extension=="drv" else "empty"
             vals.append({"flags":vf,"alias":alias,"host":host,"hostKind":host_kind})
         entries[name]={"flags":ef,"hashedLength":hl,"values":vals}
     indices=[]
@@ -65,11 +65,11 @@ def selftest():
     def w(fmt,p,*v):struct.pack_into(fmt,b,p,*v)
     def s(p,v):
         x=v.encode("utf-16-le");b[p:p+len(x)]=x;return len(x)
-    n=s(128,"api-ms-test-l1-1-0");a=s(180,"example.dll");h=s(220,"winaccel.sys");q=s(260,"kernel32.dll")
+    n=s(128,"api-ms-test-l1-1-0");a=s(180,"example.dll");h=s(220,"winaccel.sys");q=s(260,"kernel32.dll");d=s(300,"winspool.drv")
     w("<7I",0,6,len(b),0,1,28,52,31)
-    w("<6I",28,0,128,n,n,60,2);w("<II",52,123,0)
-    w("<5I",60,0,0,0,220,h);w("<5I",80,0,180,a,260,q)
-    x=schema(bytes(b));check(x["entries"]["api-ms-test-l1-1-0"]["values"]==[{"flags":0,"alias":"","host":"winaccel.sys","hostKind":"sys-driver-candidate"},{"flags":0,"alias":"example.dll","host":"kernel32.dll","hostKind":"user-mode-dll"}],"positive fixture")
+    w("<6I",28,0,128,n,n,60,3);w("<II",52,123,0)
+    w("<5I",60,0,0,0,220,h);w("<5I",80,0,180,a,260,q);w("<5I",100,0,0,0,300,d)
+    x=schema(bytes(b));check(x["entries"]["api-ms-test-l1-1-0"]["values"]==[{"flags":0,"alias":"","host":"winaccel.sys","hostKind":"sys-driver-candidate"},{"flags":0,"alias":"example.dll","host":"kernel32.dll","hostKind":"user-mode-dll"},{"flags":0,"alias":"","host":"winspool.drv","hostKind":"user-mode-driver"}],"positive fixture")
     for p,value in [(0,5),(4,20),(16,500),(56,1),(60+16,9999)]:
         bad=bytearray(b);struct.pack_into("<I",bad,p,value)
         try:schema(bytes(bad))
@@ -135,7 +135,7 @@ def main():
                     relations.setdefault(n,[]).append({"from":row["name"],"relation":rel})
         put(out,"one-hop-graph.json",[{"name":n,"references":relations[n],"apiSet":n.startswith(("api-ms-","ext-ms-"))} for n in sorted(relations)])
         put(out,"signature-query.json",[result["schemaFile"]]+[{"path":r["path"],"sha256":r["sha256"],"bytes":r["bytes"]} for r in rows])
-        result.update({"contractCount":len(contracts),"exactEntries":sum(m["status"]=="EXACT_NAMESPACE_ENTRY" for m in mappings),"namespaceCount":ns["count"],"hostCandidates":len(hosts),"userModeDllHostCandidates":sum(k=="user-mode-dll" for k in host_kinds.values()),"sysHostCandidates":sum(k=="sys-driver-candidate" for k in host_kinds.values()),"systemFilesParsed":len(rows),"systemFilesMissing":len(missing),"priorEqual":sum(r["priorHashEqual"] is True for r in rows),"priorDifferent":sum(r["priorHashEqual"] is False for r in rows),"oneHopNames":len(relations)})
+        result.update({"contractCount":len(contracts),"exactEntries":sum(m["status"]=="EXACT_NAMESPACE_ENTRY" for m in mappings),"namespaceCount":ns["count"],"hostCandidates":len(hosts),"userModeDllHostCandidates":sum(k=="user-mode-dll" for k in host_kinds.values()),"sysHostCandidates":sum(k=="sys-driver-candidate" for k in host_kinds.values()),"drvHostCandidates":sum(k=="user-mode-driver" for k in host_kinds.values()),"systemFilesParsed":len(rows),"systemFilesMissing":len(missing),"priorEqual":sum(r["priorHashEqual"] is True for r in rows),"priorDifferent":sum(r["priorHashEqual"] is False for r in rows),"oneHopNames":len(relations)})
         check(not errors,"system parse failures; retained")
         result["status"]="STATIC_NAMESPACE_AND_ONE_HOP_CAPTURED_NOT_ADMITTED"
     except Exception as e:result["error"]=repr(e);raise
