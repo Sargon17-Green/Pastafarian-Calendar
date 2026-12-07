@@ -956,7 +956,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/discovery15-evidence"
           rc=0
-          timeout 180s docker exec -e PGOPTIONS='-c statement_timeout=90000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -f /work/artifacts/stage-30/canonical-discovery15/snapshot_discovery15.sql -f /work/artifacts/stage-30/canonical-discovery15/30_canonical_discovery15.sql -f /work/artifacts/stage-30/canonical-discovery15/test_discovery15.sql > "$out/discovery15.txt" 2>&1 || rc=$?
+          timeout 180s docker exec -e PGOPTIONS='-c statement_timeout=90000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -f /work/snapshot_discovery15.sql -f /work/30_canonical_discovery15.sql -f /work/test_discovery15.sql > "$out/discovery15.txt" 2>&1 || rc=$?
           cat "$out/discovery15.txt"
           printf 'DISCOVERY15_EXIT=%s\n' "$rc" | tee "$out/discovery15-exit.txt"
           test "$rc" -eq 0
@@ -964,7 +964,7 @@ jobs:
           for marker in discovery15_coordinate_red_20_of_20 discovery15_repeat_exact discovery15_invalid_inputs discovery15_previous_definitions_unchanged discovery15_two_immutable_strict_functions discovery15_one_gate_gap_probes_8_of_8 discovery15_one_gate_gap_positive_controls_4_of_4; do grep -q "$marker" "$out/discovery15.txt"; done
           test -s "$out/discovery15_actual.csv"
           test -s "$out/discovery15_gap_actual.csv"
-          timeout 30s python3 /work/artifacts/stage-30/canonical-discovery15/audit_discovery15.py "$out" | tee "$out/discovery15-python-audit.txt"
+          timeout 30s python3 /work/audit_discovery15.py "$out" | tee "$out/discovery15-python-audit.txt"
           grep -qx 'DISCOVERY15_COORDINATE_AUDIT=PASS POSITIVE=10 NEGATIVE_RED=10' "$out/discovery15-python-audit.txt"
           grep -Eq '^DISCOVERY15_GAP_PROBE_AUDIT=PASS CASES=8 LEGACY_GAP_DIVERGENCES=[0-4]/4$' "$out/discovery15-python-audit.txt"
           printf 'STAGE30_DISCOVERY15_COORDINATE_EXPECTED_RED=PASS\nSTAGE30_ONE_GATE_GAP_PROBES=PASS\n' | tee -a "$out/acceptance-summary.txt"
