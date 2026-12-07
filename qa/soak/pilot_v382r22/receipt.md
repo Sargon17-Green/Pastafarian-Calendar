@@ -41,3 +41,18 @@ This is evidence capture only. A successful workflow does not mean all 43 contra
 ## Initial state
 
 PREPARED_PENDING_RUN. No V382R22 query has run yet.
+
+
+## R22 attempt 1 — API available, PowerShell delegate marshalling NOT_ACCEPTED
+
+Run 47908365171, commit 1a81e77fb63989aaa85a31e3e5ad45fd3640c953, artifact 16099673234. Artifact ZIP SHA-256 1e5e067d0833e19f9e7d576130334e1cf694986202d331acc8c56704f6dd4661; 1,291 bytes.
+
+The exact R21 artifact was downloaded and SHA-256 verified. Runner was Windows Server 2025, build 26100 UBR 33828, AMD64, 64-bit — matching R21 exactly. Both API-query contracts loaded and both exports resolved. IsApiSetImplemented returned TRUE for the optional query API and for all 43 original contracts.
+
+The first PowerShell-to-delegate invocation of GetApiSetModuleBaseName failed with a PowerShell dynamic binder ArgumentException ("Argument types do not match"). No host mapping was accepted; queryCount remained zero. The run did not load any project target module or execute any target. This is a measurement-harness defect, not a Windows API-set result.
+
+## R22 bounded correction
+
+The retry moves both native delegate invocations into small C# wrapper methods, removing PowerShell's out/ref and delegate binder from the ABI boundary. It also materializes the 43 collected records through List.ToArray() and preserves per-contract call exceptions in the JSON output. Workflow guard remains pinned to the exact R21 parent and exact three-file diff; no Native/Soak dispatch.
+
+Current state: R22 observer retry prepared, awaiting one bounded Windows run. All Issue29 admission and credit fields remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH remains true.

@@ -34,6 +34,22 @@ public static class ApiSetProbeNative {
     UInt32 bufferLength,
     [MarshalAs(UnmanagedType.LPWStr)] StringBuilder moduleBaseName,
     out UInt32 actualNameLength);
+  public sealed class BaseNameResult {
+    public int HResult;
+    public string Host;
+    public UInt32 ActualNameLength;
+  }
+  public static bool InvokeIsApiSetImplemented(IntPtr functionPointer, string contractName) {
+    var call=(IsApiSetImplementedDelegate)Marshal.GetDelegateForFunctionPointer(functionPointer, typeof(IsApiSetImplementedDelegate));
+    return call(contractName);
+  }
+  public static BaseNameResult InvokeGetApiSetModuleBaseName(IntPtr functionPointer, string contractName) {
+    var call=(GetApiSetModuleBaseNameDelegate)Marshal.GetDelegateForFunctionPointer(functionPointer, typeof(GetApiSetModuleBaseNameDelegate));
+    var buffer=new StringBuilder(260);
+    UInt32 actual=0;
+    int hr=call(contractName, (UInt32)buffer.Capacity, buffer, out actual);
+    return new BaseNameResult { HResult=hr, Host=buffer.ToString(), ActualNameLength=actual };
+  }
 }
 '@
 Add-Type -TypeDefinition $nativeSource -Language CSharp
@@ -111,10 +127,8 @@ try {
       $receipt.bootstrap.getProcAddressWin32Error=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
     } else {
       $receipt.bootstrap.exportResolved=$true
-      $isImplemented=[Runtime.InteropServices.Marshal]::GetDelegateForFunctionPointer(
-        $pIs,[type][ApiSetProbeNative+IsApiSetImplementedDelegate])
       $optionalAvailable=$false
-      try {$optionalAvailable=$isImplemented.Invoke('api-ms-win-core-apiquery-l2-1-1')}
+      try {$optionalAvailable=[ApiSetProbeNative]::InvokeIsApiSetImplemented($pIs,'api-ms-win-core-apiquery-l2-1-1')}
       catch {$receipt.bootstrap.optionalQueryException=$_.Exception.ToString()}
       $receipt.bootstrap.optionalQueryContractImplemented=$optionalAvailable
       if(-not $optionalAvailable){
@@ -133,14 +147,12 @@ try {
             $receipt.getApiSetModuleBaseName.getProcAddressWin32Error=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
           } else {
             $receipt.getApiSetModuleBaseName.exportResolved=$true
-            $getBase=[Runtime.InteropServices.Marshal]::GetDelegateForFunctionPointer(
-              $pGet,[type][ApiSetProbeNative+GetApiSetModuleBaseNameDelegate])
             $results=New-Object System.Collections.Generic.List[object]
             foreach($original in $contracts){
               $queryName=[regex]::Replace($original,'(?i)\.dll$','')
               $isPresent=$null
               $isPresentError=$null
-              try {$isPresent=[bool]$isImplemented.Invoke($queryName)}
+              try {$isPresent=[bool][ApiSetProbeNative]::InvokeIsApiSetImplemented($pIs,$queryName)}
               catch {$isPresentError=$_.Exception.ToString()}
               $buffer=New-Object System.Text.StringBuilder 260
               [uint32]$actualLength=0
@@ -149,10 +161,12 @@ try {
               $hostName=''
               $callError=$null
               try {
-                $hr=[int]$getBase.Invoke($original,[uint32]$buffer.Capacity,$buffer,[ref]$actualLength)
+                $queryResult=[ApiSetProbeNative]::InvokeGetApiSetModuleBaseName($pGet,$original)
+                $hr=[int]$queryResult.HResult
+                $actualLength=[uint32]$queryResult.ActualNameLength
                 $hrBits=([int64]$hr -band 4294967295L)
                 $hrHex=('0x{0:X8}' -f $hrBits)
-                $hostName=$buffer.ToString()
+                $hostName=[string]$queryResult.Host
               } catch {$callError=$_.Exception.ToString()}
               $succeeded=($null -ne $hr -and $hr -eq 0)
               if($succeeded){$receipt.counts.sOk++}else{$receipt.counts.failed++}
@@ -185,7 +199,7 @@ try {
                 callError=$callError
               })
             }
-            $receipt.queries=@($results)
+            $receipt.queries=$results.ToArray()
             $receipt.queryCount=$results.Count
             $receipt.status='ACTIVE_SCHEMA_QUERY_CAPTURED_NOT_ADMITTED'
           }

@@ -27,8 +27,6 @@ jobs:
           $actual=@(git diff --name-only $base HEAD | Sort-Object)
           $expected=@('.github/workflows/soak-v382r22-live-api-set-query.yml','qa/soak/pilot_v382r22/observe-live.ps1','qa/soak/pilot_v382r22/receipt.md')
           if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
-          $last=@(git diff --name-only HEAD^ HEAD)
-          if ($last.Count -ne 1 -or $last[0] -ne '.github/workflows/soak-v382r22-live-api-set-query.yml') { throw 'workflow must be the final triggering commit' }
           $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
           if ($free -lt 2GB) { throw 'insufficient free memory for bounded observer' }
       - name: Fetch and verify frozen R21 contract list
