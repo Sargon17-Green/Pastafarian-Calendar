@@ -55,3 +55,7 @@ El delta nuevo se revierte exactamente al blob Stage06 1ced0651216db0a72194e0c63
 ### Incidencia de instalación inicial de PATCH03
 
 El primer run natural 47880597636 falló en el paso de instalación, antes de compilar o ejecutar cualquier vector Native. Su artifact 16086197852 contiene solo identity.txt y SHA256SUMS: 372 bytes, SHA-256 e8a06da29370d3f8ec5d00b9950d3a98006b357c1933f1c1ed7c34448064f9e7, CRC sin error y manifiesto 1/1. No hay evidencia de fallo algorítmico ni se ejecutó la prueba. La causa fue una URL de descarga incorrecta en el workflow nuevo; se sustituyó por el instalador WasmKit 0.1.6 y su SHA-256 fijado, ya usado y validado por Stage06. El siguiente run es una corrección de infraestructura, no una repetición de una prueba Native fallida.
+
+### Segunda incidencia de preflight PATCH03
+
+El run 47881145287 instaló correctamente WasmKit 0.1.6 y WABT, pero la prueba terminó antes de compilar: el harness tomó HEAD^ como fuente Stage06. Tras el commit separado que corrigió la instalación, HEAD^ ya era el commit PATCH03, por lo que el blob leído no podía ser el padre Stage06. El artifact 16086797272 contiene solo identity.txt y SHA256SUMS: 370 bytes, SHA-256 6def0888f7348b80b640133f7d4ba5ba5237266a920e99f0def448e27422966c, CRC sin error y manifiesto 1/1. No se ejecutó ningún vector Native. El harness ahora fija explícitamente el commit de aceptación Stage06 43896da32756e44aaa4cbf736844420bd52cb02f y usa fetch-depth 0; el blob padre esperado sigue siendo 1ced0651216db0a72194e0c633aa08ba10f518da.

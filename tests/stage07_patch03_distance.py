@@ -5,6 +5,7 @@ from stage02_reconstructed_save_four import run
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PATH = "src/calendar_production.wat"
+PARENT_COMMIT = "43896da32756e44aaa4cbf736844420bd52cb02f"
 PARENT_BLOB = "1ced0651216db0a72194e0c633aa08ba10f518da"
 SOURCE_BLOB = "a3b0f1be457613f13336400279a4b701e8fbc101"
 F = -15055671
@@ -114,10 +115,11 @@ def main(out):
     raw = (ROOT / PATH).read_bytes()
     text = raw.decode("utf-8")
     assert blob(raw) == SOURCE_BLOB
-    parent = subprocess.check_output(["git", "show", "HEAD^:" + PATH], cwd=ROOT)
+    subprocess.run(["git", "merge-base", "--is-ancestor", PARENT_COMMIT, "HEAD"], cwd=ROOT, check=True)
+    parent = subprocess.check_output(["git", "show", PARENT_COMMIT + ":" + PATH], cwd=ROOT)
     assert blob(parent) == PARENT_BLOB
     assert reverse_patch03(text).encode("utf-8") == parent
-    parent_commit = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT).decode().strip()
+    parent_commit = PARENT_COMMIT
     assert text.count("(func $oldDistance ") == 1
     assert text.count("(func $patchedDistance ") == 1
     assert text.count("(call $oldDistance ") == 1
