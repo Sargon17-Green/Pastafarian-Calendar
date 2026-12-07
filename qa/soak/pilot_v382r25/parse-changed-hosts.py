@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import subprocess
+import tempfile
 import traceback
 from pathlib import Path
 
@@ -34,14 +35,15 @@ def load_pinned_parser(path):
     digest = hashlib.sha1(b"blob " + str(len(canonical)).encode("ascii") + bytes([0]) + canonical).hexdigest()
     if digest != R20_PARSER_GIT_BLOB_SHA1:
         raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
-    working = Path(path).read_bytes()
-    if working.replace(bytes([13, 10]), bytes([10])) != canonical.replace(bytes([13, 10]), bytes([10])):
-        raise ValueError("checked-out parser differs from canonical Git blob beyond line endings")
-    spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(path))
+    tempdir = tempfile.TemporaryDirectory(prefix="r20-static-pe-")
+    canonical_path = Path(tempdir.name) / "static_pe.py"
+    canonical_path.write_bytes(canonical)
+    spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(canonical_path))
     if spec is None or spec.loader is None:
         raise RuntimeError("cannot load pinned R20 parser module")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module._canonical_source_tempdir = tempdir
     if not callable(getattr(module, "parse_pe", None)):
         raise RuntimeError("pinned parser parse_pe missing")
     return module, digest

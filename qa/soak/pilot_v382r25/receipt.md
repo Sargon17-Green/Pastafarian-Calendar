@@ -57,3 +57,10 @@ The retry checks the actual R23 upstream run/artifact identity in the R24 JSON, 
 Run 47915699494 passed the exact-parent guard, verified both evidence ZIPs, and verified the parser's Git blob SHA-1 with git rev-parse. Python then computed SHA-1 over the Windows working-tree bytes and got 7199ae623e57debf60e0fccb0244a80c1aa61ffb instead of the canonical blob 42fd3215ff40f55aa7efce028cecf8625855bd56. The difference is due to Git's Windows checkout line-ending conversion (CRLF); no PE parsing occurred.
 
 The retry obtains canonical parser bytes with git cat-file blob, verifies the Git blob SHA-1 over those exact bytes, then confirms the working-tree file differs only by CRLF/LF normalization before importing it. The parser logic and input file set remain unchanged.
+
+
+## R25 attempt 5 — Windows working-tree parser differs beyond line-ending normalization
+
+Run 47915981813 verified the canonical Git object and both evidence ZIPs, but the working-tree parser bytes still differed from the canonical blob after CRLF/LF normalization. No PE file was parsed. This confirms the checkout transformation is not safely handled by comparing the working copy.
+
+The retry no longer imports the Windows working-tree parser. It obtains the exact canonical bytes using git cat-file blob, verifies the pinned Git blob SHA-1, writes those canonical bytes to a temporary file, and imports that exact parser. The temporary source remains alive for the process lifetime. This removes checkout filters from the parser integrity path.
