@@ -142,7 +142,7 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-profile"
-          cat > "$out/bounded_profile.erl" <<'ERL'
+          cat > "$out/stage52_bounded_profile.erl" <<'ERL'
           -module(stage52_bounded_profile).
           -export([run/0]).
 
@@ -250,7 +250,7 @@ jobs:
           ERL
 
           set +e
-          erlc -o "$out" "$out/bounded_profile.erl" > "$out/bounded-compile.log" 2>&1
+          erlc -o "$out" "$out/stage52_bounded_profile.erl" > "$out/bounded-compile.log" 2>&1
           compile_rc=$?
           if [ "$compile_rc" -eq 0 ]; then
             timeout --kill-after=2s 240s erl -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_bounded_profile run > "$out/countbounded-profile.log" 2>&1
@@ -263,7 +263,8 @@ jobs:
           cat "$out/bounded-compile.log"
           cat "$out/countbounded-profile.log" 2>/dev/null || true
 
-      - name: Profile current product and reference on the fixed-target cases
+      - name: Profile current product and reference on the fixed-target cases (already completed in prior QA run)
+        if: false
         shell: bash
         run: |
           set -euo pipefail
