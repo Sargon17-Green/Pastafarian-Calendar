@@ -225,6 +225,7 @@ def parse(b):
         descriptor=unshade(utf(r.u2()));values=[]
         for unused in range(r.u2()):
             name=unshade(utf(r.u2()));values.append((name,annotation_value(r)))
+        values.sort(key=lambda item:item[0])
         return {"type":descriptor,"values":values}
     def offset_index(offset,offsets,code_length):
         if offsets is None:return offset
@@ -294,21 +295,25 @@ def parse(b):
         if name in ("RuntimeVisibleTypeAnnotations","RuntimeInvisibleTypeAnnotations"):
             values=[type_annotation(r,offsets,code_length) for unused in range(r.u2())]
             ck(r.i==len(raw),"type annotation tail")
+            values.sort(key=lambda item:json.dumps(item,sort_keys=True,ensure_ascii=False))
             return {"annotations":values}
         if name=="LocalVariableTable":
             values=[]
             for unused in range(r.u2()):
                 start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));descriptor=unshade(utf(r.u2()));slot=r.u2()
                 values.append({"start":offset_index(start,offsets,code_length),"end":offset_index(start+length,offsets,code_length),"name":var_name,"descriptor":descriptor,"slot":slot})
+            values.sort(key=lambda item:(item["start"],item["end"],item["slot"],item["name"],item["descriptor"]))
             return {"variables":values}
         if name=="LocalVariableTypeTable":
             values=[]
             for unused in range(r.u2()):
                 start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));signature=unshade(utf(r.u2()));slot=r.u2()
                 values.append({"start":offset_index(start,offsets,code_length),"end":offset_index(start+length,offsets,code_length),"name":var_name,"signature":signature,"slot":slot})
+            values.sort(key=lambda item:(item["start"],item["end"],item["slot"],item["name"],item["signature"]))
             return {"variables":values}
         if name=="LineNumberTable":
-            return {"lines":[(offset_index(r.u2(),offsets,code_length),r.u2()) for unused in range(r.u2())]}
+            values=[(offset_index(r.u2(),offsets,code_length),r.u2()) for unused in range(r.u2())]
+            return {"lines":sorted(values)}
         if name=="SourceDebugExtension":return {"value":unshade(raw.decode("utf-8","replace"))}
         if name=="EnclosingMethod":
             owner=unshade(cn(r.u2()));method_index=r.u2()
@@ -322,14 +327,20 @@ def parse(b):
             for unused in range(r.u2()):
                 inner=r.u2();outer=r.u2();inner_name=r.u2();flags=r.u2()
                 values.append({"inner":unshade(cn(inner)) if inner else None,"outer":unshade(cn(outer)) if outer else None,"innerName":unshade(utf(inner_name)) if inner_name else None,"flags":flags})
+            values.sort(key=lambda item:(item["inner"] or "",item["outer"] or "",item["innerName"] or "",item["flags"]))
             return {"classes":values}
         if name in ("RuntimeVisibleAnnotations","RuntimeInvisibleAnnotations"):
-            return {"annotations":[annotation(r) for unused in range(r.u2())]}
+            values=[annotation(r) for unused in range(r.u2())]
+            values.sort(key=lambda item:json.dumps(item,sort_keys=True,ensure_ascii=False))
+            return {"annotations":values}
         if name in ("RuntimeVisibleParameterAnnotations","RuntimeInvisibleParameterAnnotations"):
             params=[]
-            for unused in range(r.u1()):params.append([annotation(r) for unused2 in range(r.u2())])
+            for unused in range(r.u1()):
+                values=[annotation(r) for unused2 in range(r.u2())]
+                values.sort(key=lambda item:json.dumps(item,sort_keys=True,ensure_ascii=False))
+                params.append(values)
             return {"parameters":params}
-        if name=="Exceptions":return {"exceptions":[unshade(cn(r.u2())) for unused in range(r.u2())]}
+        if name=="Exceptions":return {"exceptions":sorted(unshade(cn(r.u2())) for unused in range(r.u2()))}
         if name=="ConstantValue":return {"value":cpv(r.u2())}
         if name=="MethodParameters":
             values=[]
@@ -339,7 +350,7 @@ def parse(b):
             return {"parameters":values}
         if name=="AnnotationDefault":return {"value":annotation_value(r)}
         if name in ("NestHost","ModuleMainClass"):return {"class":unshade(cn(r.u2()))}
-        if name in ("NestMembers","PermittedSubclasses"):return {"classes":[unshade(cn(r.u2())) for unused in range(r.u2())]}
+        if name in ("NestMembers","PermittedSubclasses"):return {"classes":sorted(unshade(cn(r.u2())) for unused in range(r.u2()))}
         if name=="BootstrapMethods":
             values=[]
             for unused in range(r.u2()):
@@ -371,6 +382,7 @@ def parse(b):
                     nested_detail=attr_detail(nested_name,nested_raw,offsets,len(body))
                     if nested_detail is not None:nested_details.append({"name":nested_name,"value":nested_detail})
                     else:unparsed.append(nested_name)
+                nested_details.sort(key=lambda item:(item["name"],json.dumps(item["value"],sort_keys=True,ensure_ascii=False)))
                 details.append({"name":"Code","value":{"nestedAttributes":nested_details}})
                 canonical_exceptions=[]
                 for start_pc,end_pc,handler_pc,catch_type in exceptions:
@@ -381,6 +393,7 @@ def parse(b):
                 semantic={"maxStack":max_stack,"maxLocals":max_locals,"instructions":insns,"exceptions":canonical_exceptions}
                 semantic_code=sha(json.dumps(semantic,sort_keys=True).encode())
                 semantic_detail=semantic
+        details.sort(key=lambda item:(item["name"],json.dumps(item["value"],sort_keys=True,ensure_ascii=False)))
         return names,source,code,semantic_code,semantic_detail,details,unparsed
     access=q.u2();name=cn(q.u2());supidx=q.u2();sup=cn(supidx) if supidx else None
     interfaces=[cn(q.u2()) for unused in range(q.u2())]
