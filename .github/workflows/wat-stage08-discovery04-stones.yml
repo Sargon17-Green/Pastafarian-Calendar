@@ -1,0 +1,131 @@
+
+name: WAT Stage08 DISCOVERY04 sequential stones
+
+on:
+  push:
+    branches:
+      - 'WAT+Español'
+    paths:
+      - 'src/calendar_production.wat'
+      - 'tests/stage08_discovery04_stones.py'
+      - '.github/workflows/wat-stage08-discovery04-stones.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  discovery04-native-and-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify exact Stage08 checkout and frozen oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/WAT+Español"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
+          test "$(git rev-parse HEAD:src/calendar_production.wat)" = "80661f1bebb2a13032ce7ae12397c10a805a48f9"
+          test "$(git rev-parse HEAD:artifacts/stage08-discovery04-stones-expected-20261207.json)" = "b8f7327cfe5f7cd064e66d38a9bb6780250f2c4d"
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/stage08-discovery04"
+
+      - name: Install pinned WasmKit 0.1.6 and WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/wasmkit.tar.gz"
+          curl --fail --location --max-time 90 https://github.com/swiftwasm/WasmKit/releases/download/0.1.6/wasmkit-x86_64-swift-linux-musl.tar.gz -o "$archive"
+          echo "57085becd37769ed618a9057dee6d70303195e31d3b46d09dac1cfb5d477aa24  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/wasmkit-x86_64-swift-linux-musl"
+          test -x "$bin/wasmkit"
+          "$bin/wasmkit" --version | grep -F '0.1.6'
+          echo "$bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+
+      - name: Run exact tracked DUT, independent 46-row oracle and Native gate
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage08-discovery04/native"
+          python3 -B tests/stage08_discovery04_stones.py "$out"
+          grep -F '"legacy_exact_cells": 230' "$out/summary.json"
+          grep -F '"normative_exact_cells": 6' "$out/summary.json"
+          grep -F '"divergent_cells": 224' "$out/summary.json"
+          grep -F '"divergent_rows": 45' "$out/summary.json"
+          grep -F '"guards_intact": 6' "$out/summary.json"
+          grep -F '"reverse_diff_exact": true' "$out/summary.json"
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+
+      - name: Revalidate previous stage gates on exact historical snapshots
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage08-discovery04/regressions"
+          w07="$RUNNER_TEMP/wat-stage07-baseline"
+          w06="$RUNNER_TEMP/wat-stage06-baseline"
+          w04="$RUNNER_TEMP/wat-stage04-baseline"
+          mkdir -p "$out"
+          git worktree add --detach "$w07" "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
+          git worktree add --detach "$w06" "43896da32756e44aaa4cbf736844420bd52cb02f"
+          git worktree add --detach "$w04" "0bdd1d059e71a69ba9368ac9530f0cb9f7c0bc9f"
+          test "$(git -C "$w07" rev-parse HEAD:src/calendar_production.wat)" = "a3b0f1be457613f13336400279a4b701e8fbc101"
+          test "$(git -C "$w06" rev-parse HEAD:src/calendar_production.wat)" = "1ced0651216db0a72194e0c633aa08ba10f518da"
+          test "$(git -C "$w04" rev-parse HEAD:src/calendar_production.wat)" = "875bab3f93288c16a77880f6de2f1b3ea6f54006"
+          python3 -B "$w07/tests/stage03_patch01_save.py" "$out/stage03"
+          python3 -B "$w04/tests/stage04_discovery02_day_tag.py" "$out/stage04"
+          python3 -B "$w07/tests/stage05_patch02_day_tag.py" "$out/stage05"
+          python3 -B "$w06/tests/stage06_discovery03_distance.py" "$out/stage06"
+          python3 -B "$w07/tests/stage07_patch03_distance.py" "$out/stage07"
+          cat > "$out/regressions-summary.json" <<EOF
+          {
+            "classification": "EXACT_HISTORICAL_STAGE_REGRESSION_GATES",
+            "stage03": {"commit": "2471be3a6c1475c8e8293eb93add7efc22c1d91c", "source_blob": "a3b0f1be457613f13336400279a4b701e8fbc101", "result": "PASS"},
+            "stage04": {"commit": "0bdd1d059e71a69ba9368ac9530f0cb9f7c0bc9f", "source_blob": "875bab3f93288c16a77880f6de2f1b3ea6f54006", "result": "PASS"},
+            "stage05": {"commit": "2471be3a6c1475c8e8293eb93add7efc22c1d91c", "source_blob": "a3b0f1be457613f13336400279a4b701e8fbc101", "result": "PASS"},
+            "stage06": {"commit": "43896da32756e44aaa4cbf736844420bd52cb02f", "source_blob": "1ced0651216db0a72194e0c633aa08ba10f518da", "result": "PASS"},
+            "stage07": {"commit": "2471be3a6c1475c8e8293eb93add7efc22c1d91c", "source_blob": "a3b0f1be457613f13336400279a4b701e8fbc101", "result": "PASS"},
+            "scope_note": "These gates ran on exact historical snapshots, not on the current Stage08 DUT. The current Stage08 source is separately reverse-diffed byte-exactly to the Stage07 parent."
+          }
+          EOF
+
+      - name: Remove temporary historical worktrees
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          git worktree remove --force "$RUNNER_TEMP/wat-stage07-baseline"
+          git worktree remove --force "$RUNNER_TEMP/wat-stage06-baseline"
+          git worktree remove --force "$RUNNER_TEMP/wat-stage04-baseline"
+          git worktree prune
+
+      - name: Preserve run identity and checksums
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          out="$RUNNER_TEMP/stage08-discovery04"
+          mkdir -p "$out"
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/identity.txt"
+          cd "$out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Upload Stage08 Native and regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage08-discovery04-stones
+          path: ${{ runner.temp }}/stage08-discovery04/
+          if-no-files-found: error
+          retention-days: 30
