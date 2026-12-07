@@ -1,15 +1,59 @@
 {
-  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/1",
+  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/2",
   "previous": {
-    "commit": "319bda3ba0b01f0221441d399f53ac1c5e957892",
+    "commit": "16e25a08a08983d830f43b0026583a9652fcb3db",
+    "run": 47878568944,
+    "job": 146836782587,
+    "artifact": 16086211370,
+    "artifactBytes": 438,
+    "artifactSha256": "287580a9d789c718b1e6c315aba569ba9ac15251b58fd75bb82bb2b8295dae19",
+    "failure": "HTTP 429 from repo.maven.apache.org while fetching kotlin-android-extensions-1.9.0.jar",
+    "comparisonReachedClassParsing": false
+  },
+  "sourceEvidence": {
+    "commit": "7db936b47160737d150e39bb62c60c3a024d3c80",
     "run": 47878108413,
     "artifact": 16086760900,
     "artifactSha256": "ee0feae2386db0b0c4848eaab532349c136d3f513406fe9bccd95ddeb2a2d449",
-    "androidSources": "49/49 exact tag source matches including 9 runtime files",
-    "parcelizeSources": "7/7 exact tag runtime source matches"
+    "androidExtensionsSourceFiles": "49/49 exact v1.9.0 source matches",
+    "parcelizeSourceFiles": "7/7 exact v1.9.0 source matches"
   },
-  "goal": "Compare exact class-file API shape, major version, constant pool count and method code hashes for distribution versus Maven artifacts. Explicit pairs include compiler JARs and separate runtime JARs. No class loading or execution.",
-  "status": "PENDING_NOT_ADMITTED",
+  "mavenCandidatePins": {
+    "androidExtensions": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions:1.9.0",
+      "sha256": "20675bbb2a7b6982a7144518a518b9a8965f90ae89b8c9878898012244a1ea33"
+    },
+    "parcelize": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-compiler:1.9.0",
+      "sha256": "937f568ed9b27049955b6c2829823e0ea539acfcfc2956ee6d3b69e61a9ec148"
+    }
+  },
+  "downloadStrategy": {
+    "orderedMirrors": [
+      "https://maven-central.storage-download.googleapis.com/maven2/",
+      "https://repo.maven.apache.org/maven2/"
+    ],
+    "retryPolicy": "bounded curl retries; 45-second per-attempt cap and 30-second retry budget for Maven artifacts",
+    "integrity": "SHA-256 must match the previously captured candidate pins before any JAR is accepted"
+  },
+  "comparison": {
+    "pairs": [
+      "androidCompiler",
+      "androidRuntime",
+      "parcelizeCompiler",
+      "parcelizeRuntime"
+    ],
+    "metrics": [
+      "class membership",
+      "byte-identical class count",
+      "class structural signature hash",
+      "method Code body hashes",
+      "class-file major version pairs",
+      "constant-pool count pairs"
+    ],
+    "execution": "No Java class loading or execution"
+  },
+  "status": "RETRY_HARDENED_PENDING_NOT_ADMITTED",
   "issue29": "OPEN",
   "historical_revocation_verified": false,
   "trust_admitted": false,
@@ -18,5 +62,6 @@
   "native_date_calls": 0,
   "whole_year_credit": 0,
   "independent_engine_credit": 0,
-  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Run the bounded class-file comparison once; inspect all four pair reports and retain NOT_ADMITTED until separate acceptance gates are met."
 }
