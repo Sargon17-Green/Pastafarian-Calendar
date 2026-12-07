@@ -33,6 +33,20 @@ Run `47896723535`, job `146901179438`, FAILURE in the namespace parse step after
 
 The next bounded retry explicitly classifies `.drv` as `user-mode-driver`, alongside `.dll` and `.sys`. The self-test now contains positive examples for all three suffixes and continues to reject `.exe`. `.drv` is checked in System32; `.sys` is checked in System32\\drivers then System32. No recursive search or arbitrary extension acceptance.
 
+## R21 bounded retry — SUCCESS, static evidence only
+
+Commit `03c99ba678991431543f6cb89687c73fab2ba4a3`, run `47897031732`, job `146902...` SUCCESS. Artifact `16094536537`, ZIP SHA-256 `3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820`. `result.json` SHA-256 `2c4459fb04687ad5ddfcf08d6b58df819de1098b88c69ea14832c97f337e80f6`; `namespace.json` SHA-256 `5b0d0e9180d0cd7b8a7550ce61b82d33423b8853e8c18e6937fa81e82980171b`; `signatures.json` SHA-256 `efa7039c5732de30a18ff39ec16250dfd8c334d1928f039aea037ca10b7cad89`.
+
+- Windows build 26100 / UBR 33828; on-disk `apisetschema.dll` SHA-256 `e4e111f07f5f2fb357ef9dba5acc17872a58161876b24c3548aa30de3082c8fd`, `.apiset` schema v6, 981 entries.
+- The full namespace contained 791 DLL-host values, 46 SYS-host values, 3 DRV-host values and 147 empty host values; 283 distinct nonempty host names, including 15 distinct `.sys` and one distinct `.drv` host. These are full-namespace counts, not the targeted 43-contract host count.
+- For the 43 contracts extracted from the R20 system-image graph, 20 had exact namespace entries and 23 did not. No exact alias value was found for those 23. The 23 unresolved contracts are:
+  `api-ms-win-core-datetime-l1-1-0.dll`, `api-ms-win-core-debug-l1-1-0.dll`, `api-ms-win-core-errorhandling-l1-1-0.dll`, `api-ms-win-core-fibers-l1-1-0.dll`, `api-ms-win-core-fibers-l1-1-1.dll`, `api-ms-win-core-file-l1-1-0.dll`, `api-ms-win-core-file-l1-2-0.dll`, `api-ms-win-core-file-l2-1-0.dll`, `api-ms-win-core-interlocked-l1-1-0.dll`, `api-ms-win-core-kernel32-legacy-l1-1-1.dll`, `api-ms-win-core-libraryloader-l1-1-0.dll`, `api-ms-win-core-localization-l1-2-0.dll`, `api-ms-win-core-memory-l1-1-0.dll`, `api-ms-win-core-processenvironment-l1-1-0.dll`, `api-ms-win-core-processthreads-l1-1-0.dll`, `api-ms-win-core-processthreads-l1-1-1.dll`, `api-ms-win-core-rtlsupport-l1-1-0.dll`, `api-ms-win-core-synch-l1-1-0.dll`, `api-ms-win-core-synch-l1-2-0.dll`, `api-ms-win-core-sysinfo-l1-1-0.dll`, `api-ms-win-core-sysinfo-l1-2-0.dll`, `api-ms-win-core-timezone-l1-1-0.dll`, `api-ms-win-core-util-l1-1-0.dll`.
+- Two host candidates for those 43 contracts were found: `kernelbase.dll` and `ucrtbase.dll`. 41 PE images were parsed (40 prior system images plus one additional host); all 40 prior hashes matched, zero differed, zero candidates were missing, and zero PE parse errors occurred.
+- One-hop graph: 522 names and 1,866 references. No recursive expansion.
+- Signature observations: 42 files, all status `Valid`; 39 Catalog and 3 Authenticode signatures; signer and timestamp certificate metadata present for all 42; pre/post SHA-256 unchanged for all 42. This is current Windows signature status only. `historicalRevocationVerified=false` remains.
+
+The 23 exact misses are a material unresolved result, not a parser failure and not evidence of loader fallback. The next bounded step is R22: read the active x64 PEB `ApiSetMap` pointer without modifying memory, parse its v6 namespace, and compare the same 43 exact contract names against both the R21 on-disk namespace and the active PEB namespace. If the 23 remain absent, inspect exact physical contract-file presence and source import/forwarder types; do not invent a version fallback.
+
 ## Gates that remain closed
 
 The on-disk `apisetschema.dll` namespace is not the active PEB namespace. This retry does not call the API-set loader, resolve KnownDLL/SxS search order, prove architecture-specific runtime selection, or map/execute target images. Current Authenticode observations do not prove historical revocation status or trust admission.
