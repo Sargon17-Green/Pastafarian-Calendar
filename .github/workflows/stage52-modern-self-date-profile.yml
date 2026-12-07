@@ -1,4 +1,4 @@
-name: Stage52 exact-HEAD modern self-date product-reference profile
+name: Stage52 exact-HEAD year-5000 and modern self-date product-reference profile
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
       - name: Checkout immutable production HEAD
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f3dd2314571a7208b8936919fe2a2164a767b2c7
+          ref: 62f6770c250508add6c867263c5115d8940e5a67
           persist-credentials: false
 
       - name: Install pinned Gleam and Erlang OTP
@@ -33,8 +33,8 @@ jobs:
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-modern-profile"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "f3dd2314571a7208b8936919fe2a2164a767b2c7"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "c367574e7fa8a06ba6d48e968b83dd0d038c4ec2"
+          test "$(git rev-parse HEAD)" = "62f6770c250508add6c867263c5115d8940e5a67"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "6554d00b170f7b8bbd0a0f99ca9dc695f902cd22"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "99217cfc3aa00eff0c63967133490e93aa6c506c"
@@ -42,8 +42,8 @@ jobs:
           cp test/reference/calendar.gleam "$out/reference-calendar.gleam.orig"
           sha256sum "$out/calendar.gleam.orig" "$out/reference-calendar.gleam.orig" > "$out/original-source-sha256.txt"
           {
-            echo "SOURCE_HEAD=f3dd2314571a7208b8936919fe2a2164a767b2c7"
-            echo "PRODUCT_CALENDAR_BLOB=c367574e7fa8a06ba6d48e968b83dd0d038c4ec2"
+            echo "SOURCE_HEAD=62f6770c250508add6c867263c5115d8940e5a67"
+            echo "PRODUCT_CALENDAR_BLOB=6554d00b170f7b8bbd0a0f99ca9dc695f902cd22"
             echo "REFERENCE_CALENDAR_BLOB=f4292ca87606d115c3ded55753a5e3a9f892178d"
             echo "TEST_BLOB=a78f76cdbed4710991de3233c47c3879d4146c20"
             echo "MODERN_SELF_DATE=2026-12-01"
@@ -207,10 +207,12 @@ jobs:
             grep -E '^(MODERN_PROFILE_RESULT|MODERN_PROFILE_SAMPLE|MODERN_PROFILE_DOWN|MODERN_PROFILE_TIMEOUT)|Maximum resident set size|Exit status' "$base.log" | sed -E 's/process=.*/process=<stack captured>/' || true
           }
 
+          profile_case product 'pastafari@calendar' year_5000
           profile_case product 'pastafari@calendar' calendar_date
+          profile_case reference 'reference@calendar' year_5000
           profile_case reference 'reference@calendar' calendar_date
 
-          for kind in calendar_date; do
+          for kind in year_5000 calendar_date; do
             left="$out/product-$kind.exit"
             right="$out/reference-$kind.exit"
             if [ "$(cat "$left")" = "0" ] && [ "$(cat "$right")" = "0" ]; then
@@ -239,7 +241,7 @@ jobs:
           if [ -f "$out/reference-calendar.gleam.orig" ]; then
             cp "$out/reference-calendar.gleam.orig" test/reference/calendar.gleam
           fi
-          test "$(git rev-parse HEAD)" = "f3dd2314571a7208b8936919fe2a2164a767b2c7"
+          test "$(git rev-parse HEAD)" = "62f6770c250508add6c867263c5115d8940e5a67"
           git diff --exit-code -- src test
           test -z "$(git status --porcelain -- src test)"
           echo "RESTORED_PRODUCTION_SOURCE_TREE=CLEAN" | tee "$out/source-restore-status.txt"
