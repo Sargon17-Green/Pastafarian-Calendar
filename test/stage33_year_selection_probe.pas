@@ -82,12 +82,26 @@ begin
     until False;
     ExpectDay:=Q;
   end;
-  { Independent stable bubble ordering, no future tie repair. }
+  { Independent stable length-only ordering, then PATCH17 tie-run repair. }
   for K:=High(Pairs) downto 1 do
     for I:=0 to K-1 do
       if Pairs[I].L>Pairs[I+1].L then begin
         X:=Pairs[I]; Pairs[I]:=Pairs[I+1]; Pairs[I+1]:=X;
       end;
+  K:=0;
+  while K<N do begin
+    L:=K+1;
+    while (L<N) and (Pairs[L].L=Pairs[K].L) do Inc(L);
+    for J:=K+1 to L-1 do begin
+      X:=Pairs[J]; H:=J;
+      while H>K do begin
+        if Day(Pairs[H-1].I)<=Day(X.I) then Break;
+        Pairs[H]:=Pairs[H-1]; Dec(H);
+      end;
+      Pairs[H]:=X;
+    end;
+    K:=L;
+  end;
   N:=Length(Pairs);
   Require(N>0,'oracle empty');
   Require(Length(S.Candidatos)=N,'candidate count');

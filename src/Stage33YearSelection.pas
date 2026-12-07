@@ -115,7 +115,7 @@ function Comprimento(const P:TCandidatoAno):TBigInt;
 begin Result:=BigSubtract(P.Fecho,P.Abertura); end;
 function TSelecaoAnosPatch16.Selecionar(const C,Pergunta,Numero:TBigInt;
   Selo:Integer; const Entrada:TCandidatosAno):TSelecaoAno;
-var I,J:SizeInt; X:TCandidatoAno; R:Int64;
+var I,J,L,H:SizeInt; X:TCandidatoAno; R:Int64; RunLength:TBigInt;
 begin
   Result.Candidatos:=PrepararCandidatosAnoPatch16(Entrada);
   if Length(Result.Candidatos)=0 then raise ERangeError.Create('Sem candidatos de ano.');
@@ -127,6 +127,26 @@ begin
       Result.Candidatos[J]:=Result.Candidatos[J-1]; Dec(J);
     end;
     Result.Candidatos[J]:=X;
+  end;
+  { PATCH17: preserve the stable length-only pass, then sort only each
+    equal-length run by earlier opening gate. Never use a global two-key sort. }
+  I:=0;
+  while I<Length(Result.Candidatos) do begin
+    RunLength:=Comprimento(Result.Candidatos[I]);
+    J:=I+1;
+    while J<Length(Result.Candidatos) do begin
+      if BigCompare(RunLength,Comprimento(Result.Candidatos[J]))<>0 then Break;
+      Inc(J);
+    end;
+    for L:=I+1 to J-1 do begin
+      X:=Result.Candidatos[L]; H:=L;
+      while H>I do begin
+        if BigCompare(Result.Candidatos[H-1].Abertura,X.Abertura)<=0 then Break;
+        Result.Candidatos[H]:=Result.Candidatos[H-1]; Dec(H);
+      end;
+      Result.Candidatos[H]:=X;
+    end;
+    I:=J;
   end;
   Result.Contagem:=BigFromInt64(Length(Result.Candidatos));
   Result.Pergunta:=BigClone(Pergunta); Result.Selo:=Selo;

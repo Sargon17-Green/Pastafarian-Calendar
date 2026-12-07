@@ -1,0 +1,99 @@
+name: Stage35 Native Object Pascal - PATCH17 equal-length Year5000 tie repair
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage33YearSelection.pas'
+      - 'test/stage33_year_selection_probe.pas'
+      - 'test/stage34_tie_discovery_probe.pas'
+      - 'docs/stage35_seeded_repair.py'
+      - 'docs/stage34_tie_discovery_oracle.py'
+      - 'test/build_and_run_stage32_year_limit_5778.sh'
+      - '.github/workflows/stage35-patch17-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage35-patch17:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install FPC
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          test "$(fpc -iV)" = 3.2.2
+      - name: Native baseline — production Year5000
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/Stage33YearSelection.pas)" = '92992e615ff24b6380d7a5245192b2162e7dd6e1'
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          test "$(git hash-object test/stage34_tie_discovery_probe.pas)" = '0511583a4dd9c64cb2b6c0b32b2f263682e17982'
+          test "$(git hash-object docs/stage34_tie_discovery_oracle.py)" = '36f56a41ef2d0bed9737504c1c8632e21d1f9c03'
+          test "$(git hash-object test/stage33_year_selection_probe.pas)" = 'b31fd6b707a09ac3ff337fb05d704f45517638e1'
+          mkdir -p build/stage35-native/units evidence/stage35/native
+          ev=evidence/stage35/native
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas test/stage34_tie_discovery_probe.pas test/stage33_year_selection_probe.pas docs/stage34_tie_discovery_oracle.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage35-native/units" -FE"$PWD/build/stage35-native" test/stage34_tie_discovery_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage35-native/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage34_tie_discovery_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: QA-only reversed enumeration — PATCH17 must restore ties
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage35-seeded/overlay build/stage35-seeded/units evidence/stage35/seeded
+          ev=evidence/stage35/seeded
+          cp -a src/. build/stage35-seeded/overlay/
+          python3 docs/stage35_seeded_repair.py prepare build/stage35-seeded/overlay/Stage33YearSelection.pas
+          diff -u src/Stage33YearSelection.pas build/stage35-seeded/overlay/Stage33YearSelection.pas > "$ev/seed.diff" || test "$?" = 1
+          test -s "$ev/seed.diff"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas build/stage35-seeded/overlay/Stage33YearSelection.pas test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py docs/stage35_seeded_repair.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/build/stage35-seeded/overlay" -Fu"$PWD/test" -FU"$PWD/build/stage35-seeded/units" -FE"$PWD/build/stage35-seeded" test/stage34_tie_discovery_probe.pas 2>&1 | tee "$ev/compile.log"
+          grep -F 'overlay/Stage33YearSelection.pas' "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage35-seeded/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage34_tie_discovery_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          git diff --exit-code -- src test/stage33_year_selection_probe.pas test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py
+          (cd "$ev"; sha256sum *.txt *.log *.tsv *.diff > manifest.sha256)
+      - name: All-selector Stage33 integration and normative rank
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage35-integration/units evidence/stage35/integration
+          ev=evidence/stage35/integration
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas test/stage33_year_selection_probe.pas test/NormativeOracle.pas test/NormativeCalendarOracle.pas > "$ev/source-blobs.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage35-integration/units" -FE"$PWD/build/stage35-integration" test/stage33_year_selection_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage35-integration/stage33_year_selection_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Exact Stage30 through Stage32 regressions
+        run: bash test/build_and_run_stage32_year_limit_5778.sh
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-patch17-evidence
+          path: |
+            evidence/stage30/**
+            evidence/stage31/**
+            evidence/stage32/**
+            evidence/stage35/**
+          if-no-files-found: error
