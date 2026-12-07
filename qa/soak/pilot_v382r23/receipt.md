@@ -44,3 +44,33 @@ Run 47911534241, commit 950c4be939cad6177c6cc5fb1cee9ccd6facb4a5, artifact 16101
 The active map reports 982 entries and 127,672 bytes, whereas R21's on-disk capture reports 981 entries and 127,008 bytes. The first implementation incorrectly treated this difference as a fatal mismatch and stopped before comparing the active map with the on-disk .apiset section or reporting contract candidates. No target modules were loaded or executed. This is an evidence-comparison guard defect, not evidence of corrupt PEB data.
 
 The bounded retry now preserves both schemas and computes entry-set differences, shared-entry differences, byte equality against the on-disk section, and active 43-contract exact/hash-prefix candidates. It will not require static and active counts to be identical.
+
+
+## R23 attempt 2 — complete PEB capture; result JSON valid, final log key typo
+
+Run 47911891163, commit 52ae7c60e2491230d693e4be95b266a40be8fd15, artifact 16100977055, ZIP SHA-256 dd1a3bb507d428b1eff3c596607668ab891ba63f94807a10ab1b24724699c109.
+
+The PEB read and complete parser succeeded. The artifact contains active-namespace.json and peb-apiset.json. The job returned failure only because a final console-summary line referenced a removed JSON key after the comparison model was expanded; this did not affect the already-written evidence.
+
+Confirmed active PEB:
+- V6, 982 entries, size 127,672 bytes, hash factor 31; sorted hash table and 982/982 index coverage.
+- PEB pointer obtained with NtQueryInformationProcess and read via ReadProcessMemory at x64 PEB offset 0x68.
+- The active bytes do not equal the on-disk .apiset section (127,008 bytes, 981 entries).
+- Relative to the R21 static namespace: one active-only entry, no static-only entries, and eight changed shared entries. The added entry is schemaext-win3-product-extension-clientcore (flags 4, no values).
+- The eight changed entries are:
+  ext-ms-win-hyperv-compute-l1-2-5 (empty -> computecore.dll);
+  ext-ms-win-hyperv-compute-legacy-l1-1-0 (empty -> vmcompute.dll);
+  ext-ms-win-hyperv-computenetwork-l1-1-1 (empty -> computenetwork.dll);
+  ext-ms-win-hyperv-computestorage-l1-1-2 (empty -> computestorage.dll);
+  ext-ms-win-hyperv-devicevirtualization-l1-1-1 and -l1-2-2 (empty -> vmdevicehost.dll);
+  ext-ms-win-ntos-trace-l1-1-0 (dtrace.sys -> empty);
+  ext-ms-win-ntos-vmsvc-l1-1-0 (empty -> vmsvcext.sys).
+- All 43 source contracts have an active namespace match: 20 exact entries and 23 unique hash-verified prefix matches; zero ambiguous and zero missing.
+- All 20 exact default-host comparisons match R21.
+- Independent offline comparison of all 23 nonexact contracts found the same single prefix candidate names and the same alias/host/flags values as R21 static namespace. The retry adds this 23/23 comparison to the machine-generated JSON.
+
+No target modules were loaded or executed. No Native date calls or Soak calls. Status remains evidence-only / NOT_ADMITTED.
+
+## R23 attempt 3
+
+The next commit only corrects the final console-summary key and records the 23/23 static-prefix comparison in the JSON, then repeats the same bounded observer once. It does not change the PEB read, parser, hash algorithm, or contract scope.

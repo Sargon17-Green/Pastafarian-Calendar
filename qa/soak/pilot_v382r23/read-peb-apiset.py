@@ -239,6 +239,22 @@ def normalize_static_entries(entries):
         }
     return normalized
 
+def resolve_static_prefix_candidates(contract, static_entries):
+    candidates = []
+    for name, entry in static_entries.items():
+        chars = int(entry["hashedLength"]) // 2
+        if chars > 0 and len(contract) >= chars and contract[:chars] == name[:chars]:
+            candidates.append({"entryName": name, "values": entry["values"]})
+    return candidates
+
+def canonical_values(values):
+    return sorted((
+        int(v.get("flags", 0)),
+        str(v.get("alias", "")).lower(),
+        str(v.get("host", "")).lower(),
+        str(v.get("hostKind", host_kind(str(v.get("host", "")).lower()))),
+    ) for v in values)
+
 def resolve_contract_candidates(contract, parsed):
     entries = parsed["entries"]
     exact = entries.get(contract)
@@ -434,6 +450,20 @@ def main():
             original = str(source["contract"]).lower()
             contract = re.sub(r"\.dll$", "", original, flags=re.IGNORECASE)
             observed = resolve_contract_candidates(contract, parsed)
+            static_prefix_candidates = resolve_static_prefix_candidates(contract, static_entries)
+            active_hash_candidates = [c for c in observed["candidates"] if c["hashVerified"]]
+            static_candidate_names = [c["entryName"] for c in static_prefix_candidates]
+            active_candidate_names = [c["entryName"] for c in active_hash_candidates]
+            static_prefix_values_match = None
+            if source.get("status") != "EXACT_NAMESPACE_ENTRY":
+                static_prefix_values_match = (
+                    static_candidate_names == active_candidate_names
+                    and len(static_prefix_candidates) == len(active_hash_candidates)
+                    and all(
+                        canonical_values(static_prefix_candidates[i]["values"]) == canonical_values(active_hash_candidates[i]["values"])
+                        for i in range(len(static_prefix_candidates))
+                    )
+                )
             static_values = source.get("values", [])
             static_default = sorted({str(v.get("host", "")).lower() for v in static_values if not v.get("alias") and v.get("host")})
             active_values = observed["selectedValuesForEvidenceOnly"]
@@ -447,6 +477,8 @@ def main():
                 "queryContract": contract,
                 "r21StaticStatus": source.get("status"),
                 "r21StaticDefaultHosts": static_default,
+                "r21StaticPrefixCandidates": static_prefix_candidates,
+                "r21StaticPrefixCandidatesMatchActive": static_prefix_values_match,
                 "activeDefaultHostsForEvidenceOnly": active_default,
                 "activeDefaultHostsEqualR21ExactEntry": exact_host_match,
                 **observed,
@@ -461,6 +493,8 @@ def main():
             "noMatch": sum(x["resolutionEvidence"] == "NO_ACTIVE_NAMESPACE_MATCH" for x in contract_results),
             "r21ExactDefaultHostMatches": sum(x["activeDefaultHostsEqualR21ExactEntry"] is True for x in contract_results),
             "r21ExactDefaultHostComparisons": sum(x["activeDefaultHostsEqualR21ExactEntry"] is not None for x in contract_results),
+            "r21StaticPrefixComparisons": sum(x["r21StaticPrefixCandidatesMatchActive"] is not None for x in contract_results),
+            "r21StaticPrefixMatches": sum(x["r21StaticPrefixCandidatesMatchActive"] is True for x in contract_results),
         }
         result["status"] = "ACTIVE_PEB_APISET_CAPTURED_NOT_ADMITTED"
         (out / "active-namespace.json").write_text(
@@ -489,7 +523,10 @@ def main():
         print("V382R23_CONTRACT_COUNTS=" + json.dumps(result["contractCounts"], sort_keys=True))
     if "diskComparison" in result:
         print("V382R23_ACTIVE_BYTES_EQUAL_DISK=" + str(result["diskComparison"]["activeBytesEqualOnDiskSection"]))
-        print("V382R23_STATIC_ENTRIES_EQUAL=" + str(result["diskComparison"]["parsedEntriesEqualR21StaticArtifact"]))
+    if "staticComparison" in result:
+        print("V382R23_ALL_SHARED_ENTRIES_EQUAL=" + str(result["staticComparison"]["allSharedEntriesEqual"]))
+        print("V382R23_ACTIVE_ONLY_COUNT=" + str(result["staticComparison"]["activeOnlyCount"]))
+        print("V382R23_CHANGED_SHARED_COUNT=" + str(result["staticComparison"]["changedSharedEntryCount"]))
     print("V382R23_OUTPUT=" + str(out / "peb-apiset.json"))
     return 0 if result["status"] == "ACTIVE_PEB_APISET_CAPTURED_NOT_ADMITTED" else 1
 
