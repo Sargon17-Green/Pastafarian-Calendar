@@ -668,6 +668,22 @@ load-cache-row.
             move svc-status to lk-status
             exit paragraph
         end-if
+        move "EXPORT-CHUNKS" to svc-op
+        set address of qa-arg-a to address of v(cache-cell-index)
+        set address of qa-arg-b to address of h(6)
+        set address of qa-arg-c to address of h(5)
+        set address of qa-arg-d to address of h(7)
+        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
+        if svc-status not = 0 or svc-cmp not = 1 or
+            svc-len not = cache-count(opened, cache-cell-index)
+            move 49 to lk-status exit paragraph
+        end-if
+        perform varying cache-chunk-index from 1 by 1
+            until cache-chunk-index > svc-len
+            display "CACHE_VALUE " opened " " cache-cell-index
+                " " cache-chunk-index " " svc-chunk(cache-chunk-index)
+        end-perform
     end-perform
     display "UNRANK_CACHE_ROW_LOADED_OPENED=" opened
         " CELLS=" lk-length(opened).
