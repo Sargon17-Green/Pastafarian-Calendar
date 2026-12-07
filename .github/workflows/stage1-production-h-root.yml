@@ -27,9 +27,10 @@ jobs:
           ulimit -S -v 3145728
           ulimit -H -v 3145728
           # Isolate DUT-only vs timed testbench code generation before the C++ build.
-          # The same outer 900s timeout and inherited 3GiB virtual-memory cap cover all three steps.
+          # The timed testbench previously produced an 8.98MB C++ translation unit and exhausted the 3GiB VM cap.
+          # Split more aggressively; retain the same outer 900s timeout and inherited 3GiB cap.
           /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
-            flags=( -Wno-fatal --output-split 1000 --output-split-cfuncs 100 --unroll-count 1 --unroll-stmts 1 )
+            flags=( -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 1 --unroll-stmts 1 )
             verilator --cc "${flags[@]}" --top-module pcal_h_root_engine --Mdir /tmp/pcal-h-dut-codegen rtl/pcal_h_root_engine.sv
             find /tmp/pcal-h-dut-codegen -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > evidence-h-root/dut-codegen-sizes.txt
             verilator --cc --exe --main --timing "${flags[@]}" --top-module tb_production_h_root --Mdir /tmp/pcal-h-root rtl/pcal_h_root_engine.sv tests/tb_production_h_root.sv
