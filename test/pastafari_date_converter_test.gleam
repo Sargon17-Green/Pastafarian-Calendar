@@ -312,8 +312,15 @@ fn brute_partial_choices(
 
 fn check_cached_suffix_count(remaining: List(Int)) {
   let cache = month_weave_suffix.build_binomial_weight_cache(remaining)
+  // This state is still unopened: the oracle must enforce both first-open
+  // and last-close order. Zero-length entries are absent months.
+  let nonempty_months = list.filter(remaining, fn(days) { days > 0 })
+  let expected =
+    list.length(
+      brute_weave_words(nonempty_months, 0, 0, nonempty_months, []),
+    )
   month_weave_suffix.count_extensions_with_cache(0, remaining, cache)
-  |> should.equal(brute_suffix_count(remaining))
+  |> should.equal(expected)
 }
 
 pub fn month_weave_partially_opened_exact_count_test() {

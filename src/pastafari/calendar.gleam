@@ -1768,32 +1768,85 @@ pub fn calendar_dates(
   calculation_day: Int,
   target_days: List(Int),
 ) -> List(PastafarianDate) {
-  calendar_dates_loop(calculation_day, target_days, dict.new(), [])
+  calendar_dates_loop(calculation_day, target_days, dict.new(), [], [])
+}
+
+// Cache year intervals separately so repeated targets in one year do not
+// recompute the gate/sauce chain just to rediscover the same year.
+fn cached_year_number(
+  target_day: Int,
+  cached_ranges: List(#(Int, Int, Int)),
+) -> Option(Int) {
+  case cached_ranges {
+    [] -> None
+    [#(year_number, open_gate_day, close_gate_day), ..rest] ->
+      case target_day > open_gate_day && target_day <= close_gate_day {
+        True -> Some(year_number)
+        False -> cached_year_number(target_day, rest)
+      }
+  }
 }
 
 fn calendar_dates_loop(
   calculation_day: Int,
   target_days: List(Int),
   structures: Dict(Int, YearStructure),
+  cached_ranges: List(#(Int, Int, Int)),
   acc: List(PastafarianDate),
 ) -> List(PastafarianDate) {
   case target_days {
     [] -> list.reverse(acc)
     [target_day, ..rest] -> {
-      let #(year, state) =
-        find_target_year(calculation_day, target_day, new_gate_state())
-      let #(structure, next_structures) = case
-        dict.get(structures, year.number)
+      let #(structure, next_structures, next_ranges) = case
+        cached_year_number(target_day, cached_ranges)
       {
-        Ok(structure) -> #(structure, structures)
-        Error(_) -> {
-          let #(structure, _) =
-            build_year_structure(calculation_day, year, state)
-          #(structure, dict.insert(structures, year.number, structure))
+        Some(year_number) -> {
+          let assert Ok(structure) = dict.get(structures, year_number)
+          #(structure, structures, cached_ranges)
+        }
+        None -> {
+          let #(year, state) =
+            find_target_year(calculation_day, target_day, new_gate_state())
+          case dict.get(structures, year.number) {
+            Ok(structure) -> #(
+              structure,
+              structures,
+              [
+                #(
+                  year.number,
+                  year.open_gate_day,
+                  year.close_gate_day,
+                ),
+                ..cached_ranges
+              ],
+            )
+            Error(_) -> {
+              let #(structure, _) =
+                build_year_structure(calculation_day, year, state)
+              #(
+                structure,
+                dict.insert(structures, year.number, structure),
+                [
+                  #(
+                    year.number,
+                    year.open_gate_day,
+                    year.close_gate_day,
+                  ),
+                  ..cached_ranges
+                ],
+              )
+            }
+          }
         }
       }
       let date = calendar_date_from_structure(structure, target_day)
-      calendar_dates_loop(calculation_day, rest, next_structures, [date, ..acc])
+      calendar_dates_loop(
+        calculation_day,
+        rest,
+        next_structures,
+        next_ranges,
+        [date, ..acc],
+      )
     }
   }
 }
