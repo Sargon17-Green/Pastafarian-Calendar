@@ -27,3 +27,21 @@ For each, inspect only the exact path %SystemRoot%/System32/<name>. No recursive
 - No Native date calls, no Soak, no production admission.
 
 Initial state: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission/credit fields remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH=true.
+
+
+## R26 completed — 12 one-hop physical dependency names observed
+
+Run 47916711617 completed SUCCESS; artifact 16103830676, ZIP SHA-256 06b524684ce7fb8e82882aa3c40b025b05b7068497c315d7866045fed82ad667. Windows Server 2025 build 26100 UBR 33828 AMD64.
+
+Of the 12 non-API-set one-hop module names not in R21's 41-image inventory:
+- 11 were present at their exact System32 path.
+- All 11 present files returned Authenticode Status Valid.
+- All 11 hashes were stable before/after signature observation.
+- Zero observation errors.
+- One name, vmsvc.dll, was missing at System32\vmsvc.dll.
+
+The 11 present files are combase.dll, container.dll, mpr.dll, ntoskrnl.exe, securekernel.exe, vid.dll, virtdisk.dll, vmwpctrl.dll, wc_storage.dll, wer.dll and xmllite.dll. The missing vmsvc.dll is a normal import of vmsvcext.sys in the R25 static PE census.
+
+This does not prove a loader failure: the exact System32 path is absent, but optional-component state and any bounded alternate component path have not yet been checked. The active PEB schema host vmsvcext.sys remains only a namespace mapping; the driver itself was not loaded.
+
+NEXT: bounded read-only diagnosis of vmsvc.dll only: exact candidate paths (System32\drivers, System32\vmms, System32\HostComputeService, System32\vmcompute), top-level WinSxS manifest/component names, Hyper-V feature/service registration. No recursive search and no module load. If no candidate exists, record unresolved/feature-dependent; do not invent a path or claim runtime resolution.
