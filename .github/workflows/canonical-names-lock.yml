@@ -469,3 +469,9 @@ jobs:
           path: ${{ runner.temp }}/wat-stage02-b02/
           retention-days: 30
           if-no-files-found: warn
+
+  wat-stage08-discovery04:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage08-discovery04]')"
+    uses: ./.github/workflows/wat-stage08-discovery04-stones.yml
+    permissions:
+      contents: read

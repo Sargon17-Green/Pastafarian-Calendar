@@ -15,6 +15,8 @@ SOURCE = ROOT / SOURCE_REL
 FIXTURE = ROOT / "artifacts/stage08-discovery04-stones-expected-20261207.json"
 PARENT_COMMIT = "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
 PARENT_BLOB = "a3b0f1be457613f13336400279a4b701e8fbc101"
+SOURCE_COMMIT = "02597bba38227af08275680a56f8e360f619109c"
+SOURCE_PARENT_COMMIT = "cad0333d97b3f10eaa0b00586c0ae022efa97b45"
 SOURCE_BLOB = "80661f1bebb2a13032ce7ae12397c10a805a48f9"
 FIXTURE_BLOB = "b8f7327cfe5f7cd064e66d38a9bb6780250f2c4d"
 M = (1 << 127) - 1
@@ -173,7 +175,7 @@ def validate_source_delta(source_text, parent_text):
     assert positions == sorted(positions), "Sequential mutation order changed"
 
     copies = [
-        f"(call $copy_r (call $stone (local.get $i) (i32.const {k}))",
+        f"(call $copy_r (call $stone (local.get $i) (i32.const {k}))"
         for k in range(1, 6)
     ]
     copy_positions = [build.index(x) for x in copies]
@@ -198,20 +200,55 @@ def make_probe(source_text, normative, legacy):
     (local $ok i32)
     (local.set $ok (i32.eq (call $len (local.get $p)) (local.get $n)))
     (if (i32.gt_u (local.get $n) (i32.const 0))
-      (then (local.set $ok (i32.and (local.get $ok)
-        (i32.eq (call $limb (local.get $p) (i32.const 0)) (local.get $v0)))))
+      (then
+        (local.set $ok
+          (i32.and
+            (local.get $ok)
+            (i32.eq (call $limb (local.get $p) (i32.const 0)) (local.get $v0))
+          )
+        )
+      )
+    )
     (if (i32.gt_u (local.get $n) (i32.const 1))
-      (then (local.set $ok (i32.and (local.get $ok)
-        (i32.eq (call $limb (local.get $p) (i32.const 1)) (local.get $v1)))))
+      (then
+        (local.set $ok
+          (i32.and
+            (local.get $ok)
+            (i32.eq (call $limb (local.get $p) (i32.const 1)) (local.get $v1))
+          )
+        )
+      )
+    )
     (if (i32.gt_u (local.get $n) (i32.const 2))
-      (then (local.set $ok (i32.and (local.get $ok)
-        (i32.eq (call $limb (local.get $p) (i32.const 2)) (local.get $v2)))))
+      (then
+        (local.set $ok
+          (i32.and
+            (local.get $ok)
+            (i32.eq (call $limb (local.get $p) (i32.const 2)) (local.get $v2))
+          )
+        )
+      )
+    )
     (if (i32.gt_u (local.get $n) (i32.const 3))
-      (then (local.set $ok (i32.and (local.get $ok)
-        (i32.eq (call $limb (local.get $p) (i32.const 3)) (local.get $v3)))))
+      (then
+        (local.set $ok
+          (i32.and
+            (local.get $ok)
+            (i32.eq (call $limb (local.get $p) (i32.const 3)) (local.get $v3))
+          )
+        )
+      )
+    )
     (if (i32.gt_u (local.get $n) (i32.const 4))
-      (then (local.set $ok (i32.and (local.get $ok)
-        (i32.eq (call $limb (local.get $p) (i32.const 4)) (local.get $v4)))))
+      (then
+        (local.set $ok
+          (i32.and
+            (local.get $ok)
+            (i32.eq (call $limb (local.get $p) (i32.const 4)) (local.get $v4))
+          )
+        )
+      )
+    )
     (local.get $ok))
 
   (func $qa_build_stones
@@ -288,10 +325,11 @@ def main(out):
     assert blob(raw) == SOURCE_BLOB
     assert blob(parent) == PARENT_BLOB
     assert blob(FIXTURE.read_bytes()) == FIXTURE_BLOB
-    assert subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=ROOT).decode().strip() == PARENT_COMMIT
+    assert subprocess.check_output(["git", "rev-parse", SOURCE_COMMIT + "^"], cwd=ROOT).decode().strip() == SOURCE_PARENT_COMMIT
+    assert subprocess.check_output(["git", "rev-parse", SOURCE_COMMIT + ":" + SOURCE_REL], cwd=ROOT).decode().strip() == SOURCE_BLOB
     assert subprocess.check_output(["git", "rev-parse", "HEAD:" + SOURCE_REL], cwd=ROOT).decode().strip() == SOURCE_BLOB
     assert subprocess.run(
-        ["git", "merge-base", "--is-ancestor", PARENT_COMMIT, "HEAD"], cwd=ROOT
+        ["git", "merge-base", "--is-ancestor", SOURCE_COMMIT, "HEAD"], cwd=ROOT
     ).returncode == 0
     expected_head = os.environ.get("GITHUB_SHA")
     if expected_head:
@@ -365,6 +403,7 @@ def main(out):
         "stage08_accepted": True,
         "head": os.environ.get("GITHUB_SHA", subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()),
         "parent_commit": PARENT_COMMIT,
+        "source_commit": SOURCE_COMMIT,
         "source_blob": blob(raw),
         "parent_blob": blob(parent),
         "source_sha256": sha(raw),

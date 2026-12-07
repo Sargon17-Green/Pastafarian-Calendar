@@ -2,13 +2,7 @@
 name: WAT Stage08 DISCOVERY04 sequential stones
 
 on:
-  push:
-    branches:
-      - 'WAT+Español'
-    paths:
-      - 'src/calendar_production.wat'
-      - 'tests/stage08_discovery04_stones.py'
-      - '.github/workflows/wat-stage08-discovery04-stones.yml'
+  workflow_call:
 
 permissions:
   contents: read
@@ -28,8 +22,9 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/WAT+Español"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
           test "$(git rev-parse HEAD:src/calendar_production.wat)" = "80661f1bebb2a13032ce7ae12397c10a805a48f9"
+          test "$(git rev-parse 02597bba38227af08275680a56f8e360f619109c:src/calendar_production.wat)" = "80661f1bebb2a13032ce7ae12397c10a805a48f9"
+          test "$(git rev-parse 02597bba38227af08275680a56f8e360f619109c^)" = "cad0333d97b3f10eaa0b00586c0ae022efa97b45"
           test "$(git rev-parse HEAD:artifacts/stage08-discovery04-stones-expected-20261207.json)" = "b8f7327cfe5f7cd064e66d38a9bb6780250f2c4d"
           test -z "$(git status --porcelain)"
           mkdir -p "$RUNNER_TEMP/stage08-discovery04"
