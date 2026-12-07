@@ -4,7 +4,7 @@ on:
     branches: ['SystemVerilog\+Kalaallisut']
     paths:
       - 'rtl/pcal_h_root_engine.sv'
-      - 'tests/tb_production_h_root.sv'
+      - 'tests/tb_production_h_root.cpp'
       - '.github/workflows/stage1-production-h-root.yml'
 permissions:
   contents: read
@@ -27,23 +27,22 @@ jobs:
           ulimit -S -v 3145728
           ulimit -H -v 3145728
           # Isolate DUT-only vs timed testbench code generation before the C++ build.
-          # The timed testbench previously produced an 8.98MB C++ translation unit and exhausted the 3GiB VM cap.
-          # Split more aggressively; retain the same outer 900s timeout and inherited 3GiB cap.
+          # A timed SV coroutine produced an indivisible 8.98MB C++ translation unit under the 3GiB cap.
+          # Compile the unchanged DUT with a cycle-stepped C++ driver; no timed testbench or --timing.
           /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
             flags=( -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 1 --unroll-stmts 1 )
-            verilator --cc "${flags[@]}" --top-module pcal_h_root_engine --Mdir /tmp/pcal-h-dut-codegen rtl/pcal_h_root_engine.sv
-            find /tmp/pcal-h-dut-codegen -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > evidence-h-root/dut-codegen-sizes.txt
-            verilator --cc --exe --main --timing "${flags[@]}" --top-module tb_production_h_root --Mdir /tmp/pcal-h-root rtl/pcal_h_root_engine.sv tests/tb_production_h_root.sv
-            find /tmp/pcal-h-root -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > evidence-h-root/tb-codegen-sizes.txt
+            verilator --cc --exe "${flags[@]}" --top-module pcal_h_root_engine --Mdir /tmp/pcal-h-root "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/tests/tb_production_h_root.cpp"
+            find /tmp/pcal-h-root -maxdepth 1 -name "*.cpp" -printf "%s %f\\n" | sort -nr > evidence-h-root/dut-codegen-sizes.txt
+            wc -c "$GITHUB_WORKSPACE/tests/tb_production_h_root.cpp" > evidence-h-root/driver-source-size.txt
             test -s evidence-h-root/dut-codegen-sizes.txt
-            test -s evidence-h-root/tb-codegen-sizes.txt
-            make -C /tmp/pcal-h-root -f Vtb_production_h_root.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0
+            test -s evidence-h-root/driver-source-size.txt
+            make -C /tmp/pcal-h-root -f Vpcal_h_root_engine.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0
           ' 2>&1 | tee evidence-h-root/compile.log
-          /usr/bin/time -v timeout -k 5s 60s /tmp/pcal-h-root/Vtb_production_h_root 2>&1 | tee evidence-h-root/small.log
+          /usr/bin/time -v timeout -k 5s 60s /tmp/pcal-h-root/Vpcal_h_root_engine 2>&1 | tee evidence-h-root/small.log
           test "$(grep -c '^PRODUCTION_H_SMALL_PASS ' evidence-h-root/small.log)" = 5
           test "$(grep -c '^PRODUCTION_H_REJECT_PASS ' evidence-h-root/small.log)" = 4
           test "$(grep -Fxc 'PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1' evidence-h-root/small.log)" = 1
-          /usr/bin/time -v timeout -k 5s 900s /tmp/pcal-h-root/Vtb_production_h_root +large +root=evidence-h-root/year5001.bin 2>&1 | tee evidence-h-root/large.log
+          /usr/bin/time -v timeout -k 5s 900s /tmp/pcal-h-root/Vpcal_h_root_engine +large +root=evidence-h-root/year5001.bin 2>&1 | tee evidence-h-root/large.log
           test "$(grep -c '^PRODUCTION_H_LARGE_PASS ' evidence-h-root/large.log)" = 1
           test "$(wc -c < evidence-h-root/year5001.bin)" = 4096
           echo '3eb78cdfbc3dbbddc85e5779a250e9477a5c5b2bb28c2b9777f1315b1c1f7118  evidence-h-root/year5001.bin' | sha256sum -c | tee evidence-h-root/root-sha.log
