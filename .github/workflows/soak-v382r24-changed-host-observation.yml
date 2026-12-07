@@ -1,0 +1,73 @@
+name: V382R24 exact-path changed API-set host observation
+on:
+  push:
+    branches: [qa/issue29-27-v382r24-changed-host-observation]
+    paths:
+      - .github/workflows/soak-v382r24-changed-host-observation.yml
+      - qa/soak/pilot_v382r23/receipt.md
+      - qa/soak/pilot_v382r24/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  changed-host-observation:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard exact R23 parent and bounded observer files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r24-changed-host-observation') { throw 'unexpected branch' }
+          $base='45efaa38b800eb7590c087587b269baad29833c8'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R23 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r24-changed-host-observation.yml','qa/soak/pilot_v382r23/receipt.md','qa/soak/pilot_v382r24/observe-hosts.ps1','qa/soak/pilot_v382r24/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded observer' }
+      - name: Fetch and verify frozen R21 and R23 artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r24-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $r21zip=Join-Path $dir 'r21.zip'
+            $r23zip=Join-Path $dir 'r23.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16094536537/zip' -o $r21zip
+            if ($LASTEXITCODE -ne 0) { throw "R21 artifact download exit $LASTEXITCODE" }
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16101817249/zip' -o $r23zip
+            if ($LASTEXITCODE -ne 0) { throw "R23 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $h21=(Get-FileHash -LiteralPath $r21zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $h23=(Get-FileHash -LiteralPath $r23zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($h21 -ne '3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820') { throw "R21 SHA-256 mismatch: $h21" }
+            if ($h23 -ne 'be5c19b8e75cb3d2957707ed7f9cc7357143fd22c4d415bf5a4800180435d1e2') { throw "R23 SHA-256 mismatch: $h23" }
+            $r21dir=Join-Path $dir 'r21'
+            $r23dir=Join-Path $dir 'r23'
+            Expand-Archive -LiteralPath $r21zip -DestinationPath $r21dir -Force
+            Expand-Archive -LiteralPath $r23zip -DestinationPath $r23dir -Force
+            $active=Join-Path $r23dir 'active-namespace.json'
+            $static=Join-Path $r21dir 'namespace.json'
+            if (-not (Test-Path -LiteralPath $active -PathType Leaf)) { throw 'R23 active-namespace.json missing' }
+            if (-not (Test-Path -LiteralPath $static -PathType Leaf)) { throw 'R21 namespace.json missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r24'
+            & ./qa/soak/pilot_v382r24/observe-hosts.ps1 -ActiveNamespaceFile $active -StaticNamespaceFile $static -OutputDirectory $out
+            if ($LASTEXITCODE -ne 0) { throw "host observer exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r24-changed-hosts-${{ github.run_id }}
+          path: evidence/v382r24/
+          if-no-files-found: warn
+          retention-days: 90
