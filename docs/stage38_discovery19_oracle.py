@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent verifier and mathematical bound audit for Stage38 DISCOVERY19."""
 import sys
+import re
 FOUNDATION = -15055671
 GATE_INDEXES = {-768, 0, 768}
 DELTAS = {-1, 0, 1}
@@ -18,14 +19,15 @@ def block(source, marker):
 def audit_source(selection_path, limit_path):
     selection = open(selection_path, "r", encoding="utf-8").read()
     limits = open(limit_path, "r", encoding="utf-8").read()
-    assert "MAX_GATE_INDEX=4096" in selection
+    assert re.search(r"\bMAX_GATE_INDEX\s*=\s*4096\s*;", selection)
     assert "MAX_YEAR_STEPS = 1024" in selection
     locator = block(selection, "function TSelecaoAnosPatch16.LocateYear")
     assert "Year5000(C)" in locator
     assert "NextYear(C" in locator and "PreviousYear(C" in locator
     assert "365" not in locator, "365-day estimate must not control production selection"
-    gate_filter = block(limits, "function DistanciaPortoesValida")
-    candidate_filter = block(limits, "function CandidatoAnoLegacy")
+    implementation = limits.split("\nimplementation\n", 1)[1]
+    gate_filter = block(implementation, "function DistanciaPortoesValida")
+    candidate_filter = block(implementation, "function CandidatoAnoLegacy")
     assert "BigFromInt64(6)" in gate_filter
     assert "DistanciaPortoesValida(C)" in candidate_filter
 
@@ -78,13 +80,13 @@ def verify_tsv(path):
                 raise AssertionError(f"unexpected record: {row}")
     assert bound is not None
     anchor_open, anchor_close, max_gate, min_gap, forward_bound, backward_bound, theoretical, cap = bound
-    assert (anchor_open, anchor_close) == (-137, 137)
+    assert (anchor_open, anchor_close) == (-4, 4)
     assert max_gate == 4096 and min_gap == 6 and cap == EXPECTED_PRODUCTION_CAP
-    expected_forward = (max_gate - anchor_close + min_gap - 1) // min_gap
-    expected_backward = (max_gate + anchor_open + min_gap - 1) // min_gap
-    assert forward_bound == expected_forward == 660
-    assert backward_bound == expected_backward == 660
-    assert theoretical == max(forward_bound, backward_bound) == 660
+    expected_forward = (max_gate - anchor_close) // min_gap
+    expected_backward = (max_gate + anchor_open) // min_gap
+    assert forward_bound == expected_forward == 682
+    assert backward_bound == expected_backward == 682
+    assert theoretical == max(forward_bound, backward_bound) == 682
     assert cap > theoretical
     assert len(cases) == 9
     assert [x[0] for x in cases] == list(range(1, 10))

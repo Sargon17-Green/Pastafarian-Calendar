@@ -136,6 +136,7 @@ var
   O: TNormativeCalendar;
   CalculationDay, GateDay: TBigInt;
   BaseYear: TSelecaoAno;
+  OracleBaseYear: TYear;
   KI, DI, CaseNo: Integer;
   TotalNext, TotalPrevious, TelemetryMismatch, MaxSteps: Int64;
   ForwardDistance, BackwardDistance, ForwardBound, BackwardBound,
@@ -148,17 +149,23 @@ begin
   CaseNo := 0;
   try
     BaseYear := G.Year5000(CalculationDay);
-    Require(BaseYear.Ano.Par.IndiceAbertura = -137,
-      'Year5000 opening gate index changed from the measured anchor');
-    Require(BaseYear.Ano.Par.IndiceFecho = 137,
-      'Year5000 closing gate index changed from the measured anchor');
+    { Stage37 exact Native artifact 16089311675, CASE 7..9. }
+    OracleBaseYear := O.LocateYear(CalculationDay, CalculationDay);
+    Require((BaseYear.Ano.Par.IndiceAbertura = -4) and
+            (BaseYear.Ano.Par.IndiceFecho = 4),
+      'Year5000 anchor differs from verified Stage37 Native vector');
+    Require((OracleBaseYear.OpenGateIndex = BaseYear.Ano.Par.IndiceAbertura) and
+            (OracleBaseYear.CloseGateIndex = BaseYear.Ano.Par.IndiceFecho) and
+            (BigCompare(OracleBaseYear.OpenGateDay, BaseYear.Ano.Par.Abertura) = 0) and
+            (BigCompare(OracleBaseYear.CloseGateDay, BaseYear.Ano.Par.Fecho) = 0),
+      'Year5000 anchor differs from independent calendar oracle');
     ForwardDistance := MAX_GATE_INDEX - BaseYear.Ano.Par.IndiceFecho;
     BackwardDistance := MAX_GATE_INDEX + BaseYear.Ano.Par.IndiceAbertura;
-    ForwardBound := (ForwardDistance + MIN_YEAR_GATE_SPAN - 1) div MIN_YEAR_GATE_SPAN;
-    BackwardBound := (BackwardDistance + MIN_YEAR_GATE_SPAN - 1) div MIN_YEAR_GATE_SPAN;
+    ForwardBound := ForwardDistance div MIN_YEAR_GATE_SPAN;
+    BackwardBound := BackwardDistance div MIN_YEAR_GATE_SPAN;
     TheoreticalBound := ForwardBound;
     if BackwardBound > TheoreticalBound then TheoreticalBound := BackwardBound;
-    Require(TheoreticalBound = 660,
+    Require(TheoreticalBound = 682,
       'theoretical gate-envelope step bound changed unexpectedly');
     Require(TheoreticalBound < 1024,
       'production 1024-step guard is not above the derived gate-envelope bound');

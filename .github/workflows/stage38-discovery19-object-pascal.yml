@@ -35,8 +35,8 @@ jobs:
           test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
           test "$(git hash-object test/NormativeCalendarOracle.pas)" = '69daca906b4f79f1a899a582cf087213ffe847ea'
           test "$(git hash-object test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
-          test "$(git hash-object test/stage38_boundary_envelope_probe.pas)" = '45fe3c1c979ba4aca68e9553dfc15b20e10a0a20'
-          test "$(git hash-object docs/stage38_discovery19_oracle.py)" = '0c50fa4de57d440cbacb78b5ea1f18f4beeb3a8e'
+          test "$(git hash-object test/stage38_boundary_envelope_probe.pas)" = '688e3b2c47c12735e68f3d7dbfefe6cf07dfe542'
+          test "$(git hash-object docs/stage38_discovery19_oracle.py)" = '503c6b93c1ff962976b743dab7545b1cd7d48826'
           mkdir -p build/stage38/units evidence/stage38
           ev=evidence/stage38
           git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
