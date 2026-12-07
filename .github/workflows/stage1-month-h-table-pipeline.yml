@@ -1,4 +1,4 @@
-name: Stage1 production Month-to-H-root table pipeline
+name: Stage1 production Month-to-H-root and weave-rank chain
 
 on:
   push:
@@ -14,6 +14,8 @@ on:
       - 'rtl/pcal_h_root_engine.sv'
       - 'rtl/pcal_h_table_store.sv'
       - 'tests/tb_month_h_table_pipeline.cpp'
+      - 'rtl/pcal_weave_rank_engine.sv'
+      - 'tests/tb_pcal_weave_rank_engine.sv'
       - '.github/workflows/stage1-month-h-table-pipeline.yml'
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           timeout 600s sudo apt-get update
-          timeout 600s sudo apt-get install -y verilator
+          timeout 600s sudo apt-get install -y verilator iverilog
       - name: Compile and run actual Foundation Month-to-H-root store pipeline
         shell: bash
         run: |
@@ -49,8 +51,12 @@ jobs:
             rtl/pcal_h_root_engine.sv \
             rtl/pcal_h_table_store.sv \
             tests/tb_month_h_table_pipeline.cpp \
+            rtl/pcal_weave_rank_engine.sv \
+            tests/tb_pcal_weave_rank_engine.sv \
             > evidence-month-h-table/source-sha256.txt
           verilator --version > evidence-month-h-table/verilator-version.txt
+          iverilog -V > evidence-month-h-table/iverilog-version.txt 2>&1
+          vvp -V > evidence-month-h-table/vvp-version.txt 2>&1
           ulimit -S -v 3145728
           ulimit -H -v 3145728
           /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
@@ -84,8 +90,26 @@ jobs:
           test "$(grep -c '^H_TABLE_PIPELINE_RESET_FLUSH_PASS ' evidence-month-h-table/run.log)" = 1
           test "$(grep -c '^MONTH_H_TABLE_PIPELINE_FINAL_PASS months=45 days=4244 records=101594 writes=101594 reads=4 invalid=3 reset_flush=1 ' evidence-month-h-table/run.log)" = 1
           test "$(wc -c < evidence-month-h-table/foundation-root.bin)" = 4096
-          echo '925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da  evidence-month-h-table/foundation-root.bin' \
+          cmp -n 1287 evidence-month-h-table/foundation-root.bin /dev/zero
+          tail -c 2809 evidence-month-h-table/foundation-root.bin > evidence-month-h-table/foundation-root-minimal.bin
+          test "$(wc -c < evidence-month-h-table/foundation-root-minimal.bin)" = 2809
+          echo '925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da  evidence-month-h-table/foundation-root-minimal.bin' \
             | sha256sum -c | tee evidence-month-h-table/root-sha256.log
+          iverilog -g2012 -s tb_pcal_weave_rank_engine -o /tmp/pcal-weave-rank.vvp \
+            rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv \
+            rtl/pcal_weave_rank_engine.sv tests/tb_pcal_weave_rank_engine.sv \
+            2>&1 | tee evidence-month-h-table/rank-compile.log
+          /usr/bin/time -v timeout -k 5s 120s vvp /tmp/pcal-weave-rank.vvp \
+            +root=evidence-month-h-table/foundation-root.bin \
+            +rankout=evidence-month-h-table/foundation-rank.bin \
+            2>&1 | tee evidence-month-h-table/rank-run.log
+          test "$(grep -c '^WEAVE_RANK_FOUNDATION_PASS bits=22470 ' evidence-month-h-table/rank-run.log)" = 1
+          test "$(wc -c < evidence-month-h-table/foundation-rank.bin)" = 4096
+          cmp -n 1287 evidence-month-h-table/foundation-rank.bin /dev/zero
+          tail -c 2809 evidence-month-h-table/foundation-rank.bin > evidence-month-h-table/foundation-rank-minimal.bin
+          test "$(wc -c < evidence-month-h-table/foundation-rank-minimal.bin)" = 2809
+          echo '2c4477d5d9a0a1e8f9f9d0c1a5d6d7b0  evidence-month-h-table/foundation-rank-minimal.bin' \
+            | sha256sum -c | tee evidence-month-h-table/rank-sha256.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
