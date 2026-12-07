@@ -25,8 +25,8 @@ jobs:
       - name: Set up Erlang and Gleam
         uses: erlef/setup-beam@v1
         with:
-          otp-version: "27.2"
-          gleam-version: "1.14.0"
+          otp-version: "28.0"
+          gleam-version: "1.18.1"
           rebar3-version: "3"
 
       - name: Set up Python
