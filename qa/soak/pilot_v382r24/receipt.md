@@ -50,3 +50,23 @@ The retry renames the local variable to $hostName and computes signer/timestamp 
 Run 47913686410, commit e99722254967f16a9f67ff9bb1860db870480901, artifact 16100702991, ZIP SHA-256 5aaf415edaeec19583b32981c38e60f2e13063f1a31b78b5a67ef98027c1aeb1. The workflow and observer completed, but the output showed only one empty host group containing all eight source records. PowerShell passed the generic List as one object to Group-Object instead of enumerating its members. Consequently no file paths were checked and no Authenticode calls ran. This is a collection-materialization defect, not a finding that files are missing.
 
 The retry explicitly materializes List.ToArray() before grouping and before all totals. It asserts that the exact seven expected unique host names are present before checking paths.
+
+
+## R24 attempt 3 — exact changed-host file and current signature observation complete
+
+Run 47913993530, commit 4e0565ae94026712a282aff398bb5562fbce1f3a, artifact 16102895764, ZIP SHA-256 2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5d. Workflow/job completed SUCCESS. Windows Server 2025 Datacenter build 26100 UBR 33828 x64.
+
+The corrected observer materialized the source list before grouping and checked seven unique host names at exact candidate paths:
+- computecore.dll — C:\Windows\System32, 1,031,496 bytes, SHA-256 1fbe13891acf20a5800f2091fdecc5858140845686da7a94093cd6bf5b2a2bc4, Authenticode Valid.
+- computenetwork.dll — System32, 131,072 bytes, SHA-256 fea922c83fa1ad100442c2b5aa1a85b843a01bae99ddb3608a8e8db9da4430ec, Valid.
+- computestorage.dll — System32, 482,680 bytes, SHA-256 86dfb4093d5cb1cd8db7893667264835a40c3c9e9fd8030119b08e9bdce21313, Valid.
+- vmcompute.dll — System32, 847,200 bytes, SHA-256 b31be117c253f3761a6228125984619c77ae3615d598add660df8074741e08ca, Valid.
+- vmdevicehost.dll — System32, 266,240 bytes, SHA-256 28121bcb7cb007a1e73c16897454da443ef171a01e663c93cd5a2bec5a71f10, Valid.
+- dtrace.sys — System32\drivers, 224,608 bytes, SHA-256 1f6098c2a9b690bc105b2ce3a35522aec6a4684980aef7fc7507acae096d94ec, Valid. This is the disk-only/old static host.
+- vmsvcext.sys — System32\drivers, 50,592 bytes, SHA-256 e9032aa040101a7bf603868cb07b739525c9648bd939fcec1627adde11c13b25, Valid. This is the active PEB host.
+
+Totals: 7 unique hosts, 7 existing primary paths, 7/7 Authenticode Valid, 7/7 SHA-256 unchanged before/after signature observation, zero observation errors. Two missing paths are only the secondary System32 fallback for the two .sys files; both primary System32\drivers paths exist. No host was loaded.
+
+All seven hosts were absent from R21's previous 41-image PE inventory; they are new evidence candidates. The vmsvcext.sys signer certificate has NotAfter 2026-06-17, while Get-AuthenticodeSignature reports Valid and a Microsoft timestamp signer is present. The timestamp time itself was not extracted; do not infer the signing time or historical revocation result from this observation.
+
+NEXT: run the exact pinned R20 static PE parser (blob 42fd3215ff40f55aa7efce028cecf8625855bd56) against the seven verified bytes, capture machine/PE32+ / DLL characteristics and normal imports, delay imports and export forwarders. No image mapping or execution. Then decide which newly observed one-hop dependencies require further exact-path observation.
