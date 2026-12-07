@@ -315,6 +315,7 @@ fn check_cached_suffix_count(remaining: List(Int)) {
   month_weave_suffix.count_extensions_with_cache(0, remaining, cache)
   |> should.equal(brute_suffix_count(remaining))
 }
+
 pub fn month_weave_partially_opened_exact_count_test() {
   check_cached_suffix_count([1, 2, 2])
   check_cached_suffix_count([2, 1, 2])
