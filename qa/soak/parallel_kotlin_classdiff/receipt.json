@@ -1,0 +1,22 @@
+{
+  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/1",
+  "previous": {
+    "commit": "319bda3ba0b01f0221441d399f53ac1c5e957892",
+    "run": 47878108413,
+    "artifact": 16086760900,
+    "artifactSha256": "ee0feae2386db0b0c4848eaab532349c136d3f513406fe9bccd95ddeb2a2d449",
+    "androidSources": "49/49 exact tag source matches including 9 runtime files",
+    "parcelizeSources": "7/7 exact tag runtime source matches"
+  },
+  "goal": "Compare exact class-file API shape, major version, constant pool count and method code hashes for distribution versus Maven artifacts. Explicit pairs include compiler JARs and separate runtime JARs. No class loading or execution.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}

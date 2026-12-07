@@ -1,0 +1,38 @@
+name: Issue29 Kotlin plugin class-file structure comparison
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-classdiff.yml
+      - qa/soak/parallel_kotlin_classdiff/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  classfile-diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and compare class-file metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "319bda3ba0b01f0221441d399f53ac1c5e957892"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml|qa/soak/parallel_kotlin_classdiff/compare.py|qa/soak/parallel_kotlin_classdiff/receipt.json"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_classdiff"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-classdiff-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          timeout 720s python3 -I -B -S qa/soak/parallel_kotlin_classdiff/compare.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-classdiff-${{ github.run_id }}
+          path: evidence/parallel_kotlin_classdiff/
+          retention-days: 90
+          if-no-files-found: warn
