@@ -1430,7 +1430,7 @@ jobs:
           $transcriptLines = @(Get-Content -LiteralPath $transcript45)
           if (@($transcriptLines | Where-Object { $_ -ceq ('STAGE45_RESULT=' + $result45) }).Count -ne 1) { throw 'Stage45 exact phase PASS marker missing or duplicated' }
           if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE' }).Count -ne 1) { throw 'Stage45 lifecycle QA marker missing or duplicated' }
-          foreach ($marker45 in @('STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE')) {
+          foreach ($marker45 in @('STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE')) {
             if (@($transcriptLines | Where-Object { $_ -ceq $marker45 }).Count -ne 1) { throw ('Stage45 QA marker missing or duplicated: ' + $marker45) }
           }
           $required = @(
@@ -1439,6 +1439,7 @@ jobs:
             'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
             'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
             'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
+            'STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE',
             ('STAGE45_CHECKED_OUT_SHA=' + $env:GITHUB_SHA),
             'STAGE45_BASE_SEALED_SHA=700d20392f97757c97dd7a92a3e343263bd12c4b',
             'STAGE45_BASE_RECHECK_RUN=47411880079',
