@@ -11,9 +11,15 @@ FROM generate_series(-8,8) s(k) WHERE k<>0;
 SELECT 1/((count(*)=16 AND count(*) FILTER(WHERE gap BETWEEN 42 AND 963 AND gap=trunc(gap))=16
 AND count(*) FILTER(WHERE (k,gap) IN ((-2,441),(-1,503),(1,345),(2,818)))=4)::integer) AS discovery16_real_gap_controls FROM discovery16_real_gaps;
 INSERT INTO discovery16_points
-SELECT 'real',k+9,-15055671::numeric + CASE WHEN k<0 THEN -(SELECT sum(gap) FROM discovery16_real_gaps g WHERE g.k BETWEEN k AND -1)
-WHEN k>0 THEN (SELECT sum(gap) FROM discovery16_real_gaps g WHERE g.k BETWEEN 1 AND k) ELSE 0 END
-FROM generate_series(-8,8) s(k);
+SELECT 'real',s.k+9,-15055671::numeric + CASE WHEN s.k<0 THEN -(SELECT sum(g.gap) FROM discovery16_real_gaps g WHERE g.k BETWEEN s.k AND -1)
+WHEN s.k>0 THEN (SELECT sum(g.gap) FROM discovery16_real_gaps g WHERE g.k BETWEEN 1 AND s.k) ELSE 0 END
+FROM generate_series(-8,8) AS s(k);
+SELECT 1/((count(*)=17 AND count(DISTINCT day)=17)::integer) AS discovery16_real_coordinates_ordered
+FROM discovery16_points WHERE label='real';
+SELECT 1/((count(*)=16 AND count(*) FILTER(WHERE b.day-a.day=g.gap)=16)::integer) AS discovery16_real_adjacent_gaps_exact
+FROM discovery16_points a
+JOIN discovery16_points b ON b.label='real' AND a.label='real' AND b.pos=a.pos+1
+JOIN discovery16_real_gaps g ON g.k=CASE WHEN a.pos<=8 THEN a.pos-9 ELSE a.pos-8 END;
 CREATE TEMP TABLE discovery16_arrays AS SELECT label,array_agg(day ORDER BY pos) AS days FROM discovery16_points GROUP BY label;
 CREATE TEMP TABLE discovery16_legacy AS SELECT a.label,c.* FROM discovery16_arrays a CROSS JOIN LATERAL pastafari_sql_tamil.legacy_year_candidates_discovery16(a.days) c;
 CREATE TEMP TABLE discovery16_pairs AS
