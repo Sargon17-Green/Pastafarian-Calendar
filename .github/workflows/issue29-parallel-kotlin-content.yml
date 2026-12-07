@@ -1,0 +1,42 @@
+name: Issue29 parallel Kotlin nested archive comparisons
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-content.yml
+      - qa/soak/parallel_kotlin_content/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  content-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and compare pinned archive members
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "815f25e8aff1328b6b12b59f0bc7fb044d61b608"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-content.yml|qa/soak/parallel_kotlin_content/compare.py|qa/soak/parallel_kotlin_content/receipt.json"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_content"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-content-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 2940 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16039832049/zip' -o "$tmp/prior.zip"
+          unset GH_TOKEN
+          timeout 480s python3 -I -B -S qa/soak/parallel_kotlin_content/compare.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-content-${{ github.run_id }}
+          path: evidence/parallel_kotlin_content/
+          retention-days: 90
+          if-no-files-found: warn

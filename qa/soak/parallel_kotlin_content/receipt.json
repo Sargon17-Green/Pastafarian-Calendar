@@ -1,0 +1,39 @@
+{
+  "schema": "ISSUE29_KOTLIN_CONTENT_PREPARATION/1",
+  "prior": {
+    "commit": "815f25e8aff1328b6b12b59f0bc7fb044d61b608",
+    "run": 47774757867,
+    "job": 146479269269,
+    "artifact": 16039832049,
+    "bytes": 2940,
+    "sha256": "e63d8e6e548ebb09e03984bd1e99982f497a003d4778add4fadd228136c0ff76",
+    "crc": "2/2",
+    "verified": "local ZIP hash/CRC and row review",
+    "residualCount": 12,
+    "residualBytes": 4070300,
+    "candidateRequests": 12,
+    "newExactMatches": 0,
+    "notFound": 8,
+    "differentBytes": 4,
+    "fetchErrors": 0,
+    "signatureMemberJars": 0
+  },
+  "newScope": "Compare four different-byte candidates against exact previously recorded candidate hashes; separately compare kotlinx-coroutines-core-jvm using source-declared 1.5.0 from exact Kotlin v1.9.0 tag commit. Record all nested file name, size, SHA256 deltas; equal payload does not establish equal archive, signature, or production qualification. No further speculative Maven coordinates and no Java execution.",
+  "source": {
+    "tag": "v1.9.0",
+    "commit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+    "path": "gradle/versions.properties",
+    "blob": "db75ba2a0359e8d6c6594ab1ee8a9aa45042cb8b",
+    "literal": "versions.kotlinx-coroutines-core-jvm=1.5.0"
+  },
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}
