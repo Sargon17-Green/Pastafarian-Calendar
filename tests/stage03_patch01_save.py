@@ -53,6 +53,10 @@ def main(out):
     # DISCOVERY02: reverse only the exact independently anchored new day-tag delta.
     # Historical PATCH01 reverse proof and all same-DUT Native probes remain intact.
     proof_text = text
+    stage07_reverted = "(func $patchedDistance " in proof_text
+    if stage07_reverted:
+        from stage07_patch03_distance import reverse_patch03
+        proof_text = reverse_patch03(proof_text)
     if "(func $oldDistance " in proof_text:
         from stage06_discovery03_distance import reverse_discovery03
         proof_text = reverse_discovery03(proof_text)
@@ -97,7 +101,7 @@ def main(out):
             observed[key][field] = run(["wasmkit","run",str(wasm),key+"_"+field],out,key+"-"+field,exp[field])
     assert all(not p.read_bytes() for p in out.glob("*.stderr"))
     assert (ROOT/PATH).read_bytes()==raw
-    summary = dict(stage03_accepted=False, classification="PATCH01_FOCUSED_NATIVE", reverse_diff_exact=True, overlay_removal_exact=True, parent_sha256=sha(before), source_sha256=sha(raw), wasm_sha256=sha(wasm.read_bytes()), observed=observed, legacy_red=3, legacy_control_green=4, wrapper_green=7)
+    summary = dict(stage03_accepted=False, classification="PATCH01_FOCUSED_NATIVE", reverse_diff_exact=True, overlay_removal_exact=True, stage07_reverted_for_historical_save_regression=stage07_reverted, parent_sha256=sha(before), source_sha256=sha(raw), wasm_sha256=sha(wasm.read_bytes()), observed=observed, legacy_red=3, legacy_control_green=4, wrapper_green=7)
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     print("PATCH01_FOCUSED_NATIVE_PASS",flush=True)
 if __name__=="__main__":

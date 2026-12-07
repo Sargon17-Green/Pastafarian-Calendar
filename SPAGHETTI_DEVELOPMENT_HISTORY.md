@@ -45,3 +45,9 @@ La batería final completó el camino general `findTargetYear → year5000 → e
 Se confirmó que la diferencia absoluta entre los tags no equivale en general a la distancia cronológica. El camino rastreado sauce_wide → work_counts_wide → oldDistance conserva deliberadamente la hipótesis histórica: siete de diez pares divergen de la norma y tres son controles coincidentes. La aceptación certifica el descubrimiento, no la corrección del algoritmo.
 
 La evidencia Native se adjudicó en artifacts/stage06-discovery03-acceptance-20261207.md. Se conservaron oldDistance y todos los deltas anteriores; Stage07/PATCH03 queda abierto para corregir solo el tercer conteo.
+
+## Etapa 7 — PATCH03 (implementado; aceptación Native pendiente)
+
+Se añadió patchedDistance y se conectó solo al tercer conteo de work_counts_wide. oldDistance permanece invocable y sin cambios. El wrapper calcula |t-c| sobre los días originales, compara contra el legado, repara solo si diverge y suma uno. COUNT(5) se usa como scratch transitorio porque el sentido se escribe después; TMP7 se evita porque SAVE/DIVMOD lo utiliza internamente.
+
+El delta nuevo se revierte exactamente al blob Stage06 1ced0651216db0a72194e0c633aa08ba10f518da. La prueba paired Native compara legacy y patched contra un oracle entero independiente en diez pares, con los cinco campos y todos los limbs. Stage07 sigue NOT_ACCEPTED hasta completar los jobs naturales y verificar los artefactos.

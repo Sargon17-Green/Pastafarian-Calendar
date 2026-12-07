@@ -42,6 +42,7 @@ jobs:
           git diff --exit-code
           cd "$RUNNER_TEMP/patch01-save"
           grep -F '"reverse_diff_exact": true' summary.json
+          grep -F '"stage07_reverted_for_historical_save_regression": true' summary.json
       - name: Preserve receipts
         if: always()
         shell: bash

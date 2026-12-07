@@ -24,12 +24,18 @@ def main(out):
     tracked = (ROOT/PATH).read_bytes()
     raw = tracked
     text = raw.decode()
+    reverted_stage07 = "(func $patchedDistance " in text
+    if reverted_stage07:
+        from stage07_patch03_distance import reverse_patch03
+        text = reverse_patch03(text)
+        raw = text.encode("utf-8")
+        (out/"tracked-stage07.wat").write_bytes(tracked)
     reverted_stage06 = "(func $oldDistance " in text
     if reverted_stage06:
+        (out/"tracked-stage06.wat").write_bytes(raw)
         from stage06_discovery03_distance import reverse_discovery03
         text = reverse_discovery03(text)
         raw = text.encode("utf-8")
-        (out/"tracked-stage06.wat").write_bytes(tracked)
     assert blob(parent)==PIN and parent.decode().count(OLD_WRAPPER)==1
     assert text.count(PATCH_WRAPPER)==1 and text.replace(PATCH_WRAPPER,OLD_WRAPPER,1).encode()==parent
     assert text.count("(call $oldDayTag ")==1 and text.count("(call $day_count_wide ")==2
@@ -70,7 +76,7 @@ def main(out):
     assert all(v["normative"]==1 for v in observed["wrapper"].values())
     (out/"summary.json").write_text(json.dumps(dict(classification="PATCH02_PAIRED_NATIVE",stage05_accepted=False,
         reverse_diff_exact=True,overlay_removal_exact=True,source_blob=blob(raw),parent_blob=blob(parent),
-        stage06_reverted_for_historical_five_count_regression=reverted_stage06,tracked_blob=blob(tracked),
+        stage07_reverted_for_historical_five_count_regression=reverted_stage07, stage06_reverted_for_historical_five_count_regression=reverted_stage06,tracked_blob=blob(tracked),
         source_sha256=sha(raw),wasm_sha256=hashes,legacy_red=4,legacy_control_green=3,wrapper_green=7,
         observed=observed),indent=2)+"\n")
     print("PATCH02_PAIRED_NATIVE_GATE_PASS",flush=True)

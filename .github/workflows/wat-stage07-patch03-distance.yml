@@ -1,0 +1,78 @@
+name: WAT Stage07 PATCH03 chronological distance
+
+on:
+  push:
+    branches:
+      - 'WAT\+Español'
+    paths:
+      - 'tests/stage07_patch03_distance.py'
+      - '.github/workflows/wat-stage07-patch03-distance.yml'
+      - 'src/calendar_production.wat'
+
+permissions:
+  contents: read
+
+jobs:
+  patch03-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install pinned WasmKit and WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y wabt
+          curl -fsSL https://github.com/bytecodealliance/wasm-tools/releases/download/v1.225.0/wasm-tools-1.225.0-x86_64-linux.tar.gz -o "$RUNNER_TEMP/wasm-tools.tar.gz"
+          mkdir -p "$RUNNER_TEMP/wasm-tools"
+          tar -xzf "$RUNNER_TEMP/wasm-tools.tar.gz" -C "$RUNNER_TEMP/wasm-tools"
+          WASMKIT="$(find "$RUNNER_TEMP/wasm-tools" -type f -name wasmkit -print -quit)"
+          test -n "$WASMKIT"
+          sudo install -m 0755 "$WASMKIT" /usr/local/bin/wasmkit
+          wat2wasm --version
+          wasm-validate --version
+          wasmkit --version
+
+      - name: Verify exact tracked DUT and paired legacy / patched Native vectors
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:src/calendar_production.wat)" = "a3b0f1be457613f13336400279a4b701e8fbc101"
+          python3 -B tests/stage07_patch03_distance.py "$RUNNER_TEMP/patch03-distance"
+          wat2wasm src/calendar_production.wat -o "$RUNNER_TEMP/patch03-production.wasm"
+          wasm-validate "$RUNNER_TEMP/patch03-production.wasm"
+          git diff --exit-code
+          cd "$RUNNER_TEMP/patch03-distance"
+          grep -F '"reverse_diff_exact": true' summary.json
+          grep -F '"overlay_removal_exact": true' summary.json
+          grep -F '"legacy_red": 7' summary.json
+          grep -F '"control_green": 3' summary.json
+          grep -F '"legacy_exact": 10' summary.json
+          grep -F '"patched_green": 10' summary.json
+          grep -F '"other_four_counts_exact": 10' summary.json
+
+      - name: Preserve identity and checksums
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/patch03-distance"
+          printf '%s\n%s\n%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/patch03-distance/identity.txt"
+          cd "$RUNNER_TEMP/patch03-distance"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+
+      - name: Upload PATCH03 Native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-stage07-patch03-distance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/patch03-distance/
+          if-no-files-found: error
+          retention-days: 30

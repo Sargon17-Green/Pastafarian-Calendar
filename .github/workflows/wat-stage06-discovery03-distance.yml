@@ -3,10 +3,9 @@ on:
   push:
     branches:
       - 'WAT\+Español'
+    # Historical expected-RED gate: later production changes are checked by their own PATCH stage.
     paths:
       - 'tests/stage06_discovery03_distance.py'
-      - '.github/workflows/wat-stage06-discovery03-distance.yml'
-      - 'src/calendar_production.wat'
 permissions:
   contents: read
 jobs:
