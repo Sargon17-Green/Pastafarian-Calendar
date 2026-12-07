@@ -1,5 +1,5 @@
 """Compare Java class-file structural metadata for exact Kotlin distribution/Maven pairs. No loading."""
-import hashlib,io,json,os,pathlib,subprocess,sys,zipfile,collections
+import hashlib,io,json,os,pathlib,subprocess,sys,zipfile,collections,shutil
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 COMPILER_URL="https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip"
 COMPILER_SHA="1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8"
@@ -333,7 +333,7 @@ try:
         path=root/(k+".jar")
         result["downloads"][k]=fetch(urls,path,16*1024**2,meta["sha256"])
         maven[k]=path.read_bytes()
-    reports=[]
+    reports=[];javap_reports=[]
     with zipfile.ZipFile(archive) as outer:
         for label,distpath,candidate,prefix in PAIRS:
             info=next(x for x in outer.infolist() if x.filename==distpath)
@@ -396,8 +396,23 @@ try:
                     if len(semantic_unmatched_samples)<40:
                         semantic_unmatched_samples.append({"class":name,"method":method_key,"presentIn":"distribution" if method_key in a["semanticCodes"] else "maven"})
                 if len(examples)<8 and a["structure"]!=b["structure"]:examples.append({"class":name,"distributionMajor":a["major"],"mavenMajor":b["major"],"distributionMethods":a["methods"],"mavenMethods":b["methods"],"distributionConstantPoolCount":a["constantPoolCount"],"mavenConstantPoolCount":b["constantPoolCount"]})
+            residual_names=sorted({item["class"] for item in utf8_residual_samples+class_ref_residual_samples})
+            for class_name in residual_names:
+                if shutil.which("javap") is None:
+                    javap_reports.append({"pair":label,"class":class_name,"status":"JAVAP_UNAVAILABLE"})
+                    continue
+                safe_name=class_name.replace("/","_").replace("$","_")
+                for source,raw in (("distribution",left[class_name]),("maven",right[class_name])):
+                    class_path=root/"javap"/label/source/class_name
+                    class_path.parent.mkdir(parents=True,exist_ok=True)
+                    class_path.write_bytes(raw)
+                    proc=subprocess.run(["javap","-v","-p",str(class_path)],capture_output=True,text=True,timeout=30)
+                    report_name="{}__{}__{}.javap.txt".format(label,safe_name,source)
+                    report_path=out/report_name
+                    report_path.write_text(proc.stdout+proc.stderr,encoding="utf-8")
+                    javap_reports.append({"pair":label,"class":class_name,"source":source,"status":"OK" if proc.returncode==0 else "JAVAP_ERROR","exitCode":proc.returncode,"file":report_name,"bytes":report_path.stat().st_size,"sha256":sha(report_path.read_bytes())})
             reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"normalizedUtf8ResidualSamples":utf8_residual_samples,"normalizedClassReferenceResidualSamples":class_ref_residual_samples,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"semanticInstructionComparedMethodBodies":semantic_code_pairs,"semanticInstructionIdenticalMethodBodies":semantic_code_same,"semanticInstructionDifferentOrUnmatchedMethodBodies":semantic_code_diff,"semanticInstructionDifferentMethodBodies":semantic_code_diff-semantic_code_unmatched,"semanticInstructionUnmatchedMethodBodies":semantic_code_unmatched,"semanticNormalizedCodeSamples":semantic_normalized_samples,"semanticResidualCodeSamples":semantic_residual_samples,"semanticResidualDetails":semantic_residual_details,"semanticUnmatchedSamples":semantic_unmatched_samples,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
-    result["pairs"]=reports;result["status"]="CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
+    result["pairs"]=reports;result["javapReports"]=javap_reports;result["status"]="CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
 except Exception as exc:
     result["status"]="NOT_ACCEPTED"
     result["failure"]={"type":type(exc).__name__,"message":str(exc)[:2000]}
