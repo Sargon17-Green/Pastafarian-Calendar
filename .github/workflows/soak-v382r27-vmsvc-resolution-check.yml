@@ -1,0 +1,64 @@
+name: V382R27 bounded vmsvc.dll import path probe
+on:
+  push:
+    branches: [qa/issue29-27-v382r27-vmsvc-resolution-check]
+    paths:
+      - .github/workflows/soak-v382r27-vmsvc-resolution-check.yml
+      - qa/soak/pilot_v382r26/receipt.md
+      - qa/soak/pilot_v382r27/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  vmsvc-path-probe:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard exact R26 parent and bounded probe files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r27-vmsvc-resolution-check') { throw 'unexpected branch' }
+          $base='38313f50a9a0e6d7b94884afbd7284bce911b8a9'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R26 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r27-vmsvc-resolution-check.yml','qa/soak/pilot_v382r26/receipt.md','qa/soak/pilot_v382r27/probe-vmsvc.ps1','qa/soak/pilot_v382r27/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded probe' }
+      - name: Fetch and verify R26 one-hop observation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r27-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $zip=Join-Path $dir 'r26.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16103830676/zip' -o $zip
+            if ($LASTEXITCODE -ne 0) { throw "R26 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne '06b524684ce7fb8e82882aa3c40b025b05b7068497c315d7866045fed82ad667') { throw "R26 artifact SHA-256 mismatch: $hash" }
+            $prior=Join-Path $dir 'r26'
+            Expand-Archive -LiteralPath $zip -DestinationPath $prior -Force
+            $observation=Join-Path $prior 'one-hop-dependency-files.json'
+            if (-not (Test-Path -LiteralPath $observation -PathType Leaf)) { throw 'R26 observation JSON missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r27'
+            & ./qa/soak/pilot_v382r27/probe-vmsvc.ps1 -R26ObservationFile $observation -OutputDirectory $out
+            if ($LASTEXITCODE -ne 0) { throw "vmsvc path probe exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r27-vmsvc-path-probe-${{ github.run_id }}
+          path: evidence/v382r27/
+          if-no-files-found: warn
+          retention-days: 90
