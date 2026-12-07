@@ -1,0 +1,54 @@
+name: Stage34 Object Pascal - isolated seeded ordering reconstruction
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'docs/stage34_seeded_reconstruction.py'
+      - '.github/workflows/stage34-seeded-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage34-seeded:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FPC
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          test "$(fpc -iV)" = 3.2.2
+      - name: Isolated seed only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/Stage33YearSelection.pas)" = '87ce94443efb0d033d5ae16102c46958399e4c7c'
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          test "$(git hash-object test/stage34_tie_discovery_probe.pas)" = '0511583a4dd9c64cb2b6c0b32b2f263682e17982'
+          test "$(git hash-object docs/stage34_tie_discovery_oracle.py)" = '36f56a41ef2d0bed9737504c1c8632e21d1f9c03'
+          mkdir -p build/stage34-seeded/overlay build/stage34-seeded/units evidence/stage34-seeded
+          ev=evidence/stage34-seeded
+          cp -a src/. build/stage34-seeded/overlay/
+          python3 docs/stage34_seeded_reconstruction.py prepare build/stage34-seeded/overlay/Stage33YearSelection.pas
+          diff -u src/Stage33YearSelection.pas build/stage34-seeded/overlay/Stage33YearSelection.pas > "$ev/seed.diff" || test "$?" = 1
+          test -s "$ev/seed.diff"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas build/stage34-seeded/overlay/Stage33YearSelection.pas test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py docs/stage34_seeded_reconstruction.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/build/stage34-seeded/overlay" -Fu"$PWD/test" -FU"$PWD/build/stage34-seeded/units" -FE"$PWD/build/stage34-seeded" test/stage34_tie_discovery_probe.pas 2>&1 | tee "$ev/compile.log"
+          grep -F 'overlay/Stage33YearSelection.pas' "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage34-seeded/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage34_seeded_reconstruction.py verify "$ev/actual.tsv" | tee "$ev/oracle.log"
+          git diff --exit-code -- src test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py
+          (cd "$ev"; sha256sum *.txt *.log *.tsv *.diff > manifest.sha256)
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage34-seeded-reconstruction-evidence
+          path: evidence/stage34-seeded/**
+          if-no-files-found: error
