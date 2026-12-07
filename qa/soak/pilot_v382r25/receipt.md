@@ -64,3 +64,23 @@ The retry obtains canonical parser bytes with git cat-file blob, verifies the Gi
 Run 47915981813 verified the canonical Git object and both evidence ZIPs, but the working-tree parser bytes still differed from the canonical blob after CRLF/LF normalization. No PE file was parsed. This confirms the checkout transformation is not safely handled by comparing the working copy.
 
 The retry no longer imports the Windows working-tree parser. It obtains the exact canonical bytes using git cat-file blob, verifies the pinned Git blob SHA-1, writes those canonical bytes to a temporary file, and imports that exact parser. The temporary source remains alive for the process lifetime. This removes checkout filters from the parser integrity path.
+
+
+## R25 attempt 6 — successful static PE census of all seven changed hosts
+
+Run 47916243936 completed SUCCESS; artifact 16102462475, ZIP SHA-256 6b5db0c54256987d92bb1c4416879ddab77c74568c84b06682381a1c2752824b. Pinned R20 parser Git blob SHA-1 was independently verified as 42fd3215ff40f55aa7efce028cecf8625855bd56 and imported from canonical Git object bytes. R21 and R24 input ZIP digests were verified.
+
+All seven files parsed successfully, with zero parser errors. All are x64 PE32+ (machine 0x8664); five DLLs have IMAGE_FILE_DLL set and two SYS drivers do not. No PE image was mapped or executed.
+
+- Normal import edges: 190
+- Delay import edges: 24
+- Export forwarders: 0
+- Unique one-hop edges: 214
+- 175 API-set contract edges (not resolved to physical hosts here)
+- 19 edges to names already in R21's 41-image inventory
+- 20 edges to names not in R21 inventory, representing 12 unique non-API-set names:
+  combase.dll, container.dll, mpr.dll, ntoskrnl.exe, securekernel.exe, vid.dll, virtdisk.dll, vmsvc.dll, vmwpctrl.dll, wc_storage.dll, wer.dll, xmllite.dll.
+
+All seven source host files remained byte-identical to the R24 SHA-256 values on the R25 runner. This is static PE metadata only; no recursive closure, loader search-order proof, system-image qualification, historical revocation or trust admission.
+
+NEXT: observe those 12 non-API-set one-hop dependency names at exact System32 paths, recording presence, SHA-256 and current Authenticode status only. Do not recursively search or load them.
