@@ -2,7 +2,7 @@ name: Stage1 production Month-to-H-root and weave-rank chain
 
 on:
   push:
-    branches: ['pcal-never-match-rank-width-fix']
+    branches: ['SystemVerilog\+Kalaallisut']
     paths:
       - 'rtl/pcal_month_h_table_pipeline.sv'
       - 'rtl/pcal_month_engine.sv'
@@ -14,9 +14,6 @@ on:
       - 'rtl/pcal_h_root_engine.sv'
       - 'rtl/pcal_h_table_store.sv'
       - 'tests/tb_month_h_table_pipeline.cpp'
-      - 'rtl/pcal_weave_rank_engine.sv'
-      - 'tests/tb_pcal_weave_rank_engine.sv'
-      - '.github/workflows/stage1-month-h-table-pipeline.yml'
 
 permissions:
   contents: read
