@@ -1,0 +1,111 @@
+{
+  "schema": "ISSUE29_KOTLIN_CONTENT_ADJUDICATION/1",
+  "source": {
+    "commit": "4011da404eb53e7779f248f1cbd018f9c5f1a7db",
+    "run": 47778861054,
+    "job": 146492652008,
+    "artifact": 16042141127,
+    "artifactBytes": 274179,
+    "artifactSha256": "6a5fa209fc4009d8c67d4699edcce0125d0c5ea9d296480e3f5420bc37b35621",
+    "zipMembers": 8,
+    "crc": "PASS"
+  },
+  "findings": {
+    "coroutines": {
+      "classification": "EXACT_ARCHIVE",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.5.0",
+      "bytes": 1482528,
+      "sha256": "78d6cc7135f84d692ff3752fcfd1fa1bbe0940d7df70652e4f1eaeec0c78afbb",
+      "entries": 841,
+      "classEntries": 837,
+      "allEntriesByteIdentical": true,
+      "sourceDeclaredVersion": "1.5.0",
+      "sourceTag": "JetBrains/kotlin v1.9.0",
+      "sourceCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
+      "versionsPropertiesBlob": "db75ba2a0359e8d6c6594ab1ee8a9aa45042cb8b"
+    },
+    "stdlibSources": {
+      "js": {
+        "distributionEntries": 318,
+        "mavenEntries": 155,
+        "identicalCommonEntries": 155,
+        "differentCommonEntries": 0,
+        "distributionOnlyEntries": 163,
+        "distributionOnlyPrefix": "common",
+        "distributionOnlyBytes": 2578834
+      },
+      "jvm": {
+        "distributionEntries": 360,
+        "mavenEntries": 197,
+        "identicalCommonEntries": 197,
+        "differentCommonEntries": 0,
+        "distributionOnlyEntries": 163,
+        "distributionOnlyPrefix": "common",
+        "distributionOnlyBytes": 2578834
+      },
+      "interpretation": "Maven source archives are exact subsets of compiler-distribution source archives; all 163 additional files are under common/. Not identical full archives."
+    },
+    "androidExtensions": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-android-extensions:1.9.0",
+      "distributionEntries": 214,
+      "mavenEntries": 214,
+      "identicalEntries": 4,
+      "differentEntries": 210,
+      "differentClassEntries": 209,
+      "distributionOnly": 0,
+      "mavenOnly": 0,
+      "distributionJarSha256": "3c4b3ae5dc05a4c4b5a2ade5a700773c42a91732a2db7844c23e53a2dcf2c202",
+      "mavenJarSha256": "20675bbb2a7b6982a7144518a518b9a8965f90ae89b8c9878898012244a1ea33",
+      "sourceModule": "plugins/android-extensions/android-extensions-compiler",
+      "sourceBuildBlob": "b043cb640d6729c2a0e8134c3f15dfd2fc060280",
+      "moduleBuildEvidence": "runtimeJar() and embedded kotlin-android-extensions-runtime; class-byte differences remain unexplained"
+    },
+    "parcelize": {
+      "coordinate": "org.jetbrains.kotlin:kotlin-parcelize-compiler:1.9.0",
+      "distributionEntries": 121,
+      "mavenEntries": 131,
+      "identicalEntries": 6,
+      "differentEntries": 115,
+      "differentClassEntries": 114,
+      "distributionOnly": 0,
+      "mavenOnly": 10,
+      "mavenOnlyRuntimeClassEntries": 9,
+      "distributionJarSha256": "1ddaa66c19f4cd757b5a516c0c9d0e99d446bb5b9b3f0b85df7d40dc10eb98c0",
+      "mavenJarSha256": "937f568ed9b27049955b6c2829823e0ea539acfcfc2956ee6d3b69e61a9ec148",
+      "sourceModule": "plugins/parcelize/parcelize-compiler",
+      "sourceBuildBlob": "896dd7b85f02479f0665cde62c079cbf65ae3e15",
+      "runtimeModule": "plugins/parcelize/parcelize-runtime",
+      "runtimeBuildBlob": "c7171f13f2da6d5d3d45ae33e1125eb1f9398b5f",
+      "runtimeSourceBlobTree": "a540eb7d589910556b019b2ea01a02f214f271bd",
+      "runtimeSources": [
+        "IgnoredOnParcel.kt",
+        "Parceler.kt",
+        "Parcelize.kt",
+        "RawValue.kt",
+        "TypeParceler.kt",
+        "WriteWith.kt",
+        "parcelableCreator.kt"
+      ],
+      "runtimeBuildPublishesArtifact": "kotlin-parcelize-runtime",
+      "interpretation": "The nine Maven-only classes are in kotlinx/parcelize and map by name to the separate runtime source module; packaging difference is explained structurally. The 114 changed compiler class entries remain unresolved."
+    }
+  },
+  "limits": [
+    "No class loading or execution",
+    "No JAR signature members in any of the 12 residual JARs",
+    "Byte identity of source subset is not proof of signed build provenance",
+    "Exact Coroutines artifact match proves content identity, not trust admission",
+    "No historical Authenticode revocation proof"
+  ],
+  "status": "PARTIAL_COMPONENT_PROVENANCE_PASS_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
+  "next": "Inspect POMs and class-file structure for the two compiler plugins; source archives and exact Coroutines already established. Do not broaden to unrelated Maven artifacts."
+}
