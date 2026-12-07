@@ -28,6 +28,22 @@ R21 successfully captured the on-disk API-set v6 namespace from `System32\\apise
 
 The artifact will contain the raw active PEB namespace bytes, capture metadata, parsed namespace comparison, per-contract exact status (active-only / on-disk-only / both / missing in both), full namespace entry differences, and exact System32 contract-file presence checks.
 
+## R22 capture — SUCCESS, namespace comparison only
+
+Commit `89be83b8ccbaeddd0aafebe80478db94f72e3870`, run `47899326843`, job `146910299184` SUCCESS. Artifact `16093389665`, 33,213 bytes, SHA-256 `7fb2632ac49b38b63a3cf10fba90cab7d684c0dd7e9c4eabe6303246d2e9c9e0`. Raw active namespace `active-peb-namespace.bin`: 127,672 bytes, SHA-256 `5ba5041e11691e4228294e4c9c438ab5c8c4a6cb0b8b534bc0e9bd24e1acfbf7`.
+
+- Active x64 PEB namespace: v6, 982 entries, HashFactor 31, captured from the current `pwsh` process at asserted `PEB.ApiSetMap` offset `0x68`.
+- On-disk schema: v6, 981 entries, size 127,008, HashFactor 31. Full `apisetschema.dll` SHA-256 remained the R21 pin.
+- The active namespace had one additional entry, `schemaext-win3-product-extension-clientcore`; no on-disk-only entries. Eight shared entries had different host values: six `ext-ms-win-hyperv-*` names and two `ext-ms-win-ntos-*` names.
+- For the 43 R21 contract names, exact full-name lookup still yielded 20 in each namespace and 23 missing in both. The 43 exact physical `System32\\<contract>.dll` files were all absent; this search was deliberately limited to those exact paths.
+- Preliminary static prefix check against active PEB raw bytes found a single `HashNameLength`-matching entry for each of the 43 requests, with no hash collision among those requests. All 43 selected entry values matched the R21 on-disk namespace values. This is a candidate result; R23 will verify the actual sorted hash-table lookup against both raw namespaces before treating it as established.
+
+## R23 next — replay the v6 hash-table lookup
+
+The pinned [WinObjEx64 ntdll-derived implementation](https://github.com/hfiref0x/WinObjEx64/blob/da737fe22736917446869138deb2809d85834d91/Source/Shared/ntos/ntldr.c) shows the v6 lookup path: trim the final minor-version component from the requested contract, calculate the hash using `HashFactor`, binary-search the sorted hash table, then compare the request prefix using the namespace entry's `HashNameLength`. R23 will independently replay that exact static lookup against both the active PEB bytes and the on-disk section, validate hash-table indices and collisions, and apply parent-name alias overrides to the 41 System32 image references. No loader function will be called.
+
+This is reverse-engineered algorithm replay, not proof that the Windows loader executed the same resolution for a particular load event. R23 remains OPEN / NOT_ACCEPTED until the raw-table replay and alias selection are independently reviewed. Historical revocation, trust admission, system-image qualification and Native/Soak credit remain closed.
+
 ## Safety and admission boundaries
 
 This is read-only process-memory inspection and static parsing. It does not execute target binaries, call the API-set loader, map target images, call Native calendar code, or produce Native / whole-year / independent-engine credit. It cannot establish actual loader resolution or system-image qualification.
