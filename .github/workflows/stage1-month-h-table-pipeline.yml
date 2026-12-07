@@ -1,0 +1,93 @@
+name: Stage1 production Month-to-H-root table pipeline
+
+on:
+  push:
+    branches: ['SystemVerilog\\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_month_h_table_pipeline.sv'
+      - 'rtl/pcal_month_engine.sv'
+      - 'rtl/pcal_cutlet_engine.sv'
+      - 'rtl/pcal_year_engine.sv'
+      - 'rtl/pcal_gate_engine.sv'
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'tests/tb_month_h_table_pipeline.cpp'
+      - '.github/workflows/stage1-month-h-table-pipeline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  foundation-month-h-table:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator
+      - name: Compile and run actual Foundation Month-to-H-root store pipeline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-month-h-table
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-month-h-table/checked-head.txt
+          sha256sum \
+            rtl/pcal_month_h_table_pipeline.sv \
+            rtl/pcal_month_engine.sv \
+            rtl/pcal_cutlet_engine.sv \
+            rtl/pcal_year_engine.sv \
+            rtl/pcal_gate_engine.sv \
+            rtl/pcal_sauce_engine.sv \
+            rtl/pcal_choice_engine.sv \
+            rtl/pcal_h_root_engine.sv \
+            rtl/pcal_h_table_store.sv \
+            tests/tb_month_h_table_pipeline.cpp \
+            > evidence-month-h-table/source-sha256.txt
+          verilator --version > evidence-month-h-table/verilator-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            flags=( -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 1 --unroll-stmts 1 )
+            verilator --cc --exe "${flags[@]}" --top-module pcal_month_h_table_pipeline --Mdir /tmp/pcal-month-h-table \
+              "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_gate_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_year_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_month_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" \
+              "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline.sv" \
+              "$GITHUB_WORKSPACE/tests/tb_month_h_table_pipeline.cpp"
+            find /tmp/pcal-month-h-table -maxdepth 1 -name "*.cpp" -printf "%s %f\\n" | sort -nr \
+              > evidence-month-h-table/codegen-sizes.txt
+            wc -c "$GITHUB_WORKSPACE/tests/tb_month_h_table_pipeline.cpp" \
+              > evidence-month-h-table/driver-source-size.txt
+            test -s evidence-month-h-table/codegen-sizes.txt
+            test -s evidence-month-h-table/driver-source-size.txt
+            make -C /tmp/pcal-month-h-table -f Vpcal_month_h_table_pipeline.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-month-h-table/compile.log
+          /usr/bin/time -v timeout -k 5s 900s \
+            /tmp/pcal-month-h-table/Vpcal_month_h_table_pipeline \
+            +root=evidence-month-h-table/foundation-root.bin \
+            2>&1 | tee evidence-month-h-table/run.log
+          test "$(grep -c '^MONTH_GEOMETRY_PASS ' evidence-month-h-table/run.log)" = 1
+          test "$(grep -c '^H_TABLE_PIPELINE_BUILD_PASS ' evidence-month-h-table/run.log)" = 1
+          test "$(grep -c '^H_TABLE_PIPELINE_LOOKUP_PASS ' evidence-month-h-table/run.log)" = 1
+          test "$(grep -c '^H_TABLE_PIPELINE_RESET_FLUSH_PASS ' evidence-month-h-table/run.log)" = 1
+          test "$(grep -c '^MONTH_H_TABLE_PIPELINE_FINAL_PASS months=45 days=4244 records=101594 writes=101594 reads=4 invalid=3 reset_flush=1 ' evidence-month-h-table/run.log)" = 1
+          test "$(wc -c < evidence-month-h-table/foundation-root.bin)" = 4096
+          echo '925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da  evidence-month-h-table/foundation-root.bin' \
+            | sha256sum -c | tee evidence-month-h-table/root-sha256.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-month-h-table-pipeline-evidence
+          path: evidence-month-h-table/
