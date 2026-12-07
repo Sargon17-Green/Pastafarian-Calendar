@@ -264,7 +264,7 @@ try:
             common=sorted(set(left)&set(right));onlyleft=sorted(set(left)-set(right));onlyright=sorted(set(right)-set(left))
             samebytes=sum(left[k]==right[k] for k in common);sameapi=0;codematch=0;codediff=0;majors={};cp_counts={};samecp=0
             normalized_api_same=0;raw_utf8_same=0;normalized_utf8_same=0;raw_class_refs_same=0;normalized_class_refs_same=0;classes_with_relocated_refs=0;semantic_code_same=0;semantic_code_diff=0;semantic_code_pairs=0
-            examples=[];normalization_samples=[];normalization_residuals=[]
+            examples=[];normalization_samples=[];normalization_residuals=[];semantic_normalized_samples=[];semantic_residual_samples=[]
             for name in common:
                 a=parse(left[name]);b=parse(right[name]);sameapi+=a["structure"]==b["structure"]
                 normalized_api_same+=a["normalizedStructure"]==b["normalizedStructure"]
@@ -286,10 +286,18 @@ try:
                 codediff+=sum(a["codes"][x]!=b["codes"][x] for x in keys)+len(set(a["codes"])^set(b["codes"]))
                 semantic_keys=set(a["semanticCodes"])&set(b["semanticCodes"])
                 semantic_code_pairs+=len(semantic_keys)
-                semantic_code_same+=sum(a["semanticCodes"][x]==b["semanticCodes"][x] for x in semantic_keys)
-                semantic_code_diff+=sum(a["semanticCodes"][x]!=b["semanticCodes"][x] for x in semantic_keys)+len(set(a["semanticCodes"])^set(b["semanticCodes"]))
+                for method_key in sorted(semantic_keys):
+                    semantic_equal=a["semanticCodes"][method_key]==b["semanticCodes"][method_key]
+                    raw_equal=a["codes"].get(method_key)==b["codes"].get(method_key)
+                    semantic_code_same+=semantic_equal
+                    semantic_code_diff+=not semantic_equal
+                    if not raw_equal and semantic_equal and len(semantic_normalized_samples)<12:
+                        semantic_normalized_samples.append({"class":name,"method":method_key})
+                    if not semantic_equal and len(semantic_residual_samples)<12:
+                        semantic_residual_samples.append({"class":name,"method":method_key,"rawCodeEqual":raw_equal})
+                semantic_code_diff+=len(set(a["semanticCodes"])^set(b["semanticCodes"]))
                 if len(examples)<8 and a["structure"]!=b["structure"]:examples.append({"class":name,"distributionMajor":a["major"],"mavenMajor":b["major"],"distributionMethods":a["methods"],"mavenMethods":b["methods"],"distributionConstantPoolCount":a["constantPoolCount"],"mavenConstantPoolCount":b["constantPoolCount"]})
-            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"semanticInstructionComparedMethodBodies":semantic_code_pairs,"semanticInstructionIdenticalMethodBodies":semantic_code_same,"semanticInstructionDifferentOrUnmatchedMethodBodies":semantic_code_diff,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
+            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"semanticInstructionComparedMethodBodies":semantic_code_pairs,"semanticInstructionIdenticalMethodBodies":semantic_code_same,"semanticInstructionDifferentOrUnmatchedMethodBodies":semantic_code_diff,"semanticNormalizedCodeSamples":semantic_normalized_samples,"semanticResidualCodeSamples":semantic_residual_samples,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
     result["pairs"]=reports;result["status"]="CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
 except Exception as exc:
     result["status"]="NOT_ACCEPTED"
