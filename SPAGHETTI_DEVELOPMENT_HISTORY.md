@@ -51,3 +51,7 @@ La evidencia Native se adjudicó en artifacts/stage06-discovery03-acceptance-202
 Se añadió patchedDistance y se conectó solo al tercer conteo de work_counts_wide. oldDistance permanece invocable y sin cambios. El wrapper calcula |t-c| sobre los días originales, compara contra el legado, repara solo si diverge y suma uno. COUNT(5) se usa como scratch transitorio porque el sentido se escribe después; TMP7 se evita porque SAVE/DIVMOD lo utiliza internamente.
 
 El delta nuevo se revierte exactamente al blob Stage06 1ced0651216db0a72194e0c633aa08ba10f518da. La prueba paired Native compara legacy y patched contra un oracle entero independiente en diez pares, con los cinco campos y todos los limbs. Stage07 sigue NOT_ACCEPTED hasta completar los jobs naturales y verificar los artefactos.
+
+### Incidencia de instalación inicial de PATCH03
+
+El primer run natural 47880597636 falló en el paso de instalación, antes de compilar o ejecutar cualquier vector Native. Su artifact 16086197852 contiene solo identity.txt y SHA256SUMS: 372 bytes, SHA-256 e8a06da29370d3f8ec5d00b9950d3a98006b357c1933f1c1ed7c34448064f9e7, CRC sin error y manifiesto 1/1. No hay evidencia de fallo algorítmico ni se ejecutó la prueba. La causa fue una URL de descarga incorrecta en el workflow nuevo; se sustituyó por el instalador WasmKit 0.1.6 y su SHA-256 fijado, ya usado y validado por Stage06. El siguiente run es una corrección de infraestructura, no una repetición de una prueba Native fallida.
