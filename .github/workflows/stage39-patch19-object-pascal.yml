@@ -1,18 +1,6 @@
 name: Stage39 Native Object Pascal - PATCH19 year-number cache guard
 on:
-  push:
-    branches: ['Object-Pascal\+Português']
-    paths:
-      - 'src/Stage39YearStructureCache.pas'
-      - 'src/Stage33YearSelection.pas'
-      - 'src/Stage33YearLimitPatch.pas'
-      - 'src/PastafariCalendar.pas'
-      - 'src/Stage02WorkCounts.pas'
-      - 'src/BigInt.pas'
-      - 'test/stage39_cache_guard_probe.pas'
-      - 'docs/stage39_cache_guard_oracle.py'
-      - 'docs/STAGE39_PATCH19_SCOPE_20261207.md'
-      - '.github/workflows/stage39-patch19-object-pascal.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
