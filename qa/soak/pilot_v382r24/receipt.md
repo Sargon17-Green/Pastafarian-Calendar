@@ -43,3 +43,10 @@ Initial state: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission/credit 
 Run 47913227142, commit 142f776c8b7843cfe738af4892a276113afa37a9. R21/R23 artifact downloads and SHA-256 checks passed; exact-parent and changed-path guards passed. The observer stopped immediately because PowerShell reserves the automatic variable $Host (case-insensitive), and the script attempted to assign to $host. No host file was inspected, no signature query ran, and no target module was loaded. This is a local script naming defect only.
 
 The retry renames the local variable to $hostName and computes signer/timestamp certificate summaries before building the output record. The host list, exact paths and read-only observations are unchanged.
+
+
+## R24 attempt 2 — generic-list enumeration defect
+
+Run 47913686410, commit e99722254967f16a9f67ff9bb1860db870480901, artifact 16100702991, ZIP SHA-256 5aaf415edaeec19583b32981c38e60f2e13063f1a31b78b5a67ef98027c1aeb1. The workflow and observer completed, but the output showed only one empty host group containing all eight source records. PowerShell passed the generic List as one object to Group-Object instead of enumerating its members. Consequently no file paths were checked and no Authenticode calls ran. This is a collection-materialization defect, not a finding that files are missing.
+
+The retry explicitly materializes List.ToArray() before grouping and before all totals. It asserts that the exact seven expected unique host names are present before checking paths.

@@ -60,7 +60,7 @@ foreach($name in $changedShared){
     }
   }
 }
-$hosts=@($hostSources | Group-Object host | Sort-Object Name)
+$hosts=@($hostSources.ToArray() | Group-Object -Property { [string]$_.host } | Sort-Object Name)
 $sysRoot=$env:SystemRoot
 $system32=Join-Path $sysRoot 'System32'
 $drivers=Join-Path $system32 'drivers'
@@ -114,12 +114,12 @@ foreach($group in $hosts){
     sources=$sources
     extension=$ext
     candidatePaths=$candidatePaths
-    existingPathCount=@($files | Where-Object { $_.exists -eq $true }).Count
+    existingPathCount=@($files.ToArray() | Where-Object { $_.exists -eq $true }).Count
     files=@($files.ToArray())
   })
 }
 $os=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-$existing=@($observations | ForEach-Object {$_.files} | Where-Object {$_.exists -eq $true})
+$existing=@($observations.ToArray() | ForEach-Object {$_.files} | Where-Object {$_.exists -eq $true})
 $valid=@($existing | Where-Object {$_.authenticodeStatus -eq 'Valid'})
 $notSigned=@($existing | Where-Object {$_.authenticodeStatus -eq 'NotSigned'})
 $stable=@($existing | Where-Object {$_.hashStableDuringObservation -eq $true})
@@ -150,11 +150,11 @@ $result=[ordered]@{
   totals=[ordered]@{
     uniqueHostNames=$hosts.Count
     existingPaths=$existing.Count
-    missingPaths=@($observations | ForEach-Object {$_.files} | Where-Object {$_.status -eq 'MISSING'}).Count
+    missingPaths=@($observations.ToArray() | ForEach-Object {$_.files} | Where-Object {$_.status -eq 'MISSING'}).Count
     authenticodeValid=$valid.Count
     authenticodeNotSigned=$notSigned.Count
     stableHashes=$stable.Count
-    observationErrors=@($observations | ForEach-Object {$_.files} | Where-Object {$_.status -eq 'OBSERVATION_ERROR'}).Count
+    observationErrors=@($observations.ToArray() | ForEach-Object {$_.files} | Where-Object {$_.status -eq 'OBSERVATION_ERROR'}).Count
   }
   targetModulesLoaded=@()
   targetExecutions=0
