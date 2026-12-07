@@ -1,0 +1,74 @@
+name: Stage1 production weave-rank native regression
+
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_weave_rank_engine.sv'
+      - 'tests/tb_pcal_weave_rank_engine.sv'
+      - '.github/workflows/stage1-weave-rank-native.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  native-foundation-rank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y iverilog
+      - name: Restore and verify pinned native H-root evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: production-month-h-table-pipeline-evidence
+          run-id: 47916002297
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence-root
+      - name: Run exact Foundation native weave-rank gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-rank
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-rank/checked-head.txt
+          test "$(cat evidence-root/checked-head.txt)" = "e6061702d953ca0fa30b277d52a73d90c29f9306"
+          test "$(wc -c < evidence-root/foundation-root.bin)" = 4096
+          test "$(wc -c < evidence-root/foundation-root-minimal.bin)" = 2809
+          cmp -n 1287 evidence-root/foundation-root.bin /dev/zero
+          echo '925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da  evidence-root/foundation-root-minimal.bin' \
+            | sha256sum -c | tee evidence-rank/root-sha256.log
+          sha256sum rtl/pcal_weave_rank_engine.sv tests/tb_pcal_weave_rank_engine.sv \
+            rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv \
+            > evidence-rank/source-sha256.txt
+          iverilog -V > evidence-rank/iverilog-version.txt 2>&1
+          vvp -V > evidence-rank/vvp-version.txt 2>&1
+          /usr/bin/time -v timeout -k 5s 120s iverilog -g2012 -s tb_pcal_weave_rank_engine \
+            -o /tmp/pcal-weave-rank.vvp \
+            rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv \
+            rtl/pcal_weave_rank_engine.sv tests/tb_pcal_weave_rank_engine.sv \
+            2>&1 | tee evidence-rank/compile.log
+          /usr/bin/time -v timeout -k 5s 120s vvp /tmp/pcal-weave-rank.vvp \
+            +root=evidence-root/foundation-root.bin \
+            +rankout=evidence-rank/foundation-rank.bin \
+            2>&1 | tee evidence-rank/run.log
+          test "$(grep -c '^WEAVE_RANK_FOUNDATION_PASS bits=22469 ' evidence-rank/run.log)" = 1
+          test "$(wc -c < evidence-rank/foundation-rank.bin)" = 4096
+          cmp -n 1287 evidence-rank/foundation-rank.bin /dev/zero
+          tail -c 2809 evidence-rank/foundation-rank.bin > evidence-rank/foundation-rank-minimal.bin
+          test "$(wc -c < evidence-rank/foundation-rank-minimal.bin)" = 2809
+          echo '2c447438a567fbc40a79c68fb8b3f27f308cb89a2f59aaba1d2275dd3acf1a06  evidence-rank/foundation-rank-minimal.bin' \
+            | sha256sum -c | tee evidence-rank/rank-sha256.log
+          cp evidence-root/foundation-root-minimal.bin evidence-rank/
+          cp evidence-root/foundation-root.bin evidence-rank/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-weave-rank-native-evidence
+          path: evidence-rank/
