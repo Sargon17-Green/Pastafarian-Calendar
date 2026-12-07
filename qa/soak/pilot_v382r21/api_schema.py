@@ -49,8 +49,10 @@ def schema(raw):
         for j in range(vc):
             vf,ao,al,to,tl=unpack(raw,"<5I",vo+20*j)
             alias=string(ao,al);host=string(to,tl)
-            check(not host or host.endswith(".dll"),"non-DLL host "+host)
-            vals.append({"flags":vf,"alias":alias,"host":host})
+            extension=host.rsplit(".",1)[-1] if "." in host else ""
+            check(not host or extension in ("dll","sys"),"unsupported API-set host extension "+host)
+            host_kind="user-mode-dll" if extension=="dll" else "sys-driver-candidate" if extension=="sys" else "empty"
+            vals.append({"flags":vf,"alias":alias,"host":host,"hostKind":host_kind})
         entries[name]={"flags":ef,"hashedLength":hl,"values":vals}
     indices=[]
     for i in range(n):
@@ -63,17 +65,21 @@ def selftest():
     def w(fmt,p,*v):struct.pack_into(fmt,b,p,*v)
     def s(p,v):
         x=v.encode("utf-16-le");b[p:p+len(x)]=x;return len(x)
-    n=s(128,"api-ms-test-l1-1-0");a=s(180,"example.dll");h=s(220,"kernelbase.dll");q=s(260,"kernel32.dll")
+    n=s(128,"api-ms-test-l1-1-0");a=s(180,"example.dll");h=s(220,"winaccel.sys");q=s(260,"kernel32.dll")
     w("<7I",0,6,len(b),0,1,28,52,31)
     w("<6I",28,0,128,n,n,60,2);w("<II",52,123,0)
     w("<5I",60,0,0,0,220,h);w("<5I",80,0,180,a,260,q)
-    x=schema(bytes(b));check(x["entries"]["api-ms-test-l1-1-0"]["values"]==[{"flags":0,"alias":"","host":"kernelbase.dll"},{"flags":0,"alias":"example.dll","host":"kernel32.dll"}],"positive fixture")
+    x=schema(bytes(b));check(x["entries"]["api-ms-test-l1-1-0"]["values"]==[{"flags":0,"alias":"","host":"winaccel.sys","hostKind":"sys-driver-candidate"},{"flags":0,"alias":"example.dll","host":"kernel32.dll","hostKind":"user-mode-dll"}],"positive fixture")
     for p,value in [(0,5),(4,20),(16,500),(56,1),(60+16,9999)]:
         bad=bytearray(b);struct.pack_into("<I",bad,p,value)
         try:schema(bytes(bad))
         except ValueError:pass
         else:raise ValueError("invalid schema fixture accepted")
-    return {"positive":1,"negative":5}
+    bad=bytearray(b);bad[220:246]="kernelbase.exe".encode("utf-16-le");struct.pack_into("<I",bad,76,26)
+    try:schema(bytes(bad))
+    except ValueError:pass
+    else:raise ValueError("unsupported host extension accepted")
+    return {"positive":1,"negative":6}
 def file_read(p):
     st=p.lstat();check(stat.S_ISREG(st.st_mode) and not getattr(st,"st_file_attributes",0)&0x400 and 0<st.st_size<=128*1024**2,"system file bounds")
     b=p.read_bytes();check(len(b)==st.st_size,"size changed")
@@ -98,23 +104,29 @@ def main():
         result["schemaFile"]={"path":str(p),"bytes":len(data),"sha256":digest}
         result["priorOs"]={"build":osref["build"],"ubr":osref["ubr"]}
         contracts=[g["name"] for g in graph if g["apiSetContract"]];check(len(contracts)==43,"contract count")
-        hosts=set()
+        hosts=set();host_kinds={}
         for name in sorted(contracts):
             e=ns["entries"].get(name.removesuffix(".dll"))
             vals=e["values"] if e else []
             mappings.append({"contract":name,"status":"EXACT_NAMESPACE_ENTRY" if e else "NO_EXACT_ENTRY","values":vals})
-            hosts.update(v["host"] for v in vals if v["host"])
+            for value in vals:
+                if value["host"]:
+                    hosts.add(value["host"]);host_kinds[value["host"]]=value["hostKind"]
         prior={x["name"]:x for x in obs if x["status"]=="OBSERVED_NOT_QUALIFIED"};check(len(prior)==40,"prior system count")
         names=sorted(set(prior)|hosts);check(len(names)<=128,"system scope cap")
         for name in names:
             check(re.fullmatch(r"[a-z0-9_.+-]{1,250}",name) and name not in (".","..") and not name.endswith("."),"invalid module")
-            p=system/name
-            if not p.is_file():missing.append(name);continue
+            candidates=[system/name]
+            if name.endswith(".sys"):candidates=[system/"drivers"/name,system/name]
+            p=next((candidate for candidate in candidates if candidate.is_file()),candidates[0])
+            if not p.is_file():
+                missing.append({"name":name,"hostKind":host_kinds.get(name,"prior-system32"),"checkedPaths":[str(candidate) for candidate in candidates]})
+                continue
             try:
                 b=file_read(p);h=sha(b);v=pe.parse_pe(b)
                 check(v is not None,"not PE")
                 check(sha(file_read(p))==h,"system bytes changed")
-                rows.append({"name":name,"path":str(p),"bytes":len(b),"sha256":h,"priorSha256":prior.get(name,{}).get("sha256Before"),"priorHashEqual":h==prior[name]["sha256Before"] if name in prior else None,**v})
+                rows.append({"name":name,"path":str(p),"hostKind":host_kinds.get(name,"prior-system32"),"bytes":len(b),"sha256":h,"priorSha256":prior.get(name,{}).get("sha256Before"),"priorHashEqual":h==prior[name]["sha256Before"] if name in prior else None,**v})
             except (ValueError,OSError,UnicodeError,struct.error) as e:errors.append({"name":name,"error":str(e)})
         relations={}
         for row in rows:
@@ -123,7 +135,7 @@ def main():
                     relations.setdefault(n,[]).append({"from":row["name"],"relation":rel})
         put(out,"one-hop-graph.json",[{"name":n,"references":relations[n],"apiSet":n.startswith(("api-ms-","ext-ms-"))} for n in sorted(relations)])
         put(out,"signature-query.json",[result["schemaFile"]]+[{"path":r["path"],"sha256":r["sha256"],"bytes":r["bytes"]} for r in rows])
-        result.update({"contractCount":len(contracts),"exactEntries":sum(m["status"]=="EXACT_NAMESPACE_ENTRY" for m in mappings),"namespaceCount":ns["count"],"hostCandidates":len(hosts),"systemFilesParsed":len(rows),"systemFilesMissing":len(missing),"priorEqual":sum(r["priorHashEqual"] is True for r in rows),"priorDifferent":sum(r["priorHashEqual"] is False for r in rows),"oneHopNames":len(relations)})
+        result.update({"contractCount":len(contracts),"exactEntries":sum(m["status"]=="EXACT_NAMESPACE_ENTRY" for m in mappings),"namespaceCount":ns["count"],"hostCandidates":len(hosts),"userModeDllHostCandidates":sum(k=="user-mode-dll" for k in host_kinds.values()),"sysHostCandidates":sum(k=="sys-driver-candidate" for k in host_kinds.values()),"systemFilesParsed":len(rows),"systemFilesMissing":len(missing),"priorEqual":sum(r["priorHashEqual"] is True for r in rows),"priorDifferent":sum(r["priorHashEqual"] is False for r in rows),"oneHopNames":len(relations)})
         check(not errors,"system parse failures; retained")
         result["status"]="STATIC_NAMESPACE_AND_ONE_HOP_CAPTURED_NOT_ADMITTED"
     except Exception as e:result["error"]=repr(e);raise
