@@ -1,0 +1,35 @@
+{
+  "schema": "ISSUE29_KOTLIN_RESIDUAL_PREPARATION/1",
+  "acceptedCrosswalk": {
+    "commit": "f01d6a883a99c8b30be47eb81a6af2c833bd5990",
+    "run": 47774118711,
+    "job": 146477190486,
+    "artifact": 16038423791,
+    "bytes": 65217,
+    "sha256": "27bafb7ff7ed1b93ffdff81c28712184dd7fd1525c22e8b638a620f2265ec37d",
+    "crc": "7/7",
+    "verifiedLocally": [
+      "ZIP SHA256 and CRC",
+      "all 118 crosswalk records reconstructed from 386 Maven SHA256 values and 3 SPDX SHA256 values",
+      "all three metadata SHA256 values",
+      "official release checksum exact V320 pin"
+    ],
+    "ciReported": "118/118 archive member hashes/size matched V320; original ZIP not retained in artifact",
+    "jarCount": 56,
+    "mavenMatches": 42,
+    "spdxMatches": 2,
+    "unmatched": 12,
+    "unmatchedBytes": 4070300
+  },
+  "nextScope": "Only 12 residual JARs. Exact nested hashes, CRC, bounded manifest/version/POM metadata and signature member presence; test explicitly enumerated candidate Maven Central coordinates. 404 and different bytes reported distinctly; no guessing equivalence. Signature member presence is not signature verification. No repeated accepted full member audit, no target execution.",
+  "status": "PENDING_NOT_ADMITTED",
+  "issue29": "OPEN",
+  "historical_revocation_verified": false,
+  "trust_admitted": false,
+  "system_images_qualified": false,
+  "admitted_engines": 0,
+  "native_date_calls": 0,
+  "whole_year_credit": 0,
+  "independent_engine_credit": 0,
+  "STOP_NEW_NATIVE_SOAK_DISPATCH": true
+}

@@ -1,0 +1,42 @@
+name: Issue29 parallel Kotlin residual JAR provenance
+on:
+  push:
+    branches: [qa/issue29-27-v382-parallel-openpgp-evidence]
+    paths:
+      - .github/workflows/issue29-parallel-kotlin-residual-jars.yml
+      - qa/soak/parallel_kotlin_residual/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  residual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Guard and inspect residual components only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "f01d6a883a99c8b30be47eb81a6af2c833bd5990"
+          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-residual-jars.yml|qa/soak/parallel_kotlin_residual/receipt.json|qa/soak/parallel_kotlin_residual/verify.py"
+          ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_residual"
+          mkdir -p "$ev"
+          tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-residual-XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+          test "$(df -Pk "$tmp" | awk 'NR==2 {print $4}')" -ge 1048576
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 65217 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16038423791/zip' -o "$tmp/prior.zip"
+          unset GH_TOKEN
+          timeout 480s python3 -I -B -S qa/soak/parallel_kotlin_residual/verify.py "$tmp" "$ev"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-kotlin-residual-${{ github.run_id }}
+          path: evidence/parallel_kotlin_residual/
+          retention-days: 90
+          if-no-files-found: warn
