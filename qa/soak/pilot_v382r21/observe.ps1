@@ -6,17 +6,23 @@ if($queries.Count -gt 129){throw 'signature cap'}
 $rows=[System.Collections.Generic.List[object]]::new()
 $watch=[Diagnostics.Stopwatch]::StartNew()
 $sys=Join-Path $env:SystemRoot 'System32'
+$drivers=Join-Path $sys 'drivers'
 $ver=Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 try{
   foreach($q in $queries){
     if($watch.Elapsed.TotalSeconds -gt 240){throw 'signature time cap'}
     $p=[IO.Path]::GetFullPath([string]$q.path)
-    if([IO.Path]::GetDirectoryName($p) -ine $sys){throw 'scope'}
+    $parent=[IO.Path]::GetDirectoryName($p)
+    if($parent -ine $sys -and $parent -ine $drivers){throw 'scope'}
     $h=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
     if($h -cne $q.sha256){throw 'parsed bytes changed'}
     $s=Get-AuthenticodeSignature -LiteralPath $p
     $h2=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
-    $rows.Add([ordered]@{path=$p;sha256Before=$h;sha256After=$h2;status=$s.Status.ToString();signatureType=$s.SignatureType.ToString();signer=$s.SignerCertificate.Subject;thumbprint=$s.SignerCertificate.Thumbprint})
+    $signer=$null;$timeSigner=$null
+    if($s.SignerCertificate){$c=$s.SignerCertificate;$signer=[ordered]@{subject=$c.Subject;issuer=$c.Issuer;thumbprint=$c.Thumbprint;serialNumber=$c.SerialNumber;notBefore=$c.NotBefore.ToUniversalTime().ToString('o');notAfter=$c.NotAfter.ToUniversalTime().ToString('o')}}
+    if($s.TimeStamperCertificate){$c=$s.TimeStamperCertificate;$timeSigner=[ordered]@{subject=$c.Subject;issuer=$c.Issuer;thumbprint=$c.Thumbprint;serialNumber=$c.SerialNumber;notBefore=$c.NotBefore.ToUniversalTime().ToString('o');notAfter=$c.NotAfter.ToUniversalTime().ToString('o')}}
+    $kind='schema-or-prior';if($q.hostKind){$kind=[string]$q.hostKind}
+    $rows.Add([ordered]@{path=$p;hostKind=$kind;sha256Before=$h;sha256After=$h2;status=$s.Status.ToString();signatureType=$s.SignatureType.ToString();signer=$signer;timeStamperCertificate=$timeSigner})
     if($h -cne $h2){throw 'signature observation drift'}
   }
   $status='STATIC_SIGNATURE_OBSERVATIONS_CAPTURED_NOT_ADMITTED'
