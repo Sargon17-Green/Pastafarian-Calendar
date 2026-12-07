@@ -116,5 +116,6 @@ PATCH04_SOURCE_SHA256=4953160672b088e0f3c9e800b2147bd1ef65cfe7b8f0b1f05a1f5d5767
 PATCH04_CONTRACT=artifacts/stage09-patch04-contract-20261207.md
 PATCH04_TEST=tests/stage09_patch04_snapshot.py
 PATCH04_WORKFLOW=.github/workflows/wat-stage09-patch04-snapshot.yml
+PATCH04_CANONICAL_TRIGGER=.github/workflows/canonical-names-lock.yml [stage09-patch04]
 PATCH04_NATIVE=NOT_RUN
 PATCH04_ACCEPTANCE=NOT_ACCEPTED
