@@ -58,7 +58,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor 2cdc595b28796690b20de4d403d5755f46432d1b HEAD
           git diff --exit-code 2cdc595b28796690b20de4d403d5755f46432d1b HEAD -- src/ test/
-          test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = 9ea61d2a8455f2ef55feaab3cf94d4063a9e9aee
+          test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = b888a521ddd5503cb0f23ff4554c8cec8490194a
           test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 10b0da3dee3f42afaadff833e2b7ddef565988fd
           test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 30ddb43f76886679d5325bd36d7337702761d303
           test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 55106f148a10a38fe38f5e34793c2a463f72bfce
@@ -131,7 +131,11 @@ jobs:
           d="$RUNNER_TEMP/mgi"
           mkdir -p "$d"
           cd "$d"
+          if ! find . -maxdepth 1 -type f ! -name manifest.sha256 -print -quit | grep -q .; then
+            printf '%s\n' 'No evidence files were produced before preflight completed.' > preflight-evidence-note.txt
+          fi
           find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          test -s manifest.sha256
           sha256sum -c manifest.sha256
 
       - name: Upload exact-SHA Native and oracle evidence
