@@ -129,7 +129,8 @@ module pcal_month_engine(
     end
    end
    NAME_INIT: begin
-    for(j=0;j<47;j=j+1) avail[j]<=j+1;
+    // Blocking initialization is visible in the following NAME_STEP state and is Verilator-portable.
+    for(j=0;j<47;j=j+1) avail[j]=j+1;
     idx<=0;phase<=NAME_STEP;
    end
    NAME_STEP: begin
@@ -142,7 +143,8 @@ module pcal_month_engine(
       if(remv>=47-idx) fail();
       else begin
        slot=int'(remv);rr<=1+(rr-1)%blockv;names_work[idx*6+:6]<=6'(avail[slot]);
-       for(j=0;j<46;j=j+1) if(j>=slot && j<46-idx) avail[j]<=avail[j+1];
+       // Ascending shift reads each higher slot before that slot is overwritten.
+       for(j=0;j<46;j=j+1) if(j>=slot && j<46-idx) avail[j]=avail[j+1];
        idx<=idx+1;
       end
      end
