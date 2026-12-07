@@ -251,10 +251,12 @@ function chooserSelfTest() {
 }
 
 function parseBI(raw, label) {
-  const m = raw.match(/^\[(-?\d+)\s+\[([0-9 ]+)\]\]$/);
-  if (!m) throw new Error(`${label}: malformed BI ${raw}`);
+  const nested = raw.match(/^\\[(-?\\d+)\\s+\\[([0-9 ]+)\\]\\]$/);
+  const flat = raw.match(/^(-?\\d+)\\s+\\[([0-9 ]+)\\]$/);
+  const m = nested || flat;
+  if (!m || !m[2].trim()) throw new Error(`${label}: malformed BI ${raw}`);
   const sign = BigInt(m[1]);
-  const digits = m[2].trim().split(/\s+/).map(BigInt);
+  const digits = m[2].trim().split(/\\s+/).map(BigInt);
   let value = 0n;
   for (let i = digits.length - 1; i >= 0; i--) value = value * 10000n + digits[i];
   return sign * value;
@@ -291,15 +293,25 @@ function parseStream(log, name) {
 }
 
 function streamParserSelfTest() {
-  const flat = parseStream('MGI_STREAM_FIX 1 [3179 2976] 1', 'MGI_STREAM_FIX');
-  const nested = parseStream('MGI_STREAM_FIX [1 [3179 2976]] 1', 'MGI_STREAM_FIX');
-  if (flat.first !== nested.first || flat.step !== nested.step) {
-    throw new Error('flat/nested ASK stream parser mismatch');
+  const flatStream = parseStream('MGI_STREAM_FIX 1 [3179 2976] 1', 'MGI_STREAM_FIX');
+  const nestedStream = parseStream('MGI_STREAM_FIX [1 [3179 2976]] 1', 'MGI_STREAM_FIX');
+  if (flatStream.first !== nestedStream.first || flatStream.step !== nestedStream.step ||
+      flatStream.first !== 29763179n || flatStream.step !== 1) {
+    throw new Error('flat/nested ASK stream parser fixture mismatch');
   }
-  if (flat.first !== 29763179n || flat.step !== 1) {
-    throw new Error('ASK stream parser fixture decoded incorrectly');
+
+  const flatBI = parseBI('1 [3179 2976]', 'MGI_BI_FIX');
+  const nestedBI = parseBI('[1 [3179 2976]]', 'MGI_BI_FIX');
+  if (flatBI !== nestedBI || flatBI !== 29763179n) {
+    throw new Error('flat/nested BI parser fixture mismatch');
   }
-  return 2;
+
+  const flatList = parseList('MGI_LIST_FIX 4 5 6', 'MGI_LIST_FIX');
+  const nestedList = parseList('MGI_LIST_FIX [4 5 6]', 'MGI_LIST_FIX');
+  if (flatList.join(',') !== nestedList.join(',') || flatList.join(',') !== '4,5,6') {
+    throw new Error('flat/nested list parser fixture mismatch');
+  }
+  return 6;
 }
 
 function parseSmall(log, name) {
@@ -312,9 +324,11 @@ function parseSmall(log, name) {
 
 function parseList(log, name) {
   const raw = marker(log, name);
-  const m = raw.match(/^\[([0-9 ]*)\]$/);
-  if (!m) throw new Error(`${name}: malformed list ${raw}`);
-  return m[1].trim() ? m[1].trim().split(/\s+/).map(Number) : [];
+  const nested = raw.match(/^\\[([0-9 ]*)\\]$/);
+  const flat = raw.match(/^[0-9]+(?:\\s+[0-9]+)*$/);
+  const body = nested ? nested[1] : (flat ? raw : null);
+  if (body === null) throw new Error(`${name}: malformed list ${raw}`);
+  return body.trim() ? body.trim().split(/\\s+/).map(Number) : [];
 }
 
 function writePrepare(dir) {
@@ -406,7 +420,7 @@ function verify(dir) {
   const chooseHostLog = fs.readFileSync(path.join(dir, 'choose-rank-host.log'), 'utf8');
   if (!hostLog.includes('MGI_HOST_SELFTEST_PASS') || !hostLog.includes('MGI_HOST_SELFTEST_CASES 629') ||
       !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_PASS') || !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_CASES 1250') ||
-      !hostLog.includes('MGI_HOST_STREAM_PARSER_PASS') || !hostLog.includes('MGI_HOST_STREAM_PARSER_CASES 2')) {
+      !hostLog.includes('MGI_HOST_STREAM_PARSER_PASS') || !hostLog.includes('MGI_HOST_STREAM_PARSER_CASES 6')) {
     throw new Error('independent DP/chooser/stream-parser host self-test missing');
   }
   if (!chooseHostLog.includes('QR_HOST_PASS') || !chooseHostLog.includes('QR_HOST_SELFTEST_CASES 4548') || !chooseHostLog.includes('QR_NATIVE_NOT_RUN')) {

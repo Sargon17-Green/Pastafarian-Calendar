@@ -63,7 +63,7 @@ jobs:
           test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = b888a521ddd5503cb0f23ff4554c8cec8490194a
           test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 312eb2b863e9fb5b7ee38174c3bbcd888858b775
           test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 13ea673b50d200f5313e1ceadaf946a13c65992d
-          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 5d794fe32de60c804bf80a0151f981d9c30b374d
+          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 5dbb4b044faf395963f69ac8a34c3847b68822d3
           mkdir -p "$RUNNER_TEMP/mgi"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mgi/trigger-sha.txt"
 
