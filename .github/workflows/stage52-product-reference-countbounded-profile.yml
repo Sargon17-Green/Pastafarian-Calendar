@@ -411,7 +411,7 @@ jobs:
           Vectors = fun
             V(0, _Max) -> [[]];
             V(Length, Max) ->
-              [[N | Tail] || N <- lists:seq(0, Max), Tail <- Vectors(Length - 1, Max)]
+              [[N | Tail] || N <- lists:seq(0, Max), Tail <- V(Length - 1, Max)]
           end,
           Cases = [
             {Total, Suffix}
