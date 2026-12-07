@@ -229,6 +229,20 @@ def parse(b):
     def attr_detail(name,raw):
         r=Reader(raw)
         if name=="Signature" and len(raw)==2:return {"value":unshade(utf(r.u2()))}
+        if name=="LocalVariableTable":
+            values=[]
+            for unused in range(r.u2()):
+                start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));descriptor=unshade(utf(r.u2()));slot=r.u2()
+                values.append({"start":start,"length":length,"name":var_name,"descriptor":descriptor,"slot":slot})
+            return {"variables":values}
+        if name=="LocalVariableTypeTable":
+            values=[]
+            for unused in range(r.u2()):
+                start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));signature=unshade(utf(r.u2()));slot=r.u2()
+                values.append({"start":start,"length":length,"name":var_name,"signature":signature,"slot":slot})
+            return {"variables":values}
+        if name=="LineNumberTable":
+            return {"lines":[(r.u2(),r.u2()) for unused in range(r.u2())]}
         if name=="SourceDebugExtension":return {"value":raw.decode("utf-8","replace")}
         if name=="EnclosingMethod":
             owner=unshade(cn(r.u2()));method_index=r.u2()
@@ -280,8 +294,12 @@ def parse(b):
                 for unused2 in range(z.u2()):
                     start_pc=z.u2();end_pc=z.u2();handler_pc=z.u2();catch_type=z.u2()
                     exceptions.append((start_pc,end_pc,handler_pc,("Class",unshade(cn(catch_type))) if catch_type else None))
-                nested_names=[]
-                for unused3 in range(z.u2()):nested_names.append(utf(z.u2()));z.take(z.u4())
+                nested_names=[];nested_details=[]
+                for unused3 in range(z.u2()):
+                    nested_name=utf(z.u2());nested_raw=z.take(z.u4());nested_names.append(nested_name)
+                    nested_detail=attr_detail(nested_name,nested_raw)
+                    if nested_detail is not None:nested_details.append({"name":nested_name,"value":nested_detail})
+                details.append({"name":"Code","value":{"nestedAttributes":nested_details}})
                 ck(z.i==len(raw),"code tail")
                 insns,offsets=canonical_instructions(body,cp,utf)
                 canonical_exceptions=[]
@@ -300,12 +318,13 @@ def parse(b):
     for unused in range(q.u2()):
         a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,semantic_detail,field_details=attrs()
         fields.append((a,n,desc,tuple(sorted(an))))
-    methods=[];codes={};semantic_codes={};semantic_details={}
+    methods=[];codes={};semantic_codes={};semantic_details={};method_attribute_details={}
     for unused in range(q.u2()):
         a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic,detail,method_details=attrs()
         methods.append((a,n,desc,tuple(sorted(an))))
         normalized_method_key=n+unshade(desc)
         if code is not None:codes[normalized_method_key]=code
+        method_attribute_details[normalized_method_key]=method_details
         if semantic is not None:
             semantic_codes[normalized_method_key]=semantic
             semantic_details[normalized_method_key]=detail
@@ -314,7 +333,7 @@ def parse(b):
     utf8_values=sorted({entry[1] for entry in cp if entry and entry[0]==1})
     class_names=sorted({utf(entry[1]) for entry in cp if entry and entry[0]==7})
     normalized_api=normalize(api)
-    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"structureDetails":api,"classAttributeDetails":class_attribute_details,"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"semanticCodes":semantic_codes,"semanticDetails":semantic_details,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
+    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"structureDetails":api,"classAttributeDetails":class_attribute_details,"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"semanticCodes":semantic_codes,"semanticDetails":semantic_details,"methodAttributeDetails":method_attribute_details,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
 def jar_classes(raw,prefix=None):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         ck(z.testzip() is None,"jar CRC")
@@ -352,7 +371,11 @@ try:
                 raw_class_refs_same+=a["classNames"]==b["classNames"]
                 normalized_class_refs_same+=a["normalizedClassNames"]==b["normalizedClassNames"]
                 if a["normalizedUtf8Values"]!=b["normalizedUtf8Values"] and len(utf8_residual_samples)<20:
-                    utf8_residual_samples.append({"class":name,"distributionOnly":sorted(set(a["normalizedUtf8Values"])-set(b["normalizedUtf8Values"]))[:30],"mavenOnly":sorted(set(b["normalizedUtf8Values"])-set(a["normalizedUtf8Values"]))[:30],"distributionClassAttributes":a["structureDetails"]["classAttributes"],"mavenClassAttributes":b["structureDetails"]["classAttributes"],"distributionSourceFile":a["structureDetails"]["sourceFile"],"mavenSourceFile":b["structureDetails"]["sourceFile"],"distributionAttributeDetails":a["classAttributeDetails"],"mavenAttributeDetails":b["classAttributeDetails"]})
+                    method_attr_diffs=[]
+                    for method_attr_key in sorted(set(a["methodAttributeDetails"])|set(b["methodAttributeDetails"])):
+                        if a["methodAttributeDetails"].get(method_attr_key)!=b["methodAttributeDetails"].get(method_attr_key):
+                            method_attr_diffs.append({"method":method_attr_key,"distribution":a["methodAttributeDetails"].get(method_attr_key),"maven":b["methodAttributeDetails"].get(method_attr_key)})
+                    utf8_residual_samples.append({"class":name,"distributionOnly":sorted(set(a["normalizedUtf8Values"])-set(b["normalizedUtf8Values"]))[:30],"mavenOnly":sorted(set(b["normalizedUtf8Values"])-set(a["normalizedUtf8Values"]))[:30],"distributionClassAttributes":a["structureDetails"]["classAttributes"],"mavenClassAttributes":b["structureDetails"]["classAttributes"],"distributionSourceFile":a["structureDetails"]["sourceFile"],"mavenSourceFile":b["structureDetails"]["sourceFile"],"distributionAttributeDetails":a["classAttributeDetails"],"mavenAttributeDetails":b["classAttributeDetails"],"methodAttributeDifferences":method_attr_diffs[:20]})
                 if a["normalizedClassNames"]!=b["normalizedClassNames"] and len(class_ref_residual_samples)<20:
                     class_ref_residual_samples.append({"class":name,"distributionOnly":sorted(set(a["normalizedClassNames"])-set(b["normalizedClassNames"]))[:30],"mavenOnly":sorted(set(b["normalizedClassNames"])-set(a["normalizedClassNames"]))[:30],"distributionClassAttributes":a["structureDetails"]["classAttributes"],"mavenClassAttributes":b["structureDetails"]["classAttributes"],"distributionAttributeDetails":a["classAttributeDetails"],"mavenAttributeDetails":b["classAttributeDetails"]})
                 has_relocated_ref=any(value.startswith(RELOCATED_PREFIXES) for value in b["classNames"])
