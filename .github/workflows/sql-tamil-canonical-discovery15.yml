@@ -55,16 +55,16 @@ jobs:
           git show 75d77e9e37cd7da05c081ce090c97215e05e3d46:DEVELOPMENT_STAGE.md > "$out/stage26-tested-development.txt"
           grep -qx 'CURRENT_STAGE=26' "$out/stage26-tested-development.txt"
           test "$(git rev-parse 1ff37eec897ef660dbc5b53dfaeeb2a55eca84e9:DEVELOPMENT_STAGE.md)" = a51a98ddf3799a034ac7c33f7ad65c2615427ca5
-          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = 77333405e9a4bd98a8f6929194f3c90f009119b7
+          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = 18c6c2e76930de78510c0d0684890f6152897969
           grep -qx 'CURRENT_STAGE=30' DEVELOPMENT_STAGE.md
           grep -qx 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
           grep -qx 'CURRENT_PATCH=none' DEVELOPMENT_STAGE.md
           grep -qx 'CURRENT_DISCOVERY=15' DEVELOPMENT_STAGE.md
-          grep -qx 'LAST_COMPLETED_DISCOVERY=14' DEVELOPMENT_STAGE.md
-          grep -qx 'LAST_COMPLETED_STAGE=29' DEVELOPMENT_STAGE.md
+          grep -qx 'LAST_COMPLETED_DISCOVERY=15' DEVELOPMENT_STAGE.md
+          grep -qx 'LAST_COMPLETED_STAGE=30' DEVELOPMENT_STAGE.md
           grep -qx 'EXPECTED_REPOSITORY_STATE=EXPECTED_RED' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE29_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
-          grep -qx 'STAGE30_STATUS=OPEN_DISCOVERY15_CI_HARNESS_INTEGRATED_NOT_RUN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE30_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
           test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-29/STAGE29_PATCH14_ACCEPTANCE_20261207.md")" = 4324566214fc42d1dd1738dc192bd11bee8ec0cc
           grep -qx 'STAGE28_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
           grep -qx 'STAGE27_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
@@ -700,7 +700,7 @@ jobs:
           done
           git merge-base --is-ancestor 9fc40a1aae94af240b6e94b512307881f53028a3 HEAD
           git diff --name-only 9fc40a1aae94af240b6e94b512307881f53028a3 "$GITHUB_SHA" | LC_ALL=C sort > "$out/stage30-changed-paths.txt"
-          printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery15.yml' 'DEVELOPMENT_STAGE.md' 'artifacts/stage-29/STAGE29_PATCH14_ACCEPTANCE_20261207.md' 'artifacts/stage-30/canonical-discovery15/30_canonical_discovery15.sql' 'artifacts/stage-30/canonical-discovery15/CONTRACT.md' 'artifacts/stage-30/canonical-discovery15/audit_discovery15.py' 'artifacts/stage-30/canonical-discovery15/snapshot_discovery15.sql' 'artifacts/stage-30/canonical-discovery15/test_discovery15.sql' | LC_ALL=C sort | diff - "$out/stage30-changed-paths.txt"
+          printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery15.yml' 'DEVELOPMENT_STAGE.md' 'artifacts/stage-29/STAGE29_PATCH14_ACCEPTANCE_20261207.md' 'artifacts/stage-30/STAGE30_DISCOVERY15_ACCEPTANCE_20261207.md' 'artifacts/stage-30/canonical-discovery15/30_canonical_discovery15.sql' 'artifacts/stage-30/canonical-discovery15/CONTRACT.md' 'artifacts/stage-30/canonical-discovery15/audit_discovery15.py' 'artifacts/stage-30/canonical-discovery15/snapshot_discovery15.sql' 'artifacts/stage-30/canonical-discovery15/test_discovery15.sql' | LC_ALL=C sort | diff - "$out/stage30-changed-paths.txt"
           : > "$out/stage30-source-git-locks.txt"
           for f in CONTRACT.md 30_canonical_discovery15.sql snapshot_discovery15.sql test_discovery15.sql audit_discovery15.py; do
             path="artifacts/stage-30/canonical-discovery15/$f"
