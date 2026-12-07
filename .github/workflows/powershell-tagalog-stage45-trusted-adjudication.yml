@@ -1,0 +1,46 @@
+name: PowerShell Tagalog Stage45 trusted historical evidence (NO TRANSITION)
+on:
+  push:
+    branches:
+      - 'qa/powershell-tagalog-stage45-adjudication-20261207'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adjudicate:
+    name: Stage45 trusted historical adjudication
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Independent historical run and artifact adjudication
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I qa/stage45-adjudication/adjudicate.py
+      - name: Exact implementing shape and twenty negative candidates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          . ./qa/stage45-adjudication/Stage45ImplementingProfile.ps1
+          $out='stage45-adjudication-evidence'
+          $p=Join-Path $out 'implementing-proposal.NOT_FOR_CHECKOUT.txt'
+          if ((Get-Stage45ImplementingShape -Bytes ([IO.File]::ReadAllBytes($p))) -cne 'STAGE45_IMPLEMENTING_SHAPE_ONLY') { throw 'positive rejected' }
+          $negative=@(Get-ChildItem (Join-Path $out 'profile-negative') -File)
+          if ($negative.Count -ne 20) { throw 'negative inventory' }
+          foreach ($x in $negative) {
+            if ((Get-Stage45ImplementingShape -Bytes ([IO.File]::ReadAllBytes($x.FullName))) -cne 'REJECT_STATE') { throw ('negative accepted '+$x.Name) }
+          }
+          if ((Get-Stage45ImplementingShape -Bytes ([IO.File]::ReadAllBytes((Resolve-Path 'DEVELOPMENT_STAGE.md')))) -cne 'REJECT_STATE') { throw 'pending accepted as implementing' }
+          'STAGE45_IMPLEMENTING_PROFILE_QA=PASS_1_POSITIVE_21_NEGATIVE' | Set-Content -Encoding utf8 (Join-Path $out 'profile-qa.txt')
+      - name: Retain independent adjudication candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage45-trusted-historical-adjudication-candidate
+          path: stage45-adjudication-evidence/
+          if-no-files-found: error

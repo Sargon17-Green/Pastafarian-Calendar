@@ -2,6 +2,8 @@ name: Canonical Names Lock
 
 on:
   push:
+    branches-ignore:
+      - 'qa/powershell-tagalog-stage45-adjudication-20261207'
   pull_request:
 
 permissions:

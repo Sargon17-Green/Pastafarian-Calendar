@@ -1,0 +1,979 @@
+{
+  "version": 1,
+  "repository": "Sargon17-Green/Pastafarian-Calendar",
+  "repository_id": 1347352423,
+  "branch": "PowerShell+Tagalog",
+  "run_id": 47878301365,
+  "sha": "7776d3f823c40190b89c71e7f619520df1790563",
+  "jobs": [
+    {
+      "id": 146835855700,
+      "name": "Stage32 bounded adjacent target transitions",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Stage32 239-assertion independent-oracle research",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain Stage32 Windows exact-SHA probe",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856219,
+      "name": "Stage31 normative year-5000 boundary probe",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Probe oracle-derived year-5000 boundaries",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve Stage31 year-boundary evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856241,
+      "name": "Stage36 bounded dual year-gate calculation-target cubes",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify Stage36 1004 independent-oracle assertions",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain Stage36 exact-SHA native evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856399,
+      "name": "Stage35 bounded anisotropic nonunit cubes",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Test Stage35 896 bounded oracle assertions",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve Stage35 exact-SHA native artifacts",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856431,
+      "name": "Stage42 Native: coupled year-gate seams under all ten seals",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify 1657 bounded Stage42 assertions (preflight, pending or sealed Native)",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain Stage42 preflight evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856440,
+      "name": "Stage34 bounded seal-axis cubic interaction",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Independent-oracle 448-assertion research on Windows PowerShell 5.1",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain exact SHA, bounded transcript and metadata",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856457,
+      "name": "Stage31 bounded ordinal First/Step research",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Observe ordinal-day First/Step with independent oracle",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve research-only ordinal evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856461,
+      "name": "Stage31 bounded ordinal extension",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Probe 72 additional First/Step observations",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve Stage31 extension evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856497,
+      "name": "Stage33 bounded calculation-target interaction",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Stage33 native 560-assertion mixed finite differences",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve Stage33 research evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856509,
+      "name": "Native Windows PowerShell 5.1 Stage29+Stage30 and regressions",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify native runtime and stage regression",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Verify sealed Stage 23 finalizer idempotency twice",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Retain Stage 23 finalizer idempotency evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Retain runner-side stage metadata",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856565,
+      "name": "Stage40 preflight: year-gate calculation crossings under six seals",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify 425 bounded independent-oracle Stage40 preflight assertions",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain Stage40 exact-SHA research preflight",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856569,
+      "name": "Stage37 Native: bounded nonunit seal response",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify Stage37 516 independent-oracle assertions (pending or sealed)",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain exact-SHA Stage37 pending Native evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856665,
+      "name": "Stage39 preflight: bounded cross-context full-seal interactions",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify Stage39 379 independent-oracle assertions without activation",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Preserve Stage39 exact-SHA research preflight",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856736,
+      "name": "Stage41 Native: coupled calculation/target year-gate seams",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify 481 independent-oracle Stage41 assertions (pending or sealed)",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain exact-SHA Stage41 Native evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856748,
+      "name": "Stage43 preflight: independent oracle at neighboring year gates",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run 42-case fail-closed Stage43 metadata-state classifier regression",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Require Stage43 classifier regression evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Retain Stage43 classifier regression evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Stage44 strict metadata classifier synthetic regression (not activation)",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Retain Stage44 synthetic classifier evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Stage44 isolated candidate acquisition QA (not activation)",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Retain Stage44 isolated candidate acquisition QA",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "Stage44 isolated completed candidate helper QA (not activation)",
+          "conclusion": "success"
+        },
+        {
+          "number": 11,
+          "name": "Retain Stage44 isolated completed candidate helper QA",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Verify exact-SHA Windows PowerShell 5.1 Stage43 lifecycle profile and bounded oracle",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Require Stage43 lifecycle evidence files",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Retain Stage43 lifecycle regression evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 28,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 29,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856841,
+      "name": "verify",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Classify exact Stage44 execution phase",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Verify canonical names lock",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146835856918,
+      "name": "Stage38 Native preflight: all ten seals at foundation and distant contexts",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify 680 independent-oracle Stage38 preflight assertions",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Retain Stage38 exact-SHA preflight evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146836497267,
+      "name": "Stage44 bounded moving-gate preflight (not activation)",
+      "conclusion": "skipped",
+      "steps": []
+    },
+    {
+      "id": 146847168671,
+      "name": "Stage44 candidate workflow call / Stage44 sealed regression",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Exact-SHA Stage44 sealed regression",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Require candidate evidence files",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Retain Stage44 native candidate evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 6,
+          "name": "Retain Stage44 seal candidate evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 7,
+          "name": "Retain Stage44 sealed regression evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 15,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146847171356,
+      "name": "Stage44 trusted evidence adjudication (preflight)",
+      "conclusion": "skipped",
+      "steps": []
+    },
+    {
+      "id": 146849830659,
+      "name": "Stage45 Discovery30 pending native candidate",
+      "conclusion": "success",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run exact-SHA Windows PowerShell 5.1 readiness matrix",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Require exact Stage45 readiness evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Retain Stage45 exact-SHA readiness evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 6,
+          "name": "Retain Stage45 exact-SHA pending Native evidence",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146849832238,
+      "name": "Stage44 candidate workflow call / inputs.route == 'IMPLEMENTATION_CANDIDATE' && 'Stage44 trusted evidence adjudication (native)' || 'Stage44 trusted evidence adjudication (seal)'",
+      "conclusion": "skipped",
+      "steps": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16084499126,
+      "name": "native-powershell-tagalog-stage23-finalizer-idempotency",
+      "size_in_bytes": 9909,
+      "digest": "sha256:b6330feffc2063dc0ceb0286b3e1f4885176f97da985f190645725a16a12c316"
+    },
+    {
+      "id": 16085008499,
+      "name": "powershell-tagalog-stage44-completed-candidate-helper-qa",
+      "size_in_bytes": 1616,
+      "digest": "sha256:27fa5f931f4e0b5c96da235b99555830ba6a96f27c344c273d28430b20794856"
+    },
+    {
+      "id": 16085104191,
+      "name": "powershell-tagalog-stage37-nonunit-seal-native",
+      "size_in_bytes": 13372,
+      "digest": "sha256:f55202f07b134be2410e74696256c22e80558857780a03fefbf0e47b739f575f"
+    },
+    {
+      "id": 16085143265,
+      "name": "powershell-tagalog-stage44-classifier-regression",
+      "size_in_bytes": 1642,
+      "digest": "sha256:840e1322f96d02163922c0c399ee27a15ea71f19528036e8d6332b604550330f"
+    },
+    {
+      "id": 16085837253,
+      "name": "powershell-tagalog-stage33-grid-evidence",
+      "size_in_bytes": 13553,
+      "digest": "sha256:5ff1a090d9a407a3c3035d4ca3d2189c0387d272edf288dd11468b65dd744cdc"
+    },
+    {
+      "id": 16085849046,
+      "name": "powershell-tagalog-stage31-year-boundary-evidence",
+      "size_in_bytes": 11801,
+      "digest": "sha256:f000e3ccd9fd2be59de4e07951bf93b09053e7fbb3ecb277691c5b3190e85e15"
+    },
+    {
+      "id": 16085871886,
+      "name": "native-powershell-tagalog-stage22-metadata",
+      "size_in_bytes": 9805,
+      "digest": "sha256:9ca9c614897a5b9260a256708bb301669fc6fa57804714d30ca6dddebaaaf2d6"
+    },
+    {
+      "id": 16085877367,
+      "name": "powershell-tagalog-stage31-ordinal-evidence",
+      "size_in_bytes": 13404,
+      "digest": "sha256:fa2ea667a7e9f747382b2f46687a5b749fc4c06ba3104f60c1b62a719a287f26"
+    },
+    {
+      "id": 16086043897,
+      "name": "powershell-tagalog-stage31-extension-evidence",
+      "size_in_bytes": 14352,
+      "digest": "sha256:7571bc3e9a50b1a7a528331117f190a617800f8c9c52e8fc78c7c25d4560a75e"
+    },
+    {
+      "id": 16086057394,
+      "name": "powershell-tagalog-stage38-full-seal-native",
+      "size_in_bytes": 13514,
+      "digest": "sha256:7f0daa93a7903cce79ea2fb2d4060a8ee605e2bf99c346bf7015f910618f97a1"
+    },
+    {
+      "id": 16086291851,
+      "name": "powershell-tagalog-stage40-calculation-gate-preflight",
+      "size_in_bytes": 12388,
+      "digest": "sha256:54e1ae28cda9da0978e34bfc8ba2552afc836f2bc6cf65d8de0e1a54d0fdd611"
+    },
+    {
+      "id": 16086342063,
+      "name": "powershell-tagalog-stage42-all-seals-preflight",
+      "size_in_bytes": 15884,
+      "digest": "sha256:53d72857a5ee28440f5cee1fd0911203a660b9aa6fbfcbcede013010fa85cccf"
+    },
+    {
+      "id": 16086537642,
+      "name": "powershell-tagalog-stage43-lifecycle-regression",
+      "size_in_bytes": 18244,
+      "digest": "sha256:fc152b5f49e162f310201c66d3bb086600f00e81d202e016783380383dc890a5"
+    },
+    {
+      "id": 16086626427,
+      "name": "powershell-tagalog-stage34-cubic-evidence",
+      "size_in_bytes": 13443,
+      "digest": "sha256:1576afa9c6449a82f7234342b1606f633b8ec7e5b97796393c95c696b168af91"
+    },
+    {
+      "id": 16086775570,
+      "name": "powershell-tagalog-stage44-candidate-acquisition-qa",
+      "size_in_bytes": 1147,
+      "digest": "sha256:337a1bbc3476a2cef9e4944172aa2c3ce63b0a1bba48bd3415c9fd5989fd4477"
+    },
+    {
+      "id": 16086781172,
+      "name": "powershell-tagalog-stage36-dual-gate-evidence",
+      "size_in_bytes": 16029,
+      "digest": "sha256:654c109a9b6e2d12165cdf36ff1f14339eca4f964cf937174e3d305878f8da44"
+    },
+    {
+      "id": 16086821079,
+      "name": "powershell-tagalog-stage39-cross-context-preflight",
+      "size_in_bytes": 12448,
+      "digest": "sha256:c14c5e9fcfdba5147aa48aafa88012bb2f1b444056aea67a5f4247f2cff16f4f"
+    },
+    {
+      "id": 16086835427,
+      "name": "powershell-tagalog-stage43-metadata-state-regression",
+      "size_in_bytes": 11728,
+      "digest": "sha256:f4f32c574450e73fcfcab89c6cfb59d44d34a54a326ffb31b5e6045c962e6b8b"
+    },
+    {
+      "id": 16087092582,
+      "name": "powershell-tagalog-stage44-sealed-regression",
+      "size_in_bytes": 24659,
+      "digest": "sha256:422f70a942fee334595d424fc3d0dcc6ad0c0171082bbe86bd33edd2e01dd2b6"
+    },
+    {
+      "id": 16087270156,
+      "name": "powershell-tagalog-stage32-canonical-evidence",
+      "size_in_bytes": 13297,
+      "digest": "sha256:bacf26b57e8520c72024f8e5b741c93c085d5e85140b8f878d89f98c617351f5"
+    },
+    {
+      "id": 16087570022,
+      "name": "powershell-tagalog-stage41-coupled-gates-native",
+      "size_in_bytes": 12457,
+      "digest": "sha256:af2b2849d87b34a54c652db53536a27e66d3471b64350fd4a10a4a7155eca7fc"
+    },
+    {
+      "id": 16087850180,
+      "name": "powershell-tagalog-stage35-anisotropy-evidence",
+      "size_in_bytes": 14798,
+      "digest": "sha256:09621c5b88a78724dbdb88fde3159479cb50c8823e3ebb5e8c658e5f30ff0b06"
+    },
+    {
+      "id": 16088816946,
+      "name": "powershell-tagalog-stage45-discovery30-pending-native",
+      "size_in_bytes": 168405,
+      "digest": "sha256:9508c033f7cd8e4ae340e64a7b96d004deb211d6999a0920baf2d54807f16204"
+    }
+  ],
+  "prior": [
+    {
+      "phase": "PREFLIGHT",
+      "run": 46934352504,
+      "sha": "03d3da09fd6e67a62551f240f7ded18e4facb733",
+      "artifact": 15634873098,
+      "digest": "9e79fc160c21689767d46c139ca1796e9a71713f0db2365390c770be69383168"
+    },
+    {
+      "phase": "NATIVE",
+      "run": 47349034067,
+      "sha": "acd88e7820177322f58eb3b65dc56f38c9f576b4",
+      "artifact": 15850108400,
+      "digest": "a9f4eaddb2a45885d8f20e79982e2162bb526d452a349a8f35a80b63cd78a9b0"
+    },
+    {
+      "phase": "SEAL",
+      "run": 47395992105,
+      "sha": "5b6ac99b5746492f1ff58f155e063df8ac897c8e",
+      "artifact": 15876093031,
+      "digest": "84b9da68590f56bfd57ecff29d151243afb25f8d7beb72394d67cf4ce6f4dc64"
+    }
+  ]
+}
