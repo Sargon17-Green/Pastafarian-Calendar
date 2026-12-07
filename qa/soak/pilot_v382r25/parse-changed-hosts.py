@@ -84,8 +84,10 @@ def main():
         obs = json.loads(Path(args.host_observation).read_text(encoding="utf-8"))
         if obs.get("status") != "CHANGED_HOST_FILES_OBSERVED_NOT_ADMITTED":
             raise ValueError("R24 host observation status not accepted for analysis")
-        if obs.get("sources", {}).get("r24ArtifactSha256") != R24_ARTIFACT_SHA256:
-            raise ValueError("R24 source artifact pin mismatch")
+        if obs.get("sources", {}).get("r24ArtifactId") != R24_ARTIFACT_ID or obs.get("sources", {}).get("r24RunId") != R24_RUN_ID:
+            raise ValueError("R24 source artifact identity mismatch")
+        if obs.get("sources", {}).get("r21ArtifactSha256") != R21_ARTIFACT_SHA256:
+            raise ValueError("R21 source artifact metadata mismatch")
         if obs.get("totals", {}).get("authenticodeValid") != 7:
             raise ValueError("R24 must contain seven current Valid signature observations")
         if obs.get("totals", {}).get("stableHashes") != 7:
