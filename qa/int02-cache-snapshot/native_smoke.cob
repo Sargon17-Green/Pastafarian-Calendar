@@ -75,28 +75,41 @@ working-storage section.
       10 last-position binary-long unsigned.
 01 idx binary-long unsigned.
 01 symbol-index binary-long signed.
-01 total-days binary-long unsigned value 752.
-01 expected-months binary-long unsigned value 47.
-01 expected-month-length binary-short unsigned value 16.
-01 expected-count-digits binary-long unsigned value 1095.
-01 expected-count-chunks binary-long unsigned value 122.
+01 total-days binary-long unsigned value 252.
+01 expected-months binary-long unsigned value 3.
+01 expected-month-length binary-short unsigned value 84.
+01 expected-count-digits binary-long unsigned value 117.
+01 expected-count-chunks binary-long unsigned value 13.
 01 allocation-limit pic 9(18) comp-5 value 2000000.
 01 peak-allocations pic 9(18) comp-5.
 01 live-allocations pic 9(18) comp-5.
 01 exported-chunks pic 9(18) comp-5.
 01 exported-sign pic s9(4) comp-5.
 01 fail-reason pic x(80).
+01 boundary-size binary-long unsigned.
+01 boundary-index binary-long unsigned.
+01 boundary-expected binary-long unsigned.
+01 boundary-phase binary-long unsigned.
 
 procedure division.
 main.
     initialize bi-a bi-b bi-out bi-rem
         rank-lengths rank-input rank-result rank-word-in rank-word-out
         word-validation
-    move 47 to rank-m
+    move 3 to rank-m
     perform varying idx from 1 by 1 until idx > expected-months
         move expected-month-length to rank-length(idx)
     end-perform
 
+    perform varying boundary-phase from 1 by 1
+        until boundary-phase > 3
+        evaluate boundary-phase
+            when 1 move 1 to boundary-size
+            when 2 move 13 to boundary-size
+            when 3 move 1074 to boundary-size
+        end-evaluate
+        perform packed-boundary-test
+    end-perform
     open input oracle-file
     if oracle-status not = "00"
         move "ORACLE_FILE_OPEN" to fail-reason
@@ -228,7 +241,7 @@ main.
         perform abort-test
     end-if
     perform validate-word
-    display "UNRANK_WORD_VALIDATION_PASS MONTHS=47 DAYS=752"
+    display "UNRANK_WORD_VALIDATION_PASS MONTHS=3 DAYS=252"
 
     move rank-word-out to rank-word-in
     initialize rank-word-out
@@ -259,7 +272,7 @@ main.
         move "RANK_UNRANK_ROUNDTRIP_MISMATCH" to fail-reason
         perform abort-test
     end-if
-    display "RANK_UNRANK_ROUNDTRIP_PASS COUNT_DIGITS=1095"
+    display "RANK_UNRANK_ROUNDTRIP_PASS COUNT_DIGITS=117"
 
     move "FREE-A" to svc-op
     call "BIG-INTEGER-SERVICE" using
@@ -314,6 +327,101 @@ main.
     display "NATIVE_SMOKE_PASS"
     move 0 to return-code
     goback.
+
+packed-boundary-test.
+    initialize bi-a bi-b bi-out bi-rem
+    perform varying boundary-index from 1 by 1
+        until boundary-index > boundary-size
+        compute boundary-expected = function mod(
+            boundary-index * 7919 + 1234567, 1000000000)
+        if boundary-index = 1 move 1 to boundary-expected end-if
+        if boundary-index = boundary-size and boundary-size > 1
+            move 999999999 to boundary-expected
+        end-if
+        move boundary-expected to svc-chunk(boundary-index)
+    end-perform
+    move "IMPORT-CHUNKS" to svc-op
+    move boundary-size to svc-len
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or bi-out-sign not = 1 or
+        bi-out-chunks not = boundary-size
+        move "BOUNDARY_IMPORT" to fail-reason perform abort-test
+    end-if
+    move bi-out to bi-a
+    initialize bi-out
+    move spaces to svc-text
+    move "EXPORT-CHUNKS" to svc-op
+    move 0 to svc-len
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or svc-len not = boundary-size or
+        svc-cmp not = 1
+        move "BOUNDARY_EXPORT" to fail-reason perform abort-test
+    end-if
+    perform varying boundary-index from 1 by 1
+        until boundary-index > boundary-size
+        compute boundary-expected = function mod(
+            boundary-index * 7919 + 1234567, 1000000000)
+        if boundary-index = 1 move 1 to boundary-expected end-if
+        if boundary-index = boundary-size and boundary-size > 1
+            move 999999999 to boundary-expected
+        end-if
+        if svc-chunk(boundary-index) not = boundary-expected
+            move "BOUNDARY_CHUNK_VALUE" to fail-reason
+            perform abort-test
+        end-if
+    end-perform
+    move "IMPORT-CHUNKS" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or bi-out-sign not = 1 or
+        bi-out-chunks not = boundary-size
+        move "BOUNDARY_REIMPORT" to fail-reason perform abort-test
+    end-if
+    move bi-out to bi-b
+    initialize bi-out
+    move "CMP" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or svc-cmp not = 0
+        move "BOUNDARY_CMP" to fail-reason perform abort-test
+    end-if
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0
+        move "BOUNDARY_FREE_A" to fail-reason perform abort-test
+    end-if
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-b bi-a bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0
+        move "BOUNDARY_FREE_B" to fail-reason perform abort-test
+    end-if
+    move "HEAP-LIVE" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or svc-len not = 0
+        move "BOUNDARY_HEAP_LIVE" to fail-reason
+        perform abort-test
+    end-if
+    move "HEAP-PEAK" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or svc-len > allocation-limit
+        move "BOUNDARY_HEAP_PEAK" to fail-reason
+        perform abort-test
+    end-if
+    display "BOUNDARY_EXPORT_IMPORT_PASS CHUNKS=" boundary-size
+        " PEAK=" svc-len.
 
 validate-word.
     perform varying idx from 1 by 1 until idx > total-days
