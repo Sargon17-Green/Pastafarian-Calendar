@@ -58,6 +58,96 @@ def normalize(value):
     if isinstance(value,list):return [normalize(x) for x in value]
     if isinstance(value,dict):return {k:normalize(v) for k,v in value.items()}
     return value
+def canonical_instructions(code,constant_pool,utf):
+    def cp_value(index_value,depth=0):
+        ck(0<index_value<len(constant_pool) and constant_pool[index_value] is not None,"constant pool reference")
+        ck(depth<20,"constant pool recursion")
+        entry=constant_pool[index_value];tag=entry[0]
+        if tag==1:return ("Utf8",unshade(entry[1]))
+        if tag in (3,4,5,6):return (tag,entry[1].hex())
+        if tag==7:return ("Class",unshade(utf(entry[1])))
+        if tag==8:return ("String",unshade(utf(entry[1])))
+        if tag in (9,10,11):return (tag,cp_value(entry[1],depth+1),cp_value(entry[2],depth+1))
+        if tag==12:return ("NameAndType",unshade(utf(entry[1])),unshade(utf(entry[2])))
+        if tag==15:return ("MethodHandle",entry[1],cp_value(entry[2],depth+1))
+        if tag==16:return ("MethodType",unshade(utf(entry[1])))
+        if tag in (17,18):return (tag,entry[1],cp_value(entry[2],depth+1))
+        if tag==19:return ("Module",unshade(utf(entry[1])))
+        if tag==20:return ("Package",unshade(utf(entry[1])))
+        raise ValueError("unsupported constant pool value tag {}".format(tag))
+    def u1(pos):
+        ck(pos<len(code),"truncated bytecode u1");return code[pos]
+    def u2(pos):
+        ck(pos+2<=len(code),"truncated bytecode u2");return int.from_bytes(code[pos:pos+2],"big")
+    def s2(pos):
+        ck(pos+2<=len(code),"truncated bytecode s2");return int.from_bytes(code[pos:pos+2],"big",signed=True)
+    def s4(pos):
+        ck(pos+4<=len(code),"truncated bytecode s4");return int.from_bytes(code[pos:pos+4],"big",signed=True)
+    cp_u2={0x13,0x14,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xbb,0xbd,0xc0,0xc1}
+    branch_s2=set(range(0x99,0xa9))|{0xc6,0xc7}
+    branch_s4={0xc8,0xc9}
+    fixed={0x10:1,0x11:2,0x15:1,0x16:1,0x17:1,0x18:1,0x19:1,0x36:1,0x37:1,0x38:1,0x39:1,0x3a:1,0x84:2,0xa9:1,0xbc:1}
+    instructions=[];pos=0
+    while pos<len(code):
+        start=pos;opcode=u1(pos);pos+=1;item={"offset":start,"opcode":opcode}
+        if opcode==0x12:
+            item["constant"]=cp_value(u1(pos));pos+=1
+        elif opcode in cp_u2:
+            item["constant"]=cp_value(u2(pos));pos+=2
+        elif opcode==0xb9:
+            index_value=u2(pos);count_value=u1(pos+2);zero=u1(pos+3);pos+=4
+            item.update({"constant":cp_value(index_value),"count":count_value,"zero":zero})
+        elif opcode==0xba:
+            index_value=u2(pos);zero=u2(pos+2);pos+=4
+            item.update({"constant":cp_value(index_value),"zero":zero})
+        elif opcode==0xc5:
+            index_value=u2(pos);dimensions=u1(pos+2);pos+=3
+            item.update({"constant":cp_value(index_value),"dimensions":dimensions})
+        elif opcode in branch_s2:
+            delta=s2(pos);pos+=2;item["targetOffset"]=start+delta
+        elif opcode in branch_s4:
+            delta=s4(pos);pos+=4;item["targetOffset"]=start+delta
+        elif opcode==0xaa:
+            padding=(4-(pos%4))%4;pos+=padding
+            default=s4(pos);low=s4(pos+4);high=s4(pos+8);pos+=12
+            ck(high>=low and high-low<=65535,"invalid tableswitch bounds")
+            targets=[]
+            for unused in range(high-low+1):targets.append(start+s4(pos));pos+=4
+            item.update({"low":low,"high":high,"defaultOffset":start+default,"targetOffsets":targets})
+        elif opcode==0xab:
+            padding=(4-(pos%4))%4;pos+=padding
+            default=s4(pos);pairs=s4(pos+4);pos+=8
+            ck(0<=pairs<=65535,"invalid lookupswitch pair count")
+            values=[]
+            for unused in range(pairs):
+                match=s4(pos);delta=s4(pos+4);pos+=8;values.append((match,start+delta))
+            item.update({"defaultOffset":start+default,"pairs":values})
+        elif opcode==0xc4:
+            subopcode=u1(pos);pos+=1;index_value=u2(pos);pos+=2
+            if subopcode==0x84:
+                increment=int.from_bytes(code[pos:pos+2],"big",signed=True);pos+=2
+                item.update({"wideOpcode":subopcode,"index":index_value,"increment":increment})
+            else:item.update({"wideOpcode":subopcode,"index":index_value})
+        else:
+            operand_count=fixed.get(opcode,0)
+            ck(pos+operand_count<=len(code),"truncated bytecode operands")
+            item["operands"]=code[pos:pos+operand_count].hex();pos+=operand_count
+        instructions.append(item)
+    offset_to_index={item["offset"]:index for index,item in enumerate(instructions)}
+    normalized=[]
+    for item in instructions:
+        clean={key:value for key,value in item.items() if key!="offset"}
+        if "targetOffset" in clean:
+            target=clean.pop("targetOffset");ck(target in offset_to_index,"branch target is not an instruction");clean["targetIndex"]=offset_to_index[target]
+        if "defaultOffset" in clean:
+            target=clean.pop("defaultOffset");ck(target in offset_to_index,"switch default is not an instruction");clean["defaultIndex"]=offset_to_index[target]
+        if "targetOffsets" in clean:
+            targets=clean.pop("targetOffsets");ck(all(target in offset_to_index for target in targets),"switch target is not an instruction");clean["targetIndices"]=[offset_to_index[target] for target in targets]
+        if "pairs" in clean:
+            pairs=clean.pop("pairs");ck(all(target in offset_to_index for _,target in pairs),"lookup switch target is not an instruction");clean["pairs"]=[(match,offset_to_index[target]) for match,target in pairs]
+        normalized.append(clean)
+    return normalized,offset_to_index
+
 def put(n,x):(out/n).write_text(json.dumps(x,indent=2,sort_keys=True)+"\n",encoding="utf-8")
 def fetch(urls,path,cap,expected_sha,secs=60,retry_max=30):
     failures=[]
@@ -105,32 +195,47 @@ def parse(b):
         ck(0<n<len(cp) and cp[n] and cp[n][0]==7,"class index")
         return utf(cp[n][1])
     def attrs():
-        names=[];source=None;code=None
+        names=[];source=None;code=None;semantic_code=None
         for unused in range(q.u2()):
             name=utf(q.u2());size=q.u4();raw=q.take(size);names.append(name)
             if name=="SourceFile" and size==2:source=utf(int.from_bytes(raw,"big"))
             if name=="Code":
-                z=Reader(raw);z.u2();z.u2();body=z.take(z.u4());code=sha(body);z.take(z.u2()*8)
-                for unused2 in range(z.u2()):utf(z.u2());z.take(z.u4())
+                z=Reader(raw);max_stack=z.u2();max_locals=z.u2();body=z.take(z.u4());code=sha(body)
+                exceptions=[]
+                for unused2 in range(z.u2()):
+                    start_pc=z.u2();end_pc=z.u2();handler_pc=z.u2();catch_type=z.u2()
+                    exceptions.append((start_pc,end_pc,handler_pc,("Class",unshade(cn(catch_type))) if catch_type else None))
+                nested_names=[]
+                for unused3 in range(z.u2()):nested_names.append(utf(z.u2()));z.take(z.u4())
                 ck(z.i==len(raw),"code tail")
-        return names,source,code
+                insns,offsets=canonical_instructions(body,cp,utf)
+                canonical_exceptions=[]
+                for start_pc,end_pc,handler_pc,catch_type in exceptions:
+                    ck(start_pc in offsets and handler_pc in offsets,"exception handler offset")
+                    end_index=offsets[end_pc] if end_pc in offsets else len(insns) if end_pc==len(body) else None
+                    ck(end_index is not None,"exception end offset")
+                    canonical_exceptions.append((offsets[start_pc],end_index,offsets[handler_pc],catch_type))
+                semantic={"maxStack":max_stack,"maxLocals":max_locals,"instructions":insns,"exceptions":canonical_exceptions}
+                semantic_code=sha(json.dumps(semantic,sort_keys=True).encode())
+        return names,source,code,semantic_code
     access=q.u2();name=cn(q.u2());supidx=q.u2();sup=cn(supidx) if supidx else None
     interfaces=[cn(q.u2()) for unused in range(q.u2())]
     fields=[]
     for unused in range(q.u2()):
-        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code=attrs()
+        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic=attrs()
         fields.append((a,n,desc,tuple(sorted(an))))
-    methods=[];codes={}
+    methods=[];codes={};semantic_codes={}
     for unused in range(q.u2()):
-        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code=attrs()
+        a=q.u2();n=utf(q.u2());desc=utf(q.u2());an,src,code,semantic=attrs()
         methods.append((a,n,desc,tuple(sorted(an))))
         if code is not None:codes[n+desc]=code
-    ca,source,unused=attrs();ck(q.i==len(b),"class tail")
+        if semantic is not None:semantic_codes[n+desc]=semantic
+    ca,source,unused,semantic_unused=attrs();ck(q.i==len(b),"class tail")
     api={"minor":minor,"major":major,"access":access,"name":name,"super":sup,"interfaces":interfaces,"fields":sorted(fields),"methods":sorted(methods),"classAttributes":sorted(ca),"sourceFile":source}
     utf8_values=sorted({entry[1] for entry in cp if entry and entry[0]==1})
     class_names=sorted({utf(entry[1]) for entry in cp if entry and entry[0]==7})
     normalized_api=normalize(api)
-    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
+    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"semanticCodes":semantic_codes,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
 def jar_classes(raw,prefix=None):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         ck(z.testzip() is None,"jar CRC")
@@ -140,7 +245,7 @@ def jar_classes(raw,prefix=None):
             if prefix and not x.filename.startswith(prefix):continue
             result[x.filename]=z.read(x)
         return result,z.read("META-INF/MANIFEST.MF").decode("utf-8","replace") if "META-INF/MANIFEST.MF" in z.namelist() else ""
-result={"schema":"ISSUE29_KOTLIN_CLASSFILE_DIFF/3","status":"NOT_ACCEPTED","githubSha":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"],"historical_revocation_verified":False,"trust_admitted":False,"system_images_qualified":False,"admitted_engines":0,"native_date_calls":0,"whole_year_credit":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"downloads":{}}
+result={"schema":"ISSUE29_KOTLIN_CLASSFILE_DIFF/4","status":"NOT_ACCEPTED","githubSha":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"],"historical_revocation_verified":False,"trust_admitted":False,"system_images_qualified":False,"admitted_engines":0,"native_date_calls":0,"whole_year_credit":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"downloads":{}}
 try:
     archive=root/"compiler.zip";result["downloads"]["compiler"]=fetch([COMPILER_URL],archive,80024303,COMPILER_SHA,secs=180,retry_max=30);ck(archive.stat().st_size==80024303,"compiler size pin")
     maven={}
@@ -158,7 +263,7 @@ try:
             right,_=jar_classes(maven[candidate],prefix)
             common=sorted(set(left)&set(right));onlyleft=sorted(set(left)-set(right));onlyright=sorted(set(right)-set(left))
             samebytes=sum(left[k]==right[k] for k in common);sameapi=0;codematch=0;codediff=0;majors={};cp_counts={};samecp=0
-            normalized_api_same=0;raw_utf8_same=0;normalized_utf8_same=0;raw_class_refs_same=0;normalized_class_refs_same=0;classes_with_relocated_refs=0
+            normalized_api_same=0;raw_utf8_same=0;normalized_utf8_same=0;raw_class_refs_same=0;normalized_class_refs_same=0;classes_with_relocated_refs=0;semantic_code_same=0;semantic_code_diff=0;semantic_code_pairs=0
             examples=[];normalization_samples=[];normalization_residuals=[]
             for name in common:
                 a=parse(left[name]);b=parse(right[name]);sameapi+=a["structure"]==b["structure"]
@@ -179,8 +284,12 @@ try:
                 keys=set(a["codes"])&set(b["codes"])
                 codematch+=sum(a["codes"][x]==b["codes"][x] for x in keys)
                 codediff+=sum(a["codes"][x]!=b["codes"][x] for x in keys)+len(set(a["codes"])^set(b["codes"]))
+                semantic_keys=set(a["semanticCodes"])&set(b["semanticCodes"])
+                semantic_code_pairs+=len(semantic_keys)
+                semantic_code_same+=sum(a["semanticCodes"][x]==b["semanticCodes"][x] for x in semantic_keys)
+                semantic_code_diff+=sum(a["semanticCodes"][x]!=b["semanticCodes"][x] for x in semantic_keys)+len(set(a["semanticCodes"])^set(b["semanticCodes"]))
                 if len(examples)<8 and a["structure"]!=b["structure"]:examples.append({"class":name,"distributionMajor":a["major"],"mavenMajor":b["major"],"distributionMethods":a["methods"],"mavenMethods":b["methods"],"distributionConstantPoolCount":a["constantPoolCount"],"mavenConstantPoolCount":b["constantPoolCount"]})
-            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
+            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"semanticInstructionComparedMethodBodies":semantic_code_pairs,"semanticInstructionIdenticalMethodBodies":semantic_code_same,"semanticInstructionDifferentOrUnmatchedMethodBodies":semantic_code_diff,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
     result["pairs"]=reports;result["status"]="CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
 except Exception as exc:
     result["status"]="NOT_ACCEPTED"

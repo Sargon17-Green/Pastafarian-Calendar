@@ -1,12 +1,43 @@
 {
-  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/3",
-  "previousComparison": {
-    "run": 47885957804,
-    "commit": "64368c26c9fbf744a4f9abfa872efcb618aa66fa",
-    "artifact": 16087949817,
-    "artifactSha256": "7c6f01a30894fb0e10fb74580c42f5e912802c9a0b5c9c28dab7412a362c6007",
-    "status": "CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED",
-    "allCommonClassesByteIdentical": false
+  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/4",
+  "normalizationRun": {
+    "run": 47887862939,
+    "commit": "0b2823d583dcb26fc2d143a7b482677c71224a84",
+    "artifact": 16091176597,
+    "artifactSha256": "d70854bbe5233e813f483ab699c46f14327c15943de0120a8db62c4b8fb25305",
+    "artifactJsonSha256": "773bc1653fa6e95df361bec1638356e0dd970b4edd0811e3eda5838e33496b4b"
+  },
+  "normalizationResults": {
+    "androidCompiler": {
+      "structureBefore": "192/209",
+      "structureAfter": "209/209",
+      "classReferenceSetsAfter": "208/209",
+      "utf8SetsAfter": "208/209",
+      "mavenClassesWithRelocatedReferences": 16
+    },
+    "androidRuntime": {
+      "structureAfter": "12/12",
+      "rawUtf8Sets": "12/12",
+      "rawClassReferenceSets": "12/12",
+      "mavenClassesWithRelocatedReferences": 0,
+      "rawIdenticalMethodCodeBodies": 0,
+      "rawDifferentOrUnmatchedMethodCodeBodies": 11
+    },
+    "parcelizeCompiler": {
+      "structureBefore": "111/114",
+      "structureAfter": "114/114",
+      "classReferenceSetsAfter": "114/114",
+      "utf8SetsAfter": "112/114",
+      "mavenClassesWithRelocatedReferences": 5
+    },
+    "parcelizeRuntime": {
+      "structureAfter": "9/9",
+      "rawUtf8Sets": "9/9",
+      "rawClassReferenceSets": "9/9",
+      "mavenClassesWithRelocatedReferences": 0,
+      "rawIdenticalMethodCodeBodies": 0,
+      "rawDifferentOrUnmatchedMethodCodeBodies": 2
+    }
   },
   "buildPipelineEvidence": {
     "sourceTagCommit": "bcf27812cd28041e0b9ffa3bfe52fc58c397d0eb",
@@ -16,43 +47,26 @@
     "parcelizeMavenModule": "prepare/parcelize-compiler-gradle",
     "distributionPackaging": "runtimeJar()",
     "mavenPackaging": "runtimeJar(rewriteDefaultJarDepsToShadedCompiler())",
-    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt",
-    "relocationPackages": [
-      "com.intellij",
-      "com.google",
-      "com.sampullara",
-      "org.apache",
-      "org.jdom",
-      "org.picocontainer",
-      "org.jline",
-      "org.fusesource",
-      "net.jpountz",
-      "one.util.streamex",
-      "it.unimi.dsi.fastutil",
-      "kotlinx.collections.immutable",
-      "com.fasterxml",
-      "org.codehaus",
-      "javax.inject",
-      "com.google.protobuf"
-    ],
-    "interpretation": "Different packaging pipelines and compiler-dependency relocation are a plausible cause of the bytecode and constant-pool differences; source identity does not imply binary identity."
+    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt"
   },
-  "normalizationExperiment": {
-    "goal": "Reverse the exact JetBrains v1.9.0 relocation prefixes in class metadata and constant-pool strings, then compare normalized class structure and reference sets.",
-    "doesNot": [
-      "execute or load Java classes",
-      "recompile source",
-      "claim bytecode equivalence from normalized names alone"
+  "nextExperiment": {
+    "goal": "Canonicalize JVM bytecode instructions by resolving constant-pool operands and converting branch offsets to instruction indices, then compare instruction sequences after reverse relocation.",
+    "ignored": [
+      "LineNumberTable",
+      "LocalVariableTable",
+      "StackMapTable encoding"
     ],
-    "metrics": [
-      "normalized structural signature equality",
-      "raw and normalized UTF-8 constant-pool set equality",
-      "raw and normalized CONSTANT_Class reference-set equality",
-      "count of Maven classes containing relocated references",
-      "residual normalized-structure differences"
-    ]
+    "included": [
+      "opcode sequence",
+      "non-constant-pool operands",
+      "resolved and unshaded constant-pool operands",
+      "branch and switch target instruction indices",
+      "max_stack and max_locals",
+      "exception handler ranges and catch types"
+    ],
+    "scope": "Static class-file parsing only; no class loading, execution, recompilation, Native calls, or Soak"
   },
-  "status": "RELOCATION_NORMALIZATION_PENDING_NOT_ADMITTED",
+  "status": "NORMALIZED_STRUCTURE_CONFIRMED_BYTECODE_SEMANTICS_PENDING_NOT_ADMITTED",
   "issue29": "OPEN",
   "historical_revocation_verified": false,
   "trust_admitted": false,
@@ -62,5 +76,5 @@
   "whole_year_credit": 0,
   "independent_engine_credit": 0,
   "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
-  "next": "Run the bounded static relocation-normalization comparison and inspect whether normalized structural/reference sets converge; do not infer binary reproducibility."
+  "next": "Run the bounded instruction-level bytecode comparison and inspect which raw code differences survive constant-pool and branch normalization."
 }
