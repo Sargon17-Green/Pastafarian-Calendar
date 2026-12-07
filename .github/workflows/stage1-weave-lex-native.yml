@@ -1,0 +1,52 @@
+name: Stage1 production lex-unrank native regression
+
+on:
+  push:
+    branches: ['SystemVerilog\\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_weave_lex_engine.sv'
+      - 'tests/tb_pcal_weave_lex_engine.sv'
+      - '.github/workflows/stage1-weave-lex-native.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  native-small-lex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y iverilog
+      - name: Compile and run native H-table lex-unrank regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-weave-lex
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-weave-lex/checked-head.txt
+          sha256sum rtl/pcal_weave_lex_engine.sv tests/tb_pcal_weave_lex_engine.sv \\
+            rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv \\
+            > evidence-weave-lex/source-sha256.txt
+          iverilog -V > evidence-weave-lex/iverilog-version.txt 2>&1
+          vvp -V > evidence-weave-lex/vvp-version.txt 2>&1
+          /usr/bin/time -v timeout -k 5s 120s iverilog -g2012 -s tb_pcal_weave_lex_engine \\
+            -o /tmp/tb-pcal-weave-lex.vvp \\
+            rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv \\
+            rtl/pcal_weave_lex_engine.sv tests/tb_pcal_weave_lex_engine.sv \\
+            2>&1 | tee evidence-weave-lex/compile.log
+          /usr/bin/time -v timeout -k 5s 300s vvp /tmp/tb-pcal-weave-lex.vvp \\
+            2>&1 | tee evidence-weave-lex/run.log
+          test "$(grep -c '^WEAVE_LEX_SMALL_48_CASES_PASS ranks=4 positions=48 ' evidence-weave-lex/run.log)" = 1
+          test "$(grep -c '^WEAVE_LEX_ERROR_PROPAGATION_PASS$' evidence-weave-lex/run.log)" = 1
+          test "$(grep -c '^WEAVE_LEX_SMALL_FINAL_PASS records=21 rank_root=1301 cases=48 error=1$' evidence-weave-lex/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-weave-lex-native-evidence
+          path: evidence-weave-lex/
