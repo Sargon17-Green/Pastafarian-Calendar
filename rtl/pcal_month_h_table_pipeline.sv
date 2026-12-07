@@ -3,7 +3,7 @@
 // external record-level memory interface; it is not a physical memory controller.
 // The memory adapter must store 4096-byte binary records and discard every
 // outstanding read/response whenever mem_flush is asserted by reset.
-\`default_nettype none
+`default_nettype none
 module pcal_month_h_table_pipeline(
  input logic clk,reset_n,req_valid,
  output logic req_ready,
@@ -141,4 +141,4 @@ module pcal_month_h_table_pipeline(
   endcase
  end
 endmodule
-\`default_nettype wire
+`default_nettype wire
