@@ -117,9 +117,9 @@ jobs:
           cp /tmp/iverilog-version.txt evidence-h-table-address/toolchain.txt
           /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -Wall -s tb_pcal_h_table_address -o /tmp/h-table-address.vvp rtl/pcal_h_table_address.sv tests/tb_pcal_h_table_address.sv 2>&1 | tee evidence-h-table-address/compile.log
           /usr/bin/time -v timeout -k 5s 60s vvp /tmp/h-table-address.vvp 2>&1 | tee evidence-h-table-address/run.log
-          test "$(grep -c '^H_TABLE_ADDRESS_PASS ' evidence-h-table-address/run.log)" = 13
+          test "$(grep -c '^H_TABLE_ADDRESS_PASS ' evidence-h-table-address/run.log)" = 14
           test "$(grep -c '^H_TABLE_ADDRESS_REJECT_PASS ' evidence-h-table-address/run.log)" = 9
-          test "$(grep -c '^H_TABLE_ADDRESS_FINAL_PASS positive=13 negative=9 reset_abort=1 busy_capture=1$' evidence-h-table-address/run.log)" = 1
+          test "$(grep -c '^H_TABLE_ADDRESS_FINAL_PASS positive=14 negative=9 reset_abort=1 busy_capture=1$' evidence-h-table-address/run.log)" = 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -206,9 +206,12 @@ module tb_pcal_h_table_address;
                  64'h0000_0012_345d_e890, 1'b0);
 
         check_ok(12, 1, 1, 3, 329'h4,
-                 64'hffff_ffff_ffff_cfff,
+                 64'hffff_ffff_ffff_c000,
                  64'd3, 64'd4, 64'd16384,
-                 64'hffff_ffff_ffff_ffff, 1'b0);
+                 64'hffff_ffff_ffff_f000, 1'b0);
+        check_ok(14, 47, 47, 5731, max_lengths, BASE,
+                 64'd5731, 64'd137660, 64'd563855360,
+                 64'h0000_0012_35bc_a890, 1'b0);
 
         check_bad(1, 0, 1, 0, '0, BASE);
         check_bad(2, 48, 1, 0, '0, BASE);
@@ -218,7 +221,7 @@ module tb_pcal_h_table_address;
         check_bad(6, 1, 1, 0, 329'h7c, BASE);
         check_bad(7, 47, 1, 0, overmax_lengths, BASE);
         check_bad(8, 1, 1, 4, 329'h4, BASE);
-        check_bad(9, 1, 1, 3, 329'h4, 64'hffff_ffff_ffff_d000);
+        check_bad(9, 1, 1, 3, 329'h4, 64'hffff_ffff_ffff_c001);
 
         // Abort a long scan with asynchronous reset; no partial address may survive.
         @(negedge clk);
@@ -243,10 +246,10 @@ module tb_pcal_h_table_address;
         check_ok(13, 1, 1, 0, 329'h4, BASE,
                  64'd0, 64'd4, 64'd16384, BASE, 1'b0);
 
-        if (positives != 13 || negatives != 9)
+        if (positives != 14 || negatives != 9)
             $fatal(1, "case count mismatch positives=%0d negatives=%0d",
                    positives, negatives);
-        $display("H_TABLE_ADDRESS_FINAL_PASS positive=13 negative=9 reset_abort=1 busy_capture=1");
+        $display("H_TABLE_ADDRESS_FINAL_PASS positive=14 negative=9 reset_abort=1 busy_capture=1");
         $finish;
     end
 endmodule

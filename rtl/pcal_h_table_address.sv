@@ -151,8 +151,9 @@ module pcal_h_table_address #(
                                 table_bytes_v = records_v << 12;
 
                                 if ((record_index_v >= records_v) ||
+                                    (table_bytes_v == 0) ||
                                     (base_hold > (64'hffff_ffff_ffff_ffff -
-                                                  byte_offset_v))) begin
+                                                  (table_bytes_v - 64'd1)))) begin
                                     error <= 1'b1;
                                     state <= RESP;
                                 end else begin
