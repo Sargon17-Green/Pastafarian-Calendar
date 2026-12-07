@@ -46,6 +46,7 @@ jobs:
           cp src/pastafari/calendar.gleam "$out/calendar.gleam.orig"
           cp test/reference/calendar.gleam "$out/reference-calendar.gleam.orig"
           cp src/pastafari/month_weave_suffix.gleam "$out/month-weave-suffix.gleam.orig"
+          cp src/pastafari/month_weave_suffix.gleam src/pastafari/month_weave_suffix_baseline.gleam
 
           cat >> src/pastafari/calendar.gleam <<'GLEAM'
 
@@ -401,65 +402,42 @@ jobs:
           cat "$out/bounded-compile.log"
           cat "$out/countbounded-profile.log" 2>/dev/null || true
 
-      - name: Profile temporary sparse-row candidate against exact baseline output
+      - name: Differential-check sparse-row candidate against original suffix implementation
         shell: bash
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-profile"
-          cat > "$out/candidate.eval" <<'ERL'
-          C = list_to_integer(os:getenv("CALC_DAY")),
-          T = list_to_integer(os:getenv("TARGET_DAY")),
-          ResultFile = os:getenv("RESULT_FILE"),
-          Parent = self(),
-          Start = erlang:monotonic_time(millisecond),
-          {P, M} = spawn_monitor(fun() ->
-            R = 'pastafari@calendar':calendar_date(C, T),
-            Parent ! {result, self(), R}
-          end),
-          io:format("BEGIN candidate=InsertionRow calc=~p target=~p~n", [C, T]),
-          Loop = fun F() ->
-            receive
-              {result, P, R} ->
-                ok = file:write_file(ResultFile, term_to_binary(R)),
-                io:format(
-                  "RESULT elapsed_ms=~p result_hash=~p~n",
-                  [erlang:monotonic_time(millisecond) - Start, erlang:phash2(R)]
-                ),
-                halt(0);
-              {'DOWN', M, process, P, Reason} ->
-                io:format("DOWN ~p~n", [Reason]),
-                halt(1)
-            after 1000 ->
-              io:format(
-                "SAMPLE elapsed_ms=~p process=~p~n",
-                [
-                  erlang:monotonic_time(millisecond) - Start,
-                  process_info(P, [current_stacktrace, reductions, memory, total_heap_size])
-                ]
-              ),
-              F()
+          cat > "$out/sparse-diff.eval" <<'ERL'
+          Vectors = fun
+            V(0, _Max) -> [[]];
+            V(Length, Max) ->
+              [[N | Tail] || N <- lists:seq(0, Max), Tail <- Vectors(Length - 1, Max)]
+          end,
+          Cases = [
+            {Total, Suffix}
+            || Total <- lists:seq(0, 5),
+               Length <- lists:seq(1, 4),
+               Suffix <- Vectors(Length, 4)
+          ],
+          Check = fun({Total, Suffix}) ->
+            Full = [Total | Suffix],
+            BaselineCache = 'pastafari@month_weave_suffix_baseline':build_binomial_weight_cache(Full),
+            CandidateCache = 'pastafari@month_weave_suffix':build_binomial_weight_cache(Full),
+            Baseline = 'pastafari@month_weave_suffix_baseline':count_extensions_with_cache(Total, Suffix, BaselineCache),
+            Candidate = 'pastafari@month_weave_suffix':count_extensions_with_cache(Total, Suffix, CandidateCache),
+            case Baseline =:= Candidate of
+              true -> ok;
+              false ->
+                io:format("SPARSE_MISMATCH total=~p suffix=~p baseline=~p candidate=~p~n", [Total, Suffix, Baseline, Candidate]),
+                throw({sparse_mismatch, Total, Suffix})
             end
           end,
-          Loop().
+          lists:foreach(Check, Cases),
+          io:format("SPARSE_DIFF_PASS cases=~p~n", [length(Cases)]),
+          halt(0).
           ERL
-
-          result_file="$out/candidate_-500_product.term"
-          set +e
-          /usr/bin/time -v timeout --kill-after=2s 90s env \
-            CALC_DAY=-15056171 \
-            TARGET_DAY=-15054921 \
-            RESULT_FILE="$result_file" \
-            erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/candidate.eval")" \
-            > "$out/insertion-row-candidate.log" 2>&1
-          rc=$?
-          set -e
-          printf 'candidate_exit=%s\n' "$rc" > "$out/insertion-row-candidate-exit.txt"
-          cat "$out/insertion-row-candidate.log"
-          test "$rc" -eq 0
-          test -f "$result_file"
-          actual="$(sha256sum "$result_file" | cut -d' ' -f1)"
-          printf 'baseline_sha256=c3f112e85c2984635cc996d551187a35247545eac50a318c0de86233ab33844e\ncandidate_sha256=%s\n' "$actual" > "$out/insertion-row-candidate-result.txt"
-          test "$actual" = "c3f112e85c2984635cc996d551187a35247545eac50a318c0de86233ab33844e"
+          erl -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/sparse-diff.eval")" > "$out/sparse-diff.log" 2>&1
+          cat "$out/sparse-diff.log"
       - name: Restore diagnostic-only source additions and verify exact source tree
         if: always()
         shell: bash
@@ -474,6 +452,7 @@ jobs:
           if [ -f "$out/month-weave-suffix.gleam.orig" ]; then
             cp "$out/month-weave-suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
+          rm -f src/pastafari/month_weave_suffix_baseline.gleam
           fi
           test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
           git diff --exit-code -- src test
