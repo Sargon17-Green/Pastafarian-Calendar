@@ -251,12 +251,12 @@ function chooserSelfTest() {
 }
 
 function parseBI(raw, label) {
-  const nested = raw.match(/^\\[(-?\\d+)\\s+\\[([0-9 ]+)\\]\\]$/);
-  const flat = raw.match(/^(-?\\d+)\\s+\\[([0-9 ]+)\\]$/);
+  const nested = raw.match(/^\[(-?\d+)\s+\[([0-9 ]+)\]\]$/);
+  const flat = raw.match(/^(-?\d+)\s+\[([0-9 ]+)\]$/);
   const m = nested || flat;
   if (!m || !m[2].trim()) throw new Error(`${label}: malformed BI ${raw}`);
   const sign = BigInt(m[1]);
-  const digits = m[2].trim().split(/\\s+/).map(BigInt);
+  const digits = m[2].trim().split(/\s+/).map(BigInt);
   let value = 0n;
   for (let i = digits.length - 1; i >= 0; i--) value = value * 10000n + digits[i];
   return sign * value;
@@ -324,11 +324,11 @@ function parseSmall(log, name) {
 
 function parseList(log, name) {
   const raw = marker(log, name);
-  const nested = raw.match(/^\\[([0-9 ]*)\\]$/);
-  const flat = raw.match(/^[0-9]+(?:\\s+[0-9]+)*$/);
+  const nested = raw.match(/^\[([0-9 ]*)\]$/);
+  const flat = raw.match(/^[0-9]+(?:\s+[0-9]+)*$/);
   const body = nested ? nested[1] : (flat ? raw : null);
   if (body === null) throw new Error(`${name}: malformed list ${raw}`);
-  return body.trim() ? body.trim().split(/\\s+/).map(Number) : [];
+  return body.trim() ? body.trim().split(/\s+/).map(Number) : [];
 }
 
 function writePrepare(dir) {
