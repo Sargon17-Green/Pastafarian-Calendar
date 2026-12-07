@@ -29,6 +29,7 @@ module pcal_h_table_address #(
     //
     // Under MAX_MONTHS=47, MAX_DAYS=5778, lengths 4..123, the exact maximum
     // record count is 137660 (attained by [123 x 46, 120]).
+    // Binary storage at this bound is 563855360 bytes (537.734375 MiB).
     localparam logic [63:0] RECORD_BYTES = 64'd4096;
     localparam logic [63:0] MAX_RECORDS  = 64'd137660;
     localparam logic [63:0] MAX_DAYS64   = MAX_DAYS;
