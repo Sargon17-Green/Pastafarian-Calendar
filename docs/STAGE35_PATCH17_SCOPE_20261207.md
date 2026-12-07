@@ -35,3 +35,6 @@ The same run's all-selector integration step and Stage33's parallel integration 
 ## Second Native attempt — 2026-12-07
 
 Run 47878007969/job146834821813 stopped at the Stage35 baseline source-lock preflight because the workflow still pinned the previous Stage33 probe blob. No Native compile or run occurred in that attempt. Stage33 run 47878007971/job146834821793 compiled but the integration probe exited 217: the new independent tie-run oracle used N before assigning the candidate count. Moved the count assignment before sorting and updated the workflow's exact probe SHA lock. The artifact upload now warns rather than creating a secondary failure when a preflight exits before evidence files exist. Production source SHA 92992e615ff24b6380d7a5245192b2162e7dd6e1 is unchanged. These are harness defects only; Stage35 remains NOT_ACCEPTED until the corrected exact-SHA rerun and regressions pass.
+
+
+Stage35 final acceptance is recorded in `docs/STAGE35_ACCEPTANCE_20261207.md`; see that record for exact-SHA Native, artifact, differential and regression evidence.
