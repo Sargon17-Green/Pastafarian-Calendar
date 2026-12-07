@@ -711,6 +711,24 @@ jobs:
             test "$(git hash-object "$src/$dest")" = "$expected"
             printf '%s %s\n' "$expected" "$path" >> "$out/stage30-source-git-locks.txt"
           done
+          # Stage30 loads the exact canonical oneGateGap production chain in isolation (slices 5–11).
+          : > "$out/stage30-production-sauce-git-locks.txt"
+          for spec in \
+            "07_stage02_bowls.sql 0ad25cc4054f46fba66c10dfeffcd81d49f32399" \
+            "08_stage02_bowl_round.sql f84f0ac6c2b570aa3ef61038247a44e602014534" \
+            "09_stage02_post_stir_round.sql 2f2f2e19e8851b3130f3c3d5edafd5dfbc6923f9" \
+            "10_stage02_sauce.sql c5c6be7c02c255382ae7c317bfbf17138a12788c" \
+            "11_stage02_answer_stream.sql b9339560c58cd7a6ab13871ad144257e01c26b84" \
+            "12_stage02_choose_rank.sql bde130055cead8d3e5677acac516af7329819748" \
+            "13_stage02_gate_gaps.sql d4044e6a4f2f2ae94795233dd3aa14a7d7edaf9e"; do
+            read -r f expected <<< "$spec"
+            path="sql/$f"
+            test "$(git rev-parse "$GITHUB_SHA:$path")" = "$expected"
+            mkdir -p "$src/sql"
+            cp "$path" "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/stage30-production-sauce-git-locks.txt"
+          done
           (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
           docker run -d --name sql-tamil-discovery15 --network none --cpus 2 --memory 2g \
             -e POSTGRES_HOST_AUTH_METHOD=trust \
@@ -956,7 +974,17 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/discovery15-evidence"
           rc=0
-          timeout 180s docker exec -e PGOPTIONS='-c statement_timeout=90000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -f /work/snapshot_discovery15.sql -f /work/30_canonical_discovery15.sql -f /work/test_discovery15.sql > "$out/discovery15.txt" 2>&1 || rc=$?
+          test "$(wc -l < "$out/stage30-production-sauce-git-locks.txt")" -eq 7
+          test "$(wc -l < "$out/source-sha256.txt")" -eq 247
+          timeout 30s docker exec -e PGOPTIONS='-c statement_timeout=30000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -c "SELECT 1/((to_regtype('pastafari_sql_tamil.sauce_result') IS NULL AND to_regtype('pastafari_sql_tamil.answer_stream') IS NULL)::integer) AS discovery15_one_gate_gap_types_absent_before_load;" > "$out/discovery15-source-preflight.txt" 2>&1
+          cat "$out/discovery15-source-preflight.txt"
+          grep -q 'discovery15_one_gate_gap_types_absent_before_load' "$out/discovery15-source-preflight.txt"
+          timeout 300s docker exec -e PGOPTIONS='-c statement_timeout=240000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -f /work/sql/07_stage02_bowls.sql -f /work/sql/08_stage02_bowl_round.sql -f /work/sql/09_stage02_post_stir_round.sql -f /work/sql/10_stage02_sauce.sql -f /work/sql/11_stage02_answer_stream.sql -f /work/sql/12_stage02_choose_rank.sql -f /work/sql/13_stage02_gate_gaps.sql > "$out/discovery15-production-path-load.txt" 2>&1
+          cat "$out/discovery15-production-path-load.txt"
+          timeout 30s docker exec -e PGOPTIONS='-c statement_timeout=30000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -c "SELECT 1/((to_regprocedure('pastafari_sql_tamil.gate_gap_signed(numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.sauce(numeric,numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.ask_bowl(pastafari_sql_tamil.sauce_result,integer,integer)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.choose_rank(pastafari_sql_tamil.answer_stream,numeric)') IS NOT NULL)::integer) AS discovery15_one_gate_gap_path_loaded;" > "$out/discovery15-path-preflight.txt" 2>&1
+          cat "$out/discovery15-path-preflight.txt"
+          grep -q 'discovery15_one_gate_gap_path_loaded' "$out/discovery15-path-preflight.txt"
+          timeout 300s docker exec -e PGOPTIONS='-c statement_timeout=240000' -u postgres sql-tamil-discovery15 psql -X -v ON_ERROR_STOP=1 -d candidate_prod -f /work/snapshot_discovery15.sql -f /work/30_canonical_discovery15.sql -f /work/test_discovery15.sql > "$out/discovery15.txt" 2>&1 || rc=$?
           cat "$out/discovery15.txt"
           printf 'DISCOVERY15_EXIT=%s\n' "$rc" | tee "$out/discovery15-exit.txt"
           test "$rc" -eq 0
