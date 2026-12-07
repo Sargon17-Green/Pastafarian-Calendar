@@ -16,7 +16,7 @@ module pcal_weave_rank_engine(
  state_t state;
  logic signed [63:0] calculation_hold,first_day_hold;
  logic [32767:0] count_hold,choice_rank;
- logic [124:0] bowls_packed;
+ logic [761:0] bowls_packed;
  logic [17:0] order_packed;
  logic sauce_req_ready,sauce_req_valid,sauce_done;
  logic choice_req_ready,choice_req_valid,choice_done,choice_error;
