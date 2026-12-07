@@ -587,3 +587,8 @@ jobs:
     needs: stage19-patch09
     if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage19-patch09.result == 'success' }}
     uses: ./.github/workflows/fortran-stage20-discovery10.yml
+
+  stage21-patch10:
+    needs: stage20-discovery10
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage20-discovery10.result == 'success' }}
+    uses: ./.github/workflows/fortran-stage21-patch10.yml
