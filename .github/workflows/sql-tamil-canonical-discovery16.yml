@@ -731,7 +731,7 @@ jobs:
           test "$(git rev-parse HEAD^)" = e92701bba6c84bc69ee4416d04079d6a48a66820
           test "$(git rev-parse e92701bba6c84bc69ee4416d04079d6a48a66820^)" = 51cac35b3fa966e874274abd535eec5ccfa6a479
           git diff --name-only e92701bba6c84bc69ee4416d04079d6a48a66820 "$GITHUB_SHA" | LC_ALL=C sort > "$out/stage32-qa-followup-paths.txt"
-printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml' 'artifacts/stage-32/canonical-discovery16/test_discovery16.sql' | LC_ALL=C sort | diff - "$out/stage32-qa-followup-paths.txt"
+          printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml' 'artifacts/stage-32/canonical-discovery16/test_discovery16.sql' | LC_ALL=C sort | diff - "$out/stage32-qa-followup-paths.txt"
           grep -qx 'STAGE31_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
           git merge-base --is-ancestor 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c HEAD
           git diff --name-only b65a3fc6e753cbd6f6013a9a745ed6e5fa902d97 4898e544c05a7528ca5f8c908ccb7fde66b5ee5c | LC_ALL=C sort > "$out/stage31-changed-paths.txt"
