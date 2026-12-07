@@ -58,7 +58,7 @@ module pcal_month_h_table_pipeline(
  logic [32767:0] root_record_value;
 
  logic store_start_ready,store_start_valid,store_table_valid,store_error;
- logic store_record_ready,store_lookup_valid,store_lookup_ready;
+ logic store_lookup_valid,store_lookup_ready;
 
  assign req_ready=(state==IDLE) && month_req_ready &&
                   root_req_ready && store_start_ready;
