@@ -22,7 +22,7 @@ DISCOVERY01_ACCEPTANCE=ACCEPTED_AS_RECONSTRUCTED_NOT_ORIGINAL
 DISCOVERY01_ISOLATED_EXPECTED_STATE=RED
 DISCOVERY01_TRACKED_SOURCE_STATE=GREEN
 DISCOVERY01_EVIDENCE_HEAD=c7f2bbdbdf419008ed1b727864a4a777495a6b3e
-NOTA=Etapa 2 aceptada por reconstrucción aislada autorizada, no por identidad histórica. Etapa 3/PATCH01, Etapa 4/DISCOVERY02, Etapa 5/PATCH02, Etapa 6/DISCOVERY03 y Etapa 7/PATCH03 aceptadas según sus gates y evidencias independientes; Stage07 corrige únicamente el tercer conteo. Stage08/DISCOVERY04 queda como siguiente secuencia, pero su contrato específico WAT+Español aún no se ha localizado; no se toma contrato de otra rama ni se modifica código hasta recuperar su alcance.
+NOTA=Etapa 2 aceptada por reconstrucción aislada autorizada, no por identidad histórica. Etapa 3/PATCH01, Etapa 4/DISCOVERY02, Etapa 5/PATCH02, Etapa 6/DISCOVERY03 y Etapa 7/PATCH03 aceptadas según sus gates y evidencias independientes; Stage07 corrige únicamente el tercer conteo. Stage08/DISCOVERY04: contrato original recuperado y adaptado al DUT WAT+Español; falta implementar y ejecutar gate Native. No se tomó contrato de otra rama.
 
 DISCOVERY02_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 DISCOVERY02_EVIDENCE_HEAD=8a1b4ecd57c24ce4b3fc0a5783a5a9167555ca68
@@ -78,5 +78,9 @@ PATCH03_REGRESSION_PATCH01_ARTIFACT_SHA256=82ca3656f4df84a0ef75670df44526326bf91
 PATCH03_REGRESSION_PATCH02_RUN=47880597156
 PATCH03_REGRESSION_PATCH02_ARTIFACT_SHA256=850cccd053dfe02f042c1e419dd10c6c2dac382e187482cf25beb6394c408e90
 PATCH03_CANONICAL_RUN=47881751927
-DISCOVERY04_CONTRACT_STATUS=NOT_LOCATED_IN_BRANCH_OR_TARGETED_LIBRARY_SEARCH
-DISCOVERY04_NEXT=RECOVER_WAT_SPANISH_STAGE08_CONTRACT_BEFORE_SOURCE_CHANGE
+DISCOVERY04_CONTRACT_STATUS=ORIGINAL_SPEC_RECOVERED_BRANCH_ADAPTATION_DOCUMENTED
+DISCOVERY04_NEXT=IMPLEMENT_LEGACY_STONE_MUTATION_AND_BOUNDED_NATIVE_GATE
+
+DISCOVERY04_CONTRACT=artifacts/stage08-discovery04-stones-contract-20261207.md
+DISCOVERY04_EXPECTATIONS=artifacts/stage08-discovery04-stones-expected-20261207.json
+DISCOVERY04_NATIVE=NOT_RUN
