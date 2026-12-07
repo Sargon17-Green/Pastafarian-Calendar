@@ -1,0 +1,49 @@
+name: Stage34 Native Object Pascal - DISCOVERY17
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'test/stage34_tie_discovery_probe.pas'
+      - 'docs/stage34_tie_discovery_oracle.py'
+      - '.github/workflows/stage34-native-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage34-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install FPC
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          test "$(fpc -iV)" = 3.2.2
+      - name: Exact unchanged selector discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/Stage33YearSelection.pas)" = '87ce94443efb0d033d5ae16102c46958399e4c7c'
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          mkdir -p build/stage34 evidence/stage34
+          ev=evidence/stage34
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas test/stage34_tie_discovery_probe.pas docs/stage34_tie_discovery_oracle.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 240
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage34" -FE"$PWD/build/stage34" test/stage34_tie_discovery_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 240s build/stage34/stage34_tie_discovery_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage34_tie_discovery_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage34-discovery17-evidence
+          path: evidence/stage34/**
+          if-no-files-found: error
