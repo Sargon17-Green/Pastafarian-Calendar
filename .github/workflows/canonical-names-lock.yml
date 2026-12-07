@@ -50,6 +50,9 @@ jobs:
       - name: Stage1 V32 reversible diagonal count and unrank Host differential
         timeout-minutes: 5
         run: node --max-old-space-size=384 tests/sm83_v32_diagonal_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
+      - name: Stage1 V32 paired inverse diagonal and six actual-word pinned differential
+        timeout-minutes: 15
+        run: node --max-old-space-size=512 tests/sm83_v32_paired_diagonal_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
       - name: Stage1 V32 byte-bank count-phase arithmetic and allocation QA
         timeout-minutes: 5
         run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_qa.js

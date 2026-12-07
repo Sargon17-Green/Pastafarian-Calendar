@@ -4,6 +4,9 @@
 // forward seed, ring, prefix, banks, caller, leases and scrub. operandBytes is
 // sum of operand byte-width products for mul/div; not a clock estimate.
 "use strict";
+const crypto = require("node:crypto");
+const PINNED_ORACLE_BLOB = "25ba632e849c71428dcb068b6176a0289bab2e7b";
+const wordSha256 = word => crypto.createHash("sha256").update(Buffer.from(word)).digest("hex");
 function pairedSuite(api){
  const sum=L=>L.reduce((a,b)=>a+b,0), abs=x=>x<0n?-x:x, bytes=x=>x===0n?0:Math.ceil(abs(x).toString(16).length/2);
  const gcd=(a,b)=>{a=abs(a);b=abs(b);while(b)[a,b]=[b,a%b];return a};
@@ -47,7 +50,7 @@ function pairedSuite(api){
   }
   eq(u,m);eq(rank,1n);eq(P,1n);eq(sum(rem),0);eq(d,y[m]);eq(pending,false);return {word,q};
  }
- function compare(L,rank,t){const a=walk(L,rank,t,false),b=walk(L,rank,t,true);eq(a.word.join(),b.word.join());eq(a.word.join(),api.unrank(L,rank,t).word.join());return {single:a.q,pair:b.q,word:b.word}}
+ function compare(L,rank,t){const a=walk(L,rank,t,false),b=walk(L,rank,t,true);eq(a.word.join(),b.word.join());eq(a.word.join(),api.unrank(L,rank,t).word.join());return {single:a.q,pair:b.q,word:b.word,singleWord:a.word,pairWord:b.word}}
  return {walk,compare,eq};
 }
 function run(api,ref,actual){
@@ -58,7 +61,22 @@ function run(api,ref,actual){
  const synthetic=[];for(const [S,L] of [[0,Array(47).fill(6)],[2000,Array(30).fill(123)],[0,[...Array(46).fill(123),120]]]){
  const t=api.seed(S,L);p.eq(t.N,ref.suffix(S,L,0,{slots:0,ops:0}));const row={S,total:S+L.reduce((a,b)=>a+b,0),Nbits:t.N.toString(2).length,seedState:t.stateBytes,seedRatios:t.ratios,words:[]};
  if(!S){for(const r of [1n,(t.N+1n)/2n,t.N]){const {word,...x}=p.compare(L,r,t);row.words.push(x)}}synthetic.push(row)}
- const paths=[];for(const row of actual){const L=row.lengths,t=api.seed(0,L);p.eq(t.N,BigInt(row.count));const {word,...x}=p.compare(L,BigInt(row.rank),t);if(row.word)p.eq(word.join(),row.word.join());paths.push({length:word.length,seedState:t.stateBytes,seedRatios:t.ratios,...x})}
+ const paths=[];
+ if(actual.length!==6)throw Error("expected six adaptive actual paths");
+ for(let index=0;index<actual.length;index++){
+  const row=actual[index],L=row.lengths;
+  if(row.kind!=="actual"||row.path!==index+1)throw Error("actual path identity");
+  if(!Array.isArray(row.word)||!Array.isArray(row.pinnedWord))throw Error("missing adaptive/pinned exact word");
+  const t=api.seed(0,L);p.eq(t.N,BigInt(row.count));
+  const {word,singleWord,pairWord,...metrics}=p.compare(L,BigInt(row.rank),t);
+  p.eq(singleWord.join(),row.pinnedWord.join());
+  p.eq(pairWord.join(),row.pinnedWord.join());
+  p.eq(word.join(),row.pinnedWord.join());
+  p.eq(row.word.join(),row.pinnedWord.join());
+  p.eq(word.length,L.reduce((a,b)=>a+b,0));
+  paths.push({path:row.path,length:word.length,seedState:t.stateBytes,seedRatios:t.ratios,...metrics,
+    pinnedWordSha256:wordSha256(row.pinnedWord),pairedWordSha256:wordSha256(pairWord)});
+ }
  return {cases,fused,synthetic,actual:paths,scope:"Host only; byte scans and width products cover inverse/probe/rebase operations, not seed, coefficient GCD, prefix/ring, caller, banks, lease, scrub or complete live memory."}
 }
 if(require.main===module){
@@ -66,10 +84,12 @@ if(require.main===module){
  const api=require("./sm83_v32_diagonal_qa.js");
  const raw=fs.readFileSync(path.join(__dirname,"sm83_v32_shared_prefix_qa.js"));
  const blob=crypto.createHash("sha1").update("blob "+raw.length+"\0").update(raw).digest("hex");
- if(blob!=="25ba632e849c71428dcb068b6176a0289bab2e7b")throw Error("oracle lock");
+ if(blob!==PINNED_ORACLE_BLOB)throw Error("oracle lock");
  const ref=vm.runInNewContext(raw.toString()+"\noptimizedSuite(true)");
- let actual=[];
- if(process.argv[2]){const data=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));if(data.schema!=="sm83-v32-byte-bank-input-v1"||data.actualPaths.length!==6)throw Error("actual input");actual=data.actualPaths;}
- console.log("HOST_V32_PAIRED_DIAGONAL="+JSON.stringify(run(api,ref,actual)));
+ if(!process.argv[2])throw Error("missing adaptive actualPaths export");
+ const data=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
+ if(data.schema!=="sm83-v32-byte-bank-input-v1"||data.pinnedOracleBlob!==blob||data.actualPaths.length!==6)throw Error("actual input/provenance");
+ const report=run(api,ref,data.actualPaths);
+ console.log("HOST_V32_PAIRED_DIAGONAL=PASS "+JSON.stringify(report));
 }
 module.exports={pairedSuite,run};

@@ -60,7 +60,10 @@ for (let i = 0; i < actual.length; i++) {
   assert(typeof a.v32Count === "string" && typeof a.v32Rank === "string", "missing exact count/rank " + i);
 }
 
-const direct = new Function(read("sm83_v32_shared_prefix_qa.js") + "\nreturn optimizedSuite(true);")();
+const pinnedOracleSource = fs.readFileSync(path.join(__dirname, "sm83_v32_shared_prefix_qa.js"));
+const pinnedOracleBlob = crypto.createHash("sha1").update("blob " + pinnedOracleSource.length + "\0").update(pinnedOracleSource).digest("hex");
+assert(pinnedOracleBlob === "25ba632e849c71428dcb068b6176a0289bab2e7b", "pinned shared-prefix oracle blob changed");
+const direct = new Function(pinnedOracleSource.toString("utf8") + "\nreturn optimizedSuite(true);")();
 
 const reverseSource = replaceExactly(
   read("sm83_v32_reverse_suffix_qa.js"),
@@ -608,6 +611,7 @@ for (let index = 0; index < actual.length; index++) {
     firstMinusOne:(flow.first - 1n).toString(),
     ringRankBytes:Buffer.from(ring.rankBytes).toString("hex"),
     word:adaptiveResult.word,
+    pinnedWord:directResult.word,
     byteSuffixTrace:adaptiveResult.stats.byteSuffixTrace
   });
 }
@@ -801,6 +805,7 @@ const report = {
 if (exportPath) {
   fs.writeFileSync(exportPath, JSON.stringify({
     schema:"sm83-v32-byte-bank-input-v1",
+    pinnedOracleBlob,
     actualPaths:byteBankPaths.filter(x => x.kind === "actual"),
     latePath:byteBankPaths.find(x => x.kind === "late"),
     fullBound:fullBoundExport
