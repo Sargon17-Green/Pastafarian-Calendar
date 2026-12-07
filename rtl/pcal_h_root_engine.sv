@@ -1,5 +1,8 @@
 // Production H-root component. Geometry input uses pcal_month_engine packing.
-// Two row banks; emit every completed cell for a future external table store.
+// Two private row banks; emit every completed cell for a future external table store.
+// Clocked bank writes are blocking intentionally: the banks have one owner,
+// no asynchronous readers, and CELL_STEP reads only the opposite bank before writing.
+// Avoid wide delayed-array update temporaries in generated simulator code.
 // No files, test package, reference results or simulation-only system tasks.
 module pcal_h_root_engine(
  input logic clk, reset_n, req_valid,
@@ -97,7 +100,7 @@ module pcal_h_root_engine(
      end
     end
     BASE_ROW: begin
-     a[n]<=W'(1);emit_record(m,n,W'(1));
+     a[n]=W'(1);emit_record(m,n,W'(1));
      if(n==caps[m]) begin
       if(m==1) begin root<=W'(1);phase<=FINISH;end
       else begin s<=m-1;phase<=ROW_INIT;end
@@ -121,7 +124,7 @@ module pcal_h_root_engine(
       if(prod[W+C:W]!=0 || sum[W] || sum[W-1:0]==0) fail();
       else begin
        coeff<=cc;running<=sum[W-1:0];
-       if(bank==0) b[n]<=sum[W-1:0];else a[n]<=sum[W-1:0];
+       if(bank==0) b[n]=sum[W-1:0];else a[n]=sum[W-1:0];
        if(n==caps[s] && s==1 && (sum[W-1:32095]!=0)) fail();
        else begin
         emit_record(s,n,sum[W-1:0]);
