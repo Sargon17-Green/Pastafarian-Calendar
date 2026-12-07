@@ -1,0 +1,64 @@
+name: V382R31 exact-path observation of cng.sys imports
+on:
+  push:
+    branches: [qa/issue29-27-v382r31-cng-import-file-observation]
+    paths:
+      - .github/workflows/soak-v382r31-cng-import-file-observation.yml
+      - qa/soak/pilot_v382r30/receipt.md
+      - qa/soak/pilot_v382r31/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cng-import-observation:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard exact R30 parent and bounded observer files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v382r31-cng-import-file-observation') { throw 'unexpected branch' }
+          $base='2b9a3d83f08e012b24f1c50fd357d937e0a2c4cf'
+          if ((git merge-base HEAD $base).Trim() -ne $base) { throw 'R30 parent ancestry mismatch' }
+          $actual=@(git diff --name-only $base HEAD | Sort-Object)
+          $expected=@('.github/workflows/soak-v382r31-cng-import-file-observation.yml','qa/soak/pilot_v382r30/receipt.md','qa/soak/pilot_v382r31/observe-imports.ps1','qa/soak/pilot_v382r31/receipt.md')
+          if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
+          $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
+          if ($free -lt 2GB) { throw 'insufficient free memory for bounded observation' }
+      - name: Fetch and verify R30 static PE evidence
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:RUNNER_TEMP ('v382r31-input-'+[Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          try {
+            $zip=Join-Path $dir 'r30.zip'
+            curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 60 --max-filesize 2000000 -H "Authorization: Bearer $env:GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16104573090/zip' -o $zip
+            if ($LASTEXITCODE -ne 0) { throw "R30 artifact download exit $LASTEXITCODE" }
+            Remove-Item Env:GH_TOKEN
+            $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne '7b6fc9f1a0c24af90e7e7c7dd55b20eae6174c3976e356c5c2462d6b10ddfb79') { throw "R30 artifact SHA-256 mismatch: $hash" }
+            $prior=Join-Path $dir 'r30'
+            Expand-Archive -LiteralPath $zip -DestinationPath $prior -Force
+            $census=Join-Path $prior 'cng-pe-census.json'
+            if (-not (Test-Path -LiteralPath $census -PathType Leaf)) { throw 'R30 cng census JSON missing' }
+            $out=Join-Path $env:GITHUB_WORKSPACE 'evidence/v382r31'
+            & ./qa/soak/pilot_v382r31/observe-imports.ps1 -CngCensusFile $census -OutputDirectory $out
+            if ($LASTEXITCODE -ne 0) { throw "cng import file observation exit $LASTEXITCODE" }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v382r31-cng-imports-${{ github.run_id }}
+          path: evidence/v382r31/
+          if-no-files-found: warn
+          retention-days: 90
