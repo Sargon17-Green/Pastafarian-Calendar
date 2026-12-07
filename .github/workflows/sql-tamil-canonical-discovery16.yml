@@ -728,7 +728,10 @@ jobs:
             test "$(git hash-object "$src/$path")" = "$expected"
             printf '%s %s\n' "$expected" "$path" >> "$out/stage30-production-sauce-git-locks.txt"
           done
-          test "$(git rev-parse HEAD^)" = e92701bba6c84bc69ee4416d04079d6a48a66820
+          test "$(git rev-parse HEAD^)" = b348375932fbace015b027bd9c353969d3af61e7
+          test "$(git rev-parse b348375932fbace015b027bd9c353969d3af61e7^)" = b9f0af420e5de3a653fe2f6e9c39bcdba357896a
+          test "$(git rev-parse b9f0af420e5de3a653fe2f6e9c39bcdba357896a^)" = a8b467446794c6901e4447889b45bcc6c9cf5446
+          test "$(git rev-parse a8b467446794c6901e4447889b45bcc6c9cf5446^)" = e92701bba6c84bc69ee4416d04079d6a48a66820
           test "$(git rev-parse e92701bba6c84bc69ee4416d04079d6a48a66820^)" = 51cac35b3fa966e874274abd535eec5ccfa6a479
           git diff --name-only e92701bba6c84bc69ee4416d04079d6a48a66820 "$GITHUB_SHA" | LC_ALL=C sort > "$out/stage32-qa-followup-paths.txt"
           printf '%s\n' '.github/workflows/sql-tamil-canonical-discovery16.yml' 'artifacts/stage-32/canonical-discovery16/test_discovery16.sql' | LC_ALL=C sort | diff - "$out/stage32-qa-followup-paths.txt"
