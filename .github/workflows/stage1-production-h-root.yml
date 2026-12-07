@@ -1,15 +1,54 @@
-name: Stage1 production H root component (not full date)
+name: Stage1 production H-root and H-table address components (not full date)
+
 on:
   push:
-    branches: ['SystemVerilog\+Kalaallisut']
+    branches: ['SystemVerilog\\+Kalaallisut']
     paths:
       - 'rtl/pcal_h_root_engine.sv'
       - 'tests/tb_production_h_root.cpp'
+      - 'rtl/pcal_h_table_address.sv'
+      - 'tests/tb_pcal_h_table_address.sv'
       - '.github/workflows/stage1-production-h-root.yml'
+
 permissions:
   contents: read
+
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      h_root: ${{ steps.filter.outputs.h_root }}
+      h_address: ${{ steps.filter.outputs.h_address }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
+            BEFORE="$(git rev-list --max-parents=0 "$AFTER")"
+          fi
+          changed="$(git diff --name-only "$BEFORE" "$AFTER")"
+          h_root=false
+          h_address=false
+          while IFS= read -r path; do
+            case "$path" in
+              rtl/pcal_h_root_engine.sv|tests/tb_production_h_root.cpp) h_root=true ;;
+              rtl/pcal_h_table_address.sv|tests/tb_pcal_h_table_address.sv) h_address=true ;;
+            esac
+          done <<< "$changed"
+          echo "h_root=$h_root" >> "$GITHUB_OUTPUT"
+          echo "h_address=$h_address" >> "$GITHUB_OUTPUT"
+          printf 'changed files:\n%s\nh_root=%s\nh_address=%s\n' "$changed" "$h_root" "$h_address"
+
   h-root:
+    needs: changes
+    if: needs.changes.outputs.h_root == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -26,7 +65,6 @@ jobs:
           verilator --version > evidence-h-root/verilator-version.txt
           ulimit -S -v 3145728
           ulimit -H -v 3145728
-          # Isolate DUT-only vs timed testbench code generation before the C++ build.
           # A timed SV coroutine produced an indivisible 8.98MB C++ translation unit under the 3GiB cap.
           # Compile the unchanged DUT with a cycle-stepped C++ driver; no timed testbench or --timing.
           /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
@@ -51,3 +89,39 @@ jobs:
         with:
           name: production-h-root-evidence
           path: evidence-h-root/
+
+  h-table-address:
+    needs: changes
+    if: needs.changes.outputs.h_address == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v iverilog >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y iverilog
+          fi
+          iverilog -V > /tmp/iverilog-version.txt 2>&1
+          cat /tmp/iverilog-version.txt
+      - name: Compile and run exact H-table address vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-h-table-address
+          git rev-parse HEAD > evidence-h-table-address/checked-head.txt
+          sha256sum rtl/pcal_h_table_address.sv tests/tb_pcal_h_table_address.sv > evidence-h-table-address/source-sha256.txt
+          cp /tmp/iverilog-version.txt evidence-h-table-address/toolchain.txt
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -Wall -s tb_pcal_h_table_address -o /tmp/h-table-address.vvp rtl/pcal_h_table_address.sv tests/tb_pcal_h_table_address.sv 2>&1 | tee evidence-h-table-address/compile.log
+          /usr/bin/time -v timeout -k 5s 60s vvp /tmp/h-table-address.vvp 2>&1 | tee evidence-h-table-address/run.log
+          test "$(grep -c '^H_TABLE_ADDRESS_PASS ' evidence-h-table-address/run.log)" = 13
+          test "$(grep -c '^H_TABLE_ADDRESS_REJECT_PASS ' evidence-h-table-address/run.log)" = 9
+          test "$(grep -c '^H_TABLE_ADDRESS_FINAL_PASS positive=13 negative=9 reset_abort=1 busy_capture=1$' evidence-h-table-address/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-h-table-address-evidence
+          path: evidence-h-table-address/
