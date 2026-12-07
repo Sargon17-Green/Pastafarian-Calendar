@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git hash-object src/Stage33YearSelection.pas)" = '92992e615ff24b6380d7a5245192b2162e7dd6e1'
+          test "$(git hash-object src/Stage33YearSelection.pas)" = 'cdd29e0187c13d89969fd50b60af4e994575f971'
           test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
           test "$(git hash-object test/stage34_tie_discovery_probe.pas)" = '0511583a4dd9c64cb2b6c0b32b2f263682e17982'
           test "$(git hash-object docs/stage34_tie_discovery_oracle.py)" = '36f56a41ef2d0bed9737504c1c8632e21d1f9c03'

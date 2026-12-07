@@ -30,9 +30,15 @@ type
     function Year5000(const C: TBigInt): TSelecaoAno;
     function NextYear(const C: TBigInt; const Conhecido: TAnoSelecionado): TSelecaoAno;
     function PreviousYear(const C: TBigInt; const Conhecido: TAnoSelecionado): TSelecaoAno;
+    function LocateYear(const C, TargetDay: TBigInt): TSelecaoAno;
   end;
 function MolhoProducaoPatch16(const C,T: TBigInt): TPastafariSauceState;
 implementation
+const
+  { Gate indices are bounded to +/-4096; this cap safely exceeds the maximum
+    one-year steps possible inside that bounded gate envelope. }
+  MAX_YEAR_STEPS = 1024;
+
 function MolhoProducaoPatch16(const C,T: TBigInt): TPastafariSauceState;
 const Primos: array[1..6] of Integer = (17,19,23,29,31,37);
 var W:TWorkCounts; S:TStoneSnapshotTable; H:THiddenDropHistory;
@@ -201,5 +207,32 @@ begin
     Anexar(A,I,J,P,Q); Dec(I);
   end;
   Result:=Selecionar(C,Q,BigSubtractInt64(Conhecido.Numero,1),12,A);
+end;
+
+function TSelecaoAnosPatch16.LocateYear(const C,TargetDay:TBigInt):TSelecaoAno;
+var Steps:Int64; PreviousBoundary:TBigInt;
+begin
+  Result:=Year5000(C); Steps:=0;
+  while BigCompare(TargetDay,Result.Ano.Par.Fecho)>0 do begin
+    if Steps>=MAX_YEAR_STEPS then
+      raise ERangeError.Create('LocateYear exceeded the bounded forward walk.');
+    PreviousBoundary:=BigClone(Result.Ano.Par.Fecho);
+    Result:=NextYear(C,Result.Ano);
+    if BigCompare(Result.Ano.Par.Fecho,PreviousBoundary)<=0 then
+      raise ERangeError.Create('NextYear did not advance the closing gate.');
+    Inc(Steps);
+  end;
+  while BigCompare(TargetDay,Result.Ano.Par.Abertura)<=0 do begin
+    if Steps>=MAX_YEAR_STEPS then
+      raise ERangeError.Create('LocateYear exceeded the bounded backward walk.');
+    PreviousBoundary:=BigClone(Result.Ano.Par.Abertura);
+    Result:=PreviousYear(C,Result.Ano);
+    if BigCompare(Result.Ano.Par.Abertura,PreviousBoundary)>=0 then
+      raise ERangeError.Create('PreviousYear did not retreat the opening gate.');
+    Inc(Steps);
+  end;
+  if not ((BigCompare(Result.Ano.Par.Abertura,TargetDay)<0) and
+          (BigCompare(TargetDay,Result.Ano.Par.Fecho)<=0)) then
+    raise ERangeError.Create('LocateYear did not converge to (open,close].');
 end;
 end.

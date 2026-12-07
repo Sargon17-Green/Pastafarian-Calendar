@@ -24,3 +24,8 @@ The Native probe must compare all 12 targets with the independent normative cale
 Run 47880591319/job146843922874 compiled successfully with FPC 3.2.2 and exact source locks, but runtime exited 217 before emitting a case. The stack points to `NormativeFamilies.HashKey` line 342: FNV64 multiplication overflow under `-Co`, reached only because the probe called the full `TNormativeCalendar.CalendarDate` path and materialized unrelated cutlet/month structure. No year-selection result was produced; this is not a production selector failure.
 
 Correction: expose the existing private `FindTargetYear` as a test-oracle `LocateYear` wrapper returning the existing `TYear` record. The algorithm is unchanged; it avoids the unrelated full-structure/hash path while allowing exact comparison of year number, opening/closing gate indices and days. No production code or NormativeFamilies arithmetic is changed.
+
+
+## Final acceptance — 2026-12-07
+
+Stage36 is `ACCEPTED_BOUNDED_DISCOVERY18`; exact run, artifact, 12/12 cases, 121 forward/125 backward steps, maximum 28, and 12/12 telemetry mismatches are recorded in `docs/STAGE36_ACCEPTANCE_20261207.md`. The test-only oracle wrapper exposes the existing `FindTargetYear`; production source was unchanged in Stage36.

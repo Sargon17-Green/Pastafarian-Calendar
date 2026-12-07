@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import sys
 
-LOCK = '92992e615ff24b6380d7a5245192b2162e7dd6e1'
+LOCK = 'cdd29e0187c13d89969fd50b60af4e994575f971'
 
 def prepare(path):
     raw = path.read_bytes()

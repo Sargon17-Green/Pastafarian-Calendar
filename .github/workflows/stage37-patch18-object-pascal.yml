@@ -1,0 +1,60 @@
+name: Stage37 Native Object Pascal - PATCH18 stepwise target-year locator
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage33YearSelection.pas'
+      - 'src/Stage33YearLimitPatch.pas'
+      - 'test/NormativeCalendarOracle.pas'
+      - 'test/NormativeOracle.pas'
+      - 'test/stage37_patch18_probe.pas'
+      - 'docs/stage37_patch18_oracle.py'
+      - '.github/workflows/stage37-patch18-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  stage37-patch18:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install FPC
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler
+          test "$(fpc -iV)" = 3.2.2
+      - name: Native PATCH18 locator versus explicit path and independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/Stage33YearSelection.pas)" = 'cdd29e0187c13d89969fd50b60af4e994575f971'
+          test "$(git hash-object src/Stage33YearLimitPatch.pas)" = '0e9396467209aae5dd0d4c16ff04742fa6aac8b8'
+          test "$(git hash-object test/NormativeCalendarOracle.pas)" = '69daca906b4f79f1a899a582cf087213ffe847ea'
+          test "$(git hash-object test/NormativeOracle.pas)" = 'cccddafdf05bc2eb409b060e6f873331b9e24d49'
+          test "$(git hash-object test/stage37_patch18_probe.pas)" = '2359a7d9dd2c0d2d638a9745bab65e47fffac19b'
+          test "$(git hash-object docs/stage37_patch18_oracle.py)" = 'ab0c8ede4b3e122a1ade2081be95e5cbcdcaef02'
+          mkdir -p build/stage37/units evidence/stage37
+          ev=evidence/stage37
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$ev/source-receipt.txt"
+          git hash-object src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas test/NormativeCalendarOracle.pas test/NormativeOracle.pas test/stage37_patch18_probe.pas docs/stage37_patch18_oracle.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 600
+          timeout --kill-after=5s 300s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage37/units" -FE"$PWD/build/stage37" test/stage37_patch18_probe.pas 2>&1 | tee "$ev/compile.log"
+          timeout --kill-after=5s 600s build/stage37/stage37_patch18_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 60s python3 docs/stage37_patch18_oracle.py "$ev/actual.tsv" src/Stage33YearSelection.pas | tee "$ev/oracle.log"
+          grep -F 'STAGE37_PATCH18_PASS cases=15' "$ev/oracle.log"
+          git diff --exit-code -- src
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage37-patch18-evidence
+          path: evidence/stage37/**
+          if-no-files-found: warn
