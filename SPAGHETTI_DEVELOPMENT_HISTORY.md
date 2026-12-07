@@ -75,3 +75,12 @@ Los workflows automáticos históricos Stage03, Stage05 y Stage07 también se ac
 ## Etapa 9 — PATCH04 (READY)
 
 NEXT: conservar `mutateStonesWrong` sin cambios; copiar los cinco valores `old` a un snapshot; ejecutar la llamada legacy real sobre la fila clonada; después sobrescribir las cinco salidas mediante fórmulas que lean exclusivamente el snapshot. No eliminar ni corregir la función legacy. La aceptación requiere 230/230 salidas normativas, comprobación independiente del legacy, snapshot exacto, canaries, compilación/validación del DUT y regresiones históricas.
+
+
+## Etapa 9 — PATCH04 (IMPLEMENTED_NATIVE_PENDING)
+
+Se implementó el wrapper PATCH04 en el camino de producción. Para cada fila nueva se copian primero los cinco valores old a cinco celdas aisladas, se ejecuta exactamente una vez mutateStonesWrong sobre el clon y después se sobrescriben las cinco salidas con fórmulas que leen exclusivamente el snapshot. La definición de mutateStonesWrong se conserva byte por byte respecto de Stage08; el reverse-diff del source elimina únicamente el bloque de snapshot, el wrapper y el cambio de llamada en build_stones para reconstruir Stage08 exactamente.
+
+El snapshot ocupa las celdas alineadas 5056–5375, fuera de TMP0..TMP7. Se añadieron dos canaries de frontera, para ocho en total. El gate independiente verifica el legacy 230/230, la salida normativa 230/230, snapshot 225/225, semilla 5/5, módulo 1/1 y canaries 8/8; compila y valida tanto el DUT como el probe con WABT y ejecuta con WasmKit 0.1.6 bajo 30 s/1 GiB por comando.
+
+El contrato y workflow quedaron preparados. No hay todavía evidencia Native/CI de Stage09 ni aceptación de la etapa. NEXT es adjudicar el run/job completado, sus logs, SHA y artifact; las regresiones Stage03–Stage08 se ejecutan sobre snapshots históricos exactos.
