@@ -130,7 +130,24 @@ def lookup_contract(ns, contract, label):
     lookup_hash = hash_name(prefix, ns["hashFactor"])
     matches = [(pos, idx) for pos, (value, idx) in enumerate(ns["hashes"]) if value == lookup_hash]
     ck(len(matches) == 1, "{} {} hash collision/miss: {}".format(label, contract, len(matches)))
+    low, high = 0, len(ns["hashes"]) - 1
+    binary_position = None
+    binary_entry_index = None
+    while low <= high:
+        middle = (low + high) // 2
+        value, index = ns["hashes"][middle]
+        if lookup_hash < value:
+            high = middle - 1
+        elif lookup_hash > value:
+            low = middle + 1
+        else:
+            binary_position = middle
+            binary_entry_index = index
+            break
+    ck(binary_position is not None, label + " binary hash search missed " + contract)
     hash_position, entry_index = matches[0]
+    ck(binary_position == hash_position and binary_entry_index == entry_index,
+       label + " binary hash search disagrees with unique hash entry")
     ck(0 <= entry_index < ns["count"], label + " hash entry index out of range")
     entry = ns["entries"][entry_index]
     hashed_chars = entry["hashNameLength"] // 2
