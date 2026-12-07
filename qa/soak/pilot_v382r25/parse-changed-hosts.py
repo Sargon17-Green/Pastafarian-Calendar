@@ -35,7 +35,7 @@ def load_pinned_parser(path):
     if digest != R20_PARSER_GIT_BLOB_SHA1:
         raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
     working = Path(path).read_bytes()
-    if working.replace(b"\\r\\n", b"\\n") != canonical.replace(b"\\r\\n", b"\\n"):
+    if working.replace(bytes([13, 10]), bytes([10])) != canonical.replace(bytes([13, 10]), bytes([10])):
         raise ValueError("checked-out parser differs from canonical Git blob beyond line endings")
     spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(path))
     if spec is None or spec.loader is None:
