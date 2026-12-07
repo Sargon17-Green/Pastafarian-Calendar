@@ -302,16 +302,16 @@ try:
                 semantic_code_diff+=len(set(a["semanticCodes"])^set(b["semanticCodes"]))
                 for method_key in sorted(semantic_keys):
                     if a["semanticCodes"][method_key]!=b["semanticCodes"][method_key] and len(semantic_residual_details)<100:
-                        left=a["semanticDetails"][method_key];right=b["semanticDetails"][method_key]
+                        left_detail=a["semanticDetails"][method_key];right_detail=b["semanticDetails"][method_key]
                         first=None
-                        left_ins=left["instructions"];right_ins=right["instructions"]
+                        left_ins=left_detail["instructions"];right_ins=right_detail["instructions"]
                         for instruction_index in range(min(len(left_ins),len(right_ins))):
                             if left_ins[instruction_index]!=right_ins[instruction_index]:
                                 first={"index":instruction_index,"distribution":left_ins[instruction_index],"maven":right_ins[instruction_index]}
                                 break
                         if first is None and len(left_ins)!=len(right_ins):
                             first={"index":min(len(left_ins),len(right_ins)),"distribution":"<END>" if len(left_ins)<=len(right_ins) else left_ins[min(len(left_ins),len(right_ins))],"maven":"<END>" if len(right_ins)<=len(left_ins) else right_ins[min(len(left_ins),len(right_ins))]}
-                        semantic_residual_details.append({"class":name,"method":method_key,"distributionInstructionCount":len(left_ins),"mavenInstructionCount":len(right_ins),"distributionMaxStack":left["maxStack"],"mavenMaxStack":right["maxStack"],"distributionMaxLocals":left["maxLocals"],"mavenMaxLocals":right["maxLocals"],"exceptionTablesEqual":left["exceptions"]==right["exceptions"],"firstInstructionDifference":first,"distributionInvokeDynamicCount":sum(x["opcode"]==0xba for x in left_ins),"mavenInvokeDynamicCount":sum(x["opcode"]==0xba for x in right_ins)})
+                        semantic_residual_details.append({"class":name,"method":method_key,"distributionInstructionCount":len(left_ins),"mavenInstructionCount":len(right_ins),"distributionMaxStack":left_detail["maxStack"],"mavenMaxStack":right_detail["maxStack"],"distributionMaxLocals":left_detail["maxLocals"],"mavenMaxLocals":right_detail["maxLocals"],"exceptionTablesEqual":left_detail["exceptions"]==right_detail["exceptions"],"firstInstructionDifference":first,"distributionInvokeDynamicCount":sum(x["opcode"]==0xba for x in left_ins),"mavenInvokeDynamicCount":sum(x["opcode"]==0xba for x in right_ins)})
                 for method_key in sorted(set(a["semanticCodes"])^set(b["semanticCodes"])):
                     if len(semantic_unmatched_samples)<40:
                         semantic_unmatched_samples.append({"class":name,"method":method_key,"presentIn":"distribution" if method_key in a["semanticCodes"] else "maven"})
