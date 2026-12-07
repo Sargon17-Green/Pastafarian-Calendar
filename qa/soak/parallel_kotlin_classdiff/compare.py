@@ -226,24 +226,90 @@ def parse(b):
         for unused in range(r.u2()):
             name=unshade(utf(r.u2()));values.append((name,annotation_value(r)))
         return {"type":descriptor,"values":values}
-    def attr_detail(name,raw):
+    def offset_index(offset,offsets,code_length):
+        if offsets is None:return offset
+        if offset in offsets:return offsets[offset]
+        ck(offset==code_length,"attribute offset is not an instruction boundary")
+        return len(offsets)
+    def verification_type(r,offsets=None,code_length=None):
+        tag=r.u1()
+        names={0:"Top",1:"Integer",2:"Float",3:"Double",4:"Long",5:"Null",6:"UninitializedThis"}
+        if tag in names:return names[tag]
+        if tag==7:return ("Object",unshade(cn(r.u2())))
+        if tag==8:
+            offset=r.u2()
+            return ("Uninitialized",offset_index(offset,offsets,code_length))
+        raise ValueError("unknown verification_type_info tag {}".format(tag))
+    def type_annotation(r,offsets=None,code_length=None):
+        target_type=r.u1()
+        if target_type in (0x00,0x01):target=("type_parameter",r.u1())
+        elif target_type==0x10:target=("supertype",r.u2())
+        elif target_type in (0x11,0x12):target=("type_parameter_bound",r.u1(),r.u1())
+        elif target_type in (0x13,0x14,0x15):target=("empty",)
+        elif target_type==0x16:target=("formal_parameter",r.u1())
+        elif target_type==0x17:target=("throws",r.u2())
+        elif target_type in (0x40,0x41):
+            rows=[]
+            for unused in range(r.u2()):
+                start=r.u2();length=r.u2();slot=r.u2()
+                rows.append((offset_index(start,offsets,code_length),offset_index(start+length,offsets,code_length),slot))
+            target=("localvar",rows)
+        elif target_type==0x42:target=("catch",r.u2())
+        elif target_type in (0x43,0x44,0x45,0x46):
+            target=("offset",offset_index(r.u2(),offsets,code_length))
+        elif target_type in (0x47,0x48,0x49,0x4a,0x4b):
+            target=("type_argument",offset_index(r.u2(),offsets,code_length),r.u1())
+        else:raise ValueError("unknown type_annotation target_type {}".format(target_type))
+        path=[(r.u1(),r.u1()) for unused in range(r.u1())]
+        return {"targetType":target_type,"target":target,"path":path,"annotation":annotation(r)}
+    def attr_detail(name,raw,offsets=None,code_length=None):
         r=Reader(raw)
         if name=="Signature" and len(raw)==2:return {"value":unshade(utf(r.u2()))}
+        if name=="SourceFile" and len(raw)==2:return {"value":unshade(utf(r.u2()))}
+        if name in ("Synthetic","Deprecated") and len(raw)==0:return {"marker":True}
+        if name=="StackMapTable":
+            frames=[];previous=-1
+            for unused in range(r.u2()):
+                frame_type=r.u1()
+                if frame_type<=63:
+                    delta=frame_type;kind="same";data={}
+                elif frame_type<=127:
+                    delta=frame_type-64;kind="same1";data={"stack":[verification_type(r,offsets,code_length)]}
+                elif frame_type==247:
+                    delta=r.u2();kind="same1";data={"stack":[verification_type(r,offsets,code_length)]}
+                elif 248<=frame_type<=250:
+                    delta=r.u2();kind="chop";data={"count":251-frame_type}
+                elif frame_type==251:
+                    delta=r.u2();kind="same";data={}
+                elif 252<=frame_type<=254:
+                    delta=r.u2();kind="append";data={"locals":[verification_type(r,offsets,code_length) for unused2 in range(frame_type-251)]}
+                elif frame_type==255:
+                    delta=r.u2();kind="full"
+                    data={"locals":[verification_type(r,offsets,code_length) for unused2 in range(r.u2())],"stack":[verification_type(r,offsets,code_length) for unused2 in range(r.u2())]}
+                else:raise ValueError("reserved StackMapTable frame_type {}".format(frame_type))
+                absolute=previous+delta+1;previous=absolute
+                frames.append({"offset":offset_index(absolute,offsets,code_length),"kind":kind,**data})
+            ck(r.i==len(raw),"StackMapTable tail")
+            return {"frames":frames}
+        if name in ("RuntimeVisibleTypeAnnotations","RuntimeInvisibleTypeAnnotations"):
+            values=[type_annotation(r,offsets,code_length) for unused in range(r.u2())]
+            ck(r.i==len(raw),"type annotation tail")
+            return {"annotations":values}
         if name=="LocalVariableTable":
             values=[]
             for unused in range(r.u2()):
                 start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));descriptor=unshade(utf(r.u2()));slot=r.u2()
-                values.append({"start":start,"length":length,"name":var_name,"descriptor":descriptor,"slot":slot})
+                values.append({"start":offset_index(start,offsets,code_length),"end":offset_index(start+length,offsets,code_length),"name":var_name,"descriptor":descriptor,"slot":slot})
             return {"variables":values}
         if name=="LocalVariableTypeTable":
             values=[]
             for unused in range(r.u2()):
                 start=r.u2();length=r.u2();var_name=unshade(utf(r.u2()));signature=unshade(utf(r.u2()));slot=r.u2()
-                values.append({"start":start,"length":length,"name":var_name,"signature":signature,"slot":slot})
+                values.append({"start":offset_index(start,offsets,code_length),"end":offset_index(start+length,offsets,code_length),"name":var_name,"signature":signature,"slot":slot})
             return {"variables":values}
         if name=="LineNumberTable":
-            return {"lines":[(r.u2(),r.u2()) for unused in range(r.u2())]}
-        if name=="SourceDebugExtension":return {"value":raw.decode("utf-8","replace")}
+            return {"lines":[(offset_index(r.u2(),offsets,code_length),r.u2()) for unused in range(r.u2())]}
+        if name=="SourceDebugExtension":return {"value":unshade(raw.decode("utf-8","replace"))}
         if name=="EnclosingMethod":
             owner=unshade(cn(r.u2()));method_index=r.u2()
             if method_index:
