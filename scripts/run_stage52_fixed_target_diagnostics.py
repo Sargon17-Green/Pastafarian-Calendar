@@ -258,9 +258,16 @@ def main() -> int:
     expected_action_sha = os.environ.get("GITHUB_SHA", head)
     if head != expected_action_sha:
         raise RuntimeError(f"checkout HEAD mismatch: {head} != {expected_action_sha}")
-    if parent != BASE_SHA:
-        raise RuntimeError(f"diagnostic branch parent mismatch: {parent} != {BASE_SHA}")
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", BASE_SHA, head],
+        cwd=repo,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    if ancestor.returncode != 0:
+        raise RuntimeError(f"diagnostic base is not an ancestor of HEAD: {BASE_SHA} !< {head}")
     print(f"DIAG_BASE_SHA={BASE_SHA}")
+    print(f"DIAG_BRANCH_PARENT_SHA={parent}")
     print(f"DIAG_WORKFLOW_HEAD={head}")
     print(f"DIAG_REFERENCE_CUTOFF_MS={REFERENCE_TIMEOUT_MS}")
 
