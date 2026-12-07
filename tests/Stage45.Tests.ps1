@@ -218,6 +218,56 @@ try {
             throw ('Stage45 live ancestor bridge accepted mutated candidate: ' + $negativeName45)
         }
     }
+    # Synthetic binding QA only: derive the expected map independently from the
+    # frozen ancestor text, not from the candidate classifier or live API.
+    # Real historical evidence acquisition remains mandatory in the Native route.
+    . (Join-Path $root 'src/Stage44TrustedExecution.ps1')
+    $binding45 = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    foreach ($line45 in ($metadataText -split "\r?\n")) {
+        if ($line45 -cmatch '\A(STAGE44_(?:PREFLIGHT|NATIVE|SEAL)_[A-Z0-9_]+)=(.*)\z') {
+            $key45 = $Matches[1]
+            $value45 = $Matches[2]
+            if ($key45 -cnotin @('STAGE44_NATIVE_ACCEPTANCE','STAGE44_SEAL_COMMIT_NATIVE_RECHECK')) {
+                $binding45.Add($key45,$value45)
+            }
+        }
+    }
+    if ($binding45.Count -ne 60) { throw 'Stage45 synthetic binding inventory mismatch' }
+    foreach ($input45 in @('FROZEN','PENDING')) {
+        [byte[]]$bindingBytes45 = $metadataBytes
+        if ($input45 -ceq 'PENDING') { $bindingBytes45 = $pendingBytes45 }
+        if ((Assert-Stage44TrustedCandidateRoute -Bytes $bindingBytes45 -RepositoryRoot $root -ExpectedRoute SEAL_RECHECK_CANDIDATE -TrustedEvidence $binding45) -cne 'SEAL_RECHECK_CANDIDATE') {
+            throw ('Stage45 synthetic binding positive failed: ' + $input45)
+        }
+    }
+    $bindingNegativeCount45 = 0
+    foreach ($case45 in @('PREFLIGHT_VALUE','NATIVE_VALUE','SEAL_VALUE','MISSING_KEY','EXTRA_KEY','WRONG_ROUTE','MUTATED_PENDING')) {
+        $badBinding45 = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+        foreach ($key45 in $binding45.Keys) { $badBinding45.Add($key45,$binding45[$key45]) }
+        [byte[]]$badBytes45 = $pendingBytes45
+        $badRoute45 = 'SEAL_RECHECK_CANDIDATE'
+        $expectedFailure45 = 'Stage44 trusted phase evidence binding failed'
+        switch -CaseSensitive ($case45) {
+            'PREFLIGHT_VALUE' { $badBinding45['STAGE44_PREFLIGHT_CI_SHA'] = '0000000000000000000000000000000000000000' }
+            'NATIVE_VALUE' { $badBinding45['STAGE44_NATIVE_CI_SHA'] = '0000000000000000000000000000000000000000' }
+            'SEAL_VALUE' { $badBinding45['STAGE44_SEAL_CI_SHA'] = '0000000000000000000000000000000000000000' }
+            'MISSING_KEY' { if (-not $badBinding45.Remove('STAGE44_SEAL_CI_SHA')) { throw 'Stage45 missing-key control did not mutate' } }
+            'EXTRA_KEY' { $badBinding45.Add('STAGE44_SEAL_UNAUTHORIZED_FIELD','YES') }
+            'WRONG_ROUTE' { $badRoute45 = 'NATIVE_EVIDENCE_CANDIDATE'; $expectedFailure45 = 'Stage44 candidate route mismatch' }
+            'MUTATED_PENDING' { $badBytes45 = $strictUtf8.GetBytes($negative45['ForgedArtifact']); $expectedFailure45 = 'Stage44 routing requires a valid sealed predecessor' }
+        }
+        $rejected45 = $false
+        try {
+            $null = Assert-Stage44TrustedCandidateRoute -Bytes $badBytes45 -RepositoryRoot $root -ExpectedRoute $badRoute45 -TrustedEvidence $badBinding45
+        } catch {
+            if ($_.Exception.Message -cne $expectedFailure45) { throw }
+            $rejected45 = $true
+        }
+        if (-not $rejected45) { throw ('Stage45 synthetic binding accepted negative: ' + $case45) }
+        $bindingNegativeCount45++
+    }
+    if ($bindingNegativeCount45 -ne 7) { throw 'Stage45 synthetic binding negative inventory mismatch' }
+    Write-Host 'STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE'
     Write-Host 'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE'
