@@ -43,7 +43,16 @@ trap finish EXIT
 
 git diff --exit-code
 git diff --cached --exit-code
-test -z "$(git status --porcelain)"
+# The workflow verifies a pristine checkout before Stage1. Earlier stages
+# intentionally leave root-level executables and logs; retain them as evidence.
+# Keep tracked-file checks above and reject untracked compiler/oracle inputs.
+git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
+git ls-files --others -- src test > "$out/untracked-inputs.txt"
+if [[ -s "$out/untracked-inputs.txt" ]]; then
+  echo "Stage28 refuses untracked files in src/test." >&2
+  cat "$out/untracked-inputs.txt" >&2
+  exit 1
+fi
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" > "$out/source.txt"
 
