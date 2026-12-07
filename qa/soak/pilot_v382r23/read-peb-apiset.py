@@ -372,11 +372,30 @@ def main():
         prior = Path(args.prior_dir)
         static_namespace = json.loads((prior / "namespace.json").read_text(encoding="utf-8"))
         static_contracts = json.loads((prior / "contract-mappings.json").read_text(encoding="utf-8"))
-        if int(static_namespace["version"]) != 6 or int(static_namespace["count"]) != parsed["count"]:
-            raise ValueError("R21 static namespace header does not match active PEB namespace")
         static_entries = normalize_static_entries(static_namespace["entries"])
         active_entries = normalize_static_entries(parsed["entries"])
-        entries_equal = (active_entries == static_entries)
+        static_names = set(static_entries)
+        active_names = set(active_entries)
+        shared_names = sorted(static_names & active_names)
+        changed_shared = [name for name in shared_names if static_entries[name] != active_entries[name]]
+        active_only = sorted(active_names - static_names)
+        static_only = sorted(static_names - active_names)
+        result["staticComparison"] = {
+            "staticVersion": int(static_namespace["version"]),
+            "activeVersion": parsed["version"],
+            "staticSize": int(static_namespace["size"]),
+            "activeSize": parsed["size"],
+            "staticCount": int(static_namespace["count"]),
+            "activeCount": parsed["count"],
+            "sharedEntryCount": len(shared_names),
+            "changedSharedEntryCount": len(changed_shared),
+            "activeOnlyCount": len(active_only),
+            "staticOnlyCount": len(static_only),
+            "activeOnlyNames": active_only[:100],
+            "staticOnlyNames": static_only[:100],
+            "changedSharedNames": changed_shared[:100],
+            "allSharedEntriesEqual": len(changed_shared) == 0,
+        }
 
         disk_path = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "apisetschema.dll"
         disk_image, disk_section = extract_disk_apiset_section(disk_path)
@@ -384,6 +403,11 @@ def main():
         if disk_size < 28 or disk_size > len(disk_section):
             raise ValueError("on-disk .apiset namespace size invalid")
         disk_namespace_raw = disk_section[:disk_size]
+        disk_parsed = parse_active_namespace(disk_namespace_raw)
+        disk_entries = normalize_static_entries(disk_parsed["entries"])
+        disk_active_names = set(disk_entries)
+        disk_shared_names = sorted(set(active_entries) & disk_active_names)
+        disk_changed_shared = [name for name in disk_shared_names if active_entries[name] != disk_entries[name]]
         disk_sha = sha256(disk_namespace_raw)
         byte_equal = (disk_namespace_raw == active_raw)
         result["diskComparison"] = {
@@ -392,10 +416,15 @@ def main():
             "fileSha256": sha256(disk_image),
             "sectionRawBytes": len(disk_section),
             "sectionNamespaceBytes": disk_size,
+            "sectionNamespaceCount": disk_parsed["count"],
             "sectionNamespaceSha256": disk_sha,
             "activeNamespaceSha256": active_sha,
             "activeBytesEqualOnDiskSection": byte_equal,
-            "parsedEntriesEqualR21StaticArtifact": entries_equal,
+            "activeDiskSharedEntryCount": len(disk_shared_names),
+            "activeDiskChangedSharedEntryCount": len(disk_changed_shared),
+            "activeDiskOnlyCount": len(set(active_entries) - disk_active_names),
+            "diskOnlyCount": len(disk_active_names - set(active_entries)),
+            "activeDiskChangedSharedNames": disk_changed_shared[:100],
             "r21StaticNamespaceSha256": sha256(json.dumps(static_namespace, sort_keys=True, separators=(",", ":")).encode("utf-8")),
             "contractMappingsSha256": sha256((prior / "contract-mappings.json").read_bytes()),
         }

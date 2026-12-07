@@ -35,3 +35,12 @@ A PEB namespace capture is stronger than reading the file alone because it obser
 The workflow must stop if the process is not x64, the OS build/UBR differs from the frozen R21 image, NtQueryInformationProcess fails, the PEB pointer is invalid, the map is not V6, or any bounds/integrity checks fail.
 
 Initial status: PREPARED_PENDING_RUN. No V382R23 PEB observation has run yet. Issue29 remains OPEN; historicalRevocationVerified=false, trustAdmitted=false, systemImagesQualified=false, admittedEngines=0, all date/whole-year/independence credit remains zero, and STOP_NEW_NATIVE_SOAK_DISPATCH=true.
+
+
+## R23 attempt 1 — valid active PEB header, static-count gate too strict
+
+Run 47911534241, commit 950c4be939cad6177c6cc5fb1cee9ccd6facb4a5, artifact 16101026443, ZIP SHA-256 522f1445f9401e6160409b26eb4f3a3d3b76d84796fb2e20d0f431525ed16fec. Exact R22 parent guard passed; the R21 artifact SHA-256 was verified. The observer successfully queried ProcessBasicInformation, read PEB.ApiSetMap at x64 offset 0x68 using ReadProcessMemory, and validated a V6 header, aligned non-null pointer, sorted hash table and full 982-index coverage.
+
+The active map reports 982 entries and 127,672 bytes, whereas R21's on-disk capture reports 981 entries and 127,008 bytes. The first implementation incorrectly treated this difference as a fatal mismatch and stopped before comparing the active map with the on-disk .apiset section or reporting contract candidates. No target modules were loaded or executed. This is an evidence-comparison guard defect, not evidence of corrupt PEB data.
+
+The bounded retry now preserves both schemas and computes entry-set differences, shared-entry differences, byte equality against the on-disk section, and active 43-contract exact/hash-prefix candidates. It will not require static and active counts to be identical.
