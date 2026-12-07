@@ -37,3 +37,18 @@ The retry corrects the R29 ZIP digest in the workflow, script and receipt. No pa
 Run 47919122504 passed the parent/parser guards and verified all three input ZIPs. The pinned parser parsed the file but the script rejected it because it assumed a .sys image must have IMAGE_FILE_DLL=false. That assumption is not a safe invariant for PE driver images. No image was loaded or executed; the parser's header fields were available, but the first artifact did not preserve them separately.
 
 The retry records machine, PE32+ and IMAGE_FILE_DLL independently, and requires only x64 PE32+ for this pinned Windows runner. It does not infer driver/user-mode classification from the DLL characteristic bit.
+
+
+## R30 completed — static PE census of cng.sys
+
+Run 47919403294 completed SUCCESS; artifact 16104573090, ZIP SHA-256 7b6fc9f1a0c24af90e7e7c7dd55b20eae6174c3976e356c5c2462d6b10ddfb79. R21, R25 and R29 ZIP digests were verified; the exact pinned R20 parser Git blob SHA-1 matched.
+
+The exact cng.sys bytes remained SHA-256 0d2ce674fef68d695945e3836cec22264160d6f92977417a6f437c4f6a56ae7f and parsed as machine 0x8664, PE32+, 974,448 bytes. IMAGE_FILE_DLL characteristic is TRUE despite the .sys extension; therefore this bit is recorded but not used as a driver-vs-DLL classifier.
+
+- 3 normal imports: ntoskrnl.exe, hal.dll, symcryptk.dll
+- 0 delay imports
+- 0 export forwarders
+- ntoskrnl.exe already appears in R25's graph
+- hal.dll and symcryptk.dll are new physical dependency names not present in R21/R25 inventories
+
+No PE image mapping or execution. NEXT: inspect exact candidate paths in System32 and System32\drivers for hal.dll and symcryptk.dll; record file presence, hashes and current Authenticode status. No recursive search or loading.
