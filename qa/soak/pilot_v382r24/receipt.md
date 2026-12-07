@@ -70,3 +70,14 @@ Totals: 7 unique hosts, 7 existing primary paths, 7/7 Authenticode Valid, 7/7 SH
 All seven hosts were absent from R21's previous 41-image PE inventory; they are new evidence candidates. The vmsvcext.sys signer certificate has NotAfter 2026-06-17, while Get-AuthenticodeSignature reports Valid and a Microsoft timestamp signer is present. The timestamp time itself was not extracted; do not infer the signing time or historical revocation result from this observation.
 
 NEXT: run the exact pinned R20 static PE parser (blob 42fd3215ff40f55aa7efce028cecf8625855bd56) against the seven verified bytes, capture machine/PE32+ / DLL characteristics and normal imports, delay imports and export forwarders. No image mapping or execution. Then decide which newly observed one-hop dependencies require further exact-path observation.
+
+
+## R24 final adjudication — seven exact host files present and currently signed
+
+Run 47913993530 completed SUCCESS; artifact 16102895764, SHA-256 2d0712c1b5d696e003257676286e7d12e98e6970c5156f3a18988f37a68afb5d. The first two R24 attempts were harness defects (reserved $Host variable, then generic-list grouping); no file observations were made in those attempts. Attempt 3 used explicit List.ToArray() materialization and completed all observations.
+
+Seven distinct hosts were found at their expected primary exact paths. All seven files returned Authenticode Status Valid; all seven SHA-256 values were identical before and after signature observation; zero observation errors. Two MISSING records are only the unused System32 fallback path for dtrace.sys and vmsvcext.sys; both actual System32\drivers files were present. The seven files were not among R21's earlier 41 scanned PE images.
+
+Important caveat: vmsvcext.sys has a signer certificate NotAfter date of 2026-06-17, while the current Authenticode status is Valid and a Microsoft timestamp signer certificate is present. The timestamp signing time was not captured. No historical revocation or trust admission is claimed.
+
+NEXT: parse these exact seven bytes using the pinned R20 static PE parser and capture normal imports, delay imports and export forwarders. Keep this one-hop census separate from loader resolution and system-image admission.
