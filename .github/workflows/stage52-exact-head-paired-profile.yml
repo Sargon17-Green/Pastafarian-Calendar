@@ -1,0 +1,474 @@
+name: Stage52 exact-HEAD paired product-reference and CountBounded memo profile v2
+
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-profile-20261207'
+    paths:
+      - '.github/workflows/stage52-exact-head-paired-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - name: Checkout immutable production source HEAD
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0d577b642ca5938794455c581b035ba6791f1e69
+          persist-credentials: false
+
+      - name: Install pinned Gleam and Erlang OTP
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Add temporary diagnostic wrappers and build exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-exact-profile"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "df46473142323a374145e9bc9ebf9b65187f0eb4"
+          test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "58038ec8b10909ad1dd61b9111540c572c6f062f"
+          test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "4c9f96ed75e942817e2fab1f1580ea87de3d48c7"
+          cp src/pastafari/calendar.gleam "$out/calendar.gleam.orig"
+          cp test/reference/calendar.gleam "$out/reference-calendar.gleam.orig"
+          cp src/pastafari/month_weave_suffix.gleam "$out/month-weave-suffix.gleam.orig"
+          sha256sum "$out/calendar.gleam.orig" "$out/reference-calendar.gleam.orig" "$out/month-weave-suffix.gleam.orig" > "$out/original-source-sha256.txt"
+          {
+            echo "SOURCE_HEAD=0d577b642ca5938794455c581b035ba6791f1e69"
+            echo "PRODUCT_CALENDAR_BLOB=df46473142323a374145e9bc9ebf9b65187f0eb4"
+            echo "REFERENCE_CALENDAR_BLOB=f4292ca87606d115c3ded55753a5e3a9f892178d"
+            echo "PRODUCT_SUFFIX_BLOB=58038ec8b10909ad1dd61b9111540c572c6f062f"
+            echo "TEST_BLOB=4c9f96ed75e942817e2fab1f1580ea87de3d48c7"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+          } 2>&1 | tee "$out/setup.log"
+
+          cat >> src/pastafari/calendar.gleam <<'GLEAM'
+
+          // Temporary QA-only adapters; never committed to the production branch.
+          pub fn diagnostic_month_shape(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, Int) {
+            let #(year, _) =
+              find_target_year(calculation_day, target_day, new_gate_state())
+            let structure_sauce =
+              sauce.sauce(calculation_day, year.open_gate_day + 1)
+            let month_count = choose_month_count(structure_sauce, year)
+            #(year.close_gate_day - year.open_gate_day, month_count)
+          }
+
+          pub fn diagnostic_count_bounded(
+            total: Int,
+            slots: Int,
+            rank_mode: Int,
+            reuse_memo: Bool,
+          ) -> #(Int, List(Int)) {
+            let #(count, memo) =
+              count_bounded(total, slots, min_month_days, max_month_days, dict.new())
+            let rank = case rank_mode {
+              0 -> 1
+              1 -> count / 2
+              _ -> count
+            }
+            let selected_memo = case reuse_memo {
+              True -> memo
+              False -> dict.new()
+            }
+            let lengths =
+              unrank_bounded_loop(
+                total,
+                slots,
+                min_month_days,
+                max_month_days,
+                rank,
+                selected_memo,
+                [],
+              )
+            #(count, lengths)
+          }
+
+          pub fn diagnostic_calendar_date(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, String, Int, String, Int) {
+            let date = calendar_date(calculation_day, target_day)
+            #(
+              date.year_number,
+              date.cutlet_name,
+              date.day_in_cutlet,
+              date.month_name,
+              date.day_in_month,
+            )
+          }
+          GLEAM
+
+          cat >> test/reference/calendar.gleam <<'GLEAM'
+
+          // Temporary QA-only adapters; the reference recurrence remains independent.
+          pub fn diagnostic_month_shape(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, Int) {
+            let #(year, _) =
+              find_target_year(calculation_day, target_day, new_gate_state())
+            let structure_sauce =
+              sauce.sauce(calculation_day, year.open_gate_day + 1)
+            let month_count = choose_month_count(structure_sauce, year)
+            #(year.close_gate_day - year.open_gate_day, month_count)
+          }
+
+          pub fn diagnostic_count_bounded(
+            total: Int,
+            slots: Int,
+            rank_mode: Int,
+            reuse_memo: Bool,
+          ) -> #(Int, List(Int)) {
+            let #(count, memo) =
+              count_bounded(
+                total,
+                slots,
+                core.min_month_days,
+                core.max_month_days,
+                dict.new(),
+              )
+            let rank = case rank_mode {
+              0 -> 1
+              1 -> count / 2
+              _ -> count
+            }
+            let selected_memo = case reuse_memo {
+              True -> memo
+              False -> dict.new()
+            }
+            let lengths =
+              unrank_bounded_loop(
+                total,
+                slots,
+                core.min_month_days,
+                core.max_month_days,
+                rank,
+                selected_memo,
+                [],
+              )
+            #(count, lengths)
+          }
+
+          pub fn diagnostic_calendar_date(
+            calculation_day: Int,
+            target_day: Int,
+          ) -> #(Int, String, Int, String, Int) {
+            let date = calendar_date(calculation_day, target_day)
+            #(
+              date.year_number,
+              date.cutlet_name,
+              date.day_in_cutlet,
+              date.month_name,
+              date.day_in_month,
+            )
+          }
+          GLEAM
+
+          gleam format
+          gleam build
+          git diff --check
+          git diff -- src test > "$out/temporary-diagnostic-source.patch"
+          test -s "$out/temporary-diagnostic-source.patch"
+          echo "TEMPORARY_WRAPPERS_BUILD=PASS" | tee "$out/build-status.txt"
+
+      - name: Resolve exact month shape for all three failing-test inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-exact-profile"
+          cat > "$out/shape.eval" <<'ERL'
+          Target = -15054921,
+          Cases = [{-500, -15056171}, {0, -15055671}, {500, -15055171}],
+          lists:foreach(
+            fun({Delta, CalculationDay}) ->
+              Product = 'pastafari@calendar':diagnostic_month_shape(CalculationDay, Target),
+              Reference = 'reference@calendar':diagnostic_month_shape(CalculationDay, Target),
+              true = (Product =:= Reference),
+              {Total, Slots} = Product,
+              io:format(
+                "SHAPE delta=~p total_days=~p month_count=~p product_reference_equal=true~n",
+                [Delta, Total, Slots]
+              ),
+              case Delta of
+                500 -> ok = file:write_file(os:getenv("SHAPE_FILE"), term_to_binary(Product));
+                _ -> ok
+              end
+            end,
+            Cases
+          ),
+          io:format("SHAPE_PROFILE_READY~n", []).
+          ERL
+          SHAPE_FILE="$out/failing-shape.term" erl +S 2:2 +A 2 -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/shape.eval")" > "$out/shape.log" 2>&1
+          cat "$out/shape.log"
+          test -s "$out/failing-shape.term"
+          echo "SHAPE_FILE_SHA256=$(sha256sum "$out/failing-shape.term" | cut -d' ' -f1)" >> "$out/shape.log"
+
+      - name: Profile CountBounded fresh memo versus reused memo in product and reference
+        id: countbounded
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-exact-profile"
+          cat > "$out/stage52_countbounded_profile.erl" <<'ERL'
+          -module(stage52_countbounded_profile).
+          -export([run/0]).
+
+          run() ->
+            {ok, ShapeBin} = file:read_file(os:getenv("SHAPE_FILE")),
+            {Total, Slots} = binary_to_term(ShapeBin),
+            Product = profile_engine(product, 'pastafari@calendar', Total, Slots),
+            Reference = profile_engine(reference, 'reference@calendar', Total, Slots),
+            compare_engines(Product, Reference),
+            io:format(
+              "COUNT_BOUNDED_PROFILE_COMPLETE total_days=~p month_count=~p~n",
+              [Total, Slots]
+            ).
+
+          profile_engine(Name, Module, Total, Slots) ->
+            lists:map(
+              fun(Mode) ->
+                Fresh = measure(Name, Module, Total, Slots, Mode, false),
+                Reuse = measure(Name, Module, Total, Slots, Mode, true),
+                compare_values(Name, Mode, "fresh_vs_reuse", Fresh, Reuse),
+                {Mode, Fresh, Reuse}
+              end,
+              [0, 1, 2]
+            ).
+
+          measure(Name, Module, Total, Slots, Mode, ReuseMemo) ->
+            Parent = self(),
+            Started = erlang:monotonic_time(millisecond),
+            {Pid, Monitor} = spawn_monitor(fun() ->
+              ProcessStarted = erlang:monotonic_time(millisecond),
+              Result = apply(
+                Module,
+                diagnostic_count_bounded,
+                [Total, Slots, Mode, ReuseMemo]
+              ),
+              Elapsed = erlang:monotonic_time(millisecond) - ProcessStarted,
+              Info = process_info(self(), [reductions, memory, total_heap_size]),
+              Parent ! {bounded_result, self(), Result, Elapsed, Info}
+            end),
+            wait_measure(Name, Module, Total, Slots, Mode, ReuseMemo, Pid, Monitor, Started).
+
+          wait_measure(Name, Module, Total, Slots, Mode, ReuseMemo, Pid, Monitor, Started) ->
+            receive
+              {bounded_result, Pid, Result, Elapsed, Info} ->
+                erlang:demonitor(Monitor, [flush]),
+                Count = element(1, Result),
+                Word = element(2, Result),
+                io:format(
+                  "COUNT_BOUNDED engine=~s rank_mode=~p reuse=~p elapsed_ms=~p reductions=~p memory_bytes=~p heap_words=~p count_digits=~p word_length=~p result_hash=~p~n",
+                  [
+                    atom_to_list(Module),
+                    Mode,
+                    ReuseMemo,
+                    Elapsed,
+                    proplists:get_value(reductions, Info),
+                    proplists:get_value(memory, Info),
+                    proplists:get_value(total_heap_size, Info),
+                    length(integer_to_list(Count)),
+                    length(Word),
+                    erlang:phash2(Result)
+                  ]
+                ),
+                Result;
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                io:format(
+                  "COUNT_BOUNDED_DOWN engine=~s rank_mode=~p reuse=~p reason=~p~n",
+                  [atom_to_list(Module), Mode, ReuseMemo, Reason]
+                ),
+                timeout
+            after 5000 ->
+              ElapsedNow = erlang:monotonic_time(millisecond) - Started,
+              Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
+              io:format(
+                "COUNT_BOUNDED_SAMPLE engine=~s rank_mode=~p reuse=~p elapsed_ms=~p process=~p~n",
+                [atom_to_list(Module), Mode, ReuseMemo, ElapsedNow, Sample]
+              ),
+              case ElapsedNow >= 30000 of
+                True ->
+                  exit(Pid, kill),
+                  receive
+                    {'DOWN', Monitor, process, Pid, _} -> ok
+                  after 2000 ->
+                    ok
+                  end,
+                  io:format(
+                    "COUNT_BOUNDED_TIMEOUT engine=~s rank_mode=~p reuse=~p elapsed_ms=~p~n",
+                    [atom_to_list(Module), Mode, ReuseMemo, ElapsedNow]
+                  ),
+                  timeout;
+                False ->
+                  wait_measure(Name, Module, Total, Slots, Mode, ReuseMemo, Pid, Monitor, Started)
+              end
+            end.
+
+          compare_values(Name, Mode, Label, Left, Right) ->
+            case {Left, Right} of
+              {timeout, _} ->
+                io:format("COUNT_BOUNDED_COMPARE_INCOMPLETE engine=~p rank_mode=~p side=left~n", [Name, Mode]);
+              {_, timeout} ->
+                io:format("COUNT_BOUNDED_COMPARE_INCOMPLETE engine=~p rank_mode=~p side=right~n", [Name, Mode]);
+              {A, B} ->
+                true = (A =:= B),
+                io:format("COUNT_BOUNDED_EQUAL engine=~p rank_mode=~p comparison=~s~n", [Name, Mode, Label])
+            end.
+
+          compare_engines(Product, Reference) ->
+            lists:foreach(
+              fun({{Mode, ProductFresh, ProductReuse}, {Mode, ReferenceFresh, ReferenceReuse}}) ->
+                compare_values(product_reference, Mode, "fresh", ProductFresh, ReferenceFresh),
+                compare_values(product_reference, Mode, "reuse", ProductReuse, ReferenceReuse)
+              end,
+              lists:zip(Product, Reference)
+            ).
+          ERL
+          erlc -o "$out" "$out/stage52_countbounded_profile.erl" > "$out/countbounded-compile.log" 2>&1
+          set +e
+          /usr/bin/time -v timeout --kill-after=2s 420s env SHAPE_FILE="$out/failing-shape.term" erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_countbounded_profile run > "$out/countbounded-profile.log" 2>&1
+          rc=$?
+          set -e
+          printf 'countbounded_exit=%s\n' "$rc" > "$out/countbounded-exit.txt"
+          grep -E '^(COUNT_BOUNDED|COUNT_BOUNDED_EQUAL|COUNT_BOUNDED_COMPARE|COUNT_BOUNDED_PROFILE)|Maximum resident set size|Exit status' "$out/countbounded-profile.log" | sed -E 's/process=.*/process=<captured>/' || true
+          echo "COUNT_BOUNDED_PROFILE_EXIT=$rc"
+
+      - name: Profile product and independent reference for all three exact test inputs
+        id: paired_profile
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-exact-profile"
+          cat > "$out/stage52_calendar_profile.erl" <<'ERL'
+          -module(stage52_calendar_profile).
+          -export([run/0]).
+
+          run() ->
+            Module = list_to_atom(os:getenv("PROFILE_MODULE")),
+            Engine = os:getenv("PROFILE_ENGINE"),
+            Delta = os:getenv("PROFILE_DELTA"),
+            CalculationDay = list_to_integer(os:getenv("CALC_DAY")),
+            TargetDay = list_to_integer(os:getenv("TARGET_DAY")),
+            ResultFile = os:getenv("RESULT_FILE"),
+            Parent = self(),
+            Started = erlang:monotonic_time(millisecond),
+            {Pid, Monitor} = spawn_monitor(fun() ->
+              Result = apply(Module, diagnostic_calendar_date, [CalculationDay, TargetDay]),
+              Elapsed = erlang:monotonic_time(millisecond) - Started,
+              Parent ! {calendar_result, self(), Result, Elapsed}
+            end),
+            wait_result(Engine, Delta, Pid, Monitor, Started, ResultFile).
+
+          wait_result(Engine, Delta, Pid, Monitor, Started, ResultFile) ->
+            receive
+              {calendar_result, Pid, Result, Elapsed} ->
+                ok = file:write_file(ResultFile, term_to_binary(Result)),
+                erlang:demonitor(Monitor, [flush]),
+                io:format(
+                  "RESULT engine=~s delta=~s elapsed_ms=~p result=~p result_hash=~p~n",
+                  [Engine, Delta, Elapsed, Result, erlang:phash2(Result)]
+                ),
+                halt(0);
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                io:format("DOWN engine=~s delta=~s reason=~p~n", [Engine, Delta, Reason]),
+                halt(1)
+            after 5000 ->
+              ElapsedNow = erlang:monotonic_time(millisecond) - Started,
+              Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
+              io:format(
+                "SAMPLE engine=~s delta=~s elapsed_ms=~p process=~p~n",
+                [Engine, Delta, ElapsedNow, Sample]
+              ),
+              wait_result(Engine, Delta, Pid, Monitor, Started, ResultFile)
+            end.
+          ERL
+          erlc -o "$out" "$out/stage52_calendar_profile.erl" > "$out/calendar-profile-compile.log" 2>&1
+          : > "$out/calendar-exits.tsv"
+          : > "$out/calendar-comparison.txt"
+
+          profile_case() {
+            engine="$1"
+            module="$2"
+            delta="$3"
+            calculation_day="$4"
+            base="$out/calendar-$engine-$delta"
+            set +e
+            /usr/bin/time -v timeout --kill-after=2s 90s env \
+              PROFILE_MODULE="$module" \
+              PROFILE_ENGINE="$engine" \
+              PROFILE_DELTA="$delta" \
+              CALC_DAY="$calculation_day" \
+              TARGET_DAY="-15054921" \
+              RESULT_FILE="$base.term" \
+              erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_calendar_profile run \
+              > "$base.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$base.exit"
+            printf '%s\t%s\t%s\n' "$engine" "$delta" "$rc" >> "$out/calendar-exits.tsv"
+            grep -E '^(BEGIN|SAMPLE|RESULT|DOWN)|Maximum resident set size|Exit status' "$base.log" | sed -E 's/process=.*/process=<captured>/' || true
+          }
+
+          for delta in -500 0 500; do
+            calculation_day=$((-15055671 + delta))
+            profile_case product 'pastafari@calendar' "$delta" "$calculation_day"
+            profile_case reference 'reference@calendar' "$delta" "$calculation_day"
+            product_rc="$(cat "$out/calendar-product-$delta.exit")"
+            reference_rc="$(cat "$out/calendar-reference-$delta.exit")"
+            if [ "$product_rc" = "0" ] && [ "$reference_rc" = "0" ]; then
+              if cmp -s "$out/calendar-product-$delta.term" "$out/calendar-reference-$delta.term"; then
+                echo "CALENDAR_DATE_PRODUCT_REFERENCE_EQUAL delta=$delta" | tee -a "$out/calendar-comparison.txt"
+              else
+                echo "CALENDAR_DATE_PRODUCT_REFERENCE_MISMATCH delta=$delta" | tee -a "$out/calendar-comparison.txt"
+              fi
+            else
+              echo "CALENDAR_DATE_PRODUCT_REFERENCE_INCOMPLETE delta=$delta product_exit=$product_rc reference_exit=$reference_rc" | tee -a "$out/calendar-comparison.txt"
+            fi
+          done
+
+          sha256sum "$out"/calendar-*.term > "$out/calendar-result-sha256.txt" 2>/dev/null || true
+          cat "$out/calendar-exits.tsv"
+          cat "$out/calendar-comparison.txt"
+          echo "PAIRED_PROFILE_ATTEMPTS_COMPLETE"
+
+      - name: Restore exact production sources and verify clean tree
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-exact-profile"
+          if [ -f "$out/calendar.gleam.orig" ]; then
+            cp "$out/calendar.gleam.orig" src/pastafari/calendar.gleam
+          fi
+          if [ -f "$out/reference-calendar.gleam.orig" ]; then
+            cp "$out/reference-calendar.gleam.orig" test/reference/calendar.gleam
+          fi
+          test "$(git rev-parse HEAD)" = "0d577b642ca5938794455c581b035ba6791f1e69"
+          git diff --exit-code -- src test
+          test -z "$(git status --porcelain -- src test)"
+          echo "RESTORED_PRODUCTION_SOURCE_TREE=CLEAN" | tee "$out/source-restore-status.txt"
+
+      - name: Upload exact-HEAD profile evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-exact-head-paired-countbounded-profile
+          path: stage52-exact-profile
+          if-no-files-found: warn
+          compression-level: 6
