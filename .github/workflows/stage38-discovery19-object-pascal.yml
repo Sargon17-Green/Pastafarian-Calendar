@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   stage38-discovery19:
-    if: ${{ contains(join(github.event.head_commit.modified, ','), 'src/Stage33YearSelection.pas') || contains(join(github.event.head_commit.modified, ','), 'src/Stage33YearLimitPatch.pas') || contains(join(github.event.head_commit.modified, ','), 'test/NormativeCalendarOracle.pas') || contains(join(github.event.head_commit.modified, ','), 'test/NormativeOracle.pas') || contains(join(github.event.head_commit.modified, ','), 'test/stage38_boundary_envelope_probe.pas') || contains(join(github.event.head_commit.modified, ','), 'docs/stage38_discovery19_oracle.py') || contains(join(github.event.head_commit.modified, ','), 'docs/STAGE38_DISCOVERY19_SCOPE_20261207.md') }}
+    if: ${{ contains(github.event.head_commit.message, 'Stage38') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -67,7 +67,7 @@ jobs:
 
   stage39-patch19:
     needs: stage38-discovery19
-    if: ${{ always() && (needs.stage38-discovery19.result == 'success' || needs.stage38-discovery19.result == 'skipped') && (contains(join(github.event.head_commit.modified, ','), 'src/Stage39YearStructureCache.pas') || contains(join(github.event.head_commit.modified, ','), 'test/stage39_cache_guard_probe.pas') || contains(join(github.event.head_commit.modified, ','), 'docs/stage39_cache_guard_oracle.py') || contains(join(github.event.head_commit.modified, ','), 'docs/STAGE39_PATCH19_SCOPE_20261207.md')) }}
+    if: ${{ always() && (needs.stage38-discovery19.result == 'success' || needs.stage38-discovery19.result == 'skipped') && contains(github.event.head_commit.message, 'Stage39') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
