@@ -95,15 +95,27 @@ def predecessor(frozen):
         name=next(iter(f))
         require(name.endswith("trusted-evidence.txt"),"prior manifest name")
         m=kv(f[name])
-        check_map(m,{"PROJECT_ID":"PC-BRANCH-POWERSHELL-TAGALOG","STAGE44_PHASE":phase,"STAGE44_BRANCH":LOCK["branch"],"STAGE44_HEAD_SHA":sha,"STAGE44_RUN_ID":run,"STAGE44_RUN_ATTEMPT":1,"STAGE44_TRUSTED_EVIDENCE_VERSION":1})
+        # The pinned preflight v1 manifest predates the later candidate schema.
+        # Its exact bytes, original RESEARCH_PREFLIGHT tag and producer job
+        # are locked independently, rather than inventing missing fields.
+        tag = "RESEARCH_PREFLIGHT" if phase=="PREFLIGHT" else phase
+        check_map(m,{"PROJECT_ID":"PC-BRANCH-POWERSHELL-TAGALOG","STAGE44_PHASE":tag,"STAGE44_BRANCH":LOCK["branch"],"STAGE44_HEAD_SHA":sha,"STAGE44_RUN_ID":run,"STAGE44_TRUSTED_EVIDENCE_VERSION":1})
+        if phase=="PREFLIGHT":
+            require(name=="stage44-trusted-evidence.txt" and "STAGE44_ADJUDICATOR_JOB_ID" not in m and "STAGE44_RUN_ATTEMPT" not in m,"exact historical preflight schema")
+            adjudicator_id="143654287196"
+        else:
+            require(name=="stage44-candidate-trusted-evidence.txt" and m.get("STAGE44_RUN_ATTEMPT")=="1","candidate manifest schema")
+            adjudicator_id=m["STAGE44_ADJUDICATOR_JOB_ID"]
         expected=phase_fields(frozen,phase)
         require({k:v for k,v in m.items() if k.startswith("STAGE44_"+phase+"_")}==expected,"trusted predecessor phase differs")
         # The historical adjudicator itself must be a successful job in that run.
         j=api(f"actions/runs/{run}/attempts/1/jobs?per_page=100")
         require(j["total_count"]==len(j["jobs"]),"prior jobs pagination")
-        ids=[v for v in j["jobs"] if str(v["id"])==m["STAGE44_ADJUDICATOR_JOB_ID"]]
+        ids=[v for v in j["jobs"] if str(v["id"])==adjudicator_id]
         require(len(ids)==1 and ids[0]["status"]=="completed" and ids[0]["conclusion"]=="success" and ids[0]["run_id"]==run,"prior adjudicator job")
-        receipt[phase]={"run":run,"sha":sha,"artifact":aid,"sha256":p["digest"],"fields":expected}
+        if phase=="PREFLIGHT":
+            require(ids[0]["name"]=="Stage44 trusted evidence adjudication (preflight)" and all(sum(s["name"]==n and s["conclusion"]=="success" for s in ids[0]["steps"])==1 for n in ("Independently acquire and bind Stage44 preflight evidence","Retain independently acquired Stage44 trusted evidence")),"historical preflight producer steps")
+        receipt[phase]={"run":run,"sha":sha,"artifact":aid,"sha256":p["digest"],"adjudicator_job":adjudicator_id,"manifest_phase":tag,"fields":expected}
     require(sum(len(v["fields"]) for v in receipt.values())==60,"predecessor 60")
     return receipt
 def verify_decisive(pending, a):
@@ -156,7 +168,9 @@ def main():
     require(os.environ.get("GITHUB_REPOSITORY")==REPO and os.environ.get("GITHUB_REF")=="refs/heads/"+QA_BRANCH and os.environ.get("GITHUB_EVENT_NAME")=="push","QA runner scope")
     head=command(["git","rev-parse","HEAD"]).decode().strip()
     require(head==os.environ["GITHUB_SHA"] and head!=SHA,"adjudicator checkout")
-    require(command(["git","rev-parse","HEAD^"]).decode().strip()==SHA,"exact adjudicator parent")
+    first="80cc1d132db6b73e16fd51bdd81e84be82879d7c"
+    require(command(["git","rev-parse",first+"^"]).decode().strip()==SHA and command(["git","rev-parse","HEAD^"]).decode().strip()==first,"exact adjudicator lineage")
+    require(command(["git","diff","--name-only",first,"HEAD"]).decode().splitlines()==["qa/stage45-adjudication/adjudicate.py"],"single repair path")
     pending,frozen=blob(SHA),blob(BASE)
     require((pathlib.Path("DEVELOPMENT_STAGE.md")).read_bytes()==pending,"pending worktree unchanged")
     projection(pending,frozen)
