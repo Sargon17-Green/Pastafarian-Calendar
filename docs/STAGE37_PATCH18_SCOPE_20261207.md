@@ -8,7 +8,7 @@ The production path must not use a 365-day guess, direct year-number jump, or sk
 
 ## Native contract
 
-- Reuse all 12 Stage36 target vectors and add three anchor-boundary cases: K in `{-240,-120,0,120,240}`, delta in `{-1,0,1}` (15 cases total).
+- Reuse all 12 Stage36 target vectors and add three calculation-day anchor cases (C-1, C, C+1; K=0): K in `{-240,-120,0,120,240}`, delta in `{-1,0,1}` (15 cases total).
 - Independently construct the one-year path from Year5000 using NextYear/PreviousYear and count steps.
 - Require production LocateYear to match that explicit path in year number, opening/closing indices and days, candidate count, candidate array length, rank, question day and selector seal.
 - Compare the result to the independent test-only `TNormativeCalendar.LocateYear` wrapper (the existing independent `FindTargetYear` algorithm).

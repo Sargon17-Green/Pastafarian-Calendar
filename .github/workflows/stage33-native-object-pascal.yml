@@ -8,6 +8,11 @@ on:
       - 'test/stage33_year_selection_probe.pas'
       - 'test/stage33_year_limit_patch_probe.pas'
       - 'docs/stage33_year_limit_patch_oracle.py'
+      - 'test/NormativeCalendarOracle.pas'
+      - 'test/NormativeOracle.pas'
+      - 'test/NormativeFamilies.pas'
+      - 'test/build_and_run_stage32_year_limit_5778.sh'
+      - 'docs/stage32_year_limit_5778_oracle.py'
       - '.github/workflows/stage33-native-object-pascal.yml'
 permissions:
   contents: read
