@@ -29,6 +29,13 @@
 
   (global $TMP7 i32 (i32.const 4608))
 
+  ;; PATCH04: cinco celdas aisladas para preservar old antes de ejecutar el legado.
+  (global $STONE_SNAPSHOT_W i32 (i32.const 5056))
+  (global $STONE_SNAPSHOT_B i32 (i32.const 5120))
+  (global $STONE_SNAPSHOT_S i32 (i32.const 5184))
+  (global $STONE_SNAPSHOT_M i32 (i32.const 5248))
+  (global $STONE_SNAPSHOT_R i32 (i32.const 5312))
+
   (global $STONES i32 (i32.const 8192))
 
   (global $COUNTS i32 (i32.const 24576))
@@ -596,6 +603,52 @@
     (call $sum_into (global.get $TMP2) (call $stone (local.get $i) (i32.const 4)))
     (call $copy_r (call $stone (local.get $i) (i32.const 5)) (global.get $TMP2)))
 
+  (func $patch_stones (param $i i32)
+    ;; Snapshot simultáneo de los cinco valores old; no se reutiliza ningún TMP.
+    (call $copy_r (global.get $STONE_SNAPSHOT_W) (call $stone (local.get $i) (i32.const 1)))
+    (call $copy_r (global.get $STONE_SNAPSHOT_B) (call $stone (local.get $i) (i32.const 2)))
+    (call $copy_r (global.get $STONE_SNAPSHOT_S) (call $stone (local.get $i) (i32.const 3)))
+    (call $copy_r (global.get $STONE_SNAPSHOT_M) (call $stone (local.get $i) (i32.const 4)))
+    (call $copy_r (global.get $STONE_SNAPSHOT_R) (call $stone (local.get $i) (i32.const 5)))
+
+    ;; Ejecutar la función legacy real sobre la fila clonada; su resultado se sobrescribe.
+    (call $mutateStonesWrong (local.get $i))
+
+    ;; PATCH04: cada fórmula lee exclusivamente el snapshot old.
+    ;; trigo = SAVE(old_trigo^2 + 3*old_cebada + i)
+    (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_W))
+    (call $copy_r (global.get $TMP2) (global.get $TMP1))
+    (call $muladd_small (global.get $TMP2) (global.get $STONE_SNAPSHOT_B) (i32.const 3))
+    (call $r_add_small (call $stone (local.get $i) (i32.const 1)) (global.get $TMP2) (local.get $i))
+
+    ;; cebada = SAVE(old_cebada^2 + 5*old_sal + old_trigo)
+    (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_B))
+    (call $copy_r (global.get $TMP2) (global.get $TMP1))
+    (call $muladd_small (global.get $TMP2) (global.get $STONE_SNAPSHOT_S) (i32.const 5))
+    (call $sum_into (global.get $TMP2) (global.get $STONE_SNAPSHOT_W))
+    (call $copy_r (call $stone (local.get $i) (i32.const 2)) (global.get $TMP2))
+
+    ;; sal = SAVE(old_sal^2 + 7*old_amargo + old_cebada)
+    (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_S))
+    (call $copy_r (global.get $TMP2) (global.get $TMP1))
+    (call $muladd_small (global.get $TMP2) (global.get $STONE_SNAPSHOT_M) (i32.const 7))
+    (call $sum_into (global.get $TMP2) (global.get $STONE_SNAPSHOT_B))
+    (call $copy_r (call $stone (local.get $i) (i32.const 3)) (global.get $TMP2))
+
+    ;; amargo = SAVE(old_amargo^2 + 11*old_rojo + old_sal)
+    (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_M))
+    (call $copy_r (global.get $TMP2) (global.get $TMP1))
+    (call $muladd_small (global.get $TMP2) (global.get $STONE_SNAPSHOT_R) (i32.const 11))
+    (call $sum_into (global.get $TMP2) (global.get $STONE_SNAPSHOT_S))
+    (call $copy_r (call $stone (local.get $i) (i32.const 4)) (global.get $TMP2))
+
+    ;; rojo = SAVE(old_rojo^2 + 13*old_trigo + old_amargo)
+    (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_R))
+    (call $copy_r (global.get $TMP2) (global.get $TMP1))
+    (call $muladd_small (global.get $TMP2) (global.get $STONE_SNAPSHOT_W) (i32.const 13))
+    (call $sum_into (global.get $TMP2) (global.get $STONE_SNAPSHOT_M))
+    (call $copy_r (call $stone (local.get $i) (i32.const 5)) (global.get $TMP2)))
+
   (func $build_stones
     (local $i i32)
     (call $r_from_u64 (call $stone (i32.const 1) (i32.const 1)) (i64.const 17))
@@ -617,7 +670,7 @@
         (call $stone (i32.sub (local.get $i) (i32.const 1)) (i32.const 4)))
       (call $copy_r (call $stone (local.get $i) (i32.const 5))
         (call $stone (i32.sub (local.get $i) (i32.const 1)) (i32.const 5)))
-      (call $mutateStonesWrong (local.get $i))
+      (call $patch_stones (local.get $i))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
       (br $again))))
 
