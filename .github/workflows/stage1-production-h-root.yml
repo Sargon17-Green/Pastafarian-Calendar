@@ -26,7 +26,18 @@ jobs:
           verilator --version > evidence-h-root/verilator-version.txt
           ulimit -S -v 3145728
           ulimit -H -v 3145728
-          /usr/bin/time -v timeout -k 5s 900s verilator --binary --timing -Wno-fatal -j 1 --output-split 1000 --output-split-cfuncs 100 --unroll-count 1 --unroll-stmts 1 --top-module tb_production_h_root --Mdir /tmp/pcal-h-root rtl/pcal_h_root_engine.sv tests/tb_production_h_root.sv 2>&1 | tee evidence-h-root/compile.log
+          # Isolate DUT-only vs timed testbench code generation before the C++ build.
+          # The same outer 900s timeout and inherited 3GiB virtual-memory cap cover all three steps.
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            flags=( -Wno-fatal --output-split 1000 --output-split-cfuncs 100 --unroll-count 1 --unroll-stmts 1 )
+            verilator --cc "${flags[@]}" --top-module pcal_h_root_engine --Mdir /tmp/pcal-h-dut-codegen rtl/pcal_h_root_engine.sv
+            find /tmp/pcal-h-dut-codegen -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > evidence-h-root/dut-codegen-sizes.txt
+            verilator --cc --exe --main --timing "${flags[@]}" --top-module tb_production_h_root --Mdir /tmp/pcal-h-root rtl/pcal_h_root_engine.sv tests/tb_production_h_root.sv
+            find /tmp/pcal-h-root -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > evidence-h-root/tb-codegen-sizes.txt
+            test -s evidence-h-root/dut-codegen-sizes.txt
+            test -s evidence-h-root/tb-codegen-sizes.txt
+            make -C /tmp/pcal-h-root -f Vtb_production_h_root.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-h-root/compile.log
           /usr/bin/time -v timeout -k 5s 60s /tmp/pcal-h-root/Vtb_production_h_root 2>&1 | tee evidence-h-root/small.log
           test "$(grep -c '^PRODUCTION_H_SMALL_PASS ' evidence-h-root/small.log)" = 5
           test "$(grep -c '^PRODUCTION_H_REJECT_PASS ' evidence-h-root/small.log)" = 4
