@@ -1,42 +1,42 @@
 {
-  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/4",
-  "normalizationRun": {
-    "run": 47887862939,
-    "commit": "0b2823d583dcb26fc2d143a7b482677c71224a84",
-    "artifact": 16091176597,
-    "artifactSha256": "d70854bbe5233e813f483ab699c46f14327c15943de0120a8db62c4b8fb25305",
-    "artifactJsonSha256": "773bc1653fa6e95df361bec1638356e0dd970b4edd0811e3eda5838e33496b4b"
+  "schema": "ISSUE29_KOTLIN_CLASSDIFF_PREPARATION/5",
+  "finalStaticComparison": {
+    "run": 47891758438,
+    "commit": "34b308d1df410be621de24b7117f1dc9e5d8e09a",
+    "artifact": 16090179465,
+    "artifactSha256": "4fc512271ceae1c64e923cf3e08ccca8af1d017fc192c978794b00b737786914",
+    "artifactJsonSha256": "59b10d594e047b82068326dd3df5b3d04bacba4031fc276f4fdd0a4ceeb901cd",
+    "status": "CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
   },
-  "normalizationResults": {
-    "androidCompiler": {
-      "structureBefore": "192/209",
-      "structureAfter": "209/209",
-      "classReferenceSetsAfter": "208/209",
-      "utf8SetsAfter": "208/209",
-      "mavenClassesWithRelocatedReferences": 16
-    },
-    "androidRuntime": {
-      "structureAfter": "12/12",
-      "rawUtf8Sets": "12/12",
-      "rawClassReferenceSets": "12/12",
-      "mavenClassesWithRelocatedReferences": 0,
-      "rawIdenticalMethodCodeBodies": 0,
-      "rawDifferentOrUnmatchedMethodCodeBodies": 11
-    },
-    "parcelizeCompiler": {
-      "structureBefore": "111/114",
-      "structureAfter": "114/114",
-      "classReferenceSetsAfter": "114/114",
-      "utf8SetsAfter": "112/114",
-      "mavenClassesWithRelocatedReferences": 5
-    },
-    "parcelizeRuntime": {
-      "structureAfter": "9/9",
-      "rawUtf8Sets": "9/9",
-      "rawClassReferenceSets": "9/9",
-      "mavenClassesWithRelocatedReferences": 0,
-      "rawIdenticalMethodCodeBodies": 0,
-      "rawDifferentOrUnmatchedMethodCodeBodies": 2
+  "results": {
+    "commonClassPairs": 344,
+    "byteIdenticalClassPairs": 0,
+    "normalizedStructureIdenticalClasses": 344,
+    "semanticInstructionComparedMethodBodies": 2265,
+    "semanticInstructionIdenticalMethodBodies": 2265,
+    "semanticInstructionDifferentMethodBodies": 0,
+    "semanticInstructionUnmatchedMethodBodies": 0,
+    "byPair": {
+      "androidCompiler": {
+        "commonClasses": 209,
+        "normalizedStructureIdentical": 209,
+        "semanticMethods": "1319/1319"
+      },
+      "androidRuntime": {
+        "commonClasses": 12,
+        "normalizedStructureIdentical": 12,
+        "semanticMethods": "11/11"
+      },
+      "parcelizeCompiler": {
+        "commonClasses": 114,
+        "normalizedStructureIdentical": 114,
+        "semanticMethods": "933/933"
+      },
+      "parcelizeRuntime": {
+        "commonClasses": 9,
+        "normalizedStructureIdentical": 9,
+        "semanticMethods": "2/2"
+      }
     }
   },
   "buildPipelineEvidence": {
@@ -47,26 +47,45 @@
     "parcelizeMavenModule": "prepare/parcelize-compiler-gradle",
     "distributionPackaging": "runtimeJar()",
     "mavenPackaging": "runtimeJar(rewriteDefaultJarDepsToShadedCompiler())",
-    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt"
+    "shadingImplementation": "buildSrc/src/main/kotlin/embeddable.kt",
+    "conclusion": "Maven publication and compiler-distribution JARs are built through different packaging pipelines; the Maven path applies ShadowJar/ASM dependency relocation."
   },
-  "nextExperiment": {
-    "goal": "Canonicalize JVM bytecode instructions by resolving constant-pool operands and converting branch offsets to instruction indices, then compare instruction sequences after reverse relocation.",
-    "ignored": [
-      "LineNumberTable",
-      "LocalVariableTable",
-      "StackMapTable encoding"
+  "remainingConstantPoolDifferences": {
+    "affectedClasses": 3,
+    "androidCompiler": {
+      "class": "org/jetbrains/kotlin/android/synthetic/res/AndroidLayoutXmlFileManager$getVariantData$lambda$7$$inlined$sortedBy$1.class",
+      "distributionOnlyUtf8": [
+        "kotlin/comparisons/ComparisonsKt__ComparisonsKt",
+        "compareBy",
+        "(Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;"
+      ]
+    },
+    "parcelizeCompiler": [
+      {
+        "class": "org/jetbrains/kotlin/parcelize/fir/FirParcelizeDeclarationGenerator$generateFunctions$lambda$1$$inlined$createMemberFunctionForParcelize$default$1.class",
+        "distributionOnlyUtf8": [
+          "createMemberFunctionForParcelize",
+          "(Lorg/jetbrains/kotlin/fir/symbols/impl/FirRegularClassSymbol;Lorg/jetbrains/kotlin/name/Name;Lorg/jetbrains/kotlin/fir/types/ConeKotlinType;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/fir/declarations/FirSimpleFunction;"
+        ]
+      },
+      {
+        "class": "org/jetbrains/kotlin/parcelize/fir/FirParcelizeDeclarationGenerator$generateFunctions$lambda$4$$inlined$createMemberFunctionForParcelize$1.class",
+        "distributionOnlyUtf8": [
+          "createMemberFunctionForParcelize",
+          "(Lorg/jetbrains/kotlin/fir/symbols/impl/FirRegularClassSymbol;Lorg/jetbrains/kotlin/name/Name;Lorg/jetbrains/kotlin/fir/types/ConeKotlinType;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/fir/declarations/FirSimpleFunction;"
+        ]
+      }
     ],
-    "included": [
-      "opcode sequence",
-      "non-constant-pool operands",
-      "resolved and unshaded constant-pool operands",
-      "branch and switch target instruction indices",
-      "max_stack and max_locals",
-      "exception handler ranges and catch types"
-    ],
-    "scope": "Static class-file parsing only; no class loading, execution, recompilation, Native calls, or Soak"
+    "parsedMethodAttributeDifferences": 0,
+    "interpretation": "The distribution-only UTF8 entries are not used by the compared method instruction streams or the parsed class/method attributes; the javap samples show the relevant EnclosingMethod attributes point elsewhere. This is consistent with unused constant-pool entries being pruned during ASM/ShadowJar rewriting, not a method-body change."
   },
-  "status": "NORMALIZED_STRUCTURE_CONFIRMED_BYTECODE_SEMANTICS_PENDING_NOT_ADMITTED",
+  "limitations": [
+    "No class file in any pair is byte-for-byte identical.",
+    "StackMapTable encodings and all type-annotation/module/record attribute payloads were not fully normalized.",
+    "Instruction-level equality is not a substitute for full API metadata equivalence or runtime certification.",
+    "No Native or Soak execution was performed."
+  ],
+  "status": "STATIC_BYTECODE_SEMANTICS_MATCH_PACKAGING_DIFFERENCES_EXPLAINED_NOT_ADMITTED",
   "issue29": "OPEN",
   "historical_revocation_verified": false,
   "trust_admitted": false,
@@ -76,5 +95,5 @@
   "whole_year_credit": 0,
   "independent_engine_credit": 0,
   "STOP_NEW_NATIVE_SOAK_DISPATCH": true,
-  "next": "Run the bounded instruction-level bytecode comparison and inspect which raw code differences survive constant-pool and branch normalization."
+  "next": "If a full metadata/API gate requires it, compare remaining StackMapTable, type-annotation, and other unparsed class attributes. Otherwise retain this as static evidence of packaging-induced binary differences. Do not run Native/Soak or promote to production."
 }
