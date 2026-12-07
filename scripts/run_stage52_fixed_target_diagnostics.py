@@ -12,16 +12,16 @@ REFERENCE_TIMEOUT_MS = 180_000
 RUN_TIMEOUT_SECONDS = 850
 
 COUNTER_GLEAM = r"""
-@external(erlang, "stage52_diagnostic_counter", "reset")
+@external(erlang, "stage52_diagnostic_counter_ffi", "reset")
 pub fn reset() -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "inc")
+@external(erlang, "stage52_diagnostic_counter_ffi", "inc")
 pub fn inc(key: String) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "mark")
+@external(erlang, "stage52_diagnostic_counter_ffi", "mark")
 pub fn mark(label: String) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "geometry")
+@external(erlang, "stage52_diagnostic_counter_ffi", "geometry")
 pub fn geometry(
   label: String,
   year: Int,
@@ -31,18 +31,18 @@ pub fn geometry(
   month_lengths: List(Int),
 ) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "report")
+@external(erlang, "stage52_diagnostic_counter_ffi", "report")
 pub fn report(label: String) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "spawn_reference")
+@external(erlang, "stage52_diagnostic_counter_ffi", "spawn_reference")
 pub fn spawn_reference(reference_call: fn(Int) -> Nil, day: Int) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "wait_reference")
+@external(erlang, "stage52_diagnostic_counter_ffi", "wait_reference")
 pub fn wait_reference(timeout_ms: Int) -> String
 """
 
 COUNTER_ERLANG = r"""
--module(stage52_diagnostic_counter).
+-module(stage52_diagnostic_counter_ffi).
 -export([reset/0, inc/1, mark/1, geometry/6, report/1, spawn_reference/2, wait_reference/1]).
 
 counter_keys() ->
@@ -193,13 +193,13 @@ pub fn fixed_target_diagnostics_test() -> Nil {
 """
 
 DECLS_CALENDAR = r"""
-@external(erlang, "stage52_diagnostic_counter", "inc")
+@external(erlang, "stage52_diagnostic_counter_ffi", "inc")
 fn stage52_diag_inc(key: String) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "mark")
+@external(erlang, "stage52_diagnostic_counter_ffi", "mark")
 fn stage52_diag_mark(label: String) -> Nil
 
-@external(erlang, "stage52_diagnostic_counter", "geometry")
+@external(erlang, "stage52_diagnostic_counter_ffi", "geometry")
 fn stage52_diag_geometry(
   label: String,
   year: Int,
@@ -211,7 +211,7 @@ fn stage52_diag_geometry(
 """
 
 DECLS_INC = r"""
-@external(erlang, "stage52_diagnostic_counter", "inc")
+@external(erlang, "stage52_diagnostic_counter_ffi", "inc")
 fn stage52_diag_inc(key: String) -> Nil
 """
 
@@ -285,7 +285,7 @@ def main() -> int:
             path.rename(path.with_name(path.name + ".disabled"))
 
         (test_dir / "stage52_diagnostic_counter.gleam").write_text(COUNTER_GLEAM, encoding="utf-8")
-        (tmp / "src/stage52_diagnostic_counter.erl").write_text(COUNTER_ERLANG, encoding="utf-8")
+        (tmp / "src/stage52_diagnostic_counter_ffi.erl").write_text(COUNTER_ERLANG, encoding="utf-8")
         (test_dir / "stage52_diagnostic_test.gleam").write_text(DIAGNOSTIC_TEST, encoding="utf-8")
         (test_dir / "pastafari_gleam_esperanto_test.gleam").write_text(
             "import stage52_diagnostic_test\n\npub fn main() {\n  stage52_diagnostic_test.fixed_target_diagnostics_test()\n}\n",
