@@ -11,7 +11,7 @@ import sys
 import traceback
 from pathlib import Path
 
-R20_PARSER_SHA256 = "42fd3215ff40f55aa7efce028cecf8625855bd56"
+R20_PARSER_GIT_BLOB_SHA1 = "42fd3215ff40f55aa7efce028cecf8625855bd56"
 R21_ARTIFACT_ID = 16094536537
 R21_ARTIFACT_SHA256 = "3f5ffcc7dc803a302ee38c7ba24c517466968c33350e5c2e3412cd59367e9820"
 R24_RUN_ID = 47913993530
@@ -23,9 +23,9 @@ def sha256(data):
 
 def load_pinned_parser(path):
     raw = Path(path).read_bytes()
-    digest = sha256(raw)
-    if digest != R20_PARSER_SHA256:
-        raise ValueError("pinned R20 parser SHA-256 mismatch: " + digest)
+    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+    if digest != R20_PARSER_GIT_BLOB_SHA1:
+        raise ValueError("pinned R20 parser Git blob SHA-1 mismatch: " + digest)
     spec = importlib.util.spec_from_file_location("pinned_r20_static_pe", str(path))
     if spec is None or spec.loader is None:
         raise RuntimeError("cannot load pinned R20 parser module")
@@ -64,8 +64,8 @@ def main():
         },
         "method": {
             "parser": "qa/soak/pilot_v382r20/static_pe.py",
-            "parserSha256Expected": R20_PARSER_SHA256,
-            "parserSha256Actual": None,
+            "parserGitBlobSha1Expected": R20_PARSER_GIT_BLOB_SHA1,
+            "parserGitBlobSha1Actual": None,
             "staticOnly": True,
             "imageMapping": False,
             "targetModulesLoaded": [],
@@ -98,7 +98,7 @@ def main():
             raise ValueError("R21 system-image inventory count changed")
 
         parser, parser_sha = load_pinned_parser(args.parser)
-        result["method"]["parserSha256Actual"] = parser_sha
+        result["method"]["parserGitBlobSha1Actual"] = parser_sha
         records = []
         edges = []
         errors = []

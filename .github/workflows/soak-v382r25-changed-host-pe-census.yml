@@ -32,8 +32,8 @@ jobs:
           $expected=@('.github/workflows/soak-v382r25-changed-host-pe-census.yml','qa/soak/pilot_v382r24/receipt.md','qa/soak/pilot_v382r25/parse-changed-hosts.py','qa/soak/pilot_v382r25/receipt.md')
           if (($actual -join '|') -ne ($expected -join '|')) { throw "unexpected changed paths: $($actual -join '|')" }
           $parser='qa/soak/pilot_v382r20/static_pe.py'
-          $hash=(Get-FileHash -LiteralPath $parser -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') { throw "pinned R20 parser hash mismatch: $hash" }
+          $blob=(git rev-parse "HEAD:$parser").Trim()
+          if ($blob -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') { throw "pinned R20 parser Git blob SHA-1 mismatch: $blob" }
           $free=(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory*1024
           if ($free -lt 2GB) { throw 'insufficient free memory for bounded PE census' }
       - name: Fetch and verify R21 and R24 evidence artifacts

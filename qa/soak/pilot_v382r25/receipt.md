@@ -22,3 +22,10 @@ Parse the exact seven system files observed and hash-verified by R24 using the a
 The current Authenticode results from R24 remain current observations only. No historical revocation, trust admission, or system-image qualification is implied.
 
 Initial status: PREPARED_PENDING_RUN. Issue29 remains OPEN; all admission and date-credit fields remain false/zero; STOP_NEW_NATIVE_SOAK_DISPATCH=true.
+
+
+## R25 attempt 1 — parser pin compared Git blob SHA-1 to file SHA-256
+
+Run 47914818903 stopped in the preflight guard before artifact downloads or PE parsing. The R20 parser pin 42fd3215ff40f55aa7efce028cecf8625855bd56 is a Git blob SHA-1, but the first workflow compared it with Get-FileHash SHA-256, producing 20dd0f1a98379858330eed1b7af3cdfc7cd0159d9ac92b87ff191d5cac10680e. No host image was read or parsed. This is a hash-algorithm mismatch in the preflight, not a parser integrity failure.
+
+The retry verifies the parser using git rev-parse HEAD:path and independently computes the canonical Git blob SHA-1 inside Python before importing it.
