@@ -1,0 +1,9 @@
+# Stage06 / DISCOVERY03 — contrato y delta (2026-12-07)
+
+PC-BRANCH-WAT-SPANISH. Padre exacto aa199f148bfb127509627896b3ffe73ce54dd740; blob previo eec2dcfb608bf6ac8947e226fd9a47e279800d9e. Especificación original 06-implementation-prompt.md (2026-08-26), §9 parche 03, §§10–11, apéndice B. El supuesto histórico era que el valor absoluto de la diferencia de tags representaba la distancia. En el camino real sauce_wide -> work_counts_wide -> oldDistance se usa abs(tag(c)-tag(t)); norma abs(t-c)+1. Tags PATCH02 y SAVE PATCH01 no cambian. Se conserva cero literal de distancia para tags iguales; no se introduce PATCH03 ni se amplía ABI. Los tags y sus diferencias para i64 caben en M, por lo que sub de magnitudes es exacta.
+
+Gate WasmKit 0.1.6 de 10 pares independientes: 7 divergencias normativas esperadas, 3 controles, 10 comparaciones exactas de cinco counts legacy (incluidas las otras cuatro magnitudes normativas), extremos i64, igualdad, ambos lados y cruce. Predicados separados, cero literal, longitud y todos los limbs. Sondas solo en copia temporal, delta reversible exactamente al blob padre, 30s/1GiB AS por comando. No se afirma una ejecución completa del calendario durante el estado RED.
+
+PATCH01 se prueba sobre el DUT actual con reversión exclusiva del delta para su prueba estática histórica. PATCH02 repite su comparación de cinco campos en copia exactamente revertida a la fuente Stage05 (no se afirma que la distancia Stage06 sea normativa); los siete pares previos PATCH02 están incluidos en las diez sondas Stage06 para comprobar las otras cuatro magnitudes sobre el DUT actual. Se conserva el oráculo y los módulos Stage01; la reconciliación de locks queda pendiente. CI canónico por push natural, sin marcador de ejecución completa de calendario.
+
+Estado: implementado, NOT_ACCEPTED, Native pendiente, LAST_COMPLETED_STAGE=5. No PATCH03, main, merge ni release.

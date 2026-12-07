@@ -53,6 +53,9 @@ def main(out):
     # DISCOVERY02: reverse only the exact independently anchored new day-tag delta.
     # Historical PATCH01 reverse proof and all same-DUT Native probes remain intact.
     proof_text = text
+    if "(func $oldDistance " in proof_text:
+        from stage06_discovery03_distance import reverse_discovery03
+        proof_text = reverse_discovery03(proof_text)
     if ";; PATCH02: reutilizar oldDayTag sin modificarlo." in proof_text:
         from stage05_patch02_day_tag import OLD_WRAPPER, PATCH_WRAPPER, PIN as PATCH02_PARENT_PIN
         from stage04_discovery02_day_tag import blob

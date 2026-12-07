@@ -1017,14 +1017,19 @@
     (if (i32.gt_s (local.get $cmpv) (i32.const 0))
       (then (call $r_add_small (local.get $dst) (local.get $dst) (i32.const 1)))))
 
+  ;; DISCOVERY03: distancia histórica entre las etiquetas ya corregidas.
+  ;; Los tags i64 caben en M; la resta de magnitudes conserva cero literal.
+  (func $oldDistance (param $ctag i32) (param $ttag i32) (param $dst i32)
+    (if (i32.ge_s (call $cmp (local.get $ctag) (local.get $ttag)) (i32.const 0))
+      (then (call $sub (local.get $dst) (local.get $ctag) (local.get $ttag)))
+      (else (call $sub (local.get $dst) (local.get $ttag) (local.get $ctag)))))
+
   (func $work_counts_wide (param $c i32) (param $t i32)
-    (local $f i32) (local $d i32) (local $cmpct i32)
+    (local $f i32) (local $cmpct i32)
     (local.set $f (call $w_from_i64 (i64.const -15055671)))
     (call $day_count_wide (local.get $c) (local.get $f) (call $count (i32.const 1)))
     (call $day_count_wide (local.get $t) (local.get $f) (call $count (i32.const 2)))
-    (local.set $d (call $w_abs_diff (local.get $t) (local.get $c)))
-    (call $w_mag_to_saved (local.get $d) (call $count (i32.const 3)))
-    (call $r_add_small (call $count (i32.const 3)) (call $count (i32.const 3)) (i32.const 1))
+    (call $oldDistance (call $count (i32.const 1)) (call $count (i32.const 2)) (call $count (i32.const 3)))
     (call $r_add (call $count (i32.const 4)) (call $count (i32.const 1)) (call $count (i32.const 2)))
     (local.set $cmpct (call $w_cmp (local.get $t) (local.get $c)))
     (call $r_from_u64 (call $count (i32.const 5))

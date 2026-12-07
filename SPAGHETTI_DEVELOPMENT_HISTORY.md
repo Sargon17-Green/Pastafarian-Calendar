@@ -39,3 +39,7 @@ Las sondas `debug_*` y `probe_*` usadas para aislar tiempos, memoria, nombres y 
 La auditoría final retiró además los helpers internos sin referencias `$ws_build` y `$wf_unrank` y la exportación lenta `fixture_weaving_count_bitlen_stream`. Sus sucesores activos son `ws_build_fast` y `wf_unrank3`. La retirada se hizo únicamente después de verificar que la cardinalidad seguía siendo de `26403` bits y que la estructura integrada de Fundación seguía devolviendo `(5000, 10, 949, 3, 54)` con validador `1`.
 
 La batería final completó el camino general `findTargetYear → year5000 → estructura → entrelazado → resolver` y las pruebas de precisión amplia. Después de traducir los últimos anglicismos de comentarios se revalidaron todos los módulos afectados. La etapa 1 termina sin código de `DISCOVERY 01`, sin llamadas de producción al oráculo y con el catálogo de idioma fuente congelado.
+
+## Stage06 / DISCOVERY03 (implementado; evidencia pendiente)
+
+Se supuso que la distancia era la diferencia absoluta de tags. Se conectó esa hipótesis errónea al camino de producción para comprobarla; la corrección cronológica queda fuera de esta etapa. La divergencia y controles están definidos en el contrato de Stage06, pendientes de evidencia Native.

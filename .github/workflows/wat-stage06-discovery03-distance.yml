@@ -1,0 +1,59 @@
+name: WAT Stage06 DISCOVERY03 distance
+on:
+  push:
+    branches:
+      - 'WAT\+Español'
+    paths:
+      - 'tests/stage06_discovery03_distance.py'
+      - '.github/workflows/wat-stage06-discovery03-distance.yml'
+      - 'src/calendar_production.wat'
+permissions:
+  contents: read
+jobs:
+  discovery03-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Install pinned WasmKit and WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          archive="$RUNNER_TEMP/wasmkit.tar.gz"
+          curl --fail --location --max-time 90 https://github.com/swiftwasm/WasmKit/releases/download/0.1.6/wasmkit-x86_64-swift-linux-musl.tar.gz -o "$archive"
+          echo "57085becd37769ed618a9057dee6d70303195e31d3b46d09dac1cfb5d477aa24  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/wasmkit-x86_64-swift-linux-musl"
+          test -x "$bin/wasmkit"
+          "$bin/wasmkit" --version | grep -F '0.1.6'
+          echo "$bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+      - name: Verify exact tracked legacy RED and controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          test "$(git rev-parse HEAD:tests/stage02_reconstructed_save_four.py)" = 42b77eba7bf37b9f07fb0b4bc3ab95b49bcc7627
+          python3 -B tests/stage06_discovery03_distance.py "$RUNNER_TEMP/discovery03-distance"
+          git diff --exit-code
+          cd "$RUNNER_TEMP/discovery03-distance"
+          grep -F '"reverse_diff_exact": true' summary.json
+      - name: Preserve receipts
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/discovery03-distance"
+          mkdir -p "$e"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$e/identity.txt"
+          cd "$e"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wat-stage06-discovery03-distance
+          path: ${{ runner.temp }}/discovery03-distance/
