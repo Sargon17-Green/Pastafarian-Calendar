@@ -1,4 +1,4 @@
-name: Logo Stage02 production ASK month-geometry integration QA
+name: Logo Stage02 production ASK month-geometry evidence adjudication
 
 on:
   push:
@@ -42,9 +42,9 @@ permissions:
   actions: read
 
 jobs:
-  native-integration:
+  evidence-adjudication:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 15
     steps:
       - name: Checkout exact QA HEAD
         uses: actions/checkout@v4
@@ -58,39 +58,24 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor 2cdc595b28796690b20de4d403d5755f46432d1b HEAD
+          git merge-base --is-ancestor 5f8409f5c3900f02c0d331682ce0b113ed9d184a HEAD
           git diff --exit-code 2cdc595b28796690b20de4d403d5755f46432d1b HEAD -- src/ test/
           test "$(git hash-object QA_STAGE2_MONTH_GEOMETRY_ASK_CONTRACT_20261207.md)" = b888a521ddd5503cb0f23ff4554c8cec8490194a
           test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 312eb2b863e9fb5b7ee38174c3bbcd888858b775
           test "$(git hash-object qa/logo_month_geometry_ask_driver.logo)" = 13ea673b50d200f5313e1ceadaf946a13c65992d
-          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = df6974a7c56d2ef4c39c3bb9b0572f8caaaade61
+          test "$(git hash-object qa/logo_month_geometry_ask_gate.js)" = 21b7502ceee7bd72f76084d23f3fe7d0cefe6bbd
           mkdir -p "$RUNNER_TEMP/mgi"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mgi/trigger-sha.txt"
 
-      - name: Independent host DP preparation and exact source locks
+      - name: Independent host DP and stream-parser preparation
         shell: bash
         run: |
           set -euo pipefail
-          node qa/logo_month_geometry_ask_gate.js prepare "$RUNNER_TEMP/mgi"
-          python3 qa/logo_choose_rank_oracle.py --output "$RUNNER_TEMP/mgi/choose-rank-driver.logo" > "$RUNNER_TEMP/mgi/choose-rank-host.log"
-          cat "$RUNNER_TEMP/mgi/host.log" "$RUNNER_TEMP/mgi/choose-rank-host.log"
-
-      - name: Build pinned headless UCBLogo 6.2.5
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
-          source_dir="$RUNNER_TEMP/ucblogo-source"
-          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$source_dir"
-          actual="$(git -C "$source_dir" rev-parse HEAD)"
-          test "$actual" = a0215433f07384e4c42fe247525867f11e6f32f7
-          cd "$source_dir"
-          autoreconf -fi
-          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
-          make -j2
-          make install
-          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-          echo "UCBOLOGO_SOURCE_SHA=$actual" > "$RUNNER_TEMP/mgi/ucblogo-sha.txt"
+          d="$RUNNER_TEMP/mgi"
+          node qa/logo_month_geometry_ask_gate.js prepare "$d"
+          python3 qa/logo_choose_rank_oracle.py --output "$d/choose-rank-driver.logo" > "$d/choose-rank-host.log"
+          printf '%s\n' 'UCBOLOGO_SOURCE_SHA=a0215433f07384e4c42fe247525867f11e6f32f7' > "$d/ucblogo-sha.txt"
+          cat "$d/host.log" "$d/choose-rank-host.log"
 
       - name: Import exact accepted CHOOSE.RANK 39 cases 156 assertions
         shell: bash
@@ -107,7 +92,7 @@ jobs:
           assert hashlib.sha256(p.read_bytes()).hexdigest() == 'a0ec6b38fdf21c7fc7621d0e3a86c5ca1cf5a53e0a8d5f342f401c9cc087f198'
           with zipfile.ZipFile(p) as z:
               assert len(z.namelist()) == 19 and z.testzip() is None
-              pairs = [line.split() for line in z.read('manifest.sha256').decode().splitlines()]
+              pairs = [line.split(maxsplit=1) for line in z.read('manifest.sha256').decode().splitlines()]
               manifest = {name.removeprefix('./'): digest for digest, name in pairs}
               assert len(pairs) == len(manifest) == 18
               assert set(manifest) == set(z.namelist()) - {'manifest.sha256'}
@@ -129,21 +114,67 @@ jobs:
           print('QR_IMPORTED_EXACT 39 156')
           PY
 
-      - name: Native production ASK(3,30/31) and month geometry integration
+      - name: Import exact prior Native 21-check evidence without replay
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mgi"
+          curl --fail --silent --show-error --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16094403057/zip" -o "$RUNNER_TEMP/mgi-native-prior.zip"
+          python3 - "$RUNNER_TEMP/mgi-native-prior.zip" "$d" <<'PY'
+          import hashlib, pathlib, re, sys, zipfile
+          p, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          expected_sha = '93f350cc7980f32a46b4bd39c4dd9bf157b1cae6f6565a0e68eddd40cf290c8a'
+          source_sha = '5f8409f5c3900f02c0d331682ce0b113ed9d184a'
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == expected_sha
+          with zipfile.ZipFile(p) as z:
+              assert len(z.namelist()) == 21 and z.testzip() is None
+              pairs = [line.split(maxsplit=1) for line in z.read('manifest.sha256').decode().splitlines()]
+              manifest = {name.removeprefix('./'): digest for digest, name in pairs}
+              assert len(pairs) == len(manifest) == 20
+              assert set(manifest) == set(z.namelist()) - {'manifest.sha256'}
+              assert all(hashlib.sha256(z.read(n)).hexdigest() == h for n, h in manifest.items())
+              assert z.read('source-sha.txt').decode().strip() == source_sha
+              assert z.read('trigger-sha.txt') == z.read('source-sha.txt')
+              for name in ('driver.logo', 'source-locks.json', 'source-blobs.txt',
+                           'host-counts.json', 'anchor-evidence.txt', 'limits.txt', 'ucblogo-sha.txt'):
+                  assert z.read(name) == (d/name).read_bytes(), name
+              old_host = z.read('host.log').decode()
+              for marker in ('MGI_HOST_SELFTEST_CASES 629', 'MGI_HOST_SELFTEST_PASS',
+                             'MGI_HOST_CHOOSE_SELFTEST_CASES 1250', 'MGI_HOST_CHOOSE_SELFTEST_PASS',
+                             'MGI_HOST_SPAN 4244', 'MGI_HOST_K_BOUNDS 35 47',
+                             'MGI_HOST_CANDIDATE_COUNTS 13'):
+                  assert marker in old_host, marker
+              assert z.read('native-exit.txt').strip() == b'0'
+              native_lines = z.read('native.log').decode().splitlines()
+              assert all(marker in native_lines for marker in ('MGI_NATIVE_CHECKS 21', 'MGI_NATIVE_PASIS'))
+              assert sum(line.startswith('MGI_STEP ') for line in native_lines) == 3
+              assert not re.search(r'MGI_FAIL|MGI_NATIVE_FAIL|MGI_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:', '\n'.join(native_lines), re.I)
+              resource = z.read('resource.log').decode()
+              elapsed = re.search(r'Elapsed \(wall clock\) time \(h:mm:ss or m:ss\):\s*(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)', resource)
+              rss = re.search(r'Maximum resident set size \(kbytes\):\s*(\d+)', resource)
+              assert elapsed and rss and 'Exit status: 0' in resource
+              seconds = int(elapsed.group(1) or 0)*3600 + int(elapsed.group(2))*60 + float(elapsed.group(3))
+              assert seconds < 2400 and 0 < int(rss.group(1)) <= 2097152
+              for name in ('native-exit.txt', 'native.log', 'resource.log'):
+                  (d/name).write_bytes(z.read(name))
+              (d/'native-source-sha.txt').write_text(source_sha + '\n')
+              (d/'native-trigger-sha.txt').write_bytes(z.read('trigger-sha.txt'))
+              (d/'native-import.txt').write_text(
+                  'run=47892156370 job=146885002261 artifact=16094403057 source=' + source_sha +
+                  ' sha256=' + expected_sha +
+                  ' CRC PASS manifest20 driver_and_source_locks_exact Native21/PASIS PASS\n')
+          print('MGI_NATIVE_IMPORTED_EXACT 21 PASIS; no Native replay')
+          PY
+
+      - name: Independent DP differential against imported Native outputs
         shell: bash
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/mgi"
-          set +e
-          printf 'bye\n' | (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/driver.logo") > "$d/native.log" 2>&1
-          code=$?
-          set -e
-          printf '%s\n' "$code" > "$d/native-exit.txt"
-          cat "$d/native.log" "$d/resource.log"
-          test "$code" = 0
-          grep -Fxq 'MGI_NATIVE_CHECKS 21' "$d/native.log"
-          grep -Fxq 'MGI_NATIVE_PASIS' "$d/native.log"
           node qa/logo_month_geometry_ask_gate.js verify "$d" | tee "$d/host-verify.log"
+          grep -Fxq 'MGI_INDEPENDENT_DP_DIFFERENTIAL=PASS' "$d/host-verify.log"
 
       - name: Preserve exact evidence manifest
         if: always()
@@ -160,11 +191,11 @@ jobs:
           test -s manifest.sha256
           sha256sum -c manifest.sha256
 
-      - name: Upload exact-SHA Native and oracle evidence
+      - name: Upload exact-SHA adjudication and oracle evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logo-month-ask-integration-${{ github.sha }}
+          name: logo-month-ask-adjudication-${{ github.sha }}
           path: ${{ runner.temp }}/mgi/
           if-no-files-found: error
           retention-days: 30

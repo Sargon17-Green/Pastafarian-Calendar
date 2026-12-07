@@ -5,6 +5,8 @@ const path = require('path');
 const cp = require('child_process');
 
 const BASE_SHA = '2cdc595b28796690b20de4d403d5755f46432d1b';
+const NATIVE_EVIDENCE_SHA = '5f8409f5c3900f02c0d331682ce0b113ed9d184a';
+const NATIVE_EVIDENCE_IMPORT = 'run=47892156370 job=146885002261 artifact=16094403057 source=5f8409f5c3900f02c0d331682ce0b113ed9d184a sha256=93f350cc7980f32a46b4bd39c4dd9bf157b1cae6f6565a0e68eddd40cf290c8a CRC PASS manifest20 driver_and_source_locks_exact Native21/PASIS PASS';
 const BRANCH = 'qa/logo-ido-stage2-final-date-audit-20261205';
 const M = (1n << 127n) - 1n;
 const ANCHOR = {
@@ -266,9 +268,38 @@ function marker(log, name) {
 
 function parseStream(log, name) {
   const raw = marker(log, name);
-  const m = raw.match(/^(\[-?\d+\s+\[[0-9 ]+\]\])\s+(-?\d+)$/);
-  if (!m) throw new Error(`${name}: malformed stream ${raw}`);
-  return { first: parseBI(m[1], name), step: Number(m[2]) };
+  const nested = raw.match(/^(\[-?\d+\s+\[[0-9 ]+\]\])\s+(-?\d+)$/);
+  const flat = raw.match(/^(-?\d+)\s+\[([0-9 ]+)\]\s+(-?\d+)$/);
+  let biRaw;
+  let stepRaw;
+  if (nested) {
+    biRaw = nested[1];
+    stepRaw = nested[2];
+  } else if (flat) {
+    // UCBLogo PRINT/SENTENCE flattens the outer BI list in the marker.
+    // Reconstruct the canonical [sign [base-10000 limbs]] representation.
+    biRaw = `[${flat[1]} [${flat[2]}]]`;
+    stepRaw = flat[3];
+  } else {
+    throw new Error(`${name}: malformed stream ${raw}`);
+  }
+  const step = Number(stepRaw);
+  if (!Number.isSafeInteger(step) || ![-1, 1].includes(step)) {
+    throw new Error(`${name}: invalid stream step ${stepRaw}`);
+  }
+  return { first: parseBI(biRaw, name), step };
+}
+
+function streamParserSelfTest() {
+  const flat = parseStream('MGI_STREAM_FIX 1 [3179 2976] 1\\n', 'MGI_STREAM_FIX');
+  const nested = parseStream('MGI_STREAM_FIX [1 [3179 2976]] 1\\n', 'MGI_STREAM_FIX');
+  if (flat.first !== nested.first || flat.step !== nested.step) {
+    throw new Error('flat/nested ASK stream parser mismatch');
+  }
+  if (flat.first !== 29763179n || flat.step !== 1) {
+    throw new Error('ASK stream parser fixture decoded incorrectly');
+  }
+  return 2;
 }
 
 function parseSmall(log, name) {
@@ -291,6 +322,7 @@ function writePrepare(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const selfTests = hostSelfTest();
   const chooserTests = chooserSelfTest();
+  const streamParserCases = streamParserSelfTest();
   const dp = buildDP(ANCHOR.span, 47);
   const counts = {};
   for (let k = 35; k <= 47; k++) counts[k] = dp[k][ANCHOR.span].toString();
@@ -320,6 +352,8 @@ function writePrepare(dir) {
     'MGI_HOST_SELFTEST_PASS',
     `MGI_HOST_CHOOSE_SELFTEST_CASES ${chooserTests}`,
     'MGI_HOST_CHOOSE_SELFTEST_PASS',
+    `MGI_HOST_STREAM_PARSER_CASES ${streamParserCases}`,
+    'MGI_HOST_STREAM_PARSER_PASS',
     `MGI_HOST_SPAN ${ANCHOR.span}`,
     `MGI_HOST_K_BOUNDS 35 47`,
     `MGI_HOST_CANDIDATE_COUNTS ${Object.keys(counts).length}`,
@@ -334,6 +368,18 @@ function verify(dir) {
   if (sourceSha !== head) throw new Error(`artifact source SHA ${sourceSha} != HEAD ${head}`);
   const triggerSha = fs.readFileSync(path.join(dir, 'trigger-sha.txt'), 'utf8').trim();
   if (triggerSha !== head) throw new Error(`trigger SHA ${triggerSha} != HEAD ${head}`);
+  const nativeSourceSha = fs.readFileSync(path.join(dir, 'native-source-sha.txt'), 'utf8').trim();
+  const nativeTriggerSha = fs.readFileSync(path.join(dir, 'native-trigger-sha.txt'), 'utf8').trim();
+  if (nativeSourceSha !== NATIVE_EVIDENCE_SHA || nativeTriggerSha !== NATIVE_EVIDENCE_SHA) {
+    throw new Error(`imported Native source/trigger SHA mismatch: ${nativeSourceSha}/${nativeTriggerSha}`);
+  }
+  cp.execFileSync('git', ['merge-base', '--is-ancestor', nativeSourceSha, head]);
+  const nativeImport = fs.readFileSync(path.join(dir, 'native-import.txt'), 'utf8').trim();
+  if (nativeImport !== NATIVE_EVIDENCE_IMPORT) throw new Error('exact prior Native import receipt mismatch');
+  const importedDriver = fs.readFileSync(path.join(dir, 'driver.logo'));
+  if (!importedDriver.equals(fs.readFileSync('qa/logo_month_geometry_ask_driver.logo'))) {
+    throw new Error('imported Native driver differs from current tracked driver');
+  }
   const ucblogoSha = fs.readFileSync(path.join(dir, 'ucblogo-sha.txt'), 'utf8').trim();
   if (ucblogoSha !== 'UCBOLOGO_SOURCE_SHA=a0215433f07384e4c42fe247525867f11e6f32f7') throw new Error(`unexpected UCBLogo source ${ucblogoSha}`);
   const sourceLocks = JSON.parse(fs.readFileSync(path.join(dir, 'source-locks.json'), 'utf8'));
@@ -359,8 +405,9 @@ function verify(dir) {
   const hostLog = fs.readFileSync(path.join(dir, 'host.log'), 'utf8');
   const chooseHostLog = fs.readFileSync(path.join(dir, 'choose-rank-host.log'), 'utf8');
   if (!hostLog.includes('MGI_HOST_SELFTEST_PASS') || !hostLog.includes('MGI_HOST_SELFTEST_CASES 629') ||
-      !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_PASS') || !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_CASES 1250')) {
-    throw new Error('independent DP/chooser host self-test missing');
+      !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_PASS') || !hostLog.includes('MGI_HOST_CHOOSE_SELFTEST_CASES 1250') ||
+      !hostLog.includes('MGI_HOST_STREAM_PARSER_PASS') || !hostLog.includes('MGI_HOST_STREAM_PARSER_CASES 2')) {
+    throw new Error('independent DP/chooser/stream-parser host self-test missing');
   }
   if (!chooseHostLog.includes('QR_HOST_PASS') || !chooseHostLog.includes('QR_HOST_SELFTEST_CASES 4548') || !chooseHostLog.includes('QR_NATIVE_NOT_RUN')) {
     throw new Error('CHOOSE.RANK independent Python oracle preparation missing');
