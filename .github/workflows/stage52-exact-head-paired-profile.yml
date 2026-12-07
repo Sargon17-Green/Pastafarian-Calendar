@@ -265,10 +265,10 @@ jobs:
             "BOUNDARY_BATCH count=~p first=~p last=~p days_hash=~p~n",
             [length(Days), hd(Days), lists:last(Days), erlang:phash2(Days)]
           ),
-          io:format("PROFILE_INPUTS_READY~n", []).
+          io:format("PROFILE_INPUTS_READY~n", []), halt(0).
           ERL
           set +e
-          /usr/bin/time -v timeout --kill-after=2s 240s env \
+          /usr/bin/time -v timeout --kill-after=2s 300s env \
             SHAPE_FILE="$out/failing-shape.term" \
             DAYS_FILE="$out/boundary-days.term" \
             erl +S 2:2 +A 2 -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/prepare.eval")" \
