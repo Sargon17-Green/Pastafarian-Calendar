@@ -1808,45 +1808,26 @@ fn calendar_dates_loop(
           let #(year, state) =
             find_target_year(calculation_day, target_day, new_gate_state())
           case dict.get(structures, year.number) {
-            Ok(structure) -> #(
-              structure,
-              structures,
-              [
-                #(
-                  year.number,
-                  year.open_gate_day,
-                  year.close_gate_day,
-                ),
-                ..cached_ranges
-              ],
-            )
+            Ok(structure) -> #(structure, structures, [
+              #(year.number, year.open_gate_day, year.close_gate_day),
+              ..cached_ranges
+            ])
             Error(_) -> {
               let #(structure, _) =
                 build_year_structure(calculation_day, year, state)
-              #(
-                structure,
-                dict.insert(structures, year.number, structure),
-                [
-                  #(
-                    year.number,
-                    year.open_gate_day,
-                    year.close_gate_day,
-                  ),
-                  ..cached_ranges
-                ],
-              )
+              #(structure, dict.insert(structures, year.number, structure), [
+                #(year.number, year.open_gate_day, year.close_gate_day),
+                ..cached_ranges
+              ])
             }
           }
         }
       }
       let date = calendar_date_from_structure(structure, target_day)
-      calendar_dates_loop(
-        calculation_day,
-        rest,
-        next_structures,
-        next_ranges,
-        [date, ..acc],
-      )
+      calendar_dates_loop(calculation_day, rest, next_structures, next_ranges, [
+        date,
+        ..acc
+      ])
     }
   }
 }
