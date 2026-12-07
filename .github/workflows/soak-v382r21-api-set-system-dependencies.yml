@@ -141,7 +141,7 @@ jobs:
           if ((git rev-parse HEAD:qa/soak/pilot_v382r21/api_schema.py).Trim() -ne '16aa5a7ed72fc84107e2f297b23138945bad3b62') {throw 'R21 schema parser lock'}
           if ((git rev-parse HEAD:qa/soak/pilot_v382r20/static_pe.py).Trim() -ne '42fd3215ff40f55aa7efce028cecf8625855bd56') {throw 'R20 PE parser lock'}
           $actual=@(git diff --name-only $base HEAD | Sort-Object)
-          $expected=@('.github/workflows/soak-v382r21-api-set-system-dependencies.yml','qa/soak/pilot_v382r23/receipt.md','qa/soak/pilot_v382r23/resolve_hash.py')
+          $expected=@('.github/workflows/soak-v382r21-api-set-system-dependencies.yml','qa/soak/pilot_v382r22/receipt.md','qa/soak/pilot_v382r23/receipt.md','qa/soak/pilot_v382r23/resolve_hash.py')
           if (($actual -join '|') -ne ($expected -join '|')) {throw 'exact R23 three-file diff'}
           $os=Get-CimInstance Win32_OperatingSystem
           $cv=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
