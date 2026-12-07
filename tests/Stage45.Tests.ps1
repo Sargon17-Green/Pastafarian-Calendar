@@ -60,6 +60,7 @@ try {
         'tests/Stage29.Tests.ps1',
         'tests/Stage37.Tests.ps1',
         'tests/Stage45.Tests.ps1',
+        'tests/StrictUtf8StageMetadata.Tests.ps1',
         'tests/VerifyFinalizeStage23Idempotency.ps1'
     )
     if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
