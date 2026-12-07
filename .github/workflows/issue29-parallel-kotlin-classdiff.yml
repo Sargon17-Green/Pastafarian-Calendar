@@ -15,16 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 10
           persist-credentials: false
       - name: Guard and compare class-file metadata
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD~4)" = "16e25a08a08983d830f43b0026583a9652fcb3db"
-          test "$(git rev-list --count HEAD~4..HEAD)" = "4"
-          test "$(git diff --name-only HEAD~4 HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml|qa/soak/parallel_kotlin_classdiff/compare.py|qa/soak/parallel_kotlin_classdiff/receipt.json"
-          test "$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml"
+          base="16e25a08a08983d830f43b0026583a9652fcb3db"
+          test "$(git merge-base HEAD "$base")" = "$base"
+          test "$(git diff --name-only "$base" HEAD | sort | paste -sd '|')" = ".github/workflows/issue29-parallel-kotlin-classdiff.yml|qa/soak/parallel_kotlin_classdiff/compare.py|qa/soak/parallel_kotlin_classdiff/receipt.json"
+          changed="$(git diff --name-only HEAD^ HEAD | sort | paste -sd '|')"
+          case "$changed" in
+            ".github/workflows/issue29-parallel-kotlin-classdiff.yml"|"qa/soak/parallel_kotlin_classdiff/compare.py"|"qa/soak/parallel_kotlin_classdiff/receipt.json") ;;
+            *) echo "unexpected changed path: $changed" >&2; exit 1 ;;
+          esac
           ev="$GITHUB_WORKSPACE/evidence/parallel_kotlin_classdiff"
           mkdir -p "$ev"
           tmp="$(mktemp -d "$RUNNER_TEMP/issue29-kotlin-classdiff-XXXXXX")"

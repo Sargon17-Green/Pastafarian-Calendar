@@ -4,6 +4,40 @@ root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.mkdir(parents=T
 COMPILER_URL="https://github.com/JetBrains/kotlin/releases/download/v1.9.0/kotlin-compiler-1.9.0.zip"
 COMPILER_SHA="1fc50d805f9809e92de43e91f089cc8618567c1a350faebdabf8a40c5048bee8"
 MAVEN_MIRRORS=("https://maven-central.storage-download.googleapis.com/maven2/","https://repo.maven.apache.org/maven2/")
+RELOCATIONS=(
+ ("org/jetbrains/kotlin/protobuf","com/google/protobuf"),
+ ("org/jetbrains/kotlin/com/google","com/google"),
+ ("org/jetbrains/kotlin/com/intellij","com/intellij"),
+ ("org/jetbrains/kotlin/com/sampullara","com/sampullara"),
+ ("org/jetbrains/kotlin/org/apache","org/apache"),
+ ("org/jetbrains/kotlin/org/jdom","org/jdom"),
+ ("org/jetbrains/kotlin/org/picocontainer","org/picocontainer"),
+ ("org/jetbrains/kotlin/org/jline","org/jline"),
+ ("org/jetbrains/kotlin/org/fusesource","org/fusesource"),
+ ("org/jetbrains/kotlin/net/jpountz","net/jpountz"),
+ ("org/jetbrains/kotlin/one/util/streamex","one/util/streamex"),
+ ("org/jetbrains/kotlin/it/unimi/dsi/fastutil","it/unimi/dsi/fastutil"),
+ ("org/jetbrains/kotlin/kotlinx/collections/immutable","kotlinx/collections/immutable"),
+ ("org/jetbrains/kotlin/com/fasterxml","com/fasterxml"),
+ ("org/jetbrains/kotlin/org/codehaus","org/codehaus"),
+ ("org/jetbrains/kotlin/javax/inject","javax/inject"),
+ ("org.jetbrains.kotlin.protobuf","com.google.protobuf"),
+ ("org.jetbrains.kotlin.com.google","com.google"),
+ ("org.jetbrains.kotlin.com.intellij","com.intellij"),
+ ("org.jetbrains.kotlin.com.sampullara","com.sampullara"),
+ ("org.jetbrains.kotlin.org.apache","org.apache"),
+ ("org.jetbrains.kotlin.org.jdom","org.jdom"),
+ ("org.jetbrains.kotlin.org.picocontainer","org.picocontainer"),
+ ("org.jetbrains.kotlin.org.jline","org.jline"),
+ ("org.jetbrains.kotlin.org.fusesource","org.fusesource"),
+ ("org.jetbrains.kotlin.net.jpountz","net.jpountz"),
+ ("org.jetbrains.kotlin.one.util.streamex","one.util.streamex"),
+ ("org.jetbrains.kotlin.it.unimi.dsi.fastutil","it.unimi.dsi.fastutil"),
+ ("org.jetbrains.kotlin.kotlinx.collections.immutable","kotlinx.collections.immutable"),
+ ("org.jetbrains.kotlin.com.fasterxml","com.fasterxml"),
+ ("org.jetbrains.kotlin.org.codehaus","org.codehaus"),
+ ("org.jetbrains.kotlin.javax.inject","javax.inject"))
+RELOCATED_PREFIXES=tuple(x[0] for x in RELOCATIONS if "/" in x[0])
 CANDIDATES={
  "androidExtensions":{"path":"org/jetbrains/kotlin/kotlin-android-extensions/1.9.0/kotlin-android-extensions-1.9.0.jar","sha256":"20675bbb2a7b6982a7144518a518b9a8965f90ae89b8c9878898012244a1ea33"},
  "parcelize":{"path":"org/jetbrains/kotlin/kotlin-parcelize-compiler/1.9.0/kotlin-parcelize-compiler-1.9.0.jar","sha256":"937f568ed9b27049955b6c2829823e0ea539acfcfc2956ee6d3b69e61a9ec148"}}
@@ -15,6 +49,15 @@ PAIRS=[
 def ck(v,m):
     if not v:raise ValueError(m)
 def sha(b):return hashlib.sha256(b).hexdigest()
+def unshade(value):
+    for shaded,original in RELOCATIONS:value=value.replace(shaded,original)
+    return value
+def normalize(value):
+    if isinstance(value,str):return unshade(value)
+    if isinstance(value,tuple):return tuple(normalize(x) for x in value)
+    if isinstance(value,list):return [normalize(x) for x in value]
+    if isinstance(value,dict):return {k:normalize(v) for k,v in value.items()}
+    return value
 def put(n,x):(out/n).write_text(json.dumps(x,indent=2,sort_keys=True)+"\n",encoding="utf-8")
 def fetch(urls,path,cap,expected_sha,secs=60,retry_max=30):
     failures=[]
@@ -84,7 +127,10 @@ def parse(b):
         if code is not None:codes[n+desc]=code
     ca,source,unused=attrs();ck(q.i==len(b),"class tail")
     api={"minor":minor,"major":major,"access":access,"name":name,"super":sup,"interfaces":interfaces,"fields":sorted(fields),"methods":sorted(methods),"classAttributes":sorted(ca),"sourceFile":source}
-    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"major":major,"minor":minor,"codes":codes,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
+    utf8_values=sorted({entry[1] for entry in cp if entry and entry[0]==1})
+    class_names=sorted({utf(entry[1]) for entry in cp if entry and entry[0]==7})
+    normalized_api=normalize(api)
+    return {"structure":sha(json.dumps(api,sort_keys=True).encode()),"normalizedStructure":sha(json.dumps(normalized_api,sort_keys=True).encode()),"utf8Values":utf8_values,"normalizedUtf8Values":sorted({unshade(x) for x in utf8_values}),"classNames":class_names,"normalizedClassNames":sorted({unshade(x) for x in class_names}),"major":major,"minor":minor,"codes":codes,"methods":len(methods),"constantPoolCount":count,"classBytes":len(b)}
 def jar_classes(raw,prefix=None):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         ck(z.testzip() is None,"jar CRC")
@@ -94,7 +140,7 @@ def jar_classes(raw,prefix=None):
             if prefix and not x.filename.startswith(prefix):continue
             result[x.filename]=z.read(x)
         return result,z.read("META-INF/MANIFEST.MF").decode("utf-8","replace") if "META-INF/MANIFEST.MF" in z.namelist() else ""
-result={"schema":"ISSUE29_KOTLIN_CLASSFILE_DIFF/2","status":"NOT_ACCEPTED","githubSha":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"],"historical_revocation_verified":False,"trust_admitted":False,"system_images_qualified":False,"admitted_engines":0,"native_date_calls":0,"whole_year_credit":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"downloads":{}}
+result={"schema":"ISSUE29_KOTLIN_CLASSFILE_DIFF/3","status":"NOT_ACCEPTED","githubSha":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"],"historical_revocation_verified":False,"trust_admitted":False,"system_images_qualified":False,"admitted_engines":0,"native_date_calls":0,"whole_year_credit":0,"independent_engine_credit":0,"STOP_NEW_NATIVE_SOAK_DISPATCH":True,"downloads":{}}
 try:
     archive=root/"compiler.zip";result["downloads"]["compiler"]=fetch([COMPILER_URL],archive,80024303,COMPILER_SHA,secs=180,retry_max=30);ck(archive.stat().st_size==80024303,"compiler size pin")
     maven={}
@@ -112,9 +158,21 @@ try:
             right,_=jar_classes(maven[candidate],prefix)
             common=sorted(set(left)&set(right));onlyleft=sorted(set(left)-set(right));onlyright=sorted(set(right)-set(left))
             samebytes=sum(left[k]==right[k] for k in common);sameapi=0;codematch=0;codediff=0;majors={};cp_counts={};samecp=0
-            examples=[]
+            normalized_api_same=0;raw_utf8_same=0;normalized_utf8_same=0;raw_class_refs_same=0;normalized_class_refs_same=0;classes_with_relocated_refs=0
+            examples=[];normalization_samples=[];normalization_residuals=[]
             for name in common:
                 a=parse(left[name]);b=parse(right[name]);sameapi+=a["structure"]==b["structure"]
+                normalized_api_same+=a["normalizedStructure"]==b["normalizedStructure"]
+                raw_utf8_same+=a["utf8Values"]==b["utf8Values"]
+                normalized_utf8_same+=a["normalizedUtf8Values"]==b["normalizedUtf8Values"]
+                raw_class_refs_same+=a["classNames"]==b["classNames"]
+                normalized_class_refs_same+=a["normalizedClassNames"]==b["normalizedClassNames"]
+                has_relocated_ref=any(value.startswith(RELOCATED_PREFIXES) for value in b["classNames"])
+                classes_with_relocated_refs+=has_relocated_ref
+                if len(normalization_samples)<12 and a["classNames"]!=b["classNames"] and a["normalizedClassNames"]==b["normalizedClassNames"]:
+                    normalization_samples.append({"class":name,"distributionOnlyRefs":sorted(set(a["classNames"])-set(b["classNames"]))[:12],"mavenOnlyRefs":sorted(set(b["classNames"])-set(a["classNames"]))[:12]})
+                if len(normalization_residuals)<8 and a["normalizedStructure"]!=b["normalizedStructure"]:
+                    normalization_residuals.append({"class":name,"distributionConstantPoolCount":a["constantPoolCount"],"mavenConstantPoolCount":b["constantPoolCount"]})
                 key="{}/{}".format(a["major"],b["major"]);majors[key]=majors.get(key,0)+1
                 cp_key="{}/{}".format(a["constantPoolCount"],b["constantPoolCount"]);cp_counts[cp_key]=cp_counts.get(cp_key,0)+1
                 samecp+=a["constantPoolCount"]==b["constantPoolCount"]
@@ -122,7 +180,7 @@ try:
                 codematch+=sum(a["codes"][x]==b["codes"][x] for x in keys)
                 codediff+=sum(a["codes"][x]!=b["codes"][x] for x in keys)+len(set(a["codes"])^set(b["codes"]))
                 if len(examples)<8 and a["structure"]!=b["structure"]:examples.append({"class":name,"distributionMajor":a["major"],"mavenMajor":b["major"],"distributionMethods":a["methods"],"mavenMethods":b["methods"],"distributionConstantPoolCount":a["constantPoolCount"],"mavenConstantPoolCount":b["constantPoolCount"]})
-            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
+            reports.append({"pair":label,"distributionJar":distpath,"distributionJarSha256":sha(distraw),"mavenArtifact":candidate,"distributionClassCount":len(left),"mavenClassCount":len(right),"commonClasses":len(common),"distributionOnlyClasses":onlyleft,"mavenOnlyClasses":onlyright,"byteIdenticalClasses":samebytes,"structureIdenticalClasses":sameapi,"structureDifferentClasses":len(common)-sameapi,"normalizedStructureIdenticalClasses":normalized_api_same,"rawUtf8SetIdenticalClasses":raw_utf8_same,"normalizedUtf8SetIdenticalClasses":normalized_utf8_same,"rawClassReferenceSetIdenticalClasses":raw_class_refs_same,"normalizedClassReferenceSetIdenticalClasses":normalized_class_refs_same,"mavenClassesWithRelocatedClassReferences":classes_with_relocated_refs,"relocationNormalizationSamples":normalization_samples,"normalizationResidualSamples":normalization_residuals,"identicalMethodCodeBodies":codematch,"differentOrUnmatchedMethodCodeBodies":codediff,"equalConstantPoolCountClasses":samecp,"constantPoolCountPairs":cp_counts,"classMajorVersionPairs":majors,"structureDifferenceSamples":examples,"mavenJarSha256":CANDIDATES[candidate]["sha256"]})
     result["pairs"]=reports;result["status"]="CLASSFILE_STRUCTURE_CAPTURED_NOT_ADMITTED"
 except Exception as exc:
     result["status"]="NOT_ACCEPTED"
