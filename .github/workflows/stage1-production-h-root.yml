@@ -79,7 +79,8 @@ jobs:
           /usr/bin/time -v timeout -k 5s 60s /tmp/pcal-h-root/Vpcal_h_root_engine 2>&1 | tee evidence-h-root/small.log
           test "$(grep -c '^PRODUCTION_H_SMALL_PASS ' evidence-h-root/small.log)" = 5
           test "$(grep -c '^PRODUCTION_H_REJECT_PASS ' evidence-h-root/small.log)" = 4
-          test "$(grep -Fxc 'PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1' evidence-h-root/small.log)" = 1
+          test "$(grep -c '^PRODUCTION_H_BACKPRESSURE_PASS ' evidence-h-root/small.log)" = 1
+          test "$(grep -Fxc 'PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1 backpressure=1' evidence-h-root/small.log)" = 1
           /usr/bin/time -v timeout -k 5s 900s /tmp/pcal-h-root/Vpcal_h_root_engine +large +root=evidence-h-root/year5001.bin 2>&1 | tee evidence-h-root/large.log
           test "$(grep -c '^PRODUCTION_H_LARGE_PASS ' evidence-h-root/large.log)" = 1
           test "$(wc -c < evidence-h-root/year5001.bin)" = 4096

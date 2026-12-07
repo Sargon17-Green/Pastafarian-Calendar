@@ -204,6 +204,78 @@ static void check_small(Vpcal_h_root_engine& dut, unsigned count,
     tick(dut);
 }
 
+static void check_small_backpressure(Vpcal_h_root_engine& dut) {
+    start(dut, 3, {4, 4, 4});
+
+    unsigned matched = 0;
+    unsigned cycles = 0;
+    unsigned stall_cycles = 0;
+    bool holding = false;
+    unsigned held_row = 0;
+    unsigned held_index = 0;
+    std::array<std::uint32_t, 1024> held_value = {};
+
+    while (true) {
+        const bool ready = ((cycles % 7U) != 2U) && ((cycles % 11U) != 5U);
+        dut.record_ready = ready ? 1 : 0;
+
+        if (holding) {
+            require(dut.record_valid, "record_valid dropped during backpressure");
+            require(static_cast<unsigned>(dut.record_row) == held_row,
+                    "record row changed while stalled");
+            require(static_cast<unsigned>(dut.record_index) == held_index,
+                    "record index changed while stalled");
+            for (unsigned i = 0; i < 1024; ++i) {
+                require(dut.record_value[i] == held_value[i],
+                        "record data changed while stalled");
+            }
+        }
+
+        if (dut.record_valid) {
+            if (ready) {
+                require(matched < 21, "backpressure test emitted an extra record");
+                const ExpectedRecord& expected = kExpected[15 + matched];
+                require(static_cast<unsigned>(dut.record_row) == expected.row,
+                        "backpressure row mismatch");
+                require(static_cast<unsigned>(dut.record_index) == expected.index,
+                        "backpressure index mismatch");
+                require(wide_equals_u64(dut.record_value, expected.value),
+                        "backpressure value mismatch");
+                ++matched;
+                holding = false;
+            } else {
+                if (!holding) {
+                    held_row = static_cast<unsigned>(dut.record_row);
+                    held_index = static_cast<unsigned>(dut.record_index);
+                    for (unsigned i = 0; i < 1024; ++i) {
+                        held_value[i] = dut.record_value[i];
+                    }
+                    holding = true;
+                }
+                ++stall_cycles;
+                require(!dut.done, "done asserted before stalled final record was accepted");
+            }
+        }
+
+        if (dut.done) {
+            break;
+        }
+        tick(dut);
+        require(++cycles <= 150000, "H backpressure cycle cap");
+    }
+
+    require(!holding, "final record remained held after done");
+    require(dut.error == 0, "backpressure H request rejected");
+    require(wide_equals_u64(dut.root, 1301ULL), "backpressure root mismatch");
+    require(matched == 21, "backpressure record count mismatch");
+    require(stall_cycles > 0, "backpressure pattern did not stall the producer");
+
+    dut.record_ready = 1;
+    std::cout << "PRODUCTION_H_BACKPRESSURE_PASS records=" << matched
+              << " stalls=" << stall_cycles << " cycles=" << cycles << std::endl;
+    tick(dut);
+}
+
 static void reject(Vpcal_h_root_engine& dut, unsigned count,
                    const std::vector<unsigned>& lengths) {
     start(dut, count, lengths);
@@ -225,6 +297,7 @@ static void run_small(Vpcal_h_root_engine& dut) {
     check_small(dut, 2, {4, 4}, 4, 11, 20ULL);
     check_small(dut, 3, {4, 4, 4}, 15, 21, 1301ULL);
     check_small(dut, 3, {5, 4, 6}, 36, 26, 18446ULL);
+    check_small_backpressure(dut);
 
     reject(dut, 0, {});
     reject(dut, 48, {});
@@ -246,7 +319,7 @@ static void run_small(Vpcal_h_root_engine& dut) {
     dut.eval();
 
     check_small(dut, 1, {4}, 0, 4, 1ULL);
-    std::cout << "PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1"
+    std::cout << "PRODUCTION_H_SMALL_FINAL_PASS positive=5 negative=4 reset_abort=1 backpressure=1"
               << std::endl;
 }
 
@@ -311,6 +384,7 @@ int main(int argc, char** argv) {
         dut.clk = 0;
         dut.reset_n = 0;
         dut.req_valid = 0;
+        dut.record_ready = 1;
         dut.month_count = 0;
         for (unsigned i = 0; i < 11; ++i) {
             dut.month_lengths_packed[i] = 0;

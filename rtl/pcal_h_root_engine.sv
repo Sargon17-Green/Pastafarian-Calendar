@@ -12,12 +12,13 @@ module pcal_h_root_engine(
  output logic done,error,
  output logic [32767:0] root,
  output logic record_valid,
+ input logic record_ready,
  output logic [5:0] record_row,
  output logic [12:0] record_index,
  output logic [32767:0] record_value
 );
  localparam integer W=32768,C=896,MAXD=5778,MAXM=47;
- typedef enum logic [2:0] {IDLE,VALIDATE,BASE_ROW,ROW_INIT,CELL_STEP,FINISH} phase_t;
+ typedef enum logic [2:0] {IDLE,VALIDATE,BASE_ROW,ROW_INIT,CELL_STEP,FINISH,DONE} phase_t;
  phase_t phase;
  logic [328:0] packed_l;
  integer m,j,total,s,n,v,len_i;
@@ -31,7 +32,7 @@ module pcal_h_root_engine(
  logic [W:0] sum;
  logic [W-1:0] running;
  assign req_ready=phase==IDLE;
- assign done=phase==FINISH;
+ assign done=phase==DONE;
  // Quotient and high error bit, using exact radix-2^32 long division.
  function automatic logic [C:0] exact_div(input logic [C-1:0] value,input integer divisor);
   logic [C-1:0] q;
@@ -80,6 +81,9 @@ module pcal_h_root_engine(
  always @(posedge clk or negedge reset_n) begin
   if(!reset_n) begin
    phase<=IDLE;error<=0;root<=0;record_valid<=0;record_row<=0;record_index<=0;record_value<=0;
+  end else if (record_valid && !record_ready) begin
+   // Hold the current record and all FSM state until the consumer accepts it.
+   record_valid<=1;
   end else begin
    record_valid<=0;
    case(phase)
@@ -136,7 +140,8 @@ module pcal_h_root_engine(
       end
      end
     end
-    FINISH: phase<=IDLE;
+    FINISH: phase<=DONE;
+    DONE: phase<=IDLE;
     default: fail();
    endcase
   end
