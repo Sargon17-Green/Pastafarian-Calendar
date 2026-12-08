@@ -1,0 +1,27 @@
+name: Sprachprüfung APL L010 und L011
+on:
+  push:
+    branches:
+      - qa/apl-sprachpruefung-l010-l011-20261208
+    paths:
+      - '.github/workflows/apl-sprachpruefung-l010-l011.yml'
+      - 'pruefwerkzeuge/sperrpruefung.py'
+permissions:
+  contents: read
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Begrenzte Sperrprüfung
+        run: python3 pruefwerkzeuge/sperrpruefung.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-sprachpruefung-l010-l011
+          path: sperrnachweis.json
+          retention-days: 21
