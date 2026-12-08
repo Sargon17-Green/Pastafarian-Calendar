@@ -1,0 +1,24 @@
+name: Stage45 live bridge isolated QA
+on:
+  push:
+    branches: [qa/powershell-tagalog-stage45-live-bridge-20261208]
+permissions:
+  contents: read
+jobs:
+  live-bridge:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact live bridge on frozen proposal bytes only
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Windows PowerShell 5.1 required' }
+          if (((git rev-parse HEAD) -join '').Trim() -cne $env:GITHUB_SHA) { throw 'Checkout mismatch' }
+          & .\qa\stage45-live-bridge\VerifyBridge.ps1
+          if (-not $?) { throw 'Live bridge QA failed' }
+          git diff --exit-code -- DEVELOPMENT_STAGE.md
+          if ($LASTEXITCODE -ne 0) { throw 'Metadata changed' }

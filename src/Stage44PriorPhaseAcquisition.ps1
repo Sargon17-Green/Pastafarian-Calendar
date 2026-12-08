@@ -76,7 +76,7 @@ function Get-Stage44PriorPhaseEvidence {
         throw ('STAGE44_PRIOR_PHASE_ROUTE_NOT_CANDIDATE:' + [string]$route)
     }
     [byte[]]$stage44StateBytes = $Bytes
-    if ($route -ceq 'SEAL_RECHECK_CANDIDATE' -and (Get-Stage45MetadataRoute -Bytes $Bytes) -ceq 'PENDING_NATIVE_CANDIDATE') {
+    if ($route -ceq 'SEAL_RECHECK_CANDIDATE' -and (Get-Stage45MetadataRoute -Bytes $Bytes) -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) {
         [byte[]]$stage44StateBytes = Get-Stage45AncestorMetadataBytes -Bytes $Bytes
     }
     $state = Get-Stage44MetadataState -Bytes $stage44StateBytes -RepositoryRoot $RepositoryRoot
