@@ -1,0 +1,27 @@
+name: Sprachprüfung APL L012 und L014
+on:
+  push:
+    branches:
+      - qa/apl-sprachpruefung-l012-l014-20261208
+    paths:
+      - '.github/workflows/apl-sprachpruefung-l012-l014.yml'
+      - 'pruefwerkzeuge/sprachangabe_pruefung.py'
+permissions:
+  contents: read
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Metadaten, Begründung und Rückgabewerte prüfen
+        run: python3 pruefwerkzeuge/sprachangabe_pruefung.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-sprachpruefung-l012-l014
+          path: sprachpruefung.json
+          retention-days: 21
