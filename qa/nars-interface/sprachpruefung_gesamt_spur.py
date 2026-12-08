@@ -84,7 +84,7 @@ def haupt():
     teile=[];belege=[];spuren={}
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
-    # Zehn Prüf-Aliasse und zwei bewachte Jahresauswahlen nur im Prüfobjekt.
+    # Zehn Prüf-Aliasse und drei bewachte Jahresauswahlen nur im Prüfobjekt.
     for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests"):
         original=neu[name]
         geaendert=[original[0]]
@@ -214,17 +214,17 @@ def haupt():
     if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or len(zeilenalias)!=1 or [zeilenalias.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
         raise ValueError("Jahres-Rückvergleich fehlgeschlagen.")
     neu[name]=geaendert
-    # Nur NextYear: der beobachtete verschachtelte Rückgabewert stammt
-    # möglicherweise aus der vektoriellen Rangwahl. Wertgleichheit erzwingen.
-    name="NextYear"
-    original=neu[name]
-    if original!=alt[name]:raise ValueError("Vorwärtsfunktion weicht ab.")
-    anker="  chosen←candidates[rank;1]"
-    ersatz="  chosen←rank QASprachGatewahl candidates"
-    if original.count(anker)!=1:raise ValueError("Gatewahlanker weicht ab.")
-    geaendert=[ersatz if s==anker else s for s in original]
-    if [anker if s==ersatz else s for s in geaendert]!=original:raise ValueError("Gatewahl-Rückvergleich fehlgeschlagen.")
-    neu[name]=geaendert
+    # Vorwärtsjahr bereits belegt; Rückwärtsjahr zeigt dieselbe Formstörung.
+    # Beide Änderungen gelten ausschließlich den Diagnosekopien.
+    for name in ("NextYear","PreviousYear"):
+        original=neu[name]
+        if original!=alt[name]:raise ValueError("Nachbarjahrfunktion weicht ab.")
+        anker="  chosen←candidates[rank;1]"
+        ersatz="  chosen←rank QASprachGatewahl candidates"
+        if original.count(anker)!=1:raise ValueError("Gatewahlanker weicht ab.")
+        geaendert=[ersatz if s==anker else s for s in original]
+        if [anker if s==ersatz else s for s in geaendert]!=original:raise ValueError("Gatewahl-Rückvergleich fehlgeschlagen.")
+        neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
     # Einzelne große Testdefinitionen werden in einem eigenen kontrollierten Ausdruck geladen.
