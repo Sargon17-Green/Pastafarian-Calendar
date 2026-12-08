@@ -33,7 +33,7 @@ jobs:
           ('phase=' + $phase) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $phase45 = Get-Stage45MetadataRoute -Bytes $bytes
           if ($phase -ceq 'SEAL_RECHECK_CANDIDATE' -and $phase45 -ceq 'REJECT_STATE') { throw 'Stage45 exact metadata route rejected' }
-          if ($phase45 -ceq 'PENDING_NATIVE_CANDIDATE' -and $phase -cne 'SEAL_RECHECK_CANDIDATE') { throw 'Stage45 requires Stage44 regression-only route' }
+          if ($phase45 -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE') -and $phase -cne 'SEAL_RECHECK_CANDIDATE') { throw 'Stage45 requires Stage44 regression-only route' }
           Write-Host ('STAGE45_EXECUTION_PHASE=' + $phase45)
           ('phase45=' + $phase45) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Verify canonical names lock
@@ -1371,7 +1371,7 @@ jobs:
 
 
   stage45-second-neighbor-readiness:
-    name: ${{ needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' && 'Stage45 Discovery30 pending native candidate' || 'Stage45 Discovery30 production readiness candidate' }}
+    name: ${{ needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE' && 'Stage45 kandidato sa pagtatatak' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' && 'Stage45 Discovery30 pending native candidate' || 'Stage45 Discovery30 production readiness candidate' }}
     needs:
       - verify
       - stage44-candidate-execution
@@ -1382,7 +1382,7 @@ jobs:
       needs.verify.result == 'success' &&
       needs.verify.outputs.stage44_phase == 'SEAL_RECHECK_CANDIDATE' &&
       needs.stage44-candidate-execution.result == 'success' &&
-      (needs.verify.outputs.stage45_phase == 'PRODUCTION_READINESS_CANDIDATE' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE')
+      (needs.verify.outputs.stage45_phase == 'PRODUCTION_READINESS_CANDIDATE' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' || needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE')
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -1393,6 +1393,8 @@ jobs:
           fetch-depth: 0
 
       - name: Run exact-SHA Windows PowerShell 5.1 readiness matrix
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1417,10 +1419,16 @@ jobs:
           $prefix45 = 'stage45-readiness'
           $result45 = 'PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
           $activation45 = 'NOT_ACTIVATED'
+          $acceptance45 = 'NOT_CLAIMED'
           if ($env:STAGE45_EXECUTION_ROUTE -ceq 'PENDING_NATIVE_CANDIDATE') {
             $prefix45 = 'stage45-pending-native'
             $result45 = 'PASS_PENDING_NATIVE_CANDIDATE_NOT_ACCEPTED'
             $activation45 = 'PENDING_NATIVE'
+          } elseif ($env:STAGE45_EXECUTION_ROUTE -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+            $prefix45 = 'stage45-implementing-seal'
+            $result45 = 'PASS_IMPLEMENTING_SEAL_CANDIDATE_NOT_FINALIZED'
+            $activation45 = 'EVIDENCE_ONLY_CONFIRMED'
+            $acceptance45 = 'IMPLEMENTING_SHA_ACCEPTED'
           } elseif ($env:STAGE45_EXECUTION_ROUTE -cne 'PRODUCTION_READINESS_CANDIDATE') { throw 'Stage45 unknown evidence route' }
           $path = $prefix45 + '-metadata.txt'
           $transcript45 = $prefix45 + '-transcript.txt'
@@ -1460,8 +1468,15 @@ jobs:
             'STAGE45_ASSERTIONS_PASSED=45187',
             'STAGE45_ASSERTIONS_FAILED=0',
             ('STAGE45_ACTIVATION=' + $activation45),
-            'STAGE45_ACCEPTANCE=NOT_CLAIMED'
+            ('STAGE45_ACCEPTANCE=' + $acceptance45)
           )
+          if ($env:STAGE45_EXECUTION_ROUTE -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+            $receipt45 = @('STAGE45_TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS','STAGE45_TRUSTED_RECEIPT_SHA256=75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a',('STAGE45_TRUSTED_RECEIPT_CHECKOUT=' + $env:GITHUB_SHA))
+            foreach ($marker45 in $receipt45) {
+              if (@($transcriptLines | Where-Object { $_ -ceq $marker45 }).Count -ne 1) { throw 'STAGE45_TRUSTED_RECEIPT_TRANSCRIPT_MISMATCH' }
+            }
+            $required += $receipt45
+          }
           foreach ($prefix in @('STAGE45_SHORT_REJECTING_CASES=','STAGE45_WIDE_REJECTING_CASES=')) {
             $matches45 = @($lines | Where-Object { $_.StartsWith($prefix,[System.StringComparison]::Ordinal) })
             if ($matches45.Count -ne 1) { throw ('Stage45 missing rejection coverage: ' + $prefix) }
@@ -1497,3 +1512,14 @@ jobs:
             stage45-pending-native-transcript.txt
             DEVELOPMENT_STAGE.md
           if-no-files-found: warn
+
+      - name: Itago ang hiwalay na katibayan ng kandidatong pagtatatak
+        if: success() && env.STAGE45_EXECUTION_ROUTE == 'IMPLEMENTING_SEAL_CANDIDATE'
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-discovery30-implementing-seal
+          path: |
+            stage45-implementing-seal-metadata.txt
+            stage45-implementing-seal-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: error

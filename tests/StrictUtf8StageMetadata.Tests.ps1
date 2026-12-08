@@ -2,6 +2,7 @@ Set-StrictMode -Version Latest
 $strictUtf8MetadataRoot = Split-Path -Parent (Split-Path -Parent $PSCommandPath)
 . (Join-Path $strictUtf8MetadataRoot 'src/StrictUtf8StageMetadata.ps1')
 . (Join-Path $strictUtf8MetadataRoot 'src/FrozenStage42MetadataComparator.ps1')
+. (Join-Path $strictUtf8MetadataRoot 'src/StageMetadataState.ps1')
 
 function New-StrictUtf8TestBytes {
     param([string]$Text, [switch]$WithBom)
@@ -182,7 +183,9 @@ Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CU
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
 Assert-StageTrue -Condition (@('42','43','44','45') -ccontains $strictMetadataResult.Values['CURRENT_STAGE']) -Name 'Live current stage is Stage42 research, Stage43 lifecycle, Stage44 lifecycle, or Stage45 lifecycle'
 Assert-StageTrue -Condition (@('27','28','29','30') -ccontains $strictMetadataResult.Values['CURRENT_DISCOVERY']) -Name 'Live discovery pointer is Stage42, Stage43, Stage44, or Stage45'
-Assert-StageTrue -Condition (@('42','43','44') -ccontains $strictMetadataResult.Values['LAST_COMPLETED_STAGE']) -Name 'Live last-completed pointer is Stage42, Stage43, or Stage44'
+$strictLast45 = $strictMetadataResult.Values['LAST_COMPLETED_STAGE']
+$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -ceq 'IMPLEMENTING_SEAL_CANDIDATE')
+Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Live last-completed pointer retains an allowed predecessor or exact Stage45 implementing profile'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.
