@@ -1,0 +1,94 @@
+name: SQL தமிழ் — கட்டம் 34 தனி முன்தணிக்கை
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - '.github/workflows/sql-tamil-stage34-preflight.yml'
+      - 'artifacts/stage-34/canonical-discovery17/probe_discovery17.sql'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-stage34-preflight-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: மூலப் பூட்டுகள் மற்றும் தனிச் சூழல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage34-evidence"
+          src="$RUNNER_TEMP/stage34-src"
+          mkdir -p "$out" "$src"
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor f927597e9c10fdf703944216ea1ea2ab2a7950d9 HEAD
+          printf '%s\n' "$GITHUB_SHA" > "$out/checkout-sha.txt"
+          while read -r expected path; do
+            test "$(git rev-parse "HEAD:$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/source-git-locks.txt"
+            cp "$path" "$src/"
+          done <<'LOCKS'
+          50897d4f7aecdebc6be5f3082e0a796f1984d43e artifacts/stage-32/canonical-discovery16/32_canonical_discovery16.sql
+          9f34464ef64f3510693f7b73bec5ca70dea1a765 artifacts/stage-33/canonical-patch16/33_canonical_patch16.sql
+          692581dec8b7e85863344e4ad2508384a0bcb5ca artifacts/stage-34/canonical-discovery17/probe_discovery17.sql
+          LOCKS
+          test "$(wc -l < "$out/source-git-locks.txt")" -eq 3
+          cp "$src/"*.sql "$out/"
+          (cd "$src" && sha256sum *.sql) > "$out/source-sha256.txt"
+          docker run -d --name sql-tamil-stage34 --network none --cpus 2 --memory 2g \
+            -e POSTGRES_HOST_AUTH_METHOD=trust -v "$src:/work:ro" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-stage34 pg_isready -q -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-stage34 postgres --version | tee "$out/versions.txt"
+          grep -E '17\.12([[:space:]]|$)' "$out/versions.txt"
+      - name: தனிமைப்படுத்தப்பட்ட SQL முன்தணிக்கை
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage34-evidence"
+          rc=0
+          timeout 90s docker exec -u postgres sql-tamil-stage34 psql -X -v ON_ERROR_STOP=1 -d postgres \
+            -c 'CREATE SCHEMA pastafari_sql_tamil' \
+            -f /work/32_canonical_discovery16.sql \
+            -f /work/33_canonical_patch16.sql \
+            > "$out/load.txt" 2>&1 || rc=$?
+          printf 'LOAD_EXIT=%s\n' "$rc" | tee "$out/load-exit.txt"
+          cat "$out/load.txt"
+          test "$rc" -eq 0
+          rc=0
+          timeout 60s docker exec -u postgres sql-tamil-stage34 psql -X -v ON_ERROR_STOP=1 -d postgres \
+            -f /work/probe_discovery17.sql > "$out/probe.txt" 2>&1 || rc=$?
+          printf 'PROBE_EXIT=%s\n' "$rc" | tee "$out/probe-exit.txt"
+          cat "$out/probe.txt"
+          test "$rc" -eq 0
+          printf 'PREFLIGHT_ONLY=PASS\nDISCOVERY17_ACCEPTANCE=NOT_EVALUATED\n' > "$out/scope.txt"
+      - name: சான்றுகளின் ஹாஷ்கள்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage34-evidence"
+          mkdir -p "$out"
+          cd "$out"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage34-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/stage34-evidence/
+          if-no-files-found: error
+          retention-days: 90
+      - name: தனிச் சூழலை அகற்றுதல்
+        if: always()
+        run: docker rm -f sql-tamil-stage34 2>/dev/null || true
