@@ -220,5 +220,42 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
             patch_workspace_candidate(duplicated, receipt, "qa-test")
 
 
+
+class SetupTransportTests(unittest.TestCase):
+    def test_statement_partition(self):
+        from stage01_ownership_line59_shim import _setup_transport_parts
+        p = "A←1 ⋄ B←'x ⋄ y' ⋄ C←'a''b' ⋄ D←''"
+        self.assertEqual(_setup_transport_parts(p), ["A←1", "B←'x ⋄ y'", "C←'a''b'", "D←''"])
+        with self.assertRaises(ValueError):
+            _setup_transport_parts("A←'unclosed")
+
+    def test_transport_reconstruction(self):
+        from stage01_ownership_line59_shim import split_setup_transport, _codes, _decode_codes
+        import stage01_authorized_import as base
+        paths = {"load_count": r"C:\qa\count.txt", "load_gate": r"C:\qa\gate.txt",
+                 "setup_ec": r"C:\qa\setup_ec.txt"}
+        token = "LOAD95"
+        stmts = ["95 Stage01ChunkAssert 0", base._write_expr("Stage01PrefixCount", paths["load_count"]),
+                 base._marker_write(token, paths["load_gate"]), "A←1", "B←2"]
+        setup = " ⋄ ".join(stmts)
+        parts = ["⎕EC ⎕UCS "+_codes("A←1")]*23
+        parts += ["⎕EC ⎕UCS "+_codes("QAS01OwnershipSetupEC←⎕EC ⎕UCS "+_codes(setup))]
+        parts += ["X"*510000]
+        outer = " ⋄ ".join(parts)
+        ser = outer.replace("⎕","{quad}").replace("⋄","{diamond}")
+        candidate = f":123=V C {len(outer)} 1 {len(outer)} '{ser}'\r\n".encode("cp1252")
+        receipt = {"evidence_paths":paths,"load_gate_token":token,
+                   "setup_program_sha256":hashlib.sha256(setup.encode()).hexdigest()}
+        new, meta = split_setup_transport(candidate, receipt)
+        self.assertEqual(" ⋄ ".join(x["expression"] for x in meta["setup_transport_phases"]), setup)
+        self.assertEqual(len(meta["setup_transport_phases"]),4)
+        self.assertEqual(len(meta["evidence_paths"]),27)
+        self.assertTrue(meta["setup_transport_reverse_diff_exact"])
+        self.assertNotEqual(candidate,new)
+        self.assertEqual(meta["candidate_sha256"],hashlib.sha256(new).hexdigest())
+        with self.assertRaises(ValueError):
+            split_setup_transport(candidate,dict(receipt,load_gate_token="wrong"))
+
+
 if __name__ == "__main__":
     unittest.main()

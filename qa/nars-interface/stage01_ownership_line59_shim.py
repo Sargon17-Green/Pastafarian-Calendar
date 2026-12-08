@@ -520,6 +520,140 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60)},
     }
 
+
+def _setup_transport_parts(setup: str) -> list[str]:
+    """Geordnete Originalanweisungen; Trennzeichen in Zeichenketten bleiben erhalten."""
+    parts = []
+    start = i = 0
+    quoted = False
+    while i < len(setup):
+        if setup[i] == "'":
+            if quoted and i + 1 < len(setup) and setup[i + 1] == "'":
+                i += 2
+                continue
+            quoted = not quoted
+        if not quoted and setup.startswith(" ⋄ ", i):
+            parts.append(setup[start:i])
+            i += 3
+            start = i
+            continue
+        i += 1
+    if quoted:
+        raise ValueError("SETUP_UNBALANCED_QUOTE")
+    parts.append(setup[start:])
+    if not all(parts) or " ⋄ ".join(parts) != setup:
+        raise ValueError("SETUP_STATEMENT_RECONSTRUCTION_FAILED")
+    return parts
+
+def split_setup_transport(candidate: bytes, receipt: dict) -> tuple[bytes, dict]:
+    """Nur Transportdiagnose: kurze EC-Ausdrücke und getrennte Rohbelege."""
+    lines = candidate.decode("cp1252").splitlines(keepends=True)
+    hits = [(i, m) for i, line in enumerate(lines)
+            if (m := re.fullmatch(r"(:\d+)=V C (\d+) 1 (\d+) '(.*)'(\r\n|\n)?", line))
+            and len(m.group(4)) > 500000]
+    if len(hits) != 1:
+        raise ValueError("SETUP_LX_NOT_UNIQUE")
+    index, match = hits[0]
+    outer = match.group(4).replace("{quad}", "⎕").replace("{diamond}", "⋄")
+    if len(outer) != int(match.group(2)) or match.group(2) != match.group(3):
+        raise ValueError("SETUP_LX_LENGTH")
+    prefix = "⎕EC ⎕UCS "
+    outer_parts = outer.split(" ⋄ ")
+    found = [(i, d) for i, p in enumerate(outer_parts)
+             if p.startswith(prefix) and (d := _decode_codes(p[len(prefix):])).startswith(SETUP_PREFIX)]
+    if len(found) != 1:
+        raise ValueError("SETUP_CAPTURE_NOT_UNIQUE")
+    si, capture = found[0]
+    setup = _decode_codes(capture[len(SETUP_PREFIX):])
+    if hashlib.sha256(setup.encode()).hexdigest() != receipt["setup_program_sha256"]:
+        raise ValueError("SETUP_HASH")
+    statements = _setup_transport_parts(setup)
+    paths = dict(receipt["evidence_paths"])
+    if statements[:3] != [
+        "95 Stage01ChunkAssert 0",
+        base._write_expr("Stage01PrefixCount", paths["load_count"]),
+        base._marker_write(receipt["load_gate_token"], paths["load_gate"]),
+    ]:
+        raise ValueError("SETUP_LOAD_BOUNDARY")
+    if si != 23:
+        raise ValueError("SETUP_95FX_PREREQUISITE_CHANGED")
+    # Erste drei einzeln; übrige Anweisungen in begrenzten Phasen.
+    phases = statements[:3]
+    group = ""
+    for statement in statements[3:]:
+        if len(statement) > 16000:
+            raise ValueError("SETUP_SINGLE_STATEMENT_TOO_LONG")
+        if group and len(group) + 3 + len(statement) > 16000:
+            phases.append(group)
+            group = ""
+        group = (group + " ⋄ " if group else "") + statement
+    if group:
+        phases.append(group)
+    if " ⋄ ".join(phases) != setup or len(phases) < 4:
+        raise ValueError("SETUP_PHASE_REVERSE_DIFF")
+    if any(len(p) > 16000 for p in phases):
+        raise ValueError("SETUP_PHASE_LENGTH")
+    marker = pathlib.PureWindowsPath(paths["setup_ec"])
+    def new_path(key):
+        p = str(marker.with_name(marker.stem + "_" + key + ".txt"))
+        if key in paths or p in paths.values():
+            raise ValueError("SETUP_PHASE_PATH_COLLISION")
+        paths[key] = p
+        return p
+    def outer_expression(program):
+        if len(program) > 65000:
+            raise ValueError("SETUP_TRANSPORT_CAPTURE_TOO_LONG")
+        return prefix + _codes(program)
+    emitted = [outer_expression("QAS01SetupPhaseOK←1")]
+    phase_meta = []
+    for i, phase in enumerate(phases, 1):
+        key = f"setup_phase_{i:02d}"
+        ec = f"QAS01SetupPhaseEC{i:02d}"
+        pre = new_path(key+"_pre")
+        status = new_path(key+"_ec")
+        et = new_path(key+"_et")
+        payload = new_path(key+"_payload")
+        full = new_path(key+"_full")
+        post = new_path(key+"_post")
+        # Vorheriges Gate bleibt geschlossen; kein erneuter Aufruf bei Fehler.
+        emitted.append(outer_expression(base._write_expr("QAS01SetupPhaseOK", pre)))
+        invocation = ec+"←⎕EC (QAS01SetupPhaseOK)/⎕UCS "+_codes(phase)
+        emitted.append(outer_expression(invocation))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[1]", status)))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[2]", et)))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[3]", payload)))
+        emitted.append(outer_expression(base._write_expr(ec, full)))
+        # EC 0/1/2 sind reguläre Rückgabearten; 3 ist Fehler.
+        gate = "QAS01SetupPhaseOK←QAS01SetupPhaseOK∧((⊃"+ec+"[1])∊0 1 2)∧∧/0=⊃"+ec+"[2]"
+        if i == 1:
+            gate += " ⋄ QAS01SetupPhaseOK←QAS01SetupPhaseOK∧95≡⊃"+ec+"[3]"
+        emitted.append(outer_expression(gate))
+        emitted.append(outer_expression(base._write_expr("QAS01SetupPhaseOK", post)))
+        phase_meta.append({"index": i, "chars": len(phase), "sha256": hashlib.sha256(phase.encode()).hexdigest(),
+                           "statement_count": len(_setup_transport_parts(phase)),
+                           "capture_chars": len(invocation), "expression": phase,
+                           "receipt_prefix": key})
+    # Altes Summenfeld bleibt verfügbar; einzelne Belege sind maßgeblich.
+    emitted.append(outer_expression("QAS01OwnershipSetupEC←"+ec))
+    changed_parts = outer_parts[:si] + emitted + outer_parts[si+1:]
+    if changed_parts[:si] != outer_parts[:si] or changed_parts[si+len(emitted):] != outer_parts[si+1:]:
+        raise ValueError("SETUP_OUTER_REVERSE_DIFF")
+    recovered = changed_parts[:si] + [outer_parts[si]] + changed_parts[si+len(emitted):]
+    if " ⋄ ".join(recovered) != outer:
+        raise ValueError("SETUP_OUTER_RECONSTRUCTION")
+    new_outer = " ⋄ ".join(changed_parts)
+    serialized = new_outer.replace("⎕", "{quad}").replace("⋄", "{diamond}")
+    if not serialized.isascii() or "'" in serialized or '"' in serialized:
+        raise ValueError("SETUP_SERIALIZATION")
+    lines[index] = f"{match.group(1)}=V C {len(new_outer)} 1 {len(new_outer)} '{serialized}'{match.group(5) or ''}"
+    new = "".join(lines).encode("cp1252")
+    return new, {"evidence_paths": paths, "setup_transport_reverse_diff_exact": True,
+                 "setup_transport_original_sha256": receipt["setup_program_sha256"],
+                 "setup_transport_phases": phase_meta, "setup_transport_original_statement_count": len(statements),
+                 "setup_transport_old_outer_sha256": hashlib.sha256(outer.encode()).hexdigest(),
+                 "outer_lx_chars": len(new_outer), "outer_lx_sha256": hashlib.sha256(new_outer.encode()).hexdigest(),
+                 "candidate_sha256": hashlib.sha256(new).hexdigest(), "candidate_bytes": len(new)}
+
 def build_candidate(
     raw_workspace: bytes, root: pathlib.Path, marker: str, qa_commit: str
 ) -> tuple[bytes, dict]:
@@ -561,6 +695,8 @@ def build_candidate(
         "candidate_sha256": hashlib.sha256(patched).hexdigest(),
         "candidate_bytes": len(patched),
     })
+    patched, transport_meta = split_setup_transport(patched, receipt)
+    receipt.update(transport_meta)
     return patched, receipt
 
 
