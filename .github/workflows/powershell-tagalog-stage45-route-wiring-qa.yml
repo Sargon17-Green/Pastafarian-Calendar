@@ -1,0 +1,44 @@
+name: Pagsusuri ng pagkakaugnay ng ruta ng Stage45
+on:
+  push:
+    branches: [qa/powershell-tagalog-stage45-receipt-20261208]
+    paths:
+      - tests/Stage45.Tests.ps1
+      - .github/workflows/canonical-names-lock.yml
+      - .github/workflows/powershell-tagalog-stage45-route-wiring-qa.yml
+permissions:
+  contents: read
+jobs:
+  wiring:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Suriin ang parser at hindi nabagong matrix
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'STAGE45_QA_RUNTIME' }
+          $tok = $null; $err = $null
+          $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path tests/Stage45.Tests.ps1).Path,[ref]$tok,[ref]$err)
+          if (@($err).Count -ne 0) { throw ($err | Out-String) }
+          $old = @(git show 842f1b2ef87a42b7fde7f3b124c1136eebef87c3:tests/Stage45.Tests.ps1)
+          if ($LASTEXITCODE -ne 0) { throw 'STAGE45_QA_OLD_SOURCE' }
+          $new = @(Get-Content tests/Stage45.Tests.ps1)
+          function Matrix([string[]]$lines) {
+            $a = [Array]::IndexOf($lines,'    function Check45 {')
+            $b = [Array]::IndexOf($lines,'    $evidenceLines45 = @(')
+            if ($a -lt 0 -or $b -le $a) { throw 'STAGE45_QA_MATRIX_BOUNDARY' }
+            return ($lines[$a..($b-1)] -join "`n")
+          }
+          if ((Matrix $old) -cne (Matrix $new)) { throw 'STAGE45_QA_MATRIX_CHANGED' }
+          $workflow = Get-Content .github/workflows/canonical-names-lock.yml -Raw
+          foreach ($mark in @('IMPLEMENTING_SEAL_CANDIDATE','STAGE45_TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS','STAGE45_TRUSTED_RECEIPT_SHA256=75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a','STAGE45_TRUSTED_RECEIPT_CHECKOUT=')) {
+            if (-not $workflow.Contains($mark) -or -not ($new -join "`n").Contains($mark)) { throw ('STAGE45_QA_MARKER:' + $mark) }
+          }
+          if (-not $workflow.Contains('powershell-tagalog-stage45-discovery30-implementing-seal')) { throw 'STAGE45_QA_ARTIFACT' }
+          git diff --exit-code 842f1b2ef87a42b7fde7f3b124c1136eebef87c3 HEAD -- DEVELOPMENT_STAGE.md
+          if ($LASTEXITCODE -ne 0) { throw 'STAGE45_QA_METADATA_CHANGED' }
+          Write-Host 'STAGE45_ROUTE_WIRING_STATIC=PASS_PARSER_MATRIX_METADATA_MARKERS'

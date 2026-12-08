@@ -4,7 +4,7 @@ param(
     [ValidatePattern('\A[0-9a-f]{40}\z')]
     [string]$ExpectedHead,
     [Parameter(Mandatory=$true)]
-    [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE')]
+    [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')]
     [string]$ExecutionRoute
 )
 Set-StrictMode -Version Latest
@@ -17,7 +17,13 @@ if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') {
     $prefix45 = 'stage45-pending-native'
     $result45 = 'PASS_PENDING_NATIVE_CANDIDATE_NOT_ACCEPTED'
     $activation45 = 'PENDING_NATIVE'
+} elseif ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+    $prefix45 = 'stage45-implementing-seal'
+    $result45 = 'PASS_IMPLEMENTING_SEAL_CANDIDATE_NOT_FINALIZED'
+    $activation45 = 'EVIDENCE_ONLY_CONFIRMED'
 }
+$acceptance45 = 'NOT_CLAIMED'
+if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $acceptance45 = 'IMPLEMENTING_SHA_ACCEPTED' }
 $transcriptPath = Join-Path $root ($prefix45 + '-transcript.txt')
 $metadataPath = Join-Path $root ($prefix45 + '-metadata.txt')
 if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
@@ -63,7 +69,8 @@ try {
         'tests/StrictUtf8StageMetadata.Tests.ps1',
         'tests/VerifyFinalizeStage23Idempotency.ps1'
     )
-    if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
+    $expectedPaths = @(($expectedPaths + 'qa/stage45-live-bridge/verify_receipt.py') | Sort-Object)
+    if ($ExecutionRoute -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
     if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }
     for ($pathIndex=0; $pathIndex -lt $expectedPaths.Count; $pathIndex++) {
         if ($changedPaths[$pathIndex] -cne $expectedPaths[$pathIndex]) {
@@ -86,6 +93,7 @@ try {
         switch -CaseSensitive ($digest) {
             '0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05' { return 'READINESS_FROZEN' }
             'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10' { return 'PENDING_NATIVE_EXACT' }
+            '5c5f1abbc1f435d6c9a9e5cbc0414fb98846e31d8e6642cc3e4cd01a66653025' { return 'IMPLEMENTING_EXACT' }
             default { return 'REJECT_STATE' }
         }
     }
@@ -96,6 +104,21 @@ try {
         if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne 'PENDING_NATIVE_EXACT') { throw 'Stage45 live pending digest mismatch' }
         [byte[]]$metadataBytes = Get-Stage45AncestorMetadataBytes -Bytes $liveMetadataBytes45
         $metadataText = $strictUtf8.GetString($metadataBytes)
+    } elseif ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+        if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne 'IMPLEMENTING_EXACT') { throw 'STAGE45_IMPLEMENTING_DIGEST_MISMATCH' }
+        [byte[]]$metadataBytes = Get-Stage45AncestorMetadataBytes -Bytes $liveMetadataBytes45
+        $metadataText = $strictUtf8.GetString($metadataBytes)
+        $state45 = Get-Stage43PredecessorCompatibilityState -Bytes $liveMetadataBytes45 -RepositoryRoot $root
+        if (-not $state45.Success -or $state45.Stage45Profile -cne 'IMPLEMENTING_EXACT_ANCESTOR_ONLY' -or $state45.Profile -cne 'SEALED_SHAPE_ONLY' -or $state45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') { throw 'STAGE45_IMPLEMENTING_ANCESTOR_MISMATCH' }
+        # Kunin at patunayan ang resibo sa kasalukuyang checkout.
+        $receipt45 = @(& python (Join-Path $root 'qa/stage45-live-bridge/verify_receipt.py'))
+        if ($LASTEXITCODE -ne 0) { throw 'STAGE45_TRUSTED_RECEIPT_EXECUTION_FAILED' }
+        $requiredReceipt45 = @('STAGE45_TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS','STAGE45_TRUSTED_RECEIPT_SHA256=75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a',('STAGE45_TRUSTED_RECEIPT_CHECKOUT=' + $head))
+        if ($receipt45.Count -ne $requiredReceipt45.Count) { throw 'STAGE45_TRUSTED_RECEIPT_INVENTORY_MISMATCH' }
+        for ($r45=0; $r45 -lt $requiredReceipt45.Count; $r45++) {
+            if ($receipt45[$r45] -cne $requiredReceipt45[$r45]) { throw 'STAGE45_TRUSTED_RECEIPT_MARKER_MISMATCH' }
+            Write-Host $receipt45[$r45]
+        }
     }
     if ((Get-Stage45LifecycleProfile -Bytes $metadataBytes) -cne 'READINESS_FROZEN') { throw 'Stage45 frozen ancestor digest mismatch' }
     # Reconstruct the independently verified proposal; do not write it to the checkout.
@@ -552,8 +575,9 @@ try {
         ('STAGE45_ASSERTIONS_PASSED=' + $script:StageTestPassed),
         ('STAGE45_ASSERTIONS_FAILED=' + $script:StageTestFailed),
         ('STAGE45_ACTIVATION=' + $activation45),
-        'STAGE45_ACCEPTANCE=NOT_CLAIMED'
+        ('STAGE45_ACCEPTANCE=' + $acceptance45)
     )
+    if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $evidenceLines45 += $requiredReceipt45 }
     [byte[]]$afterMetadata45 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     if ([Convert]::ToBase64String($afterMetadata45) -cne [Convert]::ToBase64String($liveMetadataBytes45)) { throw 'Stage45 live metadata changed' }
     $afterHead45 = ((& git -C $root rev-parse HEAD) -join '').Trim()
