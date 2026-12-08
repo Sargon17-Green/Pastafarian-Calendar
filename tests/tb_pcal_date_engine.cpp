@@ -27,7 +27,12 @@ static constexpr Vector vectors[] = {
     {-15055671,-15049671,5001,12,95,5,81},
     {-15056905,-15056448,5000,9,167,10,65},
     {-15054437,-15053449,5000,14,10,1,45},
-    {-15058171,-15053171,5002,5,288,29,13}
+    {-15058171,-15053171,5002,5,288,29,13},
+    // Ukiup killingi: oracle e228f43f2d33b9af59c5fb232281ca403455ca5c.
+    {-15055671,-15057703,4999,15,433,32,121},
+    {-15055671,-15057702,5000,15,1,18,1},
+    {-15055671,-15053459,5000,13,218,26,105},
+    {-15055671,-15053458,5001,9,1,41,1}
 };
 struct ExternalMemory {
     std::uint64_t base = kBaseAddress;
@@ -196,7 +201,7 @@ int main(int argc,char** argv) {
         require(argc==3,"ARGUMENTS");
         const unsigned id=static_cast<unsigned>(std::stoul(argv[1]));
         const std::string mode=argv[2];
-        require(id>=1 && id<=10 && (mode=="normal" || mode=="error" || mode=="flush"),"MODE");
+        require(id>=1 && id<=14 && (mode=="normal" || (id<=10 && (mode=="error" || mode=="flush"))),"MODE");
         const auto v=vectors[id-1];
         Vpcal_date_engine dut;
         ExternalMemory mem;
@@ -238,7 +243,8 @@ int main(int argc,char** argv) {
             step(dut,mem,cycle);
         }
         dut.req_valid=0;
-        require(mem.writes>0 && mem.reads>0,"MISSING_NATIVE_TABLE_LINK");
+        const bool first_day = id==12 || id==14;
+        require(mem.writes>0 && (first_day ? mem.reads==0 : mem.reads>0),"MISSING_NATIVE_TABLE_LINK");
         if(mode=="flush") {
             require(!dut.done && !dut.error && !dut.date_valid && mem.response_pending,"FLUSH_PRECONDITION");
             clean(dut,mem,cycle);
@@ -256,6 +262,10 @@ int main(int argc,char** argv) {
                 dut.cutlet_canonical_index==v.cut && dut.day_in_cutlet==v.cutday &&
                 dut.month_canonical_index==v.month && dut.day_in_month==v.monthday,"TUPLE_MISMATCH");
             if(id==1) require(mem.writes==101594,"FOUNDATION_RECORD_COUNT");
+            if(id>=11) {
+                static constexpr unsigned records[]={71836,101594,101594,129785};
+                require(mem.writes==records[id-11],"BOUNDARY_RECORD_COUNT");
+            }
             require(!mem.response_pending && !mem.write_holding && !mem.read_holding,"OUTSTANDING_MEMORY");
             std::cout<<"DATE_ENGINE_TUPLE_PASS case="<<id<<" year="<<v.year<<" cut="<<v.cut
                 <<" cutday="<<v.cutday<<" month="<<v.month<<" monthday="<<v.monthday<<std::endl;

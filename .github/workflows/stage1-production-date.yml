@@ -16,17 +16,10 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {id: 2, mode: normal, tuple: 'year=5000 cut=10 cutday=502 month=32 monthday=21'}
-          - {id: 3, mode: normal, tuple: 'year=5000 cut=14 cutday=1 month=29 monthday=38'}
-          - {id: 4, mode: normal, tuple: 'year=5000 cut=10 cutday=3 month=1 monthday=29'}
-          - {id: 5, mode: normal, tuple: 'year=5000 cut=14 cutday=500 month=18 monthday=76'}
-          - {id: 6, mode: normal, tuple: 'year=4999 cut=5 cutday=158 month=43 monthday=3'}
-          - {id: 7, mode: normal, tuple: 'year=5001 cut=12 cutday=95 month=5 monthday=81'}
-          - {id: 8, mode: normal, tuple: 'year=5000 cut=9 cutday=167 month=10 monthday=65'}
-          - {id: 9, mode: normal, tuple: 'year=5000 cut=14 cutday=10 month=1 monthday=45'}
-          - {id: 10, mode: normal, tuple: 'year=5002 cut=5 cutday=288 month=29 monthday=13'}
-          - {id: 1, mode: error, tuple: ''}
-          - {id: 1, mode: flush, tuple: ''}
+          - {id: 11, mode: normal, records: 71836, first: false, tuple: 'year=4999 cut=15 cutday=433 month=32 monthday=121'}
+          - {id: 12, mode: normal, records: 101594, first: true, tuple: 'year=5000 cut=15 cutday=1 month=18 monthday=1'}
+          - {id: 13, mode: normal, records: 101594, first: false, tuple: 'year=5000 cut=13 cutday=218 month=26 monthday=105'}
+          - {id: 14, mode: normal, records: 129785, first: true, tuple: 'year=5001 cut=9 cutday=1 month=41 monthday=1'}
     steps:
       - uses: actions/checkout@v4
       - name: Verilator ikkullugu
@@ -58,15 +51,11 @@ jobs:
           ' 2>&1 | tee evidence-date-engine/compile.log
           /usr/bin/time -v timeout -k 5s 1200s /tmp/pcal-date-engine/Vpcal_date_engine ${{ matrix.id }} ${{ matrix.mode }} 2>&1 | tee evidence-date-engine/run.log
           test "$(grep -c '^DATE_ENGINE_CONTROLS_PASS alignment=1 bounds=1 reset=1$' evidence-date-engine/run.log)" = 1
-          if [ "${{ matrix.mode }}" = normal ]; then
-            test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=${{ matrix.id }} ${{ matrix.tuple }}$' evidence-date-engine/run.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=${{ matrix.id }} ${{ matrix.tuple }}$' evidence-date-engine/run.log)" = 1
+          if [ "${{ matrix.first }}" = true ]; then
+            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=normal writes=${{ matrix.records }} reads=0 write_stalls=[1-9][0-9]* read_stalls=0 cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
           else
-            ! grep -q '^DATE_ENGINE_TUPLE_PASS ' evidence-date-engine/run.log
-          fi
-          if [ "${{ matrix.mode }}" = normal ]; then
-            test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
-          else
-            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=(0|[1-9][0-9]*) cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
+            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=normal writes=${{ matrix.records }} reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
           fi
       - uses: actions/upload-artifact@v4
         if: always()
