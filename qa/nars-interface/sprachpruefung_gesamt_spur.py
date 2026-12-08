@@ -84,7 +84,7 @@ def haupt():
     teile=[];belege=[];spuren={}
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
-    # Zehn begrenzte Prüf-Aliasse, keine Änderung der Quellen.
+    # Zehn Prüf-Aliasse und eine bewachte Jahresauswahl nur im Prüfobjekt.
     for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests"):
         original=neu[name]
         geaendert=[original[0]]
@@ -171,6 +171,7 @@ def haupt():
         (606,"chosen←candidates[rank;]",None,["'W L606_FORM=',⍕⍴chosen","'W L606_RANG=',⍕≢⍴chosen","'W L606_TYP=',⍕⎕DR chosen","'W L606_WERTE=',⍕,chosen","'W L606_SKALARINDEX_FORM=',⍕⍴candidates[↑rank;]"]),
         (607,"z←5000x chosen[1] chosen[2] (GateGet chosen[1]) (GateGet chosen[2])",None,["'W L607_WERT=',⍕z"])]
     geaendert=[original[0]]
+    zeilenalias={}
     cursor=1
     for nummer,anker,ende,werte in abschnitte:
         while cursor<len(original) and (not original[cursor].strip() or original[cursor].lstrip().startswith("⍝")):
@@ -191,21 +192,20 @@ def haupt():
         letzter=cursor
         s=original[erster:letzter+1]
         spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer+letzter-erster,"anweisung":"\n".join(s),"art":"schleife" if ende else "anweisung","quellzeile":quellbloecke[name]["start_line"]+erster}
+        if nummer==606:
+            if len(s)!=1 or s[0].strip()!="chosen←candidates[rank;]":raise ValueError("Auswahlanker weicht ab.")
+            altzeile=s[0]
+            neuzeile="  chosen←rank QASprachZeilenwahl candidates"
+            zeilenalias[neuzeile]=altzeile
+            s=[neuzeile]
         geaendert += [f"  QASprachSpur 'V {nummer}'"]+s+[f"  QASprachSpur 'N {nummer}'"]
         if werte:
             messnummer=1000+nummer
             spuren[str(messnummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer+letzter-erster,"anweisung":"Messung nach abgeschlossener Anweisung","art":"messung"}
             geaendert += [f"  QASprachSpur 'V {messnummer}'"]+["  QASprachSpur "+w for w in werte]+[f"  QASprachSpur 'N {messnummer}'"]
-        if nummer==606:
-            # Beide Teilindizes separat beobachten. Das Original bleibt erhalten.
-            for messnummer,ausdruck in ((2606,"chosen[1]"),(2607,"chosen[2]")):
-                spuren[str(messnummer)]={"funktion":name,"zeile":607,"bis_zeile":607,"anweisung":ausdruck,"art":"teilindexmessung"}
-                geaendert += [f"  QASprachSpur 'V {messnummer}'",
-                              f"  QASprachSpur 'W L{messnummer}_EC=',⍕⊃(⎕EC '{ausdruck}')[1]",
-                              f"  QASprachSpur 'N {messnummer}'"]
         cursor=letzter+1
     geaendert+=original[cursor:]
-    if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+    if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or len(zeilenalias)!=1 or [zeilenalias.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
         raise ValueError("Jahres-Rückvergleich fehlgeschlagen.")
     neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
@@ -233,7 +233,35 @@ def haupt():
     sauce=list(_singleton_boolean_shim("QASprachSauceSkalar","MonsterBasePendingIsEmpty"))
     if sauce[1]!="  raw←MonsterBasePendingIsEmpty ctx":raise ValueError("Helferanker weicht ab.")
     sauce[1]="  raw←2=⍴ctx"
-    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES,sauce):
+    zeilenwahl=[
+        "z←rang QASprachZeilenwahl matrix;alt;skalar",
+        "  :If ~(,1)≡⍴rang",
+        "      ⎕ERROR 'Prüfung: Rangform'",
+        "  :EndIf",
+        "  :If 2≠≢⍴matrix",
+        "      ⎕ERROR 'Prüfung: Matrixrang'",
+        "  :EndIf",
+        "  skalar←↑rang",
+        "  :If (0≠≢⍴skalar)∨~(,skalar)≡rang",
+        "      ⎕ERROR 'Prüfung: Rangidentität'",
+        "  :EndIf",
+        "  :If (skalar<1)∨skalar>↑⍴matrix",
+        "      ⎕ERROR 'Prüfung: Ranggrenze'",
+        "  :EndIf",
+        "  alt←matrix[rang;]",
+        "  :If ~1 4≡⍴alt",
+        "      ⎕ERROR 'Prüfung: alte Zeilenform'",
+        "  :EndIf",
+        "  z←matrix[skalar;]",
+        "  :If ~(,4)≡⍴z",
+        "      ⎕ERROR 'Prüfung: neue Zeilenform'",
+        "  :EndIf",
+        "  :If ~(,alt)≡,z",
+        "      ⎕ERROR 'Prüfung: Zeilenwerte'",
+        "  :EndIf",
+        "  QASprachSpur 'W ZEILENIDENTITAET=1'",
+    ]
+    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES,sauce,zeilenwahl):
         teile.append("⎕FX "+_nested_fx_expression(definition))
     test=f"{anzahl} QASprachZaehler 0 ⋄ "+schreib(starttoken,neben("beginn"))+" ⋄ RunStage01Tests ⋄ "+schreib(endtoken,neben("rueckkehr"))
     capture="QASprachSuiteEC←⎕EC ⎕UCS "+_codes(test)
