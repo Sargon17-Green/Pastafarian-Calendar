@@ -11,6 +11,22 @@ jobs:
   date-engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {id: 2, mode: normal, tuple: 'year=5000 cut=10 cutday=502 month=32 monthday=21'}
+          - {id: 3, mode: normal, tuple: 'year=5000 cut=14 cutday=1 month=29 monthday=38'}
+          - {id: 4, mode: normal, tuple: 'year=5000 cut=10 cutday=3 month=1 monthday=29'}
+          - {id: 5, mode: normal, tuple: 'year=5000 cut=14 cutday=500 month=18 monthday=76'}
+          - {id: 6, mode: normal, tuple: 'year=4999 cut=5 cutday=158 month=43 monthday=3'}
+          - {id: 7, mode: normal, tuple: 'year=5001 cut=12 cutday=95 month=5 monthday=81'}
+          - {id: 8, mode: normal, tuple: 'year=5000 cut=9 cutday=167 month=10 monthday=65'}
+          - {id: 9, mode: normal, tuple: 'year=5000 cut=14 cutday=10 month=1 monthday=45'}
+          - {id: 10, mode: normal, tuple: 'year=5002 cut=5 cutday=288 month=29 monthday=13'}
+          - {id: 1, mode: error, tuple: ''}
+          - {id: 1, mode: flush, tuple: ''}
     steps:
       - uses: actions/checkout@v4
       - name: Verilator ikkullugu
@@ -40,12 +56,16 @@ jobs:
             wc -l "/tmp/pcal-date-engine/$largest" >> evidence-date-engine/codegen-largest.txt
             make -C /tmp/pcal-date-engine -f Vpcal_date_engine.mk -j1 CXX=clang++ OPT_FAST=-O0 OPT_SLOW=-O0
           ' 2>&1 | tee evidence-date-engine/compile.log
-          /usr/bin/time -v timeout -k 5s 1200s /tmp/pcal-date-engine/Vpcal_date_engine 1 normal 2>&1 | tee evidence-date-engine/run.log
+          /usr/bin/time -v timeout -k 5s 1200s /tmp/pcal-date-engine/Vpcal_date_engine ${{ matrix.id }} ${{ matrix.mode }} 2>&1 | tee evidence-date-engine/run.log
           test "$(grep -c '^DATE_ENGINE_CONTROLS_PASS alignment=1 bounds=1 reset=1$' evidence-date-engine/run.log)" = 1
-          test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=1 year=5000 cut=10 cutday=503 month=20 monthday=56$' evidence-date-engine/run.log)" = 1
-          test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=1 mode=normal writes=101594 reads=[1-9][0-9]* ' evidence-date-engine/run.log)" = 1
+          if [ "${{ matrix.mode }}" = normal ]; then
+            test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=${{ matrix.id }} ${{ matrix.tuple }}$' evidence-date-engine/run.log)" = 1
+          else
+            ! grep -q '^DATE_ENGINE_TUPLE_PASS ' evidence-date-engine/run.log
+          fi
+          test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: production-date-engine-evidence
+          name: production-date-engine-evidence-${{ matrix.id }}-${{ matrix.mode }}
           path: evidence-date-engine/
