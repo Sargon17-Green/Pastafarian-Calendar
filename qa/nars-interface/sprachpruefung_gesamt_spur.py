@@ -46,33 +46,22 @@ def haupt():
     def neben(n):return str(pfad.with_name(pfad.stem+"_"+n+".txt"))
     namen=list(neu)
     teile=[];belege=[];spuren={}
-    # Grobe, umkehrbare Abschnittsspur: die vollständige feine Spur verhinderte
-    # das Laden der letzten Funktion. Keine Änderung der Testanweisungen.
+    # Der vorherige Versuch belegt zehn vollständige Abschnitte.
+    # Nur die elf Anweisungen des offenen Abschnitts einzeln verfolgen.
     name="RunStage01Tests"
     original=neu[name]
     geaendert=[original[0]]
-    abschnitte=[];aktuell=[];tiefe=0;zahl=0
     for i,s in enumerate(original[1:],1):
         nummer=quellbloecke[name]["start_line"]+i
         t=s.strip()
-        einzeln=t in ("RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests")
-        if einzeln and aktuell:
-            abschnitte.append(aktuell);aktuell=[];zahl=0
-        aktuell.append((nummer,s))
-        if t.startswith(":For "):tiefe+=1
-        elif t==":EndFor":tiefe-=1
-        elif t.startswith(":"):raise ValueError("Nicht zugelassene Kontrollanweisung: "+t)
-        if tiefe<0:raise ValueError("Schleifenstruktur weicht ab.")
-        if t and not t.startswith("⍝"):zahl+=1
-        if tiefe==0 and (zahl>=12 or einzeln):
-            abschnitte.append(aktuell);aktuell=[];zahl=0
-    if tiefe!=0:raise ValueError("Offene Schleife.")
-    if aktuell:abschnitte.append(aktuell)
-    for abschnitt in abschnitte:
-        nummer=abschnitt[0][0]
-        spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":abschnitt[-1][0],"anweisung":"\n".join(s for _,s in abschnitt),"art":"abschnitt"}
-        geaendert += [f"  QASprachSpur 'V {nummer}'"]+[s for _,s in abschnitt]+[f"  QASprachSpur 'N {nummer}'"]
-    if not 5<=len(spuren)<=20:raise ValueError("Abschnittszahl außerhalb der Begrenzung.")
+        if 383<=nummer<=396 and t and not t.startswith("⍝"):
+            if t.startswith(":"):raise ValueError("Unerwartete Kontrollanweisung.")
+            spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
+            geaendert += [f"  QASprachSpur 'V {nummer}'",s,f"  QASprachSpur 'N {nummer}'"]
+        else:
+            geaendert.append(s)
+    if sorted(map(int,spuren))!=[383,384,386,387,388,389,390,392,393,394,395]:
+        raise ValueError("Anweisungsinventar des belegten Abschnitts weicht ab.")
     if [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
         raise ValueError("Rückvergleich der Ablaufspur fehlgeschlagen.")
     neu[name]=geaendert
@@ -136,7 +125,7 @@ def auswerten(nachweis,spur,ausgabe):
     if not anzahl or not stapel:raise ValueError("Kein offener Fehlerpfad.")
     ergebnis={"status":"FEHLERPFAD_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]],"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
     pathlib.Path(ausgabe).write_text(json.dumps(ergebnis,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps(ergebnis,ensure_ascii=False))
+    print(json.dumps(ergebnis,ensure_ascii=True))
 if __name__=="__main__":
     import sys
     if len(sys.argv)==5 and sys.argv[1]=="auswerten":auswerten(*sys.argv[2:])
