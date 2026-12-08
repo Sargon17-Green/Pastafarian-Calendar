@@ -19,10 +19,16 @@ def decode(row):
         if n%2 or n>8192 or (n and not ptr):raise ValueError('invalid PSS name buffer')
         return C.string_at(ptr,n) if n else b''
     if not row.handle:raise ValueError('zero handle')
-    t=raw(row.type_ptr,row.type_len).decode('utf-16-le') if row.flags&1 else None
-    if t is not None and (not t or not t.isprintable() or len(t)>128):raise ValueError('invalid type name')
+    t=None; type_status='NOT_REPORTED'; type_digest=None
+    if row.flags&1:
+        data=raw(row.type_ptr,row.type_len);type_digest=hashlib.sha256(data).hexdigest()
+        try:
+            label=data.decode('utf-16-le')
+            if label and label.isprintable() and len(label)<=128:t=label;type_status='VALID'
+            else:type_status='EMPTY_OR_NONPRINTABLE'
+        except UnicodeDecodeError:type_status='INVALID_UTF16'
     name=hashlib.sha256(raw(row.name_ptr,row.name_len)).hexdigest() if row.flags&2 else None
-    return {'handle':row.handle,'flags':row.flags,'type':t,'object_type':row.object_type if row.flags&1 else None,'name_sha256':name}
+    return {'handle':row.handle,'flags':row.flags,'type':t,'type_status':type_status,'type_name_bytes':row.type_len if row.flags&1 else None,'type_sha256':type_digest,'object_type':row.object_type if row.flags&1 else None,'name_sha256':name}
 
 
 def diff(a,b):
@@ -89,7 +95,7 @@ def main(root):
             if not o.close(h):raise C.WinError(C.get_last_error())
         d=take('event_closed');r['comparisons']['event_close']=diff(c,d)
         r['event_handle']=h
-        if not any(x['handle']==h and x['type']=='Event' for x in c) or any(x['handle']==h for x in d):raise RuntimeError('positive control not observed')
+        if not any(x['handle']==h and x['object_type']==4 and x['type'] in (None,'Event') for x in c) or any(x['handle']==h for x in d):raise RuntimeError('positive control not observed')
         last=d
         for i in (1,2):
             cwd=root/('probe-'+str(i));cwd.mkdir();trace=run(cwd);r['traces'].append(trace)

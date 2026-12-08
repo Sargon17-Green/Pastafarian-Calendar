@@ -22,8 +22,8 @@ jobs:
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
           $sw=[Diagnostics.Stopwatch]::StartNew()
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v438r2-receipts'
-          $work=Join-Path $env:RUNNER_TEMP 'i29-v438r2-work'
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v438r3-receipts'
+          $work=Join-Path $env:RUNNER_TEMP 'i29-v438r3-work'
           if((Test-Path -LiteralPath $out) -or (Test-Path -LiteralPath $work)){throw 'Directory exists'}
           New-Item -ItemType Directory -Path $out,$work | Out-Null
           $results=[Collections.Generic.List[object]]::new()
@@ -45,7 +45,7 @@ jobs:
             $repeat=Join-Path $env:GITHUB_WORKSPACE 'qa/v437/repeat_handles_v437.py'
             $pins[$repeat]='08ae816d4d3857d208e506e696d4243a1ab236e8b969133bd01814753a676a8d'
             $identity=Join-Path $env:GITHUB_WORKSPACE 'qa/v438/handle_identity_v438.py'
-            $pins[$identity]='11e878bf9a4ef4befcb87ab06c61333788de0ae959721cdad45e96ccb0c5916e'
+            $pins[$identity]='dd1970f0774d1274608f3ffc431addda0c179eeb05f4afd12f5d4a1e58d98dff'
             $pins[$py]='4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
             foreach($key in $pins.Keys){if((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$key]){throw "Pin drift: $key"}}
             Expand-Archive -LiteralPath $zip -DestinationPath $work
@@ -110,7 +110,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: issue29-v438r2-identity-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v438r2-receipts/
+          name: issue29-v438r3-identity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v438r3-receipts/
           if-no-files-found: error
           retention-days: 7
