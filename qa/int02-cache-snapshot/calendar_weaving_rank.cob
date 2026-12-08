@@ -15,7 +15,7 @@ local-storage section.
    02 cache-month occurs 47 times.
       03 cache-row-start binary-long unsigned.
       03 cache-row-size binary-long unsigned.
-   02 cache-entry occurs 137657 times.
+   02 cache-entry occurs 137660 times.
       03 cache-offset binary-long unsigned.
       03 cache-count binary-short unsigned.
 01 cache-snapshot-data.
@@ -153,7 +153,8 @@ main.
             end-if
         end-perform
     else
-        if ri-sign not = 1 or ri-chunks = 0
+        *> 合法排名至多有1074个数块；复制之前拒绝过大输入。
+        if ri-sign not = 1 or ri-chunks = 0 or ri-chunks > 1074
             move 22 to lk-status goback
         end-if
     end-if
@@ -607,7 +608,7 @@ save-cache-row.
         exit paragraph
     end-if
     if old-limit < 0 or old-limit > 5735
-        or cache-cells-used + old-limit + 1 > 137657
+        or cache-cells-used + old-limit + 1 > 137660
         move 49 to lk-status exit paragraph
     end-if
     compute cache-row-start(k) = cache-cells-used + 1
