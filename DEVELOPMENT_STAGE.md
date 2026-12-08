@@ -897,3 +897,11 @@ STAGE_29_PATCH=14
 STAGE_29_AUTHORITATIVE_CONTRACT=06-implementation-prompt.md lines 770–786 and 2230–2250
 STAGE_29_SCOPE=Preserve Stage28 legacy path and all previous scars; add the real wide detour for N>M. Choose the smallest k with M^k>=N; build wide0=1+sum((answerAt(j)-1)*M^j) from the actual stream; limit=floor(M^k/N)*N; on rejection advance the same wide integer by signed ±1 modulo M^k without generating new digits; return regularMod(w-1,N)+1.
 STAGE_29_NEXT=Implement Patch14 as a separate adapter/detour, retain the Stage28 legacy route, add independent Chapel Native and Python oracle coverage for natural streams and directed rejection/wrap boundaries, then audit Stage1–29 regressions and artifact. No Stage30 before acceptance; no Stage6/main/merge/release.
+
+## 2026-12-08 — Етап 29: реалізація Patch14
+
+Збережено попередній помилковий маршрут та короткий вибір. Додано окрему широку реалізацію, незалежний диференціал та обмежене виконання в CI.
+STAGE_29_STATE=IMPLEMENTED_CI_PENDING
+STAGE_29_NATIVE_RESULT=NOT_YET_VERIFIED
+STAGE_29_ACCEPTANCE=NOT_ACCEPTED
+Етап 30 заборонено до прийняття; Stage6 не заявлено.
