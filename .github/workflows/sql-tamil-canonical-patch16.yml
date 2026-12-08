@@ -764,7 +764,8 @@ jobs:
             printf '%s %s\n' "$expected" "$path" >> "$out/stage32-source-git-locks.txt"
           done
           test "$(wc -l < "$out/stage32-source-git-locks.txt")" -eq 5
-          test "$(git rev-parse HEAD^)" = c1ff47a174ead9d89ce93e5173333aa476181e0a
+          test "$(git rev-parse 6bacf99d19502c527266e26f8d796a7614b8bdaf^)" = c1ff47a174ead9d89ce93e5173333aa476181e0a
+          test "$(git rev-parse HEAD^)" = 6bacf99d19502c527266e26f8d796a7614b8bdaf
           git merge-base --is-ancestor 0549d53162f653fb88177330393226f5445b41d7 HEAD
           grep -qx 'STAGE32_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
           grep -qx 'CURRENT_PATCH=16' DEVELOPMENT_STAGE.md
@@ -1082,28 +1083,9 @@ jobs:
           printf 'STAGE32_DISCOVERY16_EXPECTED_RED=PASS\n' | tee -a "$out/acceptance-summary.txt"
           for marker in patch16_exact_green patch16_legacy_preserved patch16_repeat_exact patch16_invalid_inputs patch16_previous_definitions_unchanged patch16_one_function patch16_edges_exact patch16_invalid_shape_strong patch16_historical_repeat; do grep -q "$marker" "$out/discovery16.txt"; done
           timeout 30s python3 "$RUNNER_TEMP/discovery15-src/patch16/audit_patch16.py" "$out" | tee "$out/patch16-python-audit.txt"
-          grep -Eq '^PATCH16_INTEGER_AUDIT=PASS PAIRS=410 OUTPUT=64 LEGACY_ONLY=3 EDGE_CASES=12 EDGE_OUTPUT=[0-9]+
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/discovery15-evidence"
-          mkdir -p "$out"
-          cd "$out"
-          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sql-tamil-canonical-patch16-${{ github.run_id }}
-          path: ${{ runner.temp }}/discovery15-evidence/
-          if-no-files-found: error
-          retention-days: 90
-      - name: சோதனைப் படி 12 — DISCOVERY15
-        if: always()
-        run: docker rm -f sql-tamil-discovery15 2>/dev/null || true
- "$out/patch16-python-audit.txt"
+          grep -Eq '^PATCH16_INTEGER_AUDIT=PASS PAIRS=410 OUTPUT=64 LEGACY_ONLY=3 EDGE_CASES=12 EDGE_OUTPUT=[0-9]+$' "$out/patch16-python-audit.txt"
           printf 'STAGE33_PATCH16_GREEN=PASS\n' | tee -a "$out/acceptance-summary.txt"
-      - name: சோதனைப் படி 13 — சரிபார்ப்பு
+      - name: சான்றுகளின் ஹாஷ்கள்
         if: always()
         shell: bash
         run: |
@@ -1119,6 +1101,6 @@ jobs:
           path: ${{ runner.temp }}/discovery15-evidence/
           if-no-files-found: error
           retention-days: 90
-      - name: சோதனைப் படி 14 — DISCOVERY15
+      - name: தனிமைப்படுத்தப்பட்ட சூழலை அகற்றுதல்
         if: always()
         run: docker rm -f sql-tamil-discovery15 2>/dev/null || true
