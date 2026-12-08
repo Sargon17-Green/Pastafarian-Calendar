@@ -118,10 +118,22 @@ jobs:
           for x in phases:
               i=x["index"]; key=x["receipt_prefix"]; expr=x["expression"]
               assert len(expr)==x["chars"]<=16000 and hashlib.sha256(expr.encode()).hexdigest()==x["sha256"]
-              invocation=f"QAS01SetupPhaseEC{i:02d}←⎕EC (QAS01SetupPhaseOK)/⎕UCS "
+              invocation=f"QAS01SetupPhaseEC{i:02d}←⎕EC (QAS01SetupPhaseWasOK)/⎕UCS "
               found=[s for s in programs if s.startswith(invocation)]
               assert len(found)==1 and "".join(chr(int(n)) for n in found[0][len(invocation):].split())==expr
               assert len(found[0])==x["capture_chars"]<=65000
+              j=programs.index(found[0])
+              ec=f"QAS01SetupPhaseEC{i:02d}"
+              assert programs[j-1]=="QAS01SetupPhaseWasOK←QAS01SetupPhaseOK ⋄ QAS01SetupPhaseOK←0"
+              for n,field in enumerate(("[⎕IO]","[⎕IO+1]","[⎕IO+2]"),1):
+                  assert "⊃"+ec+field in programs[j+n]
+              gate=programs[j+5]
+              assert gate.startswith("QAS01SetupPhaseOK←(1≡QAS01SetupPhaseWasOK)")
+              assert "(0 0≡(⊃"+ec+"[⎕IO+1]))" in gate and "0 1 2" not in gate
+              if i==1:
+                  assert "(95≡(⊃"+ec+"[⎕IO+2]))" in gate and "(3≡" not in gate
+              else:
+                  assert "(3≡" in gate and "(0 0⍴0)≡" in gate
               def read(k):
                   f=p/(key+"_"+k+".txt")
                   return f.read_text(encoding="utf-8-sig").strip() if f.is_file() else None
@@ -132,7 +144,15 @@ jobs:
           (p/"setup_transport_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
           print("SETUP_TRANSPORT_PHASES",len(entries),"FIRST_INCOMPLETE",report["first_incomplete"])
           assert report["first_incomplete"] is None,"SETUP_TRANSPORT_INCOMPLETE"
-          assert entries[0]["receipts"]["ec"] in ("1","2") and entries[0]["receipts"]["payload"]=="95"
+          for x in entries:
+              d=x["receipts"]
+              assert d["et"]=="0 0" and d["ec"] in ("1","2","3"),("EC_ET",x["index"])
+              if x["index"]==1:
+                  assert d["ec"] in ("1","2") and d["payload"]=="95"
+              elif d["ec"]=="3":
+                  assert d["payload"]=="",("NO_RESULT",x["index"])
+              else:
+                  assert d["payload"]!="",("EMPTY_RESULT",x["index"])
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'SETUP_TRANSPORT_RECEIPTS_INCOMPLETE' }
       - name: Independently verify scalar-shim diagnostic receipts (NOT ACCEPTANCE)

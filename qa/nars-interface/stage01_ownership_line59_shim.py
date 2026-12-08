@@ -617,16 +617,24 @@ def split_setup_transport(candidate: bytes, receipt: dict) -> tuple[bytes, dict]
         post = new_path(key+"_post")
         # Vorheriges Gate bleibt geschlossen; kein erneuter Aufruf bei Fehler.
         emitted.append(outer_expression(base._write_expr("QAS01SetupPhaseOK", pre)))
-        invocation = ec+"←⎕EC (QAS01SetupPhaseOK)/⎕UCS "+_codes(phase)
+        # Direkter örtlicher Flicken: altes Gate sichern, vor Auswertung schließen.
+        emitted.append(outer_expression("QAS01SetupPhaseWasOK←QAS01SetupPhaseOK ⋄ QAS01SetupPhaseOK←0"))
+        invocation = ec+"←⎕EC (QAS01SetupPhaseWasOK)/⎕UCS "+_codes(phase)
         emitted.append(outer_expression(invocation))
-        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[1]", status)))
-        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[2]", et)))
-        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[3]", payload)))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO]", status)))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO+1]", et)))
+        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO+2]", payload)))
         emitted.append(outer_expression(base._write_expr(ec, full)))
-        # EC 0/1/2 sind reguläre Rückgabearten; 3 ist Fehler.
-        gate = "QAS01SetupPhaseOK←QAS01SetupPhaseOK∧((⊃"+ec+"[1])∊0 1 2)∧∧/0=⊃"+ec+"[2]"
+        # NARS2000: 0 Fehler, 1/2 Ergebnis, 3 kein ausdrückliches Ergebnis.
+        # Match liefert Skalare; ein Auswertungsfehler lässt das Gate auf 0.
+        rc = "(⊃"+ec+"[⎕IO])"
+        event = "(⊃"+ec+"[⎕IO+1])"
+        value = "(⊃"+ec+"[⎕IO+2])"
+        gate = "QAS01SetupPhaseOK←(1≡QAS01SetupPhaseWasOK)∧((,3)≡⍴"+ec+")∧(0 0≡"+event+")∧"
         if i == 1:
-            gate += " ⋄ QAS01SetupPhaseOK←QAS01SetupPhaseOK∧95≡⊃"+ec+"[3]"
+            gate += "((1≡"+rc+")∨(2≡"+rc+"))∧(95≡"+value+")"
+        else:
+            gate += "((((1≡"+rc+")∨(2≡"+rc+"))∧0<≢,"+value+")∨((3≡"+rc+")∧(0 0⍴0)≡"+value+"))"
         emitted.append(outer_expression(gate))
         emitted.append(outer_expression(base._write_expr("QAS01SetupPhaseOK", post)))
         phase_meta.append({"index": i, "chars": len(phase), "sha256": hashlib.sha256(phase.encode()).hexdigest(),

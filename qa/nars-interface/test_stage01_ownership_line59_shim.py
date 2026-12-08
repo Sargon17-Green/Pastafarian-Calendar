@@ -253,6 +253,40 @@ class SetupTransportTests(unittest.TestCase):
         self.assertTrue(meta["setup_transport_reverse_diff_exact"])
         self.assertNotEqual(candidate,new)
         self.assertEqual(meta["candidate_sha256"],hashlib.sha256(new).hexdigest())
+        line = new.decode("cp1252").splitlines()[0]
+        emitted_outer = line.split("'", 1)[1].rsplit("'", 1)[0].replace("{quad}","⎕").replace("{diamond}","⋄")
+        programs = [_decode_codes(x[len("⎕EC ⎕UCS "):]) for x in emitted_outer.split(" ⋄ ") if x.startswith("⎕EC ⎕UCS ")]
+        for i in range(1,5):
+            ec = f"QAS01SetupPhaseEC{i:02d}"
+            invocation = next(j for j,x in enumerate(programs) if x.startswith(ec+"←⎕EC "))
+            self.assertEqual(programs[invocation-1], "QAS01SetupPhaseWasOK←QAS01SetupPhaseOK ⋄ QAS01SetupPhaseOK←0")
+            self.assertIn("(QAS01SetupPhaseWasOK)/⎕UCS", programs[invocation])
+            for offset, field in enumerate(("[⎕IO]","[⎕IO+1]","[⎕IO+2]"),1):
+                self.assertIn("⊃"+ec+field, programs[invocation+offset])
+            gate = programs[invocation+5]
+            self.assertTrue(gate.startswith("QAS01SetupPhaseOK←(1≡QAS01SetupPhaseWasOK)"))
+            self.assertIn("(0 0≡(⊃"+ec+"[⎕IO+1]))",gate)
+            self.assertNotIn("0 1 2",gate)
+            if i == 1:
+                self.assertIn("(95≡(⊃"+ec+"[⎕IO+2]))",gate)
+                self.assertNotIn("(3≡",gate)
+            else:
+                self.assertIn("(3≡",gate)
+        # Unabhängiges Modell der ersten Phase, keine Behauptung über Native.
+        for origin in (0,1):
+            for previous, response, expected in (
+                (1,[1,[0,0],95],True),(1,[2,[0,0],95],True),
+                (1,[0,[0,0],95],False),(1,[3,[0,0],[]],False),
+                (1,[],False),(1,[1,[0,0],96],False),
+                (1,[[1],[0,0],95],False),(1,[1,[0,1],95],False),
+                (1,[1,[0,0],[95]],False),(0,[1,[0,0],95],False)):
+                got = False
+                if len(response)==3:
+                    indexed=dict(enumerate(response,origin))
+                    code,event,payload=(indexed[origin+k] for k in range(3))
+                    got=(previous==1 and type(code) is int and code in (1,2)
+                         and event==[0,0] and type(payload) is int and payload==95)
+                self.assertIs(got,expected)
         with self.assertRaises(ValueError):
             split_setup_transport(candidate,dict(receipt,load_gate_token="wrong"))
 
