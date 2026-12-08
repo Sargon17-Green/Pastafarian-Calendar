@@ -624,7 +624,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Виконати етап 29 Patch14: нативна диференціальна перевірка
+      - name: Execute Виконати етап 29 Patch14 — нативна диференціальна перевірка
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
