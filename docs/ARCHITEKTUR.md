@@ -75,3 +75,10 @@ Intern werden Namen als `canonicalIndex` geführt. Erst die Ergebnis-/Präsentat
 ## Begründung der Torbegrenzung
 
 Die Begründung wurde zu Prüfzwecken mittelbar zurückgenommen. Die überlieferte Fassung bleibt im Git-Objekt `d1dd480d9a5122df2d77eba92b6ce246f5a88c91` erhalten. Die Rechenanweisungen bleiben unverändert. Dieser Rücknahmezustand ist keine Freigabe.
+
+### Erneute sprachliche Umsetzung
+
+- **Optimierung:** Für die Paarbildung bleiben nur Tore im geschlossenen Bereich c±5778 im örtlichen Indexvektor.
+- **Gleichwertigkeit:** Jedes gültige Kandidatenjahr enthält c und ist höchstens 5778 Tage lang; daher können beide Endtore nie außerhalb dieses Bereichs liegen.
+- **Randfälle:** Tore genau bei c−5778, c und c+5778 bleiben enthalten; die offene linke Jahresgrenze wird erst bei der Kandidatenprüfung angewandt.
+- **Sicherheit der Begrenzung:** Entfernt wird nur ein Tor, das wegen der maximalen Jahreslänge in keinem gültigen, c enthaltenden Paar liegen kann; Reihenfolge und Rang der verbleibenden Paare bleiben unverändert.
