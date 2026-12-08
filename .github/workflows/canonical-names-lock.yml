@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -438,3 +438,53 @@ jobs:
           name: basic-punjabi-stage5-drops-shadow-ab
           path: ${{ runner.temp }}/basic-punjabi-drops-shadow-ab/
           if-no-files-found: error
+
+  stage5-visible-shadow-ab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]')
+    needs: [verify]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install temporary LibreOffice and system pyuno
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno; print("PYUNO_READY")'
+      - name: Exact QA and production pins, compile and clone preflight
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object qa/stage5_visible_shadow_ab.py)" = 182ad32b39a90e40febaf3c1fb1e4af84d86a3b6
+          /usr/bin/python3 -m py_compile qa/stage5_visible_shadow_ab.py
+          /usr/bin/python3 - <<'PY'
+          import pathlib, sys
+          sys.path.insert(0,"qa")
+          import stage5_visible_shadow_ab as q
+          q.s5.preflight(pathlib.Path("basic"))
+          a,b=q.clones(pathlib.Path("basic/Standard/Oracle.xba").read_text())
+          assert a.count("VisibleGrindCoeff(g,")==4 and a.count("VisibleGrindKind(g)")==1
+          assert "VisibleGrindCoeff(g," not in b and "VisibleGrindKind(g)" not in b
+          print("VISIBLE_CLONE_STATIC_PREFLIGHT_PASS")
+          PY
+      - name: Bounded Visible shadow A/B
+        run: |
+          set -euo pipefail
+          ulimit -v 4194304
+          ulimit -t 420
+          timeout --kill-after=10s 540s /usr/bin/python3 qa/stage5_visible_shadow_ab.py --basic-dir basic --output-dir "$RUNNER_TEMP/basic-punjabi-visible-shadow-ab"
+          cd "$RUNNER_TEMP/basic-punjabi-visible-shadow-ab"
+          sha256sum -c SHA256SUMS
+          cat report.json
+          grep -Fx VISIBLE_SHADOW_EQUIVALENCE_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+      - name: Upload Visible shadow evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-visible-shadow-ab
+          path: ${{ runner.temp }}/basic-punjabi-visible-shadow-ab/
+          if-no-files-found: warn
