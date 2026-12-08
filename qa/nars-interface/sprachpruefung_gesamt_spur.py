@@ -84,7 +84,7 @@ def haupt():
     teile=[];belege=[];spuren={}
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
-    # Zehn Prüf-Aliasse und eine bewachte Jahresauswahl nur im Prüfobjekt.
+    # Zehn Prüf-Aliasse und zwei bewachte Jahresauswahlen nur im Prüfobjekt.
     for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests"):
         original=neu[name]
         geaendert=[original[0]]
@@ -141,33 +141,11 @@ def haupt():
                     ausdruck={223:"(anchor[4]<FOUNDATION_DAY)∧FOUNDATION_DAY≤anchor[5]",225:"YearBoundsValid (anchor[3]-anchor[2]) anchorLength",234:"YearBoundsValid (nextYear[3]-nextYear[2]) nextLength",240:"YearBoundsValid (previousYear[3]-previousYear[2]) previousLength"}[nummer]
                     geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{ausdruck}",f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{ausdruck}"]
                     if nummer in (225,234,240):
-                        # Nur Messungen; keine Umformung der Bedingung oder der Argumente.
                         feld={225:"anchor",234:"nextYear",240:"previousYear"}[nummer]
-                        laenge={225:"anchorLength",234:"nextLength",240:"previousLength"}[nummer]
-                        import re
-                        match=re.fullmatch(r"\s*AssertTrue \(⊂(.+)\) \(⊂('(?:[^']|'')*')\)",s)
-                        if match is None or match.group(1)!=ausdruck:raise ValueError("Grenzprüfanker weicht ab.")
-                        argumente=f"(⊂{ausdruck}) (⊂{match.group(2)})"
-                        for suffix,ausdr in (
-                            ("TYP",f"⎕DR {ausdruck}"),
-                            ("TIEFE",f"≡{ausdruck}"),
-                            ("MIX_FORM",f"⍴⊃{ausdruck}"),
-                            ("MIX_TYP",f"⎕DR ⊃{ausdruck}"),
-                            ("JAHR_TYP",f"⎕DR {feld}"),
-                            ("JAHR_TIEFE",f"≡{feld}"),
-                            ("GATE2_FORM",f"⍴{feld}[2]"),
-                            ("GATE3_FORM",f"⍴{feld}[3]"),
-                            ("GATE3_TYP",f"⎕DR {feld}[3]"),
-                            ("LAENGE_FORM",f"⍴{laenge}"),
-                            ("LAENGE_TYP",f"⎕DR {laenge}"),
-                            ("ARGFORM",f"⍴{argumente}"),
-                            ("BEDINGUNG_FORM",f"⍴⊃({argumente})[1]"),
-                            ("BEDINGUNG_TYP",f"⎕DR ⊃({argumente})[1]"),
-                            ("BEDINGUNG_TIEFE",f"≡⊃({argumente})[1]"),
-                            ("BEDINGUNG_WERT",f"⊃({argumente})[1]"),
-                            ("NEGATION_FORM",f"⍴~⊃({argumente})[1]"),
-                            ("NEGATION_WERT",f"~⊃({argumente})[1]")):
-                            geaendert.append(f"  QASprachSpur 'W L{nummer}_{suffix}=',⍕{ausdr}")
+                        geaendert += [f"  QASprachSpur 'W L{nummer}_TYP=',⍕⎕DR {ausdruck}",
+                                      f"  QASprachSpur 'W L{nummer}_TIEFE=',⍕≡{ausdruck}",
+                                      f"  QASprachSpur 'W L{nummer}_JAHR_TYP=',⍕⎕DR {feld}",
+                                      f"  QASprachSpur 'W L{nummer}_JAHR_TIEFE=',⍕≡{feld}"]
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
@@ -236,6 +214,17 @@ def haupt():
     if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or len(zeilenalias)!=1 or [zeilenalias.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
         raise ValueError("Jahres-Rückvergleich fehlgeschlagen.")
     neu[name]=geaendert
+    # Nur NextYear: der beobachtete verschachtelte Rückgabewert stammt
+    # möglicherweise aus der vektoriellen Rangwahl. Wertgleichheit erzwingen.
+    name="NextYear"
+    original=neu[name]
+    if original!=alt[name]:raise ValueError("Vorwärtsfunktion weicht ab.")
+    anker="  chosen←candidates[rank;1]"
+    ersatz="  chosen←rank QASprachGatewahl candidates"
+    if original.count(anker)!=1:raise ValueError("Gatewahlanker weicht ab.")
+    geaendert=[ersatz if s==anker else s for s in original]
+    if [anker if s==ersatz else s for s in geaendert]!=original:raise ValueError("Gatewahl-Rückvergleich fehlgeschlagen.")
+    neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
     # Einzelne große Testdefinitionen werden in einem eigenen kontrollierten Ausdruck geladen.
@@ -289,7 +278,36 @@ def haupt():
         "  :EndIf",
         "  QASprachSpur 'W ZEILENIDENTITAET=1'",
     ]
-    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES,sauce,zeilenwahl):
+    gatewahl=[
+        "z←rang QASprachGatewahl matrix;alt;skalar",
+        "  :If ~(,1)≡⍴rang",
+        "      ⎕ERROR 'Prüfung: Gate-Rangform'",
+        "  :EndIf",
+        "  :If 2≠≢⍴matrix",
+        "      ⎕ERROR 'Prüfung: Gate-Matrixrang'",
+        "  :EndIf",
+        "  skalar←↑rang",
+        "  :If (0≠≢⍴skalar)∨~(,skalar)≡rang",
+        "      ⎕ERROR 'Prüfung: Gate-Rangidentität'",
+        "  :EndIf",
+        "  :If (skalar<1)∨skalar>↑⍴matrix",
+        "      ⎕ERROR 'Prüfung: Gate-Ranggrenze'",
+        "  :EndIf",
+        "  alt←matrix[rang;1]",
+        "  QASprachSpur 'W GATEWAHL_ALT_FORM=',⍕⍴alt",
+        "  QASprachSpur 'W GATEWAHL_ALT_TYP=',⍕⎕DR alt",
+        "  :If ~(,1)≡⍴alt",
+        "      ⎕ERROR 'Prüfung: alter Gatewert'",
+        "  :EndIf",
+        "  z←matrix[skalar;1]",
+        "  :If (0≠≢⍴z)∨~(,z)≡,alt",
+        "      ⎕ERROR 'Prüfung: Gatewertidentität'",
+        "  :EndIf",
+        "  QASprachSpur 'W GATEWAHL_NEU_TYP=',⍕⎕DR z",
+        "  QASprachSpur 'W GATEWAHL_WERT=',⍕z",
+        "  QASprachSpur 'W GATEWAHL_IDENTITAET=1'",
+    ]
+    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES,sauce,zeilenwahl,gatewahl):
         teile.append("⎕FX "+_nested_fx_expression(definition))
     test=f"{anzahl} QASprachZaehler 0 ⋄ "+schreib(starttoken,neben("beginn"))+" ⋄ RunStage01Tests ⋄ "+schreib(endtoken,neben("rueckkehr"))
     capture="QASprachSuiteEC←⎕EC ⎕UCS "+_codes(test)
