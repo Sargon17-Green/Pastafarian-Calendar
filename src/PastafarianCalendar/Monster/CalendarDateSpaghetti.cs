@@ -213,6 +213,13 @@ public static class CalendarDateSpaghetti
             calculationDay,targetDay,queriedBowlId,seal,familySize);
 
     // الاكتشاف الرابع عشر: السطر التاريخي يستعمل k+1 قبل تقدّم التيار.
+    // مدخل الرقعة الأصلية 13، منفصل عن مدخل الاكتشاف.
+    public static BigInteger EvaluateOriginalRankPatch13(
+        BigInteger calculationDay, BigInteger targetDay, int queriedBowlId,
+        int seal, BigInteger familySize)
+        => new MonsterManager().EvaluateOriginalRankPatch13(
+            calculationDay,targetDay,queriedBowlId,seal,familySize);
+
     public static BigInteger EvaluateLegacyOneBasedAnswer(
         BigInteger calculationDay,BigInteger targetDay,
         int queriedBowlId,int seal,BigInteger k)

@@ -196,6 +196,8 @@ public sealed class MonsterContext
     // شاهد الاستعادة الأصلية 13 مستقل عن الرتب التاريخية السابقة.
     public BigInteger? OriginalBiasedRank13FamilySize { get; set; }
     public BigInteger? OriginalBiasedRank13Result { get; set; }
+    // نتيجة الرقعة 13 مستقلة عن شاهد الاكتشاف.
+    public OriginalRankPatch13Result? OriginalRankPatch13Result { get; set; }
 
     public MonsterContext(BigInteger calculationDay, BigInteger targetDay)
     {
