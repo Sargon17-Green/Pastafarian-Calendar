@@ -394,6 +394,15 @@
   z←'rem-x<0'
 ∇
 
+⍝ Sprachprüfung: erneute Klammerung des überlieferten Ausdrucks.
+∇ z←SprachpruefungNeuerRest;alt
+  alt←SprachpruefungAlterRest
+  :If ~alt≡'rem-x<0'
+      ⎕ERROR 'Der überlieferte Restvergleich stimmt nicht überein.'
+  :EndIf
+  z←'(',(5↑alt),')',5↓alt
+∇
+
 ∇ z←BoundedUnrank args;total;slots;lo;hi;rank;out;position;x;count;rem;dp;suffixSlots
   total←args[1] ⋄ slots←args[2] ⋄ lo←args[3] ⋄ hi←args[4] ⋄ rank←args[5]
   dp←BuildBoundedDP total slots lo hi
@@ -404,7 +413,7 @@
   :For position :In ⍳slots
       suffixSlots←slots-position
       :For x :In (lo-1)+⍳((hi-lo)+1)
-          :If ⍎SprachpruefungAlterRest
+          :If ⍎SprachpruefungNeuerRest
               :Continue
           :EndIf
           count←dp[suffixSlots+1;(rem-x)+1]
