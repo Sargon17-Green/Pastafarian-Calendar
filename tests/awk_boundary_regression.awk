@@ -6670,6 +6670,44 @@ BEGIN {
     }
     expect_exact("wide original 173-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
 
+    # 173-digit to 174-digit transition at M=2^127-1 (V173).
+    # Independent JS BigInt reverse-Horner vs weighted sums vs closed-form rank: 4/4.
+    # Boundary/backward 6614 decimal digits; rejection rank 1; wrap 6578.
+    WIDE_HUNDRED_SEVENTY_THIRD=bi_mul(WIDE_HUNDRED_SEVENTY_SECOND,M)
+    STREAM_FIRST=bi_sub(M,"173"); STREAM_STEP=1
+    choose_rank_wide(WIDE_HUNDRED_SEVENTY_THIRD)
+    EXPECTED_HUNDRED_SEVENTY_THIRD=WIDE_HUNDRED_SEVENTY_THIRD
+    QA_POWER="1"
+    for (QA_I=0;QA_I<173;QA_I++) {
+        EXPECTED_HUNDRED_SEVENTY_THIRD=bi_sub(EXPECTED_HUNDRED_SEVENTY_THIRD,bi_mul_small(QA_POWER,173-QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("wide original 173-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_THIRD)
+
+    WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_THIRD,"1")
+    choose_rank_wide(WIDE_N)
+    expect_exact("wide original 174-digit forward rejection", CHOSEN_RANK, "1")
+    STREAM_FIRST=M; STREAM_STEP=-1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_THIRD
+    QA_POWER=M
+    for (QA_I=1;QA_I<173;QA_I++) {
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+    EXPECTED_BACK=bi_add(EXPECTED_BACK,"174")
+    expect_exact("wide original 174-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    STREAM_STEP=1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_WRAP=bi_sub(M,"172")
+    QA_POWER=bi_square(M)
+    for (QA_I=2;QA_I<173;QA_I++) {
+        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("wide original 174-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+
     if (FAILURES) {
         printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
         exit 1
