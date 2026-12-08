@@ -168,7 +168,7 @@ def haupt():
         (603,"r←c Sauce c",None,[]),
         (604,"stream←r AskBowl 1 SEAL_YEAR_5000",None,[]),
         (605,"rank←stream ChooseRank 1↑⍴candidates",None,["'W L605_RANG=',⍕rank","'W L605_FORM=',⍕⍴rank","'W L605_DIM=',⍕≢⍴rank","'W L605_TYP=',⍕⎕DR rank","'W L605_MATRIXFORM=',⍕⍴candidates","'W L605_MATRIXTYP=',⍕⎕DR candidates"]),
-        (606,"chosen←candidates[rank;]",None,[]),
+        (606,"chosen←candidates[rank;]",None,["'W L606_FORM=',⍕⍴chosen","'W L606_RANG=',⍕≢⍴chosen","'W L606_TYP=',⍕⎕DR chosen","'W L606_WERTE=',⍕,chosen","'W L606_SKALARINDEX_FORM=',⍕⍴candidates[↑rank;]"]),
         (607,"z←5000x chosen[1] chosen[2] (GateGet chosen[1]) (GateGet chosen[2])",None,["'W L607_WERT=',⍕z"])]
     geaendert=[original[0]]
     cursor=1
@@ -196,6 +196,13 @@ def haupt():
             messnummer=1000+nummer
             spuren[str(messnummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer+letzter-erster,"anweisung":"Messung nach abgeschlossener Anweisung","art":"messung"}
             geaendert += [f"  QASprachSpur 'V {messnummer}'"]+["  QASprachSpur "+w for w in werte]+[f"  QASprachSpur 'N {messnummer}'"]
+        if nummer==606:
+            # Beide Teilindizes separat beobachten. Das Original bleibt erhalten.
+            for messnummer,ausdruck in ((2606,"chosen[1]"),(2607,"chosen[2]")):
+                spuren[str(messnummer)]={"funktion":name,"zeile":607,"bis_zeile":607,"anweisung":ausdruck,"art":"teilindexmessung"}
+                geaendert += [f"  QASprachSpur 'V {messnummer}'",
+                              f"  QASprachSpur 'W L{messnummer}_EC=',⍕⊃(⎕EC '{ausdruck}')[1]",
+                              f"  QASprachSpur 'N {messnummer}'"]
         cursor=letzter+1
     geaendert+=original[cursor:]
     if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
