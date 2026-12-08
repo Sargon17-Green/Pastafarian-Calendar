@@ -1,7 +1,7 @@
 name: Etapa 41 Object Pascal - remendo do molho estrutural
 on:
   push:
-    branches: ['Object-Pascal+Português']
+    branches: ['Object-Pascal\+Português']
     paths:
       - 'src/Stage41StructureSaucePatch.pas'
       - 'test/stage41_structure_sauce_probe.pas'
