@@ -1,0 +1,102 @@
+name: Issue29 V434 fixed Win32 supervision fixtures
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v434-win32-fixtures.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v434-win32-fixtures
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and run fixed inert fixture cases only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $sw=[Diagnostics.Stopwatch]::StartNew()
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v434-receipts'
+          $work=Join-Path $env:RUNNER_TEMP 'i29-v434-fixtures'
+          if((Test-Path -LiteralPath $out) -or (Test-Path -LiteralPath $work)){throw 'Output or fixture directory already exists'}
+          New-Item -ItemType Directory -Path $out,$work | Out-Null
+          $cases=@('success','nonzero','overflow','timeout','descendant','outer_stall')
+          $status='FAIL'
+          $failure=$null
+          $results=[Collections.Generic.List[object]]::new()
+          $p=$null
+          try {
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Image or ref drift'}
+            $zip=Join-Path $env:GITHUB_WORKSPACE 'qa/v434/fixtures_v433.zip'
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            $zipHash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            $pyHash=(Get-FileHash -LiteralPath $py -Algorithm SHA256).Hash.ToLowerInvariant()
+            @{archive_sha256=$zipHash;python_sha256=$pyHash;python_path=$py} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'identity.json') -Encoding utf8
+            if($zipHash -ne '12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518' -or (Get-Item -LiteralPath $zip).Length -ne 11419 -or $pyHash -ne '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'){throw 'Archive or interpreter drift'}
+            Expand-Archive -LiteralPath $zip -DestinationPath $work
+            $pins=@{
+              'win32_backend_v433.py'='6f564b5c790c73e1af31002ace739be49fc1d17a5f5bf11a519753ec128766a0'
+              'fixture_v433.py'='f45d6c6c07cc4c351dc79d6df2399139cf205b337f1b9d81a7ba26aa94bb53a9'
+              'compile_policy_v430.py'='6c4a98fcce3f17f1da696c079b778ca825ed142fd9297a72acd5f8d7ddcfcc60'
+              'compile_supervisor_v431.py'='aa53081547d7b3b13a4d36b77e89533892cb73e3d5e54a1c6e4306c850a1e5d8'
+            }
+            $entries=@(Get-ChildItem -LiteralPath $work -Force)
+            if($entries.Count -ne 4){throw 'Fixture member count'}
+            foreach($entry in $entries){
+              if($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $pins.ContainsKey($entry.Name) -or (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$entry.Name]){throw 'Fixture member drift'}
+            }
+            $script=Join-Path $work 'fixture_v433.py'
+            foreach($case in $cases){
+              $remaining=[int][Math]::Floor((180-$sw.Elapsed.TotalSeconds)*1000)
+              if($remaining -lt 45000){throw 'Insufficient remaining fixture budget'}
+              $cwd=Join-Path $work ('case-'+$case)
+              New-Item -ItemType Directory -Path $cwd | Out-Null
+              $stdout=Join-Path $out ($case+'.stdout.json')
+              $stderr=Join-Path $out ($case+'.stderr.txt')
+              $t=[Diagnostics.Stopwatch]::StartNew()
+              $p=Start-Process -FilePath $py -ArgumentList @('-I','-S','-B',('"{0}"' -f $script),'--outer',$case,('"{0}"' -f $cwd)) -WorkingDirectory $cwd -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+              while(-not $p.WaitForExit(100)){
+                if($t.ElapsedMilliseconds -ge 45000 -or $sw.Elapsed.TotalSeconds -ge 180 -or (Get-Item -LiteralPath $stdout).Length -gt 32768 -or (Get-Item -LiteralPath $stderr).Length -gt 16384){
+                  $p.Kill($true)
+                  if(-not $p.WaitForExit(3000)){throw "External termination unconfirmed: $case"}
+                  throw "External fixture watchdog: $case"
+                }
+              }
+              $exit=$p.ExitCode
+              $results.Add([ordered]@{case=$case;pid=$p.Id;exit=$exit;elapsed_ms=$t.ElapsedMilliseconds;stdout_bytes=(Get-Item -LiteralPath $stdout).Length;stderr_bytes=(Get-Item -LiteralPath $stderr).Length})
+              $p.Dispose();$p=$null
+              if($exit -ne 0 -or $t.ElapsedMilliseconds -ge 45000 -or (Get-Item -LiteralPath $stdout).Length -gt 32768 -or (Get-Item -LiteralPath $stderr).Length -gt 16384){throw "Fixture execution failure: $case exit=$exit"}
+              $receipt=Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json
+              if($receipt.case -ne $case -or $receipt.outer_status -ne 'FIXTURE_PASS' -or $receipt.outer_cleanup_verified -ne $true -or $receipt.outer_closed -ne $true){throw "Receipt failure: $case"}
+              if($case -eq 'outer_stall'){
+                if($receipt.outer_termination_requested -ne $true -or $receipt.outer_exit_code -ne 0xE433 -or $null -ne $receipt.worker){throw 'Outer stall receipt mismatch'}
+              }else{
+                if($receipt.outer_exit_code -ne 0 -or $receipt.worker.fixture_pass -ne $true -or $receipt.worker.compiler_executed -ne $false -or $receipt.worker.native_executed -ne $false){throw "Worker receipt mismatch: $case"}
+              }
+            }
+            if($results.Count -ne 6 -or $sw.Elapsed.TotalSeconds -ge 180){throw 'Fixture suite deadline or count'}
+            $status='FIXTURE_SUITE_PASS_NOT_COMPILER_AUTHORITY'
+          } catch { $failure=$_.Exception.Message }
+          finally {
+            if($null -ne $p){
+              try{if(-not $p.HasExited){$p.Kill($true);if(-not $p.WaitForExit(3000)){$failure+='; cleanup unconfirmed'}}}catch{$failure+='; '+$_.Exception.Message}
+              $p.Dispose()
+            }
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;elapsed_ms=$sw.ElapsedMilliseconds;cases=$results.ToArray();compiler_executed=$false;native_calendar_executed=$false;scope='fixed inert Python fixtures only; external watchdog does not establish compiler authority'} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if($status -ne 'FIXTURE_SUITE_PASS_NOT_COMPILER_AUTHORITY'){throw "Fixture suite failed: $failure"}
+      - name: Preserve fixture receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v434-fixtures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v434-receipts/
+          if-no-files-found: error
+          retention-days: 7
