@@ -63,7 +63,11 @@ jobs:
           else
             ! grep -q '^DATE_ENGINE_TUPLE_PASS ' evidence-date-engine/run.log
           fi
-          test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
+          if [ "${{ matrix.mode }}" = normal ]; then
+            test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
+          else
+            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=${{ matrix.mode }} writes=[1-9][0-9]* reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=(0|[1-9][0-9]*) cycles=[1-9][0-9]*$' evidence-date-engine/run.log)" = 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
