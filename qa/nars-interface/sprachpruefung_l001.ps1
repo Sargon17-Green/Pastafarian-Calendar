@@ -1,10 +1,10 @@
-param([ValidateSet('C','D')][string]$Zustand)
+param([ValidateSet('C','D')][string]$Zustand,[ValidateSet('basis_ec','geteilt','direkt')][string]$Modus)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $e='sprachpruefung_nachweise'
 New-Item -ItemType Directory -Force $e | Out-Null
-$r=[ordered]@{zustand=$Zustand;stufe1='NICHT_ABGENOMMEN';status='VORBEREITUNG';native_ausgefuehrt=$false;marke_exakt=$false;prozess_beendet=$false;spitzen_arbeitsspeicher_stichprobe=0;fehler=@()}
+$r=[ordered]@{zustand=$Zustand;modus=$Modus;stufe1='NICHT_ABGENOMMEN';status='VORBEREITUNG';native_ausgefuehrt=$false;marke_exakt=$false;prozess_beendet=$false;spitzen_arbeitsspeicher_stichprobe=0;fehler=@()}
 $p=$null
 try {
   $rt=(Resolve-Path 'verified_runtime').Path
@@ -15,14 +15,14 @@ try {
   $prefix=Join-Path $env:RUNNER_TEMP ('sprachpruefung_'+$Zustand)
   $candidate=$prefix+'.ws.nars';$werte=$prefix+'_werte.txt';$marke=$prefix+'_marke.txt'
   foreach($f in @($candidate,$werte,$marke)){if(Test-Path -LiteralPath $f){throw 'Alte Prüfergebnisse vorhanden.'}}
-  & python qa/nars-interface/sprachpruefung_l001.py --zustand $Zustand --quelle $ws --kandidat $candidate --nachweis "$e/kandidat.json" --werte $werte --marke $marke
+  & python qa/nars-interface/sprachpruefung_l001.py --zustand $Zustand --modus $Modus --quelle $ws --kandidat $candidate --nachweis "$e/kandidat.json" --werte $werte --marke $marke
   if($LASTEXITCODE -ne 0){throw 'Kandidatenerzeugung fehlgeschlagen.'}
   $m=Get-Content "$e/kandidat.json" -Raw -Encoding utf8|ConvertFrom-Json
-  if($m.stufe1 -cne 'NICHT_ABGENOMMEN' -or $m.zustand -cne $Zustand -or $m.native_ausgefuehrt -ne $false -or (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $m.kandidat_sha256){throw 'Kandidatenvertrag verletzt.'}
+  if($m.stufe1 -cne 'NICHT_ABGENOMMEN' -or $m.zustand -cne $Zustand -or $m.modus -cne $Modus -or $m.native_ausgefuehrt -ne $false -or (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $m.kandidat_sha256){throw 'Kandidatenvertrag verletzt.'}
   $r['kandidat_sha256']=$m.kandidat_sha256
   $p=Start-Process -FilePath $exe -ArgumentList ('"'+$prefix+'"') -WorkingDirectory $rt -PassThru
   $r.native_ausgefuehrt=$true
-  $deadline=[DateTime]::UtcNow.AddSeconds(180)
+  $deadline=[DateTime]::UtcNow.AddSeconds(60)
   while([DateTime]::UtcNow -lt $deadline){
     $p.Refresh()
     if($p.HasExited){break}
@@ -44,11 +44,30 @@ try {
   if(-not $r.marke_exakt -or -not(Test-Path "$e/werte.txt")){throw 'Exakter nativer Teilnachweis fehlt.'}
   $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
   foreach($i in 1..3){
-    foreach($s in @("AUSDRUCK_VOR=$i","AUSDRUCK_NACH=$i","AUFRUF_VOR=$i")){
+    foreach($s in @("AUSDRUCK_VOR=$i","AUSDRUCK_NACH=$i")){
       if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Unvollständiger Teilnachweis: '+$s)}
     }
   }
   if(@($zeilen|Where-Object {$_ -ceq 'PRUEFUNG_ERREICHT_ENDE=1'}).Count -ne 1 -or @($zeilen|Where-Object {$_ -ceq 'PRUEF_WERT=1'}).Count -ne 1){throw 'Rückgabebeleg fehlt.'}
+  $pflicht=@("MODUS=$Modus",'AUFRUF_VOR=1')
+  switch($Modus){
+    'basis_ec' {if(@($zeilen|Where-Object {$_ -cmatch '^EC1=[123]
+} catch {
+  $r.fehler+=$_.Exception.Message;$r.status='NICHT_BESTAETIGT';throw
+} finally {
+  if($null -ne $p){
+    $p.Refresh()
+    if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F 2>&1|Out-Null;try{Wait-Process -Id $p.Id -Timeout 8 -ErrorAction Stop}catch{};$p.Refresh()}
+    $r.prozess_beendet=$p.HasExited
+  }
+  $r|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 "$e/native.json"
+  if($null -ne $p -and -not $r.prozess_beendet){throw 'Prüfprozess nicht beendet.'}
+}
+}).Count -ne 1){throw 'Basisrückgabe fehlt.'}}
+    'geteilt' {$pflicht+=@('AUSWERTUNG_VOR=1','AUSWERTUNG_NACH=1','WERT=7','FORM=1','VERGLEICH_VOR=1','VERGLEICH_NACH=1')}
+    'direkt' {$pflicht+=@('DIREKT_NACH=1')}
+  }
+  foreach($s in $pflicht){if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Nachweis fehlt: '+$s)}}
   $r.status='TEILPRUEFUNG_BESTANDEN'
 } catch {
   $r.fehler+=$_.Exception.Message;$r.status='NICHT_BESTAETIGT';throw

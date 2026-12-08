@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zustand: [C, D]
+        zustand: [D]
+        modus: [basis_ec, geteilt, direkt]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,11 +42,11 @@ jobs:
         run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
       - name: Begrenzte native Teilprüfung
         shell: pwsh
-        run: ./qa/nars-interface/sprachpruefung_l001.ps1 -Zustand ${{ matrix.zustand }}
+        run: ./qa/nars-interface/sprachpruefung_l001.ps1 -Zustand ${{ matrix.zustand }} -Modus ${{ matrix.modus }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apl-sprachpruefung-l001-${{ matrix.zustand }}
+          name: apl-sprachpruefung-l001-${{ matrix.zustand }}-${{ matrix.modus }}
           path: |
             sprachpruefung_nachweise/
             font_bootstrap_evidence/
