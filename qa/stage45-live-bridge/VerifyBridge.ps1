@@ -85,8 +85,11 @@ $negative = @(
 )
 if ($negative.Count -ne 16) { throw 'Mutation inventory mismatch' }
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$caseIndex = 0
 foreach ($bad in $negative) {
- if ($bad -ceq $text -or -not $seen.Add($bad)) { throw 'Negative did not mutate uniquely' }
+ $caseIndex++
+ if ([string]::Equals($bad,$text,[StringComparison]::Ordinal) -or -not $seen.Add($bad)) { throw ('Negative did not mutate uniquely: ' + $caseIndex) }
+ Write-Host ('STAGE45_LIVE_BRIDGE_NEGATIVE_CASE=' + $caseIndex)
  [byte[]]$bytes = $utf8.GetBytes($bad)
  if ((Get-Stage45MetadataRoute -Bytes $bytes) -cne 'REJECT_STATE') { throw 'Mutation accepted by route' }
  if ((Get-Stage43PredecessorCompatibilityState -Bytes $bytes -RepositoryRoot $root).Success) { throw 'Mutation accepted by predecessor bridge' }
