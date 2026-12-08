@@ -36,3 +36,7 @@ Die oben stehende Aussage zur hebräischen Scroll-Semantik wird als historischer
 ## Sprachprüfung: zeitweilige Rücknahme zu Prüfzwecken
 
 Die Festlegung vom 27. September bleibt als historische Entscheidung erhalten. Nur in diesem isolierten Rücknahmezustand verweist die wirksame Namensprobe wieder auf die ältere Form im Abschnitt „Schnitzel“. Dies ist kein neuer Beschluss des Projektinhabers und keine Freigabe dieses Zustands.
+
+## Sprachprüfung: erneute Umsetzung der Festlegung
+
+Der vorstehende Rücknahmeverweis bleibt als Spur bestehen. Die erneute Umsetzung nimmt seinen alten Namen als Ausgangswert und wendet die Festlegung vom 27. September wieder an: Der wirksame Name am Index 8 ist Zypergras. Die übrigen Namen und Indizes bleiben unverändert.
