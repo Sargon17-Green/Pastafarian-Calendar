@@ -1,0 +1,153 @@
+name: Issue29 V442 owner-approved residual fixture qualification
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v442-residual.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v442-residual
+  cancel-in-progress: false
+jobs:
+  deadlines:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fixed inert Job accounting observation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $sw=[Diagnostics.Stopwatch]::StartNew()
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v442-receipts'
+          $work=Join-Path $env:RUNNER_TEMP 'i29-v442-work'
+          if((Test-Path -LiteralPath $out) -or (Test-Path -LiteralPath $work)){throw 'Directory exists'}
+          New-Item -ItemType Directory -Path $out,$work | Out-Null
+          $results=[Collections.Generic.List[object]]::new()
+          $status='FAIL';$failure=$null;$p=$null
+          try {
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Image or ref drift'}
+            $zip=Join-Path $env:GITHUB_WORKSPACE 'qa/v434/fixtures_v433.zip'
+            $src=Join-Path $env:GITHUB_WORKSPACE 'qa/v435/deadline_v435.py'
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            $pins=@{}
+            $pins[$zip]='12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518'
+            $pins[$src]='11474bb6e21e03f71e675da7c100e7ab06dfaf9810d5649f882574e2c3b48fb9'
+            $diag=Join-Path $env:GITHUB_WORKSPACE 'qa/v436/diagnose_accounting_v436.py'
+            $pins[$diag]='310e8177e14b355796bdecffc64545dcb62c7f36883e20bbc9ea0da884d04374'
+            $wrapper=Join-Path $env:GITHUB_WORKSPACE 'qa/v436/detached_probe_v436.py'
+            $pins[$wrapper]='4cf7db44c24b538eafd5c6e93bd40ef959df5750a292b05a8143ff8d4bb9c781'
+            $trace=Join-Path $env:GITHUB_WORKSPACE 'qa/v437/trace_handles_v436.py'
+            $pins[$trace]='90959dace46d42ed8cd3ca2edac26241c62a9644eca2910a43e7171697d1c96f'
+            $repeat=Join-Path $env:GITHUB_WORKSPACE 'qa/v437/repeat_handles_v437.py'
+            $pins[$repeat]='08ae816d4d3857d208e506e696d4243a1ab236e8b969133bd01814753a676a8d'
+            $identity=Join-Path $env:GITHUB_WORKSPACE 'qa/v438/handle_identity_v438.py'
+            $pins[$identity]='0f869a8c19de5706796490117d1a3b12d69fd028ddc6d4a5da5c729b88d62755'
+            $typeQuery=Join-Path $env:GITHUB_WORKSPACE 'qa/v439/query_type_v439.py'
+            $pins[$typeQuery]='ef3a6e496575e9ff66688ea2dfd1334d5daa6d267e009d1b749e314473321ede'
+            $life=Join-Path $env:GITHUB_WORKSPACE 'qa/v441/lifetime_v441.py'
+            $pins[$life]='9b655bfbca9f8dabf7d924f23e2f14888b565f5906708cbcb2d7404ea3b3e866'
+            $oldGate=Join-Path $env:GITHUB_WORKSPACE 'qa/v441/lifetime_gate_v440.py'
+            $pins[$oldGate]='70dacddf8866c3a3be9863312742997ced2b0ea56a65141f4c783ed510668c88'
+            $newZip=Join-Path $env:GITHUB_WORKSPACE 'qa/v442/fixture_v442.zip'
+            $pins[$newZip]='b4414bfbad3fd62d34de621cbc6efb60f2dca56eac6168340368670d8a4d9b8d'
+            $pins[$py]='4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+            foreach($key in $pins.Keys){if((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$key]){throw "Pin drift: $key"}}
+            Expand-Archive -LiteralPath $zip -DestinationPath $work
+            $members=@{
+              'win32_backend_v433.py'='6f564b5c790c73e1af31002ace739be49fc1d17a5f5bf11a519753ec128766a0'
+              'fixture_v433.py'='f45d6c6c07cc4c351dc79d6df2399139cf205b337f1b9d81a7ba26aa94bb53a9'
+              'compile_policy_v430.py'='6c4a98fcce3f17f1da696c079b778ca825ed142fd9297a72acd5f8d7ddcfcc60'
+              'compile_supervisor_v431.py'='aa53081547d7b3b13a4d36b77e89533892cb73e3d5e54a1c6e4306c850a1e5d8'
+            }
+            $entries=@(Get-ChildItem -LiteralPath $work -Force)
+            if($entries.Count -ne 4){throw 'Member count'}
+            foreach($entry in $entries){
+              if($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $members.ContainsKey($entry.Name) -or (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $members[$entry.Name]){throw 'Member drift'}
+            }
+            $script=Join-Path $work 'deadline_v435.py'
+            Copy-Item -LiteralPath $src -Destination $script
+            if((Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$src]){throw 'Copy drift'}
+            $diagnostic=Join-Path $work 'diagnose_accounting_v436.py'
+            Copy-Item -LiteralPath $diag -Destination $diagnostic
+            if((Get-FileHash -LiteralPath $diagnostic -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$diag]){throw 'Diagnostic copy drift'}
+            $run=Join-Path $work 'detached_probe_v436.py'
+            Copy-Item -LiteralPath $wrapper -Destination $run
+            if((Get-FileHash -LiteralPath $run -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$wrapper]){throw 'Wrapper copy drift'}
+            $tracer=Join-Path $work 'trace_handles_v436.py'
+            Copy-Item -LiteralPath $trace -Destination $tracer
+            if((Get-FileHash -LiteralPath $tracer -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$trace]){throw 'Trace copy drift'}
+            $repeater=Join-Path $work 'repeat_handles_v437.py'
+            Copy-Item -LiteralPath $repeat -Destination $repeater
+            if((Get-FileHash -LiteralPath $repeater -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$repeat]){throw 'Repeat copy drift'}
+            $observer=Join-Path $work 'handle_identity_v438.py'
+            Copy-Item -LiteralPath $identity -Destination $observer
+            if((Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$identity]){throw 'Observer copy drift'}
+            $query=Join-Path $work 'query_type_v439.py'
+            Copy-Item -LiteralPath $typeQuery -Destination $query
+            if((Get-FileHash -LiteralPath $query -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$typeQuery]){throw 'Type query copy drift'}
+            foreach($file in @($life,$oldGate)){
+              $dest=Join-Path $work (Split-Path -Leaf $file)
+              Copy-Item -LiteralPath $file -Destination $dest
+              if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$file]){throw 'Lifetime helper drift'}
+            }
+            $newWork=Join-Path $env:RUNNER_TEMP 'i29-v442-new'
+            if(Test-Path -LiteralPath $newWork){throw 'New work exists'}
+            if((Get-Item -LiteralPath $newZip).Length -ne 4450){throw 'New archive size'}
+            Expand-Archive -LiteralPath $newZip -DestinationPath $newWork
+            $newPins=@{
+              'residual_gate_v442.py'='77a2d1e12be3b832cc5d5573ad92f8114e571cebba218bea61067919e74b9b01'
+              'residual_fixture_v442.py'='71dc756c379a55c9d6eac80bfca1f642638978e782ff021821c8d91a72188407'
+            }
+            $newEntries=@(Get-ChildItem -LiteralPath $newWork -Force)
+            if($newEntries.Count -ne 2){throw 'New member count'}
+            foreach($entry in $newEntries){
+              if($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $newPins.ContainsKey($entry.Name) -or (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $newPins[$entry.Name]){throw 'New member drift'}
+              $dest=Join-Path $work $entry.Name
+              Copy-Item -LiteralPath $entry.FullName -Destination $dest
+              if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $newPins[$entry.Name]){throw 'New copy drift'}
+            }
+            $fixture=Join-Path $work 'residual_fixture_v442.py'
+            foreach($case in @('normal','stalled_supervisor_with_child')){
+              if($sw.Elapsed.TotalSeconds -ge 145){throw 'Insufficient suite budget'}
+              $cwd=Join-Path $work ('case-'+$case)
+              New-Item -ItemType Directory -Path $cwd | Out-Null
+              $stdout=Join-Path $out ($case+'.json');$stderr=Join-Path $out ($case+'.stderr.txt')
+              $t=[Diagnostics.Stopwatch]::StartNew()
+              $p=Start-Process -FilePath $py -ArgumentList @('-I','-S','-B',('"{0}"' -f $fixture),$case,('"{0}"' -f $cwd)) -WorkingDirectory $cwd -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+              while(-not $p.WaitForExit(50)){
+                if($t.ElapsedMilliseconds -ge 40000 -or (Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 2097152){
+                  $p.Kill($true);if(-not $p.WaitForExit(1000)){throw 'Fixture harness cleanup unconfirmed'}
+                  throw "Fixture harness emergency stop: $case"
+                }
+              }
+              $exited=$p.WaitForExit(0)
+              $controllerId=$p.Id
+              $exit=$p.ExitCode;$p.Dispose();$p=$null
+              $results.Add([ordered]@{case=$case;exit=$exit;pid=$controllerId;signaled=$exited;harness_elapsed_ms=$t.ElapsedMilliseconds})
+              if($t.ElapsedMilliseconds -ge 40000 -or (Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 2097152){throw "Fixture harness failure: $case"}
+              if($exit -ne 0){$failure+='; fixture rejected: '+$case;continue}
+              $rec=Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json
+              if($rec.status -ne 'OBSERVATION_ONLY' -or $rec.case -ne $case -or $rec.controller_pid -ne $controllerId -or $exited -ne $true -or $rec.gate.status -ne 'RESIDUAL_FIXTURE_EVIDENCE_ONLY_DISPOSAL_PENDING' -or @($rec.runs).Count -ne 2 -or $rec.elapsed_ms -ge 40000 -or $rec.compiler_executed -ne $false -or $rec.native_calendar_executed -ne $false){throw "Receipt failure: $case"}
+            }
+            if($results.Count -ne 2 -or $sw.Elapsed.TotalSeconds -ge 180){throw 'Suite deadline'}
+            if($null -ne $failure){throw $failure}
+            $status='OBSERVATION_COMPLETE_NOT_ACCEPTANCE'
+          } catch {$failure=$_.Exception.Message}
+          finally {
+            if($null -ne $p){try{if(-not $p.HasExited){$p.Kill($true);[void]$p.WaitForExit(1000)}}finally{$p.Dispose()}}
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;elapsed_ms=$sw.ElapsedMilliseconds;cases=$results.ToArray();compiler_executed=$false;native_calendar_executed=$false;scope='two fixed inert invocations per disposable controller; 40s suite harness not compiler authority; hard outer stall gate open; independent adjudication required'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if($status -ne 'OBSERVATION_COMPLETE_NOT_ACCEPTANCE'){throw "Fixture suite failed: $failure"}
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v442-residual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v442-receipts/
+          if-no-files-found: error
+          retention-days: 7
