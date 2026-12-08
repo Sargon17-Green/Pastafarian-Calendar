@@ -1,4 +1,4 @@
-param([ValidateSet('C','D')][string]$Zustand,[ValidateSet('historisch','ruecknahme','erneut')][string]$Modus)
+param([ValidateSet('C','D')][string]$Zustand,[ValidateSet('teil1','teil2','teil3','teil4')][string]$Modus)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
@@ -45,8 +45,9 @@ try {
   $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
   $pflicht=@('AUSDRUCK_EXAKT=1',"MODUS=$Modus",'PRUEFUNG_ERREICHT_ENDE=1','PRUEF_EC=1','PRUEF_ET=0 0','PRUEF_WERT=1')
   $faelle=@($m.faelle)
-  $anzahl=if($Zustand -ceq 'C'){6}else{34}
-  if(@($faelle|Where-Object {$_.art -ceq 'rest'}).Count -ne 9 -or @($faelle|Where-Object {$_.art -ceq 'entordnung'}).Count -ne $anzahl){throw 'Prüfumfang unvollständig.'}
+  $anzahl=@{teil1=6;teil2=8;teil3=7;teil4=13}[$Modus]
+  $restanzahl=if($Modus -ceq 'teil1'){9}else{0}
+  if(@($faelle|Where-Object {$_.art -ceq 'rest'}).Count -ne $restanzahl -or @($faelle|Where-Object {$_.art -ceq 'entordnung'}).Count -ne $anzahl){throw 'Prüfumfang unvollständig.'}
   foreach($f in $faelle){
     if($f.art -ceq 'rest'){$pflicht+=@("REST_$($f.nr)=$($f.erwartet)".Replace('-','¯'))}
     elseif($f.art -ceq 'entordnung'){

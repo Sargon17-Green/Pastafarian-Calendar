@@ -16,13 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - zustand: C
-            modus: historisch
-          - zustand: C
-            modus: ruecknahme
-          - zustand: D
-            modus: erneut
+        zustand: [D]
+        modus: [teil1, teil2, teil3, teil4]
     steps:
       - uses: actions/checkout@v4
         with:

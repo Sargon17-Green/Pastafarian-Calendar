@@ -37,14 +37,14 @@ def aplvektor(seq):
 def haupt():
     p=argparse.ArgumentParser()
     p.add_argument("--zustand",choices=["C","D"],required=True)
-    p.add_argument("--modus",choices=["historisch","ruecknahme","erneut"],required=True)
+    p.add_argument("--modus",choices=["teil1","teil2","teil3","teil4"],required=True)
     p.add_argument("--quelle",type=pathlib.Path,required=True)
     p.add_argument("--kandidat",type=pathlib.Path,required=True)
     p.add_argument("--nachweis",type=pathlib.Path,required=True)
     p.add_argument("--werte",required=True)
     p.add_argument("--marke",required=True)
     a=p.parse_args(); st=a.zustand; commit={"C":C,"D":D}[st]
-    if (st=="D")!=(a.modus=="erneut"): raise ValueError("Unzulässiger Prüfmodus")
+    if st!="D": raise ValueError("Rücknahme bereits belegt; keine Wiederholung.")
     for parent,child in [(B,C),(C,D),(D,"HEAD")]:
         git("merge-base","--is-ancestor",parent,child)
     if git("rev-parse","refs/remotes/origin/APL+Deutsch").decode().strip()!=HAUPT:
@@ -80,7 +80,8 @@ def haupt():
              "      ⎕ERROR 'Überlieferter Ausdruck stimmt nicht überein.'","  :EndIf",
              "  QASprachSchreiben 'AUSDRUCK_EXAKT=1'"]
     faelle=[]
-    for rem,x in [(0,0),(0,1),(1,0),(1,1),(1,2),(2,1),(2,2),(2,3),(2,-1)]:
+    restfaelle=[(0,0),(0,1),(1,0),(1,1),(1,2),(2,1),(2,2),(2,3),(2,-1)] if a.modus=="teil1" else []
+    for rem,x in restfaelle:
         wert=rem-int(x<0) if st=="C" else int(rem-x<0)
         ausdruck="rem-x<0" if a.modus=="historisch" else "⍎"+name
         k=len(faelle)+1
@@ -92,9 +93,12 @@ def haupt():
     nr=0
     # Historische Restwerte 2 und größer werden als Werte geprüft, nicht
     # als zulässige Wahrheitswerte eines alten Kontrollflusses vorausgesetzt.
-    familien=[(0,0,0,0),(0,1,0,0),(0,3,0,2),(1,1,1,1),(1,2,0,1)]
-    if st=="D":
-        familien += [(2,2,0,2),(5,2,1,4),(12,3,4,4),(12,3,3,5),(9,3,1,4),(6,2,2,4)]
+    familien={
+        "teil1":[(0,0,0,0),(0,1,0,0),(0,3,0,2),(1,1,1,1),(1,2,0,1)],
+        "teil2":[(2,2,0,2),(5,2,1,4),(12,3,4,4)],
+        "teil3":[(12,3,3,5)],
+        "teil4":[(9,3,1,4),(6,2,2,4)],
+    }[a.modus]
     for total,slots,lo,hi in familien:
         familie=[t for t in itertools.product(range(lo,hi+1),repeat=slots) if sum(t)==total]
         if not familie: raise ValueError("Leere Prüffamilie")
@@ -108,7 +112,7 @@ def haupt():
                         "  QASprachSchreiben 'FALL_"+str(nr)+"=',⍕⍴wert",
                         "  QASprachSchreiben 'FOLGE_"+str(nr)+"=',⍕wert"]
             faelle.append({"art":"entordnung","nr":nr,"eingabe":[total,slots,lo,hi,rank],"erwartet":list(erwartet),"familiengroesse":len(familie)})
-    if nr!=(6 if st=="C" else 34): raise ValueError("Prüfumfang weicht ab")
+    if nr!={"teil1":6,"teil2":8,"teil3":7,"teil4":13}[a.modus]: raise ValueError("Prüfumfang weicht ab")
     pruefen += ["  QASprachSchreiben 'PRUEFUNG_ERREICHT_ENDE=1'","  z←1"]
     marke="APL_SPRACHPRUEFUNG_L006|ZUSTAND="+st+"|QUELLE="+commit+"|MODUS="+a.modus+"|STUFE1=NICHT_ABGENOMMEN"
     rahmen=["z←QASprachAusfuehren;e;klasse",
@@ -133,7 +137,7 @@ def haupt():
         if n!="QASprachSchreiben": teile.append("QASprachSchreiben 'GELADEN="+n+"'")
     teile += ["QASprachAusfuehren"]
     innen=" ⋄ ".join(teile); aussen="⎕EC ⎕UCS "+_codes(innen)
-    if len(aussen)>300000: raise ValueError("Begrenzung des LX-Programms überschritten")
+    if len(aussen)>90000: raise ValueError("Begrenzung des LX-Programms überschritten")
     roh=a.quelle.read_bytes()
     if sha(roh)!="2eba3f2eb9f826b992ffaf4054db9a09da38f4ae2687168173be4a16fd08b11b": raise ValueError("Referenzarbeitsbereich weicht ab")
     grund,meta=make_canary(roh,a.marke,mode="display")
