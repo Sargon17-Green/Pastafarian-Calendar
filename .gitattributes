@@ -16,3 +16,4 @@ qa/v443/watchdog_v443.py -text
 qa/v444/namespace_v444.py -text
 qa/v444/manifests_v444.py -text
 qa/v445/forwarders_v445.py -text
+qa/v447/integrated_v447.py -text
