@@ -2,6 +2,7 @@
 import ctypes as C
 import hashlib,json,os,pathlib,sys,time
 D=C.c_uint32; H=C.c_void_p; W=C.c_uint16
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 
 class Entry(C.Structure):
     _fields_=[('handle',H),('flags',D),('object_type',D),('capture',D*2),
