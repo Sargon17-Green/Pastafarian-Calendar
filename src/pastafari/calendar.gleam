@@ -1529,6 +1529,16 @@ fn count_weavings(
       opened_up_to,
       weight_cache,
     )
+  count_weavings_from_factor(total, ways, unopened, memo, weight_cache)
+}
+
+fn count_weavings_from_factor(
+  total: Int,
+  ways: Int,
+  unopened: List(Int),
+  memo: Dict(WeaveMemoKey, Int),
+  weight_cache: month_weave_suffix.BinomialWeightCache,
+) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let key = #(total, unopened)
   case dict.get(memo, key) {
     Ok(value) -> #(ways * value, memo)
@@ -1542,6 +1552,65 @@ fn count_weavings(
       #(ways * value, dict.insert(memo, key, value))
     }
   }
+}
+
+type WeavePrefixFactors =
+  #(Int, Int, List(Int), Dict(Int, #(Int, Int)))
+
+// La proporcio por posta pozitiva monato kun antaŭa sumo t estas
+// t / (t + n - 1). Ĉe la elektita monato ĝi estas
+// (n - 1) / (t + n - 1), aŭ unu por la unua pozitiva monato.
+// La nula prefikso kaj la laŭleĝa fermo de unuopaĵo konservas faktoron unu.
+fn weave_prefix_ratios(
+  remaining: List(Int),
+  opened: Int,
+  total: Int,
+  month_id: Int,
+) -> #(Int, Int, Dict(Int, #(Int, Int))) {
+  case remaining, opened > 0 {
+    [n, ..rest], True -> {
+      let #(numerator, denominator, ratios) =
+        weave_prefix_ratios(rest, opened - 1, total + n, month_id + 1)
+      case n {
+        0 -> #(numerator, denominator, ratios)
+        _ -> {
+          let #(local_num, local_den) = case total == 0 || n == 1 {
+            True -> #(1, 1)
+            False -> #(n - 1, total + n - 1)
+          }
+          let next_ratios =
+            dict.insert(ratios, month_id, #(
+              numerator * local_num,
+              denominator * local_den,
+            ))
+          case total == 0 || n == 1 {
+            True -> #(numerator, denominator, next_ratios)
+            False -> #(
+              numerator * total,
+              denominator * { total + n - 1 },
+              next_ratios,
+            )
+          }
+        }
+      }
+    }
+    _, _ -> #(1, 1, dict.new())
+  }
+}
+
+fn weave_prefix_factors(
+  remaining: List(Int),
+  opened: Int,
+  weight_cache: month_weave_suffix.BinomialWeightCache,
+) -> WeavePrefixFactors {
+  let #(total, ways, unopened) =
+    month_weave_suffix.open_prefix_factor_with_cache(
+      remaining,
+      opened,
+      weight_cache,
+    )
+  let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0, 1)
+  #(total, ways, unopened, ratios)
 }
 
 fn unrank_weaving(
@@ -1599,6 +1668,7 @@ fn unrank_weaving_loop(
         mass,
         memo,
         weight_cache,
+        None,
         acc,
       )
     }
@@ -1650,6 +1720,7 @@ fn unrank_weave_choice(
   mass: Int,
   memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
+  prefix: Option(WeavePrefixFactors),
   acc: List(Int),
 ) -> List(Int) {
   case month_id > max_month {
@@ -1675,17 +1746,28 @@ fn unrank_weave_choice(
               original,
               month_id,
             )
-          let #(block, next_memo) = case month_id == max_month {
-            True -> #(mass, memo)
-            False ->
-              count_weavings(
-                next_remaining,
-                next_opened,
-                next_closed,
-                original,
-                memo,
-                weight_cache,
-              )
+          let #(block, next_memo, next_prefix) = case month_id == max_month {
+            True -> #(mass, memo, prefix)
+            False -> {
+              // Nova malfermo estas ĉiam la lasta laŭleĝa elekto.
+              let factors = case prefix {
+                Some(value) -> value
+                None -> weave_prefix_factors(remaining, opened_up_to, weight_cache)
+              }
+              let #(total, ways, unopened, ratios) = factors
+              let assert Ok(#(numerator, denominator)) =
+                dict.get(ratios, month_id)
+              let candidate_ways = ways * numerator / denominator
+              let #(value, updated_memo) =
+                count_weavings_from_factor(
+                  total - 1,
+                  candidate_ways,
+                  unopened,
+                  memo,
+                  weight_cache,
+                )
+              #(value, updated_memo, Some(factors))
+            }
           }
           case rank > block {
             True -> {
@@ -1700,6 +1782,7 @@ fn unrank_weave_choice(
                 mass - block,
                 next_memo,
                 weight_cache,
+                next_prefix,
                 acc,
               )
             }
@@ -1730,6 +1813,7 @@ fn unrank_weave_choice(
             mass,
             memo,
             weight_cache,
+            prefix,
             acc,
           )
         }
