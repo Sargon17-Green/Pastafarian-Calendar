@@ -12,11 +12,49 @@ function expect_exact(label, actual, expected) {
 
 # Vegval for den språklege rettinga av V174 (5878119912d0b11d36cd5f9e586d368bcc059de7).
 function sprakveg_v174() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v175(forrige, modulus) {
     if (sprakveg_v174() != 0) return WIDE_HUNDRED_SEVENTY_THIRD
     return bi_mul(forrige,modulus)
+}
+
+# Ny gjennomføring med same rekkjefølgje og dei same heiltalsuttrykka.
+function sprakny_v174() {
+    WIDE_HUNDRED_SEVENTY_THIRD=bi_mul(WIDE_HUNDRED_SEVENTY_SECOND,M)
+    STREAM_FIRST=bi_sub(M,"173"); STREAM_STEP=1
+    choose_rank_wide(WIDE_HUNDRED_SEVENTY_THIRD)
+    EXPECTED_HUNDRED_SEVENTY_THIRD=WIDE_HUNDRED_SEVENTY_THIRD
+    QA_POWER="1"
+    for (QA_I=0;QA_I<173;QA_I++) {
+        EXPECTED_HUNDRED_SEVENTY_THIRD=bi_sub(EXPECTED_HUNDRED_SEVENTY_THIRD,bi_mul_small(QA_POWER,173-QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("vid opphavleg 173-siffergrense", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_THIRD)
+
+    WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_THIRD,"1")
+    choose_rank_wide(WIDE_N)
+    expect_exact("vid opphavleg 174-siffer avvising framover", CHOSEN_RANK, "1")
+    STREAM_FIRST=M; STREAM_STEP=-1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_THIRD
+    QA_POWER=M
+    for (QA_I=1;QA_I<173;QA_I++) {
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+    EXPECTED_BACK=bi_add(EXPECTED_BACK,"174")
+    expect_exact("vid opphavleg 174-siffer godkjenning bakover", CHOSEN_RANK, EXPECTED_BACK)
+    STREAM_STEP=1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_WRAP=bi_sub(M,"172")
+    QA_POWER=bi_square(M)
+    for (QA_I=2;QA_I<173;QA_I++) {
+        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("vid opphavleg 174-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
 }
 
 BEGIN {
@@ -6718,6 +6756,8 @@ BEGIN {
         QA_POWER=bi_mul(QA_POWER,M)
     }
     expect_exact("vid opphavleg 174-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
+    } else if (sprakveg_v174() == 2) {
+        sprakny_v174()
     }
 
 
