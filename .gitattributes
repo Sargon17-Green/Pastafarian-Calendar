@@ -12,3 +12,4 @@ qa/v439/cold_deadline_v439.py -text
 qa/v440/tree_v440.py -text
 qa/v441/lifetime_v441.py -text
 qa/v441/lifetime_gate_v440.py -text
+qa/v443/watchdog_v443.py -text
