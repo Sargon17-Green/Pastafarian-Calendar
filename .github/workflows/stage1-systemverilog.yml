@@ -47,6 +47,9 @@ on:
       - 'rtl/pcal_h_table_store.sv'
       - 'tests/tb_pcal_h_table_store.sv'
       - '.github/workflows/stage1-production-h-table-store.yml'
+      - 'tests/tb_pcal_date_engine.cpp'
+      - '.github/workflows/stage1-production-date.yml'
+      - 'rtl/pcal_date_engine.sv'
   workflow_dispatch:
 permissions:
   contents: read
