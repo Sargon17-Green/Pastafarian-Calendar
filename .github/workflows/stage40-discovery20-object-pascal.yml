@@ -1,0 +1,58 @@
+name: Etapa 40 Object Pascal - descoberta do molho estrutural
+on:
+  push:
+    branches: ['Object-Pascal+Português']
+    paths:
+      - 'src/Stage40StructureSauceDiscovery.pas'
+      - 'test/stage40_structure_sauce_probe.pas'
+      - 'docs/stage40_structure_sauce_oracle.py'
+      - '.github/workflows/stage40-discovery20-object-pascal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  etapa40:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Reproduzir divergência e verificar
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage40/units evidence/stage40
+          ev=evidence/stage40
+          trap '(cd "$ev"; sha256sum -- *.txt *.log *.tsv 2>/dev/null > manifest.sha256) || true' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$ev/source-receipt.txt"
+          git diff --exit-code 379a2d2bc592401ee0e4a7921f9d056a53bd57fe HEAD -- src/BigInt.pas src/PastafariCalendar.pas src/Stage02WorkCounts.pas src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas src/Stage39YearStructureCache.pas test/NormativeOracle.pas
+          git hash-object src/*.pas test/NormativeOracle.pas test/stage40_structure_sauce_probe.pas docs/stage40_structure_sauce_oracle.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage40/units" -FE"$PWD/build/stage40" test/stage40_structure_sauce_probe.pas 2>&1 | tee "$ev/compile.log"
+          set +e
+          timeout --kill-after=5s 120s build/stage40/stage40_structure_sauce_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          rc=$?
+          set -e
+          echo "$rc" > "$ev/native-exit.txt"
+          test "$rc" = 0
+          test ! -s "$ev/runtime.log"
+          python3 docs/stage40_structure_sauce_oracle.py "$ev/actual.tsv" | tee "$ev/oracle.log"
+          grep -F 'ETAPA40_VERIFICADA campos=48 casos=4' "$ev/oracle.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Preservar provas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etapa40-descoberta-molho-provas
+          path: evidence/stage40/**
+          if-no-files-found: warn
