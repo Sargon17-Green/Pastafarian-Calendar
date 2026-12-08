@@ -1,0 +1,171 @@
+name: Logo Stage02 - multipliko per bloki
+on:
+  push:
+    branches: [qa/logo-ido-stage2-final-date-audit-20261205]
+    paths: [.github/workflows/logo-stage02-weave-block-cost-qa.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifikar fonti e precedanta rezulto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wv"
+          mkdir -p "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code c4c004613afdcfef5430c5532a4e90166259cfc9 HEAD -- src/ test/ qa/
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
+          test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
+          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
+          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48147106877" > "$d/precedanta.json"
+          jq -e '.head_sha == "43bc90eb35f7bee97d469139242eea06eea59d17" and .status == "completed" and .conclusion == "success"' "$d/precedanta.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48168874405" > "$d/diagnozo.json"
+          jq -e '.head_sha == "018f207f70fbadb00e4ac6a25ed734c8f1e3f744" and .status == "completed" and .conclusion == "success"' "$d/diagnozo.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48175681858" > "$d/multipliko.json"
+          jq -e '.head_sha == "c4c004613afdcfef5430c5532a4e90166259cfc9" and .status == "completed" and .conclusion == "success"' "$d/multipliko.json"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_lexicographic_rank_v1.js > "$d/source-blobs.txt"
+          printf 'VA_KiB=2097152\nwall_seconds_per_case=120\n' > "$d/limits.txt"
+      - name: Preparar tri prefiksi e fazo-marki
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wv"
+          python3 - "$d" <<'PY'
+          import pathlib,sys
+          d=pathlib.Path(sys.argv[1])
+          p=pathlib.Path("qa/logo_weave_lexicographic_candidate_v2.logo")
+          s=p.read_text()
+          a='    make "w :next\n    make "i (:i + 1)'
+          b='    make "w :next\n    print (sentence [WX_COST_LAYER] (list :i :r :s))\n    make "i (:i + 1)'
+          assert s.count(a)==1 and s.count(b)==0
+          t=s.replace(a,b)
+          assert t.replace(b,a)==s
+          (d/"traced.logo").write_text(t)
+          # Preparar kopio di BI nur por QA; verifikar reversibilita substituco.
+          import re, random
+          source=pathlib.Path("src/exact_integer.logo").read_text()
+          new="; QA: bloki de maximume 16 ciferi; raw < 1600000000, nula divido.\nto bi.small.split.base :n\n  localmake \"q 0\n  if :n >= 1310720000 [make \"n (:n - 1310720000) make \"q (:q + 131072)]\n  if :n >= 655360000 [make \"n (:n - 655360000) make \"q (:q + 65536)]\n  if :n >= 327680000 [make \"n (:n - 327680000) make \"q (:q + 32768)]\n  if :n >= 163840000 [make \"n (:n - 163840000) make \"q (:q + 16384)]\n  if :n >= 81920000 [make \"n (:n - 81920000) make \"q (:q + 8192)]\n  if :n >= 40960000 [make \"n (:n - 40960000) make \"q (:q + 4096)]\n  if :n >= 20480000 [make \"n (:n - 20480000) make \"q (:q + 2048)]\n  if :n >= 10240000 [make \"n (:n - 10240000) make \"q (:q + 1024)]\n  if :n >= 5120000 [make \"n (:n - 5120000) make \"q (:q + 512)]\n  if :n >= 2560000 [make \"n (:n - 2560000) make \"q (:q + 256)]\n  if :n >= 1280000 [make \"n (:n - 1280000) make \"q (:q + 128)]\n  if :n >= 640000 [make \"n (:n - 640000) make \"q (:q + 64)]\n  if :n >= 320000 [make \"n (:n - 320000) make \"q (:q + 32)]\n  if :n >= 160000 [make \"n (:n - 160000) make \"q (:q + 16)]\n  if :n >= 80000 [make \"n (:n - 80000) make \"q (:q + 8)]\n  if :n >= 40000 [make \"n (:n - 40000) make \"q (:q + 4)]\n  if :n >= 20000 [make \"n (:n - 20000) make \"q (:q + 2)]\n  if :n >= 10000 [make \"n (:n - 10000) make \"q (:q + 1)]\n  output (list :q :n)\nend\n\n; Akumular produti ante propagar carry; konservas bazo-10000.\nto bi.mag.mul :a :b\n  localmake \"la count :a\n  localmake \"lb count :b\n  localmake \"len (:la + :lb)\n  localmake \"out (array :len 0)\n  repeat :len [setitem (repcount - 1) :out 0]\n  localmake \"i 0\n  localmake \"start 0\n  foreach :b [\n    localmake \"bv ?\n    localmake \"p :i\n    foreach :a [\n      setitem :p :out ((item :p :out) + (? * :bv))\n      make \"p (:p + 1)\n    ]\n    make \"i (:i + 1)\n    if (or ((:i - :start) = 16) (:i = :lb)) [\n      localmake \"carry 0\n      localmake \"p :start\n      repeat (:i - :start + :la) [\n        localmake \"qr bi.small.split.base ((item :p :out) + :carry)\n        setitem :p :out (last :qr)\n        make \"carry first :qr\n        make \"p (:p + 1)\n      ]\n      if :carry <> 0 [print [ERORO: carry exter la bloko] stop]\n      make \"start :i\n    ]\n  ]\n  localmake \"rev []\n  repeat :len [make \"rev fput (item (repcount - 1) :out) :rev]\n  output bi.strip.high reverse :rev\nend\n"
+          # La nova proceduri remplasas nur la du samnoma proceduri.
+          def proc(src,name):
+              m=re.search(r"(?m)^to "+re.escape(name)+r" [^\n]*\n[\s\S]*?^end\n",src)
+              assert m is not None
+              return m.group()
+          optimized=source
+          for name in ("bi.small.split.base","bi.mag.mul"):
+              old=proc(source,name); replacement=proc(new,name)
+              assert optimized.count(old)==1
+              optimized=optimized.replace(old,replacement,1)
+          restored=optimized
+          for name in ("bi.small.split.base","bi.mag.mul"):
+              restored=restored.replace(proc(new,name),proc(source,name),1)
+          assert restored==source
+          (d/"bi-optimized.logo").write_text(optimized)
+          rng=random.Random(20261209)
+          def bi(n):
+              sign=0 if n==0 else (1 if n>0 else -1)
+              n=abs(n); digits=[]
+              while n: digits.append(n%10000); n//=10000
+              return "["+str(sign)+" ["+" ".join(map(str,digits or [0]))+"]]"
+          lines=['load "'+str(d/'bi-optimized.logo')]
+          pairs=[(0,0),(0,1),(1,-1),(-9999,-9999),(9999,9999),(99999999,99999999)]
+          for n in (1,2,3,8,15,16,17,31,32,33,64,65,128):
+              pairs.append((10000**n-1,10000**n-1))
+              for _ in range(6):
+                  pairs.append((rng.randrange(-10000**n,10000**n),rng.randrange(-10000**n,10000**n)))
+          for i,(a,b) in enumerate(pairs):
+              lines.append(f'ifelse (bi.eq (bi.mul {bi(a)} {bi(b)}) {bi(a*b)}) [print [WX_MUL_PASIS {i}]] [print [WX_MUL_FAIL {i}]]')
+          lines.append('bye')
+          (d/"driver-mul.logo").write_text("\n".join(lines)+"\n")
+          (d/"mul-expected.txt").write_text(str(len(pairs))+"\n")
+          PY
+          node - "$d" <<'JS'
+          const fs=require('fs'),d=process.argv[2];
+          const {countResidual:count}=require('./qa/logo_weave_residual_rolling_count_v1.js');
+          const v=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105];
+          const list=x=>'['+x.join(' ')+']';
+          function bi(x){const a=[];while(x){a.push(Number(x%10000n));x/=10000n;}return '[1 '+list(a)+']';}
+          for(const k of [4,8,12]){
+            const p=v.slice(0,k),n=count(p,0);
+            if(n<=0n)throw Error('nombro nevalida');
+            fs.writeFileSync(d+'/expected-'+k+'.txt',String(n)+'\n');
+            const lines=['load "'+d+'/bi-optimized.logo','load "src/stage02_context.logo','load "qa/logo_month_geometry_candidate_v2.logo','load "qa/logo_weave_lexicographic_candidate_v1.logo','load "'+d+'/traced.logo','print [WX_COST_BEGIN '+k+']','ifelse (bi.eq (qa.wx.dual '+list(p)+' 0) '+bi(n)+') [print [WX_COST_PASIS '+k+']] [print [WX_COST_FAIL '+k+']]','bye'];
+            fs.writeFileSync(d+'/driver-'+k+'.logo',lines.join('\n')+'\n');
+          }
+          JS
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/wv/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Verifikar multipliko per referilo Python
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wv"
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-mul.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-mul.logo") > "$d/native-mul.log" 2>&1
+          cat "$d/native-mul.log" "$d/resource-mul.log"
+          python3 - "$d" <<'PY'
+          import pathlib,sys
+          d=pathlib.Path(sys.argv[1])
+          n=int((d/"mul-expected.txt").read_text())
+          lines=(d/"native-mul.log").read_text().splitlines()
+          assert lines==[f"WX_MUL_PASIS {i}" for i in range(n)],lines
+          PY
+      - name: Mezurar tri novajn kazojn
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wv"
+          bad=0
+          for k in 4 8 12; do
+            set +e
+            (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-$k.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-$k.logo") > "$d/native-$k.log" 2>&1
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "$d/exit-$k.txt"
+            cat "$d/native-$k.log" "$d/resource-$k.log"
+            if [ "$code" = 124 ]; then
+              printf '%s TIMEOUT\n' "$k" | tee -a "$d/summary.txt"
+            elif [ "$code" = 0 ] && grep -Fxq "WX_COST_PASIS $k" "$d/native-$k.log" && ! grep -Ei 'WX_COST_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:' "$d/native-$k.log"; then
+              printf '%s PASS\n' "$k" | tee -a "$d/summary.txt"
+            else
+              printf '%s INVALID\n' "$k" | tee -a "$d/summary.txt"
+              bad=1
+            fi
+          done
+          test "$(wc -l < "$d/summary.txt")" = 3
+          test "$bad" = 0
+      - name: Konservar pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wv"
+          cd "$RUNNER_TEMP/wv"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-block-cost-${{ github.sha }}
+          path: ${{ runner.temp }}/wv/
+          if-no-files-found: error
