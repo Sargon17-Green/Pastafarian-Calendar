@@ -1,7 +1,7 @@
 name: Etapa 42 Object Pascal - descoberta das partições
 on:
   push:
-    branches: ['Object-Pascal\\+Português']
+    branches: ['Object-Pascal\+Português']
     paths:
       - 'src/Stage42CutletPartitionDiscovery.pas'
       - 'test/stage42_cutlet_partition_probe.pas'
