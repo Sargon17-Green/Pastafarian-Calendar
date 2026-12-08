@@ -164,10 +164,9 @@ $provide=static function(array $year) use($provider,$anchor,$trustedAnchor,$trus
     wajib(hash('sha256',serialize($cache[$key]))===$digests[$key],'CACHE_MUTATION');
     return $cache[$key];
 };
-$records=[];
-foreach($in['targets'] as $i=>$target) {
-    $n=4999+intdiv($i,3); $y=$p[$n]; $o=$y['openGateDay']; $cl=$y['closeGateDay'];
-    wajib($target===[$o+1,$o+intdiv($cl-$o,2),$cl][$i%3],'TARGET');
+$ukur=static function(int $n,int $target) use($p,$patch,$kernel,$pn,$pp,$gate,$trusted,$cn,$cp,$provide,&$counts,&$cache,&$keys):array {
+    $y=$p[$n]; $o=$y['openGateDay']; $cl=$y['closeGateDay'];
+    wajib($o<$target && $target<=$cl,'TARGET_RANGE');
     $old=$counts;
     $tuple=$patch->calendarDate($kernel,C,$target,$p[5000],$pn,$pp,$gate,$trusted,$cn,$cp,$provide,abs($n-5000));
     $delta=[]; foreach($counts as $k=>$v) $delta[$k]=$v-$old[$k];
@@ -178,7 +177,26 @@ foreach($in['targets'] as $i=>$target) {
     $mi=$s['monthNameIndices'][$s['monthWeaving'][$target-$o-1]-1];
     wajib(is_int($ci) && $tuple[1]===SourceLanguageCatalog::cutletName($ci) &&
         $tuple[3]===SourceLanguageCatalog::monthName($mi),'CATALOG_OUTPUT');
-    $records[]=['target'=>$target,'tuple'=>$tuple,'cutlet_index'=>$ci,'month_index'=>$mi,'calls'=>$delta];
+    return ['target'=>$target,'tuple'=>$tuple,'cutlet_index'=>$ci,'month_index'=>$mi,'calls'=>$delta];
+};
+$records=[];
+foreach($in['targets'] as $i=>$target) {
+    $n=4999+intdiv($i,3); $y=$p[$n]; $o=$y['openGateDay']; $cl=$y['closeGateDay'];
+    wajib($target===[$o+1,$o+intdiv($cl-$o,2),$cl][$i%3],'TARGET');
+    $records[]=$ukur($n,$target);
+}
+$seams=[];
+foreach([4999,5000,5001] as $n) {
+    $rows=$cache[$keys[$n]]['cutlets'];
+    for($i=1;$i<count($rows);++$i) {
+        $l=$rows[$i-1]; $r=$rows[$i];
+        $g=$l['lastDay'];
+        wajib($g+1===$r['firstDay'] && $l['closeGateIndex']===$r['openGateIndex'],'SEAM_BOUNDARY');
+        $a=$ukur($n,$g); $b=$ukur($n,$g+1);
+        wajib($a['cutlet_index']===$l['canonicalIndex'] && $b['cutlet_index']===$r['canonicalIndex'] &&
+            $a['tuple'][2]===$g-$l['firstDay']+1 && $b['tuple'][2]===1,'SEAM_TUPLE');
+        $seams[]=['year'=>$n,'gate_index'=>$l['closeGateIndex'],'records'=>[$a,$b]];
+    }
 }
 wajib(count($records)===9 && count($builds)===3 && serialize([$p,$t,$in])===$before,'FINAL_COVERAGE');
 $structures=[];
@@ -187,9 +205,9 @@ foreach($keys as $n=>$key) {
     $structures[$n]=$cache[$key];
 }
 $out=['status'=>'Q2_CANDIDATE_ONLY_NOT_ACCEPTANCE','source_commit'=>SOURCE,'calculation_jdn'=>C,
-    'records'=>$records,'structures'=>$structures,'choices'=>$choices,'builds'=>$builds,'counts'=>$counts,
+    'records'=>$records,'internal_seams'=>$seams,'structures'=>$structures,'choices'=>$choices,'builds'=>$builds,'counts'=>$counts,
     'peak_php_bytes'=>memory_get_peak_usage(true)];
 $f=fopen($argv[3],'xb'); wajib(is_resource($f),'OUTPUT');
 $json=json_encode($out,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\n";
 wajib(fwrite($f,$json)===strlen($json) && fclose($f),'WRITE');
-echo "Q2_CANDIDATE_ONLY targets=9 builds=3\n";
+echo "Q2_CANDIDATE_ONLY targets=9 builds=3 seams=".count($seams)."\n";

@@ -49,8 +49,12 @@ def sama(actual, expected, label):
 
 
 def main():
-    wajib(len(sys.argv) == 5, 'USAGE_CANONICAL_EXPECTED_ACTUAL_OUTPUT')
-    root, expected, actual, output = map(lambda s: Path(s).resolve(), sys.argv[1:])
+    wajib(len(sys.argv) == 6, 'USAGE_CANONICAL_EXPECTED_ACTUAL_CATALOG_OUTPUT')
+    root, expected, actual, catalog, output = map(lambda s: Path(s).resolve(), sys.argv[1:])
+    sys.dont_write_bytecode = True
+    from q2_compare_20261208 import malay
+    from q1_freeze_20261208 import tuple_of
+    nama_melayu = malay(catalog.read_bytes())
     wajib(not output.is_relative_to(root), 'OUTPUT_LOCATION')
     core = 'implementations/python/pastafari_calendar/core.py'
     wajib(git(root, 'rev-parse', 'HEAD').strip().decode() == SOURCE, 'HEAD')
@@ -70,6 +74,8 @@ def main():
     state = CalculationState(CONTEXT)
     anchor = state.get_year_5000()
     reports = []
+    bukti_jahitan = []
+    wajib(len(e['years']) == 3, 'FROZEN_YEARS')
     for y, frozen in zip((state.previous_year(anchor), anchor, state.next_year(anchor)), e['years']):
         sama(frozen, {'number': y.number, 'openGateIndex': y.open_index,
                       'closeGateIndex': y.close_index, 'openGateDay': y.start_jdn - 1,
@@ -95,14 +101,33 @@ def main():
             wajib(left['lastDay'] + 1 == right['firstDay'] and
                   left['closeGateIndex'] == right['openGateIndex'], 'SEAM')
             seams.append([left['lastDay'], right['firstDay']])
+            rekod = []
+            for t in seams[-1]:
+                tup = tuple_of(state.convert(t).to_dict())
+                ci = CUTLET_NAMES.index(tup[1]) + 1
+                mi = MONTH_NAMES.index(tup[3]) + 1
+                tup[1] = nama_melayu[0][ci - 1]
+                tup[3] = nama_melayu[1][mi - 1]
+                n = y.number
+                rekod.append({'target': t, 'tuple': tup, 'cutlet_index': ci,
+                              'month_index': mi, 'calls': {'pn': int(n == 5001),
+                              'pp': int(n == 4999), 'cn': int(n == 5001),
+                              'cp': int(n == 4999), 'provider': 1}})
+            bukti_jahitan.append({'year': y.number, 'gate_index': left['closeGateIndex'],
+                                  'records': rekod})
         reports.append({'year': y.number, 'days': len(s.month_weave),
                         'cutlets': s.cutlet_count, 'months': s.month_count,
                         'internal_seam_coordinates': seams})
+    sama(a['internal_seams'], bukti_jahitan, 'INTERNAL_SEAMS')
     wajib(not git(root, 'status', '--porcelain', '--untracked-files=all'), 'DIRTY_AFTER')
     result = {'status': 'Q2_STRUCTURE_PYTHON_ONLY', 'source_commit': SOURCE,
               'actual_sha256': hashlib.sha256(ar).hexdigest(), 'expected_sha256': EXPECTED,
               'years': reports, 'stage56_accepted': False,
-              'internal_seam_candidate_execution': 'NOT_VERIFIED'}
+              'internal_seam_candidate_execution': 'PYTHON_TUPLES_EQUAL',
+              'internal_seam_count': len(bukti_jahitan),
+              'internal_seam_target_count': 2 * len(bukti_jahitan),
+              'internal_seam_component_count': 10 * len(bukti_jahitan),
+              'internal_seams': bukti_jahitan}
     with output.open('x', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, sort_keys=True)
         f.write('\n')
