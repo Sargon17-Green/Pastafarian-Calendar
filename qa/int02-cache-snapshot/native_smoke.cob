@@ -90,6 +90,8 @@ working-storage section.
 01 boundary-index binary-long unsigned.
 01 boundary-expected binary-long unsigned.
 01 boundary-phase binary-long unsigned.
+01 rank-case pic 9.
+01 expected-rank-chunks pic 9(18) comp-5.
 
 procedure division.
 main.
@@ -222,77 +224,26 @@ main.
     end-if
     initialize bi-out bi-b
 
-    move bi-a-sign to rank-in-sign
-    move bi-a-chunks to rank-in-chunks
-    set rank-in-head to bi-a-head
-    set rank-in-tail to bi-a-tail
+    move 1 to rank-case
+    move expected-count-chunks to expected-rank-chunks
+    perform check-rank-case
 
-    move "U" to rank-op
-    call "CALENDAR-WEAVING-RANK" using
-        rank-op rank-m rank-lengths rank-input
-        rank-word-in rank-result rank-word-out rank-status
-    if rank-status not = 0
-        move "UNRANK_STATUS" to fail-reason
-        perform abort-test
-    end-if
-    if rank-result-sign not = 0 or rank-result-chunks not = 0 or
-       rank-result-head not = null or rank-result-tail not = null
-        move "UNRANK_UNEXPECTED_RESULT_HANDLE" to fail-reason
-        perform abort-test
-    end-if
-    perform validate-word
-    display "UNRANK_WORD_VALIDATION_PASS MONTHS=3 DAYS=252"
-
-    move rank-word-out to rank-word-in
-    initialize rank-word-out
-    move "R" to rank-op
-    call "CALENDAR-WEAVING-RANK" using
-        rank-op rank-m rank-lengths rank-input
-        rank-word-in rank-result rank-word-out rank-status
-    if rank-status not = 0
-        move "RANK_STATUS" to fail-reason
-        perform abort-test
-    end-if
-    if rank-result-sign not = 1 or
-       rank-result-chunks not = expected-count-chunks
-        move "RANK_RESULT_SHAPE" to fail-reason
-        perform abort-test
-    end-if
-
-    move rank-result-sign to bi-b-sign
-    move rank-result-chunks to bi-b-chunks
-    set bi-b-head to rank-result-head
-    set bi-b-tail to rank-result-tail
-    move "CMP" to svc-op
-    move 0 to svc-cmp svc-status
+    initialize bi-a bi-b bi-out bi-rem
+    move "2" to svc-text
+    move 1 to svc-len
+    move "INIT-TEXT" to svc-op
     call "BIG-INTEGER-SERVICE" using
         svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
         svc-cmp svc-status
-    if svc-status not = 0 or svc-cmp not = 0
-        move "RANK_UNRANK_ROUNDTRIP_MISMATCH" to fail-reason
-        perform abort-test
+    if svc-status not = 0 or bi-out-sign not = 1 or
+        bi-out-chunks not = 1
+        move "INIT_LOW_RANK" to fail-reason perform abort-test
     end-if
-    display "RANK_UNRANK_ROUNDTRIP_PASS COUNT_DIGITS=117"
-
-    move "FREE-A" to svc-op
-    call "BIG-INTEGER-SERVICE" using
-        svc-op svc-text svc-len bi-b bi-a bi-out bi-rem
-        svc-cmp svc-status
-    if svc-status not = 0
-        move "FREE_RANK_RESULT" to fail-reason
-        perform abort-test
-    end-if
-    initialize rank-result bi-b
-
-    move "FREE-A" to svc-op
-    call "BIG-INTEGER-SERVICE" using
-        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
-        svc-cmp svc-status
-    if svc-status not = 0
-        move "FREE_ORACLE_COUNT" to fail-reason
-        perform abort-test
-    end-if
-    initialize rank-input
+    move bi-out to bi-a
+    initialize bi-out
+    move 2 to rank-case
+    move 1 to expected-rank-chunks
+    perform check-rank-case
 
     move "HEAP-LIVE" to svc-op
     call "BIG-INTEGER-SERVICE" using
@@ -327,6 +278,86 @@ main.
     display "NATIVE_SMOKE_PASS"
     move 0 to return-code
     goback.
+
+check-rank-case.
+    initialize word-validation rank-word-in rank-word-out rank-result
+    display "RANK_CASE " rank-case
+    move bi-a-sign to rank-in-sign
+    move bi-a-chunks to rank-in-chunks
+    set rank-in-head to bi-a-head
+    set rank-in-tail to bi-a-tail
+
+    move "U" to rank-op
+    call "CALENDAR-WEAVING-RANK" using
+        rank-op rank-m rank-lengths rank-input
+        rank-word-in rank-result rank-word-out rank-status
+    if rank-status not = 0
+        display "UNRANK_STATUS_CODE=" rank-status
+        move "UNRANK_STATUS" to fail-reason
+        perform abort-test
+    end-if
+    if rank-result-sign not = 0 or rank-result-chunks not = 0 or
+       rank-result-head not = null or rank-result-tail not = null
+        move "UNRANK_UNEXPECTED_RESULT_HANDLE" to fail-reason
+        perform abort-test
+    end-if
+    perform validate-word
+    display "UNRANK_WORD_VALIDATION_PASS MONTHS=3 DAYS=252"
+    perform varying idx from 1 by 1 until idx > total-days
+        display "WORD_SYMBOL " rank-case " " idx " " rank-out-symbol(idx)
+    end-perform
+
+    move rank-word-out to rank-word-in
+    initialize rank-word-out
+    move "R" to rank-op
+    call "CALENDAR-WEAVING-RANK" using
+        rank-op rank-m rank-lengths rank-input
+        rank-word-in rank-result rank-word-out rank-status
+    if rank-status not = 0
+        display "RANK_STATUS_CODE=" rank-status
+        move "RANK_STATUS" to fail-reason
+        perform abort-test
+    end-if
+    if rank-result-sign not = 1 or
+       rank-result-chunks not = expected-rank-chunks
+        move "RANK_RESULT_SHAPE" to fail-reason
+        perform abort-test
+    end-if
+
+    move rank-result-sign to bi-b-sign
+    move rank-result-chunks to bi-b-chunks
+    set bi-b-head to rank-result-head
+    set bi-b-tail to rank-result-tail
+    move "CMP" to svc-op
+    move 0 to svc-cmp svc-status
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0 or svc-cmp not = 0
+        move "RANK_UNRANK_ROUNDTRIP_MISMATCH" to fail-reason
+        perform abort-test
+    end-if
+    display "RANK_UNRANK_ROUNDTRIP_PASS CASE=" rank-case
+
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-b bi-a bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0
+        move "FREE_RANK_RESULT" to fail-reason
+        perform abort-test
+    end-if
+    initialize rank-result bi-b
+
+    move "FREE-A" to svc-op
+    call "BIG-INTEGER-SERVICE" using
+        svc-op svc-text svc-len bi-a bi-b bi-out bi-rem
+        svc-cmp svc-status
+    if svc-status not = 0
+        move "FREE_ORACLE_COUNT" to fail-reason
+        perform abort-test
+    end-if
+    initialize rank-input.
 
 packed-boundary-test.
     initialize bi-a bi-b bi-out bi-rem
