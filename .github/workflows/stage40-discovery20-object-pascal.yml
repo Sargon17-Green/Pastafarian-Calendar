@@ -1,7 +1,7 @@
 name: Etapa 40 Object Pascal - descoberta do molho estrutural
 on:
   push:
-    branches: ['Object-Pascal+Português']
+    branches: ['Object-Pascal\+Português']
     paths:
       - 'src/Stage40StructureSauceDiscovery.pas'
       - 'test/stage40_structure_sauce_probe.pas'
