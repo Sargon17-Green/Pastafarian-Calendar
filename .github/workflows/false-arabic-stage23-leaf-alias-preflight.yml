@@ -1,0 +1,160 @@
+name: المرحلة 23 — اختبار حدود عمر الإطارات العددية
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-leaf-alias-preflight.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-leaf-alias-preflight
+  cancel-in-progress: false
+
+jobs:
+  candidate-pairs:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: بناء المفسر المثبت
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_leaf_alias_runtime/runtime_build upstream_src upstream
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_leaf_alias_runtime/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          git -C upstream_src rev-parse HEAD > evidence/stage23_leaf_alias_runtime/runtime_build/runtime_observed.txt
+          gcc --version > evidence/stage23_leaf_alias_runtime/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/stage23_leaf_alias_runtime/runtime_build/compiler_stdout.txt \
+            2> evidence/stage23_leaf_alias_runtime/runtime_build/compiler_stderr.txt
+          test -x upstream/false_int
+          git -C upstream_src status --porcelain > evidence/stage23_leaf_alias_runtime/runtime_build/runtime_worktree_status.txt
+          test ! -s evidence/stage23_leaf_alias_runtime/runtime_build/runtime_worktree_status.txt
+          sha256sum upstream/false_int > evidence/stage23_leaf_alias_runtime/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/stage23_leaf_alias_runtime/runtime_build/false_int
+          printf '%s\n' "$RUNTIME_PIN" > evidence/stage23_leaf_alias_runtime/runtime_build/runtime_pin.txt
+      - name: اختبار محدود لاسترجاع الإطار وإعادة استعمال العناوين
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import os, sys, json, hashlib
+          from pathlib import Path
+          root=Path.cwd()
+          sys.path.insert(0,str(root/"tools"))
+          import stage23_leaf_lifetime as leaf
+          assert leaf.git(root,"rev-parse","HEAD")==os.environ["GITHUB_SHA"]
+          assert os.environ["GITHUB_REF"]=="refs/heads/FALSE+العربية"
+          assert leaf.git(root/"source_lock","rev-parse","HEAD")==leaf.SOURCE
+          assert leaf.git(root/"upstream_src","rev-parse","HEAD")==leaf.RUNTIME
+          assert leaf.blob((root/"tools/stage23_leaf_lifetime.py").read_bytes())=="3b21e5f95d7ce835752218cbed4a25198beeb8d9"
+          assert leaf.LIMIT==2*1024**3
+          big=leaf.locked("src/bigint.false","1e8de1147ba46cd0eb75a47f24673bbd9783946f")
+          boot=leaf.locked("src/monster_bootstrap.false","f3e51dabc3c4afc95ad75ea79c572f5024f75a38")
+          candidate,changes=leaf.transform(big)
+          assert leaf.sha(candidate)=="6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3"
+          assert [c["op"] for c in changes]==[1,2,3,4]
+          assert all(c["retained_cells_saved"]==23 for c in changes)
+          leaf.E=root/"evidence/stage23_leaf_alias_preflight"
+          leaf.E.mkdir(parents=True,exist_ok=False)
+          leaf.dump("reverse_diff.json",changes)
+          (leaf.E/"candidate.false").write_bytes(candidate)
+          # السجل المجمد: 14 خلية مقيسة و12 خلية أصلية.
+          instrumented=[8,13,19,25,32,33,34,35,38,39,48,49,51,52]
+          original=[9,12,14,30,32,33,35,38,42,46,53,54]
+          covered={("instrumented",13):47895430422,("instrumented",25):47910396613,("instrumented",32):47875955340,("original",53):47714203555}
+          diagnostic={("instrumented",8):47711215931}
+          cells=[{"mode":m,"pair":i,"candidate_run":covered.get((m,i)),"diagnostic_run":diagnostic.get((m,i))} for m,indices in (("instrumented",instrumented),("original",original)) for i in indices]
+          assert len(cells)==26 and len(covered)==4 and len(diagnostic)==1
+          leaf.dump("timeout_ledger.json",cells)
+          results=[]
+          def execute(name,source,body,marker,code):
+              result=leaf.run(name,source+b"\n"+boot+b"\n"+body,marker.encode(),code)
+              # لا يكفي الرمز المتوقع وحده: يجب أن يكون تدفق الخطأ فارغاً.
+              result["empty_stderr"]=(leaf.E/(name+".stderr")).read_bytes()==b""
+              result["pass_control"]=bool(result["pass_control"] and result["empty_stderr"])
+              leaf.dump(name+".json",result)
+              results.append(result)
+          # مرجع مستقل موجود: أعداد بايثون الصحيحة وحفظ السجلات، بما فيه الاستدعاء المتداخل.
+          for name,source,mode in (("oracle_original",big,False),("oracle_candidate",candidate,True)):
+              body,count,_=leaf.fixture(mode)
+              execute(name,source,body,"LIFE_OK",0)
+              leaf.dump(name+"_fixture.json",{"cases":count})
+          # قياس فعلي: العدد 7 يمثله [1,1,7]، والوسيطة [41,0].
+          # عند الدخول z=46؛ الإطار الأصلي [46,69)؛ الإطار الأب -1.
+          def body(mode,control=""):
+              s=['z;41=~["ALIAS_LAYOUT"0 0/]?', '1a;!1a;!7a;!41a;!0a;!', 'z;y:', '1_k:', '45_ x:', '44b:', '44 3h;!!7=~["ALIAS_VALUE"0 0/]?', '§z;=~["ALIAS_DEPTH"0 0/]?', 'y;46=~["ALIAS_REGISTER"0 0/]?', 'x;45_=~["ALIAS_X"0 0/]?', 'k;1_=~["ALIAS_PARENT"0 0/]?', 'b;44=~["ALIAS_ARG"0 0/]?', f'z;{46 if mode else 69}=~["ALIAS_HEIGHT"0 0/]?']
+              for i,v in enumerate((1,1,7,41,0),41):
+                  s.append(f'{i}g;!{v}=~["ALIAS_PREFIX"0 0/]?')
+              if not mode:
+                  s+=['46g;!1_=~["ALIAS_OLD_FRAME"0 0/]?']
+              else:
+                  if control=="before":
+                      s+=['y;z;<~["ALIAS_STALE_BEFORE"0 0/]?']
+                  # إعادة استعمال جميع العناوين، بقيم مميزة لا تساوي محتوى الإطار القديم.
+                  for j in range(23):
+                      s.append(f'{701+j}a;!')
+                  s+=['z;69=~["ALIAS_REUSE_HEIGHT"0 0/]?', '§z;=~["ALIAS_DEPTH"0 0/]?']
+                  for j in range(23):
+                      s.append(f'{46+j}g;!{701+j}=~["ALIAS_REUSE"0 0/]?')
+                  for i,v in enumerate((1,1,7,41,0),41):
+                      s.append(f'{i}g;!{v}=~["ALIAS_PREFIX"0 0/]?')
+                  if control=="after":
+                      # العنوان صالح عددياً الآن ولكنه لا يشير إلى الجيل القديم.
+                      s+=['y;g;!1_=~["ALIAS_STALE_AFTER"0 0/]?']
+              s+=['[z;0>][%z;1-z:]#','§0=~["ALIAS_NONEMPTY"0 0/]?','"ALIAS_OK"']
+              return ("\n".join(s)+"\n").encode()
+          execute("alias_original",big,body(False),"ALIAS_OK",0)
+          execute("alias_candidate",candidate,body(True),"ALIAS_OK",0)
+          execute("stale_before_reuse",candidate,body(True,"before"),"ALIAS_STALE_BEFORE",1)
+          execute("stale_after_reuse",candidate,body(True,"after"),"ALIAS_STALE_AFTER",1)
+          # طفرات محصورة داخل العملية 3، لا تغيير للمصدر المجمد.
+          op3=changes[2]["new"]
+          assert candidate.decode().count(op3)==1
+          drop=r"\%"*23
+          assert op3.count(drop)==1
+          def mutate(old,new):
+              assert op3.count(old)==1
+              return candidate.decode().replace(op3,op3.replace(old,new,1),1).encode()
+          execute("short_drop",mutate(drop,r"\%"*22),body(True),"ALIAS_DEPTH",1)
+          execute("extra_drop",mutate(drop,r"\%"*24),body(True),"ALIAS_DEPTH",1)
+          execute("bad_restore",mutate("k;21+g;!y:","k;20+g;!y:"),body(True),"ALIAS_REGISTER",1)
+          receipt={"project_id":"PC-BRANCH-FALSE-ARABIC","workflow_head":os.environ["GITHUB_SHA"],"source_lock":leaf.SOURCE,"runtime_pin":leaf.RUNTIME,"runtime_sha256":leaf.sha((root/"upstream/false_int").read_bytes()),"candidate_sha256":leaf.sha(candidate),"controls":results,"full_candidate_pairs_executed":0,"original_native_coverage_credit":False,"stage_acceptance":False,"production_promotion":False,"transitive_table_lifetime_proven":False}
+          leaf.dump("receipt.json",receipt)
+          print(json.dumps(receipt,sort_keys=True),flush=True)
+          assert len(results)==9 and all(x["pass_control"] for x in results)
+          PY
+      - name: حفظ الأدلة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-leaf-alias-preflight-${{ github.run_id }}
+          path: |
+            evidence/stage23_leaf_alias_runtime/
+            evidence/stage23_leaf_alias_preflight/
+          if-no-files-found: warn
+          retention-days: 30
