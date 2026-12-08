@@ -1,0 +1,152 @@
+; PC-BRANCH-LOGO-IDO. Kandidato QA, ne produkta kodo. qa.ml.div.small uzata por divisori til 5781; intermediato < 57810000.
+; Rangoj de 1, etiketi de 1. Nombri BI; tri rulanta tabeli.
+; La tempo por interna rango di granda vektoro restas nequalifikita.
+to qa.wv.zeros :n
+  localmake "a (array :n 0)
+  repeat :n [setitem (repcount - 1) :a bi.zero]
+  output :a
+end
+
+to qa.wv.count.work :rem :opened
+  localmake "k count :rem
+  localmake "s 0
+  localmake "dp []
+  localmake "i :k
+  while [:i >= 1] [
+    localmake "r item :i :rem
+    if :r > 0 [
+      ifelse :s = 0 [
+        make "dp qa.wv.zeros (:r + 1)
+        setitem :r :dp (bi.small 1)
+      ] [
+        localmake "tails qa.wv.zeros (:s + 2)
+        localmake "t :s
+        while [:t >= 1] [
+          setitem :t :tails (bi.add (item (:t + 1) :tails) (item :t :dp))
+          make "t (:t - 1)
+        ]
+        localmake "next qa.wv.zeros (:s + :r + 1)
+        ifelse and (:i > :opened) (:r = 1) [
+          setitem 1 :next (item 1 :tails)
+        ] [
+          localmake "d 1
+          if :i > :opened [make "d 2]
+          localmake "b bi.small 1
+          localmake "p :r
+          while [:p < (:s + :r)] [
+            setitem :p :next (bi.mul :b (item (:p - :r + 1) :tails))
+            if (:p + 1) < (:s + :r) [
+              make "b qa.ml.div.small (bi.mul.small :b (:p - :d + 1)) (:p - :r + 1)
+            ]
+            make "p (:p + 1)
+          ]
+        ]
+        make "dp :next
+      ]
+      make "s (:s + :r)
+    ]
+    make "i (:i - 1)
+  ]
+  if :s = 0 [output bi.small 1]
+  localmake "n bi.zero
+  repeat :s [make "n bi.add :n (item repcount :dp)]
+  output :n
+end
+
+to qa.wv.choices :rem :opened
+  localmake "c 0
+  localmake "j 1
+  localmake "out []
+  foreach :rem [
+    if ? > 0 [
+      if :c = 0 [make "c :j]
+      if and (:j <= (:opened + 1)) (or (? > 1) (:j = :c)) [make "out lput :j :out]
+    ]
+    make "j (:j + 1)
+  ]
+  output :out
+end
+
+to qa.wv.take :rem :j
+  localmake "out []
+  localmake "i 1
+  foreach :rem [
+    ifelse :i = :j [make "out lput (? - 1) :out] [make "out lput ? :out]
+    make "i (:i + 1)
+  ]
+  output :out
+end
+
+to qa.wv.opened :o :j
+  if :o < :j [output :j]
+  output :o
+end
+
+to qa.wv.valid :v
+  if not listp :v [output "false]
+  if emptyp :v [output "false]
+  if (count :v) > 47 [output "false]
+  foreach :v [
+    if not (qa.ml.intp ?) [output "false]
+    if or (? < 1) (? > 123) [output "false]
+  ]
+  output "true
+end
+
+to qa.wv.total :v
+  localmake "s 0
+  foreach :v [make "s (:s + ?)]
+  output :s
+end
+
+to qa.wv.unrank :v :q
+  if not (qa.wv.valid :v) [output []]
+  if not (monster.stage02.bi.canonical :q) [output []]
+  if bi.lt :q (bi.small 1) [output []]
+  if bi.gt :q (qa.wv.count.work :v 0) [output []]
+  localmake "rem :v
+  localmake "o 0
+  localmake "w []
+  repeat (qa.wv.total :v) [
+    localmake "cs qa.wv.choices :rem :o
+    localmake "found "false
+    while [and (not :found) (not emptyp :cs)] [
+      localmake "j first :cs
+      localmake "child qa.wv.take :rem :j
+      localmake "oo qa.wv.opened :o :j
+      localmake "n qa.wv.count.work :child :oo
+      ifelse bi.le :q :n [
+        make "w lput :j :w
+        make "rem :child
+        make "o :oo
+        make "found "true
+      ] [make "q bi.sub :q :n]
+      make "cs butfirst :cs
+    ]
+    if not :found [output []]
+  ]
+  if not (bi.eq :q (bi.small 1)) [output []]
+  output :w
+end
+
+to qa.wv.rank :v :w
+  if not (qa.wv.valid :v) [output []]
+  if not listp :w [output []]
+  if (count :w) <> (qa.wv.total :v) [output []]
+  localmake "rem :v
+  localmake "o 0
+  localmake "q bi.small 1
+  foreach :w [
+    localmake "actual ?
+    localmake "cs qa.wv.choices :rem :o
+    if not (memberp :actual :cs) [output []]
+    while [(first :cs) <> :actual] [
+      localmake "j first :cs
+      make "q bi.add :q (qa.wv.count.work (qa.wv.take :rem :j) (qa.wv.opened :o :j))
+      make "cs butfirst :cs
+    ]
+    make "rem qa.wv.take :rem :actual
+    make "o qa.wv.opened :o :actual
+  ]
+  output :q
+end
