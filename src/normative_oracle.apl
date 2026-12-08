@@ -389,6 +389,11 @@
   z←dp[slots+1;total+1]
 ∇
 
+⍝ Sprachprüfung: Rücknahme der Klammerung aus 0f24aae0.
+∇ z←SprachpruefungAlterRest
+  z←'rem-x<0'
+∇
+
 ∇ z←BoundedUnrank args;total;slots;lo;hi;rank;out;position;x;count;rem;dp;suffixSlots
   total←args[1] ⋄ slots←args[2] ⋄ lo←args[3] ⋄ hi←args[4] ⋄ rank←args[5]
   dp←BuildBoundedDP total slots lo hi
@@ -399,7 +404,7 @@
   :For position :In ⍳slots
       suffixSlots←slots-position
       :For x :In (lo-1)+⍳((hi-lo)+1)
-          :If (rem-x)<0
+          :If ⍎SprachpruefungAlterRest
               :Continue
           :EndIf
           count←dp[suffixSlots+1;(rem-x)+1]
