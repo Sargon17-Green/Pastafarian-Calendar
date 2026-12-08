@@ -12,4 +12,8 @@ pruefe_festgeschrieben() {
     fi
   done < "$1"
 }
-pruefe_festgeschrieben CANONICAL_NAMES_LOCK.sha256
+# Die Rücknahme führt wieder die frühere strenge Prüfung am Arbeitsbaum aus.
+pruefe_arbeitsbaum() {
+  sha256sum --check --strict "$1"
+}
+pruefe_arbeitsbaum CANONICAL_NAMES_LOCK.sha256
