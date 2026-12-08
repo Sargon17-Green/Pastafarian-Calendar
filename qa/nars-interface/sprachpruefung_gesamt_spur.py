@@ -140,6 +140,34 @@ def haupt():
                 if name=="RunStage01YearTests" and nummer in (223,225,234,240):
                     ausdruck={223:"(anchor[4]<FOUNDATION_DAY)∧FOUNDATION_DAY≤anchor[5]",225:"YearBoundsValid (anchor[3]-anchor[2]) anchorLength",234:"YearBoundsValid (nextYear[3]-nextYear[2]) nextLength",240:"YearBoundsValid (previousYear[3]-previousYear[2]) previousLength"}[nummer]
                     geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{ausdruck}",f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{ausdruck}"]
+                    if nummer in (225,234,240):
+                        # Nur Messungen; keine Umformung der Bedingung oder der Argumente.
+                        feld={225:"anchor",234:"nextYear",240:"previousYear"}[nummer]
+                        laenge={225:"anchorLength",234:"nextLength",240:"previousLength"}[nummer]
+                        import re
+                        match=re.fullmatch(r"\s*AssertTrue \(⊂(.+)\) \(⊂('(?:[^']|'')*')\)",s)
+                        if match is None or match.group(1)!=ausdruck:raise ValueError("Grenzprüfanker weicht ab.")
+                        argumente=f"(⊂{ausdruck}) (⊂{match.group(2)})"
+                        for suffix,ausdr in (
+                            ("TYP",f"⎕DR {ausdruck}"),
+                            ("TIEFE",f"≡{ausdruck}"),
+                            ("MIX_FORM",f"⍴⊃{ausdruck}"),
+                            ("MIX_TYP",f"⎕DR ⊃{ausdruck}"),
+                            ("JAHR_TYP",f"⎕DR {feld}"),
+                            ("JAHR_TIEFE",f"≡{feld}"),
+                            ("GATE2_FORM",f"⍴{feld}[2]"),
+                            ("GATE3_FORM",f"⍴{feld}[3]"),
+                            ("GATE3_TYP",f"⎕DR {feld}[3]"),
+                            ("LAENGE_FORM",f"⍴{laenge}"),
+                            ("LAENGE_TYP",f"⎕DR {laenge}"),
+                            ("ARGFORM",f"⍴{argumente}"),
+                            ("BEDINGUNG_FORM",f"⍴⊃({argumente})[1]"),
+                            ("BEDINGUNG_TYP",f"⎕DR ⊃({argumente})[1]"),
+                            ("BEDINGUNG_TIEFE",f"≡⊃({argumente})[1]"),
+                            ("BEDINGUNG_WERT",f"⊃({argumente})[1]"),
+                            ("NEGATION_FORM",f"⍴~⊃({argumente})[1]"),
+                            ("NEGATION_WERT",f"~⊃({argumente})[1]")):
+                            geaendert.append(f"  QASprachSpur 'W L{nummer}_{suffix}=',⍕{ausdr}")
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
