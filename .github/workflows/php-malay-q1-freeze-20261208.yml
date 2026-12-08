@@ -1,0 +1,95 @@
+name: PHP Melayu Q1 — pembekuan bebas
+on:
+  push:
+    branches: ['PHP+Bahasa-Melayu-source-shape-qa']
+    paths: ['.github/workflows/php-malay-q1-freeze-20261208.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: php-malay-q1-freeze-20261208
+  cancel-in-progress: false
+jobs:
+  q1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Sediakan bukti dan sumber disematkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/q1-evidence"
+          mkdir "$e"
+          printf '%s\n' PC-BRANCH-PHP-MALAY > "$e/PROJECT_ID.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$e/qa-head.txt"
+          printf '%s\n' "$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" > "$e/run.txt"
+          q=tools/stage56_gmp_qa/q1_freeze_20261208.py
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show 8108879e7e3fe090f225f08b1fa7d3130341e4c1:"$q" > "$e/q1-source.py"
+          cmp "$q" "$e/q1-source.py"
+          python3 -m py_compile "$e/q1-source.py"
+          rm -rf "$e/__pycache__"
+          printf '0\n' > "$e/syntax.exit"
+          python3 --version > "$e/python.txt"
+          node --version > "$e/node.txt"
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15263468829/zip > "$RUNNER_TEMP/q1-input.zip"
+          echo "27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500  $RUNNER_TEMP/q1-input.zip" | sha256sum -c > "$e/input-sha.txt"
+          python3 - "$RUNNER_TEMP/q1-input.zip" > "$e/manifest.txt" <<'PY'
+          import hashlib, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              m = "stage56-evidence-files.sha256"
+              entries = z.namelist()
+              assert len(entries) == len(set(entries)) == 81 and z.testzip() is None
+              rows = [s.split("  ",1) for s in z.read(m).decode().splitlines()]
+              assert len(rows) == len({n for _,n in rows}) == 80
+              assert {n for _,n in rows} == set(entries)-{m}
+              assert all(hashlib.sha256(z.read(n)).hexdigest() == h for h,n in rows)
+              print("CRC=81/81 manifest=80/80")
+          PY
+          root="$RUNNER_TEMP/q1-canonical"
+          git init -q "$root"
+          git -C "$root" remote add origin https://github.com/Sargon17-Green/pastafari-calendar.git
+          timeout 120s git -C "$root" fetch --depth=1 origin cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          git -C "$root" checkout --detach FETCH_HEAD
+          git -C "$root" rev-parse HEAD > "$e/canonical-head.txt"
+          git -C "$root" status --porcelain --untracked-files=all > "$e/canonical-before.txt"
+          test ! -s "$e/canonical-before.txt"
+      - name: Jalankan Q1 sahaja dengan had luaran
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/q1-evidence"
+          root="$RUNNER_TEMP/q1-canonical"
+          printf 'RLIMIT_AS=2147483648\nRLIMIT_CPU=900\nwall=900\nfile=67108864\n' > "$e/limits.txt"
+          set +e
+          /usr/bin/time -v -o "$e/time.txt" timeout --kill-after=5s 900s prlimit --as=2147483648 --cpu=900 --fsize=67108864 -- python3 "$e/q1-source.py" "$root" "$RUNNER_TEMP/q1-input.zip" "$e/frozen" > "$e/stdout.txt" 2> "$e/stderr.txt"
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$e/q1.exit"
+          git -C "$root" status --porcelain --untracked-files=all > "$e/canonical-after.txt"
+          cat "$e/stdout.txt" "$e/stderr.txt" "$e/time.txt"
+          test "$code" -eq 0
+          test ! -s "$e/stderr.txt"
+          test ! -s "$e/canonical-after.txt"
+          (cd "$e/frozen" && sha256sum -c expected.sha256)
+          grep -E '^Q1_EXPECTED_FROZEN targets=9 components=45 gates=27 seams=2 sha256=[0-9a-f]{64}$' "$e/stdout.txt"
+      - name: Simpan manifes dan resit walaupun gagal
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/q1-evidence"
+          find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-q1-freeze-${{ github.sha }}
+          path: ${{ runner.temp }}/q1-evidence
+          if-no-files-found: error
+          retention-days: 30
