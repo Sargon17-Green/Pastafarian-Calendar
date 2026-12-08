@@ -2,3 +2,4 @@ qa/v428/pe_inventory.py -text
 qa/v428/pe_symbols_v431.py -text
 qa/v428/symbol_census_v432.py -text
 qa/v435/deadline_v435.py -text
+qa/v436/diagnose_accounting_v436.py -text
