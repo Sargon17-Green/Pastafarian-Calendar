@@ -71,3 +71,7 @@ Sowohl die Produktionsgrundlage als auch die Referenz weisen Gleitkomma-Tageswer
 ## Kataloggrenze
 
 Intern werden Namen als `canonicalIndex` geführt. Erst die Ergebnis-/Präsentationsschicht darf einen Index in den deutschen Quelltext auflösen. Der Katalog besitzt zusätzlich eine Laufzeitvalidierung gegen seine fest eingebettete Version-1-Definition; eine Veränderung wird als Fehler erkannt und darf nicht still in die Semantik einfließen.
+
+## Begründung der Torbegrenzung
+
+Die Begründung wurde zu Prüfzwecken mittelbar zurückgenommen. Die überlieferte Fassung bleibt im Git-Objekt `d1dd480d9a5122df2d77eba92b6ce246f5a88c91` erhalten. Die Rechenanweisungen bleiben unverändert. Dieser Rücknahmezustand ist keine Freigabe.

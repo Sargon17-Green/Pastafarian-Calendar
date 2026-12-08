@@ -577,10 +577,7 @@
 ∇ z←Year5000 c;sortedIdx;localIdx;a;b;i;j;open;close;len;candidates;r;stream;rank;chosen
   EnsureGatesCover (c-YEAR_MAX_DAYS) (c+YEAR_MAX_DAYS)
   sortedIdx←GATE_INDEX[⍋GATE_INDEX]
-  ⍝ OPTIMIZATION: Für die Paarbildung bleiben nur Gates im geschlossenen Bereich c±5778 im lokalen Indexvektor.
-  ⍝ EQUIVALENCE: Jedes gültige Kandidatenjahr enthält c und ist höchstens 5778 Tage lang; daher können beide Endgates nie außerhalb dieses Bereichs liegen.
-  ⍝ EDGE CASES: Gates genau bei c-5778, c und c+5778 bleiben enthalten; die offene linke Jahresgrenze wird erst bei der Kandidatenprüfung angewandt.
-  ⍝ WHY SAFE: Entfernt wird nur ein Gate, das wegen der maximalen Jahreslänge in keinem gültigen, c enthaltenden Paar liegen kann; Reihenfolge und Rang der verbleibenden Paare bleiben unverändert.
+  ⍝ Sprachprüfung: Die Begründung dieser Begrenzung steht im Abschnitt „Begründung der Torbegrenzung“ in docs/ARCHITEKTUR.md.
   localIdx←⍬
   :For a :In ⍳⍴sortedIdx
       i←sortedIdx[a]
