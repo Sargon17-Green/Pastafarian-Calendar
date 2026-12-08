@@ -1,6 +1,15 @@
 ⍝ Saubere testinterne Referenz für Stufe 1. Kein Produktionspfad darf diese Funktionen aufrufen.
 ⍝ Gemischte arithmetische Terme sind ausdrücklich geklammert, weil APL Funktionen von rechts nach links auswertet.
 
+⍝ Sprachprüfung: Rücknahme des zur Laufzeit erzeugten Summenhelfers aus 43639fd2.
+∇ z←SprachpruefungAlterSummenstart
+  z←''
+∇
+
+∇ z←SprachpruefungAlterSummenweg
+  z←'+/bowls'
+∇
+
 ∇ OracleInit;postStirSavedTotalName
   ⎕IO←1
   ⎕CT←0
@@ -35,10 +44,7 @@
   BOWL_PRIME←17 19 23 29 31 37
   BOWL_STIR_STONE_BY_POSITION←WHEAT BARLEY SALT BITTER RED WHEAT
   STONES←BuildStones
-  postStirSavedTotalName←⎕FX (⊂'z←PostStirSavedTotal x'),(⊂'  z←+/⊃x')
-  :If ~'PostStirSavedTotal'≡postStirSavedTotalName
-      ⎕ERROR 'POSTSTIR_SAVED_TOTAL_FX_FAILED'
-  :EndIf
+  postStirSavedTotalName←SprachpruefungAlterSummenstart
   GateReset
 ∇
 
@@ -227,7 +233,7 @@
 
 ∇ z←PostStirSavedSum args;bowls;stir
   bowls←⊃args[1] ⋄ stir←args[2]
-  z←Save ((⍎'PostStirSavedTotal bowls')+(149×stir))
+  z←Save ((⍎SprachpruefungAlterSummenweg)+(149×stir))
 ∇
 
 ∇ z←PostStir12 bowls;stir;old;saved;rank;order;nextBowls;position;id;prev;next;s
