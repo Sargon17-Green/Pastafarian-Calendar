@@ -59,6 +59,9 @@ jobs:
       - name: V32 ፈተና ዘዕፅ GCD ወልክዐ መዝገበ ዝክር
         timeout-minutes: 15
         run: node --max-old-space-size=512 tests/sm83_v32_gcd_tree_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
+      - name: V32 ፈተና ዕፅ GCD በመለለዪ ቅጠል
+        timeout-minutes: 15
+        run: node --max-old-space-size=512 tests/sm83_v32_grouped_gcd_qa.js "$RUNNER_TEMP/v32-adaptive-words.json"
       - name: Stage1 V32 byte-bank count-phase arithmetic and allocation QA
         timeout-minutes: 5
         run: node --max-old-space-size=512 tests/sm83_v32_byte_bank_qa.js
