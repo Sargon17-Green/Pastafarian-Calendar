@@ -27,7 +27,7 @@ local-storage section.
 01 cache-live-slots binary-long signed value 0.
 01 cache-row-ready.
    02 cache-ready occurs 47 times pic 9.
-01 cache-used pic 9(18) comp-5 value 1.
+01 cache-used binary-long unsigned value 1.
 01 cache-cell-index pic 9(4) comp-5.
 01 cache-chunk-index pic 9(4) comp-5.
 01 cache-end pic 9(18) comp-5.
