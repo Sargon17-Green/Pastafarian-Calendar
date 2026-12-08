@@ -47,11 +47,53 @@ jobs:
           grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE21_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE21_PREREQUISITE_TESTED_SHA=99ea8737b3585bc5d0927150bd127fd1eab824b6' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CANONICAL_STAGE21_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
+          else
+            grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            accepted=$(sed -n 's/^CANONICAL_STAGE21_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
+            [[ "$accepted" == "ca6db318d82a99bb9f7a573896f9083dd1925cc0" ]]
+            git merge-base --is-ancestor "$accepted" HEAD
+            record=$(sed -n 's/^CANONICAL_STAGE21_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
+            [[ "$record" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git rev-parse HEAD:test/STAGE21_PATCH10_ACCEPTANCE.md)" = "$record"
+            git diff --exit-code "$accepted" HEAD -- src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md
+          fi
           git diff --exit-code db4059e8e95f6710feee4230dde3cece651144b1 HEAD -- src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 test/stage17_patch08.f90 test/stage17_patch08_oracle.py
-          sha256sum test/STAGE19_PATCH09_ACCEPTANCE.md test/STAGE18_DISCOVERY09_ACCEPTANCE.md src/discovery09_fixed_pours.f90 test/stage18_discovery09.f90 test/stage18_discovery09_oracle.py src/big_integer.f90 src/bootstrap_infrastructure.f90 src/discovery01_remainder.f90 src/discovery04_stones.f90 src/patch04_stones.f90 src/discovery08_permutation_unrank.f90 src/patch08_permutation_rank.f90 src/patch09_ordered_pours.f90 src/discovery10_inplace_stir.f90 test/stage20_discovery10.f90 test/stage20_discovery10_oracle.py test/STAGE20_DISCOVERY10_CONTRACT.md test/STAGE20_DISCOVERY10_ACCEPTANCE.md src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md DEVELOPMENT_STAGE.md .github/workflows/fortran-stage20-discovery10.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+          source_files=(
+            test/STAGE19_PATCH09_ACCEPTANCE.md
+            test/STAGE18_DISCOVERY09_ACCEPTANCE.md
+            src/discovery09_fixed_pours.f90
+            test/stage18_discovery09.f90
+            test/stage18_discovery09_oracle.py
+            src/big_integer.f90
+            src/bootstrap_infrastructure.f90
+            src/discovery01_remainder.f90
+            src/discovery04_stones.f90
+            src/patch04_stones.f90
+            src/discovery08_permutation_unrank.f90
+            src/patch08_permutation_rank.f90
+            src/patch09_ordered_pours.f90
+            src/discovery10_inplace_stir.f90
+            test/stage20_discovery10.f90
+            test/stage20_discovery10_oracle.py
+            test/STAGE20_DISCOVERY10_CONTRACT.md
+            test/STAGE20_DISCOVERY10_ACCEPTANCE.md
+            src/patch10_snapshot_stir.f90
+            test/stage21_patch10.f90
+            test/stage21_patch10_oracle.py
+            test/STAGE21_PATCH10_PREFLIGHT.md
+            DEVELOPMENT_STAGE.md
+            .github/workflows/fortran-stage20-discovery10.yml
+            .github/workflows/fortran-stage21-patch10.yml
+            .github/workflows/stage01-canonical-scroll-stir.yml
+          )
+          if [[ -f test/STAGE21_PATCH10_ACCEPTANCE.md ]]; then
+            source_files+=(test/STAGE21_PATCH10_ACCEPTANCE.md)
+          fi
+          sha256sum "${source_files[@]}" > evidence/source-sha256.txt
           cat evidence/source-commit.txt evidence/source-tree.txt evidence/source-parent.txt evidence/source-ref.txt evidence/source-sha256.txt
           gfortran --version > evidence/compiler.txt
           cat evidence/compiler.txt
