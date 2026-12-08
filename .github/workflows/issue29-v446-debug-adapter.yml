@@ -1,0 +1,91 @@
+name: Issue29 V446 inert debug event adapter
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v446-debug-adapter.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v446-debug-adapter
+  cancel-in-progress: false
+jobs:
+  fixture:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fixed inert debug-event observations
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $sw=[Diagnostics.Stopwatch]::StartNew()
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v446-receipts'
+          $work=Join-Path $env:RUNNER_TEMP 'i29-v446-work'
+          if((Test-Path -LiteralPath $out) -or (Test-Path -LiteralPath $work)){throw 'Directory exists'}
+          New-Item -ItemType Directory -Path $out,$work | Out-Null
+          $results=[Collections.Generic.List[object]]::new()
+          $status='FAIL';$failure=$null;$p=$null
+          try {
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Image or ref drift'}
+            $zip=Join-Path $env:GITHUB_WORKSPACE 'qa/v434/fixtures_v433.zip'
+            $adapter=Join-Path $env:GITHUB_WORKSPACE 'qa/v446/adapter_v446.zip'
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            $pins=@{}
+            $pins[$zip]='12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518'
+            $pins[$adapter]='7a5202b30f7c653f092e1cc1d70659b26138e6a0964f52878776943fa16f48c8'
+            $pins[$py]='4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+            foreach($key in $pins.Keys){if((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pins[$key]){throw "Pin drift: $key"}}
+            Expand-Archive -LiteralPath $zip -DestinationPath $work
+            Expand-Archive -LiteralPath $adapter -DestinationPath $work
+            $members=@{
+              'win32_backend_v433.py'='6f564b5c790c73e1af31002ace739be49fc1d17a5f5bf11a519753ec128766a0'
+              'fixture_v433.py'='f45d6c6c07cc4c351dc79d6df2399139cf205b337f1b9d81a7ba26aa94bb53a9'
+              'compile_policy_v430.py'='6c4a98fcce3f17f1da696c079b778ca825ed142fd9297a72acd5f8d7ddcfcc60'
+              'compile_supervisor_v431.py'='aa53081547d7b3b13a4d36b77e89533892cb73e3d5e54a1c6e4306c850a1e5d8'
+              'debug_adapter_v446.py'='cc87044e06daeec41a46f21ac327e9b5ecbf0693c6381bdc6d9592eae8731ebb'
+            }
+            $entries=@(Get-ChildItem -LiteralPath $work -Force)
+            if($entries.Count -ne 5){throw 'Member count'}
+            foreach($entry in $entries){
+              if($entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or -not $members.ContainsKey($entry.Name) -or (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $members[$entry.Name]){throw 'Member drift'}
+            }
+            $script=Join-Path $work 'debug_adapter_v446.py'
+            foreach($case in @('normal','reject')){
+              if($sw.Elapsed.TotalSeconds -ge 120){throw 'Suite budget'}
+              $cwd=Join-Path $work ('case-'+$case)
+              New-Item -ItemType Directory -Path $cwd | Out-Null
+              $stdout=Join-Path $out ($case+'.json');$stderr=Join-Path $out ($case+'.stderr.txt')
+              $t=[Diagnostics.Stopwatch]::StartNew()
+              $p=Start-Process -FilePath $py -ArgumentList @('-I','-S','-B',('"{0}"' -f $script),$case,('"{0}"' -f $cwd)) -WorkingDirectory $cwd -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+              while(-not $p.WaitForExit(50)){
+                if($t.ElapsedMilliseconds -ge 29000 -or (Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 2097152){
+                  $p.Kill($true);[void]$p.WaitForExit(1000);throw "Emergency stop: $case"
+                }
+              }
+              $exit=$p.ExitCode;$signaled=$p.WaitForExit(0);$p.Dispose();$p=$null
+              $results.Add([ordered]@{case=$case;exit=$exit;signaled=$signaled;harness_elapsed_ms=$t.ElapsedMilliseconds})
+              if($exit -ne 0){$failure+='; fixture rejected '+$case;continue}
+              $rec=Get-Content -LiteralPath $stdout -Raw | ConvertFrom-Json
+              $expected=if($case -eq 'normal'){'OBSERVATION_ONLY'}else{'EXPECTED_REJECTION_ONLY'}
+              if($rec.status -ne $expected -or $rec.case -ne $case -or $rec.compiler_executed -ne $false -or $rec.native_executed -ne $false -or $rec.owned_after -ne 0 -or $rec.elapsed_ms -ge 28000 -or $t.ElapsedMilliseconds -ge 29000){throw "Receipt failure: $case"}
+            }
+            if($results.Count -ne 2 -or $null -ne $failure){throw "Fixture suite rejected: $failure"}
+            $status='DEBUG_FIXTURE_OBSERVATION_ONLY'
+          } catch {$failure=$_.Exception.Message}
+          finally {
+            if($null -ne $p){try{if(-not $p.HasExited){$p.Kill($true);[void]$p.WaitForExit(1000)}}finally{$p.Dispose()}}
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;elapsed_ms=$sw.ElapsedMilliseconds;cases=$results.ToArray();compiler_executed=$false;native_executed=$false;scope='fixed Python fixtures only; watchdog and module pin gate integration pending'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if($status -ne 'DEBUG_FIXTURE_OBSERVATION_ONLY'){throw "Fixture suite failed: $failure"}
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v446-debug-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v446-receipts/
+          if-no-files-found: error
+          retention-days: 7
