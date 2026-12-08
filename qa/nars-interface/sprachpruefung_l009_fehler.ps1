@@ -43,9 +43,9 @@ try {
   if(Test-Path -LiteralPath $werte -PathType Leaf){Copy-Item $werte "$e/werte.txt"}
   if(-not $r.marke_exakt -or -not(Test-Path "$e/werte.txt")){throw 'Exakter nativer Teilnachweis fehlt.'}
   $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
-  $pflicht=@('INIT_VOR=1','FEHLERZWEIG_ERREICHT=1','INIT_EC=0','HELFER_NACH=0','PRUEFUNG_ERREICHT_ENDE=1','PRUEF_EC=1','PRUEF_ET=0 0','PRUEF_WERT=1')
+  $pflicht=@('TORINDEX_VOR=0','INIT_VOR=1','FX_RUECKGABE=1','FEHLERZWEIG_ERREICHT=1','INIT_EC=0','HELFER_NACH=0','TORINDEX_NACH=0','PRUEFUNG_ERREICHT_ENDE=1','PRUEF_EC=1','PRUEF_ET=0 0','PRUEF_WERT=1')
   foreach($s in $pflicht){if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Nachweis fehlt: '+$s)}}
-  foreach($anfang in @('FX_RUECKGABE=','INIT_ET=','INIT_EC3=')){if(@($zeilen|Where-Object {$_.StartsWith($anfang)}).Count -ne 1){throw ('Nachweis fehlt: '+$anfang)}}
+  foreach($anfang in @('INIT_ET=')){if(@($zeilen|Where-Object {$_.StartsWith($anfang)}).Count -ne 1){throw ('Nachweis fehlt: '+$anfang)}}
   $r.status='TEILPRUEFUNG_BESTANDEN'
 
 } catch {

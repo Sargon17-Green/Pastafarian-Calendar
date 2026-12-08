@@ -70,14 +70,17 @@ def haupt():
              "  :If Stage01FXCount≠"+str(len(fun)+3),"      ⎕ERROR 'Falsche Anzahl geladener Funktionen.'","  :EndIf",
              "  QASprachSchreiben 'FUNKTIONSZAHL=',⍕Stage01FXCount",
              "  :If 0≠⎕NC 'PostStirSavedTotal'","      ⎕ERROR 'Summenhelfer bereits vorhanden.'","  :EndIf",
+             "  :If 0≠⎕NC 'GATE_INDEX'","      ⎕ERROR 'Torindex bereits vorhanden.'","  :EndIf",
+             "  QASprachSchreiben 'TORINDEX_VOR=0'",
              "  QASprachSchreiben 'INIT_VOR=1'",
              "  e←⎕EC 'OracleInit'",
              "  QASprachSchreiben 'INIT_EC=',⍕⊃e[1]",
              "  QASprachSchreiben 'INIT_ET=',⍕⊃e[2]",
-             "  QASprachSchreiben 'INIT_EC3=',,⍕⊃e[3]",
              "  QASprachSchreiben 'HELFER_NACH=',⍕⎕NC 'PostStirSavedTotal'",
              "  :If 0≠⊃e[1]","      ⎕ERROR 'Fehler nicht ausgelöst.'","  :EndIf",
              "  :If 0≠⎕NC 'PostStirSavedTotal'","      ⎕ERROR 'Ungültiger Helfer registriert.'","  :EndIf",
+             "  :If 0≠⎕NC 'GATE_INDEX'","      ⎕ERROR 'Initialisierung nach Fehler fortgesetzt.'","  :EndIf",
+             "  QASprachSchreiben 'TORINDEX_NACH=0'",
              "  QASprachSchreiben 'PRUEFUNG_ERREICHT_ENDE=1'","  z←1"]
     marke="APL_SPRACHPRUEFUNG_L009_FEHLER|ZUSTAND="+st+"|QUELLE="+commit+"|MODUS="+a.modus+"|STUFE1=NICHT_ABGENOMMEN"
     rahmen=["z←QASprachAusfuehren;e;klasse",
