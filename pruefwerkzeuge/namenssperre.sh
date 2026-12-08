@@ -28,7 +28,7 @@ pruefe_ueber_abzug() (
       printf '::error file=%s::Ungültiger Prüfwert\n' "$pfad"
       return 1
     fi
-    git cat-file blob "HEAD:$pfad" > "$abzug/objekt" || return 1
+    git cat-file blob "HEAD:$pfad" > "$abzug/objekt" || return "$?"
     printf '%s  objekt\n' "$erwartet" > "$abzug/sperre"
     if ! (cd "$abzug" && pruefe_arbeitsbaum sperre >/dev/null); then
       printf '::error file=%s::Abweichung der kanonischen Namenssperre\n' "$pfad"
