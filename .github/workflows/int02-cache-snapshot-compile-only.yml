@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - qa/cobol-int02-cache-snapshot-20261207
+      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
     paths:
       - "qa/int02-cache-snapshot/**"
       - ".github/workflows/int02-cache-snapshot-compile-only.yml"
@@ -32,6 +33,15 @@ jobs:
         run: |
           set -euo pipefail
           timeout --signal=TERM --kill-after=5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -c -o build/big_integer.o qa/int02-cache-snapshot/big_integer.cob 2>&1 | tee bigint-compile.log
+      - name: 独立组合预言机与驱动仅编译
+        if: github.ref_name == 'qa/cobol-int02-cache-snapshot-native-smoke-20261207'
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/int02-cache-snapshot/native_smoke_oracle.py qa/int02-cache-snapshot/verify_full_prefix.py
+          python3 qa/int02-cache-snapshot/native_smoke_oracle.py
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- /usr/bin/timeout --signal=TERM --kill-after=5s 90s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o build/int02-compile-only qa/int02-cache-snapshot/native_smoke.cob qa/int02-cache-snapshot/calendar_weaving_rank.cob qa/int02-cache-snapshot/big_integer.cob 2>&1 | tee driver-compile.log
+          test -s build/int02-compile-only
+          sha256sum qa/int02-cache-snapshot/{native_smoke.cob,native_smoke_oracle.py,verify_full_prefix.py,calendar_weaving_rank.cob,big_integer.cob} > source-sha256.txt
       - name: Upload model and compile-only evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,3 +52,8 @@ jobs:
             rank-compile.log
             bigint-compile.log
             build/*.o
+            driver-compile.log
+            native-smoke-oracle.json
+            expected-cache-chunks.json
+            synthetic-count.txt
+            source-sha256.txt
