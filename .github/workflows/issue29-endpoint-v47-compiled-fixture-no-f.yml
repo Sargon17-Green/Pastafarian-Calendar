@@ -1,0 +1,74 @@
+name: Issue29 V47 compiled transport fixture NO ACTUAL F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v47-compiled-fixture-no-f-20261209']
+    paths: ['.github/workflows/issue29-endpoint-v47-compiled-fixture-no-f.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v47-compiled-fixture-no-f-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lock exact admitted adapter and wire, stage only allowlisted sources
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD^)" = '4edba31f28dd87da68e35ba18d065a6addb24f18'
+          test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v46/v46_barrier_adapter.adb)" = 'b0571fb6f23e54d041563eb1cfac6e80d56cc709'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.ads)" = 'da12f64240b0b3a8c5ea7a7903f14bfb6389f8a5'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.adb)" = 'bb7ffb9eb47b2f614b1b47c03249572ce3f984ce'
+          test "$(git rev-parse HEAD:src/source_language_catalog.ads)" = 'd01c19f3b623951880924789e462762d888d246e'
+          test "$(git rev-parse HEAD:src/source_language_catalog.adb)" = '490eb22c4d212710cb2b253e6336f6656d466fc0'
+          git diff --name-only HEAD^ HEAD > evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v47-compiled-fixture-no-f.yml' 'qa/issue29/endpoint_v47_fixture/normative_oracle.adb' 'qa/issue29/endpoint_v47_fixture/normative_oracle.ads' 'qa/issue29/endpoint_v47_fixture/probe.py' | diff -u - evidence/paths.txt
+          git rev-parse HEAD > evidence/head.txt
+          work="$(mktemp -d)"
+          printf '%s\n' "$work" > evidence/workdir.txt
+          cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v47_fixture/normative_oracle.ad? "$work/"
+          cp qa/issue29/endpoint_v47_fixture/probe.py "$work/"
+          cp "$work/"*.ad? "$work/probe.py" evidence/
+          (cd "$work"; ls -1 > "$GITHUB_WORKSPACE/evidence/source-list.txt")
+      - name: Provision pinned compiler
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 120 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          grep -F '13.3.0' evidence/gnat.txt
+      - name: Compile isolated fixture and reject actual algorithm symbols
+        run: |
+          set -euo pipefail
+          work="$(cat evidence/workdir.txt)"
+          cd "$work"
+          (ulimit -v 1048576; ulimit -t 60; timeout -k 5 75 gnatmake -j1 -gnat2022 -gnatW8 -gnata -gnatwa v46_barrier_adapter.adb -o fixture) > "$GITHUB_WORKSPACE/evidence/build.log" 2>&1
+          nm fixture > "$GITHUB_WORKSPACE/evidence/nm.txt"
+          grep -F 'normative_oracle__calendar_date' "$GITHUB_WORKSPACE/evidence/nm.txt"
+          ! grep -Ei 'endpoint_integration|endpoint_weave|canonical_wide_rank|canonical_full_weave' "$GITHUB_WORKSPACE/evidence/nm.txt"
+          cp fixture ./*.o "$GITHUB_WORKSPACE/evidence/"
+          readelf -d fixture > "$GITHUB_WORKSPACE/evidence/elf-dynamic.txt"
+          ! grep -i gmp "$GITHUB_WORKSPACE/evidence/elf-dynamic.txt"
+      - name: Execute only compiled fixture, never real adapter
+        run: |
+          set -euo pipefail
+          work="$(cat evidence/workdir.txt)"
+          timeout -k 5 100 python3 -B "$work/probe.py" "$work/fixture" "$GITHUB_WORKSPACE/evidence/sessions"
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence; find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v47-compiled-fixture-no-f
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
