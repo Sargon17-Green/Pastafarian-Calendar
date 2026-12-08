@@ -10,3 +10,5 @@ qa/v438/handle_identity_v438.py -text
 qa/v439/query_type_v439.py -text
 qa/v439/cold_deadline_v439.py -text
 qa/v440/tree_v440.py -text
+qa/v441/lifetime_v441.py -text
+qa/v441/lifetime_gate_v440.py -text
