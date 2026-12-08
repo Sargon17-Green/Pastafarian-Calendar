@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-first-day]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-first-day]') && !contains(github.event.head_commit.message, '[discovery24-node-cli-proef]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -756,3 +756,43 @@ jobs:
           path: p2122-v1-evidence/
           if-no-files-found: error
           retention-days: 90
+
+  clojure-dutch-discovery24-node-cli-proef:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[discovery24-node-cli-proef]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Controleer de bron en haal het vaste archief op
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p node-cli-bewijs
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15939077678/zip > node-cli-bewijs/invoer.zip
+          echo '6248274e28c22d33d0d97985ab3444e7c541cb12c1580e7878ab21b39617a636  node-cli-bewijs/invoer.zip' | sha256sum -c -
+          git rev-parse HEAD > node-cli-bewijs/bron.txt
+          node --version > node-cli-bewijs/node.txt
+          node --check qa/clojure-dutch/discovery24_node_cli_proef.mjs
+          python3 -m py_compile qa/clojure-dutch/discovery24_node_cli_proef.py
+      - name: Begrensde Node-CLI en scalaire controle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          unit="clojure-node-cli-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --setenv="PATH=$PATH" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=64 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=1024M --property=RuntimeMaxSec=270s /usr/bin/python3 qa/clojure-dutch/discovery24_node_cli_proef.py node-cli-bewijs/invoer.zip 2>&1 | tee node-cli-bewijs/resultaat.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clojure-dutch-node-cli-proef
+          path: node-cli-bewijs/
+          if-no-files-found: error
