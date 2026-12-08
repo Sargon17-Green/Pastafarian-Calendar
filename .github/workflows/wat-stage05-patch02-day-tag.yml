@@ -37,6 +37,21 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
+          # Stage10: ejecutar la regresión histórica sobre el ancla exacta, no sobre el DUT nuevo.
+          if [ "$(git rev-parse HEAD:src/calendar_production.wat)" = "8fab85ae4465902523aab72122e2116ad6f1aeea" ]; then
+            git merge-base --is-ancestor 2471be3a6c1475c8e8293eb93add7efc22c1d91c HEAD
+            test "$(git rev-parse HEAD:tests/stage02_reconstructed_save_four.py)" = "42b77eba7bf37b9f07fb0b4bc3ab95b49bcc7627"
+            test "$(git rev-parse HEAD:tests/stage03_patch01_save.py)" = "3cd00d2f42c2e3acc77220f3f73eda83353c703a"
+            test "$(git rev-parse HEAD:tests/stage04_discovery02_day_tag.py)" = "d477db815b50fda24b28ba3a2d4a5dabb799f526"
+            test "$(git rev-parse HEAD:tests/stage05_patch02_day_tag.py)" = "cbc3474983598e471acfc5d05fe6eed30e3f84b2"
+            test "$(git rev-parse HEAD:tests/stage06_discovery03_distance.py)" = "a3d616f5f4c16a626006754a283d96ac5a6b7eb5"
+            test "$(git rev-parse HEAD:tests/stage07_patch03_distance.py)" = "a25ed7c5b5e0c97ef56e1dab3c8069910bf2815d"
+            historico="$RUNNER_TEMP/patch02-day-tag-historico"
+            git worktree add --detach "$historico" "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
+            test "$(git -C "$historico" rev-parse HEAD:src/calendar_production.wat)" = "a3b0f1be457613f13336400279a4b701e8fbc101"
+            printf '%s\n' 'alcance=REGRESION_HISTORICA_NO_DUT_ACTUAL' "sha_actual=$GITHUB_SHA" "blob_actual=8fab85ae4465902523aab72122e2116ad6f1aeea" "sha_historico=2471be3a6c1475c8e8293eb93add7efc22c1d91c" "blob_historico=a3b0f1be457613f13336400279a4b701e8fbc101" > "$RUNNER_TEMP/patch02-day-tag-alcance.txt"
+            cd "$historico"
+          fi
           test "$(git rev-parse HEAD:tests/stage02_reconstructed_save_four.py)" = 42b77eba7bf37b9f07fb0b4bc3ab95b49bcc7627
           python3 -B tests/stage05_patch02_day_tag.py "$RUNNER_TEMP/patch02-day-tag"
           git diff --exit-code
@@ -51,6 +66,7 @@ jobs:
           e="$RUNNER_TEMP/patch02-day-tag"
           mkdir -p "$e"
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$e/identity.txt"
+          if [ -f "$RUNNER_TEMP/patch02-day-tag-alcance.txt" ]; then cp "$RUNNER_TEMP/patch02-day-tag-alcance.txt" "$e/alcance.txt"; fi
           cd "$e"
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
