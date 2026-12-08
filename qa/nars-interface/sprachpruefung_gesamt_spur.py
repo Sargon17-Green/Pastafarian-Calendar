@@ -46,41 +46,49 @@ def haupt():
     def neben(n):return str(pfad.with_name(pfad.stem+"_"+n+".txt"))
     namen=list(neu)
     teile=[];belege=[];spuren={}
-    # Die unveränderte Suite scheitert an Zeile 389; die historische
-    # Vergleichsprobe belegt dieselbe Skalarkollision an Zeilen 315/316.
-    # Ausschließlich im Prüfobjekt werden zwei Form-Aliasse verwendet.
-    name="RunStage01Tests"
-    original=neu[name]
-    geaendert=[original[0]]
-    ersetzungen={}
-    for i,s in enumerate(original[1:],1):
-        nummer=quellbloecke[name]["start_line"]+i
-        t=s.strip()
-        if nummer in (389,390):
-            index=nummer-388
-            anker=f"AssertEqual (⊂6) (⊂⍴⊃s1[{index}])"
-            if s.count(anker)!=1:raise ValueError("Formanker weicht ab.")
-            neuzeile=s.replace(anker,anker.replace("(⊂6)","(⊂,6)"))
-            ersetzungen[neuzeile]=s
-            spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"formalias","pruefanweisung":neuzeile}
-            geaendert += [f"  QASprachSpur 'V {nummer}'",
-                           f"  QASprachSpur 'W {index} FORM=',⍕⍴⊃s1[{index}]",
-                           f"  QASprachSpur 'W {index} RANG=',⍕≢⍴⊃s1[{index}]",
-                           f"  QASprachSpur 'W {index} SKALAR=',⍕6≡⍴⊃s1[{index}]",
-                           f"  QASprachSpur 'W {index} VEKTOR=',⍕(,6)≡⍴⊃s1[{index}]",
-                           f"  QASprachSpur 'W {index} INHALT=',⍕⊃s1[{index}]",
-                           neuzeile,f"  QASprachSpur 'N {nummer}'"]
-        elif nummer in (392,393,394,395,397,398,399,401):
-            if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
-            spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
-            geaendert += [f"  QASprachSpur 'V {nummer}'",s,f"  QASprachSpur 'N {nummer}'"]
-        else:
-            geaendert.append(s)
-    if sorted(map(int,spuren))!=[389,390,392,393,394,395,397,398,399,401] or len(ersetzungen)!=2:
+    # Die zwei bereits belegten Sauce-Form-Aliasse bleiben nur im Prüfobjekt.
+    # Den unveränderten Besitztest und seine historische Fehlerstelle vergleichen.
+    for name in ("RunStage01Tests","RunStage01OwnershipTests"):
+        original=neu[name]
+        geaendert=[original[0]]
+        ersetzungen={}
+        if name=="RunStage01OwnershipTests" and original!=alt[name]:
+            raise ValueError("Historischer Besitztest weicht ab.")
+        for i,s in enumerate(original[1:],1):
+            nummer=quellbloecke[name]["start_line"]+i
+            t=s.strip()
+            if name=="RunStage01Tests" and nummer in (389,390):
+                index=nummer-388
+                anker=f"AssertEqual (⊂6) (⊂⍴⊃s1[{index}])"
+                if s.count(anker)!=1:raise ValueError("Formanker weicht ab.")
+                neuzeile=s.replace(anker,anker.replace("(⊂6)","(⊂,6)"))
+                ersetzungen[neuzeile]=s
+                geaendert.append(neuzeile)
+            elif name=="RunStage01OwnershipTests" and nummer==113:
+                anker="AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0)"
+                if s.count(anker)!=1:raise ValueError("Besitz-Formanker weicht ab.")
+                neuzeile=s.replace(anker,anker.replace("(⊂2)","(⊂,2)"))
+                ersetzungen[neuzeile]=s
+                spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"formalias","pruefanweisung":neuzeile}
+                geaendert += ["  QASprachSpur 'V 113'",
+                  "  QASprachSpur 'W BESITZ_FORM=',⍕⍴MonsterBaseSemanticState ctxB0",
+                  "  QASprachSpur 'W BESITZ_SKALAR=',⍕2≡⍴MonsterBaseSemanticState ctxB0",
+                  "  QASprachSpur 'W BESITZ_VEKTOR=',⍕(,2)≡⍴MonsterBaseSemanticState ctxB0",
+                  neuzeile,"  QASprachSpur 'N 113'"]
+            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OwnershipTests" and nummer in (96,112,114,130+1,132,133,134,135+1,169)):
+                if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
+                spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
+                geaendert.append(f"  QASprachSpur 'V {nummer}'")
+                if nummer==133:
+                    geaendert += ["  QASprachSpur 'W A1_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a1","  QASprachSpur 'W A1_PENDING_SHAPE=' , ⍕⍴⊃a1[CTX_PENDING]","  QASprachSpur 'W A1_PENDING_VALUE=' , ⍕⊃a1[CTX_PENDING]","  QASprachSpur 'W A1_ROLLBACK_EMPTY=' , ⍕MonsterBaseRollbackIsEmpty a1","  QASprachSpur 'W A1_ROLLBACK_SHAPE=' , ⍕⍴⊃a1[CTX_ROLLBACK]","  QASprachSpur 'W A1_ROLLBACK_VALUE=' , ⍕⊃a1[CTX_ROLLBACK]","  QASprachSpur 'W A3_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a3","  QASprachSpur 'W A3_PENDING_SHAPE=' , ⍕⍴⊃a3[CTX_PENDING]","  QASprachSpur 'W A3_PENDING_VALUE=' , ⍕⊃a3[CTX_PENDING]","  QASprachSpur 'W A3_ROLLBACK_EMPTY=' , ⍕MonsterBaseRollbackIsEmpty a3","  QASprachSpur 'W A3_ROLLBACK_SHAPE=' , ⍕⍴⊃a3[CTX_ROLLBACK]","  QASprachSpur 'W A3_ROLLBACK_VALUE=' , ⍕⊃a3[CTX_ROLLBACK]","  QASprachSpur 'W A3_STATUS=' , ⍕⊃a3[CTX_STATUS]","  QASprachSpur 'W A3_LAST_ERROR_SHAPE=' , ⍕⍴⊃a3[CTX_LAST_ERROR]","  QASprachSpur 'W A3_VALID=' , ⍕MonsterBaseValidate a3","  QASprachSpur 'W A3_PENDING_EMPTY_SHAPE=' , ⍕⍴MonsterBasePendingIsEmpty a3","  QASprachSpur 'W A3_PENDING_EMPTY_DR=' , ⍕⎕DR MonsterBasePendingIsEmpty a3","  QASprachSpur 'W A3_SEMANTIC_SHAPE=' , ⍕⍴MonsterBaseSemanticState a3","  QASprachSpur 'W A1_A3_SEMANTIC_EQUAL=' , ⍕(MonsterBaseSemanticState a1)≡MonsterBaseSemanticState a3"]
+                geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
+            else:
+                geaendert.append(s)
+        if len(ersetzungen)!=(2 if name=="RunStage01Tests" else 1) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+            raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
+        neu[name]=geaendert
+    if sorted(map(int,spuren))!=[96,112,113,114,131,132,133,134,136,169,397,398,399,401]:
         raise ValueError("Anweisungsinventar weicht ab.")
-    if [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
-        raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
-    neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
     # Einzelne große Testdefinitionen werden in einem eigenen kontrollierten Ausdruck geladen.
@@ -145,9 +153,13 @@ def auswerten(nachweis,spur,ausgabe):
         anzahl+=1
     if not anzahl or not stapel:raise ValueError("Kein offener Fehlerpfad.")
     erwartet={
-      "1 FORM":"6","1 RANG":"1","1 SKALAR":"0","1 VEKTOR":"1",
-      "1 INHALT":"65286679584284972964194865805379907599 127720283375330263615328810127751035299 54364069496183805843611594721403108554 93072329024469476118876155742008280619 54867842942953573450868747713087920246 111207247632761530752404582123499651367",
-      "2 FORM":"6","2 RANG":"1","2 SKALAR":"0","2 VEKTOR":"1","2 INHALT":"4 5 2 3 6 1"}
+      "A1_PENDING_EMPTY":"1","A1_PENDING_SHAPE":"0","A1_PENDING_VALUE":"",
+      "A1_ROLLBACK_EMPTY":"1","A1_ROLLBACK_SHAPE":"0","A1_ROLLBACK_VALUE":"",
+      "A3_PENDING_EMPTY":"1","A3_PENDING_SHAPE":"0","A3_PENDING_VALUE":"",
+      "A3_ROLLBACK_EMPTY":"1","A3_ROLLBACK_SHAPE":"0","A3_ROLLBACK_VALUE":"",
+      "A3_STATUS":"BOOTSTRAP_OK","A3_LAST_ERROR_SHAPE":"0","A3_VALID":"1",
+      "A3_PENDING_EMPTY_SHAPE":"1","A3_PENDING_EMPTY_DR":"110",
+      "A3_SEMANTIC_SHAPE":"4","A1_A3_SEMANTIC_EQUAL":"1"}
     vergleich={k:werte.get(k)==v for k,v in erwartet.items()}
     ergebnis={"historische_werte":erwartet,"native_werte":werte,"wertvergleich":vergleich,"alle_werte_gleich":all(vergleich.values()),"status":"FEHLERPFAD_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]],"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
     pathlib.Path(ausgabe).write_text(json.dumps(ergebnis,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
