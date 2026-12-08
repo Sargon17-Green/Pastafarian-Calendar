@@ -9,14 +9,22 @@ local-storage section.
       03 v-chunks pic 9(18) comp-5.
       03 v-head usage pointer.
       03 v-tail usage pointer.
-*> QA-only compact suffix-cache snapshots, packed outside the BigInt arena.
+*> 仅质量保证：完整前缀行，平坦索引，打包块不占大整数节点。
+*> 五千万块是候选容量，不是全域容量证明；超出时明确失败。
 01 cache-snapshot-table.
    02 cache-month occurs 47 times.
-      03 cache-entry occurs 123 times.
-         04 cache-offset pic 9(18) comp-5.
-         04 cache-count pic 9(18) comp-5.
+      03 cache-row-start binary-long unsigned.
+      03 cache-row-size binary-long unsigned.
+   02 cache-entry occurs 137657 times.
+      03 cache-offset binary-long unsigned.
+      03 cache-count binary-short unsigned.
 01 cache-snapshot-data.
-   02 cache-chunk occurs 6208794 times pic 9(9) comp-5.
+   02 cache-chunk occurs 50000000 times pic 9(9) comp-5.
+01 cache-cells-used binary-long unsigned value 0.
+01 cache-flat-index binary-long unsigned.
+01 cache-read-index binary-long signed.
+01 cache-slot binary-long signed.
+01 cache-live-slots binary-long signed value 0.
 01 cache-row-ready.
    02 cache-ready occurs 47 times pic 9.
 01 cache-used pic 9(18) comp-5 value 1.
@@ -433,6 +441,7 @@ rebuild-cache.
     end-if
     initialize cache-snapshot-table cache-row-ready
     move 1 to cache-used
+    move 0 to cache-cells-used cache-live-slots
     move active-sum to old-limit
     compute k = opened + 1
     perform until k > lk-m
@@ -592,13 +601,20 @@ count-kernel.
         move new-limit to old-limit
     end-perform.
 save-cache-row.
-    *> Before T_nk, the first n_k cells equal the cache row for state k.
+    *> 变换前的有效向量覆盖完整前缀：下标一至 old-limit+1。
     if opened not = 0 or k < 1 or k > lk-m or cache-ready(k) = 1
         move 22 to lk-status
         exit paragraph
     end-if
+    if old-limit < 0 or old-limit > 5735
+        or cache-cells-used + old-limit + 1 > 137657
+        move 49 to lk-status exit paragraph
+    end-if
+    compute cache-row-start(k) = cache-cells-used + 1
+    compute cache-row-size(k) = old-limit + 1
     perform varying cache-cell-index from 1 by 1
-        until cache-cell-index > n
+        until cache-cell-index > cache-row-size(k)
+        add 1 to cache-cells-used
         move "EXPORT-CHUNKS" to svc-op
         set address of qa-arg-a to address of v(cache-cell-index)
         set address of qa-arg-b to address of h(6)
@@ -615,83 +631,143 @@ save-cache-row.
             exit paragraph
         end-if
         compute cache-end = cache-used + svc-len - 1
-        if cache-end > 6208794
+        if cache-end > 50000000
             move 49 to lk-status
             exit paragraph
         end-if
-        move cache-used to cache-offset(k, cache-cell-index)
-        move svc-len to cache-count(k, cache-cell-index)
+        move cache-used to cache-offset(cache-cells-used)
+        compute cache-count(cache-cells-used) = svc-len
+            on size error move 49 to lk-status exit paragraph
+        end-compute
         perform varying cache-chunk-index from 1 by 1
             until cache-chunk-index > svc-len
             move svc-chunk(cache-chunk-index) to cache-chunk(cache-used)
+            if total-days = 252 and lk-m = 3
+                display "CACHE_VALUE " k " " cache-cell-index
+                    " " cache-chunk-index " " svc-chunk(cache-chunk-index)
+            end-if
             add 1 to cache-used
         end-perform
     end-perform
     move 1 to cache-ready(k).
 
 load-cache-row.
-    *> Materialize only the current month row as BigInt nodes.
-    if opened < 1 or opened > lk-m or cache-ready(opened) not = 1
-        move 22 to lk-status
-        exit paragraph
+    *> 仅检查行描述符，不物化整个行。
+    if opened < 1 or opened > lk-m
+        move 22 to lk-status exit paragraph
     end-if
-    compute old-limit = lk-length(opened) - 1
-    perform varying cache-cell-index from 1 by 1
-        until cache-cell-index > lk-length(opened)
-        if cache-count(opened, cache-cell-index) < 1 or
-           cache-count(opened, cache-cell-index) > 1074 or
-           cache-offset(opened, cache-cell-index) < 1
-            move 49 to lk-status
-            exit paragraph
+    if cache-ready(opened) not = 1 or cache-row-size(opened) < 1
+        move 49 to lk-status exit paragraph
+    end-if
+    display "CACHE_ROW " lk-op " " opened " " cache-row-size(opened).
+import-cache-cell.
+    *> 每次只导入请求的一个单元格；最多同时保留两个。
+    if opened < 1 or opened > lk-m or cache-slot < 1
+        or cache-slot > 2 or cache-slot not = cache-live-slots + 1
+        move 49 to lk-status exit paragraph
+    end-if
+    if cache-ready(opened) not = 1 or cache-read-index < 1
+        or cache-read-index > cache-row-size(opened)
+        move 49 to lk-status exit paragraph
+    end-if
+    compute cache-flat-index = cache-row-start(opened)
+        + cache-read-index - 1
+    if cache-flat-index < 1 or cache-flat-index > cache-cells-used
+        move 49 to lk-status exit paragraph
+    end-if
+    if cache-count(cache-flat-index) < 1 or
+        cache-count(cache-flat-index) > 1074 or
+        cache-offset(cache-flat-index) < 1
+        move 49 to lk-status exit paragraph
+    end-if
+    compute cache-end = cache-offset(cache-flat-index)
+        + cache-count(cache-flat-index) - 1
+    if cache-end >= cache-used or cache-end > 50000000
+        move 49 to lk-status exit paragraph
+    end-if
+    if v-head(cache-slot) not = null or v-tail(cache-slot) not = null
+        or v-chunks(cache-slot) not = 0 or v-sign(cache-slot) not = 0
+        move 49 to lk-status exit paragraph
+    end-if
+    move cache-count(cache-flat-index) to svc-len
+    perform varying cache-chunk-index from 1 by 1
+        until cache-chunk-index > svc-len
+        compute cache-end = cache-offset(cache-flat-index)
+            + cache-chunk-index - 1
+        move cache-chunk(cache-end) to svc-chunk(cache-chunk-index)
+    end-perform
+    move "IMPORT-CHUNKS" to svc-op
+    set address of qa-arg-a to address of h(6)
+    set address of qa-arg-b to address of h(6)
+    set address of qa-arg-c to address of v(cache-slot)
+    set address of qa-arg-d to address of h(7)
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
+    if svc-status not = 0
+        move svc-status to lk-status exit paragraph
+    end-if
+    add 1 to cache-live-slots
+    move "EXPORT-CHUNKS" to svc-op
+    set address of qa-arg-a to address of v(cache-slot)
+    set address of qa-arg-b to address of h(6)
+    set address of qa-arg-c to address of h(5)
+    set address of qa-arg-d to address of h(7)
+    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
+        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
+    if svc-status not = 0 or svc-cmp not = 1 or
+        svc-len not = cache-count(cache-flat-index)
+        move 49 to lk-status exit paragraph
+    end-if
+    perform varying cache-chunk-index from 1 by 1
+        until cache-chunk-index > svc-len
+        compute cache-end = cache-offset(cache-flat-index)
+            + cache-chunk-index - 1
+        if svc-chunk(cache-chunk-index) not = cache-chunk(cache-end)
+            move 49 to lk-status exit paragraph
         end-if
-        compute cache-end = cache-offset(opened, cache-cell-index)
-            + cache-count(opened, cache-cell-index) - 1
-        if cache-end >= cache-used
-            move 49 to lk-status
-            exit paragraph
-        end-if
-        move cache-count(opened, cache-cell-index) to svc-len
-        perform varying cache-chunk-index from 1 by 1
-            until cache-chunk-index > svc-len
-            compute cache-end = cache-offset(opened, cache-cell-index)
-                + cache-chunk-index - 1
-            move cache-chunk(cache-end) to svc-chunk(cache-chunk-index)
-        end-perform
-        move "IMPORT-CHUNKS" to svc-op
-        set address of qa-arg-a to address of h(6)
-        set address of qa-arg-b to address of h(6)
-        set address of qa-arg-c to address of v(cache-cell-index)
-        set address of qa-arg-d to address of h(7)
-        call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-            qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
-        if svc-status not = 0
-            move svc-status to lk-status
-            exit paragraph
-        end-if
-        move "EXPORT-CHUNKS" to svc-op
-        set address of qa-arg-a to address of v(cache-cell-index)
+    end-perform
+    display "CACHE_READ " lk-op " " opened " " pos-index " "
+        candidate " " active-sum " " cache-read-index " "
+        cache-live-slots " " svc-len.
+release-cache-cells.
+    perform varying cache-slot from 1 by 1
+        until cache-slot > cache-live-slots
+        move "FREE-A" to svc-op
+        set address of qa-arg-a to address of v(cache-slot)
         set address of qa-arg-b to address of h(6)
         set address of qa-arg-c to address of h(5)
         set address of qa-arg-d to address of h(7)
         call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
             qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
-        if svc-status not = 0 or svc-cmp not = 1 or
-            svc-len not = cache-count(opened, cache-cell-index)
-            move 49 to lk-status exit paragraph
+        if svc-status not = 0
+            move svc-status to lk-status exit paragraph
         end-if
-        perform varying cache-chunk-index from 1 by 1
-            until cache-chunk-index > svc-len
-            display "CACHE_VALUE " opened " " cache-cell-index
-                " " cache-chunk-index " " svc-chunk(cache-chunk-index)
-        end-perform
     end-perform
-    display "UNRANK_CACHE_ROW_LOADED_OPENED=" opened
-        " CELLS=" lk-length(opened).
+    move 0 to cache-live-slots.
 
 child-block.
     *> h(9) is A; h(10) is candidate active factor (active only).
     *> Opening factor co cancels the exact quotient in the future row:
     *> A*co*(F[S]-F[S-1])/co = A*(F[S]-F[S-1]).
+    if opened > 0
+        move 1 to cache-slot
+        if candidate > opened
+            compute cache-read-index = active-sum + 1
+        else
+            move active-sum to cache-read-index
+        end-if
+        perform import-cache-cell
+        if lk-status not = 0 exit paragraph end-if
+        if candidate > opened and active-sum > 0
+            move 2 to cache-slot
+            move active-sum to cache-read-index
+            perform import-cache-cell
+            if lk-status not = 0 exit paragraph end-if
+        end-if
+    else
+        *> 初次打开使用构建后剩余的总计数。
+        move 1 to cache-live-slots
+    end-if
     if candidate > opened
         if active-sum = 0
     move "COPY" to svc-op
@@ -706,8 +782,8 @@ child-block.
     end-if
         else
     move "SUB" to svc-op
-    set address of qa-arg-a to address of v(active-sum + 1)
-    set address of qa-arg-b to address of v(active-sum)
+    set address of qa-arg-a to address of v(1)
+    set address of qa-arg-b to address of v(2)
     set address of qa-arg-c to address of h(13)
     set address of qa-arg-d to address of h(7)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
@@ -808,7 +884,7 @@ child-block.
         end-perform
     move "MUL" to svc-op
     set address of qa-arg-a to address of h(10)
-    set address of qa-arg-b to address of v(active-sum)
+    set address of qa-arg-b to address of v(1)
     set address of qa-arg-c to address of h(11)
     set address of qa-arg-d to address of h(7)
     call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
@@ -816,7 +892,8 @@ child-block.
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
-    end-if.
+    end-if
+    perform release-cache-cells.
 accept-child.
     if candidate > opened
         *> New active factor = A * C(S+n-2,n-2).
@@ -907,18 +984,6 @@ accept-child.
     if svc-status not = 0
         move svc-status to lk-status exit paragraph
     end-if
-        perform varying j from 1 by 1 until j > old-limit + 1
-    move "FREE-A" to svc-op
-    set address of qa-arg-a to address of v(j)
-    set address of qa-arg-b to address of h(6)
-    set address of qa-arg-c to address of h(5)
-    set address of qa-arg-d to address of h(7)
-    call "BIG-INTEGER-SERVICE" using svc-op svc-text svc-len
-        qa-arg-a qa-arg-b qa-arg-c qa-arg-d svc-cmp svc-status
-    if svc-status not = 0
-        move svc-status to lk-status exit paragraph
-    end-if
-        end-perform
         add 1 to opened
         if candidate not = opened
             move 22 to lk-status
