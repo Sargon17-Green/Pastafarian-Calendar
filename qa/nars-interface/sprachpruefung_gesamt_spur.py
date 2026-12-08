@@ -85,11 +85,11 @@ def haupt():
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
     # Zehn begrenzte Prüf-Aliasse, keine Änderung der Quellen.
-    for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests"):
+    for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests"):
         original=neu[name]
         geaendert=[original[0]]
         ersetzungen={}
-        if name in ("RunStage01OwnershipTests","RunStage01OracleStateTests") and original!=alt[name]:
+        if name in ("RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests") and original!=alt[name]:
             raise ValueError("Historischer Besitztest weicht ab.")
         for i,s in enumerate(original[1:],1):
             nummer=quellbloecke[name]["start_line"]+i+(74 if a.zustand=="B" else 0)
@@ -129,38 +129,24 @@ def haupt():
                 else:
                     neuzeile=s.replace(anker,ersatz)
                 ersetzungen[neuzeile]=s
-                if nummer==204:
-                    spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"skalaralias","pruefanweisung":neuzeile}
-                    geaendert += ["  QASprachSpur 'V 204'",
-                                  "  QASprachSpur 'W L204_FORM=',⍕⍴sauceB",
-                                  "  QASprachSpur 'W L204_ROH_WERT=',⍕2=⍴sauceB",
-                                  "  QASprachSpur 'W L204_ROH_RANG=',⍕≢⍴2=⍴sauceB",
-                                  "  QASprachSpur 'W L204_ROH_TYP=',⍕⎕DR 2=⍴sauceB",
-                                  neuzeile,
-                                  "  QASprachSpur 'W L204_SKALAR=',⍕QASprachSauceWert",
-                                  "  QASprachSpur 'W L204_SKALAR_RANG=',⍕≢⍴QASprachSauceWert",
-                                  "  QASprachSpur 'N 204'"]
-                else:
-                    geaendert.append(neuzeile)
-            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OracleStateTests" and t and not t.startswith("⍝")):
+                geaendert.append(neuzeile)
+            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01YearTests" and t and not t.startswith("⍝")):
                 if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
                 spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
                 geaendert.append(f"  QASprachSpur 'V {nummer}'")
-                if name=="RunStage01OracleStateTests" and nummer in (175,176):
-                    feld="GATE_INDEX" if nummer==175 else "GATE_DAY"
-                    geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{feld}",f"  QASprachSpur 'W L{nummer}_FORM=',⍕⍴{feld}",f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{feld}"]
-                if name=="RunStage01OracleStateTests" and nummer in (178,186,207,212):
-                    geaendert += [f"  QASprachSpur 'W L{nummer}_EC=',⍕⊃ec[1]",f"  QASprachSpur 'W L{nummer}_ET=',⍕⊃ec[2]"]
-                if name=="RunStage01OracleStateTests" and nummer in (187,197,198,204,209,214):
-                    ausdruck={187:"GateGet 1",197:"positiveB",198:"negativeB",204:"⍴sauceB",209:"cutAfterFailure",214:"weaveAfterFailure"}[nummer]
-                    geaendert.append(f"  QASprachSpur 'W L{nummer}_WERT=',⍕{ausdruck}")
+                if name=="RunStage01YearTests" and nummer in (222,228,231,237):
+                    feld={222:"anchor",228:"anchorAgain",231:"nextYear",237:"previousYear"}[nummer]
+                    geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{feld}",f"  QASprachSpur 'W L{nummer}_FORM=',⍕⍴{feld}"]
+                if name=="RunStage01YearTests" and nummer in (223,225,234,240):
+                    ausdruck={223:"(anchor[4]<FOUNDATION_DAY)∧FOUNDATION_DAY≤anchor[5]",225:"YearBoundsValid (anchor[3]-anchor[2]) anchorLength",234:"YearBoundsValid (nextYear[3]-nextYear[2]) nextLength",240:"YearBoundsValid (previousYear[3]-previousYear[2]) previousLength"}[nummer]
+                    geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{ausdruck}",f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{ausdruck}"]
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
-        if len(ersetzungen)!=({"RunStage01Tests":2,"RunStage01OwnershipTests":7,"RunStage01OracleStateTests":1}[name]) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        if len(ersetzungen)!=({"RunStage01Tests":2,"RunStage01OwnershipTests":7,"RunStage01OracleStateTests":1,"RunStage01YearTests":0}[name]) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
             raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
         neu[name]=geaendert
-    if sorted(map(int,spuren))!=[174,175,176,177,178,179,180,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198,200,201,202,203,204,206,207,208,209,211,212,213,214,216,397,398,399,401]:
+    if sorted(map(int,spuren))!=[220,221,222,223,224,225,226,227,228,230,231,232,233,234,236,237,238,239,240,241,242,397,398,399,401]:
         raise ValueError("Anweisungsinventar weicht ab.")
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
