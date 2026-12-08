@@ -1,0 +1,142 @@
+name: المرحلة 23 — تثبيت برامج المرشح للزوج 49
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-leaf-candidate-instrumented49-pins.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-leaf-candidate-instrumented49-pins
+  cancel-in-progress: false
+
+jobs:
+  candidate-pairs:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: توليد البرامج والتحقق من البصمات دون تنفيذ أصلي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/stage23_leaf_lifetime.py tools/stage23_full_differential_batch.py tools/stage23_full_differential.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+          python3 - <<'PY'
+          import os, sys, json, hashlib, subprocess
+          from pathlib import Path
+          root=Path.cwd()
+          sys.path.insert(0,str(root/"tools"))
+          import stage23_full_differential_batch as batch
+          import stage23_leaf_lifetime as leaf
+          full, diff, measure = batch.full, batch.diff, batch.measure
+          head=os.environ["GITHUB_SHA"]
+          assert batch.git("rev-parse","HEAD")==head==os.environ["SOURCE_PIN"]
+          assert os.environ["GITHUB_REF"]=="refs/heads/FALSE+العربية"
+          assert batch.git("rev-parse","HEAD",cwd=batch.LOCK)==leaf.SOURCE==batch.SOURCE
+          assert os.environ["RUNTIME_PIN"]==leaf.RUNTIME==batch.RUNTIME
+          assert batch.LIMIT==measure.LIMIT==2*1024**3 and batch.TIMEOUT==600
+          assert Path(diff.__file__).resolve()==batch.LOCK/"tools/stage23_differential.py"
+          assert Path(measure.__file__).resolve()==batch.LOCK/"tools/stage23_measure.py"
+          assert full.diff is diff and full.measure is measure and diff.measure is measure
+          base=root/"evidence/stage23_leaf_candidate_instrumented49_pins"
+          base.mkdir(parents=True,exist_ok=False)
+          full.E=base
+          big=full.pinned("src/bigint.false","1e8de1147ba46cd0eb75a47f24673bbd9783946f")
+          boot=full.pinned("src/monster_bootstrap.false","f3e51dabc3c4afc95ad75ea79c572f5024f75a38")
+          js=full.pinned("tools/preintegration_op57_design_oracle.mjs","c04b450b40ec6b093fbc48e5f4c4212c427a2eca")
+          for name in ("test/normative_reference.false","tools/stage23_measure.py","tools/stage23_differential.py"):
+              full.pinned(name)
+          stones, rows, oracle_sha=full.corpus(js)
+          assert len(rows)==55 and oracle_sha==batch.EXTENDED_ORACLE_SHA
+          assert batch.sha((base/"corpus.json").read_bytes())==batch.CORPUS_SHA
+          candidate, changes=leaf.transform(big)
+          assert len(changes)==4 and [c["op"] for c in changes]==[1,2,3,4]
+          reverse=candidate.decode()
+          for c in reversed(changes):
+              assert reverse.count(c["new"])==1
+              reverse=reverse.replace(c["new"],c["old"],1)
+          assert reverse.encode()==big
+          (base/"candidate_bigint.false").write_bytes(candidate)
+          batch.dump(base/"reverse_diff.json",changes)
+          # تثبيت بصمات أدوات التحقق دون ترقية المصدر أو الأدوات.
+          pinned_qa={"tools/stage23_leaf_lifetime.py":"3b21e5f95d7ce835752218cbed4a25198beeb8d9","tools/stage23_full_differential_batch.py":"9159c01b3430d73a923a81b9dcf5aa33d42d6606","tools/stage23_full_differential.py":"611f4b2f1a6868e6c6fa82217f208b83065ffe67","tools/stage23_timeout_phase_probe_instrumented_8.py":"3481fbe5f1d67116da4e1aa8ae0ff549113b2dac"}
+          qa={}
+          for name in ("tools/stage23_leaf_lifetime.py","tools/stage23_full_differential_batch.py","tools/stage23_full_differential.py","tools/stage23_timeout_phase_probe_instrumented_8.py",".github/workflows/false-arabic-stage23-leaf-candidate-instrumented49-pins.yml"):
+              data=(root/name).read_bytes()
+              assert data==subprocess.check_output(["git","show",head+":"+name])
+              if name in pinned_qa: assert leaf.blob(data)==pinned_qa[name], name
+              dest=base/"qa_source"/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(data)
+              qa[name]=batch.sha(data)
+          assert batch.sha(candidate)=="6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3"
+          row=rows[49]
+          assert row["pair"]==[8874289246933494862,-9072942836716798715]
+          e=base/"instrumented_49"
+          e.mkdir()
+          body,fixture_assertions=measure.fixture(row)
+          instrumented,inline,scalar=diff.instrument(boot.decode(),stones,row)
+          assert scalar==318 and inline==4772
+          anchor="o;1+g;!v:o;2+g;!u:\n"
+          assert body.count(anchor)==1
+          extra=['v;y;<["S23_FULL_BOWLS_FRESH"0 0/]?','u;y;<["S23_FULL_ORDER_FRESH"0 0/]?','v;o;=["S23_FULL_BOWLS_ROOT_ALIAS"0 0/]?','u;o;=["S23_FULL_ORDER_ROOT_ALIAS"0 0/]?']
+          body=body.replace(anchor,anchor+"\n".join(extra)+"\n",1)
+          # حساب مستقل لعدد التأكيدات من بنية المدخلات والمخرجات.
+          heap_output_assertions=1
+          outer=fixture_assertions+len(extra)+heap_output_assertions
+          expected_fixture=27+sum(len(measure.limbs(int(v))) for v in row["pair"])+2+sum(len(measure.limbs(int(v))) for v in row["finalBowls"])
+          assert fixture_assertions==expected_fixture==146 and len(extra)==4 and heap_output_assertions==1 and outer==expected_fixture+5==151
+          old_cleanup=b"[z;0>][%z;1-z:]#"
+          new_cleanup=b"[z;31>]["+b"%"*32+b"z;32-z:]#"+old_cleanup
+          guard=b'\xc2\xa70=~["S23_NONEMPTY"0 0/]?\n'
+          suffix=b"\n"+instrumented.encode()+b"\n"+body.encode()
+          assert suffix.endswith(old_cleanup+b"\n") and suffix.count(old_cleanup)==1
+          original=big+suffix
+          assert batch.sha(original)=="139272407320fbab8446a56c0ff1346c19b8d8e5ab7bf0d815cbe6faf45cce52"
+          single=candidate+suffix+guard
+          program=single.replace(old_cleanup,new_cleanup,1)
+          assert program.count(new_cleanup)==1 and program.replace(new_cleanup,old_cleanup,1)==single
+          assert big+single[len(candidate):-len(guard)]==original
+          assert program.endswith(guard) and program.count(guard)==1
+          for name,data in (("original_program.false",original),("single_cleanup_candidate.false",single),("program.false",program)):
+              (e/name).write_bytes(data)
+          # حساب عدد التأكيدات الداخلية بصورة مستقلة عن عداد مولد البرنامج.
+          def limbs_count(values):
+              return sum(len(measure.limbs(int(v))) for v in values)
+          expected_inline=1+limbs_count(row["counts"][:4])+1
+          expected_inline+=1+sum(1+limbs_count(v) for v in stones)
+          expected_inline+=sum(1+limbs_count(row[k]) for k in ("hidden","visible","initial","after46","finalBowls"))
+          expected_inline+=1+len(row["order46"])
+          assert expected_inline==inline==4772
+          assert diff.solve(*row["pair"],stones)==row
+          batch.dump(e/"expected_row.json",row)
+          receipt=dict(project_id="PC-BRANCH-FALSE-ARABIC",workflow_head=head,source_lock=batch.SOURCE,runtime_pin=batch.RUNTIME,qa_source_sha256=qa,pair_index=49,pair=row["pair"],mode="instrumented",corpus_sha256=batch.CORPUS_SHA,extended_oracle_sha256=oracle_sha,independent_math_agreement_pairs=55,original_program_sha256=batch.sha(original),single_cleanup_candidate_sha256=batch.sha(single),program_sha256=batch.sha(program),candidate_sha256=batch.sha(candidate),scalar_checkpoints=scalar,inline_cell_assertions=inline,fixture_assertions=fixture_assertions,outer_assertions=outer,cleanup_reverse_diff_exact=True,stack_empty_guard=True,cleanup_block=32,historical_run=47264084818,historical_job=144810362872,historical_artifact=15847227918,historical_zip_sha256="36b063f1d3e09020f5d3e9eb2638eec8f606e24bd44fb6d7d6fa7027807d2a36",timeout_seconds=600,address_space_limit_bytes=2*1024**3,preparation_pass=True,native_executed=False,candidate_pass=False,original_native_coverage_credit=False,transitive_table_lifetime_proven=False,stage_acceptance=False,production_promotion=False)
+          batch.dump(base/"receipt.json",receipt)
+          print(json.dumps(receipt,sort_keys=True),flush=True)
+          PY
+      - name: حفظ أدلة التوليد
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-leaf-candidate-instrumented49-pins-${{ github.run_id }}
+          path: evidence/stage23_leaf_candidate_instrumented49_pins/
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
