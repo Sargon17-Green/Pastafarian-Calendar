@@ -1,0 +1,87 @@
+name: Issue29 V425 SDK inventory only
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v425-sdk-inventory.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v425-sdk-inventory
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Inventory preinstalled SDK and x64 compiler candidates without executing them
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $limitSeconds = 180
+          $maxFiles = 30000
+          $maxBytes = 2147483648L
+          $out = Join-Path $env:RUNNER_TEMP 'i29-v425-inventory'
+          if (Test-Path -LiteralPath $out) { throw 'Output already exists' }
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $entries = [Collections.Generic.List[object]]::new()
+          $bytes = 0L
+          function Guard {
+            if ($sw.Elapsed.TotalSeconds -ge $limitSeconds) { throw 'Inventory deadline exceeded' }
+          }
+          function Record-Tree([string]$root, [string]$kind) {
+            Guard
+            $root = [IO.Path]::GetFullPath($root)
+            $dir = Get-Item -LiteralPath $root -ErrorAction Stop
+            if (-not $dir.PSIsContainer) { throw 'Expected directory' }
+            for ($parent=$dir; $null -ne $parent; $parent=$parent.Parent) {
+              if ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse ancestor' }
+            }
+            $pending = [Collections.Generic.Stack[string]]::new()
+            $pending.Push($root)
+            while ($pending.Count -gt 0) {
+              Guard
+              foreach ($item in Get-ChildItem -LiteralPath $pending.Pop() -Force -ErrorAction Stop) {
+                Guard
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse entry' }
+                if ($item.PSIsContainer) { $pending.Push($item.FullName); continue }
+                if ($entries.Count -ge $maxFiles -or ($script:bytes + $item.Length) -gt $maxBytes) { throw 'Inventory bound exceeded' }
+                $h = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                $entries.Add([pscustomobject]@{kind=$kind;root=$root;relative=$item.FullName.Substring($root.Length+1);bytes=$item.Length;sha256=$h})
+                $script:bytes += $item.Length
+              }
+            }
+          }
+          $status = 'FAIL'
+          $failure = $null
+          try {
+            if ($env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory') { throw 'Runner or ref mismatch' }
+            $vs = 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC'
+            $sdk = 'C:\Program Files (x86)\Windows Kits\10\Include'
+            $ms = @(Get-ChildItem -LiteralPath $vs -Directory | Where-Object Name -Match '^14\.\d+\.\d+$')
+            $ks = @(Get-ChildItem -LiteralPath $sdk -Directory | Where-Object Name -Match '^10\.0\.\d+\.0$')
+            if ($ms.Count -lt 1 -or $ms.Count -gt 4 -or $ks.Count -lt 1 -or $ks.Count -gt 5) { throw 'Unexpected toolchain candidate count' }
+            foreach ($m in $ms) {
+              Record-Tree (Join-Path $m.FullName 'bin\Hostx64\x64') 'msvc-bin-x64'
+              Record-Tree (Join-Path $m.FullName 'include') 'msvc-include'
+            }
+            foreach ($k in $ks) { Record-Tree $k.FullName 'sdk-include' }
+            $status = 'INVENTORY_ONLY'
+          } catch { $failure=$_.Exception.Message }
+          finally {
+            $entries | Export-Csv -LiteralPath (Join-Path $out 'file-inventory.csv') -NoTypeInformation -Encoding utf8
+            $os=Get-CimInstance Win32_OperatingSystem
+            $receipt=[ordered]@{status=$status;error=$failure;event=$env:GITHUB_EVENT_NAME;ref=$env:GITHUB_REF;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image_os=$env:ImageOS;image_version=$env:ImageVersion;os_build=$os.BuildNumber;files=$entries.Count;bytes=$bytes;elapsed_ms=$sw.ElapsedMilliseconds;compiler_executed=$false;native_executed=$false;scope='candidate inventory, not complete runtime dependency closure'}
+            $receipt | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'receipt.json') -Encoding utf8
+            Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out 'file-inventory.csv'),(Join-Path $out 'receipt.json') | Select-Object Hash,Path | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if ($status -ne 'INVENTORY_ONLY') { throw "Inventory failed: $failure" }
+      - name: Preserve inventory receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v425-sdk-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v425-inventory/
+          if-no-files-found: error
+          retention-days: 7
