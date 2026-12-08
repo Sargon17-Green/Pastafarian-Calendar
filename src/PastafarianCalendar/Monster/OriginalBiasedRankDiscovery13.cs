@@ -26,8 +26,7 @@ public sealed class OriginalBiasedRankDiscovery13
         int queriedBowlId, int seal, BigInteger n)
     {
         // سؤال فعلي من المسار الإنتاجي القائم؛ ليس قيمة متوقعة أو محاكاة.
-        var stream = CalendarDateSpaghetti.EvaluateBowlQuestion(
-            calculationDay, targetDay, queriedBowlId, seal);
-        return Choose(stream, n);
+        return CalendarDateSpaghetti.EvaluateOriginalBiasedRankDiscovery13(
+            calculationDay, targetDay, queriedBowlId, seal, n);
     }
 }

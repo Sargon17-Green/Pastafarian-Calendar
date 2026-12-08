@@ -205,6 +205,13 @@ public static class CalendarDateSpaghetti
         => new MonsterManager().EvaluateBowlQuestion(
             calculationDay,targetDay,queriedBowlId,seal);
 
+    // المسار الفعلي لاستعادة الاكتشاف 13؛ لا رفض ولا رقعة بعد.
+    public static BigInteger EvaluateOriginalBiasedRankDiscovery13(
+        BigInteger calculationDay, BigInteger targetDay, int queriedBowlId,
+        int seal, BigInteger familySize)
+        => new MonsterManager().EvaluateOriginalBiasedRankDiscovery13(
+            calculationDay,targetDay,queriedBowlId,seal,familySize);
+
     // الاكتشاف الرابع عشر: السطر التاريخي يستعمل k+1 قبل تقدّم التيار.
     public static BigInteger EvaluateLegacyOneBasedAnswer(
         BigInteger calculationDay,BigInteger targetDay,

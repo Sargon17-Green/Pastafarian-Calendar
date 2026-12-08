@@ -193,6 +193,10 @@ public sealed class MonsterContext
     // الرقعة الرابعة والعشرون: المرتبة الصحيحة محفوظة عن حمل المرتبة قبل الأخيرة.
     public BigInteger? PatchedPenultimateWideCarryRankResult { get; set; }
 
+    // شاهد الاستعادة الأصلية 13 مستقل عن الرتب التاريخية السابقة.
+    public BigInteger? OriginalBiasedRank13FamilySize { get; set; }
+    public BigInteger? OriginalBiasedRank13Result { get; set; }
+
     public MonsterContext(BigInteger calculationDay, BigInteger targetDay)
     {
         CalculationDay = calculationDay;

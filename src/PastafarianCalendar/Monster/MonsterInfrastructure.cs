@@ -545,6 +545,19 @@ public sealed class MonsterValidationManager
 
     // يُقارن المرشح بمسار الرقعة المحلي بعد إثبات صحة جميع الطبقات القديمة.
     // لا تُستخدم أبداً صيغة المرجع الاختباري داخل الإنتاج.
+    // الاستعادة 13: لا رفض في مسار الاكتشاف؛ الحارس لا يصلح الرتبة.
+    public void ValidateOriginalBiasedRank13(MonsterContext context,
+        LegacyBowlQuestionResult stream, BigInteger rank)
+    {
+        var m = (BigInteger.One << 127) - 1;
+        if (context is null || context.OriginalBiasedRank13FamilySize is not BigInteger n ||
+            n < 1 || n > m || context.OriginalBiasedRank13Result.HasValue ||
+            stream is null || stream.First < 1 || stream.First > m ||
+            stream.DirectionStep is not (1 or -1) ||
+            rank < 1 || rank > n || rank != (stream.First - 1) % n + 1)
+            throw new MonsterValidationException("مرشح اختيار الرتبة المنحازة غير صالح.");
+    }
+
     public void ValidatePatchedBowlQuestion(
         MonsterContext context, PatchedBowlQuestionCandidate candidate)
     {
@@ -2001,6 +2014,80 @@ public sealed class MonsterDispatcher
         context.BranchTrace.Add("LEGACY_UNSEALED_BOWL_QUESTION");
         _metrics.Bump(context,"legacy.unsealed.bowl.question.dispatch");
         context.Status="LEGACY_UNSEALED_BOWL_QUESTION_COMPLETE";
+        context.Phase=context.Status;
+    }
+
+
+    public void DispatchOriginalBiasedRankDiscovery13(MonsterContext context)
+    {
+        if (context is null ||
+            !string.Equals(context.Status,"BOOTSTRAP_READY",StringComparison.Ordinal))
+            throw new MonsterValidationException("رقعة السؤال تتطلب تأسيس السياق.");
+        if (context.LegacyQueriedBowlId is not int id || id is < 1 or > 6 ||
+            context.LegacyBowlQuestionSeal is not int seal || seal is not (21 or 31) ||
+            context.OriginalBiasedRank13FamilySize is not BigInteger n || n < 1 ||
+            n > ((BigInteger.One << 127) - 1) ||
+            context.OriginalBiasedRank13Result.HasValue ||
+            context.PatchedBowlQuestionResult is not null ||
+            context.LegacyUnsealedBowlQuestionResult is not null ||
+            context.LegacyFixedNextBowlResult.HasValue ||
+            context.PatchedNextBowlResult.HasValue ||
+            context.LegacySauceFinalBowls is not null ||
+            context.PatchedSauceFinalBowls is not null ||
+            context.PatchedVisibleDrops is not null)
+            throw new MonsterValidationException("سؤال الرقعة الثالثة عشرة غير صالح أو مكرر.");
+
+        var candidate=_patchedBowlQuestion.Handle(context);
+        var questionOld=candidate.Historical;
+        var nextPatched=questionOld.Historical;
+        var nextOld=nextPatched.Historical;
+        var source=nextOld.Sauce.Historical.Source;
+        var sauceOld=nextOld.Sauce.Historical;
+        var sauceCorrect=nextOld.Sauce.Patched;
+
+        _validation.ValidateVisibleDropPatch(context,source);
+        _validation.ValidateLegacyOverwrittenSauce(context,sauceOld);
+        _validation.ValidateProtectedDrop46Sauce(context,nextOld.Sauce);
+        _validation.ValidateLegacyFixedNextBowl(context,nextOld);
+        _validation.ValidatePatchedNextBowl(context,nextPatched);
+        _validation.ValidateLegacyUnsealedBowlQuestion(context,questionOld);
+        _validation.ValidatePatchedBowlQuestion(context,candidate);
+
+        var rank = new OriginalBiasedRankDiscovery13().Choose(candidate.Answer,n);
+        _validation.ValidateOriginalBiasedRank13(context,candidate.Answer,rank);
+
+        // كل المعالجة قبل الالتزام. يتحول السياق في خطوة واحدة إلى نتيجة الرقعة.
+        context.PatchedCountsResult=source.Counts;
+        context.PatchedStoneRows=source.Stones;
+        context.LegacyHiddenReversed=source.ReversedHiddenStorage;
+        context.PatchedHiddenAccess=source.HiddenAccessor;
+        context.PatchedVisibleDrops=source.Visible;
+        context.LegacyDiagnosticDrop46Order=sauceOld.DiagnosticDrop46Order;
+        context.LegacyOverwrittenQueryOrder=sauceOld.OverwrittenQueryOrder;
+        context.LegacyPostStirOrders=sauceOld.PostStirOrders;
+        context.LegacySauceBowlsAfterDrops=sauceOld.BowlsAfterDrops;
+        context.LegacySauceFinalBowls=sauceOld.FinalBowls;
+        context.PatchedOrderAt46Latch=sauceCorrect.OrderAt46Latch;
+        context.PatchedSauceBowlsAfterDrops=sauceCorrect.BowlsAfterDrops;
+        context.PatchedSauceFinalBowls=sauceCorrect.FinalBowls;
+        context.PatchedPostStirOrders=sauceCorrect.PostStirOrders;
+        context.LegacyFixedNextBowlResult=nextOld.LegacyNextBowlId;
+        context.PatchedNextBowlResult=nextPatched.NextBowlId;
+        context.LegacyUnsealedBowlQuestionResult=questionOld.Answer;
+        context.PatchedBowlQuestionResult=candidate.Answer;
+        context.OriginalBiasedRank13Result=rank;
+
+        context.BranchTrace.Add("LEGACY_OVERWRITTEN_DROP46_ORDER_WITNESS");
+        context.BranchTrace.Add("PROTECTED_DROP46_ORDER_LATCH_WITNESS");
+        context.BranchTrace.Add("LEGACY_FIXED_NEXT_BOWL_WITNESS");
+        context.BranchTrace.Add("PATCHED_NEXT_BOWL_ORDER_WITNESS");
+        context.BranchTrace.Add("LEGACY_UNSEALED_BOWL_QUESTION_WITNESS");
+        context.BranchTrace.Add("PATCHED_SEALED_BOWL_QUESTION");
+        _metrics.Bump(context,"legacy.unsealed.bowl.question.witness");
+        _metrics.Bump(context,"patched.sealed.bowl.question.dispatch");
+        context.BranchTrace.Add("ORIGINAL_BIASED_RANK_DISCOVERY13");
+        _metrics.Bump(context,"original.biased.rank13.dispatch");
+        context.Status="ORIGINAL_BIASED_RANK_DISCOVERY13_COMPLETE";
         context.Phase=context.Status;
     }
 
@@ -5213,6 +5300,28 @@ public sealed class MonsterManager
         _dispatcher.DispatchPatchedBowlQuestion(context);
         return context;
     }
+
+    public MonsterContext ExecuteOriginalBiasedRankDiscovery13(
+        BigInteger calculationDay, BigInteger targetDay, int queriedBowlId, int seal,
+        BigInteger familySize)
+    {
+        if (queriedBowlId is < 1 or > 6 || seal is not (21 or 31) ||
+            familySize < 1 || familySize > ((BigInteger.One << 127) - 1))
+            throw new MonsterValidationException("مدخلات اكتشاف الانحياز غير صالحة.");
+        var context = Prepare(calculationDay,targetDay);
+        context.LegacyQueriedBowlId=queriedBowlId;
+        context.LegacyBowlQuestionSeal=seal;
+        context.OriginalBiasedRank13FamilySize=familySize;
+        _dispatcher.DispatchOriginalBiasedRankDiscovery13(context);
+        return context;
+    }
+
+    public BigInteger EvaluateOriginalBiasedRankDiscovery13(
+        BigInteger calculationDay, BigInteger targetDay, int queriedBowlId, int seal,
+        BigInteger familySize)
+        => ExecuteOriginalBiasedRankDiscovery13(calculationDay,targetDay,queriedBowlId,seal,familySize)
+            .OriginalBiasedRank13Result ??
+            throw new MonsterValidationException("لم يكتمل اختيار الرتبة المنحازة.");
 
     public LegacyBowlQuestionResult EvaluateBowlQuestion(
         BigInteger calculationDay,BigInteger targetDay,int queriedBowlId,int seal)
