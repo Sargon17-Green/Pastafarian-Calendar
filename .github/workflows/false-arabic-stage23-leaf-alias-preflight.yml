@@ -102,7 +102,8 @@ jobs:
               if code==1:
                   token=b'"'+marker.encode()+b'"0 0/'
                   sites=[(i,line) for i,line in enumerate(program.splitlines(),1) if token in line]
-                  assert len(sites)==1
+                  # فحص العمق مكرر؛ يجب أن تفشل الطفرة عند الفحص الأول قبل إعادة الاستعمال.
+                  assert len(sites)==(2 if name in ('short_drop','extra_drop') else 1)
                   i,line=sites[0]
                   assert line.count(token)==1
                   col=line.index(token)+len(token)
