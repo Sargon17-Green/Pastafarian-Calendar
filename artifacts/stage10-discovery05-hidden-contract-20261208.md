@@ -1,0 +1,19 @@
+# Contrato previo de Stage10 / DISCOVERY05 — orden inverso de gotas ocultas
+
+Fecha: 2026-12-08. Estado: especificación y expectativas de anfitrión congeladas; sin ejecución nativa ni aceptación.
+
+## Procedencia y alcance
+Fuente original 06-implementation-prompt.md, 2026-08-26: §9, líneas 693–701; secuencia 960–966; procedimiento DISCOVERY 1014–1029; apéndice normativo 1819–1896; pseudocódigo histórico 3547–3599. El defecto es el almacenamiento hidden7…hidden1, cuyo acceso directo interpreta la posición como cercanía. El pseudocódigo también presenta la tabla de coeficientes invertida. La reparación futura exige acceso 8-k, sin invertir físicamente la tabla. No se introduce PATCH05 en esta etapa.
+
+Ancla aceptada Stage09: a4ba9ae3ea2323e2a65ad50e413db1aba9bfab7d; src/calendar_production.wat blob 1caa54554edd12c5db994ea4a0cddbc85f347599. La tabla actual en 32000 tiene filas directas; HIDDEN=25088, CELL=64; $hidden(k) indexa k-1. $build_hidden construye siete gotas; $prior(i,back) usa $hidden(1-slot) para slot<=0; $sauce_wide llama al constructor y luego al consumidor real. El estado actual no constituye evidencia de defecto: hay que introducir el legado histórico en el camino real de Stage10.
+
+## Oráculo independiente y contrato
+M=2^127-1; SAVE(x)=1+((x-1) mod M), con resto euclídeo. Se regeneraron las siete filas de piedras desde las semillas normativas mediante instantáneas simultáneas, no desde el WAT ni desde otra rama. Para cada k, se suma la acción, los cuatro productos de cuentas y coeficientes de la fila k y las cinco piedras de la fila k. Se aplica SAVE; después siete veces SAVE(x²+3x+piedra+g), con tipos 1,2,3,4,5,1,2. Tres vectores de cuentas positivos; el tercero utiliza M en los cinco campos para neutralizar el efecto de los coeficientes módulo M. Las cifras decimales completas se congelan en stage10-discovery05-hidden-expected-20261208.json.
+
+Cada caso contiene cuatro modelos: normativo, solo coeficientes invertidos, solo almacenamiento invertido y ambas inversiones. Las inversiones se modelan independientemente: coeficientes de fila 8-k con piedras de k, y escritura física en posición 8-k con lectura directa. El control k=4 coincide en los tres casos; con todas las cuentas M los coeficientes son indistinguibles, pero el almacenamiento conserva la divergencia. Se requieren 18 divergencias normativas y 3 coincidencias para ambas inversiones, con 21/21 coincidencias exactas contra el legado calculado, además de los controles separados de coeficientes y almacenamiento.
+
+## Próxima puerta nativa
+Introducir únicamente la tabla histórica invertida y escritura física inversa en $build_hidden, conservando lectura directa $hidden y el consumidor $prior; comprobar diferencia inversa exacta frente al ancla. No introducir adaptación 8-k de lectura de PATCH05. Sondas temporales idénticas sobre ancla y candidato: inicializar M, cargar las cinco cuentas exactas (base 2^30), construir piedras y gotas, extraer siete celdas físicas y accesos por cercanía, así como coeficientes efectivos. Comparar longitud y cada miembro con el JSON (no solo residuos truncados); incluir k=4 y control de coeficientes neutros. Centinelas fuera de las siete celdas; no modificar piedras ni cuentas. Compilación/validación WasmKit 0.1.6, límite por comando 30 s/1 GiB de espacio de direcciones, códigos 0 y stderr vacío. Conservar recibo de SHA, árbol, blobs, delta, comandos, salidas y manifiesto. Regresiones previas sobre anclas exactas sin fingir una nueva validación integral normativa del candidato rojo; reconciliar Stage01 y comprobar ausencia de cambios ajenos al contrato. No abrir Stage11 antes de aceptar Stage10.
+
+## CI documental de Stage09
+Ejecución 48153233598, trabajos 147785615037 y 147785616060: éxito, registros leídos, checkout exacto a4ba9ae3ea2323e2a65ad50e413db1aba9bfab7d, 111 casos semánticos aprobados; otros trabajos omitidos y lista de artefactos vacía. No se repitió la prueba de aceptación de Stage09. 
