@@ -1,0 +1,45 @@
+name: Etapa 42 Object Pascal - descoberta das partições
+on:
+  push:
+    branches: ['Object-Pascal\\+Português']
+    paths:
+      - 'src/Stage42CutletPartitionDiscovery.pas'
+      - 'test/stage42_cutlet_partition_probe.pas'
+      - 'docs/stage42_cutlet_partition_oracle.py'
+      - '.github/workflows/stage42-discovery21-object-pascal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  etapa42:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Executar descoberta delimitada
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage42/units evidence/stage42
+          ev=evidence/stage42
+          trap '(cd "$ev"; sha256sum -- *.txt *.log *.tsv > manifest.sha256) || true' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$ev/source-receipt.txt"
+          git diff --exit-code 5c7e827ee941a16d76bc54a90a2688a0f4b9bb6f HEAD -- src/BigInt.pas src/PastafariCalendar.pas src/Stage33YearSelection.pas src/Stage40StructureSauceDiscovery.pas src/Stage41StructureSaucePatch.pas test/stage41_structure_sauce_probe.pas docs/stage41_structure_sauce_oracle.py
+          ulimit -v 2097152
+          timeout 120s fpc -Cr -Co -Fu./src -FU./build/stage42/units -FE./build/stage42 test/stage42_cutlet_partition_probe.pas > "$ev/compile.log" 2>&1
+          timeout 120s build/stage42/stage42_cutlet_partition_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
+          timeout 30s python3 docs/stage42_cutlet_partition_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa42-provas
+          path: evidence/stage42/
+          if-no-files-found: error
