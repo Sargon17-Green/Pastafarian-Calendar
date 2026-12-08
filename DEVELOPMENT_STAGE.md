@@ -10,7 +10,6 @@ CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
 CROSS_IMPLEMENTATION_HASH_CHECKS=NO
 CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=APL
-NATURAL_LANGUAGE=גרמנית
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
 MONSTER_ARCHITECTURE_GROWTH=Neutraler 18-Felder-Aufrufskontext mit getrenntem bestaetigtem, ausstehendem und Wiederherstellungszustand; Basisverteiler, Validierung, Fehlerhuelle sowie nicht-semantische Metrik- und Protokollhuelle ohne Korrekturlogik
 SEMANTIC_STATE_OWNER_VALIDATED=YES
