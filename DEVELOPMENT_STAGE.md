@@ -931,3 +931,11 @@ STAGE_30_STATE=CONTRACT_PREFLIGHT_NOT_IMPLEMENTED
 STAGE_30_NATIVE_RESULT=NOT_RUN
 STAGE6_NOT_CLAIMED
 Виробниче прийняття не заявлено; без main, merge або release.
+
+## 2026-12-08 — Етап 30: реалізовано Discovery15
+
+Відновлено повний маршрут за первинною специфікацією. Збережено помилковий запит додатного боку, використано справжній контекст Patch14 та короткий вибір. Нульовий індекс не запитує проміжок. Додано вісім знакових випадків, незалежний диференціал повного соусу і початкові ворота; нативний результат ще не підтверджено.
+STAGE_30_STATE=IMPLEMENTED_CI_PENDING
+STAGE_30_NATIVE_RESULT=NOT_YET_VERIFIED
+STAGE_30_ACCEPTANCE=NOT_ACCEPTED
+До прийняття не починати Patch15; Stage6 не заявлено.

@@ -644,6 +644,27 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+      - name: Виконати етап 30 Discovery15 — нативна перевірка очікуваної помилки
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage30-native.log"
+          bash test/run_stage30_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage30-native.log"
+          grep -Fxq 'STAGE_30_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage30-native.log"
+
+      - name: Зберегти докази етапу 30 навіть за помилки
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage30-discovery15-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage30-native.log
+            ${{ runner.temp }}/chapel-stage30-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |
