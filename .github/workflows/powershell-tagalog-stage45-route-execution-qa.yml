@@ -1,0 +1,88 @@
+name: Aktuwal na pagsusuri ng ruta at pagtanggi sa maling resibo ng Stage45
+on:
+  push:
+    branches: [qa/powershell-tagalog-stage45-receipt-20261208]
+    paths:
+      - .github/workflows/powershell-tagalog-stage45-route-execution-qa.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  route:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patunayan ang aktuwal na bloke ng ruta at mga maling resibo
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'STAGE45_QA_RUNTIME' }
+          $root = (Get-Location).Path
+          $head = ((git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'STAGE45_QA_CHECKOUT' }
+          # Buuin ang eksaktong panukala sa memorya lamang.
+          . .\qa\stage45-live-bridge\VerifyBridge.ps1
+          $strictUtf8 = [Text.UTF8Encoding]::new($false,$true)
+          $source = [IO.File]::ReadAllText((Join-Path $root 'tests/Stage45.Tests.ps1'))
+          $start = $source.IndexOf('    function Get-Stage45LifecycleProfile {',[StringComparison]::Ordinal)
+          $end = $source.IndexOf('    # Reconstruct the independently verified proposal;',[StringComparison]::Ordinal)
+          if ($start -lt 0 -or $end -le $start) { throw 'STAGE45_QA_ROUTE_BOUNDARY' }
+          $routeBlock = [scriptblock]::Create($source.Substring($start,$end-$start))
+          $ExecutionRoute = 'IMPLEMENTING_SEAL_CANDIDATE'
+          [byte[]]$metadataBytes = $proposed.Clone()
+          # Walang kapalit na tagapagpatunay sa positibong kaso.
+          . $routeBlock
+          if ([Convert]::ToBase64String($metadataBytes) -cne [Convert]::ToBase64String($frozen)) { throw 'STAGE45_QA_WRONG_PROJECTION' }
+          if ($requiredReceipt45.Count -ne 3) { throw 'STAGE45_QA_MISSING_RECEIPT' }
+          Write-Host 'STAGE45_ROUTE_REAL_RECEIPT=PASS'
+          # Sadyang mga maling sagot sa hangganan ng utos; hindi totoong resibo.
+          function python {
+            param([string]$Path)
+            $global:LASTEXITCODE = 0
+            $marks = @('STAGE45_TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS','STAGE45_TRUSTED_RECEIPT_SHA256=75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a',('STAGE45_TRUSTED_RECEIPT_CHECKOUT=' + $head))
+            switch ($script:receiptCase) {
+              'Exit' { $global:LASTEXITCODE = 1; $marks }
+              'Missing' { $marks[0..1] }
+              'Extra' { $marks; 'EXTRA=1' }
+              'Digest' { $marks[0]; 'STAGE45_TRUSTED_RECEIPT_SHA256=0000'; $marks[2] }
+              'Checkout' { $marks[0..1]; 'STAGE45_TRUSTED_RECEIPT_CHECKOUT=0000' }
+              'Order' { $marks[1]; $marks[0]; $marks[2] }
+              'Duplicate' { $marks[0]; $marks[0]; $marks[2] }
+            }
+          }
+          $cases = [ordered]@{
+            Exit='STAGE45_TRUSTED_RECEIPT_EXECUTION_FAILED'
+            Missing='STAGE45_TRUSTED_RECEIPT_INVENTORY_MISMATCH'
+            Extra='STAGE45_TRUSTED_RECEIPT_INVENTORY_MISMATCH'
+            Digest='STAGE45_TRUSTED_RECEIPT_MARKER_MISMATCH'
+            Checkout='STAGE45_TRUSTED_RECEIPT_MARKER_MISMATCH'
+            Order='STAGE45_TRUSTED_RECEIPT_MARKER_MISMATCH'
+            Duplicate='STAGE45_TRUSTED_RECEIPT_MARKER_MISMATCH'
+          }
+          foreach ($case in $cases.Keys) {
+            $script:receiptCase = $case
+            [byte[]]$metadataBytes = $proposed.Clone()
+            $rejected = $false
+            try { . $routeBlock } catch {
+              if ($_.Exception.Message -cne $cases[$case]) { throw }
+              $rejected = $true
+            }
+            if (-not $rejected) { throw ('STAGE45_QA_FALSE_ACCEPTANCE:' + $case) }
+            Write-Host ('STAGE45_ROUTE_NEGATIVE_REJECTED=' + $case)
+          }
+          Remove-Item Function:python
+          if ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))) -cne [Convert]::ToBase64String($pending)) { throw 'STAGE45_QA_METADATA_CHANGED' }
+          if (@(git status --porcelain).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'STAGE45_QA_DIRTY' }
+          Write-Host 'STAGE45_ROUTE_EXECUTION_QA=PASS_REAL_RECEIPT_7_NEGATIVE_IN_MEMORY'
+      - name: Itala ang mga bantay ng ruta sa mga naunang yugto
+        shell: powershell
+        run: |
+          git grep -n -E 'PENDING_NATIVE_EXACT_ANCESTOR_ONLY|PENDING_NATIVE_CANDIDATE|LAST_COMPLETED_STAGE.{0,30}44' -- src tests .github/workflows
+          if ($LASTEXITCODE -ne 0) { throw 'STAGE45_QA_GUARD_INVENTORY' }
+          Write-Host 'STAGE45_ANCESTOR_GUARD_INVENTORY=RECORDED_NOT_ADJUDICATED'
