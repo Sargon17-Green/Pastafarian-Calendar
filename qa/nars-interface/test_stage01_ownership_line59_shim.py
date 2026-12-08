@@ -157,11 +157,11 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         }
         meta = _ravel_trace_definition_metadata(root, "qa-test", receipt)
         rewrites = meta["scalar_shim_trace_rewrites"]
-        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 2)
+        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 3)
         self.assertTrue(meta["scalar_shim_trace_assertion_rewrite_exact"])
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
-        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 21)
+        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 22)
         self.assertTrue(any("AssertTrue QAS01D59Args" in new for _, new in rewrites))
         self.assertTrue(any("AssertTrue QAS01D60Args" in new for _, new in rewrites))
         steps = meta["direct_args_capture_steps"]
@@ -203,6 +203,16 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
             self.assertGreater(position, cursor)
             cursor = position
         self.assertGreater(combined.index("AssertTrue QAS01D59Args"), cursor)
+        self.assertEqual(len(meta["label_isolation_locked_codepoints"]["73"]), 76)
+        steps73=meta["line73_capture_steps"]
+        self.assertEqual(len(steps73),15)
+        self.assertEqual(steps73[0],"QAS01D73Raw←MonsterBasePendingIsEmpty r2")
+        self.assertEqual(steps73[-2],"AssertTrue QAS01D73Args")
+        matching=[new for _,new in rewrites if "AssertTrue QAS01D73Args" in new]
+        self.assertEqual(len(matching),1)
+        self.assertIn(" ⋄ ".join(steps73),matching[0])
+        self.assertLess(matching[0].index("O046S"),matching[0].index(steps73[0]))
+        self.assertLess(matching[0].index(steps73[-1]),matching[0].index("O046E"))
         self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
         self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
 
@@ -267,6 +277,10 @@ class SetupTransportTests(unittest.TestCase):
             self.assertTrue(gate.startswith("QAS01SetupPhaseOK←(1≡QAS01SetupPhaseWasOK)"))
             self.assertIn("(0 0≡(⊃"+ec+"[⎕IO+1]))",gate)
             self.assertNotIn("0 1 2",gate)
+            self.assertIn("(≢⍴(⊃"+ec+"[⎕IO+2]))",programs[invocation+7])
+            self.assertIn("(⎕DR (⊃"+ec+"[⎕IO+2]))",programs[invocation+7])
+            self.assertIn("(≢,(⊃"+ec+"[⎕IO+2]))",programs[invocation+7])
+            self.assertIn("⎕UCS ,⍕(⊃"+ec+"[⎕IO+2])",programs[invocation+8])
             if i == 1:
                 self.assertIn("(95≡(⊃"+ec+"[⎕IO+2]))",gate)
                 self.assertNotIn("(3≡",gate)

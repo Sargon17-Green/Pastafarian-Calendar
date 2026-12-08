@@ -120,6 +120,10 @@ LABEL_ISOLATION_LINES = [
     "      :If ~label≡'Nach erfolgreicher Bestätigung bleibt keine Wiederherstellungskopie zurück'",
     "          ⎕ERROR 'QA: Beschriftung 60 abweichend'",
     "      :EndIf",
+    "  :ElseIf prefix≡'DIRECT_L73'",
+    "      :If ~label≡'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück'",
+    "          ⎕ERROR 'QA: Beschriftung 73 abweichend'",
+    "      :EndIf",
     "  :Else",
     "      ⎕ERROR 'QA: Unbekannte Zeile'",
     "  :EndIf",
@@ -473,6 +477,30 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         if slot_index < len(groups):
             updated = "  " + " ⋄ ".join(groups[slot_index] + [updated.lstrip()])
         updated_traced[index] = updated
+    # Örtlicher Flicken: erst im tatsächlichen Zustand r2 messen, keine Vorwegnahme.
+    entry73 = next(item for item in source_map if int(item["source_line"]) == 73)
+    statement73 = "AssertTrue (⊂MonsterBasePendingIsEmpty r2) (⊂'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück')"
+    if entry73["statement"] != statement73:
+        raise ValueError("DIRECT_L73_ANCHOR_CHANGED")
+    slots73 = [i for i,line in enumerate(original_traced) if statement73 in line and entry73["start_token"] in line and entry73["end_token"] in line]
+    if len(slots73) != 1 or updated_traced[slots73[0]] != original_traced[slots73[0]]:
+        raise ValueError("DIRECT_L73_SLOT_NOT_UNIQUE")
+    steps73 = ["QAS01D73Raw←MonsterBasePendingIsEmpty r2",
+               "QAS01TracePV 'DIRECT_L73_RAW_RANK=' , ,⍕≢⍴QAS01D73Raw",
+               "QAS01TracePV 'DIRECT_L73_RAW_DR=' , ,⍕⎕DR QAS01D73Raw",
+               "QAS01TracePV 'DIRECT_L73_RAW_COUNT=' , ,⍕≢,QAS01D73Raw",
+               "QAS01TracePV 'DIRECT_L73_RAW_SHAPE=' , ,⍕⍴QAS01D73Raw",
+               "QAS01TracePV 'DIRECT_L73_RAW_VALUE=' , ,⍕QAS01D73Raw",
+               "QAS01D73Value←QAS01PendingScalarIsEmpty r2",
+               "QAS01TracePV 'DIRECT_L73_VALUE=' , ,⍕QAS01D73Value",
+               "QAS01TracePV 'DIRECT_L73_RANK=' , ,⍕≢⍴QAS01D73Value",
+               "QAS01TracePV 'DIRECT_L73_DR=' , ,⍕⎕DR QAS01D73Value",
+               "QAS01D73Args←(,⊂QAS01D73Value),(,⊂'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück')",
+               "'DIRECT_L73' QAS01LabelIsolation QAS01D73Args",
+               "QAS01TracePV 'DIRECT_L73_ASSERT_ABOUT_TO_INVOKE'",
+               "AssertTrue QAS01D73Args",
+               "QAS01TracePV 'DIRECT_L73_ASSERT_RETURNED'"]
+    updated_traced[slots73[0]] = original_traced[slots73[0]].replace(statement73, " ⋄ ".join(steps73), 1)
     for index, line in enumerate(original_traced):
         updated = updated_traced[index]
         if updated != line:
@@ -504,7 +532,7 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "ownership_trace_part_sizes": [len(part) for part in parts],
         "ownership_line59_probe_lines": updated_probe_lines,
         "ownership_line59_probe_reverse_diff_exact": True,
-        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count,
+        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count + 1,
         "scalar_shim_trace_assertion_rewrite_exact": True,
         "scalar_shim_trace_probe_ravel_count": probe_ravel_count,
         "scalar_shim_trace_probe_ravel_exact": True,
@@ -512,12 +540,13 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "scalar_shim_trace_rewrite_exact": True,
         "scalar_shim_trace_rewrites": rewrite_pairs,
         "direct_args_capture_steps": capture_steps,
+        "line73_capture_steps": steps73,
         "direct_args_capture_before_assertion": True,
         "direct_args_pass_same_value": True,
         "label_isolation_scope": "QA_ONLY_GUARDED_SINGLETON_FIRST_EXPLICIT_CAT",
         "label_isolation_helper_lines": LABEL_ISOLATION_LINES,
         "label_isolation_receipt_lines": GUARD_RECEIPT_LINES,
-        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60)},
+        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60,73)},
     }
 
 
@@ -637,6 +666,13 @@ def split_setup_transport(candidate: bytes, receipt: dict) -> tuple[bytes, dict]
             gate += "((((1≡"+rc+")∨(2≡"+rc+"))∧0<≢,"+value+")∨((3≡"+rc+")∧(0 0⍴0)≡"+value+"))"
         emitted.append(outer_expression(gate))
         emitted.append(outer_expression(base._write_expr("QAS01SetupPhaseOK", post)))
+        # Numerische Strukturbelege; Textformatierung ist kein Array-Nachweis.
+        structure = new_path(key+"_structure")
+        formatted = new_path(key+"_format_ucs")
+        structural_expr = "(≢⍴"+value+"),(⎕DR "+value+"),(≢,"+value+"),⍴"+value
+        formatted_expr = "(≢,⍕"+value+"),⎕UCS ,⍕"+value
+        emitted.append(outer_expression(base._write_expr(structural_expr, structure)))
+        emitted.append(outer_expression(base._write_expr(formatted_expr, formatted)))
         phase_meta.append({"index": i, "chars": len(phase), "sha256": hashlib.sha256(phase.encode()).hexdigest(),
                            "statement_count": len(_setup_transport_parts(phase)),
                            "capture_chars": len(invocation), "expression": phase,
