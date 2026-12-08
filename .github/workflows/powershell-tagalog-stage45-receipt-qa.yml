@@ -1,0 +1,31 @@
+name: Pagpapatunay ng nakapirming resibo ng Stage45
+on:
+  push:
+    branches: [qa/powershell-tagalog-stage45-receipt-20261208]
+    paths:
+      - qa/stage45-live-bridge/verify_receipt.py
+      - .github/workflows/powershell-tagalog-stage45-receipt-qa.yml
+permissions:
+  actions: read
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Beripikahin ang resibo at ang hindi nabagong metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 qa/stage45-live-bridge/verify_receipt.py | tee "${RUNNER_TEMP}/stage45-receipt.txt"
+      - name: Itago ang tala ng pagpapatunay
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage45-trusted-receipt-qa
+          path: ${{ runner.temp }}/stage45-receipt.txt
+          if-no-files-found: error
