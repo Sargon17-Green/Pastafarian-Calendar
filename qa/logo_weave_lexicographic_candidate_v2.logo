@@ -1,0 +1,134 @@
+; PC-BRANCH-LOGO-IDO. Kandidato QA v2, ne produkta kodo.
+; V1 furnisas validigo, legal etiketi e la directa nombro.
+; V2 uzas la duala transformo e extrema restanta vorto.
+to qa.wx.dual :rem :opened
+  localmake "c 1
+  while [:c <= (count :rem)] [
+    if (item :c :rem) > 0 [output qa.wx.dual.work :rem :opened :c]
+    make "c (:c + 1)
+  ]
+  output bi.small 1
+end
+
+to qa.wx.dual.work :rem :opened :c
+  localmake "s qa.wv.total :rem
+  localmake "w (array (:s + 1) 0)
+  repeat (:s + 1) [setitem (repcount - 1) :w (bi.small 1)]
+  localmake "i :c
+  while [:i < (count :rem)] [
+    localmake "r item :i :rem
+    make "s (:s - :r)
+    localmake "next qa.wv.zeros (:s + 1)
+    localmake "d 1
+    if :i > :opened [make "d 2]
+    ifelse (and (:d = 2) (:r = 1)) [
+      repeat :s [setitem repcount :next (item 1 :w)]
+    ] [
+      localmake "b bi.small 1
+      localmake "acc bi.zero
+      repeat :s [
+        localmake "t repcount
+        make "acc bi.add :acc (bi.mul :b (item (:r + :t - 1) :w))
+        setitem :t :next :acc
+        if :t < :s [
+          make "b qa.ml.div.small (bi.mul.small :b (:r + :t - :d)) :t
+        ]
+      ]
+    ]
+    make "w :next
+    make "i (:i + 1)
+  ]
+  output item (last :rem) :w
+end
+
+to qa.wx.suffix :rem :o :maximum
+  localmake "rev []
+  repeat (qa.wv.total :rem) [
+    localmake "cs qa.wv.choices :rem :o
+    localmake "j first :cs
+    if :maximum [make "j last :cs]
+    make "rev fput :j :rev
+    make "rem qa.wv.take :rem :j
+    make "o qa.wv.opened :o :j
+  ]
+  output reverse :rev
+end
+
+to qa.wx.rank :v :w
+  if not (qa.wv.valid :v) [output []]
+  if not listp :w [output []]
+  if (count :w) <> (qa.wv.total :v) [output []]
+  localmake "rem :v
+  localmake "o 0
+  localmake "lo 0
+  localmake "hi 0
+  localmake "p 0
+  foreach :w [
+    make "p (:p + 1)
+    localmake "j ?
+    localmake "cs qa.wv.choices :rem :o
+    if not (memberp :j :cs) [output []]
+    if :j <> (first :cs) [make "lo :p]
+    if :j <> (last :cs) [make "hi :p]
+    make "rem qa.wv.take :rem :j
+    make "o qa.wv.opened :o :j
+  ]
+  localmake "lim :lo
+  if :hi < :lo [make "lim :hi]
+  make "rem :v
+  make "o 0
+  localmake "q bi.small 1
+  repeat :lim [
+    localmake "j item repcount :w
+    localmake "cs qa.wv.choices :rem :o
+    while [(first :cs) <> :j] [
+      localmake "a first :cs
+      make "q bi.add :q (qa.wx.dual (qa.wv.take :rem :a) (qa.wv.opened :o :a))
+      make "cs butfirst :cs
+    ]
+    make "rem qa.wv.take :rem :j
+    make "o qa.wv.opened :o :j
+  ]
+  if :hi < :lo [output bi.sub (bi.add :q (qa.wx.dual :rem :o)) (bi.small 1)]
+  output :q
+end
+
+to qa.wx.unrank :v :q
+  if not (qa.wv.valid :v) [output []]
+  if not (monster.stage02.bi.canonical :q) [output []]
+  if bi.lt :q (bi.small 1) [output []]
+  localmake "rem :v
+  localmake "o 0
+  localmake "n qa.wx.dual :rem :o
+  if bi.gt :q :n [output []]
+  localmake "rev []
+  localmake "len qa.wv.total :v
+  repeat :len [
+    if bi.eq :q (bi.small 1) [output sentence (reverse :rev) (qa.wx.suffix :rem :o "false)]
+    if bi.eq :q :n [output sentence (reverse :rev) (qa.wx.suffix :rem :o "true)]
+    localmake "cs qa.wv.choices :rem :o
+    localmake "left :n
+    localmake "found "false
+    while [and (not :found) (not emptyp :cs)] [
+      localmake "j first :cs
+      localmake "child qa.wv.take :rem :j
+      localmake "oo qa.wv.opened :o :j
+      localmake "b :left
+      if (count :cs) > 1 [make "b qa.wx.dual :child :oo]
+      ifelse bi.le :q :b [
+        make "rev fput :j :rev
+        make "rem :child
+        make "o :oo
+        make "n :b
+        make "found "true
+      ] [
+        make "q bi.sub :q :b
+        make "left bi.sub :left :b
+      ]
+      make "cs butfirst :cs
+    ]
+    if not :found [output []]
+  ]
+  if not (bi.eq :q (bi.small 1)) [output []]
+  output reverse :rev
+end
