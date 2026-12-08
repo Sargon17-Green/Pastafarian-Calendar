@@ -85,11 +85,11 @@ def haupt():
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
     # Neun begrenzte Prüf-Aliasse, keine Änderung der Quellen.
-    for name in ("RunStage01Tests","RunStage01OwnershipTests"):
+    for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests"):
         original=neu[name]
         geaendert=[original[0]]
         ersetzungen={}
-        if name=="RunStage01OwnershipTests" and original!=alt[name]:
+        if name in ("RunStage01OwnershipTests","RunStage01OracleStateTests") and original!=alt[name]:
             raise ValueError("Historischer Besitztest weicht ab.")
         for i,s in enumerate(original[1:],1):
             nummer=quellbloecke[name]["start_line"]+i+(74 if a.zustand=="B" else 0)
@@ -121,33 +121,26 @@ def haupt():
                 else:
                     neuzeile=s.replace(anker,ersatz)
                 ersetzungen[neuzeile]=s
-                if nummer in (153,154):
-                    feld="CTX_PENDING" if nummer==153 else "CTX_ROLLBACK"
-                    spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"skalaralias","pruefanweisung":neuzeile}
-                    geaendert += [f"  QASprachSpur 'V {nummer}'",
-                                  f"  QASprachSpur 'W L{nummer}_ROH_WERT=',⍕{funktion} {kontext}",
-                                  f"  QASprachSpur 'W L{nummer}_ROH_FORM=',⍕⍴{funktion} {kontext}",
-                                  f"  QASprachSpur 'W L{nummer}_INHALT=',⍕⊃{kontext}[{feld}]",
-                                  f"  QASprachSpur 'W L{nummer}_INHALT_FORM=',⍕⍴⊃{kontext}[{feld}]",
-                                  neuzeile,
-                                  f"  QASprachSpur 'W L{nummer}_WERT=',⍕{wert}",
-                                  f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{wert}",
-                                  f"  QASprachSpur 'W L{nummer}_ARGFORM=',⍕⍴{args}",
-                                  f"  QASprachSpur 'W L{nummer}_ARGTYP=',⍕⎕DR {wert}",
-                                  f"  QASprachSpur 'N {nummer}'"]
-                else:
-                    geaendert.append(neuzeile)
-            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OwnershipTests" and (nummer in (150,151,152,155,156,158,159,160,161,162,163,164,165,166,167,169))):
+                geaendert.append(neuzeile)
+            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OracleStateTests" and t and not t.startswith("⍝")):
                 if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
                 spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
                 geaendert.append(f"  QASprachSpur 'V {nummer}'")
+                if name=="RunStage01OracleStateTests" and nummer in (175,176):
+                    feld="GATE_INDEX" if nummer==175 else "GATE_DAY"
+                    geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{feld}",f"  QASprachSpur 'W L{nummer}_FORM=',⍕⍴{feld}",f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{feld}"]
+                if name=="RunStage01OracleStateTests" and nummer in (178,186,207,212):
+                    geaendert += [f"  QASprachSpur 'W L{nummer}_EC=',⍕⊃ec[1]",f"  QASprachSpur 'W L{nummer}_ET=',⍕⊃ec[2]"]
+                if name=="RunStage01OracleStateTests" and nummer in (187,197,198,204,209,214):
+                    ausdruck={187:"GateGet 1",197:"positiveB",198:"negativeB",204:"⍴sauceB",209:"cutAfterFailure",214:"weaveAfterFailure"}[nummer]
+                    geaendert.append(f"  QASprachSpur 'W L{nummer}_WERT=',⍕{ausdruck}")
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
-        if len(ersetzungen)!=(2 if name=="RunStage01Tests" else 7) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        if len(ersetzungen)!=({"RunStage01Tests":2,"RunStage01OwnershipTests":7,"RunStage01OracleStateTests":0}[name]) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
             raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
         neu[name]=geaendert
-    if sorted(map(int,spuren))!=[150,151,152,153,154,155,156,158,159,160,161,162,163,164,165,166,167,169,397,398,399,401]:
+    if sorted(map(int,spuren))!=[174,175,176,177,178,179,180,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198,200,201,202,203,204,206,207,208,209,211,212,213,214,216,397,398,399,401]:
         raise ValueError("Anweisungsinventar weicht ab.")
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
@@ -215,10 +208,10 @@ def auswerten(nachweis,spur,ausgabe,ec):
             stapel.pop()
         anzahl+=1
     if not anzahl or (ec=="0" and not stapel) or (ec in ("1","2") and stapel) or ec not in ("0","1","2"):raise ValueError("Spur und Rückgabeklasse weichen ab.")
-    # Vier zuvor gemessene Werte, keine Annahme über den Ausgangsstand.
-    erwartet={"L153_ROH_WERT":"1","L153_ROH_FORM":"1","L153_INHALT":"","L153_INHALT_FORM":"0"}
+    # Die beiden Läufe werden anhand ihrer unveränderten Rohbelege verglichen.
+    erwartet={}
     vergleich={k:werte.get(k)==v for k,v in erwartet.items()}
-    ergebnis={"vergleich_mit_vorherigem_kandidaten":erwartet,"native_werte":werte,"wertvergleich":vergleich,"alle_werte_gleich":all(vergleich.values()),"status":"FEHLERPFAD_ERFASST" if ec=="0" else "RUECKKEHR_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]] if stapel else None,"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
+    ergebnis={"vergleich_mit_vorherigem_kandidaten":erwartet,"native_werte":werte,"wertvergleich":vergleich,"alle_werte_gleich":all(vergleich.values()) if erwartet else None,"status":"FEHLERPFAD_ERFASST" if ec=="0" else "RUECKKEHR_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]] if stapel else None,"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
     pathlib.Path(ausgabe).write_text(json.dumps(ergebnis,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(ergebnis,ensure_ascii=True))
 if __name__=="__main__":
