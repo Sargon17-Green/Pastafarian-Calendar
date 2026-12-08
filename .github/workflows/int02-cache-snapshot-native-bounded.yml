@@ -7,6 +7,7 @@ on:
       - "qa/int02-cache-snapshot/native_smoke.cob"
       - "qa/int02-cache-snapshot/calendar_weaving_rank.cob"
       - "qa/int02-cache-snapshot/native_smoke_oracle.py"
+      - "qa/int02-cache-snapshot/verify_full_prefix.py"
       - ".github/workflows/int02-cache-snapshot-native-bounded.yml"
 permissions:
   contents: read
@@ -104,33 +105,11 @@ jobs:
           cat native-smoke.log
           test "$rc" -eq 0
 
-      - name: Verify every cache row and all Native assertions
+      - name: 核查完整前缀及双排名证据
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import re, json, collections
-          from pathlib import Path
-          text = Path("native-smoke.log").read_text()
-          expected = json.loads(Path("expected-cache-chunks.json").read_text())
-          actual = collections.defaultdict(list)
-          for row,cell,idx,val in re.findall(r"^CACHE_VALUE\s+\+?(\d+)\s+\+?(\d+)\s+\+?(\d+)\s+\+?(\d+)$",text,re.M):
-              actual[f"{int(row)}:{int(cell)}:{int(idx)}"].append(int(val))
-          assert set(actual)==set(expected), "cache key mismatch"
-          # UNRANK and RANK both call the same kernel; require exact twice.
-          assert all(v==[expected[k],expected[k]] for k,v in actual.items()), "cache values or multiplicity mismatch"
-          loaded = collections.Counter(int(x) for x in re.findall(r"UNRANK_CACHE_ROW_LOADED_OPENED=\s*\+?(\d+)",text))
-          assert loaded=={1:2,2:2,3:2}, loaded
-          sizes=sorted(int(x) for x in re.findall(r"BOUNDARY_EXPORT_IMPORT_PASS CHUNKS=\s*(\d+)",text))
-          assert sizes==[1,13,1074], sizes
-          assert all(k in text for k in ("DIRECT_EXPORT_IMPORT_PASS","UNRANK_WORD_VALIDATION_PASS MONTHS=3 DAYS=252","RANK_UNRANK_ROUNDTRIP_PASS COUNT_DIGITS=117","NATIVE_SMOKE_PASS"))
-          assert "NATIVE_SMOKE_FAIL=" not in text
-          assert re.search(r"BIGINT_HEAP_LIVE=0+\s*$",text,re.M)
-          peak=re.search(r"BIGINT_HEAP_PEAK=(\d+)",text)
-          assert peak and int(peak[1])<=2000000
-          print("NATIVE_CACHE_ROWS_EXACT=3/3 EACH RANK AND UNRANK")
-          print("NATIVE_SMOKE_ASSERTIONS=PASS")
-          PY
+          python3 qa/int02-cache-snapshot/verify_full_prefix.py
 
       - name: Upload bounded Native evidence
         if: always()
