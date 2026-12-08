@@ -40,7 +40,7 @@ def befehle(text,name):
 def haupt():
     p=argparse.ArgumentParser()
     p.add_argument("--zustand",choices=["C","D"],required=True)
-    p.add_argument("--modus",choices=["basis_ec","geteilt","direkt"],required=True)
+    p.add_argument("--modus",choices=["sichtbar","webung"],required=True)
     p.add_argument("--quelle",type=pathlib.Path,required=True)
     p.add_argument("--kandidat",type=pathlib.Path,required=True)
     p.add_argument("--nachweis",type=pathlib.Path,required=True)
@@ -79,31 +79,21 @@ def haupt():
              "  hidden←⍳7 ⋄ visible←⍳46 ⋄ w1←¯999 ⋄ altwert←¯999",
              "  :If Stage01FXCount≠"+str(len(fun)+3),"      ⎕ERROR 'Falsche Anzahl geladener Funktionen.'","  :EndIf",
              "  QASprachSchreiben 'FUNKTIONSZAHL=',⍕Stage01FXCount"]
-    erwartet=["7","46","WeavingUnrank (⊂1 1 1) 1"] if st=="C" else [",7",",46","WeavingUnrank ((⊂1 1 1),(⊂1))"]
-    for i,expr in enumerate(erwartet,1):
-        pruefen += ["  QASprachSchreiben 'AUSDRUCK_VOR="+str(i)+"'",
-                    "  :If ~("+name+" "+str(i)+")≡⎕UCS "+_codes(expr),"      ⎕ERROR 'Überlieferter Ausdruck stimmt nicht überein.'","  :EndIf",
-                    "  QASprachSchreiben 'AUSDRUCK_NACH="+str(i)+"'"]
-    # Drei getrennte, neue Diagnosepfade; die bereits belegte Rücknahme bleibt unangetastet.
-    pruefen += ["  QASprachSchreiben 'MODUS="+a.modus+"'","  QASprachSchreiben 'AUFRUF_VOR=1'"]
-    if a.modus=="basis_ec":
-        pruefen += ["  e1←⎕EC ⎕UCS "+_codes(basiszeilen[0]),
-                    "  QASprachSchreiben 'EC1=',⍕⊃e1[1]",
-                    "  QASprachSchreiben 'ET1=',⍕⊃e1[2]",
-                    "  :If ~(⊃e1[1])∊1 2 3","      ⎕ERROR 'Basisaufruf nicht bestätigt.'","  :EndIf"]
-    elif a.modus=="geteilt":
-        geteilt=aufrufe[0].replace("⊂⍎"+name+" 1","⊂wert")
-        pruefen += ["  QASprachSchreiben 'AUSWERTUNG_VOR=1'",
-                    "  wert←⍎"+name+" 1",
-                    "  QASprachSchreiben 'AUSWERTUNG_NACH=1'",
-                    "  QASprachSchreiben 'WERT=',⍕wert",
-                    "  QASprachSchreiben 'FORM=',⍕⍴wert",
-                    "  :If ~wert≡,7","      ⎕ERROR 'Erwartungsvektor stimmt nicht überein.'","  :EndIf",
-                    "  QASprachSchreiben 'VERGLEICH_VOR=1'",
-                    "  "+geteilt,
-                    "  QASprachSchreiben 'VERGLEICH_NACH=1'"]
-    else:
-        pruefen += ["  "+aufrufe[0],"  QASprachSchreiben 'DIREKT_NACH=1'"]
+    # Erster Vergleich und Rücknahme sind bereits nativ belegt.
+    # Nur die zwei noch offenen, unveränderten Aufrufe aus D werden ausgeführt.
+    i=2 if a.modus=="sichtbar" else 3
+    ausdruck=",46" if i==2 else "WeavingUnrank ((⊂1 1 1),(⊂1))"
+    pruefen += ["  QASprachSchreiben 'MODUS="+a.modus+"'",
+                "  QASprachSchreiben 'AUSDRUCK_VOR="+str(i)+"'",
+                "  :If ~("+name+" "+str(i)+")≡⎕UCS "+_codes(ausdruck),
+                "      ⎕ERROR 'Überlieferter Ausdruck stimmt nicht überein.'","  :EndIf",
+                "  QASprachSchreiben 'AUSDRUCK_NACH="+str(i)+"'",
+                "  QASprachSchreiben 'AUFRUF_VOR="+str(i)+"'",
+                "  "+aufrufe[i-1],
+                "  QASprachSchreiben 'AUFRUF_NACH="+str(i)+"'"]
+    if i==3:
+        pruefen += ["  :If ~w1≡1 2 3","      ⎕ERROR 'Falscher Webungswert.'","  :EndIf",
+                    "  QASprachSchreiben 'WEBUNG=',⍕w1"]
     pruefen += ["  QASprachSchreiben 'PRUEFUNG_ERREICHT_ENDE=1'","  z←1"]
     marke="APL_SPRACHPRUEFUNG_L001|ZUSTAND="+st+"|QUELLE="+commit+"|MODUS="+a.modus+"|STUFE1=NICHT_ABGENOMMEN"
     rahmen=["z←QASprachAusfuehren;e;klasse",

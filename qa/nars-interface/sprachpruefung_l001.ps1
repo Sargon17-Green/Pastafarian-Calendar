@@ -1,4 +1,4 @@
-param([ValidateSet('C','D')][string]$Zustand,[ValidateSet('basis_ec','geteilt','direkt')][string]$Modus)
+param([ValidateSet('C','D')][string]$Zustand,[ValidateSet('sichtbar','webung')][string]$Modus)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
@@ -43,18 +43,9 @@ try {
   if(Test-Path -LiteralPath $werte -PathType Leaf){Copy-Item $werte "$e/werte.txt"}
   if(-not $r.marke_exakt -or -not(Test-Path "$e/werte.txt")){throw 'Exakter nativer Teilnachweis fehlt.'}
   $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
-  foreach($i in 1..3){
-    foreach($s in @("AUSDRUCK_VOR=$i","AUSDRUCK_NACH=$i")){
-      if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Unvollständiger Teilnachweis: '+$s)}
-    }
-  }
-  if(@($zeilen|Where-Object {$_ -ceq 'PRUEFUNG_ERREICHT_ENDE=1'}).Count -ne 1 -or @($zeilen|Where-Object {$_ -ceq 'PRUEF_WERT=1'}).Count -ne 1){throw 'Rückgabebeleg fehlt.'}
-  $pflicht=@("MODUS=$Modus",'AUFRUF_VOR=1')
-  switch($Modus){
-    'basis_ec' {if(@($zeilen|Where-Object {$_ -cmatch '^EC1=[123]$'}).Count -ne 1){throw 'Basisrückgabe fehlt.'}}
-    'geteilt' {$pflicht+=@('AUSWERTUNG_VOR=1','AUSWERTUNG_NACH=1','WERT=7','FORM=1','VERGLEICH_VOR=1','VERGLEICH_NACH=1')}
-    'direkt' {$pflicht+=@('DIREKT_NACH=1')}
-  }
+  $i=if($Modus -ceq 'sichtbar'){2}else{3}
+  $pflicht=@("MODUS=$Modus","AUSDRUCK_VOR=$i","AUSDRUCK_NACH=$i","AUFRUF_VOR=$i","AUFRUF_NACH=$i",'PRUEFUNG_ERREICHT_ENDE=1','PRUEF_EC=1','PRUEF_ET=0 0','PRUEF_WERT=1')
+  if($i -eq 3){$pflicht+=@('WEBUNG=1 2 3')}
   foreach($s in $pflicht){if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Nachweis fehlt: '+$s)}}
   $r.status='TEILPRUEFUNG_BESTANDEN'
 } catch {
