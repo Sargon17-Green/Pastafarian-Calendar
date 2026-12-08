@@ -84,7 +84,7 @@ def haupt():
     teile=[];belege=[];spuren={}
     # Paarprüfung: gleicher Diagnosepfad für Ausgangsstand und Sprachkandidat.
     # Alle Zeilenkennungen beziehen sich auf D; bei B beträgt der Versatz 74.
-    # Neun begrenzte Prüf-Aliasse, keine Änderung der Quellen.
+    # Zehn begrenzte Prüf-Aliasse, keine Änderung der Quellen.
     for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests"):
         original=neu[name]
         geaendert=[original[0]]
@@ -114,14 +114,34 @@ def haupt():
                 if match is None:raise ValueError("Argumentanker weicht ab.")
                 label=match.group(1)
                 ersatz=None
+            elif name=="RunStage01OracleStateTests" and nummer==204:
+                anker="AssertTrue (⊂2=⍴sauceB)"
+                import re
+                match=re.fullmatch(r"\s*AssertTrue \(⊂2=⍴sauceB\) \(⊂('(?:[^']|'')*')\)",s)
+                if match is None:raise ValueError("Sauce-Prüfanker weicht ab.")
+                label=match.group(1)
             if anker is not None:
                 if s.count(anker)!=1:raise ValueError("Prüfanker weicht ab.")
                 if nummer in (133,134,147,148,153,154):
                     neuzeile=f"  {wert}←{wrapper} {kontext} ⋄ {args}←(,⊂{wert}),(,⊂{label}) ⋄ AssertTrue {args}"
+                elif nummer==204:
+                    neuzeile=f"  QASprachSauceWert←QASprachSauceSkalar sauceB ⋄ QASprachSauceArgs←(,⊂QASprachSauceWert),(,⊂{label}) ⋄ AssertTrue QASprachSauceArgs"
                 else:
                     neuzeile=s.replace(anker,ersatz)
                 ersetzungen[neuzeile]=s
-                geaendert.append(neuzeile)
+                if nummer==204:
+                    spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"skalaralias","pruefanweisung":neuzeile}
+                    geaendert += ["  QASprachSpur 'V 204'",
+                                  "  QASprachSpur 'W L204_FORM=',⍕⍴sauceB",
+                                  "  QASprachSpur 'W L204_ROH_WERT=',⍕2=⍴sauceB",
+                                  "  QASprachSpur 'W L204_ROH_RANG=',⍕≢⍴2=⍴sauceB",
+                                  "  QASprachSpur 'W L204_ROH_TYP=',⍕⎕DR 2=⍴sauceB",
+                                  neuzeile,
+                                  "  QASprachSpur 'W L204_SKALAR=',⍕QASprachSauceWert",
+                                  "  QASprachSpur 'W L204_SKALAR_RANG=',⍕≢⍴QASprachSauceWert",
+                                  "  QASprachSpur 'N 204'"]
+                else:
+                    geaendert.append(neuzeile)
             elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OracleStateTests" and t and not t.startswith("⍝")):
                 if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
                 spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
@@ -137,7 +157,7 @@ def haupt():
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
-        if len(ersetzungen)!=({"RunStage01Tests":2,"RunStage01OwnershipTests":7,"RunStage01OracleStateTests":0}[name]) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        if len(ersetzungen)!=({"RunStage01Tests":2,"RunStage01OwnershipTests":7,"RunStage01OracleStateTests":1}[name]) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
             raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
         neu[name]=geaendert
     if sorted(map(int,spuren))!=[174,175,176,177,178,179,180,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198,200,201,202,203,204,206,207,208,209,211,212,213,214,216,397,398,399,401]:
@@ -164,7 +184,10 @@ def haupt():
     # Ausschließlich Diagnosekopie; kein Abnahmetoken.
     teile.append("QASprachSpurTie←(⎕UCS "+_codes(neben("spur"))+") ⎕NCREATE 0 ⋄ ⎕FX "+_nested_fx_expression(["z←QASprachSpur wert;ungenutzt","  ungenutzt←(wert,⎕UCS 10) ⎕NAPPEND QASprachSpurTie","  z←1"]))
     # Historische Helfer wortgleich, getrennt vom Inventar der 114 Quellfunktionen.
-    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES):
+    sauce=list(_singleton_boolean_shim("QASprachSauceSkalar","MonsterBasePendingIsEmpty"))
+    if sauce[1]!="  raw←MonsterBasePendingIsEmpty ctx":raise ValueError("Helferanker weicht ab.")
+    sauce[1]="  raw←2=⍴ctx"
+    for definition in (PENDING_SHIM_LINES,ROLLBACK_SHIM_LINES,sauce):
         teile.append("⎕FX "+_nested_fx_expression(definition))
     test=f"{anzahl} QASprachZaehler 0 ⋄ "+schreib(starttoken,neben("beginn"))+" ⋄ RunStage01Tests ⋄ "+schreib(endtoken,neben("rueckkehr"))
     capture="QASprachSuiteEC←⎕EC ⎕UCS "+_codes(test)
@@ -190,7 +213,11 @@ def haupt():
     a.nachweis.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 def auswerten(nachweis,spur,ausgabe,ec):
     m=json.loads(pathlib.Path(nachweis).read_text(encoding="utf-8-sig"))
-    zeilen=pathlib.Path(spur).read_text(encoding="ascii").splitlines()
+    roh=pathlib.Path(spur).read_bytes()
+    # NARS schreibt das negative Vorzeichen als 0xAF. Alle anderen
+    # nicht-ASCII-Bytes bleiben unzulässig; der Rohbeleg bleibt unverändert.
+    if any(b>127 and b!=0xAF for b in roh):raise ValueError("Unbekannte Spurzeichen.")
+    zeilen=roh.decode("latin-1").splitlines()
     zuordnung=m["spurzuordnung"]
     stapel=[];anzahl=0;werte={}
     for s in zeilen:
