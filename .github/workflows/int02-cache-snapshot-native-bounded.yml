@@ -1,14 +1,7 @@
 name: INT02 cache snapshot bounded Native smoke
+# 原生执行须另行取得项目所有者授权；禁止普通推送自动触发。
 on:
-  push:
-    branches:
-      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
-    paths:
-      - "qa/int02-cache-snapshot/native_smoke.cob"
-      - "qa/int02-cache-snapshot/calendar_weaving_rank.cob"
-      - "qa/int02-cache-snapshot/native_smoke_oracle.py"
-      - "qa/int02-cache-snapshot/verify_full_prefix.py"
-      - ".github/workflows/int02-cache-snapshot-native-bounded.yml"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
