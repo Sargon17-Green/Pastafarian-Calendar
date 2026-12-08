@@ -148,6 +148,55 @@ def haupt():
         neu[name]=geaendert
     if sorted(map(int,spuren))!=[220,221,222,223,224,225,226,227,228,230,231,232,233,234,236,237,238,239,240,241,242,397,398,399,401]:
         raise ValueError("Anweisungsinventar weicht ab.")
+    # Year5000: abgeschlossene Schleifen als Gruppen, keine Spur pro Iteration.
+    name="Year5000"
+    original=neu[name]
+    def rechenzeilen(lines):
+        return [s for s in lines if s.strip() and not s.lstrip().startswith("⍝")]
+    if rechenzeilen(original)!=rechenzeilen(alt[name]):
+        raise ValueError("Rechenanweisungen der Jahresauswahl weichen ab.")
+    # Gemeinsame Kennungen sind die Zeilen des Kandidaten D.
+    abschnitte=[
+        (578,"EnsureGatesCover (c-YEAR_MAX_DAYS) (c+YEAR_MAX_DAYS)",None,["'W L578_ANZAHL=',⍕≢,GATE_INDEX"]),
+        (579,"sortedIdx←GATE_INDEX[⍋GATE_INDEX]",None,[]),
+        (581,"localIdx←⍬",None,[]),
+        (582,":For a :In ⍳⍴sortedIdx",":EndFor",["'W L582_ANZAHL=',⍕≢,localIdx"]),
+        (589,"sortedIdx←localIdx",None,[]),
+        (590,"candidates←0 4⍴0x",None,[]),
+        (591,":For a :In ⍳⍴sortedIdx",":EndFor",["'W L591_FORM=',⍕⍴candidates"]),
+        (602,"candidates←SortYear5000 candidates",None,[]),
+        (603,"r←c Sauce c",None,[]),
+        (604,"stream←r AskBowl 1 SEAL_YEAR_5000",None,[]),
+        (605,"rank←stream ChooseRank 1↑⍴candidates",None,["'W L605_RANG=',⍕rank"]),
+        (606,"chosen←candidates[rank;]",None,["'W L606_WERT=',⍕chosen"]),
+        (607,"z←5000x chosen[1] chosen[2] (GateGet chosen[1]) (GateGet chosen[2])",None,["'W L607_WERT=',⍕z"])]
+    geaendert=[original[0]]
+    cursor=1
+    for nummer,anker,ende,werte in abschnitte:
+        while cursor<len(original) and (not original[cursor].strip() or original[cursor].lstrip().startswith("⍝")):
+            geaendert.append(original[cursor]);cursor+=1
+        if cursor>=len(original) or original[cursor].strip()!=anker:
+            raise ValueError("Jahresanker weicht ab: "+str(nummer))
+        erster=cursor
+        if ende:
+            tiefe=0
+            while cursor<len(original):
+                t=original[cursor].strip()
+                if t.startswith(":For "):tiefe+=1
+                if t==":EndFor":
+                    tiefe-=1
+                    if tiefe==0:break
+                cursor+=1
+            if cursor>=len(original) or original[cursor].strip()!=ende:raise ValueError("Schleifenende fehlt.")
+        letzter=cursor
+        s=original[erster:letzter+1]
+        spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer+letzter-erster,"anweisung":"\n".join(s),"art":"schleife" if ende else "anweisung","quellzeile":quellbloecke[name]["start_line"]+erster}
+        geaendert += [f"  QASprachSpur 'V {nummer}'"]+s+["  QASprachSpur "+w for w in werte]+[f"  QASprachSpur 'N {nummer}'"]
+        cursor=letzter+1
+    geaendert+=original[cursor:]
+    if any(s.strip() and not s.lstrip().startswith("⍝") for s in original[cursor:]) or [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        raise ValueError("Jahres-Rückvergleich fehlgeschlagen.")
+    neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
     # Einzelne große Testdefinitionen werden in einem eigenen kontrollierten Ausdruck geladen.
@@ -209,7 +258,9 @@ def auswerten(nachweis,spur,ausgabe,ec):
     for s in zeilen:
         if s.startswith("W "):
             schluessel,wert=s[2:].split("=",1)
-            if schluessel in werte:raise ValueError("Doppelter Wertbeleg.")
+            basis=schluessel;folge=1
+            while schluessel in werte:
+                folge+=1;schluessel=basis+"#"+str(folge)
             werte[schluessel]=wert.strip()
             anzahl+=1;continue
         teile=s.split()
