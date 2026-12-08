@@ -46,32 +46,36 @@ def haupt():
     def neben(n):return str(pfad.with_name(pfad.stem+"_"+n+".txt"))
     namen=list(neu)
     teile=[];belege=[];spuren={}
-    # Nur die vier Testfunktionen im Prüfobjekt instrumentieren, nicht den Quellstand.
-    # Die Umkehrprüfung entfernt ausschließlich die eingefügten Spurzeilen.
-    for name in ("RunStage01Tests","RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests"):
-        original=neu[name]
-        geaendert=[original[0]]
-        for i,s in enumerate(original[1:],1):
-            nummer=quellbloecke[name]["start_line"]+i
-            t=s.strip()
-            if not t or t.startswith("⍝"):
-                geaendert.append(s);continue
-            if t.startswith(":For "):
-                spuren[str(nummer)]={"funktion":name,"zeile":nummer,"anweisung":s,"art":"schleife"}
-                geaendert += [f"  QASprachSpur 'V {nummer}'",s]
-            elif t==":EndFor":
-                geaendert.append(s)
-                # Die beiden Schleifen sind nicht verschachtelt.
-                geaendert.append(f"  QASprachSpur 'N {schleife}'")
-            elif t.startswith(":"):
-                raise ValueError("Nicht zugelassene Kontrollanweisung: "+t)
-            else:
-                spuren[str(nummer)]={"funktion":name,"zeile":nummer,"anweisung":s,"art":"anweisung"}
-                geaendert += [f"  QASprachSpur 'V {nummer}'",s,f"  QASprachSpur 'N {nummer}'"]
-            if t.startswith(":For "): schleife=nummer
-        if [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
-            raise ValueError("Rückvergleich der Ablaufspur fehlgeschlagen.")
-        neu[name]=geaendert
+    # Grobe, umkehrbare Abschnittsspur: die vollständige feine Spur verhinderte
+    # das Laden der letzten Funktion. Keine Änderung der Testanweisungen.
+    name="RunStage01Tests"
+    original=neu[name]
+    geaendert=[original[0]]
+    abschnitte=[];aktuell=[];tiefe=0;zahl=0
+    for i,s in enumerate(original[1:],1):
+        nummer=quellbloecke[name]["start_line"]+i
+        t=s.strip()
+        einzeln=t in ("RunStage01OwnershipTests","RunStage01OracleStateTests","RunStage01YearTests")
+        if einzeln and aktuell:
+            abschnitte.append(aktuell);aktuell=[];zahl=0
+        aktuell.append((nummer,s))
+        if t.startswith(":For "):tiefe+=1
+        elif t==":EndFor":tiefe-=1
+        elif t.startswith(":"):raise ValueError("Nicht zugelassene Kontrollanweisung: "+t)
+        if tiefe<0:raise ValueError("Schleifenstruktur weicht ab.")
+        if t and not t.startswith("⍝"):zahl+=1
+        if tiefe==0 and (zahl>=12 or einzeln):
+            abschnitte.append(aktuell);aktuell=[];zahl=0
+    if tiefe!=0:raise ValueError("Offene Schleife.")
+    if aktuell:abschnitte.append(aktuell)
+    for abschnitt in abschnitte:
+        nummer=abschnitt[0][0]
+        spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":abschnitt[-1][0],"anweisung":"\n".join(s for _,s in abschnitt),"art":"abschnitt"}
+        geaendert += [f"  QASprachSpur 'V {nummer}'"]+[s for _,s in abschnitt]+[f"  QASprachSpur 'N {nummer}'"]
+    if not 5<=len(spuren)<=20:raise ValueError("Abschnittszahl außerhalb der Begrenzung.")
+    if [s for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        raise ValueError("Rückvergleich der Ablaufspur fehlgeschlagen.")
+    neu[name]=geaendert
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
     # Einzelne große Testdefinitionen werden in einem eigenen kontrollierten Ausdruck geladen.
