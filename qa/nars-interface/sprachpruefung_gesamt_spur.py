@@ -76,8 +76,9 @@ def haupt():
     def neben(n):return str(pfad.with_name(pfad.stem+"_"+n+".txt"))
     namen=list(neu)
     teile=[];belege=[];spuren={}
-    # Drei belegte Form-Aliasse und zwei historisch belegte skalare
-    # Argumente ausschließlich im Prüfobjekt. Kein neuer Quellstand.
+    # Fortsetzung nach dem belegten Fehler an Zeile 147.
+    # Die fünf bisherigen Aliasse bleiben unverändert im Prüfobjekt.
+    # Zeilen 147/148 werden mit denselben streng bewachten Helfern geprüft.
     for name in ("RunStage01Tests","RunStage01OwnershipTests"):
         original=neu[name]
         geaendert=[original[0]]
@@ -95,53 +96,59 @@ def haupt():
             elif name=="RunStage01OwnershipTests" and nummer==113:
                 anker="AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0)"
                 ersatz=anker.replace("(⊂2)","(⊂,2)")
-            elif name=="RunStage01OwnershipTests" and nummer in (133,134):
-                funktion="MonsterBasePendingIsEmpty" if nummer==133 else "MonsterBaseRollbackIsEmpty"
-                anker=f"AssertTrue (⊂{funktion} a3)"
-                wrapper="QAS01PendingScalarIsEmpty" if nummer==133 else "QAS01RollbackScalarIsEmpty"
+            elif name=="RunStage01OwnershipTests" and nummer in (133,134,147,148):
+                funktion="MonsterBasePendingIsEmpty" if nummer in (133,147) else "MonsterBaseRollbackIsEmpty"
+                kontext="a3" if nummer in (133,134) else "r2"
+                anker=f"AssertTrue (⊂{funktion} {kontext})"
+                wrapper="QAS01PendingScalarIsEmpty" if nummer in (133,147) else "QAS01RollbackScalarIsEmpty"
                 alt_nr=nummer-74
                 wert=f"QAS01D{alt_nr}Value"; args=f"QAS01D{alt_nr}Args"
                 import re
-                match=re.fullmatch(r"\s*AssertTrue \(⊂"+re.escape(funktion)+r" a3\) \(⊂('(?:[^']|'')*')\)",s)
-                if match is None:raise ValueError("Historischer Argumentanker weicht ab.")
+                match=re.fullmatch(r"\s*AssertTrue \(⊂"+re.escape(funktion)+r" "+kontext+r"\) \(⊂('(?:[^']|'')*')\)",s)
+                if match is None:raise ValueError("Argumentanker weicht ab.")
                 label=match.group(1)
                 ersatz=None
             if anker is not None:
                 if s.count(anker)!=1:raise ValueError("Prüfanker weicht ab.")
-                if nummer in (133,134):
-                    neuzeile=f"  {wert}←{wrapper} a3 ⋄ {args}←(,⊂{wert}),(,⊂{label}) ⋄ AssertTrue {args}"
+                if nummer in (133,134,147,148):
+                    neuzeile=f"  {wert}←{wrapper} {kontext} ⋄ {args}←(,⊂{wert}),(,⊂{label}) ⋄ AssertTrue {args}"
                 else:
                     neuzeile=s.replace(anker,ersatz)
                 ersetzungen[neuzeile]=s
-                if nummer in (133,134):
+                if nummer in (147,148):
+                    feld="CTX_PENDING" if nummer==147 else "CTX_ROLLBACK"
                     spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"skalaralias","pruefanweisung":neuzeile}
-                    geaendert += [f"  QASprachSpur 'V {nummer}'",neuzeile,
+                    geaendert += [f"  QASprachSpur 'V {nummer}'",
+                                  f"  QASprachSpur 'W L{nummer}_ROH_WERT=',⍕{funktion} r2",
+                                  f"  QASprachSpur 'W L{nummer}_ROH_FORM=',⍕⍴{funktion} r2",
+                                  f"  QASprachSpur 'W L{nummer}_INHALT=',⍕⊃r2[{feld}]",
+                                  f"  QASprachSpur 'W L{nummer}_INHALT_FORM=',⍕⍴⊃r2[{feld}]",
+                                  neuzeile,
                                   f"  QASprachSpur 'W L{nummer}_WERT=',⍕{wert}",
                                   f"  QASprachSpur 'W L{nummer}_RANG=',⍕≢⍴{wert}",
-                                  f"  QASprachSpur 'W L{nummer}_ANZAHL=',⍕≢,{wert}",
                                   f"  QASprachSpur 'W L{nummer}_ARGFORM=',⍕⍴{args}",
                                   f"  QASprachSpur 'W L{nummer}_ARGTYP=',⍕⎕DR {wert}",
                                   f"  QASprachSpur 'N {nummer}'"]
                 else:
                     geaendert.append(neuzeile)
-            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OwnershipTests" and nummer in (136,138,139,140,141,142,143,144,145,146,147,148,150,151,169)):
+            elif (name=="RunStage01Tests" and nummer in (397,398,399,401)) or (name=="RunStage01OwnershipTests" and (nummer in (150,151,152,153,154,155,156,158,159,160,161,162,163,164,165,166,167,169))):
                 if not t or t.startswith(":") or t.startswith("⍝"):raise ValueError("Spuranker weicht ab.")
                 spuren[str(nummer)]={"funktion":name,"zeile":nummer,"bis_zeile":nummer,"anweisung":s,"art":"anweisung"}
                 geaendert.append(f"  QASprachSpur 'V {nummer}'")
-                if nummer in (147,148):
-                    funktion="MonsterBasePendingIsEmpty" if nummer==147 else "MonsterBaseRollbackIsEmpty"
-                    feld="CTX_PENDING" if nummer==147 else "CTX_ROLLBACK"
-                    geaendert += [f"  QASprachSpur 'W L{nummer}_WERT=',⍕{funktion} r2",
-                                  f"  QASprachSpur 'W L{nummer}_FORM=',⍕⍴{funktion} r2",
-                                  f"  QASprachSpur 'W L{nummer}_INHALT=',⍕⊃r2[{feld}]",
-                                  f"  QASprachSpur 'W L{nummer}_INHALT_FORM=',⍕⍴⊃r2[{feld}]"]
+                if nummer in (153,154):
+                    funktion="MonsterBasePendingIsEmpty" if nummer==153 else "MonsterBaseRollbackIsEmpty"
+                    feld="CTX_PENDING" if nummer==153 else "CTX_ROLLBACK"
+                    geaendert += [f"  QASprachSpur 'W L{nummer}_ROH_WERT=',⍕{funktion} retryBase",
+                                  f"  QASprachSpur 'W L{nummer}_ROH_FORM=',⍕⍴{funktion} retryBase",
+                                  f"  QASprachSpur 'W L{nummer}_INHALT=',⍕⊃retryBase[{feld}]",
+                                  f"  QASprachSpur 'W L{nummer}_INHALT_FORM=',⍕⍴⊃retryBase[{feld}]"]
                 geaendert += [s,f"  QASprachSpur 'N {nummer}'"]
             else:
                 geaendert.append(s)
-        if len(ersetzungen)!=(2 if name=="RunStage01Tests" else 3) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
+        if len(ersetzungen)!=(2 if name=="RunStage01Tests" else 5) or [ersetzungen.get(s,s) for s in geaendert if not s.strip().startswith("QASprachSpur '")]!=original:
             raise ValueError("Rückvergleich der Prüf-Aliasse fehlgeschlagen.")
         neu[name]=geaendert
-    if sorted(map(int,spuren))!=[133,134,136,138,139,140,141,142,143,144,145,146,147,148,150,151,169,397,398,399,401]:
+    if sorted(map(int,spuren))!=[147,148,150,151,152,153,154,155,156,158,159,160,161,162,163,164,165,166,167,169,397,398,399,401]:
         raise ValueError("Anweisungsinventar weicht ab.")
     if not spuren:raise ValueError("Leere Ablaufspur.")
     # Jede Funktion wird genau einmal mit unverändertem Quellblock importiert.
@@ -209,11 +216,11 @@ def auswerten(nachweis,spur,ausgabe):
             stapel.pop()
         anzahl+=1
     if not anzahl or not stapel:raise ValueError("Kein offener Fehlerpfad.")
-    # Historische Direktbelege aus Lauf 48156845616, nicht die ungemessenen r2-Werte.
-    erwartet={"L133_WERT":"1","L133_RANG":"0","L133_ANZAHL":"1","L133_ARGFORM":"2","L133_ARGTYP":"110",
-              "L134_WERT":"1","L134_RANG":"0","L134_ANZAHL":"1","L134_ARGFORM":"2","L134_ARGTYP":"110"}
+    # Vergleich mit dem zuletzt gemessenen Kandidaten an Zeile 147.
+    # Für Zeile 148 existiert noch kein historischer Laufzeitwert.
+    erwartet={"L147_ROH_WERT":"1","L147_ROH_FORM":"1","L147_INHALT":"","L147_INHALT_FORM":"0"}
     vergleich={k:werte.get(k)==v for k,v in erwartet.items()}
-    ergebnis={"historische_werte":erwartet,"native_werte":werte,"wertvergleich":vergleich,"alle_werte_gleich":all(vergleich.values()),"status":"FEHLERPFAD_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]],"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
+    ergebnis={"vergleich_mit_vorherigem_kandidaten":erwartet,"native_werte":werte,"wertvergleich":vergleich,"alle_werte_gleich":all(vergleich.values()),"status":"FEHLERPFAD_ERFASST","stufe1":"NICHT_ABGENOMMEN","anzahl_spurzeilen":anzahl,"letzte_spurzeile":zeilen[-1],"offener_pfad":[zuordnung[n] for n in stapel],"letzte_offene_anweisung":zuordnung[stapel[-1]],"spur_sha256":sha(pathlib.Path(spur).read_bytes())}
     pathlib.Path(ausgabe).write_text(json.dumps(ergebnis,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(ergebnis,ensure_ascii=True))
 if __name__=="__main__":
