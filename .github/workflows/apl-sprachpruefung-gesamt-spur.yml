@@ -1,0 +1,48 @@
+name: Sprachprüfung APL Ablaufspur
+on:
+  push:
+    branches:
+      - qa/apl-sprachpruefung-abschluss-20261208
+    paths:
+      - '.github/workflows/apl-sprachpruefung-gesamt-spur.yml'
+      - 'qa/nars-interface/sprachpruefung_gesamt_spur.py'
+      - 'qa/nars-interface/sprachpruefung_gesamt_spur.ps1'
+permissions:
+  contents: read
+jobs:
+  gesamtversuch:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python-Quellprüfung
+        run: python -m py_compile qa/nars-interface/sprachpruefung_gesamt_spur.py
+      - name: Festgelegte Laufzeit beschaffen
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $f='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release'|Out-Null
+          Invoke-WebRequest -Uri 'https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe' -OutFile $f -MaximumRedirection 3 -TimeoutSec 90
+          if((Get-Item $f).Length -ne 9430788 -or (Get-FileHash $f -Algorithm SHA256).Hash.ToLowerInvariant() -cne '28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'){throw 'Installationsdatei stimmt nicht überein.'}
+      - name: Festgelegte Laufzeit vorbereiten
+        shell: pwsh
+        run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
+      - name: Begrenzte Ablaufspur ohne Stufenabnahme
+        shell: pwsh
+        run: ./qa/nars-interface/sprachpruefung_gesamt_spur.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-sprachpruefung-gesamt-spur
+          path: |
+            spur_nachweise/
+            font_bootstrap_evidence/
+          retention-days: 21
