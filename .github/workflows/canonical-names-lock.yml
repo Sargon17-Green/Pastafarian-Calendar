@@ -492,3 +492,7 @@ jobs:
     uses: ./.github/workflows/wat-stage09-patch04-snapshot.yml
     permissions:
       contents: read
+
+  wat-stage10-discovery05:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage10-discovery05]')"
+    uses: ./.github/workflows/wat-stage10-discovery05-hidden.yml

@@ -59,13 +59,13 @@
   (global $REMAINING_ORDER i32 (i32.const 30848))
 
   (data (i32.const 32000)
-    "\03\00\00\00\04\00\00\00\06\00\00\00\08\00\00\00"
-    "\05\00\00\00\07\00\00\00\0a\00\00\00\0c\00\00\00"
-    "\07\00\00\00\0a\00\00\00\0e\00\00\00\10\00\00\00"
-    "\09\00\00\00\0d\00\00\00\12\00\00\00\14\00\00\00"
-    "\0b\00\00\00\10\00\00\00\16\00\00\00\18\00\00\00"
+    "\0f\00\00\00\16\00\00\00\1e\00\00\00\20\00\00\00"
     "\0d\00\00\00\13\00\00\00\1a\00\00\00\1c\00\00\00"
-    "\0f\00\00\00\16\00\00\00\1e\00\00\00\20\00\00\00")
+    "\0b\00\00\00\10\00\00\00\16\00\00\00\18\00\00\00"
+    "\09\00\00\00\0d\00\00\00\12\00\00\00\14\00\00\00"
+    "\07\00\00\00\0a\00\00\00\0e\00\00\00\10\00\00\00"
+    "\05\00\00\00\07\00\00\00\0a\00\00\00\0c\00\00\00"
+    "\03\00\00\00\04\00\00\00\06\00\00\00\08\00\00\00")
 
   (data (i32.const 32500) "\01\00\00\00\02\00\00\00\03\00\00\00\04\00\00\00\05\00\00\00\01\00\00\00\02\00\00\00")
 
@@ -693,16 +693,16 @@
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 3)))
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 4)))
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 5)))
-      (call $copy_r (call $hidden (local.get $k)) (global.get $TMP2))
+      (call $copy_r (call $hidden (i32.sub (i32.const 8) (local.get $k))) (global.get $TMP2))
       (local.set $g (i32.const 1))
       (block $gd (loop $grind
         (br_if $gd (i32.gt_u (local.get $g) (i32.const 7)))
-        (call $r_square (global.get $TMP1) (call $hidden (local.get $k)))
+        (call $r_square (global.get $TMP1) (call $hidden (i32.sub (i32.const 8) (local.get $k))))
         (call $copy_r (global.get $TMP2) (global.get $TMP1))
-        (call $muladd_small (global.get $TMP2) (call $hidden (local.get $k)) (i32.const 3))
+        (call $muladd_small (global.get $TMP2) (call $hidden (i32.sub (i32.const 8) (local.get $k))) (i32.const 3))
         (local.set $kind (i32.load (i32.add (i32.const 32500) (i32.mul (i32.sub (local.get $g) (i32.const 1)) (i32.const 4)))))
         (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (local.get $kind)))
-        (call $r_add_small (call $hidden (local.get $k)) (global.get $TMP2) (local.get $g))
+        (call $r_add_small (call $hidden (i32.sub (i32.const 8) (local.get $k))) (global.get $TMP2) (local.get $g))
         (local.set $g (i32.add (local.get $g) (i32.const 1))) (br $grind)))
       (local.set $k (i32.add (local.get $k) (i32.const 1))) (br $again))))
 
