@@ -1,0 +1,51 @@
+param([ValidateSet('C','D')][string]$Zustand)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+$e='sprachpruefung_nachweise'
+New-Item -ItemType Directory -Force $e | Out-Null
+$r=[ordered]@{zustand=$Zustand;stufe1='NICHT_ABGENOMMEN';status='VORBEREITUNG';native_ausgefuehrt=$false;marke_exakt=$false;prozess_beendet=$false;spitzen_arbeitsspeicher_stichprobe=0;fehler=@()}
+$p=$null
+try {
+  $rt=(Resolve-Path 'verified_runtime').Path
+  $exe=Join-Path $rt 'NARS2000.exe'
+  if(@(Get-ChildItem -LiteralPath $rt -File).Count -ne 4 -or (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne '192b7bd3c06a64ef57bfe1ea7f04e5d5d511ae9cd07323cfd211710891e2069d'){throw 'Laufzeit stimmt nicht überein.'}
+  $ws=Join-Path $env:RUNNER_TEMP 'sprachpruefung_grund.ws.nars'
+  Invoke-WebRequest -Uri 'https://www.nars2000.org/download/workspaces/2by2.ws.nars' -OutFile $ws -MaximumRedirection 3 -TimeoutSec 90
+  $prefix=Join-Path $env:RUNNER_TEMP ('sprachpruefung_'+$Zustand)
+  $candidate=$prefix+'.ws.nars';$werte=$prefix+'_werte.txt';$marke=$prefix+'_marke.txt'
+  foreach($f in @($candidate,$werte,$marke)){if(Test-Path -LiteralPath $f){throw 'Alte Prüfergebnisse vorhanden.'}}
+  & python qa/nars-interface/sprachpruefung_l001.py --zustand $Zustand --quelle $ws --kandidat $candidate --nachweis "$e/kandidat.json" --werte $werte --marke $marke
+  if($LASTEXITCODE -ne 0){throw 'Kandidatenerzeugung fehlgeschlagen.'}
+  $m=Get-Content "$e/kandidat.json" -Raw -Encoding utf8|ConvertFrom-Json
+  if($m.stufe1 -cne 'NICHT_ABGENOMMEN' -or $m.zustand -cne $Zustand -or $m.native_ausgefuehrt -ne $false -or (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $m.kandidat_sha256){throw 'Kandidatenvertrag verletzt.'}
+  $r['kandidat_sha256']=$m.kandidat_sha256
+  $p=Start-Process -FilePath $exe -ArgumentList ('"'+$prefix+'"') -WorkingDirectory $rt -PassThru
+  $r.native_ausgefuehrt=$true
+  $deadline=[DateTime]::UtcNow.AddSeconds(180)
+  while([DateTime]::UtcNow -lt $deadline){
+    $p.Refresh()
+    if($p.HasExited){break}
+    $r.spitzen_arbeitsspeicher_stichprobe=[Math]::Max([long]$r.spitzen_arbeitsspeicher_stichprobe,[long]$p.WorkingSet64)
+    if($p.WorkingSet64 -gt 2147483648){throw 'Arbeitsspeichergrenze überschritten.'}
+    if((Test-Path -LiteralPath $marke -PathType Leaf) -and (Get-Item -LiteralPath $marke).Length -ge $m.marke.Length){break}
+    Start-Sleep -Milliseconds 250
+  }
+  if(Test-Path -LiteralPath $marke -PathType Leaf){
+    Copy-Item $marke "$e/marke.txt"
+    $r.marke_exakt=([Convert]::ToBase64String([IO.File]::ReadAllBytes($marke)) -ceq [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($m.marke)))
+  }
+  if(Test-Path -LiteralPath $werte -PathType Leaf){Copy-Item $werte "$e/werte.txt"}
+  if(-not $r.marke_exakt -or -not(Test-Path "$e/werte.txt")){throw 'Exakter nativer Teilnachweis fehlt.'}
+  $r.status='TEILPRUEFUNG_BESTANDEN'
+} catch {
+  $r.fehler+=$_.Exception.Message;$r.status='NICHT_BESTAETIGT';throw
+} finally {
+  if($null -ne $p){
+    $p.Refresh()
+    if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F 2>&1|Out-Null;try{Wait-Process -Id $p.Id -Timeout 8 -ErrorAction Stop}catch{};$p.Refresh()}
+    $r.prozess_beendet=$p.HasExited
+  }
+  $r|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 "$e/native.json"
+  if($null -ne $p -and -not $r.prozess_beendet){throw 'Prüfprozess nicht beendet.'}
+}
