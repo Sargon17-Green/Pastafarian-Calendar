@@ -31,12 +31,24 @@ try {
     if((Test-Path -LiteralPath $marke -PathType Leaf) -and (Get-Item -LiteralPath $marke).Length -ge $m.marke.Length){break}
     Start-Sleep -Milliseconds 250
   }
+  # Erst beenden, dann die von NARS gesperrten Dateien unverändert lesen.
+  $p.Refresh()
+  if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F 2>&1|Out-Null;try{Wait-Process -Id $p.Id -Timeout 8 -ErrorAction Stop}catch{};$p.Refresh()}
+  $r.prozess_beendet=$p.HasExited
+  if(-not $r.prozess_beendet){throw 'Prüfprozess nicht beendet.'}
   if(Test-Path -LiteralPath $marke -PathType Leaf){
     Copy-Item $marke "$e/marke.txt"
     $r.marke_exakt=([Convert]::ToBase64String([IO.File]::ReadAllBytes($marke)) -ceq [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($m.marke)))
   }
   if(Test-Path -LiteralPath $werte -PathType Leaf){Copy-Item $werte "$e/werte.txt"}
   if(-not $r.marke_exakt -or -not(Test-Path "$e/werte.txt")){throw 'Exakter nativer Teilnachweis fehlt.'}
+  $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
+  foreach($i in 1..3){
+    foreach($s in @("AUSDRUCK_VOR=$i","AUSDRUCK_NACH=$i","AUFRUF_VOR=$i")){
+      if(@($zeilen|Where-Object {$_ -ceq $s}).Count -ne 1){throw ('Unvollständiger Teilnachweis: '+$s)}
+    }
+  }
+  if(@($zeilen|Where-Object {$_ -ceq 'PRUEFUNG_ERREICHT_ENDE=1'}).Count -ne 1 -or @($zeilen|Where-Object {$_ -ceq 'PRUEF_WERT=1'}).Count -ne 1){throw 'Rückgabebeleg fehlt.'}
   $r.status='TEILPRUEFUNG_BESTANDEN'
 } catch {
   $r.fehler+=$_.Exception.Message;$r.status='NICHT_BESTAETIGT';throw

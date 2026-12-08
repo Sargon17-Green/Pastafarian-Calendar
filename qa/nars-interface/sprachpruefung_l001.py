@@ -71,13 +71,16 @@ def haupt():
     schreiben=["z←QASprachSchreiben wert;ungenutzt","  ungenutzt←((,wert),⎕UCS 10) ⎕NAPPEND QASprachTie","  z←1"]
     pruefen=["z←QASprachPruefung;hidden;visible;w1;altwert;e1;e2;e3;ea",
              "  hidden←⍳7 ⋄ visible←⍳46 ⋄ w1←¯999 ⋄ altwert←¯999",
-             "  :If Stage01FXCount≠"+str(len(fun)+2),"      ⎕ERROR 'Falsche Anzahl geladener Funktionen.'","  :EndIf",
+             "  :If Stage01FXCount≠"+str(len(fun)+3),"      ⎕ERROR 'Falsche Anzahl geladener Funktionen.'","  :EndIf",
              "  QASprachSchreiben 'FUNKTIONSZAHL=',⍕Stage01FXCount"]
     erwartet=["7","46","WeavingUnrank (⊂1 1 1) 1"] if st=="C" else [",7",",46","WeavingUnrank ((⊂1 1 1),(⊂1))"]
     for i,expr in enumerate(erwartet,1):
-        pruefen += ["  :If ~("+name+" "+str(i)+")≡⎕UCS "+_codes(expr),"      ⎕ERROR 'Überlieferter Ausdruck stimmt nicht überein.'","  :EndIf"]
+        pruefen += ["  QASprachSchreiben 'AUSDRUCK_VOR="+str(i)+"'",
+                    "  :If ~("+name+" "+str(i)+")≡⎕UCS "+_codes(expr),"      ⎕ERROR 'Überlieferter Ausdruck stimmt nicht überein.'","  :EndIf",
+                    "  QASprachSchreiben 'AUSDRUCK_NACH="+str(i)+"'"]
     for i,expr in enumerate(aufrufe,1):
-        pruefen += ["  e"+str(i)+"←⎕EC ⎕UCS "+_codes(expr),
+        pruefen += ["  QASprachSchreiben 'AUFRUF_VOR="+str(i)+"'",
+                    "  e"+str(i)+"←⎕EC ⎕UCS "+_codes(expr),
                     "  QASprachSchreiben 'EC"+str(i)+"=',⍕⊃e"+str(i)+"[1]"]
     if st=="C":
         pruefen += ["  :If (0≠⊃e1[1])∨0≠⊃e2[1]","      ⎕ERROR 'Die alten Formprüfungen wurden nicht wirksam zurückgenommen.'","  :EndIf",
@@ -87,14 +90,29 @@ def haupt():
     else:
         pruefen += ["  :If ~∧/(⊃e1[1])(⊃e2[1])(⊃e3[1])∊1 2 3","      ⎕ERROR 'Erneute Umsetzung fehlgeschlagen.'","  :EndIf",
                     "  :If ~w1≡1 2 3","      ⎕ERROR 'Falscher Webungswert.'","  :EndIf","  QASprachSchreiben 'WEBUNG=',⍕w1"]
-    pruefen += ["  z←1"]
-    fun=[("QASprachSchreiben",schreiben)]+fun+[("QASprachPruefung",pruefen)]
+    pruefen += ["  QASprachSchreiben 'PRUEFUNG_ERREICHT_ENDE=1'","  z←1"]
+    marke="APL_SPRACHPRUEFUNG_L001|ZUSTAND="+st+"|QUELLE="+commit+"|STUFE1=NICHT_ABGENOMMEN"
+    rahmen=["z←QASprachAusfuehren;e;klasse",
+             "  QASprachSchreiben 'PRUEFUNG_VOR=1'",
+             "  e←⎕EC 'QASprachPruefung'",
+             "  klasse←⊃e[1]",
+             "  QASprachSchreiben 'PRUEF_EC=',⍕klasse",
+             "  QASprachSchreiben 'PRUEF_ET=',⍕⊃e[2]",
+             "  :If klasse∊1 2 3",
+             "      QASprachSchreiben 'PRUEF_WERT=',⍕⊃e[3]",
+             "      :If 1≡⊃e[3]",
+             "          (⎕UCS "+_codes(marke)+") ⎕NAPPEND ((⎕UCS "+_codes(a.marke)+") ⎕NCREATE 0)",
+             "          z←1 ⋄ :Return",
+             "      :EndIf",
+             "  :EndIf",
+             "  (⎕UCS "+_codes(marke+"|FEHLER")+") ⎕NAPPEND ((⎕UCS "+_codes(a.marke)+") ⎕NCREATE 0)",
+             "  z←0"]
+    fun=[("QASprachSchreiben",schreiben)]+fun+[("QASprachPruefung",pruefen),("QASprachAusfuehren",rahmen)]
     teile=["⎕IO←1 ⋄ ⎕CT←0","QASprachTie←(⎕UCS "+_codes(a.werte)+") ⎕NCREATE 0","Stage01FXCount←0","⎕FX "+_nested_fx_expression(HELPER_LINES)]
     for n,definition in fun:
         teile.append("(⎕UCS "+_codes(n)+") Stage01Fix "+_nested_fx_expression(definition))
         if n!="QASprachSchreiben": teile.append("QASprachSchreiben 'GELADEN="+n+"'")
-    marke="APL_SPRACHPRUEFUNG_L001|ZUSTAND="+st+"|QUELLE="+commit+"|STUFE1=NICHT_ABGENOMMEN"
-    teile += ["QASprachPruefung","(⎕UCS "+_codes(marke)+") ⎕NAPPEND ((⎕UCS "+_codes(a.marke)+") ⎕NCREATE 0)"]
+    teile += ["QASprachAusfuehren"]
     innen=" ⋄ ".join(teile); aussen="⎕EC ⎕UCS "+_codes(innen)
     if len(aussen)>300000: raise ValueError("Begrenzung des LX-Programms überschritten")
     roh=a.quelle.read_bytes()
