@@ -2,6 +2,7 @@ Set-StrictMode -Version Latest
 $strictUtf8MetadataRoot = Split-Path -Parent (Split-Path -Parent $PSCommandPath)
 . (Join-Path $strictUtf8MetadataRoot 'src/StrictUtf8StageMetadata.ps1')
 . (Join-Path $strictUtf8MetadataRoot 'src/FrozenStage42MetadataComparator.ps1')
+. (Join-Path $strictUtf8MetadataRoot 'src/StageMetadataState.ps1')
 
 function New-StrictUtf8TestBytes {
     param([string]$Text, [switch]$WithBom)

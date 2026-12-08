@@ -1,0 +1,68 @@
+name: Nakahiwalay na pagsusuri ng bantay ng UTF-8 sa Stage45
+on:
+  push:
+    branches: [qa/powershell-tagalog-stage45-receipt-20261208]
+    paths:
+      - .github/workflows/powershell-tagalog-stage45-strict-guard-qa.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  guard:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Subukin ang buong nakatuong UTF-8 suite sa sariwang proseso
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'STAGE45_QA_RUNTIME' }
+          $head = ((git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'STAGE45_QA_CHECKOUT' }
+          $root = (Get-Location).Path
+          $path = Join-Path $root 'DEVELOPMENT_STAGE.md'
+          [byte[]]$pending = [IO.File]::ReadAllBytes($path)
+          if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10') { throw 'STAGE45_PENDING_DIGEST' }
+          $proposal = Join-Path $env:RUNNER_TEMP 'stage45-implementing-guard.bin'
+          python -c "import hashlib,io,subprocess,sys,zipfile; b=subprocess.check_output(['gh','api','repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16103986673/zip'],timeout=90); assert hashlib.sha256(b).hexdigest()=='75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a'; p=zipfile.ZipFile(io.BytesIO(b)).read('implementing-proposal.NOT_FOR_CHECKOUT.txt'); assert hashlib.sha256(p).hexdigest()=='5c5f1abbc1f435d6c9a9e5cbc0414fb98846e31d8e6642cc3e4cd01a66653025'; open(sys.argv[1],'wb').write(p)" $proposal
+          if ($LASTEXITCODE -ne 0) { throw 'STAGE45_PROPOSAL_DOWNLOAD' }
+          [byte[]]$implementing = [IO.File]::ReadAllBytes($proposal)
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          $mutatedText = $utf8.GetString($implementing).Replace('STAGE45_NATIVE_DEDICATED_ARTIFACT=16088816946','STAGE45_NATIVE_DEDICATED_ARTIFACT=1')
+          [byte[]]$mutated = $utf8.GetBytes($mutatedText)
+          if ([Convert]::ToBase64String($mutated) -ceq [Convert]::ToBase64String($implementing)) { throw 'STAGE45_NO_MUTATION' }
+          $child = Join-Path $env:RUNNER_TEMP 'stage45-strict-child.ps1'
+          @'
+          $ErrorActionPreference = 'Stop'
+          . ./tests/TestHarness.ps1
+          if (Get-Command Get-Stage45MetadataRoute -ErrorAction SilentlyContinue) { throw 'STAGE45_UNEXPECTED_IMPORT' }
+          . ./tests/StrictUtf8StageMetadata.Tests.ps1
+          Write-Host ('STRICT_GUARD_PASSED=' + $script:StageTestPassed)
+          Write-Host ('STRICT_GUARD_FAILED=' + $script:StageTestFailed)
+          exit 0
+          '@ | Set-Content -LiteralPath $child -Encoding UTF8
+          $shell = Join-Path $PSHOME 'powershell.exe'
+          $cases = [ordered]@{ Pending=$pending; Implementing=$implementing; Mutated=$mutated }
+          try {
+            foreach ($name in $cases.Keys) {
+              [IO.File]::WriteAllBytes($path,[byte[]]$cases[$name])
+              $output = @(& $shell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $child 2>&1)
+              if ($LASTEXITCODE -ne 0) { throw ('STAGE45_STRICT_CHILD_FAILED:' + $name + ':' + ($output -join [Environment]::NewLine)) }
+              $output | ForEach-Object { Write-Host $_ }
+              $expected = 0
+              if ($name -ceq 'Mutated') { $expected = 1 }
+              if (@($output | Where-Object { [string]$_ -ceq ('STRICT_GUARD_FAILED=' + $expected) }).Count -ne 1) { throw ('STAGE45_STRICT_COUNT:' + $name) }
+              $failures = @($output | Where-Object { [string]$_ -clike 'FAIL:*' })
+              if ($failures.Count -ne $expected) { throw ('STAGE45_STRICT_FAILURE_INVENTORY:' + $name) }
+              if ($expected -eq 1 -and [string]$failures[0] -cne 'FAIL: Live last-completed pointer retains an allowed predecessor or exact Stage45 implementing profile') { throw 'STAGE45_WRONG_NEGATIVE' }
+              Write-Host ('STAGE45_STRICT_CASE=PASS:' + $name)
+            }
+          } finally { [IO.File]::WriteAllBytes($path,$pending); Remove-Item -LiteralPath $child,$proposal -Force -ErrorAction SilentlyContinue }
+          if (@(git status --porcelain).Count -ne 0) { throw 'STAGE45_QA_DIRTY' }
+          Write-Host 'STAGE45_STRICT_GUARD_QA=PASS_TWO_POSITIVE_ONE_NEGATIVE_FRESH_PROCESS'
