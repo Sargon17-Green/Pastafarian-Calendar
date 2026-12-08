@@ -8,3 +8,4 @@ qa/v437/trace_handles_v436.py -text
 qa/v437/repeat_handles_v437.py -text
 qa/v438/handle_identity_v438.py -text
 qa/v439/query_type_v439.py -text
+qa/v439/cold_deadline_v439.py -text
