@@ -1,0 +1,47 @@
+name: Stage1 ullorsiutit immikkoortui tallimat
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'tests/tb_pcal_date_engine.cpp'
+      - '.github/workflows/stage1-production-date.yml'
+permissions:
+  contents: read
+jobs:
+  date-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator ikkullugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator
+      - name: RTL misilillugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-date-engine
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-date-engine/checked-head.txt
+          sha256sum rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_engine.sv rtl/pcal_year_engine.sv rtl/pcal_cutlet_engine.sv rtl/pcal_month_engine.sv rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv rtl/pcal_month_h_table_pipeline.sv rtl/pcal_weave_rank_engine.sv rtl/pcal_weave_lex_engine.sv rtl/pcal_date_engine.sv tests/tb_pcal_date_engine.cpp > evidence-date-engine/source-sha256.txt
+          verilator --version > evidence-date-engine/verilator-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            verilator --cc --exe -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_date_engine --Mdir /tmp/pcal-date-engine "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_gate_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_year_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_rank_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_lex_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_date_engine.sv" "$GITHUB_WORKSPACE/tests/tb_pcal_date_engine.cpp"
+            find /tmp/pcal-date-engine -maxdepth 1 -name "*.cpp" -printf "%s %f\\n" | sort -nr > evidence-date-engine/codegen-sizes.txt
+            test -s evidence-date-engine/codegen-sizes.txt
+            make -C /tmp/pcal-date-engine -f Vpcal_date_engine.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-date-engine/compile.log
+          /usr/bin/time -v timeout -k 5s 1200s /tmp/pcal-date-engine/Vpcal_date_engine 1 normal 2>&1 | tee evidence-date-engine/run.log
+          test "$(grep -c '^DATE_ENGINE_CONTROLS_PASS alignment=1 bounds=1 reset=1$' evidence-date-engine/run.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=1 year=5000 cut=10 cutday=503 month=20 monthday=56$' evidence-date-engine/run.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_FINAL_PASS case=1 mode=normal writes=101594 reads=[1-9][0-9]* ' evidence-date-engine/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-date-engine-evidence
+          path: evidence-date-engine/
