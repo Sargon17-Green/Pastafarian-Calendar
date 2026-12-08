@@ -79,17 +79,19 @@ jobs:
           git worktree add --detach "$w07" "2471be3a6c1475c8e8293eb93add7efc22c1d91c"
           git worktree add --detach "$w06" "43896da32756e44aaa4cbf736844420bd52cb02f"
           git worktree add --detach "$w04" "0bdd1d059e71a69ba9368ac9530f0cb9f7c0bc9f"
-          git worktree add --detach "$w08" "02597bba38227af08275680a56f8e360f619109c"
+          git worktree add --detach "$w08" "1178ec9001e48d56a9868936ffff91fa2c7288bd"
           test "$(git -C "$w07" rev-parse HEAD:src/calendar_production.wat)" = "a3b0f1be457613f13336400279a4b701e8fbc101"
           test "$(git -C "$w06" rev-parse HEAD:src/calendar_production.wat)" = "1ced0651216db0a72194e0c633aa08ba10f518da"
           test "$(git -C "$w04" rev-parse HEAD:src/calendar_production.wat)" = "875bab3f93288c16a77880f6de2f1b3ea6f54006"
           test "$(git -C "$w08" rev-parse HEAD:src/calendar_production.wat)" = "80661f1bebb2a13032ce7ae12397c10a805a48f9"
+          test "$(git -C "$w08" rev-parse HEAD:tests/stage08_discovery04_stones.py)" = "2c828567cadc3e45b96c8faeffa0aab9cc9a466f"
+          test "$(git -C "$w08" rev-parse HEAD:artifacts/stage08-discovery04-stones-expected-20261207.json)" = "b8f7327cfe5f7cd064e66d38a9bb6780250f2c4d"
           python3 -B "$w07/tests/stage03_patch01_save.py" "$out/stage03"
           python3 -B "$w04/tests/stage04_discovery02_day_tag.py" "$out/stage04"
           python3 -B "$w07/tests/stage05_patch02_day_tag.py" "$out/stage05"
           python3 -B "$w06/tests/stage06_discovery03_distance.py" "$out/stage06"
           python3 -B "$w07/tests/stage07_patch03_distance.py" "$out/stage07"
-          GITHUB_SHA=02597bba38227af08275680a56f8e360f619109c python3 -B "$w08/tests/stage08_discovery04_stones.py" "$out/stage08"
+          GITHUB_SHA=1178ec9001e48d56a9868936ffff91fa2c7288bd python3 -B "$w08/tests/stage08_discovery04_stones.py" "$out/stage08"
           cat > "$out/regressions-summary.json" <<EOF
           {
             "classification": "EXACT_HISTORICAL_STAGE_REGRESSION_GATES",
@@ -98,7 +100,7 @@ jobs:
             "stage05": {"commit": "2471be3a6c1475c8e8293eb93add7efc22c1d91c", "source_blob": "a3b0f1be457613f13336400279a4b701e8fbc101", "result": "PASS"},
             "stage06": {"commit": "43896da32756e44aaa4cbf736844420bd52cb02f", "source_blob": "1ced0651216db0a72194e0c633aa08ba10f518da", "result": "PASS"},
             "stage07": {"commit": "2471be3a6c1475c8e8293eb93add7efc22c1d91c", "source_blob": "a3b0f1be457613f13336400279a4b701e8fbc101", "result": "PASS"},
-            "stage08": {"commit": "02597bba38227af08275680a56f8e360f619109c", "source_blob": "80661f1bebb2a13032ce7ae12397c10a805a48f9", "result": "PASS_EXPECTED_RED"},
+            "stage08": {"commit": "1178ec9001e48d56a9868936ffff91fa2c7288bd", "source_blob": "80661f1bebb2a13032ce7ae12397c10a805a48f9", "result": "PASS_EXPECTED_RED"},
             "scope_note": "Historical gates ran on exact frozen snapshots, not on the current Stage09 DUT. Current Stage09 is tested separately by the exact tracked-DUT PATCH04 gate."
           }
           EOF
