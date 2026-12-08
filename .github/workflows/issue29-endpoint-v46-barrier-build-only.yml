@@ -1,0 +1,88 @@
+name: Issue29 V46 barrier adapter build link only NO F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v46-barrier-build-only-20261209']
+    paths: ['.github/workflows/issue29-endpoint-v46-barrier-build-only.yml']
+permissions:
+  contents: read
+jobs:
+  adapter-build-only:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v46-barrier-build-only-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/issue29/endpoint_v46
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lock admitted source and accepted wire
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD^)" = '8d955d72ab172745200fbd3e75ef38af9f45b698'
+          test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          test "$(git rev-parse HEAD:pastafari_calendar.gpr)" = 'eb8ac4b64f8f1fddb22087a51c5f4ccd508684d7'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.ads)" = 'da12f64240b0b3a8c5ea7a7903f14bfb6389f8a5'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.adb)" = 'bb7ffb9eb47b2f614b1b47c03249572ce3f984ce'
+          git merge-base --is-ancestor '20418df70252cf9ebaec67733025406bb1231064' HEAD
+          git diff --name-only HEAD^ HEAD > evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v46-barrier-build-only.yml' 'qa/issue29/endpoint_v46/v46.gpr' 'qa/issue29/endpoint_v46/v46_barrier_adapter.adb' | diff -u - evidence/paths.txt
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v46/v46_barrier_adapter.adb)" = 'b0571fb6f23e54d041563eb1cfac6e80d56cc709'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v46/v46.gpr)" = '0c6a2a2dc977ae830db92fe5810a16722de92eb6'
+          cp v46_barrier_adapter.adb v46.gpr ../endpoint_v39/v39_wire.ad? evidence/
+          git rev-parse HEAD > evidence/head.txt
+          git rev-parse HEAD:src > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/parent.txt
+      - name: Pinned GNAT and GMP
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 180 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild libgnatcoll-gmp-dev=24.0.0-2build2.1 libgmp10=2:6.3.0+dfsg-2ubuntu6.1 libgnat-13 binutils > evidence/apt-install.log 2>&1
+          dpkg-query -W libgnatcoll-gmp-dev libgmp10 libgnat-13 > evidence/runtime-packages.txt
+          echo '7a47e9e0b0c890c6056dfcf3d45fa588b5d371b53ba568928ffb374f51d6f021  evidence/runtime-packages.txt' | sha256sum -c
+          gnatmake --version > evidence/gnat.txt
+          gprbuild --version > evidence/gprbuild.txt
+      - name: Compile link archive and inspect, NEVER run adapter
+        run: |
+          set -euo pipefail
+          rc=0
+          (ulimit -v 1048576; ulimit -t 170; timeout -k 5 175 gprbuild -p -j1 -P v46.gpr) > evidence/build.stdout 2> evidence/build.stderr || rc=$?
+          echo "$rc" > evidence/build.exit
+          test "$rc" = 0
+          cp bin/v46_barrier_adapter obj/v46_barrier_adapter.o obj/v39_wire.o obj/normative_oracle.o obj/endpoint_weave_v16.o obj/endpoint_integration_v27.o evidence/
+          nm evidence/v46_barrier_adapter > evidence/nm.txt
+          objdump -dr evidence/v46_barrier_adapter.o > evidence/adapter-disassembly.txt
+          objdump -dr evidence/normative_oracle.o > evidence/oracle-disassembly.txt
+          test "$(grep -ci 'R_X86_64_PLT32.*normative_oracle__calendar_date' evidence/adapter-disassembly.txt)" = 1
+          test "$(grep -ci 'R_X86_64_PLT32.*v39_wire__parse' evidence/adapter-disassembly.txt)" = 1
+          test "$(grep -ci 'R_X86_64_PLT32.*v39_wire__emit' evidence/adapter-disassembly.txt)" = 1
+          grep -i 'endpoint_integration_v27__finish' evidence/oracle-disassembly.txt
+          grep -i 'endpoint_weave_v16__build' evidence/oracle-disassembly.txt
+          grep -i 'canonical_wide_rank_gmp_v164__choose_rank' evidence/nm.txt
+          printf '%s\n' '0e93632758c148eee0a8b4a2db37492124f2722c3c725718c5b8a7e1f4ad1c99  evidence/endpoint_integration_v27.o' 'fe76cce389d9f5ed8231f448ffabf27f9d66c337fb74e4cf224be7644bb8520e  evidence/endpoint_weave_v16.o' '31507eda3c5b27aa908ea89c2d6821b1401747dea0a9665eabb87e91dbbcd7e4  evidence/normative_oracle.o' > evidence/v38-core-pins.sha256
+          sha256sum -c evidence/v38-core-pins.sha256
+          readelf -d -l evidence/v46_barrier_adapter > evidence/elf-dynamic.txt
+          sha256sum /lib/x86_64-linux-gnu/libgmp.so.10 /lib/x86_64-linux-gnu/libm.so.6 /lib64/ld-linux-x86-64.so.2 /usr/lib/x86_64-linux-gnu/libc.so.6 /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /usr/lib/x86_64-linux-gnu/libgnarl-13.so /usr/lib/x86_64-linux-gnu/libgnat-13.so /usr/lib/x86_64-linux-gnu/libgnatcoll_gmp.so.21 > evidence/runtime-library.sha256
+          echo '908ce1fe27a6ae5d6e54e6547c1d821ed54c5c3f60f23ad4fc7682959d2fa3ca  evidence/v39_wire.o' | sha256sum -c
+          echo '7b9706af8551a9e358c6b45c0dc0a029721a94766b5439b7a16c331d22eb19cf  evidence/runtime-library.sha256' | sha256sum -c
+          sha256sum evidence/v46_barrier_adapter evidence/*.o > evidence/build-bytes.sha256
+          sha256sum -c evidence/build-bytes.sha256
+          git diff --exit-code HEAD -- ../../../src ../../../tests ../../../pastafari_calendar.gpr ../endpoint_v39
+          printf '%s\n' 'V46_BARRIER_ADAPTER_BUILD_LINK_ONLY_PASS' 'F_CALLS=0' 'EXECUTABLE_NOT_RUN' > evidence/verdict.txt
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v46-barrier-adapter-build-only
+          path: qa/issue29/endpoint_v46/evidence/
+          retention-days: 30
+          if-no-files-found: error
