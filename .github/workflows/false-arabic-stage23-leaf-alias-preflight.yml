@@ -94,9 +94,25 @@ jobs:
           results=[]
           def execute(name,source,body,marker,code):
               result=leaf.run(name,source+b"\n"+boot+b"\n"+body,marker.encode(),code)
-              # لا يكفي الرمز المتوقع وحده: يجب أن يكون تدفق الخطأ فارغاً.
-              result["empty_stderr"]=(leaf.E/(name+".stderr")).read_bytes()==b""
-              result["pass_control"]=bool(result["pass_control"] and result["empty_stderr"])
+              # النجاح الموجب يتطلب تدفقاً فارغاً؛ الرفض المتعمد يتطلب تشخيصاً دقيقاً وحيداً.
+              err=(leaf.E/(name+".stderr")).read_bytes()
+              program=(leaf.E/(name+".false")).read_bytes()
+              result["empty_stderr"]=err==b""
+              expected_error=b""
+              if code==1:
+                  token=b'"'+marker.encode()+b'"0 0/'
+                  sites=[(i,line) for i,line in enumerate(program.splitlines(),1) if token in line]
+                  assert len(sites)==1
+                  i,line=sites[0]
+                  assert line.count(token)==1
+                  col=line.index(token)+len(token)
+                  target=os.fsencode(leaf.E/(name+".false"))
+                  expected_error=target+b":"+str(i).encode()+b":"+str(col).encode()+b": error: divide by zero\n"+line+b"\n"+b" "*(col-1)+b"^\n"
+              else:
+                  assert code==0
+              result["expected_stderr_sha256"]=leaf.sha(expected_error)
+              result["stderr_exact_match"]=err==expected_error
+              result["pass_control"]=bool(result["pass_control"] and result["stderr_exact_match"])
               leaf.dump(name+".json",result)
               results.append(result)
           # مرجع مستقل موجود: أعداد بايثون الصحيحة وحفظ السجلات، بما فيه الاستدعاء المتداخل.
