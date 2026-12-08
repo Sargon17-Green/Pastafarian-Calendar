@@ -32,3 +32,7 @@ Ein nativer NARS2000-Lauf wird durch diese Datei nicht vorgetäuscht: Falls kein
 Die ausdrückliche Entscheidung des Projektinhabers vom 27. September 2026 ersetzt für Schnitzel-canonicalIndex 8 die oben dokumentierte damalige Form Papyrusstaude durch Zypergras. Die übrigen in diesem Dokument festgehaltenen Korrekturen bleiben davon unberührt.
 
 Die oben stehende Aussage zur hebräischen Scroll-Semantik wird als historischer Kontext der Korrektur vom 13. September 2026 bewahrt. Die gegenwärtige kanonische Autorität liegt beim endgültigen Korpus.
+
+## Sprachprüfung: zeitweilige Rücknahme zu Prüfzwecken
+
+Die Festlegung vom 27. September bleibt als historische Entscheidung erhalten. Nur in diesem isolierten Rücknahmezustand verweist die wirksame Namensprobe wieder auf die ältere Form im Abschnitt „Schnitzel“. Dies ist kein neuer Beschluss des Projektinhabers und keine Freigabe dieses Zustands.

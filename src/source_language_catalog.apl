@@ -1,11 +1,27 @@
 ⍝ Quellsprachkatalog Deutsch, Version 1. Nach Stufe 1 unveränderlich.
 ⍝ Die Position ist der canonicalIndex. Textsortierung ist semantisch verboten.
 
+⍝ Sprachprüfung: Rücknahme der Namensänderung aus 7161824.
+∇ z←SprachpruefungAlterSchnitzelname
+  z←'Papyrusstaude'
+∇
+
+∇ z←SprachpruefungAlteNamen namen
+  z←namen
+  z[8]←⊂SprachpruefungAlterSchnitzelname
+∇
+
+⍝ Sprachprüfung: unabhängige Rücknahme der erwarteten Katalognamen.
+∇ z←SprachpruefungAltePruefnamen namen
+  z←namen
+  z[8]←⊂'Papyrusstaude'
+∇
+
 ∇ SourceLanguageCatalogInit
   ⎕IO←1
   SOURCE_LANGUAGE_CATALOG_VERSION←1
   SOURCE_LANGUAGE_CATALOG_FROZEN←1
-  CUTLET_NAMES←'Bronze' 'Fuchs' 'Niere' 'Lagasch' 'Gedanke' 'Vier Teile von Neun' 'Palgurasch' 'Zypergras' 'Cluster' 'Skorpion' 'Asche' 'Weizen' 'Fluss' 'Lachen' 'Akkad' 'Horn' 'Das leere Gefäß'
+  CUTLET_NAMES←SprachpruefungAlteNamen ('Bronze' 'Fuchs' 'Niere' 'Lagasch' 'Gedanke' 'Vier Teile von Neun' 'Palgurasch' 'Papyrusstaude' 'Cluster' 'Skorpion' 'Asche' 'Weizen' 'Fluss' 'Lachen' 'Akkad' 'Horn' 'Das leere Gefäß')
   MONTH_NAMES←'Ton' 'Granatapfel' 'Ellenbogen' 'Neid' 'Eridu' 'Zahnpasta' 'Drei Teile von Fünf' 'Karschumav' 'Leopard' 'Zinn' 'Nebel' 'Weihrauch' 'Spindel' 'Rippe' 'Johannisbrot' 'Uruk' 'Scham' 'Kamel' 'Kupfer' 'Brunnen' 'Eigelb' 'Stern' 'Honig' 'Milz' 'Kalkstein' 'Freude' 'Feige' 'Ninive' 'Frosch' 'Pech' 'Lampe' 'Die geschlossene Tür' 'Sesam' 'Nacken' 'Silber' 'Susa' 'Sturm' 'Esel' 'Mehl' 'Reue' 'Babylon' 'Zunge' 'Flachs' 'Salz' 'Birne' 'Bogen' 'Sand'
   CUTLET_CANONICAL_INDEX←⍳17
   MONTH_CANONICAL_INDEX←⍳47
@@ -25,7 +41,7 @@
   :If frozen≠1 ⋄ z←0 ⋄ :Return ⋄ :EndIf
   :If ~cutletIndex≡⍳17 ⋄ z←0 ⋄ :Return ⋄ :EndIf
   :If ~monthIndex≡⍳47 ⋄ z←0 ⋄ :Return ⋄ :EndIf
-  :If ~cutletNames≡'Bronze' 'Fuchs' 'Niere' 'Lagasch' 'Gedanke' 'Vier Teile von Neun' 'Palgurasch' 'Zypergras' 'Cluster' 'Skorpion' 'Asche' 'Weizen' 'Fluss' 'Lachen' 'Akkad' 'Horn' 'Das leere Gefäß' ⋄ z←0 ⋄ :Return ⋄ :EndIf
+  :If ~cutletNames≡SprachpruefungAltePruefnamen ('Bronze' 'Fuchs' 'Niere' 'Lagasch' 'Gedanke' 'Vier Teile von Neun' 'Palgurasch' 'Papyrusstaude' 'Cluster' 'Skorpion' 'Asche' 'Weizen' 'Fluss' 'Lachen' 'Akkad' 'Horn' 'Das leere Gefäß') ⋄ z←0 ⋄ :Return ⋄ :EndIf
   :If ~monthNames≡'Ton' 'Granatapfel' 'Ellenbogen' 'Neid' 'Eridu' 'Zahnpasta' 'Drei Teile von Fünf' 'Karschumav' 'Leopard' 'Zinn' 'Nebel' 'Weihrauch' 'Spindel' 'Rippe' 'Johannisbrot' 'Uruk' 'Scham' 'Kamel' 'Kupfer' 'Brunnen' 'Eigelb' 'Stern' 'Honig' 'Milz' 'Kalkstein' 'Freude' 'Feige' 'Ninive' 'Frosch' 'Pech' 'Lampe' 'Die geschlossene Tür' 'Sesam' 'Nacken' 'Silber' 'Susa' 'Sturm' 'Esel' 'Mehl' 'Reue' 'Babylon' 'Zunge' 'Flachs' 'Salz' 'Birne' 'Bogen' 'Sand' ⋄ z←0 ⋄ :Return ⋄ :EndIf
 ∇
 
