@@ -1,9 +1,13 @@
+param([ValidateSet("B","D")][string]$Zustand="D")
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $e='spur_nachweise'
 New-Item -ItemType Directory -Force $e|Out-Null
 $r=[ordered]@{status='VORBEREITUNG';stufe1='NICHT_ABGENOMMEN';quelle='1c8c708c0f0086d13c223be9ca635c3fb295b374';native_ausgefuehrt=$false;prozess_beendet=$false;spitzen_arbeitsspeicher_stichprobe=0;import_exakt=0;letzter_lueckenloser_import=0;suite_status='NICHT_AUSGEFUEHRT';abnahmemarke_erzeugt=$false;fehler=@()}
+$anzahl=if($Zustand -ceq 'B'){95}else{114}
+if($Zustand -ceq 'B'){$r.quelle='b93ba0b9e4e15ba8fa7903b8bff827763b39507c'}
+$r['zustand']=$Zustand
 $p=$null
 $m=$null
 try {
@@ -15,13 +19,13 @@ try {
   $prefix=Join-Path $env:RUNNER_TEMP 'sprachpruefung_gesamt_spur'
   $candidate=$prefix+'.ws.nars';$marke=$prefix+'_marke.txt'
   if((Test-Path $candidate) -or (Test-Path $marke)){throw 'Alte Prüfergebnisse vorhanden.'}
-  & python qa/nars-interface/sprachpruefung_gesamt_spur.py --quelle $ws --kandidat $candidate --nachweis "$e/kandidat.json" --marke $marke
+  & python qa/nars-interface/sprachpruefung_gesamt_spur.py --quelle $ws --kandidat $candidate --nachweis "$e/kandidat.json" --marke $marke --zustand $Zustand
   if($LASTEXITCODE -ne 0){throw 'Kandidatenerzeugung fehlgeschlagen.'}
   $m=Get-Content "$e/kandidat.json" -Raw -Encoding utf8|ConvertFrom-Json
-  if($m.quelle -cne $r.quelle -or $m.basis -cne 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c' -or $m.funktionen -ne 114 -or $m.belege.Count -ne 114 -or $m.dateien.Count -ne 5 -or $m.abnahmemarke_erzeugt -ne $false -or $m.urspruengliche_abnahmemarke_bytes -ne 113 -or $m.stufe1 -cne 'NICHT_ABGENOMMEN' -or $m.native_ausgefuehrt -ne $false -or $m.suite -cne 'RunStage01Tests' -or (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $m.kandidat_sha256){throw 'Kandidatenvertrag verletzt.'}
+  if($m.quelle -cne $r.quelle -or $m.basis -cne 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c' -or $m.funktionen -ne $anzahl -or $m.belege.Count -ne $anzahl -or $m.dateien.Count -ne 5 -or $m.abnahmemarke_erzeugt -ne $false -or $m.urspruengliche_abnahmemarke_bytes -ne 113 -or $m.stufe1 -cne 'NICHT_ABGENOMMEN' -or $m.native_ausgefuehrt -ne $false -or $m.suite -cne 'RunStage01Tests' -or (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $m.kandidat_sha256){throw 'Kandidatenvertrag verletzt.'}
   $r['kandidat_sha256']=$m.kandidat_sha256
   $alle=@($m.belege|ForEach-Object {$_.pfad})+@($m.beginn,$m.rueckkehr,$m.ec,$m.et,$m.marke,$m.spur)
-  if(@($alle|Sort-Object -Unique).Count -ne 120 -or @($m.belege.name|Sort-Object -Unique).Count -ne 114){throw 'Nachweisinventar weicht ab.'}
+  if(@($alle|Sort-Object -Unique).Count -ne ($anzahl+6) -or @($m.belege.name|Sort-Object -Unique).Count -ne $anzahl){throw 'Nachweisinventar weicht ab.'}
   foreach($f in $alle){if(Test-Path -LiteralPath $f){throw 'Alte Nachweise vorhanden.'}}
   $p=Start-Process -FilePath $exe -ArgumentList ('"'+$prefix+'"') -WorkingDirectory $rt -PassThru
   $r.native_ausgefuehrt=$true
@@ -57,18 +61,22 @@ try {
   $r['rueckkehr_exakt']=Beleg $m.rueckkehr $m.rueckkehr_token 'rueckkehr.txt'
   $r['marke_exakt']=Beleg $m.marke $m.marke_token 'marke.txt'
   foreach($feld in @('ec','et')){if(Test-Path -LiteralPath $m.$feld -PathType Leaf){Copy-Item -LiteralPath $m.$feld -Destination "$e/$feld.txt";$r[$feld]=[IO.File]::ReadAllText($m.$feld).Trim()}}
-  if($r.import_exakt -ne 114 -or $r.letzter_lueckenloser_import -ne 114){throw 'Gesamtimport nicht belegt.'}
+  if($r.import_exakt -ne $anzahl -or $r.letzter_lueckenloser_import -ne $anzahl){throw 'Gesamtimport nicht belegt.'}
   if(-not $r.beginn_exakt -or -not $r.marke_exakt -or -not $r.Contains('ec') -or -not $r.Contains('et')){throw 'Suite-Nachweise unvollständig.'}
   if($r.ec -ceq '0'){
     $r.suite_status='FEHLER'
     if($r.rueckkehr_exakt -or -not(Test-Path -LiteralPath $m.spur -PathType Leaf)){throw 'Fehlerpfad nicht belegt.'}
     Copy-Item -LiteralPath $m.spur -Destination "$e/spur.txt"
-    & python qa/nars-interface/sprachpruefung_gesamt_spur.py auswerten "$e/kandidat.json" "$e/spur.txt" "$e/spurauswertung.json"
+    & python qa/nars-interface/sprachpruefung_gesamt_spur.py auswerten "$e/kandidat.json" "$e/spur.txt" "$e/spurauswertung.json" $r.ec
     if($LASTEXITCODE -ne 0){throw 'Spurauswertung fehlgeschlagen.'}
     $r.status='FEHLERPFAD_ERFASST_NICHT_ABGENOMMEN'
     return
   }
   if($r.ec -cnotin @('1','2') -or -not $r.rueckkehr_exakt -or $r.et -cne '0 0' -or $r.fehler.Count -ne 0){throw 'Suite-Rückkehr nicht bestätigt.'}
+  if(-not(Test-Path -LiteralPath $m.spur -PathType Leaf)){throw 'Ablaufspur fehlt.'}
+  Copy-Item -LiteralPath $m.spur -Destination "$e/spur.txt"
+  & python qa/nars-interface/sprachpruefung_gesamt_spur.py auswerten "$e/kandidat.json" "$e/spur.txt" "$e/spurauswertung.json" $r.ec
+  if($LASTEXITCODE -ne 0){throw 'Spurauswertung fehlgeschlagen.'}
   $r.suite_status='ERFOLGREICH_ZURUECKGEKEHRT'
   $r.status='SUITE_MIT_SPUR_ZURUECKGEKEHRT_NICHT_ABGENOMMEN'
 } catch {
