@@ -66,6 +66,18 @@
   z←'PostStirSavedSum (⊂1x 2x 3x 4x 5x 6x) 1'
 ∇
 
+⍝ Sprachprüfung: erneute Bündelung aus den Teilen des alten Aufrufs.
+∇ z←SprachpruefungNeuerRuehraufruf;alt;anfang;folge;ende
+  alt←SprachpruefungAlterRuehraufruf
+  anfang←'PostStirSavedSum '
+  ende←' 1'
+  :If ~alt≡anfang,'(⊂1x 2x 3x 4x 5x 6x)',ende
+      ⎕ERROR 'Der überlieferte Rühraufruf stimmt nicht überein.'
+  :EndIf
+  folge←(-⍴ende)↓(⍴anfang)↓alt
+  z←anfang,'(',folge,',(⊂', (1↓ende), '))'
+∇
+
 ∇ RunStage01OwnershipTests;ctxA0;ctxB0;a1;a2;a3;b1;b2;b3;retryBase;r0;r1;r2;rAfterFailure;quiet;noisy;initialSemantic;ec;tampered;semanticCopy
   ctxA0←FOUNDATION_DAY MonsterNewContext FOUNDATION_DAY+10
   ctxB0←(FOUNDATION_DAY+100) MonsterNewContext FOUNDATION_DAY+120
@@ -276,7 +288,7 @@
   AssertEqual (⊂2x) (⊂counts[5]) (⊂'Gleiche Tage haben Richtung zwei')
 
   AssertEqual (⊂FIX_STONE_ROW_2) (⊂STONES[2;]) (⊂'Alle fünf zweiten Steine stammen aus derselben alten Momentaufnahme')
-  AssertEqual (⊂FIX_POST_STIR_A1_SUM) (⊂⍎SprachpruefungAlterRuehraufruf) (⊂'Die A1-Lesart speichert Summe plus 149 mal Rührnummer als einen einzigen Wert')
+  AssertEqual (⊂FIX_POST_STIR_A1_SUM) (⊂⍎SprachpruefungNeuerRuehraufruf) (⊂'Die A1-Lesart speichert Summe plus 149 mal Rührnummer als einen einzigen Wert')
 
   hidden←BuildHidden counts
   AssertEqual (⊂⍎SprachpruefungNeuAusdruck 1) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')
