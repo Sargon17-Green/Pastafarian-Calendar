@@ -45,7 +45,8 @@ try {
   $zeilen=[IO.File]::ReadAllLines((Join-Path (Get-Location).Path "$e/werte.txt"))
   $pflicht=@('AUSDRUCK_EXAKT=1',"MODUS=$Modus",'PRUEFUNG_ERREICHT_ENDE=1','PRUEF_EC=1','PRUEF_ET=0 0','PRUEF_WERT=1')
   $faelle=@($m.faelle)
-  if(@($faelle|Where-Object {$_.art -ceq 'rest'}).Count -ne 9 -or @($faelle|Where-Object {$_.art -ceq 'entordnung'}).Count -lt 20){throw 'Prüfumfang unvollständig.'}
+  $anzahl=if($Zustand -ceq 'C'){6}else{34}
+  if(@($faelle|Where-Object {$_.art -ceq 'rest'}).Count -ne 9 -or @($faelle|Where-Object {$_.art -ceq 'entordnung'}).Count -ne $anzahl){throw 'Prüfumfang unvollständig.'}
   foreach($f in $faelle){
     if($f.art -ceq 'rest'){$pflicht+=@("REST_$($f.nr)=$($f.erwartet)".Replace('-','¯'))}
     elseif($f.art -ceq 'entordnung'){

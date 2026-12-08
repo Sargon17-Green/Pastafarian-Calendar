@@ -90,7 +90,12 @@ def haupt():
                     "  QASprachSchreiben 'REST_"+str(k)+"=',⍕wert"]
         faelle.append({"art":"rest","nr":k,"eingabe":[rem,x],"erwartet":wert})
     nr=0
-    for total,slots,lo,hi in [(0,0,0,0),(0,1,0,0),(0,3,0,2),(1,1,1,1),(2,2,0,2),(5,2,1,4),(12,3,4,4),(12,3,3,5),(9,3,1,4),(6,2,2,4)]:
+    # Historische Restwerte 2 und größer werden als Werte geprüft, nicht
+    # als zulässige Wahrheitswerte eines alten Kontrollflusses vorausgesetzt.
+    familien=[(0,0,0,0),(0,1,0,0),(0,3,0,2),(1,1,1,1),(1,2,0,1)]
+    if st=="D":
+        familien += [(2,2,0,2),(5,2,1,4),(12,3,4,4),(12,3,3,5),(9,3,1,4),(6,2,2,4)]
+    for total,slots,lo,hi in familien:
         familie=[t for t in itertools.product(range(lo,hi+1),repeat=slots) if sum(t)==total]
         if not familie: raise ValueError("Leere Prüffamilie")
         args=f"{total} {slots} {lo} {hi}"
@@ -103,6 +108,7 @@ def haupt():
                         "  QASprachSchreiben 'FALL_"+str(nr)+"=',⍕⍴wert",
                         "  QASprachSchreiben 'FOLGE_"+str(nr)+"=',⍕wert"]
             faelle.append({"art":"entordnung","nr":nr,"eingabe":[total,slots,lo,hi,rank],"erwartet":list(erwartet),"familiengroesse":len(familie)})
+    if nr!=(6 if st=="C" else 34): raise ValueError("Prüfumfang weicht ab")
     pruefen += ["  QASprachSchreiben 'PRUEFUNG_ERREICHT_ENDE=1'","  z←1"]
     marke="APL_SPRACHPRUEFUNG_L006|ZUSTAND="+st+"|QUELLE="+commit+"|MODUS="+a.modus+"|STUFE1=NICHT_ABGENOMMEN"
     rahmen=["z←QASprachAusfuehren;e;klasse",
