@@ -4,6 +4,11 @@ import json
 import pathlib
 import subprocess
 import time
+import sys
+
+# Den avgrensa potensen har fleire enn 4300 desimalsiffer.
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(10000)
 
 ut = pathlib.Path("sprakprov")
 ut.mkdir(exist_ok=True)
