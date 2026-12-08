@@ -1,0 +1,54 @@
+name: Issue29 V428 static PE candidate census
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v428-pe-census.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v428-pe-census
+  cancel-in-progress: false
+jobs:
+  static-census:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read PE candidate dependencies without executing MSVC
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'i29-v428-pe-census'
+          if (Test-Path -LiteralPath $out) { throw 'Output already exists' }
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $script = Join-Path $env:GITHUB_WORKSPACE 'qa/v428/pe_inventory.py'
+          $p = $null
+          try {
+            if ($env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push') { throw 'Image or ref drift' }
+            if ((Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5c97ac90f2bd13d8d87b994c796c7644f68ccd558899d343598df16fe496982c') { throw 'Helper hash mismatch' }
+            $py = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+            $cache = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TOOL_CACHE 'Python')).TrimEnd('\') + '\'
+            if (-not ([IO.Path]::GetFullPath($py).StartsWith($cache,[StringComparison]::OrdinalIgnoreCase)) -or $py -notmatch '\\x64\\python\.exe$') { throw 'Python helper outside approved hosted tool cache' }
+            $pythonHash = (Get-FileHash -LiteralPath $py -Algorithm SHA256).Hash.ToLowerInvariant()
+            @{path=$py;sha256=$pythonHash;script_sha256=(Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant();image=$env:ImageVersion;scope='observed QA interpreter, not qualified compiler'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'helper-identity.json') -Encoding utf8
+            $p = Start-Process -FilePath $py -ArgumentList @('-I','-S','-B',('"{0}"' -f $script),('"{0}"' -f $out)) -WorkingDirectory $out -RedirectStandardOutput (Join-Path $out 'stdout.txt') -RedirectStandardError (Join-Path $out 'stderr.txt') -PassThru
+            if (-not $p.WaitForExit(175000)) {
+              $p.Kill($true)
+              if (-not $p.WaitForExit(3000)) { throw 'Helper termination not confirmed' }
+              throw 'Census watchdog timeout'
+            }
+            if ($p.ExitCode -ne 0) { throw "Census exit $($p.ExitCode)" }
+          } finally {
+            if ($null -ne $p -and -not $p.HasExited) { $p.Kill($true); [void]$p.WaitForExit(3000) }
+            Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+      - name: Preserve census receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v428-pe-census-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v428-pe-census/
+          if-no-files-found: error
+          retention-days: 7
