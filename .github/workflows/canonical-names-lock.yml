@@ -1,0 +1,17 @@
+name: Sperre der kanonischen Namen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sperre der kanonischen Namen prüfen
+        shell: bash
+        run: bash pruefwerkzeuge/namenssperre.sh
