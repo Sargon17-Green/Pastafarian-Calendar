@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -82,7 +83,7 @@ def main():
         diff.write_bytes(git(work, "diff", "--binary"))
         git(work, "apply", "--reverse", "--check", str(diff))
         isolated.mkdir()
-        wajib(not any(p.is_symlink() for p in (work / "src").rglob("*")), "SYMLINK")
+        wajib(not (work / "src").is_symlink() and not any(p.is_symlink() for p in (work / "src").rglob("*")), "SYMLINK")
         shutil.copytree(work / "src", isolated / "src")
         shutil.copyfile(candidate, isolated / "candidate.php")
         shutil.copyfile(inp, isolated / "input.json")
@@ -108,7 +109,9 @@ def main():
             for path in [isolated / "candidate.php", *sorted((isolated / "src").rglob("*.php"))]:
                 run([php, "-l", str(path)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=30)
         cmd = ["/usr/bin/time", "-v", "-o", str(out / "resource.txt"),
-               "timeout", "-k", "2s", "898s", "prlimit", "--as=536870912",
+               "timeout", "-k", "2s", "898s", "strace", "-f", "-qq",
+               "-e", "trace=mmap,mremap,brk", "-o", str(out / "allocation.txt"),
+               "prlimit", "--as=536870912",
                "--cpu=900", "--fsize=16777216", "--", php, "-d", "memory_limit=512M",
                str(isolated / "candidate.php"), str(isolated), str(isolated / "input.json"),
                str(out / "actual.json")]
@@ -116,6 +119,27 @@ def main():
             rc = run(cmd, stdout=so, stderr=se, timeout=905).returncode
         report["process_exit"] = rc
         wajib(rc == 0 and (out / "stderr.txt").stat().st_size == 0, "PROCESS")
+        receipt = (out / "resource.txt").read_text(encoding="utf-8")
+        def metric(label):
+            matches = [line.strip()[len(label):].strip() for line in receipt.splitlines()
+                       if line.strip().startswith(label)]
+            wajib(len(matches) == 1, "RESOURCE_METRIC")
+            return matches[0]
+        cpu = float(metric("User time (seconds):")) + float(metric("System time (seconds):"))
+        wall = metric("Elapsed (wall clock) time (h:mm:ss or m:ss):")
+        wajib(re.fullmatch(r"(?:[0-9]+:)?[0-9]+:[0-9]+(?:\.[0-9]+)?", wall) is not None, "WALL_FORMAT")
+        elapsed = 0.0
+        for part in wall.split(":"):
+            elapsed = elapsed * 60 + float(part)
+        rss = int(metric("Maximum resident set size (kbytes):"))
+        trace = out / "allocation.txt"
+        wajib(0 < trace.stat().st_size <= 64 * 1024**2, "TRACE_SIZE")
+        with trace.open(encoding="utf-8", errors="strict") as f:
+            enomem = sum("= -1 ENOMEM" in line for line in f)
+        report["resource"] = {"cpu_s": cpu, "wall_s": elapsed, "rss_kib": rss,
+                              "address_space_bytes": 536870912, "enomem": enomem}
+        wajib(0 <= cpu <= 900 and 0 <= elapsed <= 900 and 0 < rss <= 524288
+              and enomem == 0, "RESOURCE_LIMIT")
         raw = (out / "actual.json").read_bytes()
         wajib(len(raw) <= 2 * 1024**2, "ACTUAL_SIZE")
         actual = json.loads(raw)
