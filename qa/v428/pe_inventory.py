@@ -140,9 +140,14 @@ def api_map(pe):
             raise ValueError('API set string bounds')
         return data[at:at+n].decode('utf-16-le').lower()
     out={}
+    prefixes={}
     for i in range(count):
-        _,no,nl,_,vo,vc=u('<6I',entries+i*24)
+        _,no,nl,hl,vo,vc=u('<6I',entries+i*24)
         key=st(no,nl)+'.dll'
+        if not 0 < hl <= nl or hl%2:
+            raise ValueError('API set hashed length')
+        prefix=st(no,hl)
+        prefixes.setdefault(prefix,[]).append(key)
         if key in out or vc>128 or vo+vc*20>size:
             raise ValueError('API set duplicate or bounds')
         vals=[]
@@ -150,7 +155,21 @@ def api_map(pe):
             _,ao,al,ho,hl=u('<5I',vo+20*j)
             vals.append({'alias':st(ao,al),'host':st(ho,hl)})
         out[key]=vals
-    return out
+    return out,prefixes
+
+
+def contract_candidates(name,mapping,prefixes):
+    if name in mapping:
+        return 'EXACT_SCHEMA_NAME',[name],mapping[name]
+    if name.startswith(('api-','ext-')) and name.endswith('.dll'):
+        stem=name[:-4]
+        prefix,sep,revision=stem.rpartition('-')
+        if sep and revision.isascii() and revision.isdecimal():
+            keys=sorted(prefixes.get(prefix,[]))
+            if keys:
+                vals=[v for key in keys for v in mapping[key]]
+                return 'HASHED_PREFIX_CANDIDATES_ONLY',keys,vals
+    return 'NO_SCHEMA_MATCH',[],None
 
 
 def main():
@@ -187,7 +206,7 @@ def main():
             raise ValueError('image drift')
         schema=system/'apisetschema.dll'
         raw=read(schema)
-        mapping=api_map(PE(raw))
+        mapping,prefixes=api_map(PE(raw))
         schema_sha=sha(raw)
         queue=[binroot/'cl.exe',binroot/'c1.dll',binroot/'c2.dll',binroot/'1033'/'clui.dll']
         while queue:
@@ -211,7 +230,7 @@ def main():
                     raise ValueError('edge budget')
                 if not name or pathlib.PureWindowsPath(name).name!=name:
                     raise ValueError('unsafe import name')
-                variants=mapping.get(name)
+                match_mode,schema_keys,variants=contract_candidates(name,mapping,prefixes)
                 names=sorted({v['host'] for v in variants if v['host']}) if variants is not None else [name]
                 candidates=[]
                 for host in names:
@@ -222,7 +241,7 @@ def main():
                         if p.is_file():
                             candidates.append(str(p))
                             queue.append(p)
-                edge={'from':str(path),'kind':kind,'name':name,'api_set_values':variants,'candidates':sorted(set(candidates))}
+                edge={'from':str(path),'kind':kind,'name':name,'api_set_match':match_mode,'schema_keys':schema_keys,'api_set_values':variants,'candidates':sorted(set(candidates))}
                 edges.append(edge)
                 if not candidates:
                     unresolved.append(edge)
@@ -230,7 +249,7 @@ def main():
     except Exception as e:
         error=type(e).__name__+': '+str(e)
     finally:
-        result={'status':status,'error':error,'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'image_version':os.environ.get('ImageVersion'),'python':sys.executable,'python_version':sys.version,'apisetschema_sha256':locals().get('schema_sha'),'files':list(files.values()),'edges':edges,'unresolved':unresolved,'bytes_read':total,'elapsed_ms':round((time.monotonic()-start)*1000),'compiler_executed':False,'native_executed':False,'scope':'static direct and delay imports; candidates only; all export forwarder strings recorded, not resolved; no loader or dynamic-load proof'}
+        result={'status':status,'error':error,'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'image_version':os.environ.get('ImageVersion'),'python':sys.executable,'python_version':sys.version,'apisetschema_sha256':locals().get('schema_sha'),'files':list(files.values()),'edges':edges,'unresolved':unresolved,'bytes_read':total,'elapsed_ms':round((time.monotonic()-start)*1000),'compiler_executed':False,'native_executed':False,'scope':'static direct and delay imports; exact schema names and hashed-prefix candidates only, not loader resolution; all export forwarder strings recorded, not resolved; no loader or dynamic-load proof'}
         (out/'pe-census.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(status,len(files),len(edges),len(unresolved),result['elapsed_ms'])
     return 0 if status=='STATIC_CANDIDATE_CENSUS' else 1
