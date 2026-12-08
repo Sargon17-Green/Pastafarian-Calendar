@@ -194,6 +194,17 @@ fn count_unopened(
       let assert Ok(weights) = dict.get(rows, #(n - 1, total))
       final_weighted_sum(values, drop_counts(weights, offset), 0)
     }
+    [n, m] if n > 1 && m > 0 -> {
+      let assert Ok(first_weights) = dict.get(rows, #(n - 2, total))
+      let assert Ok(last_weights) = dict.get(rows, #(m - 1, total + n))
+      fused_final_rows(
+        values,
+        0,
+        drop_counts(first_weights, offset),
+        drop_counts(last_weights, offset + 1),
+        0,
+      )
+    }
     [1, ..rest] -> {
       let ways = sum_counts(values, 0)
       count_unopened(rest, total + 1, SparseRow(total + 1, [ways]), rows)
@@ -260,6 +271,34 @@ fn reverse_counts(items: List(Int), acc: List(Int)) -> List(Int) {
   case items {
     [] -> acc
     [n, ..rest] -> reverse_counts(rest, [n, ..acc])
+  }
+}
+
+// Kunfandu la antaŭlastan enmetan vicon kun la fina pezita sumo.
+// La du binomaj pezoj multobliĝas antaŭ la granda prefiksa maso.
+fn fused_final_rows(
+  previous: List(Int),
+  prefix: Int,
+  first_weights: List(Int),
+  last_weights: List(Int),
+  acc: Int,
+) -> Int {
+  case first_weights {
+    [] -> acc
+    [first, ..first_rest] -> {
+      let assert [last, ..last_rest] = last_weights
+      let #(next_prefix, rest) = case previous {
+        [] -> #(prefix, [])
+        [n, ..tail] -> #(prefix + n, tail)
+      }
+      fused_final_rows(
+        rest,
+        next_prefix,
+        first_rest,
+        last_rest,
+        acc + next_prefix * { first * last },
+      )
+    }
   }
 }
 
