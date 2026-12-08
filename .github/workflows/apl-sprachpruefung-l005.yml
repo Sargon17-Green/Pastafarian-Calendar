@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zustand: [C, D]
+        zustand: [D]
         modus: [katalog]
     steps:
       - uses: actions/checkout@v4

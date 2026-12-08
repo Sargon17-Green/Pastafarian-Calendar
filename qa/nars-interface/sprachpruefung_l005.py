@@ -44,6 +44,7 @@ def haupt():
     p.add_argument("--werte",required=True)
     p.add_argument("--marke",required=True)
     a=p.parse_args(); st=a.zustand; commit={"C":C,"D":D}[st]
+    if st!="D": raise ValueError("Rücknahme bereits belegt; keine Wiederholung.")
     for parent,child in [(B,C),(C,D),(D,"HEAD")]:
         git("merge-base","--is-ancestor",parent,child)
     if git("rev-parse","refs/remotes/origin/APL+Deutsch").decode().strip()!=HAUPT:
@@ -102,8 +103,8 @@ def haupt():
              "  QASprachSchreiben 'FUNKTIONSZAHL=',⍕Stage01FXCount",
              "  SourceLanguageCatalogInit",
              "  :If ~SourceLanguageCatalogValidate","      ⎕ERROR 'Katalog ungültig.'","  :EndIf",
-             "  :If ~CUTLET_NAMES≡"+apl_liste(schnitzel),"      ⎕ERROR 'Schnitzelnamen weichen ab.'","  :EndIf",
-             "  :If ~MONTH_NAMES≡"+apl_liste(monate),"      ⎕ERROR 'Monatsnamen weichen ab.'","  :EndIf",
+             "  :If ~CUTLET_NAMES≡QAErwarteteSchnitzel","      ⎕ERROR 'Schnitzelnamen weichen ab.'","  :EndIf",
+             "  :If ~MONTH_NAMES≡QAErwarteteMonate","      ⎕ERROR 'Monatsnamen weichen ab.'","  :EndIf",
              "  :If ~((⍳17)≡CUTLET_CANONICAL_INDEX)∧(⍳47)≡MONTH_CANONICAL_INDEX","      ⎕ERROR 'Indizes weichen ab.'","  :EndIf",
              "  QASprachSchreiben 'KATALOG_EXAKT=64'",
              "  "+anker[0],
@@ -129,20 +130,23 @@ def haupt():
              "  :If klasse∊1 2 3",
              "      QASprachSchreiben 'PRUEF_WERT=',⍕⊃e[3]",
              "      :If 1≡⊃e[3]",
-             "          (⎕UCS "+_codes(marke)+") ⎕NAPPEND ((⎕UCS "+_codes(a.marke)+") ⎕NCREATE 0)",
+             "          QAMarke ⎕NAPPEND (QAMarkenpfad ⎕NCREATE 0)",
              "          z←1 ⋄ :Return",
              "      :EndIf",
              "  :EndIf",
-             "  (⎕UCS "+_codes(marke+"|FEHLER")+") ⎕NAPPEND ((⎕UCS "+_codes(a.marke)+") ⎕NCREATE 0)",
+             "  (QAMarke,'|FEHLER') ⎕NAPPEND (QAMarkenpfad ⎕NCREATE 0)",
              "  z←0"]
     fun=[("QASprachSchreiben",schreiben)]+fun+[("QASprachPruefung",pruefen),("QASprachAusfuehren",rahmen)]
     teile=["⎕IO←1 ⋄ ⎕CT←0","QASprachTie←(⎕UCS "+_codes(a.werte)+") ⎕NCREATE 0","Stage01FXCount←0","⎕FX "+_nested_fx_expression(HELPER_LINES)]
+    # Unabhängige Referenzwerte nur einmal im äußeren Transport kodieren.
+    teile += ["QAErwarteteSchnitzel←"+apl_liste(schnitzel),"QAErwarteteMonate←"+apl_liste(monate),
+              "QAMarke←⎕UCS "+_codes(marke),"QAMarkenpfad←⎕UCS "+_codes(a.marke)]
     for n,definition in fun:
         teile.append("(⎕UCS "+_codes(n)+") Stage01Fix "+_nested_fx_expression(definition))
         if n!="QASprachSchreiben": teile.append("QASprachSchreiben 'GELADEN="+n+"'")
     teile += ["QASprachAusfuehren"]
     innen=" ⋄ ".join(teile); aussen="⎕EC ⎕UCS "+_codes(innen)
-    if len(aussen)>90000: raise ValueError("Begrenzung des LX-Programms überschritten")
+    if len(aussen)>90000: raise ValueError("Begrenzung des LX-Programms überschritten: "+str(len(aussen)))
     roh=a.quelle.read_bytes()
     if sha(roh)!="2eba3f2eb9f826b992ffaf4054db9a09da38f4ae2687168173be4a16fd08b11b": raise ValueError("Referenzarbeitsbereich weicht ab")
     grund,meta=make_canary(roh,a.marke,mode="display")
