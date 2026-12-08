@@ -1,0 +1,9 @@
+# Etapa 41 — remendo 20 do molho estrutural
+
+Origem: especificação geral 06-implementation-prompt.md, versão 1, secções do remendo 20 e da etapa 41. A linha congelada específica do ramo não foi recuperada.
+
+O contrato pormenorizado exige executar realmente o caminho antigo primeiro, recalcular separadamente o molho para abertura+1 mesmo quando os alvos coincidem e encaminhar exclusivamente o registo semântico ao seletor. O adaptador de produção recebe um seletor obrigatório: a construção integral da estrutura ainda não existe neste ramo, pelo que a sonda observa o argumento efetivamente recebido e devolve uma cópia. Não se afirma integração do seletor final nem do calendário inteiro. O cálculo normal, a unidade da descoberta e a cache permanecem inalterados. Não guardar o fantasma na cache.
+
+O testemunho canónico usa C=-15055571, primeiro dia=-15055660, alvos C, C+265, C+900 e primeiro dia, com ano 5000 fixo (fecho sintético suficiente para o intervalo, não recalculado). Repetir também quatro alvos da descoberta 20 do ano real. Em cada caso comparar seis tigelas e seis posições de ordem: fantasma contra o oráculo para T; semântico, argumento recebido e selecionado contra o oráculo para abertura+1. Exigir uma chamada do seletor, proveniência e isolamento dos dois casos de igualdade por alteração posterior das tigelas e da ordem do fantasma. Exigir divergência nos seis alvos não coincidentes, sem presumir o número de campos divergentes.
+
+Compilador FPC 3.2.2 com verificações de intervalo e overflow, 2 GiB de memória virtual, 120 s para cada compilação, 240 s para execução da nova sonda. Reexecutar a descoberta 20 intacta como regressão específica da fronteira corrigida; auditar por Python os valores emitidos. Verificar fontes anteriores e bloqueio de nomes. Sem partição de costeletas, fusão ou publicação. Aceitação depende das provas Native e do âmbito efetivamente demonstrado.

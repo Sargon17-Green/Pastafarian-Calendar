@@ -1,0 +1,60 @@
+name: Etapa 41 Object Pascal - remendo do molho estrutural
+on:
+  push:
+    branches: ['Object-Pascal+Português']
+    paths:
+      - 'src/Stage41StructureSaucePatch.pas'
+      - 'test/stage41_structure_sauce_probe.pas'
+      - 'docs/stage41_structure_sauce_oracle.py'
+      - '.github/workflows/stage41-patch20-object-pascal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  etapa41:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Verificar remendo e descoberta anterior
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage41/units evidence/stage41
+          ev=evidence/stage41
+          trap '(cd "$ev"; sha256sum -- *.txt *.log *.tsv 2>/dev/null > manifest.sha256) || true' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$ev/source-receipt.txt"
+          git diff --exit-code 5744703d391e00cf4bfeef50ba0378ce1a832c47 HEAD -- src/BigInt.pas src/PastafariCalendar.pas src/Stage02WorkCounts.pas src/Stage33YearSelection.pas src/Stage33YearLimitPatch.pas src/Stage39YearStructureCache.pas src/Stage40StructureSauceDiscovery.pas test/NormativeOracle.pas test/stage40_structure_sauce_probe.pas docs/stage40_structure_sauce_oracle.py
+          git hash-object src/*.pas test/NormativeOracle.pas test/stage4{0,1}_structure_sauce_probe.pas docs/stage4{0,1}_structure_sauce_oracle.py > "$ev/source-blobs.txt"
+          fpc -iV > "$ev/fpc-version.txt"
+          ulimit -v 2097152
+          for n in 40 41; do
+            timeout --kill-after=5s 120s fpc -B -Mobjfpc -Sh -Cr -Co -gl -Fu"$PWD/src" -Fu"$PWD/test" -FU"$PWD/build/stage41/units" -FE"$PWD/build/stage41" "test/stage${n}_structure_sauce_probe.pas" 2>&1 | tee "$ev/compile-${n}.log"
+            set +e
+            timeout --kill-after=5s 240s "build/stage41/stage${n}_structure_sauce_probe" > "$ev/actual-${n}.tsv" 2> "$ev/runtime-${n}.log"
+            rc=$?
+            set -e
+            echo "$rc" > "$ev/native-exit-${n}.txt"
+            test "$rc" = 0
+            test ! -s "$ev/runtime-${n}.log"
+            python3 "docs/stage${n}_structure_sauce_oracle.py" "$ev/actual-${n}.tsv" | tee "$ev/oracle-${n}.log"
+          done
+          grep -F 'ETAPA40_VERIFICADA campos=48 casos=4' "$ev/oracle-40.log"
+          grep -F 'ETAPA41_VERIFICADA casos=8 campos=96 isolamento=2 chamadas=8' "$ev/oracle-41.log"
+          (cd "$ev"; sha256sum *.txt *.log *.tsv > manifest.sha256)
+      - name: Preservar provas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etapa41-remendo-molho-provas
+          path: evidence/stage41/**
+          if-no-files-found: warn
