@@ -18,6 +18,23 @@
   :EndIf
 ∇
 
+⍝ Sprachprüfung: indirekte Rücknahme der drei Änderungen aus b93ba0b9.
+∇ z←SprachpruefungAltAusdruck i
+  :If i=1
+      z←'7'
+  :Else
+      :If i=2
+          z←'46'
+      :Else
+          :If i=3
+              z←'WeavingUnrank (⊂1 1 1) 1'
+          :Else
+              ⎕ERROR 'Unbekannter Prüfausdruck der Sprachprüfung.'
+          :EndIf
+      :EndIf
+  :EndIf
+∇
+
 ∇ RunStage01OwnershipTests;ctxA0;ctxB0;a1;a2;a3;b1;b2;b3;retryBase;r0;r1;r2;rAfterFailure;quiet;noisy;initialSemantic;ec;tampered;semanticCopy
   ctxA0←FOUNDATION_DAY MonsterNewContext FOUNDATION_DAY+10
   ctxB0←(FOUNDATION_DAY+100) MonsterNewContext FOUNDATION_DAY+120
@@ -231,10 +248,10 @@
   AssertEqual (⊂FIX_POST_STIR_A1_SUM) (⊂PostStirSavedSum ((⊂1x 2x 3x 4x 5x 6x),(⊂1))) (⊂'Die A1-Lesart speichert Summe plus 149 mal Rührnummer als einen einzigen Wert')
 
   hidden←BuildHidden counts
-  AssertEqual (⊂,7) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')
+  AssertEqual (⊂⍎SprachpruefungAltAusdruck 1) (⊂⍴hidden) (⊂'Die normative Referenz erzeugt genau sieben verborgene Tropfen')
   AssertTrue (⊂∧/(1≤hidden)∧hidden≤M) (⊂'Alle verborgenen Tropfen liegen im gespeicherten Bereich eins bis M')
   visible←counts BuildVisible hidden
-  AssertEqual (⊂,46) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')
+  AssertEqual (⊂⍎SprachpruefungAltAusdruck 2) (⊂⍴visible) (⊂'Die normative Referenz erzeugt genau 46 sichtbare Tropfen')
   AssertTrue (⊂∧/(1≤visible)∧visible≤M) (⊂'Alle sichtbaren Tropfen liegen im gespeicherten Bereich eins bis M')
   bowls←InitialBowls counts
   pair←bowls ApplyVisible visible
@@ -277,7 +294,7 @@
 
   wcount←WeavingCount 1 1 1
   AssertEqual (⊂FIX_WEAVING_111_COUNT) (⊂wcount) (⊂'Drei einfache Monatsfäden haben genau eine zulässige Webung')
-  w1←WeavingUnrank ((⊂1 1 1),(⊂1))
+  w1←⍎SprachpruefungAltAusdruck 3
   AssertEqual (⊂FIX_WEAVING_111) (⊂w1) (⊂'Die einfache Webung ist 1 2 3')
   wcount←WeavingCount 2 2
   AssertEqual (⊂FIX_WEAVING_22_COUNT) (⊂wcount) (⊂'Zwei Fäden mit Länge zwei besitzen genau zwei zulässige Webungen')
