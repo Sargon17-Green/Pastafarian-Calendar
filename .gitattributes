@@ -5,3 +5,4 @@ qa/v435/deadline_v435.py -text
 qa/v436/diagnose_accounting_v436.py -text
 qa/v436/detached_probe_v436.py -text
 qa/v437/trace_handles_v436.py -text
+qa/v437/repeat_handles_v437.py -text
