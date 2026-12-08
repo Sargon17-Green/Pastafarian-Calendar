@@ -10,6 +10,31 @@
   z←'+/bowls'
 ∇
 
+⍝ Sprachprüfung: der alte Summenausdruck bestimmt die neue Helferdefinition.
+∇ z←SprachpruefungNeuerSummenstart;alt;weg;koerper
+  alt←SprachpruefungAlterSummenstart
+  :If ~alt≡''
+      ⎕ERROR 'Der alte Initialisierungszustand stimmt nicht überein.'
+  :EndIf
+  weg←SprachpruefungAlterSummenweg
+  :If ~weg≡'+/bowls'
+      ⎕ERROR 'Der überlieferte Summenausdruck stimmt nicht überein.'
+  :EndIf
+  koerper←'  z←',(2↑weg),'⊃x'
+  z←⎕FX (⊂'z←PostStirSavedTotal x'),⊂koerper
+  :If ~'PostStirSavedTotal'≡z
+      ⎕ERROR 'Der Summenhelfer konnte nicht definiert werden.'
+  :EndIf
+∇
+
+∇ z←SprachpruefungNeuerSummenweg;alt
+  alt←SprachpruefungAlterSummenweg
+  :If ~alt≡'+/bowls'
+      ⎕ERROR 'Der überlieferte Summenausdruck stimmt nicht überein.'
+  :EndIf
+  z←'PostStirSavedTotal ',2↓alt
+∇
+
 ∇ OracleInit;postStirSavedTotalName
   ⎕IO←1
   ⎕CT←0
@@ -44,7 +69,7 @@
   BOWL_PRIME←17 19 23 29 31 37
   BOWL_STIR_STONE_BY_POSITION←WHEAT BARLEY SALT BITTER RED WHEAT
   STONES←BuildStones
-  postStirSavedTotalName←SprachpruefungAlterSummenstart
+  postStirSavedTotalName←SprachpruefungNeuerSummenstart
   GateReset
 ∇
 
@@ -233,7 +258,7 @@
 
 ∇ z←PostStirSavedSum args;bowls;stir
   bowls←⊃args[1] ⋄ stir←args[2]
-  z←Save ((⍎SprachpruefungAlterSummenweg)+(149×stir))
+  z←Save ((⍎SprachpruefungNeuerSummenweg)+(149×stir))
 ∇
 
 ∇ z←PostStir12 bowls;stir;old;saved;rank;order;nextBowls;position;id;prev;next;s
