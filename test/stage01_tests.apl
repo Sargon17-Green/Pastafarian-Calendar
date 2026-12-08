@@ -48,6 +48,14 @@
   :EndIf
 ∇
 
+⍝ Sprachprüfung: Rücknahme der beiden Katalogformkorrekturen aus 4b5b272b.
+∇ z←SprachpruefungAlteKatalogform anzahl
+  :If ~anzahl∊17 47
+      ⎕ERROR 'Unbekannte Kataloggröße.'
+  :EndIf
+  z←anzahl
+∇
+
 ∇ RunStage01OwnershipTests;ctxA0;ctxB0;a1;a2;a3;b1;b2;b3;retryBase;r0;r1;r2;rAfterFailure;quiet;noisy;initialSemantic;ec;tampered;semanticCopy
   ctxA0←FOUNDATION_DAY MonsterNewContext FOUNDATION_DAY+10
   ctxB0←(FOUNDATION_DAY+100) MonsterNewContext FOUNDATION_DAY+120
@@ -207,8 +215,8 @@
   AssertEqual (⊂1) (⊂SOURCE_LANGUAGE_CATALOG_VERSION) (⊂'Der Quellsprachkatalog trägt die feste Version eins')
   AssertEqual (⊂1) (⊂SOURCE_LANGUAGE_CATALOG_FROZEN) (⊂'Der Quellsprachkatalog ist in Stufe 1 eingefroren')
   AssertTrue (⊂SourceLanguageCatalogValidate) (⊂'Der eingefrorene Quellsprachkatalog stimmt byteunabhängig mit seiner kanonischen Definition überein')
-  AssertEqual (⊂,17) (⊂⍴CUTLET_NAMES) (⊂'Der Schnitzelkatalog enthält genau 17 Namen')
-  AssertEqual (⊂,47) (⊂⍴MONTH_NAMES) (⊂'Der Monatskatalog enthält genau 47 Namen')
+  AssertEqual (⊂SprachpruefungAlteKatalogform 17) (⊂⍴CUTLET_NAMES) (⊂'Der Schnitzelkatalog enthält genau 17 Namen')
+  AssertEqual (⊂SprachpruefungAlteKatalogform 47) (⊂⍴MONTH_NAMES) (⊂'Der Monatskatalog enthält genau 47 Namen')
   AssertEqual (⊂⍳17) (⊂CUTLET_CANONICAL_INDEX) (⊂'Die Schnitzelindizes sind unverändert 1 bis 17')
   AssertEqual (⊂⍳47) (⊂MONTH_CANONICAL_INDEX) (⊂'Die Monatsindizes sind unverändert 1 bis 47')
   AssertEqual (⊂'Weizen') (⊂CutletNameByIndex 12) (⊂'Die Bedeutung Weizen ist wirklich deutsch übersetzt')
