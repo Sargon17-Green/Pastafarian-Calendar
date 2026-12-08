@@ -1752,7 +1752,8 @@ fn unrank_weave_choice(
               // Nova malfermo estas ĉiam la lasta laŭleĝa elekto.
               let factors = case prefix {
                 Some(value) -> value
-                None -> weave_prefix_factors(remaining, opened_up_to, weight_cache)
+                None ->
+                  weave_prefix_factors(remaining, opened_up_to, weight_cache)
               }
               let #(total, ways, unopened, ratios) = factors
               let assert Ok(#(numerator, denominator)) =
