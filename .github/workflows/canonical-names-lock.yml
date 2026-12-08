@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]'))
+    if: github.ref != 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' || (!contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[coordinate-parity-only]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1944,7 +1944,7 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]') && !contains(github.event.head_commit.message, '[coordinate-parity-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -3384,4 +3384,97 @@ jobs:
           name: php-malay-stage56-synthetic-gmp-adapter-parity-${{ github.sha }}
           path: synthetic-gmp-adapter-evidence/
           if-no-files-found: warn
+          retention-days: 30
+
+  stage56-coordinate-parity-qa:
+    name: Stage56 source-bound coordinate parity (nine new pairs only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[coordinate-parity-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: prod
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+      - name: Locked bounded execution receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+          E="$RUNNER_TEMP/stage56-coordinate-parity"
+          mkdir "$E"
+          printf '%s\n' "$GITHUB_SHA" > "$E/workflow-head.txt"
+          printf '%s\n' 'PC-BRANCH-PHP-MALAY' > "$E/project-id.txt"
+          R="$GITHUB_WORKSPACE/qa/tools/stage56_gmp_qa"
+          for d in qa prod canonical; do
+            git -C "$d" rev-parse HEAD > "$E/$d.head"
+            git -C "$d" status --porcelain --untracked-files=all > "$E/$d.before"
+            test ! -s "$E/$d.before"
+          done
+          test "$(cat "$E/qa.head")" = "$GITHUB_SHA"
+          test "$(cat "$E/prod.head")" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(cat "$E/canonical.head")" = cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/coordinate_parity_gate.py)" = 60990737a58672b6f9fed5fb6a2a9be53f931a44
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/COORDINATE_PARITY_AMENDMENT_A_20261207.md)" = 879e1c4d7395894ec477027f6cbac85bc2329ade
+          test "$(git -C prod rev-parse HEAD:src/Patches/CanonicalJdnBoundary56.php)" = 10104e21335e04f59255e779e0963e22e6c38a4d
+          test "$(git -C canonical rev-parse HEAD:implementations/python/pastafari_calendar/core.py)" = e99f6a6b2413bed2f972ef24360a466df59e34cd
+          sha256sum "$R/coordinate_parity_gate.py" "$R/COORDINATE_PARITY_AMENDMENT_A_20261207.md" prod/src/Patches/CanonicalJdnBoundary56.php canonical/implementations/python/pastafari_calendar/core.py > "$E/source-sha256.txt"
+          php -n -v > "$E/php-version.txt"
+          php -n -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || extension_loaded("gmp")) exit(1); echo "64-bit baseline no GMP\n";' > "$E/php-preflight.txt"
+          python3 --version > "$E/python-version.txt"
+          python3 -B -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$R/coordinate_parity_gate.py"
+          printf '%s\n' '512MiB RLIMIT_AS; 900s CPU and wall; exact baseline only; no historical pair replay' > "$E/limits.txt"
+          set +e
+          /usr/bin/time -v -o "$E/resource.txt" timeout -k 2s 898s prlimit --as=536870912 --cpu=900 -- python3 -B "$R/coordinate_parity_gate.py" --php-root "$GITHUB_WORKSPACE/prod" --canonical-root "$GITHUB_WORKSPACE/canonical" --output "$E/report.json" > "$E/gate.stdout" 2> "$E/gate.stderr"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/gate.exit"
+          for d in qa prod canonical; do
+            git -C "$d" status --porcelain --untracked-files=all > "$E/$d.after"
+            git -C "$d" rev-parse HEAD > "$E/$d.head.after"
+            cmp "$E/$d.head" "$E/$d.head.after"
+          done
+          (cd "$E"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; sha256sum -c SHA256SUMS)
+          test "$rc" -eq 0
+          test ! -s "$E/gate.stderr"
+          for d in qa prod canonical; do test ! -s "$E/$d.after"; done
+          python3 - "$E" <<'PY'
+          import json, pathlib, re, sys
+          e = pathlib.Path(sys.argv[1])
+          r = json.loads((e / "report.json").read_text())
+          t = (e / "resource.txt").read_text()
+          cpu = sum(float(re.search(k + r": ([0-9.]+)", t).group(1)) for k in ("User time \\(seconds\\)", "System time \\(seconds\\)"))
+          assert cpu <= 900
+          elapsed = re.search(r"Elapsed \\(wall clock\\) time \\(h:mm:ss or m:ss\\): (\S+)", t).group(1)
+          wall = 0
+          for x in elapsed.split(":"): wall = wall * 60 + float(x)
+          assert wall <= 900
+          assert r["source_bound_coordinate_parity"] is True and r["stage56_accepted"] is False and r["raw_parity"] is False
+          assert len(r["rows"]) == 9 and all(x["pass_"] is True for x in r["rows"])
+          print("BOUNDED_EXECUTION_RECEIPT", cpu, wall, "candidate only; independent artifact audit pending")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-stage56-coordinate-parity-${{ github.sha }}
+          path: ${{ runner.temp }}/stage56-coordinate-parity/
+          if-no-files-found: error
           retention-days: 30
