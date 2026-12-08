@@ -51,19 +51,7 @@ try {
   if(@($zeilen|Where-Object {$_ -ceq 'PRUEFUNG_ERREICHT_ENDE=1'}).Count -ne 1 -or @($zeilen|Where-Object {$_ -ceq 'PRUEF_WERT=1'}).Count -ne 1){throw 'Rückgabebeleg fehlt.'}
   $pflicht=@("MODUS=$Modus",'AUFRUF_VOR=1')
   switch($Modus){
-    'basis_ec' {if(@($zeilen|Where-Object {$_ -cmatch '^EC1=[123]
-} catch {
-  $r.fehler+=$_.Exception.Message;$r.status='NICHT_BESTAETIGT';throw
-} finally {
-  if($null -ne $p){
-    $p.Refresh()
-    if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F 2>&1|Out-Null;try{Wait-Process -Id $p.Id -Timeout 8 -ErrorAction Stop}catch{};$p.Refresh()}
-    $r.prozess_beendet=$p.HasExited
-  }
-  $r|ConvertTo-Json -Depth 10|Set-Content -Encoding utf8 "$e/native.json"
-  if($null -ne $p -and -not $r.prozess_beendet){throw 'Prüfprozess nicht beendet.'}
-}
-}).Count -ne 1){throw 'Basisrückgabe fehlt.'}}
+    'basis_ec' {if(@($zeilen|Where-Object {$_ -cmatch '^EC1=[123]$'}).Count -ne 1){throw 'Basisrückgabe fehlt.'}}
     'geteilt' {$pflicht+=@('AUSWERTUNG_VOR=1','AUSWERTUNG_NACH=1','WERT=7','FORM=1','VERGLEICH_VOR=1','VERGLEICH_NACH=1')}
     'direkt' {$pflicht+=@('DIREKT_NACH=1')}
   }
