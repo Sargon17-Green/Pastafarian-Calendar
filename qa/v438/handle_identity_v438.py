@@ -24,6 +24,7 @@ def decode(row):
         data=raw(row.type_ptr,row.type_len);type_digest=hashlib.sha256(data).hexdigest()
         try:
             label=data.decode('utf-16-le')
+            if label.endswith('\0'):label=label[:-1]
             if label and label.isprintable() and len(label)<=128:t=label;type_status='VALID'
             else:type_status='EMPTY_OR_NONPRINTABLE'
         except UnicodeDecodeError:type_status='INVALID_UTF16'
@@ -95,7 +96,7 @@ def main(root):
             if not o.close(h):raise C.WinError(C.get_last_error())
         d=take('event_closed');r['comparisons']['event_close']=diff(c,d)
         r['event_handle']=h
-        if not any(x['handle']==h and x['object_type']==4 and x['type'] in (None,'Event') for x in c) or any(x['handle']==h for x in d):raise RuntimeError('positive control not observed')
+        if not any(x['handle']==h and x['object_type'] in (0,4) and x['type']=='Event' for x in c) or any(x['handle']==h for x in d):raise RuntimeError('positive control not observed')
         last=d
         for i in (1,2):
             cwd=root/('probe-'+str(i));cwd.mkdir();trace=run(cwd);r['traces'].append(trace)
