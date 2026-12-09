@@ -57,19 +57,19 @@ jobs:
           # Preparar kopio di BI nur por QA; verifikar reversibilita substituco.
           import re, random
           source=pathlib.Path("src/exact_integer.logo").read_text()
-          new="; QA: bloki de maximume 16 ciferi; raw < 1600000000, nula divido.\nto bi.small.split.base :n\n  localmake \"q 0\n  if :n >= 1310720000 [make \"n (:n - 1310720000) make \"q (:q + 131072)]\n  if :n >= 655360000 [make \"n (:n - 655360000) make \"q (:q + 65536)]\n  if :n >= 327680000 [make \"n (:n - 327680000) make \"q (:q + 32768)]\n  if :n >= 163840000 [make \"n (:n - 163840000) make \"q (:q + 16384)]\n  if :n >= 81920000 [make \"n (:n - 81920000) make \"q (:q + 8192)]\n  if :n >= 40960000 [make \"n (:n - 40960000) make \"q (:q + 4096)]\n  if :n >= 20480000 [make \"n (:n - 20480000) make \"q (:q + 2048)]\n  if :n >= 10240000 [make \"n (:n - 10240000) make \"q (:q + 1024)]\n  if :n >= 5120000 [make \"n (:n - 5120000) make \"q (:q + 512)]\n  if :n >= 2560000 [make \"n (:n - 2560000) make \"q (:q + 256)]\n  if :n >= 1280000 [make \"n (:n - 1280000) make \"q (:q + 128)]\n  if :n >= 640000 [make \"n (:n - 640000) make \"q (:q + 64)]\n  if :n >= 320000 [make \"n (:n - 320000) make \"q (:q + 32)]\n  if :n >= 160000 [make \"n (:n - 160000) make \"q (:q + 16)]\n  if :n >= 80000 [make \"n (:n - 80000) make \"q (:q + 8)]\n  if :n >= 40000 [make \"n (:n - 40000) make \"q (:q + 4)]\n  if :n >= 20000 [make \"n (:n - 20000) make \"q (:q + 2)]\n  if :n >= 10000 [make \"n (:n - 10000) make \"q (:q + 1)]\n  output (list :q :n)\nend\n\n; Akumular produti ante propagar carry; konservas bazo-10000.\nto bi.mag.mul :a :b\n  localmake \"la count :a\n  localmake \"lb count :b\n  localmake \"len (:la + :lb)\n  localmake \"out (array :len 0)\n  repeat :len [setitem (repcount - 1) :out 0]\n  localmake \"i 0\n  localmake \"start 0\n  foreach :b [\n    localmake \"bv ?\n    localmake \"p :i\n    foreach :a [\n      setitem :p :out ((item :p :out) + (? * :bv))\n      make \"p (:p + 1)\n    ]\n    make \"i (:i + 1)\n    if (or ((:i - :start) = 16) (:i = :lb)) [\n      localmake \"carry 0\n      localmake \"p :start\n      repeat (:i - :start + :la) [\n        localmake \"qr bi.small.split.base ((item :p :out) + :carry)\n        setitem :p :out (last :qr)\n        make \"carry first :qr\n        make \"p (:p + 1)\n      ]\n      if :carry <> 0 [print [ERORO: carry exter la bloko] stop]\n      make \"start :i\n    ]\n  ]\n  localmake \"rev []\n  repeat :len [make \"rev fput (item (repcount - 1) :out) :rev]\n  output bi.strip.high reverse :rev\nend\n"
+          new="; QA: adicio iterativa; blokaro 20 ciferi, raw < 2000000000.\nto bi.mag.add :a :b\n  localmake \"la count :a\n  localmake \"lb count :b\n  localmake \"len :la\n  if :lb > :len [make \"len :lb]\n  if :len = 0 [output [0]]\n  localmake \"out (array (:len + 1) 0)\n  localmake \"carry 0\n  repeat :len [\n    localmake \"av 0\n    localmake \"bv 0\n    if (repcount <= :la) [make \"av item (repcount - 1) :a]\n    if (repcount <= :lb) [make \"bv item (repcount - 1) :b]\n    localmake \"s (:av + :bv + :carry)\n    ifelse :s >= :BI.BASE [\n      make \"s (:s - :BI.BASE)\n      make \"carry 1\n    ] [make \"carry 0]\n    setitem (repcount - 1) :out :s\n  ]\n  if :carry = 1 [setitem :len :out 1 make \"len (:len + 1)]\n  localmake \"rev []\n  repeat :len [make \"rev fput (item (repcount - 1) :out) :rev]\n  output bi.strip.high reverse :rev\nend\n\n; Multipliko kun 20-ciferaj blokoj; la pli mallonga faktoro estas ekstera.\n; Maxima akumulita cifero: 20*9999^2 + 9999 + 199980 = 1999809999.\nto bi.mag.mul :a :b\n  localmake \"aa :a\n  localmake \"bb :b\n  localmake \"tmp []\n  if (count :aa) < (count :bb) [\n    make \"tmp :aa\n    make \"aa :bb\n    make \"bb :tmp\n  ]\n  localmake \"la count :aa\n  localmake \"lb count :bb\n  localmake \"len (:la + :lb)\n  localmake \"out (array :len 0)\n  repeat :len [setitem (repcount - 1) :out 0]\n  localmake \"i 0\n  localmake \"start 0\n  foreach :bb [\n    localmake \"bv ?\n    localmake \"p :i\n    foreach :aa [\n      setitem :p :out ((item :p :out) + (? * :bv))\n      make \"p (:p + 1)\n    ]\n    make \"i (:i + 1)\n    if (or ((:i - :start) = 20) (:i = :lb)) [\n      localmake \"carry 0\n      localmake \"p :start\n      repeat (:i - :start + :la) [\n        localmake \"qr bi.small.split.base ((item :p :out) + :carry)\n        setitem :p :out (last :qr)\n        make \"carry first :qr\n        make \"p (:p + 1)\n      ]\n      if :carry <> 0 [print [ERORO: carry exter la bloko] stop]\n      make \"start :i\n    ]\n  ]\n  localmake \"rev []\n  repeat :len [make \"rev fput (item (repcount - 1) :out) :rev]\n  output bi.strip.high reverse :rev\nend\n"
           # La nova proceduri remplasas nur la du samnoma proceduri.
           def proc(src,name):
               m=re.search(r"(?m)^to "+re.escape(name)+r" [^\n]*\n[\s\S]*?^end\n",src)
               assert m is not None
               return m.group()
           optimized=source
-          for name in ("bi.small.split.base","bi.mag.mul"):
+          for name in ("bi.mag.add","bi.mag.mul"):
               old=proc(source,name); replacement=proc(new,name)
               assert optimized.count(old)==1
               optimized=optimized.replace(old,replacement,1)
           restored=optimized
-          for name in ("bi.small.split.base","bi.mag.mul"):
+          for name in ("bi.mag.add","bi.mag.mul"):
               restored=restored.replace(proc(new,name),proc(source,name),1)
           assert restored==source
           (d/"bi-optimized.logo").write_text(optimized)
@@ -89,7 +89,14 @@ jobs:
               lines.append(f'ifelse (bi.eq (bi.mul {bi(a)} {bi(b)}) {bi(a*b)}) [print [WX_MUL_PASIS {i}]] [print [WX_MUL_FAIL {i}]]')
           lines.append('bye')
           (d/"driver-mul.logo").write_text("\n".join(lines)+"\n")
-          (d/"mul-expected.txt").write_text(str(len(pairs))+"\n")
+          (d/"mul-expected.txt").write_text(str(len(pairs))+"\\n")
+          add_lines=['load "'+str(d/'bi-optimized.logo')]
+          for i,(a,b) in enumerate(pairs):
+              add_lines.append(f'ifelse (bi.eq (bi.add {bi(a)} {bi(b)}) {bi(a+b)}) [print [WX_ADD_PASIS {i}]] [print [WX_ADD_FAIL {i}]]')
+          add_lines.append('ifelse (equalp (bi.small.split.base 1999809999) [199980 9999]) [print [WX_SPLIT_PASIS]] [print [WX_SPLIT_FAIL]]')
+          add_lines.append('bye')
+          (d/"driver-add.logo").write_text("\\n".join(add_lines)+"\\n")
+          (d/"add-expected.txt").write_text(str(len(pairs))+"\\n")
           PY
           node - "$d" <<'JS'
           const fs=require('fs'),d=process.argv[2];
@@ -119,18 +126,22 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Verifikar multipliko per referilo Python
+      - name: Verifikar adicio e multipliko per referilo Python
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/wv"
           (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-mul.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-mul.logo") > "$d/native-mul.log" 2>&1
-          cat "$d/native-mul.log" "$d/resource-mul.log"
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-add.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-add.logo") > "$d/native-add.log" 2>&1
+          cat "$d/native-mul.log" "$d/resource-mul.log" "$d/native-add.log" "$d/resource-add.log"
           python3 - "$d" <<'PY'
           import pathlib,sys
           d=pathlib.Path(sys.argv[1])
           n=int((d/"mul-expected.txt").read_text())
-          lines=(d/"native-mul.log").read_text().splitlines()
-          assert lines==[f"WX_MUL_PASIS {i}" for i in range(n)],lines
+          mul=(d/"native-mul.log").read_text().splitlines()
+          assert mul==[f"WX_MUL_PASIS {i}" for i in range(n)],mul
+          m=int((d/"add-expected.txt").read_text())
+          add=(d/"native-add.log").read_text().splitlines()
+          assert add==[f"WX_ADD_PASIS {i}" for i in range(m)]+["WX_SPLIT_PASIS"],add
           PY
       - name: Mezurar tri novajn kazojn
         run: |
