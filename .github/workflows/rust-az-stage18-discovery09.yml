@@ -95,7 +95,9 @@ jobs:
           else
             exit 1
           fi
-          printf 'STAGE18_NATIVE=PASS\nSTAGE18_ORACLE=PASS_ROWS720_DIVERGENCE714_EQUAL6\nSTAGE18_STRICT_RED=CONFIRMED\nSTAGE18_CLOSURE=%s\nPATCH09_IMPLEMENTED=NO\n' "$closure" > evidence/result.txt
+          patch09=NO
+          if test -f src/patch09_bowl_alias.rs; then patch09=YES; fi
+          printf 'STAGE18_NATIVE=PASS\nSTAGE18_ORACLE=PASS_ROWS720_DIVERGENCE714_EQUAL6\nSTAGE18_STRICT_RED=CONFIRMED\nSTAGE18_CLOSURE=%s\nPATCH09_IMPLEMENTED=%s\n' "$closure" "$patch09" > evidence/result.txt
       - name: Sübutları yüklə
         if: always()
         uses: actions/upload-artifact@v4

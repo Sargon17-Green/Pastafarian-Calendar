@@ -18,6 +18,7 @@ pub mod patch05_hidden_probe;
 pub mod patch06_prior_probe;
 pub mod patch07_grind_probe;
 pub mod patch08_permutation_rank;
+pub mod patch09_bowl_alias;
 #[rustfmt::skip]
 pub mod source_language_catalog;
 
@@ -113,6 +114,7 @@ pub struct MonsterContext {
         Option<patch08_permutation_rank::PermutationOrderObservation>,
     pub discovery09_fixed_bowl_pours_observation:
         Option<discovery09_fixed_bowl_pours::FixedBowlPourObservation>,
+    pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,
 }
 
 impl MonsterContext {
@@ -151,6 +153,7 @@ impl MonsterContext {
             patch07_grind_observation: None,
             patch08_permutation_observation: None,
             discovery09_fixed_bowl_pours_observation: None,
+            patch09_bowl_alias_observation: None,
         }
     }
 }

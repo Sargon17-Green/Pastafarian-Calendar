@@ -1,0 +1,76 @@
+name: Rust Azərbaycan — Stage19 PATCH09 namizədi
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/stage19_patch09_oracle.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'DEVELOPMENT_STAGE.md'
+      - 'audit/STAGE_19_PATCH09_CANDIDATE_2026-12-09.md'
+      - '.github/workflows/rust-az-stage19-patch09.yml'
+permissions:
+  contents: read
+jobs:
+  stage19-patch09:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: '1'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+      - name: Şəxsiyyət və məhdud yoxlamalar
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          rustc --version | tee evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          grep -q '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          base='1e8988ca32097c76c90011ba778129484954c37a'
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git diff --quiet "$base" "$GITHUB_SHA" -- src/discovery09_fixed_bowl_pours.rs tests/stage18_discovery09_fixed_bowl_pours.rs src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
+          grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+          git diff --check "$base" "$GITHUB_SHA"
+          cargo fmt --all -- --check
+          set +e
+          timeout --kill-after=5s 600s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          test "$code" = 0
+          cp Cargo.lock evidence/Cargo.lock
+          python3 tools/stage19_patch09_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          grep -Fq 'STAGE19_PYTHON=PASS ROWS=720 ALIASES=4320 ACTIVE=2160 ZERO=2160 DIVERGENCE=714 EQUAL=6' evidence/oracle.txt
+          grep -Fq 'STAGE18_DISCOVERY09_ORACLE=PASS ROWS=720 DIVERGENCE=714 EQUAL=6' evidence/stdout.txt
+          set +e
+          timeout --kill-after=5s 120s cargo test --locked --test stage18_discovery09_fixed_bowl_pours stage18_discovery09_strict_red_fixed_bowl -- --exact --ignored --nocapture --test-threads=1 > evidence/red.stdout.txt 2> evidence/red.stderr.txt
+          red=$?
+          set -e
+          printf '%s\n' "$red" > evidence/strict_red_exit.txt
+          test "$red" = 101
+          grep -Fq 'DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE' evidence/red.stderr.txt
+          grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt
+          printf 'STAGE19_NATIVE=PASS\nSTAGE19_DIFFERENTIAL=PASS\nSTAGE18_LEGACY_RED=RETAINED\nSTAGE19_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage19-patch09
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
