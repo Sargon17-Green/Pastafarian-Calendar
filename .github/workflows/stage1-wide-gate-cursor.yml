@@ -1,0 +1,37 @@
+name: Stage1-mi gate-it annertusisat
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'tests/tb_gate_cursor_wide.sv'
+      - '.github/workflows/stage1-wide-gate-cursor.yml'
+permissions:
+  contents: read
+jobs:
+  cursor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Icarus ikkullugu
+        run: timeout 180s sudo apt-get update && timeout 180s sudo apt-get install -y iverilog
+      - name: Gate-it misilillugit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-cursor
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-cursor/checked-head.txt
+          sha256sum rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv tests/tb_gate_cursor_wide.sv > evidence-wide-cursor/source-sha256.txt
+          iverilog -V > evidence-wide-cursor/iverilog-version.txt 2>&1
+          ulimit -v 3145728
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_gate_cursor_wide -o /tmp/pcal-cursor.vvp rtl/pcal_sauce_engine.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv tests/tb_gate_cursor_wide.sv 2>&1 | tee evidence-wide-cursor/compile.log
+          /usr/bin/time -v timeout -k 5s 120s vvp /tmp/pcal-cursor.vvp 2>&1 | tee evidence-wide-cursor/run.log
+          diff -u <(seq 1 50 | sed 's/^/WIDE_GATE_CURSOR_CASE_PASS id=/') <(grep '^WIDE_GATE_CURSOR_CASE_PASS ' evidence-wide-cursor/run.log)
+          test "$(grep -Fxc 'WIDE_GATE_CURSOR_PASS cases=50 reset_abort=1' evidence-wide-cursor/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-wide-gate-cursor-evidence
+          path: evidence-wide-cursor/
