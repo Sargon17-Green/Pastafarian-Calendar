@@ -68,11 +68,24 @@ jobs:
               test "$(git rev-parse HEAD:test/STAGE19_PATCH09_ACCEPTANCE.md)" = '2c42772e040b7342a5e266c9be673b42bfb443db'
               git merge-base --is-ancestor a3ce45e3b61f1fdfb164186ef5120fc5581a958f HEAD
               git diff --exit-code a3ce45e3b61f1fdfb164186ef5120fc5581a958f HEAD -- src/patch09_ordered_pours.f90 test/stage19_patch09.f90 test/stage19_patch09_oracle.py test/STAGE19_PATCH09_CONTRACT.md
-            elif grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md && grep -Fxq 'CANONICAL_STAGE21_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            elif grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
               grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
               grep -Fxq 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
-              grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
               grep -Fxq 'CANONICAL_STAGE21_PREREQUISITE_TESTED_SHA=99ea8737b3585bc5d0927150bd127fd1eab824b6' DEVELOPMENT_STAGE.md
+              if grep -Fxq 'CANONICAL_STAGE21_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+                grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
+              else
+                grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+                grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+                grep -Fxq 'CANONICAL_STAGE21_ACCEPTANCE_RECORD=test/STAGE21_PATCH10_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+                accepted=$(sed -n 's/^CANONICAL_STAGE21_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
+                [[ "$accepted" == "ca6db318d82a99bb9f7a573896f9083dd1925cc0" ]]
+                git merge-base --is-ancestor "$accepted" HEAD
+                record=$(sed -n 's/^CANONICAL_STAGE21_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
+                [[ "$record" =~ ^[0-9a-f]{40}$ ]]
+                test "$(git rev-parse HEAD:test/STAGE21_PATCH10_ACCEPTANCE.md)" = "$record"
+                git diff --exit-code "$accepted" HEAD -- src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md
+              fi
               grep -Fxq 'CANONICAL_STAGE18_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
               grep -Fxq 'CANONICAL_STAGE18_TESTED_SHA=ee3d24e25eb609ea9ea6bde9ef0c5bef1d4be928' DEVELOPMENT_STAGE.md
               test "$(git rev-parse HEAD:test/STAGE18_DISCOVERY09_ACCEPTANCE.md)" = 'de016fba7b730fc1a93cee5dedc077704cfd77d1'
