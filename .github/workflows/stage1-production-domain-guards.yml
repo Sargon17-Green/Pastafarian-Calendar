@@ -1,0 +1,62 @@
+name: Stage1-mi ullut killiliussaasa misiliutaat
+on:
+  push:
+    branches: ['SystemVerilog\\+Kalaallisut']
+    paths:
+      - 'tests/tb_pcal_date_engine_domain_guards.cpp'
+      - '.github/workflows/stage1-production-domain-guards.yml'
+permissions:
+  contents: read
+jobs:
+  domain-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator ikkullugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator
+      - name: Killiliussat misilillugit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-domain-guards
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-domain-guards/checked-head.txt
+          sha256sum \
+            rtl/pcal_sauce_engine.sv \
+            rtl/pcal_choice_engine.sv \
+            rtl/pcal_gate_engine.sv \
+            rtl/pcal_year_engine.sv \
+            rtl/pcal_cutlet_engine.sv \
+            rtl/pcal_month_engine.sv \
+            rtl/pcal_h_root_engine.sv \
+            rtl/pcal_h_table_store.sv \
+            rtl/pcal_month_h_table_pipeline.sv \
+            rtl/pcal_weave_rank_engine.sv \
+            rtl/pcal_weave_lex_engine.sv \
+            rtl/pcal_date_engine.sv \
+            tests/tb_pcal_date_engine_domain_guards.cpp \
+            > evidence-domain-guards/source-sha256.txt
+          verilator --version > evidence-domain-guards/verilator-version.txt
+          clang++ --version > evidence-domain-guards/clang-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            verilator --cc --exe --compiler clang -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_date_engine --Mdir /tmp/pcal-date-engine-domain-guards "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_gate_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_year_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_rank_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_lex_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_date_engine.sv" "$GITHUB_WORKSPACE/tests/tb_pcal_date_engine_domain_guards.cpp"
+            make -C /tmp/pcal-date-engine-domain-guards -f Vpcal_date_engine.mk -j1 CXX=clang++ OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-domain-guards/compile.log
+          /usr/bin/time -v timeout -k 5s 120s /tmp/pcal-date-engine-domain-guards/Vpcal_date_engine > evidence-domain-guards/run.log 2>&1
+          test "$(grep -c '^P_CALENDAR_DOMAIN_GUARD_PASS case=creation_below c=-15105672 t=-15055671 writes=0 reads=0$' evidence-domain-guards/run.log)" = 1
+          test "$(grep -c '^P_CALENDAR_DOMAIN_GUARD_PASS case=creation_above c=-15005670 t=-15055671 writes=0 reads=0$' evidence-domain-guards/run.log)" = 1
+          test "$(grep -c '^P_CALENDAR_DOMAIN_GUARD_PASS case=target_below c=-15055671 t=-15105672 writes=0 reads=0$' evidence-domain-guards/run.log)" = 1
+          test "$(grep -c '^P_CALENDAR_DOMAIN_GUARD_PASS case=target_above c=-15055671 t=-15005670 writes=0 reads=0$' evidence-domain-guards/run.log)" = 1
+          test "$(grep -c '^P_CALENDAR_DOMAIN_GUARDS_PASS cases=4$' evidence-domain-guards/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-domain-guards-evidence
+          path: evidence-domain-guards/
