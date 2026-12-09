@@ -11,6 +11,7 @@ from pathlib import Path
 
 PROD = "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
 INPUT = "ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e"
+EXPECTED = "6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47"
 HELPER = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
 Q3_PHP = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
 STAGE55 = "4cb96044cfb4fe5a244feca0a0e46ce935db3b5f"
@@ -104,14 +105,15 @@ def ukur(out, label, command, cwd, env):
 
 
 def main():
-    wajib(len(sys.argv) == 4, "USAGE_PRODUCTION_INPUT_OUTPUT")
-    prod, inp, out = map(lambda x: Path(x).resolve(), sys.argv[1:])
+    wajib(len(sys.argv) == 5, "USAGE_PRODUCTION_INPUT_EXPECTED_OUTPUT")
+    prod, inp, expected, out = map(lambda x: Path(x).resolve(), sys.argv[1:])
     qa = Path(__file__).resolve().parents[2]
     qhead = git(qa, "rev-parse", "HEAD").decode().strip()
     wajib(prod != qa and all(not out.is_relative_to(r) for r in (prod, qa)), "LOCATION")
     bersih(prod, PROD)
     bersih(qa, qhead)
     wajib(inp.stat().st_size <= 65536 and sha(inp.read_bytes()) == INPUT, "INPUT")
+    wajib(expected.stat().st_size <= 65536 and sha(expected.read_bytes()) == EXPECTED, "EXPECTED")
     helper = Path(__file__).with_name("provider_4999_5000_lifetime_pair_runner.py")
     q3php = Path(__file__).with_name("q3_fail_closed_20261209.php")
     stage55_source = prod / "tests/stage55_five_component_date.php"
@@ -133,6 +135,7 @@ def main():
         "stage55_blob": STAGE55,
         "helper_blob": HELPER,
         "input_sha256": INPUT,
+        "expected_sha256": EXPECTED,
         "stage56_accepted": False,
         "q3_accepted": False,
     }
@@ -183,27 +186,22 @@ def main():
                 )
         report["linted_php_files"] = len(paths)
 
-        stage55_metrics = ukur(
-            out, "stage55",
-            [php, "-d", "memory_limit=512M", "-d", "display_errors=stderr", str(stage55)],
-            work, env
-        )
-        stage55_text = (out / "stage55.stdout.txt").read_text(encoding="utf-8")
-        wajib("STAGE55_FIVE_COMPONENTS targets=9 components=45 invalid=6 budgets=2 recoveries=1" in stage55_text,
-              "STAGE55_RECEIPT")
-
         q3_metrics = ukur(
             out, "q3",
             [php, "-d", "memory_limit=512M", "-d", "display_errors=stderr",
-             str(q3php), str(work), str(inp), str(out / "q3-report.json")],
+             str(q3php), str(work), str(inp), str(expected), str(out / "q3-report.json")],
             work, env
         )
         q3_text = (out / "q3.stdout.txt").read_text(encoding="utf-8").strip()
         q3_report = json.loads((out / "q3-report.json").read_text(encoding="utf-8"))
         wajib(q3_text ==
-              "STAGE56_Q3_NEGATIVE_RECOVERY provider_invalid=8 gate_invalid=3 patch22_mismatch=1 coordinate_bounds=2 rank_cases=2 rank_bounds=4 cache_recovery=1 nonmutation=PASS status=PASS",
+              "STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=6 stage55_budgets=2 stage55_recoveries=1 provider_invalid=8 gate_invalid=3 patch22_mismatch=1 coordinate_bounds=2 rank_cases=2 rank_bounds=4 cache_recovery=1 nonmutation=PASS status=PASS",
               "Q3_RECEIPT")
         wajib(q3_report["status"] == "Q3_FAIL_CLOSED_PASS" and
+              q3_report["stage55_invalid"] == 6 and
+              q3_report["stage55_budgets"] == 2 and
+              q3_report["stage55_recoveries"] == 1 and
+              q3_report["stage55_positive_targets"] == 0 and
               q3_report["provider_invalid_cases"] == 8 and
               q3_report["gate_invalid_cases"] == 3 and
               q3_report["patch22_mismatch"] == 1 and
@@ -217,13 +215,15 @@ def main():
               q3_report["cache_entries"] == 1 and
               q3_report["nonmutation"] is True and
               q3_report["oracle_loaded"] is False, "Q3_REPORT")
-        report["stage55"] = stage55_metrics
         report["q3"] = q3_metrics
         report["q3_report"] = q3_report
         report["overlay_before"] = BEFORE
         report["overlay_after"] = AFTER
         report["overlay_sha256"] = sha(diff.read_bytes())
         report["input_sha256_verified"] = sha(inp.read_bytes())
+        report["expected_sha256_verified"] = sha(expected.read_bytes())
+        shutil.copy2(expected, out / "q2-expected.json")
+        shutil.copy2(inp, out / "q2-input.json")
         git(work, "apply", "--reverse", str(diff))
         wajib(all((work / p).read_bytes() == raw for p, raw in originals.items()), "REVERSE_BYTES")
         bersih(work, PROD)
