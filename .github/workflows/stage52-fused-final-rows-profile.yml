@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8d04f74478c60ebb8493cb7a90f38519bf748154
+          ref: 0dc833c48d2085a34be3e0e04fdbe60e73212df2
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -28,8 +28,8 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-fused-final-rows"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "8d04f74478c60ebb8493cb7a90f38519bf748154"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "5ccfa4a6f82f6114aec6265d0063f6c1fa98e537"
+          test "$(git rev-parse HEAD)" = "0dc833c48d2085a34be3e0e04fdbe60e73212df2"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "481478d1e106ce8efc284a78d8ab2d5a323c3151"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0f0201e4d1e4b7351aeaf6eb8d7604698422da4"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
@@ -187,7 +187,7 @@ jobs:
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "8d04f74478c60ebb8493cb7a90f38519bf748154"
+          test "$(git rev-parse HEAD)" = "0dc833c48d2085a34be3e0e04fdbe60e73212df2"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
