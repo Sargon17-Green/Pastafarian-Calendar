@@ -1,0 +1,207 @@
+name: Fortran Stage22 Discovery11 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage22-discovery11-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify exact branch, prerequisites and Stage22 lifecycle state
+        id: state
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/source-commit.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          git rev-parse HEAD^ > evidence/source-parent.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/source-ref.txt
+          test "$(cat evidence/source-commit.txt)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          git merge-base --is-ancestor db4059e8e95f6710feee4230dde3cece651144b1 HEAD
+          grep -Fxq 'CANONICAL_STAGE17_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE17_TESTED_SHA=db4059e8e95f6710feee4230dde3cece651144b1' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE17_PATCH08_ACCEPTANCE.md)" = 'df0e6d58e71dfb13998e8710e549bf8d87737c01'
+          git merge-base --is-ancestor ee3d24e25eb609ea9ea6bde9ef0c5bef1d4be928 HEAD
+          grep -Fxq 'CANONICAL_STAGE18_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE18_DISCOVERY09_ACCEPTANCE.md)" = 'de016fba7b730fc1a93cee5dedc077704cfd77d1'
+          git merge-base --is-ancestor a3ce45e3b61f1fdfb164186ef5120fc5581a958f HEAD
+          grep -Fxq 'CANONICAL_STAGE19_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE19_PATCH09_ACCEPTANCE.md)" = '2c42772e040b7342a5e266c9be673b42bfb443db'
+          git merge-base --is-ancestor 99ea8737b3585bc5d0927150bd127fd1eab824b6 HEAD
+          grep -Fxq 'CANONICAL_STAGE20_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE20_DISCOVERY10_ACCEPTANCE.md)" = '92e48be1cd224453e7c5e3dd1f2ad05e37e8a18d'
+          grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_PREREQUISITE_TESTED_SHA=ca6db318d82a99bb9f7a573896f9083dd1925cc0' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_PREREQUISITE_ACCEPTANCE_BLOB=c3073050a8da0917d28f293df795f6e353059b21' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_NATIVE_WORKFLOW=.github/workflows/fortran-stage22-discovery11.yml' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE21_TESTED_SHA=ca6db318d82a99bb9f7a573896f9083dd1925cc0' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE21_PATCH10_ACCEPTANCE.md)" = 'c3073050a8da0917d28f293df795f6e353059b21'
+          git merge-base --is-ancestor ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD
+          git diff --exit-code ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD -- src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md
+          if grep -Fxq 'CANONICAL_STAGE22_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            test "$(git rev-parse HEAD^)" = 'b429ba63b2e5ea173e3f7f5b9395df83df8a67d6'
+            grep -Fxq 'CURRENT_STAGE=22' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_DISCOVERY=11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY11_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_IMPLEMENTATION=src/discovery11_order_memory.f90' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_TEST=test/stage22_discovery11.f90' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_ORACLE=test/stage22_discovery11_oracle.py' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_CONTRACT=test/STAGE22_DISCOVERY11_CONTRACT.md' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_EXPECTED=46_DROP_ORDERS_12_POST_STIR_ORDERS_58_SHARED_ORDER_MEMORY_WRITES_STIR12_FINAL_QUERY_DIVERGENCE_6_OF_12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_SCOPE=ISOLATED_ORDER_MEMORY_RECONSTRUCTION_NO_PATCH11_NO_FULL_RECURRENCE' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_EXPECTED_RED_POSITIONS=FIXTURE1_4_5_6_FIXTURE2_1_2_3' DEVELOPMENT_STAGE.md
+            printf '%s\n' \
+              '.github/workflows/fortran-stage16-discovery08.yml' \
+              '.github/workflows/fortran-stage17-patch08.yml' \
+              '.github/workflows/fortran-stage21-patch10.yml' \
+              '.github/workflows/fortran-stage22-discovery11.yml' \
+              '.github/workflows/stage01-canonical-scroll-stir.yml' \
+              'DEVELOPMENT_STAGE.md' \
+              'src/discovery11_order_memory.f90' \
+              'test/STAGE22_DISCOVERY11_CONTRACT.md' \
+              'test/stage22_discovery11.f90' \
+              'test/stage22_discovery11_oracle.py' | sort > evidence/expected-paths.txt
+            git diff --name-only HEAD^ HEAD | sort > evidence/actual-paths.txt
+            diff -u evidence/expected-paths.txt evidence/actual-paths.txt
+            git diff --check HEAD^ HEAD
+            echo 'skip_native=false' >> "$GITHUB_OUTPUT"
+          elif grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=22' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_DISCOVERY=11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY11_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+            accepted=$(sed -n 's/^CANONICAL_STAGE22_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
+            [[ "$accepted" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$accepted" HEAD
+            record=$(sed -n 's/^CANONICAL_STAGE22_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
+            [[ "$record" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git rev-parse HEAD:test/STAGE22_DISCOVERY11_ACCEPTANCE.md)" = "$record"
+            git diff --exit-code "$accepted" HEAD -- src/discovery11_order_memory.f90 test/stage22_discovery11.f90 test/stage22_discovery11_oracle.py test/STAGE22_DISCOVERY11_CONTRACT.md .github/workflows/fortran-stage22-discovery11.yml
+            echo 'skip_native=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Invalid Stage22 lifecycle state' >&2
+            exit 1
+          fi
+          sha256sum \
+            src/discovery11_order_memory.f90 \
+            test/stage22_discovery11.f90 \
+            test/stage22_discovery11_oracle.py \
+            test/STAGE22_DISCOVERY11_CONTRACT.md \
+            test/STAGE21_PATCH10_ACCEPTANCE.md \
+            src/patch10_snapshot_stir.f90 \
+            test/stage21_patch10.f90 \
+            test/stage21_patch10_oracle.py \
+            DEVELOPMENT_STAGE.md \
+            .github/workflows/fortran-stage16-discovery08.yml \
+            .github/workflows/fortran-stage17-patch08.yml \
+            .github/workflows/fortran-stage21-patch10.yml \
+            .github/workflows/fortran-stage22-discovery11.yml \
+            .github/workflows/stage01-canonical-scroll-stir.yml \
+            > evidence/source-sha256.txt
+          if [[ -f test/STAGE22_DISCOVERY11_ACCEPTANCE.md ]]; then
+            sha256sum test/STAGE22_DISCOVERY11_ACCEPTANCE.md >> evidence/source-sha256.txt
+          fi
+          cat evidence/source-commit.txt evidence/source-tree.txt evidence/source-parent.txt evidence/source-ref.txt evidence/source-sha256.txt
+      - name: Install compiler
+        if: steps.state.outputs.skip_native != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+          cat evidence/compiler.txt
+      - name: Compile Stage22 Native probe
+        if: steps.state.outputs.skip_native != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_bounded() {
+            local label="$1"; shift
+            local rc=0
+            (ulimit -v 524288; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "evidence/$label.resource" timeout --kill-after=3s 60s "$@") > "evidence/$label.stdout" 2> "evidence/$label.stderr" || rc=$?
+            printf '%s\n' "$rc" > "evidence/$label.exit"
+            cat "evidence/$label.stderr" "evidence/$label.resource"
+            test "$rc" -eq 0
+          }
+          run_bounded compile gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/discovery11_order_memory.f90 test/stage22_discovery11.f90 -o build/stage22
+          test -x build/stage22
+      - name: Self-test independent Stage22 oracle
+        if: steps.state.outputs.skip_native != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_bounded() {
+            local label="$1"; shift
+            local rc=0
+            (ulimit -v 524288; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "evidence/$label.resource" timeout --kill-after=3s 60s "$@") > "evidence/$label.stdout" 2> "evidence/$label.stderr" || rc=$?
+            printf '%s\n' "$rc" > "evidence/$label.exit"
+            cat "evidence/$label.stderr" "evidence/$label.resource"
+            test "$rc" -eq 0
+          }
+          python3 -m py_compile test/stage22_discovery11_oracle.py
+          run_bounded selftest python3 test/stage22_discovery11_oracle.py --self-test
+          cat evidence/selftest.stdout
+          grep -Fxq 'STAGE22_DISCOVERY11_ORACLE_SELFTEST=11/11' evidence/selftest.stdout
+      - name: Run Native lifecycle probe
+        if: steps.state.outputs.skip_native != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_bounded() {
+            local label="$1"; shift
+            local rc=0
+            (ulimit -v 524288; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "evidence/$label.resource" timeout --kill-after=3s 60s "$@") > "evidence/$label.stdout" 2> "evidence/$label.stderr" || rc=$?
+            printf '%s\n' "$rc" > "evidence/$label.exit"
+            cat "evidence/$label.stderr" "evidence/$label.resource"
+            test "$rc" -eq 0
+          }
+          run_bounded native build/stage22
+          test ! -s evidence/native.stderr
+          grep -Fxq 'STAGE22_DISCOVERY11_EXPECTED_RED_CONFIRMED' evidence/native.stdout
+      - name: Compare exact Native output with independent oracle
+        if: steps.state.outputs.skip_native != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_bounded() {
+            local label="$1"; shift
+            local rc=0
+            (ulimit -v 524288; /usr/bin/time -f 'ELAPSED_SECONDS=%e MAXRSS_KIB=%M EXIT=%x' -o "evidence/$label.resource" timeout --kill-after=3s 60s "$@") > "evidence/$label.stdout" 2> "evidence/$label.stderr" || rc=$?
+            printf '%s\n' "$rc" > "evidence/$label.exit"
+            cat "evidence/$label.stderr" "evidence/$label.resource"
+            test "$rc" -eq 0
+          }
+          run_bounded oracle python3 test/stage22_discovery11_oracle.py evidence/native.stdout
+          cat evidence/oracle.stdout
+          grep -Fxq 'STAGE22_DISCOVERY11_NATIVE_GATE_PASS' evidence/oracle.stdout
+          grep -Fxq 'STAGE22_DISCOVERY11_RESULT=2/2 FIXTURES; 58/58 WRITES PER FIXTURE; 6/6 EXPECTED REDS' evidence/oracle.stdout
+      - name: Record accepted-state skip
+        if: steps.state.outputs.skip_native == 'true'
+        shell: bash
+        run: |
+          printf '%s\n' 'STAGE22_NATIVE_RERUN_SKIPPED_EXACT_ACCEPTED_SOURCE' > evidence/accepted-state-skip.txt
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          if [ -d evidence ]; then
+            (cd evidence; find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+          fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage22-discovery11-native-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

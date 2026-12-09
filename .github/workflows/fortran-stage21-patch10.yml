@@ -44,15 +44,37 @@ jobs:
           test "$(git rev-parse HEAD:test/STAGE20_DISCOVERY10_ACCEPTANCE.md)" = '92e48be1cd224453e7c5e3dd1f2ad05e37e8a18d'
           git merge-base --is-ancestor 99ea8737b3585bc5d0927150bd127fd1eab824b6 HEAD
           git diff --exit-code 99ea8737b3585bc5d0927150bd127fd1eab824b6 HEAD -- src/discovery10_inplace_stir.f90 test/stage20_discovery10.f90 test/stage20_discovery10_oracle.py test/STAGE20_DISCOVERY10_CONTRACT.md .github/workflows/fortran-stage20-discovery10.yml
-          grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE21_PREREQUISITE_TESTED_SHA=99ea8737b3585bc5d0927150bd127fd1eab824b6' DEVELOPMENT_STAGE.md
           if grep -Fxq 'CANONICAL_STAGE21_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
             grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
           else
             grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
-            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_PATCH=10' DEVELOPMENT_STAGE.md
+              grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'CURRENT_STAGE=22' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_DISCOVERY=11' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_PREREQUISITE_TESTED_SHA=ca6db318d82a99bb9f7a573896f9083dd1925cc0' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_PREREQUISITE_ACCEPTANCE_BLOB=c3073050a8da0917d28f293df795f6e353059b21' DEVELOPMENT_STAGE.md
+              if grep -Fxq 'CANONICAL_STAGE22_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+                grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+                grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY11_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+              elif grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+                grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md
+                grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY11_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+              else
+                echo 'Invalid Stage22 lifecycle state' >&2
+                exit 1
+              fi
+            else
+              echo 'Invalid Stage21 accepted-state successor' >&2
+              exit 1
+            fi
             accepted=$(sed -n 's/^CANONICAL_STAGE21_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
             [[ "$accepted" == "ca6db318d82a99bb9f7a573896f9083dd1925cc0" ]]
             git merge-base --is-ancestor "$accepted" HEAD

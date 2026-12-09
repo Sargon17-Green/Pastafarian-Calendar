@@ -592,3 +592,8 @@ jobs:
     needs: stage20-discovery10
     if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage20-discovery10.result == 'success' }}
     uses: ./.github/workflows/fortran-stage21-patch10.yml
+
+  stage22-discovery11:
+    needs: [stage21-patch10, scroll-cache-sequence-diff]
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage21-patch10.result == 'success' && needs.scroll-cache-sequence-diff.result == 'success' }}
+    uses: ./.github/workflows/fortran-stage22-discovery11.yml
