@@ -14,7 +14,7 @@ function exactPhase(p,rankText,h,cut=Math.min(20,p.length),C=2048,limits={},rati
  const cap={S:BigInt(limits.S??550000000000n),T:BigInt(limits.T??65000000000000000000000n),DP:BigInt(limits.DP??5000000),L:BigInt(limits.L??1000000000)};
  let S=0n,T=0n,DP=0n,L=0n,peakL=0n,maxW=0,maxCoef=0,maxCache=0,hits=0,misses=0,evictions=0,reverseCells=0;
  const width=x=>Math.max(1,(x<0n?-x:x).toString(2).length);
- function refusal(metric,spent,next){throw Object.assign(Error("refusal"),{metric,spent:String(spent),next:String(next),numeric_witness:null})}
+ function refusal(metric,spent,next){throw Object.assign(Error("refusal"),{metric,spent:String(spent),next:String(next),numeric_witness:null,logicalL:{live:String(L),peak:String(peakL),cap:String(cap.L)}})}
  function charge(ds,dt,dd=0n){for(const [k,v,d] of [["S",S,ds],["T",T,dt],["DP",DP,dd]])if(v+d>cap[k])refusal(k,v,d);S+=ds;T+=dt;DP+=dd}
  function reserve(delta){if(L+delta>cap.L)refusal("L",L,delta);L+=delta;if(L>peakL)peakL=L;require(L>=0n,"inventory")}
  function op(k,x,y){const u=width(x),v=width(y),z=k==="mul"?u+v:k==="add"||k==="sub"?Math.max(u,v)+1:u;maxW=Math.max(maxW,u,v,z);require(maxW<=W,"W");charge(1n,BigInt(k==="mul"||k==="div"||k==="mod"?u*v:Math.max(u,v)+1));return k==="mul"?x*y:k==="div"?x/y:k==="mod"?x%y:k==="add"?x+y:k==="sub"?x-y:x<y?-1:x>y?1:0}
@@ -102,27 +102,27 @@ function gekoppeldeRatioAanroep(profiel,rang,doel,grenzen={},qaLevensduur=null){
   eis(Number.isSafeInteger(ratioWLimit)&&ratioWLimit>=1&&ratioWLimit<=85722,"ratio W");
   const m=profiel.length,d=rang.length;
   const toeslag={S:BigInt(128+8*m+4*d+8*doel),T:BigInt(8192+512*m+256*d+512*doel),DP:0n,L:BigInt(65536+64*(4*m+4*doel)+16*d)};
-  const weiger=(metric,spent,next)=>{throw Object.assign(Error("quotumweigering"),{metric,spent:String(spent),next:String(next),numeric_witness:null})};
+  const weiger=(metric,spent,next,details={})=>{throw Object.assign(Error("quotumweigering"),{metric,spent:String(spent),next:String(next),numeric_witness:null,...details})};
   for(const k of Object.keys(lim))if(toeslag[k]>lim[k])weiger(k,0n,toeslag[k]);
   const p=profiel.slice();eis(p.every(k=>Number.isSafeInteger(k)&&k>=2&&k<=123)&&p.reduce((x,y)=>x+y,0)<=3569&&doel<=p.reduce((x,y)=>x+y,0)&&/^[1-9][0-9]*$/.test(rang),"invoer");
   const restant={};for(const k of Object.keys(lim))restant[k]=lim[k]-toeslag[k];
-  function fase(werk,offset){try{return werk()}catch(e){if(e.metric&&e.spent!==undefined&&e.next!==undefined)weiger(e.metric,BigInt(e.spent)+(offset[e.metric]??0n),BigInt(e.next));throw e}}
+  function fase(naam,werk,offset){try{return werk()}catch(e){if(e.metric&&e.spent!==undefined&&e.next!==undefined)weiger(e.metric,BigInt(e.spent)+(offset[e.metric]??0n),BigInt(e.next),{fase:naam,logicalL:e.logicalL??null});throw e}}
   // Alleen QA-eigenaarsregistratie; geen injectie of terugmelding van het overdrachtsobject naar de aanroeper.
   const lm=qaLevensduur?.meter,id=qaLevensduur?.id;
   let gelukt=false;
   if(lm)lm.start(id);
   try{
-  const h=fase(()=>compactPhase(p,rang,doel,4096,2048,restant),toeslag);
+  const h=fase("compact",()=>compactPhase(p,rang,doel,4096,2048,restant),toeslag);
   eis(h.numeric_witness===null&&h.metrics.rowsAfter===0&&h.metrics.cacheAfter===0&&h.prefix.length===doel,"interne overdracht");
-  if(lm)lm.controleH(h);
+  if(lm)lm.controleH(h,id);
   const offset={...toeslag};for(const k of ["S","T","DP"]){offset[k]+=BigInt(h.metrics[k]);restant[k]=lim[k]-offset[k]}
   if(lm)lm.voorExact(id);
-  const x=fase(()=>exactPhase(p,rang,h,Math.min(20,m),2048,restant,ratioWLimit),offset);
+  const x=fase("exact",()=>exactPhase(p,rang,h,Math.min(20,m),2048,restant,ratioWLimit),offset);
   eis(x.numeric_witness===null&&x.metrics.rowsAfter===0&&x.metrics.cacheAfter===0,"vrijgave");
   const resultaat={};for(const k of ["S","T","DP"])resultaat[k]=String(offset[k]+BigInt(x.metrics[k]));
   resultaat.L=String(toeslag.L+(BigInt(h.metrics.peakL)>BigInt(x.metrics.peakL)?BigInt(h.metrics.peakL):BigInt(x.metrics.peakL)));
   const uit={prefix:h.prefix,root:x.root,checkpoints:x.checkpoints,legacy:h.first,numeric_witness:null,metrics:resultaat,compact:h.metrics,exact:x.metrics,scope:"GEKOPPELDE_RATIO_QA"};
-  if(lm){lm.controleX(uit,h);lm.klaar(id)}
+  if(lm){lm.controleX(uit,h,id);lm.klaar(id)}
   gelukt=true;return uit;
   }finally{if(lm&&!gelukt)lm.vrij(id)}
 }
