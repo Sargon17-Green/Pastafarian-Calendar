@@ -101,7 +101,7 @@ module pcal_cutlet_engine_wide(
    year_number<=0;opening_day<=0;closing_day<=0;
    cut_count<=0;cut_name<=0;cut_day<=0;cut_ends_packed<=0;cut_names_packed<=0;
    G<=0;gi<=0;boundary<=0;K<=0;left<=0;k<=0;idx<=0;xx<=0;pos<=0;cn<=0;cdays<=0;
-   choice_count<=0;choice_rank<=0;seal<=0;bowl<=0;
+   choice_count<=0;seal<=0;bowl<=0;
    c_offset<=0;t_offset<=0;year_span<=0;ends_work<=0;names_work<=0;
   end else case(phase)
    IDLE: if(req_valid) begin
@@ -109,7 +109,7 @@ module pcal_cutlet_engine_wide(
     year_number<=0;opening_day<=0;closing_day<=0;
     cut_count<=0;cut_name<=0;cut_day<=0;cut_ends_packed<=0;cut_names_packed<=0;
     G<=0;gi<=0;boundary<=0;K<=0;left<=0;k<=0;idx<=0;xx<=0;pos<=0;cn<=0;cdays<=0;
-    choice_count<=0;choice_rank<=0;seal<=0;bowl<=0;
+    choice_count<=0;seal<=0;bowl<=0;
     c_offset<=0;t_offset<=0;year_span<=0;ends_work<=0;names_work<=0;
     phase<=Y_REQ;
    end
@@ -121,7 +121,7 @@ module pcal_cutlet_engine_wide(
        delta_days(year_cl,year_op)>70'sd5778 ||
        !(year_op<t_wide && t_wide<=year_cl)) fail();
     else begin
-     op<=year_op;cl<=year_cl;y<=year_y;
+     op<=year_op;cl<=year_cl;
      G<=int'(year_gate_count)-1;gi<=0;boundary<=0;
      c_offset<=delta_days(c_wide,year_op);
      t_offset<=delta_days(t_wide,year_op);
@@ -223,7 +223,7 @@ module pcal_cutlet_engine_wide(
     end
    end
    PUBLISH: begin
-    year_number<=y;opening_day<=op;closing_day<=cl;
+    year_number<=year_y;opening_day<=op;closing_day<=cl;
     cut_count<=5'(K);cut_name<=5'(cn);cut_day<=13'(cdays);
     cut_ends_packed<=ends_work;cut_names_packed<=names_work;phase<=FINISH;
    end
