@@ -1035,8 +1035,29 @@ STAGE_34_ACCEPTANCE=NOT_ACCEPTED
 [2026-12-09 | STAGE34_DISCOVERY17_CLOSED_EXPECTED_RED]
 Точний HEAD 8dbe385c2aeffe67064a2259359e3a4d418a27e2; запуск 48369151243 COMPLETED/SUCCESS, три завдання SUCCESS; Native148536251932, кроки68/69 SUCCESS. Chapel2.10.0, Native exit1 навмисний, runner0. Архів16317131395, 3831 байт, SHA256 0730df8454e19121c45042fa417ab38802cdfe496b9c381bf49b68598d2c49c1, CRC12/12, маніфест10/10, канонічний замок і захист джерел PASS. Незалежний повторний аудит 6/6 рангів, 10/10 сирих та 30/30 впорядкованих; спрямовані ранги2–4 розходяться, 1/5 збігаються; природний ранг5 збігається. Синтетичний корпус. Stage6 не заявлено.
 
-[2026-12-09 | STAGE35_PATCH17_IMPLEMENTED_CI_PENDING]
-Patch17AnchorTie: окремий контекст; історичний менеджер стабільно сортує допустимі пари за довжиною, після чого локальна латка вставками ремонтує лише максимальні рівні групи за днем відкриття. Для збереження незмінного диспетчера та його лічильників відхилені пари додаються назад, історичний диспетчер повторює фільтр та стабільний сорт і виконує один вибір Patch14. Додатковий сорт є навмисною ціною сумісності. Нормативний двоключовий сорт лише в незалежному тесті Python. Шість маршрутів, 10/30 записів, 120 перестановок із 600 позиціями, дві окремі групи і стабільність рівних днів; очікуваний Native exit0, runner0. Не отримані результати; Stage35 NOT_ACCEPTED.
-STAGE_35_STATE=IMPLEMENTED_CI_PENDING
-STAGE_35_ACCEPTANCE=NOT_ACCEPTED
-STAGE_35_NEXT=Оцінити точний автоматичний запуск; не дублювати.
+[2026-12-09 | STAGE35_PATCH17_CLOSED_PASS]
+Точний HEAD 4bfb9ff98334738f7ca1e4c5a9b0f2ff7c9ab3ec; дерево 147819f9ab8076985a5c47c0333480721ee7c973; батьківський коміт 8dbe385c2aeffe67064a2259359e3a4d418a27e2. Запуск 48390537128, спроба 1, COMPLETED/SUCCESS; verify148612842193, native-stage01 148612842121 і gmpy2-research 148612841788 — усі три завдання SUCCESS. Нативні кроки70/71 Stage35 SUCCESS; усі попередні етапні кроки також SUCCESS. Chapel2.10.0; compile.log порожній; Native exit0; runner0; унікальний STAGE_35_PATCH17_GREEN. Артефакт16328492499, 4210 байт, SHA256 345e29ce4a094d830e374fec73c1768ac60237bf2da8de87d8885b9015e8809e; ZIP CRC12/12, маніфест10/10; canonical names lock і source isolation PASS. Незалежний Python-аудит: 6/6 рангів, 10/10 сирих, 30/30 впорядкованих, 120 перестановок/600 позицій, 180 інверсій, дві групи/3 переміщення, стабільність однакових днів. Stage35 CLOSED_PASS.
+Додатково перевірено артефакт Stage33 того самого запуску: 16329002259, SHA256 e70490378ccb23d2357848ed23844dc51b9042eaf1258906c162f3ceaf4483da, CRC12/12, маніфест10/10. У 43 реальних парах року 5000 рівних довжин немає. Отже, Stage35 прийнято як синтетичне виправлення; виробнича релевантність рівних довжин не доведена. PRODUCTION_GATE=NOT_ACCEPTED; STAGE6_NOT_CLAIMED.
+STAGE_35_STATE=CLOSED_PASS
+STAGE_35_ACCEPTANCE=ACCEPTED
+STAGE_35_RUN=48390537128
+STAGE_35_NATIVE_JOB=148612842121
+STAGE_35_VERIFY_JOB=148612842193
+STAGE_35_GMP_JOB=148612841788
+STAGE_35_ARTIFACT_ID=16328492499
+STAGE_35_ARTIFACT_SHA256=345e29ce4a094d830e374fec73c1768ac60237bf2da8de87d8885b9015e8809e
+STAGE_35_ARTIFACT_CRC=12/12
+STAGE_35_MANIFEST=10/10
+STAGE_35_NATIVE_EXIT=0
+STAGE_35_RUNNER_EXIT=0
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
+
+## Наступний етап — Stage36 Discovery18: характеристика переходів між роками
+
+Контракт до реалізації: за базового дня FOUNDATION_DAY зафіксувати реальний рік5000 (43 кандидати), два переходи nextYear і два previousYear, дев'ять граничних викликів findTargetYear. Native має вивести повну таблицю воріт, кандидатні сім'ї та потоки first/step. Незалежний Python без імпорту Chapel-коду відтворює сім'ї з таблиці воріт, перевіряє rejection-sampled 1-based ранг, вибрані інтервали, суміжність і включення/виключення меж. Обмеження: Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Це дослідницька характеристика, а не припущення про дефект; виробничий код не змінювати без незалежно підтвердженої розбіжності.
+STAGE_36_KIND=DISCOVERY18_YEAR_TRAVERSAL_CHARACTERIZATION
+STAGE_36_STATE=NOT_STARTED
+STAGE_36_ACCEPTANCE=NOT_ACCEPTED
+STAGE_36_NEXT=Реалізувати описаний обмежений Native/independent-Python контракт; не заявляти новий дефект до фактичної розбіжності.
+STAGE6_NOT_CLAIMED
