@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import pathlib
+import os
 import resource
 import subprocess
 import sys
@@ -98,7 +99,7 @@ def controleer_resultaat(uit, invoer, map):
     eis([(x.get("label"), x.get("dag")) for x in voorvoegsels] == [(20, 4), (20, 5), (10, 18)], "voorvoegseldata")
     branch_sha = (map / "bron.txt").read_text().strip()
     eis(len(branch_sha) == 40 and all(c in "0123456789abcdef" for c in branch_sha), "branch-HEAD-SHA")
-    eis((map / "cli_blob_sha.txt").read_text().strip() == "153c81a6160b54296231da86b8eac993fb9c10b7", "CLI-blob")
+    eis((map / "cli_blob_sha.txt").read_text().strip() == "7442b63f0da0679b3cddf4cf9fba3bab03e355ef", "CLI-blob")
     eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "0bd0616ab7fb0d1d2b17144f2db171b89b1cce58", "gekoppelde bron-blob")
     eis((map / "component_blob_sha.txt").read_text().strip() == "d55253fda353f2ac87e97c1cdcdc55892bfde748", "W-component-blob")
     eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7be61138c7c92bee60", "scalaire bron-blob")
@@ -111,9 +112,12 @@ def main():
     map = archiefpad.parent
     invoer = archief_invoer(archiefpad)
     cli = pathlib.Path(__file__).resolve().with_name("discovery24_ratio_canonieke_cli.mjs")
+    meetpad = map / "v8_meetpunten.jsonl"
+    eis(not meetpad.exists(), "meetbestand bestaat al")
     uitvoering = subprocess.run(
         ["node", "--max-old-space-size=512", str(cli)],
         input=invoer,
+        env={**os.environ, "PC_RATIO_MEETPAD": str(meetpad)},
         capture_output=True,
         timeout=370,
         preexec_fn=begrens,
@@ -125,9 +129,41 @@ def main():
         sys.stderr.buffer.write(uitvoering.stderr[:4096])
         raise SystemExit(1)
     eis(len(uitvoering.stdout) <= 16384 and not uitvoering.stderr, "uitvoerlimiet of onverwachte stderr")
+    eis(hashlib.sha256(uitvoering.stdout).hexdigest() == "db9402823d002e4438dfd02eeedd9d8bc950292bc41d9c744ad695c308ba19b7", "gewijzigde canonieke uitvoer")
     resultaat = json.loads(uitvoering.stdout)
     controleer_resultaat(resultaat, invoer, map)
+    meetbytes = meetpad.read_bytes()
+    eis(len(meetbytes) <= 16384, "telemetrieomvang")
+    metingen = [json.loads(regel) for regel in meetbytes.splitlines()]
+    fasen = ["begin", "invoer", "parser", "kern_voor", "kern_na", "scalair_voor", "scalair_na",
+             "weigering_S", "weigering_T", "weigering_DP", "weigering_L",
+             "ratio_W_voor", "ratio_W_na", "component_W_na", "einde"]
+    eis([m["fase"] for m in metingen] == fasen, "meetpuntvolgorde")
+    vorige_tijd = -1
+    vorige_rss = 0
+    limiet = metingen[0]["heap_size_limit"]
+    for m in metingen:
+        for k in ("rss", "heapUsed", "heapTotal", "external", "arrayBuffers", "heap_size_limit", "maxRSS_KiB"):
+            eis(type(m[k]) is int and m[k] >= 0, "ongeldige meting " + k)
+        tijd = int(m["ns"])
+        eis(tijd > vorige_tijd and m["maxRSS_KiB"] >= vorige_rss, "niet-monotone tijd of RSS-piek")
+        eis(0 < m["heapUsed"] <= m["heapTotal"] <= limiet and m["heap_size_limit"] == limiet, "heapgrens")
+        eis(m["rss"] <= 1073741824 and m["maxRSS_KiB"] * 1024 <= 1073741824, "RSS-grens")
+        vorige_tijd, vorige_rss = tijd, m["maxRSS_KiB"]
+    eis(512 * 2**20 <= limiet <= 640 * 2**20, "onverwachte V8-heaplimiet")
+    samenvatting = {
+        "meetpunten": len(metingen), "eenheid": "bytes behalve maxRSS_KiB en ns",
+        "maxima_op_meetpunten": {k: max(m[k] for m in metingen) for k in
+            ("rss", "heapUsed", "heapTotal", "external", "arrayBuffers")},
+        "proces_RSS_piek_bytes": vorige_rss * 1024, "heap_size_limit": limiet,
+        "logische_L_bytes": int(GEDEELDE_METRIEKEN["L"]) // 8,
+        "logische_envelop_bytes": int(ENVELOP["L"]) // 8,
+        "telemetrie_sha256": hashlib.sha256(meetbytes).hexdigest(),
+        "geen_doorlopende_heap_piekmeting": True
+    }
+    (map / "v8_samenvatting.json").write_text(json.dumps(samenvatting, sort_keys=True) + "\n")
     resultaat.update({
+        "v8_telemetrie": samenvatting,
         "archief_sha256": ARCHIEF_SHA,
         "archief_crc": "3/3",
         "historische_bron_sha": BRON_SHA,

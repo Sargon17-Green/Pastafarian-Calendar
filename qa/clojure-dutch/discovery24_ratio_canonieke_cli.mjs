@@ -1,5 +1,19 @@
 // Afzonderlijke canonieke ratio-QA; geen productie-aanvaarding.
 import fs from 'node:fs';
+import {getHeapStatistics} from 'node:v8';
+
+// Optionele meetpunten buiten de logische kernmeter. Geen geforceerde GC.
+const meetpad=process.env.PC_RATIO_MEETPAD;
+const begintijd=process.hrtime.bigint();
+function meet(fase){
+ if(!meetpad)return;
+ const m=process.memoryUsage(),v=getHeapStatistics();
+ const rij={fase,ns:String(process.hrtime.bigint()-begintijd),
+  rss:m.rss,heapUsed:m.heapUsed,heapTotal:m.heapTotal,
+  external:m.external,arrayBuffers:m.arrayBuffers,
+  heap_size_limit:v.heap_size_limit,maxRSS_KiB:process.resourceUsage().maxRSS};
+ fs.appendFileSync(meetpad,JSON.stringify(rij)+"\n",{encoding:"utf8"});
+}
 import {createHash} from 'node:crypto';
 import {gekoppeldeRatioAanroep} from './discovery24_gekoppelde_ratio_precharge.mjs';
 import {scalarControle} from './discovery24_scalaire_controle.mjs';
@@ -74,13 +88,16 @@ function wProef(){
 }
 
 try{
+ meet("begin");
  const ep=envelopProef(),m=meter(envelop);
  m.boek(boekingen[0]);
  const buf=Buffer.alloc(65537);let n=0;
  while(n<buf.length){const k=fs.readSync(0,buf,n,buf.length-n,null);if(!k)break;n+=k}
  eis(n<=65536,"invoergrens");
+ meet("invoer");
  m.boek(boekingen[1]);
  const a=JSON.parse(buf.subarray(0,n).toString("utf8"));
+ meet("parser");
  eis(a.project_id==="PC-BRANCH-CLOJURE-DUTCH"&&a.source_sha==="f7bdac4b655942e05a240c2f3277403f0862e675","bron");
  eis(Array.isArray(a.profile)&&a.profile.length===33&&a.profile.every(k=>Number.isInteger(k)&&k>=2&&k<=123)&&a.profile.reduce((x,y)=>x+y,0)===3569,"profiel");
  eis(typeof a.weaving_rank==="string"&&/^[1-9][0-9]{0,5999}$/.test(a.weaving_rank)&&typeof a.weaving_total==="string"&&/^[1-9][0-9]{0,5999}$/.test(a.weaving_total),"getallen");
@@ -107,13 +124,17 @@ try{
   L:gecombineerdeExact.L-precharge.L,
   ratioW:ratioWExact
  };
+ meet("kern_voor");
  const x=gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,kernLimieten);
+ meet("kern_na");
  eis(x.root===BigInt(a.weaving_total)&&x.numeric_witness===null&&x.legacy.join(",")==="82,4995675,5002652","wortel/legacy");
  for(const k of Object.keys(exact))eis(BigInt(x.metrics[k])===exact[k],"quotum "+k);
  eis(x.exact.ratioCalls===945&&x.exact.ratioW===ratioWExact&&x.exact.maxW===17566&&x.exact.ratioPeak==="35438","geïntegreerde ratio-W exact");
  eis(x.compact.rowsAfter===0&&x.compact.cacheAfter===0&&x.exact.rowsAfter===0&&x.exact.cacheAfter===0,"overdracht");
 
+ meet("scalair_voor");
  const controle=scalarControle(a.profile,a.weaving_rank,x);
+ meet("scalair_na");
  eis(controle.vragen===8035&&controle.uniekeVragen===504&&controle.blokken===8031&&controle.controlepunten===3,"scalaire controle");
 
  // Vier één-onder-proeven op het gecombineerde budget, inclusief de vooraf geboekte envelop.
@@ -130,9 +151,11 @@ try{
    geweigerd=true;
   }
   eis(geweigerd,"gecombineerde weigering ontbreekt "+k);
+  meet("weigering_"+k);
  }
 
  // Dezelfde geïntegreerde aanroep slaagt op ratioW=17431 en weigert op 17430.
+ meet("ratio_W_voor");
  let geintegreerdeW=null;
  try{
   gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,{...kernLimieten,ratioW:ratioWExact-1});
@@ -142,8 +165,10 @@ try{
   geintegreerdeW={metric:"W",exact_cap:ratioWExact,cap:String(cap),spent:String(spent),next:String(next)};
  }
  eis(geintegreerdeW!==null,"geïntegreerde W-weigering ontbreekt");
+ meet("ratio_W_na");
 
  const w=wProef();
+ meet("component_W_na");
  const voorvoegsels=[81,82,520].map(p=>({
   p,sha256:sha(x.prefix.slice(0,p).join(",")),
   label:x.prefix[p-1],dag:x.prefix.slice(0,p).filter(v=>v===x.prefix[p-1]).length
@@ -184,6 +209,7 @@ try{
  };
  const uitvoer=JSON.stringify(bewijs)+"\n";
  eis(Buffer.byteLength(uitvoer)<=16384,"uitvoergrens");
+ meet("einde");
  process.stdout.write(uitvoer);
 }catch(e){
  process.stderr.write(String(e.stack??e).slice(0,4096)+"\n");
