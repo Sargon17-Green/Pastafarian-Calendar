@@ -83,75 +83,55 @@ jobs:
           """
           source = source[:position] + probe + source[position:]
           path.write_text(source)
-          calendar_path = Path("src/pastafari/calendar.gleam")
-          calendar_source = calendar_path.read_text()
-          ratio_start = calendar_source.index("// La proporcio por posta pozitiva monato")
-          ratio_end = calendar_source.index("fn weave_prefix_factors(", ratio_start)
-          new_ratios = """fn weave_prefix_ratios(
-            remaining: List(Int),
-            opened: Int,
-            total: Int,
-          ) -> List(#(Int, Int)) {
-            let reversed = list.reverse(list.take(remaining, opened))
-            weave_prefix_ratios_loop(reversed, total, 1, 1, [])
-          }
-
-          fn weave_prefix_ratios_loop(
-            reversed: List(Int),
-            total_remaining: Int,
-            numerator: Int,
-            denominator: Int,
-            acc: List(#(Int, Int)),
-          ) -> List(#(Int, Int)) {
-            case reversed {
-              [] -> acc
-              [n, ..rest] -> {
-                let prefix_total = total_remaining - n
-                case n {
-                  0 -> weave_prefix_ratios_loop(
-                    rest,
-                    prefix_total,
-                    numerator,
-                    denominator,
-                    [#(0, 0), ..acc],
-                  )
-                  _ -> {
-                    let #(local_num, local_den) = case prefix_total == 0 || n == 1 {
-                      True -> #(1, 1)
-                      False -> #(n - 1, prefix_total + n - 1)
-                    }
-                    let ratio = #(numerator * local_num, denominator * local_den)
-                    let #(next_num, next_den) = case prefix_total == 0 || n == 1 {
-                      True -> #(numerator, denominator)
-                      False -> #(
-                        numerator * prefix_total,
-                        denominator * { prefix_total + n - 1 },
-                      )
-                    }
-                    weave_prefix_ratios_loop(
-                      rest,
-                      prefix_total,
-                      next_num,
-                      next_den,
-                      [ratio, ..acc],
-                    )
-                  }
+          insertion_start = source.index("fn insertion_row(")
+          insertion_end = source.index("fn reverse_counts(", insertion_start)
+          new_insertion = """fn insertion_row(
+            previous: List(Int),
+            prefix: Int,
+            weights: List(Int),
+            acc: List(Int),
+          ) -> List(Int) {
+            case previous, weights {
+              [], [weight, ..rest_weights] -> {
+                let value = case weight {
+                  1 -> prefix
+                  _ -> prefix * weight
                 }
+                insertion_row_empty(prefix, rest_weights, [value, ..acc])
               }
+              [n, ..rest], [weight, ..rest_weights] -> {
+                let next_prefix = prefix + n
+                let value = case weight {
+                  1 -> next_prefix
+                  _ -> next_prefix * weight
+                }
+                insertion_row(rest, next_prefix, rest_weights, [value, ..acc])
+              }
+              _, [] -> reverse_counts(acc, [])
             }
           }
 
-          """
-          if ratio_end <= ratio_start:
-              raise SystemExit("La proporcia funkcio ne estas limigita.")
-          calendar_source = calendar_source[:ratio_start] + new_ratios + calendar_source[ratio_end:]
-          old_call = "let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0)"
-          new_call = "let ratios = weave_prefix_ratios(remaining, opened, total)"
-          if calendar_source.count(old_call) != 1:
-              raise SystemExit("La vokaĵo de la proporcia funkcio ne estas unika.")
-          calendar_source = calendar_source.replace(old_call, new_call, 1)
-          calendar_path.write_text(calendar_source)
-          print("PROVA_TAIL_REVERSE_RATIOS_ENMETITA")
+          fn insertion_row_empty(
+            prefix: Int,
+            weights: List(Int),
+            acc: List(Int),
+          ) -> List(Int) {
+            case weights {
+              [] -> reverse_counts(acc, [])
+              [weight, ..rest_weights] -> {
+                let value = case weight {
+                  1 -> prefix
+                  _ -> prefix * weight
+                }
+                insertion_row_empty(prefix, rest_weights, [value, ..acc])
+              }
+            }
+          }"""
+          if insertion_start < 0 or insertion_end <= insertion_start:
+              raise SystemExit("La enmetaj funkcioj ne estas limigitaj.")
+          source = source[:insertion_start] + new_insertion + "\n\n" + source[insertion_end:]
+          path.write_text(source)
+          print("PROVA_WEIGHT_UNU_ENMETITA")
           PY
           gleam format
           gleam format --check src test
