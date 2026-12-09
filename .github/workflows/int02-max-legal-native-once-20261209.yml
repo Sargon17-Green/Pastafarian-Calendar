@@ -1,0 +1,82 @@
+name: INT02 最大合法几何单次原生测试
+on:
+  push:
+    branches:
+      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
+    paths:
+      - ".github/workflows/int02-max-legal-native-once-20261209.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-once:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 核对授权范围
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git rev-parse HEAD^)" = "4b0552c0ee4822861f25d11df72dae02962a9502"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/int02-max-legal-native-once-20261209.yml"
+          git rev-parse HEAD HEAD^ > evidence/commits.txt
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/run.txt
+          printf '%s\n' 'NATIVE=NOT_RUN' > evidence/state.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: INT02-MAX-LEGAL-COMPILE-ONLY
+          run-id: 48356514947
+          github-token: ${{ github.token }}
+          path: compiled
+      - name: 核对既有编译工件
+        run: |
+          set -euo pipefail
+          cp -r compiled/build .
+          cp compiled/max-legal-oracle.json .
+          sha256sum -c compiled/source-sha256.txt | tee evidence/source-verification.log
+          echo '8abfc47b22929372f27537af035ad554a36b2a7faaafc5fd9a927d8a10f47c8a  build/int02-max-legal' | sha256sum -c
+          echo '295f6275d4c69c0981514ef1170a8c54241666e35a8e2cf51df4c8686ebc1293  max-legal-oracle.json' | sha256sum -c
+          test "$(cat compiled/native-state.txt)" = 'NATIVE=NOT_RUN'
+          cp compiled/source-sha256.txt evidence/
+          chmod 700 build/int02-max-legal
+      - name: 安装运行库
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y libcob4
+          dpkg-query -W libcob4 libc6 > evidence/runtime.txt
+          cat /etc/os-release >> evidence/runtime.txt
+      - name: 唯一一次有效排名测试
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          printf '%s\n' 'CPU_SOFT=55' 'CPU_HARD=60' 'AS_BYTES=805306368' 'WALL_SECONDS=85' 'KILL_GRACE=5' > evidence/limits.txt
+          printf '%s\n' 'NATIVE=STARTED' > evidence/state.txt
+          set +e
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- /usr/bin/timeout --signal=TERM --kill-after=5s 85s /usr/bin/time -v -o evidence/time.log ./build/int02-max-legal > evidence/native.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native-exit.txt
+          printf '%s\n' 'NATIVE=RETURNED' > evidence/state.txt
+          tail -n 25 evidence/native.log
+          cat evidence/time.log
+          test "$rc" -eq 0
+      - name: 独立核对完整收据
+        run: |
+          set -euo pipefail
+          python3 qa/int02-max-legal/verify_receipts.py max-legal-oracle.json evidence/native.log evidence/time.log evidence/native-exit.txt | tee evidence/result.json
+      - name: 保存失败及成功证据
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-MAX-LEGAL-NATIVE-ONCE-20261209
+          path: evidence/
+          if-no-files-found: error
