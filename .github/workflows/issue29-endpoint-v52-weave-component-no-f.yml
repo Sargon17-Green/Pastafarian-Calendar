@@ -32,7 +32,7 @@ jobs:
           check HEAD^^ '284a7a5b2976112bc739ba8649193a141bec1571'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
-          check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213'
+          check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213b'
           check HEAD^:src/endpoint_weave_v16.adb '4895487903c00e280ea8357e5855c4666ba31013'
           check HEAD^:src/endpoint_integration_v27.adb 'b07ee7d68eb6728be8a41b29bc551658da469579'
           check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
