@@ -26,7 +26,7 @@ jobs:
           done < CANONICAL_NAMES_LOCK.sha256
 
   clojure-native-stage02-discovery24:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-first-day]') && !contains(github.event.head_commit.message, '[discovery24-node-cli-proef]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && !contains(github.event.head_commit.message, '[generic-e2e-next-year-p1]') && !contains(github.event.head_commit.message, '[generic-e2e-canonical-plus17]') && !contains(github.event.head_commit.message, '[generic-e2e-first-refusal]') && !contains(github.event.head_commit.message, '[discovery24-dp-feasibility]') && !contains(github.event.head_commit.message, '[p2122-raw-admission-probe]') && !contains(github.event.head_commit.message, '[p2122-selector-probe]') && !contains(github.event.head_commit.message, '[p2122-v1-native-pilot]') && !contains(github.event.head_commit.message, '[generic-e2e-first-day]') && !contains(github.event.head_commit.message, '[discovery24-node-cli-proef]') && !contains(github.event.head_commit.message, '[discovery24-ratio-canonieke-cli]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -796,3 +796,52 @@ jobs:
           name: clojure-dutch-node-cli-proef
           path: node-cli-bewijs/
           if-no-files-found: error
+
+  clojure-dutch-discovery24-ratio-canonieke-cli:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[discovery24-ratio-canonieke-cli]')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Controleer exacte bron en haal het historische invoerarchief op
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = "refs/heads/Clojure+Nederlands"
+          mkdir -p ratio-cli-bewijs
+          printf '%s\\n' "$GITHUB_SHA" > ratio-cli-bewijs/bron.txt
+          git rev-parse HEAD:qa/clojure-dutch/discovery24_ratio_canonieke_cli.mjs > ratio-cli-bewijs/cli_blob_sha.txt
+          git rev-parse HEAD:qa/clojure-dutch/discovery24_gekoppelde_ratio_precharge.mjs > ratio-cli-bewijs/gekoppelde_blob_sha.txt
+          git rev-parse HEAD:qa/clojure-dutch/discovery24_ratio_precharge_component.mjs > ratio-cli-bewijs/component_blob_sha.txt
+          git rev-parse HEAD:qa/clojure-dutch/discovery24_scalaire_controle.mjs > ratio-cli-bewijs/scalar_blob_sha.txt
+          gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15939077678/zip > ratio-cli-bewijs/invoer.zip
+          echo '6248274e28c22d33d0d97985ab3444e7c541cb12c1580e7878ab21b39617a636  ratio-cli-bewijs/invoer.zip' | sha256sum -c -
+          node --version > ratio-cli-bewijs/node_version.txt
+          node --check qa/clojure-dutch/discovery24_ratio_canonieke_cli.mjs
+          python3 -m py_compile qa/clojure-dutch/discovery24_ratio_canonieke_cli.py
+      - name: Voer de canonieke ratio-CLI begrensd uit en controleer het bewijs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          unit="clojure-ratio-cli-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --setenv="PATH=$PATH" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=64 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=1024M --property=RuntimeMaxSec=270s /usr/bin/python3 qa/clojure-dutch/discovery24_ratio_canonieke_cli.py ratio-cli-bewijs/invoer.zip 2>&1 | tee ratio-cli-bewijs/resultaat.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clojure-dutch-ratio-canonieke-cli
+          path: ratio-cli-bewijs/
+          if-no-files-found: error
+          retention-days: 90
+
