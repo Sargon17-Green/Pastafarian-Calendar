@@ -52,10 +52,18 @@ $neg=@(
     ([string][char]0xFEFF+$s),
     ($s+' ')
 )
-Check ($neg.Count -eq 12 -and @($neg | Sort-Object -Unique).Count -eq 12) 'Maling imbentaryo ng mga negatibong kontrol'
+# Ihambing ang mga byte, hindi ang tekstong nakasalalay sa kultura.
+Check ($neg.Count -eq 12) 'Maling bilang ng mga negatibong kontrol'
+$seenDigests=[System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$sealedDigest=Hash $sealed
+$negativeIndex=0
 foreach ($n in $neg) {
-    Check ($n -cne $s) 'Hindi nagbago ang negatibong kontrol'
+    $negativeIndex++
     [byte[]]$b=$utf.GetBytes($n)
+    $negativeDigest=Hash $b
+    Check ($negativeDigest -cne $sealedDigest) ('Hindi nagbago ang mga byte ng negatibong kontrol: '+$negativeIndex)
+    Check ($seenDigests.Add($negativeDigest)) ('Dobleng digest ng negatibong kontrol: '+$negativeIndex)
+    Write-Host ('STAGE45_NEGATIVE_BYTE_DIGEST='+$negativeIndex+':'+$negativeDigest)
     Check ((Get-Stage45MetadataRoute -Bytes $b) -ceq 'REJECT_STATE') 'Tinanggap ang maling ruta'
     Check (-not (Get-Stage43PredecessorCompatibilityState -Bytes $b -RepositoryRoot $root).Success) 'Tinanggap ang maling compatibility'
     $rejected=$false
