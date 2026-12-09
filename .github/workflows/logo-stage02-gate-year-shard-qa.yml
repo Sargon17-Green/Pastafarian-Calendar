@@ -34,7 +34,7 @@ jobs:
           test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
           test "$(git hash-object qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
           test "$(git hash-object qa/logo_gate_year_shard_candidate.logo)" = cdf3d88c34c08a34b55c686d2d0c8b52b55924f7
-          test "$(git hash-object qa/logo_gate_year_shard_driver.logo)" = 9a807c3014950c6b34174c6c73a0dac426abdd7a
+          test "$(git hash-object qa/logo_gate_year_shard_driver.logo)" = 1e1f40306176c011dcb68afb8c20de6cb6d21507
           test "$(git hash-object qa/logo_gate_year_shard_input.logo)" = eb6f7ca2ac04da405fe61b5c7f2a449628ae55cd
 
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/46200641982" > "$d/signed-run.json"
