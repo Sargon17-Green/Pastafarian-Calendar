@@ -50,3 +50,26 @@ La sekvanta kandidata blob-i konkordas inter la aceptita quintet commit e la nun
 ## Limo di la adjudiko
 
 La cutlet partition QA-subpordego e la kernala production-quintet/E2E QA-subpordego esas aceptita segun la supra pruvi. To ne aceptas la plena kvin-kampa Appendix-A dato, la nomi-integrado, la weaving, Stage 2, production source, kanonika brancho, merge, od publikigo.
+
+## Final-date names
+
+Run: `47529146198`; job: `145702222596`.  
+QA HEAD: `cad3a975bc37db4304980606bbdc85e602f351b8`.
+
+- Host: 16,064 exhaustive permutation cases, 256 boundary cases, 132 invalid cases; `names-host.log` PASS.
+- Native aggregate: 5,679/5,679 kontroli; `ND_NATIVE_PASIS`.
+- Exhaustive shard: 2,365 permutations, 4,751 checks; exit 0; 26.48 s wall; maximum RSS 12,116 KiB.
+- Boundary shard: 256 cases, 132 invalid cases, 6 guards, 3 catalog checks; 909 checks; exit 0; 12:35.60 wall; maximum RSS 23,388 KiB.
+- Integration shard: ASK(5,22) e ASK(5,33), 19 checks; exit 0; 14:01.65 wall; maximum RSS 22,088 KiB.
+- UCBLogo 6.2.5, commit `a0215433f07384e4c42fe247525867f11e6f32f7`.
+
+Artifakto `15937751984`: SHA-256 `19baa83412e27fabc32e1a424e51ea2f3f5a2718029656d8ce7deb5c520bd5ef`; ZIP-CRC PASS; interna manifesto 16/16 PASS.
+
+La kandidata e sua driver blobs konkordas kun la nuna QA brancho:
+- `qa/logo_final_date_names_candidate.logo`: `ec5271945286741866cc5ae7dd0ca4ddf1a89d24`
+- `qa/logo_final_date_names_driver.logo`: `c5108f3f5823f568e6854f729712d8f761ffdb91`
+- `qa/logo_final_date_names_host_audit.js`: `48b214754b19f1a5341db4cf87ec576963dfcea0`
+- `test/normative_reference.logo`: `1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376`
+- `src/exact_integer.logo`: `f2c1a8aa5822423402cd5825255891183f0fc83c`
+
+La nomi-subpordego esas aceptita; to ne aceptas weaving ASK(4,32), cutlet materialization, la kompleta kvin-kampa dato, od Stage 2.
