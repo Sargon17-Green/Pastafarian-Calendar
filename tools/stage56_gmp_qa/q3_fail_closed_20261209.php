@@ -181,7 +181,7 @@ $trustedWrongSource = static function (int $c) use ($trusted, $wrongSource): arr
 };
 q3Jangka(
     RuntimeException::class,
-    'STAGE56_PROVIDER_SOURCE_CONTEXT',
+    'STAGE56_ANCHOR_SOURCE_MISMATCH',
     static fn() => $provider->buildVerified(
         Q3_C, $badSourceAnchor, $trustedWrongSource, $year, $trustedYear, $gate
     ),
