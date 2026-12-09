@@ -82,8 +82,47 @@ jobs:
           probe = """  let _ = diagnostic_log_fused_row(previous, positions, first_count, last_count)
           """
           source = source[:position] + probe + source[position:]
+          singleton_old = "[1] -> SparseRow(offset + 1, weights_tail, scale)"
+          singleton_new = "[value] -> SparseRow(offset + 1, weights_tail, scale * value)"
+          if source.count(singleton_old) != 1:
+              raise SystemExit("La unuopa distribua branĉo ne estas unika.")
+          source = source.replace(singleton_old, singleton_new, 1)
+          call_old = "insertion_row(values, 0, weights_tail, [])"
+          call_new = "insertion_row(values, 0, weights_tail)"
+          if source.count(call_old) != 1:
+              raise SystemExit("La vokaĵo de insertion_row ne estas unika.")
+          source = source.replace(call_old, call_new, 1)
+          insert_start = source.index("fn insertion_row(\n")
+          insert_end = source.index("// Kunfandu la antaŭlastan enmetan vicon", insert_start)
+          new_insert = """fn insertion_row(
+            previous: List(Int),
+            prefix: Int,
+            weights: List(Int),
+          ) -> List(Int) {
+            case previous, weights {
+              [], [weight, ..rest_weights] ->
+                [prefix * weight, ..insertion_row_empty(prefix, rest_weights)]
+              [n, ..rest], [weight, ..rest_weights] -> {
+                let next_prefix = prefix + n
+                [next_prefix * weight, ..insertion_row(rest, next_prefix, rest_weights)]
+              }
+              _, [] -> []
+            }
+          }
+
+          fn insertion_row_empty(
+            prefix: Int,
+            weights: List(Int),
+          ) -> List(Int) {
+            case weights {
+              [] -> []
+              [weight, ..rest_weights] ->
+                [prefix * weight, ..insertion_row_empty(prefix, rest_weights)]
+            }
+          }"""
+          source = source[:insert_start] + new_insert + "\n\n" + source[insert_end:]
           path.write_text(source)
-          print("DIAGNOZA_INSTRUMENTADO_ENMETITA")
+          print("PROVA_NE_TAILA_ENMETA_ALGORITMO_ENMETITA")
           PY
           gleam format
           gleam format --check src test
