@@ -22,7 +22,7 @@ function sjekk(tekst, kategori, liten) {
         sjekk(tekst,"testetikett")
     }
 
-    if ($0 ~ /printf[[:space:]]+"/) {
+    if ($0 ~ /print[[:space:]]*\(["\x27]/) {\n        tekst=$0\n        sub(/^.*print[[:space:]]*\(["\x27]/,"",tekst)\n        sub(/["\x27].*$/,"",tekst)\n        sjekk(tekst,"testmelding")\n    }\n\n    if ($0 ~ /ValueError\(["\x27]/) {\n        tekst=$0\n        sub(/^.*ValueError\(["\x27]/,"",tekst)\n        sub(/["\x27].*$/,"",tekst)\n        sjekk(tekst,"feilmelding")\n    }\n\n    if ($0 ~ /printf[[:space:]]+"/)
         tekst=$0
         sub(/^.*printf[[:space:]]+"/,"",tekst)
         sub(/".*$/,"",tekst)
