@@ -58,7 +58,7 @@ jobs:
           gprbuild --version > evidence/gprbuild.txt
           dpkg-query -W gnat-13 gprbuild libgnatcoll-gmp-dev libgnatcoll-dev libgmp-dev > evidence/ada-packages.txt
           grep -F '13.3.0' evidence/gnat.txt
-      - name: Compile and run canonical H, endpoint D, integration adapter and two-rail components NO F
+      - name: Compile and run 27 geometries, 47-month wide ranks and 5,778-day bounds NO F
         run: |
           set -euo pipefail
           mkdir build
@@ -66,12 +66,15 @@ jobs:
           (cd build; ulimit -v 524288; ulimit -t 30; timeout -k 5 45 gprbuild -j1 -P component_probe.gpr) > evidence/build.log 2>&1
           nm build/bin/endpoint_weave_component_probe > evidence/nm.txt
           ! grep -Ei 'normative_oracle__calendar_date|calendar_date' evidence/nm.txt
-          (ulimit -v 262144; ulimit -t 45; timeout -k 5 60 build/bin/endpoint_weave_component_probe) | tee evidence/component-output.txt
+          (ulimit -v 1048576; ulimit -t 120; timeout -k 5 150 build/bin/endpoint_weave_component_probe) | tee evidence/component-output.txt
           grep -F 'FAMILY_GEOMETRIES=27' evidence/component-output.txt
           grep -F 'H_D_RANKWISE_EQUALITY_TOTAL=3913/3913' evidence/component-output.txt
           grep -F 'D_RANK_UNRANK_TOTAL=3913/3913' evidence/component-output.txt
           grep -F 'TWO_RAIL_SUBSET_TOTAL=271/271' evidence/component-output.txt
           grep -F 'INTEGRATION_CASES=270/270' evidence/component-output.txt
+          grep -F 'WIDE_INTEGRATION_CASES=8/8' evidence/component-output.txt
+          grep -F 'MAX_TOTAL_COUNT_MATCH=YES' evidence/component-output.txt
+          grep -F 'BOUNDARY_REJECTIONS=2/2' evidence/component-output.txt
           grep -F 'COMPONENT_PROBE_COMPLETED=YES' evidence/component-output.txt
           grep -F 'ACTUAL_CALENDAR_F_CALLS=0' evidence/component-output.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py --verify-component evidence/component-output.txt | tee evidence/independent-enumeration.txt

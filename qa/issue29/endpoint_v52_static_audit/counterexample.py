@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent brute-force oracle for 27 three-month H/D component geometries."""
 import itertools
+import math
 import sys
 
 M = 2**127 - 1
@@ -9,11 +10,20 @@ def answer_at(first, step, k):
     return 1 + ((first - 1 + step * k) % M)
 
 def choose_rank(first, step, n):
-    limit = (M // n) * n
-    x = answer_at(first, step, 0)
-    if x > limit:
-        x = limit if step == -1 else 1
-    return ((x - 1) % n) + 1
+    space = M
+    places = 1
+    while space < n:
+        space *= M
+        places += 1
+    wide = 0
+    weight = 1
+    for index in range(places):
+        wide += (answer_at(first, step, index) - 1) * weight
+        weight *= M
+    limit = (space // n) * n
+    if wide > limit:
+        wide = limit if step == -1 else 1
+    return ((wide - 1) % n) + 1
 
 def from_choices(lengths, picks):
     rem = [n - 2 for n in lengths]
@@ -42,6 +52,22 @@ def main():
     print({"M": M, "synthetic_lengths": lengths, "tickets": tickets,
            "full_family_count": 71, "rank10": 10})
     print("PURE_MODEL_PASS")
+
+def full_family_count(lengths):
+    """Independent rolling-row exact recurrence for the full endpoint family."""
+    prefix = [0]
+    for length in lengths:
+        prefix.append(prefix[-1] + length)
+    row = [1] * (prefix[-1] + 1)
+    for index in range(len(lengths) - 1, -1, -1):
+        n = lengths[index]
+        current = [0] * (prefix[index] + 1)
+        weighted = 0
+        for y in range(n - 1, prefix[index + 1]):
+            weighted += math.comb(y - 1, n - 2) * row[y]
+            current[y - n + 1] = weighted
+        row = current
+    return row[0]
 
 def multiset_permutations(lengths):
     remaining = list(lengths)
@@ -87,6 +113,8 @@ def verify_component_output(path):
     current = None
     rank10_h = []
     rank10_d = []
+    wide_ranks = []
+    wide_words = []
     for line in lines:
         if line.startswith("GEOMETRY="):
             current = tuple(int(part.strip()) for part in line.split("=", 1)[1].split(","))
@@ -108,6 +136,17 @@ def verify_component_output(path):
             label, step = case.split(",", 1)
             word = tuple(int(part.strip()) for part in word_payload.split(","))
             groups[current]["INTEGRATION"].append((label, int(step.strip()), word))
+        elif line.startswith("WIDE_RANK_CASE="):
+            payload = line.split("=", 1)[1]
+            case, rank_text = payload.split("=", 1)
+            label, step = case.split(",", 1)
+            wide_ranks.append((label, int(step.strip()), int(rank_text.strip())))
+        elif line.startswith("WIDE_INTEGRATION_WORD="):
+            payload = line.split("=", 1)[1]
+            case, word_payload = payload.split("=", 1)
+            label, step = case.split(",", 1)
+            word = tuple(int(part.strip()) for part in word_payload.split(","))
+            wide_words.append((label, int(step.strip()), word))
 
     expected_geometries = list(itertools.product(range(2, 5), repeat=3))
     assert set(groups) == set(expected_geometries), (len(groups), sorted(groups))
@@ -166,12 +205,54 @@ def verify_component_output(path):
     expected_rank10 = (1, 1, 2, 1, 3, 2, 2, 3, 3)
     assert rank10_h == rank10_d == [expected_rank10], (rank10_h, rank10_d)
     assert sum(len(group["INTEGRATION"]) for group in groups.values()) == 270
+
+    wide_lengths = [3] * 47
+    wide_count = full_family_count(wide_lengths)
+    expected_wide_count = 3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486
+    assert wide_count == expected_wide_count
+    assert wide_count > M
+    expected_cases = [
+        ("ONE", 1, 1), ("ONE", -1, 1),
+        ("TEN", 1, 10), ("TEN", -1, 10),
+        ("M_MINUS_ONE", 1, M - 1), ("M_MINUS_ONE", -1, M - 1),
+        ("M", 1, M), ("M", -1, M),
+    ]
+    expected_ranks = {
+        (label, step): choose_rank(first, step, wide_count)
+        for label, step, first in expected_cases
+    }
+    actual_ranks = {(label, step): rank for label, step, rank in wide_ranks}
+    assert actual_ranks == expected_ranks, (actual_ranks, expected_ranks)
+    assert len(wide_words) == 8
+    actual_words = {(label, step): word for label, step, word in wide_words}
+    assert len(actual_words) == 8
+    assert set(actual_words) == set(expected_ranks)
+    for key, word in actual_words.items():
+        assert len(word) == 141, (key, len(word))
+        assert all(word.count(month) == 3 for month in range(1, 48)), key
+        firsts = [word.index(month) for month in range(1, 48)]
+        lasts = [len(word) - 1 - word[::-1].index(month) for month in range(1, 48)]
+        assert firsts == sorted(firsts) and lasts == sorted(lasts), key
+
+    max_total_count = full_family_count([123] * 46 + [120])
+    assert len(str(max_total_count)) == 9478
+    assert max_total_count > M
+    assert max_total_count % 1_000_000_007 == 368726924
+    assert max_total_count % 1_000_000_009 == 576587970
+
     for marker in (
         "FAMILY_GEOMETRIES=27",
         "H_D_RANKWISE_EQUALITY_TOTAL=3913/3913",
         "D_RANK_UNRANK_TOTAL=3913/3913",
         "TWO_RAIL_SUBSET_TOTAL=271/271",
         "INTEGRATION_CASES=270/270",
+        "WIDE_INTEGRATION_CASES=8/8",
+        "MAX_TOTAL_COUNT_MATCH=YES",
+        "BOUNDARY_REJECTIONS=2/2",
+        "MAX_TOTAL_H_D_COUNT_EQUAL=YES",
+        "MAX_TOTAL_COUNT_MODS=368726924,576587970",
+        "REJECT_5779_DAYS=H_D_PASS",
+        "REJECT_48_MONTHS=H_D_PASS",
         "COMPONENT_PROBE_COMPLETED=YES",
         "ACTUAL_CALENDAR_F_CALLS=0",
     ):
@@ -184,6 +265,13 @@ def verify_component_output(path):
     print("D_RANK_UNRANK_INVERSES=3913/3913")
     print("TWO_RAIL_SUBSETS=271/271")
     print("INTEGRATION_RANK_SELECTION_AND_ADAPTER=270/270")
+    print("MAX_MONTH_GEOMETRY=47")
+    print("WIDE_RANK_CHOOSER_CASES=8/8")
+    print("WIDE_H_D_ADAPTER_RANKWISE=8/8")
+    print("MAX_TOTAL_DAYS_GEOMETRY=47/5778")
+    print("MAX_TOTAL_COUNT_DIGITS=9478")
+    print("MAX_TOTAL_COUNT_MODULI=PASS")
+    print("BOUNDARY_REJECTIONS=2/2")
     print("RANK10_WITNESS_MATCH=PASS")
     print("INDEPENDENT_ENUMERATION_PASS=YES")
 

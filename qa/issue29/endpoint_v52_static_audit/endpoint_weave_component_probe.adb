@@ -22,6 +22,7 @@ procedure Endpoint_Weave_Component_Probe is
    type Small_Array is array (Positive range 1 .. 3) of Natural;
    type Code_Array is array (Positive range <>) of Natural;
    type Count_Cube is array (2 .. 4, 2 .. 4, 2 .. 4) of Natural;
+   type Wide_Month_Array is array (Positive range 1 .. 47) of Natural;
 
    Expected_Full_Counts : constant Count_Cube :=
      (2 => (2 => (5, 9, 14), 3 => (11, 26, 50), 4 => (19, 55, 125)),
@@ -135,6 +136,7 @@ procedure Endpoint_Weave_Component_Probe is
    end Put_Word;
 
    Integration_Cases : Natural := 0;
+   Wide_Integration_Cases : Natural := 0;
 
    procedure Check_Integration
      (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
@@ -168,6 +170,80 @@ procedure Endpoint_Weave_Component_Probe is
       Ada.Text_IO.Put ("=");
       Put_Word (Word_Of (D_Result));
    end Check_Integration;
+
+   procedure Validate_Wide_Word (W : Word) is
+      Counts : Wide_Month_Array := (others => 0);
+      Firsts : Wide_Month_Array := (others => 0);
+      Lasts  : Wide_Month_Array := (others => 0);
+   begin
+      if W'Length /= 141 then
+         raise Program_Error with "47-month word length mismatch";
+      end if;
+      for I in W'Range loop
+         if W (I) not in 1 .. 47 then
+            raise Program_Error with "47-month word has an unknown month";
+         end if;
+         Counts (W (I)) := Counts (W (I)) + 1;
+         if Firsts (W (I)) = 0 then
+            Firsts (W (I)) := I;
+         end if;
+         Lasts (W (I)) := I;
+      end loop;
+      for J in 1 .. 47 loop
+         if Counts (J) /= 3 then
+            raise Program_Error with "47-month multiplicity mismatch";
+         end if;
+         if J > 1 and then
+           (Firsts (J - 1) >= Firsts (J) or else Lasts (J - 1) >= Lasts (J))
+         then
+            raise Program_Error with "47-month opening or closing order mismatch";
+         end if;
+      end loop;
+   end Validate_Wide_Word;
+
+   procedure Check_Wide_Integration
+     (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
+      First : BI.Big_Integer; Step : Integer; Label : String;
+      Expected_Rank_Text : String)
+   is
+      Expected_Rank : constant G.Big_Integer := G.Make (Expected_Rank_Text);
+      Number_Of_Weaves, Global_Rank, Rank_Back : G.Big_Integer;
+      D_Result : constant D.Natural_Array :=
+        Endpoint_Integration_V27.Finish
+          (D_F, First, Step, Number_Of_Weaves, Global_Rank);
+   begin
+      if Number_Of_Weaves /= H_Count then
+         raise Program_Error with "wide D integration count differs from H";
+      end if;
+      if Global_Rank /= Expected_Rank then
+         raise Program_Error with "wide D integration rank differs from independent oracle";
+      end if;
+      declare
+         H_Result : constant H.Natural_Array := H.Unrank (H_F, Expected_Rank);
+      begin
+         if Word_Of (D_Result) /= Word_Of (H_Result) then
+            raise Program_Error with "wide D integration result differs from H";
+         end if;
+      end;
+      D.Rank (D_F, D_Result, Rank_Back);
+      if Rank_Back /= Expected_Rank then
+         raise Program_Error with "wide D Rank/Unrank inverse failed";
+      end if;
+      Validate_Wide_Word (Word_Of (D_Result));
+      Wide_Integration_Cases := Wide_Integration_Cases + 1;
+      Ada.Text_IO.Put ("WIDE_RANK_CASE=");
+      Ada.Text_IO.Put (Label);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Integer'Image (Step));
+      Ada.Text_IO.Put ("=");
+      Ada.Text_IO.Put_Line (Expected_Rank_Text);
+      Ada.Text_IO.Put ("WIDE_INTEGRATION_WORD=");
+      Ada.Text_IO.Put (Label);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Integer'Image (Step));
+      Ada.Text_IO.Put ("=");
+      Put_Word (Word_Of (D_Result));
+   end Check_Wide_Integration;
 
    Total_Full_Words : Natural := 0;
    Total_Two_Rail_Words : Natural := 0;
@@ -324,8 +400,144 @@ begin
       end loop;
    end loop;
 
+   -- Maximum month count with a family larger than the 127-bit source range.
+   declare
+      H_Lengths : constant H.Natural_Array (1 .. 47) := (others => 3);
+      D_Lengths : constant D.Natural_Array (1 .. 47) := (others => 3);
+      H_F : H.Family (47);
+      D_F : D.Family;
+      H_Count, D_Count : G.Big_Integer;
+      Expected_Count : constant G.Big_Integer :=
+        G.Make ("3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+      M_GMP : constant G.Big_Integer :=
+        G.Make ("170141183460469231731687303715884105727");
+   begin
+      H.Build (H_F, H_Lengths);
+      D.Build (D_F, D_Lengths);
+      H.Count (H_F, H_Count);
+      D.Count (D_F, D_Count);
+      if H_Count /= Expected_Count or else D_Count /= Expected_Count then
+         raise Program_Error with "47-month full-family count mismatch";
+      end if;
+      if H_Count <= M_GMP then
+         raise Program_Error with "47-month family did not exercise wide-rank branch";
+      end if;
+      Ada.Text_IO.Put_Line ("WIDE_FAMILY_MONTHS=47");
+      Ada.Text_IO.Put_Line ("WIDE_FAMILY_DAYS=141");
+      Ada.Text_IO.Put_Line ("WIDE_FAMILY_COUNT=3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, BI.To_Big_Integer (1), 1, "ONE",
+         "57896044618658097711785492504343953926124568782438874324533730092808912502785");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, BI.To_Big_Integer (1), -1, "ONE",
+         "3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, BI.To_Big_Integer (10), 1, "TEN",
+         "318428245402619537414820208773891746594450763628985920327728108377170497241098");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, BI.To_Big_Integer (10), -1, "TEN",
+         "202636156165303341991249223765203838742201626064108171678660648191552672235528");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, M_127 - BI.To_Big_Integer (1), 1, "M_MINUS_ONE",
+         "28948022309329048855892746252171976962977213799489202546401021394546514198527");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, M_127 - BI.To_Big_Integer (1), -1, "M_MINUS_ONE",
+         "3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, M_127, 1, "M",
+         "28948022309329048855892746252171976963147354982949671778132708698262398304255");
+      Check_Wide_Integration
+        (H_F, D_F, H_Count, M_127, -1, "M",
+         "3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+      if Wide_Integration_Cases /= 8 then
+         raise Program_Error with "wide integration case count mismatch";
+      end if;
+   end;
+
+   -- Exercise the exact supported 5,778-day boundary without invoking Unrank.
+   declare
+      H_Lengths : H.Natural_Array (1 .. 47) := (others => 123);
+      D_Lengths : D.Natural_Array (1 .. 47) := (others => 123);
+      H_F : H.Family (47);
+      D_F : D.Family;
+      H_Count, D_Count, R1, R2 : G.Big_Integer;
+      M_GMP : constant G.Big_Integer :=
+        G.Make ("170141183460469231731687303715884105727");
+   begin
+      H_Lengths (47) := 120;
+      D_Lengths (47) := 120;
+      H.Build (H_F, H_Lengths);
+      D.Build (D_F, D_Lengths);
+      H.Count (H_F, H_Count);
+      D.Count (D_F, D_Count);
+      if H_Count /= D_Count or else H_Count <= M_GMP then
+         raise Program_Error with "maximum-total H/D count mismatch";
+      end if;
+      G.Get_Mod (R1, H_Count, G.Make ("1000000007"));
+      G.Get_Mod (R2, H_Count, G.Make ("1000000009"));
+      if R1 /= G.Make ("368726924") or else R2 /= G.Make ("576587970") then
+         raise Program_Error with "maximum-total independent count residues mismatch";
+      end if;
+      Ada.Text_IO.Put_Line ("MAX_TOTAL_MONTHS=47");
+      Ada.Text_IO.Put_Line ("MAX_TOTAL_DAYS=5778");
+      Ada.Text_IO.Put_Line ("MAX_TOTAL_H_D_COUNT_EQUAL=YES");
+      Ada.Text_IO.Put_Line ("MAX_TOTAL_COUNT_GT_M=YES");
+      Ada.Text_IO.Put_Line ("MAX_TOTAL_COUNT_MODS=368726924,576587970");
+   end;
+
+   -- Both implementations must reject the first year length above 5,778.
+   declare
+      H_Lengths : H.Natural_Array (1 .. 47) := (others => 123);
+      D_Lengths : D.Natural_Array (1 .. 47) := (others => 123);
+      H_F : H.Family (47);
+      D_F : D.Family;
+      H_Caught, D_Caught : Boolean := False;
+   begin
+      H_Lengths (47) := 121;
+      D_Lengths (47) := 121;
+      begin
+         H.Build (H_F, H_Lengths);
+      exception
+         when Constraint_Error => H_Caught := True;
+      end;
+      begin
+         D.Build (D_F, D_Lengths);
+      exception
+         when Constraint_Error => D_Caught := True;
+      end;
+      if not H_Caught or else not D_Caught then
+         raise Program_Error with "5,779-day input was not rejected by both engines";
+      end if;
+      Ada.Text_IO.Put_Line ("REJECT_5779_DAYS=H_D_PASS");
+   end;
+
+   -- Both implementations must reject a 48th month.
+   declare
+      H_Lengths : constant H.Natural_Array (1 .. 48) := (others => 2);
+      D_Lengths : constant D.Natural_Array (1 .. 48) := (others => 2);
+      H_F : H.Family (48);
+      D_F : D.Family;
+      H_Caught, D_Caught : Boolean := False;
+   begin
+      begin
+         H.Build (H_F, H_Lengths);
+      exception
+         when Constraint_Error => H_Caught := True;
+      end;
+      begin
+         D.Build (D_F, D_Lengths);
+      exception
+         when Constraint_Error => D_Caught := True;
+      end;
+      if not H_Caught or else not D_Caught then
+         raise Program_Error with "48-month input was not rejected by both engines";
+      end if;
+      Ada.Text_IO.Put_Line ("REJECT_48_MONTHS=H_D_PASS");
+   end;
+
    if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271
-     or else Integration_Cases /= 270
+     or else Integration_Cases /= 270 or else Wide_Integration_Cases /= 8
    then
       raise Program_Error with "unexpected aggregate geometry or integration totals";
    end if;
@@ -334,6 +546,9 @@ begin
    Ada.Text_IO.Put_Line ("D_RANK_UNRANK_TOTAL=3913/3913");
    Ada.Text_IO.Put_Line ("TWO_RAIL_SUBSET_TOTAL=271/271");
    Ada.Text_IO.Put_Line ("INTEGRATION_CASES=270/270");
+   Ada.Text_IO.Put_Line ("WIDE_INTEGRATION_CASES=8/8");
+   Ada.Text_IO.Put_Line ("MAX_TOTAL_COUNT_MATCH=YES");
+   Ada.Text_IO.Put_Line ("BOUNDARY_REJECTIONS=2/2");
    Ada.Text_IO.Put_Line ("COMPONENT_PROBE_COMPLETED=YES");
    Ada.Text_IO.Put_Line ("ACTUAL_CALENDAR_F_CALLS=0");
 end Endpoint_Weave_Component_Probe;
