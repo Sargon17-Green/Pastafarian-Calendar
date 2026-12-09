@@ -24,7 +24,7 @@ def choose_rank(first, step, n):
     while space < n:
         space *= M
         places += 1
-    wide = 0
+    wide = 1
     weight = 1
     for index in range(places):
         wide += (answer_at(first, step, index) - 1) * weight
