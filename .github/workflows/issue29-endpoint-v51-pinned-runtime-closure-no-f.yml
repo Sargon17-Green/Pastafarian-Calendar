@@ -22,8 +22,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir evidence
-          test "$(git rev-parse HEAD^)" = '0adf92deb9d877381bf3baf1665fda30b038352a'
-          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v50_loader/integrated_probe.py)" = '32142103551392f2c9a65e63c93b4a5b5fe23c2e'
+          test "$(git rev-parse HEAD^)" = 'cda59c21e4495937a2870e872c85da0496b5d834'
+          test "$(git rev-parse HEAD^^)" = '0adf92deb9d877381bf3baf1665fda30b038352a'
+          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v50_loader/integrated_probe.py)" = '9c9558b2b5c90a3d290281d62d180e9555c4610f'
           test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
           test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v51_pins/integrated_probe.py)" = '6b8826d104b60b117d9868e3a26a976ab6fb982d'
@@ -33,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.adb)" = 'bb7ffb9eb47b2f614b1b47c03249572ce3f984ce'
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v49_integrated/normative_oracle.adb)" = '83e6fb9d14c4a4c6661fb04ff483c1c4a5477a39'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v51-pinned-runtime-closure-no-f.yml' 'qa/issue29/endpoint_v51_pins/integrated_probe.py' 'qa/issue29/endpoint_v51_pins/runtime-closure-pins.json' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v51-pinned-runtime-closure-no-f.yml' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v49_integrated/normative_oracle.ad? qa/issue29/endpoint_v51_pins/integrated_probe.py qa/issue29/endpoint_v51_pins/runtime-closure-pins.json evidence/
           python3 -c "compile(open('qa/issue29/endpoint_v51_pins/integrated_probe.py','rb').read(), 'qa/issue29/endpoint_v51_pins/integrated_probe.py', 'exec')"
@@ -41,6 +42,7 @@ jobs:
           import json,hashlib
           p=json.load(open('qa/issue29/endpoint_v51_pins/runtime-closure-pins.json'))
           h=hashlib.sha256(json.dumps(p['closure'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+          print('PIN_CLOSURE_SHA256',h,'DECLARED',p['closure_sha256'])
           assert h==p['closure_sha256'], (h,p['closure_sha256'])
           PY
       - name: Provision pinned Ada compiler
