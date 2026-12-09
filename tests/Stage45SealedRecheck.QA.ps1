@@ -43,7 +43,8 @@ try {
     }
     Copy-Item -LiteralPath $proposalPath -Destination (Join-Path $candidateRoot 'DEVELOPMENT_STAGE.md') -Force
 
-    & git -C $candidateRoot add -- @($productionPaths + 'DEVELOPMENT_STAGE.md')
+    $addPaths = @($productionPaths + 'DEVELOPMENT_STAGE.md')
+    & git -C $candidateRoot add -- $addPaths
     if ($LASTEXITCODE -ne 0) { throw 'Nabigo ang paghahanda ng eksaktong candidate change set' }
     & git -C $candidateRoot -c 'user.name=Stage45 QA' -c 'user.email=stage45-qa@example.invalid' commit -m 'QA: Stage45 sealed recheck wiring'
     if ($LASTEXITCODE -ne 0) { throw 'Nabigo ang lokal na candidate commit' }
