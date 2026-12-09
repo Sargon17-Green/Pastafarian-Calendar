@@ -264,9 +264,12 @@ def main():
           q2_structure["internal_seam_target_count"] == 38 and
           q2_structure["internal_seam_component_count"] == 190,
           "Q2_STRUCTURE")
-    wajib(q2_actual["status"] == "Q2_CANDIDATE_ONLY_NOT_ACCEPTANCE" and
-          len(q2_actual["records"]) == 9 and len(q2_actual["internal_seams"]) == 19,
-          "Q2_ACTUAL")
+    wajib(q2_actual.get("status") == "Q2_CANDIDATE_ONLY_NOT_ACCEPTANCE",
+          "Q2_ACTUAL_STATUS_" + repr(q2_actual.get("status")))
+    wajib(len(q2_actual.get("records", [])) == 9,
+          "Q2_ACTUAL_RECORDS_" + str(len(q2_actual.get("records", []))))
+    wajib(len(q2_actual.get("internal_seams", [])) == 19,
+          "Q2_ACTUAL_SEAMS_" + str(len(q2_actual.get("internal_seams", []))))
 
     q1_nested_meta = baca(q2_dir / "q1-artifact-metadata.json")
     q1_nested_run = baca(q2_dir / "q1-run.json")
