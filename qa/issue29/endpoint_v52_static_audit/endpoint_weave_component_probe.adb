@@ -1,7 +1,9 @@
 with Ada.Text_IO;
 with Ada.Numerics.Big_Numbers.Big_Integers;
 with GNATCOLL.GMP;
+with Canonical_Wide_Rank_GMP_V164;
 with Canonical_Full_Weave_GMP_V164;
+with Endpoint_Integration_V27;
 with Endpoint_Weave_V16;
 with Month_Weaving;
 
@@ -11,6 +13,10 @@ procedure Endpoint_Weave_Component_Probe is
    package D renames Endpoint_Weave_V16;
    package G renames D.G;
    use type G.Big_Integer;
+   use type BI.Big_Integer;
+
+   M_127 : constant BI.Big_Integer :=
+     (BI.To_Big_Integer (2) ** 127) - BI.To_Big_Integer (1);
 
    type Word is array (Positive range <>) of Natural;
    type Small_Array is array (Positive range 1 .. 3) of Natural;
@@ -128,6 +134,41 @@ procedure Endpoint_Weave_Component_Probe is
       Ada.Text_IO.New_Line;
    end Put_Word;
 
+   Integration_Cases : Natural := 0;
+
+   procedure Check_Integration
+     (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
+      First : BI.Big_Integer; Step : Integer; Label : String)
+   is
+      Number_Of_Weaves, Global_Rank, Expected_Rank : G.Big_Integer;
+      D_Result : constant D.Natural_Array :=
+        Endpoint_Integration_V27.Finish
+          (D_F, First, Step, Number_Of_Weaves, Global_Rank);
+   begin
+      if Number_Of_Weaves /= H_Count then
+         raise Program_Error with "D integration count differs from canonical H";
+      end if;
+      Canonical_Wide_Rank_GMP_V164.Choose_Rank
+        (First, Step, H_Count, Expected_Rank);
+      if Global_Rank /= Expected_Rank then
+         raise Program_Error with "D integration global rank differs from canonical picker";
+      end if;
+      declare
+         H_Result : constant H.Natural_Array := H.Unrank (H_F, Expected_Rank);
+      begin
+         if Word_Of (D_Result) /= Word_Of (H_Result) then
+            raise Program_Error with "D integration result differs from canonical H";
+         end if;
+      end;
+      Integration_Cases := Integration_Cases + 1;
+      Ada.Text_IO.Put ("INTEGRATION_WORD=");
+      Ada.Text_IO.Put (Label);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Integer'Image (Step));
+      Ada.Text_IO.Put ("=");
+      Put_Word (Word_Of (D_Result));
+   end Check_Integration;
+
    Total_Full_Words : Natural := 0;
    Total_Two_Rail_Words : Natural := 0;
 begin
@@ -228,6 +269,27 @@ begin
                   end;
                end loop;
 
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (1), 1, "ONE");
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (1), -1, "ONE");
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (2), 1, "TWO");
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (2), -1, "TWO");
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (10), 1, "TEN");
+               Check_Integration
+                 (H_F, D_F, H_Count, BI.To_Big_Integer (10), -1, "TEN");
+               Check_Integration
+                 (H_F, D_F, H_Count, M_127 - BI.To_Big_Integer (1), 1, "M_MINUS_ONE");
+               Check_Integration
+                 (H_F, D_F, H_Count, M_127 - BI.To_Big_Integer (1), -1, "M_MINUS_ONE");
+               Check_Integration
+                 (H_F, D_F, H_Count, M_127, 1, "M");
+               Check_Integration
+                 (H_F, D_F, H_Count, M_127, -1, "M");
+
                if A = 3 and then B = 3 and then C = 3 then
                   G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (10));
                   declare
@@ -262,13 +324,16 @@ begin
       end loop;
    end loop;
 
-   if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271 then
-      raise Program_Error with "unexpected aggregate geometry totals";
+   if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271
+     or else Integration_Cases /= 270
+   then
+      raise Program_Error with "unexpected aggregate geometry or integration totals";
    end if;
    Ada.Text_IO.Put_Line ("FAMILY_GEOMETRIES=27");
    Ada.Text_IO.Put_Line ("H_D_RANKWISE_EQUALITY_TOTAL=3913/3913");
    Ada.Text_IO.Put_Line ("D_RANK_UNRANK_TOTAL=3913/3913");
    Ada.Text_IO.Put_Line ("TWO_RAIL_SUBSET_TOTAL=271/271");
+   Ada.Text_IO.Put_Line ("INTEGRATION_CASES=270/270");
    Ada.Text_IO.Put_Line ("COMPONENT_PROBE_COMPLETED=YES");
    Ada.Text_IO.Put_Line ("ACTUAL_CALENDAR_F_CALLS=0");
 end Endpoint_Weave_Component_Probe;

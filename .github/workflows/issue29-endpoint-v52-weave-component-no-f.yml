@@ -29,7 +29,7 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ '9f454d831d1e1c47a936a13b59f6bc979bea639a'
+          check HEAD^ '0006de167e11230eca69e19f87b7105fe2b76392'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/canonical_full_weave_gmp_v164.ads '0b68edf7eddbc33869358bcfcc21e32465fc591e'
           check HEAD^:src/canonical_full_weave_gmp_v164.adb '947c3325b705d61504f09dc1d46275ed14f52249'
@@ -39,13 +39,15 @@ jobs:
           check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213b'
           check HEAD^:src/endpoint_weave_v16.adb '4895487903c00e280ea8357e5855c4666ba31013'
           check HEAD^:src/endpoint_integration_v27.adb 'b07ee7d68eb6728be8a41b29bc551658da469579'
+          check HEAD^:src/endpoint_integration_v27.ads 'd19108c1961414a6b7028d78e8be61e410fbf221'
+          check HEAD^:src/canonical_wide_rank_gmp_v164.ads '14b94e81534e98cfdb07be3824076bd7082385ea'
           check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
           check HEAD^:src/normative_oracle.adb '283f8a81963ad51bf417437ec2b53689d2c6e674'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
-          cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb src/normative_oracle.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
+          cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.ads src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.ads src/canonical_wide_rank_gmp_v164.adb src/normative_oracle.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
       - name: Provision bounded GNAT and GNATCOLL GMP toolchain
         run: |
           set -euo pipefail
@@ -56,19 +58,20 @@ jobs:
           gprbuild --version > evidence/gprbuild.txt
           dpkg-query -W gnat-13 gprbuild libgnatcoll-gmp-dev libgnatcoll-dev libgmp-dev > evidence/ada-packages.txt
           grep -F '13.3.0' evidence/gnat.txt
-      - name: Compile and run only canonical H, endpoint D and two-rail components NO F
+      - name: Compile and run canonical H, endpoint D, integration adapter and two-rail components NO F
         run: |
           set -euo pipefail
           mkdir build
-          cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb qa/issue29/endpoint_v52_static_audit/component_probe.gpr build/
+          cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.ads src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.ads src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb qa/issue29/endpoint_v52_static_audit/component_probe.gpr build/
           (cd build; ulimit -v 524288; ulimit -t 30; timeout -k 5 45 gprbuild -j1 -P component_probe.gpr) > evidence/build.log 2>&1
           nm build/bin/endpoint_weave_component_probe > evidence/nm.txt
           ! grep -Ei 'normative_oracle__calendar_date|calendar_date' evidence/nm.txt
-          (ulimit -v 262144; ulimit -t 30; timeout -k 5 45 build/bin/endpoint_weave_component_probe) | tee evidence/component-output.txt
+          (ulimit -v 262144; ulimit -t 45; timeout -k 5 60 build/bin/endpoint_weave_component_probe) | tee evidence/component-output.txt
           grep -F 'FAMILY_GEOMETRIES=27' evidence/component-output.txt
           grep -F 'H_D_RANKWISE_EQUALITY_TOTAL=3913/3913' evidence/component-output.txt
           grep -F 'D_RANK_UNRANK_TOTAL=3913/3913' evidence/component-output.txt
           grep -F 'TWO_RAIL_SUBSET_TOTAL=271/271' evidence/component-output.txt
+          grep -F 'INTEGRATION_CASES=270/270' evidence/component-output.txt
           grep -F 'COMPONENT_PROBE_COMPLETED=YES' evidence/component-output.txt
           grep -F 'ACTUAL_CALENDAR_F_CALLS=0' evidence/component-output.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py --verify-component evidence/component-output.txt | tee evidence/independent-enumeration.txt
