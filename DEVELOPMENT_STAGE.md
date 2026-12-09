@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=32
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=33
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=16
-CURRENT_PATCH=15
-LAST_COMPLETED_DISCOVERY=15
+CURRENT_PATCH=16
+LAST_COMPLETED_DISCOVERY=16
 LAST_COMPLETED_PATCH=15
-LAST_COMPLETED_STAGE=31
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+LAST_COMPLETED_STAGE=32
+EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -1000,3 +1000,13 @@ STAGE_32_ACCEPTANCE=NOT_ACCEPTED
 STAGE_32_NEXT=Оцінити точний автоматичний CI-запуск після виправлення; не дублювати перевірку.
 
 Перший запуск не досяг Native: компілятор відхилив два оголошення синтаксису Chapel. Архів, контрольні хеші та ізоляція джерел перевірені; це не є результатом алгоритмічного тесту. Виправлення обмежено назвами/оголошенням процедури; межа LEGACY_YEAR_MAX=5781 і граничні fixtures залишилися незмінними.
+
+
+[2026-12-09 | STAGE32_DISCOVERY16_CLOSED_EXPECTED_RED]
+Точний HEAD 13e46badacd37c7b5252cc860552694adddb11c7; запуск 48257854958 COMPLETED/SUCCESS, усі три завдання успішні. Нативний крок64 та архівний крок65 успішні; Chapel2.10.0, Native exit1 навмисний, runner0. Архів16262446547 SHA256 35dfa9c4ad9cea0fa9135c9fcac0ff003fcc0fd54e725459580c68b5a226b7d4, CRC12/12, маніфест10/10 (попередня перевірка); 43 реальні кандидати, 48/45 історичних/нормативних, природний вибір 5777/5349, спрямований 5781/5778. Реальних надлишкових довжин у цьому корпусі немає; три синтетичні свідки. Stage6 не заявлено.
+
+[2026-12-09 | STAGE33_PATCH16_IMPLEMENTED_CI_PENDING]
+Додано окремий фільтр REAL_YEAR_MAX_PATCH=5778 перед викликом незмінного історичного менеджера 5781; перевірка мінімуму шести проміжків, старе стабільне сортування лише за довжиною та Patch14 збережено. Чотири тестові маршрути, незалежний Python-аудит сирих кандидатів, 96 впорядкованих і 116 сирих записів, два історичні свідки. Синтетичні межі 251/252/5778–5782, п'ять/шість проміжків та порядок однакових довжин. Компіляція/Native/диференціал ще не підтверджено; Stage33 NOT_ACCEPTED.
+STAGE_33_STATE=IMPLEMENTED_CI_PENDING
+STAGE_33_ACCEPTANCE=NOT_ACCEPTED
+STAGE_33_NEXT=Оцінити точний автоматичний запуск; не дублювати.
