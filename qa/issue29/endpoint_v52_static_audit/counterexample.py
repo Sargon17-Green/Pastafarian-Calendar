@@ -5,11 +5,20 @@ import math
 import sys
 
 M = 2**127 - 1
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
 
 def answer_at(first, step, k):
     return 1 + ((first - 1 + step * k) % M)
 
 def choose_rank(first, step, n):
+    if n <= M:
+        x = answer_at(first, step, 0)
+        limit = (M // n) * n
+        if x > limit:
+            x = limit if step == -1 else 1
+        return ((x - 1) % n) + 1
+
     space = M
     places = 1
     while space < n:
@@ -158,6 +167,7 @@ def verify_component_output(path):
         all_words = list(multiset_permutations(lengths))
         permutation_total += len(all_words)
         expected_full = {word for word in all_words if is_full_endpoint_word(word, lengths)}
+        assert full_family_count(list(lengths)) == len(expected_full), lengths
         expected_two_rail = {word for word in all_words if is_two_rail_word(word, lengths)}
         h_words = group["H"]
         d_words = group["D"]
@@ -250,7 +260,11 @@ def verify_component_output(path):
         "MAX_TOTAL_COUNT_MATCH=YES",
         "BOUNDARY_REJECTIONS=2/2",
         "MAX_TOTAL_H_D_COUNT_EQUAL=YES",
+        "MAX_TOTAL_COUNT_GT_M=YES",
         "MAX_TOTAL_COUNT_MODS=368726924,576587970",
+        "WIDE_FAMILY_MONTHS=47",
+        "WIDE_FAMILY_DAYS=141",
+        "WIDE_FAMILY_COUNT=3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486",
         "REJECT_5779_DAYS=H_D_PASS",
         "REJECT_48_MONTHS=H_D_PASS",
         "COMPONENT_PROBE_COMPLETED=YES",
