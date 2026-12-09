@@ -1,0 +1,121 @@
+; PC-BRANCH-LOGO-IDO | Native QA por Appendix-A weaving per ASK(4,32).
+; La BI-overlay dil workflow esas QA-only; src/exact_integer.logo restas fiksita.
+
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_choose_wide_limb_candidate_v3.logo
+load "qa/logo_choose_rank_candidate.logo
+load "qa/logo_month_geometry_candidate_v2.logo
+load "qa/logo_month_geometry_ask_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_weave_lexicographic_candidate_v1.logo
+load "qa/logo_weave_lexicographic_candidate_v2.logo
+load "qa/logo_weave_ask_candidate.logo
+
+make "WX.ASK.N 0
+make "WX.ASK.FAIL "false
+
+to wx.ask.require :ok :tag
+  make "WX.ASK.N (:WX.ASK.N + 1)
+  if not :ok [
+    make "WX.ASK.FAIL "true
+    print sentence [WX_ASK_FAIL] :tag
+  ]
+end
+
+to wx.ask.bowls.equal :a :b
+  if not (listp :a) [output "false]
+  if not (listp :b) [output "false]
+  if (count :a) <> 6 [output "false]
+  if (count :b) <> 6 [output "false]
+  repeat 6 [
+    if not (equalp (item repcount :a) (item repcount :b)) [output "false]
+  ]
+  output "true
+end
+
+to wx.ask.run
+  ; Frozen Year-5000 anchor used by the accepted month-geometry QA.
+  localmake "year (list (bi.small 5000) (bi.small -4) (bi.small 4) (bi.make -1 [7703 1505]) (bi.make -1 [3459 1505]))
+  localmake "openDay item 4 :year
+  localmake "closeDay item 5 :year
+  localmake "calc nr.foundation
+  localmake "firstDay bi.add :openDay (bi.small 1)
+
+  print [WX_ASK_STEP REAL_SAUCE]
+  localmake "ctx qa.up.sauce :calc :firstDay
+  localmake "oracleSauce nr.sauce :calc :firstDay
+  wx.ask.require (not emptyp :ctx) [context_exists]
+  if emptyp :ctx [print [WX_ASK_FAIL EMPTY_CONTEXT] stop]
+  wx.ask.require (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [context_status]
+  wx.ask.require (equalp (monster.context.get :ctx "calculationDay) :calc) [calculation_day]
+  wx.ask.require (equalp (monster.context.get :ctx "targetDay) :firstDay) [target_day]
+  wx.ask.require (wx.ask.bowls.equal (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :oracleSauce)) [independent_sauce_bowls]
+  wx.ask.require (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :oracleSauce)) [independent_sauce_latch]
+
+  print [WX_ASK_STEP MONTH_GEOMETRY]
+  localmake "monthCount qa.ml.choose.month.count :ctx :openDay :closeDay
+  localmake "oracleMonthCount nr.choose.month.count :oracleSauce :year
+  wx.ask.require (:monthCount = :oracleMonthCount) [month_count]
+  localmake "lengths qa.ml.choose.month.lengths :ctx :openDay :closeDay :monthCount
+  wx.ask.require (qa.wv.valid :lengths) [month_lengths_domain]
+  wx.ask.require ((count :lengths) = :monthCount) [month_lengths_count]
+  wx.ask.require ((qa.wv.total :lengths) = (bi.to.small bi.sub :closeDay :openDay)) [month_lengths_sum]
+
+  print [WX_ASK_STEP APPENDIX_A_ASK_4_32]
+  localmake "oracleStream nr.ask :oracleSauce 4 32
+  localmake "result qa.wx.choose.weaving :ctx :lengths
+  wx.ask.require (listp :result) [weave_result_list]
+  if not listp :result [print [WX_ASK_FAIL EMPTY_WEAVE_RESULT] stop]
+  wx.ask.require ((count :result) = 4) [weave_result_shape]
+  localmake "stream first :result
+  localmake "N item 2 :result
+  localmake "rank item 3 :result
+  localmake "weave item 4 :result
+  wx.ask.require (equalp :stream :oracleStream) [ask_4_32_exact_stream]
+  wx.ask.require (monster.stage02.bi.canonical :N) [weave_total_canonical]
+  wx.ask.require (bi.gt :N bi.zero) [weave_total_positive]
+  wx.ask.require (monster.stage02.bi.canonical :rank) [weave_rank_canonical]
+  wx.ask.require (and (bi.ge :rank (bi.small 1)) (bi.le :rank :N)) [weave_rank_bounds]
+  wx.ask.require (listp :weave) [weave_list]
+  wx.ask.require ((count :weave) = (qa.wv.total :lengths)) [weave_length]
+  localmake "inverse qa.wx.rank :lengths :weave
+  wx.ask.require (bi.eq :inverse :rank) [weave_rank_roundtrip]
+
+  localmake "badCtx monster.context.put :ctx "status "WRONG_STATUS
+  wx.ask.require (equalp (qa.wx.choose.weaving :badCtx :lengths) []) [reject_wrong_context]
+  wx.ask.require (equalp (qa.wx.choose.weaving :ctx [0 1]) []) [reject_invalid_lengths]
+
+  print sentence [WX_ASK_STREAM_FIRST] first :stream
+  print sentence [WX_ASK_STREAM_STEP] last :stream
+  print sentence [WX_ASK_MONTH_COUNT] :monthCount
+  print sentence [WX_ASK_TOTAL] :N
+  print sentence [WX_ASK_RANK] :rank
+  print sentence [WX_ASK_INVERSE] :inverse
+  print sentence [WX_ASK_LENGTHS] :lengths
+  print sentence [WX_ASK_WEAVE] :weave
+  print sentence [WX_ASK_CHECKS] :WX.ASK.N
+  if :WX.ASK.FAIL [print [WX_ASK_NATIVE_FAIL] stop]
+  if :WX.ASK.N <> 20 [print [WX_ASK_NATIVE_COUNT_FAIL] stop]
+  print [WX_ASK_NATIVE_PASIS]
+end
+
+wx.ask.run
