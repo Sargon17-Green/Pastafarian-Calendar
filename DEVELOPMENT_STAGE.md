@@ -1,21 +1,21 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=29
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=14
-CURRENT_PATCH=14
-LAST_COMPLETED_DISCOVERY=14
-LAST_COMPLETED_PATCH=13
-LAST_COMPLETED_STAGE=28
-EXPECTED_REPOSITORY_STATE=GREEN
+CURRENT_STAGE=32
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=16
+CURRENT_PATCH=15
+LAST_COMPLETED_DISCOVERY=15
+LAST_COMPLETED_PATCH=15
+LAST_COMPLETED_STAGE=31
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
 CROSS_IMPLEMENTATION_HASH_CHECKS=NO
 CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=Chapel
-NATURAL_LANGUAGE=אוקראינית
+NATURAL_LANGUAGE=Українська
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=Нейтральний базовий контекст, диспетчер, валідатор, оболонка помилок і каркас метрик без історичних дефектів або латок.
+MONSTER_ARCHITECTURE_GROWTH=Нейтральна основа; послідовні історичні диспетчери й адаптери; для Stage32 додано менеджер фільтрації, стабільного сортування та вибору кандидатів року.
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=YES
 GIT_HISTORY_MUTATED=YES
@@ -946,3 +946,35 @@ STAGE_30_ACCEPTANCE=NOT_ACCEPTED
 Етап 30: ревізія 4c484321a2d371254d0b8cf40e97da0ae8807070, дерево 44054b6b31d371a497fa5b3d67561af4d4aa0bcd; запуск 48169704896 завершено успішно, нативне завдання 147844041576; архів 16222651250 SHA256 c7b4048070bb6f4a4c92bad29f6cf2712182209ac7c8590183f8d7a40565797c, CRC12/12, маніфест10/10 за раніше перевіреними доказами. Очікуваний нативний код 1, виконавець 0; диференціал 8/8, нуль 1/1, чотири від’ємні розбіжності й чотири додатні контролі.
 
 Етап 31: окремий знаковий маршрут, перевірка незалежним еталоном, захист старих джерел та обмежений запуск. Нативне виконання ще не підтверджено. До прийняття не починати етап 32; Stage6 не заявлено.
+
+
+## 2026-12-09 — Етап 31 прийнято; етап 32 Discovery16 реалізовано, CI очікується
+
+STAGE_31_STATE=CLOSED_PASS
+STAGE_31_CODE_HEAD=8463b507661dd0b834447e4dcff7488df51ef1be
+STAGE_31_RUN=48185963720
+STAGE_31_NATIVE_JOB=147900960649
+STAGE_31_NATIVE_GATE=PASS
+STAGE_31_DIFFERENTIAL=8/8; negative=4/4; positive_controls=4/4; gap_mismatches=4/4
+STAGE_31_COMPILER=Chapel 2.10.0
+STAGE_31_NATIVE_EXIT=0
+STAGE_31_RUNNER_EXIT=0
+STAGE_31_ARTIFACT_ID=16229349318
+STAGE_31_ARTIFACT_SHA256=ebc5b299929bdfb4e8c83fc895ccf7ea7aa4123a4047dfbc8fca3c0550e5bdcb
+STAGE_31_ARTIFACT_CRC=12/12
+STAGE_31_ARTIFACT_MANIFEST=10/10
+
+Етап 31 закрито за точним завершеним CI, незалежною перевіркою архіву, маніфесту, виходів та числового диференціалу. Stage6 не заявлено.
+
+STAGE_32_KIND=DISCOVERY16
+STAGE_32_STATE=IMPLEMENTED_CI_PENDING
+STAGE_32_LEGACY_SCAR=LEGACY_YEAR_MAX=5781
+STAGE_32_PATCH16_APPLIED=NO
+STAGE_32_IMPLEMENTATION=Discovery16YearMaximumManager; фільтрація 252..5781; стабільне сортування лише за довжиною; вибір через Patch14
+STAGE_32_ORACLE=Окремий Chapel-тест із нормативною межею 5778; NormativeOracle не імпортується виробничим модулем
+STAGE_32_NATIVE_EXPECTED_EXIT=1_INTENTIONAL_EXPECTED_RED
+STAGE_32_RUNNER_EXPECTED_EXIT=0
+STAGE_32_RESOURCE_LIMITS=compile240s; Native120s; virtual4GiB; threads2
+STAGE_32_ACCEPTANCE=NOT_ACCEPTED
+STAGE_32_NEXT=Оцінити точний автоматичний CI-запуск Stage32 на його власному HEAD; не починати Stage33 до прийняття.
+STAGE6_NOT_CLAIMED
