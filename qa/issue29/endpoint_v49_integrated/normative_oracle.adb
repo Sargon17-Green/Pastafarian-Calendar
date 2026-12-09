@@ -4,6 +4,9 @@ with Interfaces.C;
 
 package body Normative_Oracle is
    use BI;
+   use Ada.Real_Time;
+   use type Interfaces.C.int;
+   use type Interfaces.C.unsigned;
 
    type Buffer is array (Positive range 1 .. 32 * 1024 * 1024) of Character;
    pragma Volatile_Components (Buffer);

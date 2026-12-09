@@ -2,7 +2,11 @@ name: Issue29 V49 integrated cgroup PIE trace synthetic only
 on:
   push:
     branches: ['qa/issue29-ada-endpoint-v49-integrated-cgroup-pie-no-f-20261209']
-    paths: ['.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml']
+    paths:
+      - '.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml'
+      - 'qa/issue29/endpoint_v49_integrated/normative_oracle.adb'
+      - 'qa/issue29/endpoint_v49_integrated/normative_oracle.ads'
+      - 'qa/issue29/endpoint_v49_integrated/integrated_probe.py'
 permissions:
   contents: read
 jobs:
@@ -19,7 +23,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir evidence
-          test "$(git rev-parse HEAD^)" = 'dfcd235fba8521e2eb0ee9b6472aa00eaf75aa40'
+          test "$(git rev-parse HEAD^)" = '49302c4d401818013d375155802b2daeffc18afe'
+          test "$(git rev-parse HEAD^^)" = 'dfcd235fba8521e2eb0ee9b6472aa00eaf75aa40'
+          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v49_integrated/normative_oracle.adb)" = 'a805a6a5ab90975a8ec93fcc1309c8b9ab9cf454'
           test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
           test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v46/v46_barrier_adapter.adb)" = 'b0571fb6f23e54d041563eb1cfac6e80d56cc709'
@@ -28,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v48_probe/cgroup_probe.py)" = '843313f8b1674f683d1471487763ec644e50ee5c'
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v48_probe/pie_trace.py)" = 'ee181fbe20b669699d5a7eaa0df20326ef0feebd'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml' 'qa/issue29/endpoint_v49_integrated/integrated_probe.py' 'qa/issue29/endpoint_v49_integrated/normative_oracle.adb' 'qa/issue29/endpoint_v49_integrated/normative_oracle.ads' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml' 'qa/issue29/endpoint_v49_integrated/normative_oracle.adb' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v49_integrated/normative_oracle.ad? qa/issue29/endpoint_v49_integrated/integrated_probe.py evidence/
           python3 -c "compile(open('qa/issue29/endpoint_v49_integrated/integrated_probe.py','rb').read(), 'qa/issue29/endpoint_v49_integrated/integrated_probe.py', 'exec')"
