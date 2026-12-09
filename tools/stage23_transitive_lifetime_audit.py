@@ -104,7 +104,7 @@ def main():
     contains(boot_lines, 419, 455, "z;r:6a;!f;a;!j;a;!l;a;!o;a;!q;a;!s;a;!", "جدول الكرات الابتدائية")
 
     contains(boot_lines, 457, 542, "-> [2,newBowls,lastOrder]", "عقد ناتج التحديث السادس والأربعين")
-    contains(boot_lines, 457, 542, "z;b:t;a;!t;a;!b;35h;!!o", "إنشاء ترتيب القطرة الحالية")
+    contains(boot_lines, 457, 542, "z;b:t;a;!b;35h;!!o", "إنشاء ترتيب القطرة الحالية")
     contains(boot_lines, 457, 542, "z;r:2a;!y;a;!o;a;!", "سجل الناتج ذي الحقلين")
 
     contains(boot_lines, 384, 399, "الناتج جدول جديد [6,order...]", "عقد ترتيب ست كرات")
