@@ -1,0 +1,47 @@
+name: Etapa 43 Object Pascal - filtro das partições
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage43CutletPartitionPatch.pas'
+      - 'test/stage43_cutlet_partition_probe.pas'
+      - 'docs/stage43_cutlet_partition_oracle.py'
+      - '.github/workflows/stage43-patch21-object-pascal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  etapa43:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Verificar filtro e família anterior
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage43/units evidence/stage43
+          ev=evidence/stage43
+          trap '(cd "$ev"; shopt -s nullglob; ficheiros=( *.txt *.log *.tsv ); if (( ${#ficheiros[@]} > 0 )); then sha256sum -- "${ficheiros[@]}" > manifest.sha256; fi)' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$ev/source-receipt.txt"
+          git diff --exit-code c136e641b40e56e6e3914a2e4cddb83b8a1751fd HEAD -- src/BigInt.pas src/PastafariCalendar.pas src/Stage33YearSelection.pas src/Stage41StructureSaucePatch.pas src/Stage42CutletPartitionDiscovery.pas test/stage42_cutlet_partition_probe.pas docs/stage42_cutlet_partition_oracle.py .github/workflows/stage42-discovery21-object-pascal.yml
+          ulimit -v 2097152
+          timeout 120s fpc -Cr -Co -Fu./src -FU./build/stage43/units -FE./build/stage43 test/stage43_cutlet_partition_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout 120s build/stage43/stage43_cutlet_partition_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          timeout 30s python3 docs/stage43_cutlet_partition_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          cat "$ev/runtime.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa43-provas
+          path: evidence/stage43/
+          if-no-files-found: error
