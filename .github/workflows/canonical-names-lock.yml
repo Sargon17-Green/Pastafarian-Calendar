@@ -1,4 +1,4 @@
-name: Canonical Names Lock
+name: Lås for kanoniske namn
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify canonical names lock
+      - name: Kontroller låsen for kanoniske namn
         shell: bash
         run: |
           set -euo pipefail
@@ -20,11 +20,11 @@ jobs:
             [ -n "$expected" ] || continue
             actual="$(git cat-file blob "HEAD:$path" | sha256sum | cut -d' ' -f1)"
             if [ "$actual" != "$expected" ]; then
-              echo "::error file=$path::Canonical name lock mismatch"
+              echo "::error file=$path::Låsen for kanoniske namn samsvarar ikkje"
               exit 1
             fi
           done < CANONICAL_NAMES_LOCK.sha256
-      - name: Native AWK boundary regression (AWK+nynorsk only)
+      - name: Innebygd AWK-grenseregresjon (berre AWK+nynorsk)
         if: github.ref == 'refs/heads/AWK+nynorsk'
         shell: bash
         run: |

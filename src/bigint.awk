@@ -134,15 +134,15 @@ function bi_mul_small(a,n,    neg,i,carry,d,v,out) {
 function bi_divmod_abs(a,b,    i,d,rem,q,qdig,k,prod,P,lo,hi,mid) {
     a=bi_abs(a); b=bi_abs(b)
     if (b=="0") { BI_ERROR="deling på null"; BI_DIV_Q=""; BI_DIV_R=""; return 0 }
-    # Multiples depend only on the divisor, not on the dividend digit.
-    # Keep the table invocation-local: no shared cache or state leakage.
+    # Multiplane er berre avhengige av divisoren, ikkje av sifferet i dividenden.
+    # Hald tabellen lokal for kvart kall: ingen delt hurtigbuffer eller tilstandslekkasje.
     delete P
     for (k=1;k<=9;k++) P[k]=bi_mul_small(b,k)
     rem="0"; q=""
     for (i=1; i<=length(a); i++) {
         d=substr(a,i,1)
         rem=bi_strip((rem=="0" ? "" : rem) d)
-        # Find the largest decimal quotient digit with at most four comparisons.
+        # Finn det største desimale kvotientsifferet med høgst fire samanlikningar.
         lo=0; hi=9
         while (lo<hi) {
             mid=int((lo+hi+1)/2)

@@ -1,9 +1,9 @@
-# Native boundary regression for AWK+nynorsk normative oracle.
-# Run: awk -f src/bigint.awk -f src/normative_oracle.awk -f tests/awk_boundary_regression.awk
+# Innebygd grenseregresjon for den normative AWK+nynorsk-referansen.
+# Køyring: awk -f src/bigint.awk -f src/normative_oracle.awk -f tests/awk_boundary_regression.awk
 
 function expect_exact(label, actual, expected) {
     CASES++
-    # Prefix strings to prevent AWK's numeric-string comparisons from losing digits.
+    # Legg til strengprefiks for å hindre at AWK mistar siffer ved samanlikning av talstrengar.
     if (("x" actual) != ("x" expected)) {
         printf "FAIL %s: got %s; expected %s\n", label, actual, expected
         FAILURES++
@@ -14,206 +14,206 @@ BEGIN {
     oracle_init()
 
     work_counts("999999999999999999999999999999999999", "-999999999999999999999999999999999999")
-    expect_exact("large action", COUNT_ACTION, "2000000000000000000000000000030111341")
-    expect_exact("large target", COUNT_TARGET, "1999999999999999999999999999969888656")
-    expect_exact("large distance", COUNT_DISTANCE, "1999999999999999999999999999999999999")
-    expect_exact("large connection", COUNT_CONNECTION, "3999999999999999999999999999999999997")
-    expect_exact("large direction", COUNT_DIRECTION, "1")
+    expect_exact("stor handling", COUNT_ACTION, "2000000000000000000000000000030111341")
+    expect_exact("stort mål", COUNT_TARGET, "1999999999999999999999999999969888656")
+    expect_exact("stor avstand", COUNT_DISTANCE, "1999999999999999999999999999999999999")
+    expect_exact("stort samband", COUNT_CONNECTION, "3999999999999999999999999999999999997")
+    expect_exact("stor retning", COUNT_DIRECTION, "1")
 
     work_counts("-15055671", "-15055671")
-    expect_exact("foundation count", COUNT_ACTION, "1")
-    expect_exact("same-day distance", COUNT_DISTANCE, "1")
-    expect_exact("same-day connection", COUNT_CONNECTION, "2")
-    expect_exact("same-day direction", COUNT_DIRECTION, "2")
+    expect_exact("tal ved grunnlegginga", COUNT_ACTION, "1")
+    expect_exact("avstand same dag", COUNT_DISTANCE, "1")
+    expect_exact("samband same dag", COUNT_CONNECTION, "2")
+    expect_exact("retning same dag", COUNT_DIRECTION, "2")
 
     work_counts("-15055672", "-15055670")
-    expect_exact("before foundation", COUNT_ACTION, "2")
-    expect_exact("after foundation", COUNT_TARGET, "3")
-    expect_exact("cross-foundation distance", COUNT_DISTANCE, "3")
-    expect_exact("cross-foundation direction", COUNT_DIRECTION, "3")
+    expect_exact("før grunnlegginga", COUNT_ACTION, "2")
+    expect_exact("etter grunnlegginga", COUNT_TARGET, "3")
+    expect_exact("avstand på tvers av grunnleggingsdagen", COUNT_DISTANCE, "3")
+    expect_exact("retning på tvers av grunnleggingsdagen", COUNT_DIRECTION, "3")
 
     STREAM_FIRST=M; STREAM_STEP=1
     choose_rank_short("720")
-    expect_exact("real modulus short forward rejection", CHOSEN_RANK, "1")
+    expect_exact("kort avvising framover ved reell modul", CHOSEN_RANK, "1")
     STREAM_STEP=-1
     choose_rank_short("720")
-    expect_exact("real modulus short backward rejection", CHOSEN_RANK, "720")
+    expect_exact("kort avvising bakover ved reell modul", CHOSEN_RANK, "720")
 
-    # A small test modulus forces both short and wide rejection edges.
+    # Ein liten testmodul framkallar avvisingskantar for både kort og brei rangering.
     M="17"; STREAM_FIRST="17"; STREAM_STEP=1
     choose_rank_short("6")
-    expect_exact("short forward wrap", CHOSEN_RANK, "1")
+    expect_exact("kort framoveromslag", CHOSEN_RANK, "1")
     STREAM_STEP=-1
     choose_rank_short("6")
-    expect_exact("short backward acceptance", CHOSEN_RANK, "6")
+    expect_exact("kort bakovergodkjenning", CHOSEN_RANK, "6")
 
     STREAM_FIRST="16"; STREAM_STEP=1
     choose_rank_wide("180")
-    expect_exact("wide forward wrap", CHOSEN_RANK, "1")
+    expect_exact("breitt framoveromslag", CHOSEN_RANK, "1")
     STREAM_FIRST="1"; STREAM_STEP=-1
     choose_rank_wide("180")
-    expect_exact("wide backward acceptance", CHOSEN_RANK, "180")
+    expect_exact("brei bakovergodkjenning", CHOSEN_RANK, "180")
 
-    # At N=M+1=18, M^2 mod N = 1: limit=288.
-    # With a legal unit-step stream the largest wide value is 288,
-    # so the upper boundary is accepted. Rejection first appears at N=M+2.
+    # Ved N=M+1=18 er M^2 mod N = 1; grensa er 288.
+    # Med ei lovleg rekkje med steg 1 er den største breie verdien 288,
+    # så den øvre grensa blir godteken. Første avvising kjem ved N=M+2.
     STREAM_FIRST="16"; STREAM_STEP=1
     choose_rank_wide("18")
-    expect_exact("wide M+1 upper accepted boundary", CHOSEN_RANK, "18")
+    expect_exact("øvre breie grense ved M+1 er godteken", CHOSEN_RANK, "18")
     STREAM_FIRST="17"; STREAM_STEP=1
     choose_rank_wide("18")
-    expect_exact("wide M+1 forward digit wrap", CHOSEN_RANK, "17")
+    expect_exact("breitt sifferomslag framover ved M+1", CHOSEN_RANK, "17")
     STREAM_FIRST="1"; STREAM_STEP=-1
     choose_rank_wide("18")
-    expect_exact("wide M+1 backward digit wrap", CHOSEN_RANK, "3")
+    expect_exact("breitt sifferomslag bakover ved M+1", CHOSEN_RANK, "3")
     STREAM_FIRST="17"; STREAM_STEP=-1
     choose_rank_wide("18")
-    expect_exact("wide M+1 backward nonwrap", CHOSEN_RANK, "2")
+    expect_exact("brei bakovergodkjenning utan omslag ved M+1", CHOSEN_RANK, "2")
     STREAM_FIRST="16"; STREAM_STEP=1
     choose_rank_wide("19")
-    expect_exact("wide M+2 first reachable rejection", CHOSEN_RANK, "1")
+    expect_exact("første nåbare breie avvising ved M+2", CHOSEN_RANK, "1")
 
-    # The exact 2-digit to 3-digit transition is N=M^2+1.
-    # With M=17, N=289 uses two digits, N=290 uses three.
+    # Den nøyaktige overgangen frå 2 til 3 siffer er N=M^2+1.
+    # Med M=17 har N=289 to siffer, medan N=290 har tre.
     STREAM_FIRST="15"; STREAM_STEP=1
     choose_rank_wide("289")
-    expect_exact("wide square two-digit boundary", CHOSEN_RANK, "270")
+    expect_exact("brei grense ved M^2 (2 siffer)", CHOSEN_RANK, "270")
     choose_rank_wide("290")
-    expect_exact("wide square+1 three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved M^2+1 (3 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST="17"; STREAM_STEP=-1
     choose_rank_wide("290")
-    expect_exact("wide square+1 three-digit backward acceptance", CHOSEN_RANK, "258")
+    expect_exact("brei godkjenning bakover ved M^2+1 (3 siffer)", CHOSEN_RANK, "258")
     STREAM_STEP=1
     choose_rank_wide("290")
-    expect_exact("wide square+1 three-digit forward wrap", CHOSEN_RANK, "16")
+    expect_exact("brei omslag framover ved M^2+1 (3 siffer)", CHOSEN_RANK, "16")
 
-    # Original M=2^127-1, N=M+1. Both wide samples are accepted
-    # under limit=M^2-1; these check full-width integer rank arithmetic.
+    # For opphavleg M=2^127-1 og N=M+1 blir begge dei breie prøvene godtekne
+    # ved grensa M^2-1; desse kontrollerer rangrekning med full heiltalsbreidd.
     M="170141183460469231731687303715884105727"
     WIDE_N=bi_add(M,"1")
     STREAM_FIRST=bi_sub(M,"1"); STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original M+1 forward max rank", CHOSEN_RANK, WIDE_N)
+    expect_exact("maksimal brei rang framover ved opphavleg M+1", CHOSEN_RANK, WIDE_N)
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original M+1 backward rank two", CHOSEN_RANK, "2")
+    expect_exact("brei bakoverrang 2 ved opphavleg M+1", CHOSEN_RANK, "2")
 
-    # For N=M+2 at the original 127-bit modulus, M^2 mod N=4.
-    # The stream (M-1,M) yields wide=M^2-1, three above limit=M^2-4.
-    # A forward rejected rank must restart at 1, not reduce modulo N.
+    # For N=M+2 ved den opphavlege 127-bitsmodulen er M^2 mod N=4.
+    # Rekkjefølgja (M-1,M) gjev brei=M^2-1, tre over grensa M^2-4.
+    # Ein avvist framoverrang må starte på nytt ved 1, ikkje reduserast modulo N.
     WIDE_N=bi_add(M,"2")
     STREAM_FIRST=bi_sub(M,"1"); STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original M+2 forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M+2", CHOSEN_RANK, "1")
 
-    # The same digit-count boundary at the original 127-bit modulus.
+    # Den same siffergrensa ved den opphavlege 127-bitsmodulen.
     WIDE_SQUARE=bi_square(M)
     STREAM_FIRST=bi_sub(M,"1"); STREAM_STEP=1
     choose_rank_wide(WIDE_SQUARE)
-    expect_exact("wide original square two-digit boundary", CHOSEN_RANK, bi_sub(WIDE_SQUARE,"1"))
+    expect_exact("brei grense ved opphavleg M^2 (2 siffer)", CHOSEN_RANK, bi_sub(WIDE_SQUARE,"1"))
 
     WIDE_N=bi_add(WIDE_SQUARE,"1")
     STREAM_FIRST=bi_sub(M,"2"); STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original square+1 three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^2+1 (3 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original square+1 three-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(WIDE_SQUARE,bi_mul_small(M,2)),"3"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^2+1 (3 siffer)", CHOSEN_RANK, bi_add(bi_sub(WIDE_SQUARE,bi_mul_small(M,2)),"3"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original square+1 three-digit forward wrap", CHOSEN_RANK, bi_sub(M,"1"))
+    expect_exact("brei omslag framover ved opphavleg M^2+1 (3 siffer)", CHOSEN_RANK, bi_sub(M,"1"))
 
 
-    # The three-digit to four-digit boundary at original M=2^127-1.
-    # N=M^3 is within three digits, while N=M^3+1 requires four.
+    # Grensa mellom tre og fire siffer ved opphavleg M=2^127−1.
+    # N=M^3 har tre siffer; N=M^3+1 krev fire siffer.
     WIDE_CUBE=bi_mul(WIDE_SQUARE,M)
     STREAM_FIRST=bi_sub(M,"3"); STREAM_STEP=1
     choose_rank_wide(WIDE_CUBE)
-    expect_exact("wide original cube three-digit boundary", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(WIDE_CUBE,WIDE_SQUARE),bi_mul_small(M,2)),"3"))
+    expect_exact("brei grense ved opphavleg M^3 (3 siffer)", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(WIDE_CUBE,WIDE_SQUARE),bi_mul_small(M,2)),"3"))
 
     WIDE_N=bi_add(WIDE_CUBE,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original cube+1 four-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^3+1 (4 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original cube+1 four-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(bi_sub(WIDE_CUBE,bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"4"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^3+1 (4 siffer)", CHOSEN_RANK, bi_add(bi_sub(bi_sub(WIDE_CUBE,bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"4"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original cube+1 four-digit forward wrap", CHOSEN_RANK, bi_sub(bi_add(WIDE_SQUARE,M),"2"))
+    expect_exact("brei omslag framover ved opphavleg M^3+1 (4 siffer)", CHOSEN_RANK, bi_sub(bi_add(WIDE_SQUARE,M),"2"))
 
-    # Four-digit to five-digit transition at the original M=2^127-1.
-    # N=M^4 uses four digits; N=M^4+1 requires five.
+    # Overgang frå 4 til 5 siffer ved M=2^127−1.
+    # N=M^4 har 4 siffer i grunntal M; N=M^4+1 krev 5 siffer.
     WIDE_FOURTH=bi_square(WIDE_SQUARE)
     STREAM_FIRST=bi_sub(M,"4"); STREAM_STEP=1
     choose_rank_wide(WIDE_FOURTH)
-    expect_exact("wide original fourth four-digit boundary", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FOURTH,WIDE_CUBE),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,3)),"4"))
+    expect_exact("brei grense ved opphavleg M^4 (4 siffer)", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FOURTH,WIDE_CUBE),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,3)),"4"))
 
     WIDE_N=bi_add(WIDE_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fourth+1 five-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^4+1 (5 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fourth+1 five-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(WIDE_FOURTH,bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"5"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^4+1 (5 siffer)", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(WIDE_FOURTH,bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"5"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fourth+1 five-digit forward wrap", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_mul_small(WIDE_CUBE,2),WIDE_SQUARE),M),"3"))
+    expect_exact("brei omslag framover ved opphavleg M^4+1 (5 siffer)", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_mul_small(WIDE_CUBE,2),WIDE_SQUARE),M),"3"))
 
-    # Five-digit to six-digit transition at the original M=2^127-1.
-    # N=M^5 uses five digits; N=M^5+1 requires six.
+    # Overgang frå 5 til 6 siffer ved M=2^127−1.
+    # N=M^5 har 5 siffer i grunntal M; N=M^5+1 krev 6 siffer.
     WIDE_FIFTH=bi_mul(WIDE_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"5"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTH)
-    expect_exact("wide original fifth five-digit boundary", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FIFTH,WIDE_FOURTH),bi_mul_small(WIDE_CUBE,2)),bi_mul_small(WIDE_SQUARE,3)),bi_mul_small(M,4)),"5"))
+    expect_exact("brei grense ved opphavleg M^5 (5 siffer)", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FIFTH,WIDE_FOURTH),bi_mul_small(WIDE_CUBE,2)),bi_mul_small(WIDE_SQUARE,3)),bi_mul_small(M,4)),"5"))
 
     WIDE_N=bi_add(WIDE_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifth+1 six-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^5+1 (6 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifth+1 six-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FIFTH,bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"6"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^5+1 (6 siffer)", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_FIFTH,bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"6"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifth+1 six-digit forward wrap", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_mul_small(WIDE_FOURTH,3),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"4"))
+    expect_exact("brei omslag framover ved opphavleg M^5+1 (6 siffer)", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_mul_small(WIDE_FOURTH,3),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"4"))
 
-    # Six-digit to seven-digit transition at the original M=2^127-1.
-    # N=M^6 uses six digits; N=M^6+1 requires seven.
+    # Overgang frå 6 til 7 siffer ved M=2^127−1.
+    # N=M^6 har 6 siffer i grunntal M; N=M^6+1 krev 7 siffer.
     WIDE_SIXTH=bi_square(WIDE_CUBE)
     STREAM_FIRST=bi_sub(M,"6"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTH)
-    expect_exact("wide original sixth six-digit boundary", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SIXTH,WIDE_FIFTH),bi_mul_small(WIDE_FOURTH,2)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,4)),bi_mul_small(M,5)),"6"))
+    expect_exact("brei grense ved opphavleg M^6 (6 siffer)", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SIXTH,WIDE_FIFTH),bi_mul_small(WIDE_FOURTH,2)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,4)),bi_mul_small(M,5)),"6"))
 
     WIDE_N=bi_add(WIDE_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixth+1 seven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^6+1 (7 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixth+1 seven-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SIXTH,bi_mul_small(WIDE_FIFTH,5)),bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"7"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^6+1 (7 siffer)", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SIXTH,bi_mul_small(WIDE_FIFTH,5)),bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"7"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixth+1 seven-digit forward wrap", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_add(bi_mul_small(WIDE_FIFTH,4),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"5"))
+    expect_exact("brei omslag framover ved opphavleg M^6+1 (7 siffer)", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_add(bi_mul_small(WIDE_FIFTH,4),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"5"))
 
 
-    # Seven-digit to eight-digit transition at original M=2^127-1.
-    # N=M^7 uses seven digits; N=M^7+1 requires eight.
+    # Overgang frå 7 til 8 siffer ved M=2^127−1.
+    # N=M^7 har 7 siffer i grunntal M; N=M^7+1 krev 8 siffer.
     WIDE_SEVENTH=bi_mul(WIDE_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"7"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTH)
-    expect_exact("wide original seventh seven-digit boundary", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SEVENTH,WIDE_SIXTH),bi_mul_small(WIDE_FIFTH,2)),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,4)),bi_mul_small(WIDE_SQUARE,5)),bi_mul_small(M,6)),"7"))
+    expect_exact("brei grense ved opphavleg M^7 (7 siffer)", CHOSEN_RANK, bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SEVENTH,WIDE_SIXTH),bi_mul_small(WIDE_FIFTH,2)),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,4)),bi_mul_small(WIDE_SQUARE,5)),bi_mul_small(M,6)),"7"))
 
     WIDE_N=bi_add(WIDE_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventh+1 eight-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^7+1 (8 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventh+1 eight-digit backward acceptance", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SEVENTH,bi_mul_small(WIDE_SIXTH,6)),bi_mul_small(WIDE_FIFTH,5)),bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"8"))
+    expect_exact("brei godkjenning bakover ved opphavleg M^7+1 (8 siffer)", CHOSEN_RANK, bi_add(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(bi_sub(WIDE_SEVENTH,bi_mul_small(WIDE_SIXTH,6)),bi_mul_small(WIDE_FIFTH,5)),bi_mul_small(WIDE_FOURTH,4)),bi_mul_small(WIDE_CUBE,3)),bi_mul_small(WIDE_SQUARE,2)),bi_mul_small(M,2)),"8"))
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventh+1 eight-digit forward wrap", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_add(bi_add(bi_mul_small(WIDE_SIXTH,5),bi_mul_small(WIDE_FIFTH,4)),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"6"))
+    expect_exact("brei omslag framover ved opphavleg M^7+1 (8 siffer)", CHOSEN_RANK, bi_sub(bi_add(bi_add(bi_add(bi_add(bi_add(bi_mul_small(WIDE_SIXTH,5),bi_mul_small(WIDE_FIFTH,4)),bi_mul_small(WIDE_FOURTH,3)),bi_mul_small(WIDE_CUBE,2)),WIDE_SQUARE),M),"6"))
 
 
-    # Eight-digit to nine-digit transition at original M=2^127-1.
-    # N=M^8 uses eight digits; N=M^8+1 requires nine.
-    # Expected ranks were checked independently with Python arbitrary integers.
+    # Overgang frå 8 til 9 siffer ved M=2^127−1.
+    # N=M^8 har 8 siffer i grunntal M; N=M^8+1 krev 9 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_EIGHTH=bi_square(WIDE_FOURTH)
     STREAM_FIRST=bi_sub(M,"8"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTH)
@@ -225,11 +225,11 @@ BEGIN {
     EXPECTED_EIGHTH=bi_sub(EXPECTED_EIGHTH,bi_mul_small(WIDE_SQUARE,6))
     EXPECTED_EIGHTH=bi_sub(EXPECTED_EIGHTH,bi_mul_small(M,7))
     EXPECTED_EIGHTH=bi_sub(EXPECTED_EIGHTH,"8")
-    expect_exact("wide original eighth eight-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^8 (8 siffer)", CHOSEN_RANK, EXPECTED_EIGHTH)
 
     WIDE_N=bi_add(WIDE_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighth+1 nine-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^8+1 (9 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_EIGHTH,bi_mul_small(WIDE_SEVENTH,7))
@@ -240,7 +240,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"9")
-    expect_exact("wide original eighth+1 nine-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^8+1 (9 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_SEVENTH,6)
@@ -251,12 +251,12 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"7")
-    expect_exact("wide original eighth+1 nine-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^8+1 (9 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Nine-digit to ten-digit transition at original M=2^127-1.
-    # N=M^9 fits nine base-M digits; N=M^9+1 needs ten.
-    # Expected ranks checked independently with Python arbitrary integers.
+    # Overgang frå 9 til 10 siffer ved M=2^127−1.
+    # N=M^9 har 9 siffer i grunntal M; N=M^9+1 krev 10 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_NINTH=bi_mul(WIDE_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"9"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINTH)
@@ -269,11 +269,11 @@ BEGIN {
     EXPECTED_NINTH=bi_sub(EXPECTED_NINTH,bi_mul_small(WIDE_SQUARE,7))
     EXPECTED_NINTH=bi_sub(EXPECTED_NINTH,bi_mul_small(M,8))
     EXPECTED_NINTH=bi_sub(EXPECTED_NINTH,"9")
-    expect_exact("wide original ninth nine-digit boundary", CHOSEN_RANK, EXPECTED_NINTH)
+    expect_exact("brei grense ved opphavleg M^9 (9 siffer)", CHOSEN_RANK, EXPECTED_NINTH)
 
     WIDE_N=bi_add(WIDE_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninth+1 ten-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^9+1 (10 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_NINTH,bi_mul_small(WIDE_EIGHTH,8))
@@ -285,7 +285,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"10")
-    expect_exact("wide original ninth+1 ten-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^9+1 (10 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_EIGHTH,7)
@@ -297,12 +297,12 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"8")
-    expect_exact("wide original ninth+1 ten-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^9+1 (10 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ten-digit to eleven-digit transition at original M=2^127-1.
-    # N=M^10 fits ten base-M digits; N=M^10+1 requires eleven.
-    # Expected polynomial ranks independently checked with arbitrary-size integers.
+    # Overgang frå 10 til 11 siffer ved M=2^127−1.
+    # N=M^10 har 10 siffer i grunntal M; N=M^10+1 krev 11 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_TENTH=bi_mul(WIDE_NINTH,M)
     STREAM_FIRST=bi_sub(M,"10"); STREAM_STEP=1
     choose_rank_wide(WIDE_TENTH)
@@ -316,11 +316,11 @@ BEGIN {
     EXPECTED_TENTH=bi_sub(EXPECTED_TENTH,bi_mul_small(WIDE_SQUARE,8))
     EXPECTED_TENTH=bi_sub(EXPECTED_TENTH,bi_mul_small(M,9))
     EXPECTED_TENTH=bi_sub(EXPECTED_TENTH,"10")
-    expect_exact("wide original tenth ten-digit boundary", CHOSEN_RANK, EXPECTED_TENTH)
+    expect_exact("brei grense ved opphavleg M^10 (10 siffer)", CHOSEN_RANK, EXPECTED_TENTH)
 
     WIDE_N=bi_add(WIDE_TENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original tenth+1 eleven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^10+1 (11 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_TENTH,bi_mul_small(WIDE_NINTH,9))
@@ -333,7 +333,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"11")
-    expect_exact("wide original tenth+1 eleven-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^10+1 (11 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_NINTH,8)
@@ -346,12 +346,12 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"9")
-    expect_exact("wide original tenth+1 eleven-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^10+1 (11 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eleven-digit to twelve-digit transition at original M=2^127-1.
-    # N=M^11 fits eleven base-M digits; N=M^11+1 requires twelve.
-    # Four expected ranks independently checked with arbitrary-size integers.
+    # Overgang frå 11 til 12 siffer ved M=2^127−1.
+    # N=M^11 har 11 siffer i grunntal M; N=M^11+1 krev 12 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_ELEVENTH=bi_mul(WIDE_TENTH,M)
     STREAM_FIRST=bi_sub(M,"11"); STREAM_STEP=1
     choose_rank_wide(WIDE_ELEVENTH)
@@ -366,11 +366,11 @@ BEGIN {
     EXPECTED_ELEVENTH=bi_sub(EXPECTED_ELEVENTH,bi_mul_small(WIDE_SQUARE,9))
     EXPECTED_ELEVENTH=bi_sub(EXPECTED_ELEVENTH,bi_mul_small(M,10))
     EXPECTED_ELEVENTH=bi_sub(EXPECTED_ELEVENTH,"11")
-    expect_exact("wide original eleventh eleven-digit boundary", CHOSEN_RANK, EXPECTED_ELEVENTH)
+    expect_exact("brei grense ved opphavleg M^11 (11 siffer)", CHOSEN_RANK, EXPECTED_ELEVENTH)
 
     WIDE_N=bi_add(WIDE_ELEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eleventh+1 twelve-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^11+1 (12 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_ELEVENTH,bi_mul_small(WIDE_TENTH,10))
@@ -384,7 +384,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"12")
-    expect_exact("wide original eleventh+1 twelve-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^11+1 (12 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_TENTH,9)
@@ -398,11 +398,11 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"10")
-    expect_exact("wide original eleventh+1 twelve-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^11+1 (12 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Twelve-digit to thirteen-digit transition at original M=2^127-1.
-    # N=M^12 uses twelve base-M digits; N=M^12+1 needs thirteen.
-    # Expected ranks checked independently with arbitrary-precision integers.
+    # Overgang frå 12 til 13 siffer ved M=2^127−1.
+    # N=M^12 har 12 siffer i grunntal M; N=M^12+1 krev 13 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_TWELFTH=bi_mul(WIDE_ELEVENTH,M)
     STREAM_FIRST=bi_sub(M,"12"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWELFTH)
@@ -418,11 +418,11 @@ BEGIN {
     EXPECTED_TWELFTH=bi_sub(EXPECTED_TWELFTH,bi_mul_small(WIDE_SQUARE,10))
     EXPECTED_TWELFTH=bi_sub(EXPECTED_TWELFTH,bi_mul_small(M,11))
     EXPECTED_TWELFTH=bi_sub(EXPECTED_TWELFTH,"12")
-    expect_exact("wide original twelfth twelve-digit boundary", CHOSEN_RANK, EXPECTED_TWELFTH)
+    expect_exact("brei grense ved opphavleg M^12 (12 siffer)", CHOSEN_RANK, EXPECTED_TWELFTH)
 
     WIDE_N=bi_add(WIDE_TWELFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twelfth+1 thirteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^12+1 (13 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_TWELFTH,bi_mul_small(WIDE_ELEVENTH,11))
@@ -437,7 +437,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"13")
-    expect_exact("wide original twelfth+1 thirteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^12+1 (13 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_ELEVENTH,10)
@@ -452,11 +452,11 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(WIDE_SQUARE,1))
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"11")
-    expect_exact("wide original twelfth+1 thirteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^12+1 (13 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Thirteen-digit to fourteen-digit transition at original M=2^127-1.
-    # N=M^13 fits thirteen base-M digits; N=M^13+1 needs fourteen.
-    # Four expected ranks independently checked with arbitrary-precision integers.
+    # Overgang frå 13 til 14 siffer ved M=2^127−1.
+    # N=M^13 har 13 siffer i grunntal M; N=M^13+1 krev 14 siffer.
+    # Forventa rangar vart kontrollerte uavhengig med heiltal med vilkårleg presisjon i Python.
     WIDE_THIRTEENTH=bi_mul(WIDE_TWELFTH,M)
     STREAM_FIRST=bi_sub(M,"13"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTEENTH)
@@ -473,11 +473,11 @@ BEGIN {
     EXPECTED_THIRTEENTH=bi_sub(EXPECTED_THIRTEENTH,bi_mul_small(WIDE_SQUARE,11))
     EXPECTED_THIRTEENTH=bi_sub(EXPECTED_THIRTEENTH,bi_mul_small(M,12))
     EXPECTED_THIRTEENTH=bi_sub(EXPECTED_THIRTEENTH,"13")
-    expect_exact("wide original thirteenth thirteen-digit boundary", CHOSEN_RANK, EXPECTED_THIRTEENTH)
+    expect_exact("brei grense ved opphavleg M^13 (13 siffer)", CHOSEN_RANK, EXPECTED_THIRTEENTH)
 
     WIDE_N=bi_add(WIDE_THIRTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirteenth+1 fourteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^13+1 (14 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_THIRTEENTH,bi_mul_small(WIDE_TWELFTH,12))
@@ -493,7 +493,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"14")
-    expect_exact("wide original thirteenth+1 fourteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^13+1 (14 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_TWELFTH,11)
@@ -509,11 +509,11 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"12")
-    expect_exact("wide original thirteenth+1 fourteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^13+1 (14 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Fourteen-digit to fifteen-digit transition at original M=2^127-1.
-    # N=M^14 fits fourteen base-M digits; N=M^14+1 needs fifteen.
-    # Four ranks cross-checked with independent BigInt arithmetic.
+    # Overgang frå 14 til 15 siffer ved M=2^127−1.
+    # N=M^14 har 14 siffer i grunntal M; N=M^14+1 krev 15 siffer.
+    # Uavhengige BigInt-kontrollverdiar for rang og grenseoppførsel er kontrollerte (4/4).
     WIDE_FOURTEENTH=bi_mul(WIDE_THIRTEENTH,M)
     STREAM_FIRST=bi_sub(M,"14"); STREAM_STEP=1
     choose_rank_wide(WIDE_FOURTEENTH)
@@ -531,11 +531,11 @@ BEGIN {
     EXPECTED_FOURTEENTH=bi_sub(EXPECTED_FOURTEENTH,bi_mul_small(WIDE_SQUARE,12))
     EXPECTED_FOURTEENTH=bi_sub(EXPECTED_FOURTEENTH,bi_mul_small(M,13))
     EXPECTED_FOURTEENTH=bi_sub(EXPECTED_FOURTEENTH,"14")
-    expect_exact("wide original fourteenth fourteen-digit boundary", CHOSEN_RANK, EXPECTED_FOURTEENTH)
+    expect_exact("brei grense ved opphavleg M^14 (14 siffer)", CHOSEN_RANK, EXPECTED_FOURTEENTH)
 
     WIDE_N=bi_add(WIDE_FOURTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fourteenth+1 fifteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^14+1 (15 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_FOURTEENTH,bi_mul_small(WIDE_THIRTEENTH,13))
@@ -552,7 +552,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"15")
-    expect_exact("wide original fourteenth+1 fifteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^14+1 (15 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_THIRTEENTH,12)
@@ -569,10 +569,10 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(WIDE_SQUARE,1))
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"13")
-    expect_exact("wide original fourteenth+1 fifteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^14+1 (15 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Fifteen-digit to sixteen-digit transition, original M = 2^127 - 1.
-    # Independently evaluated 4 bounded BigInt ranks; no production oracle changes.
+    # Overgang frå 15 til 16 siffer ved M=2^127−1.
+    # Produksjonsreferansen er ikkje endra.
     WIDE_FIFTEENTH=bi_mul(WIDE_FOURTEENTH,M)
     STREAM_FIRST=bi_sub(M,"15"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTEENTH)
@@ -591,10 +591,10 @@ BEGIN {
     EXPECTED_FIFTEENTH=bi_sub(EXPECTED_FIFTEENTH,bi_mul_small(WIDE_SQUARE,13))
     EXPECTED_FIFTEENTH=bi_sub(EXPECTED_FIFTEENTH,bi_mul_small(M,14))
     EXPECTED_FIFTEENTH=bi_sub(EXPECTED_FIFTEENTH,"15")
-    expect_exact("wide original fifteenth fifteen-digit boundary", CHOSEN_RANK, EXPECTED_FIFTEENTH)
+    expect_exact("brei grense ved opphavleg M^15 (15 siffer)", CHOSEN_RANK, EXPECTED_FIFTEENTH)
     WIDE_N=bi_add(WIDE_FIFTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifteenth+1 sixteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^15+1 (16 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=bi_sub(WIDE_FIFTEENTH,bi_mul_small(WIDE_FOURTEENTH,14))
@@ -612,7 +612,7 @@ BEGIN {
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(WIDE_SQUARE,2))
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(M,2))
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"16")
-    expect_exact("wide original fifteenth+1 sixteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^15+1 (16 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_mul_small(WIDE_FOURTEENTH,13)
@@ -630,11 +630,11 @@ BEGIN {
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,WIDE_SQUARE)
     EXPECTED_WRAP=bi_add(EXPECTED_WRAP,M)
     EXPECTED_WRAP=bi_sub(EXPECTED_WRAP,"14")
-    expect_exact("wide original fifteenth+1 sixteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^15+1 (16 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Sixteen-digit to seventeen-digit transition at original M=2^127-1.
-    # All four expected ranks independently checked with direct 127-bit BigInt
-    # positional expansion: boundary, rejection, backward, and forward wrap.
+    # Overgang frå 16 til 17 siffer ved M=2^127−1.
+    # Uavhengige BigInt-kontrollverdiar for rang og grenseoppførsel er kontrollerte (4/4).
+    # posisjonell utviding: grense, avvising, bakoveraksept og framoveromslag.
     WIDE_SIXTEENTH=bi_mul(WIDE_FIFTEENTH,M)
     STREAM_FIRST=bi_sub(M,"16"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTEENTH)
@@ -644,11 +644,11 @@ BEGIN {
         EXPECTED_SIXTEENTH=bi_sub(EXPECTED_SIXTEENTH,bi_mul_small(QA_POWER,16-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixteenth sixteen-digit boundary", CHOSEN_RANK, EXPECTED_SIXTEENTH)
+    expect_exact("brei grense ved opphavleg M^16 (16 siffer)", CHOSEN_RANK, EXPECTED_SIXTEENTH)
 
     WIDE_N=bi_add(WIDE_SIXTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixteenth+1 seventeen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^16+1 (17 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTEENTH
@@ -659,7 +659,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"17")
-    expect_exact("wide original sixteenth+1 seventeen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^16+1 (17 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"15")
@@ -668,11 +668,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixteenth+1 seventeen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^16+1 (17 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Seventeen-digit to eighteen-digit transition at original M=2^127-1.
-    # Independent direct BigInt positional checks: 4/4 agree with these
-    # expected ranks; production oracle and previous test cases are unchanged.
+    # Overgang frå 17 til 18 siffer ved M=2^127−1.
+    # Uavhengige direkte posisjonelle BigInt-kontrollar: 4/4 samsvarar med desse
+    # Produksjonsreferansen og tidlegare testtilfelle er uendra.
     WIDE_SEVENTEENTH=bi_mul(WIDE_SIXTEENTH,M)
     STREAM_FIRST=bi_sub(M,"17"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTEENTH)
@@ -682,11 +682,11 @@ BEGIN {
         EXPECTED_SEVENTEENTH=bi_sub(EXPECTED_SEVENTEENTH,bi_mul_small(QA_POWER,17-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventeenth seventeen-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTEENTH)
+    expect_exact("brei grense ved opphavleg M^17 (17 siffer)", CHOSEN_RANK, EXPECTED_SEVENTEENTH)
 
     WIDE_N=bi_add(WIDE_SEVENTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventeenth+1 eighteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^17+1 (18 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTEENTH
@@ -697,7 +697,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"18")
-    expect_exact("wide original seventeenth+1 eighteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^17+1 (18 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"16")
@@ -706,11 +706,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventeenth+1 eighteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^17+1 (18 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Eighteen-digit to nineteen-digit transition at original M=2^127-1.
-    # Four independently verified 127-bit BigInt positional ranks:
-    # boundary, forward rejection, backward acceptance, forward wrap.
+    # Overgang frå 18 til 19 siffer ved M=2^127−1.
+    # Fire uavhengig verifiserte 127-bits BigInt-rangar med posisjonell rekning:
+    # grense, avvising framover, bakoveraksept og framoveromslag.
     WIDE_EIGHTEENTH=bi_mul(WIDE_SEVENTEENTH,M)
     STREAM_FIRST=bi_sub(M,"18"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTEENTH)
@@ -720,11 +720,11 @@ BEGIN {
         EXPECTED_EIGHTEENTH=bi_sub(EXPECTED_EIGHTEENTH,bi_mul_small(QA_POWER,18-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighteenth eighteen-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTEENTH)
+    expect_exact("brei grense ved opphavleg M^18 (18 siffer)", CHOSEN_RANK, EXPECTED_EIGHTEENTH)
 
     WIDE_N=bi_add(WIDE_EIGHTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighteenth+1 nineteen-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^18+1 (19 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTEENTH
@@ -735,7 +735,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"19")
-    expect_exact("wide original eighteenth+1 nineteen-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^18+1 (19 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"17")
@@ -744,12 +744,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighteenth+1 nineteen-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^18+1 (19 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Nineteen-digit to twenty-digit transition at original M=2^127-1.
-    # Independent positional BigInt witnesses: boundary, forward rejection,
-    # backward acceptance, and forward wrap (4/4 verified before commit).
+    # Overgang frå 19 til 20 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # bakoveraksept og framoveromslag (4/4 kontrollerte før innsjekking).
     WIDE_NINETEENTH=bi_mul(WIDE_EIGHTEENTH,M)
     STREAM_FIRST=bi_sub(M,"19"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETEENTH)
@@ -759,11 +759,11 @@ BEGIN {
         EXPECTED_NINETEENTH=bi_sub(EXPECTED_NINETEENTH,bi_mul_small(QA_POWER,19-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original nineteenth nineteen-digit boundary", CHOSEN_RANK, EXPECTED_NINETEENTH)
+    expect_exact("brei grense ved opphavleg M^19 (19 siffer)", CHOSEN_RANK, EXPECTED_NINETEENTH)
 
     WIDE_N=bi_add(WIDE_NINETEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original nineteenth+1 twenty-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^19+1 (20 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETEENTH
@@ -774,7 +774,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"20")
-    expect_exact("wide original nineteenth+1 twenty-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^19+1 (20 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"18")
@@ -783,11 +783,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original nineteenth+1 twenty-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^19+1 (20 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-digit to twenty-one-digit transition at original M=2^127-1.
-    # All four ranks cross-checked with independent direct BigInt positional oracle.
+    # Overgang frå 20 til 21 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
     WIDE_TWENTIETH=bi_mul(WIDE_NINETEENTH,M)
     STREAM_FIRST=bi_sub(M,"20"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTIETH)
@@ -797,11 +797,11 @@ BEGIN {
         EXPECTED_TWENTIETH=bi_sub(EXPECTED_TWENTIETH,bi_mul_small(QA_POWER,20-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twentieth twenty-digit boundary", CHOSEN_RANK, EXPECTED_TWENTIETH)
+    expect_exact("brei grense ved opphavleg M^20 (20 siffer)", CHOSEN_RANK, EXPECTED_TWENTIETH)
 
     WIDE_N=bi_add(WIDE_TWENTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twentieth+1 twenty-one-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^20+1 (21 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTIETH
@@ -812,7 +812,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"21")
-    expect_exact("wide original twentieth+1 twenty-one-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^20+1 (21 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"19")
@@ -821,12 +821,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twentieth+1 twenty-one-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^20+1 (21 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-one-digit to twenty-two-digit transition, M = 2^127 - 1.
-    # Four independent 127-bit BigInt positional witnesses verified before edit:
-    # boundary, forward rejection, backward acceptance, and forward wrap.
+    # Overgang frå 21 til 22 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # grense, avvising framover, bakoveraksept og framoveromslag.
     WIDE_TWENTY_FIRST=bi_mul(WIDE_TWENTIETH,M)
     STREAM_FIRST=bi_sub(M,"21"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_FIRST)
@@ -836,11 +836,11 @@ BEGIN {
         EXPECTED_TWENTY_FIRST=bi_sub(EXPECTED_TWENTY_FIRST,bi_mul_small(QA_POWER,21-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-first twenty-one-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^21 (21 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_FIRST)
 
     WIDE_N=bi_add(WIDE_TWENTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-first+1 twenty-two-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^21+1 (22 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_FIRST
@@ -851,7 +851,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"22")
-    expect_exact("wide original twenty-first+1 twenty-two-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^21+1 (22 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"20")
@@ -860,12 +860,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-first+1 twenty-two-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^21+1 (22 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-two-digit to twenty-three-digit transition at original M=2^127-1.
-    # Independently checked direct BigInt witnesses (4/4):
-    # boundary, forward rejection, backward acceptance, and forward wrap.
+    # Overgang frå 22 til 23 siffer ved M=2^127−1.
+    # Uavhengige BigInt-kontrollverdiar for rang og grenseoppførsel er kontrollerte (4/4).
+    # grense, avvising framover, bakoveraksept og framoveromslag.
     WIDE_TWENTY_SECOND=bi_mul(WIDE_TWENTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"22"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_SECOND)
@@ -875,11 +875,11 @@ BEGIN {
         EXPECTED_TWENTY_SECOND=bi_sub(EXPECTED_TWENTY_SECOND,bi_mul_small(QA_POWER,22-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-second twenty-two-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^22 (22 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_SECOND)
 
     WIDE_N=bi_add(WIDE_TWENTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-second+1 twenty-three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^22+1 (23 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_SECOND
@@ -890,7 +890,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"23")
-    expect_exact("wide original twenty-second+1 twenty-three-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^22+1 (23 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"21")
@@ -899,12 +899,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-second+1 twenty-three-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^22+1 (23 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-three-digit to twenty-four-digit transition at original M=2^127-1.
-    # Four independent direct positional BigInt witnesses (4/4):
-    # boundary, forward rejection, backward acceptance, and forward wrap.
+    # Overgang frå 23 til 24 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # grense, avvising framover, bakoveraksept og framoveromslag.
     WIDE_TWENTY_THIRD=bi_mul(WIDE_TWENTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"23"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_THIRD)
@@ -914,11 +914,11 @@ BEGIN {
         EXPECTED_TWENTY_THIRD=bi_sub(EXPECTED_TWENTY_THIRD,bi_mul_small(QA_POWER,23-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-third twenty-three-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^23 (23 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_THIRD)
 
     WIDE_N=bi_add(WIDE_TWENTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-third+1 twenty-four-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^23+1 (24 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_THIRD
@@ -929,7 +929,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"24")
-    expect_exact("wide original twenty-third+1 twenty-four-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^23+1 (24 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"22")
@@ -938,11 +938,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-third+1 twenty-four-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^23+1 (24 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-four-digit to twenty-five-digit transition at original M=2^127-1.
-    # Four results cross-checked against independent direct positional BigInt oracle.
+    # Overgang frå 24 til 25 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
     WIDE_TWENTY_FOURTH=bi_mul(WIDE_TWENTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"24"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_FOURTH)
@@ -952,11 +952,11 @@ BEGIN {
         EXPECTED_TWENTY_FOURTH=bi_sub(EXPECTED_TWENTY_FOURTH,bi_mul_small(QA_POWER,24-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-fourth twenty-four-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^24 (24 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-fourth+1 twenty-five-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^24+1 (25 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_FOURTH
@@ -967,7 +967,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"25")
-    expect_exact("wide original twenty-fourth+1 twenty-five-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^24+1 (25 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"23")
@@ -976,11 +976,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-fourth+1 twenty-five-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^24+1 (25 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Twenty-five-digit to twenty-six-digit transition, M = 2^127 - 1.
-    # Independent direct positional BigInt witnesses (4/4 verified):
-    # boundary, forward rejection, backward acceptance, forward wrap.
+    # Overgang frå 25 til 26 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # grense, avvising framover, bakoveraksept og framoveromslag.
     WIDE_TWENTY_FIFTH=bi_mul(WIDE_TWENTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"25"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_FIFTH)
@@ -990,11 +990,11 @@ BEGIN {
         EXPECTED_TWENTY_FIFTH=bi_sub(EXPECTED_TWENTY_FIFTH,bi_mul_small(QA_POWER,25-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-fifth twenty-five-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^25 (25 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-fifth+1 twenty-six-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^25+1 (26 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_FIFTH
@@ -1005,7 +1005,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"26")
-    expect_exact("wide original twenty-fifth+1 twenty-six-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^25+1 (26 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"24")
@@ -1014,13 +1014,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-fifth+1 twenty-six-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^25+1 (26 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-six-digit to twenty-seven-digit transition, M = 2^127 - 1.
-    # Independently checked direct positional BigInt witnesses (4/4):
-    # 995-digit boundary, forward rejection, 995-digit backward
-    # acceptance, and 958-digit forward wrap (27 digit draws).
+    # Overgang frå 26 til 27 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense ved 995 siffer, avvising framover og bakoveraksept ved
+    # bakoveraksept og framoveromslag på 958 siffer (27 siffertrekk).
     WIDE_TWENTY_SIXTH=bi_mul(WIDE_TWENTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"26"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_SIXTH)
@@ -1030,11 +1030,11 @@ BEGIN {
         EXPECTED_TWENTY_SIXTH=bi_sub(EXPECTED_TWENTY_SIXTH,bi_mul_small(QA_POWER,26-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-sixth twenty-six-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^26 (26 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-sixth+1 twenty-seven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^26+1 (27 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_SIXTH
@@ -1045,7 +1045,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"27")
-    expect_exact("wide original twenty-sixth+1 twenty-seven-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^26+1 (27 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"25")
@@ -1054,12 +1054,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-sixth+1 twenty-seven-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^26+1 (27 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-seven-digit to twenty-eight-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt preflight: 4/4 witnesses verified.
-    # Boundary and backward acceptance are 1033 decimal digits; wrap is 996.
+    # Overgang frå 27 til 28 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept har 1033 desimalsiffer; omslaget har 996.
     WIDE_TWENTY_SEVENTH=bi_mul(WIDE_TWENTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"27"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_SEVENTH)
@@ -1069,11 +1069,11 @@ BEGIN {
         EXPECTED_TWENTY_SEVENTH=bi_sub(EXPECTED_TWENTY_SEVENTH,bi_mul_small(QA_POWER,27-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-seventh twenty-seven-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^27 (27 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-seventh+1 twenty-eight-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^27+1 (28 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_SEVENTH
@@ -1084,7 +1084,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"28")
-    expect_exact("wide original twenty-seventh+1 twenty-eight-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^27+1 (28 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"26")
@@ -1093,11 +1093,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-seventh+1 twenty-eight-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^27+1 (28 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Twenty-eight-digit to twenty-nine-digit transition, M = 2^127 - 1.
-    # Independently checked direct positional BigInt witnesses (4/4):
-    # boundary/backward acceptance 1071 decimal digits; wrap 1034.
+    # Overgang frå 28 til 29 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1071 desimalsiffer; framoveromslag: 1034 siffer.
     WIDE_TWENTY_EIGHTH=bi_mul(WIDE_TWENTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"28"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_EIGHTH)
@@ -1107,11 +1107,11 @@ BEGIN {
         EXPECTED_TWENTY_EIGHTH=bi_sub(EXPECTED_TWENTY_EIGHTH,bi_mul_small(QA_POWER,28-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-eighth twenty-eight-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^28 (28 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-eighth+1 twenty-nine-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^28+1 (29 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_EIGHTH
@@ -1122,7 +1122,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"29")
-    expect_exact("wide original twenty-eighth+1 twenty-nine-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^28+1 (29 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"27")
@@ -1131,12 +1131,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-eighth+1 twenty-nine-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^28+1 (29 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Twenty-nine-digit to thirty-digit transition, M = 2^127 - 1.
-    # Four independently checked direct positional BigInt witnesses (4/4):
-    # boundary/backward acceptance 1109 decimal digits; forward wrap 1072.
+    # Overgang frå 29 til 30 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1109 desimalsiffer; framoveromslag: 1072 siffer.
     WIDE_TWENTY_NINTH=bi_mul(WIDE_TWENTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"29"); STREAM_STEP=1
     choose_rank_wide(WIDE_TWENTY_NINTH)
@@ -1146,11 +1146,11 @@ BEGIN {
         EXPECTED_TWENTY_NINTH=bi_sub(EXPECTED_TWENTY_NINTH,bi_mul_small(QA_POWER,29-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-ninth twenty-nine-digit boundary", CHOSEN_RANK, EXPECTED_TWENTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^29 (29 siffer)", CHOSEN_RANK, EXPECTED_TWENTY_NINTH)
 
     WIDE_N=bi_add(WIDE_TWENTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original twenty-ninth+1 thirty-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^29+1 (30 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_TWENTY_NINTH
@@ -1161,7 +1161,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"30")
-    expect_exact("wide original twenty-ninth+1 thirty-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^29+1 (30 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"28")
@@ -1170,13 +1170,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original twenty-ninth+1 thirty-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^29+1 (30 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Thirty-digit to thirty-one-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt oracle checked 4/4:
-    # boundary/backward acceptance 1147 decimal digits; forward wrap 1111.
+    # Overgang frå 30 til 31 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1147 desimalsiffer; framoveromslag: 1111 siffer.
     WIDE_THIRTIETH=bi_mul(WIDE_TWENTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"30"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTIETH)
@@ -1186,11 +1186,11 @@ BEGIN {
         EXPECTED_THIRTIETH=bi_sub(EXPECTED_THIRTIETH,bi_mul_small(QA_POWER,30-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirtieth thirty-digit boundary", CHOSEN_RANK, EXPECTED_THIRTIETH)
+    expect_exact("brei grense ved opphavleg M^30 (30 siffer)", CHOSEN_RANK, EXPECTED_THIRTIETH)
 
     WIDE_N=bi_add(WIDE_THIRTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirtieth+1 thirty-one-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^30+1 (31 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTIETH
@@ -1201,7 +1201,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"31")
-    expect_exact("wide original thirtieth+1 thirty-one-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^30+1 (31 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"29")
@@ -1210,11 +1210,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirtieth+1 thirty-one-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^30+1 (31 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Thirty-one-digit to thirty-two-digit transition, M = 2^127 - 1.
-    # Independently checked direct-positional BigInt witnesses (4/4):
-    # boundary and backward acceptance 1186 digits; forward wrap 1149.
+    # Overgang frå 31 til 32 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept har 1186 siffer; framoveromslaget har 1149.
     WIDE_THIRTY_FIRST=bi_mul(WIDE_THIRTIETH,M)
     STREAM_FIRST=bi_sub(M,"31"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_FIRST)
@@ -1224,11 +1224,11 @@ BEGIN {
         EXPECTED_THIRTY_FIRST=bi_sub(EXPECTED_THIRTY_FIRST,bi_mul_small(QA_POWER,31-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-first thirty-one-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^31 (31 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_FIRST)
 
     WIDE_N=bi_add(WIDE_THIRTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-first+1 thirty-two-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^31+1 (32 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_FIRST
@@ -1239,7 +1239,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"32")
-    expect_exact("wide original thirty-first+1 thirty-two-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^31+1 (32 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"30")
@@ -1248,12 +1248,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-first+1 thirty-two-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^31+1 (32 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-two-digit to thirty-three-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses (4/4):
-    # boundary/backward acceptance 1224 decimal digits; wrap 1187.
+    # Overgang frå 32 til 33 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1224 desimalsiffer; framoveromslag: 1187 siffer.
     WIDE_THIRTY_SECOND=bi_mul(WIDE_THIRTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"32"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_SECOND)
@@ -1263,11 +1263,11 @@ BEGIN {
         EXPECTED_THIRTY_SECOND=bi_sub(EXPECTED_THIRTY_SECOND,bi_mul_small(QA_POWER,32-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-second thirty-two-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^32 (32 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_SECOND)
 
     WIDE_N=bi_add(WIDE_THIRTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-second+1 thirty-three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^32+1 (33 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_SECOND
@@ -1278,7 +1278,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"33")
-    expect_exact("wide original thirty-second+1 thirty-three-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^32+1 (33 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"31")
@@ -1287,12 +1287,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-second+1 thirty-three-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^32+1 (33 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-three-digit to thirty-four-digit transition, M = 2^127 - 1.
-    # Direct positional BigInt oracle independently verified 4/4:
-    # boundary/backward acceptance 1262 decimal digits; forward wrap 1225.
+    # Overgang frå 33 til 34 siffer ved M=2^127−1.
+    # Direkte posisjonell BigInt-referanse er uavhengig verifisert (4/4):
+    # Grense og bakoveraksept: 1262 desimalsiffer; framoveromslag: 1225 siffer.
     WIDE_THIRTY_THIRD=bi_mul(WIDE_THIRTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"33"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_THIRD)
@@ -1302,11 +1302,11 @@ BEGIN {
         EXPECTED_THIRTY_THIRD=bi_sub(EXPECTED_THIRTY_THIRD,bi_mul_small(QA_POWER,33-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-third thirty-three-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^33 (33 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_THIRD)
 
     WIDE_N=bi_add(WIDE_THIRTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-third+1 thirty-four-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^33+1 (34 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_THIRD
@@ -1317,7 +1317,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"34")
-    expect_exact("wide original thirty-third+1 thirty-four-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^33+1 (34 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"32")
@@ -1326,12 +1326,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-third+1 thirty-four-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^33+1 (34 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-four-digit to thirty-five-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1300 decimal digits; forward wrap 1264.
+    # Overgang frå 34 til 35 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1300 desimalsiffer; framoveromslag: 1264 siffer.
     WIDE_THIRTY_FOURTH=bi_mul(WIDE_THIRTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"34"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_FOURTH)
@@ -1341,11 +1341,11 @@ BEGIN {
         EXPECTED_THIRTY_FOURTH=bi_sub(EXPECTED_THIRTY_FOURTH,bi_mul_small(QA_POWER,34-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-fourth thirty-four-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^34 (34 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-fourth+1 thirty-five-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^34+1 (35 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_FOURTH
@@ -1356,7 +1356,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"35")
-    expect_exact("wide original thirty-fourth+1 thirty-five-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^34+1 (35 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"33")
@@ -1365,12 +1365,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-fourth+1 thirty-five-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^34+1 (35 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-five-digit to thirty-six-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1339 decimal digits; forward wrap 1302.
+    # Overgang frå 35 til 36 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1339 desimalsiffer; framoveromslag: 1302 siffer.
     WIDE_THIRTY_FIFTH=bi_mul(WIDE_THIRTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"35"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_FIFTH)
@@ -1380,11 +1380,11 @@ BEGIN {
         EXPECTED_THIRTY_FIFTH=bi_sub(EXPECTED_THIRTY_FIFTH,bi_mul_small(QA_POWER,35-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-fifth thirty-five-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^35 (35 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-fifth+1 thirty-six-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^35+1 (36 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_FIFTH
@@ -1395,7 +1395,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"36")
-    expect_exact("wide original thirty-fifth+1 thirty-six-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^35+1 (36 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"34")
@@ -1404,12 +1404,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-fifth+1 thirty-six-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^35+1 (36 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-six-digit to thirty-seven-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1377 decimal digits; forward wrap 1340.
+    # Overgang frå 36 til 37 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1377 desimalsiffer; framoveromslag: 1340 siffer.
     WIDE_THIRTY_SIXTH=bi_mul(WIDE_THIRTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"36"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_SIXTH)
@@ -1419,11 +1419,11 @@ BEGIN {
         EXPECTED_THIRTY_SIXTH=bi_sub(EXPECTED_THIRTY_SIXTH,bi_mul_small(QA_POWER,36-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-sixth thirty-six-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^36 (36 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-sixth+1 thirty-seven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^36+1 (37 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_SIXTH
@@ -1434,7 +1434,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"37")
-    expect_exact("wide original thirty-sixth+1 thirty-seven-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^36+1 (37 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"35")
@@ -1443,12 +1443,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-sixth+1 thirty-seven-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^36+1 (37 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-seven-digit to thirty-eight-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1415 decimal digits; forward wrap 1378.
+    # Overgang frå 37 til 38 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1415 desimalsiffer; framoveromslag: 1378 siffer.
     WIDE_THIRTY_SEVENTH=bi_mul(WIDE_THIRTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"37"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_SEVENTH)
@@ -1458,11 +1458,11 @@ BEGIN {
         EXPECTED_THIRTY_SEVENTH=bi_sub(EXPECTED_THIRTY_SEVENTH,bi_mul_small(QA_POWER,37-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-seventh thirty-seven-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^37 (37 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-seventh+1 thirty-eight-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^37+1 (38 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_SEVENTH
@@ -1473,7 +1473,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"38")
-    expect_exact("wide original thirty-seventh+1 thirty-eight-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^37+1 (38 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"36")
@@ -1482,12 +1482,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-seventh+1 thirty-eight-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^37+1 (38 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Thirty-eight-digit to thirty-nine-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1453 decimal digits; forward wrap 1417.
+    # Overgang frå 38 til 39 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1453 desimalsiffer; framoveromslag: 1417 siffer.
     WIDE_THIRTY_EIGHTH=bi_mul(WIDE_THIRTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"38"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_EIGHTH)
@@ -1497,11 +1497,11 @@ BEGIN {
         EXPECTED_THIRTY_EIGHTH=bi_sub(EXPECTED_THIRTY_EIGHTH,bi_mul_small(QA_POWER,38-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-eighth thirty-eight-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^38 (38 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-eighth+1 thirty-nine-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^38+1 (39 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_EIGHTH
@@ -1512,7 +1512,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"39")
-    expect_exact("wide original thirty-eighth+1 thirty-nine-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^38+1 (39 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"37")
@@ -1521,11 +1521,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-eighth+1 thirty-nine-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^38+1 (39 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Thirty-nine-digit to forty-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1492 decimal digits; forward wrap 1455.
+    # Overgang frå 39 til 40 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1492 desimalsiffer; framoveromslag: 1455 siffer.
     WIDE_THIRTY_NINTH=bi_mul(WIDE_THIRTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"39"); STREAM_STEP=1
     choose_rank_wide(WIDE_THIRTY_NINTH)
@@ -1535,11 +1535,11 @@ BEGIN {
         EXPECTED_THIRTY_NINTH=bi_sub(EXPECTED_THIRTY_NINTH,bi_mul_small(QA_POWER,39-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-ninth thirty-nine-digit boundary", CHOSEN_RANK, EXPECTED_THIRTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^39 (39 siffer)", CHOSEN_RANK, EXPECTED_THIRTY_NINTH)
 
     WIDE_N=bi_add(WIDE_THIRTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original thirty-ninth+1 forty-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^39+1 (40 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_THIRTY_NINTH
@@ -1550,7 +1550,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"40")
-    expect_exact("wide original thirty-ninth+1 forty-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^39+1 (40 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"38")
@@ -1559,12 +1559,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original thirty-ninth+1 forty-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^39+1 (40 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-digit to forty-one-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1530 decimal digits; forward wrap 1493.
+    # Overgang frå 40 til 41 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1530 desimalsiffer; framoveromslag: 1493 siffer.
     WIDE_FORTIETH=bi_mul(WIDE_THIRTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"40"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTIETH)
@@ -1574,11 +1574,11 @@ BEGIN {
         EXPECTED_FORTIETH=bi_sub(EXPECTED_FORTIETH,bi_mul_small(QA_POWER,40-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fortieth forty-digit boundary", CHOSEN_RANK, EXPECTED_FORTIETH)
+    expect_exact("brei grense ved opphavleg M^40 (40 siffer)", CHOSEN_RANK, EXPECTED_FORTIETH)
 
     WIDE_N=bi_add(WIDE_FORTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fortieth+1 forty-one-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^40+1 (41 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTIETH
@@ -1589,7 +1589,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"41")
-    expect_exact("wide original fortieth+1 forty-one-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^40+1 (41 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"39")
@@ -1598,12 +1598,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fortieth+1 forty-one-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^40+1 (41 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-one-digit to forty-two-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1568 decimal digits; forward wrap 1531.
+    # Overgang frå 41 til 42 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1568 desimalsiffer; framoveromslag: 1531 siffer.
     WIDE_FORTY_FIRST=bi_mul(WIDE_FORTIETH,M)
     STREAM_FIRST=bi_sub(M,"41"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_FIRST)
@@ -1613,11 +1613,11 @@ BEGIN {
         EXPECTED_FORTY_FIRST=bi_sub(EXPECTED_FORTY_FIRST,bi_mul_small(QA_POWER,41-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-first forty-one-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^41 (41 siffer)", CHOSEN_RANK, EXPECTED_FORTY_FIRST)
 
     WIDE_N=bi_add(WIDE_FORTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-first+1 forty-two-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^41+1 (42 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_FIRST
@@ -1628,7 +1628,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"42")
-    expect_exact("wide original forty-first+1 forty-two-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^41+1 (42 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"40")
@@ -1637,12 +1637,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-first+1 forty-two-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^41+1 (42 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-two-digit to forty-three-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1606 decimal digits; forward wrap 1570.
+    # Overgang frå 42 til 43 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1606 desimalsiffer; framoveromslag: 1570 siffer.
     WIDE_FORTY_SECOND=bi_mul(WIDE_FORTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"42"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_SECOND)
@@ -1652,11 +1652,11 @@ BEGIN {
         EXPECTED_FORTY_SECOND=bi_sub(EXPECTED_FORTY_SECOND,bi_mul_small(QA_POWER,42-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-second forty-two-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^42 (42 siffer)", CHOSEN_RANK, EXPECTED_FORTY_SECOND)
 
     WIDE_N=bi_add(WIDE_FORTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-second+1 forty-three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^42+1 (43 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_SECOND
@@ -1667,7 +1667,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"43")
-    expect_exact("wide original forty-second+1 forty-three-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^42+1 (43 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"41")
@@ -1676,12 +1676,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-second+1 forty-three-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^42+1 (43 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-three-digit to forty-four-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1644 decimal digits; forward wrap 1608.
+    # Overgang frå 43 til 44 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1644 desimalsiffer; framoveromslag: 1608 siffer.
     WIDE_FORTY_THIRD=bi_mul(WIDE_FORTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"43"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_THIRD)
@@ -1691,11 +1691,11 @@ BEGIN {
         EXPECTED_FORTY_THIRD=bi_sub(EXPECTED_FORTY_THIRD,bi_mul_small(QA_POWER,43-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-third forty-three-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^43 (43 siffer)", CHOSEN_RANK, EXPECTED_FORTY_THIRD)
 
     WIDE_N=bi_add(WIDE_FORTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-third+1 forty-four-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^43+1 (44 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_THIRD
@@ -1706,7 +1706,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"44")
-    expect_exact("wide original forty-third+1 forty-four-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^43+1 (44 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"42")
@@ -1715,12 +1715,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-third+1 forty-four-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^43+1 (44 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-four-digit to forty-five-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1683 decimal digits; forward wrap 1646.
+    # Overgang frå 44 til 45 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1683 desimalsiffer; framoveromslag: 1646 siffer.
     WIDE_FORTY_FOURTH=bi_mul(WIDE_FORTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"44"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_FOURTH)
@@ -1730,11 +1730,11 @@ BEGIN {
         EXPECTED_FORTY_FOURTH=bi_sub(EXPECTED_FORTY_FOURTH,bi_mul_small(QA_POWER,44-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-fourth forty-four-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^44 (44 siffer)", CHOSEN_RANK, EXPECTED_FORTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_FORTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-fourth+1 forty-five-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^44+1 (45 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_FOURTH
@@ -1745,7 +1745,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"45")
-    expect_exact("wide original forty-fourth+1 forty-five-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^44+1 (45 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"43")
@@ -1754,12 +1754,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-fourth+1 forty-five-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^44+1 (45 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-five-digit to forty-six-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1721 decimal digits; forward wrap 1684.
+    # Overgang frå 45 til 46 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1721 desimalsiffer; framoveromslag: 1684 siffer.
     WIDE_FORTY_FIFTH=bi_mul(WIDE_FORTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"45"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_FIFTH)
@@ -1769,11 +1769,11 @@ BEGIN {
         EXPECTED_FORTY_FIFTH=bi_sub(EXPECTED_FORTY_FIFTH,bi_mul_small(QA_POWER,45-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-fifth forty-five-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^45 (45 siffer)", CHOSEN_RANK, EXPECTED_FORTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_FORTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-fifth+1 forty-six-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^45+1 (46 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_FIFTH
@@ -1784,7 +1784,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"46")
-    expect_exact("wide original forty-fifth+1 forty-six-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^45+1 (46 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"44")
@@ -1793,13 +1793,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-fifth+1 forty-six-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^45+1 (46 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Forty-six-digit to forty-seven-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1759 decimal digits; forward wrap 1723.
+    # Overgang frå 46 til 47 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1759 desimalsiffer; framoveromslag: 1723 siffer.
     WIDE_FORTY_SIXTH=bi_mul(WIDE_FORTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"46"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_SIXTH)
@@ -1809,11 +1809,11 @@ BEGIN {
         EXPECTED_FORTY_SIXTH=bi_sub(EXPECTED_FORTY_SIXTH,bi_mul_small(QA_POWER,46-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-sixth forty-six-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^46 (46 siffer)", CHOSEN_RANK, EXPECTED_FORTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_FORTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-sixth+1 forty-seven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^46+1 (47 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_SIXTH
@@ -1824,7 +1824,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"47")
-    expect_exact("wide original forty-sixth+1 forty-seven-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^46+1 (47 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"45")
@@ -1833,13 +1833,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-sixth+1 forty-seven-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^46+1 (47 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Forty-seven-digit to forty-eight-digit transition, M = 2^127 - 1.
-    # Independently verified direct-positional BigInt witnesses 4/4:
-    # boundary/backward 1797 decimal digits; forward wrap 1761.
+    # Overgang frå 47 til 48 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1797 desimalsiffer; framoveromslag: 1761 siffer.
     WIDE_FORTY_SEVENTH=bi_mul(WIDE_FORTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"47"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_SEVENTH)
@@ -1849,11 +1849,11 @@ BEGIN {
         EXPECTED_FORTY_SEVENTH=bi_sub(EXPECTED_FORTY_SEVENTH,bi_mul_small(QA_POWER,47-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-seventh forty-seven-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^47 (47 siffer)", CHOSEN_RANK, EXPECTED_FORTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_FORTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-seventh+1 forty-eight-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^47+1 (48 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_SEVENTH
@@ -1864,7 +1864,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"48")
-    expect_exact("wide original forty-seventh+1 forty-eight-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^47+1 (48 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"46")
@@ -1873,12 +1873,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-seventh+1 forty-eight-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^47+1 (48 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-eight-digit to forty-nine-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 1836 decimal digits; forward wrap 1799.
+    # Overgang frå 48 til 49 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1836 desimalsiffer; framoveromslag: 1799 siffer.
     WIDE_FORTY_EIGHTH=bi_mul(WIDE_FORTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"48"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_EIGHTH)
@@ -1888,11 +1888,11 @@ BEGIN {
         EXPECTED_FORTY_EIGHTH=bi_sub(EXPECTED_FORTY_EIGHTH,bi_mul_small(QA_POWER,48-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-eighth forty-eight-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^48 (48 siffer)", CHOSEN_RANK, EXPECTED_FORTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_FORTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-eighth+1 forty-nine-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^48+1 (49 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_EIGHTH
@@ -1903,7 +1903,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"49")
-    expect_exact("wide original forty-eighth+1 forty-nine-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^48+1 (49 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"47")
@@ -1912,12 +1912,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-eighth+1 forty-nine-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^48+1 (49 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Forty-nine-digit to fifty-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses checked 4/4:
-    # boundary/backward acceptance 1874 decimal digits; forward wrap 1837.
+    # Overgang frå 49 til 50 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1874 desimalsiffer; framoveromslag: 1837 siffer.
     WIDE_FORTY_NINTH=bi_mul(WIDE_FORTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"49"); STREAM_STEP=1
     choose_rank_wide(WIDE_FORTY_NINTH)
@@ -1927,11 +1927,11 @@ BEGIN {
         EXPECTED_FORTY_NINTH=bi_sub(EXPECTED_FORTY_NINTH,bi_mul_small(QA_POWER,49-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-ninth forty-nine-digit boundary", CHOSEN_RANK, EXPECTED_FORTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^49 (49 siffer)", CHOSEN_RANK, EXPECTED_FORTY_NINTH)
 
     WIDE_N=bi_add(WIDE_FORTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original forty-ninth+1 fifty-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^49+1 (50 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FORTY_NINTH
@@ -1942,7 +1942,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"50")
-    expect_exact("wide original forty-ninth+1 fifty-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^49+1 (50 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"48")
@@ -1951,12 +1951,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original forty-ninth+1 fifty-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^49+1 (50 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Fifty-digit to fifty-one-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses 4/4:
-    # boundary/backward 1912 decimal digits; rejection rank 1; wrap 1875.
+    # Overgang frå 50 til 51 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1912 desimalsiffer; avvisingsrang: 1; framoveromslag: 1875 siffer.
     WIDE_FIFTIETH=bi_mul(WIDE_FORTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"50"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTIETH)
@@ -1966,11 +1966,11 @@ BEGIN {
         EXPECTED_FIFTIETH=bi_sub(EXPECTED_FIFTIETH,bi_mul_small(QA_POWER,50-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fiftieth fifty-digit boundary", CHOSEN_RANK, EXPECTED_FIFTIETH)
+    expect_exact("brei grense ved opphavleg M^50 (50 siffer)", CHOSEN_RANK, EXPECTED_FIFTIETH)
 
     WIDE_N=bi_add(WIDE_FIFTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fiftieth+1 fifty-one-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^50+1 (51 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTIETH
@@ -1981,7 +1981,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"51")
-    expect_exact("wide original fiftieth+1 fifty-one-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^50+1 (51 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"49")
@@ -1990,12 +1990,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fiftieth+1 fifty-one-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^50+1 (51 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Fifty-one-digit to fifty-two-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses 4/4:
-    # boundary/backward 1950 decimal digits; rejection rank 1; wrap 1914.
+    # Overgang frå 51 til 52 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1950 desimalsiffer; avvisingsrang: 1; framoveromslag: 1914 siffer.
     WIDE_FIFTY_FIRST=bi_mul(WIDE_FIFTIETH,M)
     STREAM_FIRST=bi_sub(M,"51"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_FIRST)
@@ -2005,11 +2005,11 @@ BEGIN {
         EXPECTED_FIFTY_FIRST=bi_sub(EXPECTED_FIFTY_FIRST,bi_mul_small(QA_POWER,51-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-first fifty-one-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^51 (51 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_FIRST)
 
     WIDE_N=bi_add(WIDE_FIFTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-first+1 fifty-two-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^51+1 (52 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_FIRST
@@ -2020,7 +2020,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"52")
-    expect_exact("wide original fifty-first+1 fifty-two-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^51+1 (52 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"50")
@@ -2029,11 +2029,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-first+1 fifty-two-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^51+1 (52 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Fifty-two-digit to fifty-three-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 1989 decimal digits; rejection rank 1; wrap 1952.
+    # Overgang frå 52 til 53 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 1989 desimalsiffer; avvisingsrang: 1; framoveromslag: 1952 siffer.
     WIDE_FIFTY_SECOND=bi_mul(WIDE_FIFTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"52"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_SECOND)
@@ -2043,11 +2043,11 @@ BEGIN {
         EXPECTED_FIFTY_SECOND=bi_sub(EXPECTED_FIFTY_SECOND,bi_mul_small(QA_POWER,52-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-second fifty-two-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^52 (52 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_SECOND)
 
     WIDE_N=bi_add(WIDE_FIFTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-second+1 fifty-three-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^52+1 (53 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_SECOND
@@ -2058,7 +2058,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"53")
-    expect_exact("wide original fifty-second+1 fifty-three-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^52+1 (53 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"51")
@@ -2067,11 +2067,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-second+1 fifty-three-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^52+1 (53 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Fifty-three-digit to fifty-four-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2027 decimal digits; rejection rank 1; wrap 1990.
+    # Overgang frå 53 til 54 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2027 desimalsiffer; avvisingsrang: 1; framoveromslag: 1990 siffer.
     WIDE_FIFTY_THIRD=bi_mul(WIDE_FIFTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"53"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_THIRD)
@@ -2081,11 +2081,11 @@ BEGIN {
         EXPECTED_FIFTY_THIRD=bi_sub(EXPECTED_FIFTY_THIRD,bi_mul_small(QA_POWER,53-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-third fifty-three-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^53 (53 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_THIRD)
 
     WIDE_N=bi_add(WIDE_FIFTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-third+1 fifty-four-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^53+1 (54 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_THIRD
@@ -2096,7 +2096,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"54")
-    expect_exact("wide original fifty-third+1 fifty-four-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^53+1 (54 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"52")
@@ -2105,12 +2105,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-third+1 fifty-four-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^53+1 (54 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Fifty-four-digit to fifty-five-digit transition, M = 2^127 - 1.
-    # Independent positional BigInt witnesses verified 4/4:
-    # boundary/backward 2065 decimal digits; rejection rank 1; wrap 2028.
+    # Overgang frå 54 til 55 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2065 desimalsiffer; avvisingsrang: 1; framoveromslag: 2028 siffer.
     WIDE_FIFTY_FOURTH=bi_mul(WIDE_FIFTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"54"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_FOURTH)
@@ -2120,11 +2120,11 @@ BEGIN {
         EXPECTED_FIFTY_FOURTH=bi_sub(EXPECTED_FIFTY_FOURTH,bi_mul_small(QA_POWER,54-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-fourth fifty-four-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^54 (54 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-fourth+1 fifty-five-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^54+1 (55 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_FOURTH
@@ -2135,7 +2135,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"55")
-    expect_exact("wide original fifty-fourth+1 fifty-five-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^54+1 (55 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"53")
@@ -2144,12 +2144,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-fourth+1 fifty-five-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^54+1 (55 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Fifty-five-digit to fifty-six-digit transition, M = 2^127 - 1.
-    # Independent positional BigInt witnesses verified 4/4:
-    # boundary/backward 2103 decimal digits; rejection rank 1; wrap 2067.
+    # Overgang frå 55 til 56 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2103 desimalsiffer; avvisingsrang: 1; framoveromslag: 2067 siffer.
     WIDE_FIFTY_FIFTH=bi_mul(WIDE_FIFTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"55"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_FIFTH)
@@ -2159,11 +2159,11 @@ BEGIN {
         EXPECTED_FIFTY_FIFTH=bi_sub(EXPECTED_FIFTY_FIFTH,bi_mul_small(QA_POWER,55-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-fifth fifty-five-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^55 (55 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-fifth+1 fifty-six-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^55+1 (56 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_FIFTH
@@ -2174,7 +2174,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"56")
-    expect_exact("wide original fifty-fifth+1 fifty-six-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^55+1 (56 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"54")
@@ -2183,11 +2183,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-fifth+1 fifty-six-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^55+1 (56 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Fifty-six-digit to fifty-seven-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2141 decimal digits; rejection rank 1; wrap 2105.
+    # Overgang frå 56 til 57 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2141 desimalsiffer; avvisingsrang: 1; framoveromslag: 2105 siffer.
     WIDE_FIFTY_SIXTH=bi_mul(WIDE_FIFTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"56"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_SIXTH)
@@ -2197,11 +2197,11 @@ BEGIN {
         EXPECTED_FIFTY_SIXTH=bi_sub(EXPECTED_FIFTY_SIXTH,bi_mul_small(QA_POWER,56-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-sixth fifty-six-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^56 (56 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-sixth+1 fifty-seven-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^56+1 (57 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_SIXTH
@@ -2212,7 +2212,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"57")
-    expect_exact("wide original fifty-sixth+1 fifty-seven-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^56+1 (57 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"55")
@@ -2221,12 +2221,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-sixth+1 fifty-seven-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^56+1 (57 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Fifty-seven-digit to fifty-eight-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2180 decimal digits; rejection rank 1; wrap 2143.
+    # Overgang frå 57 til 58 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2180 desimalsiffer; avvisingsrang: 1; framoveromslag: 2143 siffer.
     WIDE_FIFTY_SEVENTH=bi_mul(WIDE_FIFTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"57"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_SEVENTH)
@@ -2236,11 +2236,11 @@ BEGIN {
         EXPECTED_FIFTY_SEVENTH=bi_sub(EXPECTED_FIFTY_SEVENTH,bi_mul_small(QA_POWER,57-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-seventh fifty-seven-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^57 (57 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-seventh+1 fifty-eight-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^57+1 (58 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_SEVENTH
@@ -2251,7 +2251,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"58")
-    expect_exact("wide original fifty-seventh+1 fifty-eight-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^57+1 (58 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"56")
@@ -2260,13 +2260,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-seventh+1 fifty-eight-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^57+1 (58 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Fifty-eight-digit to fifty-nine-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2218 decimal digits; rejection rank 1; wrap 2181.
+    # Overgang frå 58 til 59 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2218 desimalsiffer; avvisingsrang: 1; framoveromslag: 2181 siffer.
     WIDE_FIFTY_EIGHTH=bi_mul(WIDE_FIFTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"58"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_EIGHTH)
@@ -2276,11 +2276,11 @@ BEGIN {
         EXPECTED_FIFTY_EIGHTH=bi_sub(EXPECTED_FIFTY_EIGHTH,bi_mul_small(QA_POWER,58-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-eighth fifty-eight-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^58 (58 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-eighth+1 fifty-nine-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^58+1 (59 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_EIGHTH
@@ -2291,7 +2291,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"59")
-    expect_exact("wide original fifty-eighth+1 fifty-nine-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^58+1 (59 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"57")
@@ -2300,13 +2300,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-eighth+1 fifty-nine-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^58+1 (59 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Fifty-nine-digit to sixty-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2256 decimal digits; rejection rank 1; wrap 2220.
+    # Overgang frå 59 til 60 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2256 desimalsiffer; avvisingsrang: 1; framoveromslag: 2220 siffer.
     WIDE_FIFTY_NINTH=bi_mul(WIDE_FIFTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"59"); STREAM_STEP=1
     choose_rank_wide(WIDE_FIFTY_NINTH)
@@ -2316,11 +2316,11 @@ BEGIN {
         EXPECTED_FIFTY_NINTH=bi_sub(EXPECTED_FIFTY_NINTH,bi_mul_small(QA_POWER,59-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-ninth fifty-nine-digit boundary", CHOSEN_RANK, EXPECTED_FIFTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^59 (59 siffer)", CHOSEN_RANK, EXPECTED_FIFTY_NINTH)
 
     WIDE_N=bi_add(WIDE_FIFTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original fifty-ninth+1 sixtieth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^59+1 (60 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_FIFTY_NINTH
@@ -2331,7 +2331,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"60")
-    expect_exact("wide original fifty-ninth+1 sixtieth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^59+1 (60 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"58")
@@ -2340,12 +2340,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original fifty-ninth+1 sixtieth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^59+1 (60 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Sixty-digit to sixty-one-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2294 decimal digits; rejection rank 1; wrap 2258.
+    # Overgang frå 60 til 61 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2294 desimalsiffer; avvisingsrang: 1; framoveromslag: 2258 siffer.
     WIDE_SIXTIETH=bi_mul(WIDE_FIFTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"60"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTIETH)
@@ -2355,11 +2355,11 @@ BEGIN {
         EXPECTED_SIXTIETH=bi_sub(EXPECTED_SIXTIETH,bi_mul_small(QA_POWER,60-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixtieth sixty-digit boundary", CHOSEN_RANK, EXPECTED_SIXTIETH)
+    expect_exact("brei grense ved opphavleg M^60 (60 siffer)", CHOSEN_RANK, EXPECTED_SIXTIETH)
 
     WIDE_N=bi_add(WIDE_SIXTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixtieth+1 sixty-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^60+1 (61 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTIETH
@@ -2370,7 +2370,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"61")
-    expect_exact("wide original sixtieth+1 sixty-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^60+1 (61 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"59")
@@ -2379,12 +2379,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixtieth+1 sixty-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^60+1 (61 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Sixty-first-digit to sixty-second-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2333 decimal digits; rejection rank 1; wrap 2296.
+    # Overgang frå 61 til 62 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2333 desimalsiffer; avvisingsrang: 1; framoveromslag: 2296 siffer.
     WIDE_SIXTY_FIRST=bi_mul(WIDE_SIXTIETH,M)
     STREAM_FIRST=bi_sub(M,"61"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_FIRST)
@@ -2394,11 +2394,11 @@ BEGIN {
         EXPECTED_SIXTY_FIRST=bi_sub(EXPECTED_SIXTY_FIRST,bi_mul_small(QA_POWER,61-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-first sixty-first-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^61 (61 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_FIRST)
 
     WIDE_N=bi_add(WIDE_SIXTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-first+1 sixty-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^61+1 (62 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_FIRST
@@ -2409,7 +2409,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"62")
-    expect_exact("wide original sixty-first+1 sixty-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^61+1 (62 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"60")
@@ -2418,12 +2418,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-first+1 sixty-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^61+1 (62 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Sixty-second-digit to sixty-third-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2371 decimal digits; rejection rank 1; wrap 2334.
+    # Overgang frå 62 til 63 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2371 desimalsiffer; avvisingsrang: 1; framoveromslag: 2334 siffer.
     WIDE_SIXTY_SECOND=bi_mul(WIDE_SIXTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"62"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_SECOND)
@@ -2433,11 +2433,11 @@ BEGIN {
         EXPECTED_SIXTY_SECOND=bi_sub(EXPECTED_SIXTY_SECOND,bi_mul_small(QA_POWER,62-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-second sixty-second-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^62 (62 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_SECOND)
 
     WIDE_N=bi_add(WIDE_SIXTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-second+1 sixty-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^62+1 (63 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_SECOND
@@ -2448,7 +2448,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"63")
-    expect_exact("wide original sixty-second+1 sixty-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^62+1 (63 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"61")
@@ -2457,11 +2457,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-second+1 sixty-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^62+1 (63 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Sixty-third-digit to sixty-fourth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2409 decimal digits; rejection rank 1; wrap 2373.
+    # Overgang frå 63 til 64 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2409 desimalsiffer; avvisingsrang: 1; framoveromslag: 2373 siffer.
     WIDE_SIXTY_THIRD=bi_mul(WIDE_SIXTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"63"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_THIRD)
@@ -2471,11 +2471,11 @@ BEGIN {
         EXPECTED_SIXTY_THIRD=bi_sub(EXPECTED_SIXTY_THIRD,bi_mul_small(QA_POWER,63-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-third sixty-third-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^63 (63 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_THIRD)
 
     WIDE_N=bi_add(WIDE_SIXTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-third+1 sixty-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^63+1 (64 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_THIRD
@@ -2486,7 +2486,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"64")
-    expect_exact("wide original sixty-third+1 sixty-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^63+1 (64 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"62")
@@ -2495,11 +2495,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-third+1 sixty-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^63+1 (64 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Sixty-fourth-digit to sixty-fifth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2447 decimal digits; rejection rank 1; wrap 2411.
+    # Overgang frå 64 til 65 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2447 desimalsiffer; avvisingsrang: 1; framoveromslag: 2411 siffer.
     WIDE_SIXTY_FOURTH=bi_mul(WIDE_SIXTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"64"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_FOURTH)
@@ -2509,11 +2509,11 @@ BEGIN {
         EXPECTED_SIXTY_FOURTH=bi_sub(EXPECTED_SIXTY_FOURTH,bi_mul_small(QA_POWER,64-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-fourth sixty-fourth-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^64 (64 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-fourth+1 sixty-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^64+1 (65 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_FOURTH
@@ -2524,7 +2524,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"65")
-    expect_exact("wide original sixty-fourth+1 sixty-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^64+1 (65 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"63")
@@ -2533,10 +2533,10 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-fourth+1 sixty-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
-    # Sixty-fifth-digit to sixty-sixth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2486 decimal digits; rejection rank 1; wrap 2449.
+    expect_exact("brei omslag framover ved opphavleg M^64+1 (65 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+    # Overgang frå 65 til 66 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2486 desimalsiffer; avvisingsrang: 1; framoveromslag: 2449 siffer.
     WIDE_SIXTY_FIFTH=bi_mul(WIDE_SIXTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"65"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_FIFTH)
@@ -2546,11 +2546,11 @@ BEGIN {
         EXPECTED_SIXTY_FIFTH=bi_sub(EXPECTED_SIXTY_FIFTH,bi_mul_small(QA_POWER,65-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-fifth sixty-fifth-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^65 (65 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-fifth+1 sixty-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^65+1 (66 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_FIFTH
@@ -2561,7 +2561,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"66")
-    expect_exact("wide original sixty-fifth+1 sixty-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^65+1 (66 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"64")
@@ -2570,11 +2570,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-fifth+1 sixty-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^65+1 (66 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Sixty-sixth-digit to sixty-seventh-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2524 decimal digits; rejection rank 1; wrap 2487.
+    # Overgang frå 66 til 67 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2524 desimalsiffer; avvisingsrang: 1; framoveromslag: 2487 siffer.
     WIDE_SIXTY_SIXTH=bi_mul(WIDE_SIXTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"66"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_SIXTH)
@@ -2584,11 +2584,11 @@ BEGIN {
         EXPECTED_SIXTY_SIXTH=bi_sub(EXPECTED_SIXTY_SIXTH,bi_mul_small(QA_POWER,66-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-sixth sixty-sixth-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^66 (66 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-sixth+1 sixty-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^66+1 (67 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_SIXTH
@@ -2599,7 +2599,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"67")
-    expect_exact("wide original sixty-sixth+1 sixty-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^66+1 (67 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"65")
@@ -2608,11 +2608,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-sixth+1 sixty-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^66+1 (67 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Sixty-seventh-digit to sixty-eighth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2562 decimal digits; rejection rank 1; wrap 2526.
+    # Overgang frå 67 til 68 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2562 desimalsiffer; avvisingsrang: 1; framoveromslag: 2526 siffer.
     WIDE_SIXTY_SEVENTH=bi_mul(WIDE_SIXTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"67"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_SEVENTH)
@@ -2622,11 +2622,11 @@ BEGIN {
         EXPECTED_SIXTY_SEVENTH=bi_sub(EXPECTED_SIXTY_SEVENTH,bi_mul_small(QA_POWER,67-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-seventh sixty-seventh-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^67 (67 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-seventh+1 sixty-eighth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^67+1 (68 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_SEVENTH
@@ -2637,7 +2637,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"68")
-    expect_exact("wide original sixty-seventh+1 sixty-eighth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^67+1 (68 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"66")
@@ -2646,12 +2646,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-seventh+1 sixty-eighth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^67+1 (68 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Sixty-eighth-digit to sixty-ninth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2600 decimal digits; rejection rank 1; wrap 2564.
+    # Overgang frå 68 til 69 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2600 desimalsiffer; avvisingsrang: 1; framoveromslag: 2564 siffer.
     WIDE_SIXTY_EIGHTH=bi_mul(WIDE_SIXTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"68"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_EIGHTH)
@@ -2661,11 +2661,11 @@ BEGIN {
         EXPECTED_SIXTY_EIGHTH=bi_sub(EXPECTED_SIXTY_EIGHTH,bi_mul_small(QA_POWER,68-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-eighth sixty-eighth-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^68 (68 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-eighth+1 sixty-ninth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^68+1 (69 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_EIGHTH
@@ -2676,7 +2676,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"69")
-    expect_exact("wide original sixty-eighth+1 sixty-ninth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^68+1 (69 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"67")
@@ -2685,12 +2685,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-eighth+1 sixty-ninth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^68+1 (69 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Sixty-ninth-digit to seventieth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2638 decimal digits; rejection rank 1; wrap 2602.
+    # Overgang frå 69 til 70 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2638 desimalsiffer; avvisingsrang: 1; framoveromslag: 2602 siffer.
     WIDE_SIXTY_NINTH=bi_mul(WIDE_SIXTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"69"); STREAM_STEP=1
     choose_rank_wide(WIDE_SIXTY_NINTH)
@@ -2700,11 +2700,11 @@ BEGIN {
         EXPECTED_SIXTY_NINTH=bi_sub(EXPECTED_SIXTY_NINTH,bi_mul_small(QA_POWER,69-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-ninth sixty-ninth-digit boundary", CHOSEN_RANK, EXPECTED_SIXTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^69 (69 siffer)", CHOSEN_RANK, EXPECTED_SIXTY_NINTH)
 
     WIDE_N=bi_add(WIDE_SIXTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original sixty-ninth+1 seventieth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^69+1 (70 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SIXTY_NINTH
@@ -2715,7 +2715,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"70")
-    expect_exact("wide original sixty-ninth+1 seventieth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^69+1 (70 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"68")
@@ -2724,11 +2724,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original sixty-ninth+1 seventieth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^69+1 (70 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Seventieth-digit to seventy-first-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2677 decimal digits; rejection rank 1; wrap 2640.
+    # Overgang frå 70 til 71 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2677 desimalsiffer; avvisingsrang: 1; framoveromslag: 2640 siffer.
     WIDE_SEVENTIETH=bi_mul(WIDE_SIXTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"70"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTIETH)
@@ -2738,11 +2738,11 @@ BEGIN {
         EXPECTED_SEVENTIETH=bi_sub(EXPECTED_SEVENTIETH,bi_mul_small(QA_POWER,70-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventieth seventieth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTIETH)
+    expect_exact("brei grense ved opphavleg M^70 (70 siffer)", CHOSEN_RANK, EXPECTED_SEVENTIETH)
 
     WIDE_N=bi_add(WIDE_SEVENTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventieth+1 seventy-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^70+1 (71 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTIETH
@@ -2753,7 +2753,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"71")
-    expect_exact("wide original seventieth+1 seventy-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^70+1 (71 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"69")
@@ -2762,13 +2762,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventieth+1 seventy-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^70+1 (71 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Seventy-first-digit to seventy-second-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2715 decimal digits; rejection rank 1; wrap 2678.
+    # Overgang frå 71 til 72 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2715 desimalsiffer; avvisingsrang: 1; framoveromslag: 2678 siffer.
     WIDE_SEVENTY_FIRST=bi_mul(WIDE_SEVENTIETH,M)
     STREAM_FIRST=bi_sub(M,"71"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_FIRST)
@@ -2778,11 +2778,11 @@ BEGIN {
         EXPECTED_SEVENTY_FIRST=bi_sub(EXPECTED_SEVENTY_FIRST,bi_mul_small(QA_POWER,71-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-first seventy-first-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^71 (71 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_FIRST)
 
     WIDE_N=bi_add(WIDE_SEVENTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-first+1 seventy-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^71+1 (72 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_FIRST
@@ -2793,7 +2793,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"72")
-    expect_exact("wide original seventy-first+1 seventy-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^71+1 (72 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"70")
@@ -2802,12 +2802,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-first+1 seventy-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^71+1 (72 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-second-digit to seventy-third-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2753 decimal digits; rejection rank 1; wrap 2717.
+    # Overgang frå 72 til 73 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2753 desimalsiffer; avvisingsrang: 1; framoveromslag: 2717 siffer.
     WIDE_SEVENTY_SECOND=bi_mul(WIDE_SEVENTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"72"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_SECOND)
@@ -2817,11 +2817,11 @@ BEGIN {
         EXPECTED_SEVENTY_SECOND=bi_sub(EXPECTED_SEVENTY_SECOND,bi_mul_small(QA_POWER,72-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-second seventy-second-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^72 (72 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_SECOND)
 
     WIDE_N=bi_add(WIDE_SEVENTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-second+1 seventy-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^72+1 (73 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_SECOND
@@ -2832,7 +2832,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"73")
-    expect_exact("wide original seventy-second+1 seventy-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^72+1 (73 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"71")
@@ -2841,12 +2841,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-second+1 seventy-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^72+1 (73 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-third-digit to seventy-fourth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt witnesses verified 4/4:
-    # boundary/backward 2791 decimal digits; rejection rank 1; wrap 2755.
+    # Overgang frå 73 til 74 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt (4/4).
+    # Grense og bakoveraksept: 2791 desimalsiffer; avvisingsrang: 1; framoveromslag: 2755 siffer.
     WIDE_SEVENTY_THIRD=bi_mul(WIDE_SEVENTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"73"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_THIRD)
@@ -2856,11 +2856,11 @@ BEGIN {
         EXPECTED_SEVENTY_THIRD=bi_sub(EXPECTED_SEVENTY_THIRD,bi_mul_small(QA_POWER,73-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-third seventy-third-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^73 (73 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_THIRD)
 
     WIDE_N=bi_add(WIDE_SEVENTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-third+1 seventy-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^73+1 (74 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_THIRD
@@ -2871,7 +2871,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"74")
-    expect_exact("wide original seventy-third+1 seventy-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^73+1 (74 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"72")
@@ -2880,11 +2880,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-third+1 seventy-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^73+1 (74 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Seventy-fourth-digit to seventy-fifth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional JS BigInt and symbolic witnesses 4/4:
-    # boundary/backward 2830 decimal digits; rejection rank 1; wrap 2793.
+    # Overgang frå 74 til 75 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 2830 desimalsiffer; avvisingsrang: 1; framoveromslag: 2793 siffer.
     WIDE_SEVENTY_FOURTH=bi_mul(WIDE_SEVENTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"74"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_FOURTH)
@@ -2894,11 +2894,11 @@ BEGIN {
         EXPECTED_SEVENTY_FOURTH=bi_sub(EXPECTED_SEVENTY_FOURTH,bi_mul_small(QA_POWER,74-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-fourth seventy-fourth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^74 (74 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-fourth+1 seventy-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^74+1 (75 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_FOURTH
@@ -2909,7 +2909,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"75")
-    expect_exact("wide original seventy-fourth+1 seventy-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^74+1 (75 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"73")
@@ -2918,11 +2918,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-fourth+1 seventy-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^74+1 (75 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Seventy-fifth-digit to seventy-sixth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional JS BigInt and symbolic witnesses 4/4:
-    # boundary/backward 2868 decimal digits; rejection rank 1; wrap 2831.
+    # Overgang frå 75 til 76 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 2868 desimalsiffer; avvisingsrang: 1; framoveromslag: 2831 siffer.
     WIDE_SEVENTY_FIFTH=bi_mul(WIDE_SEVENTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"75"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_FIFTH)
@@ -2932,11 +2932,11 @@ BEGIN {
         EXPECTED_SEVENTY_FIFTH=bi_sub(EXPECTED_SEVENTY_FIFTH,bi_mul_small(QA_POWER,75-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-fifth seventy-fifth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^75 (75 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-fifth+1 seventy-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^75+1 (76 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_FIFTH
@@ -2947,7 +2947,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"76")
-    expect_exact("wide original seventy-fifth+1 seventy-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^75+1 (76 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"74")
@@ -2956,12 +2956,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-fifth+1 seventy-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^75+1 (76 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-sixth-digit to seventy-seventh-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 2906 decimal digits; rejection rank 1; wrap 2870.
+    # Overgang frå 76 til 77 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 2906 desimalsiffer; avvisingsrang: 1; framoveromslag: 2870 siffer.
     WIDE_SEVENTY_SIXTH=bi_mul(WIDE_SEVENTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"76"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_SIXTH)
@@ -2971,11 +2971,11 @@ BEGIN {
         EXPECTED_SEVENTY_SIXTH=bi_sub(EXPECTED_SEVENTY_SIXTH,bi_mul_small(QA_POWER,76-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-sixth seventy-sixth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^76 (76 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-sixth+1 seventy-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^76+1 (77 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_SIXTH
@@ -2986,7 +2986,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"77")
-    expect_exact("wide original seventy-sixth+1 seventy-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^76+1 (77 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"75")
@@ -2995,12 +2995,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-sixth+1 seventy-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^76+1 (77 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-seventh-digit to seventy-eighth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 2944 decimal digits; rejection rank 1; wrap 2908.
+    # Overgang frå 77 til 78 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 2944 desimalsiffer; avvisingsrang: 1; framoveromslag: 2908 siffer.
     WIDE_SEVENTY_SEVENTH=bi_mul(WIDE_SEVENTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"77"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_SEVENTH)
@@ -3010,11 +3010,11 @@ BEGIN {
         EXPECTED_SEVENTY_SEVENTH=bi_sub(EXPECTED_SEVENTY_SEVENTH,bi_mul_small(QA_POWER,77-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-seventh seventy-seventh-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^77 (77 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-seventh+1 seventy-eighth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^77+1 (78 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_SEVENTH
@@ -3025,7 +3025,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"78")
-    expect_exact("wide original seventy-seventh+1 seventy-eighth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^77+1 (78 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"76")
@@ -3034,12 +3034,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-seventh+1 seventy-eighth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^77+1 (78 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-eighth-digit to seventy-ninth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 2983 decimal digits; rejection rank 1; wrap 2946.
+    # Overgang frå 78 til 79 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 2983 desimalsiffer; avvisingsrang: 1; framoveromslag: 2946 siffer.
     WIDE_SEVENTY_EIGHTH=bi_mul(WIDE_SEVENTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"78"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_EIGHTH)
@@ -3049,11 +3049,11 @@ BEGIN {
         EXPECTED_SEVENTY_EIGHTH=bi_sub(EXPECTED_SEVENTY_EIGHTH,bi_mul_small(QA_POWER,78-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-eighth seventy-eighth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^78 (78 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-eighth+1 seventy-ninth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^78+1 (79 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_EIGHTH
@@ -3064,7 +3064,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"79")
-    expect_exact("wide original seventy-eighth+1 seventy-ninth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^78+1 (79 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"77")
@@ -3073,12 +3073,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-eighth+1 seventy-ninth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^78+1 (79 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Seventy-ninth-digit to eightieth-digit transition, M = 2^127 - 1.
-    # Independent direct-positional BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3021 decimal digits; rejection rank 1; wrap 2984.
+    # Overgang frå 79 til 80 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3021 desimalsiffer; avvisingsrang: 1; framoveromslag: 2984 siffer.
     WIDE_SEVENTY_NINTH=bi_mul(WIDE_SEVENTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"79"); STREAM_STEP=1
     choose_rank_wide(WIDE_SEVENTY_NINTH)
@@ -3088,11 +3088,11 @@ BEGIN {
         EXPECTED_SEVENTY_NINTH=bi_sub(EXPECTED_SEVENTY_NINTH,bi_mul_small(QA_POWER,79-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-ninth seventy-ninth-digit boundary", CHOSEN_RANK, EXPECTED_SEVENTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^79 (79 siffer)", CHOSEN_RANK, EXPECTED_SEVENTY_NINTH)
 
     WIDE_N=bi_add(WIDE_SEVENTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original seventy-ninth+1 eightieth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^79+1 (80 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_SEVENTY_NINTH
@@ -3103,7 +3103,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"80")
-    expect_exact("wide original seventy-ninth+1 eightieth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^79+1 (80 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"78")
@@ -3112,12 +3112,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original seventy-ninth+1 eightieth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^79+1 (80 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eightieth-digit to eighty-first-digit transition, M = 2^127 - 1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3059 decimal digits; rejection rank 1; wrap 3023.
+    # Overgang frå 80 til 81 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3059 desimalsiffer; avvisingsrang: 1; framoveromslag: 3023 siffer.
     WIDE_EIGHTIETH=bi_mul(WIDE_SEVENTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"80"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTIETH)
@@ -3127,11 +3127,11 @@ BEGIN {
         EXPECTED_EIGHTIETH=bi_sub(EXPECTED_EIGHTIETH,bi_mul_small(QA_POWER,80-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eightieth eightieth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTIETH)
+    expect_exact("brei grense ved opphavleg M^80 (80 siffer)", CHOSEN_RANK, EXPECTED_EIGHTIETH)
 
     WIDE_N=bi_add(WIDE_EIGHTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eightieth+1 eighty-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^80+1 (81 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTIETH
@@ -3142,7 +3142,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"81")
-    expect_exact("wide original eightieth+1 eighty-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^80+1 (81 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"79")
@@ -3151,11 +3151,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eightieth+1 eighty-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^80+1 (81 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Eighty-first-digit to eighty-second-digit transition, M = 2^127 - 1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3097 decimal digits; rejection rank 1; wrap 3061.
+    # Overgang frå 81 til 82 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3097 desimalsiffer; avvisingsrang: 1; framoveromslag: 3061 siffer.
     WIDE_EIGHTY_FIRST=bi_mul(WIDE_EIGHTIETH,M)
     STREAM_FIRST=bi_sub(M,"81"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_FIRST)
@@ -3165,11 +3165,11 @@ BEGIN {
         EXPECTED_EIGHTY_FIRST=bi_sub(EXPECTED_EIGHTY_FIRST,bi_mul_small(QA_POWER,81-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-first eighty-first-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^81 (81 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_FIRST)
 
     WIDE_N=bi_add(WIDE_EIGHTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-first+1 eighty-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^81+1 (82 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_FIRST
@@ -3180,7 +3180,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"82")
-    expect_exact("wide original eighty-first+1 eighty-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^81+1 (82 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"80")
@@ -3189,11 +3189,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-first+1 eighty-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^81+1 (82 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Eighty-second-digit to eighty-third-digit transition, M = 2^127 - 1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3135 decimal digits; rejection rank 1; wrap 3099.
+    # Overgang frå 82 til 83 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3135 desimalsiffer; avvisingsrang: 1; framoveromslag: 3099 siffer.
     WIDE_EIGHTY_SECOND=bi_mul(WIDE_EIGHTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"82"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_SECOND)
@@ -3203,11 +3203,11 @@ BEGIN {
         EXPECTED_EIGHTY_SECOND=bi_sub(EXPECTED_EIGHTY_SECOND,bi_mul_small(QA_POWER,82-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-second eighty-second-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^82 (82 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_SECOND)
 
     WIDE_N=bi_add(WIDE_EIGHTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-second+1 eighty-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^82+1 (83 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_SECOND
@@ -3218,7 +3218,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"83")
-    expect_exact("wide original eighty-second+1 eighty-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^82+1 (83 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"81")
@@ -3227,12 +3227,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-second+1 eighty-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^82+1 (83 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-third-digit to eighty-fourth-digit transition at original M=2^127-1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3174 decimal digits; rejection rank 1; wrap 3137.
+    # Overgang frå 83 til 84 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3174 desimalsiffer; avvisingsrang: 1; framoveromslag: 3137 siffer.
     WIDE_EIGHTY_THIRD=bi_mul(WIDE_EIGHTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"83"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_THIRD)
@@ -3242,11 +3242,11 @@ BEGIN {
         EXPECTED_EIGHTY_THIRD=bi_sub(EXPECTED_EIGHTY_THIRD,bi_mul_small(QA_POWER,83-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-third eighty-third-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^83 (83 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_THIRD)
 
     WIDE_N=bi_add(WIDE_EIGHTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-third+1 eighty-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^83+1 (84 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_THIRD
@@ -3257,7 +3257,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"84")
-    expect_exact("wide original eighty-third+1 eighty-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^83+1 (84 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"82")
@@ -3266,12 +3266,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-third+1 eighty-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^83+1 (84 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-fourth-digit to eighty-fifth-digit transition at original M=2^127-1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3212 decimal digits; rejection rank 1; wrap 3176.
+    # Overgang frå 84 til 85 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3212 desimalsiffer; avvisingsrang: 1; framoveromslag: 3176 siffer.
     WIDE_EIGHTY_FOURTH=bi_mul(WIDE_EIGHTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"84"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_FOURTH)
@@ -3281,11 +3281,11 @@ BEGIN {
         EXPECTED_EIGHTY_FOURTH=bi_sub(EXPECTED_EIGHTY_FOURTH,bi_mul_small(QA_POWER,84-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-fourth eighty-fourth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^84 (84 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-fourth+1 eighty-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^84+1 (85 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_FOURTH
@@ -3296,7 +3296,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"85")
-    expect_exact("wide original eighty-fourth+1 eighty-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^84+1 (85 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"83")
@@ -3305,12 +3305,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-fourth+1 eighty-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^84+1 (85 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-fifth-digit to eighty-sixth-digit transition at original M=2^127-1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3250 decimal digits; rejection rank 1; wrap 3214.
+    # Overgang frå 85 til 86 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3250 desimalsiffer; avvisingsrang: 1; framoveromslag: 3214 siffer.
     WIDE_EIGHTY_FIFTH=bi_mul(WIDE_EIGHTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"85"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_FIFTH)
@@ -3320,11 +3320,11 @@ BEGIN {
         EXPECTED_EIGHTY_FIFTH=bi_sub(EXPECTED_EIGHTY_FIFTH,bi_mul_small(QA_POWER,85-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-fifth eighty-fifth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^85 (85 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-fifth+1 eighty-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^85+1 (86 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_FIFTH
@@ -3335,7 +3335,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"86")
-    expect_exact("wide original eighty-fifth+1 eighty-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^85+1 (86 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"84")
@@ -3344,13 +3344,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-fifth+1 eighty-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^85+1 (86 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Eighty-sixth-digit to eighty-seventh-digit transition at original M=2^127-1.
-    # Independent direct-positional JS BigInt vs symbolic witnesses 4/4:
-    # boundary/backward 3288 decimal digits; rejection rank 1; wrap 3252.
+    # Overgang frå 86 til 87 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og symbolske kontrollverdiar (4/4).
+    # Grense og bakoveraksept: 3288 desimalsiffer; avvisingsrang: 1; framoveromslag: 3252 siffer.
     WIDE_EIGHTY_SIXTH=bi_mul(WIDE_EIGHTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"86"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_SIXTH)
@@ -3360,11 +3360,11 @@ BEGIN {
         EXPECTED_EIGHTY_SIXTH=bi_sub(EXPECTED_EIGHTY_SIXTH,bi_mul_small(QA_POWER,86-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-sixth eighty-sixth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^86 (86 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-sixth+1 eighty-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^86+1 (87 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_SIXTH
@@ -3375,7 +3375,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"87")
-    expect_exact("wide original eighty-sixth+1 eighty-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^86+1 (87 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"85")
@@ -3384,12 +3384,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-sixth+1 eighty-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^86+1 (87 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-seventh-digit to eighty-eighth-digit transition at original M=2^127-1.
-    # Independently checked with positional BigInt and rational closed forms (4/4):
-    # boundary/backward 3327 decimal digits; forward rejection rank 1; wrap 3290.
+    # Overgang frå 87 til 88 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka rasjonale summar (4/4).
+    # Grense og bakoveraksept: 3327 desimalsiffer; avvisingsrang: 1; framoveromslag: 3290 siffer.
     WIDE_EIGHTY_SEVENTH=bi_mul(WIDE_EIGHTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"87"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_SEVENTH)
@@ -3399,11 +3399,11 @@ BEGIN {
         EXPECTED_EIGHTY_SEVENTH=bi_sub(EXPECTED_EIGHTY_SEVENTH,bi_mul_small(QA_POWER,87-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-seventh eighty-seventh-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^87 (87 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-seventh+1 eighty-eighth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^87+1 (88 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_SEVENTH
@@ -3414,7 +3414,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"88")
-    expect_exact("wide original eighty-seventh+1 eighty-eighth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^87+1 (88 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"86")
@@ -3423,12 +3423,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-seventh+1 eighty-eighth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^87+1 (88 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-eighth-digit to eighty-ninth-digit transition at original M=2^127-1.
-    # Independent positional integers vs closed-form rational sums (4/4):
-    # boundary/backward 3365 decimal digits; rejection rank 1; wrap 3329.
+    # Overgang frå 88 til 89 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka rasjonale summar (4/4).
+    # Grense og bakoveraksept: 3365 desimalsiffer; avvisingsrang: 1; framoveromslag: 3329 siffer.
     WIDE_EIGHTY_EIGHTH=bi_mul(WIDE_EIGHTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"88"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_EIGHTH)
@@ -3438,11 +3438,11 @@ BEGIN {
         EXPECTED_EIGHTY_EIGHTH=bi_sub(EXPECTED_EIGHTY_EIGHTH,bi_mul_small(QA_POWER,88-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-eighth eighty-eighth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^88 (88 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-eighth+1 eighty-ninth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^88+1 (89 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_EIGHTH
@@ -3453,7 +3453,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"89")
-    expect_exact("wide original eighty-eighth+1 eighty-ninth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^88+1 (89 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"87")
@@ -3462,12 +3462,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-eighth+1 eighty-ninth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^88+1 (89 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Eighty-ninth-digit to ninetieth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs rational closed forms 4/4:
-    # boundary/backward 3403 decimal digits; rejection rank 1; wrap 3367.
+    # Overgang frå 89 til 90 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka rasjonale summar (4/4).
+    # Grense og bakoveraksept: 3403 desimalsiffer; avvisingsrang: 1; framoveromslag: 3367 siffer.
     WIDE_EIGHTY_NINTH=bi_mul(WIDE_EIGHTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"89"); STREAM_STEP=1
     choose_rank_wide(WIDE_EIGHTY_NINTH)
@@ -3477,11 +3477,11 @@ BEGIN {
         EXPECTED_EIGHTY_NINTH=bi_sub(EXPECTED_EIGHTY_NINTH,bi_mul_small(QA_POWER,89-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-ninth eighty-ninth-digit boundary", CHOSEN_RANK, EXPECTED_EIGHTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^89 (89 siffer)", CHOSEN_RANK, EXPECTED_EIGHTY_NINTH)
 
     WIDE_N=bi_add(WIDE_EIGHTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original eighty-ninth+1 ninetieth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^89+1 (90 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_EIGHTY_NINTH
@@ -3492,7 +3492,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"90")
-    expect_exact("wide original eighty-ninth+1 ninetieth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^89+1 (90 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"88")
@@ -3501,12 +3501,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original eighty-ninth+1 ninetieth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^89+1 (90 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninetieth-digit to ninety-first-digit transition at original M=2^127-1.
-    # Independent direct-positional BigInt vs rational closed forms (4/4):
-    # boundary/backward 3441 decimal digits; rejection rank 1; wrap 3405.
+    # Overgang frå 90 til 91 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka rasjonale summar (4/4).
+    # Grense og bakoveraksept: 3441 desimalsiffer; avvisingsrang: 1; framoveromslag: 3405 siffer.
     WIDE_NINETIETH=bi_mul(WIDE_EIGHTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"90"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETIETH)
@@ -3516,11 +3516,11 @@ BEGIN {
         EXPECTED_NINETIETH=bi_sub(EXPECTED_NINETIETH,bi_mul_small(QA_POWER,90-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninetieth ninetieth-digit boundary", CHOSEN_RANK, EXPECTED_NINETIETH)
+    expect_exact("brei grense ved opphavleg M^90 (90 siffer)", CHOSEN_RANK, EXPECTED_NINETIETH)
 
     WIDE_N=bi_add(WIDE_NINETIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninetieth+1 ninety-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^90+1 (91 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETIETH
@@ -3531,7 +3531,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"91")
-    expect_exact("wide original ninetieth+1 ninety-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^90+1 (91 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"89")
@@ -3540,12 +3540,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninetieth+1 ninety-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^90+1 (91 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-first-digit to ninety-second-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs rational closed forms 4/4:
-    # boundary/backward 3480 decimal digits; rejection rank 1; wrap 3443.
+    # Overgang frå 91 til 92 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka rasjonale summar (4/4).
+    # Grense og bakoveraksept: 3480 desimalsiffer; avvisingsrang: 1; framoveromslag: 3443 siffer.
     WIDE_NINETY_FIRST=bi_mul(WIDE_NINETIETH,M)
     STREAM_FIRST=bi_sub(M,"91"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_FIRST)
@@ -3555,11 +3555,11 @@ BEGIN {
         EXPECTED_NINETY_FIRST=bi_sub(EXPECTED_NINETY_FIRST,bi_mul_small(QA_POWER,91-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-first ninety-first-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_FIRST)
+    expect_exact("brei grense ved opphavleg M^91 (91 siffer)", CHOSEN_RANK, EXPECTED_NINETY_FIRST)
 
     WIDE_N=bi_add(WIDE_NINETY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-first+1 ninety-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^91+1 (92 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_FIRST
@@ -3570,7 +3570,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"92")
-    expect_exact("wide original ninety-first+1 ninety-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^91+1 (92 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"90")
@@ -3579,13 +3579,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-first+1 ninety-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^91+1 (92 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Ninety-second-digit to ninety-third-digit transition at original M=2^127-1.
-    # Independent positional JS BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3518 decimal digits; forward rejection rank 1; wrap 3481.
+    # Overgang frå 92 til 93 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med JS BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3518 desimalsiffer; avvisingsrang: 1; framoveromslag: 3481 siffer.
     WIDE_NINETY_SECOND=bi_mul(WIDE_NINETY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"92"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_SECOND)
@@ -3595,11 +3595,11 @@ BEGIN {
         EXPECTED_NINETY_SECOND=bi_sub(EXPECTED_NINETY_SECOND,bi_mul_small(QA_POWER,92-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-second ninety-second-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_SECOND)
+    expect_exact("brei grense ved opphavleg M^92 (92 siffer)", CHOSEN_RANK, EXPECTED_NINETY_SECOND)
 
     WIDE_N=bi_add(WIDE_NINETY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-second+1 ninety-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^92+1 (93 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_SECOND
@@ -3610,7 +3610,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"93")
-    expect_exact("wide original ninety-second+1 ninety-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^92+1 (93 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"91")
@@ -3619,12 +3619,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-second+1 ninety-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^92+1 (93 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-third-digit to ninety-fourth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3556 decimal digits; forward rejection rank 1; wrap 3520.
+    # Overgang frå 93 til 94 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3556 desimalsiffer; avvisingsrang: 1; framoveromslag: 3520 siffer.
     WIDE_NINETY_THIRD=bi_mul(WIDE_NINETY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"93"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_THIRD)
@@ -3634,11 +3634,11 @@ BEGIN {
         EXPECTED_NINETY_THIRD=bi_sub(EXPECTED_NINETY_THIRD,bi_mul_small(QA_POWER,93-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-third ninety-third-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_THIRD)
+    expect_exact("brei grense ved opphavleg M^93 (93 siffer)", CHOSEN_RANK, EXPECTED_NINETY_THIRD)
 
     WIDE_N=bi_add(WIDE_NINETY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-third+1 ninety-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^93+1 (94 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_THIRD
@@ -3649,7 +3649,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"94")
-    expect_exact("wide original ninety-third+1 ninety-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^93+1 (94 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"92")
@@ -3658,12 +3658,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-third+1 ninety-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^93+1 (94 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-fourth-digit to ninety-fifth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3594 decimal digits; forward rejection rank 1; wrap 3558.
+    # Overgang frå 94 til 95 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3594 desimalsiffer; avvisingsrang: 1; framoveromslag: 3558 siffer.
     WIDE_NINETY_FOURTH=bi_mul(WIDE_NINETY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"94"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_FOURTH)
@@ -3673,11 +3673,11 @@ BEGIN {
         EXPECTED_NINETY_FOURTH=bi_sub(EXPECTED_NINETY_FOURTH,bi_mul_small(QA_POWER,94-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-fourth ninety-fourth-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^94 (94 siffer)", CHOSEN_RANK, EXPECTED_NINETY_FOURTH)
 
     WIDE_N=bi_add(WIDE_NINETY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-fourth+1 ninety-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^94+1 (95 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_FOURTH
@@ -3688,7 +3688,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"95")
-    expect_exact("wide original ninety-fourth+1 ninety-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^94+1 (95 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"93")
@@ -3697,13 +3697,13 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-fourth+1 ninety-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^94+1 (95 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
 
-    # Ninety-fifth-digit to ninety-sixth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3632 decimal digits; forward rejection rank 1; wrap 3596.
+    # Overgang frå 95 til 96 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3632 desimalsiffer; avvisingsrang: 1; framoveromslag: 3596 siffer.
     WIDE_NINETY_FIFTH=bi_mul(WIDE_NINETY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"95"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_FIFTH)
@@ -3713,11 +3713,11 @@ BEGIN {
         EXPECTED_NINETY_FIFTH=bi_sub(EXPECTED_NINETY_FIFTH,bi_mul_small(QA_POWER,95-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-fifth ninety-fifth-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^95 (95 siffer)", CHOSEN_RANK, EXPECTED_NINETY_FIFTH)
 
     WIDE_N=bi_add(WIDE_NINETY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-fifth+1 ninety-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^95+1 (96 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_FIFTH
@@ -3728,7 +3728,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"96")
-    expect_exact("wide original ninety-fifth+1 ninety-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^95+1 (96 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"94")
@@ -3737,12 +3737,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-fifth+1 ninety-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^95+1 (96 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-sixth-digit to ninety-seventh-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3671 decimal digits; forward rejection rank 1; wrap 3634.
+    # Overgang frå 96 til 97 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3671 desimalsiffer; avvisingsrang: 1; framoveromslag: 3634 siffer.
     WIDE_NINETY_SIXTH=bi_mul(WIDE_NINETY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"96"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_SIXTH)
@@ -3752,11 +3752,11 @@ BEGIN {
         EXPECTED_NINETY_SIXTH=bi_sub(EXPECTED_NINETY_SIXTH,bi_mul_small(QA_POWER,96-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-sixth ninety-sixth-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^96 (96 siffer)", CHOSEN_RANK, EXPECTED_NINETY_SIXTH)
 
     WIDE_N=bi_add(WIDE_NINETY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-sixth+1 ninety-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^96+1 (97 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_SIXTH
@@ -3767,7 +3767,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"97")
-    expect_exact("wide original ninety-sixth+1 ninety-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^96+1 (97 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"95")
@@ -3776,11 +3776,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-sixth+1 ninety-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^96+1 (97 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Ninety-seventh-digit to ninety-eighth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3709 decimal digits; forward rejection rank 1; wrap 3673.
+    # Overgang frå 97 til 98 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3709 desimalsiffer; avvisingsrang: 1; framoveromslag: 3673 siffer.
     WIDE_NINETY_SEVENTH=bi_mul(WIDE_NINETY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"97"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_SEVENTH)
@@ -3790,11 +3790,11 @@ BEGIN {
         EXPECTED_NINETY_SEVENTH=bi_sub(EXPECTED_NINETY_SEVENTH,bi_mul_small(QA_POWER,97-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-seventh ninety-seventh-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^97 (97 siffer)", CHOSEN_RANK, EXPECTED_NINETY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_NINETY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-seventh+1 ninety-eighth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^97+1 (98 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_SEVENTH
@@ -3805,7 +3805,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"98")
-    expect_exact("wide original ninety-seventh+1 ninety-eighth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^97+1 (98 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"96")
@@ -3814,12 +3814,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-seventh+1 ninety-eighth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^97+1 (98 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-eighth-digit to ninety-ninth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3747 decimal digits; forward rejection rank 1; wrap 3711.
+    # Overgang frå 98 til 99 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3747 desimalsiffer; avvisingsrang: 1; framoveromslag: 3711 siffer.
     WIDE_NINETY_EIGHTH=bi_mul(WIDE_NINETY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"98"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_EIGHTH)
@@ -3829,11 +3829,11 @@ BEGIN {
         EXPECTED_NINETY_EIGHTH=bi_sub(EXPECTED_NINETY_EIGHTH,bi_mul_small(QA_POWER,98-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-eighth ninety-eighth-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^98 (98 siffer)", CHOSEN_RANK, EXPECTED_NINETY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_NINETY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-eighth+1 ninety-ninth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^98+1 (99 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_EIGHTH
@@ -3844,7 +3844,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"99")
-    expect_exact("wide original ninety-eighth+1 ninety-ninth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^98+1 (99 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"97")
@@ -3853,12 +3853,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-eighth+1 ninety-ninth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^98+1 (99 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Ninety-ninth-digit to hundredth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3785 decimal digits; forward rejection rank 1; wrap 3749.
+    # Overgang frå 99 til 100 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3785 desimalsiffer; avvisingsrang: 1; framoveromslag: 3749 siffer.
     WIDE_NINETY_NINTH=bi_mul(WIDE_NINETY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"99"); STREAM_STEP=1
     choose_rank_wide(WIDE_NINETY_NINTH)
@@ -3868,11 +3868,11 @@ BEGIN {
         EXPECTED_NINETY_NINTH=bi_sub(EXPECTED_NINETY_NINTH,bi_mul_small(QA_POWER,99-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-ninth ninety-ninth-digit boundary", CHOSEN_RANK, EXPECTED_NINETY_NINTH)
+    expect_exact("brei grense ved opphavleg M^99 (99 siffer)", CHOSEN_RANK, EXPECTED_NINETY_NINTH)
 
     WIDE_N=bi_add(WIDE_NINETY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original ninety-ninth+1 hundredth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^99+1 (100 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_NINETY_NINTH
@@ -3883,7 +3883,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"100")
-    expect_exact("wide original ninety-ninth+1 hundredth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^99+1 (100 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"98")
@@ -3892,12 +3892,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original ninety-ninth+1 hundredth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^99+1 (100 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Hundredth-digit to hundred-first-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3824 decimal digits; forward rejection rank 1; wrap 3787.
+    # Overgang frå 100 til 101 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3824 desimalsiffer; avvisingsrang: 1; framoveromslag: 3787 siffer.
     WIDE_HUNDREDTH=bi_mul(WIDE_NINETY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"100"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDREDTH)
@@ -3907,11 +3907,11 @@ BEGIN {
         EXPECTED_HUNDREDTH=bi_sub(EXPECTED_HUNDREDTH,bi_mul_small(QA_POWER,100-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundredth hundredth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDREDTH)
+    expect_exact("brei grense ved opphavleg M^100 (100 siffer)", CHOSEN_RANK, EXPECTED_HUNDREDTH)
 
     WIDE_N=bi_add(WIDE_HUNDREDTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundredth+1 hundred-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^100+1 (101 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDREDTH
@@ -3922,7 +3922,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"101")
-    expect_exact("wide original hundredth+1 hundred-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^100+1 (101 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"99")
@@ -3931,11 +3931,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundredth+1 hundred-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^100+1 (101 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-first-digit to hundred-second-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3862 decimal digits; forward rejection rank 1; wrap 3826.
+    # Overgang frå 101 til 102 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3862 desimalsiffer; avvisingsrang: 1; framoveromslag: 3826 siffer.
     WIDE_HUNDRED_FIRST=bi_mul(WIDE_HUNDREDTH,M)
     STREAM_FIRST=bi_sub(M,"101"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIRST)
@@ -3945,11 +3945,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIRST=bi_sub(EXPECTED_HUNDRED_FIRST,bi_mul_small(QA_POWER,101-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-first hundred-first-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIRST)
+    expect_exact("brei grense ved opphavleg M^101 (101 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-first+1 hundred-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^101+1 (102 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIRST
@@ -3960,7 +3960,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"102")
-    expect_exact("wide original hundred-first+1 hundred-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^101+1 (102 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"100")
@@ -3969,11 +3969,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-first+1 hundred-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^101+1 (102 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-second-digit to hundred-third-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3900 decimal digits; forward rejection rank 1; wrap 3864.
+    # Overgang frå 102 til 103 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3900 desimalsiffer; avvisingsrang: 1; framoveromslag: 3864 siffer.
     WIDE_HUNDRED_SECOND=bi_mul(WIDE_HUNDRED_FIRST,M)
     STREAM_FIRST=bi_sub(M,"102"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SECOND)
@@ -3983,11 +3983,11 @@ BEGIN {
         EXPECTED_HUNDRED_SECOND=bi_sub(EXPECTED_HUNDRED_SECOND,bi_mul_small(QA_POWER,102-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-second hundred-second-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SECOND)
+    expect_exact("brei grense ved opphavleg M^102 (102 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-second+1 hundred-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^102+1 (103 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SECOND
@@ -3998,7 +3998,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"103")
-    expect_exact("wide original hundred-second+1 hundred-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^102+1 (103 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"101")
@@ -4007,11 +4007,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-second+1 hundred-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^102+1 (103 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-third-digit to hundred-fourth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3938 decimal digits; forward rejection rank 1; wrap 3902.
+    # Overgang frå 103 til 104 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3938 desimalsiffer; avvisingsrang: 1; framoveromslag: 3902 siffer.
     WIDE_HUNDRED_THIRD=bi_mul(WIDE_HUNDRED_SECOND,M)
     STREAM_FIRST=bi_sub(M,"103"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRD)
@@ -4021,11 +4021,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRD=bi_sub(EXPECTED_HUNDRED_THIRD,bi_mul_small(QA_POWER,103-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-third hundred-third-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRD)
+    expect_exact("brei grense ved opphavleg M^103 (103 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-third+1 hundred-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^103+1 (104 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRD
@@ -4036,7 +4036,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"104")
-    expect_exact("wide original hundred-third+1 hundred-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^103+1 (104 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"102")
@@ -4045,11 +4045,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-third+1 hundred-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^103+1 (104 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-fourth-digit to hundred-fifth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 3977 decimal digits; forward rejection rank 1; wrap 3940.
+    # Overgang frå 104 til 105 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 3977 desimalsiffer; avvisingsrang: 1; framoveromslag: 3940 siffer.
     WIDE_HUNDRED_FOURTH=bi_mul(WIDE_HUNDRED_THIRD,M)
     STREAM_FIRST=bi_sub(M,"104"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FOURTH)
@@ -4059,11 +4059,11 @@ BEGIN {
         EXPECTED_HUNDRED_FOURTH=bi_sub(EXPECTED_HUNDRED_FOURTH,bi_mul_small(QA_POWER,104-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fourth hundred-fourth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FOURTH)
+    expect_exact("brei grense ved opphavleg M^104 (104 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-fourth+1 hundred-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^104+1 (105 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FOURTH
@@ -4074,7 +4074,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"105")
-    expect_exact("wide original hundred-fourth+1 hundred-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^104+1 (105 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"103")
@@ -4083,11 +4083,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fourth+1 hundred-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^104+1 (105 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-fifth-digit to hundred-sixth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4015 decimal digits; forward rejection rank 1; wrap 3979.
+    # Overgang frå 105 til 106 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4015 desimalsiffer; avvisingsrang: 1; framoveromslag: 3979 siffer.
     WIDE_HUNDRED_FIFTH=bi_mul(WIDE_HUNDRED_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"105"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTH)
@@ -4097,11 +4097,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTH=bi_sub(EXPECTED_HUNDRED_FIFTH,bi_mul_small(QA_POWER,105-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fifth hundred-fifth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTH)
+    expect_exact("brei grense ved opphavleg M^105 (105 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-fifth+1 hundred-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^105+1 (106 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTH
@@ -4112,7 +4112,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"106")
-    expect_exact("wide original hundred-fifth+1 hundred-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^105+1 (106 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"104")
@@ -4121,11 +4121,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fifth+1 hundred-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^105+1 (106 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-sixth-digit to hundred-seventh-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4053 decimal digits; forward rejection rank 1; wrap 4017.
+    # Overgang frå 106 til 107 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4053 desimalsiffer; avvisingsrang: 1; framoveromslag: 4017 siffer.
     WIDE_HUNDRED_SIXTH=bi_mul(WIDE_HUNDRED_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"106"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTH)
@@ -4135,11 +4135,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTH=bi_sub(EXPECTED_HUNDRED_SIXTH,bi_mul_small(QA_POWER,106-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-sixth hundred-sixth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTH)
+    expect_exact("brei grense ved opphavleg M^106 (106 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-sixth+1 hundred-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^106+1 (107 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTH
@@ -4150,7 +4150,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"107")
-    expect_exact("wide original hundred-sixth+1 hundred-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^106+1 (107 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"105")
@@ -4159,11 +4159,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-sixth+1 hundred-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^106+1 (107 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-seventh-digit to hundred-eighth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4091 decimal digits; forward rejection rank 1; wrap 4055.
+    # Overgang frå 107 til 108 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4091 desimalsiffer; avvisingsrang: 1; framoveromslag: 4055 siffer.
     WIDE_HUNDRED_SEVENTH=bi_mul(WIDE_HUNDRED_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"107"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTH)
@@ -4173,11 +4173,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTH=bi_sub(EXPECTED_HUNDRED_SEVENTH,bi_mul_small(QA_POWER,107-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-seventh hundred-seventh-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^107 (107 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-seventh+1 hundred-eighth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^107+1 (108 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTH
@@ -4188,7 +4188,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"108")
-    expect_exact("wide original hundred-seventh+1 hundred-eighth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^107+1 (108 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"106")
@@ -4197,11 +4197,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-seventh+1 hundred-eighth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^107+1 (108 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-eighth-digit to hundred-ninth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4129 decimal digits; forward rejection rank 1; wrap 4093.
+    # Overgang frå 108 til 109 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4129 desimalsiffer; avvisingsrang: 1; framoveromslag: 4093 siffer.
     WIDE_HUNDRED_EIGHTH=bi_mul(WIDE_HUNDRED_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"108"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_EIGHTH)
@@ -4211,11 +4211,11 @@ BEGIN {
         EXPECTED_HUNDRED_EIGHTH=bi_sub(EXPECTED_HUNDRED_EIGHTH,bi_mul_small(QA_POWER,108-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eighth hundred-eighth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^108 (108 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-eighth+1 hundred-ninth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^108+1 (109 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_EIGHTH
@@ -4226,7 +4226,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"109")
-    expect_exact("wide original hundred-eighth+1 hundred-ninth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^108+1 (109 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"107")
@@ -4235,11 +4235,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eighth+1 hundred-ninth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^108+1 (109 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-ninth-digit to hundred-tenth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4168 decimal digits; forward rejection rank 1; wrap 4131.
+    # Overgang frå 109 til 110 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4168 desimalsiffer; avvisingsrang: 1; framoveromslag: 4131 siffer.
     WIDE_HUNDRED_NINTH=bi_mul(WIDE_HUNDRED_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"109"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_NINTH)
@@ -4249,11 +4249,11 @@ BEGIN {
         EXPECTED_HUNDRED_NINTH=bi_sub(EXPECTED_HUNDRED_NINTH,bi_mul_small(QA_POWER,109-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-ninth hundred-ninth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_NINTH)
+    expect_exact("brei grense ved opphavleg M^109 (109 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-ninth+1 hundred-tenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^109+1 (110 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_NINTH
@@ -4264,7 +4264,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"110")
-    expect_exact("wide original hundred-ninth+1 hundred-tenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^109+1 (110 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"108")
@@ -4273,11 +4273,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-ninth+1 hundred-tenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^109+1 (110 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-tenth-digit to hundred-eleventh-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4206 decimal digits; forward rejection rank 1; wrap 4170.
+    # Overgang frå 110 til 111 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4206 desimalsiffer; avvisingsrang: 1; framoveromslag: 4170 siffer.
     WIDE_HUNDRED_TENTH=bi_mul(WIDE_HUNDRED_NINTH,M)
     STREAM_FIRST=bi_sub(M,"110"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TENTH)
@@ -4287,11 +4287,11 @@ BEGIN {
         EXPECTED_HUNDRED_TENTH=bi_sub(EXPECTED_HUNDRED_TENTH,bi_mul_small(QA_POWER,110-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-tenth hundred-tenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TENTH)
+    expect_exact("brei grense ved opphavleg M^110 (110 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-tenth+1 hundred-eleventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^110+1 (111 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TENTH
@@ -4302,7 +4302,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"111")
-    expect_exact("wide original hundred-tenth+1 hundred-eleventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^110+1 (111 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"109")
@@ -4311,11 +4311,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-tenth+1 hundred-eleventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^110+1 (111 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-eleventh-digit to hundred-twelfth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4244 decimal digits; forward rejection rank 1; wrap 4208.
+    # Overgang frå 111 til 112 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4244 desimalsiffer; avvisingsrang: 1; framoveromslag: 4208 siffer.
     WIDE_HUNDRED_ELEVENTH=bi_mul(WIDE_HUNDRED_TENTH,M)
     STREAM_FIRST=bi_sub(M,"111"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_ELEVENTH)
@@ -4325,11 +4325,11 @@ BEGIN {
         EXPECTED_HUNDRED_ELEVENTH=bi_sub(EXPECTED_HUNDRED_ELEVENTH,bi_mul_small(QA_POWER,111-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eleventh hundred-eleventh-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_ELEVENTH)
+    expect_exact("brei grense ved opphavleg M^111 (111 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_ELEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_ELEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-eleventh+1 hundred-twelfth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^111+1 (112 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_ELEVENTH
@@ -4340,7 +4340,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"112")
-    expect_exact("wide original hundred-eleventh+1 hundred-twelfth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^111+1 (112 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"110")
@@ -4349,11 +4349,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eleventh+1 hundred-twelfth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^111+1 (112 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twelfth-digit to hundred-thirteenth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4282 decimal digits; forward rejection rank 1; wrap 4246.
+    # Overgang frå 112 til 113 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4282 desimalsiffer; avvisingsrang: 1; framoveromslag: 4246 siffer.
     WIDE_HUNDRED_TWELFTH=bi_mul(WIDE_HUNDRED_ELEVENTH,M)
     STREAM_FIRST=bi_sub(M,"112"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWELFTH)
@@ -4363,11 +4363,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWELFTH=bi_sub(EXPECTED_HUNDRED_TWELFTH,bi_mul_small(QA_POWER,112-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twelfth hundred-twelfth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWELFTH)
+    expect_exact("brei grense ved opphavleg M^112 (112 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWELFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWELFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twelfth+1 hundred-thirteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^112+1 (113 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWELFTH
@@ -4378,7 +4378,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"113")
-    expect_exact("wide original hundred-twelfth+1 hundred-thirteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^112+1 (113 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"111")
@@ -4387,11 +4387,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twelfth+1 hundred-thirteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^112+1 (113 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-thirteenth-digit to hundred-fourteenth-digit transition at original M=2^127-1.
-    # Independent positional BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4321 decimal digits; forward rejection rank 1; wrap 4284.
+    # Overgang frå 113 til 114 siffer ved M=2^127−1.
+    # Uavhengig posisjonell kontroll med BigInt og lukka former (4/4).
+    # Grense og bakoveraksept: 4321 desimalsiffer; avvisingsrang: 1; framoveromslag: 4284 siffer.
     WIDE_HUNDRED_THIRTEENTH=bi_mul(WIDE_HUNDRED_TWELFTH,M)
     STREAM_FIRST=bi_sub(M,"113"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTEENTH)
@@ -4401,11 +4401,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTEENTH=bi_sub(EXPECTED_HUNDRED_THIRTEENTH,bi_mul_small(QA_POWER,113-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-thirteenth hundred-thirteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTEENTH)
+    expect_exact("brei grense ved opphavleg M^113 (113 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-thirteenth+1 hundred-fourteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^113+1 (114 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTEENTH
@@ -4416,7 +4416,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"114")
-    expect_exact("wide original hundred-thirteenth+1 hundred-fourteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^113+1 (114 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"112")
@@ -4425,11 +4425,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-thirteenth+1 hundred-fourteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^113+1 (114 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-fourteenth-digit to hundred-fifteenth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4359 decimal digits; forward rejection rank 1; wrap 4323.
+    # Overgang frå 114 til 115 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4359 desimalsiffer; avvisingsrang: 1; framoveromslag: 4323 siffer.
     WIDE_HUNDRED_FOURTEENTH=bi_mul(WIDE_HUNDRED_THIRTEENTH,M)
     STREAM_FIRST=bi_sub(M,"114"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FOURTEENTH)
@@ -4439,11 +4439,11 @@ BEGIN {
         EXPECTED_HUNDRED_FOURTEENTH=bi_sub(EXPECTED_HUNDRED_FOURTEENTH,bi_mul_small(QA_POWER,114-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fourteenth hundred-fourteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FOURTEENTH)
+    expect_exact("brei grense ved opphavleg M^114 (114 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FOURTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FOURTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-fourteenth+1 hundred-fifteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^114+1 (115 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FOURTEENTH
@@ -4454,7 +4454,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"115")
-    expect_exact("wide original hundred-fourteenth+1 hundred-fifteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^114+1 (115 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"113")
@@ -4463,11 +4463,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fourteenth+1 hundred-fifteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^114+1 (115 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-fifteenth-digit to hundred-sixteenth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4397 decimal digits; forward rejection rank 1; wrap 4361.
+    # Overgang frå 115 til 116 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4397 desimalsiffer; avvisingsrang: 1; framoveromslag: 4361 siffer.
     WIDE_HUNDRED_FIFTEENTH=bi_mul(WIDE_HUNDRED_FOURTEENTH,M)
     STREAM_FIRST=bi_sub(M,"115"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTEENTH)
@@ -4477,11 +4477,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTEENTH=bi_sub(EXPECTED_HUNDRED_FIFTEENTH,bi_mul_small(QA_POWER,115-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fifteenth hundred-fifteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTEENTH)
+    expect_exact("brei grense ved opphavleg M^115 (115 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-fifteenth+1 hundred-sixteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^115+1 (116 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTEENTH
@@ -4492,7 +4492,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"116")
-    expect_exact("wide original hundred-fifteenth+1 hundred-sixteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^115+1 (116 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"114")
@@ -4501,11 +4501,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-fifteenth+1 hundred-sixteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^115+1 (116 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-sixteenth-digit to hundred-seventeenth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4435 decimal digits; forward rejection rank 1; wrap 4399.
+    # Overgang frå 116 til 117 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4435 desimalsiffer; avvisingsrang: 1; framoveromslag: 4399 siffer.
     WIDE_HUNDRED_SIXTEENTH=bi_mul(WIDE_HUNDRED_FIFTEENTH,M)
     STREAM_FIRST=bi_sub(M,"116"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTEENTH)
@@ -4515,11 +4515,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTEENTH=bi_sub(EXPECTED_HUNDRED_SIXTEENTH,bi_mul_small(QA_POWER,116-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-sixteenth hundred-sixteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTEENTH)
+    expect_exact("brei grense ved opphavleg M^116 (116 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-sixteenth+1 hundred-seventeenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^116+1 (117 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTEENTH
@@ -4530,7 +4530,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"117")
-    expect_exact("wide original hundred-sixteenth+1 hundred-seventeenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^116+1 (117 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"115")
@@ -4539,11 +4539,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-sixteenth+1 hundred-seventeenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^116+1 (117 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-seventeenth-digit to hundred-eighteenth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4474 decimal digits; forward rejection rank 1; wrap 4437.
+    # Overgang frå 117 til 118 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4474 desimalsiffer; avvisingsrang: 1; framoveromslag: 4437 siffer.
     WIDE_HUNDRED_SEVENTEENTH=bi_mul(WIDE_HUNDRED_SIXTEENTH,M)
     STREAM_FIRST=bi_sub(M,"117"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTEENTH)
@@ -4553,11 +4553,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTEENTH=bi_sub(EXPECTED_HUNDRED_SEVENTEENTH,bi_mul_small(QA_POWER,117-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-seventeenth hundred-seventeenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTEENTH)
+    expect_exact("brei grense ved opphavleg M^117 (117 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-seventeenth+1 hundred-eighteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^117+1 (118 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTEENTH
@@ -4568,7 +4568,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"118")
-    expect_exact("wide original hundred-seventeenth+1 hundred-eighteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^117+1 (118 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"116")
@@ -4577,11 +4577,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-seventeenth+1 hundred-eighteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^117+1 (118 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-eighteenth-digit to hundred-nineteenth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4512 decimal digits; forward rejection rank 1; wrap 4476.
+    # Overgang frå 118 til 119 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4512 desimalsiffer; avvisingsrang: 1; framoveromslag: 4476 siffer.
     WIDE_HUNDRED_EIGHTEENTH=bi_mul(WIDE_HUNDRED_SEVENTEENTH,M)
     STREAM_FIRST=bi_sub(M,"118"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_EIGHTEENTH)
@@ -4591,11 +4591,11 @@ BEGIN {
         EXPECTED_HUNDRED_EIGHTEENTH=bi_sub(EXPECTED_HUNDRED_EIGHTEENTH,bi_mul_small(QA_POWER,118-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eighteenth hundred-eighteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_EIGHTEENTH)
+    expect_exact("brei grense ved opphavleg M^118 (118 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_EIGHTEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_EIGHTEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-eighteenth+1 hundred-nineteenth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^118+1 (119 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_EIGHTEENTH
@@ -4606,7 +4606,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"119")
-    expect_exact("wide original hundred-eighteenth+1 hundred-nineteenth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^118+1 (119 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"117")
@@ -4615,11 +4615,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-eighteenth+1 hundred-nineteenth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^118+1 (119 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-nineteenth-digit to hundred-twentieth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4550 decimal digits; forward rejection rank 1; wrap 4514.
+    # Overgang frå 119 til 120 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4550 desimalsiffer; avvisingsrang: 1; framoveromslag: 4514 siffer.
     WIDE_HUNDRED_NINETEENTH=bi_mul(WIDE_HUNDRED_EIGHTEENTH,M)
     STREAM_FIRST=bi_sub(M,"119"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_NINETEENTH)
@@ -4629,11 +4629,11 @@ BEGIN {
         EXPECTED_HUNDRED_NINETEENTH=bi_sub(EXPECTED_HUNDRED_NINETEENTH,bi_mul_small(QA_POWER,119-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-nineteenth hundred-nineteenth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_NINETEENTH)
+    expect_exact("brei grense ved opphavleg M^119 (119 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_NINETEENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_NINETEENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-nineteenth+1 hundred-twentieth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^119+1 (120 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_NINETEENTH
@@ -4644,7 +4644,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"120")
-    expect_exact("wide original hundred-nineteenth+1 hundred-twentieth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^119+1 (120 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"118")
@@ -4653,11 +4653,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-nineteenth+1 hundred-twentieth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^119+1 (120 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twentieth-digit to hundred-twenty-first-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4588 decimal digits; forward rejection rank 1; wrap 4552.
+    # Overgang frå 120 til 121 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4588 desimalsiffer; avvisingsrang: 1; framoveromslag: 4552 siffer.
     WIDE_HUNDRED_TWENTIETH=bi_mul(WIDE_HUNDRED_NINETEENTH,M)
     STREAM_FIRST=bi_sub(M,"120"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTIETH)
@@ -4667,11 +4667,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTIETH=bi_sub(EXPECTED_HUNDRED_TWENTIETH,bi_mul_small(QA_POWER,120-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twentieth hundred-twentieth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTIETH)
+    expect_exact("brei grense ved opphavleg M^120 (120 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twentieth+1 hundred-twenty-first-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^120+1 (121 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTIETH
@@ -4682,7 +4682,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"121")
-    expect_exact("wide original hundred-twentieth+1 hundred-twenty-first-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^120+1 (121 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"119")
@@ -4691,11 +4691,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twentieth+1 hundred-twenty-first-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^120+1 (121 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twenty-first-digit to hundred-twenty-second-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4626 decimal digits; forward rejection rank 1; wrap 4590.
+    # Overgang frå 121 til 122 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4626 desimalsiffer; avvisingsrang: 1; framoveromslag: 4590 siffer.
     WIDE_HUNDRED_TWENTY_FIRST=bi_mul(WIDE_HUNDRED_TWENTIETH,M)
     STREAM_FIRST=bi_sub(M,"121"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_FIRST)
@@ -4705,11 +4705,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_FIRST=bi_sub(EXPECTED_HUNDRED_TWENTY_FIRST,bi_mul_small(QA_POWER,121-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-first hundred-twenty-first-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^121 (121 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-first+1 hundred-twenty-second-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^121+1 (122 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_FIRST
@@ -4720,7 +4720,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"122")
-    expect_exact("wide original hundred-twenty-first+1 hundred-twenty-second-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^121+1 (122 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"120")
@@ -4729,11 +4729,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-first+1 hundred-twenty-second-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^121+1 (122 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twenty-second-digit to hundred-twenty-third-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4665 decimal digits; forward rejection rank 1; wrap 4629.
+    # Overgang frå 122 til 123 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4665 desimalsiffer; avvisingsrang: 1; framoveromslag: 4629 siffer.
     WIDE_HUNDRED_TWENTY_SECOND=bi_mul(WIDE_HUNDRED_TWENTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"122"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_SECOND)
@@ -4743,11 +4743,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_SECOND=bi_sub(EXPECTED_HUNDRED_TWENTY_SECOND,bi_mul_small(QA_POWER,122-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-second hundred-twenty-second-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^122 (122 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-second+1 hundred-twenty-third-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^122+1 (123 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_SECOND
@@ -4758,7 +4758,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"123")
-    expect_exact("wide original hundred-twenty-second+1 hundred-twenty-third-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^122+1 (123 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"121")
@@ -4767,11 +4767,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-second+1 hundred-twenty-third-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^122+1 (123 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twenty-third-digit to hundred-twenty-fourth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4703 decimal digits; forward rejection rank 1; wrap 4667.
+    # Overgang frå 123 til 124 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4703 desimalsiffer; avvisingsrang: 1; framoveromslag: 4667 siffer.
     WIDE_HUNDRED_TWENTY_THIRD=bi_mul(WIDE_HUNDRED_TWENTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"123"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_THIRD)
@@ -4781,11 +4781,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_THIRD=bi_sub(EXPECTED_HUNDRED_TWENTY_THIRD,bi_mul_small(QA_POWER,123-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-third hundred-twenty-third-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^123 (123 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-third+1 hundred-twenty-fourth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^123+1 (124 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_THIRD
@@ -4796,7 +4796,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"124")
-    expect_exact("wide original hundred-twenty-third+1 hundred-twenty-fourth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^123+1 (124 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"122")
@@ -4805,11 +4805,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-third+1 hundred-twenty-fourth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^123+1 (124 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twenty-fourth-digit to hundred-twenty-fifth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4741 decimal digits; forward rejection rank 1; wrap 4705.
+    # Overgang frå 124 til 125 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4741 desimalsiffer; avvisingsrang: 1; framoveromslag: 4705 siffer.
     WIDE_HUNDRED_TWENTY_FOURTH=bi_mul(WIDE_HUNDRED_TWENTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"124"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_FOURTH)
@@ -4819,11 +4819,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_FOURTH=bi_sub(EXPECTED_HUNDRED_TWENTY_FOURTH,bi_mul_small(QA_POWER,124-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-fourth hundred-twenty-fourth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^124 (124 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-fourth+1 hundred-twenty-fifth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^124+1 (125 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_FOURTH
@@ -4834,7 +4834,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"125")
-    expect_exact("wide original hundred-twenty-fourth+1 hundred-twenty-fifth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^124+1 (125 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"123")
@@ -4843,11 +4843,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-fourth+1 hundred-twenty-fifth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^124+1 (125 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Hundred-twenty-fifth-digit to hundred-twenty-sixth-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4779 decimal digits; forward rejection rank 1; wrap 4743.
+    # Overgang frå 125 til 126 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4779 desimalsiffer; avvisingsrang: 1; framoveromslag: 4743 siffer.
     WIDE_HUNDRED_TWENTY_FIFTH=bi_mul(WIDE_HUNDRED_TWENTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"125"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_FIFTH)
@@ -4857,11 +4857,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_FIFTH=bi_sub(EXPECTED_HUNDRED_TWENTY_FIFTH,bi_mul_small(QA_POWER,125-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-fifth hundred-twenty-fifth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^125 (125 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-fifth+1 hundred-twenty-sixth-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^125+1 (126 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_FIFTH
@@ -4872,7 +4872,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"126")
-    expect_exact("wide original hundred-twenty-fifth+1 hundred-twenty-sixth-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^125+1 (126 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"124")
@@ -4881,12 +4881,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-fifth+1 hundred-twenty-sixth-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^125+1 (126 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # Hundred-twenty-sixth-digit to hundred-twenty-seventh-digit transition at original M=2^127-1.
-    # Independent reverse-Horner BigInt vs closed-form weighted sums 4/4:
-    # boundary/backward 4818 decimal digits; forward rejection rank 1; wrap 4781.
+    # Overgang frå 126 til 127 siffer ved M=2^127−1.
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4818 desimalsiffer; avvisingsrang: 1; framoveromslag: 4781 siffer.
     WIDE_HUNDRED_TWENTY_SIXTH=bi_mul(WIDE_HUNDRED_TWENTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"126"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_SIXTH)
@@ -4896,11 +4896,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_SIXTH=bi_sub(EXPECTED_HUNDRED_TWENTY_SIXTH,bi_mul_small(QA_POWER,126-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-sixth hundred-twenty-sixth-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^126 (126 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original hundred-twenty-sixth+1 hundred-twenty-seventh-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^126+1 (127 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_SIXTH
@@ -4911,7 +4911,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"127")
-    expect_exact("wide original hundred-twenty-sixth+1 hundred-twenty-seventh-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^126+1 (127 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"125")
@@ -4920,12 +4920,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original hundred-twenty-sixth+1 hundred-twenty-seventh-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^126+1 (127 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # 127-digit to 128-digit transition at M=2^127-1 (V128).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 4856 decimal digits; rejection rank 1; wrap 4820.
+    # Overgang frå 127 til 128 siffer ved M=2^127−1 (V128).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4856 desimalsiffer; avvisingsrang: 1; framoveromslag: 4820 siffer.
     WIDE_HUNDRED_TWENTY_SEVENTH=bi_mul(WIDE_HUNDRED_TWENTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"127"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_SEVENTH)
@@ -4935,11 +4935,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_TWENTY_SEVENTH,bi_mul_small(QA_POWER,127-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 127-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^127 (127 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 128-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^127+1 (128 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_SEVENTH
@@ -4950,7 +4950,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"128")
-    expect_exact("wide original 128-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^127+1 (128 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"126")
@@ -4959,11 +4959,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 128-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^127+1 (128 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 128-digit to 129-digit transition at M=2^127-1 (V129).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 4894 decimal digits; rejection rank 1; wrap 4858.
+    # Overgang frå 128 til 129 siffer ved M=2^127−1 (V129).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4894 desimalsiffer; avvisingsrang: 1; framoveromslag: 4858 siffer.
     WIDE_HUNDRED_TWENTY_EIGHTH=bi_mul(WIDE_HUNDRED_TWENTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"128"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_EIGHTH)
@@ -4973,11 +4973,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_TWENTY_EIGHTH,bi_mul_small(QA_POWER,128-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 128-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^128 (128 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 129-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^128+1 (129 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_EIGHTH
@@ -4988,7 +4988,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"129")
-    expect_exact("wide original 129-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^128+1 (129 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"127")
@@ -4997,11 +4997,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 129-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^128+1 (129 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 129-digit to 130-digit transition at M=2^127-1 (V130).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 4932 decimal digits; rejection rank 1; wrap 4896.
+    # Overgang frå 129 til 130 siffer ved M=2^127−1 (V130).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4932 desimalsiffer; avvisingsrang: 1; framoveromslag: 4896 siffer.
     WIDE_HUNDRED_TWENTY_NINTH=bi_mul(WIDE_HUNDRED_TWENTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"129"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_TWENTY_NINTH)
@@ -5011,11 +5011,11 @@ BEGIN {
         EXPECTED_HUNDRED_TWENTY_NINTH=bi_sub(EXPECTED_HUNDRED_TWENTY_NINTH,bi_mul_small(QA_POWER,129-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 129-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^129 (129 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_TWENTY_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_TWENTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 130-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^129+1 (130 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_TWENTY_NINTH
@@ -5026,7 +5026,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"130")
-    expect_exact("wide original 130-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^129+1 (130 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"128")
@@ -5035,11 +5035,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 130-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^129+1 (130 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 130-digit to 131-digit transition at M=2^127-1 (V131).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 4971 decimal digits; rejection rank 1; wrap 4934.
+    # Overgang frå 130 til 131 siffer ved M=2^127−1 (V131).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 4971 desimalsiffer; avvisingsrang: 1; framoveromslag: 4934 siffer.
     WIDE_HUNDRED_THIRTIETH=bi_mul(WIDE_HUNDRED_TWENTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"130"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTIETH)
@@ -5049,11 +5049,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTIETH=bi_sub(EXPECTED_HUNDRED_THIRTIETH,bi_mul_small(QA_POWER,130-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 130-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTIETH)
+    expect_exact("brei grense ved opphavleg M^130 (130 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 131-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^130+1 (131 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTIETH
@@ -5064,7 +5064,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"131")
-    expect_exact("wide original 131-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^130+1 (131 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"129")
@@ -5073,11 +5073,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 131-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^130+1 (131 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 131-digit to 132-digit transition at M=2^127-1 (V132).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5009 decimal digits; rejection rank 1; wrap 4973.
+    # Overgang frå 131 til 132 siffer ved M=2^127−1 (V132).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5009 desimalsiffer; avvisingsrang: 1; framoveromslag: 4973 siffer.
     WIDE_HUNDRED_THIRTY_FIRST=bi_mul(WIDE_HUNDRED_THIRTIETH,M)
     STREAM_FIRST=bi_sub(M,"131"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_FIRST)
@@ -5087,11 +5087,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_FIRST=bi_sub(EXPECTED_HUNDRED_THIRTY_FIRST,bi_mul_small(QA_POWER,131-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 131-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^131 (131 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 132-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^131+1 (132 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_FIRST
@@ -5102,7 +5102,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"132")
-    expect_exact("wide original 132-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^131+1 (132 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"130")
@@ -5111,11 +5111,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 132-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^131+1 (132 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 132-digit to 133-digit transition at M=2^127-1 (V133).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5047 decimal digits; rejection rank 1; wrap 5011.
+    # Overgang frå 132 til 133 siffer ved M=2^127−1 (V133).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5047 desimalsiffer; avvisingsrang: 1; framoveromslag: 5011 siffer.
     WIDE_HUNDRED_THIRTY_SECOND=bi_mul(WIDE_HUNDRED_THIRTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"132"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_SECOND)
@@ -5125,11 +5125,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_SECOND=bi_sub(EXPECTED_HUNDRED_THIRTY_SECOND,bi_mul_small(QA_POWER,132-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 132-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^132 (132 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 133-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^132+1 (133 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_SECOND
@@ -5140,7 +5140,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"133")
-    expect_exact("wide original 133-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^132+1 (133 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"131")
@@ -5149,11 +5149,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 133-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^132+1 (133 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 133-digit to 134-digit transition at M=2^127-1 (V134).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5085 decimal digits; rejection rank 1; wrap 5049.
+    # Overgang frå 133 til 134 siffer ved M=2^127−1 (V134).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5085 desimalsiffer; avvisingsrang: 1; framoveromslag: 5049 siffer.
     WIDE_HUNDRED_THIRTY_THIRD=bi_mul(WIDE_HUNDRED_THIRTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"133"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_THIRD)
@@ -5163,11 +5163,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_THIRD=bi_sub(EXPECTED_HUNDRED_THIRTY_THIRD,bi_mul_small(QA_POWER,133-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 133-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^133 (133 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 134-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^133+1 (134 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_THIRD
@@ -5178,7 +5178,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"134")
-    expect_exact("wide original 134-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^133+1 (134 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"132")
@@ -5187,11 +5187,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 134-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^133+1 (134 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 134-digit to 135-digit transition at M=2^127-1 (V135).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5123 decimal digits; rejection rank 1; wrap 5087.
+    # Overgang frå 134 til 135 siffer ved M=2^127−1 (V135).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5123 desimalsiffer; avvisingsrang: 1; framoveromslag: 5087 siffer.
     WIDE_HUNDRED_THIRTY_FOURTH=bi_mul(WIDE_HUNDRED_THIRTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"134"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_FOURTH)
@@ -5201,11 +5201,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_FOURTH=bi_sub(EXPECTED_HUNDRED_THIRTY_FOURTH,bi_mul_small(QA_POWER,134-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 134-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^134 (134 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 135-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^134+1 (135 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_FOURTH
@@ -5216,7 +5216,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"135")
-    expect_exact("wide original 135-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^134+1 (135 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"133")
@@ -5225,11 +5225,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 135-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^134+1 (135 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 135-digit to 136-digit transition at M=2^127-1 (V136).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5162 decimal digits; rejection rank 1; wrap 5126.
+    # Overgang frå 135 til 136 siffer ved M=2^127−1 (V136).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5162 desimalsiffer; avvisingsrang: 1; framoveromslag: 5126 siffer.
     WIDE_HUNDRED_THIRTY_FIFTH=bi_mul(WIDE_HUNDRED_THIRTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"135"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_FIFTH)
@@ -5239,11 +5239,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_FIFTH=bi_sub(EXPECTED_HUNDRED_THIRTY_FIFTH,bi_mul_small(QA_POWER,135-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 135-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^135 (135 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 136-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^135+1 (136 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_FIFTH
@@ -5254,7 +5254,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"136")
-    expect_exact("wide original 136-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^135+1 (136 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"134")
@@ -5263,11 +5263,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 136-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^135+1 (136 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 136-digit to 137-digit transition at M=2^127-1 (V137).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5200 decimal digits; rejection rank 1; wrap 5164.
+    # Overgang frå 136 til 137 siffer ved M=2^127−1 (V137).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5200 desimalsiffer; avvisingsrang: 1; framoveromslag: 5164 siffer.
     WIDE_HUNDRED_THIRTY_SIXTH=bi_mul(WIDE_HUNDRED_THIRTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"136"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_SIXTH)
@@ -5277,11 +5277,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_SIXTH=bi_sub(EXPECTED_HUNDRED_THIRTY_SIXTH,bi_mul_small(QA_POWER,136-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 136-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^136 (136 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 137-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^136+1 (137 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_SIXTH
@@ -5292,7 +5292,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"137")
-    expect_exact("wide original 137-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^136+1 (137 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"135")
@@ -5301,11 +5301,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 137-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^136+1 (137 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 137-digit to 138-digit transition at M=2^127-1 (V138).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5238 decimal digits; rejection rank 1; wrap 5202.
+    # Overgang frå 137 til 138 siffer ved M=2^127−1 (V138).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5238 desimalsiffer; avvisingsrang: 1; framoveromslag: 5202 siffer.
     WIDE_HUNDRED_THIRTY_SEVENTH=bi_mul(WIDE_HUNDRED_THIRTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"137"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_SEVENTH)
@@ -5315,11 +5315,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_THIRTY_SEVENTH,bi_mul_small(QA_POWER,137-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 137-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^137 (137 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 138-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^137+1 (138 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_SEVENTH
@@ -5330,7 +5330,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"138")
-    expect_exact("wide original 138-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^137+1 (138 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"136")
@@ -5339,11 +5339,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 138-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^137+1 (138 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 138-digit to 139-digit transition at M=2^127-1 (V139).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5276 decimal digits; rejection rank 1; wrap 5240.
+    # Overgang frå 138 til 139 siffer ved M=2^127−1 (V139).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5276 desimalsiffer; avvisingsrang: 1; framoveromslag: 5240 siffer.
     WIDE_HUNDRED_THIRTY_EIGHTH=bi_mul(WIDE_HUNDRED_THIRTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"138"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_EIGHTH)
@@ -5353,11 +5353,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_THIRTY_EIGHTH,bi_mul_small(QA_POWER,138-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 138-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^138 (138 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 139-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^138+1 (139 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_EIGHTH
@@ -5368,7 +5368,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"139")
-    expect_exact("wide original 139-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^138+1 (139 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"137")
@@ -5377,11 +5377,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 139-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^138+1 (139 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 139-digit to 140-digit transition at M=2^127-1 (V140).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5315 decimal digits; rejection rank 1; wrap 5278.
+    # Overgang frå 139 til 140 siffer ved M=2^127−1 (V140).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5315 desimalsiffer; avvisingsrang: 1; framoveromslag: 5278 siffer.
     WIDE_HUNDRED_THIRTY_NINTH=bi_mul(WIDE_HUNDRED_THIRTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"139"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_THIRTY_NINTH)
@@ -5391,11 +5391,11 @@ BEGIN {
         EXPECTED_HUNDRED_THIRTY_NINTH=bi_sub(EXPECTED_HUNDRED_THIRTY_NINTH,bi_mul_small(QA_POWER,139-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 139-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^139 (139 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_THIRTY_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_THIRTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 140-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^139+1 (140 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_THIRTY_NINTH
@@ -5406,7 +5406,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"140")
-    expect_exact("wide original 140-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^139+1 (140 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"138")
@@ -5415,11 +5415,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 140-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^139+1 (140 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 140-digit to 141-digit transition at M=2^127-1 (V141).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5353 decimal digits; rejection rank 1; wrap 5317.
+    # Overgang frå 140 til 141 siffer ved M=2^127−1 (V141).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5353 desimalsiffer; avvisingsrang: 1; framoveromslag: 5317 siffer.
     WIDE_HUNDRED_FORTIETH=bi_mul(WIDE_HUNDRED_THIRTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"140"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTIETH)
@@ -5429,11 +5429,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTIETH=bi_sub(EXPECTED_HUNDRED_FORTIETH,bi_mul_small(QA_POWER,140-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 140-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTIETH)
+    expect_exact("brei grense ved opphavleg M^140 (140 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 141-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^140+1 (141 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTIETH
@@ -5444,7 +5444,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"141")
-    expect_exact("wide original 141-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^140+1 (141 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"139")
@@ -5453,11 +5453,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 141-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^140+1 (141 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 141-digit to 142-digit transition at M=2^127-1 (V142).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5391 decimal digits; rejection rank 1; wrap 5355.
+    # Overgang frå 141 til 142 siffer ved M=2^127−1 (V142).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5391 desimalsiffer; avvisingsrang: 1; framoveromslag: 5355 siffer.
     WIDE_HUNDRED_FORTY_FIRST=bi_mul(WIDE_HUNDRED_FORTIETH,M)
     STREAM_FIRST=bi_sub(M,"141"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_FIRST)
@@ -5467,11 +5467,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_FIRST=bi_sub(EXPECTED_HUNDRED_FORTY_FIRST,bi_mul_small(QA_POWER,141-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 141-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^141 (141 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 142-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^141+1 (142 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_FIRST
@@ -5482,7 +5482,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"142")
-    expect_exact("wide original 142-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^141+1 (142 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"140")
@@ -5491,11 +5491,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 142-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^141+1 (142 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 142-digit to 143-digit transition at M=2^127-1 (V143).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5429 decimal digits; rejection rank 1; wrap 5393.
+    # Overgang frå 142 til 143 siffer ved M=2^127−1 (V143).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5429 desimalsiffer; avvisingsrang: 1; framoveromslag: 5393 siffer.
     WIDE_HUNDRED_FORTY_SECOND=bi_mul(WIDE_HUNDRED_FORTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"142"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_SECOND)
@@ -5505,11 +5505,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_SECOND=bi_sub(EXPECTED_HUNDRED_FORTY_SECOND,bi_mul_small(QA_POWER,142-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 142-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^142 (142 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 143-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^142+1 (143 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_SECOND
@@ -5520,7 +5520,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"143")
-    expect_exact("wide original 143-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^142+1 (143 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"141")
@@ -5529,11 +5529,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 143-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^142+1 (143 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 143-digit to 144-digit transition at M=2^127-1 (V144).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5468 decimal digits; rejection rank 1; wrap 5431.
+    # Overgang frå 143 til 144 siffer ved M=2^127−1 (V144).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5468 desimalsiffer; avvisingsrang: 1; framoveromslag: 5431 siffer.
     WIDE_HUNDRED_FORTY_THIRD=bi_mul(WIDE_HUNDRED_FORTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"143"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_THIRD)
@@ -5543,11 +5543,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_THIRD=bi_sub(EXPECTED_HUNDRED_FORTY_THIRD,bi_mul_small(QA_POWER,143-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 143-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^143 (143 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 144-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^143+1 (144 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_THIRD
@@ -5558,7 +5558,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"144")
-    expect_exact("wide original 144-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^143+1 (144 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"142")
@@ -5567,11 +5567,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 144-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^143+1 (144 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 144-digit to 145-digit transition at M=2^127-1 (V145).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5506 decimal digits; rejection rank 1; wrap 5470.
+    # Overgang frå 144 til 145 siffer ved M=2^127−1 (V145).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5506 desimalsiffer; avvisingsrang: 1; framoveromslag: 5470 siffer.
     WIDE_HUNDRED_FORTY_FOURTH=bi_mul(WIDE_HUNDRED_FORTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"144"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_FOURTH)
@@ -5581,11 +5581,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_FOURTH=bi_sub(EXPECTED_HUNDRED_FORTY_FOURTH,bi_mul_small(QA_POWER,144-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 144-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^144 (144 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 145-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^144+1 (145 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_FOURTH
@@ -5596,7 +5596,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"145")
-    expect_exact("wide original 145-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^144+1 (145 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"143")
@@ -5605,11 +5605,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 145-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^144+1 (145 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 145-digit to 146-digit transition at M=2^127-1 (V146).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5544 decimal digits; rejection rank 1; wrap 5508.
+    # Overgang frå 145 til 146 siffer ved M=2^127−1 (V146).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5544 desimalsiffer; avvisingsrang: 1; framoveromslag: 5508 siffer.
     WIDE_HUNDRED_FORTY_FIFTH=bi_mul(WIDE_HUNDRED_FORTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"145"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_FIFTH)
@@ -5619,11 +5619,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_FIFTH=bi_sub(EXPECTED_HUNDRED_FORTY_FIFTH,bi_mul_small(QA_POWER,145-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 145-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^145 (145 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 146-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^145+1 (146 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_FIFTH
@@ -5634,7 +5634,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"146")
-    expect_exact("wide original 146-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^145+1 (146 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"144")
@@ -5643,10 +5643,10 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 146-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
-    # 146-digit to 147-digit transition at M=2^127-1 (V147).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5582 decimal digits; rejection rank 1; wrap 5546.
+    expect_exact("brei omslag framover ved opphavleg M^145+1 (146 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+    # Overgang frå 146 til 147 siffer ved M=2^127−1 (V147).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5582 desimalsiffer; avvisingsrang: 1; framoveromslag: 5546 siffer.
     WIDE_HUNDRED_FORTY_SIXTH=bi_mul(WIDE_HUNDRED_FORTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"146"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_SIXTH)
@@ -5656,11 +5656,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_SIXTH=bi_sub(EXPECTED_HUNDRED_FORTY_SIXTH,bi_mul_small(QA_POWER,146-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 146-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^146 (146 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 147-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^146+1 (147 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_SIXTH
@@ -5671,7 +5671,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"147")
-    expect_exact("wide original 147-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^146+1 (147 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"145")
@@ -5680,11 +5680,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 147-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^146+1 (147 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 147-digit to 148-digit transition at M=2^127-1 (V148).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5620 decimal digits; rejection rank 1; wrap 5584.
+    # Overgang frå 147 til 148 siffer ved M=2^127−1 (V148).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5620 desimalsiffer; avvisingsrang: 1; framoveromslag: 5584 siffer.
     WIDE_HUNDRED_FORTY_SEVENTH=bi_mul(WIDE_HUNDRED_FORTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"147"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_SEVENTH)
@@ -5694,11 +5694,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_FORTY_SEVENTH,bi_mul_small(QA_POWER,147-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 147-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^147 (147 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 148-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^147+1 (148 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_SEVENTH
@@ -5709,7 +5709,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"148")
-    expect_exact("wide original 148-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^147+1 (148 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"146")
@@ -5718,11 +5718,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 148-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^147+1 (148 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 148-digit to 149-digit transition at M=2^127-1 (V149).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5659 decimal digits; rejection rank 1; wrap 5623.
+    # Overgang frå 148 til 149 siffer ved M=2^127−1 (V149).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5659 desimalsiffer; avvisingsrang: 1; framoveromslag: 5623 siffer.
     WIDE_HUNDRED_FORTY_EIGHTH=bi_mul(WIDE_HUNDRED_FORTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"148"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_EIGHTH)
@@ -5732,11 +5732,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_FORTY_EIGHTH,bi_mul_small(QA_POWER,148-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 148-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^148 (148 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 149-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^148+1 (149 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_EIGHTH
@@ -5747,7 +5747,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"149")
-    expect_exact("wide original 149-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^148+1 (149 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"147")
@@ -5756,11 +5756,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 149-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^148+1 (149 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 149-digit to 150-digit transition at M=2^127-1 (V150).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5697 decimal digits; rejection rank 1; wrap 5661.
+    # Overgang frå 149 til 150 siffer ved M=2^127−1 (V150).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5697 desimalsiffer; avvisingsrang: 1; framoveromslag: 5661 siffer.
     WIDE_HUNDRED_FORTY_NINTH=bi_mul(WIDE_HUNDRED_FORTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"149"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FORTY_NINTH)
@@ -5770,11 +5770,11 @@ BEGIN {
         EXPECTED_HUNDRED_FORTY_NINTH=bi_sub(EXPECTED_HUNDRED_FORTY_NINTH,bi_mul_small(QA_POWER,149-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 149-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^149 (149 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FORTY_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FORTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 150-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^149+1 (150 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FORTY_NINTH
@@ -5785,7 +5785,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"150")
-    expect_exact("wide original 150-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^149+1 (150 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"148")
@@ -5794,11 +5794,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 150-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^149+1 (150 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 150-digit to 151-digit transition at M=2^127-1 (V151).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5735 decimal digits; rejection rank 1; wrap 5699.
+    # Overgang frå 150 til 151 siffer ved M=2^127−1 (V151).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5735 desimalsiffer; avvisingsrang: 1; framoveromslag: 5699 siffer.
     WIDE_HUNDRED_FIFTIETH=bi_mul(WIDE_HUNDRED_FORTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"150"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTIETH)
@@ -5808,11 +5808,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTIETH=bi_sub(EXPECTED_HUNDRED_FIFTIETH,bi_mul_small(QA_POWER,150-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 150-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTIETH)
+    expect_exact("brei grense ved opphavleg M^150 (150 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 151-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^150+1 (151 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTIETH
@@ -5823,7 +5823,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"151")
-    expect_exact("wide original 151-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^150+1 (151 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"149")
@@ -5832,10 +5832,10 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 151-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
-    # 151-digit to 152-digit transition at M=2^127-1 (V152).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5773 decimal digits; rejection rank 1; wrap 5737.
+    expect_exact("brei omslag framover ved opphavleg M^150+1 (151 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+    # Overgang frå 151 til 152 siffer ved M=2^127−1 (V152).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5773 desimalsiffer; avvisingsrang: 1; framoveromslag: 5737 siffer.
     WIDE_HUNDRED_FIFTY_FIRST=bi_mul(WIDE_HUNDRED_FIFTIETH,M)
     STREAM_FIRST=bi_sub(M,"151"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_FIRST)
@@ -5845,11 +5845,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_FIRST=bi_sub(EXPECTED_HUNDRED_FIFTY_FIRST,bi_mul_small(QA_POWER,151-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 151-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^151 (151 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 152-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^151+1 (152 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_FIRST
@@ -5860,7 +5860,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"152")
-    expect_exact("wide original 152-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^151+1 (152 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"150")
@@ -5869,11 +5869,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 152-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^151+1 (152 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 152-digit to 153-digit transition at M=2^127-1 (V153).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5812 decimal digits; rejection rank 1; wrap 5776.
+    # Overgang frå 152 til 153 siffer ved M=2^127−1 (V153).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5812 desimalsiffer; avvisingsrang: 1; framoveromslag: 5776 siffer.
     WIDE_HUNDRED_FIFTY_SECOND=bi_mul(WIDE_HUNDRED_FIFTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"152"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_SECOND)
@@ -5883,11 +5883,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_SECOND=bi_sub(EXPECTED_HUNDRED_FIFTY_SECOND,bi_mul_small(QA_POWER,152-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 152-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^152 (152 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 153-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^152+1 (153 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_SECOND
@@ -5898,7 +5898,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"153")
-    expect_exact("wide original 153-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^152+1 (153 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"151")
@@ -5907,11 +5907,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 153-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^152+1 (153 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 153-digit to 154-digit transition at M=2^127-1 (V154).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5850 decimal digits; rejection rank 1; wrap 5814.
+    # Overgang frå 153 til 154 siffer ved M=2^127−1 (V154).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5850 desimalsiffer; avvisingsrang: 1; framoveromslag: 5814 siffer.
     WIDE_HUNDRED_FIFTY_THIRD=bi_mul(WIDE_HUNDRED_FIFTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"153"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_THIRD)
@@ -5921,11 +5921,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_THIRD=bi_sub(EXPECTED_HUNDRED_FIFTY_THIRD,bi_mul_small(QA_POWER,153-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 153-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^153 (153 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 154-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^153+1 (154 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_THIRD
@@ -5936,7 +5936,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"154")
-    expect_exact("wide original 154-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^153+1 (154 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"152")
@@ -5945,11 +5945,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 154-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^153+1 (154 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 154-digit to 155-digit transition at M=2^127-1 (V155).
-    # Independent reverse-Horner BigInt vs weighted sums: 4/4.
-    # Boundary/backward 5888 decimal digits; rejection rank 1; wrap 5852.
+    # Overgang frå 154 til 155 siffer ved M=2^127−1 (V155).
+    # Uavhengig kontroll med BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5888 desimalsiffer; avvisingsrang: 1; framoveromslag: 5852 siffer.
     WIDE_HUNDRED_FIFTY_FOURTH=bi_mul(WIDE_HUNDRED_FIFTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"154"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_FOURTH)
@@ -5959,11 +5959,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_FOURTH=bi_sub(EXPECTED_HUNDRED_FIFTY_FOURTH,bi_mul_small(QA_POWER,154-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 154-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^154 (154 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 155-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^154+1 (155 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_FOURTH
@@ -5974,7 +5974,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"155")
-    expect_exact("wide original 155-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^154+1 (155 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"153")
@@ -5983,12 +5983,12 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 155-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^154+1 (155 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
 
-    # 155-digit to 156-digit transition at M=2^127-1 (V156).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 5926 decimal digits; rejection rank 1; wrap 5890.
+    # Overgang frå 155 til 156 siffer ved M=2^127−1 (V156).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5926 desimalsiffer; avvisingsrang: 1; framoveromslag: 5890 siffer.
     WIDE_HUNDRED_FIFTY_FIFTH=bi_mul(WIDE_HUNDRED_FIFTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"155"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_FIFTH)
@@ -5998,11 +5998,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_FIFTH=bi_sub(EXPECTED_HUNDRED_FIFTY_FIFTH,bi_mul_small(QA_POWER,155-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 155-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^155 (155 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 156-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^155+1 (156 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_FIFTH
@@ -6013,7 +6013,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"156")
-    expect_exact("wide original 156-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^155+1 (156 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"154")
@@ -6022,11 +6022,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 156-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^155+1 (156 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 156-digit to 157-digit transition at M=2^127-1 (V157).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 5965 decimal digits; rejection rank 1; wrap 5928.
+    # Overgang frå 156 til 157 siffer ved M=2^127−1 (V157).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 5965 desimalsiffer; avvisingsrang: 1; framoveromslag: 5928 siffer.
     WIDE_HUNDRED_FIFTY_SIXTH=bi_mul(WIDE_HUNDRED_FIFTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"156"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_SIXTH)
@@ -6036,11 +6036,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_SIXTH=bi_sub(EXPECTED_HUNDRED_FIFTY_SIXTH,bi_mul_small(QA_POWER,156-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 156-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^156 (156 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 157-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^156+1 (157 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_SIXTH
@@ -6051,7 +6051,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"157")
-    expect_exact("wide original 157-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^156+1 (157 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"155")
@@ -6060,11 +6060,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 157-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^156+1 (157 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 157-digit to 158-digit transition at M=2^127-1 (V158).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6003 decimal digits; rejection rank 1; wrap 5967.
+    # Overgang frå 157 til 158 siffer ved M=2^127−1 (V158).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6003 desimalsiffer; avvisingsrang: 1; framoveromslag: 5967 siffer.
     WIDE_HUNDRED_FIFTY_SEVENTH=bi_mul(WIDE_HUNDRED_FIFTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"157"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_SEVENTH)
@@ -6074,11 +6074,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_FIFTY_SEVENTH,bi_mul_small(QA_POWER,157-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 157-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^157 (157 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 158-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_SEVENTH
@@ -6089,7 +6089,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"158")
-    expect_exact("wide original 158-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"156")
@@ -6098,11 +6098,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 158-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 158-digit to 159-digit transition at M=2^127-1 (V159).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6041 decimal digits; rejection rank 1; wrap 6005.
+    # Overgang frå 158 til 159 siffer ved M=2^127−1 (V159).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6041 desimalsiffer; avvisingsrang: 1; framoveromslag: 6005 siffer.
     WIDE_HUNDRED_FIFTY_EIGHTH=bi_mul(WIDE_HUNDRED_FIFTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"158"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_EIGHTH)
@@ -6112,11 +6112,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_FIFTY_EIGHTH,bi_mul_small(QA_POWER,158-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 158-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^158 (158 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 159-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^158+1 (159 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_EIGHTH
@@ -6127,7 +6127,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"159")
-    expect_exact("wide original 159-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^158+1 (159 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"157")
@@ -6136,11 +6136,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 159-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^158+1 (159 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 159-digit to 160-digit transition at M=2^127-1 (V160).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6079 decimal digits; rejection rank 1; wrap 6043.
+    # Overgang frå 159 til 160 siffer ved M=2^127−1 (V160).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6079 desimalsiffer; avvisingsrang: 1; framoveromslag: 6043 siffer.
     WIDE_HUNDRED_FIFTY_NINTH=bi_mul(WIDE_HUNDRED_FIFTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"159"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_FIFTY_NINTH)
@@ -6150,11 +6150,11 @@ BEGIN {
         EXPECTED_HUNDRED_FIFTY_NINTH=bi_sub(EXPECTED_HUNDRED_FIFTY_NINTH,bi_mul_small(QA_POWER,159-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 159-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^159 (159 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 160-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^159+1 (160 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_FIFTY_NINTH
@@ -6165,7 +6165,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"160")
-    expect_exact("wide original 160-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^159+1 (160 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"158")
@@ -6174,11 +6174,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 160-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^159+1 (160 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 160-digit to 161-digit transition at M=2^127-1 (V161).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6117 decimal digits; rejection rank 1; wrap 6081.
+    # Overgang frå 160 til 161 siffer ved M=2^127−1 (V161).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6117 desimalsiffer; avvisingsrang: 1; framoveromslag: 6081 siffer.
     WIDE_HUNDRED_SIXTIETH=bi_mul(WIDE_HUNDRED_FIFTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"160"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTIETH)
@@ -6188,11 +6188,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTIETH=bi_sub(EXPECTED_HUNDRED_SIXTIETH,bi_mul_small(QA_POWER,160-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 160-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
+    expect_exact("brei grense ved opphavleg M^160 (160 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 161-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTIETH
@@ -6203,7 +6203,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"161")
-    expect_exact("wide original 161-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"159")
@@ -6212,11 +6212,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 161-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 161-digit to 162-digit transition at M=2^127-1 (V162).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6156 decimal digits; rejection rank 1; wrap 6120.
+    # Overgang frå 161 til 162 siffer ved M=2^127−1 (V162).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6156 desimalsiffer; avvisingsrang: 1; framoveromslag: 6120 siffer.
     WIDE_HUNDRED_SIXTY_FIRST=bi_mul(WIDE_HUNDRED_SIXTIETH,M)
     STREAM_FIRST=bi_sub(M,"161"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_FIRST)
@@ -6226,11 +6226,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_FIRST=bi_sub(EXPECTED_HUNDRED_SIXTY_FIRST,bi_mul_small(QA_POWER,161-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 161-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^161 (161 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 162-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^161+1 (162 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_FIRST
@@ -6241,7 +6241,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"162")
-    expect_exact("wide original 162-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^161+1 (162 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"160")
@@ -6250,11 +6250,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 162-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^161+1 (162 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 162-digit to 163-digit transition at M=2^127-1 (V163).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6194 decimal digits; rejection rank 1; wrap 6158.
+    # Overgang frå 162 til 163 siffer ved M=2^127−1 (V163).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6194 desimalsiffer; avvisingsrang: 1; framoveromslag: 6158 siffer.
     WIDE_HUNDRED_SIXTY_SECOND=bi_mul(WIDE_HUNDRED_SIXTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"162"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_SECOND)
@@ -6264,11 +6264,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_SECOND=bi_sub(EXPECTED_HUNDRED_SIXTY_SECOND,bi_mul_small(QA_POWER,162-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 162-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^162 (162 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 163-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^162+1 (163 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_SECOND
@@ -6279,7 +6279,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"163")
-    expect_exact("wide original 163-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^162+1 (163 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"161")
@@ -6288,11 +6288,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 163-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^162+1 (163 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 163-digit to 164-digit transition at M=2^127-1 (V164).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6232 decimal digits; rejection rank 1; wrap 6196.
+    # Overgang frå 163 til 164 siffer ved M=2^127−1 (V164).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6232 desimalsiffer; avvisingsrang: 1; framoveromslag: 6196 siffer.
     WIDE_HUNDRED_SIXTY_THIRD=bi_mul(WIDE_HUNDRED_SIXTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"163"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_THIRD)
@@ -6302,11 +6302,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_THIRD=bi_sub(EXPECTED_HUNDRED_SIXTY_THIRD,bi_mul_small(QA_POWER,163-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 163-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^163 (163 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 164-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^163+1 (164 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_THIRD
@@ -6317,7 +6317,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"164")
-    expect_exact("wide original 164-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^163+1 (164 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"162")
@@ -6326,11 +6326,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 164-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^163+1 (164 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 164-digit to 165-digit transition at M=2^127-1 (V165).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6270 decimal digits; rejection rank 1; wrap 6234.
+    # Overgang frå 164 til 165 siffer ved M=2^127−1 (V165).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6270 desimalsiffer; avvisingsrang: 1; framoveromslag: 6234 siffer.
     WIDE_HUNDRED_SIXTY_FOURTH=bi_mul(WIDE_HUNDRED_SIXTY_THIRD,M)
     STREAM_FIRST=bi_sub(M,"164"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_FOURTH)
@@ -6340,11 +6340,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_FOURTH=bi_sub(EXPECTED_HUNDRED_SIXTY_FOURTH,bi_mul_small(QA_POWER,164-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 164-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FOURTH)
+    expect_exact("brei grense ved opphavleg M^164 (164 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FOURTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_FOURTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 165-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^164+1 (165 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_FOURTH
@@ -6355,7 +6355,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"165")
-    expect_exact("wide original 165-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^164+1 (165 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"163")
@@ -6364,11 +6364,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 165-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^164+1 (165 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 165-digit to 166-digit transition at M=2^127-1 (V166).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6309 decimal digits; rejection rank 1; wrap 6273.
+    # Overgang frå 165 til 166 siffer ved M=2^127−1 (V166).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6309 desimalsiffer; avvisingsrang: 1; framoveromslag: 6273 siffer.
     WIDE_HUNDRED_SIXTY_FIFTH=bi_mul(WIDE_HUNDRED_SIXTY_FOURTH,M)
     STREAM_FIRST=bi_sub(M,"165"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_FIFTH)
@@ -6378,11 +6378,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_FIFTH=bi_sub(EXPECTED_HUNDRED_SIXTY_FIFTH,bi_mul_small(QA_POWER,165-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 165-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FIFTH)
+    expect_exact("brei grense ved opphavleg M^165 (165 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FIFTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_FIFTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 166-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_FIFTH
@@ -6393,7 +6393,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"166")
-    expect_exact("wide original 166-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"164")
@@ -6402,11 +6402,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 166-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 166-digit to 167-digit transition at M=2^127-1 (V167).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6347 decimal digits; rejection rank 1; wrap 6311.
+    # Overgang frå 166 til 167 siffer ved M=2^127−1 (V167).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6347 desimalsiffer; avvisingsrang: 1; framoveromslag: 6311 siffer.
     WIDE_HUNDRED_SIXTY_SIXTH=bi_mul(WIDE_HUNDRED_SIXTY_FIFTH,M)
     STREAM_FIRST=bi_sub(M,"166"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_SIXTH)
@@ -6416,11 +6416,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_SIXTH=bi_sub(EXPECTED_HUNDRED_SIXTY_SIXTH,bi_mul_small(QA_POWER,166-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 166-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SIXTH)
+    expect_exact("brei grense ved opphavleg M^166 (166 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SIXTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_SIXTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 167-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^166+1 (167 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_SIXTH
@@ -6431,7 +6431,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"167")
-    expect_exact("wide original 167-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^166+1 (167 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"165")
@@ -6440,11 +6440,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 167-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^166+1 (167 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 167-digit to 168-digit transition at M=2^127-1 (V168).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6385 decimal digits; rejection rank 1; wrap 6349.
+    # Overgang frå 167 til 168 siffer ved M=2^127−1 (V168).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6385 desimalsiffer; avvisingsrang: 1; framoveromslag: 6349 siffer.
     WIDE_HUNDRED_SIXTY_SEVENTH=bi_mul(WIDE_HUNDRED_SIXTY_SIXTH,M)
     STREAM_FIRST=bi_sub(M,"167"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_SEVENTH)
@@ -6454,11 +6454,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_SIXTY_SEVENTH,bi_mul_small(QA_POWER,167-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 167-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SEVENTH)
+    expect_exact("brei grense ved opphavleg M^167 (167 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_SEVENTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_SEVENTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 168-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^167+1 (168 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_SEVENTH
@@ -6469,7 +6469,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"168")
-    expect_exact("wide original 168-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^167+1 (168 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"166")
@@ -6478,11 +6478,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 168-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^167+1 (168 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 168-digit to 169-digit transition at M=2^127-1 (V169).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6423 decimal digits; rejection rank 1; wrap 6387.
+    # Overgang frå 168 til 169 siffer ved M=2^127−1 (V169).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6423 desimalsiffer; avvisingsrang: 1; framoveromslag: 6387 siffer.
     WIDE_HUNDRED_SIXTY_EIGHTH=bi_mul(WIDE_HUNDRED_SIXTY_SEVENTH,M)
     STREAM_FIRST=bi_sub(M,"168"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_EIGHTH)
@@ -6492,11 +6492,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_SIXTY_EIGHTH,bi_mul_small(QA_POWER,168-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 168-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_EIGHTH)
+    expect_exact("brei grense ved opphavleg M^168 (168 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_EIGHTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_EIGHTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 169-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_EIGHTH
@@ -6507,7 +6507,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"169")
-    expect_exact("wide original 169-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"167")
@@ -6516,11 +6516,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 169-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 169-digit to 170-digit transition at M=2^127-1 (V170).
-    # Independent JS BigInt reverse-Horner vs weighted sums: 4/4.
-    # Boundary/backward 6462 decimal digits; rejection rank 1; wrap 6425.
+    # Overgang frå 169 til 170 siffer ved M=2^127−1 (V170).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6462 desimalsiffer; avvisingsrang: 1; framoveromslag: 6425 siffer.
     WIDE_HUNDRED_SIXTY_NINTH=bi_mul(WIDE_HUNDRED_SIXTY_EIGHTH,M)
     STREAM_FIRST=bi_sub(M,"169"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SIXTY_NINTH)
@@ -6530,11 +6530,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTY_NINTH=bi_sub(EXPECTED_HUNDRED_SIXTY_NINTH,bi_mul_small(QA_POWER,169-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 169-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_NINTH)
+    expect_exact("brei grense ved opphavleg M^169 (169 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_NINTH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_NINTH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 170-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^169+1 (170 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTY_NINTH
@@ -6545,7 +6545,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"170")
-    expect_exact("wide original 170-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^169+1 (170 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"168")
@@ -6554,11 +6554,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 170-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^169+1 (170 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 170-digit to 171-digit transition at M=2^127-1 (V171).
-    # Independent JS BigInt reverse-Horner vs weighted sums vs closed-form rank: 4/4.
-    # Boundary/backward 6500 decimal digits; rejection rank 1; wrap 6464.
+    # Overgang frå 170 til 171 siffer ved M=2^127−1 (V171).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
+    # Grense og bakoveraksept: 6500 desimalsiffer; avvisingsrang: 1; framoveromslag: 6464 siffer.
     WIDE_HUNDRED_SEVENTIETH=bi_mul(WIDE_HUNDRED_SIXTY_NINTH,M)
     STREAM_FIRST=bi_sub(M,"170"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTIETH)
@@ -6568,11 +6568,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTIETH=bi_sub(EXPECTED_HUNDRED_SEVENTIETH,bi_mul_small(QA_POWER,170-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 170-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTIETH)
+    expect_exact("brei grense ved opphavleg M^170 (170 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTIETH,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 171-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTIETH
@@ -6583,7 +6583,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"171")
-    expect_exact("wide original 171-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"169")
@@ -6592,11 +6592,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 171-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 171-digit to 172-digit transition at M=2^127-1 (V172).
-    # Independent JS BigInt reverse-Horner vs weighted sums vs closed-form rank: 4/4.
-    # Boundary/backward 6538 decimal digits; rejection rank 1; wrap 6502.
+    # Overgang frå 171 til 172 siffer ved M=2^127−1 (V172).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
+    # Grense og bakoveraksept: 6538 desimalsiffer; avvisingsrang: 1; framoveromslag: 6502 siffer.
     WIDE_HUNDRED_SEVENTY_FIRST=bi_mul(WIDE_HUNDRED_SEVENTIETH,M)
     STREAM_FIRST=bi_sub(M,"171"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTY_FIRST)
@@ -6606,11 +6606,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTY_FIRST=bi_sub(EXPECTED_HUNDRED_SEVENTY_FIRST,bi_mul_small(QA_POWER,171-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 171-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_FIRST)
+    expect_exact("brei grense ved opphavleg M^171 (171 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_FIRST)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_FIRST,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 172-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^171+1 (172 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_FIRST
@@ -6621,7 +6621,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"172")
-    expect_exact("wide original 172-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^171+1 (172 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"170")
@@ -6630,11 +6630,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 172-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^171+1 (172 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # 172-digit to 173-digit transition at M=2^127-1 (V173).
-    # Independent JS BigInt reverse-Horner vs weighted sums vs closed-form rank: 4/4.
-    # Boundary/backward 6576 decimal digits; rejection rank 1; wrap 6540.
+    # Overgang frå 172 til 173 siffer ved M=2^127−1 (V173).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
+    # Grense og bakoveraksept: 6576 desimalsiffer; avvisingsrang: 1; framoveromslag: 6540 siffer.
     WIDE_HUNDRED_SEVENTY_SECOND=bi_mul(WIDE_HUNDRED_SEVENTY_FIRST,M)
     STREAM_FIRST=bi_sub(M,"172"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTY_SECOND)
@@ -6644,11 +6644,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTY_SECOND=bi_sub(EXPECTED_HUNDRED_SEVENTY_SECOND,bi_mul_small(QA_POWER,172-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 172-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_SECOND)
+    expect_exact("brei grense ved opphavleg M^172 (172 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_SECOND)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_SECOND,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 173-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^172+1 (173 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_SECOND
@@ -6659,7 +6659,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"173")
-    expect_exact("wide original 173-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^172+1 (173 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"171")
@@ -6668,11 +6668,11 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 173-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^172+1 (173 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
     # Overgang frå 173 til 174 siffer ved M=2^127-1 (V174).
-    # Independent JS BigInt reverse-Horner vs weighted sums vs closed-form rank: 4/4.
-    # Boundary/backward 6614 decimal digits; rejection rank 1; wrap 6578.
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
+    # Grense og bakoveraksept: 6614 desimalsiffer; avvisingsrang: 1; framoveromslag: 6578 siffer.
     WIDE_HUNDRED_SEVENTY_THIRD=bi_mul(WIDE_HUNDRED_SEVENTY_SECOND,M)
     STREAM_FIRST=bi_sub(M,"173"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTY_THIRD)
@@ -6682,11 +6682,11 @@ BEGIN {
         EXPECTED_HUNDRED_SEVENTY_THIRD=bi_sub(EXPECTED_HUNDRED_SEVENTY_THIRD,bi_mul_small(QA_POWER,173-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 173-digit boundary", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_THIRD)
+    expect_exact("brei grense ved opphavleg M^173 (173 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_THIRD)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_THIRD,"1")
     choose_rank_wide(WIDE_N)
-    expect_exact("wide original 174-digit forward rejection", CHOSEN_RANK, "1")
+    expect_exact("brei avvising framover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_THIRD
@@ -6697,7 +6697,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"174")
-    expect_exact("wide original 174-digit backward acceptance", CHOSEN_RANK, EXPECTED_BACK)
+    expect_exact("brei godkjenning bakover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"172")
@@ -6706,7 +6706,7 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
-    expect_exact("wide original 174-digit forward wrap", CHOSEN_RANK, EXPECTED_WRAP)
+    expect_exact("brei omslag framover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
     # Overgang frå 174 til 175 siffer ved M=2^127-1 (V175).
     # Uavhengig JS BigInt: omvend Horner-metode, vekta summar og rang i lukka form: 4/4.
