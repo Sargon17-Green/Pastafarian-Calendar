@@ -1,0 +1,24 @@
+name: Avgrensa språkprøving av V171 til V173
+on:
+  push:
+    branches:
+      - 'qa/awk-sprakrevisjon-v171-v173-20261209'
+permissions:
+  contents: read
+jobs:
+  sprakprov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Samanlikn sju låste revisjonar
+        run: python3 qa/sprakprov_v171_v173.py
+      - name: Ta vare på alle målingane
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprakprov-v171-v173
+          path: sprakprov/
+          if-no-files-found: error
