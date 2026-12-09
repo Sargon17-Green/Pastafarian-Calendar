@@ -161,8 +161,8 @@ module pcal_cutlet_engine_wide(
     if(ce || choice_rank<1 || choice_rank>choice_count) fail();
     else case(seal)
      20: begin
-      K=5+int'(choice_rank);
-      total=count_parts(G,K,boundary,boundary==0);
+      K<=5+int'(choice_rank);
+      total=count_parts(G,5+int'(choice_rank),boundary,boundary==0);
       choice_count<=32768'(total);seal<=21;phase<=C_REQ;
      end
      21: begin
