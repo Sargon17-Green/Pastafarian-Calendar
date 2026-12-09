@@ -182,3 +182,16 @@ Sələf reqressiyaları eyni kod SHA-sında uğurla tamamlandı:
 - STAGE17_PRIOR_ACCEPTANCE=RETAINED; bu SHA-da bütün target testləri Stage18 all-targets icrasına daxil oldu. Müstəqil Stage17 oracle və strict-RED yenidən yoxlaması qəbul edilmiş mərhələ vəziyyətində ayrıca Stage17 workflow-u ilə icra olunacaq.
 
 Mərhələ 18 qəbul edildi. Stage19/PATCH09 hələ tətbiq edilməyib; main, merge və release yoxdur.
+
+
+## Qəbul edilmiş vəziyyət üçün CI qapılarının uyğunlaşdırılması — 2026-12-09
+
+Stage18 yerli Native və uzaq CI nəticələri ilə qəbul edildikdən sonra 0cc2789f218b216e61bae747b040d56487cd0947 commit-ində Stage16 və Stage18 workflow-larının preflight blokları hələ yalnız Stage18-in gözləyən vəziyyətini qəbul edirdi. Buna görə Stage16 və Stage18-in həmin SHA-dakı yenidən yoxlamaları funksional testlərə çatmadan dayandı. Stage17 yenidən yoxlaması isə uğurla tamamlandı.
+
+Düzəliş: Stage16 və Stage18 workflow-ları indi həm Stage18 pending, həm də Stage18 accepted vəziyyətlərini ayırd edir. Accepted vəziyyətində Stage18 closure və remote CI audit markerləri tələb olunur; Stage16 workflow-u əvvəlki Stage16 mənbə faylının dəyişməzliyini qoruyur. Stage18 alqoritmi və testləri dəyişdirilməyib.
+
+- STAGE17_RECHECK_RUN=48255967127
+- STAGE17_RECHECK_SHA=0cc2789f218b216e61bae747b040d56487cd0947
+- STAGE17_RECHECK_CONCLUSION=SUCCESS
+- STAGE16_ACCEPTED_STATE_RECHECK=RETRY_PENDING
+- STAGE18_ACCEPTED_STATE_RECHECK=RETRY_PENDING
