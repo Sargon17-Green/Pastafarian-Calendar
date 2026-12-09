@@ -10,6 +10,54 @@ function expect_exact(label, actual, expected) {
     }
 }
 
+# Vegval for den språklege rettinga av V174 (5878119912d0b11d36cd5f9e586d368bcc059de7).
+function sprakveg_v174() {
+    return 2
+}
+function sprakgrunnlag_v175(forrige, modulus) {
+    if (sprakveg_v174() != 0) return WIDE_HUNDRED_SEVENTY_THIRD
+    return bi_mul(forrige,modulus)
+}
+
+# Ny gjennomføring av V174-prøvene med dei opphavlege kontrolluttrykka.
+function sprakny_v174() {
+        WIDE_HUNDRED_SEVENTY_THIRD=bi_mul(WIDE_HUNDRED_SEVENTY_SECOND,M)
+        STREAM_FIRST=bi_sub(M,"173"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_SEVENTY_THIRD)
+        EXPECTED_HUNDRED_SEVENTY_THIRD=WIDE_HUNDRED_SEVENTY_THIRD
+        QA_POWER="1"
+        for (QA_I=0;QA_I<173;QA_I++) {
+            EXPECTED_HUNDRED_SEVENTY_THIRD=bi_sub(EXPECTED_HUNDRED_SEVENTY_THIRD,bi_mul_small(QA_POWER,173-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^173 (173 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_THIRD)
+    
+        WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_THIRD,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_THIRD
+        QA_POWER=M
+        for (QA_I=1;QA_I<173;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"174")
+        expect_exact("brei godkjenning bakover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"172")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<173;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+    
+}
+
 BEGIN {
     oracle_init()
 
@@ -6670,6 +6718,8 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^172+1 (173 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
+    # Den opphavlege prøva er bevart, men slått av gjennom vegvalet.
+    if (sprakveg_v174() == 1) {
     # Overgang frå 173 til 174 siffer ved M=2^127-1 (V174).
     # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
     # Grense og bakoveraksept: 6614 desimalsiffer; avvisingsrang: 1; framoveromslag: 6578 siffer.
@@ -6708,10 +6758,15 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^173+1 (174 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
+    } else if (sprakveg_v174() == 2) {
+        sprakny_v174()
+    }
+
+
     # Overgang frå 174 til 175 siffer ved M=2^127-1 (V175).
     # Uavhengig JS BigInt: omvend Horner-metode, vekta summar og rang i lukka form: 4/4.
     # Grense/bakover 6653 desimalsiffer; avvisingsrang 1; omslag 6617.
-    WIDE_HUNDRED_SEVENTY_FOURTH=bi_mul(WIDE_HUNDRED_SEVENTY_THIRD,M)
+    WIDE_HUNDRED_SEVENTY_FOURTH=bi_mul(sprakgrunnlag_v175(WIDE_HUNDRED_SEVENTY_SECOND,M),M)
     STREAM_FIRST=bi_sub(M,"174"); STREAM_STEP=1
     choose_rank_wide(WIDE_HUNDRED_SEVENTY_FOURTH)
     EXPECTED_HUNDRED_SEVENTY_FOURTH=WIDE_HUNDRED_SEVENTY_FOURTH
