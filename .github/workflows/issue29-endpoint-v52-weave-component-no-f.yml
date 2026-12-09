@@ -29,10 +29,11 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ '846e1464fa3f06a00789ef04ba49aefe4b9f4088'
-          check HEAD^^^^^^^^^^ '284a7a5b2976112bc739ba8649193a141bec1571'
+          check HEAD^ 'a728b00471630bd6cc203bd35dd857e651b2b107'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
+          check HEAD^:src/exact_math.ads '3ab9c5325858e5ef2d7fa59ab6d30d0c1ff523aa'
+          check HEAD^:src/exact_math.adb '4b014d2e6a467ec606493c6c977e8cc184fea40a'
           check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213b'
           check HEAD^:src/endpoint_weave_v16.adb '4895487903c00e280ea8357e5855c4666ba31013'
           check HEAD^:src/endpoint_integration_v27.adb 'b07ee7d68eb6728be8a41b29bc551658da469579'
@@ -42,7 +43,7 @@ jobs:
           printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
-          cp src/month_weaving.ads src/month_weaving.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
+          cp src/month_weaving.ads src/month_weaving.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
       - name: Provision bounded GNAT and GNATCOLL GMP toolchain
         run: |
           set -euo pipefail
@@ -57,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir build
-          cp src/month_weaving.ads src/month_weaving.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb qa/issue29/endpoint_v52_static_audit/component_probe.gpr build/
+          cp src/month_weaving.ads src/month_weaving.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb qa/issue29/endpoint_v52_static_audit/component_probe.gpr build/
           (cd build; ulimit -v 524288; ulimit -t 30; timeout -k 5 45 gprbuild -j1 -P component_probe.gpr) > evidence/build.log 2>&1
           nm build/bin/endpoint_weave_component_probe > evidence/nm.txt
           ! grep -Ei 'normative_oracle__calendar_date|calendar_date' evidence/nm.txt
