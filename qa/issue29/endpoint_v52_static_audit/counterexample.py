@@ -124,6 +124,9 @@ def verify_component_output(path):
     rank10_d = []
     wide_ranks = []
     wide_words = []
+    varying_counts = []
+    varying_ranks = []
+    varying_words = []
     for line in lines:
         if line.startswith("GEOMETRY="):
             current = tuple(int(part.strip()) for part in line.split("=", 1)[1].split(","))
@@ -156,6 +159,19 @@ def verify_component_output(path):
             label, step = case.split(",", 1)
             word = tuple(int(part.strip()) for part in word_payload.split(","))
             wide_words.append((label, int(step.strip()), word))
+        elif line.startswith("VARYING_FAMILY_COUNT="):
+            varying_counts.append(line.split("=", 1)[1])
+        elif line.startswith("VARYING_RANK_CASE="):
+            payload = line.split("=", 1)[1]
+            case, rank_text = payload.split("=", 1)
+            profile, label, step = case.split(",", 2)
+            varying_ranks.append((profile, label, int(step.strip()), int(rank_text.strip())))
+        elif line.startswith("VARYING_INTEGRATION_WORD="):
+            payload = line.split("=", 1)[1]
+            case, word_payload = payload.split("=", 1)
+            profile, label, step = case.split(",", 2)
+            word = tuple(int(part.strip()) for part in word_payload.split(","))
+            varying_words.append((profile, label, int(step.strip()), word))
 
     expected_geometries = list(itertools.product(range(2, 5), repeat=3))
     assert set(groups) == set(expected_geometries), (len(groups), sorted(groups))
@@ -244,6 +260,46 @@ def verify_component_output(path):
         lasts = [len(word) - 1 - word[::-1].index(month) for month in range(1, 48)]
         assert firsts == sorted(firsts) and lasts == sorted(lasts), key
 
+    varying_profiles = {
+        "CYCLE234": ([2, 3, 4] * 15) + [2, 3],
+        "REVERSE432": ([4, 3, 2] * 15) + [4, 3],
+    }
+    expected_varying_counts = {
+        "CYCLE234": 8893256884795694012483312430328310445460545818245753164888335254956482065832901560533155,
+        "REVERSE432": 933144669115065689770041607803512915834922770764792059591613708891213949845430678067862200,
+    }
+    assert len(varying_counts) == 2
+    for profile, lengths in varying_profiles.items():
+        count = full_family_count(lengths)
+        assert count == expected_varying_counts[profile]
+        assert count > M
+        assert f"{profile}={count}" in varying_counts
+    expected_varying_cases = {}
+    for profile in varying_profiles:
+        for label, step, first in [
+            ("ONE", 1, 1), ("TEN", -1, 10), ("M", -1, M)
+        ]:
+            expected_varying_cases[(profile, label, step)] = choose_rank(
+                first, step, expected_varying_counts[profile])
+    actual_varying_ranks = {
+        (profile, label, step): rank
+        for profile, label, step, rank in varying_ranks
+    }
+    assert actual_varying_ranks == expected_varying_cases
+    actual_varying_words = {
+        (profile, label, step): word
+        for profile, label, step, word in varying_words
+    }
+    assert len(actual_varying_words) == 6
+    assert set(actual_varying_words) == set(expected_varying_cases)
+    for (profile, label, step), word in actual_varying_words.items():
+        lengths = varying_profiles[profile]
+        assert len(word) == sum(lengths)
+        assert all(word.count(month) == lengths[month - 1] for month in range(1, 48))
+        firsts = [word.index(month) for month in range(1, 48)]
+        lasts = [len(word) - 1 - word[::-1].index(month) for month in range(1, 48)]
+        assert firsts == sorted(firsts) and lasts == sorted(lasts)
+
     max_total_count = full_family_count([123] * 46 + [120])
     assert len(str(max_total_count)) == 9478
     assert max_total_count > M
@@ -260,6 +316,8 @@ def verify_component_output(path):
         "D_FAULT_INJECTION_ROWS=47/47",
         "D_REBUILD_AFTER_FAULT=47/47",
         "D_REBUILT_RANK_UNRANK=47/47",
+        "VARYING_GEOMETRIES=2",
+        "VARYING_WIDE_INTEGRATION_CASES=6/6",
         "MAX_TOTAL_COUNT_MATCH=YES",
         "BOUNDARY_REJECTIONS=2/2",
         "MAX_TOTAL_H_D_COUNT_EQUAL=YES",
@@ -288,6 +346,8 @@ def verify_component_output(path):
     print("D_FAULT_INJECTION_ROWS=47/47")
     print("D_REBUILD_AFTER_FAULT=47/47")
     print("D_REBUILT_RANK_UNRANK=47/47")
+    print("VARYING_GEOMETRIES=2")
+    print("VARYING_WIDE_INTEGRATION_CASES=6/6")
     print("MAX_TOTAL_DAYS_GEOMETRY=47/5778")
     print("MAX_TOTAL_COUNT_DIGITS=9478")
     print("MAX_TOTAL_COUNT_MODULI=PASS")

@@ -137,6 +137,7 @@ procedure Endpoint_Weave_Component_Probe is
 
    Integration_Cases : Natural := 0;
    Wide_Integration_Cases : Natural := 0;
+   Varying_Integration_Cases : Natural := 0;
    Fault_Injection_Cases : Natural := 0;
    Fault_Rebuild_Cases : Natural := 0;
    Fault_Rank_Cases : Natural := 0;
@@ -204,6 +205,45 @@ procedure Endpoint_Weave_Component_Probe is
       end loop;
    end Validate_Wide_Word;
 
+   procedure Validate_Varying_Word
+     (W : Word; Lengths : D.Natural_Array)
+   is
+      Counts : Wide_Month_Array := (others => 0);
+      Firsts : Wide_Month_Array := (others => 0);
+      Lasts  : Wide_Month_Array := (others => 0);
+      Expected_Total : Natural := 0;
+   begin
+      if Lengths'Length /= 47 then
+         raise Program_Error with "varying profile month count mismatch";
+      end if;
+      for J in 1 .. 47 loop
+         Expected_Total := Expected_Total + Lengths (Lengths'First + J - 1);
+      end loop;
+      if W'Length /= Expected_Total then
+         raise Program_Error with "varying profile word length mismatch";
+      end if;
+      for I in W'Range loop
+         if W (I) not in 1 .. 47 then
+            raise Program_Error with "varying profile has an unknown month";
+         end if;
+         Counts (W (I)) := Counts (W (I)) + 1;
+         if Firsts (W (I)) = 0 then
+            Firsts (W (I)) := I;
+         end if;
+         Lasts (W (I)) := I;
+      end loop;
+      for J in 1 .. 47 loop
+         if Counts (J) /= Lengths (Lengths'First + J - 1) then
+            raise Program_Error with "varying profile multiplicity mismatch";
+         end if;
+         if J > 1 and then
+           (Firsts (J - 1) >= Firsts (J) or else Lasts (J - 1) >= Lasts (J))
+         then
+            raise Program_Error with "varying profile opening or closing order mismatch";
+         end if;
+      end loop;
+   end Validate_Varying_Word;
+
    procedure Check_Wide_Integration
      (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
       First : BI.Big_Integer; Step : Integer; Label : String;
@@ -247,6 +287,54 @@ procedure Endpoint_Weave_Component_Probe is
       Ada.Text_IO.Put ("=");
       Put_Word (Word_Of (D_Result));
    end Check_Wide_Integration;
+
+   procedure Check_Varying_Integration
+     (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
+      Lengths : D.Natural_Array; First : BI.Big_Integer; Step : Integer;
+      Profile, Label, Expected_Rank_Text : String)
+   is
+      Expected_Rank : constant G.Big_Integer := G.Make (Expected_Rank_Text);
+      Number_Of_Weaves, Global_Rank, Rank_Back : G.Big_Integer;
+      D_Result : constant D.Natural_Array :=
+        Endpoint_Integration_V27.Finish
+          (D_F, First, Step, Number_Of_Weaves, Global_Rank);
+   begin
+      if Number_Of_Weaves /= H_Count then
+         raise Program_Error with "varying D integration count differs from H";
+      end if;
+      if Global_Rank /= Expected_Rank then
+         raise Program_Error with "varying D integration rank differs from independent oracle";
+      end if;
+      declare
+         H_Result : constant H.Natural_Array := H.Unrank (H_F, Expected_Rank);
+      begin
+         if Word_Of (D_Result) /= Word_Of (H_Result) then
+            raise Program_Error with "varying D integration result differs from H";
+         end if;
+      end;
+      D.Rank (D_F, D_Result, Rank_Back);
+      if Rank_Back /= Expected_Rank then
+         raise Program_Error with "varying D Rank/Unrank inverse failed";
+      end if;
+      Validate_Varying_Word (Word_Of (D_Result), Lengths);
+      Varying_Integration_Cases := Varying_Integration_Cases + 1;
+      Ada.Text_IO.Put ("VARYING_RANK_CASE=");
+      Ada.Text_IO.Put (Profile);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Label);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Integer'Image (Step));
+      Ada.Text_IO.Put ("=");
+      Ada.Text_IO.Put_Line (Expected_Rank_Text);
+      Ada.Text_IO.Put ("VARYING_INTEGRATION_WORD=");
+      Ada.Text_IO.Put (Profile);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Label);
+      Ada.Text_IO.Put (",");
+      Ada.Text_IO.Put (Integer'Image (Step));
+      Ada.Text_IO.Put ("=");
+      Put_Word (Word_Of (D_Result));
+   end Check_Varying_Integration;
 
    Total_Full_Words : Natural := 0;
    Total_Two_Rail_Words : Natural := 0;
@@ -458,6 +546,75 @@ begin
       end if;
    end;
 
+   -- Nonuniform 47-month profiles exercise wide ranking with asymmetric month lengths.
+   declare
+      M_GMP : constant G.Big_Integer :=
+        G.Make ("170141183460469231731687303715884105727");
+   begin
+      for Profile_Index in 1 .. 2 loop
+         declare
+            H_Lengths : H.Natural_Array (1 .. 47);
+            D_Lengths : D.Natural_Array (1 .. 47);
+            H_F : H.Family (47);
+            D_F : D.Family;
+            H_Count, D_Count : G.Big_Integer;
+            Profile : constant String :=
+              (if Profile_Index = 1 then "CYCLE234" else "REVERSE432");
+            Expected_Count_Text : constant String :=
+              (if Profile_Index = 1 then
+                 "8893256884795694012483312430328310445460545818245753164888335254956482065832901560533155"
+               else
+                 "933144669115065689770041607803512915834922770764792059591613708891213949845430678067862200");
+         begin
+            for I in 1 .. 47 loop
+               declare
+                  N : constant Natural :=
+                    (if Profile_Index = 1 then
+                       (case I mod 3 is when 1 => 2, when 2 => 3, when others => 4)
+                     else
+                       (case I mod 3 is when 1 => 4, when 2 => 3, when others => 2));
+               begin
+                  H_Lengths (I) := N;
+                  D_Lengths (I) := N;
+               end;
+            end loop;
+            H.Build (H_F, H_Lengths);
+            D.Build (D_F, D_Lengths);
+            H.Count (H_F, H_Count);
+            D.Count (D_F, D_Count);
+            if H_Count /= G.Make (Expected_Count_Text)
+              or else D_Count /= G.Make (Expected_Count_Text)
+            then
+               raise Program_Error with "nonuniform 47-month H/D count mismatch";
+            end if;
+            if H_Count <= M_GMP then
+               raise Program_Error with "nonuniform 47-month profile did not exercise wide ranks";
+            end if;
+            Ada.Text_IO.Put ("VARYING_FAMILY_COUNT=");
+            Ada.Text_IO.Put (Profile);
+            Ada.Text_IO.Put ("=");
+            Ada.Text_IO.Put_Line (Expected_Count_Text);
+
+            Check_Varying_Integration
+              (H_F, D_F, H_Count, D_Lengths, BI.To_Big_Integer (1), 1,
+               Profile, "ONE",
+               "57896044618658097711785492504343953926124568782438874324533730092808912502786");
+            Check_Varying_Integration
+              (H_F, D_F, H_Count, D_Lengths, BI.To_Big_Integer (10), -1,
+               Profile, "TEN",
+               "202636156165303341991249223765203838742201626064108171678660648191552672235529");
+            Check_Varying_Integration
+              (H_F, D_F, H_Count, D_Lengths, M_127, -1,
+               Profile, "M", Expected_Count_Text);
+         end;
+      end loop;
+      if Varying_Integration_Cases /= 6 then
+         raise Program_Error with "varying wide integration case total mismatch";
+      end if;
+      Ada.Text_IO.Put_Line ("VARYING_GEOMETRIES=2");
+      Ada.Text_IO.Put_Line ("VARYING_WIDE_INTEGRATION_CASES=6/6");
+   end;
+
    -- Inject failure after every possible D row allocation, then rebuild and recheck.
    declare
       D_Lengths : constant D.Natural_Array (1 .. 47) := (others => 3);
@@ -511,7 +668,9 @@ begin
       then
          raise Program_Error with "D fault/rebuild case totals mismatch";
       end if;
-      Ada.Text_IO.Put_Line ("D_FAULT_INJECTION_ROWS=47/47");
+      Ada.Text_IO.Put_Line ("VARYING_GEOMETRIES=2");
+   Ada.Text_IO.Put_Line ("VARYING_WIDE_INTEGRATION_CASES=6/6");
+   Ada.Text_IO.Put_Line ("D_FAULT_INJECTION_ROWS=47/47");
       Ada.Text_IO.Put_Line ("D_REBUILD_AFTER_FAULT=47/47");
       Ada.Text_IO.Put_Line ("D_REBUILT_RANK_UNRANK=47/47");
    end;
@@ -600,6 +759,7 @@ begin
    if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271
      or else Integration_Cases /= 270 or else Wide_Integration_Cases /= 8 or else Fault_Injection_Cases /= 47
      or else Fault_Rebuild_Cases /= 47 or else Fault_Rank_Cases /= 47
+     or else Varying_Integration_Cases /= 6
    then
       raise Program_Error with "unexpected aggregate geometry or integration totals";
    end if;

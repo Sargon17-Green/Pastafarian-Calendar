@@ -29,7 +29,7 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ 'fc1be8f152d61a95dd696da764874940a627a170'
+          check HEAD^ '2d635a83a2c07197d20d7d29c0e29ec9b853fe97'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/canonical_full_weave_gmp_v164.ads '0b68edf7eddbc33869358bcfcc21e32465fc591e'
           check HEAD^:src/canonical_full_weave_gmp_v164.adb '947c3325b705d61504f09dc1d46275ed14f52249'
@@ -43,8 +43,8 @@ jobs:
           check HEAD^:src/canonical_wide_rank_gmp_v164.ads '14b94e81534e98cfdb07be3824076bd7082385ea'
           check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
           check HEAD^:src/normative_oracle.adb '283f8a81963ad51bf417437ec2b53689d2c6e674'
-          check HEAD:qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb 'dd6c2defbe773638bcee6fd3d760b3221045af73'
-          check HEAD:qa/issue29/endpoint_v52_static_audit/counterexample.py 'd632ff0fc40f30587e5fe07eed716ac08e8ea354'
+          check HEAD:qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb '4df62288d2821dcff74228c55830cf550bc87599'
+          check HEAD:qa/issue29/endpoint_v52_static_audit/counterexample.py '2b53a8e6306728f05887d32919325c2e3bb1607d'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
           printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
