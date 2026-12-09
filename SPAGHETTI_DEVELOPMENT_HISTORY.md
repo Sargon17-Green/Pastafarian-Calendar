@@ -159,3 +159,10 @@ Run 47496376142 завершився COMPLETED/SUCCESS; Native job145600305896, 
 
 [2026-12-09 | STAGE32_DISCOVERY16_IMPLEMENTED_CI_PENDING]
 Додано окремий Chapel-модуль Discovery16YearMaximumManager із LEGACY_YEAR_MAX=5781. Історична межа застосовується до кандидатів до стабільного сортування та вибору через Patch14; виправлення Patch16=5778 не додано. Тестовий Chapel-еталон незалежно фільтрує до 5778, будує реальні пари воріт через тестовий GateOracle і додає межі 5777–5782; природний та спрямований потоки перевіряють маршрут. Додано обмежений runner, маніфест, source-isolation і workflow-крок. Очікується точний CI; Stage32 поки NOT_ACCEPTED. Stage33, Stage6, main, merge та release не виконуються.
+
+
+[2026-12-09 | STAGE32_DISCOVERY16_COMPILE_FAILURE_DIAGNOSED]
+Run48256420644 COMPLETED/FAILURE; Native job148139172794, Stage32 step64 FAILURE. Chapel2.10.0; compile failure before Native, native.exit NOT_RUN, runner.exit1. Причини: зарезервоване слово select як ім'я методу; некоректний ref-intent у вільній dispatchDiscovery16. Попередні регресії Stage1–31, verify та gmpy2 завершилися успішно. Артефакт16261143900 SHA256 d18957fb13b683e6d65aaa2b25f72ac08b9fd92b42fab10229c4138d1711e903; CRC9/9, маніфест7/7; canonical lock і source isolation PASS. Native/алгоритм Stage32 не перевірялися.
+
+[2026-12-09 | STAGE32_DISCOVERY16_TARGETED_SYNTAX_FIX]
+Метод менеджера перейменовано з select на chooseCandidate; вільну процедуру оголошено як proc dispatchDiscovery16(ref ctx,...). Межі 252/5781, нормативна тестова межа 5778, fixtures, сортування й селектор не змінено. Виправлено також екранування SOURCE_HEAD у workflow. Очікується новий автоматичний CI-запуск; Stage32 залишається NOT_ACCEPTED.

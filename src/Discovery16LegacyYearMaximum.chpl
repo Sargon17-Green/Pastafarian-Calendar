@@ -64,7 +64,7 @@ module Discovery16LegacyYearMaximum {
       return ordered;
     }
 
-    proc ref select(ref prior: Discovery14Context,
+    proc ref chooseCandidate(ref prior: Discovery14Context,
                     const ref stream: Discovery13Stream,
                     const ref rawCandidates: list(Discovery16YearCandidate)
     ): Discovery16YearSelection {
@@ -104,14 +104,14 @@ module Discovery16LegacyYearMaximum {
     return result;
   }
 
-  proc ref dispatchDiscovery16(
+  proc dispatchDiscovery16(
     ref ctx: Discovery16Context,
     const ref stream: Discovery13Stream,
     const ref rawCandidates: list(Discovery16YearCandidate)
   ): Discovery16YearSelection {
     if ctx.status != Discovery16Status.fresh then
       halt("Контекст Discovery16 уже використано.");
-    ctx.selection = ctx.manager.select(ctx.prior, stream, rawCandidates);
+    ctx.selection = ctx.manager.chooseCandidate(ctx.prior, stream, rawCandidates);
     ctx.status = Discovery16Status.selected;
     return ctx.selection;
   }

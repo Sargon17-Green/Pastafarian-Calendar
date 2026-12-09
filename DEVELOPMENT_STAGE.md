@@ -967,7 +967,7 @@ STAGE_31_ARTIFACT_MANIFEST=10/10
 Етап 31 закрито за точним завершеним CI, незалежною перевіркою архіву, маніфесту, виходів та числового диференціалу. Stage6 не заявлено.
 
 STAGE_32_KIND=DISCOVERY16
-STAGE_32_STATE=IMPLEMENTED_CI_PENDING
+STAGE_32_STATE=FIXED_CI_PENDING
 STAGE_32_LEGACY_SCAR=LEGACY_YEAR_MAX=5781
 STAGE_32_PATCH16_APPLIED=NO
 STAGE_32_IMPLEMENTATION=Discovery16YearMaximumManager; фільтрація 252..5781; стабільне сортування лише за довжиною; вибір через Patch14
@@ -978,3 +978,25 @@ STAGE_32_RESOURCE_LIMITS=compile240s; Native120s; virtual4GiB; threads2
 STAGE_32_ACCEPTANCE=NOT_ACCEPTED
 STAGE_32_NEXT=Оцінити точний автоматичний CI-запуск Stage32 на його власному HEAD; не починати Stage33 до прийняття.
 STAGE6_NOT_CLAIMED
+
+
+## 2026-12-09 — Stage32: перша компіляція діагностована, синтаксичне виправлення внесено
+
+STAGE_32_FIRST_RUN=48256420644
+STAGE_32_FIRST_NATIVE_JOB=148139172794
+STAGE_32_FIRST_NATIVE_STEP=64_FAILURE
+STAGE_32_FIRST_COMPILE=FAIL
+STAGE_32_FIRST_NATIVE=NOT_RUN
+STAGE_32_FIRST_RUNNER_EXIT=1
+STAGE_32_FIRST_ARTIFACT_ID=16261143900
+STAGE_32_FIRST_ARTIFACT_SHA256=d18957fb13b683e6d65aaa2b25f72ac08b9fd92b42fab10229c4138d1711e903
+STAGE_32_FIRST_ARTIFACT_CRC=9/9
+STAGE_32_FIRST_MANIFEST=7/7
+STAGE_32_FIRST_SOURCE_ISOLATION=PASS
+STAGE_32_FIRST_ROOT_CAUSE=зарезервоване слово select; некоректний ref-intent у вільній процедурі
+STAGE_32_FIX=перейменовано метод на chooseCandidate; вільну процедуру оголошено як proc dispatchDiscovery16(ref ctx,...); алгоритм, межі та fixtures не змінено
+STAGE_32_STATE=FIXED_CI_PENDING
+STAGE_32_ACCEPTANCE=NOT_ACCEPTED
+STAGE_32_NEXT=Оцінити точний автоматичний CI-запуск після виправлення; не дублювати перевірку.
+
+Перший запуск не досяг Native: компілятор відхилив два оголошення синтаксису Chapel. Архів, контрольні хеші та ізоляція джерел перевірені; це не є результатом алгоритмічного тесту. Виправлення обмежено назвами/оголошенням процедури; межа LEGACY_YEAR_MAX=5781 і граничні fixtures залишилися незмінними.
