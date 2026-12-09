@@ -114,14 +114,15 @@ def main():
     wajib(inp.stat().st_size <= 65536 and sha(inp.read_bytes()) == INPUT, "INPUT")
     helper = Path(__file__).with_name("provider_4999_5000_lifetime_pair_runner.py")
     q3php = Path(__file__).with_name("q3_fail_closed_20261209.php")
-    stage55 = prod / "tests/stage55_five_component_date.php"
+    stage55_source = prod / "tests/stage55_five_component_date.php"
     wajib(blob(helper.read_bytes()) == HELPER and blob(q3php.read_bytes()) == Q3_PHP, "QA_HARNESS")
-    wajib(blob(stage55.read_bytes()) == STAGE55, "STAGE55_SOURCE")
+    wajib(blob(stage55_source.read_bytes()) == STAGE55, "STAGE55_SOURCE")
     wajib(blob((qa / B).read_bytes()) == AFTER[B], "BIGINT_QA")
     sys.dont_write_bytecode = True
     from provider_4999_5000_lifetime_pair_runner import lifetime_patch
     out.mkdir(parents=True, exist_ok=False)
     work = out / "worktree"
+    stage55 = work / "tests/stage55_five_component_date.php"
     tmp = out / "tmp"
     tmp.mkdir()
     report = {
@@ -143,6 +144,8 @@ def main():
         bersih(work, PROD)
         originals = {p: (work / p).read_bytes() for p in BEFORE}
         wajib(all(blob(originals[p]) == h for p, h in BEFORE.items()), "BEFORE")
+        wajib(blob((work / "src/SourceLanguageCatalog.php").read_bytes()) == "e01ddb69525e866bad46b943189c3f5050750a03", "CATALOG_SOURCE")
+        wajib(blob(stage55.read_bytes()) == STAGE55, "STAGE55_WORKTREE_SOURCE")
         modified = {B: (qa / B).read_bytes(), M: lifetime_patch(originals[M])}
         wajib(all(blob(modified[p]) == h for p, h in AFTER.items()), "AFTER")
         for path, raw in modified.items():
