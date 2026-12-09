@@ -15,6 +15,7 @@ to qa.wx.choose.weaving :ctx :lengths
   localmake "step last :stream
   if not (monster.stage02.bi.canonical :firstv) [output []]
   if bi.lt :firstv (bi.small 1) [output []]
+  if bi.gt :firstv nr.M [output []]
   if not (numberp :step) [output []]
   if not (equalp :step (int :step)) [output []]
   if not (or (:step = 1) (:step = -1)) [output []]
