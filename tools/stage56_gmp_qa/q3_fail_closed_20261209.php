@@ -346,7 +346,7 @@ foreach ($rankCases as $caseNo => $case) {
 
 $before = serialize([$input, $proposed, $trusted, $gates, $anchor]);
 $cache = [];
-$cacheKey = hash('sha256', serialize([Q3_C, Q3_SOURCE, $year]));
+$cacheKey = hash('sha256', json_encode([Q3_C, Q3_SOURCE, $year], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 $buildAttempts = 0;
 $provide = static function (?callable $profile = null) use (
     &$cache, $cacheKey, &$buildAttempts, $provider, $anchor, $trustedAnchor, $year, $trustedYear, $gate
