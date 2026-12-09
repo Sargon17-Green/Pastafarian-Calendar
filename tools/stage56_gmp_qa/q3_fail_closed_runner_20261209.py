@@ -12,7 +12,7 @@ from pathlib import Path
 PROD = "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
 INPUT = "ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e"
 HELPER = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
-Q3_PHP = "9b11bad72e899ef7265caf30627063e270ed0a84"
+Q3_PHP = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
 STAGE55 = "4cb96044cfb4fe5a244feca0a0e46ce935db3b5f"
 B = "src/BigInt.php"
 M = "src/Patches/MonthWeavingInterleaving56.php"
