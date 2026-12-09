@@ -92,7 +92,7 @@ jobs:
           if source.count(call_old) != 1:
               raise SystemExit("La vokaĵo de insertion_row ne estas unika.")
           source = source.replace(call_old, call_new, 1)
-          insert_start = source.index("fn insertion_row(\\n")
+          insert_start = source.index("fn insertion_row(\n")
           insert_end = source.index("// Kunfandu la antaŭlastan enmetan vicon", insert_start)
           new_insert = """fn insertion_row(
             previous: List(Int),
@@ -120,7 +120,7 @@ jobs:
                 [prefix * weight, ..insertion_row_empty(prefix, rest_weights)]
             }
           }"""
-          source = source[:insert_start] + new_insert + "\\n\\n" + source[insert_end:]
+          source = source[:insert_start] + new_insert + "\n\n" + source[insert_end:]
           path.write_text(source)
           print("PROVA_NE_TAILA_ENMETA_ALGORITMO_ENMETITA")
           PY
