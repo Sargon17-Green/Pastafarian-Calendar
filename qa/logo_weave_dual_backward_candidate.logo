@@ -1,0 +1,106 @@
+; PC-BRANCH-LOGO-IDO: retrograda transformo por la dual-count.
+; La forward-varianto restas QA-oraklo por mikra diferenciala kontrolo.
+
+to qa.wx.dual.forward :rem :opened
+  localmake "c 1
+  while [:c <= (count :rem)] [
+    if (item :c :rem) > 0 [output qa.wx.dual.forward.work :rem :opened :c]
+    make "c (:c + 1)
+  ]
+  output bi.small 1
+end
+
+to qa.wx.dual.forward.work :rem :opened :c
+  localmake "s qa.wv.total :rem
+  localmake "w (array (:s + 1) 0)
+  repeat (:s + 1) [setitem (repcount - 1) :w (bi.small 1)]
+  localmake "i :c
+  while [:i < (count :rem)] [
+    localmake "r item :i :rem
+    make "s (:s - :r)
+    localmake "next qa.wv.zeros (:s + 1)
+    localmake "d 1
+    if :i > :opened [make "d 2]
+    ifelse (and (:d = 2) (:r = 1)) [
+      repeat :s [setitem repcount :next (item 0 :w)]
+    ] [
+      localmake "b bi.small 1
+      localmake "acc bi.zero
+      repeat :s [
+        localmake "t repcount
+        make "acc bi.add :acc (bi.mul :b (item (:r + :t - 1) :w))
+        setitem :t :next :acc
+        if :t < :s [
+          make "b qa.ml.div.small (bi.mul.small :b (:r + :t - :d)) :t
+        ]
+      ]
+    ]
+    make "w :next
+    make "i (:i + 1)
+  ]
+  output item (last :rem) :w
+end
+
+to qa.wx.dual.backward :rem :opened
+  localmake "c 1
+  while [:c <= (count :rem)] [
+    if (item :c :rem) > 0 [output qa.wx.dual.backward.work :rem :opened :c]
+    make "c (:c + 1)
+  ]
+  output bi.small 1
+end
+
+to qa.wx.dual.backward.work :rem :opened :c
+  localmake "t last :rem
+  localmake "a (array (:t + 1) 0)
+  setitem :t :a (bi.small 1)
+  localmake "i ((count :rem) - 1)
+  while [:i >= :c] [
+    localmake "r item :i :rem
+    localmake "d 1
+    if :i > :opened [make "d 2]
+    localmake "newt (:r + :t - 1)
+    localmake "next (array (:newt + 1) 0)
+    ifelse (and (:d = 2) (:r = 1)) [
+      if :i = :c [
+        localmake "suffix bi.zero
+        repeat :t [
+          localmake "q (:t - repcount + 1)
+          make "suffix bi.add :suffix (item :q :a)
+        ]
+        setitem 0 :next :suffix
+      ]
+    ] [
+      localmake "b (array (:t + 1) 0)
+      setitem 1 :b (bi.small 1)
+      repeat (:t - 1) [
+        localmake "q repcount
+        localmake "num (:r + :q - :d)
+        localmake "value qa.ml.div.small (bi.mul.small (item :q :b) :num) :q
+        setitem (:q + 1) :b :value
+      ]
+      localmake "suffix bi.zero
+      repeat :t [
+        localmake "q (:t - repcount + 1)
+        make "suffix bi.add :suffix (item :q :a)
+        ifelse bi.eq :suffix bi.zero [
+          setitem (:r + :q - 1) :next bi.zero
+        ] [
+          setitem (:r + :q - 1) :next (bi.mul (item :q :b) :suffix)
+        ]
+      ]
+    ]
+    make "a :next
+    make "t :newt
+    make "i (:i - 1)
+  ]
+  localmake "total bi.zero
+  repeat (:t + 1) [
+    make "total bi.add :total (item (repcount - 1) :a)
+  ]
+  output :total
+end
+
+to qa.wx.dual :rem :opened
+  output qa.wx.dual.backward :rem :opened
+end
