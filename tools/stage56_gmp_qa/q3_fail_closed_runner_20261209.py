@@ -12,8 +12,9 @@ from pathlib import Path
 PROD = "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
 INPUT = "ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e"
 EXPECTED = "6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47"
+STRUCTURE_EXPECTED = "285a33347003387843b93aaa52f436275cd627120566020abcb25ded8a377da7"
 HELPER = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
-Q3_PHP = "4658d354ce8c248c8c637abfeec6bf524bacca55"
+Q3_PHP = "2fa8bc875eb8b04f0b83001e7943d7bc51fe0fcd"
 STAGE55 = "4cb96044cfb4fe5a244feca0a0e46ce935db3b5f"
 B = "src/BigInt.php"
 M = "src/Patches/MonthWeavingInterleaving56.php"
@@ -105,8 +106,8 @@ def ukur(out, label, command, cwd, env):
 
 
 def main():
-    wajib(len(sys.argv) == 5, "USAGE_PRODUCTION_INPUT_EXPECTED_OUTPUT")
-    prod, inp, expected, out = map(lambda x: Path(x).resolve(), sys.argv[1:])
+    wajib(len(sys.argv) == 6, "USAGE_PRODUCTION_INPUT_TWO_EXPECTED_OUTPUT")
+    prod, inp, expected, structure_expected, out = map(lambda x: Path(x).resolve(), sys.argv[1:])
     qa = Path(__file__).resolve().parents[2]
     qhead = git(qa, "rev-parse", "HEAD").decode().strip()
     wajib(prod != qa and all(not out.is_relative_to(r) for r in (prod, qa)), "LOCATION")
@@ -114,6 +115,7 @@ def main():
     bersih(qa, qhead)
     wajib(inp.stat().st_size <= 65536 and sha(inp.read_bytes()) == INPUT, "INPUT")
     wajib(expected.stat().st_size <= 65536 and sha(expected.read_bytes()) == EXPECTED, "EXPECTED")
+    wajib(structure_expected.stat().st_size <= 262144 and sha(structure_expected.read_bytes()) == STRUCTURE_EXPECTED, "STRUCTURE_EXPECTED")
     helper = Path(__file__).with_name("provider_4999_5000_lifetime_pair_runner.py")
     q3php = Path(__file__).with_name("q3_fail_closed_20261209.php")
     stage55_source = prod / "tests/stage55_five_component_date.php"
@@ -136,6 +138,7 @@ def main():
         "helper_blob": HELPER,
         "input_sha256": INPUT,
         "expected_sha256": EXPECTED,
+        "structure_expected_sha256": STRUCTURE_EXPECTED,
         "stage56_accepted": False,
         "q3_accepted": False,
     }
@@ -189,7 +192,7 @@ def main():
         q3_metrics = ukur(
             out, "q3",
             [php, "-d", "memory_limit=512M", "-d", "display_errors=stderr",
-             str(q3php), str(work), str(inp), str(expected), str(out / "q3-report.json")],
+             str(q3php), str(work), str(inp), str(expected), str(structure_expected), str(out / "q3-report.json")],
             work, env
         )
         q3_text = (out / "q3.stdout.txt").read_text(encoding="utf-8").strip()
@@ -197,6 +200,12 @@ def main():
         wajib(q3_text ==
               "STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=6 stage55_budgets=2 stage55_recoveries=1 provider_invalid=8 gate_invalid=3 patch22_mismatch=1 coordinate_bounds=2 rank_cases=2 rank_bounds=4 cache_recovery=1 nonmutation=PASS status=PASS",
               "Q3_RECEIPT")
+        structure_expected_json = json.loads(structure_expected.read_text(encoding="utf-8"))
+        expected_seam = next(s for s in structure_expected_json["internal_seams"] if s["year"] == 5000)
+        expected_stage55_record = expected_seam["records"][0]
+        wajib(q3_report["stage55_expected_target"] == expected_stage55_record["target"] == -13335519 and
+              q3_report["stage55_expected_gate_index"] == expected_seam["gate_index"] == -3 and
+              q3_report["stage55_expected_tuple"] == expected_stage55_record["tuple"], "Q3_INDEPENDENT_TUPLE")
         wajib(q3_report["status"] == "Q3_FAIL_CLOSED_PASS" and
               q3_report["stage55_invalid"] == 6 and
               q3_report["stage55_budgets"] == 2 and
@@ -223,6 +232,7 @@ def main():
         report["input_sha256_verified"] = sha(inp.read_bytes())
         report["expected_sha256_verified"] = sha(expected.read_bytes())
         shutil.copy2(expected, out / "q2-expected.json")
+        shutil.copy2(structure_expected, out / "q2-structure.json")
         shutil.copy2(inp, out / "q2-input.json")
         git(work, "apply", "--reverse", str(diff))
         wajib(all((work / p).read_bytes() == raw for p, raw in originals.items()), "REVERSE_BYTES")
