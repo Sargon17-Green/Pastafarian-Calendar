@@ -254,22 +254,26 @@ q3Wajib($gateCalls === $year['closeGateIndex'] - $year['openGateIndex'] + 1, 'PA
 
 $patch = new DateTuplePatch23();
 $proposedNext = static function (array $from) use ($proposed): array {
-    $n = $from['number'] + 1;
-    return $proposed[$n] ?? throw new RuntimeException('Q3_PROPOSED_NEXT_MISSING');
+    $n = $from['number'];
+    q3Wajib(isset($proposed[$n + 1]) && $proposed[$n] === $from, 'PROPOSED_NEXT_CONTEXT');
+    return $proposed[$n + 1];
 };
 $proposedPrevious = static function (array $from) use ($proposed): array {
-    $n = $from['number'] - 1;
-    return $proposed[$n] ?? throw new RuntimeException('Q3_PROPOSED_PREVIOUS_MISSING');
+    $n = $from['number'];
+    q3Wajib(isset($proposed[$n - 1]) && $proposed[$n] === $from, 'PROPOSED_PREVIOUS_CONTEXT');
+    return $proposed[$n - 1];
 };
 $canonicalNextBad = static function (array $from) use ($trusted): array {
-    $n = $from['number'] + 1;
-    $bad = $trusted[$n] ?? throw new RuntimeException('Q3_CANONICAL_NEXT_MISSING');
+    $n = $from['number'];
+    q3Wajib(isset($trusted[$n + 1]) && $trusted[$n] === $from, 'CANONICAL_NEXT_CONTEXT');
+    $bad = $trusted[$n + 1];
     ++$bad['number'];
     return $bad;
 };
 $canonicalPrevious = static function (array $from) use ($trusted): array {
-    $n = $from['number'] - 1;
-    return $trusted[$n] ?? throw new RuntimeException('Q3_CANONICAL_PREVIOUS_MISSING');
+    $n = $from['number'];
+    q3Wajib(isset($trusted[$n - 1]) && $trusted[$n] === $from, 'CANONICAL_PREVIOUS_CONTEXT');
+    return $trusted[$n - 1];
 };
 q3Wajib($proposedNext !== $canonicalNextBad, 'CALLBACK_PATCH22_TIDAK_BEBAS');
 $trustedYear5000ForKernel = static fn(): array => $trusted[5000];
