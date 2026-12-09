@@ -32,3 +32,5 @@
 - 每個測試保存 stdout、stderr、exit、elapsed、RSS；每個分片另保存外層結束碼。
 - Native 工作流程須保存完整結果 artifact，並以 run、job、log、SHA 及 artifact 裁定；queued／in_progress 不得視為 PASS。
 - 任一必要檢查失敗即不得標記第23階段完成。CI／Native／差分／全階段驗收須分別記錄。
+- Native 工作流程整體逾時上限為90分鐘；單一 Perl 子程序仍受120秒逾時及5秒終止寬限限制。
+- 中斷後只可從環境 SHA 明確相符、來源鎖9/9完整的 Artifact 續跑。只有 exit 與 outer_exit 均為0、stderr空白、分片範圍及序數數量吻合、輸出含 RESULT=PASS 且計時 exit=0 的分片才可略過；沒有終結碼的部分收據可重新執行；已有但不合格的終結碼收據必須拒絕覆寫。

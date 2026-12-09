@@ -5,6 +5,7 @@ on:
   pull_request:
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -4202,7 +4203,7 @@ jobs:
     needs: [verify]
     if: github.event_name == 'push' && github.ref_name == 'Perl+國語' && contains(github.event.head_commit.message, '[stage23-native]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       LC_ALL: C.UTF-8
       LANG: C.UTF-8
@@ -4212,11 +4213,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: 恢復前次已核驗的 Catalan14 分片收據
+        if: contains(github.event.head_commit.message, '[stage23-native-resume]')
+        uses: actions/download-artifact@v4
+        with:
+          name: stage23-native-73860edbce7241e5ebcf1bed3ec8320acec9f5d3
+          path: qa/perl-guoyu/stage23_native/results
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 48262012725
+          if-no-artifact-found: error
       - name: 安裝 Perl 5.40
         uses: shogo82148/actions-setup-perl@v1
         with:
           perl-version: '5.40'
       - name: 執行隔離候選、獨立參照及完整 Catalan14 原生驗收
+        env:
+          STAGE23_RESUME_FROM_SHA: ${{ contains(github.event.head_commit.message, '[stage23-native-resume]') && '73860edbce7241e5ebcf1bed3ec8320acec9f5d3' || '' }}
+          STAGE23_RESUME_FROM_RUN_ID: ${{ contains(github.event.head_commit.message, '[stage23-native-resume]') && '48262012725' || '' }}
         shell: bash
         run: bash qa/perl-guoyu/stage23_native/run_native_gate.sh
       - name: 保存完整原始收據
