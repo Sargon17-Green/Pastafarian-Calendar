@@ -102,3 +102,16 @@ La source- e kandidata blob-i konkordas kun la nuna brancho:
 - `qa/logo_real_sauce_candidate.logo`: `d00b7507f3d36d56bde6e22209dfb3ee1688a874`
 
 La month-geometry subpordego esas aceptita; to ne aceptas weaving ASK(4,32) od la kompleta Appendix-A dato.
+
+## Kontrolo di signo
+
+Run: `46200641982`, QA HEAD `d2af703ae0944c59e1d1a6b2000c7718307df45c`. Ambi Native jobi finishez SUCCESS:
+- direction -1: 10/10 kontroli, gap 503, exit 0.
+- direction +1: 10/10 kontroli, gap 345, exit 0.
+- UCBLogo 6.2.5; candidate `qa/logo_gate_year_candidate.logo` blob `8436275f5cb80e76d13b95c71b686d62e5ae0be7`, identa en la nuna QA brancho.
+
+Artifakti:
+- `15286061875`: SHA-256 `bf81e89af80030adb160452132df193560cbbd1aecf8fcd569ef6ed7a6576b8a`; ZIP-CRC PASS; manifesto 5/5 PASS.
+- `15286020686`: SHA-256 `068ecc7d782d34bfc161852c7c6142684b4cf04a641807195b9ac93ad3e8b298`; ZIP-CRC PASS; manifesto 5/5 PASS.
+
+Ca aceptas nur la signo-gap kontrolon por ±1. La plena tabelo-cover por Year-5000 (calc ±5778), la adjacenta-yara promenado e la plena Native validigo restas ne-acceptita.
