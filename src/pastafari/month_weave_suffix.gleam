@@ -348,17 +348,14 @@ fn fused_final_rows_loop(
         False ->
           case previous_reversed {
             [] -> #([], 0, acc)
-            [value, ..rest] ->
-              #(rest, 0, acc + value * next_suffix_weight)
+            [value, ..rest] -> #(rest, 0, acc + value * next_suffix_weight)
           }
       }
       case positions == 1 {
         True -> next_acc
         False -> {
-          let first_step =
-            weight * { x + 1 } / { x - first_count + 3 }
-          let next_weight =
-            first_step * { x + last_count + 1 } / { x + 2 }
+          let first_step = weight * { x + 1 } / { x - first_count + 3 }
+          let next_weight = first_step * { x + last_count + 1 } / { x + 2 }
           fused_final_rows_loop(
             positions - 1,
             x + 1,

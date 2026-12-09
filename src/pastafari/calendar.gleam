@@ -1623,17 +1623,8 @@ fn weave_prefix_factors(
   let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0, 1)
   // Ĉiuj kandidatoj en ĉi tiu buklo dividas la saman (total - 1, unopened).
   let #(suffix_count, next_memo) =
-    count_weavings_from_factor(
-      total - 1,
-      1,
-      unopened,
-      memo,
-      weight_cache,
-    )
-  #(
-    #(total, ways, unopened, ratios, suffix_count),
-    next_memo,
-  )
+    count_weavings_from_factor(total - 1, 1, unopened, memo, weight_cache)
+  #(#(total, ways, unopened, ratios, suffix_count), next_memo)
 }
 
 fn unrank_weaving(
