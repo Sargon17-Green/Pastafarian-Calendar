@@ -1,0 +1,47 @@
+name: Nynorsk språkkontroll
+on:
+  push:
+    branches:
+      - 'qa/awk-nynorsk-prosetekst-20261209'
+permissions:
+  contents: read
+jobs:
+  kontroller:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontroller kommentarar, etikettar og arbeidsflytnamn
+        run: |
+          set -euo pipefail
+          awk -f test/nynorsk_prose_audit.awk \
+            tests/awk_boundary_regression.awk \
+            src/bigint.awk src/monster_bootstrap.awk \
+            src/normative_oracle.awk src/source_language_catalog.awk \
+            test/prose_language_audit.awk test/stage01_fixtures.awk \
+            test/stage01_tests.awk \
+            .github/workflows/canonical-names-lock.yml
+      - name: Kontroller at prosjekttekstane ikkje inneheld hebraisk skrift
+        run: |
+          set -euo pipefail
+          awk -f test/prose_language_audit.awk \
+            README.md DEVELOPMENT_STAGE.md SPAGHETTI_DEVELOPMENT_HISTORY.md \
+            docs/SOURCE_LANGUAGE_CATALOG.md src/bigint.awk \
+            src/monster_bootstrap.awk src/normative_oracle.awk \
+            src/source_language_catalog.awk test/prose_language_audit.awk \
+            test/stage01_fixtures.awk test/stage01_tests.awk \
+            tests/awk_boundary_regression.awk \
+            .github/workflows/canonical-names-lock.yml \
+            test/nynorsk_prose_audit.awk
+      - name: Kontroller AWK-syntaks utan å køyre den tunge grenseprøva
+        run: |
+          set -euo pipefail
+          printf 'BEGIN { exit }\\n' > "$RUNNER_TEMP/stop.awk"
+          awk -f src/bigint.awk -f src/normative_oracle.awk \
+            -f "$RUNNER_TEMP/stop.awk" \
+            -f tests/awk_boundary_regression.awk
+      - name: Køyr bootstrap-testane
+        run: |
+          set -euo pipefail
+          awk -f src/bigint.awk -f src/source_language_catalog.awk \
+            -f src/normative_oracle.awk -f src/monster_bootstrap.awk \
+            -f test/stage01_fixtures.awk -f test/stage01_tests.awk
