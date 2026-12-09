@@ -1,0 +1,48 @@
+name: Etapa 44 Object Pascal - descoberta dos nomes repetidos
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - 'src/Stage44CutletNamesDiscovery.pas'
+      - 'test/stage44_cutlet_names_probe.pas'
+      - 'docs/stage44_cutlet_names_oracle.py'
+      - '.github/workflows/stage44-discovery22-object-pascal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  etapa44:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Verificar divergência legada e catálogo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage44/units evidence/stage44
+          ev=evidence/stage44
+          trap '(cd "$ev"; shopt -s nullglob; ficheiros=( *.txt *.log *.tsv ); if (( ${#ficheiros[@]} > 0 )); then sha256sum -- "${ficheiros[@]}" > manifest.sha256; fi)' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > "$ev/source-receipt.txt"
+          git diff --exit-code 501e2fe8e205e87bee2fca8ec7f5ce18e17972f1 HEAD -- src ':(exclude)src/Stage44CutletNamesDiscovery.pas' test/NormativeOracle.pas CANONICAL_NAMES_LOCK.sha256
+          sha256sum -c CANONICAL_NAMES_LOCK.sha256
+          ulimit -v 2097152
+          timeout 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage44/units -FE./build/stage44 test/stage44_cutlet_names_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout 120s build/stage44/stage44_cutlet_names_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          timeout 30s python3 docs/stage44_cutlet_names_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          cat "$ev/runtime.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa44-provas
+          path: evidence/stage44/
+          if-no-files-found: error
