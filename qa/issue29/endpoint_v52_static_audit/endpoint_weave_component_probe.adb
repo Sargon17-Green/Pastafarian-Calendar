@@ -22,6 +22,7 @@ procedure Endpoint_Weave_Component_Probe is
    type Small_Array is array (Positive range 1 .. 3) of Natural;
    type Code_Array is array (Positive range <>) of Natural;
    type Count_Cube is array (2 .. 4, 2 .. 4, 2 .. 4) of Natural;
+   type Two_Month_Count_Matrix is array (2 .. 4, 2 .. 4) of Natural;
    type Wide_Month_Array is array (Positive range 1 .. 47) of Natural;
 
    Expected_Full_Counts : constant Count_Cube :=
@@ -523,15 +524,17 @@ begin
 
    -- Lower-bound month-count coverage: one month and all nine two-month geometries.
    declare
-      Expected_Two_Month_Counts : constant Count_Matrix :=
-        (2 => (2, 3, 4), 3 => (3, 6, 10), 4 => (4, 10, 20));
+      Expected_Two_Month_Counts : constant Two_Month_Count_Matrix :=
+        (2 => (2 => 2, 3 => 3, 4 => 4),
+         3 => (2 => 3, 3 => 6, 4 => 10),
+         4 => (2 => 4, 3 => 10, 4 => 20));
    begin
       for Profile_Index in 1 .. 2 loop
          declare
             Month_Length : constant Natural :=
               (if Profile_Index = 1 then 2 else 123);
-            H_Lengths : constant H.Natural_Array (1 .. 1) := (Month_Length);
-            D_Lengths : constant D.Natural_Array (1 .. 1) := (Month_Length);
+            H_Lengths : constant H.Natural_Array (1 .. 1) := (1 => Month_Length);
+            D_Lengths : constant D.Natural_Array (1 .. 1) := (1 => Month_Length);
             H_F : H.Family (1);
             D_F : D.Family;
             H_Count, D_Count, Rank_Back : G.Big_Integer;
@@ -578,7 +581,7 @@ begin
                H_F : H.Family (2);
                D_F : D.Family;
                H_Count, D_Count, Expected_G, Rank, Rank_Back : G.Big_Integer;
-               Expected : constant Natural := Expected_Two_Month_Counts (A) (B);
+               Expected : constant Natural := Expected_Two_Month_Counts (A, B);
             begin
                H.Build (H_F, H_Lengths);
                D.Build (D_F, D_Lengths);
