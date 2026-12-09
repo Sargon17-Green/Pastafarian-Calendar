@@ -240,7 +240,7 @@ fn count_open_prefix_with_ratios(
               final_total,
               final_ways,
               numerator * total,
-              denominator * (total + n - 1),
+              denominator * { total + n - 1 },
               [ratio, ..ratios],
             )
           }
