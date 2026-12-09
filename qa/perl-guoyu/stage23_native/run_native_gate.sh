@@ -18,7 +18,7 @@ sha256sum -c SOURCE_SHA256SUMS > results/source_lock.out 2> results/source_lock.
 perl -Ilib -c lib/Pastafari/Monster/WeavingPrimitive.pm > results/syntax_candidate.out 2> results/syntax_candidate.err
 perl -c stage23_forward_oracle.pl > results/syntax_oracle.out 2> results/syntax_oracle.err
 perl -Ilib -c stage23_candidate_probe.pl > results/syntax_probe.out 2> results/syntax_probe.err
-perl -c catalan14_shard.pl > results/syntax_shard.out 2> results/syntax_shard.err
+perl -Ilib -c catalan14_shard.pl > results/syntax_shard.out 2> results/syntax_shard.err
 
 run_limited() {
   local name="$1"; shift
