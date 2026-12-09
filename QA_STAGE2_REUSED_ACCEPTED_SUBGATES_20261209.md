@@ -4,13 +4,13 @@ Projekto: PC-BRANCH-LOGO-IDO (Logo+Ido)
 Dato: 2026-12-09  
 Skopo: nur reutilizo di kompleta, verificita pruvi; nula Native-relancho.
 
-## Cutlet partition
+## Partitiono di cutlet
 
 Run: `46175653941`  
 QA brancho: `qa/logo-ido-stage2-cutlet-partition-20261128`  
 HEAD: `2222f8a709deb5f3699a68575fc02021c849b938`
 
-Ambi Native jobs finesis `completed/success`:
+Ambi Native-jobi finishez `completed/success`:
 - small-exhaustive: 204 domeni, 1,024 partitioni, 4,528 Native kontroli; 21 invalid-input kontroli.
 - large-boundary: 20 domeni, 84 partitioni, 376 Native kontroli.
 - Host-oraklo: 650 domeni, 4,095 kompozicioni, 66 vakua domeni, 24,576 lexikografiala index/inverse kontroli; `CP_HOST_ORACLE=PASS`.
@@ -21,7 +21,7 @@ Artifakti:
 
 La kandidata blob `qa/logo_cutlet_partition_candidate.logo` esas identa en la nuna QA brancho: `a5397270fdba58b364b5ff37bd07168662f17e4e`. Ca subpordego ne aceptas la aparta ASK(2,21) integration wrapper.
 
-## Production quintet e E2E differential
+## Quinteto di proceduri production e diferenciala E2E-kontrolo
 
 Run: `47435232436`; job: `145398583040`.  
 QA brancho: `qa/logo-ido-stage2-production-quintet-20261204`  
@@ -51,7 +51,7 @@ La sekvanta kandidata blob-i konkordas inter la aceptita quintet commit e la nun
 
 La cutlet partition QA-subpordego e la kernala production-quintet/E2E QA-subpordego esas aceptita segun la supra pruvi. To ne aceptas la plena kvin-kampa Appendix-A dato, la nomi-integrado, la weaving, Stage 2, production source, kanonika brancho, merge, od publikigo.
 
-## Final-date names
+## Nomi di la dato finala
 
 Run: `47529146198`; job: `145702222596`.  
 QA HEAD: `cad3a975bc37db4304980606bbdc85e602f351b8`.
@@ -74,7 +74,7 @@ La kandidata e sua driver blobs konkordas kun la nuna QA brancho:
 
 La nomi-subpordego esas aceptita; to ne aceptas weaving ASK(4,32), cutlet materialization, la kompleta kvin-kampa dato, od Stage 2.
 
-## Month geometry per ASK(3,30) e ASK(3,31)
+## Geometrio di monati per ASK(3,30) e ASK(3,31)
 
 Adjudiko: run `47911425908`, job `146949617434`, HEAD `047a34fa1d59bf1009232df271fe11ce20f656f0`.
 
