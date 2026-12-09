@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: eeadfeb2659f402d78b284642e83b424010c581b
+          ref: 8d04f74478c60ebb8493cb7a90f38519bf748154
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-fused-final-rows"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "eeadfeb2659f402d78b284642e83b424010c581b"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "4a6541d72ff76edf01126e01b07153704dfd18e3"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "93c3719ae06b7aa8fd9625beaf2bce9747573313"
+          test "$(git rev-parse HEAD)" = "8d04f74478c60ebb8493cb7a90f38519bf748154"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "5ccfa4a6f82f6114aec6265d0063f6c1fa98e537"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0f0201e4d1e4b7351aeaf6eb8d7604698422da4"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
@@ -43,9 +43,11 @@ jobs:
           imports = "import gleam/dict.{type Dict}\n"
           if source.count(imports) != 1:
               raise SystemExit("La atendata importa linio ne estas unika.")
+          if source.count("import gleam/list\n") != 1:
+              raise SystemExit("La ekzistanta listo-importo ne estas unika.")
           source = source.replace(
               imports,
-              imports + "import gleam/int\nimport gleam/io\nimport gleam/list\n",
+              imports + "import gleam/int\nimport gleam/io\n",
               1,
           )
           marker = "fn fused_final_rows(\n"
@@ -53,16 +55,19 @@ jobs:
               raise SystemExit("La cela funkcio ne estas unika.")
           helper = """fn diagnostic_log_fused_row(
             previous: List(Int),
-            first_weights: List(Int),
-            last_weights: List(Int),
+            positions: Int,
+            first_count: Int,
+            last_count: Int,
           ) -> Nil {
             io.println(
               "FUSED_FINAL_ROWS_INPUT previous="
               <> int.to_string(list.length(previous))
-              <> " first_weights="
-              <> int.to_string(list.length(first_weights))
-              <> " last_weights="
-              <> int.to_string(list.length(last_weights))
+              <> " positions="
+              <> int.to_string(positions)
+              <> " first_count="
+              <> int.to_string(first_count)
+              <> " last_count="
+              <> int.to_string(last_count)
             )
             Nil
           }
@@ -70,12 +75,11 @@ jobs:
           """
           source = source.replace(marker, helper + marker, 1)
           start = source.index(marker)
-          body = "  case first_weights {\n"
-          position = source.index(body, start)
-          probe = """  let _ = case prefix == 0 && acc == 0 {
-            True -> diagnostic_log_fused_row(previous, first_weights, last_weights)
-            False -> Nil
-          }
+          body = "  let positions = total + 1 - offset\\n"
+          if source.count(body) != 1:
+              raise SystemExit("La pozicio por la diagnoza mezuro ne estas unika.")
+          position = source.index(body, start) + len(body)
+          probe = """  let _ = diagnostic_log_fused_row(previous, positions, first_count, last_count)
           """
           source = source[:position] + probe + source[position:]
           path.write_text(source)
@@ -126,7 +130,7 @@ jobs:
               ElapsedNow = erlang:monotonic_time(millisecond) - Started,
               Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
               io:format("PROFILE_SAMPLE elapsed_ms=~p process=~p~n", [ElapsedNow, Sample]),
-              case ElapsedNow >= 180000 of
+              case ElapsedNow >= 120000 of
                 true ->
                   exit(Pid, kill),
                   receive
@@ -152,7 +156,7 @@ jobs:
             log_file="$out/product-profile-$delta.log"
             summary_file="$out/product-profile-$delta-summary.log"
             set +e
-            /usr/bin/time -v timeout --kill-after=2s 185s env \
+            /usr/bin/time -v timeout --kill-after=2s 125s env \
               CALC_DAY="$calculation_day" \
               TARGET_DAY="-15054921" \
               RESULT_FILE="$result_file" \
@@ -170,6 +174,7 @@ jobs:
           }
           profile_case 0
           profile_case 500
+          profile_case 1000
           cat "$out/profile-exits.tsv"
           echo "DIAGNOZA_PROFILO_FINITA"
 
@@ -182,7 +187,7 @@ jobs:
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "eeadfeb2659f402d78b284642e83b424010c581b"
+          test "$(git rev-parse HEAD)" = "8d04f74478c60ebb8493cb7a90f38519bf748154"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
