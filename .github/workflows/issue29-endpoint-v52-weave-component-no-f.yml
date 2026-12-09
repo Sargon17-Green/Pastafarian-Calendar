@@ -29,8 +29,8 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ '76254c5d976f4c72d001f2ed26b2cdf88b963545'
-          check HEAD^^^^^^^^^ '284a7a5b2976112bc739ba8649193a141bec1571'
+          check HEAD^ '846e1464fa3f06a00789ef04ba49aefe4b9f4088'
+          check HEAD^^^^^^^^^^ '284a7a5b2976112bc739ba8649193a141bec1571'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
           check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213b'
@@ -46,8 +46,9 @@ jobs:
       - name: Provision bounded GNAT and GNATCOLL GMP toolchain
         run: |
           set -euo pipefail
-          timeout -k 5 180 sudo apt-get update -qq > evidence/apt-update.log 2>&1
-          timeout -k 5 120 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild binutils libgnatcoll-gmp-dev > evidence/apt-install.log 2>&1
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          timeout -k 5 120 sudo apt-get -o Dir::Etc::sourcelist='sources.list.d/ubuntu.sources' -o Dir::Etc::sourceparts='-' -o Acquire::Retries=0 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 150 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 gprbuild binutils libgnatcoll-gmp-dev > evidence/apt-install.log 2>&1
           gnatmake --version > evidence/gnat.txt
           gprbuild --version > evidence/gprbuild.txt
           dpkg-query -W gnat-13 gprbuild libgnatcoll-gmp-dev libgnatcoll-dev libgmp-dev > evidence/ada-packages.txt
