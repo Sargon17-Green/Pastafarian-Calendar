@@ -84,7 +84,22 @@ run_profile() {
   lex_rank="$(sed -n 's/^lexical_ordinal=//p' "results/${name}_oracle_lex.out")"
   [[ "$lex_total" == "$candidate_total" ]]
   [[ "$lex_rank" == "$mid" ]]
-  run_limited "${name}_candidate_rank" perl -Ilib stage23_candidate_probe.pl˜[šÈ‰›Ùš[Hˆœ™\İ[ËÉÛ˜[Y_KÛÜ™‚ˆÖÈ‰
-ˆY	×—‰Èœ™\İ[ËÉÛ˜[Y_WØØ[™Y]WÜ˜[šË›İ]ŠHˆOH‰ZYˆWBˆÖÈH\Èœ™\İ[ËÉÛ˜[Y_WØØ[™Y]WØÛİ[™\œˆˆWBˆÖÈH\Èœ™\İ[ËÉÛ˜[Y_WØØ[™Y]Wİ[œ˜[šË™\œˆˆWBˆÖÈH\Èœ™\İ[ËÉÛ˜[Y_WØØ[™Y]WÜ˜[šË™\œˆˆWBˆš[ˆ	É\Èİ[I\ÈZYWÜ˜[šÏI\ÈTÔ×‰È‰˜[YHˆ‰Ø[™Y]Wİİ[ˆ‰ZYˆˆ™\İ[ËÜ›Ùš[WÜİ[[X\KŸB‚œ[—Ü›Ùš[HYØXŞLLŞLˆˆY\Âœ[—Ü›Ùš[HZ^YMMˆŒËËËËËËËËËËËËËMÈˆY\Âœ[—Ü›Ùš[HX^\™[˜LLŞMˆŒËKKKKKÈˆ›Â‚˜˜\Ú‹Ü[—Ø[ÜLËœÚ‚ÂˆXÚÂˆXÚÈ¹c§ùå'újeù¥-¹íd9§§;ï&”TÔÈ‚ˆXÚÈ¹­íùd";ï#ùë¥ú(døà z""¹âbLğåÍL¸à LM0åÍM¹­íùd"8à y§ 9i)Ø\™[˜ycâØ][[ŒM9ajŒ9b!¹âaùgaùmì¹k£9¢$8à ˆ‚ˆXÚÈ¹íd9§gûï&‰
-]H]H
-ÉQ•	UŠH‚ŸHˆ™\İ[ËÔÕSSPT–K›Y
+  run_limited "${name}_candidate_rank" perl -Ilib stage23_candidate_probe.pl rank "$profile" "results/${name}.word"
+  [[ "$(tr -d '\r\n' < "results/${name}_candidate_rank.out")" == "$mid" ]]
+  [[ ! -s "results/${name}_candidate_count.err" ]]
+  [[ ! -s "results/${name}_candidate_unrank.err" ]]
+  [[ ! -s "results/${name}_candidate_rank.err" ]]
+  printf '%s total=%s middle_rank=%s PASS\n' "$name" "$candidate_total" "$mid" >> results/profile_summary.txt
+}
+
+run_profile legacy13x52 "4,4,4,4,4,4,4,4,4,4,4,4,4" yes
+run_profile mixed14x56 "3,3,3,3,3,3,3,3,3,3,3,3,3,17" yes
+run_profile maxarena13x56 "3,4,4,4,5,5,5,5,5,5,4,4,3" no
+
+bash ./run_all_q3.sh 2
+{
+  echo
+  echo "åŸç”Ÿé©—æ”¶çµæœï¼šPASS"
+  echo "æ··åˆï¼ç®—è¡“ã€èˆŠç‰ˆ13Ã—52ã€14Ã—56æ··åˆã€æœ€å¤§arenaåŠCatalan14å…¨2048åˆ†ç‰‡å‡å·²å®Œæˆã€‚"
+  echo "çµæŸï¼š$(date -u +%FT%TZ)"
+} >> results/SUMMARY.md
