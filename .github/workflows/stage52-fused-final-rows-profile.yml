@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 84585fdbe0462b1324adfbeef624d694685993ed
+          ref: d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-fused-final-rows"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "84585fdbe0462b1324adfbeef624d694685993ed"
+          test "$(git rev-parse HEAD)" = "d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e"
           test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "91daaea1a5c01994fa68772cd9ce89ab0136eaa1"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "cc2fda30edd4e471cbc6a9885a6d1933b6865bfc"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0f0201e4d1e4b7351aeaf6eb8d7604698422da4"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
@@ -82,8 +82,20 @@ jobs:
           probe = """  let _ = diagnostic_log_fused_row(previous, positions, first_count, last_count)
           """
           source = source[:position] + probe + source[position:]
+          singleton_old = "[1] -> SparseRow(offset + 1, weights_tail, scale)"
+          singleton_new = "[value] -> SparseRow(offset + 1, weights_tail, scale * value)"
+          if source.count(singleton_old) != 1:
+              raise SystemExit("La unuopa distribua branĉo ne estas unika.")
+          source = source.replace(singleton_old, singleton_new, 1)
+          reverse_old = "reverse_counts(acc, [])"
+          if source.count(reverse_old) != 2:
+              raise SystemExit("La du inversigaj vokoj ne estas unikaj.")
+          source = source.replace(reverse_old, "list.reverse(acc)")
+          reverse_start = source.index("fn reverse_counts(\n")
+          reverse_end = source.index("// Kunfandu la antaŭlastan enmetan vicon", reverse_start)
+          source = source[:reverse_start] + source[reverse_end:]
           path.write_text(source)
-          print("DIAGNOZA_INSTRUMENTADO_ENMETITA")
+          print("PROVA_LIST_REVERSE_ENMETITA")
           PY
           gleam format
           gleam format --check src test
@@ -187,7 +199,7 @@ jobs:
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "84585fdbe0462b1324adfbeef624d694685993ed"
+          test "$(git rev-parse HEAD)" = "d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
