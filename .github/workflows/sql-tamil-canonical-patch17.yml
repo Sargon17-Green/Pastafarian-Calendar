@@ -766,7 +766,11 @@ jobs:
           done
           test "$(wc -l < "$out/stage32-source-git-locks.txt")" -eq 5
           test "$(git rev-parse 6bacf99d19502c527266e26f8d796a7614b8bdaf^)" = c1ff47a174ead9d89ce93e5173333aa476181e0a
-          test "$(git rev-parse HEAD^)" = 2cebb51adbc583f0b1f5dc991ac6efffff686418
+          test "$(git rev-parse HEAD^)" = 6aca36886e1904ad2f39e9fe844cd19721d89d6e
+          test "$(git rev-parse 6aca36886e1904ad2f39e9fe844cd19721d89d6e^)" = 2cebb51adbc583f0b1f5dc991ac6efffff686418
+          git diff --name-only 6aca36886e1904ad2f39e9fe844cd19721d89d6e HEAD | LC_ALL=C sort > "$out/stage35-test-fix-paths.txt"
+          printf '%s\n' '.github/workflows/sql-tamil-canonical-patch17.yml' 'artifacts/stage-35/canonical-patch17/test_patch17.sql' | LC_ALL=C sort | diff - "$out/stage35-test-fix-paths.txt"
+          git diff --exit-code 6aca36886e1904ad2f39e9fe844cd19721d89d6e HEAD -- artifacts/stage-35/canonical-patch17/35_canonical_patch17.sql artifacts/stage-35/canonical-patch17/audit_patch17.py artifacts/stage-35/canonical-patch17/CONTRACT.md DEVELOPMENT_STAGE.md
           git diff --exit-code 2cebb51adbc583f0b1f5dc991ac6efffff686418 HEAD -- sql/ artifacts/stage-34/canonical-discovery17/
           grep -qx 'STAGE34_STATUS=ACCEPTED_EXPECTED_RED' DEVELOPMENT_STAGE.md
           test "$(git rev-parse c7f0c0e02744f85b2cb3e0d7a4d060226f72bffa^)" = 6bacf99d19502c527266e26f8d796a7614b8bdaf
@@ -1133,7 +1137,7 @@ jobs:
             printf '%s %s\n' "$expected" "$path" >> "$out/stage35-source-git-locks.txt"
           done <<'LOCKS35'
           a69e5df24a7884620a3fa3c6b6bdfd3c25e7f46b artifacts/stage-35/canonical-patch17/35_canonical_patch17.sql
-          41784380f2885b9903b89ce8e938960c7fe7bbdc artifacts/stage-35/canonical-patch17/test_patch17.sql
+          12e63b77589816b49572710f89228fc6848133d4 artifacts/stage-35/canonical-patch17/test_patch17.sql
           f76421405e6099b65866a1a24fa8f96a08af65ed artifacts/stage-35/canonical-patch17/audit_patch17.py
           c6fa88911661239778c5728aadff12ac3658e84a artifacts/stage-35/canonical-patch17/CONTRACT.md
           LOCKS35
