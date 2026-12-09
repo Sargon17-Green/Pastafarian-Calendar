@@ -10,6 +10,7 @@ pub mod discovery05_hidden_probe;
 pub mod discovery06_prior_probe;
 pub mod discovery07_grind_probe;
 pub mod discovery09_fixed_bowl_pours;
+pub mod discovery10_in_place_stir;
 pub mod patch01_save;
 pub mod patch02_work_counts;
 pub mod patch03_distance;
@@ -115,6 +116,7 @@ pub struct MonsterContext {
     pub discovery09_fixed_bowl_pours_observation:
         Option<discovery09_fixed_bowl_pours::FixedBowlPourObservation>,
     pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,
+    pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,
 }
 
 impl MonsterContext {
@@ -154,6 +156,7 @@ impl MonsterContext {
             patch08_permutation_observation: None,
             discovery09_fixed_bowl_pours_observation: None,
             patch09_bowl_alias_observation: None,
+            discovery10_in_place_stir_observation: None,
         }
     }
 }
