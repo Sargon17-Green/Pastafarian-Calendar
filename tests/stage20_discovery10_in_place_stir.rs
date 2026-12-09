@@ -97,7 +97,10 @@ fn stage20_matrix() {
         let d = BigInt::from(rank);
         let before = predecessor(d.clone(), 46);
         let actual = route(d.clone(), 46);
-        let observed = actual.discovery10_in_place_stir_observation.as_ref().unwrap();
+        let observed = actual
+            .discovery10_in_place_stir_observation
+            .as_ref()
+            .unwrap();
         let expected = oracle(&d, 46, &stones(), &bowls(), alias, true);
         let snapshot = oracle(&d, 46, &stones(), &bowls(), alias, false);
         assert_eq!(observed.alias, alias);
@@ -105,9 +108,15 @@ fn stage20_matrix() {
         assert_eq!(observed.drop_ordinal, 46);
         assert_eq!(observed.drop_value, d);
         assert_eq!(observed.pours, pours(&d, 46, &stones(), &bowls(), alias));
-        assert_eq!((&observed.positions, &observed.after), (&expected.0, &expected.1));
+        assert_eq!(
+            (&observed.positions, &observed.after),
+            (&expected.0, &expected.1)
+        );
         assert_ne!(observed.after, snapshot.1);
-        assert_eq!(actual.patch09_bowl_alias_observation, before.patch09_bowl_alias_observation);
+        assert_eq!(
+            actual.patch09_bowl_alias_observation,
+            before.patch09_bowl_alias_observation
+        );
         assert_eq!(actual.metrics.get("discovery10.in_place_stir.calls"), 1);
         assert_eq!(
             actual.metrics.get("dispatcher.handler.completed"),
@@ -135,17 +144,27 @@ fn stage20_matrix() {
 fn stage20_boundaries() {
     let wide = BigInt::from(1u8) << 300usize;
     let s = [-&wide, wide.clone(), 0u8.into(), 7u8.into(), -&wide];
-    let b = [wide.clone(), -&wide, 0u8.into(), 1u8.into(), 2u8.into(), 3u8.into()];
+    let b = [
+        wide.clone(),
+        -&wide,
+        0u8.into(),
+        1u8.into(),
+        2u8.into(),
+        3u8.into(),
+    ];
     let a = [6, 1, 5, 2, 4, 3];
     for d in [-&wide, 0u8.into(), wide.clone()] {
         for i in [1, 46] {
             let p = pours(&d, i, &s, &b, a);
             let actual = legacy_in_place_stir(&d, i, &s, &b, a, &p).unwrap();
             let expected = oracle(&d, i, &s, &b, a, true);
-            assert_eq!((actual.positions, actual.after), expected);
+            assert_eq!(
+                (&actual.positions, &actual.after),
+                (&expected.0, &expected.1)
+            );
             println!(
                 "STAGE20_BOUNDARY drop={} ordinal={} stones={} bowls={} alias={} pours={} legacy={} physical={}",
-                d, i, csv(&s), csv(&b), csv(&a), csv(&p), csv(&expected.0), csv(&expected.1)
+                d, i, csv(&s), csv(&b), csv(&a), csv(&p), csv(&actual.positions), csv(&actual.after)
             );
         }
     }
@@ -190,7 +209,10 @@ fn stage20_atomicity() {
     c.patch09_bowl_alias_observation.as_mut().unwrap().pours[0] += 1u8;
     reject(&h, c);
     let mut c = base.clone();
-    c.patch09_bowl_alias_observation.as_mut().unwrap().bowl_alias = [1, 1, 3, 4, 5, 6];
+    c.patch09_bowl_alias_observation
+        .as_mut()
+        .unwrap()
+        .bowl_alias = [1, 1, 3, 4, 5, 6];
     reject(&h, c);
     let mut c = base.clone();
     c.metrics.bump("patch09.applied");
@@ -209,5 +231,8 @@ fn stage20_strict_red() {
     let c = route(1u8.into(), 46);
     let v = c.discovery10_in_place_stir_observation.unwrap();
     let snapshot = oracle(&1u8.into(), 46, &stones(), &bowls(), v.alias, false);
-    assert_eq!(v.positions, snapshot.0, "DISCOVERY10_IN_PLACE_STIR_DIVERGENCE");
+    assert_eq!(
+        v.positions, snapshot.0,
+        "DISCOVERY10_IN_PLACE_STIR_DIVERGENCE"
+    );
 }

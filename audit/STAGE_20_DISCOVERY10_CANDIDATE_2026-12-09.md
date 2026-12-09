@@ -10,3 +10,7 @@ NATIVE=NOT_VERIFIED
 Müqaviləyə uyğun olaraq iş massivinə dərhal yazılan tarixi qarışdırma yolu ayrıca modulda tətbiq edilir. Normativ snapshot yalnız testdədir. PATCH09 nəticəsi və tarixi sələf müşahidəsi yenidən doğrulanır; xətalar konteksti dəyişdirmir. 720 leksikoqrafik permutasiya, 4320 mövqe, 3600 fərq/720 bərabərlik, 720 fərqli fiziki massiv, altı sərhəd girişi və strict RED101 tələb olunur. Python xam nəticələri ayrıca hesablayır.
 
 Stage19 qəbul kilidi əvvəlki bütün mənbə/test fayllarını qoruyur; yalnız yeni modul və yeni test faylı, lib.rs-də dəqiq üç əlavə istisna edilir. Qalan mənbələr və asılılıqlar toxunulmazdır. Orijinal tarixi RED iddia edilmir. Mərhələ sayğacı 19/19 qalır. Stage21/PATCH10, post-stir12 və istehsal giriş nöqtəsi yoxdur.
+
+## İlk CI düzəlişi
+
+feb9a3a5d7d4acca97f132ce348667f0032fd755 üzrə Stage04 run48369205916/job148536449406 Rustfmt-in beş format blokunu göstərdi; Native-ə çatılmadı. Həmin dəqiq format düzəlişləri tətbiq edildi. Sərhəd sətirləri də oracle massivləri əvəzinə birbaşa müşahidənin faktiki massivlərini çap edir; Rust müqayisəsi saxlanılır. İstehsal alqoritmi dəyişməyib. Yeni avtomatik CI tələb olunur.
