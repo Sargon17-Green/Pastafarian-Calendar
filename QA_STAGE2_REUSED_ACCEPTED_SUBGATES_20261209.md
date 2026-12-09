@@ -21,7 +21,7 @@ Artifakti:
 
 La kandidata blob `qa/logo_cutlet_partition_candidate.logo` esas identa en la nuna QA brancho: `a5397270fdba58b364b5ff37bd07168662f17e4e`. Ca subpordego ne aceptas la aparta ASK(2,21) integration wrapper.
 
-## Quinteto di proceduri production e diferenciala E2E-kontrolo
+## Quinteto di proceduri produktala e diferenciala E2E-kontrolo
 
 Run: `47435232436`; job: `145398583040`.  
 QA brancho: `qa/logo-ido-stage2-production-quintet-20261204`  
