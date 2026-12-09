@@ -33,7 +33,7 @@ jobs:
           ('phase=' + $phase) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $phase45 = Get-Stage45MetadataRoute -Bytes $bytes
           if ($phase -ceq 'SEAL_RECHECK_CANDIDATE' -and $phase45 -ceq 'REJECT_STATE') { throw 'Stage45 exact metadata route rejected' }
-          if ($phase45 -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE') -and $phase -cne 'SEAL_RECHECK_CANDIDATE') { throw 'Stage45 requires Stage44 regression-only route' }
+          if ($phase45 -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE') -and $phase -cne 'SEAL_RECHECK_CANDIDATE') { throw 'Stage45 requires Stage44 regression-only route' }
           Write-Host ('STAGE45_EXECUTION_PHASE=' + $phase45)
           ('phase45=' + $phase45) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Verify canonical names lock
@@ -1371,7 +1371,7 @@ jobs:
 
 
   stage45-second-neighbor-readiness:
-    name: ${{ needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE' && 'Stage45 kandidato sa pagtatatak' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' && 'Stage45 Discovery30 pending native candidate' || 'Stage45 Discovery30 production readiness candidate' }}
+    name: ${{ needs.verify.outputs.stage45_phase == 'SEALED_RECHECK_CANDIDATE' && 'Stage45 selyadong muling pagsusuri' || needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE' && 'Stage45 kandidato sa pagtatatak' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' && 'Stage45 Discovery30 pending native candidate' || 'Stage45 Discovery30 production readiness candidate' }}
     needs:
       - verify
       - stage44-candidate-execution
@@ -1382,7 +1382,7 @@ jobs:
       needs.verify.result == 'success' &&
       needs.verify.outputs.stage44_phase == 'SEAL_RECHECK_CANDIDATE' &&
       needs.stage44-candidate-execution.result == 'success' &&
-      (needs.verify.outputs.stage45_phase == 'PRODUCTION_READINESS_CANDIDATE' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' || needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE')
+      (needs.verify.outputs.stage45_phase == 'PRODUCTION_READINESS_CANDIDATE' || needs.verify.outputs.stage45_phase == 'PENDING_NATIVE_CANDIDATE' || needs.verify.outputs.stage45_phase == 'IMPLEMENTING_SEAL_CANDIDATE' || needs.verify.outputs.stage45_phase == 'SEALED_RECHECK_CANDIDATE')
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -1408,88 +1408,13 @@ jobs:
           & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA -ExecutionRoute $env:STAGE45_EXECUTION_ROUTE
           if (-not $?) { throw 'Stage45 readiness matrix failed' }
 
-      - name: Require exact Stage45 readiness evidence
+      - name: Suriin ang eksaktong katibayan ng Stage45
         if: success()
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          . .\src\StageMetadataState.ps1
-          $bytes45 = [IO.File]::ReadAllBytes((Join-Path (Get-Location).Path 'DEVELOPMENT_STAGE.md'))
-          if ((Get-Stage45MetadataRoute -Bytes $bytes45) -cne $env:STAGE45_EXECUTION_ROUTE) { throw 'Stage45 evidence route mismatch' }
-          $prefix45 = 'stage45-readiness'
-          $result45 = 'PASS_PRODUCTION_READINESS_CANDIDATE_NOT_ACCEPTED'
-          $activation45 = 'NOT_ACTIVATED'
-          $acceptance45 = 'NOT_CLAIMED'
-          if ($env:STAGE45_EXECUTION_ROUTE -ceq 'PENDING_NATIVE_CANDIDATE') {
-            $prefix45 = 'stage45-pending-native'
-            $result45 = 'PASS_PENDING_NATIVE_CANDIDATE_NOT_ACCEPTED'
-            $activation45 = 'PENDING_NATIVE'
-          } elseif ($env:STAGE45_EXECUTION_ROUTE -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
-            $prefix45 = 'stage45-implementing-seal'
-            $result45 = 'PASS_IMPLEMENTING_SEAL_CANDIDATE_NOT_FINALIZED'
-            $activation45 = 'EVIDENCE_ONLY_CONFIRMED'
-            $acceptance45 = 'IMPLEMENTING_SHA_ACCEPTED'
-          } elseif ($env:STAGE45_EXECUTION_ROUTE -cne 'PRODUCTION_READINESS_CANDIDATE') { throw 'Stage45 unknown evidence route' }
-          $path = $prefix45 + '-metadata.txt'
-          $transcript45 = $prefix45 + '-transcript.txt'
-          if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Stage45 metadata missing' }
-          if (-not (Test-Path -LiteralPath $transcript45 -PathType Leaf)) { throw 'Stage45 transcript missing' }
-          $lines = @(Get-Content -LiteralPath $path -Encoding ASCII)
-          $transcriptLines = @(Get-Content -LiteralPath $transcript45)
-          if (@($transcriptLines | Where-Object { $_ -ceq ('STAGE45_RESULT=' + $result45) }).Count -ne 1) { throw 'Stage45 exact phase PASS marker missing or duplicated' }
-          if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE' }).Count -ne 1) { throw 'Stage45 lifecycle QA marker missing or duplicated' }
-          foreach ($marker45 in @('STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE','STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE')) {
-            if (@($transcriptLines | Where-Object { $_ -ceq $marker45 }).Count -ne 1) { throw ('Stage45 QA marker missing or duplicated: ' + $marker45) }
-          }
-          $required = @(
-            'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-            ('STAGE45_PHASE=' + $env:STAGE45_EXECUTION_ROUTE),
-            'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
-            'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
-            'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
-            'STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE',
-            ('STAGE45_CHECKED_OUT_SHA=' + $env:GITHUB_SHA),
-            'STAGE45_BASE_SEALED_SHA=700d20392f97757c97dd7a92a3e343263bd12c4b',
-            'STAGE45_BASE_RECHECK_RUN=47411880079',
-            'STAGE45_BASE_RECHECK_JOB=145326028916',
-            'STAGE45_BASE_RECHECK_ARTIFACT=15884006241',
-            'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
-            'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
-            ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
-            'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
-            'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
-            'STAGE45_SHORT_RANK_CASES=3840',
-            'STAGE45_WIDE_RANK_CASES=3840',
-            'STAGE45_SOURCE_CONTEXTS=96',
-            'STAGE45_ORACLE_CONTEXTS=96',
-            'STAGE45_ENDPOINTS=960',
-            'STAGE45_RECTANGLES=480',
-            'STAGE45_STRUCTURAL_GUARDS=67',
-            'STAGE45_ASSERTIONS_PASSED=45187',
-            'STAGE45_ASSERTIONS_FAILED=0',
-            ('STAGE45_ACTIVATION=' + $activation45),
-            ('STAGE45_ACCEPTANCE=' + $acceptance45)
-          )
-          if ($env:STAGE45_EXECUTION_ROUTE -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
-            $receipt45 = @('STAGE45_TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS','STAGE45_TRUSTED_RECEIPT_SHA256=75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a',('STAGE45_TRUSTED_RECEIPT_CHECKOUT=' + $env:GITHUB_SHA))
-            foreach ($marker45 in $receipt45) {
-              if (@($transcriptLines | Where-Object { $_ -ceq $marker45 }).Count -ne 1) { throw 'STAGE45_TRUSTED_RECEIPT_TRANSCRIPT_MISMATCH' }
-            }
-            $required += $receipt45
-          }
-          foreach ($prefix in @('STAGE45_SHORT_REJECTING_CASES=','STAGE45_WIDE_REJECTING_CASES=')) {
-            $matches45 = @($lines | Where-Object { $_.StartsWith($prefix,[System.StringComparison]::Ordinal) })
-            if ($matches45.Count -ne 1) { throw ('Stage45 missing rejection coverage: ' + $prefix) }
-            $count45 = 0
-            if (-not [int]::TryParse($matches45[0].Substring($prefix.Length),[ref]$count45) -or $count45 -le 0 -or $count45 -ge 3840) {
-              throw ('Stage45 invalid rejection coverage: ' + $prefix)
-            }
-          }
-          foreach ($expected in $required) {
-            if (@($lines | Where-Object { $_ -ceq $expected }).Count -ne 1) {
-              throw ('Stage45 evidence mismatch: ' + $expected)
-            }
-          }
+          & .\tests\VerifyStage45Evidence.ps1 -ExpectedHead $env:GITHUB_SHA -ExecutionRoute $env:STAGE45_EXECUTION_ROUTE -RunId $env:GITHUB_RUN_ID
+          if (-not $?) { throw 'Hindi wasto ang katibayan ng Stage45' }
 
       - name: Retain Stage45 exact-SHA readiness evidence
         if: always() && env.STAGE45_EXECUTION_ROUTE == 'PRODUCTION_READINESS_CANDIDATE'
@@ -1521,5 +1446,16 @@ jobs:
           path: |
             stage45-implementing-seal-metadata.txt
             stage45-implementing-seal-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: error
+
+      - name: Panatilihin ang katibayan ng selyadong muling pagsusuri ng Stage45
+        if: success() && env.STAGE45_EXECUTION_ROUTE == 'SEALED_RECHECK_CANDIDATE'
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-discovery30-sealed-recheck
+          path: |
+            stage45-sealed-recheck-metadata.txt
+            stage45-sealed-recheck-transcript.txt
             DEVELOPMENT_STAGE.md
           if-no-files-found: error
