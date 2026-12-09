@@ -35,7 +35,7 @@ jobs:
       - name: Kontroller AWK-syntaks utan å køyre den tunge grenseprøva
         run: |
           set -euo pipefail
-          printf 'BEGIN { exit }\\n' > "$RUNNER_TEMP/stop.awk"
+          printf 'BEGIN { exit }\n' > "$RUNNER_TEMP/stop.awk"
           awk -f src/bigint.awk -f src/normative_oracle.awk \
             -f "$RUNNER_TEMP/stop.awk" \
             -f tests/awk_boundary_regression.awk
