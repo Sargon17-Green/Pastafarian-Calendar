@@ -128,9 +128,38 @@ try{
  const levenspad=process.env.PC_RATIO_LEVENSPAD;
  const proef=grensproef(a.profile.length,520);
  const lm=maakMeter(proef.cap,a.profile.length,520);
- const volg=(id,lim)=>gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,lim,{meter:lm,id});
+ const volg=(id,lim)=>{
+  try{return gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,lim,{meter:lm,id})}
+  catch(e){lm.mislukt(id,e);throw e}
+  finally{if(id!=="hoofd")lm.vrij(id)}
+ };
+ function geintegreerdeLevensduurWeigering(){
+  const cap=proef.cap-1,s=proef.exact.specificatie,im=maakMeter(cap,a.profile.length,520);
+  const basis=gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,kernLimieten,{meter:im,id:"basis"});
+  eis(basis.root===BigInt(a.weaving_total)&&basis.numeric_witness===null,"geintegreerde basis");
+  let weigering=null,tweede=null;
+  try{tweede=gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,kernLimieten,{meter:im,id:"een-onder"})}
+  catch(e){
+   im.mislukt("een-onder",e);
+   weigering={metric:e.metric,cap,spent:Number(e.spent),next:Number(e.next),numeric_witness:e.numeric_witness};
+  }
+  if(tweede)im.vrij("een-onder");
+  const voor=im.bewijs(),compact=voor.observaties.find(o=>o.id==="een-onder"&&o.fase==="compact");
+  const exact=voor.observaties.find(o=>o.id==="een-onder"&&o.fase==="exact");
+  const exacteBoeking=voor.gebeurtenissen.some(r=>r.actie==="boek"&&r.sleutel==="een-onder/x");
+  const behouden=s.gedeeld+s.x,spent=behouden+s.gedeeld+s.h;
+  eis(weigering&&weigering.metric==="LEVENS_L"&&weigering.cap===cap&&weigering.spent===spent&&weigering.next===s.x&&weigering.numeric_witness===null,"geintegreerde levensduurweigering");
+  eis(compact&&!exact&&!exacteBoeking,"weigering vóór exacte fase");
+  eis(voor.stand===behouden&&voor.piek===spent&&voor.eigenaars.join(",")==="basis/gedeeld,basis/x","levensduur na weigering");
+  im.vrij("basis");
+  const na=im.bewijs();
+  eis(na.stand===0&&na.eigenaars.length===0&&na.piek===spent,"geintegreerde vrijgave");
+  return {cap,weigering,compacte_fase_uitgevoerd:true,compacte_observatie:compact,exacte_fase_begonnen:false,exacte_boeking:false,
+   voor_vrijgave:{stand:voor.stand,piek:voor.piek,eigenaars:voor.eigenaars},na_vrijgave:na};
+ }
  meet("kern_voor");
  const x=volg("hoofd",kernLimieten);
+ const geintegreerdeLevensduur=geintegreerdeLevensduurWeigering();
  meet("kern_na");
  eis(x.root===BigInt(a.weaving_total)&&x.numeric_witness===null&&x.legacy.join(",")==="82,4995675,5002652","wortel/legacy");
  for(const k of Object.keys(exact))eis(BigInt(x.metrics[k])===exact[k],"quotum "+k);
@@ -221,7 +250,7 @@ try{
  lm.vrij("hoofd");
  const werkelijk=lm.bewijs();
  eis(werkelijk.piek===proef.cap&&werkelijk.stand===0&&werkelijk.eigenaars.length===0,"werkelijke levensduur");
- if(levenspad)fs.writeFileSync(levenspad,JSON.stringify({status:"QA_LEVENSDUUR_PASS",proef,werkelijk,oracle_buiten_meter:true,oude_L_ongewijzigd:true})+"\n",{flag:"wx"});
+ if(levenspad)fs.writeFileSync(levenspad,JSON.stringify({status:"QA_LEVENSDUUR_PASS",proef,werkelijk,geintegreerde_weigering:geintegreerdeLevensduur,oracle_buiten_meter:true,oude_L_ongewijzigd:true})+"\n",{flag:"wx"});
 }catch(e){
  process.stderr.write(String(e.stack??e).slice(0,4096)+"\n");
  process.exitCode=1;
