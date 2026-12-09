@@ -45,7 +45,7 @@ jobs:
               raise SystemExit("La atendata importa linio ne estas unika.")
           source = source.replace(
               imports,
-              imports + "import gleam/io\nimport gleam/list\n",
+              imports + "import gleam/int\nimport gleam/io\nimport gleam/list\n",
               1,
           )
           marker = "fn fused_final_rows(\n"
@@ -56,12 +56,14 @@ jobs:
             first_weights: List(Int),
             last_weights: List(Int),
           ) -> Nil {
-            io.debug(#(
-              "FUSED_FINAL_ROWS_INPUT",
-              list.length(previous),
-              list.length(first_weights),
-              list.length(last_weights),
-            ))
+            io.println(
+              "FUSED_FINAL_ROWS_INPUT previous="
+              <> int.to_string(list.length(previous))
+              <> " first_weights="
+              <> int.to_string(list.length(first_weights))
+              <> " last_weights="
+              <> int.to_string(list.length(last_weights))
+            )
             Nil
           }
 
