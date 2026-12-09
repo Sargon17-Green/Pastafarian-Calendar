@@ -450,8 +450,7 @@ fn fused_final_three_rows_loop(
         False ->
           case previous_reversed {
             [] -> #([], 0, acc)
-            [value, ..rest] ->
-              #(rest, 0, acc + value * next_combined_suffix)
+            [value, ..rest] -> #(rest, 0, acc + value * next_combined_suffix)
           }
       }
       case positions == 1 {
