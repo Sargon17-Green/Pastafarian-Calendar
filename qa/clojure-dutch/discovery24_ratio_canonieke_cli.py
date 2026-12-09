@@ -99,8 +99,8 @@ def controleer_resultaat(uit, invoer, map):
     eis([(x.get("label"), x.get("dag")) for x in voorvoegsels] == [(20, 4), (20, 5), (10, 18)], "voorvoegseldata")
     branch_sha = (map / "bron.txt").read_text().strip()
     eis(len(branch_sha) == 40 and all(c in "0123456789abcdef" for c in branch_sha), "branch-HEAD-SHA")
-    eis((map / "cli_blob_sha.txt").read_text().strip() == "acfa0837c6a91d52edabad33beb7ad020528666b", "CLI-blob")
-    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "071b9c6c0c11818d4d259aeceb39aea4a7fff5b7", "gekoppelde bron-blob")
+    eis((map / "cli_blob_sha.txt").read_text().strip() == "f76406e3b6467c3259afd03b843354ee04b2af09", "CLI-blob")
+    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "9ebeac6421753bee28cb565d14d4f786f431ba5f", "gekoppelde bron-blob")
     eis((map / "component_blob_sha.txt").read_text().strip() == "d55253fda353f2ac87e97c1cdcdc55892bfde748", "W-component-blob")
     eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7be61138c7c92bee60", "scalaire bron-blob")
     eis((map / "node_version.txt").read_text().strip().startswith("v22."), "Node-versie")
@@ -193,14 +193,62 @@ def main():
             eis(0 <= stand <= grens and stand == r["stand"], "journaalstand")
             piek = max(piek, stand)
         eis(not actief and stand == b["stand"] == 0 and b["eigenaars"] == [] and piek == b["piek"], "eindstand")
-        return piek
-    eis(herleid(lv["werkelijk"], cap) == herleid(lv["proef"]["exact"], cap) == cap, "exacte piek")
-    eis(herleid(lv["proef"]["na_weigering"], cap-1) == cap-s["x"], "piek voor weigering")
+        return piek, stand, list(actief.keys())
+    eis(herleid(lv["werkelijk"], cap) == (cap, 0, []), "werkelijke exacte piek")
+    eis(herleid(lv["proef"]["exact"], cap) == (cap, 0, []), "synthetische exacte piek")
+    eis(herleid(lv["proef"]["na_weigering"], cap-1) == (cap-s["x"], 0, []), "synthetische piek voor weigering")
     eis(lv["proef"]["weigering"] == {"metric":"LEVENS_L","cap":cap-1,"spent":cap-s["x"],"next":s["x"],"werk_uitgevoerd":False}, "weigering vóór werk")
     gebeurtenissen = lv["werkelijk"]["gebeurtenissen"]
     eis([r["sleutel"] for r in gebeurtenissen if r["actie"] == "boek" and r["sleutel"].endswith("/gedeeld")] == [k+"/gedeeld" for k in ("hoofd","S","T","DP","L","W")], "zes aanroepen")
     eis(gebeurtenissen[-2]["sleutel"] == "hoofd/x" and gebeurtenissen[-1]["sleutel"] == "hoofd/gedeeld", "hoofduitkomst blijft gereserveerd")
-    eis((map / "levensduur_blob_sha.txt").read_text().strip() == "cf1eb080b030b09692d2dcd4f3493d778aae95f9", "levensduurblob")
+    ids = ["hoofd", "S", "T", "DP", "L", "W"]
+    for ident in ids:
+        for soort in ("gedeeld", "h", "x"):
+            geboekt = sum(r["actie"] == "boek" and r["sleutel"] == ident + "/" + soort for r in gebeurtenissen)
+            vrijgegeven = sum(r["actie"] == "los" and r["sleutel"] == ident + "/" + soort for r in gebeurtenissen)
+            eis(geboekt == vrijgegeven == 1, "volledige aanroepvrijgave " + ident + "/" + soort)
+    obs = lv["werkelijk"]["observaties"]
+    for ident in ids:
+        compact = [o for o in obs if o["id"] == ident and o["fase"] == "compact"]
+        eis(len(compact) == 1, "compacte werkmeting " + ident)
+        c = compact[0]
+        eis(int(c["peakL"]) >= int(c["handoffL"]) > 0 and c["rowsAfter"] == 0 and c["cacheAfter"] == 0,
+            "compacte tijdelijke voorraad " + ident)
+    exact_obs = [o for o in obs if o["id"] == "hoofd" and o["fase"] == "exact"]
+    eis(len(exact_obs) == 1, "exacte hoofdmeting")
+    xobs = exact_obs[0]
+    eis(int(xobs["peakL"]) >= int(xobs["handoffL"]) > 0 and xobs["rowsAfter"] == 0 and xobs["cacheAfter"] == 0,
+        "exacte tijdelijke voorraad")
+    for ident in ids[1:]:
+        mislukt = [o for o in obs if o["id"] == ident and o.get("status") == "weigering"]
+        eis(len(mislukt) == 1 and mislukt[0]["fase"] == "exact" and mislukt[0]["metric"] == ident,
+            "exacte faseweigering " + ident)
+        l = mislukt[0]["logicalL"]
+        eis(isinstance(l, dict) and 0 <= int(l["live"]) <= int(l["peak"]) <= int(l["cap"]),
+            "logische tijdelijke voorraad bij weigering " + ident)
+    ge = lv["geintegreerde_weigering"]
+    verwacht_behouden = s["gedeeld"] + s["x"]
+    verwacht_spent = verwacht_behouden + s["gedeeld"] + s["h"]
+    eis(ge["cap"] == cap-1, "geintegreerde één-onder-cap")
+    eis(ge["weigering"] == {"metric": "LEVENS_L", "cap": cap-1, "spent": verwacht_spent,
+                             "next": s["x"], "numeric_witness": None}, "geintegreerde weigering")
+    eis(ge["compacte_fase_uitgevoerd"] is True and ge["exacte_fase_begonnen"] is False
+        and ge["exacte_boeking"] is False, "weigering vóór exacte fase")
+    gc = ge["compacte_observatie"]
+    eis(gc["id"] == "een-onder" and gc["fase"] == "compact"
+        and int(gc["peakL"]) >= int(gc["handoffL"]) > 0
+        and gc["rowsAfter"] == 0 and gc["cacheAfter"] == 0, "tijdelijk werk één-onder")
+    eis(ge["voor_vrijgave"] == {"stand": verwacht_behouden, "piek": verwacht_spent,
+                                 "eigenaars": ["basis/gedeeld", "basis/x"]}, "basis blijft behouden")
+    eis(herleid(ge["na_vrijgave"], cap-1) == (verwacht_spent, 0, []), "geïntegreerde opruiming")
+    ge_obs = ge["na_vrijgave"]["observaties"]
+    eis(sum(o["id"] == "een-onder" and o["fase"] == "compact" for o in ge_obs) == 1
+        and sum(o["id"] == "een-onder" and o["fase"] == "exact" for o in ge_obs) == 0,
+        "geen exacte fase bij één-onder")
+    ge_fail = [o for o in ge_obs if o["id"] == "een-onder" and o.get("status") == "weigering"]
+    eis(len(ge_fail) == 1 and ge_fail[0]["fase"] == "levensduur"
+        and ge_fail[0]["metric"] == "LEVENS_L", "geïntegreerd weigeringsbewijs")
+    eis((map / "levensduur_blob_sha.txt").read_text().strip() == "fbd8ce6bd4d5e0b03b6a7886cc9b805bc1deaffb", "levensduurblob")
     cgroup = {"status":"niet_beschikbaar"}
     try:
         regel = next(x for x in pathlib.Path("/proc/self/cgroup").read_text().splitlines() if x.startswith("0::"))
