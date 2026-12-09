@@ -1,0 +1,45 @@
+name: 第23階段 Perl 原生驗收
+
+on:
+  push:
+    branches:
+      - 'Perl+國語'
+    paths:
+      - 'qa/perl-guoyu/stage23_native/**'
+      - '.github/workflows/perl-stage23-native.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage23-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-acceptance:
+    if: github.ref_name == 'Perl+國語'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 檢出分支來源
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 安裝 Perl 5.40
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.40'
+
+      - name: 執行隔離候選、獨立參照及完整 Catalan14 原生驗收
+        run: bash qa/perl-guoyu/stage23_native/run_native_gate.sh
+
+      - name: 保存完整原始收據
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage23-native-${{ github.sha }}
+          path: qa/perl-guoyu/stage23_native/results/**
+          if-no-files-found: warn
+          retention-days: 30
