@@ -1,0 +1,45 @@
+name: Stage1 Qaammatit annertusisat
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'rtl/pcal_year_engine_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'rtl/pcal_month_engine_wide.sv'
+      - 'tests/tb_month_wide.sv'
+      - '.github/workflows/stage1-wide-month.yml'
+permissions:
+  contents: read
+jobs:
+  month:
+    name: Qaammatit annertusisat
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Icarus ikkullugu
+        run: timeout 180s sudo apt-get update && timeout 180s sudo apt-get install -y iverilog
+      - name: Qaammatit annertusisat misilillugit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-month
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-month/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv rtl/pcal_month_engine_wide.sv tests/tb_month_wide.sv)
+          sha256sum "${src[@]}" > evidence-wide-month/source-sha256.txt
+          iverilog -V > evidence-wide-month/iverilog-version.txt 2>&1
+          ulimit -v 3145728
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_month_wide -o /tmp/pcal-month-wide.vvp "${src[@]}" 2>&1 | tee evidence-wide-month/compile.log
+          /usr/bin/time -v timeout -k 5s 900s vvp /tmp/pcal-month-wide.vvp 2>&1 | tee evidence-wide-month/run.log
+          diff -u <(seq 1 19 | sed 's/^/WIDE_MONTH_CASE_PASS id=/') <(grep '^WIDE_MONTH_CASE_PASS ' evidence-wide-month/run.log)
+          test "$(grep -Fxc 'WIDE_MONTH_PASS cases=19 reset_abort=1' evidence-wide-month/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-wide-month-evidence
+          path: evidence-wide-month/
