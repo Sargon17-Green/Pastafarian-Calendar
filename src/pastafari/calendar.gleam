@@ -1567,58 +1567,18 @@ fn count_weavings_from_factor(
 type WeavePrefixFactors =
   #(Int, Int, List(Int), List(#(Int, Int)), Int)
 
-// La proporcio por posta pozitiva monato kun antaŭa sumo t estas
-// t / (t + n - 1). Ĉe la elektita monato ĝi estas
-// (n - 1) / (t + n - 1), aŭ unu por la unua pozitiva monato.
-// La nula prefikso kaj la laŭleĝa fermo de unuopaĵo konservas faktoron unu.
-fn weave_prefix_ratios(
-  remaining: List(Int),
-  opened: Int,
-  total: Int,
-) -> #(Int, Int, List(#(Int, Int))) {
-  case remaining, opened > 0 {
-    [n, ..rest], True -> {
-      let #(numerator, denominator, ratios) =
-        weave_prefix_ratios(rest, opened - 1, total + n)
-      case n {
-        0 -> #(numerator, denominator, [#(0, 0), ..ratios])
-        _ -> {
-          let #(local_num, local_den) = case total == 0 || n == 1 {
-            True -> #(1, 1)
-            False -> #(n - 1, total + n - 1)
-          }
-          let next_ratios = [
-            #(numerator * local_num, denominator * local_den),
-            ..ratios
-          ]
-          case total == 0 || n == 1 {
-            True -> #(numerator, denominator, next_ratios)
-            False -> #(
-              numerator * total,
-              denominator * { total + n - 1 },
-              next_ratios,
-            )
-          }
-        }
-      }
-    }
-    _, _ -> #(1, 1, [])
-  }
-}
-
 fn weave_prefix_factors(
   remaining: List(Int),
   opened: Int,
   memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
 ) -> #(WeavePrefixFactors, Dict(WeaveMemoKey, Int)) {
-  let #(total, ways, unopened) =
-    month_weave_suffix.open_prefix_factor_with_cache(
+  let #(total, ways, unopened, ratios) =
+    month_weave_suffix.open_prefix_factor_with_ratios(
       remaining,
       opened,
       weight_cache,
     )
-  let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0)
   // Ĉiuj kandidatoj en ĉi tiu buklo dividas la saman (total - 1, unopened).
   let #(suffix_count, next_memo) =
     count_weavings_from_factor(total - 1, 1, unopened, memo, weight_cache)

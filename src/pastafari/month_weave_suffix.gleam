@@ -134,6 +134,18 @@ pub fn open_prefix_factor_with_cache(
   count_open_prefix(remaining, opened, 0, 1, rows)
 }
 
+pub fn open_prefix_factor_with_ratios(
+  remaining: List(Int),
+  opened: Int,
+  weight_cache: BinomialWeightCache,
+) -> #(Int, Int, List(Int), List(#(Int, Int))) {
+  let BinomialWeightCache(rows) = weight_cache
+  let #(total, ways, _, _, ratios) =
+    count_open_prefix_with_ratios(remaining, opened, 0, 1, rows)
+  let unopened = drop_counts(remaining, opened)
+  #(total, ways, unopened, ratios)
+}
+
 pub fn count_extensions(total: Int, unopened: List(Int)) -> Int {
   let max_total = total + sum_counts(unopened, 0)
   let weight_cache = build_binomial_weight_cache_for(unopened, max_total)
@@ -170,6 +182,72 @@ fn count_open_prefix(
       count_open_prefix(rest, opened - 1, total + n, next_ways, rows)
     }
     _, False -> #(total, ways, remaining)
+  }
+}
+
+fn count_open_prefix_with_ratios(
+  remaining: List(Int),
+  opened: Int,
+  total: Int,
+  ways: Int,
+  rows: Dict(#(Int, Int), List(Int)),
+) -> #(Int, Int, Int, Int, List(#(Int, Int))) {
+  case remaining, opened > 0 {
+    [], _ -> #(total, ways, 1, 1, [])
+    [n, ..rest], True -> {
+      let next_ways = case n {
+        0 -> ways
+        _ -> {
+          let assert Ok(weights) = dict.get(rows, #(n - 1, total))
+          let assert [weight, ..] = weights
+          ways * weight
+        }
+      }
+      let #(final_total, final_ways, numerator, denominator, ratios) =
+        count_open_prefix_with_ratios(
+          rest,
+          opened - 1,
+          total + n,
+          next_ways,
+          rows,
+        )
+      case n {
+        0 -> #(
+          final_total,
+          final_ways,
+          numerator,
+          denominator,
+          [#(0, 0), ..ratios],
+        )
+        _ -> {
+          let #(local_num, local_den) = case total == 0 || n == 1 {
+            True -> #(1, 1)
+            False -> #(n - 1, total + n - 1)
+          }
+          let ratio = #(
+            numerator * local_num,
+            denominator * local_den,
+          )
+          case total == 0 || n == 1 {
+            True -> #(
+              final_total,
+              final_ways,
+              numerator,
+              denominator,
+              [ratio, ..ratios],
+            )
+            False -> #(
+              final_total,
+              final_ways,
+              numerator * total,
+              denominator * (total + n - 1),
+              [ratio, ..ratios],
+            )
+          }
+        }
+      }
+    }
+    _, False -> #(total, ways, 1, 1, [])
   }
 }
 
@@ -212,7 +290,7 @@ fn count_unopened(
       let assert Ok(weights) = dict.get(rows, #(n - 2, total))
       let weights_tail = drop_counts(weights, offset)
       let row = case values {
-        [1] -> SparseRow(offset + 1, weights_tail, scale)
+        [value] -> SparseRow(offset + 1, weights_tail, scale * value)
         _ -> {
           let next_values = insertion_row(values, 0, weights_tail, [])
           SparseRow(offset + 1, next_values, scale)
@@ -250,7 +328,7 @@ fn insertion_row(
         ..acc
       ])
     }
-    _, [] -> reverse_counts(acc, [])
+    _, [] -> list.reverse(acc)
   }
 }
 
@@ -260,16 +338,9 @@ fn insertion_row_empty(
   acc: List(Int),
 ) -> List(Int) {
   case weights {
-    [] -> reverse_counts(acc, [])
+    [] -> list.reverse(acc)
     [weight, ..rest_weights] ->
       insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
-  }
-}
-
-fn reverse_counts(items: List(Int), acc: List(Int)) -> List(Int) {
-  case items {
-    [] -> acc
-    [n, ..rest] -> reverse_counts(rest, [n, ..acc])
   }
 }
 
