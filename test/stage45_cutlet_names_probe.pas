@@ -73,7 +73,8 @@ begin
 
   { A única diferença está no último índice: comparar apenas um prefixo
     ou o conjunto não pode autorizar o retorno legado. }
-  B:=A;
+  SetLength(B,6);
+  for I:=0 to 4 do B[I]:=A[I];
   B[5]:=7;
   C:=SelecionarSequenciaNomes(A,B,Usou);
   if Usou or (not SequenciasNomesIguais(C,B)) then
