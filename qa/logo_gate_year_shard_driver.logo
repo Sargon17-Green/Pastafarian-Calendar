@@ -1,0 +1,97 @@
+load "src/exact_integer.logo
+load "src/source_language_catalog.logo
+load "src/monster_bootstrap.logo
+load "src/stage02_boundary.logo
+load "src/stage02_context.logo
+load "src/stage02_counts.logo
+load "src/stage02_stones.logo
+load "src/stage02_hidden.logo
+load "src/stage02_visible_prefix.logo
+load "src/stage02_visible_ten.logo
+load "src/stage02_visible_fifteen.logo
+load "src/stage02_visible_twenty.logo
+load "src/stage02_visible_twentyfive.logo
+load "src/stage02_visible_thirty.logo
+load "src/stage02_visible_thirtyfive.logo
+load "src/stage02_visible_forty.logo
+load "src/stage02_visible_fortyfive.logo
+load "src/stage02_visible_fortysix.logo
+load "src/stage02_sauce.logo
+load "src/stage02_ask.logo
+load "src/stage02_choose_short.logo
+load "test/normative_reference.logo
+load "qa/logo_cutlet_partition_candidate.logo
+load "qa/logo_ask21_cutlet_candidate.logo
+load "qa/logo_real_sauce_candidate.logo
+load "qa/logo_gate_year_candidate.logo
+load "qa/logo_gate_year_shard_candidate.logo
+load "qa/logo_gate_year_shard_input.logo
+
+make "GY.SHARD.N 0
+make "GY.SHARD.FAIL "false
+
+to gy.shard.require :ok :tag
+  make "GY.SHARD.N (:GY.SHARD.N + 1)
+  if not :ok [
+    make "GY.SHARD.FAIL "true
+    print sentence [GY_SHARD_FAIL] :tag
+  ]
+end
+
+to gy.shard.run
+  localmake "calc nr.foundation
+  localmake "synthetic (list (list 0 :calc) (list 1 (bi.add :calc (bi.small 1))))
+  gy.shard.require (qa.gy.shard.table.valid :synthetic) "valid_seed
+  localmake "complete qa.gy.shard.cover :synthetic :calc (bi.add :calc (bi.small 1)) 0
+  gy.shard.require (and (listp :complete) (equalp (item 3 :complete) "COMPLETE)) "complete_zero
+  localmake "more qa.gy.shard.cover :synthetic (bi.sub :calc (bi.small 1)) (bi.add :calc (bi.small 2)) 0
+  gy.shard.require (and (listp :more) (equalp (item 3 :more) "MORE)) "more_zero
+  localmake "badIndex (list (list 0 :calc) (list 0 (bi.add :calc (bi.small 1))))
+  gy.shard.require (not (qa.gy.shard.table.valid :badIndex)) "duplicate_index
+  localmake "badDay (list (list 0 (bi.add :calc (bi.small 1))) (list 1 :calc))
+  gy.shard.require (not (qa.gy.shard.table.valid :badDay)) "descending_day
+  gy.shard.require (emptyp (qa.gy.shard.cover :synthetic :calc :calc 9)) "budget_limit
+
+  localmake "low bi.sub :calc (bi.small 5778)
+  localmake "high bi.add :calc (bi.small 5778)
+  if not (qa.gy.shard.table.valid :GY.SHARD.INPUT) [print [GY_SHARD_FAIL INPUT_TABLE] stop]
+  localmake "result qa.gy.shard.cover :GY.SHARD.INPUT :low :high 8
+  if or (not (listp :result)) ((count :result) <> 3) [print [GY_SHARD_FAIL RESULT_SHAPE] stop]
+  localmake "table first :result
+  localmake "steps item 2 :result
+  localmake "state item 3 :result
+  gy.shard.require (qa.gy.shard.table.valid :table) "result_table
+  gy.shard.require (and (:steps >= 0) (:steps <= 8)) "step_bound
+  gy.shard.require (memberp :state ["MORE "COMPLETE]) "result_state
+  gy.shard.require (not bi.gt (last (first :table)) :calc) "lower_edge
+  gy.shard.require (not bi.lt (last (last :table)) :calc) "upper_edge
+  print sentence [GY_SHARD_STEPS] :steps
+  print sentence [GY_SHARD_STATE] :state
+  print sentence [GY_SHARD_COUNT] (count :table)
+  print sentence [GY_SHARD_INDEX_MIN] (first (first :table))
+  print sentence [GY_SHARD_INDEX_MAX] (first (last :table))
+  print sentence [GY_SHARD_LOW_DAY] (last (first :table))
+  print sentence [GY_SHARD_HIGH_DAY] (last (last :table))
+  print sentence [GY_SHARD_TABLE] :table
+  if equalp :state "COMPLETE [
+    localmake "anchor qa.gy.anchor :table :calc
+    gy.shard.require (and (listp :anchor) ((count :anchor) = 3)) "year_anchor
+    if not emptyp :anchor [
+      localmake "record item 3 :anchor
+      localmake "structure qa.gy.structure :table :calc :record
+      gy.shard.require (and (listp :structure) ((count :structure) = 2)) "year_structure
+      if not emptyp :structure [
+        gy.shard.require (equalp (monster.context.get (first :structure) "status) "SAUCE_ONLY) "sauce_context
+      ]
+      print sentence [GY_YEAR_RECORD] :record
+      print sentence [GY_YEAR_CANDIDATES] (first :anchor)
+      print sentence [GY_YEAR_RANK] (item 2 :anchor)
+    ]
+  ]
+  if :GY.SHARD.FAIL [print sentence [GY_SHARD_NATIVE_FAIL] :GY.SHARD.N stop]
+  print sentence [GY_SHARD_NATIVE_CHECKS] :GY.SHARD.N
+  print [GY_SHARD_NATIVE_PASIS]
+end
+
+gy.shard.run
+bye
