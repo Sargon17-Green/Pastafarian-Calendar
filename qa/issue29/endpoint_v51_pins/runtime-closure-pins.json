@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "purpose": "Pinned file-backed runtime-loader closure for synthetic Ada PIE fixture only; not production F.",
+  "source": {
+    "repository": "Sargon17-Green/Pastafarian-Calendar",
+    "commit": "0adf92deb9d877381bf3baf1665fda30b038352a",
+    "run_id": 48256122592,
+    "artifact_id": 16259854319,
+    "artifact_sha256": "4ec008e4dd90b4d2b412dac50a6e1816bb3cfefade2b439436abaaa904a2b6f2",
+    "runner": "ubuntu-24.04",
+    "gnat": "13.3.0",
+    "apt_packages": {
+      "gnat-13": "13.3.0-6ubuntu2~24.04.1",
+      "gnat-13-x86-64-linux-gnu": "13.3.0-6ubuntu2~24.04.1",
+      "libgnat-13": "13.3.0-6ubuntu2~24.04.1"
+    }
+  },
+  "normalization": "The main fixture path is normalized to $FIXTURE/fixture; device and inode are checked against /proc/<pid>/maps at runtime but omitted from cross-run pins because runner temp paths and inode numbers are ephemeral. All other object paths, sizes, SHA256 hashes, mapping permissions and offsets are pinned.",
+  "closure_sha256": "08e4b2acd345d4d8a331f878b1c2436043dfadbd6b7d158a0d636e49ed5299b7",
+  "closure": {
+    "objects": [
+      {
+        "path": "$FIXTURE/fixture",
+        "size": 129264,
+        "sha256": "af36bef35f96852cb7223717e2a16ca8c34b0e39be87d8f4c675ce0f52176dc8",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 20480
+          },
+          {
+            "perms": "r--p",
+            "offset": 77824
+          },
+          {
+            "perms": "r--p",
+            "offset": 90112
+          },
+          {
+            "perms": "rw-p",
+            "offset": 94208
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "size": 236616,
+        "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 4096
+          },
+          {
+            "perms": "r--p",
+            "offset": 180224
+          },
+          {
+            "perms": "r--p",
+            "offset": 221184
+          },
+          {
+            "perms": "rw-p",
+            "offset": 229376
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "size": 2129424,
+        "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 163840
+          },
+          {
+            "perms": "r--p",
+            "offset": 1773568
+          },
+          {
+            "perms": "r--p",
+            "offset": 2093056
+          },
+          {
+            "perms": "rw-p",
+            "offset": 2109440
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "size": 183024,
+        "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 16384
+          },
+          {
+            "perms": "r--p",
+            "offset": 163840
+          },
+          {
+            "perms": "r--p",
+            "offset": 176128
+          },
+          {
+            "perms": "rw-p",
+            "offset": 180224
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libgnarl-13.so",
+        "size": 292432,
+        "sha256": "7b77922e8fab84f5be05c967faf40c46bfbe876fdb653dd54d2651e3e3aa1ab1",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 114688
+          },
+          {
+            "perms": "r--p",
+            "offset": 221184
+          },
+          {
+            "perms": "r--p",
+            "offset": 266240
+          },
+          {
+            "perms": "rw-p",
+            "offset": 274432
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libgnat-13.so",
+        "size": 4586896,
+        "sha256": "476f7071fb85bbfa9d8457382b9cd82d6a85894d7431271add1199e3abc39593",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 1253376
+          },
+          {
+            "perms": "r--p",
+            "offset": 3649536
+          },
+          {
+            "perms": "r--p",
+            "offset": 4497408
+          },
+          {
+            "perms": "rw-p",
+            "offset": 4538368
+          }
+        ]
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "size": 952616,
+        "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a",
+        "segments": [
+          {
+            "perms": "r--p",
+            "offset": 0
+          },
+          {
+            "perms": "r-xp",
+            "offset": 65536
+          },
+          {
+            "perms": "r--p",
+            "offset": 585728
+          },
+          {
+            "perms": "r--p",
+            "offset": 946176
+          },
+          {
+            "perms": "rw-p",
+            "offset": 950272
+          }
+        ]
+      }
+    ],
+    "special_exec": [
+      {
+        "name": "[vdso]",
+        "perms": "r-xp",
+        "offset": 0
+      },
+      {
+        "name": "[vsyscall]",
+        "perms": "--xp",
+        "offset": 0
+      }
+    ],
+    "needed": [
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libgnarl-13.so",
+      "libgnat-13.so"
+    ],
+    "interpreter": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+    "environment": {
+      "LANG": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "executable": {
+      "path": "$FIXTURE/fixture",
+      "size": 129264,
+      "sha256": "af36bef35f96852cb7223717e2a16ca8c34b0e39be87d8f4c675ce0f52176dc8"
+    },
+    "rpath": null,
+    "runpath": null
+  }
+}
