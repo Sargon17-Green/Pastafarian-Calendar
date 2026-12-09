@@ -62,7 +62,7 @@ Artifak bukti luar: `15263468829`, SHA-256 `27f6de6de2ff525e32d5d5f7bc55ce41ebea
 
 Dalam run ini, kerja-kerja Native Stage55 dan komponen Stage56 berikut selesai dengan `success`: Stage55 lima komponen; pembekal struktur; hirisan pengeluaran; B1 frontier; B2 rank; B3 adjoint; B4 ranker; GMP terpencil; GMP sederhana; dan prapintu profil tahun sebenar B5. Namun, kerja `external-reference-differential` gagal.
 
-Laporan perbandingan mentah berstatus `MISMATCH` bagi tahun 4999, 5000 dan 5001. Medan yang tidak sepadan termasuk `bowls`, `drop46_order`, `response_first`, `response_step` dan `next_bowl_id` (medan `response_step` bagi tahun 4999 tiada perbezaan yang direkodkan). Diagnostik anjakan koordinat `-1721425` lulus, tetapi laporan menetapkan dengan jelas `raw_mismatch_still_fails=true`. Diagnostik koordinat itu **bukan** kelulusan perbandingan mentah.
+Laporan perbandingan mentah berstatus `MISMATCH` bagi tahun 4999, 5000 dan 5001. Medan yang tidak sepadan termasuk `bowls`, `drop46_order`, `response_first`, `response_step` dan `next_bowl_id` (medan `response_step` bagi tahun 4999 tiada perbezaan yang direkodkan). Laporan `differential-report.json` bagi perbandingan semantik rujukan luaran berstatus `EXTERNAL_SEMANTIC_DIFFERENTIAL_PASS_NOT_PHP_B5`; ini bukan bukti eksport pengeluaran PHP lulus. Laporan mentah PHP dalam `sauce-compare-report.json` kekal `MISMATCH`. Diagnostik anjakan koordinat `-1721425` lulus, tetapi laporan menetapkan dengan jelas `raw_mismatch_still_fails=true`. Diagnostik koordinat itu **bukan** kelulusan perbandingan mentah.
 
 Oleh itu, ketidakpadanan perbandingan mentah kekal sebagai penghalang penerimaan penuh. Q1, Q2 dan Q3 tidak membatalkannya dan tidak boleh digunakan untuk menandakan Stage56 sebagai diterima.
 
