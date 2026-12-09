@@ -9,6 +9,11 @@ $stage43State = Assert-Stage43MetadataCompatibility -RepositoryRoot $root
 $stage43Allowed = @('PENDING_SHAPE_ONLY','IMPLEMENTING_SHA_SHAPE_ONLY','SEALED_SHAPE_ONLY') -ccontains $stage43State.Profile
 
 $meta = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'DEVELOPMENT_STAGE.md')
+# Sa eksaktong Stage45 profile lamang, gamitin ang napatunayang view ng ninuno para sa mga naunang pagsusuri.
+if ($null -ne $stage43State.PSObject.Properties['Stage45Profile']) {
+    [byte[]]$ancestorMetadata45 = Get-Stage45AncestorMetadataBytes -Bytes ([IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md')))
+    $meta = [Text.UTF8Encoding]::new($false,$true).GetString($ancestorMetadata45)
+}
 Assert-StageTrue -Condition ($meta -match '(?m)^LAST_COMPLETED_STAGE=(27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\s*$') -Name 'Stage27 predecessor sealed'
 Assert-StageTrue -Condition ($meta -match '(?m)^STAGE27_RUNTIME_VERIFICATION=GREEN_CONFIRMED\s*$') -Name 'Stage27 Native seal retained'
 Assert-StageTrue -Condition ($meta -match '(?m)^STAGE28_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED\s*$') -Name 'Stage28 evidence-only Native seal retained'
