@@ -1,4 +1,4 @@
-name: INT02 cache snapshot prototype (compile only)
+name: INT02 缓存快照原型（仅编译）
 on:
   push:
     branches:
@@ -15,21 +15,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Run exact Python cache model
+      - name: 运行精确缓存整数模型
         run: |
           python3 qa/int02-cache-snapshot/cache_snapshot_model.py > model-validation.json
           cat model-validation.json
-      - name: Install GnuCOBOL compiler
+      - name: 安装 GnuCOBOL 编译器
         run: |
           sudo apt-get update
           sudo apt-get install -y gnucobol3
           cobc --version
-      - name: Strict compile rank overlay (no execution)
+      - name: 严格编译排名覆盖层（不执行）
         run: |
           set -euo pipefail
           mkdir -p build
           timeout --signal=TERM --kill-after=5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -c -o build/calendar_weaving_rank.o qa/int02-cache-snapshot/calendar_weaving_rank.cob 2>&1 | tee rank-compile.log
-      - name: Strict compile BigInt overlay (no execution)
+      - name: 严格编译大整数覆盖层（不执行）
         run: |
           set -euo pipefail
           timeout --signal=TERM --kill-after=5s 180s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -c -o build/big_integer.o qa/int02-cache-snapshot/big_integer.cob 2>&1 | tee bigint-compile.log
@@ -41,8 +41,20 @@ jobs:
           python3 qa/int02-cache-snapshot/native_smoke_oracle.py
           /usr/bin/prlimit --cpu=55:60 --as=805306368 -- /usr/bin/timeout --signal=TERM --kill-after=5s 90s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o build/int02-compile-only qa/int02-cache-snapshot/native_smoke.cob qa/int02-cache-snapshot/calendar_weaving_rank.cob qa/int02-cache-snapshot/big_integer.cob 2>&1 | tee driver-compile.log
           test -s build/int02-compile-only
-          sha256sum qa/int02-cache-snapshot/{native_smoke.cob,native_smoke_oracle.py,verify_full_prefix.py,calendar_weaving_rank.cob,big_integer.cob} > source-sha256.txt
-      - name: Upload model and compile-only evidence
+          sha256sum qa/int02-cache-snapshot/{native_smoke.cob,native_smoke_oracle.py,verify_full_prefix.py,calendar_weaving_rank.cob,big_integer.cob,allocation_probe.cob,allocation_probe_support.c,verify_mixed_vector_dominance.py,verify_allocation_accounting.py} > source-sha256.txt
+      - name: 混合向量证明与分配探针仅编译
+        if: github.ref_name == 'qa/cobol-int02-cache-snapshot-native-smoke-20261207'
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/int02-cache-snapshot/verify_mixed_vector_dominance.py qa/int02-cache-snapshot/verify_allocation_accounting.py
+          python3 qa/int02-cache-snapshot/verify_mixed_vector_dominance.py | tee mixed-vector-proof.log
+          python3 qa/int02-cache-snapshot/verify_allocation_accounting.py | tee allocation-accounting.log
+          timeout --signal=TERM --kill-after=5s 30s gcc -std=c11 -Wall -Wextra -Werror -O2 -c qa/int02-cache-snapshot/allocation_probe_support.c -o build/allocation_probe_support.o
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- /usr/bin/timeout --signal=TERM --kill-after=5s 90s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o build/int02-allocation-probe qa/int02-cache-snapshot/allocation_probe.cob qa/int02-cache-snapshot/calendar_weaving_rank.cob qa/int02-cache-snapshot/big_integer.cob build/allocation_probe_support.o 2>&1 | tee allocation-probe-compile.log
+          test -s build/int02-allocation-probe
+          sha256sum qa/int02-cache-snapshot/{allocation_probe.cob,allocation_probe_support.c,verify_mixed_vector_dominance.py,verify_allocation_accounting.py} >> source-sha256.txt
+          # 只编译，不执行 build/int02-allocation-probe。
+      - name: 上传模型与仅编译证据
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -53,6 +65,10 @@ jobs:
             bigint-compile.log
             build/*.o
             driver-compile.log
+            mixed-vector-proof.log
+            allocation-accounting.log
+            allocation-probe-compile.log
+            build/int02-allocation-probe
             native-smoke-oracle.json
             expected-cache-chunks.json
             synthetic-count.txt

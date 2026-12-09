@@ -242,6 +242,17 @@ MAIN.
             MOVE BI-PEAK-ALLOCATIONS TO LK-TEXT-LEN
         WHEN "HEAP-ARENA-LIVE"
             MOVE BI-ARENA-COUNT TO LK-TEXT-LEN
+        WHEN "HEAP-ARENA-HEAD"
+            *> 仅供隔离质量保证探针读取真实登记节点地址；LK-REM不是大整数句柄。
+            IF LK-REM-SIGN NOT = 0 OR LK-REM-CHUNKS NOT = 0 OR
+               LK-REM-HEAD NOT = NULL OR LK-REM-TAIL NOT = NULL
+                MOVE 49 TO LK-STATUS
+            ELSE
+                IF BI-ARENA-HEAD NOT = NULL
+                    MOVE 1 TO LK-REM-SIGN LK-REM-CHUNKS
+                    SET LK-REM-HEAD LK-REM-TAIL TO BI-ARENA-HEAD
+                END-IF
+            END-IF
         WHEN "HEAP-CHUNK-LIVE"
             COMPUTE LK-TEXT-LEN = BI-LIVE-ALLOCATIONS - BI-ARENA-COUNT
         WHEN "ARENA-O1-HITS"
