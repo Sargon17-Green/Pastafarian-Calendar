@@ -22,16 +22,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir evidence
-          test "$(git rev-parse HEAD^)" = '284a7a5b2976112bc739ba8649193a141bec1571'
-          test "$(git rev-parse HEAD^:src/month_weaving.ads)" = '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
-          test "$(git rev-parse HEAD^:src/month_weaving.adb)" = '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
-          test "$(git rev-parse HEAD^:src/endpoint_weave_v16.ads)" = 'f990b6d6bbad56a33a4f63a82ccc34e25caa213'
-          test "$(git rev-parse HEAD^:src/endpoint_weave_v16.adb)" = '4895487903c00e280ea8357e5855c4666ba31013'
-          test "$(git rev-parse HEAD^:src/endpoint_integration_v27.adb)" = 'b07ee7d68eb6728be8a41b29bc551658da469579'
-          test "$(git rev-parse HEAD^:src/canonical_wide_rank_gmp_v164.adb)" = '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
-          test "$(git rev-parse HEAD^:src/normative_oracle.adb)" = '283f8a81963ad51bf417437ec2b53689d2c6e674'
+          exec > >(tee evidence/locks.log) 2>&1
+          check() {
+            actual="$(git rev-parse "$1")"
+            printf 'LOCK %s expected=%s actual=%s\\n' "$1" "$2" "$actual"
+            if [ "$actual" != "$2" ]; then exit 1; fi
+          }
+          check HEAD^ '8e8272552ac70cfea877d9b707c46ed9d629eb59'
+          check HEAD^^ '284a7a5b2976112bc739ba8649193a141bec1571'
+          check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
+          check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
+          check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213'
+          check HEAD^:src/endpoint_weave_v16.adb '4895487903c00e280ea8357e5855c4666ba31013'
+          check HEAD^:src/endpoint_integration_v27.adb 'b07ee7d68eb6728be8a41b29bc551658da469579'
+          check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
+          check HEAD^:src/normative_oracle.adb '283f8a81963ad51bf417437ec2b53689d2c6e674'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
           cp src/month_weaving.ads src/month_weaving.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb evidence/
