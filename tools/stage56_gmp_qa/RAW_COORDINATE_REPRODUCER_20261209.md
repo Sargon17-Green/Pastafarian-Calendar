@@ -7,7 +7,7 @@ Status: `RAW_COORDINATE_CAUSE_REPRODUCED_NOT_ACCEPTANCE`
 
 1. Perbandingan mentah pengeluaran: [run 46142645805](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46142645805), artifak `15263468829`, SHA-256 `27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500`. Manifest dalaman: 80/80 fail sepadan; CRC ZIP lulus. `sauce-php.exit=0`; `sauce-compare.exit=1` seperti dijangka bagi pintu mentah yang gagal.
 2. Jejak terjemahan 46 jatuhan: [run 46183249911](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/46183249911), artifak `15277509886`, SHA-256 `bc691ab3ab8941583301a9bd75e4f59658b2ada7a46c3ac586c1b50b6b20c29e`. Run dan kerja jejak selesai `success`; `exit-code=0`; `DIAGNOSTIC_PASS`.
-3. Pintu pariti koordinat sembilan pasangan: [run 48016876253](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48016876253), artifak `16148586267`, SHA-256 `4196b50fe3a470da991109d7d49b358f4b33ab3a5d00cdb8ded7a0c03bfda11d`. Artifak menunjukkan `gate.exit=0`, sembilan baris lulus dan `source_bound_coordinate_parity=true`. **Run/kerja GitHub Actions keseluruhan berstatus `failure`**, bukan `success`: selepas gate selesai, pengesah resit masa gagal dengan `AttributeError: 'NoneType' object has no attribute 'group'` ketika menghuraikan baris masa dinding. Log menunjukkan corak regex dalam rentetan mentah menggandakan garis miring terbalik (`\\(`), lalu tidak sepadan dengan label GNU `time`. Oleh itu keputusan dalaman gate direkodkan berasingan daripada keputusan CI.
+3. Pintu pariti koordinat sembilan pasangan: [run 48016876253](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48016876253), artifak `16148586267`, SHA-256 `4196b50fe3a470da991109d7d49b358f4b33ab3a5d00cdb8ded7a0c03bfda11d`. Artifak menunjukkan `gate.exit=0`, sembilan baris lulus dan `source_bound_coordinate_parity=true`. **Run/kerja GitHub Actions keseluruhan berstatus `failure`**, bukan `success`: selepas gate selesai, pengesah resit masa gagal dengan `AttributeError: 'NoneType' object has no attribute 'group'` ketika menghuraikan baris masa dinding. Log menunjukkan corak regex dalam rentetan mentah menggandakan garis miring terbalik (`\\(`), lalu tidak sepadan dengan label GNU `time`. Pembiak semula baharu berjaya menghuraikan semula resit yang sama dengan regex dibetulkan: CPU luaran 39.34 s dan masa dinding 39.36 s. Ini mengesahkan kegagalan berada pada pengesah pascagate, bukan pelaksanaan gate; keputusan CI asal tetap `failure` dan tidak diubah.
 
 Ketiga-tiga artifak disahkan terhadap SHA-256 dan manifesnya; ZIP CRC diperiksa. Skrip pembiak semula tidak menganggap kegagalan CI sebagai kejayaan.
 
@@ -34,8 +34,8 @@ Pintu `CanonicalJdnBoundary56::translatedPair()` sedia ada ialah penyesuai sumbe
 
 Skrip baharu `raw_coordinate_reproducer_20261209.py` mengadjudikasi ketiga-tiga artifak secara deterministik. Ia mengesahkan identiti sumber, SHA-256, CRC, manifes, lima medan mentah, lima medan terjemahan dan jejak 46 jatuhan. Ia **tidak menjalankan PHP** dan tidak menggantikan ujian runtime. Exit `0` hanya bermaksud rantaian bukti artifak konsisten dan punca koordinat berjaya dihasilkan semula.
 
-- SHA-256 skrip: `d89ed5744b6f7d5c838418100b62497ce646ac3e098f98f7b9762205158cbacf`
-- SHA-256 laporan: `9dcea552287a4f489e61b44058b2ba81d9801de98c0e79451b177081a9d7d071`
+- SHA-256 skrip: `b2e17a5446c43261bb45928d45e650007c6cc331925df7be57b72d8c2e84a817`
+- SHA-256 laporan: `4dffb86aeea004e6024c17ec70ad362a7a4332d6cc9ce215c466f02f706d19ab`
 
 ## Sempadan penerimaan
 

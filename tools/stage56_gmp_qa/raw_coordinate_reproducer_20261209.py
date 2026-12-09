@@ -120,6 +120,17 @@ def final_fields(year_row, side):
     }
 
 
+def elapsed_seconds(value):
+    parts = [float(x) for x in value.split(":")]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    if len(parts) == 1:
+        return parts[0]
+    raise Failure("REPRO_TIME_FORMAT")
+
+
 def run(args):
     raw, raw_n = read_zip(args.raw_artifact, *ARTIFACTS["raw"])
     trace, trace_n = read_zip(args.trace_artifact, *ARTIFACTS["trace"])
@@ -171,6 +182,20 @@ def run(args):
     need(gr["source_hashes"] == [BOUNDARY_SHA, CANON_CORE_SHA] and
          gr["wall_seconds"] <= 900 and gr["child_cpu_seconds"] <= 900 and
          gr["child_max_rss_kib"] <= 524288, "GATE_PINS_RESOURCES")
+    resource = txt(gate, "resource.txt")
+    user = re.search(r"^\s*User time \(seconds\):\s*([0-9.]+)$", resource, re.M)
+    system = re.search(r"^\s*System time \(seconds\):\s*([0-9.]+)$", resource, re.M)
+    wall = re.search(
+        r"^\s*Elapsed \(wall clock\) time \(h:mm:ss or m:ss\):\s*([0-9:.]+)$",
+        resource, re.M,
+    )
+    need(user is not None and system is not None and wall is not None,
+         "RESOURCE_RECEIPT_PARSE")
+    resource_cpu = float(user.group(1)) + float(system.group(1))
+    resource_wall = elapsed_seconds(wall.group(1))
+    need(resource_cpu <= 900 and resource_wall <= 900 and
+         abs(resource_wall - gr["wall_seconds"]) <= 2,
+         "RESOURCE_RECEIPT_LIMITS")
     source_lines = txt(gate, "source-sha256.txt").splitlines()
     source_hashes = {line.split("  ", 1)[1].rsplit("/", 1)[-1]:
                      line.split("  ", 1)[0] for line in source_lines}
@@ -234,6 +259,8 @@ def run(args):
             "workflow_run_id": 48016876253, "job_id": 147307966070,
             "workflow_run_conclusion": "failure",
             "post_gate_failure": "AttributeError: NoneType.group in the resource-time parser",
+            "corrected_resource_parser": "PASS",
+            "resource_cpu_seconds": resource_cpu, "resource_wall_seconds": resource_wall,
             "wall_seconds": gr["wall_seconds"], "child_cpu_seconds": gr["child_cpu_seconds"],
             "child_max_rss_kib": gr["child_max_rss_kib"],
         },
