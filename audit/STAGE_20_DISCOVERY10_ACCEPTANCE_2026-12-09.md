@@ -12,7 +12,13 @@ STAGE20_DIFFERENTIAL=PASS
 STAGE20_STRICT_RED=CONFIRMED
 HISTORICAL_ORIGINAL_RED=NOT_CLAIMED
 STAGE20_CLOSURE=ACCEPTED
-ACCEPTANCE_TRANSITION_CI=NOT_YET_VERIFIED
+ACCEPTANCE_TRANSITION_CI=18/18_PASS
+ACCEPTANCE_TRANSITION_SHA=7f6322c4acae2417b91f742f3a2e8fb0fbeda94f
+ACCEPTANCE_TRANSITION_ARTIFACTS=17/17_SHA256_CRC_PASS
+ACCEPTANCE_TRANSITION_CRC=181/181
+ACCEPTANCE_TRANSITION_SHA256_MATCH=17/17
+ACCEPTANCE_TRANSITION_NAMES_LOCK=PASS
+STAGE21_PATCH10_CONTRACT=DEFINED_QA_ONLY_NO_CODE
 
 ## Namizəd və sələf sübutları
 
@@ -47,3 +53,39 @@ Stage01 run48369376956/job148537073942 log-ları Native uğurlu; ayrıca ZIP yox
 ## Keçid
 
 Namizəd sübutu əsasında Stage20 qəbul metadata-sı 20/20 yazılır; keçid 17 workflow, Stage04 vəziyyət yoxlayıcısı, mərhələ metadata-sı və auditdən ibarətdir. Stage04 test sayı 38-dən 41-ə eyni commit-də uyğunlaşdırılır. Stage20 qəbul qapısı dəqiq sınaqdan keçmiş SHA-ya qarşı src/tests/Cargo/oracle dəyişməzliyini tələb edir; Stage19 mənbə kilidi saxlanılır. Keçid CI-si tamamlanana qədər yekun canlı qəbul bağlanmış sayılmır. Stage21/PATCH10, post-stir12, orderAt46, istehsal giriş nöqtəsi, main/merge/release əhatə xaricindədir.
+
+
+## Yekun canlı keçid yoxlaması — 2026-12-09
+
+Canlı budaq HEAD-i `7f6322c4acae2417b91f742f3a2e8fb0fbeda94f`, sələf `e7445b572c297684b868ff9a1db903bda3390efb`. Eyni HEAD üçün `fetch_commit_workflow_runs` nəticəsində 17 mərhələ workflow-u və ayrıca Canonical Names Lock olmaqla 18/18 icra `completed/success` oldu. Hər 18 job və bütün addımlar `completed/success` idi. Bütün 17 mərhələ artefaktı endirildi; hər birinin faktiki ZIP SHA-256-sı Actions logundakı yükləmə digest-i ilə eynidir, `sha.txt`-də PROJECT_ID və SHA dəqiqdir, `exit.txt=0`, bütün ZIP üzvlərinin CRC-si düzgündür. Ümumi ölçü 2,948,485 bayt, CRC 181/181.
+
+| Mərhələ | Run | Job | Artefakt | Bayt | SHA-256 | CRC |
+|---:|---:|---:|---:|---:|---|---:|
+| 04 | 48391161865 | 148615068546 | 16328409183 | 275933 | e9d40d1d022f47b4d1a81c2f8fe52e9afda7098342a561d94cb2507dd9359cb3 | 21/21 |
+| 05 | 48391161720 | 148615066837 | 16327667186 | 259867 | 304bf14d36760781338e39fdb26aa9ae26b1458bc1486cfa9bc185c8ce2f7c9e | 6/6 |
+| 06 | 48391162042 | 148615068247 | 16327487136 | 260379 | 5b361c82a4a8963a1926b70617dac6de8718e8078b75ed5b9f2ed407f32804f1 | 8/8 |
+| 07 | 48391161849 | 148615067145 | 16329348104 | 260289 | 221f3cffaf8f64703f1565311ea5cce405f955eceb9b0a51928b92e841b83211 | 8/8 |
+| 08 | 48391161762 | 148615067365 | 16328733829 | 260800 | 5d3367d995d92cf34a732406ebbf499bc904283a69d2469b13ff087ee148b946 | 10/10 |
+| 09 | 48391161931 | 148615068486 | 16327782667 | 260984 | 5e88f0588b7b328d9cc2de6976771ed1287cdfee7c41d7b26666a084423e76cd | 11/11 |
+| 10 | 48391161608 | 148615067860 | 16328394067 | 261934 | d00e5f293463f149e46777fd608700ac98332fc4d2f15b6bccc2e2d522f02365 | 14/14 |
+| 11 | 48391161680 | 148615066120 | 16328976821 | 262314 | 176de5dd0359d12b1532752273f01ec4899dae46b941e439c88767bb95b37cf2 | 16/16 |
+| 12 | 48391161679 | 148615067340 | 16329173271 | 21947 | 89b52a1bd4afcd9179e6d550d8df17c7e5b0376fa8d9940bd23e320858abfbd9 | 11/11 |
+| 13 | 48391161511 | 148615066648 | 16328141906 | 21167 | f1bc2538bbd1a9d1e7a560fdd1aae8207525d722017f2477d41dee43b3b3fcb4 | 11/11 |
+| 14 | 48391161623 | 148615066147 | 16329112946 | 2543 | 7545a73b6a9460a52dcda1553378add15077c423b15a606955ea7667cf814e5f | 9/9 |
+| 15 | 48391162180 | 148615068801 | 16329193146 | 1817 | 0f132e931f909e5d393202cdeb07015cd919195d6d50eb112e1625a8d13f03ec | 7/7 |
+| 16 | 48391161793 | 148615066874 | 16328012425 | 5813 | a4d9f0e55aaf33ed7ffbf19f52bdeb073c57fc840e0e6820fa387e7e3bb8c20e | 7/7 |
+| 17 | 48391161690 | 148615066741 | 16328691650 | 8614 | 732d2cf8f196de578c41ce2203dd6a07a2d41ebcc278ebec8caf6f7458289eac | 10/10 |
+| 18 | 48391161696 | 148615066758 | 16328741583 | 261238 | 869116a14e8189c50ac3634be1338ce64a99fafb9c1068f37339fbe263afee51 | 10/10 |
+| 19 | 48391162099 | 148615068785 | 16329837558 | 261362 | 244b11c8f1aaee41bdb6308b2c7795de8a222d991ceef4583edde6d0cc7507c2 | 11/11 |
+| 20 | 48391161563 | 148615066471 | 16328227281 | 261484 | bac3b5c26a0619c943ac3912ee3154d90e29e71d1c9905c5e79ddbb67cff4dca | 11/11 |
+
+Canonical Names Lock: run `48391161746`, job `148615068384`, head SHA eyni `7f6322c4acae2417b91f742f3a2e8fb0fbeda94f`, canonical-name yoxlaması uğurlu; ayrıca artefakt nəzərdə tutulmur.
+
+Əsas qəbul nəticələri:
+- Stage04: Native `exit=0`; TSV/provenance/callability/substitution testləri müvafiq olaraq 6/6, 16/16, 19/19, 5/5; bütöv sübut ardıcıllığı 41/41. Əvvəlki açıq qəbul qərarı saxlanır; tarixi pre-Stage03 Rust RED yenə `NOT_PROVEN`-dur.
+- Stage17: 720 sıra, 719 dəyişmiş sıra, 1 rədd edilmiş sıra, 720 düzəldilmiş nəticə; strict RED exit 101.
+- Stage18: 720 sıra, 714 fərq, 6 bərabərlik; Native və oracle PASS, strict RED exit 101.
+- Stage19: 720 alias, 4,320 mövqe, 2,160 aktiv/2,160 sıfır tökmə; 714 fərq/6 bərabərlik; Native və differential PASS.
+- Stage20: 720 permutasiya, 4,320 mövqe, 3,600 fərq/720 bərabərlik, 720 unikal fiziki massiv, 6 sərhəd girişi; Python oracle PASS. Strict RED exit 101 və `DISCOVERY10_IN_PLACE_STIR_DIVERGENCE` marker-i təsdiqlənib. Tarixi original Rust RED iddia edilmir.
+
+Nəticə: Stage20-nin `ACCEPTED` qərarı yeni SHA üzrə 18/18 CI, 17/17 artefakt və Names Lock ilə canlı təsdiqləndi. `DEVELOPMENT_STAGE.md` dəyişdirilməyib: `CURRENT_STAGE=20`, `LAST_COMPLETED_STAGE=20`, `EXPECTED_REPOSITORY_STATE=DISCOVERY10_STAGE20_ACCEPTED_READY_STAGE21`. Mənbə, testlər, Cargo kilidi, main, merge, release və istehsal giriş nöqtəsi dəyişməyib. Stage21 üçün yalnız aşağıdakı QA-məhdud müqavilə yaradılıb; Stage21 kodu hələ yoxdur.
