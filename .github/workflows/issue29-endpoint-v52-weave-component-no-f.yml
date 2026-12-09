@@ -29,7 +29,7 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ 'b574d866c0ef0c905b1f7abfc0c237be023c8461'
+          check HEAD^ '40788117814eca7bd644b1fe7145c9e697b2ab22'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/canonical_full_weave_gmp_v164.ads '0b68edf7eddbc33869358bcfcc21e32465fc591e'
           check HEAD^:src/canonical_full_weave_gmp_v164.adb '947c3325b705d61504f09dc1d46275ed14f52249'
@@ -46,7 +46,7 @@ jobs:
           check HEAD:qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb 'ade532e4de2009692f96bc75810c5cc740b23d44'
           check HEAD:qa/issue29/endpoint_v52_static_audit/counterexample.py '2432686c356c477d369084e5408fd43feb48310d'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
           cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.ads src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.ads src/canonical_wide_rank_gmp_v164.adb src/normative_oracle.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
