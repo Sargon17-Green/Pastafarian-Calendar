@@ -43,9 +43,17 @@ to gy.shard.run
   localmake "synthetic (list (list 0 :calc) (list 1 (bi.add :calc (bi.small 1))))
   gy.shard.require (qa.gy.shard.table.valid :synthetic) "valid_seed
   localmake "complete qa.gy.shard.cover :synthetic :calc (bi.add :calc (bi.small 1)) 0
-  gy.shard.require (and (listp :complete) (equalp (item 3 :complete) "COMPLETE)) "complete_zero
+  localmake "completeOK "false
+  if and (listp :complete) ((count :complete) = 3) [
+    make "completeOK (equalp (item 3 :complete) "COMPLETE)
+  ]
+  gy.shard.require :completeOK "complete_zero
   localmake "more qa.gy.shard.cover :synthetic (bi.sub :calc (bi.small 1)) (bi.add :calc (bi.small 2)) 0
-  gy.shard.require (and (listp :more) (equalp (item 3 :more) "MORE)) "more_zero
+  localmake "moreOK "false
+  if and (listp :more) ((count :more) = 3) [
+    make "moreOK (equalp (item 3 :more) "MORE)
+  ]
+  gy.shard.require :moreOK "more_zero
   localmake "badIndex (list (list 0 :calc) (list 0 (bi.add :calc (bi.small 1))))
   gy.shard.require (not (qa.gy.shard.table.valid :badIndex)) "duplicate_index
   localmake "badDay (list (list 0 (bi.add :calc (bi.small 1))) (list 1 :calc))
