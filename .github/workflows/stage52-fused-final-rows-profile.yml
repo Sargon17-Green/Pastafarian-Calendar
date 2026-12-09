@@ -1,0 +1,183 @@
+name: Stadio 52 — profilo de la kunfandita fina vico
+on:
+  push:
+    branches: ['qa/gleam-stage52-profile-20261207']
+    paths: ['.github/workflows/stage52-fused-final-rows-profile.yml']
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Elprenu la precizan produktan fonton
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: eeadfeb2659f402d78b284642e83b424010c581b
+          persist-credentials: false
+
+      - name: Instalu la fiksitajn ilojn
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Kontrolu fontajn fingrospurojn kaj preparu nur diagnozan instrumentadon
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "eeadfeb2659f402d78b284642e83b424010c581b"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "4a6541d72ff76edf01126e01b07153704dfd18e3"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "93c3719ae06b7aa8fd9625beaf2bce9747573313"
+          test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
+          test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
+          cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
+          sha256sum "$out/month_weave_suffix.gleam.orig" > "$out/original-source-sha256.txt"
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("src/pastafari/month_weave_suffix.gleam")
+          source = path.read_text()
+          imports = "import gleam/dict.{type Dict}\n"
+          if source.count(imports) != 1:
+              raise SystemExit("La atendata importa linio ne estas unika.")
+          source = source.replace(
+              imports,
+              imports + "import gleam/io\nimport gleam/list\n",
+              1,
+          )
+          marker = "fn fused_final_rows(\n"
+          if source.count(marker) != 1:
+              raise SystemExit("La cela funkcio ne estas unika.")
+          helper = """fn diagnostic_log_fused_row(
+            previous: List(Int),
+            first_weights: List(Int),
+            last_weights: List(Int),
+          ) -> Nil {
+            io.debug(#(
+              "FUSED_FINAL_ROWS_INPUT",
+              list.length(previous),
+              list.length(first_weights),
+              list.length(last_weights),
+            ))
+            Nil
+          }
+
+          """
+          source = source.replace(marker, helper + marker, 1)
+          start = source.index(marker)
+          body = "  case first_weights {\n"
+          position = source.index(body, start)
+          probe = """  let _ = case prefix == 0 && acc == 0 {
+            True -> diagnostic_log_fused_row(previous, first_weights, last_weights)
+            False -> Nil
+          }
+          """
+          source = source[:position] + probe + source[position:]
+          path.write_text(source)
+          print("DIAGNOZA_INSTRUMENTADO_ENMETITA")
+          PY
+          gleam format
+          gleam format --check src test
+          gleam build
+          test "$(find build/dev/erlang -name 'pastafari@calendar.beam' | wc -l)" -eq 1
+          test "$(find build/dev/erlang -name 'pastafari@month_weave_suffix.beam' | wc -l)" -eq 1
+          sha256sum src/pastafari/month_weave_suffix.gleam > "$out/instrumented-source-sha256.txt"
+          gleam --version | tee "$out/gleam-version.txt"
+          erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().' | tee "$out/erlang-version.txt"
+          git diff --check
+          git diff -- src/pastafari/month_weave_suffix.gleam > "$out/temporary-instrumentation.patch"
+          test -s "$out/temporary-instrumentation.patch"
+
+      - name: Mezuru la precizan malsukcesan produktaĵon
+        id: profile
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          cat > "$out/profile.eval" <<'ERL'
+          C = -15056171,
+          T = -15054921,
+          Parent = self(),
+          Started = erlang:monotonic_time(millisecond),
+          ResultFile = os:getenv("RESULT_FILE"),
+          {Pid, Monitor} = spawn_monitor(fun() ->
+            Result = 'pastafari@calendar':calendar_date(C, T),
+            Parent ! {profile_result, self(), Result}
+          end),
+          io:format("PROFILE_BEGIN calculation_day=~p target_day=~p~n", [C, T]),
+          Loop = fun F() ->
+            receive
+              {profile_result, Pid, Result} ->
+                Elapsed = erlang:monotonic_time(millisecond) - Started,
+                ok = file:write_file(ResultFile, term_to_binary(Result)),
+                io:format("PROFILE_RESULT elapsed_ms=~p result_hash=~p value=~p~n",
+                  [Elapsed, erlang:phash2(Result), Result]),
+                halt(0);
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                io:format("PROFILE_DOWN reason=~p~n", [Reason]),
+                halt(1)
+            after 1000 ->
+              ElapsedNow = erlang:monotonic_time(millisecond) - Started,
+              Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
+              io:format("PROFILE_SAMPLE elapsed_ms=~p process=~p~n", [ElapsedNow, Sample]),
+              case ElapsedNow >= 300000 of
+                true ->
+                  exit(Pid, kill),
+                  receive
+                    {'DOWN', Monitor, process, Pid, _} -> ok
+                  after 2000 ->
+                    ok
+                  end,
+                  io:format("PROFILE_TIMEOUT elapsed_ms=~p~n", [ElapsedNow]),
+                  halt(2);
+                false ->
+                  F()
+              end
+            end
+          end,
+          Loop().
+          ERL
+          result_file="$out/product-result.term"
+          set +e
+          /usr/bin/time -v timeout --kill-after=2s 305s env \
+            RESULT_FILE="$result_file" \
+            erl +S 2:2 +A 2 -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
+            > "$out/product-profile.log" 2>&1
+          rc=$?
+          set -e
+          printf 'product_profile_exit=%s\n' "$rc" > "$out/profile-exit.txt"
+          grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|Maximum resident set size|Exit status' "$out/product-profile.log" \
+            | sed -E 's/process=.*/process=<spuro registrita>/' > "$out/product-profile-summary.log" || true
+          cat "$out/product-profile-summary.log"
+          if [ "$rc" -eq 0 ]; then
+            sha256sum "$result_file" > "$out/product-result-sha256.txt"
+          fi
+          echo "DIAGNOZA_PROFILO_FINITA_EXIT=$rc"
+
+      - name: Restarigu la netuŝitan produktan fonton
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
+            cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
+          fi
+          test "$(git rev-parse HEAD)" = "eeadfeb2659f402d78b284642e83b424010c581b"
+          git diff --exit-code -- src test
+          git diff --cached --exit-code -- src test
+          test -z "$(git ls-files --others --exclude-standard -- src test)"
+          echo "PRODUKTA_FONTA_RESTAURITA_KAJ_PURA" > "$out/source-restore-status.txt"
+
+      - name: Konservu la diagnozajn pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d843f124
+        with:
+          name: gleam-stage52-fused-final-rows-profile
+          path: ${{ runner.temp }}/stage52-fused-final-rows
+          if-no-files-found: error
+          compression-level: 6
