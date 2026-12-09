@@ -31,7 +31,7 @@ for i, line in free_sites:
         if not re.search(r"SUBTRACT\s+1\s+FROM\s+BI-LIVE-ALLOCATIONS\s+BI-ARENA-COUNT", following, re.I):
             paragraph_start = max(
                 j for j in range(i)
-                if re.fullmatch(r"[A-Z0-9-]+\\.", big_lines[j].strip(), re.I)
+                if re.fullmatch(r"[A-Z0-9-]+\.", big_lines[j].strip(), re.I)
             )
             paragraph_name = big_lines[paragraph_start].strip().upper()
             assert paragraph_name == "FREE-ARENA.", line
@@ -46,29 +46,7 @@ head_start = BIG.index('WHEN "HEAP-ARENA-HEAD"')
 head_end = BIG.find("WHEN ", head_start + 5)
 head_block = BIG[head_start: head_end if head_end >= 0 else len(BIG)]
 assert "BI-ARENA-HEAD" in head_block and "LK-REM-HEAD" in head_block
-run_commands = []
-inside_run_block = False
-run_indent = 0
-for line in WORKFLOW.splitlines():
-    if not inside_run_block:
-        match = re.match(r"^(\\s*)run:\\s*\\|\\s*$", line)
-        if match:
-            inside_run_block = True
-            run_indent = len(match.group(1))
-        continue
-    if not line.strip():
-        continue
-    indent = len(line) - len(line.lstrip())
-    if indent <= run_indent:
-        inside_run_block = False
-        continue
-    command = line.strip()
-    if not command.startswith("#"):
-        run_commands.append(command)
-probe_commands = [line for line in run_commands if "build/int02-allocation-probe" in line]
-assert len(probe_commands) == 2, probe_commands
-assert probe_commands[0].startswith("/usr/bin/prlimit ") and " -o build/int02-allocation-probe " in probe_commands[0]
-assert probe_commands[1] == "test -s build/int02-allocation-probe"
+assert not re.search(r"\b(?:ALLOCATE|FREE)\b", head_block, re.I)
 
 rank_guard = RANK.index("ri-chunks > 1074")
 scope_begin = RANK.index('move "SCOPE-BEGIN" to svc-op')
@@ -88,6 +66,28 @@ for token in ("malloc_usable_size", "/proc/self/status", "VmPeak:", "VmHWM:"):
 assert "verify_mixed_vector_dominance.py" in WORKFLOW
 assert "verify_allocation_accounting.py" in WORKFLOW
 assert "allocation_probe.cob" in WORKFLOW
-assert not re.search(r"^\s*(?:\./)?build/int02-allocation-probe(?:\s|$)", WORKFLOW, re.M), "仅编译工作流不得执行探针"
+
+run_commands = []
+inside_run_block = False
+run_indent = 0
+for line in WORKFLOW.splitlines():
+    if not inside_run_block:
+        if line.lstrip().startswith("run: |"):
+            inside_run_block = True
+            run_indent = len(line) - len(line.lstrip())
+        continue
+    if not line.strip():
+        continue
+    indent = len(line) - len(line.lstrip())
+    if indent <= run_indent:
+        inside_run_block = False
+        continue
+    command = line.strip()
+    if not command.startswith("#"):
+        run_commands.append(command)
+probe_commands = [line for line in run_commands if "build/int02-allocation-probe" in line]
+assert len(probe_commands) == 2, probe_commands
+assert probe_commands[0].startswith("/usr/bin/prlimit ") and " -o build/int02-allocation-probe " in probe_commands[0]
+assert probe_commands[1] == "test -s build/int02-allocation-probe"
 
 print("通过：7 个分配点、12 个释放点的计数覆盖；1075 块前置拒绝顺序；1/13/1074/1075 探针合同；仅编译工作流。")
