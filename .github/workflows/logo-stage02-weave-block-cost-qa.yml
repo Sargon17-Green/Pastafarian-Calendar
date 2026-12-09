@@ -89,14 +89,14 @@ jobs:
               lines.append(f'ifelse (bi.eq (bi.mul {bi(a)} {bi(b)}) {bi(a*b)}) [print [WX_MUL_PASIS {i}]] [print [WX_MUL_FAIL {i}]]')
           lines.append('bye')
           (d/"driver-mul.logo").write_text("\n".join(lines)+"\n")
-          (d/"mul-expected.txt").write_text(str(len(pairs))+"\\n")
+          (d/"mul-expected.txt").write_text(str(len(pairs))+"\n")
           add_lines=['load "'+str(d/'bi-optimized.logo')]
           for i,(a,b) in enumerate(pairs):
               add_lines.append(f'ifelse (bi.eq (bi.add {bi(a)} {bi(b)}) {bi(a+b)}) [print [WX_ADD_PASIS {i}]] [print [WX_ADD_FAIL {i}]]')
           add_lines.append('ifelse (equalp (bi.small.split.base 1999809999) [199980 9999]) [print [WX_SPLIT_PASIS]] [print [WX_SPLIT_FAIL]]')
           add_lines.append('bye')
-          (d/"driver-add.logo").write_text("\\n".join(add_lines)+"\\n")
-          (d/"add-expected.txt").write_text(str(len(pairs))+"\\n")
+          (d/"driver-add.logo").write_text("\n".join(add_lines)+"\n")
+          (d/"add-expected.txt").write_text(str(len(pairs))+"\n")
           PY
           node - "$d" <<'JS'
           const fs=require('fs'),d=process.argv[2];
