@@ -1,11 +1,12 @@
 import {compactPhase} from './discovery24_compact_phase_bounded.mjs';
 // QA-only exact phase, independent of production admission. See compact phase for handoff.
-function exactPhase(p,rankText,h,cut=Math.min(20,p.length),C=2048,limits={}){
+function exactPhase(p,rankText,h,cut=Math.min(20,p.length),C=2048,limits={},ratioWLimit=85722){
  // QA component; S/T cover represented bigint primitives, DP represented mutations;
- // L is reserved logical inventory, not RSS. Control/parser/output not comprehensively metered.
+ // L is gereserveerde logische voorraad, geen RSS; de CLI boekt parser/uitvoer vooraf.
  const m=p.length,s=[0];for(const k of p)s.push(s.at(-1)+k);
  const n=s[m],W=85722,U=6*n+1,P=4096;
  const require=(v,msg)=>{if(!v)throw Error(msg)};
+ require(Number.isSafeInteger(ratioWLimit)&&ratioWLimit>=1&&ratioWLimit<=W,"ratio W");
  require(m>=1&&m<=33&&n<=3569&&p.every(k=>Number.isSafeInteger(k)&&k>=2&&k<=123),"profile");
  require(Number.isInteger(cut)&&cut>=1&&cut<=m&&Number.isInteger(C)&&C>=1&&C<=2048,"parameters");
  require(h.scope==="COMPACT_COMPONENT_ONLY"&&h.numeric_witness===null&&h.metrics.rowsAfter===0&&h.metrics.cacheAfter===0&&h.prefix.length<=Math.min(n,520)&&h.prefix.length>0,"handoff");
@@ -36,7 +37,7 @@ function ratioIntern(B,a,idx,nn){
  let tijdelijk=0n;
  function nieuw(w,dt,werk){
   const delta=BigInt(w+64);
-  if(w>W)refusal("W",0n,BigInt(w));
+  if(w>ratioWLimit)refusal("W",0n,BigInt(w));
   if(S+1n>cap.S)refusal("S",S,1n);
   if(T+dt>cap.T)refusal("T",T,dt);
   if(L+delta>cap.L)refusal("L",L,delta);
@@ -96,18 +97,21 @@ function gekoppeldeRatioAanroep(profiel,rang,doel,grenzen={}){
   eis(Array.isArray(profiel)&&profiel.length>=1&&profiel.length<=33&&typeof rang==="string"&&rang.length>=1&&rang.length<=6000&&Number.isSafeInteger(doel)&&doel>=1&&doel<=520,"invoergrens");
   const lim={S:550000000000n,T:65000000000000000000000n,DP:5000000n,L:1000000000n};
   for(const k of Object.keys(lim)){if(grenzen[k]!==undefined){const x=grenzen[k];eis(typeof x==="bigint"&&x>=0n&&x<=lim[k],"quotum");lim[k]=x}}
+  // QA-injectie voor de geïntegreerde ratio-W-grens; de vaste hoofdgrens blijft 85722.
+  const ratioWLimit=grenzen.ratioW??85722;
+  eis(Number.isSafeInteger(ratioWLimit)&&ratioWLimit>=1&&ratioWLimit<=85722,"ratio W");
   const m=profiel.length,d=rang.length;
   const toeslag={S:BigInt(128+8*m+4*d+8*doel),T:BigInt(8192+512*m+256*d+512*doel),DP:0n,L:BigInt(65536+64*(4*m+4*doel)+16*d)};
   const weiger=(metric,spent,next)=>{throw Object.assign(Error("quotumweigering"),{metric,spent:String(spent),next:String(next),numeric_witness:null})};
   for(const k of Object.keys(lim))if(toeslag[k]>lim[k])weiger(k,0n,toeslag[k]);
   const p=profiel.slice();eis(p.every(k=>Number.isSafeInteger(k)&&k>=2&&k<=123)&&p.reduce((x,y)=>x+y,0)<=3569&&doel<=p.reduce((x,y)=>x+y,0)&&/^[1-9][0-9]*$/.test(rang),"invoer");
   const restant={};for(const k of Object.keys(lim))restant[k]=lim[k]-toeslag[k];
-  function fase(werk,offset){try{return werk()}catch(e){if(e.metric&&e.spent!==undefined&&e.next!==undefined)weiger(e.metric,BigInt(e.spent)+offset[e.metric],BigInt(e.next));throw e}}
+  function fase(werk,offset){try{return werk()}catch(e){if(e.metric&&e.spent!==undefined&&e.next!==undefined)weiger(e.metric,BigInt(e.spent)+(offset[e.metric]??0n),BigInt(e.next));throw e}}
   // Geen publieke parameter of callback voor overdracht; uitsluitend dit lokale object.
   const h=fase(()=>compactPhase(p,rang,doel,4096,2048,restant),toeslag);
   eis(h.numeric_witness===null&&h.metrics.rowsAfter===0&&h.metrics.cacheAfter===0&&h.prefix.length===doel,"interne overdracht");
   const offset={...toeslag};for(const k of ["S","T","DP"]){offset[k]+=BigInt(h.metrics[k]);restant[k]=lim[k]-offset[k]}
-  const x=fase(()=>exactPhase(p,rang,h,Math.min(20,m),2048,restant),offset);
+  const x=fase(()=>exactPhase(p,rang,h,Math.min(20,m),2048,restant,ratioWLimit),offset);
   eis(x.numeric_witness===null&&x.metrics.rowsAfter===0&&x.metrics.cacheAfter===0,"vrijgave");
   const resultaat={};for(const k of ["S","T","DP"])resultaat[k]=String(offset[k]+BigInt(x.metrics[k]));
   resultaat.L=String(toeslag.L+(BigInt(h.metrics.peakL)>BigInt(x.metrics.peakL)?BigInt(h.metrics.peakL):BigInt(x.metrics.peakL)));

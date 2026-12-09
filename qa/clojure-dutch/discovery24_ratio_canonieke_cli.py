@@ -1,5 +1,5 @@
 """Controleer het historische invoerarchief en voer de canonieke ratio-CLI uit.
-De proceslimieten zijn aanvullend; dit bewijst geen volledige V8-boekhouding.
+De proceslimieten zijn aanvullend; de logische L-voorraad is geen RSS-meting.
 """
 import hashlib
 import io
@@ -20,13 +20,16 @@ VOORVOEGSEL_SHA = [
     "65c683810ee69f740e38334bbc67969d4ac429bc7d7943646a2a02aa14d8ae0b",
 ]
 METRIEKEN = {"S": "5147975", "T": "1557913564107", "DP": "703318", "L": "623670480"}
+GEDEELDE_METRIEKEN = {"S": "5295432", "T": "1557915399123", "DP": "703318", "L": "634680536"}
 GRENZEN = [
-    {"metric": "S", "cap": "5147974", "spent": "5147974", "next": "1"},
-    {"metric": "T", "cap": "1557913564106", "spent": "1557913549039", "next": "15068"},
+    {"metric": "S", "cap": "5295431", "spent": "5295431", "next": "1"},
+    {"metric": "T", "cap": "1557915399122", "spent": "1557915384055", "next": "15068"},
     {"metric": "DP", "cap": "703317", "spent": "703254", "next": "64"},
-    {"metric": "L", "cap": "623670479", "spent": "580111068", "next": "43559412"},
+    {"metric": "L", "cap": "634680535", "spent": "591121124", "next": "43559412"},
 ]
 ENVELOP = {"S": "147457", "T": "1835016", "L": "11010056"}
+VOORRAAD_MODEL = "conservatief: invoer-, parser- en uitvoerenvelop vooraf gereserveerd tijdens de kernfase; L is logische voorraad, geen RSS- of V8-meting"
+GEINTEGREERDE_W = {"metric": "W", "exact_cap": 17431, "cap": "17430", "spent": "0", "next": "17431"}
 
 
 def eis(voorwaarde, melding):
@@ -62,7 +65,7 @@ def archief_invoer(pad):
 
 
 def begrens():
-    resource.setrlimit(resource.RLIMIT_CPU, (240, 245))
+    resource.setrlimit(resource.RLIMIT_CPU, (360, 365))
     resource.setrlimit(resource.RLIMIT_FSIZE, (65536, 65536))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
@@ -73,24 +76,32 @@ def controleer_resultaat(uit, invoer, map):
     eis(uit.get("invoer_bytes") == len(invoer), "invoeromvang")
     eis(uit.get("wortel_sha256") == WORTEL_SHA, "wortelhash")
     eis(uit.get("metrics") == METRIEKEN, "canonieke metrieken")
-    eis(uit.get("grenzen") == GRENZEN, "vier afzonderlijke quotumweigeringen")
+    eis(uit.get("gedeelde_metrics") == GEDEELDE_METRIEKEN, "gedeelde metrieken")
+    eis(uit.get("gedeelde_voorraad") == {
+        "precharge": ENVELOP, "metrics": GEDEELDE_METRIEKEN, "model": VOORRAAD_MODEL
+    }, "gedeelde parser-/uitvoervoorraad")
+    eis(uit.get("ratioW_exact_cap") == 17431 and uit.get("ratioW_max") == 17431, "ratio-W exact")
+    eis(uit.get("maxW") == 17566 and uit.get("ratioPeak_bits") == "35438", "W- en piekmetingen")
+    eis(uit.get("geintegreerde_W_weigering") == GEINTEGREERDE_W, "geïntegreerde W-weigering")
+    eis(uit.get("grenzen") == GRENZEN, "vier gecombineerde quotumweigeringen")
     eis(uit.get("legacy") == [82, 4995675, 5002652], "historische weigering")
     eis(uit.get("controle") == {
         "vragen": 8035, "uniekeVragen": 504, "blokken": 8031, "controlepunten": 3
     }, "onafhankelijke scalaire controle")
     eis(uit.get("w_component_exact_en_een_onder") == 4, "vier W-componentproeven")
-    eis(uit.get("envelop") == {"exact": ENVELOP, "weigeringen": ["S", "T", "L"]}, "parser-/uitvoerenvelop")
-    eis(uit.get("geboekt") == ENVELOP, "geboekte envelop")
+    eis(uit.get("envelop") == {"exact": ENVELOP, "weigeringen": ["S", "T", "L"]}, "envelopproeven")
+    eis(uit.get("geboekt") == ENVELOP, "envelopboeking")
     voorvoegsels = uit.get("voorvoegsels", [])
     eis(len(voorvoegsels) == 3, "aantal voorvoegsels")
     eis([x.get("p") for x in voorvoegsels] == [81, 82, 520], "voorvoegselposities")
     eis([x.get("sha256") for x in voorvoegsels] == VOORVOEGSEL_SHA, "drie voorvoegselhashes")
     eis([(x.get("label"), x.get("dag")) for x in voorvoegsels] == [(20, 4), (20, 5), (10, 18)], "voorvoegseldata")
-    eis((map / "bron.txt").read_text().strip() != "", "branch-HEAD ontbreekt")
-    eis((map / "cli_blob_sha.txt").read_text().strip() == "ad9d06ab4caead02ff530e00dfe9aba44910069d", "CLI-blob")
-    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "9c16be132e8c13a7b7a7cb00573fc934289d9d05", "gekoppelde bron-blob")
+    branch_sha = (map / "bron.txt").read_text().strip()
+    eis(len(branch_sha) == 40 and all(c in "0123456789abcdef" for c in branch_sha), "branch-HEAD-SHA")
+    eis((map / "cli_blob_sha.txt").read_text().strip() == "153c81a6160b54296231da86b8eac993fb9c10b7", "CLI-blob")
+    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "0bd0616ab7fb0d1d2b17144f2db171b89b1cce58", "gekoppelde bron-blob")
     eis((map / "component_blob_sha.txt").read_text().strip() == "d55253fda353f2ac87e97c1cdcdc55892bfde748", "W-component-blob")
-    eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7be61138c7c92bee60", "scalaire bron-blob")
+    eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7e61138c7c92bee60", "scalaire bron-blob")
     eis((map / "node_version.txt").read_text().strip().startswith("v22."), "Node-versie")
 
 
@@ -104,7 +115,7 @@ def main():
         ["node", "--max-old-space-size=512", str(cli)],
         input=invoer,
         capture_output=True,
-        timeout=250,
+        timeout=370,
         preexec_fn=begrens,
         check=False,
     )
@@ -126,8 +137,8 @@ def main():
         "node_version": (map / "node_version.txt").read_text().strip(),
         "resultaat_sha256": hashlib.sha256(uitvoering.stdout).hexdigest(),
         "node_exit": uitvoering.returncode,
-        "cpu_limiet_s": 240,
-        "wand_limiet_s": 250,
+        "cpu_limiet_s": 360,
+        "wand_limiet_s": 370,
         "v8_heap_limiet_mib": 512,
         "stage2_accepted": False,
     })

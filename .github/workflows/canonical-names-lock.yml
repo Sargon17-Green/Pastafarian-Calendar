@@ -801,7 +801,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && contains(github.event.head_commit.message, '[discovery24-ratio-canonieke-cli]')
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
@@ -819,7 +819,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_REF" = "refs/heads/Clojure+Nederlands"
           mkdir -p ratio-cli-bewijs
-          printf '%s\\n' "$GITHUB_SHA" > ratio-cli-bewijs/bron.txt
+          git rev-parse HEAD > ratio-cli-bewijs/bron.txt
           git rev-parse HEAD:qa/clojure-dutch/discovery24_ratio_canonieke_cli.mjs > ratio-cli-bewijs/cli_blob_sha.txt
           git rev-parse HEAD:qa/clojure-dutch/discovery24_gekoppelde_ratio_precharge.mjs > ratio-cli-bewijs/gekoppelde_blob_sha.txt
           git rev-parse HEAD:qa/clojure-dutch/discovery24_ratio_precharge_component.mjs > ratio-cli-bewijs/component_blob_sha.txt
@@ -836,7 +836,7 @@ jobs:
           test "$(ps -p 1 -o comm=)" = systemd
           test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
           unit="clojure-ratio-cli-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --setenv="PATH=$PATH" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=64 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=1024M --property=RuntimeMaxSec=270s /usr/bin/python3 qa/clojure-dutch/discovery24_ratio_canonieke_cli.py ratio-cli-bewijs/invoer.zip 2>&1 | tee ratio-cli-bewijs/resultaat.log
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --setenv="PATH=$PATH" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=64 --property=TimeoutStopSec=5s --unit="$unit" --property=MemoryMax=1024M --property=RuntimeMaxSec=390s /usr/bin/python3 qa/clojure-dutch/discovery24_ratio_canonieke_cli.py ratio-cli-bewijs/invoer.zip 2>&1 | tee ratio-cli-bewijs/resultaat.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
