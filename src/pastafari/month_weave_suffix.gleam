@@ -212,30 +212,21 @@ fn count_open_prefix_with_ratios(
           rows,
         )
       case n {
-        0 -> #(
-          final_total,
-          final_ways,
-          numerator,
-          denominator,
-          [#(0, 0), ..ratios],
-        )
+        0 -> #(final_total, final_ways, numerator, denominator, [
+          #(0, 0),
+          ..ratios
+        ])
         _ -> {
           let #(local_num, local_den) = case total == 0 || n == 1 {
             True -> #(1, 1)
             False -> #(n - 1, total + n - 1)
           }
-          let ratio = #(
-            numerator * local_num,
-            denominator * local_den,
-          )
+          let ratio = #(numerator * local_num, denominator * local_den)
           case total == 0 || n == 1 {
-            True -> #(
-              final_total,
-              final_ways,
-              numerator,
-              denominator,
-              [ratio, ..ratios],
-            )
+            True -> #(final_total, final_ways, numerator, denominator, [
+              ratio,
+              ..ratios
+            ])
             False -> #(
               final_total,
               final_ways,
