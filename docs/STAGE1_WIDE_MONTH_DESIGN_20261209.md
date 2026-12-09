@@ -7,14 +7,15 @@
 - Opening/closing assigiinngissut signed70-imi naatsorsorneqartarpoq, kingornatigut 1..5778-imut killilerneqarluni; DP nammineq 384-bit-imi allanngortinneqanngilaq.
 - Cutlet ends/names aammalu month lengths/names packed format-it allanngortinneqanngillat.
 - Gate cursor Wide Cutlet-ip iluani ataasiinnaq atorneqarpoq; F-imit nutaamik aallartinneqanngilaq.
+- Creation day F±50000; target day F±55778; selected year gate index −1400..+1400.
 
 ## QA
 
-- `tests/tb_month_wide.sv`: 18 canonical positive vectors, busy-input mutation, reset abort kingorna 1 test; katillugit 19/19.
+- `tests/tb_month_wide.sv`: 18 canonical positive vectors, 4 domain-bound rejection cases, busy-input mutation aamma reset-abort kingorna recovery; katillugit 23/23 markers naatsorsuutigineqarput.
 - Year, opening/closing, cutlet geometry, qaammatit amerlassusaat, lengths aamma names tamarmik pinneqassapput.
 - Workflow compile timeout 60s, runtime timeout 900s, virtual memory 3 GiB; Icarus 12.0.
-- CI-mi uppernarsarneqannginnermini Native status NOT_VERIFIED.
+- Domain-bound test-it suli Native CI-mi uppernarsarneqanngillat; Stage1 OPEN/NOT_ACCEPTED.
 
 ## Killiliussat
 
-H-root table pipeline, rank, lex/date end-to-end suli ilanngunneqanngillat. Sequential gate cursor-ip full signed64 domain runtime suli aaqqinneqanngilaq. Bounded QA PASS-ip full-domain performance imaluunniit Stage1 acceptance isumaqanngilaq. Catalog64 PENDING; Stage1 OPEN/NOT_ACCEPTED. ASIC, Stage2, main, merge, release aamma external enquiry akuersissutigineqanngillat.
+H-root table pipeline, rank, lex/date end-to-end suli ilanngunneqanngillat. Signed64 port width full signed64 domain-imi akuersissutaaneqanngilaq. Creation/target bounds aamma year-index bounds avataani fail-closed; bounded QA PASS Stage1 acceptance isumaqanngilaq. Catalog64 PENDING; Stage1 OPEN/NOT_ACCEPTED. ASIC, Stage2, main, merge, release aamma external enquiry akuersissutigineqanngillat.

@@ -31,8 +31,8 @@ jobs:
           ulimit -v 3145728
           /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_year_wide -o /tmp/pcal-year-wide.vvp "${src[@]}" 2>&1 | tee evidence-wide-year/compile.log
           /usr/bin/time -v timeout -k 5s 240s vvp /tmp/pcal-year-wide.vvp 2>&1 | tee evidence-wide-year/run.log
-          diff -u <(seq 1 21 | sed 's/^/WIDE_YEAR_CASE_PASS id=/') <(grep '^WIDE_YEAR_CASE_PASS ' evidence-wide-year/run.log)
-          test "$(grep -Fxc 'WIDE_YEAR_PASS cases=21 reset_abort=1' evidence-wide-year/run.log)" = 1
+          diff -u <(seq 1 25 | sed 's/^/WIDE_YEAR_CASE_PASS id=/') <(grep '^WIDE_YEAR_CASE_PASS ' evidence-wide-year/run.log)
+          test "$(grep -Fxc 'WIDE_YEAR_PASS cases=25 reset_abort=1' evidence-wide-year/run.log)" = 1
       - name: Cutlet annertusisaq misilillugu
         shell: bash
         run: |
@@ -46,8 +46,8 @@ jobs:
           ulimit -v 3145728
           /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_cutlet_wide -o /tmp/pcal-cutlet-wide.vvp "${src[@]}" 2>&1 | tee evidence-wide-cutlet/compile.log
           /usr/bin/time -v timeout -k 5s 600s vvp /tmp/pcal-cutlet-wide.vvp 2>&1 | tee evidence-wide-cutlet/run.log
-          diff -u <(seq 1 19 | sed 's/^/WIDE_CUTLET_CASE_PASS id=/') <(grep '^WIDE_CUTLET_CASE_PASS ' evidence-wide-cutlet/run.log)
-          test "$(grep -Fxc 'WIDE_CUTLET_PASS cases=19 reset_abort=1' evidence-wide-cutlet/run.log)" = 1
+          diff -u <(seq 1 23 | sed 's/^/WIDE_CUTLET_CASE_PASS id=/') <(grep '^WIDE_CUTLET_CASE_PASS ' evidence-wide-cutlet/run.log)
+          test "$(grep -Fxc 'WIDE_CUTLET_PASS cases=23 reset_abort=1' evidence-wide-cutlet/run.log)" = 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

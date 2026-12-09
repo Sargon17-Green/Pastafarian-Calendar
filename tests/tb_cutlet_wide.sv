@@ -44,6 +44,15 @@ module tb_cutlet_wide;
   @(negedge clk);
  end
  endtask
+ task automatic reject_case(input integer id,input logic signed [63:0] cc,tt);
+ begin
+  start(cc,tt);await_result();
+  if(error!==1 || {y,op,cl,k,n,d,ends,names}!==0)
+   $fatal(1,"CUTLET_REJECT_MISMATCH id=%0d",id);
+  $display("WIDE_CUTLET_CASE_PASS id=%0d",id);
+  @(negedge clk);
+ end
+ endtask
 
  initial begin
   c=0;t=0;repeat(2) @(negedge clk);reset_n=1;
@@ -65,12 +74,16 @@ module tb_cutlet_wide;
   check_case(16,-15005671,-15005671,5000,-15011119,-15005659,9,13,708,221'h155494242add02be744520b08e6134,85'hd7915012dc8);
   check_case(17,-15058171,-15045671,5003,-15049766,-15045219,7,16,1565,221'h470e2e89e23a911c459a1c3,85'h2209704d1);
   check_case(18,-15053171,-15065671,4996,-15070673,-15064992,9,16,171,221'h163196fc175d90c724899de0338148,85'h1021d8e88de2);
+  reject_case(19,-15105672,-15055671);
+  reject_case(20,-15005670,-15055671);
+  reject_case(21,-15055671,-15111450);
+  reject_case(22,-15055671,-14999892);
   start(-15055671,-15055671);repeat(20) @(negedge clk);
   reset_n=0;repeat(2) @(negedge clk);
   if(done || !req_ready || {y,op,cl,k,n,d,ends,names}!==0) $fatal(1,"RESET_UNERTERNEQ");
   reset_n=1;
-  check_case(19,-15055671,-15055671,5000,-15057703,-15053459,6,10,503,221'h2128fba63d9fc0bf22f7,85'h1a872a2f);
-  $display("WIDE_CUTLET_PASS cases=19 reset_abort=1");
+  check_case(23,-15055671,-15055671,5000,-15057703,-15053459,6,10,503,221'h2128fba63d9fc0bf22f7,85'h1a872a2f);
+  $display("WIDE_CUTLET_PASS cases=23 reset_abort=1");
   $finish;
  end
 endmodule

@@ -115,7 +115,8 @@ module pcal_cutlet_engine_wide(
    end
    Y_REQ: if(yr) phase<=Y_WAIT;
    Y_WAIT: if(yd) begin
-    if(ye || year_gate_count<7 || year_gate_count>138 ||
+    if(ye || year_oi< -64'sd1400 || year_ci>64'sd1400 ||
+       year_gate_count<7 || year_gate_count>138 ||
        (year_ci-year_oi)!=64'(year_gate_count-1) ||
        delta_days(year_cl,year_op)<70'sd252 ||
        delta_days(year_cl,year_op)>70'sd5778 ||

@@ -1,6 +1,6 @@
 // Ukiup naatsorsorneqarnera: ullut signed64, gate-it signed69, ukioq signed64.
 // Toqqorsivik 278 record; F-imit cursor ingerlaarpoq, QA-mut paasissutissanik atuinngilaq.
-// Piffissamik killiliussaq suli uppernarsarneqanngilaq.
+// Creation domain: F±50000 ullut; target domain: F±55778 ullut; signed64 format, bounded scan.
 module pcal_year_engine_wide(
  input logic clk,reset_n,req_valid,
  output logic req_ready,
@@ -12,6 +12,9 @@ module pcal_year_engine_wide(
  output logic [1793:0] gate_offsets_packed
 );
  localparam integer CAP=278, MAXLEN=5778;
+ localparam logic signed [63:0] F=-64'sd15055671;
+ localparam logic signed [63:0] CREATION_MIN=F-64'sd50000,CREATION_MAX=F+64'sd50000;
+ localparam logic signed [63:0] TARGET_MIN=F-64'sd55778,TARGET_MAX=F+64'sd55778;
  typedef enum logic [4:0] {IDLE,SEEK_LO,MOVE_REQ,MOVE_WAIT,SCAN_START,SCAN_ADD,
  FIND_IX,CLEAR,ENUM_INIT,ENUM_PAIR,S_REQ,S_WAIT,C_REQ,C_WAIT,LENGTH,
  PICK_INIT,PICK_PAIR,CHECK_YEAR,EXT_SEEK,EXT_START,EXT_ADD,
@@ -71,12 +74,15 @@ module pcal_year_engine_wide(
     error<=0;year_number<=0;opening_index<=0;closing_index<=0;opening_day<=0;closing_day<=0;
     gate_count<=0;gate_offsets_packed<=0;
     selected_start<=0;selected_end<=0;selected_reverse<=0;
-    c<=$signed({{5{creation_day[63]}},creation_day});
-    t<=$signed({{5{target_day[63]}},target_day});
-    lower<=$signed({{5{creation_day[63]}},creation_day})-69'sd5778;
-    upper<=$signed({{5{creation_day[63]}},creation_day})+69'sd5778;
-    seek_up<=gate_day<($signed({{5{creation_day[63]}},creation_day})-69'sd5778);
-    phase<=SEEK_LO;
+    if(creation_day<CREATION_MIN || creation_day>CREATION_MAX || target_day<TARGET_MIN || target_day>TARGET_MAX) fail();
+    else begin
+     c<=$signed({{5{creation_day[63]}},creation_day});
+     t<=$signed({{5{target_day[63]}},target_day});
+     lower<=$signed({{5{creation_day[63]}},creation_day})-69'sd5778;
+     upper<=$signed({{5{creation_day[63]}},creation_day})+69'sd5778;
+     seek_up<=gate_day<($signed({{5{creation_day[63]}},creation_day})-69'sd5778);
+     phase<=SEEK_LO;
+    end
    end
    SEEK_LO: if(seek_up) begin
     if(gate_day>=lower) begin seek_up<=0;walk(0,SEEK_LO);end

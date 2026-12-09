@@ -2,13 +2,13 @@
 
 ## Killiliussat
 
-Suliniummik piginnittup B toqqarpaa: c,t signed 64-bit. Stage1 OPEN/NOT_ACCEPTED.
-RTL pisoqaq suli F±50000 iluaniippoq. Gate cursor nutaaq Native 50/50.
+Suliniummik piginnittup B toqqarpaa: production RTL-imi fields tallimat tamarmik naatsorsorneqassapput. c,t ports signed64-bit; input domain killiligaavoq. Stage1 OPEN/NOT_ACCEPTED.
+Creation domain F±50000; target domain F±55778; selected year gate index −1400..+1400.
 Sauce 69-bit nutaaq HEAD a9c0730785547df8707edc015f9850d9e808ef6b; Native run 48367435007 suli uppernarsarneqassaaq.
 
 F=-15055671, gap 42..963, ukioq 252..5778 ullut.
 - `|G(i)| <= 963*|i|+|F|`; 69-bit signed gate day; index signed64.
-- `|t-c| <= 2^64-1`; subtraction signed65 imaluunniit annerusoq. 69-bit ullut marluk assigiinngissutaat signed70.
+- `|t-c| <= 105778` ullut; subtraction signed70-imi naatsorsorneqassaaq. Signed64 port format full signed64 input domain-imik isumaqanngilaq.
 - Sauce: 69-bit input-imi day_count < 2^70; sum_days < 2^71; init x < 2^75, x*x < 2^150. Stones, drops, bowls SAVE kingorna <= 2^127-1. Stir/post-stir u < 2^131; u*u + 7*B*B < 2^263. 384-bit naatsorsuutit naammattumik inissaqarput. Pineqartoq width proof, Native PASS-imut taarsiutaanngilaq.
 - Ukiup kisitsisaa 5000 aallaavigalugu: `|y| <= floor((2^64-1)/252)+5002 = 73201365371868302`. signed64 naammappoq.
 - Ukiup killiffii t±5778 iluani; 69-bit opening_day/closing_day. Difference wide, 1..5778 aatsaat uppernarsarneqareerpat 13-bit.
@@ -24,6 +24,5 @@ F=-15055671, gap 42..963, ukioq 252..5778 ullut.
 
 ## Piffissaq
 
-Gate cursor-ip tulleriiaartumik naatsorsuinera G(0)-imit positive signed64 endpoint-ip tungaanut minnerpaamik ceil((2^63-1-F)/963) = 9577748740259431 gate-it pisariaqartippai. 100 MHz, gate ataaseq clock-imi ataatsimi (piviusunngorsinnaanngitsumik iluaqutaasumik naatsorsuinermi), ukiut 3.04; 240 cycles/gate, ukiut 728 missaat. Tamanna cursor architecture-mut taamaallaat naatsorsugaavoq, ASIC timing imaluunniit algoritmit tamarmik lower bound-iunngilaq.
-c,t signed64 killiffiit akunnerminni ukiunik minnerpaamik 3192582913414598 sinnerlugit ingerlaarnermik pisariaqartitsisinnaapput; ukiup tulleriiaarnera Sauce(c,boundary) tunngavigalugu aalajangerneqartarpoq.
-O(1) toqqorsivik tassaavoq RAM-ip aaqqiissutaa, piffissap aaqqiissutaanngilaq. Prefix sum/jump-ahead periarfissaq uppernarsarneqanngilaq. Piffissamik killiliussaq akuersissutigineqarsimanngilaq. Full-domain performance PASS oqaatigineqassanngilaq. Main, ASIC/Stage2, merge/release allanngortinneqassanngillat.
+Creation/target input bounds gate cursor-ip full signed64 endpoint-imut ingerlaarnissaa pisariaarutsippaat. Creation F±50000; target F±55778; Cutlet selected year index −1400..+1400. Wide Year invalid bounds itigartittarpai; Wide Cutlet index bound aamma uppernarsarpaa. 278-gate local window-imi memory bound tassaavoq storage limit, full-domain performance guarantee-iunngilaq. CI runtimes naammassineqartut taamaallaat test vectors-imut atuupput; allatigut worst-case runtime suli uppernarsarneqanngilaq. Full signed64 input values bounds avataaniittut akuersissutigineqanngillat.
+Main, ASIC/Stage2, merge/release allanngortinneqassanngillat.

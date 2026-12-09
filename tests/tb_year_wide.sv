@@ -23,7 +23,7 @@ module tb_year_wide;
       launch(cc,tt);cycles=0;
       while(!done) begin
         if(req_ready || y!==0 || op!==0 || cl!==0 || oi!==0 || ci!==0) $fatal(1,"premature ready or stale result");
-        // Busy request and changing external arguments must not alter the captured query.
+        // Busy-mi qinnuteqaat nutaaq aamma argument-it allanngortinneqartut query tiguneqareersimasoq allanngortissanngilaat.
         c=64'sh7fffffffffffffff;t=64'sh8000000000000000;req_valid=1;
         @(negedge clk);cycles=cycles+1;
         if(cycles>2000000) $fatal(1,"cycle watchdog");
@@ -63,6 +63,10 @@ module tb_year_wide;
     // Ukiup killiffii siornatigut uppernarsarneqartut, F±50000 avataani t.
     check_case(-15105671,-15107346,-15107347,-15101857,5000,0);
     check_case(-15005671,-15005659,-15011119,-15005659,5000,0);
+    check_case(-15105672,-15055671,0,0,0,1);
+    check_case(-15005670,-15055671,0,0,0,1);
+    check_case(-15055671,-15111450,0,0,0,1);
+    check_case(-15055671,-14999892,0,0,0,1);
     launch(-15055671,-15055671);
     repeat(10) @(negedge clk);
     reset_n=0;repeat(3) @(negedge clk);
@@ -71,8 +75,8 @@ module tb_year_wide;
     @(negedge clk);
     if(done!==0 || error!==0 || req_ready!==1 || y!==0 || op!==0 || cl!==0 || oi!==0 || ci!==0) $fatal(1,"RESET_RELEASED");
     check_case(-15055671,-15055671,-15057703,-15053459,5000,0);
-    if(cases!=21) $fatal(1,"case count");
-    $display("WIDE_YEAR_PASS cases=21 reset_abort=1");
+    if(cases!=25) $fatal(1,"case count");
+    $display("WIDE_YEAR_PASS cases=25 reset_abort=1");
     $finish;
   end
 endmodule

@@ -47,6 +47,15 @@ module tb_month_wide;
   @(negedge clk);
  end
  endtask
+ task automatic reject_case(input integer id,input logic signed [63:0] cc,tt);
+ begin
+  start(cc,tt);await_result();
+  if(error!==1 || {y,op,cl,k,n,d,ends,names,m,lengths,months}!==0)
+   $fatal(1,"MONTH_REJECT_MISMATCH id=%0d",id);
+  $display("WIDE_MONTH_CASE_PASS id=%0d",id);
+  @(negedge clk);
+ end
+ endtask
 
  initial begin
   c=0;t=0;repeat(2) @(negedge clk);reset_n=1;
@@ -68,12 +77,16 @@ module tb_month_wide;
   check_case(16,-15005671,-15005671,5000,-15011119,-15005659,9,13,708,221'h155494242add02be744520b08e6134,85'hd7915012dc8,45,329'h76e9dfdfaf3e3dfaf3efdfbf7e3c7ae7e7d7bf1e7dfbf7efdfbf7efcfbf5e7bfae9efdf8efefd79,282'haa679ae62b74c6d038979111a4c80a805c2e56544960c63e286fb6a16c36355f1e4);
   check_case(17,-15058171,-15045671,5003,-15049766,-15045219,7,16,1565,221'h470e2e89e23a911c459a1c3,85'h2209704d1,46,329'h3aecf567079ddd765adb6f0ecefbf275cfe2365b94e6d9cba2ce2df7a0e8cd2b7f3a1b3935bdd936d,282'h518bd74e416e42d9519a22c784876869e2697037eb05548f8eab069cd6ce5a064c282);
   check_case(18,-15053171,-15065671,4996,-15070673,-15064992,9,16,171,221'h163196fc175d90c724899de0338148,85'h1021d8e88de2,47,329'h1e7d7bedebdf9e9ebd79f5d7c7bf1ebd77ebbfc79f7ebdfbf7efd7af7e3978f3efd78edefcfbf3efcfa,282'h7462865609a6d90118879a82aac53ae8cd52c2efa107d29ca71654f65b7425d3326103);
+  reject_case(19,-15105672,-15055671);
+  reject_case(20,-15005670,-15055671);
+  reject_case(21,-15055671,-15111450);
+  reject_case(22,-15055671,-14999892);
   start(-15055671,-15055671);repeat(20) @(negedge clk);
   reset_n=0;repeat(2) @(negedge clk);
   if(done || !req_ready || {y,op,cl,k,n,d,ends,names,m,lengths,months}!==0) $fatal(1,"RESET_UNERTERNEQ");
   reset_n=1;
-  check_case(19,-15055671,-15055671,5000,-15057703,-15053459,6,10,503,221'h2128fba63d9fc0bf22f7,85'h1a872a2f,45,329'h69f58a69951629e56d4777a6587bb7d7cf3d44fdf9ea7baf073c3e70d1698bc75e5ce8eadbdf673,282'h1a08d5a27c7108b4b3de16145792c29d823acca1bb839890599d0a53506a98725392);
-  $display("WIDE_MONTH_PASS cases=19 reset_abort=1");
+  check_case(23,-15055671,-15055671,5000,-15057703,-15053459,6,10,503,221'h2128fba63d9fc0bf22f7,85'h1a872a2f,45,329'h69f58a69951629e56d4777a6587bb7d7cf3d44fdf9ea7baf073c3e70d1698bc75e5ce8eadbdf673,282'h1a08d5a27c7108b4b3de16145792c29d823acca1bb839890599d0a53506a98725392);
+  $display("WIDE_MONTH_PASS cases=23 reset_abort=1");
   $finish;
  end
 endmodule

@@ -1,0 +1,79 @@
+name: Stage1 ullorsiutit tallimat annertusisat
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'rtl/pcal_year_engine_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'rtl/pcal_month_engine_wide.sv'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'rtl/pcal_month_h_table_pipeline_wide.sv'
+      - 'rtl/pcal_weave_rank_engine_wide.sv'
+      - 'rtl/pcal_weave_lex_engine.sv'
+      - 'rtl/pcal_date_engine_wide.sv'
+      - 'tests/tb_pcal_date_engine_wide.cpp'
+      - '.github/workflows/stage1-wide-date-engine.yml'
+permissions:
+  contents: read
+jobs:
+  date-engine:
+    name: Ullorsiutit tallimat
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {id: 11, mode: normal, records: 71836, first: false, tuple: 'year=4999 cut=15 cutday=433 month=32 monthday=121'}
+          - {id: 12, mode: normal, records: 101594, first: true, tuple: 'year=5000 cut=15 cutday=1 month=18 monthday=1'}
+          - {id: 13, mode: normal, records: 101594, first: false, tuple: 'year=5000 cut=13 cutday=218 month=26 monthday=105'}
+          - {id: 14, mode: normal, records: 129785, first: true, tuple: 'year=5001 cut=9 cutday=1 month=41 monthday=1'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator ikkullugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator
+      - name: Wide Date Engine misilillugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-date-engine
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-date-engine/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv rtl/pcal_month_engine_wide.sv rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv rtl/pcal_month_h_table_pipeline_wide.sv rtl/pcal_weave_rank_engine_wide.sv rtl/pcal_weave_lex_engine.sv rtl/pcal_date_engine_wide.sv)
+          sha256sum "${src[@]}" tests/tb_pcal_date_engine_wide.cpp > evidence-wide-date-engine/source-sha256.txt
+          verilator --version > evidence-wide-date-engine/verilator-version.txt
+          clang++ --version > evidence-wide-date-engine/clang-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            verilator --cc --exe --compiler clang -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_date_engine_wide --Mdir /tmp/pcal-date-engine-wide "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_gate_cursor_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_year_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_rank_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_lex_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_date_engine_wide.sv" "$GITHUB_WORKSPACE/tests/tb_pcal_date_engine_wide.cpp"
+            find /tmp/pcal-date-engine-wide -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-sizes.txt"
+            test -s "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-sizes.txt"
+            head -n 1 "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-sizes.txt" > "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-largest.txt"
+            largest=$(cut -d " " -f 2 "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-largest.txt")
+            wc -l "/tmp/pcal-date-engine-wide/$largest" >> "$GITHUB_WORKSPACE/evidence-wide-date-engine/codegen-largest.txt"
+            make -C /tmp/pcal-date-engine-wide -f Vpcal_date_engine_wide.mk -j1 CXX=clang++ OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-wide-date-engine/compile.log
+          /usr/bin/time -v timeout -k 5s 1200s /tmp/pcal-date-engine-wide/Vpcal_date_engine_wide ${{ matrix.id }} ${{ matrix.mode }} 2>&1 | tee evidence-wide-date-engine/run.log
+          test "$(grep -c '^DATE_ENGINE_CONTROLS_PASS alignment=1 bounds=1 target_bounds=1 address_overflow=1 reset=1$' evidence-wide-date-engine/run.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_TUPLE_PASS case=${{ matrix.id }} ${{ matrix.tuple }}$' evidence-wide-date-engine/run.log)" = 1
+          if [ "${{ matrix.first }}" = true ]; then
+            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=normal writes=${{ matrix.records }} reads=0 write_stalls=[1-9][0-9]* read_stalls=0 cycles=[1-9][0-9]*$' evidence-wide-date-engine/run.log)" = 1
+          else
+            test "$(grep -Ec '^DATE_ENGINE_FINAL_PASS case=${{ matrix.id }} mode=normal writes=${{ matrix.records }} reads=[1-9][0-9]* write_stalls=[1-9][0-9]* read_stalls=[1-9][0-9]* cycles=[1-9][0-9]*$' evidence-wide-date-engine/run.log)" = 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wide-date-engine-evidence-${{ matrix.id }}-${{ matrix.mode }}
+          path: evidence-wide-date-engine/
