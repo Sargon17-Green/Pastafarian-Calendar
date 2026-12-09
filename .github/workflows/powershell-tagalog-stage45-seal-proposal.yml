@@ -1,0 +1,30 @@
+name: Stage45 panukalang selyo QA
+on:
+  push:
+    branches:
+      - 'qa/powershell-tagalog-stage45-seal-proposal-20261209'
+    paths:
+      - 'qa/stage45-live-bridge/prepare_seal.py'
+      - '.github/workflows/powershell-tagalog-stage45-seal-proposal.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  proposal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patunayan ang tunay na resibo at buuin ang eksaktong panukala
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 qa/stage45-live-bridge/prepare_seal.py
+      - name: Itago ang panukala na hindi inilapat
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage45-sealed-proposal-not-applied
+          path: stage45-seal-proposal/
+          if-no-files-found: error
