@@ -46,6 +46,8 @@ def wait_stop(pid,deadline,signum,events=None):
                 if events is not None: events.append(['SUPPRESS_SIGCHLD'])
                 ptr(7,pid,0,0)
                 continue
+            if os.WIFEXITED(status): raise RuntimeError('tracee exited before expected stop: exit='+str(os.WEXITSTATUS(status)))
+            if os.WIFSIGNALED(status): raise RuntimeError('tracee signalled before expected stop: signal='+str(os.WTERMSIG(status)))
             raise RuntimeError('unexpected wait status '+str(status))
         time.sleep(.001)
     raise TimeoutError('trace stop')
@@ -97,8 +99,8 @@ def capture(leaf):
     return {n:read(leaf,n) for n in names}
 def run(exe,out,reject,uid,gid):
     label='reject' if reject else 'positive'
-    root=out/label; root.mkdir(mode=0o700)
-    raw=root/'raw'; raw.mkdir(mode=0o700); os.chown(raw,uid,gid)
+    root=out/label; root.mkdir(mode=0o755); os.chown(root,uid,gid)
+    raw=root/'raw'; raw.mkdir(mode=0o755); os.chown(raw,uid,gid)
     leaf=ROOT/('issue29-v49-'+uuid.uuid4().hex); leaf.mkdir()
     report={'mode':label,'actual_F_calls':0,'leaf':str(leaf),'verdict':'FAIL'}
     pid=None; pidfd=-1; iw=-1; orr=-1; reaped=False; events=[]; deadline=time.monotonic()+30

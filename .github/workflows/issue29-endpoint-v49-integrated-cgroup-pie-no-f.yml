@@ -34,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v48_probe/cgroup_probe.py)" = '843313f8b1674f683d1471487763ec644e50ee5c'
           test "$(git rev-parse HEAD:qa/issue29/endpoint_v48_probe/pie_trace.py)" = 'ee181fbe20b669699d5a7eaa0df20326ef0feebd'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml' 'qa/issue29/endpoint_v49_integrated/normative_oracle.adb' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v49-integrated-cgroup-pie-no-f.yml' 'qa/issue29/endpoint_v49_integrated/integrated_probe.py' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v49_integrated/normative_oracle.ad? qa/issue29/endpoint_v49_integrated/integrated_probe.py evidence/
           python3 -c "compile(open('qa/issue29/endpoint_v49_integrated/integrated_probe.py','rb').read(), 'qa/issue29/endpoint_v49_integrated/integrated_probe.py', 'exec')"
