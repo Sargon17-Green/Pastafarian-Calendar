@@ -45,7 +45,7 @@ function q3JangkaAwalan(string $kelas, string $awalan, callable $operasi, string
     throw new RuntimeException('Q3_PENGECUALIAN_TIADA_' . $kod);
 }
 
-q3Wajib(count($argv) === 5, 'PENGGUNAAN_ROOT_INPUT_JANGKAAN_LAPORAN');
+q3Wajib(count($argv) === 6, 'PENGGUNAAN_ROOT_INPUT_DUA_JANGKAAN_LAPORAN');
 $root = realpath($argv[1]);
 q3Wajib(is_string($root), 'ROOT');
 $inputRaw = file_get_contents($argv[2]);
@@ -59,6 +59,11 @@ q3Wajib(is_string($expectedRaw) &&
     hash('sha256', $expectedRaw) === '6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47',
     'CAP_JANGKAAN');
 $expected = json_decode($expectedRaw, true, 512, JSON_THROW_ON_ERROR);
+$structureExpectedRaw = file_get_contents($argv[4]);
+q3Wajib(is_string($structureExpectedRaw) &&
+    hash('sha256', $structureExpectedRaw) === '285a33347003387843b93aaa52f436275cd627120566020abcb25ded8a377da7',
+    'CAP_STRUKTUR_JANGKAAN');
+$structureExpected = json_decode($structureExpectedRaw, true, 512, JSON_THROW_ON_ERROR);
 const Q3_SOURCE = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786';
 const Q3_C = -13334246;
 q3Wajib(($input['project_id'] ?? null) === 'PC-BRANCH-PHP-MALAY' &&
@@ -72,6 +77,12 @@ q3Wajib(($expected['project_id'] ?? null) === 'PC-BRANCH-PHP-MALAY' &&
     ($expected['calculation_jdn'] ?? null) === Q3_C &&
     ($expected['status'] ?? null) === 'Q1_EXPECTED_FROZEN_NOT_STAGE56_ACCEPTANCE',
     'IDENTITI_JANGKAAN');
+q3Wajib(($structureExpected['status'] ?? null) === 'Q2_STRUCTURE_PYTHON_ONLY' &&
+    ($structureExpected['source_commit'] ?? null) === Q3_SOURCE &&
+    ($structureExpected['internal_seam_count'] ?? null) === 19 &&
+    ($structureExpected['internal_seam_target_count'] ?? null) === 38 &&
+    ($structureExpected['internal_seam_component_count'] ?? null) === 190,
+    'IDENTITI_STRUKTUR_JANGKAAN');
 
 $proposed = [];
 $trusted = [];
@@ -425,15 +436,23 @@ $structureBefore = serialize($structure);
 $stage55Invalid = 0;
 $stage55Budgets = 0;
 $stage55Recoveries = 0;
-$stage55Target = $year['openGateDay'] + 1;
+$stage55Target = null;
 $stage55ExpectedTuple = null;
-foreach ($expected['records'] as $record) {
-    if (($record['target'] ?? null) === $stage55Target) {
-        $stage55ExpectedTuple = $record['tuple'] ?? null;
-        break;
+$stage55ExpectedGateIndex = null;
+foreach ($structureExpected['internal_seams'] as $seam) {
+    if (($seam['year'] ?? null) === 5000) {
+        $record = $seam['records'][0] ?? null;
+        if (is_array($record)) {
+            $stage55Target = $record['target'] ?? null;
+            $stage55ExpectedTuple = $record['tuple'] ?? null;
+            $stage55ExpectedGateIndex = $seam['gate_index'] ?? null;
+            break;
+        }
     }
 }
-q3Wajib(is_array($stage55ExpectedTuple) && count($stage55ExpectedTuple) === 5,
+q3Wajib(is_int($stage55Target) && $stage55ExpectedGateIndex === -3 &&
+    $stage55Target > $year['openGateDay'] && $stage55Target <= $year['closeGateDay'] &&
+    is_array($stage55ExpectedTuple) && count($stage55ExpectedTuple) === 5,
     'JANGKAAN_TUPLE_STAGE55');
 
 $runStage55 = static function (int $target, int $budget, callable $structureProvider) use (
@@ -552,6 +571,8 @@ $report = [
     'stage55_recoveries' => $stage55Recoveries,
     'stage55_positive_targets' => 0,
     'stage55_expected_target' => $stage55Target,
+    'stage55_expected_gate_index' => $stage55ExpectedGateIndex,
+    'stage55_expected_tuple' => $stage55ExpectedTuple,
     'provider_invalid_cases' => $providerInvalid,
     'gate_invalid_cases' => $gateInvalid,
     'patch22_mismatch' => 1,
@@ -567,7 +588,7 @@ $report = [
     'oracle_loaded' => false,
 ];
 $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) . "\n";
-$handle = fopen($argv[4], 'xb');
+$handle = fopen($argv[5], 'xb');
 q3Wajib(is_resource($handle), 'LAPORAN');
 q3Wajib(fwrite($handle, $json) === strlen($json) && fclose($handle), 'TULIS_LAPORAN');
 
