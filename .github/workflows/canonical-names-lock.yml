@@ -745,6 +745,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Виконати етап 35 Patch17 — нативна перевірка виправлення
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage35-native.log"
+          bash test/run_stage35_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage35-native.log"
+          grep -Fxq 'STAGE_35_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage35-native.log"
+
+      - name: Зберегти докази етапу 35 навіть за помилки
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage35-patch17-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage35-native.log
+            ${{ runner.temp }}/chapel-stage35-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |

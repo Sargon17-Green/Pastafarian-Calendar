@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=34
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=35
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=17
-CURRENT_PATCH=16
-LAST_COMPLETED_DISCOVERY=16
+CURRENT_PATCH=17
+LAST_COMPLETED_DISCOVERY=17
 LAST_COMPLETED_PATCH=16
-LAST_COMPLETED_STAGE=33
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+LAST_COMPLETED_STAGE=34
+EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -1030,3 +1030,13 @@ STAGE_34_NEXT=Оцінити точний автоматичний запуск;
 
 STAGE_34_STATE=AUDITOR_FIXED_CI_PENDING
 STAGE_34_ACCEPTANCE=NOT_ACCEPTED
+
+
+[2026-12-09 | STAGE34_DISCOVERY17_CLOSED_EXPECTED_RED]
+Точний HEAD 8dbe385c2aeffe67064a2259359e3a4d418a27e2; запуск 48369151243 COMPLETED/SUCCESS, три завдання SUCCESS; Native148536251932, кроки68/69 SUCCESS. Chapel2.10.0, Native exit1 навмисний, runner0. Архів16317131395, 3831 байт, SHA256 0730df8454e19121c45042fa417ab38802cdfe496b9c381bf49b68598d2c49c1, CRC12/12, маніфест10/10, канонічний замок і захист джерел PASS. Незалежний повторний аудит 6/6 рангів, 10/10 сирих та 30/30 впорядкованих; спрямовані ранги2–4 розходяться, 1/5 збігаються; природний ранг5 збігається. Синтетичний корпус. Stage6 не заявлено.
+
+[2026-12-09 | STAGE35_PATCH17_IMPLEMENTED_CI_PENDING]
+Patch17AnchorTie: окремий контекст; історичний менеджер стабільно сортує допустимі пари за довжиною, після чого локальна латка вставками ремонтує лише максимальні рівні групи за днем відкриття. Для збереження незмінного диспетчера та його лічильників відхилені пари додаються назад, історичний диспетчер повторює фільтр та стабільний сорт і виконує один вибір Patch14. Додатковий сорт є навмисною ціною сумісності. Нормативний двоключовий сорт лише в незалежному тесті Python. Шість маршрутів, 10/30 записів, 120 перестановок із 600 позиціями, дві окремі групи і стабільність рівних днів; очікуваний Native exit0, runner0. Не отримані результати; Stage35 NOT_ACCEPTED.
+STAGE_35_STATE=IMPLEMENTED_CI_PENDING
+STAGE_35_ACCEPTANCE=NOT_ACCEPTED
+STAGE_35_NEXT=Оцінити точний автоматичний запуск; не дублювати.
