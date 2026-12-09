@@ -21,4 +21,30 @@ assert list(map(int,next(rows))) == [g,k,n,1,*([1]*(k-1)),g-k+1]
 assert list(map(int,next(rows))) == [g,k,n,n,g-k+1,*([1]*(k-1))]
 assert next(rows,None) is None
 assert red>0 and green>0 and n>2**63-1
-print(f"linhas={total+2} divergencias={red} coincidencias={green} contagem_maxima={n}")
+
+expected_rejections = {
+    "COUNT_G_BELOW", "COUNT_G_ABOVE", "COUNT_K_BELOW", "COUNT_K_ABOVE",
+    "COUNT_K_GT_G", "SELECT_OPEN_BELOW", "SELECT_OPEN_ABOVE",
+    "SELECT_CLOSE_BELOW", "SELECT_CLOSE_ABOVE", "SELECT_DELTA_BELOW",
+    "SELECT_DELTA_ABOVE", "SELECT_K_BELOW", "SELECT_K_ABOVE",
+    "SELECT_K_GT_G", "SELECT_RANK_NEGATIVE", "SELECT_RANK_ZERO",
+    "SELECT_RANK_ABOVE_MAX",
+}
+negative_lines = [line.rstrip("\r\n").split("\t") for line in
+                  open(sys.argv[2], encoding="utf-8")]
+assert all(len(row) == 2 for row in negative_lines), negative_lines
+cases = [(name, result) for name, result in negative_lines
+         if name in expected_rejections]
+controls = {name: result for name, result in negative_lines
+            if name in {"BOUNDARY_MIN", "BOUNDARY_MAX"}}
+summary = {name: result for name, result in negative_lines
+           if name in {"NEGATIVE_CASES", "NEGATIVE_REJECTED", "NEGATIVE_UNEXPECTED"}}
+assert len(cases) == len(expected_rejections)
+assert {name for name, _ in cases} == expected_rejections
+assert all(result == "ERangeError" for _, result in cases)
+assert controls == {"BOUNDARY_MIN": "ACEITE", "BOUNDARY_MAX": "ACEITE"}
+assert summary == {"NEGATIVE_CASES": "17", "NEGATIVE_REJECTED": "17",
+                   "NEGATIVE_UNEXPECTED": "0"}
+assert len(negative_lines) == len(expected_rejections) + 5
+print(f"linhas={total+2} divergencias={red} coincidencias={green} "
+      f"contagem_maxima={n} rejeicoes={len(cases)}/17 controlos_limite=2/2")

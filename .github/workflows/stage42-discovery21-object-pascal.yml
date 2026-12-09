@@ -36,7 +36,7 @@ jobs:
           ulimit -v 2097152
           timeout 120s fpc -Cr -Co -Fu./src -FU./build/stage42/units -FE./build/stage42 test/stage42_cutlet_partition_probe.pas > "$ev/compile.log" 2>&1
           timeout 120s build/stage42/stage42_cutlet_partition_probe > "$ev/actual.tsv" 2> "$ev/runtime.log"
-          timeout 30s python3 docs/stage42_cutlet_partition_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+          timeout 30s python3 docs/stage42_cutlet_partition_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
