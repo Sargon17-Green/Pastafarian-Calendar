@@ -1541,7 +1541,13 @@ fn count_weavings_from_factor(
 ) -> #(Int, Dict(WeaveMemoKey, Int)) {
   let key = #(total, unopened)
   case dict.get(memo, key) {
-    Ok(value) -> #(ways * value, memo)
+    Ok(value) -> {
+      let result = case ways {
+        1 -> value
+        _ -> ways * value
+      }
+      #(result, memo)
+    }
     Error(_) -> {
       let value =
         month_weave_suffix.count_extensions_with_cache(
@@ -1549,13 +1555,17 @@ fn count_weavings_from_factor(
           unopened,
           weight_cache,
         )
-      #(ways * value, dict.insert(memo, key, value))
+      let result = case ways {
+        1 -> value
+        _ -> ways * value
+      }
+      #(result, dict.insert(memo, key, value))
     }
   }
 }
 
 type WeavePrefixFactors =
-  #(Int, Int, List(Int), Dict(Int, #(Int, Int)))
+  #(Int, Int, List(Int), Dict(Int, #(Int, Int)), Int)
 
 // La proporcio por posta pozitiva monato kun antaŭa sumo t estas
 // t / (t + n - 1). Ĉe la elektita monato ĝi estas
@@ -1601,8 +1611,9 @@ fn weave_prefix_ratios(
 fn weave_prefix_factors(
   remaining: List(Int),
   opened: Int,
+  memo: Dict(WeaveMemoKey, Int),
   weight_cache: month_weave_suffix.BinomialWeightCache,
-) -> WeavePrefixFactors {
+) -> #(WeavePrefixFactors, Dict(WeaveMemoKey, Int)) {
   let #(total, ways, unopened) =
     month_weave_suffix.open_prefix_factor_with_cache(
       remaining,
@@ -1610,7 +1621,19 @@ fn weave_prefix_factors(
       weight_cache,
     )
   let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0, 1)
-  #(total, ways, unopened, ratios)
+  // Ĉiuj kandidatoj en ĉi tiu buklo dividas la saman (total - 1, unopened).
+  let #(suffix_count, next_memo) =
+    count_weavings_from_factor(
+      total - 1,
+      1,
+      unopened,
+      memo,
+      weight_cache,
+    )
+  #(
+    #(total, ways, unopened, ratios, suffix_count),
+    next_memo,
+  )
 }
 
 fn unrank_weaving(
@@ -1750,24 +1773,21 @@ fn unrank_weave_choice(
             True -> #(mass, memo, prefix)
             False -> {
               // Nova malfermo estas ĉiam la lasta laŭleĝa elekto.
-              let factors = case prefix {
-                Some(value) -> value
+              let #(factors, updated_memo) = case prefix {
+                Some(value) -> #(value, memo)
                 None ->
-                  weave_prefix_factors(remaining, opened_up_to, weight_cache)
+                  weave_prefix_factors(
+                    remaining,
+                    opened_up_to,
+                    memo,
+                    weight_cache,
+                  )
               }
-              let #(total, ways, unopened, ratios) = factors
+              let #(_, ways, _, ratios, suffix_count) = factors
               let assert Ok(#(numerator, denominator)) =
                 dict.get(ratios, month_id)
               let candidate_ways = ways * numerator / denominator
-              let #(value, updated_memo) =
-                count_weavings_from_factor(
-                  total - 1,
-                  candidate_ways,
-                  unopened,
-                  memo,
-                  weight_cache,
-                )
-              #(value, updated_memo, Some(factors))
+              #(candidate_ways * suffix_count, updated_memo, Some(factors))
             }
           }
           case rank > block {
