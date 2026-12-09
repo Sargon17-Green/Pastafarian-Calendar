@@ -22,7 +22,7 @@ jobs:
     env:
       LC_ALL: C.UTF-8
       LANG: C.UTF-8
-      SOURCE_PIN: \${{ github.sha }}
+      SOURCE_PIN: ${{ github.sha }}
       RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: false-arabic-stage23-leaf-candidate-pair8-53-\${{ github.run_id }}
+          name: false-arabic-stage23-leaf-candidate-pair8-53-${{ github.run_id }}
           path: evidence/stage23_leaf_candidate_pair8_53/
           if-no-files-found: warn
           retention-days: 30

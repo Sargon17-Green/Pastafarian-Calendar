@@ -221,7 +221,8 @@ def run_native(case, name):
     return result
 
 def main():
-    BASE.mkdir(parents=True, exist_ok=False)
+    BASE.mkdir(parents=True, exist_ok=True)
+    assert all(item.name == "runtime_build" for item in BASE.iterdir()), "الدليل يحتوي على أدلة سابقة غير متوقعة"
     head = os.environ["GITHUB_SHA"]
     assert git("rev-parse", "HEAD") == head == os.environ["SOURCE_PIN"]
     assert os.environ["GITHUB_REF"] == "refs/heads/FALSE+العربية"
