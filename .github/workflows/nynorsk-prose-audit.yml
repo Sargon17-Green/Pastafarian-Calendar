@@ -18,8 +18,10 @@ jobs:
             src/bigint.awk src/monster_bootstrap.awk \
             src/normative_oracle.awk src/source_language_catalog.awk \
             test/prose_language_audit.awk test/stage01_fixtures.awk \
-            test/stage01_tests.awk \
-            .github/workflows/canonical-names-lock.yml
+            test/stage01_tests.awk qa/sprakprov_v174_v177.py \
+            .github/workflows/canonical-names-lock.yml \
+            .github/workflows/nynorsk-prose-audit.yml \
+            .github/workflows/sprakprov-v174-v177.yml
       - name: Kontroller at prosjekttekstane ikkje inneheld hebraisk skrift
         run: |
           set -euo pipefail
@@ -29,9 +31,11 @@ jobs:
             src/monster_bootstrap.awk src/normative_oracle.awk \
             src/source_language_catalog.awk test/prose_language_audit.awk \
             test/stage01_fixtures.awk test/stage01_tests.awk \
-            tests/awk_boundary_regression.awk \
+            tests/awk_boundary_regression.awk qa/sprakprov_v174_v177.py \
             .github/workflows/canonical-names-lock.yml \
-            test/nynorsk_prose_audit.awk qa/sprakprov_v174_v177.py \\\n            .github/workflows/nynorsk-prose-audit.yml \\\n            .github/workflows/sprakprov-v174-v177.yml
+            .github/workflows/nynorsk-prose-audit.yml \
+            .github/workflows/sprakprov-v174-v177.yml \
+            test/nynorsk_prose_audit.awk
       - name: Kontroller AWK-syntaks utan å køyre den tunge grenseprøva
         run: |
           set -euo pipefail
