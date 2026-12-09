@@ -29,6 +29,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git diff --name-only HEAD^ HEAD)" = ".github/approvals/INT02_PERF_DIAGNOSTIC_SMALL_ONCE.txt"
           git cat-file -e HEAD^:.github/workflows/int02-perf-diagnostic-native-once-20261209.yml
+          if git cat-file -e HEAD^:.github/approvals/INT02_PERF_DIAGNOSTIC_SMALL_ONCE.txt 2>/dev/null; then
+            echo "单次授权标记已存在，拒绝重复运行"
+            exit 1
+          fi
           git diff --exit-code b1b44fd41701df0c4d1a862ac30f14a44646003e HEAD -- src
           python3 - <<'PY'
           import re
@@ -81,16 +85,20 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const runs = await github.paginate(
-              github.rest.actions.listWorkflowRuns,
+              github.rest.actions.listWorkflowRunsForRepo,
               {
                 owner,
                 repo,
-                workflow_id: "int02-perf-diagnostic-native-once-20261209.yml",
                 branch: "qa/cobol-int02-cache-snapshot-native-smoke-20261207",
+                event: "push",
                 per_page: 100
               }
             );
-            const previous = runs.filter(run => run.id !== context.runId);
+            const previous = runs.filter(run =>
+              run.id !== context.runId &&
+              (run.name === "INT02 性能诊断 SMALL 单次原生运行" ||
+               (run.path || "").startsWith(".github/workflows/int02-perf-diagnostic-native-once-20261209.yml@"))
+            );
             if (previous.length > 0) {
               core.setFailed("该单次 SMALL 授权已被先前运行消耗；禁止重试。");
             }
