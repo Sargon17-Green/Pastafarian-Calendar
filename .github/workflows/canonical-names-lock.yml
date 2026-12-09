@@ -4041,8 +4041,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q4_preflight_20261209.py)" = "4ce7dcac87a5626d5b77c34d53915e9b8c444c5c"
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/Q4_PREPARATION_20261209.md)" = "a422852cf5c4717788a55a04f376c84a708e32d9"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q4_preflight_20261209.py)" = "6e5263cc50817a95ff8796b191bd40f94827ebfa"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/Q4_PREPARATION_20261209.md)" = "f67bc9663f73992f0032fca8269e3a988ba32c2e"
           python3 -B tools/stage56_gmp_qa/q4_preflight_20261209.py \
             "$RUNNER_TEMP/q4-input" "$RUNNER_TEMP/q4-production" "$RUNNER_TEMP/q4-output"
           (cd "$RUNNER_TEMP/q4-output" && find . -type f ! -name "MANIFEST.sha256" -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
