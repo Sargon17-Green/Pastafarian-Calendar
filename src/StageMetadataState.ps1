@@ -418,13 +418,14 @@ function Get-Stage45MetadataRoute {
         '0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05' { return 'PRODUCTION_READINESS_CANDIDATE' }
         'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10' { return 'PENDING_NATIVE_CANDIDATE' }
         '5c5f1abbc1f435d6c9a9e5cbc0414fb98846e31d8e6642cc3e4cd01a66653025' { return 'IMPLEMENTING_SEAL_CANDIDATE' }
+        '436a33e82c432bf23f983a11d08de995fa899012756379709c68d3b15fdf4e5b' { return 'SEALED_RECHECK_CANDIDATE' }
         default { return 'REJECT_STATE' }
     }
 }
 function Get-Stage45AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     $route = Get-Stage45MetadataRoute -Bytes $Bytes
-    if ($route -cnotin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) {
+    if ($route -cnotin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         throw 'STAGE45_PROJECTION_REQUIRES_EXACT_PENDING_OR_IMPLEMENTING'
     }
     $utf8 = [Text.UTF8Encoding]::new($false,$true)
@@ -432,7 +433,7 @@ function Get-Stage45AncestorMetadataBytes {
     $suffixStart = $text.IndexOf("`nSTAGE45_DISCOVERY=SECOND_NEIGHBOR_YEAR5000_GATE_INTERACTION`n",[StringComparison]::Ordinal)
     if ($suffixStart -lt 0) { throw 'STAGE45_PROJECTION_SUFFIX_MISMATCH' }
     $projected = $text.Substring(0,$suffixStart).Replace("CURRENT_STAGE=45`n","CURRENT_STAGE=44`n").Replace("CURRENT_DISCOVERY=30`n","CURRENT_DISCOVERY=29`n")
-    if ($route -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+    if ($route -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         $projected = $projected.Replace("LAST_COMPLETED_STAGE=45`n","LAST_COMPLETED_STAGE=44`n")
     }
     [byte[]]$result = $utf8.GetBytes($projected)
@@ -452,7 +453,7 @@ function Get-Stage43PredecessorCompatibilityState {
     # Only exact Stage45 pending/implementing bytes may be projected for ancestor consumers.
     $stage45Route = 'REJECT_STATE'
     if ($null -ne $Bytes) { $stage45Route = Get-Stage45MetadataRoute -Bytes $Bytes }
-    if ($stage45Route -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) {
+    if ($stage45Route -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         [byte[]]$ancestorBytes = Get-Stage45AncestorMetadataBytes -Bytes $Bytes
         $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $ancestorBytes -RepositoryRoot $RepositoryRoot
         if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or
@@ -461,6 +462,7 @@ function Get-Stage43PredecessorCompatibilityState {
         }
         $stage45Profile = 'PENDING_NATIVE_EXACT_ANCESTOR_ONLY'
         if ($stage45Route -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $stage45Profile = 'IMPLEMENTING_EXACT_ANCESTOR_ONLY' }
+        if ($stage45Route -ceq 'SEALED_RECHECK_CANDIDATE') { $stage45Profile = 'SEALED_EXACT_ANCESTOR_ONLY' }
         $ancestor | Add-Member -NotePropertyName Stage45Profile -NotePropertyValue $stage45Profile
         return $ancestor
     }

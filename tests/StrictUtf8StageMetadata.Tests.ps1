@@ -184,8 +184,8 @@ Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataRes
 Assert-StageTrue -Condition (@('42','43','44','45') -ccontains $strictMetadataResult.Values['CURRENT_STAGE']) -Name 'Live current stage is Stage42 research, Stage43 lifecycle, Stage44 lifecycle, or Stage45 lifecycle'
 Assert-StageTrue -Condition (@('27','28','29','30') -ccontains $strictMetadataResult.Values['CURRENT_DISCOVERY']) -Name 'Live discovery pointer is Stage42, Stage43, Stage44, or Stage45'
 $strictLast45 = $strictMetadataResult.Values['LAST_COMPLETED_STAGE']
-$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -ceq 'IMPLEMENTING_SEAL_CANDIDATE')
-Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Live last-completed pointer retains an allowed predecessor or exact Stage45 implementing profile'
+$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE'))
+Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang pinahihintulutang huling yugto o eksaktong implementing o selyadong profile ng Stage45'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.

@@ -1,0 +1,38 @@
+name: Stage45 eksaktong selyadong profile QA
+on:
+  push:
+    branches:
+      - 'qa/powershell-tagalog-stage45-seal-proposal-20261209'
+    paths:
+      - 'qa/stage45-live-bridge/fetch_sealed_proposal.py'
+      - 'tests/Stage45SealedProfile.QA.ps1'
+      - '.github/workflows/powershell-tagalog-stage45-sealed-profile.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  sealed-profile:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kunin ang napatunayang panukala
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: powershell
+        run: |
+          python qa/stage45-live-bridge/fetch_sealed_proposal.py
+          if ($LASTEXITCODE -ne 0) { throw 'Nabigo ang pagkuha ng panukala' }
+      - name: Subukan ang eksaktong profile at mga negatibong kontrol
+        shell: powershell
+        run: |
+          & .\tests\Stage45SealedProfile.QA.ps1 -ProposalPath (Join-Path $env:RUNNER_TEMP 'stage45-sealed-proposal.txt')
+          if (-not $?) { throw 'Nabigo ang pagsusuri ng profile' }
+      - name: Tiyakin na hindi nabago ang checkout
+        shell: powershell
+        run: |
+          $changes = @(git status --porcelain)
+          if ($LASTEXITCODE -ne 0 -or $changes.Count -ne 0) { throw 'Nabago ang checkout' }
