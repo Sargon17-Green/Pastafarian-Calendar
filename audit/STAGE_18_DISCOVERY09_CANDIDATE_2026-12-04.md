@@ -1,0 +1,135 @@
+# Mərhələ 18 — DISCOVERY09: sabit kasa tökmələri
+
+PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
+BRANCH=Rust+Azərbaycan-dili
+BASE_HEAD=3f147d8f1278de2c7787d153e8b02a4b944477d6
+BASE_LIB_BLOB=7ecbabd39a525b0dcffdf4ccb33e6288ef89d9c2
+CURRENT_STAGE=18
+CURRENT_KIND=DISCOVERY09
+CURRENT_PATCH=PATCH08
+LAST_COMPLETED_STAGE=17
+EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE
+STAGE18_CANDIDATE=DISCOVERY09_FIXED_BOWL_POURS
+STAGE18_CLOSURE=NOT_CLAIMED
+NATIVE_LOCAL=PASS
+REMOTE_CI=PENDING
+PATCH09_IMPLEMENTED=NO
+NO_CARGO_MANIFEST_CHANGE=YES
+NO_CARGO_LOCK_CHANGE=YES
+NO_MAIN=YES
+NO_MERGE=YES
+NO_RELEASE=YES
+NO_MANUAL_DISPATCH=YES
+
+## Sələf sübutları
+
+STAGE16_ACCEPTED_SHA=a89000720b5a9f57320c4cdd7cc85758a90ac7b4
+STAGE17_FINAL_ACCEPTANCE_SHA=9e9a01f99a7d4f24691c39f6865baacd7a71a350
+STAGE17_FINAL_ACCEPTANCE_RUN=47415023325
+STAGE17_FINAL_ACCEPTANCE_JOB=145328324434
+STAGE17_FINAL_ACCEPTANCE_ARTIFACT=15885090197
+STAGE17_CLOSURE=ACCEPTED
+HISTORICAL_RED=NOT_CLAIMED
+
+## Müqavilə
+
+Stage18 yalnız DISCOVERY09-dur; Stage19/PATCH09 bu namizədə daxil deyil.
+
+Köhnə tökmə fərziyyəsi ilk üç tökmə üçün fiziki kasa identifikatorlarını sabit saxlayır:
+- ilk tökmə `old_bowls[1]` oxuyur;
+- ikinci tökmə `old_bowls[2]` oxuyur;
+- üçüncü tökmə `old_bowls[3]` oxuyur.
+
+Hər tökmənin hesabı SAVE ilə aparılır:
+- `SAVE(drop² + wheatStone * old_bowls[1] + 3*i)`;
+- `SAVE(drop² + barleyStone * old_bowls[2] + 5*i)`;
+- `SAVE(drop² + saltStone * old_bowls[3] + 7*i)`.
+
+Normativ mövqe semantikasında `pour[position]` həmin damcının permutasiyasında `order[position]` identifikatorlu kasaya aiddir. Buna görə müstəqil oracle ilk üç oxunuşu `old_bowls[order[position]]` ilə hesablayır.
+
+PATCH09 üçün saxlanılan, lakin bu mərhələdə tətbiq edilməyən həll:
+`bowlAlias[position]=order[position]`; tökmə oxunuşlarının hamısı alias-dan keçir. Bu namizəd alias yaratmır, `PATCH09` tətbiq etmir və snapshot/pending mexanizmini qabağa çəkmir.
+
+## Namizəd tətbiqi
+
+- `src/discovery09_fixed_bowl_pours.rs` Stage16/PATCH08 müşahidəsindən sonra ayrıca handler marşrutu yaradır.
+- Legacy funksiya fiziki kasa 1, 2, 3-ü birbaşa oxuyur; sıra permutasiyasını tökmə hesabında istifadə etmir.
+- Handler əvvəlki DISCOVERY07/PATCH07/PATCH08 metriklərini və PATCH08 dərəcə/permutasiya müşahidəsini yoxlayır.
+- Yanlış sələf, təkrar çağırış və damcı sırası sərhədindən kənar girişlər konteksti dəyişmədən rədd edilir.
+- `MonsterContext` yalnız Stage18 müşahidə sahəsi və modul elanını alır.
+- `Cargo.toml`, `Cargo.lock`, normativ kataloq, `calendar_date_spaghetti`, main/merge/release dəyişdirilmir.
+
+## Müstəqil oracle və gözlənilən RED
+
+Oracle Rust testində ayrıca SAVE hesabı və factoradic unrank-dən asılı olmayan leksikoqrafik `next_permutation` generatoru ilə qurulur.
+
+Sabit fixture:
+- kasalar: `[11,23,37,53,71,97]`;
+- daş əmsalları: `[2,3,5]`;
+- damcı sırası: `46`;
+- bütün 720 birəsaslı permutasiya dərəcəsi.
+
+Gözlənilən nəticə:
+- 720/720 sıra müstəqil leksikoqrafik oracle ilə eynidir;
+- 714 permutasiyada sabit-kasa legacy nəticəsi normativ mövqe nəticəsindən fərqlənir;
+- 6 permutasiyada ilk üç identifikator təsadüfən `[1,2,3]` olduğuna görə nəticələr eynidir;
+- rank 7 üçün ayrıca strict RED marker-i `DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE` olmalıdır.
+
+Bu saylar müqavilədən çıxarılan gözləntilərdir; Native icra nəticəsi kimi təqdim edilmir.
+
+## Qəbul qapıları
+
+1. Dəqiq branch/HEAD və baza `src/lib.rs` blob identifikasiyası.
+2. `cargo fmt --all -- --check`.
+3. `cargo test --all-targets` exit 0; əvvəlki testlər və Stage18 matrix yaşıl.
+4. Oracle marker: `STAGE18_DISCOVERY09_ORACLE=PASS ROWS=720 DIVERGENCE=714 EQUAL=6`.
+5. Strict RED ayrıca: exit 101 və marker `DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE`.
+6. Stage14–17 və Stage04 successor CI-ləri yeni SHA üzərində completed nəticə, job log və artifact ilə yoxlanmalıdır.
+7. Yalnız bu qapılardan sonra Stage18 qəbul edilə və Stage19/PATCH09 açıla bilər.
+
+## Yerli WSL Native QA — 2026-12-09
+
+V003 paketi Windows CMD deyil, Ubuntu 24.04 WSL-də Rust 1.100.1 ilə icra edildi. Baza branch və mənbə kilidləri dəqiq saxlanıldı:
+- BASE_HEAD=3f147d8f1278de2c7787d153e8b02a4b944477d6
+- BASE_LIB_BLOB=7ecbabd39a525b0dcffdf4ccb33e6288ef89d9c2
+- PACKAGE_VERSION=V003
+- PACKAGE_SHA256=5ddd8fff61f328b1122827cf62b1e17728c987b596ccbc01ea7cac032f4bcd05
+- PACKAGE_BYTES=14737
+- TRANSFER_SCRIPT_SHA256=0064b6f6a643c6045d83245fcfe3cc179cd4d4bc4ec525a1d883ec3e420969e3
+- RUSTC=1.100.1
+- CARGO=1.100.1
+- RUSTFMT=1.11.0-stable
+
+Ölçülmüş nəticələr:
+- FORMAT_EXIT=0
+- NATIVE_ALL_TARGETS_EXIT=0
+- NATIVE_TESTS=2_PASSED_0_FAILED_1_IGNORED
+- ORACLE=PASS_ROWS720_DIVERGENCE714_EQUAL6
+- STRICT_RED_EXIT=101
+- STRICT_RED_MARKER=DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE
+- STRICT_RED_TEST_FAILED=YES
+- CARGO_LOCK_RESTORED_OR_GENERATED_COPY_SAVED=YES
+- DIFF_CHECK=PASS
+
+Sübut arxivi:
+- EVIDENCE_ZIP_PATH=C:\Users\eliez\Downloads\PC_RUST_AZ_STAGE18_WSL_V003_20261208T232247Z_422\evidence.zip
+- EVIDENCE_ZIP_BYTES=274848
+- EVIDENCE_ZIP_SHA256=73a200e5dc374bdea32f2d34ca3231b28a710dd86c6534a35f7317c1a3bd2f0a
+- EVIDENCE_ZIP_ENTRIES=26
+- EVIDENCE_ZIP_CRC=26/26
+- MANIFEST_ENTRIES=25
+- MANIFEST_HASHES=25/25
+- INNER_EVIDENCE_TAR_MEMBERS=9
+
+Təmizləmə və əhatə:
+- TEMP_WORKSPACE_REMOVED=YES
+- WINDOWS_TEMP_SCRIPT_REMOVED=YES
+- WINDOWS_TEMP_TRANSFER_REMOVED=YES
+- REMOTE_CI=PENDING
+- STAGE18_CLOSURE=NOT_CLAIMED
+- PATCH09_IMPLEMENTED=NO
+- MAIN=UNCHANGED
+- MERGE=NOT_PERFORMED
+- RELEASE=NOT_PERFORMED
+
+Yerli Native qəbul qapıları sübutla keçib. Bu nəticə uzaq GitHub Actions reqressiyalarını əvəz etmir; namizəd indi ayrıca branch commit-i ilə yerləşdirilir və avtomatik CI nəticələri gözlənilir. Tarixi RED iddiası yoxdur.

@@ -1,0 +1,98 @@
+name: Rust Azərbaycan — Stage18 DISCOVERY09
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'DEVELOPMENT_STAGE.md'
+      - 'audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md'
+      - '.github/workflows/rust-az-stage18-discovery09.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage18-discovery09:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Dəqiq şəxsiyyət və sələf qapıları
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          rustc --version > evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          stage16_accepted_sha='a89000720b5a9f57320c4cdd7cc85758a90ac7b4'
+          git cat-file -e "$stage16_accepted_sha^{commit}"
+          git merge-base --is-ancestor "$stage16_accepted_sha" "$GITHUB_SHA"
+          git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
+          grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=DISCOVERY09' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH08' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE17_RECONCILIATION_DECISION=OWNER_APPROVED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE16_PATCH08_READJUDICATION=PASS' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE17_CLOSURE=ACCEPTED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'HISTORICAL_RED=NOT_CLAIMED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+          grep -Fxq 'STAGE18_CANDIDATE=DISCOVERY09_FIXED_BOWL_POURS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+          git diff --check
+          cargo fmt --all -- --check
+          set +e
+          timeout --signal=TERM --kill-after=5s 900s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          test "$code" = 0
+          cp Cargo.lock evidence/Cargo.lock
+          grep -Fxq 'STAGE18_DISCOVERY09_ORACLE=PASS ROWS=720 DIVERGENCE=714 EQUAL=6' evidence/stdout.txt
+          set +e
+          timeout --signal=TERM --kill-after=5s 120s cargo test --locked --test stage18_discovery09_fixed_bowl_pours stage18_discovery09_strict_red_fixed_bowl -- --exact --ignored --nocapture --test-threads=1 > evidence/red.stdout.txt 2> evidence/red.stderr.txt
+          red=$?
+          set -e
+          printf '%s\n' "$red" > evidence/strict_red_exit.txt
+          test "$red" = 101
+          grep -Fq 'DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE' evidence/red.stderr.txt
+          grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt
+          if grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=NOT_CLAIMED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            closure='NOT_CLAIMED'
+          elif grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            closure='ACCEPTED'
+          elif grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH09_STAGE19_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            closure='ACCEPTED'
+          else
+            exit 1
+          fi
+          printf 'STAGE18_NATIVE=PASS\nSTAGE18_ORACLE=PASS_ROWS720_DIVERGENCE714_EQUAL6\nSTAGE18_STRICT_RED=CONFIRMED\nSTAGE18_CLOSURE=%s\nPATCH09_IMPLEMENTED=NO\n' "$closure" > evidence/result.txt
+      - name: Sübutları yüklə
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage18-discovery09
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

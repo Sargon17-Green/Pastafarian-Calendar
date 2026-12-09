@@ -9,6 +9,7 @@ pub mod discovery04_stone_probe;
 pub mod discovery05_hidden_probe;
 pub mod discovery06_prior_probe;
 pub mod discovery07_grind_probe;
+pub mod discovery09_fixed_bowl_pours;
 pub mod patch01_save;
 pub mod patch02_work_counts;
 pub mod patch03_distance;
@@ -110,6 +111,8 @@ pub struct MonsterContext {
     // Stage16: explicit one-based to legacy zero-based permutation-rank chain.
     pub patch08_permutation_observation:
         Option<patch08_permutation_rank::PermutationOrderObservation>,
+    pub discovery09_fixed_bowl_pours_observation:
+        Option<discovery09_fixed_bowl_pours::FixedBowlPourObservation>,
 }
 
 impl MonsterContext {
@@ -147,6 +150,7 @@ impl MonsterContext {
             discovery07_grind_observation: None,
             patch07_grind_observation: None,
             patch08_permutation_observation: None,
+            discovery09_fixed_bowl_pours_observation: None,
         }
     }
 }
