@@ -6,7 +6,7 @@
 - 分支：`Perl+國語`。
 - 候選模組固定為本目錄中的 `lib/Pastafari/Monster/WeavingPrimitive.pm`；其 SHA256 必須等於來源鎖。
 - 正式模組不修改、不覆蓋；候選只在 `qa/perl-guoyu/stage23_native` 內執行。
-- 本工作流程只在該分支的 QA 檔案變更時觸發；不合併、不改 main、不發布。
+- 原生驗收整合於既有 `.github/workflows/canonical-names-lock.yml`；只有推送至本分支且提交訊息含 `[stage23-native]` 時才執行。此標記同時略過原有一般 Stage01／Stage22 長測，保留 canonical names `verify`，避免重複消耗。不得合併、不改 main、不發布。
 
 ## 可測契約
 
