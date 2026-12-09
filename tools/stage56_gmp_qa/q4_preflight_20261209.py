@@ -51,6 +51,19 @@ CANONICAL_JOBS = [
     "external-reference-differential",
 ]
 SUCCESS_JOBS = set(CANONICAL_JOBS[:-1])
+TIMEOUTS = {
+    "stage55-five-components-native": 20,
+    "stage56-structure-provider-native": 17,
+    "stage56-production-slices-native": 17,
+    "stage56-weaving-frontier-b1-native": 16,
+    "stage56-weaving-rank-b2-native": 16,
+    "stage56-weaving-adjoint-b3-native": 16,
+    "stage56-weaving-ranker-b4-native": 16,
+    "stage56-isolated-gmp-qa": 65,
+    "stage56-isolated-gmp-medium-qa": 20,
+    "stage56-real-year-profile-b5-preflight-native": 3,
+    "external-reference-differential": 70,
+}
 
 
 def wajib(ok, code):
@@ -290,19 +303,33 @@ def main():
             "branch_filter": "PHP+Bahasa-Melayu" in source,
             "workflow_dispatch": "workflow_dispatch:" in source,
         })
+    wajib(all(item["branch_filter"] for item in workflow_inventory), "WORKFLOW_BRANCH_FILTERS")
+    dispatch = {item["path"]: item["workflow_dispatch"] for item in workflow_inventory}
+    wajib(dispatch[".github/workflows/canonical-names-lock.yml"] is False and
+          dispatch[".github/workflows/php-malay-stage56-slices.yml"] is True and
+          dispatch[".github/workflows/php-malay-stage56-unbounded-choice.yml"] is True and
+          dispatch[".github/workflows/php-malay-stage56-weaving-b1.yml"] is True and
+          dispatch[".github/workflows/stage56-php-malay-cutlet-oracle.yml"] is False,
+          "WORKFLOW_DISPATCH_INVENTORY")
     canonical = (production / ".github/workflows/canonical-names-lock.yml").read_text(encoding="utf-8")
     wajib("on:\n  push:\n  pull_request:" in canonical and
           "workflow_dispatch:" not in canonical, "CANONICAL_TRIGGER")
+    job_inventory = []
     for job_id in CANONICAL_JOBS:
         block = blok_kerja(canonical, job_id)
         wajib("refs/heads/PHP+Bahasa-Melayu" in block, "CANONICAL_BRANCH_" + job_id)
         wajib(re.search(r"^    needs:", block, re.M) is None, "CANONICAL_NEEDS_" + job_id)
+        timeout = re.search(r"^    timeout-minutes:\s*(\d+)\s*$", block, re.M)
+        wajib(timeout is not None and int(timeout.group(1)) == TIMEOUTS[job_id],
+              "CANONICAL_TIMEOUT_" + job_id)
+        job_inventory.append({
+            "id": job_id,
+            "timeout_minutes": int(timeout.group(1)),
+            "branch_filter": "PHP+Bahasa-Melayu",
+            "needs": [],
+        })
     wajib(not re.search(r"^  (stage56-q4-full-native|q4-full-native):", canonical, re.M),
           "Q4_FULL_JOB_ALREADY_EXISTS")
-    wajib((production / ".github/workflows/php-malay-stage56-slices.yml").read_text(encoding="utf-8").find("workflow_dispatch:") >= 0 and
-          (production / ".github/workflows/php-malay-stage56-unbounded-choice.yml").read_text(encoding="utf-8").find("workflow_dispatch:") >= 0 and
-          (production / ".github/workflows/php-malay-stage56-weaving-b1.yml").read_text(encoding="utf-8").find("workflow_dispatch:") >= 0,
-          "COMPONENT_DISPATCH_INVENTORY")
 
     result = {
         "project_id": PROJECT,
@@ -321,7 +348,7 @@ def main():
                                       "years": [4999, 5000, 5001],
                                       "raw_mismatch_still_fails": True},
         "workflow_inventory": workflow_inventory,
-        "canonical_stage56_jobs": CANONICAL_JOBS,
+        "canonical_stage56_jobs": job_inventory,
         "canonical_stage56_jobs_have_needs": False,
         "q4_full_integration_job_exists": False,
         "full_native_dispatched": False,
