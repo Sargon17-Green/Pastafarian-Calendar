@@ -34,12 +34,21 @@ jobs:
           grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_KIND=DISCOVERY09' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_PATCH=PATCH08' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
           stage16_accepted_sha='a89000720b5a9f57320c4cdd7cc85758a90ac7b4'
           git cat-file -e "$stage16_accepted_sha^{commit}"
           git merge-base --is-ancestor "$stage16_accepted_sha" "$GITHUB_SHA"
-          git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src Cargo.toml Cargo.lock
+          if grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src Cargo.toml Cargo.lock
+          elif grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
+          else
+            echo 'Etibarsız mərhələ vəziyyəti' >&2
+            exit 1
+          fi
           grep -Fxq 'STAGE17_RECONCILIATION_DECISION=OWNER_APPROVED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
           grep -Fxq 'STAGE16_PATCH08_READJUDICATION=PASS' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
           grep -Fxq 'STAGE16_ACCEPTED_SHA=a89000720b5a9f57320c4cdd7cc85758a90ac7b4' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
@@ -72,7 +81,11 @@ jobs:
           test "$red" = 101
           grep -Fq 'RECON08_UNADJUSTED_RANK_DIVERGENCE' evidence/red.stderr.txt
           grep -Fq '1 failed' evidence/red.stdout.txt
-          printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_NEXT=DISCOVERY09\n' > evidence/result.txt
+          if grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md; then
+            printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_ACCEPTANCE=RETAINED\nSTAGE19_NEXT=PATCH09\n' > evidence/result.txt
+          else
+            printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_NEXT=DISCOVERY09\n' > evidence/result.txt
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
