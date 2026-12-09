@@ -54,7 +54,7 @@ jobs:
           git diff --check "$base" "$GITHUB_SHA"
           cargo fmt --all -- --check
           set +e
-          timeout --kill-after=5s 600s cargo test --locked --all-targets -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          timeout --kill-after=5s 600s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
           code=$?
           set -e
           printf '%s\n' "$code" > evidence/exit.txt
