@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Незалежний аудит дефекту порядку року 5000."""
+import re
 import sys
 from pathlib import Path
 from collections import defaultdict
@@ -12,14 +13,25 @@ def require(ok, message):
 
 def main():
     raw, cases, order = [], {}, defaultdict(list)
-    anchor, marker, halt_count = None, 0, 0
-    for line in Path(sys.argv[1]).read_text().splitlines():
-        if line == "STAGE_34_DISCOVERY17_EXPECTED_RED":
-            marker += 1
-            continue
-        if "halt" in line and "STAGE_34_INTENTIONAL_RED" in line:
-            halt_count += 1
-            continue
+    anchor = None
+    lines = Path(sys.argv[1]).read_text().splitlines()
+    marker = "STAGE_34_DISCOVERY17_EXPECTED_RED"
+    require(lines.count(marker) == 1, "Неоднозначний маркер очікуваної помилки")
+    split = lines.index(marker)
+    tail = lines[split+1:]
+    require(bool(tail) and re.fullmatch(
+        r"test/stage34_discovery17_tests\.chpl:\d+: error: halt reached - STAGE_34_INTENTIONAL_RED", tail[0]),
+        "Немає точного повідомлення навмисного halt")
+    # Дозволено лише відомий службовий стек Chapel після навмисного halt.
+    # Інші рядки, додаткові помилки або записи після маркера відхиляються.
+    if len(tail) > 1:
+        require(len(tail) == 8 and tail[1:3] == ["Stacktrace", ""] and
+                all(re.fullmatch(r"halt\(\) at \$CHPL_HOME/modules/standard/Errors\.chpl:\d+", s)
+                    for s in tail[3:5]) and
+                re.fullmatch(r"main\(\) at test/stage34_discovery17_tests\.chpl:\d+", tail[5]) and
+                tail[6:] == ["", "Disable full stacktrace by setting 'CHPL_RT_UNWIND=0'"],
+                "Невідомий або неповний стек Chapel")
+    for line in lines[:split]:
         tag, *fields = line.split("|")
         v = list(map(int, fields))
         if tag == "ANCHOR":
@@ -36,7 +48,7 @@ def main():
             order[v[0]].append(tuple(v[2:]))
         else:
             raise SystemExit("Невідомий запис")
-    require(marker==halt_count==1 and anchor is not None and len(raw)==10, "Неповні докази")
+    require(anchor is not None and len(raw)==10, "Неповні докази")
     require(set(cases)==set(order)==set(range(1,7)), "Неповний набір маршрутів")
     length = lambda r: r[3]-r[2]
     valid = [r for r in raw if r[2]<anchor<=r[3] and r[1]-r[0]>=6 and 252<=length(r)<=5778]
