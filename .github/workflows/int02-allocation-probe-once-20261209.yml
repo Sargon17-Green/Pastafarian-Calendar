@@ -1,0 +1,108 @@
+name: INT02 单次受限分配探针
+on:
+  push:
+    branches:
+      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
+    paths:
+      - ".github/workflows/int02-allocation-probe-once-20261209.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  allocation-probe-once:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 核对单次授权与源版本
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git rev-parse HEAD^)" = "6c380ba8b64432a83acd9a9a99d7d7b20a77e3b9"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/int02-allocation-probe-once-20261209.yml"
+          git rev-parse HEAD > evidence/head.txt
+          git rev-parse HEAD^ > evidence/parent.txt
+          git diff --exit-code HEAD^ HEAD -- src qa
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/run.txt
+      - name: 获取已验收编译工件
+        uses: actions/download-artifact@v4
+        with:
+          name: INT02-CACHE-SNAPSHOT-COMPILE-ONLY
+          run-id: 48257113984
+          github-token: ${{ github.token }}
+          path: compiled
+      - name: 核对可执行文件与源哈希
+        run: |
+          set -euo pipefail
+          sha256sum -c compiled/source-sha256.txt | tee evidence/source-verification.log
+          echo 'b00929c6907c9b722a126d34fc353ca12fc972752efbd9843a025c08250a2736  compiled/build/int02-allocation-probe' | sha256sum -c | tee evidence/binary-verification.log
+          cp compiled/source-sha256.txt evidence/
+          sha256sum compiled/build/int02-allocation-probe > evidence/binary-sha256.txt
+          chmod 700 compiled/build/int02-allocation-probe
+      - name: 安装运行库
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y libcob4
+          dpkg-query -W libcob4 libc6 | tee evidence/runtime.txt
+          cat /etc/os-release >> evidence/runtime.txt
+      - name: 执行唯一一次受限探针
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          printf '%s\n' 'CPU_SOFT=55' 'CPU_HARD=60' 'AS_BYTES=805306368' 'WALL_SECONDS=85' 'KILL_GRACE=5' > evidence/limits.txt
+          printf '%s\n' 'STARTED' > evidence/native-state.txt
+          set +e
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- /usr/bin/timeout --signal=TERM --kill-after=5s 85s /usr/bin/time -v -o evidence/time.log ./compiled/build/int02-allocation-probe > evidence/native.log 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native-exit.txt
+          cat evidence/native.log
+          cat evidence/time.log
+          test "$rc" -eq 0
+      - name: 独立核对全部收据
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = Path("evidence")
+          s = (p/"native.log").read_text(encoding="utf-8")
+          rows = re.findall(r"边界分配：数块=(\d+)，数值节点=(\d+)，登记节点=(\d+)，总节点=(\d+)，峰值=(\d+)", s)
+          expected = [(n,n,1,n+1,n+1) for n in (1,13,1074)]
+          assert [tuple(map(int,r)) for r in rows] == expected, rows
+          assert list(map(int,re.findall(r"边界往返通过：(\d+) 块。",s))) == [1,13,1074]
+          assert s.count("1075 块复制前拒绝通过：输入未变、输出为空、服务节点增量为零。") == 1
+          assert "探针失败：" not in s and "大整数服务调用失败：" not in s
+          sizes = {}
+          for kind in ("数值","登记"):
+              hits = re.findall(kind+r"节点实际可用字节数=(\d+)",s)
+              assert len(hits)==1 and int(hits[0])>0, hits
+              sizes[kind] = int(hits[0])
+          mem = {}
+          for label in ("进程基线","1074 块分配后","1074 块释放后","1075 块拒绝后：状态=22","进程最终"):
+              sep = "，" if label.endswith("22") else "："
+              hits = re.findall(re.escape(label+sep)+r"虚拟字节=(\d+)，驻留字节=(\d+)，虚拟峰值字节=(\d+)，驻留峰值字节=(\d+)",s)
+              assert len(hits)==1, (label,hits)
+              v,r,vp,rp = map(int,hits[0])
+              assert 0 < v <= vp <= 805306368 and 0 < r <= rp <= 805306368, hits
+              mem[label] = [v,r,vp,rp]
+          assert (p/"native-exit.txt").read_text().strip()=="0"
+          result={"status":"PASS","scope":"边界与分配探针，不含有效排名","boundary":expected,"rejection_status":22,"usable_bytes":sizes,"memory_bytes":mem,"native_exit":0,"full_rank_peak_accepted":False}
+          (p/"result.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+          print(json.dumps(result,ensure_ascii=False))
+          PY
+      - name: 保存完整证据
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-ALLOCATION-PROBE-ONCE-20261209
+          path: evidence/
+          if-no-files-found: error
