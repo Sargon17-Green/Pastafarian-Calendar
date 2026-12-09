@@ -3,9 +3,9 @@ BEGIN { bad=0 }
 
 function sjekk(tekst, kategori, liten) {
     liten=tolower(tekst)
-    gsub(/[^[:space:]]+\\.awk/, "", liten)
-    gsub(/[^[:space:]]+\\.md/, "", liten)
-    gsub(/[^[:space:]]+\\.yml/, "", liten)
+    gsub(/[^[:space:]]+[.]awk/, "", liten)
+    gsub(/[^[:space:]]+[.]md/, "", liten)
+    gsub(/[^[:space:]]+[.]yml/, "", liten)
     if (liten ~ /(^|[^[:alpha:]])(the|and|with|without|only|must|should|can|will|when|where|what|which|that|this|these|those|large|small|short|wide|forward|backward|boundary|transition|original|expected|actual|independent|digit|digits|rejection|acceptance|wrap|failure|success|native|verify|canonical|names|lock|run|build|source|language|catalog|frozen|month|day|year|count|rank|value|error|invalid|missing|ready|failed|implementation|production|result|input|output|file|path|number|first|last|new|old|next|previous|above|below|greater|less|exact|integer|decimal|positive|negative|zero|one|two|three|four|five|six|seven|eight|nine|ten|positional|oracle|checked|verified|stream|limit|modulus|square|cube|power|draws|formula|weighted|rational|symbolic|upper|lower|maximum|minimum|direct|arbitrary|precision|is|are|was|were|does|did|has|have|had)([^[:alpha:]]|$)/) {
         printf("FEIL | engelsk uttrykk i %s: %s:%d | %s\n",kategori,FILENAME,FNR,tekst)
         bad++
