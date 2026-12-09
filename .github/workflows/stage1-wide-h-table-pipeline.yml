@@ -1,0 +1,84 @@
+name: Stage1 H-root pipeline annertusisaq aamma rank
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'rtl/pcal_year_engine_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'rtl/pcal_month_engine_wide.sv'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'rtl/pcal_month_h_table_pipeline_wide.sv'
+      - 'rtl/pcal_weave_rank_engine_wide.sv'
+      - 'tests/tb_month_h_table_pipeline_wide.cpp'
+      - 'tests/tb_weave_rank_wide.sv'
+      - '.github/workflows/stage1-wide-h-table-pipeline.yml'
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    name: H-root pipeline aamma rank
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator aamma Icarus ikkukkit
+        run: timeout 180s sudo apt-get update && timeout 180s sudo apt-get install -y verilator iverilog
+      - name: H-root pipeline Native misilillugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-pipeline
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-pipeline/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv rtl/pcal_month_engine_wide.sv rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv rtl/pcal_month_h_table_pipeline_wide.sv)
+          rank_src=(rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_weave_rank_engine_wide.sv tests/tb_weave_rank_wide.sv)
+          sha256sum "${src[@]}" tests/tb_month_h_table_pipeline_wide.cpp "${rank_src[@]}" > evidence-wide-pipeline/source-sha256.txt
+          verilator --version > evidence-wide-pipeline/verilator-version.txt
+          iverilog -V > evidence-wide-pipeline/iverilog-version.txt 2>&1
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          flags=(--cc --exe --Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_month_h_table_pipeline_wide --Mdir obj_dir_wide)
+          /usr/bin/time -v timeout -k 5s 900s verilator "${flags[@]}" "${src[@]}" tests/tb_month_h_table_pipeline_wide.cpp 2>&1 | tee evidence-wide-pipeline/verilator.log
+          /usr/bin/time -v timeout -k 5s 900s make -C obj_dir_wide -f Vpcal_month_h_table_pipeline_wide.mk -j1 OPT_FAST=-O0 OPT_SLOW=-O0 2>&1 | tee evidence-wide-pipeline/make.log
+          /usr/bin/time -v timeout -k 5s 900s ./obj_dir_wide/Vpcal_month_h_table_pipeline_wide +root=evidence-wide-pipeline/foundation-root.bin 2>&1 | tee evidence-wide-pipeline/pipeline.log
+          test "$(stat -c %s evidence-wide-pipeline/foundation-root.bin)" = 4096
+          grep -Fq 'MONTH_GEOMETRY_PASS year=5000 months=45 days=4244 cutlet_index=10 day_in_cutlet=503 records=101594' evidence-wide-pipeline/pipeline.log
+          grep -Fq 'H_TABLE_PIPELINE_RESET_FLUSH_PASS outstanding_read=1 discarded=1' evidence-wide-pipeline/pipeline.log
+          grep -Fq 'H_TABLE_PIPELINE_LOOKUP_PASS reads=4 invalid=3 memory_error=1' evidence-wide-pipeline/pipeline.log
+          grep -Fq 'MONTH_H_TABLE_PIPELINE_FINAL_PASS months=45 days=4244 records=101594 writes=101594 reads=4 invalid=3 reset_flush=1' evidence-wide-pipeline/pipeline.log
+          echo 'b6177d732b37dd3e99cddeaae404834790fa30c2af5947e5437f49f381a69cfb  evidence-wide-pipeline/foundation-root.bin' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("evidence-wide-pipeline/foundation-root.bin")
+          b=p.read_bytes()
+          if len(b)!=4096: raise SystemExit("ROOT_LENGTH")
+          i=next((i for i,v in enumerate(b) if v),None)
+          if i!=1287: raise SystemExit("ROOT_PREFIX")
+          Path("evidence-wide-pipeline/foundation-root-minimal.bin").write_bytes(b[i:])
+          PY
+          echo '925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da  evidence-wide-pipeline/foundation-root-minimal.bin' | sha256sum -c -
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_weave_rank_wide -o /tmp/pcal-weave-rank-wide.vvp "${rank_src[@]}" 2>&1 | tee evidence-wide-pipeline/rank-compile.log
+          /usr/bin/time -v timeout -k 5s 120s vvp /tmp/pcal-weave-rank-wide.vvp +root=evidence-wide-pipeline/foundation-root.bin +rankout=evidence-wide-pipeline/foundation-rank.bin 2>&1 | tee evidence-wide-pipeline/rank-run.log
+          test "$(grep -c '^WEAVE_RANK_WIDE_FOUNDATION_PASS ' evidence-wide-pipeline/rank-run.log)" = 1
+          test "$(stat -c %s evidence-wide-pipeline/foundation-rank.bin)" = 4096
+          echo '61c98350827a287174869c155623ebd97b3bdede8723e0a767d9892141faba2b  evidence-wide-pipeline/foundation-rank.bin' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("evidence-wide-pipeline/foundation-rank.bin")
+          b=p.read_bytes()
+          if len(b)!=4096: raise SystemExit("RANK_LENGTH")
+          i=next((i for i,v in enumerate(b) if v),None)
+          if i!=1287: raise SystemExit("RANK_PREFIX")
+          Path("evidence-wide-pipeline/foundation-rank-minimal.bin").write_bytes(b[i:])
+          PY
+          echo '2c447438a567fbc40a79c68fb8b3f27f308cb89a2f59aaba1d2275dd3acf1a06  evidence-wide-pipeline/foundation-rank-minimal.bin' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-wide-h-root-pipeline-rank-evidence
+          path: evidence-wide-pipeline/
