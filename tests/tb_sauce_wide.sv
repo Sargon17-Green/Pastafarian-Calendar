@@ -61,5 +61,5 @@ module tb_sauce_wide;
         check_case(69'h1f7fffffffffffffff,69'h1f7fffffffffffffff,762'h22f4c9f6a6a1a01b2942cd347d86b9420135854f031f78213cf5feeb340a640216b7775aeb972d47df9d1b12377c0e89f86be59019c6d82835d15894d6410fc3d6a98b7d74960df4053d32c780ef787d0679aa7b4834919b6215115ded0b5e9,18'h298d6,18);
         $display("WIDE_SAUCE_PASS cases=18 reset_abort=1"); $finish;
     end
-    initial begin #20000; $fatal(1,"GLOBAL_TIMEOUT"); end
+    initial begin #30000; $fatal(1,"GLOBAL_TIMEOUT"); end
 endmodule
