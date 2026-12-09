@@ -46,6 +46,7 @@ begin
     Disponiveis[I]:=I+1;
   Restantes:=CUTLET_NAME_COUNT;
   Rank0:=BigSubtract(Posicao,BigOne);
+  Result:=nil;
   SetLength(Result,K);
 
   { Descodificação do rank misto: cada escolha consome um bloco
@@ -101,6 +102,7 @@ function EscolherNomesPatch22(K:Integer; const Posicao:TBigInt;
 var I:Integer; Indices:TIndicesNomesPatch22;
 begin
   Indices:=EscolherIndicesNomesPatch22(K,Posicao,UsouLegado);
+  Result:=nil;
   SetLength(Result,Length(Indices));
   for I:=0 to High(Indices) do
     Result[I]:=CutletNameByCanonicalIndex(Indices[I]);
