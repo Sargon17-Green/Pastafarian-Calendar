@@ -1,0 +1,56 @@
+name: INT02 最大合法几何（仅编译）
+on:
+  push:
+    branches:
+      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
+    paths:
+      - "qa/int02-max-legal/**"
+      - ".github/workflows/int02-max-legal-compile-only.yml"
+permissions:
+  contents: read
+jobs:
+  compile-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 核对隔离范围
+        run: |
+          set -euo pipefail
+          git diff --exit-code 72b08510cc4279c58dbc93a5f467637fa5a0cbbd HEAD -- src qa/int02-cache-snapshot
+          mkdir -p build
+          python3 -m py_compile qa/int02-max-legal/{generate_rank_overlay,max_legal_oracle,verify_receipts}.py
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- timeout --kill-after=5s 85s python3 qa/int02-max-legal/max_legal_oracle.py | tee oracle.log
+          python3 qa/int02-max-legal/generate_rank_overlay.py | tee overlay.log
+      - name: 安装严格编译环境
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y gnucobol3
+          cobc --version | tee compiler.log
+      - name: 严格编译链接（禁止执行）
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -c qa/int02-cache-snapshot/allocation_probe_support.c -o build/support.o
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- timeout --kill-after=5s 85s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o build/int02-max-legal qa/int02-max-legal/max_legal_probe.cob build/max-legal-rank.cob qa/int02-cache-snapshot/big_integer.cob build/support.o 2>&1 | tee compile.log
+          test -s build/int02-max-legal
+          sha256sum qa/int02-max-legal/*.py qa/int02-max-legal/*.cob qa/int02-cache-snapshot/{calendar_weaving_rank.cob,big_integer.cob,allocation_probe_support.c} build/max-legal-rank.cob build/int02-max-legal max-legal-oracle.json > source-sha256.txt
+          printf '%s\n' 'NATIVE=NOT_RUN' > native-state.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-MAX-LEGAL-COMPILE-ONLY
+          path: |
+            build/max-legal-rank.cob
+            build/int02-max-legal
+            build/support.o
+            max-legal-oracle.json
+            oracle.log
+            overlay.log
+            compiler.log
+            compile.log
+            source-sha256.txt
+            native-state.txt
+          if-no-files-found: error
