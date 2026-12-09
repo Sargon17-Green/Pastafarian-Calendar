@@ -152,11 +152,48 @@ function sprakny_v172() {
 
 # Vegval for den språklege rettinga av V171 (9442b0c5b6e0cb18ec96266303e501732d1e2676).
 function sprakveg_v171() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v172(forrige, modulus) {
     if (sprakveg_v171() == 0) return bi_mul(forrige,modulus)
     return WIDE_HUNDRED_SEVENTIETH
+}
+
+# Ny gjennomføring av V171-prøvene med dei opphavlege kontrolluttrykka.
+function sprakny_v171() {
+        WIDE_HUNDRED_SEVENTIETH=bi_mul(WIDE_HUNDRED_SIXTY_NINTH,M)
+        STREAM_FIRST=bi_sub(M,"170"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_SEVENTIETH)
+        EXPECTED_HUNDRED_SEVENTIETH=WIDE_HUNDRED_SEVENTIETH
+        QA_POWER="1"
+        for (QA_I=0;QA_I<170;QA_I++) {
+            EXPECTED_HUNDRED_SEVENTIETH=bi_sub(EXPECTED_HUNDRED_SEVENTIETH,bi_mul_small(QA_POWER,170-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^170 (170 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTIETH)
+        WIDE_N=bi_add(WIDE_HUNDRED_SEVENTIETH,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_SEVENTIETH
+        QA_POWER=M
+        for (QA_I=1;QA_I<170;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"171")
+        expect_exact("brei godkjenning bakover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"169")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<170;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 }
 
 BEGIN {
@@ -6745,6 +6782,8 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^170+1 (171 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
+    } else if (sprakveg_v171() == 2) {
+        sprakny_v171()
     }
     WIDE_HUNDRED_SEVENTIETH=sprakgrunnlag_v172(WIDE_HUNDRED_SIXTY_NINTH,M)
 
