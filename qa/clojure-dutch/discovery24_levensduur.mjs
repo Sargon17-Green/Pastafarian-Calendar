@@ -42,7 +42,7 @@ function xV(x,h){
  metrieken(x.metrics);metrieken(x.exact);
 }
 export function maakMeter(cap,m,doel){
- const s=specificatie(m,doel),actief=new Map(),gebeurtenissen=[];let stand=0,piek=0;
+ const s=specificatie(m,doel),actief=new Map(),gebeurtenissen=[],observaties=[];let stand=0,piek=0;
  eis(getal(cap),"levensduurgrens");
  function boek(id,k){
   const sleutel=id+"/"+k,delta=s[k];
@@ -59,9 +59,22 @@ export function maakMeter(cap,m,doel){
  function start(id){
   try{boek(id,"gedeeld");boek(id,"h")}catch(e){vrij(id);throw e}
  }
- return {start,voorExact:id=>boek(id,"x"),controleH:h=>hV(h,m,doel),controleX:xV,
+ function controleH(h,id){
+  hV(h,m,doel);
+  const q=h.metrics;
+  observaties.push({id,fase:"compact",peakL:String(q.peakL),handoffL:String(q.handoffL),rowCount:q.rowCount,maxCache:q.maxCache,hits:q.hits,misses:q.misses,evictions:q.evictions,rowsAfter:q.rowsAfter,cacheAfter:q.cacheAfter});
+ }
+ function controleX(x,h,id){
+  xV(x,h);
+  const q=x.exact;
+  observaties.push({id,fase:"exact",peakL:String(q.peakL),handoffL:String(q.handoffL),ratioPeak:String(q.ratioPeak),ratioCalls:q.ratioCalls,maxW:q.maxW,maxCache:q.maxCache,weightedQueries:q.weightedQueries,rowsAfter:q.rowsAfter,cacheAfter:q.cacheAfter});
+ }
+ function mislukt(id,e){
+  observaties.push({id,fase:e.fase??"levensduur",status:"weigering",metric:e.metric??null,spent:e.spent??null,next:e.next??null,logicalL:e.logicalL??null});
+ }
+ return {start,voorExact:id=>boek(id,"x"),controleH,controleX,mislukt,
   klaar:id=>los(id,"h"),vrij,
-  bewijs:()=>({cap,specificatie:s,piek,stand,eigenaars:[...actief.keys()],gebeurtenissen:[...gebeurtenissen]})};
+  bewijs:()=>({cap,specificatie:s,piek,stand,eigenaars:[...actief.keys()],gebeurtenissen:[...gebeurtenissen],observaties:[...observaties]})};
 }
 export function grensproef(m,doel){
  const s=specificatie(m,doel),cap=2*s.gedeeld+s.h+2*s.x;
