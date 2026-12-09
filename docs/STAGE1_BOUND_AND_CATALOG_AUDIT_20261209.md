@@ -6,7 +6,7 @@ Branch: `SystemVerilog+Kalaallisut`.
 
 HEAD `0308d187f99c99a49bbfa88d334660f9648be9d4`. Commit `92b7959ec562f69a6bb6b5e93773f1f7b6a6459d` QA-mut taamaallaat `tests/tb_pcal_date_engine_domain_guards.cpp` ilannguppaa. Commit `0308d187f99c99a49bbfa88d334660f9648be9d4` workflow-ip branch-pattern-ia aaqqippaa. Production RTL allanngortinneqanngilaq.
 
-Run `48254552962`, job `148132935765`: SUCCESS. Artifact `16260161925`, 10,829 bytes, SHA256 `6caafff0fefa2401debc591eab28f6a3c2580a7e818d01fd6ee2b4380ac06744`; ZIP CRC tamarmi PASS; `checked-head.txt` HEAD-imut naapertuuppoq; source-hash 13/13.
+Run `48254552962`, job `148132935765`: SUCCESS. Artifact `16260161925`, 10,829 bytes, SHA256 `6caafff0fefa2401debc591eab28f6a3c2580a7e818d01fd6ee2b4380ac06744`; ZIP CRC tamarmi PASS; `checked-head.txt` HEAD-imut naapertuuppoq; source-sha256.txt-imi source file-it 13 hash-eqarput.
 
 Verilator 5.020 aamma clang 18.1.3 atorneqartut. Compile 29.22 s, peak RSS 433,332 KiB; test 0.05 s, peak RSS 67,384 KiB.
 
@@ -38,7 +38,7 @@ Gate-engine-ip `CAP=1400`-aa aamma `MAXLEN=5778`-aa killiliussamut naleqqupput. 
 Killiliussat allat:
 - Year: `MAXLEN=5778`; gate-index-it akornanni 6–137.
 - Cutlet: 6–17 cutlet; ukioq 252–5,778 ullut.
-- Month: 1–47 month; tamarmik 4–123 ullut; DP limit `2^325`.
+- Month: 3–47 month; tamarmik 4–123 ullut; DP limit `2^325`.
 - H-root: `W=32768`, `C=896`; root-ip bit-count killiliussaa 32,095.
 - H-table: annerpaamik 137,660 record; record ataatsip 4,096 bytes; base address 4-KiB-aligned aamma address-overflow misissorneqartarpoq.
 - Choice: 253 base-`M` digit; width 32,768 bit.
