@@ -75,7 +75,7 @@ jobs:
           """
           source = source.replace(marker, helper + marker, 1)
           start = source.index(marker)
-          body = "  let positions = total + 1 - offset\\n"
+          body = "  let positions = total + 1 - offset\n"
           if source.count(body) != 1:
               raise SystemExit("La pozicio por la diagnoza mezuro ne estas unika.")
           position = source.index(body, start) + len(body)
