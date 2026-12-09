@@ -64,7 +64,8 @@ to gy.shard.run
   localmake "high bi.add :calc (bi.small 5778)
   if not (qa.gy.shard.table.valid :GY.SHARD.INPUT) [print [GY_SHARD_FAIL INPUT_TABLE] stop]
   localmake "result qa.gy.shard.cover :GY.SHARD.INPUT :low :high 8
-  if or (not (listp :result)) ((count :result) <> 3) [print [GY_SHARD_FAIL RESULT_SHAPE] stop]
+  if not (listp :result) [print [GY_SHARD_FAIL RESULT_SHAPE] stop]
+  if (count :result) <> 3 [print [GY_SHARD_FAIL RESULT_SHAPE] stop]
   localmake "table first :result
   localmake "steps item 2 :result
   localmake "state item 3 :result
