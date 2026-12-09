@@ -7,12 +7,15 @@ module pcal_year_engine_wide(
  input logic signed [63:0] creation_day,target_day,
  output logic done,error,
  output logic signed [63:0] year_number,opening_index,closing_index,
- output logic signed [68:0] opening_day,closing_day
+ output logic signed [68:0] opening_day,closing_day,
+ output logic [7:0] gate_count,
+ output logic [1793:0] gate_offsets_packed
 );
  localparam integer CAP=278, MAXLEN=5778;
  typedef enum logic [4:0] {IDLE,SEEK_LO,MOVE_REQ,MOVE_WAIT,SCAN_START,SCAN_ADD,
  FIND_IX,CLEAR,ENUM_INIT,ENUM_PAIR,S_REQ,S_WAIT,C_REQ,C_WAIT,LENGTH,
- PICK_INIT,PICK_PAIR,CHECK_YEAR,EXT_SEEK,EXT_START,EXT_ADD,FINISH} phase_t;
+ PICK_INIT,PICK_PAIR,CHECK_YEAR,EXT_SEEK,EXT_START,EXT_ADD,
+ PUBLISH_GEOMETRY,FINISH} phase_t;
  phase_t phase,resume_phase;
  logic signed [68:0] c,t,lower,upper,sauce_t,anchor_day,op,cl;
  logic signed [68:0] g[0:CAP-1];
@@ -20,6 +23,10 @@ module pcal_year_engine_wide(
  logic signed [69:0] diff;
  integer hist[0:MAXLEN];
  integer n,ix,a,b,len,total,left,ext,seal,selected;
+ integer selected_start,selected_end,pack_i,gate_total;
+ logic selected_reverse,pack_bad;
+ logic signed [69:0] pack_offset,pack_prev;
+ logic [1793:0] packed_tmp;
  logic seek_up,move_forward,ext_forward;
  logic gr,gd,ge,sr,sd,cr,cd,ce;
  logic signed [63:0] gate_index;
@@ -53,6 +60,8 @@ module pcal_year_engine_wide(
   if(!reset_n) begin
    phase<=IDLE;resume_phase<=IDLE;error<=0;
    year_number<=0;opening_index<=0;closing_index<=0;opening_day<=0;closing_day<=0;
+   gate_count<=0;gate_offsets_packed<=0;
+   selected_start<=0;selected_end<=0;selected_reverse<=0;
    c<=0;t<=0;lower<=0;upper<=0;sauce_t<=0;anchor_day<=0;op<=0;cl<=0;
    first_index<=0;anchor_index<=0;oi<=0;ci<=0;y<=0;
    n<=0;ix<=0;a<=0;b<=0;len<=0;total<=0;left<=0;ext<=0;seal<=0;
@@ -60,6 +69,8 @@ module pcal_year_engine_wide(
   end else case(phase)
    IDLE: if(req_valid) begin
     error<=0;year_number<=0;opening_index<=0;closing_index<=0;opening_day<=0;closing_day<=0;
+    gate_count<=0;gate_offsets_packed<=0;
+    selected_start<=0;selected_end<=0;selected_reverse<=0;
     c<=$signed({{5{creation_day[63]}},creation_day});
     t<=$signed({{5{target_day[63]}},target_day});
     lower<=$signed({{5{creation_day[63]}},creation_day})-69'sd5778;
@@ -115,9 +126,11 @@ module pcal_year_engine_wide(
      if(selected<6 || selected>=ext) fail();
      else if(seal==11) begin
       oi<=anchor_index;op<=anchor_day;ci<=anchor_index+64'(selected);cl<=g[selected];
+      selected_start<=0;selected_end<=selected;selected_reverse<=0;
       y<=y+64'sd1;phase<=CHECK_YEAR;
      end else if(seal==12) begin
       ci<=anchor_index;cl<=anchor_day;oi<=anchor_index-64'(selected);op<=g[selected];
+      selected_start<=0;selected_end<=selected;selected_reverse<=1;
       y<=y-64'sd1;phase<=CHECK_YEAR;
      end else fail();
     end
@@ -131,6 +144,7 @@ module pcal_year_engine_wide(
     else if(delta(g[b],g[a])>70'sd5778) begin a<=a+1;phase<=PICK_INIT;end
     else if(delta(g[b],g[a])==70'(len) && left==1) begin
      oi<=first_index+64'(a);ci<=first_index+64'(b);op<=g[a];cl<=g[b];
+     selected_start<=a;selected_end<=b;selected_reverse<=0;
      y<=64'sd5000;phase<=CHECK_YEAR;
     end else begin
      if(delta(g[b],g[a])==70'(len)) left<=left-1;
@@ -141,9 +155,39 @@ module pcal_year_engine_wide(
      seal<=11;anchor_index<=ci;anchor_day<=cl;sauce_t<=cl;ext_forward<=1;phase<=EXT_SEEK;
     end else if(t<=op) begin
      seal<=12;anchor_index<=oi;anchor_day<=op;sauce_t<=op;ext_forward<=0;phase<=EXT_SEEK;
-    end else begin
-     year_number<=y;opening_index<=oi;closing_index<=ci;opening_day<=op;closing_day<=cl;phase<=FINISH;
+    end else phase<=PUBLISH_GEOMETRY;
+   PUBLISH_GEOMETRY: begin
+    packed_tmp='0;pack_bad=0;pack_prev=-70'sd1;
+    gate_total=selected_end-selected_start+1;
+    if(gate_total<7 || gate_total>138 || (ci-oi)!=64'(gate_total-1))
+     pack_bad=1;
+    else begin
+     for(pack_i=0;pack_i<138;pack_i=pack_i+1) begin
+      if(pack_i<gate_total) begin
+       if(selected_reverse)
+        pack_offset=delta(g[selected_end-pack_i],op);
+       else
+        pack_offset=delta(g[selected_start+pack_i],op);
+       if(pack_offset<0 || pack_offset>70'sd5778 ||
+          (pack_i==0 && pack_offset!=0) ||
+          (pack_i>0 && pack_offset<=pack_prev) ||
+          (pack_i==gate_total-1 && pack_offset!=delta(cl,op)))
+        pack_bad=1;
+       else begin
+        packed_tmp[pack_i*13+:13]=13'(pack_offset);
+        pack_prev=pack_offset;
+       end
+      end
+     end
     end
+    if(pack_bad) fail();
+    else begin
+     year_number<=y;opening_index<=oi;closing_index<=ci;
+     opening_day<=op;closing_day<=cl;
+     gate_count<=8'(gate_total);gate_offsets_packed<=packed_tmp;
+     phase<=FINISH;
+    end
+   end
    EXT_SEEK: if(gate_index<anchor_index) walk(1,EXT_SEEK);
     else if(gate_index>anchor_index) walk(0,EXT_SEEK);
     else if(gate_day!=anchor_day) fail();else phase<=EXT_START;

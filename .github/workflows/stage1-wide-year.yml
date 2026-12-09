@@ -5,13 +5,15 @@ on:
     paths:
       - 'rtl/pcal_year_engine_wide.sv'
       - 'tests/tb_year_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'tests/tb_cutlet_wide.sv'
       - '.github/workflows/stage1-wide-year.yml'
 permissions:
   contents: read
 jobs:
   year:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Icarus ikkullugu
@@ -31,8 +33,25 @@ jobs:
           /usr/bin/time -v timeout -k 5s 240s vvp /tmp/pcal-year-wide.vvp 2>&1 | tee evidence-wide-year/run.log
           diff -u <(seq 1 21 | sed 's/^/WIDE_YEAR_CASE_PASS id=/') <(grep '^WIDE_YEAR_CASE_PASS ' evidence-wide-year/run.log)
           test "$(grep -Fxc 'WIDE_YEAR_PASS cases=21 reset_abort=1' evidence-wide-year/run.log)" = 1
+      - name: Cutlet annertusisaq misilillugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-cutlet
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-cutlet/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv tests/tb_cutlet_wide.sv)
+          sha256sum "${src[@]}" > evidence-wide-cutlet/source-sha256.txt
+          iverilog -V > evidence-wide-cutlet/iverilog-version.txt 2>&1
+          ulimit -v 3145728
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_cutlet_wide -o /tmp/pcal-cutlet-wide.vvp "${src[@]}" 2>&1 | tee evidence-wide-cutlet/compile.log
+          /usr/bin/time -v timeout -k 5s 600s vvp /tmp/pcal-cutlet-wide.vvp 2>&1 | tee evidence-wide-cutlet/run.log
+          diff -u <(seq 1 19 | sed 's/^/WIDE_CUTLET_CASE_PASS id=/') <(grep '^WIDE_CUTLET_CASE_PASS ' evidence-wide-cutlet/run.log)
+          test "$(grep -Fxc 'WIDE_CUTLET_PASS cases=19 reset_abort=1' evidence-wide-cutlet/run.log)" = 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage1-wide-year-evidence
-          path: evidence-wide-year/
+          name: stage1-wide-year-cutlet-evidence
+          path: |
+            evidence-wide-year/
+            evidence-wide-cutlet/
