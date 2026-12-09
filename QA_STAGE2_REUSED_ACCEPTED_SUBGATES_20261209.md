@@ -73,3 +73,32 @@ La kandidata e sua driver blobs konkordas kun la nuna QA brancho:
 - `src/exact_integer.logo`: `f2c1a8aa5822423402cd5825255891183f0fc83c`
 
 La nomi-subpordego esas aceptita; to ne aceptas weaving ASK(4,32), cutlet materialization, la kompleta kvin-kampa dato, od Stage 2.
+
+## Month geometry per ASK(3,30) e ASK(3,31)
+
+Adjudiko: run `47911425908`, job `146949617434`, HEAD `047a34fa1d59bf1009232df271fe11ce20f656f0`.
+
+La Native-pruvo di 21 kontroli esis importita sen relancho de run `47892156370`, job `146885002261`, artifact `16094403057`, SHA-256 `93f350cc7980f32a46b4bd39c4dd9bf157b1cae6f6565a0e68eddd40cf290c8a`; ZIP-CRC, manifesto 20/20, driver e source locks PASS. La originala workflow falis nur en adjudikala parser; la importita Native log havas exit 0 e `MGI_NATIVE_PASIS`.
+
+La adjudikala host-oraklo raportis:
+- 629 month-geometry self-tests;
+- 1,250 CHOOSE.RANK self-tests;
+- 6 stream-parser kazui;
+- independent DP differential PASS;
+- monthCount=45, span=4,244;
+- month-lengths: `115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105`.
+
+La Native exekuto: exit 0; 1,326.99 s CPU; 22:07.11 wall; maximum RSS 26,864 KiB. La CHOOSE.RANK shard: 39 kazui, 156 kontroli, exit 0; 112.88 s CPU; 1:52.99 wall; maximum RSS 22,388 KiB. UCBLogo 6.2.5, SHA `a0215433f07384e4c42fe247525867f11e6f32f7`.
+
+Adjudikala artifakto `16101476521`: SHA-256 `51ec9605967a5e785cf07505d351d99a06f45147f7a781f8923182603b4d43af`; ZIP-CRC PASS; interna manifesto 23/23 PASS.
+
+La source- e kandidata blob-i konkordas kun la nuna brancho:
+- `qa/logo_month_geometry_candidate_v2.logo`: `99e8c1477500d997ab3f8885c54f699b96d04ac8`
+- `qa/logo_month_geometry_ask_candidate.logo`: `312eb2b863e9fb5b7ee38174c3bbcd888858b775`
+- `qa/logo_month_geometry_ask_driver.logo`: `13ea673b50d200f5313e1ceadaf946a13c65992d`
+- `qa/logo_month_geometry_ask_gate.js`: `7934a4adbd0dba020fbc125b74432e689852b2c0`
+- `qa/logo_choose_rank_candidate.logo`: `b7d64f4ae8cc6a287f6bdb6b9fe9ac9a0d1fbed7`
+- `qa/logo_choose_wide_limb_candidate_v3.logo`: `34a952db7f3bb70a8258f37aee5bf97fc82a575e`
+- `qa/logo_real_sauce_candidate.logo`: `d00b7507f3d36d56bde6e22209dfb3ee1688a874`
+
+La month-geometry subpordego esas aceptita; to ne aceptas weaving ASK(4,32) od la kompleta Appendix-A dato.
