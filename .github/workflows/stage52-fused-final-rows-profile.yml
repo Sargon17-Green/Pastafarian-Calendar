@@ -101,8 +101,8 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-fused-final-rows"
           cat > "$out/profile.eval" <<'ERL'
-          C = -15056171,
-          T = -15054921,
+          C = list_to_integer(os:getenv("CALC_DAY")),
+          T = list_to_integer(os:getenv("TARGET_DAY")),
           Parent = self(),
           Started = erlang:monotonic_time(millisecond),
           ResultFile = os:getenv("RESULT_FILE"),
@@ -126,7 +126,7 @@ jobs:
               ElapsedNow = erlang:monotonic_time(millisecond) - Started,
               Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
               io:format("PROFILE_SAMPLE elapsed_ms=~p process=~p~n", [ElapsedNow, Sample]),
-              case ElapsedNow >= 300000 of
+              case ElapsedNow >= 180000 of
                 true ->
                   exit(Pid, kill),
                   receive
@@ -143,22 +143,35 @@ jobs:
           end,
           Loop().
           ERL
-          result_file="$out/product-result.term"
-          set +e
-          /usr/bin/time -v timeout --kill-after=2s 305s env \
-            RESULT_FILE="$result_file" \
-            erl +S 2:2 +A 2 -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
-            > "$out/product-profile.log" 2>&1
-          rc=$?
-          set -e
-          printf 'product_profile_exit=%s\n' "$rc" > "$out/profile-exit.txt"
-          grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|Maximum resident set size|Exit status' "$out/product-profile.log" \
-            | sed -E 's/process=.*/process=<spuro registrita>/' > "$out/product-profile-summary.log" || true
-          cat "$out/product-profile-summary.log"
-          if [ "$rc" -eq 0 ]; then
-            sha256sum "$result_file" > "$out/product-result-sha256.txt"
-          fi
-          echo "DIAGNOZA_PROFILO_FINITA_EXIT=$rc"
+          : > "$out/profile-exits.tsv"
+          printf 'delta\tcalculation_day\texit\n' > "$out/profile-exits.tsv"
+          profile_case() {
+            delta="$1"
+            calculation_day=$((-15055671 + delta))
+            result_file="$out/product-result-$delta.term"
+            log_file="$out/product-profile-$delta.log"
+            summary_file="$out/product-profile-$delta-summary.log"
+            set +e
+            /usr/bin/time -v timeout --kill-after=2s 185s env \
+              CALC_DAY="$calculation_day" \
+              TARGET_DAY="-15054921" \
+              RESULT_FILE="$result_file" \
+              erl +S 2:2 +A 2 -pa build/dev/erlang/*/ebin -noshell -eval "$(cat "$out/profile.eval")" \
+              > "$log_file" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\t%s\n' "$delta" "$calculation_day" "$rc" >> "$out/profile-exits.tsv"
+            grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|Maximum resident set size|Exit status' "$log_file" \
+              | sed -E 's/process=.*/process=<spuro registrita>/' > "$summary_file" || true
+            cat "$summary_file"
+            if [ "$rc" -eq 0 ]; then
+              sha256sum "$result_file" > "$out/product-result-$delta-sha256.txt"
+            fi
+          }
+          profile_case 0
+          profile_case 500
+          cat "$out/profile-exits.tsv"
+          echo "DIAGNOZA_PROFILO_FINITA"
 
       - name: Restarigu la netuŝitan produktan fonton
         if: always()
