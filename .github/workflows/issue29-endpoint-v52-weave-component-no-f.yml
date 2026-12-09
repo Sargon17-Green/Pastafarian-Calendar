@@ -29,7 +29,7 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ 'a728b00471630bd6cc203bd35dd857e651b2b107'
+          check HEAD^ 'b31a525e9f34b39d95b389dbd98fe3e139b7577f'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
           check HEAD^:src/exact_math.ads '3ab9c5325858e5ef2d7fa59ab6d30d0c1ff523aa'
@@ -40,7 +40,7 @@ jobs:
           check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
           check HEAD^:src/normative_oracle.adb '283f8a81963ad51bf417437ec2b53689d2c6e674'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
           cp src/month_weaving.ads src/month_weaving.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
@@ -63,9 +63,14 @@ jobs:
           nm build/bin/endpoint_weave_component_probe > evidence/nm.txt
           ! grep -Ei 'normative_oracle__calendar_date|calendar_date' evidence/nm.txt
           (ulimit -v 262144; ulimit -t 10; timeout -k 5 20 build/bin/endpoint_weave_component_probe) | tee evidence/component-output.txt
-          grep -F 'FAMILY_COUNT_DIFFERENCE=DEMONSTRATED' evidence/component-output.txt
+          grep -F 'ENDPOINT_UNIQUE_WORDS=71' evidence/component-output.txt
+          grep -F 'ENDPOINT_RANK_UNRANK_ALL=71' evidence/component-output.txt
+          grep -F 'ENDPOINT_MULTIPLICITY_AND_ORDER_ALL=71' evidence/component-output.txt
+          grep -F 'CANONICAL_WORDS_ACCEPTED_BY_ENDPOINT=6' evidence/component-output.txt
           grep -F 'COMPONENT_PROBE_COMPLETED=YES' evidence/component-output.txt
           grep -F 'ACTUAL_CALENDAR_F_CALLS=0' evidence/component-output.txt
+          python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py --verify-component evidence/component-output.txt | tee evidence/independent-enumeration.txt
+          grep -F 'INDEPENDENT_ENUMERATION_PASS=YES' evidence/independent-enumeration.txt
       - name: Freeze evidence
         if: always()
         run: |
