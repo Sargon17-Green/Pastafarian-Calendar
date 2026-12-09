@@ -91,7 +91,7 @@ jobs:
           if source.count(reverse_old) != 2:
               raise SystemExit("La du inversigaj vokoj ne estas unikaj.")
           source = source.replace(reverse_old, "list.reverse(acc)")
-          reverse_start = source.index("fn reverse_counts(\n")
+          reverse_start = source.index("fn reverse_counts(")
           reverse_end = source.index("// Kunfandu la antaŭlastan enmetan vicon", reverse_start)
           source = source[:reverse_start] + source[reverse_end:]
           path.write_text(source)
