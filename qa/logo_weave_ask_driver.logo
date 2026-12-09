@@ -89,6 +89,7 @@ to wx.ask.run
   localmake "stream first :result
   localmake "N item 2 :result
   localmake "rank item 3 :result
+  localmake "oracleRank nr.choose.rank :oracleStream :N
   localmake "weave item 4 :result
   wx.ask.require (equalp :stream :oracleStream) [ask_4_32_exact_stream]
   wx.ask.require (monster.stage02.bi.canonical :N) [weave_total_canonical]
@@ -98,6 +99,7 @@ to wx.ask.run
   wx.ask.require (listp :weave) [weave_list]
   wx.ask.require ((count :weave) = (qa.wv.total :lengths)) [weave_length]
   localmake "inverse qa.wx.rank :lengths :weave
+  wx.ask.require (bi.eq :rank :oracleRank) [independent_choose_rank]
   wx.ask.require (bi.eq :inverse :rank) [weave_rank_roundtrip]
 
   localmake "badCtx monster.context.put :ctx "status "WRONG_STATUS
@@ -109,12 +111,13 @@ to wx.ask.run
   print sentence [WX_ASK_MONTH_COUNT] :monthCount
   print sentence [WX_ASK_TOTAL] :N
   print sentence [WX_ASK_RANK] :rank
+  print sentence [WX_ASK_ORACLE_RANK] :oracleRank
   print sentence [WX_ASK_INVERSE] :inverse
   print sentence [WX_ASK_LENGTHS] :lengths
   print sentence [WX_ASK_WEAVE] :weave
   print sentence [WX_ASK_CHECKS] :WX.ASK.N
   if :WX.ASK.FAIL [print [WX_ASK_NATIVE_FAIL] stop]
-  if :WX.ASK.N <> 20 [print [WX_ASK_NATIVE_COUNT_FAIL] stop]
+  if :WX.ASK.N <> 23 [print [WX_ASK_NATIVE_COUNT_FAIL] stop]
   print [WX_ASK_NATIVE_PASIS]
 end
 
