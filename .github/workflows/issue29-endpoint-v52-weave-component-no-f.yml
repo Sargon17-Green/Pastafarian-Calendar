@@ -1,0 +1,67 @@
+name: Issue29 V52 month-weave component audit NO CALENDAR F
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v52-weave-component-audit-20261209']
+    paths:
+      - '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml'
+      - 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb'
+      - 'qa/issue29/endpoint_v52_static_audit/counterexample.py'
+permissions:
+  contents: read
+jobs:
+  component-audit:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v52-weave-component-audit-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lock the exact audited component sources
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD^)" = '284a7a5b2976112bc739ba8649193a141bec1571'
+          test "$(git rev-parse HEAD^:src/month_weaving.ads)" = '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
+          test "$(git rev-parse HEAD^:src/month_weaving.adb)" = '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
+          test "$(git rev-parse HEAD^:src/endpoint_weave_v16.ads)" = 'f990b6d6bbad56a33a4f63a82ccc34e25caa213'
+          test "$(git rev-parse HEAD^:src/endpoint_weave_v16.adb)" = '4895487903c00e280ea8357e5855c4666ba31013'
+          test "$(git rev-parse HEAD^:src/endpoint_integration_v27.adb)" = 'b07ee7d68eb6728be8a41b29bc551658da469579'
+          test "$(git rev-parse HEAD^:src/canonical_wide_rank_gmp_v164.adb)" = '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
+          test "$(git rev-parse HEAD^:src/normative_oracle.adb)" = '283f8a81963ad51bf417437ec2b53689d2c6e674'
+          git diff --name-only HEAD^ HEAD > evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
+          git rev-parse HEAD > evidence/head.txt
+          python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
+          cp src/month_weaving.ads src/month_weaving.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb evidence/
+      - name: Provision bounded GNAT toolchain
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 120 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          grep -F '13.3.0' evidence/gnat.txt
+      - name: Compile and run only the two weave components
+        run: |
+          set -euo pipefail
+          mkdir build
+          cp src/month_weaving.ads src/month_weaving.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb build/
+          (cd build; ulimit -v 524288; ulimit -t 30; timeout -k 5 45 gnatmake -j1 -gnat2022 -gnatW8 -gnata -gnatwa endpoint_weave_component_probe.adb -o component_probe) > evidence/build.log 2>&1
+          nm build/component_probe > evidence/nm.txt
+          ! grep -Ei 'normative_oracle__calendar_date|calendar_date' evidence/nm.txt
+          (ulimit -v 262144; ulimit -t 10; timeout -k 5 20 build/component_probe) | tee evidence/component-output.txt
+          grep -F 'SET_EQUIVALENCE=PASS' evidence/component-output.txt
+          grep -F 'ACTUAL_CALENDAR_F_CALLS=0' evidence/component-output.txt
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence; find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v52-weave-component-audit-no-f
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
