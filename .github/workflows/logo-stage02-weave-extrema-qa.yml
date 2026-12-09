@@ -98,7 +98,6 @@ jobs:
           const r=v.slice();r[0]-=2;
           const q=count(r,1),n=count(v,0),a=extreme([0,0],true),b=extreme([0,1],false);
           if(v.length!==45||total(v)!==4244||host.K!==45||host.L!==4244||host.rank!==String(q)||host.nextRank!==String(q+1n)||host.total!==String(n)||host.boundary!=='PASS'||q<=1n||q+1n>=n||a.length!==4244||b.length!==4244)throw Error('ankro nevalida');
-          const p=list(v),wa=list(a.map(j=>j+1)),wb=list(b.map(j=>j+1));
           fs.writeFileSync(d+'/expected.json',JSON.stringify({v,q:String(q),next:String(q+1n),n:String(n),a,b}));
           const lines=[
             'load "'+d+'/bi-optimized.logo',
