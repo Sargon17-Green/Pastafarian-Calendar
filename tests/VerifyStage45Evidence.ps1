@@ -8,7 +8,8 @@ param(
     [string]$ExecutionRoute,
     [Parameter(Mandatory=$true)]
     [ValidatePattern('\A[1-9][0-9]*\z')]
-    [string]$RunId
+    [string]$RunId,
+    [switch]$AllowIsolatedStage44Dependency
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -45,6 +46,8 @@ if (-not (Test-Path -LiteralPath $metadataPath45 -PathType Leaf)) { throw 'Nawaw
 if (-not (Test-Path -LiteralPath $transcriptPath45 -PathType Leaf)) { throw 'Nawawala ang transcript ng ebidensya ng Stage45' }
 $metadataLines45 = @(Get-Content -LiteralPath $metadataPath45 -Encoding ASCII)
 $transcriptLines45 = @(Get-Content -LiteralPath $transcriptPath45)
+$expectedStage44Dependency45 = 'SUCCESS'
+if ($AllowIsolatedStage44Dependency) { $expectedStage44Dependency45 = 'NOT_RUN_QA_ISOLATED' }
 
 $requiredTranscript45 = @(
     ('STAGE45_RESULT=' + $result45),
@@ -74,7 +77,7 @@ $required45 = @(
     'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
     'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
     ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $RunId),
-    'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
+    ('STAGE45_STAGE44_RECHECK_DEPENDENCY=' + $expectedStage44Dependency45),
     'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
     'STAGE45_SHORT_RANK_CASES=3840',
     'STAGE45_WIDE_RANK_CASES=3840',

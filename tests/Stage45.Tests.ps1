@@ -5,7 +5,10 @@ param(
     [string]$ExpectedHead,
     [Parameter(Mandatory=$true)]
     [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')]
-    [string]$ExecutionRoute
+    [string]$ExecutionRoute,
+    [Parameter(Mandatory=$true)]
+    [ValidateSet('success','NOT_RUN_QA_ISOLATED')]
+    [string]$Stage44Dependency
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -30,6 +33,7 @@ $acceptance45 = 'NOT_CLAIMED'
 if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $acceptance45 = 'IMPLEMENTING_SHA_ACCEPTED' }
 $transcriptPath = Join-Path $root ($prefix45 + '-transcript.txt')
 $metadataPath = Join-Path $root ($prefix45 + '-metadata.txt')
+if ($Stage44Dependency -ceq 'NOT_RUN_QA_ISOLATED' -and $ExecutionRoute -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Ang hiwalay na QA dependency marker ay para lamang sa sealed route' }
 if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) { throw 'Stage45 runner temporary directory is missing' }
 if (-not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) { throw 'Stage45 runner temporary directory is unavailable' }
@@ -610,7 +614,7 @@ try {
         'STAGE45_BASE_RECHECK_RUN_STATUS=COMPLETED_SUCCESS',
         'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
         ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
-        'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
+        ('STAGE45_STAGE44_RECHECK_DEPENDENCY=' + $Stage44Dependency.ToUpperInvariant()),
         'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
         'STAGE45_BASE_RECHECK_ASSERTIONS_PASSED=5027',
         'STAGE45_BASE_RECHECK_ASSERTIONS_FAILED=0',

@@ -1387,6 +1387,7 @@ jobs:
     timeout-minutes: 45
     env:
       STAGE45_EXECUTION_ROUTE: ${{ needs.verify.outputs.stage45_phase }}
+      STAGE45_STAGE44_RECHECK_DEPENDENCY: ${{ needs.stage44-candidate-execution.result }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1405,7 +1406,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) {
             throw 'Stage45 workflow checkout SHA mismatch'
           }
-          & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA -ExecutionRoute $env:STAGE45_EXECUTION_ROUTE
+          & .\tests\Stage45.Tests.ps1 -ExpectedHead $env:GITHUB_SHA -ExecutionRoute $env:STAGE45_EXECUTION_ROUTE -Stage44Dependency $env:STAGE45_STAGE44_RECHECK_DEPENDENCY
           if (-not $?) { throw 'Stage45 readiness matrix failed' }
 
       - name: Suriin ang eksaktong katibayan ng Stage45

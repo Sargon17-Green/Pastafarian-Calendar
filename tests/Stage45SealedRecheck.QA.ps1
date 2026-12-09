@@ -61,9 +61,9 @@ try {
     $env:STAGE45_EXECUTION_ROUTE = 'SEALED_RECHECK_CANDIDATE'
     Push-Location $candidateRoot
     try {
-        & .\tests\Stage45.Tests.ps1 -ExpectedHead $candidateHead -ExecutionRoute 'SEALED_RECHECK_CANDIDATE'
+        & .\tests\Stage45.Tests.ps1 -ExpectedHead $candidateHead -ExecutionRoute 'SEALED_RECHECK_CANDIDATE' -Stage44Dependency 'NOT_RUN_QA_ISOLATED'
         if (-not $?) { throw 'Nabigo ang buong numerical at receipt recheck ng Stage45' }
-        & .\tests\VerifyStage45Evidence.ps1 -ExpectedHead $candidateHead -ExecutionRoute 'SEALED_RECHECK_CANDIDATE' -RunId $env:GITHUB_RUN_ID
+        & .\tests\VerifyStage45Evidence.ps1 -ExpectedHead $candidateHead -ExecutionRoute 'SEALED_RECHECK_CANDIDATE' -RunId $env:GITHUB_RUN_ID -AllowIsolatedStage44Dependency
         if (-not $?) { throw 'Nabigo ang eksaktong pagsusuri ng ebidensya ng Stage45' }
 
         foreach ($name in @('stage45-sealed-recheck-metadata.txt','stage45-sealed-recheck-transcript.txt','DEVELOPMENT_STAGE.md')) {
@@ -80,6 +80,7 @@ try {
             'ASSERTIONS=45187',
             'ASSERTIONS_FAILED=0',
             'TRUSTED_RECEIPT=PASS_23_CRC_60_BINDINGS_20_FIELDS',
+            'STAGE44_DEPENDENCY=NOT_RUN_QA_ISOLATED',
             'EXACT_CHANGED_PATHS=19'
         )
         [IO.File]::WriteAllLines((Join-Path $evidenceRoot 'summary.txt'),[string[]]$summary,[Text.Encoding]::ASCII)
