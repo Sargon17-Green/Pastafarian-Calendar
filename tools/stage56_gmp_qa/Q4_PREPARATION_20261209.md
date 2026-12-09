@@ -44,7 +44,7 @@ HEAD pengeluaran masih sama dengan sumber yang digunakan untuk Q1–Q3. Bukti QA
 
 - Run: `48263885939`, kerja `Kelayakan Q3 penolakan dan pemulihan` selesai dengan `success`.
 - HEAD QA: `27d5d0697277a4278c5bc7a6a9635c3d83f7aca7`.
-- Artifak: `16264860590`, SHA-256 `56c27f0a6b86a0d6d4f15f83c3f9b87d3f3a6eab6e58a5f7f7d3e7f2f0d4e9f0`.
+- Artifak: `16264860590`, SHA-256 `56c27c325f1437f2c9a86e872302bf3b7b855993e3a5a575a52af2164a4fe205`.
 - PHP 8.3.37, 64-bit; GMP tidak dimuatkan.
 - Had proses: ruang alamat 512 MiB; CPU 82.44 s; masa dinding 82.48 s; RSS 205,848 KiB; tiada `ENOMEM`.
 - Ujian negatif Stage55 yang dilaksanakan secara terhad: enam struktur tidak sah, dua kegagalan bajet sifar langkah, satu pengecualian pembekal dan pemulihan pada sasaran sama. Ujian positif Stage55 sembilan sasaran tidak diulang dalam Q3 (`stage55_positive_targets=0)); liputan sembilan sasaran/45 komponen berada dalam bukti Q2.
