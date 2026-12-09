@@ -282,7 +282,7 @@ def main():
     differential = baca(ext_dir / "stage56-external-evidence/differential-report.json")
     sauce = baca(ext_dir / "stage56-php-real-evidence/sauce-compare-report.json")
     gates = baca(ext_dir / "stage56-external-evidence/external-gates.json")
-    wajib(differential["status"] == "MISMATCH" and sauce["status"] == "MISMATCH" and
+    wajib(differential["status"] == "EXTERNAL_SEMANTIC_DIFFERENTIAL_PASS_NOT_PHP_B5" and sauce["status"] == "MISMATCH" and
           sauce["stage56_accepted"] is False and
           sauce["foundation_coordinate_diagnostic"]["status"] == "PASS" and
           sauce["foundation_coordinate_diagnostic"]["raw_mismatch_still_fails"] is True,
@@ -350,6 +350,10 @@ def main():
         "q3": {"run_id": Q3_RUN, "artifact_id": Q3_ARTIFACT, "digest": Q3_DIGEST, "status": "NEGATIVE_RECOVERY_PASS_NOT_ACCEPTANCE",
                "stage55_negative_cases": 6, "stage55_budget_cases": 2, "stage55_recovery_cases": 1,
                "resource": q3_resource},
+        "external_semantic_differential": {
+            "run_id": EXT_RUN,
+            "status": "EXTERNAL_SEMANTIC_DIFFERENTIAL_PASS_NOT_PHP_B5"
+        },
         "external_raw_differential": {"run_id": EXT_RUN, "artifact_id": EXT_ARTIFACT,
                                       "digest": EXT_DIGEST, "status": "MISMATCH",
                                       "years": [4999, 5000, 5001],
