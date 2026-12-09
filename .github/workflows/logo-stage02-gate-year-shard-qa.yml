@@ -1,4 +1,4 @@
-name: Logo Stage02 — Bounded gate-tabelo shards
+name: Logo Stage02 — Limigita gate-tabelo shards
 on:
   workflow_dispatch:
 permissions:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verifikar source-lock e accepted signed subpordego
+      - name: Verifikar fonto-seruro e aceptita subpordego di signo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,7 +60,7 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Exekutar un bounded Native gate-shard
+      - name: Exekutar un limigita Native gate-shard
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/gy-shard"
