@@ -808,7 +808,8 @@ if (exportPath) {
     pinnedOracleBlob,
     actualPaths:byteBankPaths.filter(x => x.kind === "actual"),
     latePath:byteBankPaths.find(x => x.kind === "late"),
-    fullBound:fullBoundExport
+    fullBound:fullBoundExport,
+    report
   }));
 }
 console.log("HOST_V32_ADAPTIVE_FULL_WORD=" + JSON.stringify(report));
