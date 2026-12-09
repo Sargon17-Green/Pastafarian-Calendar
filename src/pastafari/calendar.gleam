@@ -1565,7 +1565,7 @@ fn count_weavings_from_factor(
 }
 
 type WeavePrefixFactors =
-  #(Int, Int, List(Int), Dict(Int, #(Int, Int)), Int)
+  #(Int, Int, List(Int), List(#(Int, Int)), Int)
 
 // La proporcio por posta pozitiva monato kun antaŭa sumo t estas
 // t / (t + n - 1). Ĉe la elektita monato ĝi estas
@@ -1575,24 +1575,22 @@ fn weave_prefix_ratios(
   remaining: List(Int),
   opened: Int,
   total: Int,
-  month_id: Int,
-) -> #(Int, Int, Dict(Int, #(Int, Int))) {
+) -> #(Int, Int, List(#(Int, Int))) {
   case remaining, opened > 0 {
     [n, ..rest], True -> {
       let #(numerator, denominator, ratios) =
-        weave_prefix_ratios(rest, opened - 1, total + n, month_id + 1)
+        weave_prefix_ratios(rest, opened - 1, total + n)
       case n {
-        0 -> #(numerator, denominator, ratios)
+        0 -> #(numerator, denominator, [#(0, 0), ..ratios])
         _ -> {
           let #(local_num, local_den) = case total == 0 || n == 1 {
             True -> #(1, 1)
             False -> #(n - 1, total + n - 1)
           }
-          let next_ratios =
-            dict.insert(ratios, month_id, #(
-              numerator * local_num,
-              denominator * local_den,
-            ))
+          let next_ratios = [
+            #(numerator * local_num, denominator * local_den),
+            ..ratios
+          ]
           case total == 0 || n == 1 {
             True -> #(numerator, denominator, next_ratios)
             False -> #(
@@ -1604,7 +1602,7 @@ fn weave_prefix_ratios(
         }
       }
     }
-    _, _ -> #(1, 1, dict.new())
+    _, _ -> #(1, 1, [])
   }
 }
 
@@ -1620,7 +1618,7 @@ fn weave_prefix_factors(
       opened,
       weight_cache,
     )
-  let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0, 1)
+  let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0)
   // Ĉiuj kandidatoj en ĉi tiu buklo dividas la saman (total - 1, unopened).
   let #(suffix_count, next_memo) =
     count_weavings_from_factor(total - 1, 1, unopened, memo, weight_cache)
@@ -1768,7 +1766,7 @@ fn unrank_weave_choice(
               }
               let #(_, ways, _, ratios, suffix_count) = factors
               let assert Ok(#(numerator, denominator)) =
-                dict.get(ratios, month_id)
+                list.at(ratios, month_id - 1)
               let candidate_ways = ways * numerator / denominator
               #(candidate_ways * suffix_count, updated_memo, Some(factors))
             }
