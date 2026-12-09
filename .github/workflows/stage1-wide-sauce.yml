@@ -1,0 +1,40 @@
+name: Stage1 Sauce 69-bit
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'tests/tb_sauce_wide.sv'
+      - 'tests/verify_sauce_wide.mjs'
+      - '.github/workflows/stage1-wide-sauce.yml'
+permissions:
+  contents: read
+jobs:
+  sauce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Icarus ikkullugu
+        run: timeout 180s sudo apt-get update && timeout 180s sudo apt-get install -y iverilog
+      - name: Sauce annertusisaq misilillugu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-sauce
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-sauce/checked-head.txt
+          sha256sum rtl/pcal_sauce_engine_wide.sv tests/tb_sauce_wide.sv tests/verify_sauce_wide.mjs tests/tb_production_sauce.sv > evidence-wide-sauce/source-sha256.txt
+          iverilog -V > evidence-wide-sauce/iverilog-version.txt 2>&1
+          ulimit -v 3145728
+          timeout -k 5s 30s node tests/verify_sauce_wide.mjs | tee evidence-wide-sauce/oracle.log
+          test "$(grep -Fxc 'BIGINT_PINNED_12_WIDE_18_PASS' evidence-wide-sauce/oracle.log)" = 1
+          /usr/bin/time -v timeout -k 5s 60s iverilog -g2012 -s tb_sauce_wide -o /tmp/pcal-sauce-wide.vvp rtl/pcal_sauce_engine_wide.sv tests/tb_sauce_wide.sv 2>&1 | tee evidence-wide-sauce/compile.log
+          /usr/bin/time -v timeout -k 5s 120s vvp /tmp/pcal-sauce-wide.vvp 2>&1 | tee evidence-wide-sauce/run.log
+          diff -u <(seq 1 18 | sed 's/^/WIDE_SAUCE_CASE_PASS id=/') <(grep '^WIDE_SAUCE_CASE_PASS ' evidence-wide-sauce/run.log)
+          test "$(grep -Fxc 'WIDE_SAUCE_PASS cases=18 reset_abort=1' evidence-wide-sauce/run.log)" = 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-wide-sauce-evidence
+          path: evidence-wide-sauce/
