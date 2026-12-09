@@ -15,9 +15,7 @@ procedure Endpoint_Weave_Component_Probe is
    type Word is array (Positive range <>) of Natural;
    type Small_Array is array (Positive range 1 .. 3) of Natural;
    type Code_Array is array (Positive range <>) of Natural;
-   type Count_Vector is array (2 .. 4) of Natural;
-   type Count_Matrix is array (2 .. 4) of Count_Vector;
-   type Count_Cube is array (2 .. 4) of Count_Matrix;
+   type Count_Cube is array (2 .. 4, 2 .. 4, 2 .. 4) of Natural;
 
    Expected_Full_Counts : constant Count_Cube :=
      (2 => (2 => (5, 9, 14), 3 => (11, 26, 50), 4 => (19, 55, 125)),
