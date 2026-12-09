@@ -599,4 +599,4 @@ echo 'STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=' . $stage55Invalid .
     ' gate_invalid=' . $gateInvalid .
     ' patch22_mismatch=1 coordinate_bounds=2 rank_cases=' . count($rankCases) .
     ' rank_bounds=' . $rankBounds .
-    ' cache_recovery=1 nonmutation=PASS status=PASS' . "\\n";
+    ' cache_recovery=1 nonmutation=PASS status=PASS' . "\n";
