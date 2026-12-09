@@ -30,21 +30,48 @@ function q3Jangka(string $kelas, string $mesej, callable $operasi, string $kod):
     throw new RuntimeException('Q3_PENGECUALIAN_TIADA_' . $kod);
 }
 
-q3Wajib(count($argv) === 4, 'PENGGUNAAN_ROOT_INPUT_LAPORAN');
+function q3JangkaAwalan(string $kelas, string $awalan, callable $operasi, string $kod): void
+{
+    try {
+        $operasi();
+    } catch (Throwable $e) {
+        if ($e::class !== $kelas || !str_starts_with($e->getMessage(), $awalan)) {
+            throw new RuntimeException(
+                'Q3_AWALAN_PENGECUALIAN_TIDAK_SEPADAN_' . $kod . '_' . $e::class . '_' . $e->getMessage()
+            );
+        }
+        return;
+    }
+    throw new RuntimeException('Q3_PENGECUALIAN_TIADA_' . $kod);
+}
+
+q3Wajib(count($argv) === 5, 'PENGGUNAAN_ROOT_INPUT_JANGKAAN_LAPORAN');
 $root = realpath($argv[1]);
 q3Wajib(is_string($root), 'ROOT');
 $inputRaw = file_get_contents($argv[2]);
 q3Wajib(is_string($inputRaw) &&
     hash('sha256', $inputRaw) === 'ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e',
     'CAP_INPUT');
+
 $input = json_decode($inputRaw, true, 512, JSON_THROW_ON_ERROR);
+$expectedRaw = file_get_contents($argv[3]);
+q3Wajib(is_string($expectedRaw) &&
+    hash('sha256', $expectedRaw) === '6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47',
+    'CAP_JANGKAAN');
+$expected = json_decode($expectedRaw, true, 512, JSON_THROW_ON_ERROR);
 const Q3_SOURCE = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786';
 const Q3_C = -13334246;
 q3Wajib(($input['project_id'] ?? null) === 'PC-BRANCH-PHP-MALAY' &&
     ($input['source_commit'] ?? null) === Q3_SOURCE &&
     ($input['calculation_jdn'] ?? null) === Q3_C &&
     ($input['status'] ?? null) === 'Q2_INPUT_ONLY_NOT_ACCEPTANCE',
+
     'IDENTITI_INPUT');
+q3Wajib(($expected['project_id'] ?? null) === 'PC-BRANCH-PHP-MALAY' &&
+    ($expected['source_commit'] ?? null) === Q3_SOURCE &&
+    ($expected['calculation_jdn'] ?? null) === Q3_C &&
+    ($expected['status'] ?? null) === 'Q1_EXPECTED_FROZEN_NOT_STAGE56_ACCEPTANCE',
+    'IDENTITI_JANGKAAN');
 
 $proposed = [];
 $trusted = [];
@@ -263,6 +290,12 @@ $proposedPrevious = static function (array $from) use ($proposed): array {
     q3Wajib(isset($proposed[$n - 1]) && $proposed[$n] === $from, 'PROPOSED_PREVIOUS_CONTEXT');
     return $proposed[$n - 1];
 };
+
+$canonicalNextGood = static function (array $from) use ($trusted): array {
+    $n = $from['number'];
+    q3Wajib(isset($trusted[$n + 1]) && $trusted[$n] === $from, 'CANONICAL_NEXT_GOOD_CONTEXT');
+    return $trusted[$n + 1];
+};
 $canonicalNextBad = static function (array $from) use ($trusted): array {
     $n = $from['number'];
     q3Wajib(isset($trusted[$n + 1]) && $trusted[$n] === $from, 'CANONICAL_NEXT_CONTEXT');
@@ -384,14 +417,141 @@ q3Wajib($buildAttempts === 2 && is_array($structure) &&
     count($structure['cutlets']) >= 6 &&
     count($structure['monthWeaving']) === $year['closeGateDay'] - $year['openGateDay'],
     'PEMULIHAN_CACHE');
+
 $cached = $provide();
 q3Wajib($buildAttempts === 2 && $cached === $structure, 'CACHE_HIT');
-q3Wajib(serialize([$input, $proposed, $trusted, $gates, $anchor]) === $before, 'INPUT_BERUBAH');
+
+$structureBefore = serialize($structure);
+$stage55Invalid = 0;
+$stage55Budgets = 0;
+$stage55Recoveries = 0;
+$stage55Target = $year['openGateDay'] + 1;
+$stage55ExpectedTuple = null;
+foreach ($expected['records'] as $record) {
+    if (($record['target'] ?? null) === $stage55Target) {
+        $stage55ExpectedTuple = $record['tuple'] ?? null;
+        break;
+    }
+}
+q3Wajib(is_array($stage55ExpectedTuple) && count($stage55ExpectedTuple) === 5,
+    'JANGKAAN_TUPLE_STAGE55');
+
+$runStage55 = static function (int $target, int $budget, callable $structureProvider) use (
+    $patch, $kernel, $year, $proposedNext, $proposedPrevious, $gate,
+    $trustedYear5000ForKernel, $canonicalNextGood, $canonicalPrevious
+): array {
+    return $patch->calendarDate(
+        $kernel, Q3_C, $target, $year, $proposedNext, $proposedPrevious,
+        $gate, $trustedYear5000ForKernel, $canonicalNextGood,
+        $canonicalPrevious, $structureProvider, $budget
+    );
+};
+
+$bad = $structure;
+$bad['cutlets'][0]['firstDay'] += 1;
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_CUTLET_PARTITION',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y): array => $bad),
+    'CUTLET'
+);
+++$stage55Invalid;
+
+$bad = $structure;
+array_pop($bad['monthWeaving']);
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_STRUCTURE_SHAPE',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y): array => $bad),
+    'WEAVE_LENGTH'
+);
+++$stage55Invalid;
+
+$bad = $structure;
+$bad['monthWeaving'][0] = 0;
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_MONTH_WEAVING',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y): array => $bad),
+    'WEAVE_ID'
+);
+++$stage55Invalid;
+
+$bad = $structure;
+$bad['monthNameIndices'][0] = 48;
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_MONTH_METADATA',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y): array => $bad),
+    'MONTH_NAME'
+);
+++$stage55Invalid;
+
+$bad = $structure;
+$bad['monthLengths'][0] += 1;
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_MONTH_COUNTS',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y): array => $bad),
+    'MONTH_LENGTH'
+);
+++$stage55Invalid;
+
+q3JangkaAwalan(
+    InvalidArgumentException::class, 'PATCH23_STRUCTURE_TYPE',
+    static fn() => $runStage55($stage55Target, 0, static fn(array $y) => 'invalid'),
+    'TYPE'
+);
+++$stage55Invalid;
+
+$budgetProviderCalls = 0;
+$budgetProvider = static function (array $targetYear) use (&$budgetProviderCalls, $structure): array {
+    ++$budgetProviderCalls;
+    return $structure;
+};
+foreach ([4999, 5001] as $number) {
+    $beforeCalls = $budgetProviderCalls;
+    q3Jangka(
+        RuntimeException::class,
+        'PATCH18_STEP_BUDGET_EXHAUSTED',
+        static fn() => $runStage55($proposed[$number]['closeGateDay'], 0, $budgetProvider),
+        'BUDGET_' . $number
+    );
+    q3Wajib($budgetProviderCalls === $beforeCalls, 'BUDGET_MEMANGGIL_PEMBINA');
+    ++$stage55Budgets;
+}
+
+$providerFailureCalls = 0;
+$providerFailure = static function (array $targetYear) use (&$providerFailureCalls): array {
+    ++$providerFailureCalls;
+    throw new RuntimeException('S55_PROVIDER_FAILURE');
+};
+q3Jangka(
+    RuntimeException::class,
+    'S55_PROVIDER_FAILURE',
+    static fn() => $runStage55($stage55Target, 0, $providerFailure),
+    'PROVIDER_FAULT_STAGE55'
+);
+q3Wajib($providerFailureCalls === 1, 'PANGGILAN_GAGAL_STAGE55');
+
+$recoveryCalls = 0;
+$recoveryProvider = static function (array $targetYear) use (&$recoveryCalls, $structure): array {
+    ++$recoveryCalls;
+    return $structure;
+};
+$recoveredTuple = $runStage55($stage55Target, 0, $recoveryProvider);
+q3Wajib($recoveryCalls === 1 && $recoveredTuple === $stage55ExpectedTuple,
+    'PEMULIHAN_SASARAN_SAMA');
+++$stage55Recoveries;
+
+q3Wajib(serialize([$input, $proposed, $trusted, $gates, $anchor]) === $before,
+    'INPUT_BERUBAH');
+q3Wajib(serialize($structure) === $structureBefore, 'STRUKTUR_BERUBAH');
 
 $report = [
     'status' => 'Q3_FAIL_CLOSED_PASS',
     'source_commit' => Q3_SOURCE,
     'calculation_jdn' => Q3_C,
+    'stage55_invalid' => $stage55Invalid,
+    'stage55_budgets' => $stage55Budgets,
+    'stage55_recoveries' => $stage55Recoveries,
+    'stage55_positive_targets' => 0,
+    'stage55_expected_target' => $stage55Target,
     'provider_invalid_cases' => $providerInvalid,
     'gate_invalid_cases' => $gateInvalid,
     'patch22_mismatch' => 1,
@@ -407,12 +567,15 @@ $report = [
     'oracle_loaded' => false,
 ];
 $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) . "\n";
-$handle = fopen($argv[3], 'xb');
+$handle = fopen($argv[4], 'xb');
 q3Wajib(is_resource($handle), 'LAPORAN');
 q3Wajib(fwrite($handle, $json) === strlen($json) && fclose($handle), 'TULIS_LAPORAN');
 
-echo 'STAGE56_Q3_NEGATIVE_RECOVERY provider_invalid=' . $providerInvalid .
+echo 'STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=' . $stage55Invalid .
+    ' stage55_budgets=' . $stage55Budgets .
+    ' stage55_recoveries=' . $stage55Recoveries .
+    ' provider_invalid=' . $providerInvalid .
     ' gate_invalid=' . $gateInvalid .
     ' patch22_mismatch=1 coordinate_bounds=2 rank_cases=' . count($rankCases) .
     ' rank_bounds=' . $rankBounds .
-    ' cache_recovery=1 nonmutation=PASS status=PASS' . "\n";
+    ' cache_recovery=1 nonmutation=PASS status=PASS' . "\\n";
