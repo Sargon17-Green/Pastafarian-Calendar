@@ -1,0 +1,76 @@
+name: Issue29 V50 runtime-loader closure synthetic only
+on:
+  push:
+    branches: ['qa/issue29-ada-endpoint-v50-loader-closure-no-f-20261209']
+    paths:
+      - '.github/workflows/issue29-endpoint-v50-loader-closure-no-f.yml'
+      - 'qa/issue29/endpoint_v50_loader/integrated_probe.py'
+permissions:
+  contents: read
+jobs:
+  loader-closure:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/qa/issue29-ada-endpoint-v50-loader-closure-no-f-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lock V49 accepted synthetic fixture and production sources
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git rev-parse HEAD^)" = 'aa2c54923083200d2e4810a8e08ca3a669b71f31'
+          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v49_integrated/integrated_probe.py)" = 'be63347a7a5348771bb2b15e489106fd8244de2c'
+          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v49_integrated/normative_oracle.adb)" = '83e6fb9d14c4a4c6661fb04ff483c1c4a5477a39'
+          test "$(git rev-parse HEAD^:qa/issue29/endpoint_v49_integrated/normative_oracle.ads)" = '3479c3232c808dff8898e0937e5ffb54f6823f6e'
+          test "$(git rev-parse HEAD:src)" = '50c200657d1c8f150c7a4a6c3ddcfae7a9291c47'
+          test "$(git rev-parse HEAD:tests)" = 'b52ccf85d53af2a2e376e6359f16da2074b0d9d8'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v46/v46_barrier_adapter.adb)" = 'b0571fb6f23e54d041563eb1cfac6e80d56cc709'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.ads)" = 'da12f64240b0b3a8c5ea7a7903f14bfb6389f8a5'
+          test "$(git rev-parse HEAD:qa/issue29/endpoint_v39/v39_wire.adb)" = 'bb7ffb9eb47b2f614b1b47c03249572ce3f984ce'
+          git diff --name-only HEAD^ HEAD > evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v50-loader-closure-no-f.yml' 'qa/issue29/endpoint_v50_loader/integrated_probe.py' | diff -u - evidence/paths.txt
+          git rev-parse HEAD > evidence/head.txt
+          cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v49_integrated/normative_oracle.ad? qa/issue29/endpoint_v50_loader/integrated_probe.py evidence/
+          python3 -c "compile(open('qa/issue29/endpoint_v50_loader/integrated_probe.py','rb').read(), 'qa/issue29/endpoint_v50_loader/integrated_probe.py', 'exec')"
+      - name: Provision pinned Ada compiler
+        run: |
+          set -euo pipefail
+          timeout -k 5 90 sudo apt-get update -qq > evidence/apt-update.log 2>&1
+          timeout -k 5 120 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gnat-13 binutils > evidence/apt-install.log 2>&1
+          gnatmake --version > evidence/gnat.txt
+          grep -F '13.3.0' evidence/gnat.txt
+      - name: Compile the same frozen synthetic Ada fixture
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          printf '%s\n' "$work" > evidence/workdir.txt
+          cp qa/issue29/endpoint_v46/v46_barrier_adapter.adb qa/issue29/endpoint_v39/v39_wire.ad? src/source_language_catalog.ad? qa/issue29/endpoint_v49_integrated/normative_oracle.ad? "$work/"
+          (cd "$work"; ulimit -v 1048576; ulimit -t 60; timeout -k 5 75 gnatmake -j1 -gnat2022 -gnatW8 -gnata -gnatwa v46_barrier_adapter.adb -o fixture) > evidence/build.log 2>&1
+          nm "$work/fixture" > evidence/nm.txt
+          grep -F 'normative_oracle__calendar_date' evidence/nm.txt
+          ! grep -Ei 'endpoint_integration|endpoint_weave|canonical_wide_rank|canonical_full_weave' evidence/nm.txt
+          readelf -h "$work/fixture" > evidence/elf-header.txt
+          grep -F 'DYN (Position-Independent Executable file)' evidence/elf-header.txt
+          readelf -d "$work/fixture" > evidence/elf-dynamic.txt
+          ! grep -i gmp evidence/elf-dynamic.txt
+          cp "$work/fixture" evidence/fixture
+      - name: Capture and hash runtime loader closure at every function-entry barrier
+        run: |
+          set -euo pipefail
+          work="$(cat evidence/workdir.txt)"
+          timeout -k 5 100 sudo python3 -I qa/issue29/endpoint_v50_loader/integrated_probe.py "$work/fixture" "$GITHUB_WORKSPACE/evidence/integrated"
+      - name: Freeze evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence; find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue29-v50-runtime-loader-closure-no-f
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
