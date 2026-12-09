@@ -28,8 +28,9 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ '8e8272552ac70cfea877d9b707c46ed9d629eb59'
-          check HEAD^^ '284a7a5b2976112bc739ba8649193a141bec1571'
+          check HEAD^ 'b95370f202c82144d36b5f6258f034582306bda2'
+          check HEAD^^ '8e8272552ac70cfea877d9b707c46ed9d629eb59'
+          check HEAD^^^ '284a7a5b2976112bc739ba8649193a141bec1571'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/month_weaving.adb '9b02c62dfbc7d8b3b532aba8cd9f1ad0f8b28fef'
           check HEAD^:src/endpoint_weave_v16.ads 'f990b6d6bbad56a33a4f63a82ccc34e25caa213b'
