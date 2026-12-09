@@ -92,20 +92,16 @@ jobs:
             acc: List(Int),
           ) -> List(Int) {
             case previous, weights {
-              [], [weight, ..rest_weights] -> {
-                let value = case weight {
-                  1 -> prefix
-                  _ -> prefix * weight
-                }
-                insertion_row_empty(prefix, rest_weights, [value, ..acc])
+              [], [1] -> reverse_counts([prefix, ..acc], [])
+              [n], [1] -> {
+                let next_prefix = prefix + n
+                reverse_counts([next_prefix, ..acc], [])
               }
+              [], [weight, ..rest_weights] ->
+                insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
               [n, ..rest], [weight, ..rest_weights] -> {
                 let next_prefix = prefix + n
-                let value = case weight {
-                  1 -> next_prefix
-                  _ -> next_prefix * weight
-                }
-                insertion_row(rest, next_prefix, rest_weights, [value, ..acc])
+                insertion_row(rest, next_prefix, rest_weights, [next_prefix * weight, ..acc])
               }
               _, [] -> reverse_counts(acc, [])
             }
@@ -118,20 +114,16 @@ jobs:
           ) -> List(Int) {
             case weights {
               [] -> reverse_counts(acc, [])
-              [weight, ..rest_weights] -> {
-                let value = case weight {
-                  1 -> prefix
-                  _ -> prefix * weight
-                }
-                insertion_row_empty(prefix, rest_weights, [value, ..acc])
-              }
+              [1] -> reverse_counts([prefix, ..acc], [])
+              [weight, ..rest_weights] ->
+                insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
             }
           }"""
           if insertion_start < 0 or insertion_end <= insertion_start:
               raise SystemExit("La enmetaj funkcioj ne estas limigitaj.")
           source = source[:insertion_start] + new_insertion + "\n\n" + source[insertion_end:]
           path.write_text(source)
-          print("PROVA_WEIGHT_UNU_ENMETITA")
+          print("PROVA_LAST_WEIGHT_ONE_FASTPATH_ENMETITA")
           PY
           gleam format
           gleam format --check src test
