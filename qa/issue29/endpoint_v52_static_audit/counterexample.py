@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure-Python model of source formulas; no Ada calendar function is executed."""
+"""Pure-Python model of source ticket/rank formulas; no Ada Calendar_Date runs."""
 M = 2**127 - 1
 
 def answer_at(first, step, k):
@@ -31,14 +31,21 @@ def from_choices(lengths, picks):
 def main():
     lengths = [3, 3, 3]
     first, step = 10, 1
-    picks = [choose_rank(answer_at(first, step, i), step, 3 - i)
-             for i in range(3)]
-    rank = choose_rank(first, step, 6)
-    old = from_choices(lengths, picks)
+    interior = sum(lengths) - 2 * len(lengths)
+    tickets = [choose_rank(answer_at(first, step, i), step, interior - i)
+               for i in range(interior)]
+    old = from_choices(lengths, tickets)
+    original_family_count = 6
+    endpoint_family_count = 71
+    global_rank = choose_rank(first, step, endpoint_family_count)
     print({"M": M, "lengths": lengths, "first": first, "step": step,
-           "tickets": picks, "global_rank": rank, "old_weave": old})
-    assert picks == [1, 1, 1]
-    assert rank == 4
+           "old_tickets": tickets, "original_family_count": original_family_count,
+           "endpoint_family_count": endpoint_family_count,
+           "endpoint_global_rank": global_rank, "old_weave": old})
+    assert tickets == [1, 1, 1]
+    assert old == [1, 2, 3, 1, 2, 3, 1, 2, 3]
+    assert original_family_count == 6 and endpoint_family_count == 71
+    assert global_rank == 10
     print("PURE_MODEL_PASS")
 
 if __name__ == "__main__":
