@@ -1752,14 +1752,6 @@ fn unrank_weave_choice(
         )
       {
         True -> {
-          let #(next_remaining, next_opened, next_closed) =
-            apply_weave_move(
-              remaining,
-              opened_up_to,
-              closed_up_to,
-              original,
-              month_id,
-            )
           let #(block, next_memo, next_prefix) = case month_id == max_month {
             True -> #(mass, memo, prefix)
             False -> {
@@ -1799,6 +1791,15 @@ fn unrank_weave_choice(
               )
             }
             False -> {
+              // Kopiu la restan staton nur por la elektita monato.
+              let #(next_remaining, next_opened, next_closed) =
+                apply_weave_move(
+                  remaining,
+                  opened_up_to,
+                  closed_up_to,
+                  original,
+                  month_id,
+                )
               unrank_weaving_loop(
                 next_remaining,
                 next_opened,
