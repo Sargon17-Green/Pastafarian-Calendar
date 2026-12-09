@@ -1,4 +1,4 @@
-name: المرحلة 23 — اختبار المرشح المتسلسل للزوجين 8 و53
+name: المرحلة 23 — اختبار الزوج 8 وإعادة استخدام دليل الزوج 53
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: false-arabic-stage23-leaf-candidate-pair8-53
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   candidate-pairs:
@@ -58,7 +58,7 @@ jobs:
           sha256sum upstream/false_int > evidence/stage23_leaf_candidate_pair8_53/runtime_build/runtime.sha256
           cp upstream/false_int evidence/stage23_leaf_candidate_pair8_53/runtime_build/false_int
           printf '%s\n' "$RUNTIME_PIN" > evidence/stage23_leaf_candidate_pair8_53/runtime_build/runtime_pin.txt
-      - name: تنفيذ الاختبار المتسلسل المحدود
+      - name: تنفيذ اختبار الزوج 8 والتحقق من دليل الزوج 53 السابق
         shell: bash
         run: |
           set -Eeuo pipefail

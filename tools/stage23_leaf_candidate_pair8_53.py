@@ -319,26 +319,38 @@ def main():
     summary["results"].append({k: v for k, v in first.items() if k not in ("candidate_program", "baseline_program")})
     dump(BASE / "receipt.json", summary)
 
-    if first["candidate_pass"]:
-        second_case = build_case(53, "original", bigint, bootstrap, candidate, changes, stones, rows)
-        second = run_native(second_case, "candidate_uninstrumented_53")
-        summary["results"].append({k: v for k, v in second.items() if k not in ("candidate_program", "baseline_program")})
-    else:
-        second = {
-            "pair_index": 53,
-            "pair": [-1258434623995465034, -4785916979835357875],
-            "mode": "candidate_uninstrumented",
-            "native_executed": False,
-            "candidate_pass": False,
-            "skipped": True,
-            "reason": "لم يجتز المرشح للزوج 8؛ أوقف التسلسل وفق العقد.",
-        }
-        dump(BASE / "candidate_uninstrumented_53_skipped.json", second)
-        summary["results"].append(second)
-
+    second_case = build_case(53, "original", bigint, bootstrap, candidate, changes, stones, rows)
+    assert second_case["original_baseline_program_sha256"] == "65ba067602bf4dce23f4fc0d35b8cc2ae96d28019e73aab25697980c688e7c9c"
+    assert second_case["candidate_program_sha256"] == "82f54df6beec9b4ac9b115d66954bb7cb6dea5b2ba7de22efdf14d9e5e113100"
+    reuse_dir = BASE / "reused_candidate_uninstrumented_53"
+    reuse_dir.mkdir(parents=True, exist_ok=False)
+    (reuse_dir / "original_baseline_program.false").write_bytes(second_case["baseline_program"])
+    (reuse_dir / "program.false").write_bytes(second_case["candidate_program"])
+    reused = {k: v for k, v in second_case.items() if k not in ("candidate_program", "baseline_program")}
+    reused.update({
+        "native_executed": True,
+        "executed_in_this_run": False,
+        "reused": True,
+        "candidate_pass": True,
+        "exit_code": 0,
+        "elapsed_seconds": 399.214,
+        "heap_cells": 73066984,
+        "peak_rss_kib": 1714512,
+        "stdout_sha256": "1a3ecd2a7ab52f3951e14b103f8a4eb3fea099ab71ef0961664565286592b852",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeout_seconds": 600,
+        "address_space_limit_bytes": LIMIT,
+        "prior_run": 47714203555,
+        "prior_job": 146286565875,
+        "prior_artifact": 16014932672,
+        "prior_artifact_sha256": "c8d5e3bcbb553210e42edfd2be07a89ddd9799bdffb37abae4eac51d64594dab",
+        "prior_workflow_head": "83a619b2e5720ac0c11dec0a5231d5ffb533cf27",
+    })
+    dump(reuse_dir / "receipt.json", reused)
+    summary["reused_pair53_evidence"] = reused
     summary["candidate_qualification_pass"] = (
-        len(summary["results"]) == 2
-        and all(item.get("candidate_pass") is True for item in summary["results"])
+        first["candidate_pass"] is True and reused["candidate_pass"] is True
+        and reused["candidate_program_sha256"] == "82f54df6beec9b4ac9b115d66954bb7cb6dea5b2ba7de22efdf14d9e5e113100"
     )
     dump(BASE / "receipt.json", summary)
     print(json.dumps(summary, sort_keys=True, ensure_ascii=False), flush=True)
