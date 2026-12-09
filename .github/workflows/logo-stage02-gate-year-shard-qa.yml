@@ -1,0 +1,105 @@
+name: Logo Stage02 — Bounded gate-tabelo shards
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifikar source-lock e accepted signed subpordego
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gy-shard"
+          mkdir -p "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_ask21_cutlet_candidate.logo)" = 44e0046bb768c56fe8984e41549b389c64ed0f4e
+          test "$(git hash-object qa/logo_cutlet_partition_candidate.logo)" = a5397270fdba58b364b5ff37bd07168662f17e4e
+          test "$(git hash-object qa/logo_gate_year_candidate.logo)" = 8436275f5cb80e76d13b95c71b686d62e5ae0be7
+          test "$(git hash-object qa/logo_gate_year_shard_candidate.logo)" = cdf3d88c34c08a34b55c686d2d0c8b52b55924f7
+          test "$(git hash-object qa/logo_gate_year_shard_driver.logo)" = 9a807c3014950c6b34174c6c73a0dac426abdd7a
+          test "$(git hash-object qa/logo_gate_year_shard_input.logo)" = eb6f7ca2ac04da405fe61b5c7f2a449628ae55cd
+
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46200641982" > "$d/signed-run.json"
+          jq -e '.status == "completed" and .conclusion == "success"' "$d/signed-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46200641982/artifacts" > "$d/signed-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15286061875 and .digest == "sha256:bf81e89af80030adb160452132df193560cbbd1aecf8fcd569ef6ed7a6576b8a")' "$d/signed-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15286020686 and .digest == "sha256:068ecc7d782d34bfc161852c7c6142684b4cf04a641807195b9ac93ad3e8b298")' "$d/signed-artifacts.json"
+
+          cp qa/logo_gate_year_shard_input.logo "$d/input-table.logo"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree HEAD src/exact_integer.logo src/monster_bootstrap.logo src/stage02_context.logo src/stage02_sauce.logo src/stage02_ask.logo src/stage02_choose_short.logo test/normative_reference.logo qa/logo_real_sauce_candidate.logo qa/logo_ask21_cutlet_candidate.logo qa/logo_cutlet_partition_candidate.logo qa/logo_gate_year_candidate.logo qa/logo_gate_year_shard_candidate.logo qa/logo_gate_year_shard_driver.logo qa/logo_gate_year_shard_input.logo > "$d/source-blobs.txt"
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/gy-shard/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Exekutar un bounded Native gate-shard
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gy-shard"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 1200s stdbuf -oL -eL "$LOGO_BIN" qa/logo_gate_year_shard_driver.logo) > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          cat "$d/native.log" "$d/resource.log"
+          test "$code" = 0
+          grep -Fxq 'GY_SHARD_NATIVE_PASIS' "$d/native.log"
+          ! grep -Ei "GY_SHARD_FAIL|GY_SHARD_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
+      - name: Persistar la lasta kompleta prefixo
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gy-shard"
+          line="$(grep '^GY_SHARD_PREFIX ' "$d/native.log" 2>/dev/null | tail -n 1 || true)"
+          if [ -z "$line" ]; then
+            line="$(grep '^GY_SHARD_TABLE ' "$d/native.log" 2>/dev/null | tail -n 1 || true)"
+          fi
+          if [ -n "$line" ]; then
+            table="$(printf '%s\n' "$line" | sed -e 's/^GY_SHARD_PREFIX //' -e 's/^GY_SHARD_TABLE //')"
+            printf 'make "GY.SHARD.INPUT %s\n' "$table" > "$d/table-next.logo"
+          else
+            cp qa/logo_gate_year_shard_input.logo "$d/table-next.logo"
+          fi
+      - name: Konservar e manifestar la pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gy-shard"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-gate-year-shard-${{ github.sha }}
+          path: ${{ runner.temp }}/gy-shard/
+          if-no-files-found: error
+          retention-days: 30
