@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite permutation oracle for the isolated Ada component probe."""
+"""Independent finite permutation oracle for the canonical H and endpoint D components."""
 import itertools
 import sys
 
@@ -38,20 +38,20 @@ def main():
     tickets = [choose_rank(answer_at(first, step, i), step, interior - i)
                for i in range(interior)]
     old = from_choices(lengths, tickets)
-    original_family_count = 6
-    endpoint_family_count = 71
-    global_rank = choose_rank(first, step, endpoint_family_count)
+    full_h_count = 71
+    endpoint_d_count = 71
+    global_rank = choose_rank(first, step, endpoint_d_count)
     print({"M": M, "lengths": lengths, "first": first, "step": step,
-           "old_tickets": tickets, "original_family_count": original_family_count,
-           "endpoint_family_count": endpoint_family_count,
-           "endpoint_global_rank": global_rank, "old_weave": old})
+           "old_tickets": tickets, "two_rail_count": 6,
+           "full_h_count": full_h_count, "endpoint_d_count": endpoint_d_count,
+           "endpoint_global_rank": global_rank, "old_two_rail_weave": old})
     assert tickets == [1, 1, 1]
     assert old == [1, 2, 3, 1, 2, 3, 1, 2, 3]
-    assert original_family_count == 6 and endpoint_family_count == 71
+    assert full_h_count == endpoint_d_count == 71
     assert global_rank == 10
     print("PURE_MODEL_PASS")
 
-def is_endpoint_word(word):
+def is_full_endpoint_word(word):
     if len(word) != 9 or any(word.count(month) != 3 for month in (1, 2, 3)):
         return False
     firsts = [word.index(month) for month in (1, 2, 3)]
@@ -69,40 +69,47 @@ def parse_words(lines, prefix):
 def verify_component_output(path):
     with open(path, "r", encoding="utf-8") as source:
         lines = [line.rstrip("\n") for line in source]
-    actual_endpoint = parse_words(lines, "ENDPOINT_WORD=")
-    actual_canonical = parse_words(lines, "CANONICAL_WORD=")
-    expected_endpoint = {
+    h_words = parse_words(lines, "H_WORD=")
+    d_words = parse_words(lines, "D_WORD=")
+    two_rail_words = parse_words(lines, "TWO_RAIL_WORD=")
+    expected_full = {
         word for word in set(itertools.permutations((1, 1, 1, 2, 2, 2, 3, 3, 3)))
-        if is_endpoint_word(word)
+        if is_full_endpoint_word(word)
     }
-    expected_canonical = {
+    expected_two_rail = {
         (1, 2, 3) + middle + (1, 2, 3)
         for middle in itertools.permutations((1, 2, 3))
     }
-    assert len(expected_endpoint) == 71, len(expected_endpoint)
-    assert len(actual_endpoint) == 71, len(actual_endpoint)
-    assert len(set(actual_endpoint)) == 71, "Ada output contains duplicate endpoint words"
-    assert set(actual_endpoint) == expected_endpoint, (
-        f"endpoint set mismatch: missing={len(expected_endpoint-set(actual_endpoint))}, "
-        f"extra={len(set(actual_endpoint)-expected_endpoint)}"
-    )
-    assert len(actual_canonical) == 6, len(actual_canonical)
-    assert len(set(actual_canonical)) == 6, "canonical output contains duplicates"
-    assert set(actual_canonical) == expected_canonical, "canonical set differs from fixed two-rail family"
-    assert expected_canonical <= expected_endpoint, "canonical family is not a subset of endpoint family"
-    rank10 = parse_words(lines, "ENDPOINT_UNRANK_RANK10=")
-    assert rank10 == [(1, 1, 2, 1, 3, 2, 2, 3, 3)], rank10
-    assert "ENDPOINT_UNIQUE_WORDS=71" in lines
-    assert "ENDPOINT_RANK_UNRANK_ALL=71" in lines
-    assert "ENDPOINT_MULTIPLICITY_AND_ORDER_ALL=71" in lines
-    assert "CANONICAL_WORDS_ACCEPTED_BY_ENDPOINT=6" in lines
-    assert "COMPONENT_PROBE_COMPLETED=YES" in lines
-    assert "ACTUAL_CALENDAR_F_CALLS=0" in lines
+    assert len(expected_full) == 71, len(expected_full)
+    assert len(h_words) == len(d_words) == 71
+    assert len(set(h_words)) == len(set(d_words)) == 71
+    assert set(h_words) == expected_full, "canonical H set differs from independent enumeration"
+    assert set(d_words) == expected_full, "endpoint D set differs from independent enumeration"
+    assert h_words == d_words, "canonical H and endpoint D rank order differs"
+    assert len(two_rail_words) == 6 and len(set(two_rail_words)) == 6
+    assert set(two_rail_words) == expected_two_rail
+    assert expected_two_rail <= expected_full
+    expected_rank10 = (1, 1, 2, 1, 3, 2, 2, 3, 3)
+    assert parse_words(lines, "H_RANK10=") == [expected_rank10]
+    assert parse_words(lines, "D_RANK10=") == [expected_rank10]
+    for marker in (
+        "H_UNIQUE_WORDS=71",
+        "D_UNIQUE_WORDS=71",
+        "H_D_EXACT_RANKWISE_EQUALITY=71/71",
+        "D_RANK_UNRANK_ALL=71",
+        "H_D_MULTIPLICITY_AND_ORDER_ALL=71",
+        "TWO_RAIL_HELPER_COUNT=6",
+        "TWO_RAIL_HELPER_SUBSET_OF_H_AND_D=6/6",
+        "COMPONENT_PROBE_COMPLETED=YES",
+        "ACTUAL_CALENDAR_F_CALLS=0",
+    ):
+        assert marker in lines, marker
     print("INDEPENDENT_MULTISETPERMUTATION_ENUMERATION=71")
-    print("ENDPOINT_WORD_SET_EXACT_MATCH=PASS")
-    print("CANONICAL_WORD_SET_EXACT_MATCH=PASS")
-    print("CANONICAL_SUBSET_OF_ENDPOINT=6/6")
-    print("RANK10_WITNESS_MATCH=PASS")
+    print("CANONICAL_H_WORD_SET_EXACT_MATCH=PASS")
+    print("ENDPOINT_D_WORD_SET_EXACT_MATCH=PASS")
+    print("H_D_RANKWISE_ORDER_EXACT_MATCH=71/71")
+    print("TWO_RAIL_HELPER_SUBSET=6/6")
+    print("RANK10_H_D_MATCH=PASS")
     print("INDEPENDENT_ENUMERATION_PASS=YES")
 
 if __name__ == "__main__":
