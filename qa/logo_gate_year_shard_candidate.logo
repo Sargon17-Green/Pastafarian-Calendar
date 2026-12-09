@@ -52,6 +52,8 @@ to qa.gy.shard.cover :table :low :high :budget
     if not (qa.gy.shard.table.valid :extended) [output (list :current :steps "FAIL)]
     make "current :extended
     make "steps (:steps + 1)
+    print sentence [GY_SHARD_STEP] :steps
+    print sentence [GY_SHARD_PREFIX] :current
   ]
   output (list :current :steps "COMPLETE)
 end
