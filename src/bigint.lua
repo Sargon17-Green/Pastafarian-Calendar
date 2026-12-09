@@ -224,8 +224,7 @@ local function divmod_abs(a, b)
     return new(1, qd), normalize(r)
 end
 
-function BigInt.divmodFloor(a, b)
-    a, b = BigInt.from(a), BigInt.from(b)
+local function divmod_floor_values(a, b)
     assert(b.s > 0, "Divizè a dwe yon BigInt pozitif")
     if a.s >= 0 then
         return divmod_abs(a, b)
@@ -237,13 +236,100 @@ function BigInt.divmodFloor(a, b)
     return BigInt.neg(BigInt.add(qa, 1)), BigInt.sub(b, ra)
 end
 
+function BigInt.divmodFloor(a, b)
+    a, b = BigInt.from(a), BigInt.from(b)
+    return divmod_floor_values(a, b)
+end
+
 function BigInt.floorDiv(a, b)
     local q = BigInt.divmodFloor(a, b)
     return q
 end
 
+-- Barrett prive pou rès modulo M nan domèn ki gen limit.
+-- Tout lòt ka yo kontinye sèvi ak divizyon istorik la.
+local BARRETT_M = BigInt.from("170141183460469231731687303715884105727")
+local BARRETT_MU = BigInt.from("5877471754111437539843682686111228389127872458")
+local BARRETT_R = new(1, {0, 0, 0, 0, 0, 0, 0, 1})
+local BARRETT_MAX_LIMBS = 12
+
+local function is_canonical_nonnegative(a)
+    if a.s == 0 then
+        return #a.d == 0
+    end
+    if a.s ~= 1 or #a.d == 0 or a.d[#a.d] == 0 then
+        return false
+    end
+    for i = 1, #a.d do
+        local digit = a.d[i]
+        if type(digit) ~= "number" or math.type(digit) ~= "integer"
+            or digit < 0 or digit >= BASE then
+            return false
+        end
+    end
+    return true
+end
+
+local function low_limbs(a, count)
+    local d = {}
+    local n = math.min(#a.d, count)
+    for i = 1, n do
+        d[i] = a.d[i]
+    end
+    return new(1, d)
+end
+
+local function drop_low_limbs(a, count)
+    local d = {}
+    for i = count + 1, #a.d do
+        d[#d + 1] = a.d[i]
+    end
+    return new(1, d)
+end
+
+local function barrett_mod_m(a, b)
+    if b.s ~= 1 or not is_canonical_nonnegative(b)
+        or cmp_abs(b, BARRETT_M) ~= 0 then
+        return nil
+    end
+    if not is_canonical_nonnegative(a) or #a.d > BARRETT_MAX_LIMBS then
+        return nil
+    end
+
+    -- q1 = floor(a / BASE^(k-1)); q3 = floor(q1 * MU / BASE^(k+1)).
+    local q1 = drop_low_limbs(a, 5)
+    local q3 = drop_low_limbs(BigInt.mul(q1, BARRETT_MU), 7)
+    local r1 = low_limbs(a, 7)
+    local r2 = low_limbs(BigInt.mul(q3, BARRETT_M), 7)
+    local r = BigInt.sub(r1, r2)
+
+    if r.s < 0 then
+        r = BigInt.add(r, BARRETT_R)
+    end
+    if r.s < 0 then
+        return nil
+    end
+
+    -- Pou x < BASE^(2k), de koreksyon ase; sinon retounen sou divizyon an.
+    if cmp_abs(r, BARRETT_M) >= 0 then
+        r = BigInt.sub(r, BARRETT_M)
+    end
+    if cmp_abs(r, BARRETT_M) >= 0 then
+        r = BigInt.sub(r, BARRETT_M)
+    end
+    if r.s < 0 or cmp_abs(r, BARRETT_M) >= 0 then
+        return nil
+    end
+    return r
+end
+
 function BigInt.mod(a, b)
-    local _, r = BigInt.divmodFloor(a, b)
+    a, b = BigInt.from(a), BigInt.from(b)
+    local remainder = barrett_mod_m(a, b)
+    if remainder then
+        return remainder
+    end
+    local _, r = divmod_floor_values(a, b)
     return r
 end
 
