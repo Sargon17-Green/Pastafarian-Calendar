@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use InvalidArgumentException;
-use OutOfRangeException;
-use RuntimeException;
-use Throwable;
 use Pastafari\Stage01\BigInt;
 use Pastafari\Stage01\BootstrapKernel;
 use Pastafari\Stage01\Patches\CanonicalJdnBoundary56;
@@ -319,7 +315,7 @@ q3Jangka(
 $ranker = new MonthWeavingRanker56();
 $rankCases = [
     ['counts' => [1, 1], 'words' => [[1, 2]]],
-    ['counts' => [2, 1], 'words' => [[1, 1, 2], [1, 2, 1]]],
+    ['counts' => [2, 2], 'words' => [[1, 1, 2, 2], [1, 2, 1, 2]]],
 ];
 $rankBounds = 0;
 foreach ($rankCases as $caseNo => $case) {
