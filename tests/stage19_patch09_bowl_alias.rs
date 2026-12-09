@@ -55,16 +55,8 @@ fn csv<T: ToString>(values: &[T]) -> String {
 }
 
 fn predecessor(drop: BigInt, ordinal: usize) -> MonsterContext {
-    observe_legacy_fixed_bowl_pours(
-        0u8.into(),
-        1u8.into(),
-        1,
-        drop,
-        ordinal,
-        stones(),
-        bowls(),
-    )
-    .unwrap()
+    observe_legacy_fixed_bowl_pours(0u8.into(), 1u8.into(), 1, drop, ordinal, stones(), bowls())
+        .unwrap()
 }
 
 #[test]
@@ -85,7 +77,10 @@ fn stage19_matrix() {
             bowls(),
         )
         .unwrap();
-        let legacy = context.discovery09_fixed_bowl_pours_observation.as_ref().unwrap();
+        let legacy = context
+            .discovery09_fixed_bowl_pours_observation
+            .as_ref()
+            .unwrap();
         let result = context.patch09_bowl_alias_observation.as_ref().unwrap();
         assert_eq!(
             context.discovery09_fixed_bowl_pours_observation,
@@ -97,8 +92,10 @@ fn stage19_matrix() {
         assert_eq!(result.pours, oracle(&drop, 46, &stones(), &bowls(), order));
         assert_eq!(context.metrics.get("patch09.applied"), 1);
         assert_eq!(context.metrics.get("discovery09.fixed_bowl_pours.calls"), 1);
-        assert_eq!(context.metrics.get("dispatcher.handler.completed"),
-            before.metrics.get("dispatcher.handler.completed") + 1);
+        assert_eq!(
+            context.metrics.get("dispatcher.handler.completed"),
+            before.metrics.get("dispatcher.handler.completed") + 1
+        );
         if legacy.pours == result.pours {
             equal += 1;
         } else {
@@ -114,7 +111,9 @@ fn stage19_matrix() {
         assert_eq!(next_order(&mut order), rank < 720);
     }
     assert_eq!((divergent, equal), (714, 6));
-    println!("STAGE19_MATRIX=PASS ROWS=720 ALIASES=4320 ACTIVE=2160 ZERO=2160 DIVERGENCE=714 EQUAL=6");
+    println!(
+        "STAGE19_MATRIX=PASS ROWS=720 ALIASES=4320 ACTIVE=2160 ZERO=2160 DIVERGENCE=714 EQUAL=6"
+    );
 }
 
 #[test]
@@ -124,7 +123,14 @@ fn stage19_boundaries() {
         for ordinal in [1, 46] {
             let order = [6, 5, 4, 3, 2, 1];
             let s = [-&wide, wide.clone(), BigInt::from(0u8)];
-            let b = [wide.clone(), -&wide, 0u8.into(), 1u8.into(), 2u8.into(), 3u8.into()];
+            let b = [
+                wide.clone(),
+                -&wide,
+                0u8.into(),
+                1u8.into(),
+                2u8.into(),
+                3u8.into(),
+            ];
             let actual = corrected_bowl_pours(&drop, ordinal, &s, &b, order).unwrap();
             assert_eq!(actual.pours, oracle(&drop, ordinal, &s, &b, order));
         }
@@ -133,10 +139,14 @@ fn stage19_boundaries() {
         assert!(corrected_bowl_pours(&7u8.into(), 1, &stones(), &bowls(), order).is_err());
     }
     for ordinal in [0, 47, usize::MAX] {
-        assert!(
-            corrected_bowl_pours(&7u8.into(), ordinal, &stones(), &bowls(), [1, 2, 3, 4, 5, 6])
-                .is_err()
-        );
+        assert!(corrected_bowl_pours(
+            &7u8.into(),
+            ordinal,
+            &stones(),
+            &bowls(),
+            [1, 2, 3, 4, 5, 6]
+        )
+        .is_err());
     }
 }
 
@@ -162,13 +172,25 @@ fn stage19_atomicity() {
     missing.patch08_permutation_observation = None;
     reject(&handler, missing);
     let mut corrupt = base.clone();
-    corrupt.patch08_permutation_observation.as_mut().unwrap().order = [1, 1, 3, 4, 5, 6];
+    corrupt
+        .patch08_permutation_observation
+        .as_mut()
+        .unwrap()
+        .order = [1, 1, 3, 4, 5, 6];
     reject(&handler, corrupt);
     let mut corrupt = base.clone();
-    corrupt.discovery09_fixed_bowl_pours_observation.as_mut().unwrap().pours[0] += 1u8;
+    corrupt
+        .discovery09_fixed_bowl_pours_observation
+        .as_mut()
+        .unwrap()
+        .pours[0] += 1u8;
     reject(&handler, corrupt);
     let mut corrupt = base.clone();
-    corrupt.discovery09_fixed_bowl_pours_observation.as_mut().unwrap().drop_ordinal = 1;
+    corrupt
+        .discovery09_fixed_bowl_pours_observation
+        .as_mut()
+        .unwrap()
+        .drop_ordinal = 1;
     reject(&handler, corrupt);
     let mut corrupt = base.clone();
     corrupt.metrics.bump("patch09.applied");

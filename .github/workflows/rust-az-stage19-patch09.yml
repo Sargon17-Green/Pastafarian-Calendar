@@ -26,8 +26,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: '1.100.1'
           components: rustfmt
       - name: Şəxsiyyət və məhdud yoxlamalar
         shell: bash
