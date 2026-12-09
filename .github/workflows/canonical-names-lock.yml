@@ -3771,3 +3771,202 @@ jobs:
           path: ${{ runner.temp }}/q2-evidence
           if-no-files-found: error
           retention-days: 30
+
+  stage56-q3-limited-qa:
+    name: Kelayakan Q3 penolakan dan pemulihan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[q3-limited-only]')
+    needs: verify
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Sediakan direktori bukti Q3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/q3-evidence"
+          printf '%s\n' PC-BRANCH-PHP-MALAY > "$RUNNER_TEMP/q3-evidence/PROJECT_ID.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/q3-evidence/qa-head.txt"
+          printf '%s\n' "$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/q3-evidence/run.txt"
+
+      - name: Sahkan komit dan cap kod Q3
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "e2fe16f55494c4fbeaff6e97d8f1da10a20ed522"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = ".github/workflows/canonical-names-lock.yml"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "a12fb1a8e40a734ffa713a32707680c635ce69f3"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/provider_4999_5000_lifetime_pair_runner.py)" = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
+          test "$(git rev-parse HEAD:src/BigInt.php)" = "049bdf73242b24a51357da1ab832df6c92c69d83"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sahkan bukti Q2 tanpa mengulang calon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/q3-evidence"
+          mkdir -p "$RUNNER_TEMP/q2-artifact"
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48255064673" -o "$e/q2-run.json"
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "f73d32feea1e7ce8f0d0279fbdd3adb5f2a385a1" and .head_branch == "PHP+Bahasa-Melayu-source-shape-qa"' "$e/q2-run.json" > /dev/null
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48255064673/jobs?per_page=100" -o "$e/q2-jobs.json"
+          jq -e '[.jobs[] | select(.name == "Kelayakan Q2 terhad" and .status == "completed" and .conclusion == "success")] | length == 1' "$e/q2-jobs.json" > /dev/null
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16260901686" -o "$e/q2-artifact-metadata.json"
+          jq -e '.expired == false and .digest == "sha256:55bff981dbe71a053fbe245745ca48fbc0eb06e50fc51de98ce8bdabf56cadbb" and .workflow_run.id == 48255064673 and .workflow_run.head_sha == "f73d32feea1e7ce8f0d0279fbdd3adb5f2a385a1"' "$e/q2-artifact-metadata.json" > /dev/null
+          curl --fail --silent --show-error --location --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16260901686/zip" -o "$RUNNER_TEMP/q2-artifact.zip"
+          printf '%s  %s\n' 55bff981dbe71a053fbe245745ca48fbc0eb06e50fc51de98ce8bdabf56cadbb "$RUNNER_TEMP/q2-artifact.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/q2-artifact.zip" -d "$RUNNER_TEMP/q2-artifact"
+          python3 -B - "$RUNNER_TEMP/q2-artifact" <<'PY'
+          import hashlib, json, pathlib, sys, zipfile
+          root = pathlib.Path(sys.argv[1])
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          prefix = "/home/runner/work/_temp/q2-evidence/"
+          rows = []
+          for line in (root / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+              digest, name = line.split("  ", 1)
+              if name.startswith(prefix):
+                  name = name[len(prefix):]
+              elif name.startswith("./"):
+                  name = name[2:]
+              path = root / name
+              assert path.is_file() and sha(path) == digest, "Q2_MANIFEST_" + name
+              rows.append(name)
+          assert len(rows) == 47 and len(set(rows)) == 47, "Q2_MANIFEST_COUNT"
+          q1zip = root / "q1-freeze-artifact.zip"
+          assert sha(q1zip) == "fd93d4f3db96ef81b25d935c303a3c4bd10d3e502a096a9ad59689de968b31a1"
+          with zipfile.ZipFile(q1zip) as z:
+              assert z.testzip() is None
+              manifest = z.read("MANIFEST.sha256")
+              assert manifest == (root / "q1-freeze" / "MANIFEST.sha256").read_bytes()
+              for line in manifest.decode("utf-8").splitlines():
+                  digest, name = line.split("  ", 1)
+                  name = name.removeprefix("./")
+                  assert sha(root / "q1-freeze" / name) == digest, "Q1_MANIFEST_" + name
+          candidate = root / "q2-candidate"
+          for line in (candidate / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+              digest, name = line.split("  ", 1)
+              assert sha(candidate / name) == digest, "Q2_CANDIDATE_MANIFEST_" + name
+          inp = root / "q2-input.json"
+          expected = root / "expected.json"
+          actual = candidate / "actual.json"
+          provenance = json.loads((candidate / "provenance.json").read_text(encoding="utf-8"))
+          comparison = json.loads((root / "q2-comparison.json").read_text(encoding="utf-8"))
+          structure = json.loads((root / "q2-structure.json").read_text(encoding="utf-8"))
+          actual_json = json.loads(actual.read_text(encoding="utf-8"))
+          assert sha(inp) == "ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e"
+          assert sha(expected) == "6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47"
+          assert provenance["runner_exit"] == 0 and provenance["cleanup"] is True
+          assert provenance["status"] == "CALON_SELESAI_AUDIT_BEBAS_DIPERLUKAN"
+          assert provenance["stage56_accepted"] is False and provenance["q2_accepted"] is False
+          resource = provenance["resource"]
+          assert resource["address_space_bytes"] == 536870912 and resource["enomem"] == 0
+          assert resource["cpu_s"] <= 900 and resource["wall_s"] <= 900 and resource["rss_kib"] <= 524288
+          assert comparison["status"] == "Q2_NINE_TARGETS_COMPARISON_ONLY"
+          assert comparison["target_count"] == 9 and comparison["component_count"] == 45
+          assert comparison["year_seams"] == 2 and comparison["stage56_accepted"] is False
+          assert structure["status"] == "Q2_STRUCTURE_PYTHON_ONLY"
+          assert structure["internal_seam_candidate_execution"] == "PYTHON_TUPLES_EQUAL"
+          assert structure["internal_seam_count"] == 19
+          assert structure["internal_seam_target_count"] == 38
+          assert structure["internal_seam_component_count"] == 190
+          assert actual_json["status"] == "Q2_CANDIDATE_ONLY_NOT_ACCEPTANCE"
+          assert len(actual_json["records"]) == 9 and len(actual_json["internal_seams"]) == 19
+          actual_sha = sha(actual)
+          assert actual_sha == provenance["actual_sha256"] == comparison["actual_sha256"] == structure["actual_sha256"]
+          assert comparison["expected_sha256"] == structure["expected_sha256"] == "6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47"
+          assert "Q2_LIMITED_PASS" in (root / "q2-status.txt").read_text(encoding="utf-8")
+          print("Q2_EVIDENCE_VERIFIED targets=9 components=45 seams=19 seam_targets=38 seam_components=190; STAGE56_NOT_ACCEPTED")
+          PY
+          cp "$RUNNER_TEMP/q2-artifact/q2-input.json" "$RUNNER_TEMP/q2-input.json"
+          cp "$RUNNER_TEMP/q2-artifact.zip" "$e/q2-artifact.zip"
+          cp "$RUNNER_TEMP/q2-input.json" "$e/q2-input.json"
+
+      - name: Ambil sumber PHP pengeluaran yang dipinkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          prod="$RUNNER_TEMP/q3-production"
+          git init -q "$prod"
+          git -C "$prod" remote add origin https://github.com/Sargon17-Green/Pastafarian-Calendar.git
+          timeout 120s git -C "$prod" fetch --depth=1 origin fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          git -C "$prod" checkout --detach FETCH_HEAD
+          test "$(git -C "$prod" rev-parse HEAD)" = "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
+          test "$(git -C "$prod" rev-parse HEAD:src/BigInt.php)" = "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          test "$(git -C "$prod" rev-parse HEAD:src/Patches/MonthWeavingInterleaving56.php)" = "05a348188f1752c8f10699ea7b76ecd24ad44238"
+          test "$(git -C "$prod" rev-parse HEAD:src/SourceLanguageCatalog.php)" = "e01ddb69525e866bad46b943189c3f5050750a03"
+          test "$(git -C "$prod" rev-parse HEAD:tests/stage55_five_component_date.php)" = "4cb96044cfb4fe5a244feca0a0e46ce935db3b5f"
+          test -z "$(git -C "$prod" status --porcelain --untracked-files=all)"
+
+      - name: Sahkan sintaks Python Q3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          from pathlib import Path
+          p = Path("tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py")
+          compile(p.read_bytes(), str(p), "exec")
+          print("PYTHON_SYNTAX_PASS q3_runner=1")
+          PY
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: none
+          coverage: none
+          tools: none
+
+      - name: Sediakan jejak sistem dan sahkan runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y strace
+          command -v strace
+          command -v prlimit
+          command -v timeout
+          test -x /usr/bin/time
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || extension_loaded("gmp")) { fwrite(STDERR, "RUNTIME_MISMATCH\n"); exit(1); }'
+          php -v > "$RUNNER_TEMP/q3-evidence/php-version.txt"
+          strace -V > "$RUNNER_TEMP/q3-evidence/strace-version.txt"
+
+      - name: Jalankan ujian penolakan dan pemulihan Q3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py "$RUNNER_TEMP/q3-production" "$RUNNER_TEMP/q2-input.json" "$RUNNER_TEMP/q3-candidate"
+
+      - name: Kumpulkan bukti Q3 dengan manifes mudah alih
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/q3-evidence"
+          mkdir -p "$e"
+          if [ -d "$RUNNER_TEMP/q3-candidate" ]; then cp -a "$RUNNER_TEMP/q3-candidate" "$e/"; fi
+          if [ -f "$RUNNER_TEMP/q2-artifact.zip" ]; then cp "$RUNNER_TEMP/q2-artifact.zip" "$e/"; fi
+          if [ -f "$RUNNER_TEMP/q2-input.json" ]; then cp "$RUNNER_TEMP/q2-input.json" "$e/"; fi
+          (cd "$e" && find . -type f ! -path "./MANIFEST.sha256" -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-q3-limited-${{ github.sha }}
+          path: ${{ runner.temp }}/q3-evidence
+          if-no-files-found: error
+          retention-days: 30
