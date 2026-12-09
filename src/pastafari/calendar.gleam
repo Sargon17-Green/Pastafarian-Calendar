@@ -1766,7 +1766,7 @@ fn unrank_weave_choice(
               }
               let #(_, ways, _, ratios, suffix_count) = factors
               let assert Ok(#(numerator, denominator)) =
-                list.at(ratios, month_id - 1)
+                list.first(list.drop(ratios, month_id - 1))
               let candidate_ways = ways * numerator / denominator
               #(candidate_ways * suffix_count, updated_memo, Some(factors))
             }
