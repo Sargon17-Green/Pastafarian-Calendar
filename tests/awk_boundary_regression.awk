@@ -6746,7 +6746,7 @@ BEGIN {
     }
     expect_exact("vid opphavleg 175-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Overgang frå 175 til 176 siffer ved M=2^127-1 (V175).
+    # Overgang frå 175 til 176 siffer ved M=2^127-1 (V176).
     # Uavhengig JS BigInt: omvend Horner-metode, vekta summar og rang i lukka form: 4/4.
     # Grense/bakover 6691 desimalsiffer; avvisingsrang 1; omslag 6655.
     WIDE_HUNDRED_SEVENTY_FIFTH=bi_mul(WIDE_HUNDRED_SEVENTY_FOURTH,M)
@@ -6783,6 +6783,44 @@ BEGIN {
         QA_POWER=bi_mul(QA_POWER,M)
     }
     expect_exact("vid opphavleg 176-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
+
+    # Overgang frå 176 til 177 siffer ved M=2^127-1 (V177).
+    # Uavhengig JS BigInt: omvend Horner-metode, vekta summar og rang i lukka form: 4/4.
+    # Grense/bakover 6729 desimalsiffer; avvisingsrang 1; omslag 6693.
+    WIDE_HUNDRED_SEVENTY_SIXTH=bi_mul(WIDE_HUNDRED_SEVENTY_FIFTH,M)
+    STREAM_FIRST=bi_sub(M,"176"); STREAM_STEP=1
+    choose_rank_wide(WIDE_HUNDRED_SEVENTY_SIXTH)
+    EXPECTED_HUNDRED_SEVENTY_SIXTH=WIDE_HUNDRED_SEVENTY_SIXTH
+    QA_POWER="1"
+    for (QA_I=0;QA_I<176;QA_I++) {
+        EXPECTED_HUNDRED_SEVENTY_SIXTH=bi_sub(EXPECTED_HUNDRED_SEVENTY_SIXTH,bi_mul_small(QA_POWER,176-QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("vid opphavleg 176-siffergrense", CHOSEN_RANK, EXPECTED_HUNDRED_SEVENTY_SIXTH)
+
+    WIDE_N=bi_add(WIDE_HUNDRED_SEVENTY_SIXTH,"1")
+    choose_rank_wide(WIDE_N)
+    expect_exact("vid opphavleg 177-siffer avvising framover", CHOSEN_RANK, "1")
+    STREAM_FIRST=M; STREAM_STEP=-1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_BACK=WIDE_HUNDRED_SEVENTY_SIXTH
+    QA_POWER=M
+    for (QA_I=1;QA_I<176;QA_I++) {
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+    EXPECTED_BACK=bi_add(EXPECTED_BACK,"177")
+    expect_exact("vid opphavleg 177-siffer godkjenning bakover", CHOSEN_RANK, EXPECTED_BACK)
+    STREAM_STEP=1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_WRAP=bi_sub(M,"175")
+    QA_POWER=bi_square(M)
+    for (QA_I=2;QA_I<176;QA_I++) {
+        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("vid opphavleg 177-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
 
     if (FAILURES) {
         printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
