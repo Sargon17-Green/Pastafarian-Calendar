@@ -11,6 +11,7 @@ on:
       - 'Cargo.lock'
       - 'DEVELOPMENT_STAGE.md'
       - 'audit/STAGE_19_PATCH09_CANDIDATE_2026-12-09.md'
+      - 'audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md'
       - '.github/workflows/rust-az-stage19-patch09.yml'
 permissions:
   contents: read
@@ -44,8 +45,36 @@ jobs:
           base='1e8988ca32097c76c90011ba778129484954c37a'
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
           git diff --quiet "$base" "$GITHUB_SHA" -- src/discovery09_fixed_bowl_pours.rs tests/stage18_discovery09_fixed_bowl_pours.rs src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
-          grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+          closure='NOT_CLAIMED'
+          if grep -Fxq 'CURRENT_STAGE=18' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=DISCOVERY09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH08' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19' DEVELOPMENT_STAGE.md
+          elif grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH09_STAGE19_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH09_STAGE19_ACCEPTED_READY_STAGE20' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
+            else
+              exit 1
+            fi
+            if grep -Fxq 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md; then
+              accepted_sha='cd19ccdce19701937d7c24bc8671c9f838c387d7'
+              git merge-base --is-ancestor "$accepted_sha" "$GITHUB_SHA"
+              git diff --quiet "$accepted_sha" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock tools/stage19_patch09_oracle.py
+              grep -Fxq "TESTED_CANDIDATE_SHA=$accepted_sha" audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
+              grep -Fxq 'CANDIDATE_CI=19/19_PASS' audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
+              closure='ACCEPTED'
+            fi
+          else
+            exit 1
+          fi
           grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
           git diff --check "$base" "$GITHUB_SHA"
           cargo fmt --all -- --check
@@ -67,7 +96,7 @@ jobs:
           test "$red" = 101
           grep -Fq 'DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE' evidence/red.stderr.txt
           grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt
-          printf 'STAGE19_NATIVE=PASS\nSTAGE19_DIFFERENTIAL=PASS\nSTAGE18_LEGACY_RED=RETAINED\nSTAGE19_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          printf 'STAGE19_NATIVE=PASS\nSTAGE19_DIFFERENTIAL=PASS\nSTAGE18_LEGACY_RED=RETAINED\nSTAGE19_CLOSURE=%s\n' "$closure" > evidence/result.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
