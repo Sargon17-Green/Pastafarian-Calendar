@@ -132,7 +132,7 @@ jobs:
           printf '%s\n' "$code" > "$d/native-exit.txt"
           cat "$d/native.log" "$d/resource.log"
           test "$code" = 0
-          grep -Fxq 'WX_ASK_NATIVE_CHECKS 23' "$d/native.log"
+          grep -Fxq 'WX_ASK_CHECKS 23' "$d/native.log"
           grep -Fxq 'WX_ASK_NATIVE_PASIS' "$d/native.log"
           ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
       - name: Diferencialar la reala weaving per BigInt-oraklo
