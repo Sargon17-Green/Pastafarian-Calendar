@@ -46,7 +46,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         shell: powershell
         run: |
-          & .\\tests\\Stage45SealedRecheck.QA.ps1
+          & .\tests\Stage45SealedRecheck.QA.ps1
           if (-not $?) { throw 'Nabigo ang buong sealed recheck ng Stage45' }
       - name: Panatilihin ang katibayan ng buong sealed recheck
         if: always()
