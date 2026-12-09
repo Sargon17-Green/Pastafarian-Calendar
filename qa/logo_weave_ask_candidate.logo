@@ -3,8 +3,10 @@
 ; Requires qa.wx candidate, month-geometry v2 and CHOOSE.RANK candidates.
 
 to qa.wx.choose.weaving :ctx :lengths
+  if not (listp :ctx) [output []]
   if not (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [output []]
   if not (qa.wv.valid :lengths) [output []]
+  foreach :lengths [if ? < 4 [output []]]
   localmake "stream monster.stage02.ask :ctx 4 32
   print [WX_ASK_PHASE_STREAM]
   if not (listp :stream) [output []]
