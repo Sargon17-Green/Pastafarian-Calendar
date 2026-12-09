@@ -10,19 +10,23 @@ procedure Endpoint_Weave_Component_Probe is
    package H renames Canonical_Full_Weave_GMP_V164;
    package D renames Endpoint_Weave_V16;
    package G renames D.G;
-   use type BI.Big_Integer;
    use type G.Big_Integer;
 
-   type Word is array (Positive range 1 .. 9) of Natural;
+   type Word is array (Positive range <>) of Natural;
    type Small_Array is array (Positive range 1 .. 3) of Natural;
-   type Code_Array is array (Positive range 1 .. 71) of Natural;
+   type Code_Array is array (Positive range <>) of Natural;
+   type Count_Vector is array (2 .. 4) of Natural;
+   type Count_Matrix is array (2 .. 4) of Count_Vector;
+   type Count_Cube is array (2 .. 4) of Count_Matrix;
+
+   Expected_Full_Counts : constant Count_Cube :=
+     (2 => (2 => (5, 9, 14), 3 => (11, 26, 50), 4 => (19, 55, 125)),
+      3 => (2 => (9, 19, 34), 3 => (26, 71, 155), 4 => (55, 181, 461)),
+      4 => (2 => (14, 34, 69), 3 => (50, 155, 379), 4 => (125, 461, 1301)));
 
    function Word_Of (A : H.Natural_Array) return Word is
-      W : Word := (others => 0);
+      W : Word (1 .. A'Length);
    begin
-      if A'Length /= W'Length then
-         raise Program_Error with "canonical H word length";
-      end if;
       for I in W'Range loop
          W (I) := A (A'First + I - 1);
       end loop;
@@ -30,11 +34,8 @@ procedure Endpoint_Weave_Component_Probe is
    end Word_Of;
 
    function Word_Of (A : D.Natural_Array) return Word is
-      W : Word := (others => 0);
+      W : Word (1 .. A'Length);
    begin
-      if A'Length /= W'Length then
-         raise Program_Error with "endpoint D word length";
-      end if;
       for I in W'Range loop
          W (I) := A (A'First + I - 1);
       end loop;
@@ -42,11 +43,8 @@ procedure Endpoint_Weave_Component_Probe is
    end Word_Of;
 
    function Word_Of (A : Month_Weaving.Natural_Array) return Word is
-      W : Word := (others => 0);
+      W : Word (1 .. A'Length);
    begin
-      if A'Length /= W'Length then
-         raise Program_Error with "two-rail helper word length";
-      end if;
       for I in W'Range loop
          W (I) := A (A'First + I - 1);
       end loop;
@@ -56,11 +54,8 @@ procedure Endpoint_Weave_Component_Probe is
    function Endpoint_Of
      (A : Month_Weaving.Natural_Array) return D.Natural_Array
    is
-      E : D.Natural_Array (1 .. 9);
+      E : D.Natural_Array (1 .. A'Length);
    begin
-      if A'Length /= E'Length then
-         raise Program_Error with "two-rail helper word length";
-      end if;
       for I in E'Range loop
          E (I) := A (A'First + I - 1);
       end loop;
@@ -76,10 +71,11 @@ procedure Endpoint_Weave_Component_Probe is
       return Result;
    end Encode;
 
-   procedure Validate_Endpoint_Word (W : Word) is
-      Counts : Small_Array := (others => 0);
-      Firsts : Small_Array := (others => 0);
-      Lasts  : Small_Array := (others => 0);
+   procedure Validate_Word (W : Word; A, B, C : Natural) is
+      Lengths : constant Small_Array := (A, B, C);
+      Counts  : Small_Array := (others => 0);
+      Firsts  : Small_Array := (others => 0);
+      Lasts   : Small_Array := (others => 0);
    begin
       for I in W'Range loop
          if W (I) not in 1 .. 3 then
@@ -92,7 +88,7 @@ procedure Endpoint_Weave_Component_Probe is
          Lasts (W (I)) := I;
       end loop;
       for J in 1 .. 3 loop
-         if Counts (J) /= 3 then
+         if Counts (J) /= Lengths (J) then
             raise Program_Error with "word multiplicity mismatch";
          end if;
       end loop;
@@ -102,7 +98,28 @@ procedure Endpoint_Weave_Component_Probe is
       if not (Lasts (1) < Lasts (2) and then Lasts (2) < Lasts (3)) then
          raise Program_Error with "closing order mismatch";
       end if;
-   end Validate_Endpoint_Word;
+   end Validate_Word;
+
+   function Factorial (N : Natural) return Natural is
+      Result : Natural := 1;
+   begin
+      for J in 2 .. N loop
+         Result := Result * J;
+      end loop;
+      return Result;
+   end Factorial;
+
+   function Two_Rail_Count (A, B, C : Natural) return Natural is
+      Interior : constant Natural := A + B + C - 6;
+      Denominator : constant Natural :=
+        Factorial (A - 2) * Factorial (B - 2) * Factorial (C - 2);
+      Numerator : constant Natural := Factorial (Interior);
+   begin
+      if Numerator mod Denominator /= 0 then
+         raise Program_Error with "two-rail multinomial division is not exact";
+      end if;
+      return Numerator / Denominator;
+   end Two_Rail_Count;
 
    procedure Put_Word (W : Word) is
    begin
@@ -113,114 +130,147 @@ procedure Endpoint_Weave_Component_Probe is
       Ada.Text_IO.New_Line;
    end Put_Word;
 
-   Lengths_H : constant H.Natural_Array (1 .. 3) := (3, 3, 3);
-   Lengths_D : constant D.Natural_Array (1 .. 3) := (3, 3, 3);
-   Lengths_M : constant Month_Weaving.Natural_Array (1 .. 3) := (3, 3, 3);
-   Picks : constant Month_Weaving.Natural_Array (1 .. 3) := (1, 1, 1);
-   Old_Word : constant Word :=
-     Word_Of (Month_Weaving.From_Choices (Lengths_M, Picks));
-   H_F : H.Family (3);
-   D_F : D.Family;
-   H_Count, D_Count, Expected_G, Rank, Rank_Back : G.Big_Integer;
-   H_Codes, D_Codes : Code_Array := (others => 0);
+   Total_Full_Words : Natural := 0;
+   Total_Two_Rail_Words : Natural := 0;
 begin
    D.Check_Arithmetic_Guard;
-   H.Build (H_F, Lengths_H);
-   D.Build (D_F, Lengths_D);
-   H.Count (H_F, H_Count);
-   D.Count (D_F, D_Count);
-   G.Set_UL (Expected_G, GNATCOLL.GMP.Unsigned_Long (71));
-   if H_Count /= Expected_G then
-      raise Program_Error with "canonical H count did not equal 71";
-   end if;
-   if D_Count /= Expected_G then
-      raise Program_Error with "endpoint D count did not equal 71";
-   end if;
 
-   -- Compare every one-based lexicographic rank, not only family cardinality.
-   for K in 1 .. 71 loop
-      G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (K));
-      declare
-         H_Array : constant H.Natural_Array := H.Unrank (H_F, Rank);
-         D_Array : constant D.Natural_Array := D.Unrank (D_F, Rank);
-         H_Word : constant Word := Word_Of (H_Array);
-         D_Word : constant Word := Word_Of (D_Array);
-         H_Code : constant Natural := Encode (H_Word);
-         D_Code : constant Natural := Encode (D_Word);
-      begin
-         Validate_Endpoint_Word (H_Word);
-         Validate_Endpoint_Word (D_Word);
-         if H_Word /= D_Word then
-            raise Program_Error with "H/D lexicographic rank mismatch";
-         end if;
-         for Previous in 1 .. K - 1 loop
-            if H_Codes (Previous) = H_Code or else D_Codes (Previous) = D_Code then
-               raise Program_Error with "duplicate H or D word";
-            end if;
+   -- All 27 ordered three-month geometries with each length in 2..4.
+   for A in 2 .. 4 loop
+      for B in 2 .. 4 loop
+         for C in 2 .. 4 loop
+            declare
+               H_Lengths : constant H.Natural_Array (1 .. 3) := (A, B, C);
+               D_Lengths : constant D.Natural_Array (1 .. 3) := (A, B, C);
+               M_Lengths : constant Month_Weaving.Natural_Array (1 .. 3) := (A, B, C);
+               Expected : constant Natural := Expected_Full_Counts (A, B, C);
+               Two_Rail_Total : constant Natural := Two_Rail_Count (A, B, C);
+               H_F : H.Family (3);
+               D_F : D.Family;
+               H_Codes : Code_Array (1 .. Expected) := (others => 0);
+               D_Codes : Code_Array (1 .. Expected) := (others => 0);
+               H_Count, D_Count, Expected_G, Rank, Rank_Back : G.Big_Integer;
+            begin
+               Ada.Text_IO.Put ("GEOMETRY=");
+               Ada.Text_IO.Put (Natural'Image (A));
+               Ada.Text_IO.Put (",");
+               Ada.Text_IO.Put (Natural'Image (B));
+               Ada.Text_IO.Put (",");
+               Ada.Text_IO.Put (Natural'Image (C));
+               Ada.Text_IO.New_Line;
+
+               H.Build (H_F, H_Lengths);
+               D.Build (D_F, D_Lengths);
+               H.Count (H_F, H_Count);
+               D.Count (D_F, D_Count);
+               G.Set_UL (Expected_G, GNATCOLL.GMP.Unsigned_Long (Expected));
+               if H_Count /= Expected_G then
+                  raise Program_Error with "canonical H count differs from independent count table";
+               end if;
+               if D_Count /= Expected_G then
+                  raise Program_Error with "endpoint D count differs from independent count table";
+               end if;
+
+               -- Compare every H/D rank and prove D Rank/Unrank inversion.
+               for K in 1 .. Expected loop
+                  G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (K));
+                  declare
+                     H_Array : constant H.Natural_Array := H.Unrank (H_F, Rank);
+                     D_Array : constant D.Natural_Array := D.Unrank (D_F, Rank);
+                     H_Word : constant Word := Word_Of (H_Array);
+                     D_Word : constant Word := Word_Of (D_Array);
+                     H_Code : constant Natural := Encode (H_Word);
+                     D_Code : constant Natural := Encode (D_Word);
+                  begin
+                     Validate_Word (H_Word, A, B, C);
+                     Validate_Word (D_Word, A, B, C);
+                     if H_Word /= D_Word then
+                        raise Program_Error with "H/D lexicographic rank mismatch";
+                     end if;
+                     for Previous in 1 .. K - 1 loop
+                        if H_Codes (Previous) = H_Code or else D_Codes (Previous) = D_Code then
+                           raise Program_Error with "duplicate H or D word";
+                        end if;
+                     end loop;
+                     H_Codes (K) := H_Code;
+                     D_Codes (K) := D_Code;
+                     D.Rank (D_F, D_Array, Rank_Back);
+                     if Rank_Back /= Rank then
+                        raise Program_Error with "D Rank/Unrank inverse failed";
+                     end if;
+                     Ada.Text_IO.Put ("H_WORD=");
+                     Put_Word (H_Word);
+                     Ada.Text_IO.Put ("D_WORD=");
+                     Put_Word (D_Word);
+                  end;
+               end loop;
+
+               -- Confirm the fixed two-rail family is contained in both full families.
+               for K in 1 .. Two_Rail_Total loop
+                  declare
+                     Two_Rail_Rank : constant BI.Big_Integer := BI.To_Big_Integer (K);
+                     M_Array : constant Month_Weaving.Natural_Array :=
+                       Month_Weaving.Unrank_Canonical_Weave (M_Lengths, Two_Rail_Rank);
+                     M_Word : constant Word := Word_Of (M_Array);
+                     Code : constant Natural := Encode (M_Word);
+                     In_H : Boolean := False;
+                     In_D : Boolean := False;
+                     D_Array : constant D.Natural_Array := Endpoint_Of (M_Array);
+                  begin
+                     for J in 1 .. Expected loop
+                        In_H := In_H or else H_Codes (J) = Code;
+                        In_D := In_D or else D_Codes (J) = Code;
+                     end loop;
+                     if not In_H or else not In_D then
+                        raise Program_Error with "two-rail word absent from H or D";
+                     end if;
+                     D.Rank (D_F, D_Array, Rank_Back);
+                     Ada.Text_IO.Put ("TWO_RAIL_WORD=");
+                     Put_Word (M_Word);
+                  end;
+               end loop;
+
+               if A = 3 and then B = 3 and then C = 3 then
+                  G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (10));
+                  declare
+                     H_Rank10 : constant Word := Word_Of (H.Unrank (H_F, Rank));
+                     D_Rank10 : constant Word := Word_Of (D.Unrank (D_F, Rank));
+                  begin
+                     if H_Rank10 /= D_Rank10 then
+                        raise Program_Error with "rank-10 H/D mismatch";
+                     end if;
+                     Ada.Text_IO.Put ("H_RANK10=");
+                     Put_Word (H_Rank10);
+                     Ada.Text_IO.Put ("D_RANK10=");
+                     Put_Word (D_Rank10);
+                  end;
+               end if;
+
+               Total_Full_Words := Total_Full_Words + Expected;
+               Total_Two_Rail_Words := Total_Two_Rail_Words + Two_Rail_Total;
+               Ada.Text_IO.Put ("GEOMETRY_RESULT=");
+               Ada.Text_IO.Put (Natural'Image (A));
+               Ada.Text_IO.Put (",");
+               Ada.Text_IO.Put (Natural'Image (B));
+               Ada.Text_IO.Put (",");
+               Ada.Text_IO.Put (Natural'Image (C));
+               Ada.Text_IO.Put (";FULL_COUNT=");
+               Ada.Text_IO.Put (Natural'Image (Expected));
+               Ada.Text_IO.Put (";TWO_RAIL_COUNT=");
+               Ada.Text_IO.Put (Natural'Image (Two_Rail_Total));
+               Ada.Text_IO.Put_Line (";RANKWISE=PASS");
+            end;
          end loop;
-         H_Codes (K) := H_Code;
-         D_Codes (K) := D_Code;
-         D.Rank (D_F, D_Array, Rank_Back);
-         if Rank_Back /= Rank then
-            raise Program_Error with "D Rank/Unrank inverse failed";
-         end if;
-         Ada.Text_IO.Put ("H_WORD=");
-         Put_Word (H_Word);
-         Ada.Text_IO.Put ("D_WORD=");
-         Put_Word (D_Word);
-      end;
+      end loop;
    end loop;
 
-   -- The old two-rail helper is a strict subset, not the normative H family.
-   for K in 1 .. 6 loop
-      declare
-         Two_Rail_Rank : constant BI.Big_Integer := BI.To_Big_Integer (K);
-         Two_Rail_Array : constant Month_Weaving.Natural_Array :=
-           Month_Weaving.Unrank_Canonical_Weave (Lengths_M, Two_Rail_Rank);
-         Two_Rail_Word : constant Word := Word_Of (Two_Rail_Array);
-         Code : constant Natural := Encode (Two_Rail_Word);
-         In_H : Boolean := False;
-         In_D : Boolean := False;
-         D_Array : constant D.Natural_Array := Endpoint_Of (Two_Rail_Array);
-      begin
-         for J in 1 .. 71 loop
-            In_H := In_H or else H_Codes (J) = Code;
-            In_D := In_D or else D_Codes (J) = Code;
-         end loop;
-         if not In_H or else not In_D then
-            raise Program_Error with "two-rail word not contained in H and D";
-         end if;
-         D.Rank (D_F, D_Array, Rank_Back);
-         Ada.Text_IO.Put ("TWO_RAIL_WORD=");
-         Put_Word (Two_Rail_Word);
-      end;
-   end loop;
-
-   G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (10));
-   declare
-      H_Rank10 : constant Word := Word_Of (H.Unrank (H_F, Rank));
-      D_Rank10 : constant Word := Word_Of (D.Unrank (D_F, Rank));
-   begin
-      if H_Rank10 /= D_Rank10 then
-         raise Program_Error with "rank-10 H/D mismatch";
-      end if;
-      Ada.Text_IO.Put ("H_RANK10=");
-      Put_Word (H_Rank10);
-      Ada.Text_IO.Put ("D_RANK10=");
-      Put_Word (D_Rank10);
-   end;
-
-   Ada.Text_IO.Put_Line ("FULL_CANONICAL_H_COUNT=71");
-   Ada.Text_IO.Put_Line ("ENDPOINT_D_COUNT=71");
-   Ada.Text_IO.Put_Line ("H_UNIQUE_WORDS=71");
-   Ada.Text_IO.Put_Line ("D_UNIQUE_WORDS=71");
-   Ada.Text_IO.Put_Line ("H_D_EXACT_RANKWISE_EQUALITY=71/71");
-   Ada.Text_IO.Put_Line ("D_RANK_UNRANK_ALL=71");
-   Ada.Text_IO.Put_Line ("H_D_MULTIPLICITY_AND_ORDER_ALL=71");
-   Ada.Text_IO.Put_Line ("TWO_RAIL_HELPER_COUNT=6");
-   Ada.Text_IO.Put_Line ("TWO_RAIL_HELPER_SUBSET_OF_H_AND_D=6/6");
-   Ada.Text_IO.Put ("OLD_FROM_CHOICES=");
-   Put_Word (Old_Word);
+   if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271 then
+      raise Program_Error with "unexpected aggregate geometry totals";
+   end if;
+   Ada.Text_IO.Put_Line ("FAMILY_GEOMETRIES=27");
+   Ada.Text_IO.Put_Line ("H_D_RANKWISE_EQUALITY_TOTAL=3913/3913");
+   Ada.Text_IO.Put_Line ("D_RANK_UNRANK_TOTAL=3913/3913");
+   Ada.Text_IO.Put_Line ("TWO_RAIL_SUBSET_TOTAL=271/271");
    Ada.Text_IO.Put_Line ("COMPONENT_PROBE_COMPLETED=YES");
    Ada.Text_IO.Put_Line ("ACTUAL_CALENDAR_F_CALLS=0");
 end Endpoint_Weave_Component_Probe;

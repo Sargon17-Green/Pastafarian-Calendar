@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite permutation oracle for the canonical H and endpoint D components."""
+"""Independent brute-force oracle for 27 three-month H/D component geometries."""
 import itertools
 import sys
 
@@ -32,84 +32,132 @@ def from_choices(lengths, picks):
     return out
 
 def main():
-    lengths = [3, 3, 3]
     first, step = 10, 1
-    interior = sum(lengths) - 2 * len(lengths)
-    tickets = [choose_rank(answer_at(first, step, i), step, interior - i)
-               for i in range(interior)]
-    old = from_choices(lengths, tickets)
-    full_h_count = 71
-    endpoint_d_count = 71
-    global_rank = choose_rank(first, step, endpoint_d_count)
-    print({"M": M, "lengths": lengths, "first": first, "step": step,
-           "old_tickets": tickets, "two_rail_count": 6,
-           "full_h_count": full_h_count, "endpoint_d_count": endpoint_d_count,
-           "endpoint_global_rank": global_rank, "old_two_rail_weave": old})
+    lengths = [3, 3, 3]
+    tickets = [choose_rank(answer_at(first, step, i), step, 3 - i)
+               for i in range(3)]
     assert tickets == [1, 1, 1]
-    assert old == [1, 2, 3, 1, 2, 3, 1, 2, 3]
-    assert full_h_count == endpoint_d_count == 71
-    assert global_rank == 10
+    assert from_choices(lengths, tickets) == [1, 2, 3, 1, 2, 3, 1, 2, 3]
+    assert choose_rank(first, step, 71) == 10
+    print({"M": M, "synthetic_lengths": lengths, "tickets": tickets,
+           "full_family_count": 71, "rank10": 10})
     print("PURE_MODEL_PASS")
 
-def is_full_endpoint_word(word):
-    if len(word) != 9 or any(word.count(month) != 3 for month in (1, 2, 3)):
+def multiset_permutations(lengths):
+    remaining = list(lengths)
+    word = []
+    total = sum(lengths)
+    def visit():
+        if len(word) == total:
+            yield tuple(word)
+            return
+        for index in range(len(remaining)):
+            if remaining[index]:
+                remaining[index] -= 1
+                word.append(index + 1)
+                yield from visit()
+                word.pop()
+                remaining[index] += 1
+    yield from visit()
+
+def is_full_endpoint_word(word, lengths):
+    if len(word) != sum(lengths):
         return False
-    firsts = [word.index(month) for month in (1, 2, 3)]
-    lasts = [len(word) - 1 - word[::-1].index(month) for month in (1, 2, 3)]
+    if any(word.count(index + 1) != count for index, count in enumerate(lengths)):
+        return False
+    firsts = [word.index(index + 1) for index in range(len(lengths))]
+    lasts = [len(word) - 1 - word[::-1].index(index + 1)
+             for index in range(len(lengths))]
     return firsts == sorted(firsts) and lasts == sorted(lasts)
 
-def parse_words(lines, prefix):
-    result = []
-    for line in lines:
-        if line.startswith(prefix):
-            payload = line.split("=", 1)[1].strip()
-            result.append(tuple(int(part.strip()) for part in payload.split(",")))
-    return result
+def is_two_rail_word(word, lengths):
+    months = tuple(range(1, len(lengths) + 1))
+    return (word[:len(months)] == months and word[-len(months):] == months
+            and all(word.count(index + 1) == count
+                    for index, count in enumerate(lengths)))
+
+def parse_word(line):
+    payload = line.split("=", 1)[1].strip()
+    return tuple(int(part.strip()) for part in payload.split(","))
 
 def verify_component_output(path):
     with open(path, "r", encoding="utf-8") as source:
         lines = [line.rstrip("\n") for line in source]
-    h_words = parse_words(lines, "H_WORD=")
-    d_words = parse_words(lines, "D_WORD=")
-    two_rail_words = parse_words(lines, "TWO_RAIL_WORD=")
-    expected_full = {
-        word for word in set(itertools.permutations((1, 1, 1, 2, 2, 2, 3, 3, 3)))
-        if is_full_endpoint_word(word)
-    }
-    expected_two_rail = {
-        (1, 2, 3) + middle + (1, 2, 3)
-        for middle in itertools.permutations((1, 2, 3))
-    }
-    assert len(expected_full) == 71, len(expected_full)
-    assert len(h_words) == len(d_words) == 71
-    assert len(set(h_words)) == len(set(d_words)) == 71
-    assert set(h_words) == expected_full, "canonical H set differs from independent enumeration"
-    assert set(d_words) == expected_full, "endpoint D set differs from independent enumeration"
-    assert h_words == d_words, "canonical H and endpoint D rank order differs"
-    assert len(two_rail_words) == 6 and len(set(two_rail_words)) == 6
-    assert set(two_rail_words) == expected_two_rail
-    assert expected_two_rail <= expected_full
+    groups = {}
+    current = None
+    rank10_h = []
+    rank10_d = []
+    for line in lines:
+        if line.startswith("GEOMETRY="):
+            current = tuple(int(part.strip()) for part in line.split("=", 1)[1].split(","))
+            assert current not in groups, current
+            groups[current] = {"H": [], "D": [], "TWO_RAIL": []}
+        elif line.startswith("H_WORD="):
+            groups[current]["H"].append(parse_word(line))
+        elif line.startswith("D_WORD="):
+            groups[current]["D"].append(parse_word(line))
+        elif line.startswith("TWO_RAIL_WORD="):
+            groups[current]["TWO_RAIL"].append(parse_word(line))
+        elif line.startswith("H_RANK10="):
+            rank10_h.append(parse_word(line))
+        elif line.startswith("D_RANK10="):
+            rank10_d.append(parse_word(line))
+
+    expected_geometries = list(itertools.product(range(2, 5), repeat=3))
+    assert set(groups) == set(expected_geometries), (len(groups), sorted(groups))
+    full_total = 0
+    two_rail_total = 0
+    permutation_total = 0
+    for lengths in expected_geometries:
+        group = groups[lengths]
+        all_words = list(multiset_permutations(lengths))
+        permutation_total += len(all_words)
+        expected_full = {word for word in all_words if is_full_endpoint_word(word, lengths)}
+        expected_two_rail = {word for word in all_words if is_two_rail_word(word, lengths)}
+        h_words = group["H"]
+        d_words = group["D"]
+        two_rail_words = group["TWO_RAIL"]
+        assert expected_full, lengths
+        assert len(h_words) == len(d_words) == len(expected_full), (
+            lengths, len(h_words), len(d_words), len(expected_full))
+        assert len(set(h_words)) == len(set(d_words)) == len(expected_full), (
+            "duplicate H/D word", lengths)
+        assert set(h_words) == expected_full, ("H set mismatch", lengths)
+        assert set(d_words) == expected_full, ("D set mismatch", lengths)
+        assert h_words == d_words, ("H/D rank order mismatch", lengths)
+        assert len(two_rail_words) == len(expected_two_rail), (
+            "two-rail count mismatch", lengths)
+        assert len(set(two_rail_words)) == len(expected_two_rail), (
+            "duplicate two-rail word", lengths)
+        assert set(two_rail_words) == expected_two_rail, (
+            "two-rail set mismatch", lengths)
+        assert expected_two_rail <= expected_full, (
+            "two-rail family not contained in full family", lengths)
+        full_total += len(expected_full)
+        two_rail_total += len(expected_two_rail)
+
+    assert full_total == 3913, full_total
+    assert two_rail_total == 271, two_rail_total
+    assert permutation_total == 104250, permutation_total
     expected_rank10 = (1, 1, 2, 1, 3, 2, 2, 3, 3)
-    assert parse_words(lines, "H_RANK10=") == [expected_rank10]
-    assert parse_words(lines, "D_RANK10=") == [expected_rank10]
+    assert rank10_h == rank10_d == [expected_rank10], (rank10_h, rank10_d)
     for marker in (
-        "H_UNIQUE_WORDS=71",
-        "D_UNIQUE_WORDS=71",
-        "H_D_EXACT_RANKWISE_EQUALITY=71/71",
-        "D_RANK_UNRANK_ALL=71",
-        "H_D_MULTIPLICITY_AND_ORDER_ALL=71",
-        "TWO_RAIL_HELPER_COUNT=6",
-        "TWO_RAIL_HELPER_SUBSET_OF_H_AND_D=6/6",
+        "FAMILY_GEOMETRIES=27",
+        "H_D_RANKWISE_EQUALITY_TOTAL=3913/3913",
+        "D_RANK_UNRANK_TOTAL=3913/3913",
+        "TWO_RAIL_SUBSET_TOTAL=271/271",
         "COMPONENT_PROBE_COMPLETED=YES",
         "ACTUAL_CALENDAR_F_CALLS=0",
     ):
         assert marker in lines, marker
-    print("INDEPENDENT_MULTISETPERMUTATION_ENUMERATION=71")
-    print("CANONICAL_H_WORD_SET_EXACT_MATCH=PASS")
-    print("ENDPOINT_D_WORD_SET_EXACT_MATCH=PASS")
-    print("H_D_RANKWISE_ORDER_EXACT_MATCH=71/71")
-    print("TWO_RAIL_HELPER_SUBSET=6/6")
-    print("RANK10_H_D_MATCH=PASS")
+    print("INDEPENDENT_MULTISETPERMUTATIONS=104250")
+    print("GEOMETRIES_EXHAUSTIVELY_CHECKED=27")
+    print("CANONICAL_H_VS_ENDPOINT_D_RANKS=3913/3913")
+    print("CANONICAL_H_SET_MATCHES_INDEPENDENT_ORACLE=PASS")
+    print("ENDPOINT_D_SET_MATCHES_INDEPENDENT_ORACLE=PASS")
+    print("D_RANK_UNRANK_INVERSES=3913/3913")
+    print("TWO_RAIL_SUBSETS=271/271")
+    print("RANK10_WITNESS_MATCH=PASS")
     print("INDEPENDENT_ENUMERATION_PASS=YES")
 
 if __name__ == "__main__":
