@@ -335,7 +335,6 @@ q3Jangka(
     'PANGGILAN_PATCH22_BEBAS'
 );
 q3Wajib($providerCalls === 0, 'PEMBINA_DIPANGGIL_SEBELUM_PENGESAHAN_PATCH22');
-$trustedYear5000ForKernel = static fn(): array => $trusted[5000];
 
 q3Jangka(
     OutOfRangeException::class,
