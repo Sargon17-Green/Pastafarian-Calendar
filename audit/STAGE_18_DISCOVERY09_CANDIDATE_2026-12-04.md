@@ -12,7 +12,7 @@ EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE
 STAGE18_CANDIDATE=DISCOVERY09_FIXED_BOWL_POURS
 STAGE18_CLOSURE=NOT_CLAIMED
 NATIVE_LOCAL=PASS
-REMOTE_CI=PENDING
+REMOTE_CI=RETRY_PENDING
 PATCH09_IMPLEMENTED=NO
 NO_CARGO_MANIFEST_CHANGE=YES
 NO_CARGO_LOCK_CHANGE=YES
@@ -133,3 +133,26 @@ Təmizləmə və əhatə:
 - RELEASE=NOT_PERFORMED
 
 Yerli Native qəbul qapıları sübutla keçib. Bu nəticə uzaq GitHub Actions reqressiyalarını əvəz etmir; namizəd indi ayrıca branch commit-i ilə yerləşdirilir və avtomatik CI nəticələri gözlənilir. Tarixi RED iddiası yoxdur.
+
+## İlk avtomatik CI cəhdi və düzəliş — 2026-12-09
+
+İlk namizəd commit-i:
+- CI_FIRST_ATTEMPT_SHA=d0baafffca35c6eb9637e67269509f254a0ecb9a
+- STAGE04_FIRST_RUN=48254598453
+- STAGE14_FIRST_RUN=48254598327
+- STAGE15_FIRST_RUN=48254598354
+- STAGE16_FIRST_RUN=48254598253
+- STAGE18_FIRST_RUN=48254598398
+
+Yoxlanmış job loglarında Stage04, Stage14, Stage15 və Stage16 format qapısı yalnız GitHub-a ötürülmüş üç Rust faylında son sətir LF baytının itməsi səbəbindən uğursuz oldu; funksional testlərə çatmadılar. Yerli namizəd fayllarında LF mövcud idi, lakin GitHub blob məzmununun son LF-i oxu/ötürmə sərhədində itmişdi. Düzəliş olaraq üç faylın son LF-i bərpa edildi.
+
+Stage18 workflow-u checkout-un standart dayaz tarixçəsi ilə işə düşdüyü üçün Stage16 qəbul commit-ini tapa bilmədi. Checkout-a fetch-depth: 0 əlavə edildi; sələf commit-inin ancestry qapısı saxlanıldı.
+
+İlk cəhdin nəticəsi:
+- STAGE04_14_15_16_FUNCTIONAL_TESTS=NOT_REACHED_FORMAT_GATE
+- STAGE18_FUNCTIONAL_TESTS=NOT_REACHED_HISTORY_GATE
+- STAGE18_CLOSURE=NOT_CLAIMED
+- REMOTE_CI=RETRY_PENDING
+- PATCH09_IMPLEMENTED=NO
+
+Düzəlişlərdən sonra yeni commit avtomatik CI-ni yenidən başladacaq; ilk cəhdin uğursuz nəticələri tarixçədə saxlanılır.
