@@ -82,20 +82,76 @@ jobs:
           probe = """  let _ = diagnostic_log_fused_row(previous, positions, first_count, last_count)
           """
           source = source[:position] + probe + source[position:]
-          singleton_old = "[1] -> SparseRow(offset + 1, weights_tail, scale)"
-          singleton_new = "[value] -> SparseRow(offset + 1, weights_tail, scale * value)"
-          if source.count(singleton_old) != 1:
-              raise SystemExit("La unuopa distribua branĉo ne estas unika.")
-          source = source.replace(singleton_old, singleton_new, 1)
-          reverse_old = "reverse_counts(acc, [])"
-          if source.count(reverse_old) != 2:
-              raise SystemExit("La du inversigaj vokoj ne estas unikaj.")
-          source = source.replace(reverse_old, "list.reverse(acc)")
-          reverse_start = source.index("fn reverse_counts(")
-          reverse_end = source.index("// Kunfandu la antaŭlastan enmetan vicon", reverse_start)
-          source = source[:reverse_start] + source[reverse_end:]
           path.write_text(source)
-          print("PROVA_LIST_REVERSE_ENMETITA")
+          calendar_path = Path("src/pastafari/calendar.gleam")
+          calendar_source = calendar_path.read_text()
+          ratio_start = calendar_source.index("// La proporcio por posta pozitiva monato")
+          ratio_end = calendar_source.index("fn weave_prefix_factors(", ratio_start)
+          new_ratios = """fn weave_prefix_ratios(
+            remaining: List(Int),
+            opened: Int,
+            total: Int,
+          ) -> List(#(Int, Int)) {
+            let reversed = list.reverse(list.take(remaining, opened))
+            weave_prefix_ratios_loop(reversed, total, 1, 1, [])
+          }
+
+          fn weave_prefix_ratios_loop(
+            reversed: List(Int),
+            total_remaining: Int,
+            numerator: Int,
+            denominator: Int,
+            acc: List(#(Int, Int)),
+          ) -> List(#(Int, Int)) {
+            case reversed {
+              [] -> acc
+              [n, ..rest] -> {
+                let prefix_total = total_remaining - n
+                case n {
+                  0 -> weave_prefix_ratios_loop(
+                    rest,
+                    prefix_total,
+                    numerator,
+                    denominator,
+                    [#(0, 0), ..acc],
+                  )
+                  _ -> {
+                    let #(local_num, local_den) = case prefix_total == 0 || n == 1 {
+                      True -> #(1, 1)
+                      False -> #(n - 1, prefix_total + n - 1)
+                    }
+                    let ratio = #(numerator * local_num, denominator * local_den)
+                    let #(next_num, next_den) = case prefix_total == 0 || n == 1 {
+                      True -> #(numerator, denominator)
+                      False -> #(
+                        numerator * prefix_total,
+                        denominator * { prefix_total + n - 1 },
+                      )
+                    }
+                    weave_prefix_ratios_loop(
+                      rest,
+                      prefix_total,
+                      next_num,
+                      next_den,
+                      [ratio, ..acc],
+                    )
+                  }
+                }
+              }
+            }
+          }
+
+          """
+          if ratio_end <= ratio_start:
+              raise SystemExit("La proporcia funkcio ne estas limigita.")
+          calendar_source = calendar_source[:ratio_start] + new_ratios + calendar_source[ratio_end:]
+          old_call = "let #(_, _, ratios) = weave_prefix_ratios(remaining, opened, 0)"
+          new_call = "let ratios = weave_prefix_ratios(remaining, opened, total)"
+          if calendar_source.count(old_call) != 1:
+              raise SystemExit("La vokaĵo de la proporcia funkcio ne estas unika.")
+          calendar_source = calendar_source.replace(old_call, new_call, 1)
+          calendar_path.write_text(calendar_source)
+          print("PROVA_TAIL_REVERSE_RATIOS_ENMETITA")
           PY
           gleam format
           gleam format --check src test
