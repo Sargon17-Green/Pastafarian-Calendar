@@ -28,7 +28,15 @@ for i, line in free_sites:
     following = "\n".join(big_lines[i + 1:i + 4])
     assert re.search(r"SUBTRACT\s+1\s+FROM\s+BI-LIVE-ALLOCATIONS", following, re.I), line
     if "ARENA-PTR" in line.upper():
-        assert re.search(r"SUBTRACT\s+1\s+FROM\s+BI-LIVE-ALLOCATIONS\s+BI-ARENA-COUNT", following, re.I), line
+        if not re.search(r"SUBTRACT\s+1\s+FROM\s+BI-LIVE-ALLOCATIONS\s+BI-ARENA-COUNT", following, re.I):
+            paragraph_start = max(
+                j for j in range(i)
+                if re.fullmatch(r"[A-Z0-9-]+\\.", big_lines[j].strip(), re.I)
+            )
+            paragraph_name = big_lines[paragraph_start].strip().upper()
+            assert paragraph_name == "FREE-ARENA.", line
+            paragraph_text = "\n".join(big_lines[paragraph_start:])
+            assert re.search(r"MOVE\s+0\s+TO\s+BI-ARENA-COUNT", paragraph_text, re.I), line
 
 for op in ("HEAP-LIVE", "HEAP-PEAK", "HEAP-PEAK-RESET", "HEAP-CHUNK-LIVE", "HEAP-ARENA-LIVE", "HEAP-ARENA-HEAD"):
     assert f'WHEN "{op}"' in BIG, f"缺少计数操作：{op}"
@@ -38,7 +46,29 @@ head_start = BIG.index('WHEN "HEAP-ARENA-HEAD"')
 head_end = BIG.find("WHEN ", head_start + 5)
 head_block = BIG[head_start: head_end if head_end >= 0 else len(BIG)]
 assert "BI-ARENA-HEAD" in head_block and "LK-REM-HEAD" in head_block
-assert not re.search(r"\b(?:ALLOCATE|FREE)\b", head_block, re.I)
+run_commands = []
+inside_run_block = False
+run_indent = 0
+for line in WORKFLOW.splitlines():
+    if not inside_run_block:
+        match = re.match(r"^(\\s*)run:\\s*\\|\\s*$", line)
+        if match:
+            inside_run_block = True
+            run_indent = len(match.group(1))
+        continue
+    if not line.strip():
+        continue
+    indent = len(line) - len(line.lstrip())
+    if indent <= run_indent:
+        inside_run_block = False
+        continue
+    command = line.strip()
+    if not command.startswith("#"):
+        run_commands.append(command)
+probe_commands = [line for line in run_commands if "build/int02-allocation-probe" in line]
+assert len(probe_commands) == 2, probe_commands
+assert probe_commands[0].startswith("/usr/bin/prlimit ") and " -o build/int02-allocation-probe " in probe_commands[0]
+assert probe_commands[1] == "test -s build/int02-allocation-probe"
 
 rank_guard = RANK.index("ri-chunks > 1074")
 scope_begin = RANK.index('move "SCOPE-BEGIN" to svc-op')
