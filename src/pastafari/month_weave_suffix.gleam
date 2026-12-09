@@ -315,6 +315,8 @@ fn fused_final_rows(
           fused_final_rows_loop(
             positions,
             first_count - 2,
+            first_count,
+            last_count,
             initial_weight,
             0,
             previous_reversed,
@@ -329,6 +331,8 @@ fn fused_final_rows(
 fn fused_final_rows_loop(
   positions: Int,
   x: Int,
+  first_count: Int,
+  last_count: Int,
   weight: Int,
   suffix_weight: Int,
   previous_reversed: List(Int),
@@ -358,6 +362,8 @@ fn fused_final_rows_loop(
           fused_final_rows_loop(
             positions - 1,
             x + 1,
+            first_count,
+            last_count,
             next_weight,
             next_suffix_weight,
             next_previous,
