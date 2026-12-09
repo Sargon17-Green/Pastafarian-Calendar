@@ -53,7 +53,7 @@ jobs:
           test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
           test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
           test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
-          test "$(git hash-object qa/logo_weave_ask_candidate.logo)" = bce04c2ac4f02f8e49904c2381cb47df138407bc
+          test "$(git hash-object qa/logo_weave_ask_candidate.logo)" = b472c2ce9396751c427403928d9d245956baaf73
           test "$(git hash-object qa/logo_weave_ask_driver.logo)" = 3198ff98f8100400698c9f99699f5cda899d1a70
           test "$(git hash-object qa/logo_weave_ask_gate.js)" = 270a8d6e24612a37a0ffe2e1e252fee91e181e4e
           test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 0bbc08028e35475eae86931f37dc6bfe24d75dcd
