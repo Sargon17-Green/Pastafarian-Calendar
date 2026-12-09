@@ -257,6 +257,9 @@ def verify_component_output(path):
         "TWO_RAIL_SUBSET_TOTAL=271/271",
         "INTEGRATION_CASES=270/270",
         "WIDE_INTEGRATION_CASES=8/8",
+        "D_FAULT_INJECTION_ROWS=47/47",
+        "D_REBUILD_AFTER_FAULT=47/47",
+        "D_REBUILT_RANK_UNRANK=47/47",
         "MAX_TOTAL_COUNT_MATCH=YES",
         "BOUNDARY_REJECTIONS=2/2",
         "MAX_TOTAL_H_D_COUNT_EQUAL=YES",
@@ -282,6 +285,9 @@ def verify_component_output(path):
     print("MAX_MONTH_GEOMETRY=47")
     print("WIDE_RANK_CHOOSER_CASES=8/8")
     print("WIDE_H_D_ADAPTER_RANKWISE=8/8")
+    print("D_FAULT_INJECTION_ROWS=47/47")
+    print("D_REBUILD_AFTER_FAULT=47/47")
+    print("D_REBUILT_RANK_UNRANK=47/47")
     print("MAX_TOTAL_DAYS_GEOMETRY=47/5778")
     print("MAX_TOTAL_COUNT_DIGITS=9478")
     print("MAX_TOTAL_COUNT_MODULI=PASS")

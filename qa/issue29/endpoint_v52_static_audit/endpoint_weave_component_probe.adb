@@ -137,6 +137,9 @@ procedure Endpoint_Weave_Component_Probe is
 
    Integration_Cases : Natural := 0;
    Wide_Integration_Cases : Natural := 0;
+   Fault_Injection_Cases : Natural := 0;
+   Fault_Rebuild_Cases : Natural := 0;
+   Fault_Rank_Cases : Natural := 0;
 
    procedure Check_Integration
      (H_F : H.Family; D_F : D.Family; H_Count : G.Big_Integer;
@@ -455,6 +458,64 @@ begin
       end if;
    end;
 
+   -- Inject failure after every possible D row allocation, then rebuild and recheck.
+   declare
+      D_Lengths : constant D.Natural_Array (1 .. 47) := (others => 3);
+      Expected_Count : constant G.Big_Integer :=
+        G.Make ("3281172945128611463395035567033371386292728326282784797931202548038397975605817967699359173486");
+   begin
+      for Fault in 1 .. 47 loop
+         declare
+            D_F : D.Family;
+            D_Count, Rank_Back : G.Big_Integer;
+            Rank_One : constant G.Big_Integer := G.Make ("1");
+            Injected, Not_Ready : Boolean := False;
+         begin
+            begin
+               D.Build (D_F, D_Lengths, Fault);
+            exception
+               when Program_Error => Injected := True;
+            end;
+            if not Injected then
+               raise Program_Error with "D row-allocation fault was not injected";
+            end if;
+            begin
+               D.Count (D_F, D_Count);
+            exception
+               when Program_Error => Not_Ready := True;
+            end;
+            if not Not_Ready then
+               raise Program_Error with "D remained ready after injected build failure";
+            end if;
+
+            D.Build (D_F, D_Lengths);
+            D.Count (D_F, D_Count);
+            if D_Count /= Expected_Count then
+               raise Program_Error with "D rebuild count differs after injected failure";
+            end if;
+            declare
+               D_Word : constant D.Natural_Array := D.Unrank (D_F, Rank_One);
+            begin
+               D.Rank (D_F, D_Word, Rank_Back);
+               if Rank_Back /= Rank_One then
+                  raise Program_Error with "D rebuild Rank/Unrank failed after injected failure";
+               end if;
+            end;
+            Fault_Injection_Cases := Fault_Injection_Cases + 1;
+            Fault_Rebuild_Cases := Fault_Rebuild_Cases + 1;
+            Fault_Rank_Cases := Fault_Rank_Cases + 1;
+         end;
+      end loop;
+      if Fault_Injection_Cases /= 47 or else Fault_Rebuild_Cases /= 47
+        or else Fault_Rank_Cases /= 47
+      then
+         raise Program_Error with "D fault/rebuild case totals mismatch";
+      end if;
+      Ada.Text_IO.Put_Line ("D_FAULT_INJECTION_ROWS=47/47");
+      Ada.Text_IO.Put_Line ("D_REBUILD_AFTER_FAULT=47/47");
+      Ada.Text_IO.Put_Line ("D_REBUILT_RANK_UNRANK=47/47");
+   end;
+
    -- Exercise the exact supported 5,778-day boundary without invoking Unrank.
    declare
       H_Lengths : H.Natural_Array (1 .. 47) := (others => 123);
@@ -537,7 +598,8 @@ begin
    end;
 
    if Total_Full_Words /= 3913 or else Total_Two_Rail_Words /= 271
-     or else Integration_Cases /= 270 or else Wide_Integration_Cases /= 8
+     or else Integration_Cases /= 270 or else Wide_Integration_Cases /= 8 or else Fault_Injection_Cases /= 47
+     or else Fault_Rebuild_Cases /= 47 or else Fault_Rank_Cases /= 47
    then
       raise Program_Error with "unexpected aggregate geometry or integration totals";
    end if;
@@ -547,6 +609,9 @@ begin
    Ada.Text_IO.Put_Line ("TWO_RAIL_SUBSET_TOTAL=271/271");
    Ada.Text_IO.Put_Line ("INTEGRATION_CASES=270/270");
    Ada.Text_IO.Put_Line ("WIDE_INTEGRATION_CASES=8/8");
+   Ada.Text_IO.Put_Line ("D_FAULT_INJECTION_ROWS=47/47");
+   Ada.Text_IO.Put_Line ("D_REBUILD_AFTER_FAULT=47/47");
+   Ada.Text_IO.Put_Line ("D_REBUILT_RANK_UNRANK=47/47");
    Ada.Text_IO.Put_Line ("MAX_TOTAL_COUNT_MATCH=YES");
    Ada.Text_IO.Put_Line ("BOUNDARY_REJECTIONS=2/2");
    Ada.Text_IO.Put_Line ("COMPONENT_PROBE_COMPLETED=YES");

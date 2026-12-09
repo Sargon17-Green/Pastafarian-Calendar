@@ -29,7 +29,7 @@ jobs:
             printf 'LOCK %s expected=%s actual=%s\n' "$1" "$2" "$actual"
             if [ "$actual" != "$2" ]; then exit 1; fi
           }
-          check HEAD^ 'dc1d7c6dfc58a6266eae75bebdfc3b3f8a37f310'
+          check HEAD^ 'fc1be8f152d61a95dd696da764874940a627a170'
           check HEAD^:src/month_weaving.ads '183c0e4d9538ae1defe1b63eb3871ffe7feee991'
           check HEAD^:src/canonical_full_weave_gmp_v164.ads '0b68edf7eddbc33869358bcfcc21e32465fc591e'
           check HEAD^:src/canonical_full_weave_gmp_v164.adb '947c3325b705d61504f09dc1d46275ed14f52249'
@@ -43,10 +43,10 @@ jobs:
           check HEAD^:src/canonical_wide_rank_gmp_v164.ads '14b94e81534e98cfdb07be3824076bd7082385ea'
           check HEAD^:src/canonical_wide_rank_gmp_v164.adb '52b8814c2ab1924cdebafe893a65d97cd3ccfa61'
           check HEAD^:src/normative_oracle.adb '283f8a81963ad51bf417437ec2b53689d2c6e674'
-          check HEAD:qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb 'cc05d7eff06553044668d516ac634e6ef0ee7788'
-          check HEAD:qa/issue29/endpoint_v52_static_audit/counterexample.py '82ccfeacb4dec3dcaa92d23fbf592eaadb35d266'
+          check HEAD:qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb 'dd6c2defbe773638bcee6fd3d760b3221045af73'
+          check HEAD:qa/issue29/endpoint_v52_static_audit/counterexample.py 'd632ff0fc40f30587e5fe07eed716ac08e8ea354'
           git diff --name-only HEAD^ HEAD > evidence/paths.txt
-          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' | diff -u - evidence/paths.txt
+          printf '%s\n' '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml' 'qa/issue29/endpoint_v52_static_audit/counterexample.py' 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb' | diff -u - evidence/paths.txt
           git rev-parse HEAD > evidence/head.txt
           python3 -B qa/issue29/endpoint_v52_static_audit/counterexample.py > evidence/python-counterexample.txt
           cp src/month_weaving.ads src/month_weaving.adb src/canonical_full_weave_gmp_v164.ads src/canonical_full_weave_gmp_v164.adb src/exact_math.ads src/exact_math.adb src/endpoint_weave_v16.ads src/endpoint_weave_v16.adb src/endpoint_integration_v27.ads src/endpoint_integration_v27.adb src/canonical_wide_rank_gmp_v164.ads src/canonical_wide_rank_gmp_v164.adb src/normative_oracle.adb qa/issue29/endpoint_v52_static_audit/*.py qa/issue29/endpoint_v52_static_audit/*.adb qa/issue29/endpoint_v52_static_audit/*.gpr evidence/
