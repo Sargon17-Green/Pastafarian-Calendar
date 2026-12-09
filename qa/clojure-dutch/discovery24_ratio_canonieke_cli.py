@@ -101,7 +101,7 @@ def controleer_resultaat(uit, invoer, map):
     eis((map / "cli_blob_sha.txt").read_text().strip() == "153c81a6160b54296231da86b8eac993fb9c10b7", "CLI-blob")
     eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "0bd0616ab7fb0d1d2b17144f2db171b89b1cce58", "gekoppelde bron-blob")
     eis((map / "component_blob_sha.txt").read_text().strip() == "d55253fda353f2ac87e97c1cdcdc55892bfde748", "W-component-blob")
-    eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7e61138c7c92bee60", "scalaire bron-blob")
+    eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7be61138c7c92bee60", "scalaire bron-blob")
     eis((map / "node_version.txt").read_text().strip().startswith("v22."), "Node-versie")
 
 
@@ -119,6 +119,8 @@ def main():
         preexec_fn=begrens,
         check=False,
     )
+    (map / "node_resultaat.json").write_bytes(uitvoering.stdout)
+    (map / "node_stderr.log").write_bytes(uitvoering.stderr)
     if uitvoering.returncode:
         sys.stderr.buffer.write(uitvoering.stderr[:4096])
         raise SystemExit(1)
