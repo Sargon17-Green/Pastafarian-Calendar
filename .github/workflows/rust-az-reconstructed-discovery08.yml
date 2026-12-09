@@ -63,6 +63,21 @@ jobs:
               exit 1
             fi
             git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
+          elif grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=DISCOVERY10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH09' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY10_STAGE20_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY10_STAGE20_ACCEPTED_READY_STAGE21' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            else
+              exit 1
+            fi
+            git diff --quiet "$stage16_accepted_sha" "$GITHUB_SHA" -- src/patch08_permutation_rank.rs Cargo.toml Cargo.lock
           else
             exit 1
           fi
@@ -98,7 +113,9 @@ jobs:
           test "$red" = 101
           grep -Fq 'RECON08_UNADJUSTED_RANK_DIVERGENCE' evidence/red.stderr.txt
           grep -Fq '1 failed' evidence/red.stdout.txt
-          if grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md; then
+          if grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md; then
+            printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_ACCEPTANCE=RETAINED\nSTAGE19_ACCEPTANCE=RETAINED\nSTAGE20_DISCOVERY10=IMPLEMENTED\n' > evidence/result.txt
+          elif grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md; then
             printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_ACCEPTANCE=RETAINED\nSTAGE19_PATCH09=IMPLEMENTED\n' > evidence/result.txt
           elif grep -Fxq 'LAST_COMPLETED_STAGE=18' DEVELOPMENT_STAGE.md; then
             printf 'RECONSTRUCTED_DISCOVERY08=PASS\nSTAGE16_PATCH08_READJUDICATION=PASS\nSTAGE17_CLOSURE=ACCEPTED\nHISTORICAL_RED=NOT_CLAIMED\nSTAGE18_ACCEPTANCE=RETAINED\nSTAGE19_NEXT=PATCH09\n' > evidence/result.txt
