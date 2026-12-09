@@ -58,6 +58,15 @@ function sprakny_v174() {
     
 }
 
+# Vegval for den språklege rettinga av V173 (ee018701d8beb26d685c50a02f13beaac825bb8c).
+function sprakveg_v173() {
+    return 0
+}
+function sprakgrunnlag_v174(forrige, modulus) {
+    if (sprakveg_v173() == 0) return bi_mul(forrige,modulus)
+    return WIDE_HUNDRED_SEVENTY_SECOND
+}
+
 BEGIN {
     oracle_init()
 
@@ -6680,6 +6689,8 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^171+1 (172 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
+    # Den opphavlege prøva er bevart, men slått av gjennom vegvalet.
+    if (sprakveg_v173() == 1) {
     # Overgang frå 172 til 173 siffer ved M=2^127−1 (V173).
     # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar og lukka rangformel (4/4).
     # Grense og bakoveraksept: 6576 desimalsiffer; avvisingsrang: 1; framoveromslag: 6540 siffer.
@@ -6717,6 +6728,9 @@ BEGIN {
         QA_POWER=bi_mul(QA_POWER,M)
     }
     expect_exact("brei omslag framover ved opphavleg M^172+1 (173 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+
+    }
+    WIDE_HUNDRED_SEVENTY_SECOND=sprakgrunnlag_v174(WIDE_HUNDRED_SEVENTY_FIRST,M)
 
     # Den opphavlege prøva er bevart, men slått av gjennom vegvalet.
     if (sprakveg_v174() == 1) {
