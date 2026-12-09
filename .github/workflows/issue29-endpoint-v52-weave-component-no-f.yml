@@ -6,6 +6,7 @@ on:
       - '.github/workflows/issue29-endpoint-v52-weave-component-no-f.yml'
       - 'qa/issue29/endpoint_v52_static_audit/endpoint_weave_component_probe.adb'
       - 'qa/issue29/endpoint_v52_static_audit/counterexample.py'
+      - 'qa/issue29/endpoint_v52_static_audit/component_probe.gpr'
 permissions:
   contents: read
 jobs:
