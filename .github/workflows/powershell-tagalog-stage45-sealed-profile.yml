@@ -5,7 +5,16 @@ on:
       - 'qa/powershell-tagalog-stage45-seal-proposal-20261209'
     paths:
       - 'qa/stage45-live-bridge/fetch_sealed_proposal.py'
+      - 'qa/stage45-live-bridge/verify_receipt.py'
+      - 'src/Stage44PriorPhaseAcquisition.ps1'
+      - 'src/Stage44TrustedExecution.ps1'
+      - 'src/StageMetadataState.ps1'
+      - 'tests/Stage45.Tests.ps1'
       - 'tests/Stage45SealedProfile.QA.ps1'
+      - 'tests/Stage45SealedRecheck.QA.ps1'
+      - 'tests/StrictUtf8StageMetadata.Tests.ps1'
+      - 'tests/VerifyStage45Evidence.ps1'
+      - '.github/workflows/canonical-names-lock.yml'
       - '.github/workflows/powershell-tagalog-stage45-sealed-profile.yml'
 permissions:
   actions: read
@@ -13,7 +22,7 @@ permissions:
 jobs:
   sealed-profile:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +40,21 @@ jobs:
         run: |
           & .\tests\Stage45SealedProfile.QA.ps1 -ProposalPath (Join-Path $env:RUNNER_TEMP 'stage45-sealed-proposal.txt')
           if (-not $?) { throw 'Nabigo ang pagsusuri ng profile' }
+      - name: Patakbuhin ang buong sealed numerical recheck, resibo at eksaktong talaan ng file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: powershell
+        run: |
+          & .\\tests\\Stage45SealedRecheck.QA.ps1
+          if (-not $?) { throw 'Nabigo ang buong sealed recheck ng Stage45' }
+      - name: Panatilihin ang katibayan ng buong sealed recheck
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-sealed-full-wiring-qa
+          path: ${{ runner.temp }}/stage45-sealed-recheck-evidence/*
+          if-no-files-found: warn
       - name: Tiyakin na hindi nabago ang checkout
         shell: powershell
         run: |
