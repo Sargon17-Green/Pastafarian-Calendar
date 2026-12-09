@@ -170,6 +170,7 @@ def main():
     q1_dir.mkdir()
 
     q1_run = baca(inp / "q1-run.json")
+    q1_jobs = baca(inp / "q1-jobs.json")
     q1_meta = baca(inp / "q1-artifact-metadata.json")
     q2_run = baca(inp / "q2-run.json")
     q2_jobs = baca(inp / "q2-jobs.json")
@@ -182,6 +183,7 @@ def main():
     ext_meta = baca(inp / "external-artifact-metadata.json")
 
     semak_run(q1_run, Q1_RUN, QA_Q1_HEAD, "PHP+Bahasa-Melayu-source-shape-qa", "success")
+    semak_job(q1_jobs, "Pembekuan Q1 bebas", "success")
     semak_artifak(q1_meta, Q1_ARTIFACT, Q1_DIGEST, Q1_RUN, QA_Q1_HEAD)
     semak_job(q2_jobs, "Kelayakan Q2 terhad", "success")
     semak_run(q2_run, Q2_RUN, QA_Q2_HEAD, "PHP+Bahasa-Melayu-source-shape-qa", "success")
@@ -190,6 +192,8 @@ def main():
     semak_run(q3_run, Q3_RUN, QA_Q3_HEAD, "PHP+Bahasa-Melayu-source-shape-qa", "success")
     semak_artifak(q3_meta, Q3_ARTIFACT, Q3_DIGEST, Q3_RUN, QA_Q3_HEAD)
     semak_run(ext_run, EXT_RUN, PRODUCTION_HEAD, "PHP+Bahasa-Melayu", "failure")
+    for name in SUCCESS_JOBS:
+        semak_job(ext_jobs, name, "success")
     semak_job(ext_jobs, "external-reference-differential", "failure")
     semak_artifak(ext_meta, EXT_ARTIFACT, EXT_DIGEST, EXT_RUN, PRODUCTION_HEAD)
 
