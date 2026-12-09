@@ -3802,12 +3802,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "59b551c35c81f7b61d374209671441f53ae00bd4"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "61112ef90800c3cc4e5b2308bf12bae5226f6d4e"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "8f8625fea62bde4b165732c7e5dcca3afb2aa113"
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = ".github/workflows/canonical-names-lock.yml"
           test -z "$(git status --porcelain --untracked-files=all)"
-          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
-          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "59b551c35c81f7b61d374209671441f53ae00bd4"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "61112ef90800c3cc4e5b2308bf12bae5226f6d4e"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "8f8625fea62bde4b165732c7e5dcca3afb2aa113"
           test "$(git rev-parse HEAD:tools/stage56_gmp_qa/provider_4999_5000_lifetime_pair_runner.py)" = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
           test "$(git rev-parse HEAD:src/BigInt.php)" = "049bdf73242b24a51357da1ab832df6c92c69d83"
 
@@ -3895,8 +3895,10 @@ jobs:
           print("Q2_EVIDENCE_VERIFIED targets=9 components=45 seams=19 seam_targets=38 seam_components=190; STAGE56_NOT_ACCEPTED")
           PY
           cp "$RUNNER_TEMP/q2-artifact/q2-input.json" "$RUNNER_TEMP/q2-input.json"
+          cp "$RUNNER_TEMP/q2-artifact/expected.json" "$RUNNER_TEMP/q2-expected.json"
           cp "$RUNNER_TEMP/q2-artifact.zip" "$e/q2-artifact.zip"
           cp "$RUNNER_TEMP/q2-input.json" "$e/q2-input.json"
+          cp "$RUNNER_TEMP/q2-expected.json" "$e/q2-expected.json"
 
       - name: Ambil sumber PHP pengeluaran yang dipinkan
         shell: bash
@@ -3950,7 +3952,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py "$RUNNER_TEMP/q3-production" "$RUNNER_TEMP/q2-input.json" "$RUNNER_TEMP/q3-candidate"
+          python3 -B tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py "$RUNNER_TEMP/q3-production" "$RUNNER_TEMP/q2-input.json" "$RUNNER_TEMP/q2-expected.json" "$RUNNER_TEMP/q3-candidate"
 
       - name: Kumpulkan bukti Q3 dengan manifes mudah alih
         if: always()
