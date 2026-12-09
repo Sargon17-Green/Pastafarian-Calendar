@@ -5,7 +5,7 @@ function expect_exact(label, actual, expected) {
     CASES++
     # Legg til strengprefiks for å hindre at AWK mistar siffer ved samanlikning av talstrengar.
     if (("x" actual) != ("x" expected)) {
-        printf "FAIL %s: got %s; expected %s\n", label, actual, expected
+        printf "FEIL %s: fekk %s; venta %s\n", label, actual, expected
         FAILURES++
     }
 }
@@ -6823,8 +6823,8 @@ BEGIN {
     expect_exact("vid opphavleg 177-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
 
     if (FAILURES) {
-        printf "FAIL: %d of %d AWK native boundary assertions\n", FAILURES, CASES
+        printf "FEIL: %d av %d innebygde AWK-grensepåstandar\n", FAILURES, CASES
         exit 1
     }
-    printf "PASS: %d AWK native boundary assertions\n", CASES
+    printf "BESTÅTT: %d innebygde AWK-grensepåstandar\n", CASES
 }
