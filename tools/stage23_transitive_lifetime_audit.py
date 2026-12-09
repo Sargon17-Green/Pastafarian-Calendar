@@ -184,11 +184,11 @@ def main():
     candidate, changes = leaf.transform(bigint)
     require([item["op"] for item in changes] == [1, 2, 3, 4],
             "تغير نطاق تحويل الدوال الورقية")
-    reverse = candidate
+    reverse = candidate.decode("utf-8")
     for item in reversed(changes):
         require(reverse.count(item["new"]) == 1, "تعذر عكس أحد تغييرات المرشح")
         reverse = reverse.replace(item["new"], item["old"], 1)
-    require(reverse == bigint, "الفروق العكسية لا تعيد المصدر الأصلي")
+    require(reverse.encode("utf-8") == bigint, "الفروق العكسية لا تعيد المصدر الأصلي")
     require(sha256(candidate) == "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3",
             "بصمة المرشح لا تطابق النسخة التي اجتازت الاختبارات")
 
