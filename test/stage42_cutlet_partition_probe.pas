@@ -18,7 +18,7 @@ begin
     N:=ContarComposicoesLegadas(G,K);
   except
     on E:ERangeError do begin
-      Writeln(Err,Nome,#9,'ERangeError');
+      Writeln(ErrOutput,Nome,#9,'ERangeError');
       Exit;
     end;
   end;
@@ -35,7 +35,7 @@ begin
     PTeste:=EscolherComposicaoLegada(Teste,K,Posicao);
   except
     on E:ERangeError do begin
-      Writeln(Err,Nome,#9,'ERangeError');
+      Writeln(ErrOutput,Nome,#9,'ERangeError');
       Exit;
     end;
   end;
@@ -59,7 +59,7 @@ begin
   end;
   if Soma<>(Fecho-Abertura) then
     raise Exception.Create('Soma incorreta no controlo '+Nome);
-  Writeln(Err,Nome,#9,'ACEITE');
+  Writeln(ErrOutput,Nome,#9,'ACEITE');
 end;
 
 procedure TestarRejeicoes;
@@ -88,9 +88,9 @@ begin
 
   ConfirmarSelecaoAceite('BOUNDARY_MIN',-4096,-4090,6,BigOne);
   ConfirmarSelecaoAceite('BOUNDARY_MAX',4090,4096,6,BigOne);
-  Writeln(Err,'NEGATIVE_CASES',#9,Total);
-  Writeln(Err,'NEGATIVE_REJECTED',#9,Total);
-  Writeln(Err,'NEGATIVE_UNEXPECTED',#9,0);
+  Writeln(ErrOutput,'NEGATIVE_CASES',#9,Total);
+  Writeln(ErrOutput,'NEGATIVE_REJECTED',#9,Total);
+  Writeln(ErrOutput,'NEGATIVE_UNEXPECTED',#9,0);
 end;
 
 begin
