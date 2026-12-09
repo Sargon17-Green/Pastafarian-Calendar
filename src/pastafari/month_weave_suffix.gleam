@@ -195,9 +195,6 @@ fn count_unopened(
       let assert Ok(weights) = dict.get(rows, #(n - 1, total))
       scale * final_weighted_sum(values, drop_counts(weights, offset), 0)
     }
-    [n, m, k] if n > 1 && m > 1 && k > 0 -> {
-      scale * fused_final_three_rows(values, total, offset, n, m, k)
-    }
     [n, m] if n > 1 && m > 0 -> {
       scale * fused_final_rows(values, total, offset, n, m)
     }
@@ -368,119 +365,6 @@ fn fused_final_rows_loop(
             next_suffix_weight,
             next_previous,
             next_skip,
-            next_acc,
-          )
-        }
-      }
-    }
-  }
-}
-
-// Kunfandu la lastajn tri enmetajn vicojn sen konstrui la mezan distribuon.
-// La unua binoma vico havas n-1 nulajn poziciojn ĉe sia fino post la forigo
-// de la antaŭa prefiksa ofseto. Duobla sumigo per partoj forigas la prefiksan
-// sumon kaj la mezan vicon antaŭ la fina produto.
-fn fused_final_three_rows(
-  previous: List(Int),
-  total: Int,
-  offset: Int,
-  first_count: Int,
-  middle_count: Int,
-  last_count: Int,
-) -> Int {
-  let positions = total + first_count - offset
-  case positions <= 0 {
-    True -> 0
-    False ->
-      case previous {
-        [] -> 0
-        _ -> {
-          let previous_reversed = reverse_prefix_counts(previous, positions, [])
-          let previous_length = list.length(previous_reversed)
-          let middle_weight =
-            binomial_loop(middle_count + last_count - 2, last_count - 1, 1, 1)
-          fused_final_three_rows_loop(
-            positions,
-            middle_count - 2,
-            first_count - 2,
-            first_count,
-            middle_count,
-            last_count,
-            middle_weight,
-            1,
-            0,
-            0,
-            previous_reversed,
-            positions - previous_length,
-            first_count - 1,
-            0,
-          )
-        }
-      }
-  }
-}
-
-fn fused_final_three_rows_loop(
-  positions: Int,
-  x_middle: Int,
-  x_first: Int,
-  first_count: Int,
-  middle_count: Int,
-  last_count: Int,
-  middle_weight: Int,
-  first_weight: Int,
-  middle_suffix: Int,
-  combined_suffix: Int,
-  previous_reversed: List(Int),
-  skip: Int,
-  tail_skip: Int,
-  acc: Int,
-) -> Int {
-  case positions <= 0 {
-    True -> acc
-    False -> {
-      let next_middle_suffix = middle_suffix + middle_weight
-      let #(next_tail_skip, combined_weight) = case tail_skip > 0 {
-        True -> #(tail_skip - 1, 0)
-        False -> #(0, first_weight * next_middle_suffix)
-      }
-      let next_combined_suffix = combined_suffix + combined_weight
-      let #(next_previous, next_skip, next_acc) = case skip > 0 {
-        True -> #(previous_reversed, skip - 1, acc)
-        False ->
-          case previous_reversed {
-            [] -> #([], 0, acc)
-            [value, ..rest] -> #(rest, 0, acc + value * next_combined_suffix)
-          }
-      }
-      case positions == 1 {
-        True -> next_acc
-        False -> {
-          let first_step =
-            middle_weight * { x_middle + 1 } / { x_middle - middle_count + 3 }
-          let next_middle_weight =
-            first_step * { x_middle + last_count + 1 } / { x_middle + 2 }
-          let #(next_first_weight, next_x_first) = case tail_skip > 0 {
-            True -> #(first_weight, x_first)
-            False -> #(
-              first_weight * { x_first + 1 } / { x_first - first_count + 3 },
-              x_first + 1,
-            )
-          }
-          fused_final_three_rows_loop(
-            positions - 1,
-            x_middle + 1,
-            next_x_first,
-            first_count,
-            middle_count,
-            last_count,
-            next_middle_weight,
-            next_first_weight,
-            next_middle_suffix,
-            next_combined_suffix,
-            next_previous,
-            next_skip,
-            next_tail_skip,
             next_acc,
           )
         }
