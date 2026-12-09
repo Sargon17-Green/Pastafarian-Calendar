@@ -70,6 +70,10 @@ try {
         'tests/VerifyFinalizeStage23Idempotency.ps1'
     )
     $expectedPaths = @(($expectedPaths + 'qa/stage45-live-bridge/verify_receipt.py') | Sort-Object)
+    # Tanging sa implementing na ruta isama ang dalawang napatunayang pag-aayos ng ninuno.
+    if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+        $expectedPaths = @(($expectedPaths + @('tests/Stage28.Tests.ps1','tests/Stage30.Tests.ps1')) | Sort-Object)
+    }
     if ($ExecutionRoute -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
     if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }
     for ($pathIndex=0; $pathIndex -lt $expectedPaths.Count; $pathIndex++) {
