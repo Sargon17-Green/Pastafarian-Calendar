@@ -138,6 +138,8 @@ procedure Endpoint_Weave_Component_Probe is
    Integration_Cases : Natural := 0;
    Wide_Integration_Cases : Natural := 0;
    Varying_Integration_Cases : Natural := 0;
+   Single_Month_Cases : Natural := 0;
+   Two_Month_Word_Cases : Natural := 0;
    Fault_Injection_Cases : Natural := 0;
    Fault_Rebuild_Cases : Natural := 0;
    Fault_Rank_Cases : Natural := 0;
@@ -174,6 +176,34 @@ procedure Endpoint_Weave_Component_Probe is
       Ada.Text_IO.Put ("=");
       Put_Word (Word_Of (D_Result));
    end Check_Integration;
+
+   procedure Validate_Two_Month_Word
+     (W : Word; First_Length, Second_Length : Natural)
+   is
+      Counts : Small_Array := (others => 0);
+      Firsts : Small_Array := (others => 0);
+      Lasts  : Small_Array := (others => 0);
+   begin
+      if W'Length /= First_Length + Second_Length then
+         raise Program_Error with "two-month word length mismatch";
+      end if;
+      for I in W'Range loop
+         if W (I) not in 1 .. 2 then
+            raise Program_Error with "two-month word has an unknown month";
+         end if;
+         Counts (W (I)) := Counts (W (I)) + 1;
+         if Firsts (W (I)) = 0 then
+            Firsts (W (I)) := I;
+         end if;
+         Lasts (W (I)) := I;
+      end loop;
+      if Counts (1) /= First_Length or else Counts (2) /= Second_Length then
+         raise Program_Error with "two-month multiplicity mismatch";
+      end if;
+      if Firsts (1) >= Firsts (2) or else Lasts (1) >= Lasts (2) then
+         raise Program_Error with "two-month opening or closing order mismatch";
+      end if;
+   end Validate_Two_Month_Word;
 
    procedure Validate_Wide_Word (W : Word) is
       Counts : Wide_Month_Array := (others => 0);
@@ -491,6 +521,120 @@ begin
       end loop;
    end loop;
 
+   -- Lower-bound month-count coverage: one month and all nine two-month geometries.
+   declare
+      Expected_Two_Month_Counts : constant Count_Matrix :=
+        (2 => (2, 3, 4), 3 => (3, 6, 10), 4 => (4, 10, 20));
+   begin
+      for Profile_Index in 1 .. 2 loop
+         declare
+            Month_Length : constant Natural :=
+              (if Profile_Index = 1 then 2 else 123);
+            H_Lengths : constant H.Natural_Array (1 .. 1) := (Month_Length);
+            D_Lengths : constant D.Natural_Array (1 .. 1) := (Month_Length);
+            H_F : H.Family (1);
+            D_F : D.Family;
+            H_Count, D_Count, Rank_Back : G.Big_Integer;
+            Rank_One : constant G.Big_Integer := G.Make ("1");
+         begin
+            H.Build (H_F, H_Lengths);
+            D.Build (D_F, D_Lengths);
+            H.Count (H_F, H_Count);
+            D.Count (D_F, D_Count);
+            if H_Count /= Rank_One or else D_Count /= Rank_One then
+               raise Program_Error with "single-month family count is not one";
+            end if;
+            declare
+               H_Word : constant Word := Word_Of (H.Unrank (H_F, Rank_One));
+               D_Array : constant D.Natural_Array := D.Unrank (D_F, Rank_One);
+               D_Word : constant Word := Word_Of (D_Array);
+            begin
+               if H_Word /= D_Word then
+                  raise Program_Error with "single-month H/D word mismatch";
+               end if;
+               for I in H_Word'Range loop
+                  if H_Word (I) /= 1 then
+                     raise Program_Error with "single-month word contains a foreign month";
+                  end if;
+               end loop;
+               D.Rank (D_F, D_Array, Rank_Back);
+               if Rank_Back /= Rank_One then
+                  raise Program_Error with "single-month D Rank/Unrank inverse failed";
+               end if;
+               Ada.Text_IO.Put ("SINGLE_MONTH_WORD=");
+               Ada.Text_IO.Put (Natural'Image (Month_Length));
+               Ada.Text_IO.Put ("=");
+               Put_Word (D_Word);
+            end;
+            Single_Month_Cases := Single_Month_Cases + 1;
+         end;
+      end loop;
+
+      for A in 2 .. 4 loop
+         for B in 2 .. 4 loop
+            declare
+               H_Lengths : constant H.Natural_Array (1 .. 2) := (A, B);
+               D_Lengths : constant D.Natural_Array (1 .. 2) := (A, B);
+               H_F : H.Family (2);
+               D_F : D.Family;
+               H_Count, D_Count, Expected_G, Rank, Rank_Back : G.Big_Integer;
+               Expected : constant Natural := Expected_Two_Month_Counts (A) (B);
+            begin
+               H.Build (H_F, H_Lengths);
+               D.Build (D_F, D_Lengths);
+               H.Count (H_F, H_Count);
+               D.Count (D_F, D_Count);
+               G.Set_UL (Expected_G, GNATCOLL.GMP.Unsigned_Long (Expected));
+               if H_Count /= Expected_G or else D_Count /= Expected_G then
+                  raise Program_Error with "two-month family count mismatch";
+               end if;
+               for K in 1 .. Expected loop
+                  G.Set_UL (Rank, GNATCOLL.GMP.Unsigned_Long (K));
+                  declare
+                     H_Word : constant Word := Word_Of (H.Unrank (H_F, Rank));
+                     D_Array : constant D.Natural_Array := D.Unrank (D_F, Rank);
+                     D_Word : constant Word := Word_Of (D_Array);
+                  begin
+                     Validate_Two_Month_Word (H_Word, A, B);
+                     Validate_Two_Month_Word (D_Word, A, B);
+                     if H_Word /= D_Word then
+                        raise Program_Error with "two-month H/D rankwise mismatch";
+                     end if;
+                     D.Rank (D_F, D_Array, Rank_Back);
+                     if Rank_Back /= Rank then
+                        raise Program_Error with "two-month D Rank/Unrank inverse failed";
+                     end if;
+                     Ada.Text_IO.Put ("TWO_MONTH_H_WORD=");
+                     Ada.Text_IO.Put (Natural'Image (A));
+                     Ada.Text_IO.Put (",");
+                     Ada.Text_IO.Put (Natural'Image (B));
+                     Ada.Text_IO.Put (",");
+                     Ada.Text_IO.Put (Natural'Image (K));
+                     Ada.Text_IO.Put ("=");
+                     Put_Word (H_Word);
+                     Ada.Text_IO.Put ("TWO_MONTH_D_WORD=");
+                     Ada.Text_IO.Put (Natural'Image (A));
+                     Ada.Text_IO.Put (",");
+                     Ada.Text_IO.Put (Natural'Image (B));
+                     Ada.Text_IO.Put (",");
+                     Ada.Text_IO.Put (Natural'Image (K));
+                     Ada.Text_IO.Put ("=");
+                     Put_Word (D_Word);
+                     Two_Month_Word_Cases := Two_Month_Word_Cases + 1;
+                  end;
+               end loop;
+            end;
+         end loop;
+      end loop;
+      if Single_Month_Cases /= 2 or else Two_Month_Word_Cases /= 62 then
+         raise Program_Error with "lower-bound month geometry totals mismatch";
+      end if;
+      Ada.Text_IO.Put_Line ("SINGLE_MONTH_CASES=2/2");
+      Ada.Text_IO.Put_Line ("TWO_MONTH_GEOMETRIES=9");
+      Ada.Text_IO.Put_Line ("TWO_MONTH_H_D_WORDS=62/62");
+      Ada.Text_IO.Put_Line ("TWO_MONTH_RANK_UNRANK=62/62");
+   end;
+
    -- Maximum month count with a family larger than the 127-bit source range.
    declare
       H_Lengths : constant H.Natural_Array (1 .. 47) := (others => 3);
@@ -611,7 +755,11 @@ begin
       if Varying_Integration_Cases /= 6 then
          raise Program_Error with "varying wide integration case total mismatch";
       end if;
-      Ada.Text_IO.Put_Line ("VARYING_GEOMETRIES=2");
+      Ada.Text_IO.Put_Line ("SINGLE_MONTH_CASES=2/2");
+   Ada.Text_IO.Put_Line ("TWO_MONTH_GEOMETRIES=9");
+   Ada.Text_IO.Put_Line ("TWO_MONTH_H_D_WORDS=62/62");
+   Ada.Text_IO.Put_Line ("TWO_MONTH_RANK_UNRANK=62/62");
+   Ada.Text_IO.Put_Line ("VARYING_GEOMETRIES=2");
       Ada.Text_IO.Put_Line ("VARYING_WIDE_INTEGRATION_CASES=6/6");
    end;
 
@@ -760,6 +908,7 @@ begin
      or else Integration_Cases /= 270 or else Wide_Integration_Cases /= 8 or else Fault_Injection_Cases /= 47
      or else Fault_Rebuild_Cases /= 47 or else Fault_Rank_Cases /= 47
      or else Varying_Integration_Cases /= 6
+     or else Single_Month_Cases /= 2 or else Two_Month_Word_Cases /= 62
    then
       raise Program_Error with "unexpected aggregate geometry or integration totals";
    end if;

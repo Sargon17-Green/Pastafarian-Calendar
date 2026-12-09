@@ -127,6 +127,9 @@ def verify_component_output(path):
     varying_counts = []
     varying_ranks = []
     varying_words = []
+    single_month_words = []
+    two_month_h_words = []
+    two_month_d_words = []
     for line in lines:
         if line.startswith("GEOMETRY="):
             current = tuple(int(part.strip()) for part in line.split("=", 1)[1].split(","))
@@ -172,6 +175,23 @@ def verify_component_output(path):
             profile, label, step = case.split(",", 2)
             word = tuple(int(part.strip()) for part in word_payload.split(","))
             varying_words.append((profile, label, int(step.strip()), word))
+        elif line.startswith("SINGLE_MONTH_WORD="):
+            payload = line.split("=", 1)[1]
+            length_text, word_payload = payload.split("=", 1)
+            word = tuple(int(part.strip()) for part in word_payload.split(","))
+            single_month_words.append((int(length_text.strip()), word))
+        elif line.startswith("TWO_MONTH_H_WORD="):
+            payload = line.split("=", 1)[1]
+            case, word_payload = payload.split("=", 1)
+            a_text, b_text, rank_text = case.split(",", 2)
+            word = tuple(int(part.strip()) for part in word_payload.split(","))
+            two_month_h_words.append((int(a_text.strip()), int(b_text.strip()), int(rank_text.strip()), word))
+        elif line.startswith("TWO_MONTH_D_WORD="):
+            payload = line.split("=", 1)[1]
+            case, word_payload = payload.split("=", 1)
+            a_text, b_text, rank_text = case.split(",", 2)
+            word = tuple(int(part.strip()) for part in word_payload.split(","))
+            two_month_d_words.append((int(a_text.strip()), int(b_text.strip()), int(rank_text.strip()), word))
 
     expected_geometries = list(itertools.product(range(2, 5), repeat=3))
     assert set(groups) == set(expected_geometries), (len(groups), sorted(groups))
@@ -260,6 +280,37 @@ def verify_component_output(path):
         lasts = [len(word) - 1 - word[::-1].index(month) for month in range(1, 48)]
         assert firsts == sorted(firsts) and lasts == sorted(lasts), key
 
+    assert len(single_month_words) == 2
+    assert {length: word for length, word in single_month_words} == {
+        2: (1, 1),
+        123: tuple([1] * 123),
+    }
+    expected_two_month_h = []
+    expected_two_month_d = []
+    for a_len in range(2, 5):
+        for b_len in range(2, 5):
+            expected = sorted(
+                word for word in multiset_permutations((a_len, b_len))
+                if is_full_endpoint_word(word, (a_len, b_len))
+            )
+            h_rows = sorted(
+                (rank, word) for a, b, rank, word in two_month_h_words
+                if (a, b) == (a_len, b_len)
+            )
+            d_rows = sorted(
+                (rank, word) for a, b, rank, word in two_month_d_words
+                if (a, b) == (a_len, b_len)
+            )
+            assert len(expected) == math.comb(a_len + b_len - 2, a_len - 1)
+            assert [word for _, word in h_rows] == expected
+            assert [word for _, word in d_rows] == expected
+            assert [rank for rank, _ in h_rows] == list(range(1, len(expected) + 1))
+            assert [rank for rank, _ in d_rows] == list(range(1, len(expected) + 1))
+            expected_two_month_h.extend(h_rows)
+            expected_two_month_d.extend(d_rows)
+    assert len(expected_two_month_h) == len(expected_two_month_d) == 62
+    assert expected_two_month_h == expected_two_month_d
+
     varying_profiles = {
         "CYCLE234": ([2, 3, 4] * 15) + [2, 3],
         "REVERSE432": ([4, 3, 2] * 15) + [4, 3],
@@ -316,6 +367,10 @@ def verify_component_output(path):
         "D_FAULT_INJECTION_ROWS=47/47",
         "D_REBUILD_AFTER_FAULT=47/47",
         "D_REBUILT_RANK_UNRANK=47/47",
+        "SINGLE_MONTH_CASES=2/2",
+        "TWO_MONTH_GEOMETRIES=9",
+        "TWO_MONTH_H_D_WORDS=62/62",
+        "TWO_MONTH_RANK_UNRANK=62/62",
         "VARYING_GEOMETRIES=2",
         "VARYING_WIDE_INTEGRATION_CASES=6/6",
         "MAX_TOTAL_COUNT_MATCH=YES",
@@ -346,6 +401,10 @@ def verify_component_output(path):
     print("D_FAULT_INJECTION_ROWS=47/47")
     print("D_REBUILD_AFTER_FAULT=47/47")
     print("D_REBUILT_RANK_UNRANK=47/47")
+    print("SINGLE_MONTH_CASES=2/2")
+    print("TWO_MONTH_GEOMETRIES=9")
+    print("TWO_MONTH_H_D_WORDS=62/62")
+    print("TWO_MONTH_RANK_UNRANK=62/62")
     print("VARYING_GEOMETRIES=2")
     print("VARYING_WIDE_INTEGRATION_CASES=6/6")
     print("MAX_TOTAL_DAYS_GEOMETRY=47/5778")
