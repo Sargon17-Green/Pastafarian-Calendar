@@ -32,3 +32,7 @@ De nieuwe meter `gedeeld/h/x` volgt de levensduur van resultaten die tussen aanr
 De dekking is bewust partieel. De logische meters modelleren de expliciet geboekte algoritmische objecten, niet alle tijdelijke JavaScript-allocaties, object-/Map-/Array-overhead, interne BigInt- en runtime-allocaties, JIT/GC-werk of alle JSON-parserings- en serialisatiebuffers. De bestaande invoer-/parser-/uitvoerenvelop is een aparte conservatieve boeking; zij bewijst geen fysieke heapgrens. V8 wordt slechts op vaste meetpunten bemonsterd en is geen continue heap-piekmeting.
 
 **Conclusie:** de QA kan de expliciete logische levensduur en de geboekte tijdelijke algoritmische voorraad controleren. Zij bewijst geen volledige fysieke geheugenbovengrens. Stage 2 blijft OPEN/NOT_ACCEPTED; geen Native-acceptatie of productie-integratie.
+
+## Volgende gate — Native Stage 2
+
+De gerichte CLI-QA-run 48404166080 is volledig geslaagd: de geïntegreerde levensduurweigering, de zes aanroepcycli, de onafhankelijke journaalherleiding en de tijdelijke L-waarnemingen zijn gevalideerd. De volgende bestaande projectgate is `clojure-native-stage02-discovery24` op deze branch. Dit is uitsluitend een Native-testuitvoering; geen merge, geen wijziging van main, geen productie-integratie. Stage 2 wordt pas aanvaard na afzonderlijke beoordeling van de exacte HEAD, de Native-testuitvoer, de datum-/p81-bewijzen en het geüploade artefact.
