@@ -4,7 +4,7 @@
 
 Immikkoortoq: `SystemVerilog+Kalaallisut`.
 
-HEAD `0308d187f99c99a49bbfa88d334660f9648be9d4`. Commit `92b7959ec562f69a6bb6b5e93773f1f7b6a6459d` QA-mut taamaallaat `tests/tb_pcal_date_engine_domain_guards.cpp` ilannguppaa. Commit `0308d187f99c99a49bbfa88d334660f9648be9d4` workflow-ip immikkoortup ilisarnaataa aaqqippaa. Production RTL allanngortinneqanngilaq.
+Run `48254552962`-ip checked HEAD-ia `0308d187f99c99a49bbfa88d334660f9648be9d4`-uvoq. Commit `92b7959ec562f69a6bb6b5e93773f1f7b6a6459d` QA-mut taamaallaat `tests/tb_pcal_date_engine_domain_guards.cpp` ilannguppaa; commit `0308d187f99c99a49bbfa88d334660f9648be9d4` workflow-ip immikkoortup ilisarnaataa aaqqippaa. Production RTL allanngortinneqanngilaq.
 
 Run `48254552962`, job `148132935765`: SUCCESS. Artifact `16260161925`, 10,829 bytes, SHA256 `6caafff0fefa2401debc591eab28f6a3c2580a7e818d01fd6ee2b4380ac06744`; ZIP CRC tamarmi PASS; `checked-head.txt` HEAD-imut naapertuuppoq; `source-sha256.txt`-imi source-file-it 13 hash-eqarput.
 
@@ -52,7 +52,7 @@ Killiliussap iluani endpoint-it akuersaarneqarnissaat suli misilinneqanngilaq. K
 
 `catalog/catalog_review_queue.csv`-mi 64 row piupput: cutlet 17 aamma month 47. `NORMATIVE_NAME_WITNESS.csv`-mut canonical key-it 64/64 tulleriinnerat naapertuuppoq. Queue-mi siunnersuutit 8; inissat 56 suli imaqanngillat. Status 64/64 `PENDING`; `APPROVED` 0; `reviewer` aamma `decision` field-it tamarmik suli imaqanngillat.
 
-`STAGE1_CONSOLIDATED_REVIEW_WORKSHEET_20261205.md`-mi key-it 64/64 tulleriinnerat aamma naapertuuppoq. Oqaasertat siunnersuutigineqartut 50-t tamarmik NFC-upput aamma immikkuullarissuullutik: `lexical` 41, `proper name` 7, `invented name` 2. Inissat 14 suli amigaataapput: `lexical` 12 aamma `fraction` 2. `month:12` (`tipigissaat`) aamma `month:43` (`ilupaassiassaq`) misissugassatut taamaallaat siunnersuutaapput; akuerisaanngillat. T0-import-it 9-t suli provisional-upput.
+`STAGE1_CONSOLIDATED_REVIEW_WORKSHEET_20261205.md`-mi key-it 64/64 tulleriinnerat aamma naapertuuppoq. Oqaasertat siunnersuutigineqartut 50-t tamarmik NFC-upput aamma immikkuullarissuullutik: `lexical` 41, `proper name` 7, `invented name` 2. Inissat 14 suli amigaataapput: `lexical` 12 aamma `fraction` 2. `month:12` (`tipigissaat`) aamma `month:43` (`ilupaassiassaq`) misissugassatut taamaallaat siunnersuutaapput; akuerisaanngillat. T0-import-it 9-t suli inaarutaasumik akuersissutigineqanngillat.
 
 Ordbogit/DAKA-mi indekserneqarsimasuni paasissutissat misissorneqarneranni:
 - `arsat`: qasseersiutitut allassimavoq; kisimiittoq imaluunniit ataatsimoortumik isuma suli uppernarsarneqanngilaq.
