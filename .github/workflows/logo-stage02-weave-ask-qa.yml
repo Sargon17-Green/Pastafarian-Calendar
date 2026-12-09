@@ -1,4 +1,4 @@
-name: Logo Stage02 — Native-kontrolo di ASK weaving
+name: Logo Stage02 — Native-kontrolo di ASK-teksado
 on:
   workflow_dispatch:
 permissions:
@@ -121,7 +121,7 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Exekutar Native ASK weaving kun limiti
+      - name: Exekutar Native ASK-teksado kun limiti
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/wx-ask"
@@ -135,7 +135,7 @@ jobs:
           grep -Fxq 'WX_ASK_CHECKS 23' "$d/native.log"
           grep -Fxq 'WX_ASK_NATIVE_PASIS' "$d/native.log"
           ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
-      - name: Diferencialar la reala weaving per BigInt-oraklo
+      - name: Diferencialar la reala teksado per BigInt-oraklo
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/wx-ask"
