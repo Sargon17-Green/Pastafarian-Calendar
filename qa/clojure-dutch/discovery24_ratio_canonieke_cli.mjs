@@ -15,6 +15,7 @@ function meet(fase){
  fs.appendFileSync(meetpad,JSON.stringify(rij)+"\n",{encoding:"utf8"});
 }
 import {createHash} from 'node:crypto';
+import {maakMeter,grensproef} from './discovery24_levensduur.mjs';
 import {gekoppeldeRatioAanroep} from './discovery24_gekoppelde_ratio_precharge.mjs';
 import {scalarControle} from './discovery24_scalaire_controle.mjs';
 import {ratioProef} from './discovery24_ratio_precharge_component.mjs';
@@ -124,8 +125,12 @@ try{
   L:gecombineerdeExact.L-precharge.L,
   ratioW:ratioWExact
  };
+ const levenspad=process.env.PC_RATIO_LEVENSPAD;
+ const proef=grensproef(a.profile.length,520);
+ const lm=maakMeter(proef.cap,a.profile.length,520);
+ const volg=(id,lim)=>gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,lim,{meter:lm,id});
  meet("kern_voor");
- const x=gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,kernLimieten);
+ const x=volg("hoofd",kernLimieten);
  meet("kern_na");
  eis(x.root===BigInt(a.weaving_total)&&x.numeric_witness===null&&x.legacy.join(",")==="82,4995675,5002652","wortel/legacy");
  for(const k of Object.keys(exact))eis(BigInt(x.metrics[k])===exact[k],"quotum "+k);
@@ -143,7 +148,7 @@ try{
   const cap=gecombineerdeExact[k]-1n;
   const kernCap=cap-precharge[k];
   let geweigerd=false;
-  try{gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,{...kernLimieten,[k]:kernCap})}
+  try{volg(k,{...kernLimieten,[k]:kernCap})}
   catch(e){
    const spent=BigInt(e.spent)+precharge[k],next=BigInt(e.next);
    eis(e.metric===k&&e.numeric_witness===null&&spent<=cap&&spent+next>cap,"gecombineerde weigering "+k);
@@ -158,7 +163,7 @@ try{
  meet("ratio_W_voor");
  let geintegreerdeW=null;
  try{
-  gekoppeldeRatioAanroep(a.profile,a.weaving_rank,520,{...kernLimieten,ratioW:ratioWExact-1});
+  volg("W",{...kernLimieten,ratioW:ratioWExact-1});
  }catch(e){
   const cap=BigInt(ratioWExact-1),spent=BigInt(e.spent),next=BigInt(e.next);
   eis(e.metric==="W"&&e.numeric_witness===null&&spent<=cap&&spent+next>cap,"geïntegreerde W-weigering");
@@ -209,8 +214,14 @@ try{
  };
  const uitvoer=JSON.stringify(bewijs)+"\n";
  eis(Buffer.byteLength(uitvoer)<=16384,"uitvoergrens");
+ // Het resultaat is na serialisatie niet meer nodig; aliassen naar zijn velden in bewijs
+ // blijven tot de uitvoer bestaan, dus de reservering blijft tot na stdout.write.
  meet("einde");
  process.stdout.write(uitvoer);
+ lm.vrij("hoofd");
+ const werkelijk=lm.bewijs();
+ eis(werkelijk.piek===proef.cap&&werkelijk.stand===0&&werkelijk.eigenaars.length===0,"werkelijke levensduur");
+ if(levenspad)fs.writeFileSync(levenspad,JSON.stringify({status:"QA_LEVENSDUUR_PASS",proef,werkelijk,oracle_buiten_meter:true,oude_L_ongewijzigd:true})+"\n",{flag:"wx"});
 }catch(e){
  process.stderr.write(String(e.stack??e).slice(0,4096)+"\n");
  process.exitCode=1;

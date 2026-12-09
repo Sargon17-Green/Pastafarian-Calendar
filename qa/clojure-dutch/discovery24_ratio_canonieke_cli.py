@@ -99,8 +99,8 @@ def controleer_resultaat(uit, invoer, map):
     eis([(x.get("label"), x.get("dag")) for x in voorvoegsels] == [(20, 4), (20, 5), (10, 18)], "voorvoegseldata")
     branch_sha = (map / "bron.txt").read_text().strip()
     eis(len(branch_sha) == 40 and all(c in "0123456789abcdef" for c in branch_sha), "branch-HEAD-SHA")
-    eis((map / "cli_blob_sha.txt").read_text().strip() == "7442b63f0da0679b3cddf4cf9fba3bab03e355ef", "CLI-blob")
-    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "0bd0616ab7fb0d1d2b17144f2db171b89b1cce58", "gekoppelde bron-blob")
+    eis((map / "cli_blob_sha.txt").read_text().strip() == "acfa0837c6a91d52edabad33beb7ad020528666b", "CLI-blob")
+    eis((map / "gekoppelde_blob_sha.txt").read_text().strip() == "071b9c6c0c11818d4d259aeceb39aea4a7fff5b7", "gekoppelde bron-blob")
     eis((map / "component_blob_sha.txt").read_text().strip() == "d55253fda353f2ac87e97c1cdcdc55892bfde748", "W-component-blob")
     eis((map / "scalar_blob_sha.txt").read_text().strip() == "f580fe97d063d7fceb2bbe7be61138c7c92bee60", "scalaire bron-blob")
     eis((map / "node_version.txt").read_text().strip().startswith("v22."), "Node-versie")
@@ -113,11 +113,12 @@ def main():
     invoer = archief_invoer(archiefpad)
     cli = pathlib.Path(__file__).resolve().with_name("discovery24_ratio_canonieke_cli.mjs")
     meetpad = map / "v8_meetpunten.jsonl"
-    eis(not meetpad.exists(), "meetbestand bestaat al")
+    levenspad = map / "levensduur.json"
+    eis(not meetpad.exists() and not levenspad.exists(), "meetbestand bestaat al")
     uitvoering = subprocess.run(
         ["node", "--max-old-space-size=512", str(cli)],
         input=invoer,
-        env={**os.environ, "PC_RATIO_MEETPAD": str(meetpad)},
+        env={**os.environ, "PC_RATIO_MEETPAD": str(meetpad), "PC_RATIO_LEVENSPAD": str(levenspad)},
         capture_output=True,
         timeout=370,
         preexec_fn=begrens,
@@ -162,7 +163,60 @@ def main():
         "geen_doorlopende_heap_piekmeting": True
     }
     (map / "v8_samenvatting.json").write_text(json.dumps(samenvatting, sort_keys=True) + "\n")
+    # Onafhankelijke herberekening van het vaste model en iedere journaalmutatie.
+    ruwe_levensduur = levenspad.read_bytes()
+    eis(len(ruwe_levensduur) <= 32768, "levensduurbewijsomvang")
+    lv = json.loads(ruwe_levensduur)
+    meta = 512 + 32 * (64 + 32 * 16)
+    interval = 2 * (4096 + 64) + 64
+    s = {"gedeeld": 512 + 64 * (520 + 3) + meta,
+         "h": 1024 + interval + 3 * (2 * interval + 64 * (33 + 8)),
+         "x": 1024 + 7 * (85722 + 64) + 2 * meta}
+    cap = 2*s["gedeeld"] + s["h"] + 2*s["x"]
+    eis(lv["status"] == "QA_LEVENSDUUR_PASS" and lv["oracle_buiten_meter"] is True and lv["oude_L_ongewijzigd"] is True, "levensduurstatus")
+    eis(lv["proef"]["cap"] == cap, "grensberekening")
+    def herleid(b, grens):
+        actief = {}
+        stand = piek = 0
+        eis(b["cap"] == grens and b["specificatie"] == s, "levensduurspecificatie")
+        for r in b["gebeurtenissen"]:
+            sleutel = r["sleutel"]
+            eigenaar, k = sleutel.split("/")
+            eis(k in s and r["delta"] == s[k], "slotomvang")
+            if r["actie"] == "boek":
+                eis(sleutel not in actief, "dubbele boeking")
+                actief[sleutel] = s[k]
+                stand += s[k]
+            else:
+                eis(r["actie"] == "los" and actief.pop(sleutel, None) == s[k], "vrijgave")
+                stand -= s[k]
+            eis(0 <= stand <= grens and stand == r["stand"], "journaalstand")
+            piek = max(piek, stand)
+        eis(not actief and stand == b["stand"] == 0 and b["eigenaars"] == [] and piek == b["piek"], "eindstand")
+        return piek
+    eis(herleid(lv["werkelijk"], cap) == herleid(lv["proef"]["exact"], cap) == cap, "exacte piek")
+    eis(herleid(lv["proef"]["na_weigering"], cap-1) == cap-s["x"], "piek voor weigering")
+    eis(lv["proef"]["weigering"] == {"metric":"LEVENS_L","cap":cap-1,"spent":cap-s["x"],"next":s["x"],"werk_uitgevoerd":False}, "weigering vóór werk")
+    gebeurtenissen = lv["werkelijk"]["gebeurtenissen"]
+    eis([r["sleutel"] for r in gebeurtenissen if r["actie"] == "boek" and r["sleutel"].endswith("/gedeeld")] == [k+"/gedeeld" for k in ("hoofd","S","T","DP","L","W")], "zes aanroepen")
+    eis(gebeurtenissen[-2]["sleutel"] == "hoofd/x" and gebeurtenissen[-1]["sleutel"] == "hoofd/gedeeld", "hoofduitkomst blijft gereserveerd")
+    eis((map / "levensduur_blob_sha.txt").read_text().strip() == "cf1eb080b030b09692d2dcd4f3493d778aae95f9", "levensduurblob")
+    cgroup = {"status":"niet_beschikbaar"}
+    try:
+        regel = next(x for x in pathlib.Path("/proc/self/cgroup").read_text().splitlines() if x.startswith("0::"))
+        cg = pathlib.Path("/sys/fs/cgroup") / regel[3:].lstrip("/")
+        peak = int((cg / "memory.peak").read_text().strip())
+        stat = (cg / "memory.stat").read_text()
+        eis(0 < peak <= 1073741824 and len(stat) <= 16384, "cgroupgrens")
+        (map / "cgroup_memory.stat").write_text(stat)
+        cgroup = {"status":"gemeten_voor_afsluiting","memory_peak_bytes":peak,"memory_stat_sha256":hashlib.sha256(stat.encode()).hexdigest()}
+    except (OSError, StopIteration):
+        pass
+    (map / "cgroup_samenvatting.json").write_text(json.dumps(cgroup, sort_keys=True)+"\n")
     resultaat.update({
+        "levensduur": {"cap_bits":cap,"piek_bits":lv["werkelijk"]["piek"],"stand_bits":0,
+                       "weigering":lv["proef"]["weigering"],"sha256":hashlib.sha256(ruwe_levensduur).hexdigest()},
+        "cgroup": cgroup,
         "v8_telemetrie": samenvatting,
         "archief_sha256": ARCHIEF_SHA,
         "archief_crc": "3/3",

@@ -827,6 +827,9 @@ jobs:
           gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/15939077678/zip > ratio-cli-bewijs/invoer.zip
           echo '6248274e28c22d33d0d97985ab3444e7c541cb12c1580e7878ab21b39617a636  ratio-cli-bewijs/invoer.zip' | sha256sum -c -
           node --version > ratio-cli-bewijs/node_version.txt
+          git rev-parse HEAD:qa/clojure-dutch/discovery24_levensduur.mjs > ratio-cli-bewijs/levensduur_blob_sha.txt
+          node --check qa/clojure-dutch/discovery24_levensduur.mjs
+          node --check qa/clojure-dutch/discovery24_gekoppelde_ratio_precharge.mjs
           node --check qa/clojure-dutch/discovery24_ratio_canonieke_cli.mjs
           python3 -m py_compile qa/clojure-dutch/discovery24_ratio_canonieke_cli.py
       - name: Voer de canonieke ratio-CLI begrensd uit en controleer het bewijs

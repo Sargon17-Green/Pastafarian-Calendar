@@ -90,7 +90,7 @@ function ratioIntern(B,a,idx,nn){
 
 
 // QA-onderzoek: interne overdracht en cumulatieve deelmetrieken, geen productietoelating.
-function gekoppeldeRatioAanroep(profiel,rang,doel,grenzen={}){
+function gekoppeldeRatioAanroep(profiel,rang,doel,grenzen={},qaLevensduur=null){
   // Onderzoekscontract: één eigenaar van de overdracht; cumulatieve DEELmetrieken.
   // De vaste toeslag is alleen voor de koppelingslaag, niet voor alle interne besturing.
   const eis=(b,m)=>{if(!b)throw Error(m)};
@@ -107,14 +107,23 @@ function gekoppeldeRatioAanroep(profiel,rang,doel,grenzen={}){
   const p=profiel.slice();eis(p.every(k=>Number.isSafeInteger(k)&&k>=2&&k<=123)&&p.reduce((x,y)=>x+y,0)<=3569&&doel<=p.reduce((x,y)=>x+y,0)&&/^[1-9][0-9]*$/.test(rang),"invoer");
   const restant={};for(const k of Object.keys(lim))restant[k]=lim[k]-toeslag[k];
   function fase(werk,offset){try{return werk()}catch(e){if(e.metric&&e.spent!==undefined&&e.next!==undefined)weiger(e.metric,BigInt(e.spent)+(offset[e.metric]??0n),BigInt(e.next));throw e}}
-  // Geen publieke parameter of callback voor overdracht; uitsluitend dit lokale object.
+  // Alleen QA-eigenaarsregistratie; geen injectie of terugmelding van het overdrachtsobject naar de aanroeper.
+  const lm=qaLevensduur?.meter,id=qaLevensduur?.id;
+  let gelukt=false;
+  if(lm)lm.start(id);
+  try{
   const h=fase(()=>compactPhase(p,rang,doel,4096,2048,restant),toeslag);
   eis(h.numeric_witness===null&&h.metrics.rowsAfter===0&&h.metrics.cacheAfter===0&&h.prefix.length===doel,"interne overdracht");
+  if(lm)lm.controleH(h);
   const offset={...toeslag};for(const k of ["S","T","DP"]){offset[k]+=BigInt(h.metrics[k]);restant[k]=lim[k]-offset[k]}
+  if(lm)lm.voorExact(id);
   const x=fase(()=>exactPhase(p,rang,h,Math.min(20,m),2048,restant,ratioWLimit),offset);
   eis(x.numeric_witness===null&&x.metrics.rowsAfter===0&&x.metrics.cacheAfter===0,"vrijgave");
   const resultaat={};for(const k of ["S","T","DP"])resultaat[k]=String(offset[k]+BigInt(x.metrics[k]));
   resultaat.L=String(toeslag.L+(BigInt(h.metrics.peakL)>BigInt(x.metrics.peakL)?BigInt(h.metrics.peakL):BigInt(x.metrics.peakL)));
-  return {prefix:h.prefix,root:x.root,checkpoints:x.checkpoints,legacy:h.first,numeric_witness:null,metrics:resultaat,compact:h.metrics,exact:x.metrics,scope:"GEKOPPELDE_RATIO_QA"};
+  const uit={prefix:h.prefix,root:x.root,checkpoints:x.checkpoints,legacy:h.first,numeric_witness:null,metrics:resultaat,compact:h.metrics,exact:x.metrics,scope:"GEKOPPELDE_RATIO_QA"};
+  if(lm){lm.controleX(uit,h);lm.klaar(id)}
+  gelukt=true;return uit;
+  }finally{if(lm&&!gelukt)lm.vrij(id)}
 }
 export {gekoppeldeRatioAanroep};
