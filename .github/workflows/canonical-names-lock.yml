@@ -3802,7 +3802,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "360aa2b03291ec22cafc24caf212977b2da79801"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "59b551c35c81f7b61d374209671441f53ae00bd4"
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = ".github/workflows/canonical-names-lock.yml"
           test -z "$(git status --porcelain --untracked-files=all)"
           test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "49761ec944eef54379d9bb46cb3a5b0f8a376e63"
