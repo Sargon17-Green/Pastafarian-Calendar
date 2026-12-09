@@ -1,7 +1,7 @@
 name: Stage1-mi ullut killiliussaasa misiliutaat
 on:
   push:
-    branches: ['SystemVerilog\\+Kalaallisut']
+    branches: ['SystemVerilog\+Kalaallisut']
     paths:
       - 'tests/tb_pcal_date_engine_domain_guards.cpp'
       - '.github/workflows/stage1-production-domain-guards.yml'
