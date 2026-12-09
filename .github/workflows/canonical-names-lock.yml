@@ -3977,3 +3977,94 @@ jobs:
           path: ${{ runner.temp }}/q3-evidence
           if-no-files-found: error
           retention-days: 30
+
+  stage56-q4-preparation-only:
+    name: Persediaan Q4 sahaja — tanpa Native
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' &&
+      contains(github.event.head_commit.message, '[q4-prepare-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sahkan HEAD pengeluaran dan sediakan salinan baca sahaja
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
+          remote="$(git ls-remote origin 'refs/heads/PHP+Bahasa-Melayu' | awk '{print $1}')"
+          test "$remote" = "$expected"
+          git fetch --no-tags origin 'refs/heads/PHP+Bahasa-Melayu:refs/remotes/origin/PHP+Bahasa-Melayu'
+          test "$(git rev-parse refs/remotes/origin/PHP+Bahasa-Melayu)" = "$expected"
+          git worktree add --detach "$RUNNER_TEMP/q4-production" "$expected"
+          test "$(git -C "$RUNNER_TEMP/q4-production" rev-parse HEAD)" = "$expected"
+
+      - name: Ambil metadata dan artifak bukti Q1 hingga Q3 serta perbandingan mentah
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          i="$RUNNER_TEMP/q4-input"
+          mkdir -p "$i"
+          repo="Sargon17-Green/Pastafarian-Calendar"
+          gh api "repos/$repo/actions/runs/48158850584" > "$i/q1-run.json"
+          gh api "repos/$repo/actions/runs/48158850584/jobs?per_page=100" > "$i/q1-jobs.json"
+          gh api "repos/$repo/actions/artifacts/16212464388" > "$i/q1-artifact-metadata.json"
+          gh api "repos/$repo/actions/runs/48255064673" > "$i/q2-run.json"
+          gh api "repos/$repo/actions/runs/48255064673/jobs?per_page=100" > "$i/q2-jobs.json"
+          gh api "repos/$repo/actions/artifacts/16260901686" > "$i/q2-artifact-metadata.json"
+          gh api "repos/$repo/actions/runs/48263885939" > "$i/q3-run.json"
+          gh api "repos/$repo/actions/runs/48263885939/jobs?per_page=100" > "$i/q3-jobs.json"
+          gh api "repos/$repo/actions/artifacts/16264860590" > "$i/q3-artifact-metadata.json"
+          gh api "repos/$repo/actions/runs/46142645805" > "$i/external-run.json"
+          gh api "repos/$repo/actions/runs/46142645805/jobs?per_page=100" > "$i/external-jobs.json"
+          gh api "repos/$repo/actions/artifacts/15263468829" > "$i/external-artifact-metadata.json"
+          curl -fsSL -L -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$repo/actions/artifacts/16264860590/zip" -o "$i/q3-artifact.zip"
+          curl -fsSL -L -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$repo/actions/artifacts/15263468829/zip" -o "$i/external-artifact.zip"
+
+      - name: Jalankan pengesah persediaan Q4 tanpa Native
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q4_preflight_20261209.py)" = "4ce7dcac87a5626d5b77c34d53915e9b8c444c5c"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/Q4_PREPARATION_20261209.md)" = "a422852cf5c4717788a55a04f376c84a708e32d9"
+          python3 -B tools/stage56_gmp_qa/q4_preflight_20261209.py \
+            "$RUNNER_TEMP/q4-input" "$RUNNER_TEMP/q4-production" "$RUNNER_TEMP/q4-output"
+          (cd "$RUNNER_TEMP/q4-output" && find . -type f ! -name "MANIFEST.sha256" -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+
+      - name: Kumpulkan bukti persediaan Q4
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/q4-evidence"
+          mkdir -p "$e"
+          if [ -d "$RUNNER_TEMP/q4-input" ]; then cp -a "$RUNNER_TEMP/q4-input" "$e/"; fi
+          if [ -d "$RUNNER_TEMP/q4-output" ]; then cp -a "$RUNNER_TEMP/q4-output" "$e/"; fi
+          if [ -d "$RUNNER_TEMP/q4-production/.github/workflows" ]; then
+            cp -a "$RUNNER_TEMP/q4-production/.github/workflows" "$e/production-workflows"
+          fi
+          (cd "$e" && find . -type f ! -path "./MANIFEST.sha256" -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-q4-preparation-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-evidence
+          if-no-files-found: error
+          retention-days: 30
