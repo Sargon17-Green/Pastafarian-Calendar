@@ -62,7 +62,11 @@ Ordbogit/DAKA-mi indekserneqarsimasuni paasissutissat misissorneqarneranni:
 
 DAKA-mi `https://daka.gl/2018-kal-eng/` ujarlertarfik takuneqarsinnaavoq, kisianni query-string-imik aamma immersugassamik atuisinnaaneq uani uppernarsarneqarsinnaanngilaq; oqaasip ataasiakkaap inernera nutaaq pissarsiarineqanngilaq. Tamanna paasissutissanik aallersinnaannginneruvoq, inerneqannginneranik uppernarsaataanngilaq. Siunnersuutit arlaannaalluunniit status-imik allanngortinneqanngilaq. 64/64 `PENDING`-imiiginnarput; catalog freeze imaluunniit avataanit paasiniaaneq pinngilaq.
 
-## 4. Stage1-ip killiffia
+## 4. Acceptance matrix-ip killiffia
+
+`docs/STAGE01_ACCEPTANCE_MATRIX.md`-mi gate-it 1.2–1.5 suli `WRITTEN_NOT_SIMULATED`, 1.8 `NOT_STARTED`, 1.9 `NO_RUN_RECORDED`-itut allassimapput. Taakku ullumikkut uppernarsaatinik nutaanik ersersitsinngillat: Native run `39773684223`, production component-run-it `47560092707` (Sauce 12/12), `47564019176` (Choice 22/22), `47574676674` (Gate 31/31), `47698669877` (Year 23/23), `47706348273` (Cutlet 21/21), kiisalu production date-engine run-it `48175138697` aamma domain-guard run `48254552962` uppernarsaatitut piupput. Taamaattumik matrix-ip status-it pisoqaanerupput. Matrix-ip status-i allanngortinneqanngilaq; uppernarsaatit immikkoortumi uani nalunaarsorneqarput. 1.6/1.7 catalog-imi akuersissutit aamma freeze amigaataapput; 1.10 suli `OPEN/NOT_ACCEPTED`.
+
+## 5. Stage1-ip killiffia
 
 Stage1 suli `OPEN/NOT_ACCEPTED`. Production RTL-imi killiliussaq pillugu najoqqutassap domain-ia suli aaqqinneqanngilaq. Catalog-imi 64-it tamarmik suli kalaallisut oqaatsinik immikkut ilisimasalimmik attuumassuteqanngitsumik misissorneqartariaqarput. Matrix-imut imaluunniit production RTL-imut allanngortitsisoqanngilaq; QA-misilitsissut aamma audit una kisimik ilanngunneqarput.
 
