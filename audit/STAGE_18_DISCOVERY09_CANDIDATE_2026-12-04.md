@@ -215,3 +215,29 @@ Stage17, Stage16 və Stage18 qəbul edilmiş vəziyyət üçün müstəqil workf
 0cc2789f218b216e61bae747b040d56487cd0947 SHA-sında Stage16 və Stage18 workflow-larının ilk accepted-state cəhdi yalnız köhnə preflight şərtlərinə görə dayandı; funksional testlərə çatmadı. 68a5496a2891ab74209db178301e1ad3e9549e5f commit-ində bu qapılar accepted-state müqaviləsinə uyğunlaşdırıldı və hər iki workflow tam uğurla tamamlandı.
 
 Yekun vəziyyət: CURRENT_STAGE=18; LAST_COMPLETED_STAGE=18; EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_ACCEPTED_READY_STAGE19; PATCH09_IMPLEMENTED=NO; main/merge/release dəyişməyib.
+
+STAGE19_CLOSURE=NOT_CLAIMED
+
+
+## Stage19/PATCH09 üçün ölçülə bilən müqavilə — yalnız plan, 2026-12-09
+
+Stage18 qəbul edildikdən sonra növbəti icazəli mərhələ Stage19/PATCH09-dur. Cari Rust budağında ayrıca Stage19 spesifikasiyası tapılmadı; buna görə müqavilə Stage18-in ölçülmüş fixed-bowl davranışından çıxarılır. Bu qeyd kod dəyişikliyi və ya Stage19 qəbulu deyil.
+
+**Məqsəd:** Stage18-in tarixi sabit kasa seçimini dəyişmədən saxlamaq və ayrıca PATCH09 müşahidəsində hər pour mövqeyini permutasiyanın göstərdiyi fiziki kasaya yönəltmək.
+
+**Giriş:** Stage16-dan gələn `order: [u8; 6]` permutasiyası; `drop_value: BigInt`; `drop_ordinal` (yalnız 1..=46); üç `stone_values`; altı `old_bowls` dəyəri; Stage18 `FixedBowlPourObservation`.
+
+**Xəritə:** bütün altı mövqe üçün `bowl_alias[position] = order[position]` (1 əsaslı fiziki kasa ID-si). Kasa oxunuşu `old_bowls[bowl_alias[position] - 1]` ilə aparılır. `order` dəqiq 1..6 permutasiyası olmalıdır; təkrar, 0 və 7 rədd edilir.
+
+**Nəticə:** ilk üç mövqe üçün `pours[p] = SAVE(drop_value² + stone_values[p] × old_bowls[order[p]-1] + coefficient[p] × drop_ordinal)`, `coefficient=[3,5,7]`; son üç mövqe Stage18 müqaviləsinə uyğun sıfır qalır. SAVE və mövcud BigInt modulu dəyişdirilmir. Stage18-in `fixed_bowl_ids=[1,2,3]` və legacy `pours` müşahidəsi dəyişməz saxlanılır; PATCH09 ayrıca corrected observation yaradır.
+
+**Sərhədlər və atomiklik:** 720 etibarlı permutasiya; 1..=46 ordinal; BigInt arifmetikası, daraldılma/truncation yoxdur; yanlış permutasiya, ordinal, predecessor chain, təkrar çağırış və natamam kontekst xətalarında heç bir kontekst mutasiyası olmamalıdır.
+
+**Müstəqil oracle:** Rust testində factoradic-dən asılı olmayan leksikoqrafik `next_permutation` və birbaşa massiv indekslənməsi; ayrıca Python oracle-da `itertools.permutations` və birbaşa SAVE düsturu. Production helper və ya başqa budaq fixture-ləri oracle kimi istifadə edilmir.
+
+**Qəbul ölçüləri:** 720 sıra; 4320 alias mövqeyi; 2160 aktiv pour; 2160 sıfır mövqe; Stage18 legacy nəticəsi normative nəticədən 714 halda fərqli və 6 halda bərabər; PATCH09 corrected nəticəsi 720/720 normative bərabər. Format, all-targets, Python oracle, invalid-input/atomicity testləri və Stage18 legacy strict-RED marker-i qorunmalıdır.
+
+**Əhatə xaricində:** Stage20/stirring, production calendar entrypoint, Cargo dependency dəyişiklikləri, main/merge/release. PATCH09 yalnız ayrıca Stage19 namizədi kimi icra ediləcək.
+
+STAGE19_CLOSURE=NOT_CLAIMED
+PATCH09_IMPLEMENTED=NO
