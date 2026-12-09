@@ -4,8 +4,11 @@ param(
     [ValidatePattern('\A[0-9a-f]{40}\z')]
     [string]$ExpectedHead,
     [Parameter(Mandatory=$true)]
-    [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')]
-    [string]$ExecutionRoute
+    [ValidateSet('PRODUCTION_READINESS_CANDIDATE','PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')]
+    [string]$ExecutionRoute,
+    [Parameter(Mandatory=$true)]
+    [ValidateSet('success','NOT_RUN_QA_ISOLATED')]
+    [string]$Stage44Dependency
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -21,11 +24,16 @@ if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE') {
     $prefix45 = 'stage45-implementing-seal'
     $result45 = 'PASS_IMPLEMENTING_SEAL_CANDIDATE_NOT_FINALIZED'
     $activation45 = 'EVIDENCE_ONLY_CONFIRMED'
+} elseif ($ExecutionRoute -ceq 'SEALED_RECHECK_CANDIDATE') {
+    $prefix45 = 'stage45-sealed-recheck'
+    $result45 = 'PASS_SEALED_RECHECK_CANDIDATE_NOT_ACCEPTED'
+    $activation45 = 'EVIDENCE_ONLY_CONFIRMED'
 }
 $acceptance45 = 'NOT_CLAIMED'
 if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $acceptance45 = 'IMPLEMENTING_SHA_ACCEPTED' }
 $transcriptPath = Join-Path $root ($prefix45 + '-transcript.txt')
 $metadataPath = Join-Path $root ($prefix45 + '-metadata.txt')
+if ($Stage44Dependency -ceq 'NOT_RUN_QA_ISOLATED' -and $ExecutionRoute -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Ang hiwalay na QA dependency marker ay para lamang sa sealed route' }
 if ($env:GITHUB_RUN_ID -cnotmatch '\A[1-9][0-9]*\z') { throw 'Stage45 canonical run ID is missing or invalid' }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) { throw 'Stage45 runner temporary directory is missing' }
 if (-not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) { throw 'Stage45 runner temporary directory is unavailable' }
@@ -69,12 +77,12 @@ try {
         'tests/StrictUtf8StageMetadata.Tests.ps1',
         'tests/VerifyFinalizeStage23Idempotency.ps1'
     )
-    $expectedPaths = @(($expectedPaths + 'qa/stage45-live-bridge/verify_receipt.py') | Sort-Object)
-    # Tanging sa implementing na ruta isama ang dalawang napatunayang pag-aayos ng ninuno.
-    if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
+    $expectedPaths = @(($expectedPaths + @('qa/stage45-live-bridge/verify_receipt.py','tests/VerifyStage45Evidence.ps1')) | Sort-Object)
+    # Isama ang dalawang napatunayang pag-aayos ng ninuno sa implementing at sealed routes.
+    if ($ExecutionRoute -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         $expectedPaths = @(($expectedPaths + @('tests/Stage28.Tests.ps1','tests/Stage30.Tests.ps1')) | Sort-Object)
     }
-    if ($ExecutionRoute -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE')) { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
+    if ($ExecutionRoute -cin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) { $expectedPaths = @(($expectedPaths + 'DEVELOPMENT_STAGE.md') | Sort-Object) }
     if ($changedPaths.Count -ne $expectedPaths.Count) { throw 'Stage45 change set does not match exact preactivation allowlist' }
     for ($pathIndex=0; $pathIndex -lt $expectedPaths.Count; $pathIndex++) {
         if ($changedPaths[$pathIndex] -cne $expectedPaths[$pathIndex]) {
@@ -98,6 +106,7 @@ try {
             '0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05' { return 'READINESS_FROZEN' }
             'a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10' { return 'PENDING_NATIVE_EXACT' }
             '5c5f1abbc1f435d6c9a9e5cbc0414fb98846e31d8e6642cc3e4cd01a66653025' { return 'IMPLEMENTING_EXACT' }
+            '436a33e82c432bf23f983a11d08de995fa899012756379709c68d3b15fdf4e5b' { return 'SEALED_EXACT' }
             default { return 'REJECT_STATE' }
         }
     }
@@ -108,12 +117,23 @@ try {
         if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne 'PENDING_NATIVE_EXACT') { throw 'Stage45 live pending digest mismatch' }
         [byte[]]$metadataBytes = Get-Stage45AncestorMetadataBytes -Bytes $liveMetadataBytes45
         $metadataText = $strictUtf8.GetString($metadataBytes)
-    } elseif ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') {
-        if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne 'IMPLEMENTING_EXACT') { throw 'STAGE45_IMPLEMENTING_DIGEST_MISMATCH' }
+    } elseif ($ExecutionRoute -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
+        $expectedLifecycle45 = 'IMPLEMENTING_EXACT'
+        $expectedAncestor45 = 'IMPLEMENTING_EXACT_ANCESTOR_ONLY'
+        $ancestorFailure45 = 'STAGE45_IMPLEMENTING_ANCESTOR_MISMATCH'
+        if ($ExecutionRoute -ceq 'SEALED_RECHECK_CANDIDATE') {
+            $expectedLifecycle45 = 'SEALED_EXACT'
+            $expectedAncestor45 = 'SEALED_EXACT_ANCESTOR_ONLY'
+            $ancestorFailure45 = 'STAGE45_SEALED_ANCESTOR_MISMATCH'
+        }
+        if ((Get-Stage45LifecycleProfile -Bytes $liveMetadataBytes45) -cne $expectedLifecycle45) { throw 'STAGE45_IMPLEMENTING_OR_SEALED_DIGEST_MISMATCH' }
         [byte[]]$metadataBytes = Get-Stage45AncestorMetadataBytes -Bytes $liveMetadataBytes45
         $metadataText = $strictUtf8.GetString($metadataBytes)
         $state45 = Get-Stage43PredecessorCompatibilityState -Bytes $liveMetadataBytes45 -RepositoryRoot $root
-        if (-not $state45.Success -or $state45.Stage45Profile -cne 'IMPLEMENTING_EXACT_ANCESTOR_ONLY' -or $state45.Profile -cne 'SEALED_SHAPE_ONLY' -or $state45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') { throw 'STAGE45_IMPLEMENTING_ANCESTOR_MISMATCH' }
+        if (-not $state45.Success -or $state45.Stage45Profile -cne $expectedAncestor45 -or $state45.Profile -cne 'SEALED_SHAPE_ONLY' -or $state45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') { throw $ancestorFailure45 }
+        if ($ExecutionRoute -ceq 'SEALED_RECHECK_CANDIDATE' -and (Get-Stage44ExecutionRoute -Bytes $liveMetadataBytes45 -RepositoryRoot $root) -cne 'SEAL_RECHECK_CANDIDATE') {
+            throw 'STAGE45_SEALED_STAGE44_ROUTE_MISMATCH'
+        }
         # Kunin at patunayan ang resibo sa kasalukuyang checkout.
         $receipt45 = @(& python (Join-Path $root 'qa/stage45-live-bridge/verify_receipt.py'))
         if ($LASTEXITCODE -ne 0) { throw 'STAGE45_TRUSTED_RECEIPT_EXECUTION_FAILED' }
@@ -199,12 +219,42 @@ try {
         }
         return ,$projected
     }
+    function Get-Stage45ExactSealedAncestorProjection {
+        param([byte[]]$Bytes)
+        if ((Get-Stage45LifecycleProfile -Bytes $Bytes) -cne 'SEALED_EXACT') {
+            throw 'STAGE45_PROJECTION_REQUIRES_EXACT_SEALED'
+        }
+        $candidateText = $strictUtf8.GetString($Bytes)
+        $marker = "`nSTAGE45_DISCOVERY=SECOND_NEIGHBOR_YEAR5000_GATE_INTERACTION`n"
+        $suffixStart = $candidateText.IndexOf($marker,[StringComparison]::Ordinal)
+        if ($suffixStart -lt 0 -or $candidateText.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $suffixStart) {
+            throw 'STAGE45_SEALED_PROJECTION_SUFFIX_MISMATCH'
+        }
+        $projectedText = $candidateText.Substring(0,$suffixStart)
+        $projectedText = $projectedText.Replace("CURRENT_STAGE=45`n","CURRENT_STAGE=44`n").Replace("CURRENT_DISCOVERY=30`n","CURRENT_DISCOVERY=29`n").Replace("LAST_COMPLETED_STAGE=45`n","LAST_COMPLETED_STAGE=44`n")
+        [byte[]]$projected = $strictUtf8.GetBytes($projectedText)
+        if ((Get-Stage45LifecycleProfile -Bytes $projected) -cne 'READINESS_FROZEN') {
+            throw 'STAGE45_SEALED_PROJECTION_FROZEN_DIGEST_MISMATCH'
+        }
+        return ,$projected
+    }
     $pendingSuffix45 = "`n" + ($pendingLines45 -join "`n") + "`n"
     [byte[]]$pendingBytes45 = $strictUtf8.GetBytes($pendingText45)
     if ($ExecutionRoute -ceq 'PENDING_NATIVE_CANDIDATE' -and [Convert]::ToBase64String($pendingBytes45) -cne [Convert]::ToBase64String($liveMetadataBytes45)) { throw 'Stage45 live pending bytes differ from independent proposal' }
     [byte[]]$ancestorBytes45 = Get-Stage45ExactAncestorProjection -Bytes $pendingBytes45 -Suffix $pendingSuffix45
     if ([Convert]::ToBase64String($ancestorBytes45) -cne [Convert]::ToBase64String($metadataBytes)) {
         throw 'Stage45 projection differs from exact sealed Stage44 bytes'
+    }
+    if ($ExecutionRoute -ceq 'SEALED_RECHECK_CANDIDATE') {
+        [byte[]]$sealedAncestor45 = Get-Stage45ExactSealedAncestorProjection -Bytes $liveMetadataBytes45
+        if ([Convert]::ToBase64String($sealedAncestor45) -cne [Convert]::ToBase64String($metadataBytes)) {
+            throw 'Stage45 sealed projection differs from exact sealed Stage44 bytes'
+        }
+        $sealedState45 = Get-Stage43PredecessorCompatibilityState -Bytes $liveMetadataBytes45 -RepositoryRoot $root
+        if (-not $sealedState45.Success -or $sealedState45.Stage45Profile -cne 'SEALED_EXACT_ANCESTOR_ONLY' -or
+            $sealedState45.Profile -cne 'SEALED_SHAPE_ONLY' -or $sealedState45.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY') {
+            throw 'Stage45 sealed ancestor bridge did not preserve sealed compatibility'
+        }
     }
     . (Join-Path $root 'src/StageMetadataState.ps1')
     $direct45 = Get-Stage44MetadataState -Bytes $pendingBytes45 -RepositoryRoot $root
@@ -261,9 +311,13 @@ try {
         }
     }
     if ($binding45.Count -ne 60) { throw 'Stage45 synthetic binding inventory mismatch' }
-    foreach ($input45 in @('FROZEN','PENDING')) {
+    foreach ($input45 in @('FROZEN','PENDING','SEALED')) {
         [byte[]]$bindingBytes45 = $metadataBytes
         if ($input45 -ceq 'PENDING') { $bindingBytes45 = $pendingBytes45 }
+        if ($input45 -ceq 'SEALED') {
+            if ($ExecutionRoute -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Stage45 sealed binding positive is not on the sealed route' }
+            $bindingBytes45 = $liveMetadataBytes45
+        }
         if ((Assert-Stage44TrustedCandidateRoute -Bytes $bindingBytes45 -RepositoryRoot $root -ExpectedRoute SEAL_RECHECK_CANDIDATE -TrustedEvidence $binding45) -cne 'SEAL_RECHECK_CANDIDATE') {
             throw ('Stage45 synthetic binding positive failed: ' + $input45)
         }
@@ -295,7 +349,7 @@ try {
         $bindingNegativeCount45++
     }
     if ($bindingNegativeCount45 -ne 7) { throw 'Stage45 synthetic binding negative inventory mismatch' }
-    Write-Host 'STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE'
+    Write-Host 'STAGE45_ANCESTOR_BINDING_QA=PASS_3_POSITIVE_7_NEGATIVE'
     Write-Host 'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE'
     Write-Host 'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE'
@@ -545,7 +599,7 @@ try {
         'STAGE45_LIFECYCLE_QA=PASS_2_POSITIVE_10_NEGATIVE',
         'STAGE45_ANCESTOR_PROJECTION_QA=PASS_EXACT_SEALED_ROUTE_10_NEGATIVE',
         'STAGE45_ANCESTOR_BRIDGE_QA=PASS_EXACT_ROUTE_10_NEGATIVE',
-        'STAGE45_ANCESTOR_BINDING_QA=PASS_2_POSITIVE_7_NEGATIVE',
+        'STAGE45_ANCESTOR_BINDING_QA=PASS_3_POSITIVE_7_NEGATIVE',
         'STAGE45_RESEARCH_BASE_SHA=dfd98e871c5aaf3fad42b24ba0ba8077790f721b',
         ('STAGE45_SHORT_RANK_CASES=' + $shortCount45),
         ('STAGE45_WIDE_RANK_CASES=' + $wideCount45),
@@ -560,7 +614,7 @@ try {
         'STAGE45_BASE_RECHECK_RUN_STATUS=COMPLETED_SUCCESS',
         'STAGE45_BASE_RECHECK_RESULT=PASS_NOT_ACCEPTED',
         ('STAGE45_CURRENT_CANONICAL_RUN_ID=' + $env:GITHUB_RUN_ID),
-        'STAGE45_STAGE44_RECHECK_DEPENDENCY=SUCCESS',
+        ('STAGE45_STAGE44_RECHECK_DEPENDENCY=' + $Stage44Dependency.ToUpperInvariant()),
         'STAGE45_BASE_RECHECK_PRIOR_EVIDENCE_COUNT=60',
         'STAGE45_BASE_RECHECK_ASSERTIONS_PASSED=5027',
         'STAGE45_BASE_RECHECK_ASSERTIONS_FAILED=0',
@@ -581,7 +635,7 @@ try {
         ('STAGE45_ACTIVATION=' + $activation45),
         ('STAGE45_ACCEPTANCE=' + $acceptance45)
     )
-    if ($ExecutionRoute -ceq 'IMPLEMENTING_SEAL_CANDIDATE') { $evidenceLines45 += $requiredReceipt45 }
+    if ($ExecutionRoute -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) { $evidenceLines45 += $requiredReceipt45 }
     [byte[]]$afterMetadata45 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     if ([Convert]::ToBase64String($afterMetadata45) -cne [Convert]::ToBase64String($liveMetadataBytes45)) { throw 'Stage45 live metadata changed' }
     $afterHead45 = ((& git -C $root rev-parse HEAD) -join '').Trim()

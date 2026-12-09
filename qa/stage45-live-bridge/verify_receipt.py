@@ -20,6 +20,7 @@ BASE = "700d20392f97757c97dd7a92a3e343263bd12c4b"
 ZIP_SHA = "75dbab2b0678c754f2247670568fcc5e3bf815302844075764d7605ee5f7245a"
 PENDING = "a6303ab5cda58b573889d0a6edcf0e20605caa3df317fcfb54b24c7126b08c10"
 PROPOSED = "5c5f1abbc1f435d6c9a9e5cbc0414fb98846e31d8e6642cc3e4cd01a66653025"
+SEALED = "436a33e82c432bf23f983a11d08de995fa899012756379709c68d3b15fdf4e5b"
 FROZEN = "0d2d139811849348943aa14019e5a80256dbd49a690c2ae6773b11e8457f8f05"
 
 def require(ok, dahilan):
@@ -93,12 +94,19 @@ def validate_receipt(data, pending, frozen):
 def main():
     require(os.environ.get("GITHUB_REPOSITORY")==REPO, "Maling repositoryo")
     head=command("git","rev-parse","HEAD").decode().strip()
-    require(head==os.environ.get("GITHUB_SHA"), "Maling checkout")
+    expected_head=os.environ.get("STAGE45_EXPECTED_HEAD") or os.environ.get("GITHUB_SHA")
+    require(head==expected_head, "Maling checkout")
     require(command("git","status","--porcelain")==b"", "Maruming checkout")
     pending=command("git","show",HIST+":DEVELOPMENT_STAGE.md")
     frozen=command("git","show",BASE+":DEVELOPMENT_STAGE.md")
     live=pathlib.Path("DEVELOPMENT_STAGE.md").read_bytes()
-    require(digest(live) in (PENDING, PROPOSED), "Hindi pinahihintulutang kasalukuyang metadata")
+    route=os.environ.get("STAGE45_EXECUTION_ROUTE")
+    if route=="IMPLEMENTING_SEAL_CANDIDATE":
+        require(digest(live)==PROPOSED, "Hindi tugma ang implementing metadata")
+    elif route=="SEALED_RECHECK_CANDIDATE":
+        require(digest(live)==SEALED, "Hindi tugma ang selyadong metadata")
+    else:
+        raise ValueError("Hindi kilalang ruta ng Stage45")
     run=api("actions/runs/"+str(RUN))
     require(run["id"]==RUN and run["run_attempt"]==1 and run["event"]=="push" and run["status"]=="completed" and run["conclusion"]=="success" and run["head_sha"]==SHA and run["head_branch"]==BRANCH and run["repository"]["id"]==run["head_repository"]["id"]==RID and run["path"]==".github/workflows/powershell-tagalog-stage45-trusted-adjudication.yml", "Maling nakaraang run")
     jobs=api("actions/runs/%d/attempts/1/jobs?per_page=100"%RUN)
