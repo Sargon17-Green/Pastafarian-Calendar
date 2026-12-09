@@ -1,0 +1,29 @@
+; PC-BRANCH-LOGO-IDO | QA-only Appendix-A weaving integration.
+; Uses normative ASK selector (queriedId=4, seal=32); never calls nr.*.
+; Requires qa.wx candidate, month-geometry v2 and CHOOSE.RANK candidates.
+
+to qa.wx.choose.weaving :ctx :lengths
+  if not (equalp (monster.context.get :ctx "status) "SAUCE_ONLY) [output []]
+  if not (qa.wv.valid :lengths) [output []]
+  localmake "stream monster.stage02.ask :ctx 4 32
+  if not (listp :stream) [output []]
+  if (count :stream) <> 2 [output []]
+  localmake "firstv first :stream
+  localmake "step last :stream
+  if not (monster.stage02.bi.canonical :firstv) [output []]
+  if bi.lt :firstv (bi.small 1) [output []]
+  if not (numberp :step) [output []]
+  if not (equalp :step (int :step)) [output []]
+  if not (or (:step = 1) (:step = -1)) [output []]
+  localmake "N qa.wx.dual :lengths 0
+  if not (monster.stage02.bi.canonical :N) [output []]
+  if bi.lt :N (bi.small 1) [output []]
+  localmake "rank monster.stage02.choose.rank :stream :N
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  if bi.lt :rank (bi.small 1) [output []]
+  if bi.gt :rank :N [output []]
+  localmake "weave qa.wx.unrank :lengths :rank
+  if not (listp :weave) [output []]
+  if (count :weave) <> (qa.wv.total :lengths) [output []]
+  output (list :stream :N :rank :weave)
+end
