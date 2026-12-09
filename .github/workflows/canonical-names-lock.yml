@@ -725,6 +725,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Виконати етап 34 Discovery17 — нативна перевірка очікуваної помилки
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage34-native.log"
+          bash test/run_stage34_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage34-native.log"
+          grep -Fxq 'STAGE_34_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage34-native.log"
+
+      - name: Зберегти докази етапу 34 навіть за помилки
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage34-discovery17-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage34-native.log
+            ${{ runner.temp }}/chapel-stage34-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash
         run: |

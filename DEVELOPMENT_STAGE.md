@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=33
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=16
+CURRENT_STAGE=34
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=17
 CURRENT_PATCH=16
 LAST_COMPLETED_DISCOVERY=16
-LAST_COMPLETED_PATCH=15
-LAST_COMPLETED_STAGE=32
-EXPECTED_REPOSITORY_STATE=GREEN
+LAST_COMPLETED_PATCH=16
+LAST_COMPLETED_STAGE=33
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -1010,3 +1010,15 @@ STAGE_32_NEXT=Оцінити точний автоматичний CI-запус
 STAGE_33_STATE=IMPLEMENTED_CI_PENDING
 STAGE_33_ACCEPTANCE=NOT_ACCEPTED
 STAGE_33_NEXT=Оцінити точний автоматичний запуск; не дублювати.
+
+
+[2026-12-09 | STAGE33_PATCH16_CLOSED_PASS]
+HEAD bc1e71ed935764b3e101bf3ad6506d35f1e78112, дерево acfa3d5437f860a6f3336646e33ea90720454262, run48276351546 COMPLETED/SUCCESS; усі три завдання успішні; Native job148207047608 кроки66/67 SUCCESS, Chapel2.10.0, Native0, runner0. Артефакт16270497000, 4331 байт, SHA256 be42c631210fe06dfbacd829486ea83109e585dea70e1d1baafb061bfefd44b3; CRC12/12, маніфест10/10; незалежно повторно обчислено 4 ранги, 116 сирих і 96 впорядкованих записів, 2 історичні свідки. Межі 252..5778 та мінімум шести проміжків підтверджені; старий порядок рівних довжин залишено. Stage6 не заявлено.
+STAGE_33_STATE=CLOSED_PASS
+STAGE_33_ACCEPTANCE=ACCEPTED
+
+[2026-12-09 | STAGE34_DISCOVERY17_IMPLEMENTED_CI_PENDING]
+Додано контекст року 5000 з перевіркою належності дня, природним запитом bowl1/seal10 і незмінним маршрутом Patch16/Discovery16. Синтетичний корпус: 10 пар, 5 допустимих; три рівні довжини 1000 у навмисно невпорядкованому за відкриттям порядку. П'ять спрямованих рангів, три розбіжності й два контролі, плюс природний потік. Python-аудит 10 сирих/30 впорядкованих записів і 6 рангів. Це очікувані обсяги, не отримані результати. Реальних рівних довжин у 43 фактичних парах попереднього корпусу не було; свідок синтетичний. Patch17 не додано. Stage34 NOT_ACCEPTED.
+STAGE_34_STATE=IMPLEMENTED_CI_PENDING
+STAGE_34_ACCEPTANCE=NOT_ACCEPTED
+STAGE_34_NEXT=Оцінити точний автоматичний запуск; не дублювати.
