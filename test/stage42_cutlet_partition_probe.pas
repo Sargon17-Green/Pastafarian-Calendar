@@ -105,4 +105,5 @@ begin
   G:=137; K:=17; Ano.Par.IndiceFecho:=-4+G;
   N:=ContarComposicoesLegadas(G,K);
   Emitir(BigOne); Emitir(N);
+  TestarRejeicoes;
 end.
