@@ -22,7 +22,7 @@ to qa.wx.dual.forward.work :rem :opened :c
     localmake "d 1
     if :i > :opened [make "d 2]
     ifelse (and (:d = 2) (:r = 1)) [
-      repeat :s [setitem repcount :next (item 0 :w)]
+      repeat :s [setitem repcount :next (item 1 :w)]
     ] [
       localmake "b bi.small 1
       localmake "acc bi.zero
@@ -62,14 +62,12 @@ to qa.wx.dual.backward.work :rem :opened :c
     localmake "newt (:r + :t - 1)
     localmake "next (array (:newt + 1) 0)
     ifelse (and (:d = 2) (:r = 1)) [
-      if :i = :c [
-        localmake "suffix bi.zero
-        repeat :t [
-          localmake "q (:t - repcount + 1)
-          make "suffix bi.add :suffix (item :q :a)
-        ]
-        setitem 0 :next :suffix
+      localmake "suffix bi.zero
+      repeat :t [
+        localmake "q (:t - repcount + 1)
+        make "suffix bi.add :suffix (item :q :a)
       ]
+      setitem 1 :next :suffix
     ] [
       localmake "b (array (:t + 1) 0)
       setitem 1 :b (bi.small 1)
@@ -95,8 +93,8 @@ to qa.wx.dual.backward.work :rem :opened :c
     make "i (:i - 1)
   ]
   localmake "total bi.zero
-  repeat (:t + 1) [
-    make "total bi.add :total (item (repcount - 1) :a)
+  repeat :t [
+    make "total bi.add :total (item repcount :a)
   ]
   output :total
 end
