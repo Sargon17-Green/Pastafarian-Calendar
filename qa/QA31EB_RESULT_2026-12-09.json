@@ -1,0 +1,1000 @@
+{
+  "project_id": "PC-BRANCH-BEFUNGE98-KYRGYZ",
+  "branch": "qa-befunge98-stage1-order-isolation-20261008",
+  "input_archive": {
+    "name": "QA31DH_20261205_OFFLINE_UNION.zip",
+    "bytes": 10204324,
+    "sha256": "b48df97c010328c22da9ecd81d7fe8b5bc2bdc403b6b054854a7c86e7700d94e",
+    "outer_manifest_entries": 8,
+    "nested_manifest_entries": {
+      "15925764543": 46,
+      "15929599297": 97
+    }
+  },
+  "source": {
+    "git_blob": "7418e1ec5fe88fe5c14b75710dea2d5607527f28",
+    "sha256": "a59c1066843abfde9b059e9ec62b2c9daf0483f116095bbd78c19cf28ab59137",
+    "runtime_sha256": "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac",
+    "initial_blank_cell": [
+      1490,
+      1600
+    ],
+    "initial_value": 32
+  },
+  "corpus": {
+    "traces": 20,
+    "ticks": 738071
+  },
+  "physical_chain": {
+    "count": 11,
+    "cases": [
+      "epoch_forward_one",
+      "epoch_reverse_one",
+      "forward_short",
+      "invalid_big_sign",
+      "invalid_target_zero_sign",
+      "large_values",
+      "positive_negative",
+      "recent_anchor_equal",
+      "recent_anchor_next",
+      "reverse_short",
+      "zero_equal"
+    ],
+    "all_11_verified": true,
+    "writer_value_W": 12,
+    "reader_value_U": 12,
+    "constant_V": 65,
+    "formula": "x=(-(U+V),1)",
+    "result_delta": [
+      -77,
+      1
+    ],
+    "chains": [
+      {
+        "case": "epoch_forward_one",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "epoch_reverse_one",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "forward_short",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "invalid_big_sign",
+        "p_tick": 11842,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 11871,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 11883,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "invalid_target_zero_sign",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "large_values",
+        "p_tick": 74014,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 74043,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 74055,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "positive_negative",
+        "p_tick": 23614,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 23643,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 23655,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "recent_anchor_equal",
+        "p_tick": 20254,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 20283,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 20295,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "recent_anchor_next",
+        "p_tick": 20254,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 20283,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 20295,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "reverse_short",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      },
+      {
+        "case": "zero_equal",
+        "p_tick": 10174,
+        "p_site": [
+          986,
+          1334
+        ],
+        "write_xy": [
+          1490,
+          1600
+        ],
+        "write_before": 32,
+        "W_written": 12,
+        "g_tick": 10203,
+        "g_site": [
+          1015,
+          1334
+        ],
+        "g_before": 12,
+        "U_read": 12,
+        "x_tick": 10215,
+        "x_site": [
+          1027,
+          1334
+        ],
+        "V": 65,
+        "formula": "x=(-(U+V),1)",
+        "delta": [
+          -77,
+          1
+        ],
+        "writer_literal_site": [
+          958,
+          1325
+        ],
+        "intervening_writes_to_cell": 0,
+        "physical_events_to_cell": 2
+      }
+    ]
+  },
+  "route_counts": {
+    "943,1331": 7,
+    "1027,1334": 11,
+    "1471,100": 18
+  },
+  "route_interpretation": {
+    "943,1331": {
+      "delta": [
+        8,
+        6
+      ],
+      "destination": [
+        951,
+        1337
+      ],
+      "gate": "_(951,1331) дарегинде 1 мааниси солго бурууну тандайт",
+      "followup": "^, андан кийин ], андан соң x(964,1336) [-14,-1], кийин x(950,1335) [-1,0]"
+    },
+    "1027,1334": {
+      "upstream": "x(958,1321) [1,13] -> >(959,1334) аркылуу кирет",
+      "delta": [
+        -77,
+        1
+      ],
+      "destination": [
+        950,
+        1335
+      ],
+      "followup": "x(950,1335) [-1,0], андан соң x(920,1335) [-820,-950]"
+    },
+    "1471,100": {
+      "upstream": "x(1483,101) [-12,-1] аркылуу (1471,100) чекитине келет",
+      "delta": [
+        -41,
+        1235
+      ],
+      "destination": [
+        1430,
+        1335
+      ],
+      "followup": "^, андан соң x(1430,1293) [-760,-718], кийин (670,575) жана < [-1,0]"
+    }
+  },
+  "full_state_comparison": {
+    "complete_lf_vs_epoch_forward_one": {
+      "at_950_1335": {
+        "checkpoint": [
+          950,
+          1335
+        ],
+        "case_a": "complete_lf",
+        "case_b": "epoch_forward_one",
+        "post_instruction_state_equal": true,
+        "post_state_a": {
+          "post": {
+            "delta": [
+              -1,
+              0
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              949,
+              1335
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            1
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 17,
+          "stdin_at_eof": true
+        },
+        "post_state_b": {
+          "post": {
+            "delta": [
+              -1,
+              0
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              949,
+              1335
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            1
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 9,
+          "stdin_at_eof": true
+        },
+        "proven_memory_differences": [
+          {
+            "xy": [
+              3,
+              1690
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              5,
+              1691
+            ],
+            "a": 12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              10,
+              49
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              11,
+              49
+            ],
+            "a": 12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              11,
+              1693
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              13,
+              49
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              1490,
+              1600
+            ],
+            "a": 32,
+            "b": 12
+          }
+        ],
+        "proven_memory_difference_count": 7,
+        "full_state_equal": false
+      },
+      "at_1471_100": {
+        "checkpoint": [
+          1471,
+          100
+        ],
+        "case_a": "complete_lf",
+        "case_b": "epoch_forward_one",
+        "post_instruction_state_equal": true,
+        "post_state_a": {
+          "post": {
+            "delta": [
+              -41,
+              1235
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              1430,
+              1335
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            0,
+            1701411834604,
+            10
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 17,
+          "stdin_at_eof": true
+        },
+        "post_state_b": {
+          "post": {
+            "delta": [
+              -41,
+              1235
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              1430,
+              1335
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            0,
+            1701411834604,
+            10
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 9,
+          "stdin_at_eof": true
+        },
+        "proven_memory_differences": [
+          {
+            "xy": [
+              3,
+              1690
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              5,
+              1691
+            ],
+            "a": 12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              10,
+              49
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              11,
+              49
+            ],
+            "a": 12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              11,
+              1693
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              13,
+              49
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              13,
+              1694
+            ],
+            "a": -1,
+            "b": 1
+          },
+          {
+            "xy": [
+              31,
+              1699
+            ],
+            "a": 100000,
+            "b": 10
+          },
+          {
+            "xy": [
+              37,
+              1700
+            ],
+            "a": -1,
+            "b": 0
+          },
+          {
+            "xy": [
+              41,
+              1701
+            ],
+            "a": 6,
+            "b": 1
+          },
+          {
+            "xy": [
+              43,
+              1702
+            ],
+            "a": 50000,
+            "b": 1
+          },
+          {
+            "xy": [
+              47,
+              1703
+            ],
+            "a": -70000,
+            "b": -1
+          },
+          {
+            "xy": [
+              53,
+              1704
+            ],
+            "a": 55545,
+            "b": 1
+          },
+          {
+            "xy": [
+              59,
+              1705
+            ],
+            "a": -80235,
+            "b": -1
+          },
+          {
+            "xy": [
+              61,
+              1706
+            ],
+            "a": 55545,
+            "b": 1
+          },
+          {
+            "xy": [
+              67,
+              1707
+            ],
+            "a": 170141183460469231731687303715884025492,
+            "b": 170141183460469231731687303715884105726
+          },
+          {
+            "xy": [
+              71,
+              1708
+            ],
+            "a": -12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              73,
+              1709
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              79,
+              1710
+            ],
+            "a": 30086653,
+            "b": 30111343
+          },
+          {
+            "xy": [
+              83,
+              1711
+            ],
+            "a": 30247123,
+            "b": 30111345
+          },
+          {
+            "xy": [
+              89,
+              1712
+            ],
+            "a": 80236,
+            "b": 2
+          },
+          {
+            "xy": [
+              97,
+              1713
+            ],
+            "a": 60333776,
+            "b": 60222688
+          },
+          {
+            "xy": [
+              103,
+              1715
+            ],
+            "a": 170141183460469231731687303715884093382,
+            "b": 170141183460469231731687303715884105727
+          },
+          {
+            "xy": [
+              107,
+              1716
+            ],
+            "a": 67890,
+            "b": 1
+          },
+          {
+            "xy": [
+              109,
+              1717
+            ],
+            "a": 15123561,
+            "b": 15055672
+          },
+          {
+            "xy": [
+              1490,
+              1600
+            ],
+            "a": 32,
+            "b": 12
+          }
+        ],
+        "proven_memory_difference_count": 26,
+        "full_state_equal": false
+      },
+      "at_1430_1293": {
+        "checkpoint": [
+          1430,
+          1293
+        ],
+        "case_a": "complete_lf",
+        "case_b": "epoch_forward_one",
+        "post_instruction_state_equal": true,
+        "post_state_a": {
+          "post": {
+            "delta": [
+              -760,
+              -718
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              670,
+              575
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            0,
+            170141183460469231
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 17,
+          "stdin_at_eof": true
+        },
+        "post_state_b": {
+          "post": {
+            "delta": [
+              -760,
+              -718
+            ],
+            "invert": false,
+            "offset": [
+              0,
+              0
+            ],
+            "pos": [
+              670,
+              575
+            ],
+            "queue": false,
+            "string": false
+          },
+          "post_stack": [
+            0,
+            170141183460469231
+          ],
+          "soss_depth": 0,
+          "stdin_read_count": 9,
+          "stdin_at_eof": true
+        },
+        "proven_memory_differences": [
+          {
+            "xy": [
+              3,
+              1690
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              5,
+              1691
+            ],
+            "a": 12345,
+            "b": 0
+          },
+          {
+            "xy": [
+              10,
+              49
+            ],
+            "a": 1,
+            "b": 0
+          },
+          {
+            "xy": [
+              11,
+              49
