@@ -1,0 +1,57 @@
+; PC-BRANCH-LOGO-IDO: shard helper por persistar la gate-tabelo.
+; La helper ne chanjez la originala qa.gy.cover; ol retenas prefixo kande
+; la shard-budget esas atingita, por ke la sequanta exekuto posez continuar.
+
+to qa.gy.shard.table.valid :table
+  if not (listp :table) [output "false]
+  if emptyp :table [output "false]
+  localmake "previousIndex []
+  localmake "previousDay []
+  localmake "valid "true
+  foreach :table [
+    if not (listp ?) [make "valid "false]
+    if (count ?) <> 2 [make "valid "false]
+    if :valid [
+      localmake "idx first ?
+      localmake "day last ?
+      if not (numberp :idx) [make "valid "false]
+      if :valid [
+        if :idx <> (int :idx) [make "valid "false]
+      ]
+      if not (monster.stage02.bi.canonical :day) [make "valid "false]
+      if and :valid (not emptyp :previousIndex) [
+        if :idx <> (:previousIndex + 1) [make "valid "false]
+        if not (bi.gt :day :previousDay) [make "valid "false]
+      ]
+      if :valid [
+        make "previousIndex :idx
+        make "previousDay :day
+      ]
+    ]
+  ]
+  output :valid
+end
+
+to qa.gy.shard.cover :table :low :high :budget
+  if not (qa.gy.shard.table.valid :table) [output []]
+  if not (monster.stage02.bi.canonical :low) [output []]
+  if not (monster.stage02.bi.canonical :high) [output []]
+  if bi.gt :low :high [output []]
+  if not (numberp :budget) [output []]
+  if :budget <> (int :budget) [output []]
+  if or (:budget < 0) (:budget > 8) [output []]
+  localmake "current :table
+  localmake "steps 0
+  while [or (bi.gt (last (first :current)) :low) (bi.lt (last (last :current)) :high)] [
+    if :steps >= :budget [output (list :current :steps "MORE)]
+    localmake "direction 0
+    if bi.gt (last (first :current)) :low [make "direction -1]
+    if and (:direction = 0) (bi.lt (last (last :current)) :high) [make "direction 1]
+    if :direction = 0 [output (list :current :steps "FAIL)]
+    localmake "extended qa.gy.extend :current :direction
+    if not (qa.gy.shard.table.valid :extended) [output (list :current :steps "FAIL)]
+    make "current :extended
+    make "steps (:steps + 1)
+  ]
+  output (list :current :steps "COMPLETE)
+end
