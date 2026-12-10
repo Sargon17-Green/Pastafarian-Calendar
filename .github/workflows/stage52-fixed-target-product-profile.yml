@@ -75,6 +75,7 @@ jobs:
                                   _ -> code:ensure_loaded(Core)
                                 end,
                                 {module, Suffix} = code:ensure_loaded(Suffix),
+                                {module, Suffix} = code:ensure_loaded(Suffix),
                                 CandidateArity = case Engine of
                                   "product" -> 7;
                                   "reference" -> 5
@@ -89,15 +90,21 @@ jobs:
                                 Parent = self(),
                                 Started = erlang:monotonic_time(millisecond),
                                 {Pid, Monitor} = spawn_monitor(fun() ->
-                                  try
-                                    Result = run_phase(Phase, Cal, C, T, StatePath, ResultPath),
-                                    Elapsed = erlang:monotonic_time(millisecond) - Started,
-                                    Parent ! {profile_result, self(), Result, Elapsed}
-                                  catch
-                                    Class:Reason:Stack ->
-                                      Parent ! {profile_error, self(), Class, Reason, Stack}
+                                  receive
+                                    start_profile ->
+                                      try
+                                        Result = run_phase(Phase, Cal, C, T, StatePath, ResultPath),
+                                        Elapsed = erlang:monotonic_time(millisecond) - Started,
+                                        Parent ! {profile_result, self(), Result, Elapsed}
+                                      catch
+                                        Class:Reason:Stack ->
+                                          Parent ! {profile_error, self(), Class, Reason, Stack}
+                                      end
                                   end
                                 end),
+                                ProcessTrace = erlang:trace(Pid, true, [call]),
+                                io:format("PROCESS_TRACE_SETUP ~p~n", [ProcessTrace]),
+                                Pid ! start_profile,
                                 wait_loop(
                                   Engine,
                                   Phase,
@@ -183,6 +190,10 @@ jobs:
                                   {Suffix, weave_prefix_ratios, 3},
                                   {Cal, legal_weave_move, 5},
                                   {Cal, apply_weave_move, 5},
+                                  {Suffix, fused_final_rows_weighted_loop, 3},
+                                  {Suffix, weave_prefix_ratios, 3},
+                                  {Cal, legal_weave_move, 5},
+                                  {Cal, apply_weave_move, 5},
                                   {Sauce, sauce, 2}
                                 ],
                                 Base ++ reference_mfas(Core, Sauce).
@@ -206,21 +217,24 @@ jobs:
                     
                               trace_count(MFA) ->
                                 case catch erlang:trace_info(MFA, call_time) of
-                                  {call_time, {Count, _Seconds, _Microseconds}} -> Count;
+                                  {call_time, Values} when is_list(Values) ->
+                                    lists:sum([Count || {_Pid, Count, _Seconds, _Microseconds} <- Values]);
                                   Other -> Other
                                 end.
-                    
+          
                               report_counts(Mfas) ->
                                 lists:foreach(fun(MFA) ->
                                   case catch erlang:trace_info(MFA, call_time) of
-                                    {call_time, {Count, Seconds, Microseconds}} ->
-                                      io:format("CALL_TIME mfa=~p calls=~p total_us=~p~n",
-                                        [MFA, Count, Seconds * 1000000 + Microseconds]);
+                                    {call_time, Values} when is_list(Values) ->
+                                      Count = lists:sum([N || {_Pid, N, _S, _Us} <- Values]),
+                                      TotalUs = lists:sum([S * 1000000 + Us || {_Pid, _N, S, Us} <- Values]),
+                                      io:format("CALL_TIME mfa=~p calls=~p total_us=~p processes=~p~n",
+                                        [MFA, Count, TotalUs, length(Values)]);
                                     Other ->
                                       io:format("CALL_TIME mfa=~p info=~p~n", [MFA, Other])
                                   end
                                 end, Mfas).
-                    
+          
                               report_summary("gate", Cal, Sauce, _CandidateArity) ->
                                 io:format(
                                   "GATE_SUMMARY sauce_calls=~p positive_gap_calls=~p negative_gap_calls=~p forward_calls=~p backward_calls=~p~n",
