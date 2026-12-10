@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -91,6 +92,7 @@ class FullRangeBoundaryTests(unittest.TestCase):
         self.assertEqual(result["annual_credit"], 0)
         self.assertFalse(result["canonical_oracle_certified"])
         self.assertEqual(len(self.manifest.read_text().splitlines()), 10001)
+        self.assertEqual(result["canonical_manifest_sha256"], hashlib.sha256(self.manifest.read_bytes()).hexdigest())
 
     def test_5778_is_accepted(self):
         row = row_for(0)
