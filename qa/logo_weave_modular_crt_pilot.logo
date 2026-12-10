@@ -165,10 +165,32 @@ to qa.wx.mod.opened :o :j
   output :o
 end
 
+; Cache-indexo por la rekursiva mikra oraklo (K=1..4, rem[i]=0..3).
+; La offset-segmenti havas 8, 48, 256 e 1280 celuli.
+to qa.wx.mod.cache.index :rem :opened
+  localmake "k count :rem
+  localmake "code 0
+  localmake "factor 1
+  localmake "i 1
+  while [:i <= :k] [
+    make "code (:code + ((item :i :rem) * :factor))
+    make "factor (:factor * 4)
+    make "i (:i + 1)
+  ]
+  localmake "offset 0
+  if :k = 2 [make "offset 8]
+  if :k = 3 [make "offset 56]
+  if :k = 4 [make "offset 312]
+  output (:offset + (:code * (:k + 1)) + :opened)
+end
+
 ; Sendependa rekursiva oraklo: rekta enumerado de legal nexta etiketo.
 ; Ol ne uzas la modulara transformo nek la BI-aritmetiko.
 to qa.wx.mod.literal :rem :opened
   if (qa.wx.mod.total :rem) = 0 [output 1]
+  localmake "key qa.wx.mod.cache.index :rem :opened
+  localmake "cached item :key :WX.CACHE
+  if :cached >= 0 [output :cached]
   localmake "closed 0
   localmake "j 1
   localmake "r 0
@@ -188,6 +210,7 @@ to qa.wx.mod.literal :rem :opened
     ]
     make "j (:j + 1)
   ]
+  setitem :key :WX.CACHE :n
   output :n
 end
 

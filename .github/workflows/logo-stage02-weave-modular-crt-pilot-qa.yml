@@ -34,7 +34,7 @@ jobs:
           git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 7281b4ada69916de31ad18d733c0261af27664ef
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = d25732ef96aca479d8da9196338cf70d69464d84
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = 9512eb1b66cdc1cc97a26efec6c726c8dde3f805
           git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
           printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" | sort > "$d/expected-files.txt"
@@ -108,7 +108,10 @@ jobs:
           end
           load "qa/logo_weave_modular_crt_pilot.logo
           """
-          small = header + """print [WX_PHASE SMALL_65521]
+          small = header + """make "WX.CACHE qa.wx.mod.zeros 1592
+          make "cache-i 0
+          while [:cache-i < 1592] [setitem :cache-i :WX.CACHE -1 make "cache-i (:cache-i + 1)]
+          print [WX_PHASE SMALL_65521]
           make "p 65521
           make "inv qa.wx.mod.invtable :p 4244
           make "k 1
