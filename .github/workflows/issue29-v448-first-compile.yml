@@ -51,7 +51,7 @@ jobs:
           New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b99bb0da7ea04a7da0dae41bec76306e16861123'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '71aa9a1b3b14f0c14916bc44896e57bc0623afd6'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
@@ -70,10 +70,13 @@ jobs:
             if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
             $adapterBlob=git hash-object --path=qa/v450/acl_preflight_adapter_v450.ps1 -- $adapter
             if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
+            $trace=Join-Path $env:GITHUB_WORKSPACE 'qa/v437/trace_handles_v436.py'
+            $traceBlob=git hash-object --path=qa/v437/trace_handles_v436.py -- $trace
+            if($LASTEXITCODE -ne 0 -or $traceBlob -ne '41119b1011bd53cb2f1d22defd59a3a75d758013'){throw 'V436 trace helper blob drift'}
             $raw=[IO.File]::ReadAllText($wrapper).Replace("`r`n","`n").Replace("`r","`n")
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'b99bb0da7ea04a7da0dae41bec76306e16861123')
+            $new=$raw.Replace($old,'71aa9a1b3b14f0c14916bc44896e57bc0623afd6')
             $oldDir='function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}'
             if([regex]::Matches($new,[regex]::Escape($oldDir)).Count -ne 1){throw 'Wrapper private scripts directory marker'}
             $newDir=@'
@@ -118,6 +121,14 @@ jobs:
           if($LASTEXITCODE -ne 0 -or $auditCopyBlob -ne $auditBlob){throw 'V450 ACL audit copy drift'}
           $adapterCopyBlob=git -C $RepositoryRoot hash-object --path=qa/v450/acl_preflight_adapter_v450.ps1 -- $adapterCopy
           if($LASTEXITCODE -ne 0 -or $adapterCopyBlob -ne $adapterBlob){throw 'V450 ACL adapter copy drift'}
+          $traceSource=Join-Path $RepositoryRoot 'qa/v437/trace_handles_v436.py'
+          $traceBlob=git -C $RepositoryRoot hash-object --path=qa/v437/trace_handles_v436.py -- $traceSource
+          if($LASTEXITCODE -ne 0 -or $traceBlob -ne '41119b1011bd53cb2f1d22defd59a3a75d758013'){throw 'V436 trace helper blob drift'}
+          $traceCopy=Join-Path $scripts 'trace_handles_v436.py'
+          Copy-Item -LiteralPath $traceSource -Destination $traceCopy
+          $traceCopyBlob=git -C $RepositoryRoot hash-object --path=qa/v437/trace_handles_v436.py -- $traceCopy
+          if($LASTEXITCODE -ne 0 -or $traceCopyBlob -ne $traceBlob){throw 'V436 trace helper copy drift'}
+          [ordered]@{path='qa/v437/trace_handles_v436.py';git_blob=$traceBlob;copy_git_blob=$traceCopyBlob;purpose='required by query_type_v439.py'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $ReceiptDir 'v450_helper_receipt.json') -Encoding utf8
           '@
             $inject=$inject.Replace("`r`n","`n").Replace("`r","`n").TrimEnd([char]10,[char]13)
             $new=$new.Replace($needle,$needle+[string][char]10+$inject)
@@ -125,8 +136,8 @@ jobs:
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
             $actualWrapperHash=(Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant()
             Copy-Item -LiteralPath $corrected -Destination (Join-Path $out 'run_v450.corrected.ps1')
-            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='c69be042a6d55771ba904463be3f170032ad30814c5f8e716c90a25af91868a6';bytes=(Get-Item -LiteralPath $corrected).Length;parent='b99bb0da7ea04a7da0dae41bec76306e16861123'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
-            if($actualWrapperHash -ne 'c69be042a6d55771ba904463be3f170032ad30814c5f8e716c90a25af91868a6'){throw 'Corrected V450 wrapper pin drift'}
+            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='c9186b1bd314fe047c2935d4065da78b5fdd758a20a1bc24da4f7ed23c12d3e4';bytes=(Get-Item -LiteralPath $corrected).Length;parent='71aa9a1b3b14f0c14916bc44896e57bc0623afd6'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
+            if($actualWrapperHash -ne 'c9186b1bd314fe047c2935d4065da78b5fdd758a20a1bc24da4f7ed23c12d3e4'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
