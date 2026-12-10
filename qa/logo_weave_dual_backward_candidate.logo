@@ -1,5 +1,6 @@
 ; PC-BRANCH-LOGO-IDO: retrograda transformo por la dual-count.
 ; La forward-varianto restas QA-oraklo por mikra diferenciala kontrolo.
+; UCBLogo-arrayi komencas per vakua listo; inicialigez omna DP-celulo per BI-zero.
 
 to qa.wx.dual.forward :rem :opened
   localmake "c 1
@@ -52,7 +53,7 @@ end
 
 to qa.wx.dual.backward.work :rem :opened :c
   localmake "t last :rem
-  localmake "a (array (:t + 1) 0)
+  localmake "a qa.wv.zeros (:t + 1)
   setitem :t :a (bi.small 1)
   localmake "i ((count :rem) - 1)
   while [:i >= :c] [
@@ -60,7 +61,7 @@ to qa.wx.dual.backward.work :rem :opened :c
     localmake "d 1
     if :i > :opened [make "d 2]
     localmake "newt (:r + :t - 1)
-    localmake "next (array (:newt + 1) 0)
+    localmake "next qa.wv.zeros (:newt + 1)
     ifelse (and (:d = 2) (:r = 1)) [
       localmake "suffix bi.zero
       repeat :t [
@@ -69,7 +70,7 @@ to qa.wx.dual.backward.work :rem :opened :c
       ]
       setitem 1 :next :suffix
     ] [
-      localmake "b (array (:t + 1) 0)
+      localmake "b qa.wv.zeros (:t + 1)
       setitem 1 :b (bi.small 1)
       repeat (:t - 1) [
         localmake "q repcount
