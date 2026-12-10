@@ -273,6 +273,9 @@ def main():
     p.add_argument("--verdict", type=Path, required=True)
     args = p.parse_args()
     try:
+        resolved = [p.resolve() for p in (args.python, args.kotlin, args.manifest, args.verdict)]
+        if len(set(resolved)) != len(resolved):
+            raise EvidenceError("E_PATH_COLLISION", "input, manifest and verdict paths must be distinct")
         if args.verdict.exists():
             raise EvidenceError("E_OUTPUT_EXISTS", str(args.verdict))
         result = verify(args.python, args.kotlin, args.manifest)
