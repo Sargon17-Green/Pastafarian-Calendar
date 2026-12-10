@@ -1,0 +1,46 @@
+{
+  "project_id": "PC-BRANCH-BEFUNGE98-KYRGYZ",
+  "branch": "qa-befunge98-stage1-order-isolation-20261008",
+  "qa": "QA31EK",
+  "date": "2026-12-10",
+  "artifact": {
+    "library_path": "/Befunge_QA_Artifacts/QA31EK_20261210_V_OPCODE_ROUTE.zip",
+    "library_file_id": "libfile_75956ab0f3d8819190456e16ddef9c8c",
+    "sha256": "02ed876636082e58e155591849f887108036d029b1d66e705807de397bf4a518",
+    "size_bytes": 19562,
+    "contents": [
+      "QA31EK_2026-12-10.md",
+      "qa31ek_offline.py",
+      "source_slice.json",
+      "result_ek.json",
+      "qa31ej_frontier_snapshot.json",
+      "SHA256SUMS"
+    ]
+  },
+  "result": {
+    "baseline_trace_steps": 17263,
+    "numeric_write_tick": 17205,
+    "numeric_write_value": 118,
+    "frontier_tick": 17233,
+    "isolated_route_steps": 155,
+    "preexisting_native_trace_match_steps": 155,
+    "independent_reference_fields_match": 7,
+    "new_native_run": false,
+    "new_ci_run": false,
+    "stage1_accepted": false
+  },
+  "source": {
+    "git_blob": "7418e1ec5fe88fe5c14b75710dea2d5607527f28",
+    "sha256": "a59c1066843abfde9b059e9ec62b2c9daf0483f116095bbd78c19cf28ab59137",
+    "commit": "789845b8cbecccc490fe8e090b18d466e5601380"
+  },
+  "evidence": {
+    "qa31dh_archive_sha256": "b48df97c010328c22da9ecd81d7fe8b5bc2bdc403b6b054854a7c86e7700d94e",
+    "invalid_target_zero_sign_trace_sha256": "570a8354f6f1bbdef058876329b107239106f6d40896c372f507712a4b8ae973",
+    "zero_equal_native_trace_sha256": "cb8d3282ccc69cde98b0d72af4bfab9fd280c7c65d28bce65a63f00f7b8cca0f",
+    "native_reference_replay_sha256": "2deb032c145572f39631e19f70214e4d6f4599a055f9626c738af9b3e4930496",
+    "qa31da_run_id": 47420387943,
+    "qa31df_capture_run_id": 47515266012,
+    "qa31df_audit_only_run_id": 47528788238
+  }
+}
