@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-09. Proyecto: `PC-BRANCH-WAT-SPANISH`. Rama: `WAT+Español`.
 
-**Estado de la implementación:** PATCH05 se incorpora en el commit de Stage11 de esta rama, basado en el HEAD exacto `c6c657aaae386193392eb1cc31b406a645fcaaf7`. La puerta Native todavía no se ha ejecutado; Stage11 permanece `NOT_ACCEPTED` hasta adjudicar la ejecución, los trabajos, los registros, el SHA y el artefacto.
+**Estado de la implementación:** Stage11/PATCH05 aceptada tras adjudicar el commit `58b47aab1d8afa7e08d968f033fc27d0b7ff0760`, basado en `c6c657aaae386193392eb1cc31b406a645fcaaf7`. La ejecución Native `48664766727`, trabajo `149574872324`, terminó en `SUCCESS`; el artefacto `16463692914` se descargó y verificó con SHA-256 `293319b0e7db44e17b147c9d08756978072b91368341bc0c20e7a2e028648f55` y manifiesto `26/26`. El gate semántico canónico separado de Stage02, trabajo `149574795017`, también terminó en `SUCCESS` (111 Native + 83 oráculos BigInt). La procedencia de B09 permanece independiente y sin cambios. Stage12 no se abre.
 
 ## 1. Identidad y línea base
 
