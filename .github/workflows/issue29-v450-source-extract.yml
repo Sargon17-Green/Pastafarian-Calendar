@@ -1,0 +1,88 @@
+name: Issue29 V450 read-only V448 bundle source extraction
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v450-source-extract.yml]
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v450-source-extract
+  cancel-in-progress: false
+jobs:
+  extract:
+    if: github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify and extract the pinned bundle without executing its contents
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v450-source-receipts'
+          $work=Join-Path $env:RUNNER_TEMP 'i29-v450-source-work'
+          if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
+          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
+          if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'fec420c9a59fc2ad628fa87f7f82b853ba473009'){throw 'Commit/parent drift'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          function New-PrivateDirectory([string]$p){
+            if(Test-Path -LiteralPath $p){throw 'Directory exists'}
+            $security=[Security.AccessControl.DirectorySecurity]::new()
+            $security.SetOwner($sid)
+            $security.SetAccessRuleProtection($true,$false)
+            foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+              $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+              $security.AddAccessRule($rule)
+            }
+            [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$p)
+            $acl=Get-Acl -LiteralPath $p
+            $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
+          }
+          New-PrivateDirectory $out
+          New-PrivateDirectory $work
+          $status='FAIL';$failure=$null
+          try{
+            $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
+            if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned bundle drift'}
+            Expand-Archive -LiteralPath $bundle -DestinationPath $work
+            $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
+            $files=@(Get-ChildItem -LiteralPath $work -Recurse -File -Force)
+            $found=@($files | ForEach-Object {[IO.Path]::GetRelativePath($work,$_.FullName).Replace('\','/')})
+            if($files.Count -ne $expected.Count -or @(Compare-Object ($expected | Sort-Object) ($found | Sort-Object)).Count){throw 'Exact bundle membership mismatch'}
+            $manifest=[Collections.Generic.List[object]]::new()
+            foreach($file in $files){
+              if(($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Unexpected reparse point'}
+              $rel=[IO.Path]::GetRelativePath($work,$file.FullName)
+              $dest=Join-Path $out $rel
+              $parent=Split-Path -Path $dest -Parent
+              if(-not (Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent | Out-Null}
+              Copy-Item -LiteralPath $file.FullName -Destination $dest
+              $sourceHash=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              $copyHash=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+              if($sourceHash -ne $copyHash){throw "Copy hash mismatch: $rel"}
+              $manifest.Add([ordered]@{path=$rel;bytes=$file.Length;sha256=$sourceHash})
+            }
+            $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'source_manifest.json') -Encoding utf8
+            $status='SOURCE_EXTRACTION_PASS_NO_EXECUTION'
+          }catch{
+            $failure=$_.Exception.Message
+            [ordered]@{status='FAIL';error=$failure;bundle_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
+          }finally{
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;bundle_sha256='53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5';bundle_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false;scope='read-only extraction and hash verification of the exact V448 bundle; no source execution, compiler, link, or Native'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            @(Get-ChildItem -LiteralPath $out -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if($status -ne 'SOURCE_EXTRACTION_PASS_NO_EXECUTION'){throw "Source extraction failed: $failure"}
+      - name: Preserve extracted source and hashes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v450-v448-source-extract-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v450-source-receipts/
+          if-no-files-found: error
+          retention-days: 7
