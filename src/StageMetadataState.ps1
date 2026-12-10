@@ -486,6 +486,12 @@ function Get-Stage46AncestorMetadataBytes {
     $actualSuffix = $text.Substring($suffixStart)
     if ($actualSuffix -cne $expectedSuffix) { throw 'STAGE46_SUFFIX_NOT_EXACT' }
     $prefix = $text.Substring(0,$suffixStart)
+    $prefixLines = $prefix.Split([char]10)
+    if (@($prefixLines | Where-Object { $_ -ceq 'CURRENT_STAGE=46' }).Count -ne 1 -or
+        @($prefixLines | Where-Object { $_ -ceq 'CURRENT_DISCOVERY=31' }).Count -ne 1 -or
+        @($prefixLines | Where-Object { $_ -ceq 'LAST_COMPLETED_STAGE=45' }).Count -ne 1) {
+        throw 'STAGE46_POINTERS_OR_LAST_COMPLETED_STAGE_INVALID'
+    }
     $lf = [string][char]10
     $projectedText = $prefix.Replace(('CURRENT_STAGE=46' + $lf),('CURRENT_STAGE=45' + $lf)).Replace(('CURRENT_DISCOVERY=31' + $lf),('CURRENT_DISCOVERY=30' + $lf))
     [byte[]]$projected = $utf8.GetBytes($projectedText)
