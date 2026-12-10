@@ -34,6 +34,12 @@ Add-PathAndParents $manifest.schema.path
 foreach($n in $manifest.source_pins.Keys){Add-PathAndParents (Join-Path $SourceDir $n)}
 Add-PathAndParents $ManifestPath
 Add-PathAndParents $BootstrapDir
+# Inspect all files and directories already present in the three newly protected trees.
+foreach($base in @((Split-Path -Path $SourceDir -Parent),$EvidenceDir,$BootstrapDir)){
+ $entries=@(Get-ChildItem -LiteralPath $base -Recurse -Force)
+ if($entries.Count -gt 512){throw 'Private tree entry budget'}
+ foreach($entry in $entries){if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Private tree reparse point'};Add-PathAndParents $entry.FullName}
+}
 foreach($p in @($SourceDir,$OutputDir,$WorkDir,$TempDir,$EvidenceDir)){Add-PathAndParents $p}
 $bad=[Collections.Generic.List[object]]::new()
 $rootAces=[Collections.Generic.List[object]]::new()
@@ -157,4 +163,4 @@ $receipt=[ordered]@{
 }
 $receipt | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $ReceiptPath -Encoding utf8
 if($sw.Elapsed.TotalSeconds -ge $deadline){throw 'ACL audit deadline'}
-if($status -ne 'ACL_AUDIT_PASS_WITH_EXACT_ROOT_EXCEPTION'){throw "ACL audit rejected: $badCount untrusted writable ACEs; root copies $rootCopiesCount; owner count $ownerBadCount"}
+if($status -ne 'ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS'){throw "ACL audit rejected: $badCount untrusted writable ACEs; root copies $rootCopiesCount; owner count $ownerBadCount"}

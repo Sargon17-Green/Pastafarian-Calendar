@@ -1,4 +1,4 @@
-name: Issue29 V448 full protected-path ACL inheritance audit
+name: Issue29 V449 protected private directory ACL audit
 on:
   push:
     branches: [qa/issue29-27-v425-sdk-inventory]
@@ -28,13 +28,27 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v448r2-receipts'
-          $root=Join-Path $env:RUNNER_TEMP 'i29-v448r2-work'
-          $boot=Join-Path $env:RUNNER_TEMP 'i29-v448r2-bootstrap'
-          foreach($d in @($out,$root,$boot)){
-            if(Test-Path -LiteralPath $d){throw 'Directory exists'}
-            New-Item -ItemType Directory -Path $d | Out-Null
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v449r1-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v449r1-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v449r1-bootstrap'
+          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1'){throw 'Scope before directory creation'}
+          if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          function New-PrivateDirectory([string]$p){
+            if(Test-Path -LiteralPath $p){throw 'Directory exists'}
+            $security=[Security.AccessControl.DirectorySecurity]::new()
+            $security.SetOwner($sid)
+            $security.SetAccessRuleProtection($true,$false)
+            foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+              $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+              $security.AddAccessRule($rule)
+            }
+            [IO.FileSystemAclExtensions]::CreateDirectory([IO.DirectoryInfo]::new($p),$security)
+            $acl=Get-Acl -LiteralPath $p
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){throw 'Private directory creation verification'}
           }
+          foreach($d in @($out,$root,$boot)){New-PrivateDirectory $d}
+
           function Q([string]$s){if($s.Contains('"')){throw 'Argument quote'};return ('"'+$s+'"')}
           function New-Dir([string]$p){if(Test-Path -LiteralPath $p){throw "Directory exists: $p"};New-Item -ItemType Directory -Path $p | Out-Null}
           function Check-Hash([string]$p,[string]$sha){if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sha){throw "Pin drift: $p"}}
@@ -52,8 +66,8 @@ jobs:
           }
           $status='FAIL';$failure=$null
           try{
-            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'e60c7866121e014cac61751480bc663eb9bd49f7'){throw 'Commit/parent drift'}
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b5508ddf5d47fd84d2dff7fff9be9c8d4cedf722'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             Check-Hash $bundle '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928){throw 'Bundle length drift'}
@@ -92,7 +106,7 @@ jobs:
             foreach($name in $pins.Keys){$src=Join-Path (Join-Path $boot 'source') $name;Check-Hash $src $pins[$name];$dst=Join-Path $input $name;Copy-Item -LiteralPath $src -Destination $dst;Check-Hash $dst $pins[$name]}
             $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v449/acl_inheritance_audit_v449.ps1'
             $auditBlob=git hash-object --path=qa/v449/acl_inheritance_audit_v449.ps1 -- $audit
-            if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'c016e8c0a059da73d895aff5aa56f373ed1f0dc2'){throw 'Audit script blob drift'}
+            if($LASTEXITCODE -ne 0 -or $auditBlob -ne '80e7846941c8b63a9f8b813309649039295c996d'){throw 'Audit script blob drift'}
             $pwsh=(Get-Process -Id $PID).Path
             $auditFailure=$null
             try{
@@ -119,6 +133,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: issue29-v448-acl-inheritance-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v448r2-receipts/
+          path: ${{ runner.temp }}/i29-v449r1-receipts/
           if-no-files-found: error
           retention-days: 7
