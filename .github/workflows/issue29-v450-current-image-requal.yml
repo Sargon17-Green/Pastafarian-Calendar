@@ -1,0 +1,174 @@
+name: Issue29 V450 current-image preflight and ACL requalification (no compile)
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - .github/workflows/issue29-v450-current-image-requal.yml
+      - qa/v450/acl_inheritance_audit_v450.ps1
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-v450-current-image-requal
+  cancel-in-progress: false
+jobs:
+  requalify:
+    if: github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Requalify exact pinned bytes and ACLs on the observed image; never launch compiler
+        shell: pwsh
+        env:
+          V448_ARTIFACT_TOKEN: \${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v450-current-requal-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v450-current-requal-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v450-current-requal-bootstrap'
+          if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          function New-PrivateDirectory([string]$p){
+            if(Test-Path -LiteralPath $p){throw 'Directory exists'}
+            $security=[Security.AccessControl.DirectorySecurity]::new()
+            $security.SetOwner($sid)
+            $security.SetAccessRuleProtection($true,$false)
+            foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+              $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+              $security.AddAccessRule($rule)
+            }
+            [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$p)
+            $acl=Get-Acl -LiteralPath $p
+            $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
+          }
+          New-PrivateDirectory $out
+          $status='FAIL';$failure=$null
+          try{
+            $envRecord=[ordered]@{ref=$env:GITHUB_REF;event=$env:GITHUB_EVENT_NAME;attempt=$env:GITHUB_RUN_ATTEMPT;image_os=$env:ImageOS;image_version=$env:ImageVersion;runner_arch=$env:RUNNER_ARCH;run_id=$env:GITHUB_RUN_ID;commit=$env:GITHUB_SHA;runner_temp=$env:RUNNER_TEMP}
+            $envRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'environment.json') -Encoding utf8
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261207.389.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Current-image requalification scope drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '01f1ae381e8c3d5ad26a7e031217741990f3b62f'){throw 'Commit/parent drift'}
+            New-PrivateDirectory $root
+            New-PrivateDirectory $boot
+            function Q([string]$s){if($s.Contains('"')){throw 'Argument quote'};return ('"'+$s+'"')}
+            function New-Dir([string]$p){if(Test-Path -LiteralPath $p){throw "Directory exists: $p"};New-Item -ItemType Directory -Path $p | Out-Null}
+            function Check-Hash([string]$p,[string]$sha){if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sha){throw "Pin drift: $p"}}
+            function Run-Bounded([string]$exe,[string[]]$Arguments,[int]$limit,[string]$label){
+              $stdout=Join-Path $out ($label+'.stdout.txt');$stderr=Join-Path $out ($label+'.stderr.txt')
+              $sw=[Diagnostics.Stopwatch]::StartNew();$p=$null;$exit=$null;$emergency=$false
+              try{
+                $p=Start-Process -FilePath $exe -ArgumentList $Arguments -WorkingDirectory $root -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+                while(-not $p.WaitForExit(25)){
+                  if($sw.ElapsedMilliseconds -ge $limit -or (Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 2097152){$emergency=$true;$p.Kill($true);[void]$p.WaitForExit(1000);break}
+                }
+                if($p.WaitForExit(0)){$exit=$p.ExitCode}
+              }finally{
+                if($null -ne $p){try{if(-not $p.HasExited){$emergency=$true;$p.Kill($true);[void]$p.WaitForExit(1000)}}finally{$p.Dispose()}}
+                [ordered]@{status=$(if(-not $emergency -and $null -ne $exit -and $exit -eq 0 -and $sw.ElapsedMilliseconds -lt $limit){'STEP_PASS'}else{'FAIL'});exit_code=$exit;emergency=$emergency;elapsed_ms=$sw.ElapsedMilliseconds;limit_ms=$limit} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out ($label+'.json')) -Encoding utf8
+              }
+              if($emergency -or $null -eq $exit -or $exit -ne 0 -or $sw.ElapsedMilliseconds -ge $limit){throw "Bounded step rejected: $label exit=$exit elapsed=$($sw.ElapsedMilliseconds)"}
+            }
+            $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
+            if((Get-Item -LiteralPath $bundle).Length -ne 35928){throw 'Bundle length drift'}
+            Check-Hash $bundle '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'
+            Expand-Archive -LiteralPath $bundle -DestinationPath $boot
+            $bundleExpected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
+            $bundleFiles=@(Get-ChildItem -LiteralPath $boot -Recurse -File -Force)
+            $bundleFound=@($bundleFiles | ForEach-Object {[IO.Path]::GetRelativePath($boot,$_.FullName).Replace('\','/')})
+            if($bundleFiles.Count -ne $bundleExpected.Count -or @(Compare-Object ($bundleExpected | Sort-Object) ($bundleFound | Sort-Object)).Count){throw 'Exact V448 bundle membership mismatch'}
+            $builder=Join-Path $boot 'build_manifest_v448.py'
+            $preflight=Join-Path $boot 'preflight_v448.py'
+            Check-Hash $builder 'b0af9d69ef2a781fe24a04aed3a3e7cdc5f7a63a24b5cc719505ce8ce5e2fa4d'
+            Check-Hash $preflight '2f36501dbece404aca49b8293d7fbce1b96676bee21c1ed9ffe626a575a24fb0'
+            Check-Hash (Join-Path $boot 'namespace_membership_v431.py') '500f91d0fd03f5aa7ed750a2574e57427b4fe16ad5622a730a69b5712fb38410'
+            Check-Hash (Join-Path $boot 'compile_worker_v448.py') 'd9576d03e0778b822decf93f1f5a897b52db95e05b256fe75d9c23e55c6d4c04'
+            Check-Hash (Join-Path $boot 'compile_outer_v448.py') 'cecc07b08ca6c87ac15c93c2e27951420c8133ab923af8f886e9a402952ef310'
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            Check-Hash $py '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+            $sourcePins=Join-Path $env:GITHUB_WORKSPACE 'source_pins.json'
+            Check-Hash $sourcePins '5dacfce6d68c80ead5c313e4905463ed0d109a76b2f6856d4ff7f7b9fcfc2c4d'
+            $pe=Join-Path $env:GITHUB_WORKSPACE 'qa/v428/pe_inventory.py'
+            Check-Hash $pe '8a5173ba25aaf93eef33b0f1758a254c1f0792ba11a989fa96cdd154c7d789f0'
+            $helperZip=Join-Path $env:GITHUB_WORKSPACE 'qa/v434/fixtures_v433.zip'
+            Check-Hash $helperZip '12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518'
+            $helperDir=Join-Path $boot 'helper';New-Dir $helperDir
+            Expand-Archive -LiteralPath $helperZip -DestinationPath $helperDir
+            $compilePolicy=Join-Path $helperDir 'compile_policy_v430.py'
+            Check-Hash $compilePolicy '6c4a98fcce3f17f1da696c079b778ca825ed142fd9297a72acd5f8d7ddcfcc60'
+            Copy-Item -LiteralPath $compilePolicy -Destination (Join-Path $boot 'compile_policy_v430.py')
+            Check-Hash (Join-Path $boot 'compile_policy_v430.py') '6c4a98fcce3f17f1da696c079b778ca825ed142fd9297a72acd5f8d7ddcfcc60'
+            $art=Join-Path $root 'artifacts';$manifestDir=Join-Path $root 'manifest';$input=Join-Path $root 'input';$output=Join-Path $root 'output';$work=Join-Path $root 'work';$temp=Join-Path $root 'temp'
+            foreach($d in @($art,$manifestDir,$input,$output,$work,$temp)){New-Dir $d}
+            $downloads=@(
+              @{key='v429';id=16214655755;sha='d7a0c6ab7ee93209ca9e163a9af0b202536f522ca23175afb00a331c2b523692';size=178566},
+              @{key='v428r2';id=16213375069;sha='7a3ea7dfbc968a44868be60aba83a7503269159bae798b807019dc298a59304c';size=151983},
+              @{key='v427';id=16212820004;sha='48542371879f435f5aab1cdbbd5f58efebdc793f8aaa6c94772915a2cc9aabdd';size=253687}
+            )
+            if(-not $env:V448_ARTIFACT_TOKEN){throw 'Artifact read token absent'}
+            $headers=@{Authorization=('Bearer '+$env:V448_ARTIFACT_TOKEN);Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
+            try{
+              foreach($d in $downloads){
+                $z=Join-Path $art ($d.key+'.zip')
+                Invoke-WebRequest -Uri ('https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/'+$d.id+'/zip') -Headers $headers -TimeoutSec 20 -MaximumRedirection 3 -OutFile $z
+                if((Get-Item -LiteralPath $z).Length -ne $d.size){throw "Artifact size drift: $($d.key)"}
+                Check-Hash $z $d.sha
+                $dest=Join-Path $art $d.key;New-Dir $dest;Expand-Archive -LiteralPath $z -DestinationPath $dest
+              }
+            }finally{$headers.Clear();Remove-Item Env:V448_ARTIFACT_TOKEN -ErrorAction SilentlyContinue}
+            Run-Bounded $py @('-I','-S','-B',(Q $builder),'--v429',(Q (Join-Path $art 'v429')),'--v428r2',(Q (Join-Path $art 'v428r2')),'--v427',(Q (Join-Path $art 'v427')),'--source-pins',(Q $sourcePins),'--pe-inventory',(Q $pe),'--out',(Q $manifestDir)) 15000 'manifest_build'
+            $manifest=Join-Path $manifestDir 'compile_candidate_pins_v430.json'
+            Check-Hash $manifest '6c84b8803c51e7b9563a36ce2faa9c2a6f0fe910b4a9a9aa007c3e117ce5a9d6'
+            Copy-Item -LiteralPath (Join-Path $manifestDir 'manifest_receipt.json') -Destination $out
+            $pins=Get-Content -LiteralPath $sourcePins -Raw | ConvertFrom-Json -AsHashtable
+            foreach($name in $pins.Keys){
+              $src=Join-Path (Join-Path $boot 'source') $name
+              Check-Hash $src $pins[$name]
+              $dst=Join-Path $input $name
+              Copy-Item -LiteralPath $src -Destination $dst
+              Check-Hash $dst $pins[$name]
+            }
+            $preflightRaw=[IO.File]::ReadAllText($preflight)
+            $old="os.environ.get('ImageVersion')=='20261129.381.1'"
+            $new="os.environ.get('ImageVersion') in ('20261129.381.1','20261207.389.1')"
+            if([regex]::Matches($preflightRaw,[regex]::Escape($old)).Count -ne 1){throw 'Preflight image guard marker drift'}
+            $preflightPatched=Join-Path $boot 'preflight_requal_v450.py'
+            [IO.File]::WriteAllText($preflightPatched,$preflightRaw.Replace($old,$new),[Text.UTF8Encoding]::new($false))
+            Check-Hash $preflightPatched '53bfdb6f42cb9a3998a486f1d75a7db46e96ea9805149853c3e0f6215df55634'
+            Run-Bounded $py @('-I','-S','-B',(Q $preflightPatched),'--manifest',(Q $manifest),'--input',(Q $input),'--output',(Q $output),'--work',(Q $work),'--temp',(Q $temp),'--receipt',(Q (Join-Path $out 'preflight.json'))) 180000 'preflight_process'
+            $preReceipt=Get-Content -LiteralPath (Join-Path $out 'preflight.json') -Raw | ConvertFrom-Json
+            if($preReceipt.status -ne 'PREFLIGHT_BYTES_NAMESPACE_PASS_NOT_LAUNCH_AUTHORITY' -or $preReceipt.manifest_sha256 -ne '6c84b8803c51e7b9563a36ce2faa9c2a6f0fe910b4a9a9aa007c3e117ce5a9d6' -or -not $preReceipt.file_pin_preflight_pass -or -not $preReceipt.namespace_preflight_pass -or -not $preReceipt.source_preflight_pass -or $preReceipt.file_preflight.files -ne 5499 -or $preReceipt.file_preflight.source_files -ne 3 -or $preReceipt.compiler_executed -ne $false -or $preReceipt.native_executed -ne $false){throw 'Current-image byte/namespace preflight rejected'}
+            $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/acl_inheritance_audit_v450.ps1'
+            $auditBlob=git hash-object --path=qa/v450/acl_inheritance_audit_v450.ps1 -- $audit
+            if($LASTEXITCODE -ne 0 -or $auditBlob -ne '0d14fcf77944bc75c8a386cd2f7bd443f8cac781'){throw 'V450 audit script blob drift'}
+            $pwsh=(Get-Process -Id $PID).Path
+            Run-Bounded $pwsh @('-NoProfile','-NonInteractive','-File',(Q $audit),'-ManifestPath',(Q $manifest),'-SourceDir',(Q $input),'-OutputDir',(Q $output),'-WorkDir',(Q $work),'-TempDir',(Q $temp),'-EvidenceDir',(Q $out),'-BootstrapDir',(Q $boot),'-ReceiptPath',(Q (Join-Path $out 'acl_audit.json'))) 155000 'acl_audit_process'
+            $aclReceipt=Get-Content -LiteralPath (Join-Path $out 'acl_audit.json') -Raw | ConvertFrom-Json
+            if($aclReceipt.status -ne 'ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS' -or $aclReceipt.paths_checked -lt 5499 -or $aclReceipt.root_hash_matches -ne $true -or $aclReceipt.exact_root_ace_count -ne 2 -or $aclReceipt.inherited_root_ace_copy_count -ne 0 -or $aclReceipt.workspace_exception_matches -ne $true -or $aclReceipt.workspace_safe_ace_count -ne 6 -or $aclReceipt.private_directory_protected_count -ne 3 -or $aclReceipt.untrusted_writable_ace_count -ne 0 -or $aclReceipt.untrusted_owner_count -ne 0){throw 'Current-image ACL requalification rejected'}
+            [ordered]@{status='CURRENT_IMAGE_REQUALIFICATION_PASS_NO_COMPILE_AUTHORITY';compile_authority_used=$false;compiler_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false;image=$env:ImageVersion;manifest_sha256=$preReceipt.manifest_sha256;file_count=$preReceipt.file_preflight.files;source_files=$preReceipt.file_preflight.source_files;preflight_elapsed_ms=$preReceipt.elapsed_ms;acl_paths_checked=$aclReceipt.paths_checked;acl_elapsed_ms=$aclReceipt.elapsed_ms;workspace_parent_dacl_sha256=$aclReceipt.expected_workspace_parent_dacl_sha256;scope='Read-only current-image requalification only. No compiler process, no link, no Native, no output object.'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            $status='CURRENT_IMAGE_REQUALIFICATION_PASS_NO_COMPILE_AUTHORITY'
+          }catch{
+            $failure=$_.Exception.Message
+            [ordered]@{status='FAIL';error=$failure;compile_authority_used=$false;compiler_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
+          }finally{
+            Remove-Item Env:V448_ARTIFACT_TOKEN -ErrorAction SilentlyContinue
+            if(-not (Test-Path -LiteralPath (Join-Path $out 'suite.json'))){
+              [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;bundle_sha256='53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5';compiler_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false;compile_authority_used=$false;scope='Read-only current-image requalification; no compiler, link, or Native'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            }
+            @(Get-ChildItem -LiteralPath $out -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+          if($status -ne 'CURRENT_IMAGE_REQUALIFICATION_PASS_NO_COMPILE_AUTHORITY'){throw "Current-image requalification failed: $failure"}
+      - name: Preserve requalification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v450-current-image-requal-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: \${{ runner.temp }}/i29-v450-current-requal-receipts/
+          if-no-files-found: error
+          retention-days: 7
