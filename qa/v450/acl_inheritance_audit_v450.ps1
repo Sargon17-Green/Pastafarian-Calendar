@@ -51,7 +51,7 @@ $rootHash=$null;$rootOwner=$null;$rootHashMatches=$false
 $workspaceRootPath=[IO.Path]::GetPathRoot('D:\')
 $workspaceParentA=Join-Path $workspaceRootPath 'a'
 $workspaceParentTemp=Join-Path $workspaceParentA '_temp'
-$workspaceRootHash=$null;$workspaceRootOwner=$null;$workspaceParentDaclHashes=@{};$workspaceParentGroupSids=@{}
+$workspaceRootHash=$null;$workspaceRootOwner=$null;$workspaceParentDaclHashes=@{};$workspaceParentGroupSids=@{};$workspaceParentOwners=@{}
 $workspaceSafeAcesCount=0;$privateDirectoryProtectedCount=0
 $privateDirectories=@([IO.Path]::GetFullPath((Split-Path -Path $SourceDir -Parent)),[IO.Path]::GetFullPath($EvidenceDir),[IO.Path]::GetFullPath($BootstrapDir))
 $rootPath=[IO.Path]::GetPathRoot('C:\')
@@ -83,7 +83,7 @@ try{
    })
    $workspaceAcls.Add([ordered]@{path=$p;owner_sid=$owner;group_sid=$wGroup;sddl=$wSddl;sddl_sha256=$wHash;dacl_sddl_sha256=$wDaclHash;aces=$wAces})
    if($p -eq $workspaceRootPath){$workspaceRootHash=$wHash;$workspaceRootOwner=$owner}
-   elseif($p -in @($workspaceParentA,$workspaceParentTemp)){$workspaceParentDaclHashes[$p]=$wDaclHash;$workspaceParentGroupSids[$p]=$wGroup}
+   elseif($p -in @($workspaceParentA,$workspaceParentTemp)){$workspaceParentDaclHashes[$p]=$wDaclHash;$workspaceParentGroupSids[$p]=$wGroup;$workspaceParentOwners[$p]=$owner}
   }
   if($p -eq $rootPath){
    $rootOwner=$owner
@@ -123,7 +123,7 @@ try{
     if(('0x{0:X8}' -f $mask) -eq '0xE0010000' -and $inherit -eq 'ContainerInherit, ObjectInherit' -and $prop -eq 'InheritOnly'){$exactRootAce=$true}
    }
    if($exactRootAce){$rootAces.Add($row);continue}
-   if(-not $isRoot -and $sid -eq 'S-1-5-11' -and ('0x{0:X8}' -f $mask) -eq '0xE0010000'){
+   if(-not $isRoot -and $p.StartsWith($rootPath,[StringComparison]::OrdinalIgnoreCase) -and $rule.IsInherited -and $sid -eq 'S-1-5-11' -and ('0x{0:X8}' -f $mask) -eq '0xE0010000'){
     $rootCopiesCount++;if($rootCopies.Count -lt 250){$rootCopies.Add($row)}
    }
    if((([uint64]$mask -band $writeMask) -ne 0) -and $sid -notin $trustedWrite){
@@ -134,7 +134,7 @@ try{
  $swriter.Flush()
 } finally {$swriter.Dispose()}
 $rootExceptionMatches=$rootHashMatches -and $rootOwner -in $trustedOwner -and $rootAces.Count -eq 2
-$workspaceExceptionMatches=$workspaceRootHash -eq '2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342' -and $workspaceRootOwner -eq 'S-1-5-20' -and $workspaceParentDaclHashes[$workspaceParentA] -eq 'b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65' -and $workspaceParentDaclHashes[$workspaceParentTemp] -eq 'b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65' -and $workspaceParentGroupSids[$workspaceParentA] -match '^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-513$' -and $workspaceParentGroupSids[$workspaceParentA] -eq $workspaceParentGroupSids[$workspaceParentTemp] -and $workspaceSafeAcesCount -eq 6 -and $privateDirectoryProtectedCount -eq 3
+$workspaceExceptionMatches=$workspaceAcls.Count -eq 3 -and $workspaceRootHash -eq '2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342' -and $workspaceRootOwner -eq 'S-1-5-20' -and $workspaceParentOwners[$workspaceParentA] -eq 'S-1-5-32-544' -and $workspaceParentOwners[$workspaceParentTemp] -eq 'S-1-5-32-544' -and $workspaceParentDaclHashes[$workspaceParentA] -eq 'b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65' -and $workspaceParentDaclHashes[$workspaceParentTemp] -eq 'b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65' -and $workspaceParentGroupSids[$workspaceParentA] -match '^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-513$' -and $workspaceParentGroupSids[$workspaceParentA] -eq $workspaceParentGroupSids[$workspaceParentTemp] -and $workspaceSafeAcesCount -eq 6 -and $privateDirectoryProtectedCount -eq 3
 $status=if($rootExceptionMatches -and $workspaceExceptionMatches -and $badCount -eq 0 -and $ownerBadCount -eq 0){'ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS'}else{'ACL_AUDIT_REJECTED'}
 $receipt=[ordered]@{
  status=$status
@@ -145,6 +145,7 @@ $receipt=[ordered]@{
  root_sddl_sha256=$rootHash
  expected_root_sddl_sha256='999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8'
  root_hash_matches=$rootHashMatches
+ root_exception_matches=$rootExceptionMatches
  exact_root_ace_count=$rootAces.Count
  exact_root_aces=$rootAces.ToArray()
  workspace_ancestor_acls=$workspaceAcls.ToArray()
@@ -152,6 +153,7 @@ $receipt=[ordered]@{
  workspace_root_sddl_sha256=$workspaceRootHash
  workspace_parent_dacl_hashes=$workspaceParentDaclHashes
  workspace_parent_group_sids=$workspaceParentGroupSids
+ workspace_parent_owner_sids=$workspaceParentOwners
  expected_workspace_parent_dacl_sha256='b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65'
  workspace_safe_ace_count=$workspaceSafeAcesCount
  private_directory_protected_count=$privateDirectoryProtectedCount

@@ -1,10 +1,9 @@
-name: Issue29 V450 current-image preflight and ACL requalification (no compile)
+name: Issue29 V450 current-image requalification (disabled after same-host gate integration)
 on:
   push:
     branches: [qa/issue29-27-v425-sdk-inventory]
     paths:
-      - .github/workflows/issue29-v450-current-image-requal.yml
-      - qa/v450/acl_inheritance_audit_v450.ps1
+      - .github/workflows/issue29-v450-current-image-requal-disabled.yml
 permissions:
   contents: read
   actions: read

@@ -1,4 +1,4 @@
-name: Issue29 V448R2 one monitored first compile after checkout correction
+name: Issue29 V450 one monitored first compile behind same-host ACL gate
 on:
   push:
     branches: [qa/issue29-27-v425-sdk-inventory]
@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: issue29-v448-first-compile
+  group: issue29-v450-first-compile
   cancel-in-progress: false
 jobs:
   first-compile:
@@ -26,16 +26,32 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v448r2-receipts'
-          $root=Join-Path $env:RUNNER_TEMP 'i29-v448r2-work'
-          $boot=Join-Path $env:RUNNER_TEMP 'i29-v448r2-bootstrap'
-          foreach($d in @($out,$root,$boot)){
-            if(Test-Path -LiteralPath $d){throw 'Directory exists'}
-            New-Item -ItemType Directory -Path $d | Out-Null
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v450-first-compile-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v450-first-compile-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v450-first-compile-bootstrap'
+          if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          function New-PrivateDirectory([string]$p){
+            if(Test-Path -LiteralPath $p){throw 'Directory exists'}
+            $security=[Security.AccessControl.DirectorySecurity]::new()
+            $security.SetOwner($sid)
+            $security.SetAccessRuleProtection($true,$false)
+            foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+              $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+              $security.AddAccessRule($rule)
+            }
+            [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$p)
+            $acl=Get-Acl -LiteralPath $p
+            $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
           }
+          New-PrivateDirectory $out
+          New-PrivateDirectory $root
+          New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '3c6209b8baed8e6576ce84e3cc300d29d993e9f0'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '0ef0a82e40980c017bca607a95b27b538f93a391'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
@@ -48,13 +64,66 @@ jobs:
             if($observed -ne '5dacfce6d68c80ead5c313e4905463ed0d109a76b2f6856d4ff7f7b9fcfc2c4d'){throw 'Source pins checkout correction failed'}
             $wrapper=Join-Path $boot 'run_v448.ps1'
             if((Get-FileHash -LiteralPath $wrapper -Algorithm SHA256).Hash.ToLowerInvariant() -ne '366dba6527e3099d7dae69eaa355c8f2c06df47420fbb80b6bdd237852e9e4ce'){throw 'Wrapper pin drift'}
+            $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/acl_inheritance_audit_v450.ps1'
+            $adapter=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/acl_preflight_adapter_v450.ps1'
+            $auditBlob=git hash-object --no-filters -- $audit
+            if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
+            $adapterBlob=git hash-object --no-filters -- $adapter
+            if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
             $raw=[IO.File]::ReadAllText($wrapper)
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'3c6209b8baed8e6576ce84e3cc300d29d993e9f0')
-            $corrected=Join-Path $boot 'run_v448r2.ps1'
+            $new=$raw.Replace($old,'0ef0a82e40980c017bca607a95b27b538f93a391')
+            $oldDir='function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}'
+            if([regex]::Matches($new,[regex]::Escape($oldDir)).Count -ne 1){throw 'Wrapper private scripts directory marker'}
+            $newDir=@'
+$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+function New-PrivateDirectory([string]$Path){
+  if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"}
+  $security=[Security.AccessControl.DirectorySecurity]::new()
+  $security.SetOwner($sid)
+  $security.SetAccessRuleProtection($true,$false)
+  foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+    $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+    $security.AddAccessRule($rule)
+  }
+  [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$Path)
+  $acl=Get-Acl -LiteralPath $Path
+  $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+  $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+  if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
+}
+function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}
+'@
+            $newDir=$newDir.TrimEnd([char]10,[char]13)
+            $new=$new.Replace($oldDir,$newDir)
+            $oldLoop='foreach($d in @($scripts,$inputs,$outputs,$work,$temp,$art,$manifestDir)){New-Dir $d}'
+            if([regex]::Matches($new,[regex]::Escape($oldLoop)).Count -ne 1){throw 'Wrapper scripts directory creation marker'}
+            $newLoop='New-PrivateDirectory $scripts'+[string][char]10+'  foreach($d in @($inputs,$outputs,$work,$temp,$art,$manifestDir)){New-Dir $d}'
+            $new=$new.Replace($oldLoop,$newLoop)
+            $needle='Expand-Archive -LiteralPath $bundle -DestinationPath $scripts'
+            if([regex]::Matches($new,[regex]::Escape($needle)).Count -ne 1){throw 'Wrapper V450 ACL injection marker'}
+            $inject=@'
+$auditSource=Join-Path $RepositoryRoot 'qa/v450/acl_inheritance_audit_v450.ps1'
+$adapterSource=Join-Path $RepositoryRoot 'qa/v450/acl_preflight_adapter_v450.ps1'
+$auditBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditSource
+if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
+$adapterBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterSource
+if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
+$auditCopy=Join-Path $scripts 'acl_inheritance_audit_v450.ps1'
+$adapterCopy=Join-Path $scripts 'acl_preflight_v448.ps1'
+Copy-Item -LiteralPath $auditSource -Destination $auditCopy
+Copy-Item -LiteralPath $adapterSource -Destination $adapterCopy -Force
+$auditCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditCopy
+if($LASTEXITCODE -ne 0 -or $auditCopyBlob -ne $auditBlob){throw 'V450 ACL audit copy drift'}
+$adapterCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterCopy
+if($LASTEXITCODE -ne 0 -or $adapterCopyBlob -ne $adapterBlob){throw 'V450 ACL adapter copy drift'}
+'@
+            $inject=$inject.TrimEnd([char]10,[char]13)
+            $new=$new.Replace($needle,$needle+[string][char]10+$inject)
+            $corrected=Join-Path $boot 'run_v450.ps1'
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
-            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'de610fdf7efc49b7e06d95bc0a41cc23da383a46a4f1e9e4e2f16d789fc24533'){throw 'Corrected wrapper pin drift'}
+            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne '26f49ea0cc12a76f05a020e1a495b79cbead7862acab0119f913d82763e4526c'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
@@ -63,14 +132,14 @@ jobs:
             throw
           } finally{
             Remove-Item Env:V448_ARTIFACT_TOKEN -ErrorAction SilentlyContinue
-            [ordered]@{commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;scope='one monitored compile-only; no link or Native; no object publication; never retry automatically'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'workflow_identity.json') -Encoding utf8
+            [ordered]@{commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;compiler_created=(Test-Path -LiteralPath (Join-Path $out 'compiler_created.json'));compiler_resume_receipt_present=(Test-Path -LiteralPath (Join-Path $out 'compiler_resumed.json'));compile_authority_used=(Test-Path -LiteralPath (Join-Path $out 'compiler_resumed.json'));scope='one monitored compile-only; V450 exact ACL audit on the same host before outer invocation; no link or Native; no object publication; never retry automatically'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'workflow_identity.json') -Encoding utf8
             @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
           }
       - name: Preserve receipts only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: issue29-v448r2-first-compile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v448r2-receipts/
+          name: issue29-v450-first-compile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v450-first-compile-receipts/
           if-no-files-found: error
           retention-days: 7
