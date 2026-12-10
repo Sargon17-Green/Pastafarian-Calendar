@@ -91,7 +91,8 @@ jobs:
             $pins=Get-Content -LiteralPath $sourcePins -Raw | ConvertFrom-Json -AsHashtable
             foreach($name in $pins.Keys){$src=Join-Path (Join-Path $boot 'source') $name;Check-Hash $src $pins[$name];$dst=Join-Path $input $name;Copy-Item -LiteralPath $src -Destination $dst;Check-Hash $dst $pins[$name]}
             $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v449/acl_inheritance_audit_v449.ps1'
-            Check-Hash $audit '7a63c556fc3dbdcd58661b1f63746a232975aebb'
+            $auditBlob=git hash-object --path=qa/v449/acl_inheritance_audit_v449.ps1 -- $audit
+            if($LASTEXITCODE -ne 0 -or $auditBlob -ne '7a63c556fc3dbdcd58661b1f63746a232975aebb'){throw 'Audit script blob drift'}
             $pwsh=(Get-Process -Id $PID).Path
             Run-Bounded $pwsh @('-NoProfile','-NonInteractive','-File',(Q $audit),'-ManifestPath',(Q $manifest),'-SourceDir',(Q $input),'-OutputDir',(Q $output),'-WorkDir',(Q $work),'-TempDir',(Q $temp),'-EvidenceDir',(Q $evidence),'-ReceiptPath',(Q (Join-Path $evidence 'acl_audit.json'))) 155000 'acl_audit'
             Copy-Item -LiteralPath (Join-Path $evidence 'acl_audit.json') -Destination $out
