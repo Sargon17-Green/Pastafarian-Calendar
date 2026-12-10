@@ -1,0 +1,58 @@
+name: Full grenseregresjon for den låste D168-kandidaten
+on:
+  push:
+    branches:
+      - 'qa/awk-nynorsk-full-regression-d168-20261210'
+permissions:
+  contents: read
+jobs:
+  grenseregresjon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'f8a0d4240d7bf512a3132eaf028e9bd8609c522d'
+          persist-credentials: false
+      - name: Stadfest den låste kjelda og namnelåsen
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/grenseprov"
+          {
+            git rev-parse HEAD
+            git rev-parse HEAD^{tree}
+            git status --porcelain
+          } | tee "$RUNNER_TEMP/grenseprov/kjelde.txt"
+          test "$(git rev-parse HEAD)" = 'f8a0d4240d7bf512a3132eaf028e9bd8609c522d'
+          test "$(git rev-parse HEAD^{tree})" = 'cea1920c9241b954695dffe37f38b4e559242379'
+          test -z "$(git status --porcelain)"
+          while read -r expected path; do
+            [ -n "$expected" ] || continue
+            actual="$(git cat-file blob "HEAD:$path" | sha256sum | cut -d' ' -f1)"
+            test "$actual" = "$expected"
+          done < CANONICAL_NAMES_LOCK.sha256
+      - name: Køyr alle 731 grensepåstandane utan endring
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          set +e
+          /usr/bin/time -v -o "$RUNNER_TEMP/grenseprov/ressursar.txt" timeout --kill-after=15s 140m awk -f src/bigint.awk -f src/normative_oracle.awk -f tests/awk_boundary_regression.awk > "$RUNNER_TEMP/grenseprov/ut.txt" 2> "$RUNNER_TEMP/grenseprov/feil.txt"
+          kode=$?
+          set -e
+          printf '%s\n' "$kode" | tee "$RUNNER_TEMP/grenseprov/avsluttingskode.txt"
+          cat "$RUNNER_TEMP/grenseprov/ut.txt"
+          cat "$RUNNER_TEMP/grenseprov/feil.txt" >&2
+          cat "$RUNNER_TEMP/grenseprov/ressursar.txt"
+          test "$kode" -eq 0
+          test ! -s "$RUNNER_TEMP/grenseprov/feil.txt"
+          test "$(cat "$RUNNER_TEMP/grenseprov/ut.txt")" = 'BESTÅTT: 731 innebygde AWK-grensepåstandar'
+          test -z "$(git status --porcelain)"
+      - name: Ta vare på målingane
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-grenseprov-d168
+          path: ${{ runner.temp }}/grenseprov/
+          if-no-files-found: error
