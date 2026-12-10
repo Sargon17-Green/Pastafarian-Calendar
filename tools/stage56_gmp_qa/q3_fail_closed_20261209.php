@@ -360,57 +360,73 @@ q3Jangka(
     'LIMPAHAN_NOMBOR_BULAT'
 );
 
+// Oracle kecil bebas: jana semua perkataan multiset, kemudian tapis
+// mengikut tertib ketat kemunculan pertama DAN terakhir.
+function q3TenunanSah(array $counts): array
+{
+    $words = [];
+    $enumerate = static function (array $remaining, array $word) use (&$enumerate, &$words, $counts): void {
+        if (array_sum($remaining) === 0) {
+            $first = [];
+            $last = [];
+            foreach ($word as $position => $id) {
+                if (!isset($first[$id])) $first[$id] = $position;
+                $last[$id] = $position;
+            }
+            for ($id = 2; $id <= count($counts); ++$id) {
+                if ($first[$id - 1] >= $first[$id] || $last[$id - 1] >= $last[$id]) return;
+            }
+            $words[] = $word;
+            return;
+        }
+        foreach ($remaining as $i => $n) {
+            if ($n === 0) continue;
+            $next = $remaining;
+            --$next[$i];
+            $enumerate($next, [...$word, $i + 1]);
+        }
+    };
+    $enumerate($counts, []);
+    return $words;
+}
+
 $ranker = new MonthWeavingRanker56();
 $rankCases = [
-    ['counts' => [1, 1], 'words' => [
-        [1, 2],
-        [2, 1],
-    ]],
-    ['counts' => [2, 2], 'words' => [
-        [1, 1, 2, 2],
-        [1, 2, 1, 2],
-        [1, 2, 2, 1],
-        [2, 1, 1, 2],
-        [2, 1, 2, 1],
-        [2, 2, 1, 1],
-    ]],
+    [[1, 1], 1, 'STAGE56_RANKER_RANK_RANGE'],
+    [[2, 2], 2, 'STAGE56_RANKER_RANK_RANGE'],
+    [[3, 3], 6, 'STAGE56_RANKER_RANK_RANGE'],
+    [[4, 4], 20, 'STAGE56_INTERLEAVING_RANK_RANGE'],
+    [[2, 2, 2], 5, 'STAGE56_RANKER_RANK_RANGE'],
 ];
 $rankBounds = 0;
 $rankPermutations = 0;
 $rankEndpointChecks = 0;
-foreach ($rankCases as $caseNo => $case) {
-    $counts = $case['counts'];
-    $words = $case['words'];
+foreach ($rankCases as $caseNo => [$counts, $expectedCount, $rangeError]) {
+    $words = q3TenunanSah($counts);
+    q3Wajib(count($words) === $expectedCount, 'ORACLE_BILANGAN_' . $caseNo);
     $total = $ranker->count($counts);
-    q3Wajib($total->equals(BigInt::fromInt(count($words))), 'BILANGAN_RANK_' . $caseNo);
-    $firstRank = BigInt::fromInt(1);
-    $lastRank = BigInt::fromInt(count($words));
-    $lastWord = $words[count($words) - 1];
-    q3Wajib($ranker->unrank($counts, $firstRank) === $words[0], 'UNRANK_FIRST_' . $caseNo);
-    q3Wajib($ranker->rank($counts, $words[0])->equals($firstRank), 'RANK_FIRST_' . $caseNo);
-    q3Wajib($ranker->unrank($counts, $lastRank) === $lastWord, 'UNRANK_LAST_' . $caseNo);
-    q3Wajib($ranker->rank($counts, $lastWord)->equals($lastRank), 'RANK_LAST_' . $caseNo);
-    $rankEndpointChecks += 2;
+    q3Wajib($total->equals(BigInt::fromInt($expectedCount)), 'BILANGAN_RANK_' . $caseNo);
     foreach ($words as $i => $word) {
         $rank = BigInt::fromInt($i + 1);
         q3Wajib($ranker->unrank($counts, $rank) === $word, 'UNRANK_' . $caseNo . '_' . $i);
         q3Wajib($ranker->rank($counts, $word)->equals($rank), 'RANK_' . $caseNo . '_' . $i);
         ++$rankPermutations;
     }
-    q3Jangka(
-        InvalidArgumentException::class,
-        'STAGE56_RANKER_RANK_RANGE',
-        static fn() => $ranker->unrank($counts, BigInt::zero()),
-        'RANK_SIFAR_' . $caseNo
-    );
-    ++$rankBounds;
-    q3Jangka(
-        InvalidArgumentException::class,
-        'STAGE56_RANKER_RANK_RANGE',
-        static fn() => $ranker->unrank($counts, BigInt::fromInt(count($words) + 1)),
-        'RANK_N_PLUS_ONE_' . $caseNo
-    );
-    ++$rankBounds;
+    foreach ([1, $expectedCount] as $endpoint) {
+        $rank = BigInt::fromInt($endpoint);
+        q3Wajib($ranker->unrank($counts, $rank) === $words[$endpoint - 1], 'UNRANK_HUJUNG_' . $caseNo);
+        q3Wajib($ranker->rank($counts, $words[$endpoint - 1])->equals($rank), 'RANK_HUJUNG_' . $caseNo);
+        ++$rankEndpointChecks;
+    }
+    foreach ([0, $expectedCount + 1] as $invalid) {
+        q3Jangka(
+            InvalidArgumentException::class,
+            $rangeError,
+            static fn() => $ranker->unrank($counts, BigInt::fromInt($invalid)),
+            'RANK_DI_LUAR_JULAT_' . $caseNo . '_' . $invalid
+        );
+        ++$rankBounds;
+    }
 }
 
 $before = serialize([$input, $proposed, $trusted, $gates, $anchor]);
