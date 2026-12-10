@@ -49,3 +49,7 @@ Keputusan pemilik: A — sediakan topologi integrasi Q4 dan jalankan tepat satu 
 - Q4_FULL_NATIVE_PASS_NOT_STAGE56_ACCEPTANCE hanya boleh dicatat jika semua gate di atas lulus pada SHA yang sama.
 - \`stage56_accepted=false\` kekal dalam laporan ini; tiada penerimaan produksi, merge, main, release atau promosi yang dibenarkan oleh keputusan ini.
 - Jika mana-mana gate gagal, simpan semua log/artifak, tandakan Q4 tidak diterima dan hentikan. Jangan jalankan semula Native tanpa kelulusan baharu.
+
+## Laluan pengaktifan CI
+
+Jobs Q4 disepadukan ke dalam `.github/workflows/canonical-names-lock.yml` yang memang sedia aktif pada push cabang QA. Fail workflow baharu yang hanya wujud pada cabang QA tidak mencetuskan aliran kerja dalam repositori ini; oleh itu fail sementara tersebut tidak digunakan. Job Q4 hanya berjalan pada push dengan penanda `[q4-full-native-only]`, selepas job `verify` berjaya. Penanda yang sama mengecualikan job GMP pilihan supaya tiada kempen GMP tambahan dilancarkan. Job pengesahan nama kanonik kekal aktif. Tiada perubahan dibuat pada cabang utama.

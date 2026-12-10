@@ -92,7 +92,7 @@ def main():
     run_attempt = os.environ.get("GITHUB_RUN_ATTEMPT")
 
     need(run_attempt == "1", "Q4_RUN_ATTEMPT_MUST_BE_ONE", failures)
-    for job in ("preflight", "q4_native", "independent_comparison"):
+    for job in ("verify", "q4_full_preflight", "q4_full_native", "q4_full_independent_comparison"):
         need((needs.get(job) or {}).get("result") == "success",
              "JOB_NOT_SUCCESS_" + job, failures)
 
