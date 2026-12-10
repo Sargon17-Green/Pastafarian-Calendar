@@ -109,8 +109,8 @@ jobs:
           load "qa/logo_weave_modular_crt_pilot.logo
           """
           small = header + """make "WX.CACHE qa.wx.mod.zeros 1592
-          make "cache-i 0
-          while [:cache-i < 1592] [setitem :cache-i :WX.CACHE -1 make "cache-i (:cache-i + 1)]
+          make "cachei 0
+          while [:cachei < 1592] [setitem :cachei :WX.CACHE -1 make "cachei (:cachei + 1)]
           print [WX_PHASE SMALL_65521]
           make "p 65521
           make "inv qa.wx.mod.invtable :p 4244
