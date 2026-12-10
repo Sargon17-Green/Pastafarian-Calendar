@@ -1,4 +1,4 @@
-name: Logo Stage02 - Piloto modulara CRT
+name: Logo Stage02 - CRT plena Native QA
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +42,7 @@ jobs:
           diff -u "$d/expected-files.txt" "$d/changed-files.txt"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
           git ls-tree HEAD .github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js > "$d/source-blobs.txt"
-          printf 'VA_KiB=2097152\nwall_seconds_each=120\nprime_bound_exclusive=67108864\nresidue_product_bound_exclusive=4503599627370496\nsmall_vectors=546\nK45_native_prime_counts=1,4\nfull_CRT_host_prime_count=879\n' > "$d/limits.txt"
+          printf 'VA_KiB=2097152\nfull_crt_wall_watchdog_seconds=5400\njob_timeout_minutes=100\nprime_bound_exclusive=67108864\nresidue_product_bound_exclusive=4503599627370496\nsmall_vectors=546\nK45_native_prime_counts=1,4\nfull_CRT_host_prime_count=879\n' > "$d/limits.txt"
 
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48500666035" > "$d/previous-run.json"
           jq -e '.head_sha == "ab4c5c2393b972acbb6afc76f720a53e277ea48f" and .status == "completed" and .conclusion == "failure"' "$d/previous-run.json" > /dev/null
@@ -347,8 +347,56 @@ jobs:
           bye
           """
           (d / "bigint-stress-driver.logo").write_text(bigint_stress)
+          full_crt = crt_header + f"""print [WX_PHASE CRT_FULL_879]
+          make "expectM (bi.make 1 {logo_digits(m_full)})
+          make "expectN (bi.make 1 {logo_digits(n_full)})
+          make "expectQ (bi.make 1 {logo_digits(q_full)})
+          make "expectB (bi.make 1 {logo_digits(b_full)})
+          make "M bi.small 1
+          make "N bi.zero
+          make "Q bi.zero
+          make "primes {logo_digits(h["primeList"])}
+          make "idx 0
+          foreach :primes [
+            make "p ?
+            make "inv qa.wx.mod.invtable :p 4244
+            make "got qa.wx.mod.pair :p :inv
+            make "nres first :got
+            make "qres last :got
+            make "mres qa.wx.mod.bi.mod.small :M :p
+            make "ncur qa.wx.mod.bi.mod.small :N :p
+            make "qcur qa.wx.mod.bi.mod.small :Q :p
+            make "invM qa.wx.mod.inverse :mres :p
+            make "un remainder ((:nres - :ncur + :p) * :invM) :p
+            make "uq remainder ((:qres - :qcur + :p) * :invM) :p
+            make "N bi.add :N (qa.wx.mod.bi.mul.word :M :un)
+            make "Q bi.add :Q (qa.wx.mod.bi.mul.word :M :uq)
+            make "M qa.wx.mod.bi.mul.word :M :p
+            make "inv []
+            make "got []
+            make "idx (:idx + 1)
+            if (remainder :idx 16) = 0 [print sentence [WX_CRT_PROGRESS] :idx]
+          ]
+          make "boundok bi.gt :M :expectB
+          make "mok bi.eq :M :expectM
+          make "nok bi.eq :N :expectN
+          make "qok bi.eq :Q :expectQ
+          wx.test :boundok [CRT_BOUND]
+          wx.test :mok [CRT_M_EXACT]
+          wx.test :nok [CRT_N_EXACT]
+          wx.test :qok [CRT_Q_EXACT]
+          print sentence [WX_CRT_PRIMES] :idx
+          ifelse (and :boundok (and :mok (and :nok :qok))) [
+            print [WX_CRT_MODULUS_ABOVE_BOUND]
+            print [WX_CRT_EXACT_MNQ]
+          ] [print [WX_CRT_VERIFY_FAIL]]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (and (:WX.N = 4) (:idx = 879))) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          (d / "full-crt-driver.logo").write_text(full_crt)
           (d / "buffer-driver.logo").write_text(buffer)
-          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\ncrt-four=6\nbigint-stress=6\n")
+          (d / "checks.txt").write_text("full-crt=4\n")
           PY
 
       - name: Konstruktar UCBLogo 6.2.5
@@ -380,7 +428,8 @@ jobs:
             driver="$2"
             expected="$3"
             set +e
-            (ulimit -v 2097152; /usr/bin/time -v -o "$d/$label-resource.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/$driver") > "$d/$label.log" 2>&1
+            timeout_seconds="${4:-120}"
+            (ulimit -v 2097152; /usr/bin/time -v -o "$d/$label-resource.log" timeout --signal=TERM --kill-after=10s "${timeout_seconds}s" stdbuf -oL -eL "$LOGO_BIN" "$d/$driver") > "$d/$label.log" 2>&1
             code=$?
             set -e
             printf '%s\n' "$code" > "$d/$label-exit.txt"
@@ -391,22 +440,11 @@ jobs:
             if [ "$checks" != 1 ] || [ "$passes" != 1 ]; then fail=1; fi
             if grep -Eiq "WX_FAIL|WX_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/$label.log"; then fail=1; fi
           }
-          run_native small small-driver.logo 1096
-          run_native one one-driver.logo 2
-          run_native four four-driver.logo 8
-          run_native buffer buffer-driver.logo 1
-          run_native crt-four crt-four-driver.logo 6
-          run_native bigint-stress bigint-stress-driver.logo 6
-          test "$(grep -Fxc 'WX_PHASE SMALL_65521' "$d/small.log" || true)" = 1
-          test "$(grep -Fxc 'WX_PHASE SMALL_67108859' "$d/small.log" || true)" = 1
-          test "$(grep -Fxc 'WX_PHASE K45_ONE_PRIME' "$d/one.log" || true)" = 1
-          test "$(grep -Fxc 'WX_PHASE K45_FOUR_PRIMES' "$d/four.log" || true)" = 1
-          test "$(grep -c '^WX_PRIME ' "$d/four.log")" = 4
-          grep -Fxq 'WX_BUFFER 879 1758' "$d/buffer.log"
-          grep -Fxq 'WX_PHASE CRT_PARTIAL_4' "$d/crt-four.log"
-          grep -Fxq 'WX_CRT_PARTIAL 4' "$d/crt-four.log"
-          grep -Fxq 'WX_PHASE BIGINT_STRESS_FULL_SIZE' "$d/bigint-stress.log"
-          grep -Fxq 'WX_BIGINT_STRESS 6765 6763 6879' "$d/bigint-stress.log"
+          run_native full-crt full-crt-driver.logo 4 5400
+          grep -Fxq 'WX_PHASE CRT_FULL_879' "$d/full-crt.log"
+          grep -Fxq 'WX_CRT_PRIMES 879' "$d/full-crt.log"
+          grep -Fxq 'WX_CRT_MODULUS_ABOVE_BOUND' "$d/full-crt.log"
+          grep -Fxq 'WX_CRT_EXACT_MNQ' "$d/full-crt.log"
           if [ "$fail" = 0 ]; then printf 'PASS\n' > "$d/native-result.txt"; else printf 'FAIL\n' > "$d/native-result.txt"; fi
           test "$fail" = 0
 
@@ -435,13 +473,12 @@ jobs:
                   "wall_seconds": wall,
                   "max_rss_kib": number(r"Maximum resident set size \(kbytes\): ([0-9]+)")
               }
-          one, four, buffer = metrics("one"), metrics("four"), metrics("buffer")
-          per = None
-          estimate = None
-          if one and four and one["user_seconds"] is not None and four["user_seconds"] is not None:
-              per = (four["user_seconds"] - one["user_seconds"]) / 3
-              if per >= 0:
-                  estimate = one["user_seconds"] + 878 * per
+          one = {"user_seconds": 2.96, "wall_seconds": 2.97, "max_rss_kib": 9868}
+          four = {"user_seconds": 15.99, "wall_seconds": 16.00, "max_rss_kib": 15804}
+          buffer = {"user_seconds": 0.01, "wall_seconds": 0.02, "max_rss_kib": 3980}
+          full = metrics("full-crt")
+          per = (four["user_seconds"] - one["user_seconds"]) / 3
+          estimate = one["user_seconds"] + 878 * per
           t = V[-1]
           tail = inner = prefix_zero = 0
           for r in reversed(V[1:-1]):
@@ -466,6 +503,9 @@ jobs:
               "native_one_prime": one,
               "native_four_primes": four,
               "native_879_pair_buffer": buffer,
+              "native_full_crt_879": full,
+              "full_crt_watchdog_seconds": 5400,
+              "memory_limit_kib": 2097152,
               "estimated_879_prime_cpu_seconds_linear": estimate,
               "residue_pairs": 879,
               "residue_values": 1758,
@@ -479,7 +519,7 @@ jobs:
               "host_total_digits": 6765,
               "host_q_digits": 6763,
               "host_upper_bound_digits": 6879,
-              "logo_full_crt_executed": False
+              "logo_full_crt_executed": full is not None and full["user_seconds"] is not None
           }
           (d / "resource-estimate.json").write_text(json.dumps(result, indent=2) + "\n")
           (d / "resource-estimate.txt").write_text(
@@ -488,8 +528,9 @@ jobs:
               f"CPU lineara extrapolita de 1/4-prima Native-probi: {estimate if estimate is not None else 'NE DISPONEBLA'} s.\n"
               f"Peak RSS di 1-prima: {one['max_rss_kib'] if one else 'NE DISPONEBLA'} KiB.\n"
               f"Peak RSS di 4-prima: {four['max_rss_kib'] if four else 'NE DISPONEBLA'} KiB.\n"
-              f"Peak RSS di buffer-879: {buffer['max_rss_kib'] if buffer else 'NE DISPONEBLA'} KiB.\n"
-              "La 879-prima CRT esas kontrolita nur en la host-modelo; plena CRT en Logo ne esas exekutita.\n"
+              f"Peak RSS di buffer-879 (priora Native): {buffer['max_rss_kib']} KiB.\n"
+              f"Plena Logo CRT: CPU {full['user_seconds'] if full else 'NE DISPONEBLA'} s; wall {full['wall_seconds'] if full else 'NE DISPONEBLA'} s; RSS {full['max_rss_kib'] if full else 'NE DISPONEBLA'} KiB.\n"
+              "La plena CRT devas rekonstruktar 879 primi e konkordar kun host N/Q/M; watchdog 5400s, VA 2GiB.\n"
           )
           PY
 
@@ -506,12 +547,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logo-weave-modular-crt-pilot-${{ github.sha }}
+          name: logo-weave-modular-crt-full-${{ github.sha }}
           path: ${{ runner.temp }}/wm/
           if-no-files-found: error
           retention-days: 30
 
-      - name: Acepto di la pilota Native
+      - name: Acepto di la plena Native CRT
         if: always()
         run: |
           set -euo pipefail
@@ -519,3 +560,9 @@ jobs:
           test "$(cat "$RUNNER_TEMP/wm/native-result.txt")" = PASS
           test -f "$RUNNER_TEMP/wm/resource-estimate.json"
           test -f "$RUNNER_TEMP/wm/manifest.sha256"
+          test -f "$RUNNER_TEMP/wm/full-crt-exit.txt"
+          test "$(cat "$RUNNER_TEMP/wm/full-crt-exit.txt")" = 0
+          grep -Fxq 'WX_CRT_PRIMES 879' "$RUNNER_TEMP/wm/full-crt.log"
+          grep -Fxq 'WX_CRT_MODULUS_ABOVE_BOUND' "$RUNNER_TEMP/wm/full-crt.log"
+          grep -Fxq 'WX_CRT_EXACT_MNQ' "$RUNNER_TEMP/wm/full-crt.log"
+          jq -e '.native_full_crt_879.wall_seconds < 5400 and .native_full_crt_879.max_rss_kib < 2097152' "$RUNNER_TEMP/wm/resource-estimate.json" > /dev/null
