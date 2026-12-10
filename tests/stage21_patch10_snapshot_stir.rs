@@ -165,7 +165,8 @@ fn stage21_matrix() {
         );
 
         for position in 0..6 {
-            differences[position] += usize::from(legacy.positions[position] != observed.positions[position]);
+            differences[position] +=
+                usize::from(legacy.positions[position] != observed.positions[position]);
             unique_raw.insert(observed.positions[position].clone());
         }
         unique_physical.insert(observed.after.clone());
@@ -344,7 +345,9 @@ fn stage21_atomicity_and_rejection() {
     reject(&h, wrong_fixed_ids);
 
     let mut mixed_stage20 = base.clone();
-    mixed_stage20.metrics.bump("discovery10.in_place_stir.calls");
+    mixed_stage20
+        .metrics
+        .bump("discovery10.in_place_stir.calls");
     reject(&h, mixed_stage20);
 
     let seven = BigInt::from(7u8);
@@ -352,17 +355,15 @@ fn stage21_atomicity_and_rejection() {
         reject(&handler(invalid_ordinal), base.clone());
         let valid_alias = [1u8, 2, 3, 4, 5, 6];
         let expected_pours = pours(&seven, 46, &stones(), &bowls(), valid_alias);
-        assert!(
-            snapshot_stir(
-                &seven,
-                invalid_ordinal,
-                &stones(),
-                &bowls(),
-                valid_alias,
-                &expected_pours
-            )
-            .is_err()
-        );
+        assert!(snapshot_stir(
+            &seven,
+            invalid_ordinal,
+            &stones(),
+            &bowls(),
+            valid_alias,
+            &expected_pours
+        )
+        .is_err());
     }
 
     let expected_pours = pours(&seven, 46, &stones(), &bowls(), [1, 2, 3, 4, 5, 6]);
@@ -371,31 +372,27 @@ fn stage21_atomicity_and_rejection() {
         [7u8, 2, 3, 4, 5, 6],
         [1u8, 1, 3, 4, 5, 6],
     ] {
-        assert!(
-            snapshot_stir(
-                &seven,
-                46,
-                &stones(),
-                &bowls(),
-                invalid_alias,
-                &expected_pours
-            )
-            .is_err()
-        );
-    }
-    let mut corrupt_pours = expected_pours;
-    corrupt_pours[5] += 1u8;
-    assert!(
-        snapshot_stir(
+        assert!(snapshot_stir(
             &seven,
             46,
             &stones(),
             &bowls(),
-            [1, 2, 3, 4, 5, 6],
-            &corrupt_pours
+            invalid_alias,
+            &expected_pours
         )
-        .is_err()
-    );
+        .is_err());
+    }
+    let mut corrupt_pours = expected_pours;
+    corrupt_pours[5] += 1u8;
+    assert!(snapshot_stir(
+        &seven,
+        46,
+        &stones(),
+        &bowls(),
+        [1, 2, 3, 4, 5, 6],
+        &corrupt_pours
+    )
+    .is_err());
 
     let mut applied = base;
     h.handle(&mut applied).unwrap();
