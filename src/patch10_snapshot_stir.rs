@@ -128,7 +128,9 @@ impl PhaseHandler for SnapshotStirPatch10 {
             .as_ref()
             .ok_or_else(|| invalid("PATCH10 giriş snapshotı yoxdur"))?;
         if &input.stones != &self.stones || &input.bowls != &self.old_bowls {
-            return Err(invalid("PATCH10 giriş snapshotı handler girişləri ilə uyğun deyil"));
+            return Err(invalid(
+                "PATCH10 giriş snapshotı handler girişləri ilə uyğun deyil",
+            ));
         }
 
         for key in [
