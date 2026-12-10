@@ -99,3 +99,5 @@ Stage21 qəbulundan sonra layihə əhatəsi bağlanır. Stage22 və sonrakı mə
 ## Stage04 çarpaz-mərhələ yoxlayıcısı — 2026-12-10
 
 Stage04-ün fail-closed bütöv-mərhələ sübut yoxlayıcısı Stage21/PATCH10 qəbul edilmiş vəziyyətini dəstəkləyəcək şəkildə genişləndirildi. Stage21 auditində ACCEPTED markerini ayrıca tələb edir; yanlış Stage21 vəziyyətləri üçün əlavə self-testlər mövcuddur. Bu, Stage04 istehsal kodunu və Stage21 mənbə davranışını dəyişmir.
+
+Stage21 workflow-un mənbə kilidi Stage04-ün bu governance yoxlayıcısını ayrıca istisna edir; onun öz Stage04 workflow-u isə dəyişdirilmiş checker-in 43 self-testini və bütöv-mərhələ sübutunu ayrıca icra edir.
