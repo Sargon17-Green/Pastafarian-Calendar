@@ -19,6 +19,7 @@ MAIN_MERGE_RELEASE=OUT_OF_SCOPE
 - Altı mövqenin hamısı dəyişməz başlanğıc kasalarının nüsxəsindən hesablanır.
 - Altı pending nəticəsi hazır olduqdan sonra fiziki after massivinə yazılır.
 - Sələf qapıları PATCH08 dərəcə, DISCOVERY09 sabit-kasa müşahidəsi və PATCH09 alias/tökmə müşahidəsini yenidən yoxlayır.
+- Stage21 marşrutu beş daşın və altı başlanğıc kasanın tam snapshotını kontekstdə bağlayır; handler həmin snapshotla öz girişlərini dəqiq tutuşdurur.
 - Uğursuz çağırışda MonsterContext, əvvəlki müşahidələr, metriklər və giriş kasaları dəyişməz qalır.
 - PATCH10 legacy_in_place_stir çağırmır; Stage20 funksiyası yalnız test müqayisəsi üçün istifadə olunur.
 
@@ -33,7 +34,7 @@ MAIN_MERGE_RELEASE=OUT_OF_SCOPE
 
 ## Dəyişməz sərhədlər
 
-src/discovery10_in_place_stir.rs, tests/stage20_discovery10_in_place_stir.rs, tools/stage20_discovery10_oracle.py, Stage19 faylları, Cargo.toml və Cargo.lock dəyişdirilmir. src/lib.rs-də yalnız PATCH10 modul qeydiyyatı, müşahidə sahəsi və onun başlanğıc dəyəri əlavə olunur. Stage20 workflow-u yeni Stage21 fayllarını Stage20 mənbə kilidindən ayrıca istisna edir; Stage20 sınaqları yenə bütün target-lərlə işləyir.
+src/discovery10_in_place_stir.rs, tests/stage20_discovery10_in_place_stir.rs, tools/stage20_discovery10_oracle.py, Stage19 faylları, Cargo.toml və Cargo.lock dəyişdirilmir. src/lib.rs-də yalnız PATCH10 modul qeydiyyatı, müşahidə sahəsi, tam giriş snapshot sahəsi və onların başlanğıc dəyərləri əlavə olunur. Stage20 workflow-u yeni Stage21 fayllarını Stage20 mənbə kilidindən ayrıca istisna edir; Stage20 sınaqları yenə bütün target-lərlə işləyir.
 
 Bu sənəd namizəd tətbiqi təsvir edir. Native, differential, CI artefaktı və bütöv Stage21 qəbulunun nəticələri ayrıca yoxlanılmadan STAGE21_CLOSURE=ACCEPTED elan edilmir.
 
@@ -45,3 +46,11 @@ Bu sənəd namizəd tətbiqi təsvir edir. Native, differential, CI artefaktı v
 - 1e2a92e: Stage21 workflow-un ilk Cargo çağırışından --locked çıxarıldı; Cargo mövcud CI qaydasına uyğun olaraq müvəqqəti lock yarada bilər. Bu düzəlişdən sonra Native nəticə hələ yoxdur.
 
 Bu qeydlər əvvəlki uğursuz cəhdləri saxlayır. Onlar PASS kimi sayılmır; Stage21 qəbul edilməyib.
+
+## Əlavə giriş bağlaması və əvvəlki CI sübutu — 2026-12-10
+
+Stage21 run 48501952044, job 148998155642, commit 5e191fadbb569ba371ae2bdc2375439e21e2243a üzrə Native, format və Python oracle uğurlu oldu. Artefakt 16381920398, SHA-256=7e27b752a25304958ea572c05a41a5f3532cb8810775b592e101fa7a12791a8a. Eyni SHA üzrə Stage19 run 48501952101, Stage20 run 48501952109 və Stage18 run 48501952204 da uğurlu oldu.
+
+Sonrakı müqavilə təftişi Stage09 müşahidəsinin tam altı B dəyərini saxlamadığını göstərdi. Buna görə yeni reviziyada Stage21 marşrutu tam S/B snapshotını kontekstdə bağlayır, handler həmin snapshotla öz girişlərini müqayisə edir və müşahidə S-ni də saxlayır. Bu gücləndirmə əvvəlki uğurlu run-dan sonra əlavə edildiyinə görə, 5e191 reviziyasının nəticələri yeni reviziyanın qəbul sübutu sayılmır; yeni SHA üzrə CI yenidən tamamlanmalıdır.
+
+STAGE21_CLOSURE=NOT_CLAIMED.

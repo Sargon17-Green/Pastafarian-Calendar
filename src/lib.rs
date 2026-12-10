@@ -119,6 +119,7 @@ pub struct MonsterContext {
     pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,
     pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,
     pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,
+    pub patch10_snapshot_stir_input: Option<patch10_snapshot_stir::SnapshotStirInput>,
 }
 
 impl MonsterContext {
@@ -160,6 +161,7 @@ impl MonsterContext {
             patch09_bowl_alias_observation: None,
             discovery10_in_place_stir_observation: None,
             patch10_snapshot_stir_observation: None,
+            patch10_snapshot_stir_input: None,
         }
     }
 }

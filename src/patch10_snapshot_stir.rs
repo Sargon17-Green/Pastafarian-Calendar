@@ -8,9 +8,16 @@ use crate::patch09_bowl_alias::{corrected_bowl_pours, observe_bowl_alias_patch09
 use crate::{MonsterContext, MonsterError, MonsterErrorCode, PhaseHandler};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SnapshotStirInput {
+    pub stones: [BigInt; 5],
+    pub bowls: [BigInt; 6],
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnapshotStirObservation {
     pub drop_ordinal: usize,
     pub drop_value: BigInt,
+    pub stones: [BigInt; 5],
     pub alias: [u8; 6],
     pub pours: [BigInt; 6],
     pub before: [BigInt; 6],
@@ -82,6 +89,7 @@ pub fn snapshot_stir(
     Ok(SnapshotStirObservation {
         drop_ordinal,
         drop_value: drop_value.clone(),
+        stones: stones.clone(),
         alias,
         pours: pours.clone(),
         before: vault_old,
@@ -113,6 +121,14 @@ impl PhaseHandler for SnapshotStirPatch10 {
             return Err(invalid(
                 "Stage20 yerində yazma müşahidəsi ilə qarışdırmaq olmaz",
             ));
+        }
+
+        let input = context
+            .patch10_snapshot_stir_input
+            .as_ref()
+            .ok_or_else(|| invalid("PATCH10 giriş snapshotı yoxdur"))?;
+        if &input.stones != &self.stones || &input.bowls != &self.old_bowls {
+            return Err(invalid("PATCH10 giriş snapshotı handler girişləri ilə uyğun deyil"));
         }
 
         for key in [
@@ -211,6 +227,10 @@ pub fn observe_snapshot_stir(
         first_three(&stones),
         old_bowls.clone(),
     )?;
+    context.patch10_snapshot_stir_input = Some(SnapshotStirInput {
+        stones: stones.clone(),
+        bowls: old_bowls.clone(),
+    });
     let handler = SnapshotStirPatch10 {
         drop_ordinal,
         stones,

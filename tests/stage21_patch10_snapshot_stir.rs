@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use pastafarian_calendar_rust_az::discovery10_in_place_stir::legacy_in_place_stir;
 use pastafarian_calendar_rust_az::patch09_bowl_alias::observe_bowl_alias_patch09;
 use pastafarian_calendar_rust_az::patch10_snapshot_stir::{
-    observe_snapshot_stir, snapshot_stir, SnapshotStirPatch10,
+    observe_snapshot_stir, snapshot_stir, SnapshotStirInput, SnapshotStirPatch10,
 };
 use pastafarian_calendar_rust_az::{MonsterContext, MonsterMetrics, PhaseHandler};
 
@@ -98,7 +98,7 @@ fn csv<T: ToString>(values: &[T]) -> String {
 }
 
 fn predecessor(drop: BigInt, ordinal: usize) -> MonsterContext {
-    observe_bowl_alias_patch09(
+    let mut context = observe_bowl_alias_patch09(
         0u8.into(),
         1u8.into(),
         1,
@@ -107,7 +107,12 @@ fn predecessor(drop: BigInt, ordinal: usize) -> MonsterContext {
         [2u8, 3, 5].map(BigInt::from),
         bowls(),
     )
-    .unwrap()
+    .unwrap();
+    context.patch10_snapshot_stir_input = Some(SnapshotStirInput {
+        stones: stones(),
+        bowls: bowls(),
+    });
+    context
 }
 
 fn route(drop: BigInt, ordinal: usize) -> MonsterContext {
@@ -135,6 +140,7 @@ fn stage21_matrix() {
         assert_eq!(observed.alias, alias);
         assert_eq!(observed.drop_ordinal, 46);
         assert_eq!(observed.drop_value, drop);
+        assert_eq!(observed.stones, stones());
         assert_eq!(observed.before, bowls());
         assert_eq!(observed.pours, expected_pours);
         assert_eq!(observed.positions, expected_positions);
@@ -159,8 +165,9 @@ fn stage21_matrix() {
         );
 
         for position in 0..6 {
-            differences[position] +=
-                usize::from(legacy.positions[position] != observed.positions[position]);
+            if legacy.positions[position] != observed.positions[position] {
+                differences[position] += 1;
+            }
             unique_raw.insert(observed.positions[position].clone());
         }
         unique_physical.insert(observed.after.clone());
@@ -220,6 +227,7 @@ fn stage21_boundaries() {
             )
             .unwrap();
             assert_eq!(actual.pours, expected_pours);
+            assert_eq!(actual.stones, stone_values);
             assert_eq!(actual.positions, expected_positions);
             assert_eq!(actual.after, expected_after);
             println!(
@@ -269,6 +277,10 @@ fn stage21_atomicity_and_rejection() {
     let mut missing = base.clone();
     missing.patch09_bowl_alias_observation = None;
     reject(&h, missing);
+
+    let mut missing_input = base.clone();
+    missing_input.patch10_snapshot_stir_input = None;
+    reject(&h, missing_input);
 
     let predecessor_counters = [
         "discovery07.grind.calls",
@@ -343,6 +355,38 @@ fn stage21_atomicity_and_rejection() {
         .metrics
         .bump("discovery10.in_place_stir.calls");
     reject(&h, mixed_stage20);
+
+    let mut wrong_valid_alias = base.clone();
+    wrong_valid_alias
+        .patch09_bowl_alias_observation
+        .as_mut()
+        .unwrap()
+        .bowl_alias = [6, 5, 4, 3, 2, 1];
+    reject(&h, wrong_valid_alias);
+
+    let mut wrong_input_bowls = base.clone();
+    wrong_input_bowls
+        .patch10_snapshot_stir_input
+        .as_mut()
+        .unwrap()
+        .bowls[5] += 1u8;
+    reject(&h, wrong_input_bowls);
+
+    let mut wrong_input_stones = base.clone();
+    wrong_input_stones
+        .patch10_snapshot_stir_input
+        .as_mut()
+        .unwrap()
+        .stones[4] += 1u8;
+    reject(&h, wrong_input_stones);
+
+    let mut wrong_handler_bowls = handler(46);
+    wrong_handler_bowls.old_bowls[5] += 1u8;
+    reject(&wrong_handler_bowls, base.clone());
+
+    let mut wrong_handler_stones = handler(46);
+    wrong_handler_stones.stones[4] += 1u8;
+    reject(&wrong_handler_stones, base.clone());
 
     let seven = BigInt::from(7u8);
     for invalid_ordinal in [0usize, 47usize, usize::MAX] {

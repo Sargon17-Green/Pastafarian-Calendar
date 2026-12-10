@@ -66,7 +66,9 @@ jobs:
           allowed = (
               "pub mod patch10_snapshot_stir;\n",
               "    pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,\n",
+              "    pub patch10_snapshot_stir_input: Option<patch10_snapshot_stir::SnapshotStirInput>,\n",
               "            patch10_snapshot_stir_observation: None,\n",
+              "            patch10_snapshot_stir_input: None,\n",
           )
           for line in allowed:
               if current.count(line) != 1:
