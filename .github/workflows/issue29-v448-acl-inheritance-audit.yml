@@ -28,9 +28,9 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v449r1-receipts'
-          $root=Join-Path $env:RUNNER_TEMP 'i29-v449r1-work'
-          $boot=Join-Path $env:RUNNER_TEMP 'i29-v449r1-bootstrap'
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v449r2-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v449r2-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v449r2-bootstrap'
           if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1'){throw 'Scope before directory creation'}
           if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
           $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
@@ -43,7 +43,7 @@ jobs:
               $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
               $security.AddAccessRule($rule)
             }
-            [IO.FileSystemAclExtensions]::CreateDirectory([IO.DirectoryInfo]::new($p),$security)
+            [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$p)
             $acl=Get-Acl -LiteralPath $p
             if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){throw 'Private directory creation verification'}
           }
@@ -67,7 +67,7 @@ jobs:
           $status='FAIL';$failure=$null
           try{
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b5508ddf5d47fd84d2dff7fff9be9c8d4cedf722'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '28c4787b9c319baffa9e8e47c5ab8e95f8f74731'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             Check-Hash $bundle '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928){throw 'Bundle length drift'}
@@ -133,6 +133,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: issue29-v448-acl-inheritance-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v449r1-receipts/
+          path: ${{ runner.temp }}/i29-v449r2-receipts/
           if-no-files-found: error
           retention-days: 7
