@@ -1,0 +1,44 @@
+{
+  "state": "OWNER_AUTHORIZED_SINGLE_ORIGINAL_WITNESS",
+  "source_commit": "20418df70252cf9ebaec67733025406bb1231064",
+  "source_tree": "50c200657d1c8f150c7a4a6c3ddcfae7a9291c47",
+  "adapter_qa_commit": "51e395fcbce0a7a6574981dca1bafe393ead012e",
+  "linux_binary_sha256": "e1eebcc31cd081907d269c72fa7472fcc25b33a9fe4ac925dad182a41c17434d",
+  "cases": [
+    {
+      "c": -15055671,
+      "t": -15055671,
+      "expected": [
+        5000,
+        10,
+        503,
+        20,
+        56
+      ],
+      "reference_archive": "V101-native.zip",
+      "reference_member": "original-python-0-raw.jsonl",
+      "reference_raw_sha256": "bbad31d4bbc177c9c002423ccc3134dcb052c2eeff8e06290bb76b2c962c9173",
+      "phase": 1,
+      "reason": "original historical first mismatch",
+      "expected_names": [
+        "తేలు",
+        "బావి"
+      ]
+    }
+  ],
+  "max_new_F_calls": 1,
+  "F_calls_executed": 0,
+  "limits": {
+    "address_space_bytes": 1073741824,
+    "cpu_seconds": 170,
+    "wall_seconds": 175,
+    "cleanup_seconds": 5,
+    "file_bytes": 2097152,
+    "parallelism": 1
+  },
+  "gate": "One exact V40 adapter call, original historical mismatch only; no other F calls, no rebuild, no overlay, no replay, no annual credit, no production admission.",
+  "annual_credit": 0,
+  "windows_native": false,
+  "soak": false,
+  "production_acceptance": false
+}
