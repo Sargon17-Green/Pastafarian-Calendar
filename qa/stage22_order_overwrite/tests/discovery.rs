@@ -1,7 +1,10 @@
 use rust_az_stage22_qa::legacy_order_overwrite;
 
 fn csv<T: ToString>(a: &[T]) -> String {
-    a.iter().map(ToString::to_string).collect::<Vec<_>>().join(",")
+    a.iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 #[test]

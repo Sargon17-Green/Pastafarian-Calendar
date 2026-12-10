@@ -24,16 +24,8 @@ pub struct LegacyResult {
 pub fn legacy_order_overwrite(rank: usize) -> LegacyResult {
     let stones = [2u8, 3, 5, 7, 11].map(BigInt::from);
     let bowls = [11u8, 23, 37, 53, 71, 97].map(BigInt::from);
-    let context = observe_snapshot_stir(
-        0u8.into(),
-        1u8.into(),
-        1,
-        rank.into(),
-        46,
-        stones,
-        bowls,
-    )
-    .expect("PATCH10 müşahidəsi");
+    let context = observe_snapshot_stir(0u8.into(), 1u8.into(), 1, rank.into(), 46, stones, bowls)
+        .expect("PATCH10 müşahidəsi");
     let obs = context.patch10_snapshot_stir_observation.unwrap();
     let drop46_order = obs.alias;
     let drop46_bowls = obs.after;
