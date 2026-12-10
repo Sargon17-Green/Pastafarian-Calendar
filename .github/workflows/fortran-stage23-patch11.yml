@@ -1,0 +1,113 @@
+name: Fortran Stage23 Patch11 Native
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stage23-patch11-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          g() { grep -Fxq "$1" DEVELOPMENT_STAGE.md; }
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "$GITHUB_SHA" > evidence/commit.txt
+          git rev-parse HEAD^{tree} > evidence/tree.txt
+          g 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION'
+          g 'CANONICAL_STAGE22_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc'
+          g 'CANONICAL_STAGE22_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+          test "$(git rev-parse HEAD:test/STAGE22_DISCOVERY11_ACCEPTANCE.md)" = '9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+          git merge-base --is-ancestor 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD
+          test "$(git rev-parse HEAD:src/discovery11_order_memory.f90)" = '4b44768c4232b09e01e157f501ee937e89b6bf90'
+          test "$(sha256sum src/discovery11_order_memory.f90 | cut -d' ' -f1)" = '767c052be28fe7a5e2cd2c83a2205ae74e531368cad957940398c0998052dfcd'
+          git diff --exit-code 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD -- src/discovery11_order_memory.f90 test/stage22_discovery11.f90 test/stage22_discovery11_oracle.py test/STAGE22_DISCOVERY11_CONTRACT.md
+          g 'CANONICAL_STAGE23_PREREQUISITE_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc'
+          g 'CANONICAL_STAGE23_PREREQUISITE_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+          if g 'CANONICAL_STAGE23_STATUS=IMPLEMENTED_NATIVE_PENDING'; then
+            g 'CURRENT_STAGE=23' && g 'CURRENT_KIND=PATCH' && g 'CURRENT_PATCH=11'
+            g 'LAST_COMPLETED_STAGE=22' && g 'EXPECTED_REPOSITORY_STATE=PATCH11_NATIVE_PENDING'
+            git diff --check HEAD^ HEAD
+            echo 'skip_native=false' >> "$GITHUB_OUTPUT"
+          elif g 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH'; then
+            g 'CURRENT_STAGE=23' && g 'CURRENT_KIND=PATCH' && g 'CURRENT_PATCH=11'
+            g 'LAST_COMPLETED_STAGE=23' && g 'EXPECTED_REPOSITORY_STATE=PATCH11_ACCEPTED_NEXT_STAGE_NOT_STARTED'
+            a=$(sed -n 's/^CANONICAL_STAGE23_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
+            r=$(sed -n 's/^CANONICAL_STAGE23_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
+            [[ "$a" =~ ^[0-9a-f]{40}$ && "$r" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$a" HEAD
+            test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = "$r"
+            git diff --exit-code "$a" HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
+            echo 'skip_native=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Invalid Stage23 lifecycle state' >&2
+            exit 1
+          fi
+          sha256sum src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md DEVELOPMENT_STAGE.md > evidence/source-sha256.txt
+      - name: Native bounded and exhaustive probes
+        if: steps.gate.outputs.skip_native == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 test/stage23_patch11.f90 -o build/bounded > evidence/compile-bounded.out 2> evidence/compile-bounded.err
+          a=$?
+          gfortran -std=f2018 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 test/stage23_patch11_exhaustive.f90 -o build/exhaustive > evidence/compile-exhaustive.out 2> evidence/compile-exhaustive.err
+          b=$?
+          set -e
+          echo "$a" > evidence/compile-bounded.exit; echo "$b" > evidence/compile-exhaustive.exit
+          test "$a" -eq 0 && test "$b" -eq 0
+          test ! -s evidence/compile-bounded.err && test ! -s evidence/compile-exhaustive.err
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/bounded.time timeout 60s ./build/bounded > evidence/bounded.out 2> evidence/bounded.err); a=$?
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/exhaustive.time timeout 60s ./build/exhaustive > evidence/exhaustive.out 2> evidence/exhaustive.err); b=$?
+          set -e
+          echo "$a" > evidence/bounded.exit; echo "$b" > evidence/exhaustive.exit
+          test "$a" -eq 0 && test "$b" -eq 0
+          test ! -s evidence/bounded.err && test ! -s evidence/exhaustive.err
+          grep -Fxq 'STAGE23_PATCH11_LATCH_GATE_PASS' evidence/bounded.out
+          grep -Fxq 'STAGE23_PATCH11_EXHAUSTIVE_PASS|720|41760|56160|51840|7200' evidence/exhaustive.out
+      - name: Independent Python oracle
+        if: steps.gate.outputs.skip_native == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -S test/stage23_patch11_oracle.py --self-test > evidence/oracle-selftest.out 2> evidence/oracle-selftest.err
+          python3 -S test/stage23_patch11_oracle.py bounded evidence/bounded.out > evidence/bounded-oracle.out 2> evidence/bounded-oracle.err; a=$?
+          python3 -S test/stage23_patch11_oracle.py exhaustive evidence/exhaustive.out > evidence/exhaustive-oracle.out 2> evidence/exhaustive-oracle.err; b=$?
+          set -e
+          echo "$a" > evidence/bounded-oracle.exit; echo "$b" > evidence/exhaustive-oracle.exit
+          test "$a" -eq 0 && test "$b" -eq 0
+          test ! -s evidence/oracle-selftest.err && test ! -s evidence/bounded-oracle.err && test ! -s evidence/exhaustive-oracle.err
+          grep -Fxq 'STAGE23_PATCH11_ORACLE_SELFTEST=16/16' evidence/oracle-selftest.out
+          grep -Fxq 'STAGE23_PATCH11_BOUNDED_NATIVE_GATE_PASS' evidence/bounded-oracle.out
+          grep -Fxq 'STAGE23_PATCH11_EXHAUSTIVE_NATIVE_GATE_PASS' evidence/exhaustive-oracle.out
+      - name: Record accepted-state skip
+        if: steps.gate.outputs.skip_native == 'true'
+        run: echo 'STAGE23_NATIVE_SKIPPED_EXACT_ACCEPTED_SOURCE' > evidence/native-status.txt
+      - name: Manifest and upload
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd evidence && find . -maxdepth 1 -type f ! -name manifest.sha256 -printf '%f\n' | sort | while IFS= read -r f; do sha256sum "$f"; done) > evidence/manifest.sha256
+          (cd evidence && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fortran-stage23-patch11-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
+          overwrite: false

@@ -71,6 +71,33 @@ jobs:
                 echo 'Invalid Stage22 lifecycle state' >&2
                 exit 1
               fi
+            elif grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_PATCH=11' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE23_PREREQUISITE_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE23_PREREQUISITE_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE22_DISCOVERY11_ACCEPTANCE.md)" = '9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+              git merge-base --is-ancestor 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD
+              git diff --exit-code 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD -- src/discovery11_order_memory.f90 test/stage22_discovery11.f90 test/stage22_discovery11_oracle.py test/STAGE22_DISCOVERY11_CONTRACT.md
+              if grep -Fxq 'CANONICAL_STAGE23_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md; then
+                grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md
+                grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+              elif grep -Fxq 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md; then
+                grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md
+                grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                accepted23=$(sed -n 's/^CANONICAL_STAGE23_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
+                record23=$(sed -n 's/^CANONICAL_STAGE23_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
+                [[ "$accepted23" =~ ^[0-9a-f]{40}$ && "$record23" =~ ^[0-9a-f]{40}$ ]]
+                git merge-base --is-ancestor "$accepted23" HEAD
+                test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = "$record23"
+                git diff --exit-code "$accepted23" HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
+              else
+                echo 'Invalid Stage23 lifecycle state' >&2
+                exit 1
+              fi
             else
               echo 'Invalid Stage21 accepted-state successor' >&2
               exit 1
