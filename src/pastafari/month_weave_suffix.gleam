@@ -201,15 +201,8 @@ fn count_unopened(
       scale * final_weighted_sum(values, drop_counts(weights, offset), 0)
     }
     [n, m] if n > 1 && m > 0 -> {
-      scale * fused_final_rows(
-        values,
-        reversed_values,
-        length,
-        total,
-        offset,
-        n,
-        m,
-      )
+      scale
+      * fused_final_rows(values, reversed_values, length, total, offset, n, m)
     }
     [1, ..rest] -> {
       // La komuna skalo restas ekster la distribuo; la unuopa vico fariĝas [1].
@@ -228,24 +221,12 @@ fn count_unopened(
         [1] -> {
           let #(next_reversed, next_length) =
             reverse_counts_with_length(weights_tail, [], 0)
-          SparseRow(
-            offset + 1,
-            weights_tail,
-            next_reversed,
-            next_length,
-            scale,
-          )
+          SparseRow(offset + 1, weights_tail, next_reversed, next_length, scale)
         }
         _ -> {
           let #(next_values, next_reversed, next_length) =
             insertion_row(values, 0, weights_tail, [], 0)
-          SparseRow(
-            offset + 1,
-            next_values,
-            next_reversed,
-            next_length,
-            scale,
-          )
+          SparseRow(offset + 1, next_values, next_reversed, next_length, scale)
         }
       }
       count_unopened(rest, total + n, row, rows)
@@ -366,14 +347,15 @@ fn fused_final_rows(
       case previous_length == 0 {
         True -> 0
         False -> {
-          let #(values_reversed, values_length) =
-            case previous_length <= positions {
-              True -> #(previous_reversed, previous_length)
-              False -> #(
-                reverse_prefix_counts(previous, positions, []),
-                positions,
-              )
-            }
+          let #(values_reversed, values_length) = case
+            previous_length <= positions
+          {
+            True -> #(previous_reversed, previous_length)
+            False -> #(
+              reverse_prefix_counts(previous, positions, []),
+              positions,
+            )
+          }
           let initial_weight =
             binomial_loop(first_count + last_count - 2, last_count - 1, 1, 1)
           fused_final_rows_loop(

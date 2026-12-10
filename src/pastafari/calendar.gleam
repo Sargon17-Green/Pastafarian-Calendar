@@ -1769,22 +1769,21 @@ fn unrank_weave_choice(
         )
       {
         True -> {
-          let #(
-            block,
-            next_memo,
-            next_prefix,
-            next_ratio_cursor,
-          ) = case month_id == max_month {
+          let #(block, next_memo, next_prefix, next_ratio_cursor) = case
+            month_id == max_month
+          {
             True -> #(mass, memo, prefix, ratio_cursor)
             False -> {
-              let #(
-                factors,
-                ratio,
-                updated_memo,
-                updated_ratio_cursor,
-              ) = case prefix, ratio_cursor {
-                Some(value), Some([head, ..tail]) ->
-                  #(value, head, memo, Some(tail))
+              let #(factors, ratio, updated_memo, updated_ratio_cursor) = case
+                prefix,
+                ratio_cursor
+              {
+                Some(value), Some([head, ..tail]) -> #(
+                  value,
+                  head,
+                  memo,
+                  Some(tail),
+                )
                 None, None -> {
                   let #(factors, ratios, updated_memo) =
                     weave_prefix_factors(
@@ -1793,8 +1792,7 @@ fn unrank_weave_choice(
                       memo,
                       weight_cache,
                     )
-                  let assert [head, ..tail] =
-                    list.drop(ratios, month_id - 1)
+                  let assert [head, ..tail] = list.drop(ratios, month_id - 1)
                   #(factors, head, updated_memo, Some(tail))
                 }
                 _, _ -> panic as "Malkongrua prefiksa proporcia kursoro"
