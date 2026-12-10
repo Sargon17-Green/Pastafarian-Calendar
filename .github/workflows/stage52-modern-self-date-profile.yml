@@ -28,36 +28,61 @@ jobs:
           otp-version: '28'
           gleam-version: '1.18.1'
 
-      - name: Kontrolu la fontajn fingrospurojn kaj konstruu sen ŝanĝoj
+      - name: Konservu kaj provizore optimumigu nur la referencon
         shell: bash
         run: |
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-modern-profile"
-          mkdir -p "$out"
+          mkdir -p "$out/original"
           test "$(git rev-parse HEAD)" = "4a9c76a219375b350f529e59e4db749bf649836e"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "7e9a8e8ebc6273985ef5ac06357d1faae894a3bd"
-          test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/reference/sauce.gleam)" = "141af54b96695edb2022ddbfa44be1ed5ea8aed7"
           test "$(git rev-parse HEAD:test/reference/core.gleam)" = "689fdb8a4b884f7a6b796a8729a97477b0af2bdf"
-          test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
+          cp test/reference/core.gleam "$out/original/reference-core.gleam"
+          cp test/reference/sauce.gleam "$out/original/reference-sauce.gleam"
+          cp test/reference/calendar.gleam "$out/original/reference-calendar.gleam"
+          sha256sum "$out/original/"* > "$out/original-source-sha256.txt"
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+
+          def replace_once(path, old, new):
+              p = Path(path)
+              source = p.read_text()
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f"{path}: atendis unu kongruon, trovis {count}")
+              p.write_text(source.replace(old, new, 1))
+
+          replace_once("test/reference/core.gleam", "pub fn at1(items: List(a), index: Int) -> a {\n  at1_loop(items, index)\n}", "pub fn at1(items: List(a), index: Int) -> a {\n  case index {\n    1 -> {\n      case items {\n        [first, .._rest] -> first\n        _ -> at1_loop(items, index)\n      }\n    }\n    2 -> {\n      case items {\n        [_first, second, .._rest] -> second\n        _ -> at1_loop(items, index)\n      }\n    }\n    3 -> {\n      case items {\n        [_first, _second, third, .._rest] -> third\n        _ -> at1_loop(items, index)\n      }\n    }\n    4 -> {\n      case items {\n        [_first, _second, _third, fourth, .._rest] -> fourth\n        _ -> at1_loop(items, index)\n      }\n    }\n    5 -> {\n      case items {\n        [_first, _second, _third, _fourth, fifth, .._rest] -> fifth\n        _ -> at1_loop(items, index)\n      }\n    }\n    6 -> {\n      case items {\n        [_first, _second, _third, _fourth, _fifth, sixth, .._rest] -> sixth\n        _ -> at1_loop(items, index)\n      }\n    }\n    _ -> at1_loop(items, index)\n  }\n}")
+          replace_once("test/reference/sauce.gleam", "fn apply_drop_loop(\n  i: Int,\n  bowls: List(Int),\n  visible: List(Int),\n  stones: List(Stone),\n  order_at_46: List(Int),\n) -> #(List(Int), List(Int)) {\n  case i > 46 {\n    True -> {\n      #(bowls, order_at_46)\n    }\n    False -> {\n      let drop = core.at1(visible, i)\n      let order = core.bowl_order_from_drop(drop)\n      let stone = core.at1(stones, i)\n      let pours = build_pours(drop, i, stone, bowls, order)\n      let next_bowls =\n        stir_drop_positions(1, bowls, order, pours, stone, drop, i, [])\n        |> list.reverse\n      let latch = case i == 46 {\n        True -> {\n          order\n        }\n        False -> {\n          order_at_46\n        }\n      }\n      apply_drop_loop(i + 1, next_bowls, visible, stones, latch)\n    }\n  }\n}", "fn apply_drop_loop(\n  i: Int,\n  bowls: List(Int),\n  visible: List(Int),\n  stones: List(Stone),\n  order_at_46: List(Int),\n) -> #(List(Int), List(Int)) {\n  case i > 46 {\n    True -> {\n      #(bowls, order_at_46)\n    }\n    False -> {\n      // Traktu la du 46-elementajn listojn laŭvice; evitu ripetan indeksadon.\n      case visible {\n        [drop, ..visible_tail] -> {\n          case stones {\n            [stone, ..stones_tail] -> {\n              let order = core.bowl_order_from_drop(drop)\n              let pours = build_pours(drop, i, stone, bowls, order)\n              let next_bowls =\n                stir_drop_positions(1, bowls, order, pours, stone, drop, i, [])\n                |> list.reverse\n              let latch = case i == 46 {\n                True -> {\n                  order\n                }\n                False -> {\n                  order_at_46\n                }\n              }\n              apply_drop_loop(i + 1, next_bowls, visible_tail, stones_tail, latch)\n            }\n            _ -> panic as \"Indekso ekster la listo\"\n          }\n        }\n        _ -> panic as \"Indekso ekster la listo\"\n      }\n    }\n  }\n}")
+          replace_once("test/reference/calendar.gleam", "fn collect_anchor_candidates(\n  state: GateState,\n  calculation_day: Int,\n  open_index: Int,\n  max_index: Int,\n  acc: List(YearCandidate),\n) -> List(YearCandidate) {\n  case open_index >= max_index {\n    True -> {\n      acc\n    }\n    False -> {\n      let with_open =\n        collect_anchor_closes(\n          state,\n          calculation_day,\n          open_index,\n          open_index + 1,\n          max_index,\n          acc,\n        )\n      collect_anchor_candidates(\n        state,\n        calculation_day,\n        open_index + 1,\n        max_index,\n        with_open,\n      )\n    }\n  }\n}", "fn collect_anchor_candidates(\n  state: GateState,\n  calculation_day: Int,\n  open_index: Int,\n  max_index: Int,\n  acc: List(YearCandidate),\n) -> List(YearCandidate) {\n  case open_index >= max_index {\n    True -> {\n      acc\n    }\n    False -> {\n      let open_day = gate_value(state, open_index)\n      // Ĉiu valida jaro kovras la kalkultagon kaj longas maksimume year_max_days.\n      case open_day < calculation_day - core.year_max_days {\n        True -> {\n          collect_anchor_candidates(\n            state,\n            calculation_day,\n            open_index + 1,\n            max_index,\n            acc,\n          )\n        }\n        False -> case open_day >= calculation_day {\n          True -> {\n            acc\n          }\n          False -> {\n            let with_open =\n              collect_anchor_closes(\n                state,\n                calculation_day,\n                open_index,\n                open_index + 1,\n                max_index,\n                acc,\n              )\n            collect_anchor_candidates(\n              state,\n              calculation_day,\n              open_index + 1,\n              max_index,\n              with_open,\n            )\n          }\n        }\n      }\n    }\n  }\n}")
+          replace_once("test/reference/calendar.gleam", "fn collect_anchor_closes(\n  state: GateState,\n  calculation_day: Int,\n  open_index: Int,\n  close_index: Int,\n  max_index: Int,\n  acc: List(YearCandidate),\n) -> List(YearCandidate) {\n  case close_index > max_index {\n    True -> {\n      acc\n    }\n    False -> {\n      let length =\n        gate_value(state, close_index) - gate_value(state, open_index)\n      let accepted =\n        valid_year_pair(state, open_index, close_index)\n        && gate_value(state, open_index) < calculation_day\n        && calculation_day <= gate_value(state, close_index)\n      let next_acc = case accepted {\n        True -> {\n          [\n            YearCandidate(\n              open_index: open_index,\n              close_index: close_index,\n              length: length,\n            ),\n            ..acc\n          ]\n        }\n        False -> {\n          acc\n        }\n      }\n      collect_anchor_closes(\n        state,\n        calculation_day,\n        open_index,\n        close_index + 1,\n        max_index,\n        next_acc,\n      )\n    }\n  }\n}", "fn collect_anchor_closes(\n  state: GateState,\n  calculation_day: Int,\n  open_index: Int,\n  close_index: Int,\n  max_index: Int,\n  acc: List(YearCandidate),\n) -> List(YearCandidate) {\n  case close_index > max_index {\n    True -> {\n      acc\n    }\n    False -> {\n      let open_day = gate_value(state, open_index)\n      let close_day = gate_value(state, close_index)\n      case close_day < calculation_day {\n        True -> {\n          collect_anchor_closes(\n            state,\n            calculation_day,\n            open_index,\n            close_index + 1,\n            max_index,\n            acc,\n          )\n        }\n        False -> case close_day > calculation_day + core.year_max_days {\n          True -> {\n            acc\n          }\n          False -> {\n            let length = close_day - open_day\n            let accepted =\n              valid_year_pair(state, open_index, close_index)\n              && open_day < calculation_day\n              && calculation_day <= close_day\n            let next_acc = case accepted {\n              True -> {\n                [\n                  YearCandidate(\n                    open_index: open_index,\n                    close_index: close_index,\n                    length: length,\n                  ),\n                  ..acc\n                ]\n              }\n              False -> {\n                acc\n              }\n            }\n            collect_anchor_closes(\n              state,\n              calculation_day,\n              open_index,\n              close_index + 1,\n              max_index,\n              next_acc,\n            )\n          }\n        }\n      }\n    }\n  }\n}")
+
+          changed = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
+          expected = {
+              "test/reference/core.gleam",
+              "test/reference/sauce.gleam",
+              "test/reference/calendar.gleam",
+          }
+          if changed != expected:
+              raise SystemExit(f"Neatenditaj ŝanĝitaj dosieroj: {sorted(changed)}")
+          PY
+          git diff --check
+          git diff --binary -- test/reference/core.gleam test/reference/sauce.gleam test/reference/calendar.gleam > "$out/reference-optimization.patch"
+          sha256sum test/reference/core.gleam test/reference/sauce.gleam test/reference/calendar.gleam > "$out/patched-source-sha256.txt"
           {
             echo "SOURCE_HEAD=4a9c76a219375b350f529e59e4db749bf649836e"
             echo "MODERNA_DATO=2026-12-01"
             echo "ENGINE_DAY=739950"
-            echo "GATE_WINDOW=5778"
+            echo "OPTIMUMIGO=referenca_at1_apud_listaj_kapoj_kaj_lineara_pordofenestra_sercho"
             gleam --version
             erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
           } 2>&1 | tee "$out/setup.log"
           gleam build 2>&1 | tee "$out/gleam-build.log"
-          test "$(find build/dev/erlang -name 'pastafari@calendar.beam' | wc -l)" -eq 1
-          test "$(find build/dev/erlang -name 'pastafari@calendar_sauce.beam' | wc -l)" -eq 1
           test "$(find build/dev/erlang -name 'reference@calendar.beam' | wc -l)" -eq 1
           test "$(find build/dev/erlang -name 'reference@sauce.beam' | wc -l)" -eq 1
           test "$(find build/dev/erlang -name 'reference@core.beam' | wc -l)" -eq 1
-          git diff --exit-code -- src test
-          test -z "$(git status --porcelain -- src test)"
 
       - name: Preparu la mezurilon de fazoj kaj nombrilojn
         shell: bash
@@ -178,7 +203,10 @@ jobs:
               {Cal, ensure_forward, 3},
               {Cal, positive_gate_gap, 1},
               {Cal, negative_gate_gap, 1},
+              {Cal, collect_anchor_candidates, CandidateArity},
+              {Cal, collect_anchor_closes, 6},
               {Cal, valid_year_pair, 3},
+              {Cal, sort_anchor_candidates, 3},
               {Cal, build_year_structure, 3},
               {Sauce, sauce, 2}
             ],
@@ -189,6 +217,7 @@ jobs:
           reference_mfas(Core, Sauce) ->
             [
               {Core, at1_loop, 2},
+              {Core, position_of_loop, 3},
               {Sauce, apply_drop_loop, 5},
               {Sauce, stir_drop_positions, 8},
               {Sauce, post_stir_loop, 2}
@@ -242,13 +271,16 @@ jobs:
                 trace_count({_Sauce, sauce, 2})
               ]
             );
-          report_summary("date", Cal, Sauce, _CandidateArity) ->
+          report_summary("date", Cal, Sauce, CandidateArity) ->
             io:format(
-              "DATE_SUMMARY sauce_calls=~p positive_gap_calls=~p valid_pair_calls=~p year_structure_calls=~p~n",
+              "DATE_SUMMARY sauce_calls=~p positive_gap_calls=~p open_calls=~p close_calls=~p valid_pair_calls=~p sort_calls=~p year_structure_calls=~p~n",
               [
                 trace_count({Sauce, sauce, 2}),
                 trace_count({Cal, positive_gate_gap, 1}),
+                trace_count({Cal, collect_anchor_candidates, CandidateArity}),
+                trace_count({Cal, collect_anchor_closes, 6}),
                 trace_count({Cal, valid_year_pair, 3}),
+                trace_count({Cal, sort_anchor_candidates, 3}),
                 trace_count({Cal, build_year_structure, 3})
               ]
             ).
@@ -349,33 +381,52 @@ jobs:
             cat "$out/$label-summary.log"
           }
 
-          run_profile product gate pastafari@calendar pastafari@calendar_sauce none \
-            "$out/product-gates.term" none "$out/product-gate-result.term" 120000
-          run_profile reference gate reference@calendar reference@sauce reference@core \
-            "$out/reference-gates.term" none "$out/reference-gate-result.term" 120000
+          run_profile reference date reference@calendar reference@sauce reference@core \
+            "" none "$out/reference-date-result.term" 120000
+          cat "$out/profile-exits.tsv"
 
-          if [ -s "$out/product-gates.term" ]; then
-            run_profile product anchor pastafari@calendar pastafari@calendar_sauce none \
-              "$out/product-gates.term" product "$out/product-anchor-result.term" 120000
-            run_profile reference anchor reference@calendar reference@sauce reference@core \
-              "$out/product-gates.term" product "$out/reference-anchor-result.term" 120000
-          else
-            echo "ANCHOR_PROFILES_SKIPPED_PRODUCT_GATE_STATE_MISSING" | tee -a "$out/profile-exits.tsv"
-          fi
+      - name: Rulu la plenan testaron kun la provizora referenco
+        if: success()
+        shell: bash
+        run: |
+          set +e
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          /usr/bin/time -v timeout --kill-after=5s 600s gleam test > "$out/gleam-test.log" 2>&1
+          rc=$?
+          echo "$rc" > "$out/gleam-test.exit"
+          set -e
+          tail -n 120 "$out/gleam-test.log" || true
+          exit 0
 
-          run_profile product date pastafari@calendar pastafari@calendar_sauce none \
-            "" none "$out/product-date-result.term" 120000
-
+      - name: Restarigu kaj kontrolu la originalajn fontojn
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          if [ -f "$out/original/reference-core.gleam" ]; then cp "$out/original/reference-core.gleam" test/reference/core.gleam; fi
+          if [ -f "$out/original/reference-sauce.gleam" ]; then cp "$out/original/reference-sauce.gleam" test/reference/sauce.gleam; fi
+          if [ -f "$out/original/reference-calendar.gleam" ]; then cp "$out/original/reference-calendar.gleam" test/reference/calendar.gleam; fi
+          test "$(git rev-parse HEAD:test/reference/core.gleam)" = "689fdb8a4b884f7a6b796a8729a97477b0af2bdf"
+          test "$(git rev-parse HEAD:test/reference/sauce.gleam)" = "141af54b96695edb2022ddbfa44be1ed5ea8aed7"
+          test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           git diff --exit-code -- src test
           test -z "$(git status --porcelain -- src test)"
-          echo "PRODUKTA_KAJ_REFERENCA_FONTOJ_NETUSXITAJ" > "$out/source-integrity.txt"
-          cat "$out/profile-exits.tsv"
+          echo "ORIGINALAJ_FONTOJ_RESTARIGITAJ_KAJ_KONTROLITAJ" > "$out/source-integrity.txt"
+
+      - name: Kontrolu la rezulton de la plena testaro
+        if: always()
+        shell: bash
+        run: |
+          out="$GITHUB_WORKSPACE/stage52-modern-profile"
+          test -f "$out/gleam-test.exit"
+          test "$(cat "$out/gleam-test.exit")" = "0"
 
       - name: Konservu la precizajn profilajn pruvojn
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-modern-self-date-phase-profile
+          name: gleam-stage52-reference-pruned-self-date-profile
           path: stage52-modern-profile
           if-no-files-found: error
           compression-level: 6
