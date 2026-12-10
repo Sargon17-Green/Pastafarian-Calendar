@@ -53,3 +53,7 @@ Keputusan pemilik: A — sediakan topologi integrasi Q4 dan jalankan tepat satu 
 ## Laluan pengaktifan CI
 
 Jobs Q4 disepadukan ke dalam `.github/workflows/canonical-names-lock.yml` yang memang sedia aktif pada push cabang QA. Fail workflow baharu yang hanya wujud pada cabang QA tidak mencetuskan aliran kerja dalam repositori ini; oleh itu fail sementara tersebut tidak digunakan. Job Q4 hanya berjalan pada push dengan penanda `[q4-full-native-only]`, selepas job `verify` berjaya. Penanda yang sama mengecualikan job GMP pilihan supaya tiada kempen GMP tambahan dilancarkan. Job pengesahan nama kanonik kekal aktif. Tiada perubahan dibuat pada cabang utama.
+
+## Rekod preflight pertama
+
+Run `48503934321` tamat gagal pada pemeriksaan liputan manifest dalaman Q4: manifest `q4-output` sengaja tidak menyenaraikan manifest bersarang kerana setiap manifest tersebut disahkan secara berasingan oleh preflight Q1/Q2/Q3. Pemeriksa baharu telah diperbetulkan untuk mengecualikan hanya manifest bersarang daripada liputan manifest dalaman, sambil mengekalkan pengesahan SHA256 manifest luar dan semua manifest bersarang. Adjudikasi run pertama merekodkan `q4_native_invocations=0`; job Native dan perbandingan bebas dilangkau. Oleh itu, proses Native yang diluluskan belum digunakan. Kegagalan ini ialah kecacatan pengesah preflight baharu, bukan kegagalan calon atau gate pengeluaran.

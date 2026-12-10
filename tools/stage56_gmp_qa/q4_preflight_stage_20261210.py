@@ -64,7 +64,7 @@ def api_json(path):
         return json.loads(response.read())
 
 
-def verify_manifest(root, manifest_name):
+def verify_manifest(root, manifest_name, allow_nested_manifests=False):
     root = Path(root)
     manifest = root / manifest_name
     require(manifest.is_file(), "MANIFEST_MISSING_" + manifest_name)
@@ -84,7 +84,9 @@ def verify_manifest(root, manifest_name):
     actual = {
         p.relative_to(root).as_posix()
         for p in root.rglob("*")
-        if p.is_file() and p != manifest
+        if p.is_file() and p != manifest and not (
+            allow_nested_manifests and p.name == "MANIFEST.sha256" and p.parent != root
+        )
     }
     require(listed == actual and bool(listed), "MANIFEST_COVERAGE")
     return len(listed)
@@ -162,7 +164,7 @@ def main():
     extracted.mkdir()
     extract_safe(archive, extracted)
     outer_count = verify_manifest(extracted, "MANIFEST.sha256")
-    output_manifest_count = verify_manifest(extracted / "q4-output", "MANIFEST.sha256")
+    output_manifest_count = verify_manifest(extracted / "q4-output", "MANIFEST.sha256", allow_nested_manifests=True)
 
     q4_input = extracted / "q4-input"
     require(q4_input.is_dir(), "INPUT_DIRECTORY")

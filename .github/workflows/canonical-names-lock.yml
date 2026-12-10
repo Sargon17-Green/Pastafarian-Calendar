@@ -4120,7 +4120,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_preflight_stage_20261210.py)" = d39f1c0e6a936a6826ecfc7f2f0598bb4c94cb4c
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_preflight_stage_20261210.py)" = fcfc80381c4c44c5f036c0337a804102a58b23bc
           test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = 18f973c4f067b829b9b9586f53ef2cbe5fd3767d
           test "$(git -C production rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
           test -z "$(git -C qa status --porcelain --untracked-files=all)"
