@@ -362,15 +362,41 @@ q3Jangka(
 
 $ranker = new MonthWeavingRanker56();
 $rankCases = [
-    ['counts' => [1, 1], 'words' => [[1, 2]]],
-    ['counts' => [2, 2], 'words' => [[1, 1, 2, 2], [1, 2, 1, 2]]],
+    ['counts' => [1, 1], 'words' => [
+        [1, 2],
+        [2, 1],
+    ]],
+    ['counts' => [2, 2], 'words' => [
+        [1, 1, 2, 2],
+        [1, 2, 1, 2],
+        [1, 2, 2, 1],
+        [2, 1, 1, 2],
+        [2, 1, 2, 1],
+        [2, 2, 1, 1],
+    ]],
 ];
 $rankBounds = 0;
+$rankPermutations = 0;
+$rankEndpointChecks = 0;
 foreach ($rankCases as $caseNo => $case) {
     $counts = $case['counts'];
     $words = $case['words'];
     $total = $ranker->count($counts);
     q3Wajib($total->equals(BigInt::fromInt(count($words))), 'BILANGAN_RANK_' . $caseNo);
+    $firstRank = BigInt::fromInt(1);
+    $lastRank = BigInt::fromInt(count($words));
+    $lastWord = $words[count($words) - 1];
+    q3Wajib($ranker->unrank($counts, $firstRank) === $words[0], 'UNRANK_FIRST_' . $caseNo);
+    q3Wajib($ranker->rank($counts, $words[0])->equals($firstRank), 'RANK_FIRST_' . $caseNo);
+    q3Wajib($ranker->unrank($counts, $lastRank) === $lastWord, 'UNRANK_LAST_' . $caseNo);
+    q3Wajib($ranker->rank($counts, $lastWord)->equals($lastRank), 'RANK_LAST_' . $caseNo);
+    $rankEndpointChecks += 2;
+    foreach ($words as $i => $word) {
+        $rank = BigInt::fromInt($i + 1);
+        q3Wajib($ranker->unrank($counts, $rank) === $word, 'UNRANK_' . $caseNo . '_' . $i);
+        q3Wajib($ranker->rank($counts, $word)->equals($rank), 'RANK_' . $caseNo . '_' . $i);
+        ++$rankPermutations;
+    }
     q3Jangka(
         InvalidArgumentException::class,
         'STAGE56_RANKER_RANK_RANGE',
@@ -378,11 +404,6 @@ foreach ($rankCases as $caseNo => $case) {
         'RANK_SIFAR_' . $caseNo
     );
     ++$rankBounds;
-    foreach ($words as $i => $word) {
-        $rank = BigInt::fromInt($i + 1);
-        q3Wajib($ranker->unrank($counts, $rank) === $word, 'UNRANK_' . $caseNo . '_' . $i);
-        q3Wajib($ranker->rank($counts, $word)->equals($rank), 'RANK_' . $caseNo . '_' . $i);
-    }
     q3Jangka(
         InvalidArgumentException::class,
         'STAGE56_RANKER_RANK_RANGE',
@@ -580,6 +601,8 @@ $report = [
     'coordinate_underflow' => 1,
     'coordinate_overflow' => 1,
     'rank_cases' => count($rankCases),
+    'rank_permutations' => $rankPermutations,
+    'rank_endpoint_checks' => $rankEndpointChecks,
     'rank_bounds' => $rankBounds,
     'cache_failure_recovery' => 1,
     'cache_build_attempts' => $buildAttempts,
@@ -598,5 +621,7 @@ echo 'STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=' . $stage55Invalid .
     ' provider_invalid=' . $providerInvalid .
     ' gate_invalid=' . $gateInvalid .
     ' patch22_mismatch=1 coordinate_bounds=2 rank_cases=' . count($rankCases) .
+    ' rank_permutations=' . $rankPermutations .
+    ' rank_endpoints=' . $rankEndpointChecks .
     ' rank_bounds=' . $rankBounds .
     ' cache_recovery=1 nonmutation=PASS status=PASS' . "\n";
