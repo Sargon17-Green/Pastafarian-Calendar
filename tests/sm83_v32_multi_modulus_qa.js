@@ -6,7 +6,7 @@ const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
 const mod=(a,m)=>(a%m+m)%m;
 const prime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
 const pow2=(e,d)=>{let a=2%d,r=1%d;while(e){if(e%2)r=r*a%d;a=a*a%d;e=Math.floor(e/2)}return r};
-const SETS={three:[10771,10781,10789],four:[8069,8081,8087,8089]};
+const SETS={three:[10771,10781,10789],four:[8069,8081,8087,8089],five:[6451,6469,6473,6481,6491]};
 function certify(es){
  let product=1n,units=0;const ms=es.map(e=>(1n<<BigInt(e))-1n);
  for(let i=0;i<es.length;i++){
