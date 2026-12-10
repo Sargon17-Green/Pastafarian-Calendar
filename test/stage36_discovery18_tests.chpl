@@ -184,6 +184,25 @@ proc emitBoundary(ref gates: GateOracle,
           actual.openGateDay, "|", actual.closeGateDay);
 }
 
+proc verifyRejectionProbe(count: int, directionStep: int, expectedRank: int) {
+  var stream: AnswerStream;
+  stream.first = M;
+  stream.directionStep = directionStep;
+  const rank = chooseRank(stream, count);
+  if rank != new bigint(expectedRank) then
+    halt("Відхилення потоку повернуло неправильний ранг.");
+  writeln("REJECTION|", count, "|", directionStep, "|", rank);
+}
+
+proc verifyRejectionSampling() {
+  verifyRejectionProbe(43, 1, 1);
+  verifyRejectionProbe(43, -1, 43);
+  verifyRejectionProbe(5, 1, 1);
+  verifyRejectionProbe(5, -1, 5);
+  verifyRejectionProbe(6, 1, 1);
+  verifyRejectionProbe(6, -1, 6);
+}
+
 proc main() {
   const calculationDay = FOUNDATION_DAY;
   var gates: GateOracle;
@@ -220,6 +239,7 @@ proc main() {
   emitBoundary(gates, 7, calculationDay, next1.closeGateDay, next1);
   emitBoundary(gates, 8, calculationDay, next1.closeGateDay + new bigint(1), next2);
   emitBoundary(gates, 9, calculationDay, previous1.openGateDay, previous2);
+  verifyRejectionSampling();
 
   writeln("META|FOUNDATION_DAY|", calculationDay, "|M|", M);
   const minimum = gates.minKnownGateIndex;

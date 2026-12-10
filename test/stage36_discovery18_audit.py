@@ -53,6 +53,7 @@ def parse_native(path):
     streams = {}
     years = {}
     boundaries = {}
+    rejections = []
 
     for line in lines[:-1]:
         fields = line.split("|")
@@ -101,6 +102,9 @@ def parse_native(path):
             case_id = int(fields[1])
             require(case_id not in boundaries, "Повторна гранична перевірка")
             boundaries[case_id] = tuple(map(int, fields[2:]))
+        elif tag == "REJECTION":
+            require(len(fields) == 4, "Некоректний REJECTION")
+            rejections.append(tuple(map(int, fields[1:])))
         else:
             raise SystemExit(f"Невідомий запис Native: {tag}")
 
@@ -123,7 +127,7 @@ def parse_native(path):
     require(set(candidates) == routes and set(streams) == routes and set(years) == routes,
             "Неповні дані маршрутів")
     require(set(boundaries) == set(range(1, 10)), "Потрібно рівно дев'ять меж")
-    return gates, family_counts, candidates, streams, years, boundaries, minimum, maximum
+    return gates, family_counts, candidates, streams, years, boundaries, minimum, maximum, rejections
 
 
 def year5000_candidates(gates, minimum, maximum):
@@ -173,7 +177,14 @@ def previous_candidates(gates, known_year, minimum):
 
 def main():
     (gates, family_counts, candidates, streams, years, boundaries,
-     minimum, maximum) = parse_native(sys.argv[1])
+     minimum, maximum, rejections) = parse_native(sys.argv[1])
+    expected_rejections = [
+        (43, 1, 1), (43, -1, 43),
+        (5, 1, 1), (5, -1, 5),
+        (6, 1, 1), (6, -1, 6),
+    ]
+    require(rejections == expected_rejections,
+            "Нативні проби відхилення не збігаються з очікуваними")
 
     expected_families = {}
     expected_years = {}

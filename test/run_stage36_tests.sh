@@ -51,7 +51,7 @@ if [[ -s "$out/untracked-inputs.txt" ]]; then
   exit 1
 fi
 
-test "$(git rev-parse HEAD^)" = "a488dddb176a5cd1bca854e587e3c6caeb3f1eb2"
+test "$(git rev-parse HEAD^)" = "9a640ad1826f0e8cefeaf7e921acb14a37aee8e2"
 git diff --quiet HEAD^ HEAD -- src
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" \
@@ -82,4 +82,7 @@ test "$(grep -Fxc 'STAGE_36_DISCOVERY18_GREEN' "$out/native.log")" -eq 1
 timeout --kill-after=5s 30s python3 -B test/stage36_discovery18_audit.py \
   "$out/native.log" > "$out/differential.log" 2>&1
 grep -Fxq 'STAGE_36_DIFFERENTIAL=PASS|gates='"$(grep -c '^GATE|' "$out/native.log")"'|year5000_candidates=43|next=2|previous=2|boundaries=9|streams=5' "$out/differential.log"
+timeout --kill-after=5s 30s python3 -B test/stage36_stream_origin_audit.py \
+  "$out/native.log" > "$out/stream-origin-audit.log" 2>&1
+grep -Fxq 'STAGE_36_STREAM_ORIGIN_AUDIT=PASS|streams=5/5|live_rejections=0|rejection_probes=6/6' "$out/stream-origin-audit.log"
 echo 'STAGE_36_NATIVE_GATE=PASS'
