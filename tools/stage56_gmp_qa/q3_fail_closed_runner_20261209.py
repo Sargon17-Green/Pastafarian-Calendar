@@ -14,7 +14,7 @@ INPUT = "ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e"
 EXPECTED = "6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47"
 STRUCTURE_EXPECTED = "285a33347003387843b93aaa52f436275cd627120566020abcb25ded8a377da7"
 HELPER = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
-Q3_PHP = "428fe9ce52f3dffc4dba3ad113f5d8698ff31f29"
+Q3_PHP = "aebf4791b9a3f9e6b71fca25724a9adac79a4deb"
 STAGE55 = "4cb96044cfb4fe5a244feca0a0e46ce935db3b5f"
 B = "src/BigInt.php"
 M = "src/Patches/MonthWeavingInterleaving56.php"
@@ -198,7 +198,7 @@ def main():
         q3_text = (out / "q3.stdout.txt").read_text(encoding="utf-8").strip()
         q3_report = json.loads((out / "q3-report.json").read_text(encoding="utf-8"))
         wajib(q3_text ==
-              "STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=6 stage55_budgets=2 stage55_recoveries=1 provider_invalid=8 gate_invalid=3 patch22_mismatch=1 coordinate_bounds=2 rank_cases=2 rank_bounds=4 cache_recovery=1 nonmutation=PASS status=PASS",
+              "STAGE56_Q3_NEGATIVE_RECOVERY stage55_invalid=6 stage55_budgets=2 stage55_recoveries=1 provider_invalid=8 gate_invalid=3 patch22_mismatch=1 coordinate_bounds=2 rank_cases=2 rank_permutations=8 rank_endpoints=4 rank_bounds=4 cache_recovery=1 nonmutation=PASS status=PASS",
               "Q3_RECEIPT")
         structure_expected_json = json.loads(structure_expected.read_text(encoding="utf-8"))
         expected_seam = next(s for s in structure_expected_json["internal_seams"] if s["year"] == 5000)
@@ -218,6 +218,8 @@ def main():
               q3_report["coordinate_underflow"] == 1 and
               q3_report["coordinate_overflow"] == 1 and
               q3_report["rank_cases"] == 2 and
+              q3_report["rank_permutations"] == 8 and
+              q3_report["rank_endpoint_checks"] == 4 and
               q3_report["rank_bounds"] == 4 and
               q3_report["cache_failure_recovery"] == 1 and
               q3_report["cache_build_attempts"] == 2 and
