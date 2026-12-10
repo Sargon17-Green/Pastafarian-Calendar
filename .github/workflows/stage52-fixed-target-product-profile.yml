@@ -1,4 +1,4 @@
-name: Stadio 52 — call_time-profilo de prefiksa kalkulo
+name: Stadio 52 — profilo de voknombroj kaj stakspuro
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
           test -z "$(git status --porcelain -- src test)"
           echo "FONTARO_NETUSXITA" > "$out/source-integrity.txt"
 
-      - name: Mezuru la malrapidan produktan kazon per call_time
+      - name: Mezuru la malrapidan produktan kazon per voknombroj
         shell: bash
         run: |
           set -euo pipefail
@@ -90,22 +90,15 @@ jobs:
                                 Parent = self(),
                                 Started = erlang:monotonic_time(millisecond),
                                 {Pid, Monitor} = spawn_monitor(fun() ->
-                                  receive
-                                    start_profile ->
-                                      try
-                                        Result = run_phase(Phase, Cal, C, T, StatePath, ResultPath),
-                                        Elapsed = erlang:monotonic_time(millisecond) - Started,
-                                        Parent ! {profile_result, self(), Result, Elapsed}
-                                      catch
-                                        Class:Reason:Stack ->
-                                          Parent ! {profile_error, self(), Class, Reason, Stack}
-                                      end
+                                  try
+                                    Result = run_phase(Phase, Cal, C, T, StatePath, ResultPath),
+                                    Elapsed = erlang:monotonic_time(millisecond) - Started,
+                                    Parent ! {profile_result, self(), Result, Elapsed}
+                                  catch
+                                    Class:Reason:Stack ->
+                                      Parent ! {profile_error, self(), Class, Reason, Stack}
                                   end
                                 end),
-                                TraceCollector = spawn(fun trace_collector/0),
-                      ProcessTrace = erlang:trace(Pid, true, [call, {tracer, TraceCollector}]),
-                                io:format("PROCESS_TRACE_SETUP ~p~n", [ProcessTrace]),
-                                Pid ! start_profile,
                                 wait_loop(
                                   Engine,
                                   Phase,
@@ -187,6 +180,10 @@ jobs:
                                   {Suffix, fused_final_rows_with_weights, 6},
                                   {Suffix, count_extensions_with_cache, 3},
                                   {Suffix, count_unopened, 5},
+                                  {Suffix, build_binomial_rows_for_k, 5},
+                                  {Suffix, build_binomial_rows, 4},
+                                  {Suffix, build_binomial_weight_cache_for, 2},
+                                  {Cal, choose_month_weaving, 2},
                                   {Suffix, fused_final_rows_weighted_loop, 3},
                                   {Suffix, weave_prefix_ratios, 3},
                                   {Cal, legal_weave_move, 5},
@@ -211,29 +208,20 @@ jobs:
                                 ].
                     
                               enable_trace(MFA) ->
-                                try erlang:trace_pattern(MFA, true, [local, call_time])
+                                try erlang:trace_pattern(MFA, true, [local, call_count])
                                 catch
                                   Class:Reason -> {error, Class, Reason}
                                 end.
                     
                               trace_count(MFA) ->
-                                case catch erlang:trace_info(MFA, call_time) of
-                                  {call_time, Values} when is_list(Values) ->
-                                    lists:sum([Count || {_Pid, Count, _Seconds, _Microseconds} <- Values]);
+                                case catch erlang:trace_info(MFA, call_count) of
+                                  {call_count, Count} -> Count;
                                   Other -> Other
                                 end.
           
                               report_counts(Mfas) ->
                                 lists:foreach(fun(MFA) ->
-                                  case catch erlang:trace_info(MFA, call_time) of
-                                    {call_time, Values} when is_list(Values) ->
-                                      Count = lists:sum([N || {_Pid, N, _S, _Us} <- Values]),
-                                      TotalUs = lists:sum([S * 1000000 + Us || {_Pid, _N, S, Us} <- Values]),
-                                      io:format("CALL_TIME mfa=~p calls=~p total_us=~p processes=~p~n",
-                                        [MFA, Count, TotalUs, length(Values)]);
-                                    Other ->
-                                      io:format("CALL_TIME mfa=~p info=~p~n", [MFA, Other])
-                                  end
+                                  io:format("CALL_COUNT mfa=~p count=~p~n", [MFA, trace_count(MFA)])
                                 end, Mfas).
           
                               report_summary("gate", Cal, Sauce, _CandidateArity) ->
@@ -338,17 +326,6 @@ jobs:
                                   end
                                 end.
                     
-                              trace_collector() ->
-                    
-                                receive
-                    
-                                  stop -> ok;
-                    
-                                  _TraceMessage -> trace_collector()
-                    
-                                end.
-
-                    
                               wait_down(Monitor, Pid) ->
                                 receive
                                   {'DOWN', Monitor, process, Pid, _Reason} -> ok
@@ -371,7 +348,7 @@ jobs:
           rc=$?
           set -e
           echo "$rc" > "$out/profile.exit"
-          grep -E '^(PROFILE_|TRACE_SETUP|CALL_TIME|DATE_SUMMARY)|Maximum resident set size|Exit status' \
+          grep -E '^(PROFILE_|TRACE_SETUP|CALL_COUNT|DATE_SUMMARY)|Maximum resident set size|Exit status' \
             "$out/product-minus500-calltime.log" > "$out/profile-summary.log" || true
           cat "$out/profile-summary.log"
           test "$rc" = "0"
