@@ -400,8 +400,10 @@ fn fused_final_rows_loop(
       case positions == 1 {
         True -> next_acc
         False -> {
-          let first_step = weight * { x + 1 } / { x - first_count + 3 }
-          let next_weight = first_step * { x + last_count + 1 } / { x + 2 }
+          // Kunigu la du binomajn proporciojn en unu precizan dividon.
+          let numerator_factor = { x + 1 } * { x + last_count + 1 }
+          let denominator_factor = { x - first_count + 3 } * { x + 2 }
+          let next_weight = weight * numerator_factor / denominator_factor
           fused_final_rows_loop(
             positions - 1,
             x + 1,
