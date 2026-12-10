@@ -3802,12 +3802,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "428fe9ce52f3dffc4dba3ad113f5d8698ff31f29"
-          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "d403cd27528436c997a1aee32bb6a4d2e0fe289f"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "aebf4791b9a3f9e6b71fca25724a9adac79a4deb"
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "af87ccd93b27e20b3187869ec9824ea25683f6f7"
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = ".github/workflows/canonical-names-lock.yml"
           test -z "$(git status --porcelain --untracked-files=all)"
-          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "428fe9ce52f3dffc4dba3ad113f5d8698ff31f29"
-          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "d403cd27528436c997a1aee32bb6a4d2e0fe289f"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_20261209.php)" = "aebf4791b9a3f9e6b71fca25724a9adac79a4deb"
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/q3_fail_closed_runner_20261209.py)" = "af87ccd93b27e20b3187869ec9824ea25683f6f7"
           test "$(git rev-parse HEAD:tools/stage56_gmp_qa/provider_4999_5000_lifetime_pair_runner.py)" = "76a66cbc77f8fb85a6c11ef4d863c36012888cfd"
           test "$(git rev-parse HEAD:src/BigInt.php)" = "049bdf73242b24a51357da1ab832df6c92c69d83"
 
