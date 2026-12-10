@@ -11,6 +11,7 @@ on:
       - 'audit/STAGE_21_PATCH10_SNAPSHOT_STIR_CONTRACT_2026-12-09.md'
       - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
       - '.github/workflows/rust-az-stage21-patch10.yml'
+      - '.github/workflows/rust-az-stage19-patch09.yml'
 
 permissions:
   contents: read
