@@ -424,6 +424,12 @@ function Get-Stage45MetadataRoute {
 }
 function Get-Stage45AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    # Sa Stage46, i-project muna ang eksaktong Stage45 bytes bago kunin ang Stage44 view.
+    # Pinananatili nito ang backward compatibility ng Stage24-30 predecessor tests.
+    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -ceq 'RESEARCH_PREFLIGHT') {
+        [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
+        return Get-Stage45AncestorMetadataBytes -Bytes $stage45Bytes
+    }
     $route = Get-Stage45MetadataRoute -Bytes $Bytes
     if ($route -cnotin @('PENDING_NATIVE_CANDIDATE','IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         throw 'STAGE45_PROJECTION_REQUIRES_EXACT_STAGE45_ROUTE'
