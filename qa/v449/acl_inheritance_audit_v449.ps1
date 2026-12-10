@@ -35,6 +35,7 @@ Add-PathAndParents $ManifestPath
 foreach($p in @($SourceDir,$OutputDir,$WorkDir,$TempDir,$EvidenceDir)){Add-PathAndParents $p}
 $bad=[Collections.Generic.List[object]]::new()
 $rootAces=[Collections.Generic.List[object]]::new()
+$workspaceAcls=[Collections.Generic.List[object]]::new()
 $rootCopies=[Collections.Generic.List[object]]::new()
 $ownersBad=[Collections.Generic.List[object]]::new()
 $badCount=0;$rootCopiesCount=0;$ownerBadCount=0
@@ -54,6 +55,17 @@ try{
   if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "ACL path is reparse point: $p"}
   $acl=Get-Acl -LiteralPath $p
   $owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+  if($p -in @('D:\\','D:\\a','D:\\a\\_temp')){
+   $wSections=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
+   $wSddl=$acl.GetSecurityDescriptorSddlForm($wSections)
+   $wHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($wSddl))).ToLowerInvariant()
+   $wAces=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]) | ForEach-Object {
+    $wr=[int32]$_.FileSystemRights
+    $wm=[BitConverter]::ToUInt32([BitConverter]::GetBytes($wr),0)
+    [ordered]@{sid=$_.IdentityReference.Value;type=[string]$_.AccessControlType;rights=[string]$_.FileSystemRights;mask_hex=('0x{0:X8}' -f $wm);inherited=$_.IsInherited;inheritance_flags=[string]$_.InheritanceFlags;propagation_flags=[string]$_.PropagationFlags}
+   })
+   $workspaceAcls.Add([ordered]@{path=$p;owner_sid=$owner;sddl=$wSddl;sddl_sha256=$wHash;aces=$wAces})
+  }
   if($p -eq $rootPath){
    $rootOwner=$owner
    $sections=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
@@ -73,8 +85,8 @@ try{
    $isRoot=$p -eq $rootPath
    $exactRootAce=$false
    if($isRoot -and $rootHashMatches -and $sid -eq 'S-1-5-11' -and -not $rule.IsInherited){
-    if($mask -eq 0x00000004 -and $inherit -eq 'None' -and $prop -eq 'None'){$exactRootAce=$true}
-    if($mask -eq 0xE0010000 -and $inherit -eq 'ContainerInherit, ObjectInherit' -and $prop -eq 'InheritOnly'){$exactRootAce=$true}
+    if(('0x{0:X8}' -f $mask) -eq '0x00000004' -and $inherit -eq 'None' -and $prop -eq 'None'){$exactRootAce=$true}
+    if(('0x{0:X8}' -f $mask) -eq '0xE0010000' -and $inherit -eq 'ContainerInherit, ObjectInherit' -and $prop -eq 'InheritOnly'){$exactRootAce=$true}
    }
    if($exactRootAce){$rootAces.Add($row);continue}
    if(-not $isRoot -and $sid -eq 'S-1-5-11' -and $mask -eq 0xE0010000){
@@ -100,6 +112,7 @@ $receipt=[ordered]@{
  root_hash_matches=$rootHashMatches
  exact_root_ace_count=$rootAces.Count
  exact_root_aces=$rootAces.ToArray()
+ workspace_ancestor_acls=$workspaceAcls.ToArray()
  inherited_root_ace_copy_count=$rootCopiesCount
  inherited_root_ace_copies_sample=$rootCopies.ToArray()
  untrusted_writable_ace_count=$badCount

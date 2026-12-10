@@ -53,7 +53,7 @@ jobs:
           $status='FAIL';$failure=$null
           try{
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'd00611889b66a4cfbc400d85cec0a87c164b190b'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '891ad49437bf8829cb7ae5689f3281669ad9f17d'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             Check-Hash $bundle '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928){throw 'Bundle length drift'}
@@ -92,7 +92,7 @@ jobs:
             foreach($name in $pins.Keys){$src=Join-Path (Join-Path $boot 'source') $name;Check-Hash $src $pins[$name];$dst=Join-Path $input $name;Copy-Item -LiteralPath $src -Destination $dst;Check-Hash $dst $pins[$name]}
             $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v449/acl_inheritance_audit_v449.ps1'
             $auditBlob=git hash-object --path=qa/v449/acl_inheritance_audit_v449.ps1 -- $audit
-            if($LASTEXITCODE -ne 0 -or $auditBlob -ne '7a63c556fc3dbdcd58661b1f63746a232975aebb'){throw 'Audit script blob drift'}
+            if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'e546cdfb88d6be945e08a782e483e31f8eb7a78f'){throw 'Audit script blob drift'}
             $pwsh=(Get-Process -Id $PID).Path
             $auditFailure=$null
             try{
