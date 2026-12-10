@@ -1,5 +1,4 @@
 import gleam/dict.{type Dict}
-import gleam/list
 
 // Ekzakta sufiksa kalkulo kiam ĉiuj monatoj jam malfermiĝis.
 // Enmetu la sekvan pozitivan monaton en la antaŭan vorton:
@@ -10,7 +9,13 @@ pub opaque type BinomialWeightCache {
 
 // Compact representation: leading zeroes are implicit.
 type SparseRow {
-  SparseRow(offset: Int, values: List(Int), scale: Int)
+  SparseRow(
+    offset: Int,
+    values: List(Int),
+    reversed_values: List(Int),
+    length: Int,
+    scale: Int,
+  )
 }
 
 pub fn count(remaining: List(Int)) -> Int {
@@ -146,7 +151,7 @@ pub fn count_extensions_with_cache(
   weight_cache: BinomialWeightCache,
 ) -> Int {
   let BinomialWeightCache(rows) = weight_cache
-  count_unopened(unopened, total, SparseRow(0, [1], 1), rows)
+  count_unopened(unopened, total, SparseRow(0, [1], [1], 1, 1), rows)
 }
 
 fn count_open_prefix(
@@ -186,7 +191,7 @@ fn count_unopened(
   previous: SparseRow,
   rows: Dict(#(Int, Int), List(Int)),
 ) -> Int {
-  let SparseRow(offset, values, scale) = previous
+  let SparseRow(offset, values, reversed_values, length, scale) = previous
   case remaining {
     [] -> scale * sum_counts(values, 0)
     [0, ..rest] -> count_unopened(rest, total, previous, rows)
@@ -196,7 +201,15 @@ fn count_unopened(
       scale * final_weighted_sum(values, drop_counts(weights, offset), 0)
     }
     [n, m] if n > 1 && m > 0 -> {
-      scale * fused_final_rows(values, total, offset, n, m)
+      scale * fused_final_rows(
+        values,
+        reversed_values,
+        length,
+        total,
+        offset,
+        n,
+        m,
+      )
     }
     [1, ..rest] -> {
       // La komuna skalo restas ekster la distribuo; la unuopa vico fariĝas [1].
@@ -204,7 +217,7 @@ fn count_unopened(
       count_unopened(
         rest,
         total + 1,
-        SparseRow(total + 1, [1], scale * ways),
+        SparseRow(total + 1, [1], [1], 1, scale * ways),
         rows,
       )
     }
@@ -212,10 +225,27 @@ fn count_unopened(
       let assert Ok(weights) = dict.get(rows, #(n - 2, total))
       let weights_tail = drop_counts(weights, offset)
       let row = case values {
-        [1] -> SparseRow(offset + 1, weights_tail, scale)
+        [1] -> {
+          let #(next_reversed, next_length) =
+            reverse_counts_with_length(weights_tail, [], 0)
+          SparseRow(
+            offset + 1,
+            weights_tail,
+            next_reversed,
+            next_length,
+            scale,
+          )
+        }
         _ -> {
-          let next_values = insertion_row(values, 0, weights_tail, [])
-          SparseRow(offset + 1, next_values, scale)
+          let #(next_values, next_reversed, next_length) =
+            insertion_row(values, 0, weights_tail, [], 0)
+          SparseRow(
+            offset + 1,
+            next_values,
+            next_reversed,
+            next_length,
+            scale,
+          )
         }
       }
       count_unopened(rest, total + n, row, rows)
@@ -239,18 +269,27 @@ fn insertion_row(
   prefix: Int,
   weights: List(Int),
   acc: List(Int),
-) -> List(Int) {
+  length: Int,
+) -> #(List(Int), List(Int), Int) {
   case previous, weights {
     [], [weight, ..rest_weights] ->
-      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
+      insertion_row_empty(
+        prefix,
+        rest_weights,
+        [prefix * weight, ..acc],
+        length + 1,
+      )
     [n, ..rest], [weight, ..rest_weights] -> {
       let next_prefix = prefix + n
-      insertion_row(rest, next_prefix, rest_weights, [
-        next_prefix * weight,
-        ..acc
-      ])
+      insertion_row(
+        rest,
+        next_prefix,
+        rest_weights,
+        [next_prefix * weight, ..acc],
+        length + 1,
+      )
     }
-    _, [] -> reverse_counts(acc, [])
+    _, [] -> #(reverse_counts(acc, []), acc, length)
   }
 }
 
@@ -258,11 +297,28 @@ fn insertion_row_empty(
   prefix: Int,
   weights: List(Int),
   acc: List(Int),
-) -> List(Int) {
+  length: Int,
+) -> #(List(Int), List(Int), Int) {
   case weights {
-    [] -> reverse_counts(acc, [])
+    [] -> #(reverse_counts(acc, []), acc, length)
     [weight, ..rest_weights] ->
-      insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
+      insertion_row_empty(
+        prefix,
+        rest_weights,
+        [prefix * weight, ..acc],
+        length + 1,
+      )
+  }
+}
+
+fn reverse_counts_with_length(
+  items: List(Int),
+  acc: List(Int),
+  length: Int,
+) -> #(List(Int), Int) {
+  case items {
+    [] -> #(acc, length)
+    [n, ..rest] -> reverse_counts_with_length(rest, [n, ..acc], length + 1)
   }
 }
 
@@ -296,6 +352,8 @@ fn reverse_prefix_counts(
 
 fn fused_final_rows(
   previous: List(Int),
+  previous_reversed: List(Int),
+  previous_length: Int,
   total: Int,
   offset: Int,
   first_count: Int,
@@ -305,11 +363,17 @@ fn fused_final_rows(
   case positions <= 0 {
     True -> 0
     False ->
-      case previous {
-        [] -> 0
-        _ -> {
-          let previous_reversed = reverse_prefix_counts(previous, positions, [])
-          let previous_length = list.length(previous_reversed)
+      case previous_length == 0 {
+        True -> 0
+        False -> {
+          let #(values_reversed, values_length) =
+            case previous_length <= positions {
+              True -> #(previous_reversed, previous_length)
+              False -> #(
+                reverse_prefix_counts(previous, positions, []),
+                positions,
+              )
+            }
           let initial_weight =
             binomial_loop(first_count + last_count - 2, last_count - 1, 1, 1)
           fused_final_rows_loop(
@@ -319,8 +383,8 @@ fn fused_final_rows(
             last_count,
             initial_weight,
             0,
-            previous_reversed,
-            positions - previous_length,
+            values_reversed,
+            positions - values_length,
             0,
           )
         }
