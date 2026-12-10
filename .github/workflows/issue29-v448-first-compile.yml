@@ -1,4 +1,4 @@
-name: Issue29 V448 one monitored first compile
+name: Issue29 V448R2 one monitored first compile after checkout correction
 on:
   push:
     branches: [qa/issue29-27-v425-sdk-inventory]
@@ -26,23 +26,36 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v448-receipts'
-          $root=Join-Path $env:RUNNER_TEMP 'i29-v448-work'
-          $boot=Join-Path $env:RUNNER_TEMP 'i29-v448-bootstrap'
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v448r2-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v448r2-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v448r2-bootstrap'
           foreach($d in @($out,$root,$boot)){
             if(Test-Path -LiteralPath $d){throw 'Directory exists'}
             New-Item -ItemType Directory -Path $d | Out-Null
           }
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'a9b4db6aba627e6f787249d42cede13161f181bc'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '3c6209b8baed8e6576ce84e3cc300d29d993e9f0'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
             $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
             $found=@(Get-ChildItem -LiteralPath $boot -Recurse -File -Force | ForEach-Object {[IO.Path]::GetRelativePath($boot,$_.FullName).Replace('\','/')})
             if($found.Count -ne $expected.Count -or @(Compare-Object ($expected | Sort-Object) ($found | Sort-Object)).Count){throw 'Bundle membership'}
-            & (Join-Path $boot 'run_v448.ps1') -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
+            $sourcePins=Join-Path $env:GITHUB_WORKSPACE 'source_pins.json'
+            $observed=(Get-FileHash -LiteralPath $sourcePins -Algorithm SHA256).Hash.ToLowerInvariant()
+            [ordered]@{git_blob=(git hash-object --no-filters -- $sourcePins);observed_sha256=$observed;expected_sha256='5dacfce6d68c80ead5c313e4905463ed0d109a76b2f6856d4ff7f7b9fcfc2c4d';prior_run=48499727131;prior_compiler_created=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'checkout_correction.json') -Encoding utf8
+            if($observed -ne '5dacfce6d68c80ead5c313e4905463ed0d109a76b2f6856d4ff7f7b9fcfc2c4d'){throw 'Source pins checkout correction failed'}
+            $wrapper=Join-Path $boot 'run_v448.ps1'
+            if((Get-FileHash -LiteralPath $wrapper -Algorithm SHA256).Hash.ToLowerInvariant() -ne '366dba6527e3099d7dae69eaa355c8f2c06df47420fbb80b6bdd237852e9e4ce'){throw 'Wrapper pin drift'}
+            $raw=[IO.File]::ReadAllText($wrapper)
+            $old='a9b4db6aba627e6f787249d42cede13161f181bc'
+            if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
+            $new=$raw.Replace($old,'3c6209b8baed8e6576ce84e3cc300d29d993e9f0')
+            $corrected=Join-Path $boot 'run_v448r2.ps1'
+            [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
+            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'de610fdf7efc49b7e06d95bc0a41cc23da383a46a4f1e9e4e2f16d789fc24533'){throw 'Corrected wrapper pin drift'}
+            & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
               [ordered]@{status='FAIL';phase='bootstrap';error=$_.Exception.Message;outer_invocation_attempted=$false;compiler_created=$false;compiler_resume_receipt_present=$false;native_executed=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
@@ -57,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: issue29-v448-first-compile-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v448-receipts/
+          name: issue29-v448r2-first-compile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v448r2-receipts/
           if-no-files-found: error
           retention-days: 7
