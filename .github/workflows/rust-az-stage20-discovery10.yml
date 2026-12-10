@@ -47,7 +47,7 @@ jobs:
           grep -q '^rustc 1\.100\.1 ' evidence/toolchain.txt
           base='157a9818705e4943c50b7ade4611a830de9408f4'
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
-          git diff --quiet "$base" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock tools/stage19_patch09_oracle.py ':(exclude)src/lib.rs' ':(exclude)src/discovery10_in_place_stir.rs' ':(exclude)tests/stage20_discovery10_in_place_stir.rs' ':(exclude)src/patch10_snapshot_stir.rs' ':(exclude)tests/stage21_patch10_snapshot_stir.rs'
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock tools/stage19_patch09_oracle.py ':(exclude)src/lib.rs' ':(exclude)src/discovery10_in_place_stir.rs' ':(exclude)tests/stage20_discovery10_in_place_stir.rs' ':(exclude)src/patch10_snapshot_stir.rs' ':(exclude)tests/stage21_patch10_snapshot_stir.rs' ':(exclude)src/patch11_order_latch.rs'
           closure='NOT_CLAIMED'
           if grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md; then
             grep -Fxq 'LAST_COMPLETED_STAGE=19' DEVELOPMENT_STAGE.md

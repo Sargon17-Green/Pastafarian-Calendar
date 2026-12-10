@@ -32,7 +32,11 @@ fn post_orders(legacy: &LegacyResult) -> Vec<[u8; 6]> {
 }
 
 fn csv(order: &[u8; 6]) -> String {
-    order.iter().map(u8::to_string).collect::<Vec<_>>().join(",")
+    order
+        .iter()
+        .map(u8::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn posts_csv(orders: &[[u8; 6]]) -> String {
@@ -49,7 +53,14 @@ fn next_csv(order: &[u8; 6]) -> String {
         .join(",")
 }
 
-fn apply(rank: usize) -> (LegacyResult, MonsterContext, OrderLatchPatch11, MonsterContext) {
+fn apply(
+    rank: usize,
+) -> (
+    LegacyResult,
+    MonsterContext,
+    OrderLatchPatch11,
+    MonsterContext,
+) {
     let legacy = legacy_order_overwrite(rank);
     let mut context = predecessor(rank);
     let prior = context.clone();

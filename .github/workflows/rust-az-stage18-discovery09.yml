@@ -138,7 +138,7 @@ jobs:
           printf '%s\n' "$red" > evidence/strict_red_exit.txt
           test "$red" = 101
           grep -Fq 'DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE' evidence/red.stderr.txt
-          grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt
+          grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt || grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stderr.txt
           if grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
             closure='ACCEPTED'
           elif grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md; then
