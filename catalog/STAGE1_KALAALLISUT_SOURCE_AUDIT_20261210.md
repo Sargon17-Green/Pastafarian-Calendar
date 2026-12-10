@@ -38,6 +38,17 @@ Taaguutaasivik (termbank) Oqaasileriffiup pisortatigoortumik approved terminolog
 
 Termbank-ip quppernera web-mi takuneqarsinnaagaluartoq, uani periarfissami form-ip term-specific search-ia ingerlassinnaasimanngilaq. Taamaattumik papyrus, cluster, empty jar, berry paste, spindle, carob, well, limestone, sesame aamma bundle pillugit “zero result” nalunaarutigineqanngilaq. Oqaasileriffik saaffigineqanngilaq.
 
+### Oqaasileriffiup pisortatigoortumik termi-list-ii
+
+Oqaasileriffiup “Terms” quppernera immikkoortunik arlalinnik allattorsimaffinnik takutitsivoq, ilaatigut mineral resources, natural science aamma plants pillugit. Taakku pillugit PDF-link-it uani web-pissarsinermi ammaarneqarsinnaanngillat; taamaattumik term-it ataasiakkaat pillugit uppernarsaat tiguneqanngilaq. Tamanna zero-hit-inngilaq.
+
+Oqaasileriffiup atortuutai assigiinngitsutut immikkoortinneqarput: Taaguutaasivik (approved termbank), Katersat (word database) aamma Dictionaries/ordbog.gl. Taaguutaasivik-imi search fields source/target language aamma definitions-search periarfissaqarput, kisianni term-specific search uani ingerlanneqarsinnaasimanngilaq. Katersat/ordbog.gl allaanerupput; taakku aamma tamakkiisumik English-definition search-imik misissuiffigineqanngillat. Taamaattumik oqaaseq nassaartoqanngitsoq pillugu zero-hit nalunaarutigineqanngilaq.
+
+Aallerfiit:
+- Oqaasileriffik Terms: https://oqaasileriffik.gl/en/terms/
+- Uumasut nunani allani: https://oqaasileriffik.gl/en/animalterms-in-other-countries/
+- Oqaasileriffiup atortuutai: https://oqaasileriffik.gl/en/
+
 ## Nalunaarut
 
 - 64/64 PENDING.
