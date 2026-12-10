@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 67fb91ff0e1c4638b43706c0c993c7868c11a22c
+          ref: 63250799145592d3e32c76dbeac918d974b58951
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-insertion-row"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "67fb91ff0e1c4638b43706c0c993c7868c11a22c"
+          test "$(git rev-parse HEAD)" = "63250799145592d3e32c76dbeac918d974b58951"
           test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "7e9a8e8ebc6273985ef5ac06357d1faae894a3bd"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "637149e77eb40cdc4a1677977f41eece730c7da1"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0cb5a6ba8167a46bfca47b41b718678a33aeaca"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
@@ -68,6 +68,22 @@ jobs:
             Nil
           }
 
+          fn diagnostic_log_fused_suffix(
+            previous_length: Int,
+            positions: Int,
+            offset: Int,
+          ) -> Nil {
+            io.println(
+              "FUSED_SUFFIX_INPUT previous="
+              <> int.to_string(previous_length)
+              <> " positions="
+              <> int.to_string(positions)
+              <> " offset="
+              <> int.to_string(offset)
+            )
+            Nil
+          }
+
           fn diagnostic_log_insertion_row(
             previous_length: Int,
             total: Int,
@@ -97,8 +113,8 @@ jobs:
           source = source.replace(marker, helpers + marker, 1)
 
           fused_body = "  let positions = total + 1 - offset\n"
-          if source.count(fused_body) != 1:
-              raise SystemExit("La pozicia linio ne estas unika.")
+          if source.count(fused_body) != 2:
+              raise SystemExit("La atendataj du poziciaj linioj ne estas unikaj.")
           fused_at = source.index(marker)
           insert_at = source.index(fused_body, fused_at) + len(fused_body)
           source = source[:insert_at] + (
@@ -109,6 +125,20 @@ jobs:
               "    last_count,\n"
               "  )\n"
           ) + source[insert_at:]
+
+          suffix_marker = "fn fused_final_rows_with_weights(\n"
+          if source.count(suffix_marker) != 1:
+              raise SystemExit("La kunfandita sufiksa funkcio ne estas unika.")
+          suffix_body = "  let positions = total + 1 - offset\n"
+          suffix_at = source.index(suffix_marker)
+          suffix_insert_at = source.index(suffix_body, suffix_at) + len(suffix_body)
+          source = source[:suffix_insert_at] + (
+              "  let _ = diagnostic_log_fused_suffix(\n"
+              "    previous_length,\n"
+              "    positions,\n"
+              "    offset,\n"
+              "  )\n"
+          ) + source[suffix_insert_at:]
 
           row_marker = "      let weights_tail = drop_counts(weights, offset)\n"
           if source.count(row_marker) != 1:
@@ -209,7 +239,7 @@ jobs:
             rc=$?
             set -e
             printf '%s\t%s\t%s\n' "$delta" "$calculation_day" "$rc" >> "$out/profile-exits.tsv"
-            grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|INSERTION_ROW_INPUT|Maximum resident set size|Exit status' "$log_file" \
+            grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|FUSED_SUFFIX_INPUT|INSERTION_ROW_INPUT|Maximum resident set size|Exit status' "$log_file" \
               | sed -E 's/process=.*/process=<spuro registrita>/' > "$summary_file" || true
             cat "$summary_file"
             if [ "$rc" -eq 0 ]; then
@@ -231,7 +261,7 @@ jobs:
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "67fb91ff0e1c4638b43706c0c993c7868c11a22c"
+          test "$(git rev-parse HEAD)" = "63250799145592d3e32c76dbeac918d974b58951"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
@@ -241,7 +271,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-insertion-row-profile
+          name: gleam-stage52-eight-month-fusion-profile
           path: ${{ runner.temp }}/stage52-insertion-row
           if-no-files-found: error
           compression-level: 6
