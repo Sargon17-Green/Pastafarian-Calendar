@@ -30,6 +30,7 @@ jobs:
           test "$(git hash-object qa/logo_month_geometry_candidate_v2.logo)" = 99e8c1477500d997ab3f8885c54f699b96d04ac8
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
+          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 1ea23274e19cb282941d40d16b8ec708b653d80d
           test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
           test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
           test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
@@ -55,7 +56,7 @@ jobs:
           cp "$d/multipliko/bi-optimized.logo" "$d/bi-optimized.logo"
           printf 'VA_KiB=2097152\nwall_seconds=2400\nmultiplier_source_run=48255524949\nmultiplier_max_terms=70000000\nmultiplier_accumulator_bound=6999300070009999\n' > "$d/limits.txt"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo test/normative_reference.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-extrema-qa.yml > "$d/source-blobs.txt"
+          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo test/normative_reference.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-extrema-qa.yml > "$d/source-blobs.txt"
       - name: Preparar oraklo host, multipliko-overlay e Native-driver
         run: |
           set -euo pipefail
@@ -105,6 +106,7 @@ jobs:
             'load "qa/logo_month_geometry_candidate_v2.logo',
             'load "qa/logo_weave_lexicographic_candidate_v1.logo',
             'load "'+d+'/traced-v2.logo',
+            'load "qa/logo_weave_dual_backward_candidate.logo',
             'make "WX.N 0',
             'make "WX.FAIL "false',
             'make "WX.TRACE "false',
