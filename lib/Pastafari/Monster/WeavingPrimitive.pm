@@ -5,14 +5,15 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::BigInt;
+use Config;
 use Scalar::Util qw(blessed);
 our @EXPORT_OK = qw(count_weavings rank_weaving unrank_weaving);
 
-# Stage22 production candidate: thirteen months / fifty-two days. No date semantics.
+# Stage23 temporary candidate: fourteen months / fifty-six days. No date semantics.
 sub _counts ($profile) {
     die "月份長度須為陣列參照\n" if ref($profile) ne 'ARRAY';
     my $m = scalar @$profile;
-    die "月份數超出本階段範圍\n" if $m < 1 || $m > 13;
+    die "月份數超出本階段範圍\n" if $m < 1 || $m > 14;
     my (@lengths, $days);
     $days = 0;
     for my $v (@$profile) {
@@ -20,7 +21,7 @@ sub _counts ($profile) {
         die "總日數超出本階段範圍\n" if length("$v") > 2;
         my $length = int($v);
         $days += $length;
-        die "總日數超出本階段範圍\n" if $days > 52;
+        die "總日數超出本階段範圍\n" if $days > 56;
         push @lengths, $length;
     }
     return (\@lengths, $days);
@@ -38,7 +39,11 @@ sub _choices ($remaining, $opened, $closed) {
 # Distinct mixed-radix indices are assigned to all possible active intervals.
 sub _solver ($lengths) {
     my $m = scalar @$lengths;
-    my (@offset, @weight);
+    use integer;
+    die "64-bit IV/UV required\n" if $Config{ivsize} < 8 || $Config{uvsize} < 8;
+    my $base = 1_000_000_000_000_000_000;
+    die "integer packing unavailable\n" unless unpack('Q<',pack('Q<',$base-1)) == $base-1;
+    my (@offset, @weight, @sizes);
     my $capacity = 0;
     for my $opened (0 .. $m) {
         for my $closed (0 .. $opened) {
@@ -48,62 +53,68 @@ sub _solver ($lengths) {
                 $weight[$opened][$closed][$j] = $size;
                 $size *= $lengths->[$j-1] - 1;
             }
+            $sizes[$opened][$closed] = $size;
             $capacity += $size;
         }
     }
-    # Dense memo arena: 32 bytes per state and one explicit visited bit.
-    my $memo = "\0" x ($capacity * 32);
-    my $seen = "\0" x int(($capacity + 7) / 8);
-    my $one = pack('Q<4',1,0,0,0);
-    my $base = 1_000_000_000_000;
-    my $solve;
-    $solve = sub ($self, $opened, $closed, $code) {
-        my $index = $offset[$opened][$closed] + $code;
-        return substr($memo,$index*32,32) if vec($seen,$index,1);
-        if ($closed == $m) {
-            substr($memo,$index*32,32,$one);
-            vec($seen,$index,1) = 1;
-            return $one;
-        }
-        my ($a,$b,$c,$d) = (0,0,0,0);
-        my $add = sub ($packed) {
-            my ($x,$y,$z,$w) = unpack('Q<4',$packed);
-            $a += $x; if ($a >= $base) { $a -= $base; ++$b; }
-            $b += $y; if ($b >= $base) { $b -= $base; ++$c; }
-            $c += $z; if ($c >= $base) { $c -= $base; ++$d; }
-            $d += $w;
-        };
-        if ($opened < $m) {
-            my $length = $lengths->[$opened];
-            if ($length > 1) {
-                $add->($self->($self,$opened+1,$closed,$code));
-            } elsif ($opened == $closed) {
-                $add->($self->($self,$opened+1,$closed+1,0));
+    # Reverse topological order: open+1, close+1 and greater code are already filled.
+    # Lazy construction, so lexicographically first rank need not fill the arena.
+    my $memo;
+    my $solve = sub ($self, $opened, $closed, $code) {
+        if (!defined $memo) {
+            $memo = "\0" x ($capacity * 24);
+            for my $o (reverse 0 .. $m) {
+                for my $c (reverse 0 .. $o) {
+                    my $size = $sizes[$o][$c];
+                    next unless $size;
+                    my $start = $offset[$o][$c] * 24;
+                    if ($c == $m) {
+                        substr($memo,$start,24,pack('Q<3',1,0,0));
+                        next;
+                    }
+                    my $open_start = -1;
+                    my $singleton = 0;
+                    if ($o < $m) {
+                        if ($lengths->[$o] > 1) { $open_start = $offset[$o+1][$c]*24; }
+                        elsif ($o == $c) { $open_start = $offset[$o+1][$c+1]*24; $singleton = 1; }
+                    }
+                    my @w = map {$weight[$o][$c][$_]} $c+1 .. $o;
+                    my @r = map {$lengths->[$_-1]-1} $c+1 .. $o;
+                    my @step = map {$_*24} @w;
+                    my $close_start = $c < $o ? $offset[$o][$c+1]*24 : 0;
+                    for (my $k=$size-1; $k>=0; --$k) {
+                        my $pos = $start + $k*24;
+                        my ($a,$b,$d) = (0,0,0);
+                        if ($open_start >= 0) {
+                            ($a,$b,$d) = unpack('Q<3',substr($memo,$open_start+($singleton?0:$k*24),24));
+                        }
+                        for my $i (0 .. $#w) {
+                            my $digit = ($k / $w[$i]) % $r[$i];
+                            my $child;
+                            if ($digit < $r[$i]-1) { $child=$pos+$step[$i]; }
+                            elsif ($i==0) { $child=$close_start+($k/$r[$i])*24; }
+                            else { next; }
+                            my ($x,$y,$z) = unpack('Q<3',substr($memo,$child,24));
+                            # BEGIN exact-add
+                            $a += $x; if ($a >= $base) { $a -= $base; ++$b; }
+                            $b += $y; if ($b >= $base) { $b -= $base; ++$d; }
+                            $d += $z;
+                            die "計數超出精確位數\n" if $d >= $base;
+                            # END exact-add
+                        }
+                        substr($memo,$pos,24,pack('Q<3',$a,$b,$d));
+                    }
+                }
             }
         }
-        for my $j ($closed+1 .. $opened) {
-            my $radix = $lengths->[$j-1]-1;
-            my $weight = $weight[$opened][$closed][$j];
-            my $digit = int($code/$weight) % $radix;
-            if ($digit < $radix-1) {
-                $add->($self->($self,$opened,$closed,$code+$weight));
-            } elsif ($j == $closed+1) {
-                $add->($self->($self,$opened,$closed+1,int($code/$radix)));
-            }
-        }
-        die "計數超出精確位數\n" if $d >= $base;
-        my $packed = pack('Q<4',$a,$b,$c,$d);
-        substr($memo,$index*32,32,$packed);
-        vec($seen,$index,1) = 1;
-        return $packed;
+        return substr($memo,($offset[$opened][$closed]+$code)*24,24);
     };
     return ($solve, \@weight);
 }
 
 sub _as_bigint ($packed) {
-    my @limbs = unpack('Q<4',$packed);
-    my $decimal = $limbs[3];
-    $decimal .= sprintf('%012d',$limbs[$_]) for reverse 0..2;
+    my ($a,$b,$d) = unpack('Q<3',$packed);
+    my $decimal = sprintf('%d%018d%018d',$d,$b,$a);
     $decimal =~ s/\A0+(?=\d)//;
     return Math::BigInt->new($decimal);
 }

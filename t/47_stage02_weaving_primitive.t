@@ -59,8 +59,8 @@ cmp_ok($cases,'>=',100,'已核對至少一百個獨立窮舉案例');
 is_deeply(unrank_weaving([2,2],2),[1,2,1,2],'明確的規範二日示例');
 is(''.rank_weaving([2,2],[1,1,2,2]),'1','第一個序列排名為一');
 
-# Stage22 permits 49 days and thirteen one-day months; reject only beyond 13/52.
-for my $invalid ([],[0],[53],[(1) x 14],[1,'2x'],undef) {
+# 第23階段允許十四個月／五十六日，僅拒絕超出新界限的輪廓。
+for my $invalid ([],[0],[57],[(1) x 15],[1,'2x'],undef) {
     my $ok = eval { count_weavings($invalid); 1 };
     ok(!$ok,'不合法月份長度遭拒');
 }

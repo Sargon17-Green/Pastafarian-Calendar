@@ -63,10 +63,10 @@ for my $index (0 .. $#$oracle) {
 
 my $invalid_profiles = 0;
 for my $bad (
-    undef, [], [(1) x 14], [53], [44, (1) x 9], [(1) x 9, 44],
+    undef, [], [(1) x 15], [57], [48, (1) x 9], [(1) x 9, 48],
     [0], [-1], [1.5], ['02'], ['2x'], [undef], {}, [Math::BigInt->bone]
 ) {
-    ok(!eval { count_weavings($bad); 1 }, '拒絕超過十月／四十日或非法 profile');
+    ok(!eval { count_weavings($bad); 1 }, '拒絕超過十四月／五十六日或非法輪廓');
     ++$invalid_profiles;
 }
 my $invalid_ranks = 0;

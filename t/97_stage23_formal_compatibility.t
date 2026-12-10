@@ -100,26 +100,32 @@ cmp_ok($oracle_cases, '>=', 50, '獨立 oracle 覆蓋至少五十個合法字序
 is(''.count_weavings([(1) x 13]), '1', '13 個單日月份仍合法');
 is(''.count_weavings([52]), '1', '單月 52 日仍合法');
 is(''.count_weavings([40, (1) x 12]), '1', '13 月異質輪廓總計 52 日仍合法');
-# 正式模組尚未擴至 Stage23 的 14 月／56 日域；此處刻意鎖定舊契約。
+# 第23階段擴域後，舊拒絕界限內的合法輸入必須接受。
+is(''.count_weavings([(1) x 14]), '1', '14 個單日月份合法');
+is(''.count_weavings([53]), '1', '單月 53 日合法');
+is(''.count_weavings([41, (1) x 12]), '1', '13 月總計 53 日合法');
+is(''.count_weavings([56]), '1', '單月 56 日合法');
+is(''.count_weavings([43, (1) x 13]), '1', '14 月總計 56 日合法');
+# 以下鎖定新拒絕界限及不變的錯誤契約。
 assert_throws(
     sub { count_weavings([]) },
     "月份數超出本階段範圍\n",
     '空月份輪廓'
 );
 assert_throws(
-    sub { count_weavings([(1) x 14]) },
+    sub { count_weavings([(1) x 15]) },
     "月份數超出本階段範圍\n",
-    '14 個月份'
+    '15 個月份'
 );
 assert_throws(
-    sub { count_weavings([53]) },
+    sub { count_weavings([57]) },
     "總日數超出本階段範圍\n",
-    '單月 53 日'
+    '單月 57 日'
 );
 assert_throws(
-    sub { count_weavings([41, (1) x 12]) },
+    sub { count_weavings([44, (1) x 13]) },
     "總日數超出本階段範圍\n",
-    '總日數 53 日'
+    '總日數 57 日'
 );
 assert_throws(
     sub { count_weavings([0]) },

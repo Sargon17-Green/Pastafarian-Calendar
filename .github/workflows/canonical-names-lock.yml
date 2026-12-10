@@ -4243,11 +4243,11 @@ jobs:
           retention-days: 30
 
   stage23-formal-source-native-regression:
-    name: 第23階段正式來源舊域 Native 回歸
+    name: 第23階段正式來源擴域及舊域 Native 回歸
     needs: [verify]
     if: github.event_name == 'push' && github.ref_name == 'Perl+國語' && contains(github.event.head_commit.message, '[stage23-formal-native]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       LC_ALL: C.UTF-8
       LANG: C.UTF-8
@@ -4261,7 +4261,7 @@ jobs:
         uses: shogo82148/actions-setup-perl@v1
         with:
           perl-version: '5.40'
-      - name: 執行正式來源舊域 Native 回歸
+      - name: 執行正式來源擴域及舊域 Native 回歸
         shell: bash
         run: bash qa/perl-guoyu/stage23_integration/run_formal_native.sh
       - name: 保存完整原始證據

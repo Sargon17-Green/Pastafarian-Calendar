@@ -126,10 +126,10 @@ for my $profile ([(4) x 8], [10,4,3,3,3,3,3,3], [25,(1) x 7], [32]) {
 
 my $invalid_profiles = 0;
 for my $profile (
-    undef, [], [(1)x14], [53], [44,(1)x9], [1,1,1,1,1,1,1,1,1,44],
+    undef, [], [(1)x15], [57], [48,(1)x9], [1,1,1,1,1,1,1,1,1,48],
     [0], [-1], [1.5], ['2x'], ['03'], [undef], {}, [Math::BigInt->bone]
 ) {
-    ok(!eval {count_weavings($profile);1}, '拒絕九月／三十三日／非法資料型態');
+    ok(!eval {count_weavings($profile);1}, '拒絕超出十四月／五十六日或非法資料型態');
     ++$invalid_profiles;
 }
 my $invalid_ranks = 0;

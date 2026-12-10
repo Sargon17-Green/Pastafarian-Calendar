@@ -105,7 +105,7 @@ for my $profile (
 
 my $invalid_profiles = 0;
 for my $profile (
-    undef, [], [(1) x 14], [53], [45,(1) x 8],
+    undef, [], [(1) x 15], [57], [49,(1) x 8],
     [0], [-1], [1.5], ['2x'], ['03'], [undef],
     [1,1,1,1,1,1,47], {}, [Math::BigInt->bone],
 ) {

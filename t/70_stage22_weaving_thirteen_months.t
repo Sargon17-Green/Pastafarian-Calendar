@@ -61,9 +61,9 @@ for my $r (@ranks) {
     is_deeply(unrank_weaving($pairs, $r), $expected, 'independent numeric lexical unrank');
     is('' . rank_weaving($pairs, $expected), "$r", 'independent numeric lexical rank');
 }
-for my $bad (undef, [], [53], [(1)x14], [41, (1)x12], [44,(1)x9],
+for my $bad (undef, [], [57], [(1)x15], [45, (1)x12], [48,(1)x9],
              [0],[-1],[1.5],['02'],['2x'],[undef],{},[Math::BigInt->bone]) {
-    ok(!eval {count_weavings($bad); 1}, 'reject invalid 13/52 profile');
+    ok(!eval {count_weavings($bad); 1}, '拒絕超出十四月／五十六日或非法輪廓');
 }
 for my $bad (undef,0,-1,'NaN','1.5','0x10',742901,Math::BigInt->new('9'x60),[],{}) {
     ok(!eval {unrank_weaving($pairs,$bad); 1}, 'reject invalid rank');

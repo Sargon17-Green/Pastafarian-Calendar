@@ -81,8 +81,8 @@ for my $p ([(4) x 6],[24]) {
         is("$rank",$unchanged,'呼叫不修改 BigInt 排名');
     }
 }
-# Stage22 permits all three old 49-day / thirteen-month fixtures.
-for my $invalid ([],[0],[53],[(1) x 14],[22,31],[2,'3x'],undef) {
+# 第23階段保留舊域並擴展至十四個月／五十六日。
+for my $invalid ([],[0],[57],[(1) x 15],[26,31],[2,'3x'],undef) {
     ok(!eval { count_weavings($invalid); 1 },'拒絕超界與非數字月份設定');
 }
 cmp_ok(count_weavings([22,27]), '>', 0, '49-day two-month profile now legal');
