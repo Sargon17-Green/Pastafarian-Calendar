@@ -34,7 +34,7 @@ jobs:
           git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = e11282a1aaa189dfb4ea8eba8d9b6c1b0b950608
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 7281b4ada69916de31ad18d733c0261af27664ef
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = 9512eb1b66cdc1cc97a26efec6c726c8dde3f805
           git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
           printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" | sort > "$d/expected-files.txt"
@@ -116,6 +116,8 @@ jobs:
             qa.wx.mod.test.vectors [] :k :p :inv
             make "k (:k + 1)
           ]
+          make "inv []
+          gc
           print [WX_PHASE SMALL_67108859]
           make "p 67108859
           make "inv qa.wx.mod.invtable :p 4244
@@ -124,6 +126,8 @@ jobs:
             qa.wx.mod.test.vectors [] :k :p :inv
             make "k (:k + 1)
           ]
+          make "inv []
+          gc
           wx.test (qa.wx.mod.prime 65521) [PRIME_65521]
           wx.test (qa.wx.mod.prime 67108859) [PRIME_67108859]
           wx.test (not (qa.wx.mod.prime 67108864)) [PRIME_UPPER_BOUND]
@@ -139,6 +143,8 @@ jobs:
           make "got qa.wx.mod.pair :p :inv
           wx.test ((first :got) = {n}) [K45_N]
           wx.test ((last :got) = {q}) [K45_Q]
+          make "inv []
+          gc
           print sentence [WX_NATIVE_CHECKS] :WX.N
           ifelse (and (not :WX.FAIL) (:WX.N = 2)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
           bye
@@ -157,6 +163,8 @@ jobs:
             make "want item :idx :expected
             wx.test ((first :got) = (first :want)) (sentence [K45_N] :p)
             wx.test ((last :got) = (last :want)) (sentence [K45_Q] :p)
+            make "inv []
+            gc
             make "idx (:idx + 1)
           ]
           print sentence [WX_NATIVE_CHECKS] :WX.N

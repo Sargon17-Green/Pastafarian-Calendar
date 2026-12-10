@@ -203,12 +203,12 @@ to qa.wx.mod.test.vectors :prefix :left :p :inv
       wx.test (:got = (remainder :want :p)) (sentence [SMALL] :p :o :prefix)
       make "o (:o + 1)
     ]
-    output []
+    stop
   ]
   localmake "r 1
   repeat 3 [
     qa.wx.mod.test.vectors (lput :r :prefix) (:left - 1) :p :inv
     make "r (:r + 1)
   ]
-  output []
+  stop
 end
