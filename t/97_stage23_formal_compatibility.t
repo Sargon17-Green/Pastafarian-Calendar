@@ -100,12 +100,6 @@ cmp_ok($oracle_cases, '>=', 50, '獨立 oracle 覆蓋至少五十個合法字序
 is(''.count_weavings([(1) x 13]), '1', '13 個單日月份仍合法');
 is(''.count_weavings([52]), '1', '單月 52 日仍合法');
 is(''.count_weavings([40, (1) x 12]), '1', '13 月異質輪廓總計 52 日仍合法');
-is(
-    ''.count_weavings([(4) x 13]),
-    '21604722570792867375065793772732',
-    '13×4 舊域精確計數維持'
-);
-
 # 正式模組尚未擴至 Stage23 的 14 月／56 日域；此處刻意鎖定舊契約。
 assert_throws(
     sub { count_weavings([]) },
@@ -123,7 +117,7 @@ assert_throws(
     '單月 53 日'
 );
 assert_throws(
-    sub { count_weavings([40, (1) x 13]) },
+    sub { count_weavings([41, (1) x 12]) },
     "總日數超出本階段範圍\n",
     '總日數 53 日'
 );

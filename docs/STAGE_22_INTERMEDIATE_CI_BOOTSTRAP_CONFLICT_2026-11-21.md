@@ -35,7 +35,7 @@ Choice (1) changes the existing language-policy scope; choice (2) changes the or
 
 ## Exhaustive CI and artifact evidence refresh (2026-11-22)
 
-Project identity verified in tracker: both `ענפים!A4` and `יומן המשך!A6` hold `PC-BRANCH-PERL-GUOYU`. Live branch `Perl+國語` was `7a664f24492b5996e568635b1fe0079efeccaf0b` before this docs-only edit.
+追蹤表識別已核對：分支工作表 A4 與續接日誌 A6 均為 `PC-BRANCH-PERL-GUOYU`。本文件修改前，分支 `Perl+國語` 的 HEAD 為 `7a664f24492b5996e568635b1fe0079efeccaf0b`。
 
 - Intermediate push run [44946754710](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/44946754710): GitHub run GET returned `status=completed`, `conclusion=failure`, `head_sha=4312b89b5fb7a95b4585f7eacbe4710fa2464908`, `run_attempt=1`. All jobs retrieved through two API pages: page 1 = 100 (98 skipped, 1 success, 1 failure); page 2 = 70 (49 skipped, 21 success). Overall = **170: 22 success, 1 failure, 147 skipped**. No other failed job was present. These are per-job conclusions, not 22 independent new Stage22 acceptances.
 - Job [136975642275](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/44946754710/job/136975642275): raw job log re-read; `t/00_bootstrap.t` assertion #12 failed at line 31 with sole offending path `./qa/perl-guoyu/stage22_max_arena_forward_oracle.cpp`; 121 test files, 243194 TAP assertions, one failed, Stage01 `Result: FAIL`. `t/00_bootstrap.t` fetched at blob `c157f381e85fbbf6fb6350d0cfb2f307b01d9822` confirms a repository-wide File::Find scan for `.cpp` and other forbidden extensions. The QA oracle at blob `9270a948805da5f0caf28db96c07ad51880dac78` is the file in question. No producer arithmetic defect was demonstrated by this log.
