@@ -1,0 +1,182 @@
+name: Rust Azərbaycan — Stage23 PATCH11
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'DEVELOPMENT_STAGE.md'
+      - 'src/lib.rs'
+      - 'src/patch11_order_latch.rs'
+      - 'qa/stage23_order_latch/**'
+      - 'audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md'
+      - 'audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md'
+      - '.github/workflows/rust-az-stage23-patch11.yml'
+      - '.github/workflows/rust-az-stage21-patch10.yml'
+permissions:
+  contents: read
+jobs:
+  stage23:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_BUILD_JOBS: '1'
+      RUST_TEST_THREADS: '1'
+      CARGO_TARGET_DIR: ${{ runner.temp }}/rust-az-stage23-target
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.1'
+          components: rustfmt
+      - name: Mənbə kilidi, mərhələ qapıları və format
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          rustc --version | tee evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          base=561f519ff079245f1f16f03fd39a96747a1d0658
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git diff --check "$base" "$GITHUB_SHA"
+          python3 - <<'PY'
+          import subprocess
+          base = "561f519ff079245f1f16f03fd39a96747a1d0658"
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", base, "HEAD"], text=True
+          ).splitlines())
+          allowed = {
+              "DEVELOPMENT_STAGE.md",
+              "src/lib.rs",
+              "src/patch11_order_latch.rs",
+              "qa/stage23_order_latch/Cargo.toml",
+              "qa/stage23_order_latch/src/lib.rs",
+              "qa/stage23_order_latch/tests/patch11.rs",
+              "qa/stage23_order_latch/oracle.py",
+              "tools/stage04_whole_stage_acceptance.py",
+              "audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md",
+              "audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md",
+              ".github/workflows/rust-az-stage04-discovery02.yml",
+              ".github/workflows/rust-az-stage05-patch02.yml",
+              ".github/workflows/rust-az-stage06-discovery03.yml",
+              ".github/workflows/rust-az-stage07-patch03.yml",
+              ".github/workflows/rust-az-stage08-discovery04.yml",
+              ".github/workflows/rust-az-stage09-patch04.yml",
+              ".github/workflows/rust-az-stage10-discovery05.yml",
+              ".github/workflows/rust-az-stage11-patch05.yml",
+              ".github/workflows/rust-az-stage12-discovery06.yml",
+              ".github/workflows/rust-az-stage13-patch06.yml",
+              ".github/workflows/rust-az-stage14-discovery07.yml",
+              ".github/workflows/rust-az-stage15-patch07.yml",
+              ".github/workflows/rust-az-stage16-patch08.yml",
+              ".github/workflows/rust-az-reconstructed-discovery08.yml",
+              ".github/workflows/rust-az-stage18-discovery09.yml",
+              ".github/workflows/rust-az-stage19-patch09.yml",
+              ".github/workflows/rust-az-stage20-discovery10.yml",
+              ".github/workflows/rust-az-stage21-patch10.yml",
+              ".github/workflows/rust-az-stage23-patch11.yml",
+          }
+          if not changed <= allowed:
+              raise SystemExit("İcazəsiz dəyişən fayllar: " + repr(sorted(changed - allowed)))
+          if not allowed <= changed:
+              raise SystemExit("Gözlənilən dəyişiklik çatışmır: " + repr(sorted(allowed - changed)))
+          PY
+          git diff --quiet "$base" "$GITHUB_SHA" -- src/patch10_snapshot_stir.rs tests/stage21_patch10_snapshot_stir.rs qa/stage22_order_overwrite
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          base = "561f519ff079245f1f16f03fd39a96747a1d0658"
+          original = subprocess.check_output(["git", "show", f"{base}:src/lib.rs"], text=True)
+          current = Path("src/lib.rs").read_text(encoding="utf-8")
+          allowed = (
+              "pub mod patch11_order_latch;\n",
+              "    pub(crate) order_at_46_latch: Option<[u8; 6]>,\n",
+              "    pub(crate) post_stir_order_diagnostic: Option<[u8; 6]>,\n",
+              "    pub patch11_order_latch_observation: Option<patch11_order_latch::OrderLatchObservation>,\n",
+              "            order_at_46_latch: None,\n",
+              "            post_stir_order_diagnostic: None,\n",
+              "            patch11_order_latch_observation: None,\n",
+          )
+          for fragment in allowed:
+              if current.count(fragment) != 1:
+                  raise SystemExit("PATCH11 lib.rs əlavəsi dəqiq deyil: " + repr(fragment))
+              current = current.replace(fragment, "", 1)
+          if current != original:
+              raise SystemExit("src/lib.rs-də PATCH11 xaricində dəyişiklik var")
+          PY
+          grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+          grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+          if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE23_CLOSURE=NOT_CLAIMED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+          elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+          else
+            exit 1
+          fi
+          for pin in \
+            'STAGE22_CI_HEAD=561f519ff079245f1f16f03fd39a96747a1d0658' \
+            'STAGE22_CI_RUN=48663590136' \
+            'STAGE22_CI_JOB=149570702046' \
+            'STAGE22_ARTIFACT_ID=16464552679' \
+            'STAGE22_ARTIFACT_SHA256=05c848acab73ab5a476ad33c2bd2f48836df6d2460278543e69da2633783dff3' \
+            'STAGE22_ARTIFACT_BYTES=1208367' \
+            'STAGE22_ZIP_CRC=11/11' \
+            'STAGE22_NATIVE=PASS' \
+            'STAGE22_DIFFERENTIAL=PASS' \
+            'STAGE22_STRICT_RED=CONFIRMED' \
+            'STAGE22_STRICT_RED_EXIT=101' \
+            'STAGE22_STRICT_RED_MARKER=DISCOVERY11_ORDER46_OVERWRITE'; do
+            grep -Fxq "$pin" audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+          done
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path qa/stage22_order_overwrite/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage23_order_latch/Cargo.toml -- --check
+      - name: Əvvəlki Rust sınaqları
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 600s cargo test --all-targets > evidence/prior.txt 2> evidence/prior-stderr.txt
+      - name: Stage22 bazasının təkrar yoxlanması
+        run: |
+          set -euo pipefail
+          manifest=qa/stage22_order_overwrite/Cargo.toml
+          timeout --kill-after=5s 600s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage22-stdout.txt 2> evidence/stage22-stderr.txt
+          cp qa/stage22_order_overwrite/Cargo.lock evidence/stage22-Cargo.lock
+          grep -Fq 'STAGE22_MATRIX=PASS ROWS=720 ROUNDS=8640 DIVERGENCE=718 EQUAL=2' evidence/stage22-stdout.txt
+          python3 qa/stage22_order_overwrite/oracle.py evidence/stage22-stdout.txt | tee evidence/stage22-oracle.txt
+          set +e
+          timeout --kill-after=5s 120s cargo test --manifest-path "$manifest" --locked --test discovery strict_order46_regression -- --ignored --exact --nocapture > evidence/stage22-red.txt 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/stage22-red-exit.txt
+          test "$code" = 101
+          grep -Fq 'DISCOVERY11_ORDER46_OVERWRITE' evidence/stage22-red.txt
+          grep -Fq '1 failed' evidence/stage22-red.txt
+      - name: PATCH11 latch matrisı və müstəqil oracle
+        run: |
+          set -euo pipefail
+          manifest=qa/stage23_order_latch/Cargo.toml
+          timeout --kill-after=5s 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage23-stdout.txt 2> evidence/stage23-stderr.txt
+          cp qa/stage23_order_latch/Cargo.lock evidence/stage23-Cargo.lock
+          grep -Fq 'STAGE23_MATRIX=PASS ROWS=720 LATCHES=720 POST_STIRS=8640 NEXT_BOWL=4320 DIVERGENCE=718 EQUAL=2' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_LIFECYCLE=PASS CASES=18' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_COPY_INDEPENDENCE=PASS POSITIONS=6' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_INVOCATION_ISOLATION=PASS CONTEXTS=2' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_REPEAT_GUARD=PASS' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_LEGACY_OVERWRITE=PASS CASES=3' evidence/stage23-stdout.txt
+          python3 qa/stage23_order_latch/oracle.py evidence/stage23-stdout.txt | tee evidence/stage23-oracle.txt
+          printf 'STAGE23_NATIVE_QA=PASS\nSTAGE23_DIFFERENTIAL=PASS\nSTAGE23_LIFECYCLE=PASS\nSTAGE23_COPY_INDEPENDENCE=PASS\nSTAGE23_INVOCATION_ISOLATION=PASS\nSTAGE23_LEGACY_OVERWRITE=PASS\nSTAGE22_BASELINE=PASS\nSTAGE23_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          (cd evidence && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage23-patch11-order-latch
+          path: evidence/
+          if-no-files-found: error

@@ -21,6 +21,8 @@ on:
       - 'audit/STAGE_04_DISCOVERY02_ARCHIVED_ROUTE_CONTRACT_2026-10-31.md'
       - 'audit/STAGE_04_DISCOVERY02_DIRECT_RUNTIME_DIFFERENTIAL_CONTRACT_2026-11-01.md'
       - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
+      - 'audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md'
+      - 'audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md'
       - '.github/workflows/rust-az-stage04-discovery02.yml'
   workflow_dispatch:
 
@@ -207,6 +209,25 @@ jobs:
             grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
             grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
             closure='ACCEPTED'
+          elif grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE17_CLOSURE=ACCEPTED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+            grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+            grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            else
+              exit 1
+            fi
+            closure='ACCEPTED'
           else
             exit 1
           fi
@@ -370,7 +391,7 @@ jobs:
             python3 tools/stage04_whole_stage_acceptance.py --self-test \
             > evidence/stage04_whole_stage_contract_tests.txt 2>&1
           cat evidence/stage04_whole_stage_contract_tests.txt
-          grep -Fq 'Ran 43 tests' evidence/stage04_whole_stage_contract_tests.txt
+          grep -Fq 'Ran 46 tests' evidence/stage04_whole_stage_contract_tests.txt
           grep -Fxq 'OK' evidence/stage04_whole_stage_contract_tests.txt
           timeout --signal=TERM --kill-after=5s 30s \
             python3 tools/stage04_whole_stage_acceptance.py --repo . --evidence evidence \

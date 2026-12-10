@@ -45,17 +45,38 @@ jobs:
           grep -q '^rustc 1\.100\.1 ' evidence/toolchain.txt
           base='7f6322c4acae2417b91f742f3a2e8fb0fbeda94f'
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
-          grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=PATCH10' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_PATCH=PATCH10' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH10_STAGE21_ACCEPTED_SCOPE_CLOSED' DEVELOPMENT_STAGE.md
-          grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
-          grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+          if grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH10_STAGE21_ACCEPTED_SCOPE_CLOSED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+          elif grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE17_CLOSURE=ACCEPTED' audit/STAGE17_DISCOVERY08_RECONCILIATION_ACCEPTANCE_2026-12-04.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+            grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+            grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            else
+              exit 1
+            fi
+          else
+            exit 1
+          fi
           grep -Fxq 'STAGE21_SCOPE=QA_ONLY_SNAPSHOT_CORRECTION' audit/STAGE_21_PATCH10_SNAPSHOT_STIR_CONTRACT_2026-12-09.md
           git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock \
             ':(exclude)src/lib.rs' \
             ':(exclude)src/patch10_snapshot_stir.rs' \
+            ':(exclude)src/patch11_order_latch.rs' \
             ':(exclude)tests/stage21_patch10_snapshot_stir.rs' \
             ':(exclude)tools/stage21_patch10_oracle.py' \
             ':(exclude)tools/stage04_whole_stage_acceptance.py'
@@ -69,10 +90,17 @@ jobs:
           current = Path("src/lib.rs").read_text(encoding="utf-8")
           allowed = (
               "pub mod patch10_snapshot_stir;\n",
+              "pub mod patch11_order_latch;\n",
               "    pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,\n",
               "    pub patch10_snapshot_stir_input: Option<patch10_snapshot_stir::SnapshotStirInput>,\n",
+              "    pub(crate) order_at_46_latch: Option<[u8; 6]>,\n",
+              "    pub(crate) post_stir_order_diagnostic: Option<[u8; 6]>,\n",
+              "    pub patch11_order_latch_observation: Option<patch11_order_latch::OrderLatchObservation>,\n",
               "            patch10_snapshot_stir_observation: None,\n",
               "            patch10_snapshot_stir_input: None,\n",
+              "            order_at_46_latch: None,\n",
+              "            post_stir_order_diagnostic: None,\n",
+              "            patch11_order_latch_observation: None,\n",
           )
           for line in allowed:
               if current.count(line) != 1:
@@ -82,6 +110,7 @@ jobs:
               raise SystemExit("lib.rs-də icazəsiz dəyişiklik var")
           PY
           test -f src/patch10_snapshot_stir.rs
+          test -f src/patch11_order_latch.rs
           test -f tests/stage21_patch10_snapshot_stir.rs
           test -f tools/stage21_patch10_oracle.py
           git diff --check "$base" "$GITHUB_SHA"

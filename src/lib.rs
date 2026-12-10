@@ -21,6 +21,7 @@ pub mod patch07_grind_probe;
 pub mod patch08_permutation_rank;
 pub mod patch09_bowl_alias;
 pub mod patch10_snapshot_stir;
+pub mod patch11_order_latch;
 #[rustfmt::skip]
 pub mod source_language_catalog;
 
@@ -120,6 +121,9 @@ pub struct MonsterContext {
     pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,
     pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,
     pub patch10_snapshot_stir_input: Option<patch10_snapshot_stir::SnapshotStirInput>,
+    pub(crate) order_at_46_latch: Option<[u8; 6]>,
+    pub(crate) post_stir_order_diagnostic: Option<[u8; 6]>,
+    pub patch11_order_latch_observation: Option<patch11_order_latch::OrderLatchObservation>,
 }
 
 impl MonsterContext {
@@ -162,6 +166,9 @@ impl MonsterContext {
             discovery10_in_place_stir_observation: None,
             patch10_snapshot_stir_observation: None,
             patch10_snapshot_stir_input: None,
+            order_at_46_latch: None,
+            post_stir_order_diagnostic: None,
+            patch11_order_latch_observation: None,
         }
     }
 }
