@@ -1,8 +1,8 @@
-name: Stadio 52 — profilo de la kunfandita fina vico
+name: Stadio 52 — profilo de la enmeta vico
 on:
   push:
     branches: ['qa/gleam-stage52-profile-20261207']
-    paths: ['.github/workflows/stage52-fused-final-rows-profile.yml']
+    paths: ['.github/workflows/stage52-insertion-row-profile.yml']
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e
+          ref: 67fb91ff0e1c4638b43706c0c993c7868c11a22c
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -26,11 +26,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          out="$RUNNER_TEMP/stage52-insertion-row"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "91daaea1a5c01994fa68772cd9ce89ab0136eaa1"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0f0201e4d1e4b7351aeaf6eb8d7604698422da4"
+          test "$(git rev-parse HEAD)" = "67fb91ff0e1c4638b43706c0c993c7868c11a22c"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "7e9a8e8ebc6273985ef5ac06357d1faae894a3bd"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "637149e77eb40cdc4a1677977f41eece730c7da1"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
@@ -43,25 +43,21 @@ jobs:
           imports = "import gleam/dict.{type Dict}\n"
           if source.count(imports) != 1:
               raise SystemExit("La atendata importa linio ne estas unika.")
-          if source.count("import gleam/list\n") != 1:
-              raise SystemExit("La ekzistanta listo-importo ne estas unika.")
           source = source.replace(
               imports,
               imports + "import gleam/int\nimport gleam/io\n",
               1,
           )
-          marker = "fn fused_final_rows(\n"
-          if source.count(marker) != 1:
-              raise SystemExit("La cela funkcio ne estas unika.")
-          helper = """fn diagnostic_log_fused_row(
-            previous: List(Int),
+
+          helpers = """fn diagnostic_log_fused_row(
+            previous_length: Int,
             positions: Int,
             first_count: Int,
             last_count: Int,
           ) -> Nil {
             io.println(
               "FUSED_FINAL_ROWS_INPUT previous="
-              <> int.to_string(list.length(previous))
+              <> int.to_string(previous_length)
               <> " positions="
               <> int.to_string(positions)
               <> " first_count="
@@ -72,71 +68,66 @@ jobs:
             Nil
           }
 
+          fn diagnostic_log_insertion_row(
+            previous_length: Int,
+            total: Int,
+            offset: Int,
+            month_count: Int,
+            positions: Int,
+          ) -> Nil {
+            io.println(
+              "INSERTION_ROW_INPUT previous="
+              <> int.to_string(previous_length)
+              <> " total="
+              <> int.to_string(total)
+              <> " offset="
+              <> int.to_string(offset)
+              <> " month_count="
+              <> int.to_string(month_count)
+              <> " positions="
+              <> int.to_string(positions)
+            )
+            Nil
+          }
+
           """
-          source = source.replace(marker, helper + marker, 1)
-          start = source.index(marker)
-          body = "  let positions = total + 1 - offset\n"
-          if source.count(body) != 1:
-              raise SystemExit("La pozicio por la diagnoza mezuro ne estas unika.")
-          position = source.index(body, start) + len(body)
-          probe = """  let _ = diagnostic_log_fused_row(previous, positions, first_count, last_count)
+          marker = "fn fused_final_rows(\n"
+          if source.count(marker) != 1:
+              raise SystemExit("La funkcio fused_final_rows ne estas unika.")
+          source = source.replace(marker, helpers + marker, 1)
+
+          fused_body = "  let positions = total + 1 - offset\n"
+          if source.count(fused_body) != 1:
+              raise SystemExit("La pozicia linio ne estas unika.")
+          fused_at = source.index(marker)
+          insert_at = source.index(fused_body, fused_at) + len(fused_body)
+          source = source[:insert_at] + (
+              "  let _ = diagnostic_log_fused_row(\n"
+              "    previous_length,\n"
+              "    positions,\n"
+              "    first_count,\n"
+              "    last_count,\n"
+              "  )\n"
+          ) + source[insert_at:]
+
+          row_marker = "      let weights_tail = drop_counts(weights, offset)\n"
+          if source.count(row_marker) != 1:
+              raise SystemExit("La enmeta-vica loko ne estas unika.")
+          probe = """      let _ = case length >= 4000 {
+            True ->
+              diagnostic_log_insertion_row(
+                length,
+                total,
+                offset,
+                n,
+                total + 1 - offset,
+              )
+            False -> Nil
+          }
           """
-          source = source[:position] + probe + source[position:]
+          source = source.replace(row_marker, probe + row_marker, 1)
           path.write_text(source)
-          insertion_start = source.index("fn insertion_row(")
-          insertion_end = source.index("fn reverse_counts(", insertion_start)
-          new_insertion = """fn insertion_row(
-            previous: List(Int),
-            prefix: Int,
-            weights: List(Int),
-            skip: Int,
-            acc: List(Int),
-          ) -> List(Int) {
-            case skip > 0 {
-              True ->
-                case weights {
-                  [] -> reverse_counts(acc, [])
-                  [_, ..rest_weights] ->
-                    insertion_row(previous, prefix, rest_weights, skip - 1, acc)
-                }
-              False ->
-                case previous, weights {
-                  [], [weight, ..rest_weights] ->
-                    insertion_row_empty(prefix, rest_weights, [prefix * weight, ..acc])
-                  [n, ..rest], [weight, ..rest_weights] -> {
-                    let next_prefix = prefix + n
-                    insertion_row(rest, next_prefix, rest_weights, 0, [
-                      next_prefix * weight,
-                      ..acc
-                    ])
-                  }
-                  _, [] -> reverse_counts(acc, [])
-                }
-            }
-          }"""
-          if insertion_start < 0 or insertion_end <= insertion_start:
-              raise SystemExit("La enmetaj funkcioj ne estas limigitaj.")
-          source = source[:insertion_start] + new_insertion + "\n\n" + source[insertion_end:]
-          row_old = """      let weights_tail = drop_counts(weights, offset)
-      let row = case values {
-        [1] -> SparseRow(offset + 1, weights_tail, scale)
-        _ -> {
-          let next_values = insertion_row(values, 0, weights_tail, [])
-          SparseRow(offset + 1, next_values, scale)
-        }
-      }"""
-          row_new = """      let row = case values {
-        [1] -> SparseRow(offset + 1, drop_counts(weights, offset), scale)
-        _ -> {
-          let next_values = insertion_row(values, 0, weights, offset, [])
-          SparseRow(offset + 1, next_values, scale)
-        }
-      }"""
-          if source.count(row_old) != 1:
-              raise SystemExit("La konstruaĵo de la enmeta vico ne estas unika.")
-          source = source.replace(row_old, row_new, 1)
-          path.write_text(source)
-          print("PROVA_SEN_KOPIO_DE_PEZA_TAILO_ENMETITA")
+          print("DIAGNOSTIC_ONLY_INSERTION_AND_FUSED_INPUT_LOGGING_ADDED")
           PY
           gleam format
           gleam format --check src test
@@ -156,7 +147,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          out="$RUNNER_TEMP/stage52-insertion-row"
           cat > "$out/profile.eval" <<'ERL'
           C = list_to_integer(os:getenv("CALC_DAY")),
           T = list_to_integer(os:getenv("TARGET_DAY")),
@@ -218,16 +209,16 @@ jobs:
             rc=$?
             set -e
             printf '%s\t%s\t%s\n' "$delta" "$calculation_day" "$rc" >> "$out/profile-exits.tsv"
-            grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|Maximum resident set size|Exit status' "$log_file" \
+            grep -E 'PROFILE_|FUSED_FINAL_ROWS_INPUT|INSERTION_ROW_INPUT|Maximum resident set size|Exit status' "$log_file" \
               | sed -E 's/process=.*/process=<spuro registrita>/' > "$summary_file" || true
             cat "$summary_file"
             if [ "$rc" -eq 0 ]; then
               sha256sum "$result_file" > "$out/product-result-$delta-sha256.txt"
             fi
           }
+          profile_case -500
           profile_case 0
           profile_case 500
-          profile_case 1000
           cat "$out/profile-exits.tsv"
           echo "DIAGNOZA_PROFILO_FINITA"
 
@@ -236,11 +227,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/stage52-fused-final-rows"
+          out="$RUNNER_TEMP/stage52-insertion-row"
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "d8d9e8d4b9b403ada16c41901501d4ed3f66aa8e"
+          test "$(git rev-parse HEAD)" = "67fb91ff0e1c4638b43706c0c993c7868c11a22c"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
@@ -250,7 +241,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-fused-final-rows-profile
-          path: ${{ runner.temp }}/stage52-fused-final-rows
+          name: gleam-stage52-insertion-row-profile
+          path: ${{ runner.temp }}/stage52-insertion-row
           if-no-files-found: error
           compression-level: 6
