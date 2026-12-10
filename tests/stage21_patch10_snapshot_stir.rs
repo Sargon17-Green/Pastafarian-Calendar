@@ -74,7 +74,10 @@ fn snapshot_oracle(
 }
 
 fn next_order(alias: &mut [u8; 6]) -> bool {
-    let Some(pivot) = (0..5).rev().find(|&position| alias[position] < alias[position + 1]) else {
+    let Some(pivot) = (0..5)
+        .rev()
+        .find(|&position| alias[position] < alias[position + 1])
+    else {
         return false;
     };
     let successor = (pivot + 1..6)
@@ -108,16 +111,7 @@ fn predecessor(drop: BigInt, ordinal: usize) -> MonsterContext {
 }
 
 fn route(drop: BigInt, ordinal: usize) -> MonsterContext {
-    observe_snapshot_stir(
-        0u8.into(),
-        1u8.into(),
-        1,
-        drop,
-        ordinal,
-        stones(),
-        bowls(),
-    )
-    .unwrap()
+    observe_snapshot_stir(0u8.into(), 1u8.into(), 1, drop, ordinal, stones(), bowls()).unwrap()
 }
 
 #[test]

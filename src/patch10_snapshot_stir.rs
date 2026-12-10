@@ -48,13 +48,8 @@ pub fn snapshot_stir(
         return Err(invalid("kasa aliası 1..=6 permutasiyası deyil"));
     }
 
-    let expected_pours = corrected_bowl_pours(
-        drop_value,
-        drop_ordinal,
-        &first_three(stones),
-        bowls,
-        alias,
-    )?;
+    let expected_pours =
+        corrected_bowl_pours(drop_value, drop_ordinal, &first_three(stones), bowls, alias)?;
     if &expected_pours.pours != pours {
         return Err(invalid("tökmələr PATCH09 müşahidəsi ilə uyğun deyil"));
     }
@@ -115,7 +110,9 @@ impl PhaseHandler for SnapshotStirPatch10 {
         if context.discovery10_in_place_stir_observation.is_some()
             || context.metrics.get("discovery10.in_place_stir.calls") != 0
         {
-            return Err(invalid("Stage20 yerində yazma müşahidəsi ilə qarışdırmaq olmaz"));
+            return Err(invalid(
+                "Stage20 yerində yazma müşahidəsi ilə qarışdırmaq olmaz",
+            ));
         }
 
         for key in [
@@ -149,7 +146,9 @@ impl PhaseHandler for SnapshotStirPatch10 {
             || legacy.drop_ordinal != self.drop_ordinal
             || legacy.fixed_bowl_ids != [1, 2, 3]
         {
-            return Err(invalid("PATCH08/DISCOVERY09 sələf müşahidələri uyğun deyil"));
+            return Err(invalid(
+                "PATCH08/DISCOVERY09 sələf müşahidələri uyğun deyil",
+            ));
         }
 
         let stones = first_three(&self.stones);
