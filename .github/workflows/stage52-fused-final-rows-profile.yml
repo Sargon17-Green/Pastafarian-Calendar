@@ -2,7 +2,7 @@ name: Stadio 52 — profilo de la enmeta vico
 on:
   push:
     branches: ['qa/gleam-stage52-profile-20261207']
-    paths: ['.github/workflows/stage52-insertion-row-profile.yml']
+    paths: ['.github/workflows/stage52-fused-final-rows-profile.yml']
 permissions:
   contents: read
 jobs:
