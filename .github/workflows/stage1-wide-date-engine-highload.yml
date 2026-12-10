@@ -1,0 +1,72 @@
+name: Ullorsiutit annertusisat — high-load killiliussat
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'rtl/pcal_year_engine_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'rtl/pcal_month_engine_wide.sv'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'rtl/pcal_month_h_table_pipeline_wide.sv'
+      - 'rtl/pcal_weave_rank_engine_wide.sv'
+      - 'rtl/pcal_weave_lex_engine.sv'
+      - 'rtl/pcal_date_engine_wide.sv'
+      - 'tests/tb_pcal_date_engine_wide_highload.cpp'
+permissions:
+  contents: read
+jobs:
+  highload:
+    name: Killiliussat iluani high-load misilitsissut
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator aamma clang ikkukkit
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator clang
+      - name: Source-it uppernarsakkit aamma compile-git
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-date-engine-highload
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-date-engine-highload/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv rtl/pcal_month_engine_wide.sv rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv rtl/pcal_month_h_table_pipeline_wide.sv rtl/pcal_weave_rank_engine_wide.sv rtl/pcal_weave_lex_engine.sv rtl/pcal_date_engine_wide.sv)
+          sha256sum "${src[@]}" tests/tb_pcal_date_engine_wide_highload.cpp > evidence-wide-date-engine-highload/source-sha256.txt
+          verilator --version > evidence-wide-date-engine-highload/verilator-version.txt
+          clang++ --version > evidence-wide-date-engine-highload/clang-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            verilator --cc --exe --compiler clang -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_date_engine_wide --Mdir /tmp/pcal-date-engine-wide-highload "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_gate_cursor_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_year_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_rank_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_lex_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_date_engine_wide.sv" "$GITHUB_WORKSPACE/tests/tb_pcal_date_engine_wide_highload.cpp"
+            find /tmp/pcal-date-engine-wide-highload -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-sizes.txt"
+            test -s "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-sizes.txt"
+            head -n 1 "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-sizes.txt" > "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-largest.txt"
+            largest=$(cut -d " " -f 2 "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-largest.txt")
+            wc -l "/tmp/pcal-date-engine-wide-highload/$largest" >> "$GITHUB_WORKSPACE/evidence-wide-date-engine-highload/codegen-largest.txt"
+            make -C /tmp/pcal-date-engine-wide-highload -f Vpcal_date_engine_wide.mk -j1 CXX=clang++ OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-wide-date-engine-highload/compile.log
+      - name: High-load input misilikkit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 2400s /tmp/pcal-date-engine-wide-highload/Vpcal_date_engine_wide 2>&1 | tee evidence-wide-date-engine-highload/highload.log
+          test "$(grep -c '^DATE_ENGINE_HIGHLOAD_TRANSACTION_PASS id=1 ' evidence-wide-date-engine-highload/highload.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_HIGHLOAD_PASS transactions=1 reset_pulses=1 year=4990 cut=13 cutday=217 month=43 monthday=106 days=5738 months=47 records=136302 root_bits=31260 rank_bits=31260$' evidence-wide-date-engine-highload/highload.log)" = 1
+          ! grep -q '^DATE_ENGINE_HIGHLOAD_FAIL ' evidence-wide-date-engine-highload/highload.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wide-date-engine-highload-evidence
+          path: evidence-wide-date-engine-highload/
+          if-no-files-found: warn
