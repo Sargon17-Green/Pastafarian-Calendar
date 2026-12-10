@@ -1028,73 +1028,100 @@ fn count_bounded(
     True -> {
       #(
         case rem == 0 {
-          True -> {
-            1
-          }
-          False -> {
-            0
-          }
+          True -> 1
+          False -> 0
         },
         memo,
       )
     }
     False ->
       case rem < slots * low || rem > slots * high {
-        True -> {
-          #(0, memo)
-        }
+        True -> #(0, memo)
         False -> {
           let key = #(rem, slots)
           case dict.get(memo, key) {
             Ok(value) -> #(value, memo)
-            Error(_) ->
-              count_bounded_choices(
-                low,
-                high,
-                rem,
-                slots,
-                low,
-                high,
-                memo,
-                0,
-                key,
-              )
+            Error(_) -> {
+              let value = count_bounded_inclusion_exclusion(rem, slots, low, high)
+              #(value, dict.insert(memo, key, value))
+            }
           }
         }
       }
   }
 }
 
-fn count_bounded_choices(
-  x: Int,
-  max_x: Int,
+// Sendependa fermita kalkulo per inkludo-ekskludo.
+// Post x_i = low + y_i, ni kalkulas la nombron de solvoj de
+// y_1 + ... + y_slots = shifted, kie 0 <= y_i < width.
+fn count_bounded_inclusion_exclusion(
   rem: Int,
   slots: Int,
   low: Int,
   high: Int,
-  memo: Dict(BoundedMemoKey, Int),
+) -> Int {
+  let shifted = rem - slots * low
+  let width = high - low + 1
+  let max_j = core.min_int(slots, core.floor_div(shifted, width))
+  count_bounded_inclusion_exclusion_loop(0, max_j, shifted, slots, width, 0)
+}
+
+fn count_bounded_inclusion_exclusion_loop(
+  j: Int,
+  max_j: Int,
+  shifted: Int,
+  slots: Int,
+  width: Int,
   total: Int,
-  key: BoundedMemoKey,
-) -> #(Int, Dict(BoundedMemoKey, Int)) {
-  case x > max_x {
-    True -> {
-      #(total, dict.insert(memo, key, total))
-    }
+) -> Int {
+  case j > max_j {
+    True -> total
     False -> {
-      let #(block, next_memo) =
-        count_bounded(rem - x, slots - 1, low, high, memo)
-      count_bounded_choices(
-        x + 1,
-        max_x,
-        rem,
+      let first = reference_binomial(slots, j)
+      let second =
+        reference_binomial(shifted - j * width + slots - 1, slots - 1)
+      let term = first * second
+      let next_total = case j % 2 == 0 {
+        True -> total + term
+        False -> total - term
+      }
+      count_bounded_inclusion_exclusion_loop(
+        j + 1,
+        max_j,
+        shifted,
         slots,
-        low,
-        high,
-        next_memo,
-        total + block,
-        key,
+        width,
+        next_total,
       )
     }
+  }
+}
+
+fn reference_binomial(n: Int, k: Int) -> Int {
+  case k < 0 || n < k {
+    True -> 0
+    False -> {
+      let reduced_k = core.min_int(k, n - k)
+      reference_binomial_loop(n - reduced_k + 1, 1, reduced_k, 1)
+    }
+  }
+}
+
+fn reference_binomial_loop(
+  numerator: Int,
+  step: Int,
+  max_step: Int,
+  acc: Int,
+) -> Int {
+  case step > max_step {
+    True -> acc
+    False ->
+      reference_binomial_loop(
+        numerator + 1,
+        step + 1,
+        max_step,
+        acc * numerator / step,
+      )
   }
 }
 
