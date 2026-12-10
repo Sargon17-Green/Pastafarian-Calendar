@@ -76,6 +76,23 @@ jobs:
               grep -Fxq 'STAGE20_CANDIDATE_CI=2/2_PASS' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
               closure='ACCEPTED'
             fi
+          elif grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH10_STAGE21_ACCEPTED_SCOPE_CLOSED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+            grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+            accepted_sha='e7445b572c297684b868ff9a1db903bda3390efb'
+            git merge-base --is-ancestor "$accepted_sha" "$GITHUB_SHA"
+            git diff --quiet "$accepted_sha" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock tools/stage19_patch09_oracle.py tools/stage20_discovery10_oracle.py ':(exclude)src/lib.rs' ':(exclude)src/patch10_snapshot_stir.rs' ':(exclude)tests/stage21_patch10_snapshot_stir.rs'
+
+            grep -Fxq "TESTED_CANDIDATE_SHA=$accepted_sha" audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE20_CANDIDATE_CI=2/2_PASS' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            closure='ACCEPTED'
           else
             exit 1
           fi

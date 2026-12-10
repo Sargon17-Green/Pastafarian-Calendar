@@ -5,8 +5,8 @@ BASE_HEAD=810fda9845c8cc0211fde4d321444baf324cadaa
 BASE_ACCEPTED_SHA=7f6322c4acae2417b91f742f3a2e8fb0fbeda94f
 STAGE21=PATCH10
 STAGE21_SCOPE=QA_ONLY_SNAPSHOT_CORRECTION
-STAGE21_IMPLEMENTED=YES_CANDIDATE
-STAGE21_CLOSURE=NOT_CLAIMED
+STAGE21_IMPLEMENTED=YES
+STAGE21_CLOSURE=ACCEPTED
 PRODUCTION_ENTRYPOINT=OUT_OF_SCOPE
 POST_STIR12=OUT_OF_SCOPE
 ORDER_AT46=OUT_OF_SCOPE
@@ -36,7 +36,7 @@ MAIN_MERGE_RELEASE=OUT_OF_SCOPE
 
 src/discovery10_in_place_stir.rs, tests/stage20_discovery10_in_place_stir.rs, tools/stage20_discovery10_oracle.py, Stage19 faylları, Cargo.toml və Cargo.lock dəyişdirilmir. src/lib.rs-də yalnız PATCH10 modul qeydiyyatı, müşahidə sahəsi, tam giriş snapshot sahəsi və onların başlanğıc dəyərləri əlavə olunur. Stage20 workflow-u yeni Stage21 fayllarını Stage20 mənbə kilidindən ayrıca istisna edir; Stage20 sınaqları yenə bütün target-lərlə işləyir.
 
-Bu sənəd namizəd tətbiqi təsvir edir. Native, differential, CI artefaktı və bütöv Stage21 qəbulunun nəticələri ayrıca yoxlanılmadan STAGE21_CLOSURE=ACCEPTED elan edilmir.
+Bu sənəd Stage21/PATCH10 QA-only əhatəsinin qəbulunu qeydə alır. İstehsal dispatcher inteqrasiyası, main/merge/release və Stage22+ əhatəsi daxil deyil.
 
 ## CI icra qeydləri — 2026-12-10
 
@@ -53,4 +53,45 @@ Stage21 run 48501952044, job 148998155642, commit 5e191fadbb569ba371ae2bdc237543
 
 Sonrakı müqavilə təftişi Stage09 müşahidəsinin tam altı B dəyərini saxlamadığını göstərdi. Buna görə yeni reviziyada Stage21 marşrutu tam S/B snapshotını kontekstdə bağlayır, handler həmin snapshotla öz girişlərini müqayisə edir və müşahidə S-ni də saxlayır. Bu gücləndirmə əvvəlki uğurlu run-dan sonra əlavə edildiyinə görə, 5e191 reviziyasının nəticələri yeni reviziyanın qəbul sübutu sayılmır; yeni SHA üzrə CI yenidən tamamlanmalıdır.
 
-STAGE21_CLOSURE=NOT_CLAIMED.
+STAGE21_CLOSURE=ACCEPTED.
+
+## Stage21/PATCH10 qəbul sübutu — 2026-12-10
+
+STAGE21_CLOSURE=ACCEPTED
+STAGE21_CODE_SHA=4db245c75fca4dbb893f9031ae67d78e7ccc2cca
+STAGE21_RUN=48503224247
+STAGE21_JOB=149002493314
+STAGE21_ARTIFACT=16381260842
+STAGE21_ARTIFACT_SHA256=cf3534a4943f01a8806855657be0755d83c5e85dd974d49032649290982eac80
+STAGE21_NATIVE=PASS
+STAGE21_DIFFERENTIAL=PASS
+STAGE21_ATOMICITY=PASS
+STAGE21_RAW_ROWS=720
+STAGE21_BOUNDARY_ROWS=6
+STAGE21_VALUES=4320
+STAGE21_STAGE20_DIFFERENCES=3600
+STAGE21_STAGE20_EQUAL=720
+STAGE21_UNIQUE_RAW=4181
+
+STAGE20_RUN=48503224262
+STAGE20_JOB=149002493051
+STAGE20_ARTIFACT=16382645016
+STAGE20_ARTIFACT_SHA256=36567494d98aafdf10b45bf47dcfa462063a389fd497c6d25fdbe060621e4fea
+STAGE20_STRICT_RED_EXIT=101
+STAGE20_STRICT_RED_MARKER=DISCOVERY10_IN_PLACE_STIR_DIVERGENCE
+
+STAGE19_RUN=48503224044
+STAGE19_JOB=149002492432
+STAGE19_ARTIFACT=16382385892
+STAGE19_ARTIFACT_SHA256=8b4aaa26139c95a9e18d76ad5fd57c1bc4fed1a2599b49e9fe73bde35501b5a0
+STAGE19_PYTHON=PASS
+STAGE18_LEGACY_RED=RETAINED
+
+STAGE18_RUN=48503224296
+STAGE18_JOB=149002493242
+STAGE18_CI=PASS
+STAGE04_RUN=48503224158
+STAGE04_JOB=149002492509
+STAGE04_CI=PASS
+
+Stage21 qəbulundan sonra layihə əhatəsi bağlanır. Stage22 və sonrakı mərhələlər yalnız ayrıca sahib qərarı və yeni əhatə ilə mümkündür. İstehsal dispatcher inteqrasiyası, main, merge və release edilməyib.

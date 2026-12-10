@@ -95,6 +95,24 @@ jobs:
             grep -Fxq "TESTED_CANDIDATE_SHA=$accepted_sha" audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
             grep -Fxq 'CANDIDATE_CI=19/19_PASS' audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
             closure='ACCEPTED'
+          elif grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH10' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH10_STAGE21_ACCEPTED_SCOPE_CLOSED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+            grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+            grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+            accepted_sha='cd19ccdce19701937d7c24bc8671c9f838c387d7'
+            git merge-base --is-ancestor "$accepted_sha" "$GITHUB_SHA"
+            git diff --quiet "$accepted_sha" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock tools/stage19_patch09_oracle.py ':(exclude)src/lib.rs' ':(exclude)src/discovery10_in_place_stir.rs' ':(exclude)tests/stage20_discovery10_in_place_stir.rs' ':(exclude)src/patch10_snapshot_stir.rs' ':(exclude)tests/stage21_patch10_snapshot_stir.rs'
+            python3 -c 'import subprocess,pathlib,sys; s=subprocess.check_output(["git","show",sys.argv[1]+":src/lib.rs"]).decode(); stage20=[["pub mod discovery09_fixed_bowl_pours;","pub mod discovery09_fixed_bowl_pours;\npub mod discovery10_in_place_stir;"],["    pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,","    pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,\n    pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,"],["            patch09_bowl_alias_observation: None,","            patch09_bowl_alias_observation: None,\n            discovery10_in_place_stir_observation: None,"]]; actual=pathlib.Path("src/lib.rs").read_text(); assert all(s.count(a)==1 for a,b in stage20); expected=s; exec("for a,b in stage20: expected=expected.replace(a,b)"); stage21=[["pub mod patch09_bowl_alias;","pub mod patch09_bowl_alias;\npub mod patch10_snapshot_stir;"],["    pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,","    pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,\n    pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,\n    pub patch10_snapshot_stir_input: Option<patch10_snapshot_stir::SnapshotStirInput>,"],["            discovery10_in_place_stir_observation: None,","            discovery10_in_place_stir_observation: None,\n            patch10_snapshot_stir_observation: None,\n            patch10_snapshot_stir_input: None,"]]; assert all(expected.count(a)==1 for a,b in stage21); expected2=expected; exec("for a,b in stage21: expected2=expected2.replace(a,b)"); assert actual in (s,expected,expected2)' "$accepted_sha"
+
+            grep -Fxq "TESTED_CANDIDATE_SHA=$accepted_sha" audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
+            grep -Fxq 'CANDIDATE_CI=19/19_PASS' audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md
+            closure='ACCEPTED'
           else
             exit 1
           fi

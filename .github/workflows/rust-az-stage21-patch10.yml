@@ -45,10 +45,13 @@ jobs:
           grep -q '^rustc 1\.100\.1 ' evidence/toolchain.txt
           base='7f6322c4acae2417b91f742f3a2e8fb0fbeda94f'
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
-          grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY10_STAGE20_ACCEPTED_READY_STAGE21' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=PATCH10' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH10' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=21' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH10_STAGE21_ACCEPTED_SCOPE_CLOSED' DEVELOPMENT_STAGE.md
           grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+          grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
           grep -Fxq 'STAGE21_SCOPE=QA_ONLY_SNAPSHOT_CORRECTION' audit/STAGE_21_PATCH10_SNAPSHOT_STIR_CONTRACT_2026-12-09.md
           git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock \
             ':(exclude)src/lib.rs' \
@@ -104,7 +107,7 @@ jobs:
           set -euo pipefail
           python3 tools/stage21_patch10_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
           grep -Fxq 'STAGE21_PYTHON=PASS ROWS=720 VALUES=4320 DIFFERENT_FROM_STAGE20=3600 EQUAL=720 PHYSICAL=720 BOUNDARIES=6' evidence/oracle.txt
-          printf 'STAGE21_NATIVE=PASS\nSTAGE21_DIFFERENTIAL=PASS\nSTAGE21_ATOMICITY=PASS\nSTAGE21_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          printf 'STAGE21_NATIVE=PASS\nSTAGE21_DIFFERENTIAL=PASS\nSTAGE21_ATOMICITY=PASS\nSTAGE21_CLOSURE=ACCEPTED\n' > evidence/result.txt
           cat evidence/result.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
