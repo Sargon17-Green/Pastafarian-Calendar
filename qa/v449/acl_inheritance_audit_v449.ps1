@@ -55,7 +55,7 @@ try{
   if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "ACL path is reparse point: $p"}
   $acl=Get-Acl -LiteralPath $p
   $owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
-  if($p -in @('D:\\','D:\\a','D:\\a\\_temp')){
+  if($p -in @('D:\','D:\a','D:\a\_temp')){
    $wSections=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
    $wSddl=$acl.GetSecurityDescriptorSddlForm($wSections)
    $wHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($wSddl))).ToLowerInvariant()
@@ -89,7 +89,7 @@ try{
     if(('0x{0:X8}' -f $mask) -eq '0xE0010000' -and $inherit -eq 'ContainerInherit, ObjectInherit' -and $prop -eq 'InheritOnly'){$exactRootAce=$true}
    }
    if($exactRootAce){$rootAces.Add($row);continue}
-   if(-not $isRoot -and $sid -eq 'S-1-5-11' -and $mask -eq 0xE0010000){
+   if(-not $isRoot -and $sid -eq 'S-1-5-11' -and ('0x{0:X8}' -f $mask) -eq '0xE0010000'){
     $rootCopiesCount++;if($rootCopies.Count -lt 250){$rootCopies.Add($row)}
    }
    if((([uint64]$mask -band $writeMask) -ne 0) -and $sid -notin $trustedWrite){
