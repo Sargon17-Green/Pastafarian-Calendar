@@ -1,0 +1,27 @@
+name: Avgrensa språkprøving av V168 til V170
+on:
+  push:
+    branches:
+      - 'qa/awk-sprakrevisjon-v168-v170-20261210'
+permissions:
+  contents: read
+jobs:
+  sprakprov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kontroller Python-syntaksen
+        run: python3 -m py_compile qa/sprakprov_v168_v170.py
+      - name: Samanlikn sju låste revisjonar
+        run: python3 qa/sprakprov_v168_v170.py
+      - name: Ta vare på alle målingane
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprakprov-v168-v170
+          path: sprakprov/
+          if-no-files-found: error
