@@ -248,15 +248,53 @@ function sprakny_v170() {
 
 # Vegval for den språklege rettinga av V169.
 function sprakveg_v169() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v170(forrige, modulus) {
     if (sprakveg_v169() != 0) return WIDE_HUNDRED_SIXTY_EIGHTH
     return bi_mul(forrige,modulus)
 }
+# Ny gjennomføring av V169-prøvene med dei opphavlege kontrolluttrykka.
 function sprakny_v169() {
-    return
+        # Overgang frå 168 til 169 siffer ved M=2^127−1 (V169).
+        # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+        # Grense og bakoveraksept: 6423 desimalsiffer; avvisingsrang: 1; framoveromslag: 6387 siffer.
+        WIDE_HUNDRED_SIXTY_EIGHTH=bi_mul(WIDE_HUNDRED_SIXTY_SEVENTH,M)
+        STREAM_FIRST=bi_sub(M,"168"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_SIXTY_EIGHTH)
+        EXPECTED_HUNDRED_SIXTY_EIGHTH=WIDE_HUNDRED_SIXTY_EIGHTH
+        QA_POWER="1"
+        for (QA_I=0;QA_I<168;QA_I++) {
+            EXPECTED_HUNDRED_SIXTY_EIGHTH=bi_sub(EXPECTED_HUNDRED_SIXTY_EIGHTH,bi_mul_small(QA_POWER,168-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^168 (168 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_EIGHTH)
+
+        WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_EIGHTH,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_SIXTY_EIGHTH
+        QA_POWER=M
+        for (QA_I=1;QA_I<168;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"169")
+        expect_exact("brei godkjenning bakover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"167")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<168;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^168+1 (169 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 }
+
 
 BEGIN {
     oracle_init()
@@ -6690,7 +6728,7 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^166+1 (167 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Overgang frå 167 til 168 siffer ved M=2^127−1 (V167).
+    # Overgang frå 167 til 168 siffer ved M=2^127−1 (V168).
     # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
     # Grense og bakoveraksept: 6385 desimalsiffer; avvisingsrang: 1; framoveromslag: 6349 siffer.
     WIDE_HUNDRED_SIXTY_SEVENTH=bi_mul(WIDE_HUNDRED_SIXTY_SIXTH,M)
