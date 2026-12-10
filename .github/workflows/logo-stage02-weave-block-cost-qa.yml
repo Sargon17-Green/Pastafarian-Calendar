@@ -1,4 +1,4 @@
-name: Logo Stage02 - multipliko per bloki
+name: Logo Stage02 - Weave interna e desrango optimizita
 on:
   push:
     branches: [qa/logo-ido-stage2-final-date-audit-20261205]
@@ -9,12 +9,12 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verifikar fonti e precedanta rezulto
+      - name: Verifikar fonti e antecedanta BI-pruvo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -23,95 +23,138 @@ jobs:
           mkdir -p "$d"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --exit-code c4c004613afdcfef5430c5532a4e90166259cfc9 HEAD -- src/ test/ qa/
+          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
-          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
-          test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_month_geometry_candidate_v2.logo)" = 99e8c1477500d997ab3f8885c54f699b96d04ac8
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
-          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
+          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 1ea23274e19cb282941d40d16b8ec708b653d80d
+          test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
           test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
+          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = 4f07e1e9b8137609b985cb420e074a314d70d510
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48147106877" > "$d/precedanta.json"
           jq -e '.head_sha == "43bc90eb35f7bee97d469139242eea06eea59d17" and .status == "completed" and .conclusion == "success"' "$d/precedanta.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48168874405" > "$d/diagnozo.json"
-          jq -e '.head_sha == "018f207f70fbadb00e4ac6a25ed734c8f1e3f744" and .status == "completed" and .conclusion == "success"' "$d/diagnozo.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48175681858" > "$d/multipliko.json"
-          jq -e '.head_sha == "c4c004613afdcfef5430c5532a4e90166259cfc9" and .status == "completed" and .conclusion == "success"' "$d/multipliko.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48255524949" > "$d/multipliko-run.json"
+          jq -e '.head_sha == "4a010652d189c6a93293db0761e2f1f28bd49290" and .status == "completed" and .conclusion == "success"' "$d/multipliko-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48255524949/artifacts" > "$d/multipliko-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 16260637417 and .digest == "sha256:8e5376daa2b53b0f7dbc174acfdd55d449c1223a964b8d9c57a84aa43430ec5e")' "$d/multipliko-artifacts.json"
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16260637417/zip" -o "$d/multipliko.zip"
+          printf '%s  %s\n' "8e5376daa2b53b0f7dbc174acfdd55d449c1223a964b8d9c57a84aa43430ec5e" "$d/multipliko.zip" | sha256sum -c -
+          unzip -t "$d/multipliko.zip"
+          mkdir -p "$d/multipliko"
+          unzip -q "$d/multipliko.zip" -d "$d/multipliko"
+          (cd "$d/multipliko" && sha256sum -c manifest.sha256)
+          test "$(cat "$d/multipliko/source-sha.txt")" = 4a010652d189c6a93293db0761e2f1f28bd49290
+          test "$(cat "$d/multipliko/ucblogo-sha.txt")" = a0215433f07384e4c42fe247525867f11e6f32f7
+          jq -e '.id == 48175681858 and .head_sha == "c4c004613afdcfef5430c5532a4e90166259cfc9" and .status == "completed" and .conclusion == "success"' "$d/multipliko/multipliko.json"
+          grep -Fxq '4 PASS' "$d/multipliko/summary.txt"
+          grep -Fxq '8 PASS' "$d/multipliko/summary.txt"
+          grep -Fxq '12 TIMEOUT' "$d/multipliko/summary.txt"
+          cp "$d/multipliko/bi-optimized.logo" "$d/bi-optimized.logo"
+          printf 'VA_KiB=2097152\nwall_seconds=2400\nmultiplier_source_run=48255524949\nmultiplier_max_terms=70000000\nmultiplier_accumulator_bound=6999300070009999\n' > "$d/limits.txt"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_lexicographic_rank_v1.js > "$d/source-blobs.txt"
-          printf 'VA_KiB=2097152\nwall_seconds_per_case=120\nmul_max_terms=70000000\nmul_accumulator_bound=6999300070009999\n' > "$d/limits.txt"
-      - name: Preparar tri prefiksi e fazo-marki
+          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo test/normative_reference.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-extrema-qa.yml > "$d/source-blobs.txt"
+      - name: Preparar oraklo host, multipliko-overlay e Native-driver
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/wv"
+          timeout 180s node qa/logo_weave_lexicographic_extrema_v2.js --anchor | tee "$d/host.log"
+          grep -Fx '{"vectors":56,"words":285,"states":2090}' "$d/host.log"
           python3 - "$d" <<'PY'
           import pathlib,sys
           d=pathlib.Path(sys.argv[1])
           p=pathlib.Path("qa/logo_weave_lexicographic_candidate_v2.logo")
           s=p.read_text()
           a='    make "w :next\n    make "i (:i + 1)'
-          b='    make "w :next\n    print (sentence [WX_COST_LAYER] (list :i :r :s))\n    make "i (:i + 1)'
+          b='    make "w :next\n    if :WX.TRACE [print (sentence [WX_DUAL_LAYER] (list :i :s))]\n    make "i (:i + 1)'
           assert s.count(a)==1 and s.count(b)==0
-          t=s.replace(a,b)
-          assert t.replace(b,a)==s
-          (d/"traced.logo").write_text(t)
-          # Preparar kopio di BI nur por QA; verifikar reversibilita substituco.
-          import re, random
-          source=pathlib.Path("src/exact_integer.logo").read_text()
-          new="; QA: plena akumulado; min(la,lb)<=70000000 e raw+carry < 2^53.\nto bi.mag.mul :a :b\n  localmake \"aa :a\n  localmake \"bb :b\n  localmake \"tmp []\n  if (count :aa) < (count :bb) [\n    make \"tmp :aa\n    make \"aa :bb\n    make \"bb :tmp\n  ]\n  localmake \"la count :aa\n  localmake \"lb count :bb\n  localmake \"terms :lb\n  if :terms > 70000000 [print [ERORO: tro longa BI-multipliko] stop]\n  localmake \"len (:la + :lb)\n  localmake \"out (array :len 0)\n  repeat :len [setitem (repcount - 1) :out 0]\n  localmake \"i 0\n  foreach :bb [\n    localmake \"bv ?\n    localmake \"p :i\n    foreach :aa [\n      setitem :p :out ((item :p :out) + (? * :bv))\n      make \"p (:p + 1)\n    ]\n    make \"i (:i + 1)\n  ]\n  localmake \"carry 0\n  localmake \"p 0\n  repeat :len [\n    localmake \"n ((item :p :out) + :carry)\n    localmake \"q int (:n / :BI.BASE)\n    setitem :p :out (:n - (:q * :BI.BASE))\n    make \"carry :q\n    make \"p (:p + 1)\n  ]\n  if :carry <> 0 [print [ERORO: carry exter BI-produkto] stop]\n  localmake \"rev []\n  repeat :len [make \"rev fput (item (repcount - 1) :out) :rev]\n  output bi.strip.high reverse :rev\nend\n"
-          # La nova proceduri remplasas nur la du samnoma proceduri.
-          def proc(src,name):
-              m=re.search(r"(?m)^to "+re.escape(name)+r" [^\n]*\n[\s\S]*?^end\n",src)
-              assert m is not None
-              return m.group()
-          optimized=source
-          for name in ("bi.mag.mul",):
-              old=proc(source,name); replacement=proc(new,name)
-              assert optimized.count(old)==1
-              optimized=optimized.replace(old,replacement,1)
-          restored=optimized
-          for name in ("bi.mag.mul",):
-              restored=restored.replace(proc(new,name),proc(source,name),1)
-          assert restored==source
-          (d/"bi-optimized.logo").write_text(optimized)
-          rng=random.Random(20261209)
-          def bi(n):
-              sign=0 if n==0 else (1 if n>0 else -1)
-              n=abs(n); digits=[]
-              while n: digits.append(n%10000); n//=10000
-              return "["+str(sign)+" ["+" ".join(map(str,digits or [0]))+"]]"
-          lines=['load "'+str(d/'bi-optimized.logo')]
-          pairs=[(0,0),(0,1),(1,-1),(-9999,-9999),(9999,9999),(99999999,99999999)]
-          for n in (1,2,3,8,15,16,17,31,32,33,64,65,128):
-              pairs.append((10000**n-1,10000**n-1))
-              for _ in range(6):
-                  pairs.append((rng.randrange(-10000**n,10000**n),rng.randrange(-10000**n,10000**n)))
-          for i,(a,b) in enumerate(pairs):
-              lines.append(f'ifelse (bi.eq (bi.mul {bi(a)} {bi(b)}) {bi(a*b)}) [print [WX_MUL_PASIS {i}]] [print [WX_MUL_FAIL {i}]]')
-          lines.append('bye')
-          (d/"driver-mul.logo").write_text("\n".join(lines)+"\n")
-          (d/"mul-expected.txt").write_text(str(len(pairs))+"\n")
-          add_lines=['load "'+str(d/'bi-optimized.logo')]
-          for i,(a,b) in enumerate(pairs):
-              add_lines.append(f'ifelse (bi.eq (bi.add {bi(a)} {bi(b)}) {bi(a+b)}) [print [WX_ADD_PASIS {i}]] [print [WX_ADD_FAIL {i}]]')
-          add_lines.append('make "q int (6999300070009999 / 10000)')
-          add_lines.append('ifelse (equalp (list :q (6999300070009999 - (:q * 10000))) [699930007000 9999]) [print [WX_SPLIT_PASIS]] [print [WX_SPLIT_FAIL]]')
-          add_lines.append('bye')
-          (d/"driver-add.logo").write_text("\n".join(add_lines)+"\n")
-          (d/"add-expected.txt").write_text(str(len(pairs))+"\n")
+          traced=s.replace(a,b,1)
+          assert traced.replace(b,a,1)==s
+          (d/"traced-v2.logo").write_text(traced)
           PY
           node - "$d" <<'JS'
           const fs=require('fs'),d=process.argv[2];
+          const {literal}=require('./qa/logo_weave_lexicographic_rank_v1.js');
           const {countResidual:count}=require('./qa/logo_weave_residual_rolling_count_v1.js');
           const v=[115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105];
           const list=x=>'['+x.join(' ')+']';
-          function bi(x){const a=[];while(x){a.push(Number(x%10000n));x/=10000n;}return '[1 '+list(a)+']';}
-          for(const k of [4,8,12]){
-            const p=v.slice(0,k),n=count(p,0);
-            if(n<=0n)throw Error('nombro nevalida');
-            fs.writeFileSync(d+'/expected-'+k+'.txt',String(n)+'\n');
-            const lines=['load "'+d+'/bi-optimized.logo','load "src/stage02_context.logo','load "qa/logo_month_geometry_candidate_v2.logo','load "qa/logo_weave_lexicographic_candidate_v1.logo','load "'+d+'/traced.logo','print [WX_COST_BEGIN '+k+']','ifelse (bi.eq (qa.wx.dual '+list(p)+' 0) '+bi(n)+') [print [WX_COST_PASIS '+k+']] [print [WX_COST_FAIL '+k+']]','bye'];
-            fs.writeFileSync(d+'/driver-'+k+'.logo',lines.join('\n')+'\n');
+          function bi(x){const a=[];while(x){a.push(Number(x%10000n));x/=10000n;}return '[1 ['+a.join(' ')+']]';}
+          function total(a){return a.reduce((s,x)=>s+x,0);}
+          function extreme(prefix,descending){
+            const rem=v.slice(),w=prefix.slice();let opened=0;
+            for(const j of prefix){rem[j]--;opened=Math.max(opened,j+1);}
+            while(total(rem)){
+              const closed=rem.findIndex(x=>x>0);
+              const legal=rem.map((x,j)=>x>0&&j<=opened&&(x>1||j===closed)?j:-1).filter(j=>j>=0);
+              const j=descending?legal[legal.length-1]:legal[0];
+              if(j===undefined)throw Error('etiketo mankanta');
+              w.push(j);rem[j]--;opened=Math.max(opened,j+1);
+            }
+            return w;
           }
+          const host=JSON.parse(fs.readFileSync(d+'/host.log','utf8').trim().split('\n').at(-1));
+          const r=v.slice();r[0]-=2;
+          const q=count(r,1),n=count(v,0),a=extreme([0,0],true),b=extreme([0,1],false);
+          if(v.length!==45||total(v)!==4244||host.K!==45||host.L!==4244||host.rank!==String(q)||host.nextRank!==String(q+1n)||host.total!==String(n)||host.boundary!=='PASS'||q<=1n||q+1n>=n||a.length!==4244||b.length!==4244)throw Error('ankro nevalida');
+          fs.writeFileSync(d+'/expected.json',JSON.stringify({v,q:String(q),next:String(q+1n),n:String(n),a,b}));
+          const lines=[
+            'load "'+d+'/bi-optimized.logo',
+            'load "src/stage02_context.logo',
+            'load "qa/logo_month_geometry_candidate_v2.logo',
+            'load "qa/logo_weave_lexicographic_candidate_v1.logo',
+            'load "'+d+'/traced-v2.logo',
+            'load "qa/logo_weave_dual_backward_candidate.logo',
+            'make "WX.N 0',
+            'make "WX.FAIL "false',
+            'make "WX.TRACE "false',
+            'to wx.test :ok',
+            '  make "WX.N (:WX.N + 1)',
+            '  if not :ok [make "WX.FAIL "true print sentence [WX_FAIL] :WX.N]',
+            'end'
+          ];
+          let checks=0;
+          function emit(s){lines.push('wx.test '+s);checks++;}
+          function test(x){
+            const words=literal(x),z=list(x);
+            emit('(bi.eq (qa.wx.dual '+z+' 0) (bi.small '+words.length+'))');
+            for(let i=0;i<words.length;i++){
+              const w=list(words[i].map(j=>j+1));
+              emit('(bi.eq (qa.wx.rank '+z+' '+w+') (bi.small '+(i+1)+'))');
+              emit('(equalp (qa.wx.unrank '+z+' (bi.small '+(i+1)+')) '+w+')');
+            }
+            for(const rank of [0,words.length+1])emit('(equalp (qa.wx.unrank '+z+' (bi.small '+rank+')) [])');
+          }
+          function gen(x,k,m){if(k===0){test(x);return;}for(let i=1;i<=m;i++)gen([...x,i],k-1,m);}
+          for(let k=1;k<=3;k++)gen([],k,3);
+          gen([],4,2);
+          test([3,3]);
+          if(checks!==738)throw Error('nombro Native mikra: '+checks);
+          emit('(equalp (qa.wx.unrank [0 1] (bi.small 1)) [])');
+          emit('(equalp (qa.wx.unrank [124] (bi.small 1)) [])');
+          emit('(equalp (qa.wx.unrank [2 3] (bi.small 0)) [])');
+          emit('(equalp (qa.wx.unrank [2 3] (bi.small 999)) [])');
+          emit('(equalp (qa.wx.rank [2 3] [1]) [])');
+          emit('(equalp (qa.wx.rank [2 3] [2 2 1 2 2]) [])');
+          const p=list(v),wa=list(a.map(j=>j+1)),wb=list(b.map(j=>j+1));
+          lines.push('make "WX.TRACE "true','print [WX_PHASE COUNT]');
+          emit('(bi.eq (qa.wx.dual '+p+' 0) '+bi(n)+')');
+          lines.push('make "WX.TRACE "false','make "WX.TRACE "true','print [WX_PHASE RANK_Q]');
+          emit('(bi.eq (qa.wx.rank '+p+' '+wa+') '+bi(q)+')');
+          lines.push('make "WX.TRACE "false','make "WX.TRACE "true','print [WX_PHASE RANK_Q1]');
+          emit('(bi.eq (qa.wx.rank '+p+' '+wb+') '+bi(q+1n)+')');
+          lines.push('make "WX.TRACE "false','make "WX.TRACE "true','print [WX_PHASE UNRANK_Q]');
+          emit('(equalp (qa.wx.unrank '+p+' '+bi(q)+') '+wa+')');
+          lines.push('make "WX.TRACE "false','make "WX.TRACE "true','print [WX_PHASE UNRANK_Q1]');
+          emit('(equalp (qa.wx.unrank '+p+' '+bi(q+1n)+') '+wb+')');
+          lines.push('make "WX.TRACE "false');
+          lines.push('print sentence [WX_NATIVE_CHECKS] :WX.N');
+          lines.push('ifelse (and (not :WX.FAIL) (:WX.N = '+checks+')) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]');
+          lines.push('bye');
+          fs.writeFileSync(d+'/checks.txt',String(checks)+'\n');
+          fs.writeFileSync(d+'/driver.logo',lines.join('\n')+'\n');
           JS
       - name: Konstruktar UCBLogo 6.2.5
         run: |
@@ -127,57 +170,33 @@ jobs:
           make -j2
           make install
           echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
-      - name: Verifikar adicio-baseline e multipliko per referilo Python
+      - name: Exekutar Native kun limiti e fazo-marki
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/wv"
-          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-mul.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-mul.logo") > "$d/native-mul.log" 2>&1
-          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-add.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-add.logo") > "$d/native-add.log" 2>&1
-          cat "$d/native-mul.log" "$d/resource-mul.log" "$d/native-add.log" "$d/resource-add.log"
-          python3 - "$d" <<'PY'
-          import pathlib,sys
-          d=pathlib.Path(sys.argv[1])
-          n=int((d/"mul-expected.txt").read_text())
-          mul=(d/"native-mul.log").read_text().splitlines()
-          assert mul==[f"WX_MUL_PASIS {i}" for i in range(n)],mul
-          m=int((d/"add-expected.txt").read_text())
-          add=(d/"native-add.log").read_text().splitlines()
-          assert add==[f"WX_ADD_PASIS {i}" for i in range(m)]+["WX_SPLIT_PASIS"],add
-          PY
-      - name: Mezurar tri novajn kazojn
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/wv"
-          bad=0
-          for k in 4 8 12; do
-            set +e
-            (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource-$k.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/driver-$k.logo") > "$d/native-$k.log" 2>&1
-            code=$?
-            set -e
-            printf '%s\n' "$code" > "$d/exit-$k.txt"
-            cat "$d/native-$k.log" "$d/resource-$k.log"
-            if [ "$code" = 124 ]; then
-              printf '%s TIMEOUT\n' "$k" | tee -a "$d/summary.txt"
-            elif [ "$code" = 0 ] && grep -Fxq "WX_COST_PASIS $k" "$d/native-$k.log" && ! grep -Ei 'WX_COST_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:' "$d/native-$k.log"; then
-              printf '%s PASS\n' "$k" | tee -a "$d/summary.txt"
-            else
-              printf '%s INVALID\n' "$k" | tee -a "$d/summary.txt"
-              bad=1
-            fi
-          done
-          test "$(wc -l < "$d/summary.txt")" = 3
-          test "$bad" = 0
-      - name: Konservar pruvi
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/driver.logo") > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          cat "$d/native.log" "$d/resource.log"
+          test "$code" = 0
+          test "$(grep -Fxc "WX_NATIVE_CHECKS $(cat "$d/checks.txt")" "$d/native.log")" = 1
+          test "$(grep -Fxc 'WX_NATIVE_PASIS' "$d/native.log")" = 1
+          ! grep -Ei "WX_FAIL|WX_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
+      - name: Konservar e manifestar la pruvi
         if: always()
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/wv"
-          cd "$RUNNER_TEMP/wv"
+          d="$RUNNER_TEMP/wv"
+          mkdir -p "$d"
+          cd "$d"
           find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
           sha256sum -c manifest.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logo-weave-block-cost-${{ github.sha }}
+          name: logo-weave-extrema-${{ github.sha }}
           path: ${{ runner.temp }}/wv/
           if-no-files-found: error
+          retention-days: 30
