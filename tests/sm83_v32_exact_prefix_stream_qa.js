@@ -165,9 +165,10 @@ assert.equal(bank.reservedBanksUntouched,true,"የተያዙ ባንኮች");
 assert.equal(bank.successOutputRetainedAndTailScrubbed,true,"የውጤት ጥበቃ");
 assert.equal(bank.abortTemporaryLeasesScrubbed,true,"የlease ማጽዳት");
 assert.equal(bank.nativeExecution,false,"Native ኣይደለም");
-assert.equal(report.leaseRelease.ringAndUnrankScratchOwnerReleased,true,"ring/unrank lease");
+assert.equal(report.leaseRelease.ringOwnerReleased,true,"ring lease");
+assert.equal(report.leaseRelease.unrankScratchOwnerReleased,true,"unrank scratch lease");
 assert.equal(report.leaseRelease.outputOwnerRetained,true,"output owner");
-assert.equal(report.leaseRelease.allTemporaryOwnersReleased,true,"ጊዜያዊ owner");
+assert.equal(bank.allocationFailureAtomic,true,"ፈተና ዘጉድለተ መጠን");
 assert.equal(report.byteSuffixCycleModel.actualSm83Tcycles,"NOT_MEASURED_NO_V32_ASSEMBLY","SM83 T መለኪያ");
 const peakScratch=Math.max(three.peakWorkspaceBytes,four.peakWorkspaceBytes,hybrid2000.peakWorkspaceBytes,report.adaptiveTotals.byteSuffixPeakScratchBytes,bank.byteSuffixReplayPeakScratchBytes);
 assert.ok(peakScratch<=cap,"ሙሉ scratch ጫፍ");
@@ -180,7 +181,7 @@ const result={
  hybrid:{three,four},
  fallbackStress:{precisionBits:8,fastCells:stress.fastCells,fallbackCells:stress.fallbackCells,fallback1:stress.fallback1,fallback2:stress.fallback2,fallbackReadBytes:stress.fallbackRead,pairedStageChecks:stress.checks,exactResidue:true},
  sram:{capacityBytes:cap,peakScratchBytes:peakScratch,headroomBytes:cap-peakScratch,countPeakThreeBytes:three.peakDuringSweep,countPeakFourBytes:four.peakDuringSweep,crtPeakThreeBytes:three.crt.peakBytes,crtPeakFourBytes:four.crt.peakBytes,adaptivePeakBytes:report.adaptiveTotals.byteSuffixPeakScratchBytes,bankPeakBytes:bank.byteSuffixReplayPeakScratchBytes,ringRankBytes:bank.maxRankBytes,outputBytes:bank.maxOutputBytes,stackMeasured:false},
- callerAndBanks:{callerStateUnchanged:bank.callerStateUnchanged,reservedBanksUntouched:bank.reservedBanksUntouched,successOutputRetainedAndTailScrubbed:bank.successOutputRetainedAndTailScrubbed,abortTemporaryLeasesScrubbed:bank.abortTemporaryLeasesScrubbed,totalBankSwitches:bank.totalBankSwitches,byteSuffixReplayFourTProxy:bank.byteSuffixReplayFourTProxy,byteSuffixReplayScrubBytes:bank.byteSuffixReplayScrubBytes,allocationZeroBytes:bank.allocationZeroBytes,releaseZeroBytes:bank.releaseZeroBytes,outputTailScrubBytes:bank.outputTailScrubBytes,adaptiveSixPathFourTProxy:report.adaptiveTotals.byteSuffixFourTProxy,adaptiveSixPathScrubBytes:report.adaptiveTotals.byteSuffixScrubBytes,leases:report.leaseRelease},
+ callerAndBanks:{callerStateUnchanged:bank.callerStateUnchanged,reservedBanksUntouched:bank.reservedBanksUntouched,successOutputRetainedAndTailScrubbed:bank.successOutputRetainedAndTailScrubbed,abortTemporaryLeasesScrubbed:bank.abortTemporaryLeasesScrubbed,totalBankSwitches:bank.totalBankSwitches,byteSuffixReplayFourTProxy:bank.byteSuffixReplayFourTProxy,byteSuffixReplayScrubBytes:bank.byteSuffixReplayScrubBytes,adaptiveSixPathAllocationZeroBytes:report.adaptiveTotals.byteFrameAllocationZeroBytes,adaptiveSixPathReleaseZeroBytes:report.adaptiveTotals.byteFrameReleaseZeroBytes,adaptiveSixPathOutputTailScrubBytes:report.adaptiveTotals.byteFrameOutputTailScrubBytes,adaptiveSixPathFourTProxy:report.adaptiveTotals.byteSuffixFourTProxy,adaptiveSixPathScrubBytes:report.adaptiveTotals.byteSuffixScrubBytes,leases:report.leaseRelease},
  T:{budgetT:budget,threeCountPlusCrtFloorT:three.modelPlusCrtFloorT,fourCountPlusCrtFloorT:four.modelPlusCrtFloorT,ringMandatoryFloorT:ringFloor,ringDesignBudgetT:ringDesign,ringOutputAccessT:ringOutput,combinedThreeFloorT:combined3,combinedFourFloorT:combined4,threeOverBudgetT:combined3-budget,fourOverBudgetT:combined4-budget,fourCountPlusCrtModelT:four.modelPlusCrtModelT,actualSm83TcyclesMeasured:false,fullBudgetAccepted:false},
  gcd:{threeCheckpointBits:three.prefix.gcdBits,fourCheckpointBits:four.prefix.gcdBits,twoModulusReductionAvailable:false},
  stage1Status:"OPEN",
