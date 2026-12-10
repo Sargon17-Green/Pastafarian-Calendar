@@ -97,6 +97,17 @@
 
   (func $hidden (param $k i32) (result i32) (call $addr (global.get $HIDDEN) (i32.sub (local.get $k) (i32.const 1))))
 
+  ;; PATCH05: conserva el almacenamiento legacy invertido y traduce el índice lógico 8-k.
+  (func $hidden_patch (param $k i32) (result i32)
+    (call $hidden (i32.sub (i32.const 8) (local.get $k))))
+
+  ;; La tabla física sigue invertida; row=8-k usa base 1 y cada fila ocupa 16 bytes.
+  (func $hidden_coeff (param $k i32) (result i32)
+    (local $row i32)
+    (local.set $row (i32.sub (i32.const 8) (local.get $k)))
+    (i32.add (i32.const 32000)
+      (i32.mul (i32.sub (local.get $row) (i32.const 1)) (i32.const 16))))
+
   (func $drop (param $i i32) (result i32) (call $addr (global.get $DROPS) (i32.sub (local.get $i) (i32.const 1))))
 
   (func $bowl (param $id i32) (result i32) (call $addr (global.get $BOWLS) (i32.sub (local.get $id) (i32.const 1))))
@@ -675,14 +686,15 @@
       (br $again))))
 
   (func $build_hidden
-    (local $k i32) (local $g i32) (local $a i32) (local $b i32) (local $c i32) (local $d i32) (local $kind i32)
+    (local $k i32) (local $g i32) (local $a i32) (local $b i32) (local $c i32) (local $d i32) (local $kind i32) (local $coeff i32)
     (local.set $k (i32.const 1))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $k) (i32.const 7)))
-      (local.set $a (i32.load (i32.add (i32.const 32000) (i32.mul (i32.sub (local.get $k) (i32.const 1)) (i32.const 16)))))
-      (local.set $b (i32.load (i32.add (i32.const 32004) (i32.mul (i32.sub (local.get $k) (i32.const 1)) (i32.const 16)))))
-      (local.set $c (i32.load (i32.add (i32.const 32008) (i32.mul (i32.sub (local.get $k) (i32.const 1)) (i32.const 16)))))
-      (local.set $d (i32.load (i32.add (i32.const 32012) (i32.mul (i32.sub (local.get $k) (i32.const 1)) (i32.const 16)))))
+      (local.set $coeff (call $hidden_coeff (local.get $k)))
+      (local.set $a (i32.load (local.get $coeff)))
+      (local.set $b (i32.load (i32.add (local.get $coeff) (i32.const 4))))
+      (local.set $c (i32.load (i32.add (local.get $coeff) (i32.const 8))))
+      (local.set $d (i32.load (i32.add (local.get $coeff) (i32.const 12))))
       (call $copy_r (global.get $TMP2) (call $count (i32.const 1)))
       (call $muladd_small (global.get $TMP2) (call $count (i32.const 2)) (local.get $a))
       (call $muladd_small (global.get $TMP2) (call $count (i32.const 3)) (local.get $b))
@@ -693,16 +705,16 @@
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 3)))
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 4)))
       (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (i32.const 5)))
-      (call $copy_r (call $hidden (i32.sub (i32.const 8) (local.get $k))) (global.get $TMP2))
+      (call $copy_r (call $hidden_patch (local.get $k)) (global.get $TMP2))
       (local.set $g (i32.const 1))
       (block $gd (loop $grind
         (br_if $gd (i32.gt_u (local.get $g) (i32.const 7)))
-        (call $r_square (global.get $TMP1) (call $hidden (i32.sub (i32.const 8) (local.get $k))))
+        (call $r_square (global.get $TMP1) (call $hidden_patch (local.get $k)))
         (call $copy_r (global.get $TMP2) (global.get $TMP1))
-        (call $muladd_small (global.get $TMP2) (call $hidden (i32.sub (i32.const 8) (local.get $k))) (i32.const 3))
+        (call $muladd_small (global.get $TMP2) (call $hidden_patch (local.get $k)) (i32.const 3))
         (local.set $kind (i32.load (i32.add (i32.const 32500) (i32.mul (i32.sub (local.get $g) (i32.const 1)) (i32.const 4)))))
         (call $sum_into (global.get $TMP2) (call $stone (local.get $k) (local.get $kind)))
-        (call $r_add_small (call $hidden (i32.sub (i32.const 8) (local.get $k))) (global.get $TMP2) (local.get $g))
+        (call $r_add_small (call $hidden_patch (local.get $k)) (global.get $TMP2) (local.get $g))
         (local.set $g (i32.add (local.get $g) (i32.const 1))) (br $grind)))
       (local.set $k (i32.add (local.get $k) (i32.const 1))) (br $again))))
 
@@ -711,7 +723,7 @@
     (local.set $slot (i32.sub (local.get $i) (local.get $back)))
     (if (result i32) (i32.ge_s (local.get $slot) (i32.const 1))
       (then (call $drop (local.get $slot)))
-      (else (call $hidden (i32.sub (i32.const 1) (local.get $slot))))))
+      (else (call $hidden_patch (i32.sub (i32.const 1) (local.get $slot))))))
 
   (func $build_visible
     (local $i i32) (local $g i32) (local $p1 i32) (local $p3 i32) (local $p7 i32)
