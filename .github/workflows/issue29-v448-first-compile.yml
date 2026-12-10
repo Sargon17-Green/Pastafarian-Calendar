@@ -51,7 +51,7 @@ jobs:
           New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '0ef0a82e40980c017bca607a95b27b538f93a391'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '430e9872ec8f4d82ee745aa377819e7ba8597e34'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
@@ -73,28 +73,28 @@ jobs:
             $raw=[IO.File]::ReadAllText($wrapper)
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'0ef0a82e40980c017bca607a95b27b538f93a391')
+            $new=$raw.Replace($old,'430e9872ec8f4d82ee745aa377819e7ba8597e34')
             $oldDir='function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}'
             if([regex]::Matches($new,[regex]::Escape($oldDir)).Count -ne 1){throw 'Wrapper private scripts directory marker'}
             $newDir=@'
-$sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-function New-PrivateDirectory([string]$Path){
-  if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"}
-  $security=[Security.AccessControl.DirectorySecurity]::new()
-  $security.SetOwner($sid)
-  $security.SetAccessRuleProtection($true,$false)
-  foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
-    $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
-    $security.AddAccessRule($rule)
-  }
-  [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$Path)
-  $acl=Get-Acl -LiteralPath $Path
-  $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
-  $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
-  if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
-}
-function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}
-'@
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          function New-PrivateDirectory([string]$Path){
+            if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"}
+            $security=[Security.AccessControl.DirectorySecurity]::new()
+            $security.SetOwner($sid)
+            $security.SetAccessRuleProtection($true,$false)
+            foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+              $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+              $security.AddAccessRule($rule)
+            }
+            [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$Path)
+            $acl=Get-Acl -LiteralPath $Path
+            $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory ACL verification'}
+          }
+          function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}
+          '@
             $newDir=$newDir.TrimEnd([char]10,[char]13)
             $new=$new.Replace($oldDir,$newDir)
             $oldLoop='foreach($d in @($scripts,$inputs,$outputs,$work,$temp,$art,$manifestDir)){New-Dir $d}'
@@ -104,26 +104,26 @@ function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Director
             $needle='Expand-Archive -LiteralPath $bundle -DestinationPath $scripts'
             if([regex]::Matches($new,[regex]::Escape($needle)).Count -ne 1){throw 'Wrapper V450 ACL injection marker'}
             $inject=@'
-$auditSource=Join-Path $RepositoryRoot 'qa/v450/acl_inheritance_audit_v450.ps1'
-$adapterSource=Join-Path $RepositoryRoot 'qa/v450/acl_preflight_adapter_v450.ps1'
-$auditBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditSource
-if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
-$adapterBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterSource
-if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
-$auditCopy=Join-Path $scripts 'acl_inheritance_audit_v450.ps1'
-$adapterCopy=Join-Path $scripts 'acl_preflight_v448.ps1'
-Copy-Item -LiteralPath $auditSource -Destination $auditCopy
-Copy-Item -LiteralPath $adapterSource -Destination $adapterCopy -Force
-$auditCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditCopy
-if($LASTEXITCODE -ne 0 -or $auditCopyBlob -ne $auditBlob){throw 'V450 ACL audit copy drift'}
-$adapterCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterCopy
-if($LASTEXITCODE -ne 0 -or $adapterCopyBlob -ne $adapterBlob){throw 'V450 ACL adapter copy drift'}
-'@
+          $auditSource=Join-Path $RepositoryRoot 'qa/v450/acl_inheritance_audit_v450.ps1'
+          $adapterSource=Join-Path $RepositoryRoot 'qa/v450/acl_preflight_adapter_v450.ps1'
+          $auditBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditSource
+          if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
+          $adapterBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterSource
+          if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
+          $auditCopy=Join-Path $scripts 'acl_inheritance_audit_v450.ps1'
+          $adapterCopy=Join-Path $scripts 'acl_preflight_v448.ps1'
+          Copy-Item -LiteralPath $auditSource -Destination $auditCopy
+          Copy-Item -LiteralPath $adapterSource -Destination $adapterCopy -Force
+          $auditCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $auditCopy
+          if($LASTEXITCODE -ne 0 -or $auditCopyBlob -ne $auditBlob){throw 'V450 ACL audit copy drift'}
+          $adapterCopyBlob=git -C $RepositoryRoot hash-object --no-filters -- $adapterCopy
+          if($LASTEXITCODE -ne 0 -or $adapterCopyBlob -ne $adapterBlob){throw 'V450 ACL adapter copy drift'}
+          '@
             $inject=$inject.TrimEnd([char]10,[char]13)
             $new=$new.Replace($needle,$needle+[string][char]10+$inject)
             $corrected=Join-Path $boot 'run_v450.ps1'
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
-            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne '26f49ea0cc12a76f05a020e1a495b79cbead7862acab0119f913d82763e4526c'){throw 'Corrected V450 wrapper pin drift'}
+            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'ff4574b87544f6bcebedf9bbf0a3b06b55d6b2e2a5bc36811f4eab49d828be94c'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
