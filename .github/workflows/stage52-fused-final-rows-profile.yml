@@ -13,7 +13,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 63250799145592d3e32c76dbeac918d974b58951
+          ref: 4a9c76a219375b350f529e59e4db749bf649836e
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -28,9 +28,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage52-insertion-row"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "63250799145592d3e32c76dbeac918d974b58951"
+          test "$(git rev-parse HEAD)" = "4a9c76a219375b350f529e59e4db749bf649836e"
           test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "7e9a8e8ebc6273985ef5ac06357d1faae894a3bd"
-          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "c0cb5a6ba8167a46bfca47b41b718678a33aeaca"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
           test "$(git rev-parse HEAD:test/reference/calendar.gleam)" = "f4292ca87606d115c3ded55753a5e3a9f892178d"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           cp src/pastafari/month_weave_suffix.gleam "$out/month_weave_suffix.gleam.orig"
@@ -261,7 +261,7 @@ jobs:
           if [ -f "$out/month_weave_suffix.gleam.orig" ]; then
             cp "$out/month_weave_suffix.gleam.orig" src/pastafari/month_weave_suffix.gleam
           fi
-          test "$(git rev-parse HEAD)" = "63250799145592d3e32c76dbeac918d974b58951"
+          test "$(git rev-parse HEAD)" = "4a9c76a219375b350f529e59e4db749bf649836e"
           git diff --exit-code -- src test
           git diff --cached --exit-code -- src test
           test -z "$(git ls-files --others --exclude-standard -- src test)"
@@ -271,7 +271,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-eight-month-fusion-profile
+          name: gleam-stage52-ten-month-fusion-profile
           path: ${{ runner.temp }}/stage52-insertion-row
           if-no-files-found: error
           compression-level: 6
