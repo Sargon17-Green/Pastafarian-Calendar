@@ -93,6 +93,8 @@ class FullRangeBoundaryTests(unittest.TestCase):
         self.assertFalse(result["canonical_oracle_certified"])
         self.assertEqual(len(self.manifest.read_text().splitlines()), 10001)
         self.assertEqual(result["canonical_manifest_sha256"], hashlib.sha256(self.manifest.read_bytes()).hexdigest())
+        self.assertEqual(result["python_stream_sha256"], hashlib.sha256(self.py.read_bytes()).hexdigest())
+        self.assertEqual(result["kotlin_stream_sha256"], hashlib.sha256(self.kt.read_bytes()).hexdigest())
 
     def test_5778_is_accepted(self):
         row = row_for(0)
