@@ -61,7 +61,7 @@ fn build_binomial_weight_cache_for(
   BinomialWeightCache(rows, fused_suffix_rows)
 }
 
-// Antaŭkalkulu la pezvektorojn por la lastaj 2 ĝis 8 monatoj.
+// Antaŭkalkulu la pezvektorojn por la lastaj 2 ĝis 10 monatoj.
 // La du-monata kazo estas la bazo; ĉiu antaŭa monato p transformas W per
 // W_nova(i) = Σ[j=0..i] C(p-2+j,p-2) * W(p-1+j).
 // La ŝovo p-1 devenas de la p-1 novaj pozicioj enmetitaj de tiu monato.
@@ -111,7 +111,7 @@ fn build_fused_suffix_rows_prepend(
 ) -> Dict(List(Int), List(Int)) {
   case reversed_prefix {
     [month_count, ..rest] ->
-      case month_count > 1 && suffix_length < 8 {
+      case month_count > 1 && suffix_length < 10 {
         True -> {
           let next_suffix = [month_count, ..suffix]
           let next_sum = suffix_sum + month_count
