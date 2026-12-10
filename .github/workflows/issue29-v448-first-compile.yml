@@ -1,0 +1,63 @@
+name: Issue29 V448 one monitored first compile
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths: [.github/workflows/issue29-v448-first-compile.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-v448-first-compile
+  cancel-in-progress: false
+jobs:
+  first-compile:
+    if: github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Guarded one-shot compile-only
+        shell: pwsh
+        env:
+          V448_ARTIFACT_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v448-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v448-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v448-bootstrap'
+          foreach($d in @($out,$root,$boot)){
+            if(Test-Path -LiteralPath $d){throw 'Directory exists'}
+            New-Item -ItemType Directory -Path $d | Out-Null
+          }
+          try{
+            if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'a9b4db6aba627e6f787249d42cede13161f181bc'){throw 'Commit/parent drift'}
+            $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
+            if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
+            Expand-Archive -LiteralPath $bundle -DestinationPath $boot
+            $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
+            $found=@(Get-ChildItem -LiteralPath $boot -Recurse -File -Force | ForEach-Object {[IO.Path]::GetRelativePath($boot,$_.FullName).Replace('\','/')})
+            if($found.Count -ne $expected.Count -or @(Compare-Object ($expected | Sort-Object) ($found | Sort-Object)).Count){throw 'Bundle membership'}
+            & (Join-Path $boot 'run_v448.ps1') -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
+          } catch {
+            if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
+              [ordered]@{status='FAIL';phase='bootstrap';error=$_.Exception.Message;outer_invocation_attempted=$false;compiler_created=$false;compiler_resume_receipt_present=$false;native_executed=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
+            }
+            throw
+          } finally{
+            Remove-Item Env:V448_ARTIFACT_TOKEN -ErrorAction SilentlyContinue
+            [ordered]@{commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;scope='one monitored compile-only; no link or Native; no object publication; never retry automatically'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'workflow_identity.json') -Encoding utf8
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+      - name: Preserve receipts only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: issue29-v448-first-compile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/i29-v448-receipts/
+          if-no-files-found: error
+          retention-days: 7
