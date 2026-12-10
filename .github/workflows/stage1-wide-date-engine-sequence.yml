@@ -17,7 +17,6 @@ on:
       - 'rtl/pcal_weave_lex_engine.sv'
       - 'rtl/pcal_date_engine_wide.sv'
       - 'tests/tb_pcal_date_engine_wide_sequence.cpp'
-      - '.github/workflows/stage1-wide-date-engine-sequence.yml'
 permissions:
   contents: read
 jobs:
@@ -59,6 +58,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
           /usr/bin/time -v timeout -k 5s 2400s /tmp/pcal-date-engine-wide-sequence/Vpcal_date_engine_wide 2>&1 | tee evidence-wide-date-engine-sequence/sequence.log
           test "$(grep -c '^DATE_ENGINE_SEQUENCE_TRANSACTION_PASS id=1 ' evidence-wide-date-engine-sequence/sequence.log)" = 1
           test "$(grep -c '^DATE_ENGINE_SEQUENCE_TRANSACTION_PASS id=2 ' evidence-wide-date-engine-sequence/sequence.log)" = 1
