@@ -57,3 +57,17 @@ Jobs Q4 disepadukan ke dalam `.github/workflows/canonical-names-lock.yml` yang m
 ## Rekod preflight pertama
 
 Run `48503934321` tamat gagal pada pemeriksaan liputan manifest dalaman Q4: manifest `q4-output` sengaja tidak menyenaraikan manifest bersarang kerana setiap manifest tersebut disahkan secara berasingan oleh preflight Q1/Q2/Q3. Pemeriksa baharu telah diperbetulkan untuk mengecualikan hanya manifest bersarang daripada liputan manifest dalaman, sambil mengekalkan pengesahan SHA256 manifest luar dan semua manifest bersarang. Adjudikasi run pertama merekodkan `q4_native_invocations=0`; job Native dan perbandingan bebas dilangkau. Oleh itu, proses Native yang diluluskan belum digunakan. Kegagalan ini ialah kecacatan pengesah preflight baharu, bukan kegagalan calon atau gate pengeluaran.
+
+## Keputusan Native dan perbandingan bebas — 2026-12-10
+
+Run asal `48504295436`, cubaan 1, pada QA HEAD `a35e6b5bf72759232e00df6323d36bd6d3e87839`:
+
+- Preflight job `149006181234`: SUCCESS.
+- Satu-satunya proses Native positif, job `149006308461`: SUCCESS; runner_exit=0, process_exit=0, cleanup=true, overlay_reverse_exact=true.
+- Runtime PHP 8.3.37, 64-bit, GMP tidak dimuatkan. RLIMIT_AS=536870912 bait; CPU=160.56 saat; masa dinding=160.99 saat; RSS puncak=322752 KiB; ENOMEM=0; PHP peak=349175808 bait.
+- Output calon: SHA256 `71a339f462d42cb7fc35f8c084ba3c492e9cc9759cd60a9e59e4757342791077`; input SHA256 `ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e`; 9 rekod, 19 jahitan dalaman. Status output kekal `Q2_CANDIDATE_ONLY_NOT_ACCEPTANCE`.
+- Artifak Native 16383520348, SHA256 ZIP `4cf3165d76016ef4b7ca6c4b16571838942cd174f37f7379a69e96dddf38d4ca`.
+- Perbandingan bebas, job `149008070654`: SUCCESS. Sembilan sasaran/45 komponen; audit jahitan 19/19, 38 rekod/190 komponen; gate koordinat source-bound 9/9 lulus, masa dinding 23.676 saat dan CPU anak 23.636 saat. Artifak 16382611767, SHA256 ZIP `4f35e0fd273d08c1004adad02f8c3331e0d0d4b02ca5b95ef7723a8fb0d1699d`.
+- Ketidakpadanan koordinat mentah sejarah kekal `raw_parity=false`; ia tidak diubah. Gate source-bound baharu lulus. Stage56 masih belum diterima.
+
+Adjudikator pertama (job `149008649878`) menolak laporan semata-mata kerana wrapper menulis ke stderr mesej Git yang dijangka: `Preparing worktree (detached HEAD fcaf167)`. Stderr proses PHP Native sendiri kosong; exit code proses ialah 0. Pemeriksa akhir diperbetulkan untuk menerima hanya baris kemajuan Git yang tepat itu, sambil menolak sebarang stderr lain. Adjudikasi semula menggunakan empat artifak run asal sahaja; tiada Native kedua dijalankan.
