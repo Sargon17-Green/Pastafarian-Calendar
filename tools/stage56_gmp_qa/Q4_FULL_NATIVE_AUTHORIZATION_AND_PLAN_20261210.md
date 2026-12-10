@@ -71,3 +71,13 @@ Run asal `48504295436`, cubaan 1, pada QA HEAD `a35e6b5bf72759232e00df6323d36bd6
 - Ketidakpadanan koordinat mentah sejarah kekal `raw_parity=false`; ia tidak diubah. Gate source-bound baharu lulus. Stage56 masih belum diterima.
 
 Adjudikator pertama (job `149008649878`) menolak laporan semata-mata kerana wrapper menulis ke stderr mesej Git yang dijangka: `Preparing worktree (detached HEAD fcaf167)`. Stderr proses PHP Native sendiri kosong; exit code proses ialah 0. Pemeriksa akhir diperbetulkan untuk menerima hanya baris kemajuan Git yang tepat itu, sambil menolak sebarang stderr lain. Adjudikasi semula menggunakan empat artifak run asal sahaja; tiada Native kedua dijalankan.
+
+## Adjudikasi akhir disahkan — 2026-12-10
+
+Run adjudikasi semula `48505993924`, cubaan 1, job `q4_full_re_adjudication`: SUCCESS. Job ini hanya memuat turun dan mengesahkan empat artifak run asal `48504295436`; semua job Q4 Native baharu, perbandingan baharu dan GMP dilangkau. Tiada proses Native tambahan.
+
+Laporan akhir `Q4_FULL_NATIVE_PASS_NOT_STAGE56_ACCEPTANCE` mempunyai `failures=[]`, `q4_native_invocations=1`, `q4_native_positive_processes=1`, `source_bound_coordinate_parity=true`, `raw_parity=false`, `stage56_accepted=false`, `production_mutated=false`, `main_modified=false`, `merged=false` dan `released=false`. Wrapper stderr diklasifikasikan tepat sebagai `EXPECTED_GIT_WORKTREE_PROGRESS`; stderr PHP Native kekal kosong.
+
+Artifak laporan akhir 16384260688, SHA256 ZIP `408894c1b613521d6e54a0a984dd150d5e9144bb2063e95be1c3167b876cc9d6`. Artifak Native 16383520348 dan perbandingan bebas 16382611767 telah disahkan secara berasingan terhadap digest API dan kandungan dalaman.
+
+Run integrasi YAML sementara `48505594432` tidak menghasilkan sebarang job akibat kesilapan susunan blok workflow; tiada Native atau kerja lain bermula dalam run itu. Fail workflow kanonik dipulihkan daripada versi asas yang sah, kemudian job adjudikasi semula berjalan dengan berjaya. Sumber pengeluaran kekal pada SHA `fcaf1674d2c4125b6794fd37312f68d11aa2a8dd`; Stage56 kekal NOT_ACCEPTED.
