@@ -1,0 +1,358 @@
+name: Logo Stage02 - Piloto modulara CRT
+
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml
+      - qa/logo_weave_modular_crt_pilot.logo
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verifikar branch, fonti e antecedanta falinta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          p="$RUNNER_TEMP/previous-weave-evidence"
+          mkdir -p "$d" "$p"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
+          git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = e11282a1aaa189dfb4ea8eba8d9b6c1b0b950608
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = 9512eb1b66cdc1cc97a26efec6c726c8dde3f805
+          git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
+          printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" | sort > "$d/expected-files.txt"
+          diff -u "$d/expected-files.txt" "$d/changed-files.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree HEAD .github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js > "$d/source-blobs.txt"
+          printf 'VA_KiB=2097152\nwall_seconds_each=120\nprime_bound_exclusive=67108864\nresidue_product_bound_exclusive=4503599627370496\nsmall_vectors=546\nK45_native_prime_counts=1,4\nfull_CRT_host_prime_count=879\n' > "$d/limits.txt"
+
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48500666035" > "$d/previous-run.json"
+          jq -e '.head_sha == "ab4c5c2393b972acbb6afc76f720a53e277ea48f" and .status == "completed" and .conclusion == "failure"' "$d/previous-run.json" > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48500666035/artifacts" > "$d/previous-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 16384381704 and .digest == "sha256:ff117e5b631c4c34cb33942d68ad68f8f8a97370f87ffa159a72a78b84de0ec5")' "$d/previous-artifacts.json" > /dev/null
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16384381704/zip" -o "$d/previous.zip"
+          printf '%s  %s\n' "ff117e5b631c4c34cb33942d68ad68f8f8a97370f87ffa159a72a78b84de0ec5" "$d/previous.zip" | sha256sum -c -
+          unzip -t "$d/previous.zip" > "$d/previous-crc.log"
+          unzip -q "$d/previous.zip" -d "$p"
+          (cd "$p" && sha256sum -c manifest.sha256)
+          test "$(cat "$p/source-sha.txt")" = ab4c5c2393b972acbb6afc76f720a53e277ea48f
+          test "$(cat "$p/native-exit.txt")" = 124
+          test "$(grep -c '^WX_PHASE ' "$p/native.log")" = 1
+          grep -Fxq 'WX_PHASE COUNT' "$p/native.log"
+          if grep -Eq 'WX_NATIVE_PASIS|WX_NATIVE_CHECKS|WX_PHASE RANK_Q|WX_PHASE UNRANK_Q' "$p/native.log"; then exit 1; fi
+          grep -Fq 'Elapsed (wall clock) time (h:mm:ss or m:ss): 40:00.06' "$p/resource.log"
+          grep -Fq 'Maximum resident set size (kbytes): 733648' "$p/resource.log"
+          printf '%s  %s\n' "8e5376daa2b53b0f7dbc174acfdd55d449c1223a964b8d9c57a84aa43430ec5e" "$p/multipliko.zip" | sha256sum -c -
+          unzip -t "$p/multipliko.zip" > "$d/previous-multipliko-crc.log"
+          unzip -q "$p/multipliko.zip" -d "$RUNNER_TEMP/previous-multipliko"
+          (cd "$RUNNER_TEMP/previous-multipliko" && sha256sum -c manifest.sha256)
+          test "$(cat "$RUNNER_TEMP/previous-multipliko/source-sha.txt")" = 4a010652d189c6a93293db0761e2f1f28bd49290
+          test "$(cat "$RUNNER_TEMP/previous-multipliko/ucblogo-sha.txt")" = a0215433f07384e4c42fe247525867f11e6f32f7
+
+      - name: Konfirmar host-modelo e la 879-prima CRT
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          timeout 180s node qa/logo_weave_modular_crt_pilot_20261210.js > "$d/host.json"
+          cat "$d/host.json"
+          jq -e '
+            .small == 546 and
+            .products == 87450 and
+            .limb4Upper == 3449144897 and
+            .limb6Upper == 1624394720 and
+            .totalDigits == 6765 and
+            .qDigits == 6763 and
+            .boundDigits == 6879 and
+            .primes == 879 and
+            .crt == "PASIS" and
+            .probes == [
+              [67108859,33191648,31977088],
+              [67108837,33737336,9852668],
+              [67108819,55844050,10914933],
+              [67108777,2112962,56070880]
+            ]
+          ' "$d/host.json" > /dev/null
+
+      - name: Generar Native-drivers de la host-probi
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/wm" <<'PY'
+          import json, pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          h = json.loads((d / "host.json").read_text())
+          probes = h["probes"]
+          assert len(probes) == 4
+          assert [p[0] for p in probes] == [67108859, 67108837, 67108819, 67108777]
+          header = """make "WX.N 0
+          make "WX.FAIL "false
+          to wx.test :ok :label
+            make "WX.N (:WX.N + 1)
+            if not :ok [make "WX.FAIL "true print sentence [WX_FAIL] :label]
+          end
+          load "qa/logo_weave_modular_crt_pilot.logo
+          """
+          small = header + """print [WX_PHASE SMALL_65521]
+          make "p 65521
+          make "inv qa.wx.mod.invtable :p 4244
+          make "k 1
+          while [:k <= 4] [
+            qa.wx.mod.test.vectors [] :k :p :inv
+            make "k (:k + 1)
+          ]
+          print [WX_PHASE SMALL_67108859]
+          make "p 67108859
+          make "inv qa.wx.mod.invtable :p 4244
+          make "k 1
+          while [:k <= 4] [
+            qa.wx.mod.test.vectors [] :k :p :inv
+            make "k (:k + 1)
+          ]
+          wx.test (qa.wx.mod.prime 65521) [PRIME_65521]
+          wx.test (qa.wx.mod.prime 67108859) [PRIME_67108859]
+          wx.test (not (qa.wx.mod.prime 67108864)) [PRIME_UPPER_BOUND]
+          wx.test (not (qa.wx.mod.prime 4244)) [PRIME_LOWER_BOUND]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 1096)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          p, n, q = probes[0]
+          one = header + f"""print [WX_PHASE K45_ONE_PRIME]
+          make "p {p}
+          make "inv qa.wx.mod.invtable :p 4244
+          make "got qa.wx.mod.pair :p :inv
+          wx.test ((first :got) = {n}) [K45_N]
+          wx.test ((last :got) = {q}) [K45_Q]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 2)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          primes = " ".join(str(p[0]) for p in probes)
+          expected = " ".join("[" + str(p[1]) + " " + str(p[2]) + "]" for p in probes)
+          four = header + f"""print [WX_PHASE K45_FOUR_PRIMES]
+          make "primes [{primes}]
+          make "expected [{expected}]
+          make "idx 1
+          foreach :primes [
+            make "p ?
+            print sentence [WX_PRIME] :p
+            make "inv qa.wx.mod.invtable :p 4244
+            make "got qa.wx.mod.pair :p :inv
+            make "want item :idx :expected
+            wx.test ((first :got) = (first :want)) (sentence [K45_N] :p)
+            wx.test ((last :got) = (last :want)) (sentence [K45_Q] :p)
+            make "idx (:idx + 1)
+          ]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 8)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          buffer = """make "WX.N 0
+          make "WX.FAIL "false
+          to wx.test :ok :label
+            make "WX.N (:WX.N + 1)
+            if not :ok [make "WX.FAIL "true print sentence [WX_FAIL] :label]
+          end
+          print [WX_PHASE BUFFER_879_STORAGE_ONLY]
+          make "buf (array 879 0)
+          make "i 0
+          make "nres 0
+          make "qres 0
+          while [:i < 879] [
+            make "nres remainder ((:i + 1) * 1234567) 67108859
+            make "qres remainder ((:i + 1) * 7654321) 67108859
+            setitem :i :buf (list :nres :qres)
+            make "i (:i + 1)
+          ]
+          make "ok "true
+          make "i 0
+          make "pair []
+          make "wantn 0
+          make "wantq 0
+          while [:i < 879] [
+            make "pair item :i :buf
+            make "wantn remainder ((:i + 1) * 1234567) 67108859
+            make "wantq remainder ((:i + 1) * 7654321) 67108859
+            if not (equalp :pair (list :wantn :wantq)) [make "ok "false]
+            make "i (:i + 1)
+          ]
+          wx.test :ok [BUFFER_879]
+          print [WX_BUFFER 879 1758]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 1)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          (d / "small-driver.logo").write_text(small)
+          (d / "one-driver.logo").write_text(one)
+          (d / "four-driver.logo").write_text(four)
+          (d / "buffer-driver.logo").write_text(buffer)
+          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\n")
+          PY
+
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$d/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+      - name: Exekutar Native sub limiti fiksi e fazo-marki
+        id: native
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          LOGO_BIN="$RUNNER_TEMP/ucblogo-headless/bin/ucblogo"
+          fail=0
+          run_native() {
+            label="$1"
+            driver="$2"
+            expected="$3"
+            set +e
+            (ulimit -v 2097152; /usr/bin/time -v -o "$d/$label-resource.log" timeout --signal=TERM --kill-after=5s 120s stdbuf -oL -eL "$LOGO_BIN" "$d/$driver") > "$d/$label.log" 2>&1
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "$d/$label-exit.txt"
+            cat "$d/$label.log" "$d/$label-resource.log"
+            if [ "$code" -ne 0 ]; then fail=1; fi
+            checks="$(grep -Fxc "WX_NATIVE_CHECKS $expected" "$d/$label.log" || true)"
+            passes="$(grep -Fxc 'WX_NATIVE_PASIS' "$d/$label.log" || true)"
+            if [ "$checks" != 1 ] || [ "$passes" != 1 ]; then fail=1; fi
+            if grep -Eiq "WX_FAIL|WX_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/$label.log"; then fail=1; fi
+          }
+          run_native small small-driver.logo 1096
+          run_native one one-driver.logo 2
+          run_native four four-driver.logo 8
+          run_native buffer buffer-driver.logo 1
+          test "$(grep -Fxc 'WX_PHASE SMALL_65521' "$d/small.log" || true)" = 1
+          test "$(grep -Fxc 'WX_PHASE SMALL_67108859' "$d/small.log" || true)" = 1
+          test "$(grep -Fxc 'WX_PHASE K45_ONE_PRIME' "$d/one.log" || true)" = 1
+          test "$(grep -Fxc 'WX_PHASE K45_FOUR_PRIMES' "$d/four.log" || true)" = 1
+          test "$(grep -c '^WX_PRIME ' "$d/four.log")" = 4
+          grep -Fxq 'WX_BUFFER 879 1758' "$d/buffer.log"
+          if [ "$fail" = 0 ]; then printf 'PASS\n' > "$d/native-result.txt"; else printf 'FAIL\n' > "$d/native-result.txt"; fi
+          test "$fail" = 0
+
+      - name: Evaluar CPU, RSS e buffer di 879 primi
+        if: always()
+        run: |
+          python3 - "$RUNNER_TEMP/wm" <<'PY'
+          import json, pathlib, re, sys
+          d = pathlib.Path(sys.argv[1])
+          V = [115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105]
+          def metrics(label):
+              p = d / f"{label}-resource.log"
+              if not p.exists():
+                  return None
+              s = p.read_text(errors="replace")
+              def number(pattern):
+                  m = re.search(pattern, s)
+                  return float(m.group(1)) if m else None
+              wm = re.search(r"Elapsed \(wall clock\) time .*?: ([0-9:.]+)", s)
+              wall = None
+              if wm:
+                  parts = wm.group(1).split(":")
+                  wall = float(parts[-1]) + (int(parts[-2]) * 60 if len(parts) > 1 else 0) + (int(parts[-3]) * 3600 if len(parts) > 2 else 0)
+              return {
+                  "user_seconds": number(r"User time \(seconds\): ([0-9.]+)"),
+                  "wall_seconds": wall,
+                  "max_rss_kib": number(r"Maximum resident set size \(kbytes\): ([0-9]+)")
+              }
+          one, four, buffer = metrics("one"), metrics("four"), metrics("buffer")
+          per = None
+          estimate = None
+          if one and four and one["user_seconds"] is not None and four["user_seconds"] is not None:
+              per = (four["user_seconds"] - one["user_seconds"]) / 3
+              if per >= 0:
+                  estimate = one["user_seconds"] + 878 * per
+          t = V[-1]
+          tail = inner = 0
+          for r in reversed(V[1:-1]):
+              tail += t
+              inner += t
+              t += r - 1
+          for r in (V[0], V[0] - 2):
+              tail += t
+              inner += t
+          inv_loops = 4243
+          sum_loops = (V[0] + t) + (V[0] - 2 + t)
+          loops_per_prime = tail + inner + inv_loops + sum_loops
+          result = {
+              "native_one_prime": one,
+              "native_four_primes": four,
+              "native_879_pair_buffer": buffer,
+              "estimated_879_prime_cpu_seconds_linear": estimate,
+              "residue_pairs": 879,
+              "residue_values": 1758,
+              "binary64_payload_bytes_for_pairs": 879 * 2 * 8,
+              "modular_dp_and_inverse_loop_iterations_per_prime_approx": loops_per_prime,
+              "modular_dp_and_inverse_loop_iterations_for_879_primes_approx": loops_per_prime * 879,
+              "host_full_crt_primes": 879,
+              "host_total_digits": 6765,
+              "host_q_digits": 6763,
+              "host_upper_bound_digits": 6879,
+              "logo_full_crt_executed": False
+          }
+          (d / "resource-estimate.json").write_text(json.dumps(result, indent=2) + "\n")
+          (d / "resource-estimate.txt").write_text(
+              "La buffer di 879 paroj kontenas 1758 residui; la nuda binary64-payload esas 14064 bytes.\n"
+              f"Iteracii modulara DP/inversi (aproksime): {loops_per_prime} por primo, {loops_per_prime * 879} por 879 primi.\n"
+              f"CPU lineara extrapolita de 1/4-prima Native-probi: {estimate if estimate is not None else 'NE DISPONEBLA'} s.\n"
+              f"Peak RSS di 1-prima: {one['max_rss_kib'] if one else 'NE DISPONEBLA'} KiB.\n"
+              f"Peak RSS di 4-prima: {four['max_rss_kib'] if four else 'NE DISPONEBLA'} KiB.\n"
+              f"Peak RSS di buffer-879: {buffer['max_rss_kib'] if buffer else 'NE DISPONEBLA'} KiB.\n"
+              "La 879-prima CRT esas kontrolita nur en la host-modelo; plena CRT en Logo ne esas exekutita.\n"
+          )
+          PY
+
+      - name: Manifestar omna rezulto
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-modular-crt-pilot-${{ github.sha }}
+          path: ${{ runner.temp }}/wm/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Acepto di la pilota Native
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/wm/native-result.txt"
+          test "$(cat "$RUNNER_TEMP/wm/native-result.txt")" = PASS
+          test -f "$RUNNER_TEMP/wm/resource-estimate.json"
+          test -f "$RUNNER_TEMP/wm/manifest.sha256"

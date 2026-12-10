@@ -1,0 +1,214 @@
+; PC-BRANCH-LOGO-IDO. QA-only modulara kalkulo por la K45 weave.
+; Nula BI-operaco. Por primi p < 2^26, produkto di du residui < 2^52;
+; omna numerala intermediato restas entjera-exakta en binary64.
+; La proceduri ne esas konektita a produktala dispatch.
+
+to qa.wx.mod.prime :p
+  if not numberp :p [output "false]
+  if (int :p) <> :p [output "false]
+  if or (:p <= 4244) (:p >= 67108864) [output "false]
+  if (remainder :p 2) = 0 [output "false]
+  localmake "d 3
+  while [(:d * :d) <= :p] [
+    if (remainder :p :d) = 0 [output "false]
+    make "d (:d + 2)
+  ]
+  output "true
+end
+
+to qa.wx.mod.zeros :n
+  localmake "a (array :n 0)
+  repeat :n [setitem (repcount - 1) :a 0]
+  output :a
+end
+
+; Modulara inversi per i=1..n; bezonas primi p e n<p.
+; inv[1]=1, inv[i]=p-floor(p/i)*inv[p mod i] (mod p).
+to qa.wx.mod.invtable :p :n
+  if not (qa.wx.mod.prime :p) [output []]
+  if :n >= :p [output []]
+  localmake "a qa.wx.mod.zeros (:n + 1)
+  setitem 1 :a 1
+  localmake "i 2
+  localmake "q 0
+  localmake "r 0
+  localmake "u 0
+  while [:i <= :n] [
+    make "q int (:p / :i)
+    make "r remainder :p :i
+    make "u remainder (:q * (item :r :a)) :p
+    setitem :i :a (:p - :u)
+    make "i (:i + 1)
+  ]
+  output :a
+end
+
+; Retrodirekta transformo. a[1..t] esas la aktuala DP-vico;
+; la indeksaro 0 esas nur nula gard-celulo.
+to qa.wx.mod.layer :a :t :r :d :p :inv
+  localmake "b qa.wx.mod.zeros (:r + :t)
+  localmake "tails qa.wx.mod.zeros (:t + 1)
+  localmake "s 0
+  localmake "q :t
+  while [:q >= 1] [
+    make "s remainder (:s + (item :q :a)) :p
+    setitem :q :tails :s
+    make "q (:q - 1)
+  ]
+  ifelse (and (:d = 2) (:r = 1)) [
+    setitem 1 :b :s
+  ] [
+    localmake "c 1
+    localmake "u 0
+    localmake "q 1
+    while [:q <= :t] [
+      setitem (:r + :q - 1) :b (remainder (:c * (item :q :tails)) :p)
+      if :q < :t [
+        make "u remainder (:c * (:r + :q - :d)) :p
+        make "c remainder (:u * (item :q :inv)) :p
+      ]
+      make "q (:q + 1)
+    ]
+  ]
+  output :b
+end
+
+to qa.wx.mod.sum :a :t :p
+  localmake "s 0
+  localmake "i 0
+  while [:i <= :t] [
+    make "s remainder (:s + (item :i :a)) :p
+    make "i (:i + 1)
+  ]
+  output :s
+end
+
+; Nombro di residua stato por malgranda oraklo.
+; :opened esas nombro di prefiks-monato ja apertita (0..K).
+to qa.wx.mod.count :v :opened :p :inv
+  if not listp :v [output []]
+  if emptyp :v [output []]
+  if or (:opened < 0) (:opened > (count :v)) [output []]
+  localmake "t last :v
+  localmake "a qa.wx.mod.zeros (:t + 1)
+  setitem :t :a 1
+  localmake "i ((count :v) - 1)
+  localmake "r 0
+  localmake "d 2
+  localmake "newt 0
+  while [:i >= 1] [
+    make "r item :i :v
+    make "d 2
+    if :i <= :opened [make "d 1]
+    make "newt (:r + :t - 1)
+    make "a qa.wx.mod.layer :a :t :r :d :p :inv
+    make "t :newt
+    make "i (:i - 1)
+  ]
+  output qa.wx.mod.sum :a :t :p
+end
+
+; La fiksa 45-monato vektoro uzata por la granda ankro.
+to qa.wx.mod.anchor
+  output [115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105]
+end
+
+; Komuna suffixo esas kalkulata nur unfoye. Rezulto: [N mod p, Q mod p].
+; Q esas la restanta nombro pos prefikso [1 1], do la nexta rango esas Q+1.
+to qa.wx.mod.pair :p :inv
+  if not (qa.wx.mod.prime :p) [output []]
+  localmake "v qa.wx.mod.anchor
+  localmake "t last :v
+  localmake "a qa.wx.mod.zeros (:t + 1)
+  setitem :t :a 1
+  localmake "i ((count :v) - 1)
+  localmake "r 0
+  localmake "newt 0
+  while [:i >= 2] [
+    make "r item :i :v
+    make "newt (:r + :t - 1)
+    make "a qa.wx.mod.layer :a :t :r 2 :p :inv
+    make "t :newt
+    make "i (:i - 1)
+  ]
+  localmake "narr qa.wx.mod.layer :a :t (first :v) 2 :p :inv
+  localmake "nnewt ((first :v) + :t - 1)
+  localmake "qarr qa.wx.mod.layer :a :t ((first :v) - 2) 1 :p :inv
+  localmake "qnewt ((first :v) - 2 + :t - 1)
+  localmake "n qa.wx.mod.sum :narr :nnewt :p
+  localmake "q qa.wx.mod.sum :qarr :qnewt :p
+  output (list :n :q)
+end
+
+to qa.wx.mod.total :v
+  localmake "s 0
+  foreach :v [make "s (:s + ?)]
+  output :s
+end
+
+to qa.wx.mod.take :rem :j
+  localmake "out []
+  localmake "i 1
+  while [:i <= (count :rem)] [
+    ifelse :i = :j [
+      make "out lput ((item :i :rem) - 1) :out
+    ] [
+      make "out lput (item :i :rem) :out
+    ]
+    make "i (:i + 1)
+  ]
+  output :out
+end
+
+to qa.wx.mod.opened :o :j
+  if :o < :j [output :j]
+  output :o
+end
+
+; Sendependa rekursiva oraklo: rekta enumerado de legal nexta etiketo.
+; Ol ne uzas la modulara transformo nek la BI-aritmetiko.
+to qa.wx.mod.literal :rem :opened
+  if (qa.wx.mod.total :rem) = 0 [output 1]
+  localmake "closed 0
+  localmake "j 1
+  localmake "r 0
+  while [:j <= (count :rem)] [
+    make "r item :j :rem
+    if and (:closed = 0) (:r > 0) [make "closed :j]
+    make "j (:j + 1)
+  ]
+  localmake "n 0
+  make "j 1
+  localmake "child []
+  while [:j <= (count :rem)] [
+    make "r item :j :rem
+    if and (and (:r > 0) (:j <= (:opened + 1))) (or (:r > 1) (:j = :closed)) [
+      make "child qa.wx.mod.take :rem :j
+      make "n (:n + qa.wx.mod.literal :child (qa.wx.mod.opened :opened :j))
+    ]
+    make "j (:j + 1)
+  ]
+  output :n
+end
+
+; 3^1..3^4 vektori, por omna opened=0..K.
+to qa.wx.mod.test.vectors :prefix :left :p :inv
+  if :left = 0 [
+    localmake "o 0
+    localmake "want 0
+    localmake "got 0
+    while [:o <= (count :prefix)] [
+      make "want qa.wx.mod.literal :prefix :o
+      make "got qa.wx.mod.count :prefix :o :p :inv
+      wx.test (:got = (remainder :want :p)) (sentence [SMALL] :p :o :prefix)
+      make "o (:o + 1)
+    ]
+    output []
+  ]
+  localmake "r 1
+  repeat 3 [
+    qa.wx.mod.test.vectors (lput :r :prefix) (:left - 1) :p :inv
+    make "r (:r + 1)
+  ]
+  output []
+end
