@@ -38,11 +38,11 @@ jobs:
           function Q([string]$s){if($s.Contains('"')){throw 'Argument quote'};return ('"'+$s+'"')}
           function New-Dir([string]$p){if(Test-Path -LiteralPath $p){throw "Directory exists: $p"};New-Item -ItemType Directory -Path $p | Out-Null}
           function Check-Hash([string]$p,[string]$sha){if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sha){throw "Pin drift: $p"}}
-          function Run-Bounded([string]$exe,[string[]]$args,[int]$limit,[string]$label){
+          function Run-Bounded([string]$exe,[string[]]$Arguments,[int]$limit,[string]$label){
             $stdout=Join-Path $out ($label+'.stdout.txt');$stderr=Join-Path $out ($label+'.stderr.txt')
             $sw=[Diagnostics.Stopwatch]::StartNew();$p=$null;$exit=$null
             try{
-              $p=Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $root -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+              $p=Start-Process -FilePath $exe -ArgumentList $Arguments -WorkingDirectory $root -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
               while(-not $p.WaitForExit(25)){
                 if($sw.ElapsedMilliseconds -ge $limit -or (Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 2097152){$p.Kill($true);[void]$p.WaitForExit(1000);throw "Emergency stop: $label"}
               }
@@ -91,7 +91,7 @@ jobs:
             $pins=Get-Content -LiteralPath $sourcePins -Raw | ConvertFrom-Json -AsHashtable
             foreach($name in $pins.Keys){$src=Join-Path (Join-Path $boot 'source') $name;Check-Hash $src $pins[$name];$dst=Join-Path $input $name;Copy-Item -LiteralPath $src -Destination $dst;Check-Hash $dst $pins[$name]}
             $audit=Join-Path $env:GITHUB_WORKSPACE 'qa/v449/acl_inheritance_audit_v449.ps1'
-            Check-Hash $audit '2026debddf5319866ef6eed2829fa22d7938564f'
+            Check-Hash $audit '7a63c556fc3dbdcd58661b1f63746a232975aebb'
             $pwsh=(Get-Process -Id $PID).Path
             Run-Bounded $pwsh @('-NoProfile','-NonInteractive','-File',(Q $audit),'-ManifestPath',(Q $manifest),'-SourceDir',(Q $input),'-OutputDir',(Q $output),'-WorkDir',(Q $work),'-TempDir',(Q $temp),'-EvidenceDir',(Q $evidence),'-ReceiptPath',(Q (Join-Path $evidence 'acl_audit.json'))) 155000 'acl_audit'
             Copy-Item -LiteralPath (Join-Path $evidence 'acl_audit.json') -Destination $out

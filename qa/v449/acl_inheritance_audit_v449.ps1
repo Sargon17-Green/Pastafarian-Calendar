@@ -41,7 +41,7 @@ $badCount=0;$rootCopiesCount=0;$ownerBadCount=0
 $rootHash=$null;$rootOwner=$null;$rootHashMatches=$false
 $rootPath=[IO.Path]::GetPathRoot('C:\')
 $journal=Join-Path $EvidenceDir 'acl_audit_progress.jsonl'
-$swriter=[Collections.StreamWriter]::new($journal,$false,[Text.UTF8Encoding]::new($false))
+$swriter=[IO.StreamWriter]::new($journal,$false,[Text.UTF8Encoding]::new($false))
 try{
  $ordered=@($paths | Sort-Object)
  $index=0
