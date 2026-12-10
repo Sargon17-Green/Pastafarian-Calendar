@@ -258,6 +258,7 @@ final class BigInt
     /** @param list<int> $part */
     private static function addShiftedLimbs(array &$out, array $part, int $offset): void
     {
+        while (count($out) < $offset) $out[] = 0;
         $carry = 0;
         $length = count($part);
         for ($i = 0; $i < $length || $carry > 0; ++$i) {

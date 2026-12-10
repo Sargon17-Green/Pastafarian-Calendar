@@ -493,6 +493,8 @@ final class MonthWeavingInterleaving56
             return $checkpoint[$q];
         }
         if ($profile !== null) ++$profile['suffix_rebuilds'];
+        // QA memory prototype: stale local row aliases must not outlive eviction.
+        unset($cached, $checkpoint);
         $this->rebuildSuffix($lastSeen, $q);
         return $this->suffixCache[$lastSeen][$q]
             ?? throw new LogicException('STAGE56_INTERLEAVING_CACHE_MISS');
@@ -504,6 +506,11 @@ final class MonthWeavingInterleaving56
         $needed[$start] = $qStart;
         for ($index = $start; $index < $this->monthCount - 1; ++$index) {
             $needed[$index + 1] = $needed[$index] + $this->lengths[$index + 1] - 1;
+        }
+        // QA memory prototype: obsolete checkpoints cannot cover a forward suffix.
+        // On a later backward request, absent rows are recomputed by the original recurrence.
+        foreach (array_keys($this->suffixCheckpoints) as $oldIndex) {
+            if ($oldIndex < $start) unset($this->suffixCheckpoints[$oldIndex]);
         }
         // A covering checkpoint is the exact same DP row, possibly with extra
         // entries. Never reuse a shorter row; recompute from the terminal row.
@@ -517,6 +524,8 @@ final class MonthWeavingInterleaving56
                 break;
             }
         }
+        // Release the search alias; $following owns the selected row, if any.
+        unset($checkpoint);
         // At most five absolute checkpoints (8,16,24,32,40); reserve
         // the remaining slots of the original eight-row cache for active rows.
         $activeRows = $this->scratchExperiment ? 1 : 8 - intdiv($this->monthCount - 2, 8);
