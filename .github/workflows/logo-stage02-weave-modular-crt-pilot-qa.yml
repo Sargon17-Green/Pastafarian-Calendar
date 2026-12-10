@@ -34,7 +34,7 @@ jobs:
           git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = d25732ef96aca479d8da9196338cf70d69464d84
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 287c98b9272974f65d179fa941b3a87d65f2abd0
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = 9512eb1b66cdc1cc97a26efec6c726c8dde3f805
           git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
           printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" | sort > "$d/expected-files.txt"
@@ -147,7 +147,6 @@ jobs:
           wx.test ((first :got) = {n}) [K45_N]
           wx.test ((last :got) = {q}) [K45_Q]
           make "inv []
-          gc
           print sentence [WX_NATIVE_CHECKS] :WX.N
           ifelse (and (not :WX.FAIL) (:WX.N = 2)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
           bye
@@ -167,7 +166,6 @@ jobs:
             wx.test ((first :got) = (first :want)) (sentence [K45_N] :p)
             wx.test ((last :got) = (last :want)) (sentence [K45_Q] :p)
             make "inv []
-            gc
             make "idx (:idx + 1)
           ]
           print sentence [WX_NATIVE_CHECKS] :WX.N
@@ -302,17 +300,25 @@ jobs:
               if per >= 0:
                   estimate = one["user_seconds"] + 878 * per
           t = V[-1]
-          tail = inner = 0
+          tail = inner = prefix_zero = 0
           for r in reversed(V[1:-1]):
+              prefix_zero += r
               tail += t
               inner += t
               t += r - 1
           for r in (V[0], V[0] - 2):
+              prefix_zero += r
               tail += t
               inner += t
+          inv_zero = 4245
           inv_loops = 4243
           sum_loops = (V[0] + t) + (V[0] - 2 + t)
-          loops_per_prime = tail + inner + inv_loops + sum_loops
+          initial_a_zero = V[-1] + 1
+          common_suffix_copy = t + 1
+          prime_trial_divisions = 4095
+          loops_per_prime = prefix_zero + tail + inner + inv_zero + inv_loops + sum_loops + initial_a_zero + common_suffix_copy + prime_trial_divisions
+          old_reference_loops_per_prime = 395625
+          loop_reduction_percent = 100 * (old_reference_loops_per_prime - loops_per_prime) / old_reference_loops_per_prime
           result = {
               "native_one_prime": one,
               "native_four_primes": four,
@@ -321,8 +327,11 @@ jobs:
               "residue_pairs": 879,
               "residue_values": 1758,
               "binary64_payload_bytes_for_pairs": 879 * 2 * 8,
-              "modular_dp_and_inverse_loop_iterations_per_prime_approx": loops_per_prime,
-              "modular_dp_and_inverse_loop_iterations_for_879_primes_approx": loops_per_prime * 879,
+              "explicit_logo_loop_iterations_per_prime_approx": loops_per_prime,
+              "explicit_logo_loop_iterations_for_879_primes_approx": loops_per_prime * 879,
+              "reference_loop_iterations_per_prime_before_in_place": old_reference_loops_per_prime,
+              "loop_reduction_percent": loop_reduction_percent,
+              "forced_gc_inside_prime_loop": False,
               "host_full_crt_primes": 879,
               "host_total_digits": 6765,
               "host_q_digits": 6763,

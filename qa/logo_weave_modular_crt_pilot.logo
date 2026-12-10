@@ -46,23 +46,26 @@ end
 ; Retrodirekta transformo. a[1..t] esas la aktuala DP-vico;
 ; la indeksaro 0 esas nur nula gard-celulo.
 to qa.wx.mod.layer :a :t :r :d :p :inv
-  localmake "b qa.wx.mod.zeros (:r + :t)
-  localmake "tails qa.wx.mod.zeros (:t + 1)
+  ; Transformo destructiva: :a esas anstatauxigita per sua suffix-sumi.
   localmake "s 0
   localmake "q :t
   while [:q >= 1] [
     make "s remainder (:s + (item :q :a)) :p
-    setitem :q :tails :s
+    setitem :q :a :s
     make "q (:q - 1)
   ]
   ifelse (and (:d = 2) (:r = 1)) [
+    localmake "b qa.wx.mod.zeros (:r + :t)
     setitem 1 :b :s
   ] [
+    ; Nur la prefixo 0..r-1 bezonas nuli; la resto esas plenigita sube.
+    localmake "b (array (:r + :t) 0)
+    repeat :r [setitem (repcount - 1) :b 0]
     localmake "c 1
     localmake "u 0
     localmake "q 1
     while [:q <= :t] [
-      setitem (:r + :q - 1) :b (remainder (:c * (item :q :tails)) :p)
+      setitem (:r + :q - 1) :b (remainder (:c * (item :q :a)) :p)
       if :q < :t [
         make "u remainder (:c * (:r + :q - :d)) :p
         make "c remainder (:u * (item :q :inv)) :p
@@ -72,7 +75,6 @@ to qa.wx.mod.layer :a :t :r :d :p :inv
   ]
   output :b
 end
-
 to qa.wx.mod.sum :a :t :p
   localmake "s 0
   localmake "i 0
@@ -113,10 +115,20 @@ to qa.wx.mod.anchor
   output [115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105]
 end
 
+to qa.wx.mod.copy :a :t
+  localmake "b (array (:t + 1) 0)
+  localmake "i 0
+  while [:i <= :t] [
+    setitem :i :b (item :i :a)
+    make "i (:i + 1)
+  ]
+  output :b
+end
+
 ; Komuna suffixo esas kalkulata nur unfoye. Rezulto: [N mod p, Q mod p].
 ; Q esas la restanta nombro pos prefikso [1 1], do la nexta rango esas Q+1.
 to qa.wx.mod.pair :p :inv
-  if not (qa.wx.mod.prime :p) [output []]
+  ; La inv-tabelo ja validigis p; la komuna DP-vico esas kopiata nur por Q.
   localmake "v qa.wx.mod.anchor
   localmake "t last :v
   localmake "a qa.wx.mod.zeros (:t + 1)
@@ -131,9 +143,10 @@ to qa.wx.mod.pair :p :inv
     make "t :newt
     make "i (:i - 1)
   ]
+  localmake "qbase qa.wx.mod.copy :a :t
   localmake "narr qa.wx.mod.layer :a :t (first :v) 2 :p :inv
   localmake "nnewt ((first :v) + :t - 1)
-  localmake "qarr qa.wx.mod.layer :a :t ((first :v) - 2) 1 :p :inv
+  localmake "qarr qa.wx.mod.layer :qbase :t ((first :v) - 2) 1 :p :inv
   localmake "qnewt ((first :v) - 2 + :t - 1)
   localmake "n qa.wx.mod.sum :narr :nnewt :p
   localmake "q qa.wx.mod.sum :qarr :qnewt :p
