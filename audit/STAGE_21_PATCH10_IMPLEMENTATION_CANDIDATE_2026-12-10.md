@@ -1,0 +1,38 @@
+# Stage21/PATCH10 — QA-only tətbiq namizədi
+
+PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
+BASE_HEAD=810fda9845c8cc0211fde4d321444baf324cadaa
+BASE_ACCEPTED_SHA=7f6322c4acae2417b91f742f3a2e8fb0fbeda94f
+STAGE21=PATCH10
+STAGE21_SCOPE=QA_ONLY_SNAPSHOT_CORRECTION
+STAGE21_IMPLEMENTED=YES_CANDIDATE
+STAGE21_CLOSURE=NOT_CLAIMED
+PRODUCTION_ENTRYPOINT=OUT_OF_SCOPE
+POST_STIR12=OUT_OF_SCOPE
+ORDER_AT46=OUT_OF_SCOPE
+STAGE22_AND_LATER=OUT_OF_SCOPE
+MAIN_MERGE_RELEASE=OUT_OF_SCOPE
+
+## Tətbiq
+
+- Yeni src/patch10_snapshot_stir.rs modulu Stage20-dən ayrı QA-only yol yaradır.
+- Altı mövqenin hamısı dəyişməz başlanğıc kasalarının nüsxəsindən hesablanır.
+- Altı pending nəticəsi hazır olduqdan sonra fiziki after massivinə yazılır.
+- Sələf qapıları PATCH08 dərəcə, DISCOVERY09 sabit-kasa müşahidəsi və PATCH09 alias/tökmə müşahidəsini yenidən yoxlayır.
+- Uğursuz çağırışda MonsterContext, əvvəlki müşahidələr, metriklər və giriş kasaları dəyişməz qalır.
+- PATCH10 legacy_in_place_stir çağırmır; Stage20 funksiyası yalnız test müqayisəsi üçün istifadə olunur.
+
+## Sınaq müqaviləsi
+
+- 720 leksikoqrafik permutasiya, 4,320 mövqe və 720 fiziki son massiv.
+- Stage20 ilə mövqe fərqləri [0,720,720,720,720,720]; cəmi 3,600 fərq və 720 bərabərlik.
+- Xam mövqe nəticələrində 4,181 unikal tam ədəd.
+- W=2^300 üçün altı sərhəd girişi; hər birində tökmələr, altı pending və fiziki son massiv.
+- Natamam/təkrar sələflər, dəyişdirilmiş tökmələr, etibarsız alias, yanlış ordinal, uyğun olmayan D/i və təkrar tətbiq rədd edilir.
+- Müstəqil Python oracle yalnız xam STAGE21_RAW və STAGE21_BOUNDARY sətirlərini oxuyur; Rust köməkçilərindən asılı deyil.
+
+## Dəyişməz sərhədlər
+
+src/discovery10_in_place_stir.rs, tests/stage20_discovery10_in_place_stir.rs, tools/stage20_discovery10_oracle.py, Stage19 faylları, Cargo.toml və Cargo.lock dəyişdirilmir. src/lib.rs-də yalnız PATCH10 modul qeydiyyatı, müşahidə sahəsi və onun başlanğıc dəyəri əlavə olunur. Stage20 workflow-u yeni Stage21 fayllarını Stage20 mənbə kilidindən ayrıca istisna edir; Stage20 sınaqları yenə bütün target-lərlə işləyir.
+
+Bu sənəd namizəd tətbiqi təsvir edir. Native, differential, CI artefaktı və bütöv Stage21 qəbulunun nəticələri ayrıca yoxlanılmadan STAGE21_CLOSURE=ACCEPTED elan edilmir.

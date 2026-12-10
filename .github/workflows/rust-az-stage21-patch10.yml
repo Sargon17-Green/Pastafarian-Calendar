@@ -1,0 +1,112 @@
+name: Rust Azərbaycan — Stage21 PATCH10 sabit snapshot qarışdırması
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/stage21_patch10_oracle.py'
+      - 'audit/STAGE_21_PATCH10_SNAPSHOT_STIR_CONTRACT_2026-12-09.md'
+      - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
+      - '.github/workflows/rust-az-stage21-patch10.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage21-patch10:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: '1'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.1'
+          components: rustfmt
+      - name: Sələf, mənbə kilidi və format yoxlaması
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          rustc --version | tee evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          grep -q '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          base='7f6322c4acae2417b91f742f3a2e8fb0fbeda94f'
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=20' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY10_STAGE20_ACCEPTED_READY_STAGE21' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+          grep -Fxq 'STAGE21_SCOPE=QA_ONLY_SNAPSHOT_CORRECTION' audit/STAGE_21_PATCH10_SNAPSHOT_STIR_CONTRACT_2026-12-09.md
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock \
+            ':(exclude)src/lib.rs' \
+            ':(exclude)src/patch10_snapshot_stir.rs' \
+            ':(exclude)tests/stage21_patch10_snapshot_stir.rs' \
+            ':(exclude)tools/stage21_patch10_oracle.py'
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          base = "7f6322c4acae2417b91f742f3a2e8fb0fbeda94f"
+          original = subprocess.check_output(
+              ["git", "show", f"{base}:src/lib.rs"], text=True, encoding="utf-8"
+          )
+          current = Path("src/lib.rs").read_text(encoding="utf-8")
+          allowed = (
+              "pub mod patch10_snapshot_stir;\n",
+              "    pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,\n",
+              "            patch10_snapshot_stir_observation: None,\n",
+          )
+          for line in allowed:
+              if current.count(line) != 1:
+                  raise SystemExit("lib.rs-də PATCH10 əlavəsi unikal deyil")
+              current = current.replace(line, "", 1)
+          if current != original:
+              raise SystemExit("lib.rs-də icazəsiz dəyişiklik var")
+          PY
+          test -f src/patch10_snapshot_stir.rs
+          test -f tests/stage21_patch10_snapshot_stir.rs
+          test -f tools/stage21_patch10_oracle.py
+          git diff --check "$base" "$GITHUB_SHA"
+          cargo fmt --all -- --check
+      - name: Bütün Rust mərhələləri və PATCH10 Native sınaqları
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --kill-after=5s 600s cargo test --locked --all-targets -- --nocapture --test-threads=1 \
+            > evidence/stdout.txt 2> evidence/stderr.txt
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/exit.txt
+          test "$code" = 0
+          cp Cargo.lock evidence/Cargo.lock
+          grep -Fq 'STAGE19_MATRIX=PASS ROWS=720 ALIASES=4320 ACTIVE=2160 ZERO=2160 DIVERGENCE=714 EQUAL=6' evidence/stdout.txt
+          grep -Fq 'STAGE20_MATRIX=PASS ROWS=720 VALUES=4320 DIFFERENT=3600 EQUAL=720 PHYSICAL=720' evidence/stdout.txt
+          grep -Fq 'STAGE21_MATRIX=PASS ROWS=720 VALUES=4320 DIFFERENT_FROM_STAGE20=3600 EQUAL=720 PHYSICAL=720 UNIQUE_RAW=4181 BOUNDARIES=6' evidence/stdout.txt
+          grep -Fq 'STAGE21_ATOMICITY=PASS' evidence/stdout.txt
+      - name: Müstəqil Python oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/stage21_patch10_oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          grep -Fxq 'STAGE21_PYTHON=PASS ROWS=720 VALUES=4320 DIFFERENT_FROM_STAGE20=3600 EQUAL=720 PHYSICAL=720 BOUNDARIES=6' evidence/oracle.txt
+          printf 'STAGE21_NATIVE=PASS\nSTAGE21_DIFFERENTIAL=PASS\nSTAGE21_ATOMICITY=PASS\nSTAGE21_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+          cat evidence/result.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage21-patch10
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

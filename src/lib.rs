@@ -20,6 +20,7 @@ pub mod patch06_prior_probe;
 pub mod patch07_grind_probe;
 pub mod patch08_permutation_rank;
 pub mod patch09_bowl_alias;
+pub mod patch10_snapshot_stir;
 #[rustfmt::skip]
 pub mod source_language_catalog;
 
@@ -117,6 +118,7 @@ pub struct MonsterContext {
         Option<discovery09_fixed_bowl_pours::FixedBowlPourObservation>,
     pub patch09_bowl_alias_observation: Option<patch09_bowl_alias::BowlAliasObservation>,
     pub discovery10_in_place_stir_observation: Option<discovery10_in_place_stir::StirObservation>,
+    pub patch10_snapshot_stir_observation: Option<patch10_snapshot_stir::SnapshotStirObservation>,
 }
 
 impl MonsterContext {
@@ -157,6 +159,7 @@ impl MonsterContext {
             discovery09_fixed_bowl_pours_observation: None,
             patch09_bowl_alias_observation: None,
             discovery10_in_place_stir_observation: None,
+            patch10_snapshot_stir_observation: None,
         }
     }
 }
