@@ -1053,11 +1053,15 @@ STAGE_35_RUNNER_EXIT=0
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
 
-## Наступний етап — Stage36 Discovery18: характеристика переходів між роками
+## Stage36 Discovery18 — характеристика переходів між роками
 
-Контракт до реалізації: за базового дня FOUNDATION_DAY зафіксувати реальний рік5000 (43 кандидати), два переходи nextYear і два previousYear, дев'ять граничних викликів findTargetYear. Native має вивести повну таблицю воріт, кандидатні сім'ї та потоки first/step. Незалежний Python без імпорту Chapel-коду відтворює сім'ї з таблиці воріт, перевіряє rejection-sampled 1-based ранг, вибрані інтервали, суміжність і включення/виключення меж. Обмеження: Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Це дослідницька характеристика, а не припущення про дефект; виробничий код не змінювати без незалежно підтвердженої розбіжності.
+Контракт: за базового дня FOUNDATION_DAY відтворити рік5000 з 43 кандидатами, два послідовні nextYear і два previousYear, а також дев'ять граничних викликів findTargetYear. Native виводить повну таблицю воріт, кандидатні родини та п'ять потоків first/step. Незалежний Python без імпорту Chapel-коду відтворює родини з таблиці воріт, перевіряє rejection-sampled 1-based ранг, вибрані інтервали, суміжність і відкриту нижню/включену верхню межу.
+
+[2026-12-10 | STAGE36_DISCOVERY18_IMPLEMENTED_CI_PENDING]
+Батьківський HEAD a488dddb176a5cd1bca854e587e3c6caeb3f1eb2 перевірено; виробничі файли src не змінено. Додано окремий Native harness для NormativeOracle.GateOracle та незалежний Python-аудит. Ліміти Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Результати компіляції/Native/диференціалу ще не отримані.
 STAGE_36_KIND=DISCOVERY18_YEAR_TRAVERSAL_CHARACTERIZATION
-STAGE_36_STATE=NOT_STARTED
+STAGE_36_STATE=IMPLEMENTED_CI_PENDING
 STAGE_36_ACCEPTANCE=NOT_ACCEPTED
-STAGE_36_NEXT=Реалізувати описаний обмежений Native/independent-Python контракт; не заявляти новий дефект до фактичної розбіжності.
+STAGE_36_PARENT_HEAD=a488dddb176a5cd1bca854e587e3c6caeb3f1eb2
+STAGE_36_NEXT=Оцінити лише точний автоматичний запуск: регресію Stage1–35, Native Stage36, усі п'ять потоків, 43 кандидати, дев'ять меж, незалежний Python, source isolation та артефакт/маніфест. Не дублювати запуск; без Stage37 до прийняття; без Stage6/main/merge/release.
 STAGE6_NOT_CLAIMED

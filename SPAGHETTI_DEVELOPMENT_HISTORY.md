@@ -199,3 +199,7 @@ HEAD 4bfb9ff98334738f7ca1e4c5a9b0f2ff7c9ab3ec; дерево 147819f9ab8076985a5c
 
 [2026-12-09 | STAGE36_DISCOVERY18_CONTRACT_SELECTED]
 Обрано дослідницький контракт переходів між роками: базовий FOUNDATION_DAY/year5000 (43 кандидати), два nextYear, два previousYear, дев'ять меж findTargetYear. Native фіксує таблицю воріт, сім'ї кандидатів і потоки; незалежний Python відтворює сім'ї, 1-based ранг, вибір і межі. Обмеження Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Жодного нового дефекту або виробничого виправлення не припускаємо; Stage36 ще не реалізовано.
+
+
+[2026-12-10 | STAGE36_DISCOVERY18_IMPLEMENTED_CI_PENDING]
+Батьківський HEAD a488dddb176a5cd1bca854e587e3c6caeb3f1eb2. Дослідницька реалізація не змінює src: Native harness читає NormativeOracle.GateOracle та виводить таблицю воріт, 43 кандидатні пари року 5000, дві операції nextYear, дві previousYear, п'ять потоків first/step і дев'ять граничних запитів findTargetYear. Незалежний Python перевіряє сім'ї з таблиці воріт, rejection-sampled 1-based rank, вибрані інтервали, суміжність та відкриті/включені межі. Обмеження 240/120/30 секунд, 4 ГіБ, два потоки. CI ще не завершено; Stage36 NOT_ACCEPTED; Stage6 NOT_CLAIMED.
