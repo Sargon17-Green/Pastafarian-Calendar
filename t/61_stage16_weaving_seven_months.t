@@ -107,7 +107,7 @@ my $invalid_profiles = 0;
 for my $profile (
     undef, [], [(1) x 15], [57], [49,(1) x 8],
     [0], [-1], [1.5], ['2x'], ['03'], [undef],
-    [1,1,1,1,1,1,47], {}, [Math::BigInt->bone],
+    [1,1,1,1,1,1,51], {}, [Math::BigInt->bone],
 ) {
     ok(!eval { count_weavings($profile); 1 }, '拒絕非法月份數／日數／資料型態');
     ++$invalid_profiles;

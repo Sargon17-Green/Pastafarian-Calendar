@@ -111,7 +111,7 @@ run_limited() {
   printf '%s\n' "$rc" > "$result_dir/$name.exit"
   [[ "$rc" -eq 0 ]]
 }
-run_limited mixed_arithmetic prove -Ilib -v "$qa_dir/stage23_mixed_legacy.t" "$qa_dir/stage23_arithmetic.t"
+run_limited mixed_arithmetic prove -e 'perl -CS -Ilib' -v "$qa_dir/stage23_mixed_legacy.t" "$qa_dir/stage23_arithmetic.t"
 grep -Fq 'Files=2, Tests=3705' "$result_dir/mixed_arithmetic.out"
 grep -Fq 'Result: PASS' "$result_dir/mixed_arithmetic.out"
 [[ ! -s "$result_dir/mixed_arithmetic.err" ]]
