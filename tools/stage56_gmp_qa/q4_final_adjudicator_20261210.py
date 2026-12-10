@@ -72,6 +72,10 @@ def main():
     parser.add_argument("--native-dir", required=True, type=Path)
     parser.add_argument("--comparison-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--expected-qa-head", default=os.environ.get("GITHUB_SHA", ""))
+    parser.add_argument("--evidence-run-id", default=os.environ.get("GITHUB_RUN_ID"))
+    parser.add_argument("--evidence-run-attempt", default=os.environ.get("GITHUB_RUN_ATTEMPT"))
+    parser.add_argument("--adjudication-run-id", default=os.environ.get("GITHUB_RUN_ID"))
     args = parser.parse_args()
 
     preflight_dir = args.preflight_dir.resolve()
@@ -87,9 +91,10 @@ def main():
     coordinate_gate_pass = False
     native_invocations = 0
     needs = json.loads(os.environ.get("NEEDS_JSON", "{}"))
-    expected_qa = os.environ.get("GITHUB_SHA", "")
-    run_id = os.environ.get("GITHUB_RUN_ID")
-    run_attempt = os.environ.get("GITHUB_RUN_ATTEMPT")
+    expected_qa = args.expected_qa_head
+    run_id = args.evidence_run_id
+    run_attempt = args.evidence_run_attempt
+    adjudication_run_id = args.adjudication_run_id
 
     need(run_attempt == "1", "Q4_RUN_ATTEMPT_MUST_BE_ONE", failures)
     for job in ("verify", "q4_full_preflight", "q4_full_native", "q4_full_independent_comparison"):
@@ -166,7 +171,14 @@ def main():
         runtime = (native_dir / "php-runtime.txt").read_text(encoding="utf-8").strip()
         wrapper_exit = (native_dir / "wrapper.exit.txt").read_text(encoding="utf-8").strip()
         wrapper_stderr = (native_dir / "wrapper.stderr.txt").read_bytes()
-        need(wrapper_exit == "0" and not wrapper_stderr,
+        benign_git_progress = b"Preparing worktree (detached HEAD fcaf167)\n"
+        wrapper_stderr_classification = (
+            "EMPTY" if not wrapper_stderr else
+            "EXPECTED_GIT_WORKTREE_PROGRESS" if wrapper_stderr == benign_git_progress else
+            "UNEXPECTED"
+        )
+        need(wrapper_exit == "0" and
+             wrapper_stderr_classification in ("EMPTY", "EXPECTED_GIT_WORKTREE_PROGRESS"),
              "NATIVE_WRAPPER_EXIT_OR_STDERR", failures)
         need(runtime == "8.3.37|8|0", "PHP_RUNTIME_NOT_PINNED_NO_GMP", failures)
         need(provenance.get("actual_sha256") == sha_file(native_candidate / "actual.json"),
@@ -207,6 +219,7 @@ def main():
             "internal_seams": len(actual.get("internal_seams", [])),
             "overlay_reverse_exact": provenance.get("overlay_reverse_exact"),
             "cleanup": provenance.get("cleanup"),
+            "wrapper_stderr_classification": wrapper_stderr_classification,
         }
     except Exception as exc:
         failures.append("NATIVE_EVIDENCE_" + type(exc).__name__ + "_" + str(exc))
@@ -279,6 +292,7 @@ def main():
         "owner_authorization": "OWNER_APPROVED_A_2026-12-10",
         "workflow_run_id": run_id,
         "workflow_run_attempt": run_attempt,
+        "adjudication_workflow_run_id": adjudication_run_id,
         "qa_head": expected_qa,
         "production_head": PRODUCTION_HEAD,
         "canonical_source": CANONICAL_SOURCE,

@@ -1944,12 +1944,8 @@ jobs:
 
 
   stage56-source-shape-gmp-rank-qa:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]') && !contains(github.event.head_commit.message, '[coordinate-parity-only]') && !contains(github.event.head_commit.message, '[q1-freeze-only]') && !contains(github.event.head_commit.message, '[q2-limited-only]') && !contains(github.event.head_commit.message, '[q2-cleanup-only]') && !contains(github.event.head_commit.message, '[q3-prepare-only]') && !contains(github.event.head_commit.message, '[q3-limited-only]') && !contains(github.event.head_commit.message, '[q4-prepare-only]') && !contains(github.event.head_commit.message, '[q4-full-native-only]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout exact QA commit
-        uses: actions/checkout@v4
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && !contains(github.event.head_commit.message, '[sauce-trace-only]') && !contains(github.event.head_commit.message, '[full-shape-only]') && !contains(github.event.head_commit.message, '[provider-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-no-profile-only]') && !contains(github.event.head_commit.message, '[provider-5001-syscall-only]') && !contains(github.event.head_commit.message, '[op-marker-allocation-only]') && !contains(github.event.head_commit.message, '[sparse-karatsuba-only]') && !contains(github.event.head_commit.message, '[sparse-extension-only]') && !contains(github.event.head_commit.message, '[sparse-patched-source-only]') && !contains(github.event.head_commit.message, '[synthetic-gmp-adapter-parity-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-4999-5000-lifetime-pair-only]') && !contains(github.event.head_commit.message, '[provider-5001-lifetime-a-only]') && !contains(github.event.head_commit.message, '[coordinate-parity-only]') && !contains(github.event.head_commit.message, '[q1-freeze-only]') && !contains(github.event.head_commit.message, '[q2-limited-only]') && !contains(github.event.head_commit.message, '[q2-cleanup-only]') && !contains(github.event.head_commit.message, '[q3-prepare-only]') && !contains(github.event.head_commit.message, '[q3-limited-only]') && !contains(github.event.head_commit.message, '[q4-prepare-only]') && !contains(github.event.head_commit.message, '[q4-full-native-only]') && !contains(github.event.head_commit.message, '[q4-final-adjudication-only]')
+    runs-on: ubuntu-latest    uses: actions/checkout@v4
         with:
           persist-credentials: false
 
@@ -4121,7 +4117,7 @@ jobs:
           set -euo pipefail
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_preflight_stage_20261210.py)" = fcfc80381c4c44c5f036c0337a804102a58b23bc
-          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = 18f973c4f067b829b9b9586f53ef2cbe5fd3767d
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = dd4d40f3d09ddefc3867c5a1bdc22ea183177b3e
           test "$(git -C production rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
           test -z "$(git -C qa status --porcelain --untracked-files=all)"
           test -z "$(git -C production status --porcelain --untracked-files=all)"
@@ -4431,7 +4427,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = 18f973c4f067b829b9b9586f53ef2cbe5fd3767d
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = dd4d40f3d09ddefc3867c5a1bdc22ea183177b3e
 
       - name: Sediakan direktori bukti akhir
         shell: bash
@@ -4498,5 +4494,168 @@ jobs:
         with:
           name: php-malay-q4-adjudication-${{ github.sha }}
           path: ${{ runner.temp }}/q4-final/report/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  q4_full_re_adjudication:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/PHP+Bahasa-Melayu-source-shape-qa' && contains(github.event.head_commit.message, '[q4-final-adjudication-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Daftar keluar commit QA adjudikasi
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sahkan pin adjudikator akhir
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py)" = dd4d40f3d09ddefc3867c5a1bdc22ea183177b3e
+          python3 -B - <<'PY'
+          import ast
+          from pathlib import Path
+          ast.parse(Path("qa/tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py").read_text(encoding="utf-8"))
+          print("Q4_ADJUDICATOR_SYNTAX_PASS")
+          PY
+
+      - name: Sediakan direktori bukti run terdahulu
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ runner.temp }}/q4-re-adjudication/preflight" \
+                   "${{ runner.temp }}/q4-re-adjudication/oracle" \
+                   "${{ runner.temp }}/q4-re-adjudication/native" \
+                   "${{ runner.temp }}/q4-re-adjudication/comparison"
+
+      - name: Muat turun ringkasan preflight daripada run asal
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-preflight-summary-a35e6b5bf72759232e00df6323d36bd6d3e87839
+          run-id: 48504295436
+          repository: Sargon17-Green/Pastafarian-Calendar
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/q4-re-adjudication/preflight
+
+      - name: Muat turun oracle beku daripada run asal
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-oracle-freeze-a35e6b5bf72759232e00df6323d36bd6d3e87839
+          run-id: 48504295436
+          repository: Sargon17-Green/Pastafarian-Calendar
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/q4-re-adjudication/oracle
+
+      - name: Muat turun bukti Native asal
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-native-a35e6b5bf72759232e00df6323d36bd6d3e87839
+          run-id: 48504295436
+          repository: Sargon17-Green/Pastafarian-Calendar
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/q4-re-adjudication/native
+
+      - name: Muat turun perbandingan bebas asal
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-independent-comparison-a35e6b5bf72759232e00df6323d36bd6d3e87839
+          run-id: 48504295436
+          repository: Sargon17-Green/Pastafarian-Calendar
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/q4-re-adjudication/comparison
+
+      - name: Sahkan identiti run asal dan kejayaan semua gate sebelum adjudikasi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repo = "Sargon17-Green/Pastafarian-Calendar"
+          run_id = 48504295436
+          expected_sha = "a35e6b5bf72759232e00df6323d36bd6d3e87839"
+          token = os.environ["GH_TOKEN"]
+
+          def get(path):
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/" + repo + "/" + path,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": "Bearer " + token,
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "PC-BRANCH-PHP-MALAY-Q4-READJUDICATION",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.loads(response.read())
+
+          run = get("actions/runs/" + str(run_id))
+          assert run["id"] == run_id
+          assert run["head_sha"] == expected_sha
+          assert run["head_branch"] == "PHP+Bahasa-Melayu-source-shape-qa"
+          assert run["event"] == "push"
+          assert run["run_attempt"] == 1
+          assert run["status"] == "completed"
+
+          data = get("actions/runs/" + str(run_id) + "/jobs?per_page=100")
+          jobs = {job["name"]: job for job in data["jobs"]}
+          required = (
+              "verify",
+              "q4_full_preflight",
+              "q4_full_native",
+              "q4_full_independent_comparison",
+          )
+          needs = {}
+          for name in required:
+              job = jobs[name]
+              assert job["status"] == "completed" and job["conclusion"] == "success", name
+              needs[name] = {"result": "success"}
+          assert jobs["q4_full_final_adjudication"]["conclusion"] == "failure"
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "q4-re-adjudication", "needs.json"), "w", encoding="utf-8") as f:
+              json.dump(needs, f, sort_keys=True)
+          print("Q4_ORIGINAL_NATIVE_AND_INDEPENDENT_GATES_VERIFIED")
+          PY
+
+      - name: Adjudikasi semula bukti asal tanpa menjalankan Native
+        env:
+          NEEDS_JSON_FILE: ${{ runner.temp }}/q4-re-adjudication/needs.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NEEDS_JSON="$(cat "$NEEDS_JSON_FILE")"
+          python3 -B qa/tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py \
+            --preflight-dir "${{ runner.temp }}/q4-re-adjudication/preflight" \
+            --oracle-dir "${{ runner.temp }}/q4-re-adjudication/oracle" \
+            --native-dir "${{ runner.temp }}/q4-re-adjudication/native" \
+            --comparison-dir "${{ runner.temp }}/q4-re-adjudication/comparison" \
+            --output-dir "${{ runner.temp }}/q4-re-adjudication/report" \
+            --expected-qa-head a35e6b5bf72759232e00df6323d36bd6d3e87839 \
+            --evidence-run-id 48504295436 \
+            --evidence-run-attempt 1 \
+            --adjudication-run-id "$GITHUB_RUN_ID"
+
+      - name: Muat naik laporan adjudikasi semula
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-adjudication-rechecked-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-re-adjudication/report/
           if-no-files-found: warn
           retention-days: 30
