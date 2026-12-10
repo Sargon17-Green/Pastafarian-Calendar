@@ -28,10 +28,10 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Set-StrictMode -Version Latest
-          $out=Join-Path $env:RUNNER_TEMP 'i29-v449r2-receipts'
-          $root=Join-Path $env:RUNNER_TEMP 'i29-v449r2-work'
-          $boot=Join-Path $env:RUNNER_TEMP 'i29-v449r2-bootstrap'
-          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1'){throw 'Scope before directory creation'}
+          $out=Join-Path $env:RUNNER_TEMP 'i29-v449r3-receipts'
+          $root=Join-Path $env:RUNNER_TEMP 'i29-v449r3-work'
+          $boot=Join-Path $env:RUNNER_TEMP 'i29-v449r3-bootstrap'
+          if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1')){throw 'Scope before directory creation'}
           if([IO.Path]::GetFullPath($env:RUNNER_TEMP) -ne 'D:\a\_temp'){throw 'Unexpected runner temp'}
           $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
           function New-PrivateDirectory([string]$p){
@@ -45,7 +45,9 @@ jobs:
             }
             [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$p)
             $acl=Get-Acl -LiteralPath $p
-            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value){throw 'Private directory creation verification'}
+            $actualRules=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            $expectedSids=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+            if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actualRules.Count -ne $expectedSids.Count -or @($actualRules | Where-Object {$_.IdentityReference.Value -notin $expectedSids -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private directory creation verification'}
           }
           foreach($d in @($out,$root,$boot)){New-PrivateDirectory $d}
 
@@ -66,8 +68,8 @@ jobs:
           }
           $status='FAIL';$failure=$null
           try{
-            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '28c4787b9c319baffa9e8e47c5ab8e95f8f74731'){throw 'Commit/parent drift'}
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runner or scope drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '832066820c20b25aa10066448b63bb62bf7612a3'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             Check-Hash $bundle '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928){throw 'Bundle length drift'}
@@ -124,7 +126,7 @@ jobs:
             [ordered]@{status='FAIL';error=$failure;compiler_executed=$false;native_executed=$false;compile_authority_used=$false} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
           }finally{
             Remove-Item Env:V448_ARTIFACT_TOKEN -ErrorAction SilentlyContinue
-            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;compiler_executed=$false;native_executed=$false;compile_authority_used=$false;scope='read-only ACL inheritance audit over every V430 pinned file and ancestor; no ACL mutation; no compiler'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;compiler_executed=$false;native_executed=$false;compile_authority_used=$false;scope='ACL audit only; directory security set at creation of three new ephemeral directories; no existing ACL mutation; both observed images admitted for audit only, not compilation'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
             @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
           }
           if($status -ne 'ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS'){throw "ACL audit failed: $failure"}
@@ -133,6 +135,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: issue29-v448-acl-inheritance-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/i29-v449r2-receipts/
+          path: ${{ runner.temp }}/i29-v449r3-receipts/
           if-no-files-found: error
           retention-days: 7
