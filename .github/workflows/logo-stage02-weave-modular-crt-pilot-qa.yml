@@ -236,6 +236,32 @@ jobs:
               return digits
           def logo_digits(xs):
               return "[" + " ".join(str(x) for x in xs) + "]"
+          def add_limbs(a, b):
+              out = []
+              carry = 0
+              for i in range(max(len(a), len(b))):
+                  value = (a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0) + carry
+                  out.append(value % 10000)
+                  carry = value // 10000
+              if carry:
+                  out.append(carry)
+              return out
+          def mul_limbs(a, n):
+              out = []
+              carry = 0
+              for digit in a:
+                  value = digit * n + carry
+                  out.append(value % 10000)
+                  carry = value // 10000
+              while carry:
+                  out.append(carry % 10000)
+                  carry //= 10000
+              return out
+          def dec_mod_small(value, p):
+              r = 0
+              for ch in value:
+                  r = (r * 10 + int(ch)) % p
+              return r
           partial = h["partial4"]
           m4 = logo_digits(dec_limbs(partial["modulusDecimal"]))
           n4 = logo_digits(dec_limbs(partial["totalDecimal"]))
@@ -292,8 +318,37 @@ jobs:
           bye
           """
           (d / "crt-four-driver.logo").write_text(crt_four)
+          n_full = dec_limbs(h["totalDecimal"])
+          q_full = dec_limbs(h["qDecimal"])
+          m_full = dec_limbs(h["modulusDecimal"])
+          b_full = dec_limbs(h["boundDecimal"])
+          n_plus_q = logo_digits(add_limbs(n_full, q_full))
+          n_times_p = logo_digits(mul_limbs(n_full, probes[0][0]))
+          m_times_p = logo_digits(mul_limbs(m_full, probes[0][0]))
+          n_mod_p = dec_mod_small(h["totalDecimal"], probes[0][0])
+          m_mod_p = dec_mod_small(h["modulusDecimal"], probes[0][0])
+          bigint_stress = crt_header + f"""print [WX_PHASE BIGINT_STRESS_FULL_SIZE]
+          make "expectN (bi.make 1 {logo_digits(n_full)})
+          make "expectQ (bi.make 1 {logo_digits(q_full)})
+          make "expectM (bi.make 1 {logo_digits(m_full)})
+          make "expectB (bi.make 1 {logo_digits(b_full)})
+          make "expectNQ (bi.make 1 {n_plus_q})
+          make "expectNmul (bi.make 1 {n_times_p})
+          make "expectMmul (bi.make 1 {m_times_p})
+          wx.test (bi.eq (qa.wx.mod.bi.mul.word :expectN 67108859) :expectNmul) [BI_MUL_N_FULL]
+          wx.test (bi.eq (qa.wx.mod.bi.mul.word :expectM 67108859) :expectMmul) [BI_MUL_M_FULL]
+          wx.test (bi.eq (bi.add :expectN :expectQ) :expectNQ) [BI_ADD_FULL]
+          wx.test ((qa.wx.mod.bi.mod.small :expectN 67108859) = {n_mod_p}) [BI_MOD_N_FULL]
+          wx.test ((qa.wx.mod.bi.mod.small :expectM 67108859) = {m_mod_p}) [BI_MOD_M_FULL]
+          wx.test (bi.gt :expectM :expectB) [BI_BOUND_FULL]
+          print [WX_BIGINT_STRESS 6765 6763 6879]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 6)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          (d / "bigint-stress-driver.logo").write_text(bigint_stress)
           (d / "buffer-driver.logo").write_text(buffer)
-          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\ncrt-four=6\n")
+          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\ncrt-four=6\nbigint-stress=6\n")
           PY
 
       - name: Konstruktar UCBLogo 6.2.5
@@ -341,6 +396,7 @@ jobs:
           run_native four four-driver.logo 8
           run_native buffer buffer-driver.logo 1
           run_native crt-four crt-four-driver.logo 6
+          run_native bigint-stress bigint-stress-driver.logo 6
           test "$(grep -Fxc 'WX_PHASE SMALL_65521' "$d/small.log" || true)" = 1
           test "$(grep -Fxc 'WX_PHASE SMALL_67108859' "$d/small.log" || true)" = 1
           test "$(grep -Fxc 'WX_PHASE K45_ONE_PRIME' "$d/one.log" || true)" = 1
@@ -349,6 +405,8 @@ jobs:
           grep -Fxq 'WX_BUFFER 879 1758' "$d/buffer.log"
           grep -Fxq 'WX_PHASE CRT_PARTIAL_4' "$d/crt-four.log"
           grep -Fxq 'WX_CRT_PARTIAL 4' "$d/crt-four.log"
+          grep -Fxq 'WX_PHASE BIGINT_STRESS_FULL_SIZE' "$d/bigint-stress.log"
+          grep -Fxq 'WX_BIGINT_STRESS 6765 6763 6879' "$d/bigint-stress.log"
           if [ "$fail" = 0 ]; then printf 'PASS\n' > "$d/native-result.txt"; else printf 'FAIL\n' > "$d/native-result.txt"; fi
           test "$fail" = 0
 
