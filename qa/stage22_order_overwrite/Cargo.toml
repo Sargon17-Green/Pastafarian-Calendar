@@ -1,0 +1,9 @@
+[package]
+name = "rust-az-stage22-qa"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+num-bigint = "0.4"
+pastafarian-calendar-rust-az = { path = "../.." }

@@ -1,0 +1,66 @@
+name: Rust Azərbaycan — Stage22 DISCOVERY11
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'qa/stage22_order_overwrite/**'
+      - '.github/workflows/rust-az-stage22-discovery11.yml'
+      - 'audit/STAGE_22_DISCOVERY11_ORDER46_2026-12-10.md'
+permissions:
+  contents: read
+jobs:
+  stage22:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: '1'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.1'
+          components: rustfmt
+      - name: Mənbə kilidi və format
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nSHA=%s\n' "$GITHUB_SHA" > evidence/sha.txt
+          rustc --version | tee evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          base=dc91684c0cbc4747a7fb1bc35537454f3f327dd9
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock DEVELOPMENT_STAGE.md
+          cargo fmt --manifest-path qa/stage22_order_overwrite/Cargo.toml -- --check
+      - name: Əvvəlki Rust sınaqları
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 600s cargo test --all-targets > evidence/prior.txt 2> evidence/prior-stderr.txt
+      - name: Faktiki köhnə yol və müstəqil müqayisə
+        run: |
+          set -euo pipefail
+          manifest=qa/stage22_order_overwrite/Cargo.toml
+          timeout --kill-after=5s 600s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stdout.txt 2> evidence/stderr.txt
+          cp qa/stage22_order_overwrite/Cargo.lock evidence/Cargo.lock
+          grep -Fq 'STAGE22_MATRIX=PASS ROWS=720 ROUNDS=8640 DIVERGENCE=718 EQUAL=2' evidence/stdout.txt
+          python3 qa/stage22_order_overwrite/oracle.py evidence/stdout.txt | tee evidence/oracle.txt
+          set +e
+          timeout --kill-after=5s 120s cargo test --manifest-path "$manifest" --locked --test discovery strict_order46_regression -- --ignored --exact --nocapture > evidence/red.txt 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > evidence/red-exit.txt
+          test "$code" = 101
+          grep -Fq 'DISCOVERY11_ORDER46_OVERWRITE' evidence/red.txt
+          grep -Fq '1 failed' evidence/red.txt
+          printf 'STAGE22_NATIVE=PASS\nSTAGE22_DIFFERENTIAL=PASS\nSTAGE22_STRICT_RED=CONFIRMED\nSTAGE22_CLOSURE=NOT_CLAIMED\n' > evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage22-discovery11
+          path: evidence/
+          if-no-files-found: error
