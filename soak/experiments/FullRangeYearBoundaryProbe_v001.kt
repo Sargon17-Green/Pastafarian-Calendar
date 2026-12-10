@@ -49,15 +49,15 @@ object FullRangeYearBoundaryProbeV001 {
         return "{" +
             "\"record_type\":\"year\"," +
             "\"calculation_day\":\"$C\"," +
-            "\"year\":\${quote(year.number.toString())}," +
-            "\"open_gate_index\":\${quote(year.openGateIndex.toString())}," +
-            "\"close_gate_index\":\${quote(year.closeGateIndex.toString())}," +
-            "\"open_gate_day\":\${quote(year.openDay.toString())}," +
-            "\"close_gate_day\":\${quote(year.closeDay.toString())}," +
-            "\"first_target_day\":\${quote((year.openDay + 1L).toString())}," +
-            "\"last_target_day\":\${quote(year.closeDay.toString())}," +
-            "\"length_days\":\${quote(length.toString())}," +
-            "\"gate_days\":$gateJson" +
+            "\"year\":" + quote(year.number.toString()) + "," +
+            "\"open_gate_index\":" + quote(year.openGateIndex.toString()) + "," +
+            "\"close_gate_index\":" + quote(year.closeGateIndex.toString()) + "," +
+            "\"open_gate_day\":" + quote(year.openDay.toString()) + "," +
+            "\"close_gate_day\":" + quote(year.closeDay.toString()) + "," +
+            "\"first_target_day\":" + quote((year.openDay + 1L).toString()) + "," +
+            "\"last_target_day\":" + quote(year.closeDay.toString()) + "," +
+            "\"length_days\":" + quote(length.toString()) + "," +
+            "\"gate_days\":" + gateJson +
             "}"
     }
 
