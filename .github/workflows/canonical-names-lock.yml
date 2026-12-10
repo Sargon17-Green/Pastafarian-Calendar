@@ -1489,7 +1489,7 @@ jobs:
       - name: Patakbuhin ang Stage45 sa eksaktong selyadong predecessor
         shell: powershell
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
@@ -1528,8 +1528,8 @@ jobs:
         with:
           name: powershell-tagalog-stage45-pinned-predecessor-regression
           path: |
-            \${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-metadata.txt
-            \${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-transcript.txt
+            ${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-metadata.txt
+            ${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-transcript.txt
           if-no-files-found: warn
 
   stage46-third-neighbor-research:
@@ -1549,8 +1549,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     env:
-      STAGE45_PREDECESSOR_RECHECK: \${{ needs.stage45-sealed-predecessor-regression.result }}
-      WINDOWS_NATIVE_BASELINE: \${{ needs.windows-native-stage-current.result }}
+      STAGE45_PREDECESSOR_RECHECK: ${{ needs.stage45-sealed-predecessor-regression.result }}
+      WINDOWS_NATIVE_BASELINE: ${{ needs.windows-native-stage-current.result }}
     steps:
       - uses: actions/checkout@v4
         with:
