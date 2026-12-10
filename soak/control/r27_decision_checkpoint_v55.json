@@ -1,5 +1,5 @@
 {
-  "schema": "R27_READINESS_DECISION_CHECKPOINT_V56/1",
+  "schema": "R27_READINESS_DECISION_CHECKPOINT_V55/1",
   "date": "2026-12-10",
   "status": "READINESS_ONLY_NO_DISPATCH",
   "stop_new_native_soak_dispatch": true,
@@ -635,7 +635,7 @@
     },
     {
       "id": "R27-E-BOUNDARIES",
-      "status": "VALIDATOR_READY_REAL_SOURCE_STREAMS_NOT_GENERATED",
+      "status": "NOT_CERTIFIED_10000_YEAR_RANGE",
       "historical_candidate_years": 3
     },
     {
@@ -660,22 +660,6 @@
       "rejected_source_value": 5781,
       "basis": "6 * 963 = 5778",
       "issue_comment": 7579882420
-    },
-    {
-      "id": "R27-E-BOUNDARY-VALIDATOR",
-      "status": "SYNTHETIC_TESTS_10_OF_10_PASS",
-      "test_blob": "da962ade9877e21c8bc64abfb8fb2a4e1d0910d3"
-    },
-    {
-      "id": "R27-E-BOUNDARY-ADAPTERS",
-      "status": "SOURCE_ONLY_NOT_EXECUTED",
-      "python_blob": "3e9eaaf9adf2c0a7c83310e1bdfd73a97327adf9",
-      "kotlin_blob": "e2e23a1a07926c63dcca7228a5327aabefa095a4"
-    },
-    {
-      "id": "R27-E-KOTLIN-CAPACITY",
-      "status": "UNRESOLVED_HARD_CAP_100000",
-      "theoretical_half_range_gaps_upper_bound": 685000
     }
   ],
   "prohibited": [
@@ -700,55 +684,5 @@
     "derivation": "6 * 963 = 5778",
     "canonical_readme_blob": "74c424b44eadd4ece3f29072ddbf873236557604",
     "canonical_readme_lines": "549-555"
-  },
-  "boundary_pipeline": {
-    "status": "SOURCE_ADAPTERS_AND_VERIFIER_PREPARED_SYNTHETICALLY_TESTED_ONLY",
-    "based_on_checkpoint": "R27_READINESS_DECISION_CHECKPOINT_V55/1",
-    "source_streams_generated": false,
-    "real_source_boundary_comparison": "NOT_RUN",
-    "canonical_manifest_sha256": null,
-    "validator": {
-      "path": "soak/runner/validate_full_range_boundaries_v001.py",
-      "blob": "c7ab66b566f71878e1a6f6c6779b9f1d952dbe15",
-      "test_path": "soak/tests/test_full_range_boundaries_v001.py",
-      "test_blob": "da962ade9877e21c8bc64abfb8fb2a4e1d0910d3",
-      "synthetic_tests": 10,
-      "synthetic_tests_result": "PASS",
-      "python_py_compile": "PASS",
-      "engine_import_compile_or_execution_by_validator": false
-    },
-    "python_adapter": {
-      "path": "soak/experiments/probe_original_python_full_range_boundaries_v001.py",
-      "blob": "3e9eaaf9adf2c0a7c83310e1bdfd73a97327adf9",
-      "source_commit": "0e4e75886dea4f4c7e0b6e39cce79e1d66f046f4",
-      "source_path": "tests/normative_reference.py",
-      "source_sha256": "75d56765b45892940326f67bd85a2c7c9874c01e43b49ee3553c9f6192d94378",
-      "status": "SOURCE_ONLY_NOT_EXECUTED"
-    },
-    "kotlin_adapter": {
-      "path": "soak/experiments/FullRangeYearBoundaryProbe_v001.kt",
-      "blob": "e2e23a1a07926c63dcca7228a5327aabefa095a4",
-      "source_commit": "0c703446d8a3b7435698bd16402ac5fa30e461c9",
-      "source_path": "src/main/kotlin/pastafari/ProductionYearNavigator.kt",
-      "source_blob_sha1": "60a883d078e6ab2d3bdd8cf8958d91bb7025a9de",
-      "status": "SOURCE_ONLY_NOT_COMPILED_OR_EXECUTED_AGAINST_FROZEN_SOURCE"
-    },
-    "documentation": {
-      "path": "soak/docs/R27_E_FULL_RANGE_BOUNDARY_PIPELINE_V56_HE.md",
-      "blob": "b9ac2e7672ffad4f213e4bd76c7e1e33d4e18df6"
-    },
-    "provenance_limit": "Stream header pins are not cryptographic attestation of execution provenance; future acceptance must retain run logs, artifact ID, stream SHA-256, adapter commit and toolchain."
-  },
-  "kotlin_capacity": {
-    "source_default_max_gate_abs_index": 8192,
-    "source_hard_max_gate_abs_index": 100000,
-    "adapter_requested_max_gate_abs_index": 100000,
-    "source_default_max_year_transitions": 128,
-    "adapter_requested_max_year_transitions": 10000,
-    "minimum_gate_index_span_each_side_from_year_5000": 30000,
-    "theoretical_max_gaps_per_year": 137,
-    "theoretical_half_range_gaps_upper_bound": 685000,
-    "status": "UNRESOLVED_HARD_CAP_MAY_BLOCK_FULL_RANGE",
-    "disposition": "Fail closed if the frozen Kotlin source reaches its 100000 index cap. Do not raise or bypass without separate source change, review and approval."
   }
 }
