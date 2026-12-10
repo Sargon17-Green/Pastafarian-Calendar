@@ -51,13 +51,21 @@ impl PhaseHandler for OrderLatchPatch11 {
         if context.discovery10_in_place_stir_observation.is_some()
             || context.metrics.get("discovery10.in_place_stir.calls") != 0
         {
-            return Err(invalid("Stage20 yerində yazma müşahidəsi ilə qarışdırmaq olmaz"));
+            return Err(invalid(
+                "Stage20 yerində yazma müşahidəsi ilə qarışdırmaq olmaz",
+            ));
         }
         if self.post_stir_orders.len() != 12 {
             return Err(invalid("dəqiq 12 sonrakı qarışdırma sırası tələb olunur"));
         }
-        if self.post_stir_orders.iter().any(|order| !valid_order(order)) {
-            return Err(invalid("sonrakı qarışdırma sıralarından biri 1..=6 permutasiyası deyil"));
+        if self
+            .post_stir_orders
+            .iter()
+            .any(|order| !valid_order(order))
+        {
+            return Err(invalid(
+                "sonrakı qarışdırma sıralarından biri 1..=6 permutasiyası deyil",
+            ));
         }
 
         for key in [

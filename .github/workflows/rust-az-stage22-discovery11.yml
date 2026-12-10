@@ -35,7 +35,45 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           base=dc91684c0cbc4747a7fb1bc35537454f3f327dd9
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
-          git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+            else
+              exit 1
+            fi
+          fi
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests tools Cargo.toml Cargo.lock DEVELOPMENT_STAGE.md \
+            ':(exclude)src/lib.rs' \
+            ':(exclude)src/patch11_order_latch.rs' \
+            ':(exclude)tools/stage04_whole_stage_acceptance.py' \
+            ':(exclude)DEVELOPMENT_STAGE.md'
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          base = "dc91684c0cbc4747a7fb1bc35537454f3f327dd9"
+          original = subprocess.check_output(["git", "show", f"{base}:src/lib.rs"], text=True)
+          current = Path("src/lib.rs").read_text(encoding="utf-8")
+          allowed = (
+              "pub mod patch11_order_latch;\n",
+              "    pub(crate) order_at_46_latch: Option<[u8; 6]>,\n",
+              "    pub(crate) post_stir_order_diagnostic: Option<[u8; 6]>,\n",
+              "    pub patch11_order_latch_observation: Option<patch11_order_latch::OrderLatchObservation>,\n",
+              "            order_at_46_latch: None,\n",
+              "            post_stir_order_diagnostic: None,\n",
+              "            patch11_order_latch_observation: None,\n",
+          )
+          for fragment in allowed:
+              if current.count(fragment) != 1:
+                  raise SystemExit("PATCH11 lib.rs əlavəsi dəqiq deyil: " + repr(fragment))
+              current = current.replace(fragment, "", 1)
+          if current != original:
+              raise SystemExit("Stage22 sələf mənbələrində PATCH11 xaricində dəyişiklik var")
+          PY
           cargo fmt --manifest-path qa/stage22_order_overwrite/Cargo.toml -- --check
       - name: Əvvəlki Rust sınaqları
         run: |

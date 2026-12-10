@@ -40,9 +40,18 @@ def csv(v):
     return ",".join(map(str, v))
 
 
-def main(path):
+def read_records(path):
     actual = {}
+    prefixed_d46 = False
+    libtest_prefix = "test observed_matrix ... "
     for line in Path(path).read_text().splitlines():
+        if line.startswith(libtest_prefix):
+            if not line.startswith(libtest_prefix + "D46 "):
+                raise ValueError("Libtest prefiksi gözlənilməz xam sətirə əlavə olunub")
+            if prefixed_d46:
+                raise ValueError("D46 qeydi libtest prefiksi ilə bir neçə dəfə gəlib")
+            prefixed_d46 = True
+            line = line[len(libtest_prefix):]
         parts = line.split()
         if not parts or parts[0] not in ("D46", "POST", "FINAL"):
             continue
@@ -51,6 +60,11 @@ def main(path):
         if key in actual:
             raise ValueError("Təkrar xam sətir")
         actual[key] = parts[n:]
+    return actual
+
+
+def main(path):
+    actual = read_records(path)
     diff = [0] * 12
     for rank in range(1, 721):
         order, b = drop46(rank)

@@ -137,7 +137,7 @@ jobs:
           printf '%s\n' "$red" > evidence/strict_red_exit.txt
           test "$red" = 101
           grep -Fq 'DISCOVERY10_IN_PLACE_STIR_DIVERGENCE' evidence/red.stderr.txt
-          grep -Fq 'test stage20_strict_red ... FAILED' evidence/red.stdout.txt
+          grep -Fq 'test stage20_strict_red ... FAILED' evidence/red.stdout.txt || grep -Fq 'test stage20_strict_red ... FAILED' evidence/red.stderr.txt
           printf 'STAGE20_NATIVE=PASS\nSTAGE20_DIFFERENTIAL=PASS\nSTAGE20_STRICT_RED=CONFIRMED\nHISTORICAL_ORIGINAL_RED=NOT_CLAIMED\nSTAGE20_CLOSURE=%s\n' "$closure" > evidence/result.txt
       - uses: actions/upload-artifact@v4
         if: always()

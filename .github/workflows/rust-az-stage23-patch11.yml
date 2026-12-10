@@ -12,6 +12,7 @@ on:
       - 'audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md'
       - '.github/workflows/rust-az-stage23-patch11.yml'
       - '.github/workflows/rust-az-stage21-patch10.yml'
+      - '.github/workflows/rust-az-stage22-discovery11.yml'
 permissions:
   contents: read
 jobs:
@@ -21,7 +22,7 @@ jobs:
     env:
       CARGO_BUILD_JOBS: '1'
       RUST_TEST_THREADS: '1'
-      CARGO_TARGET_DIR: ${{ runner.temp }}/rust-az-stage23-target
+      CARGO_TARGET_DIR: /tmp/rust-az-stage23-target
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,6 +78,7 @@ jobs:
               ".github/workflows/rust-az-stage19-patch09.yml",
               ".github/workflows/rust-az-stage20-discovery10.yml",
               ".github/workflows/rust-az-stage21-patch10.yml",
+              ".github/workflows/rust-az-stage22-discovery11.yml",
               ".github/workflows/rust-az-stage23-patch11.yml",
           }
           if not changed <= allowed:
@@ -84,7 +86,7 @@ jobs:
           if not allowed <= changed:
               raise SystemExit("Gözlənilən dəyişiklik çatışmır: " + repr(sorted(allowed - changed)))
           PY
-          git diff --quiet "$base" "$GITHUB_SHA" -- src/patch10_snapshot_stir.rs tests/stage21_patch10_snapshot_stir.rs qa/stage22_order_overwrite
+          git diff --quiet "$base" "$GITHUB_SHA" -- src/patch10_snapshot_stir.rs tests/stage21_patch10_snapshot_stir.rs qa/stage22_order_overwrite audit/STAGE_22_DISCOVERY11_ORDER46_2026-12-10.md
           python3 - <<'PY'
           import subprocess
           from pathlib import Path
