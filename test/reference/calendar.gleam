@@ -1042,7 +1042,8 @@ fn count_bounded(
           case dict.get(memo, key) {
             Ok(value) -> #(value, memo)
             Error(_) -> {
-              let value = count_bounded_inclusion_exclusion(rem, slots, low, high)
+              let value =
+                count_bounded_inclusion_exclusion(rem, slots, low, high)
               #(value, dict.insert(memo, key, value))
             }
           }
