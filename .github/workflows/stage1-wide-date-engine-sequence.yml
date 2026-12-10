@@ -1,0 +1,72 @@
+name: Ullorsiutit annertusisat — transaktionit marluk
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'rtl/pcal_sauce_engine.sv'
+      - 'rtl/pcal_sauce_engine_wide.sv'
+      - 'rtl/pcal_choice_engine.sv'
+      - 'rtl/pcal_gate_cursor_wide.sv'
+      - 'rtl/pcal_year_engine_wide.sv'
+      - 'rtl/pcal_cutlet_engine_wide.sv'
+      - 'rtl/pcal_month_engine_wide.sv'
+      - 'rtl/pcal_h_root_engine.sv'
+      - 'rtl/pcal_h_table_store.sv'
+      - 'rtl/pcal_month_h_table_pipeline_wide.sv'
+      - 'rtl/pcal_weave_rank_engine_wide.sv'
+      - 'rtl/pcal_weave_lex_engine.sv'
+      - 'rtl/pcal_date_engine_wide.sv'
+      - 'tests/tb_pcal_date_engine_wide_sequence.cpp'
+      - '.github/workflows/stage1-wide-date-engine-sequence.yml'
+permissions:
+  contents: read
+jobs:
+  sequence:
+    name: Transaktionit marluk reset-eqanngitsumik
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verilator aamma clang ikkukkit
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 600s sudo apt-get update
+          timeout 600s sudo apt-get install -y verilator clang
+      - name: Source-it uppernarsakkit aamma compile-git
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-wide-date-engine-sequence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence-wide-date-engine-sequence/checked-head.txt
+          src=(rtl/pcal_sauce_engine.sv rtl/pcal_sauce_engine_wide.sv rtl/pcal_choice_engine.sv rtl/pcal_gate_cursor_wide.sv rtl/pcal_year_engine_wide.sv rtl/pcal_cutlet_engine_wide.sv rtl/pcal_month_engine_wide.sv rtl/pcal_h_root_engine.sv rtl/pcal_h_table_store.sv rtl/pcal_month_h_table_pipeline_wide.sv rtl/pcal_weave_rank_engine_wide.sv rtl/pcal_weave_lex_engine.sv rtl/pcal_date_engine_wide.sv)
+          sha256sum "${src[@]}" tests/tb_pcal_date_engine_wide_sequence.cpp > evidence-wide-date-engine-sequence/source-sha256.txt
+          verilator --version > evidence-wide-date-engine-sequence/verilator-version.txt
+          clang++ --version > evidence-wide-date-engine-sequence/clang-version.txt
+          ulimit -S -v 3145728
+          ulimit -H -v 3145728
+          /usr/bin/time -v timeout -k 5s 900s bash -euo pipefail -c '
+            verilator --cc --exe --compiler clang -Wno-fatal --output-split 100 --output-split-cfuncs 10 --unroll-count 64 --unroll-stmts 1 --top-module pcal_date_engine_wide --Mdir /tmp/pcal-date-engine-wide-sequence "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_sauce_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_choice_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_gate_cursor_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_year_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_cutlet_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_root_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_h_table_store.sv" "$GITHUB_WORKSPACE/rtl/pcal_month_h_table_pipeline_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_rank_engine_wide.sv" "$GITHUB_WORKSPACE/rtl/pcal_weave_lex_engine.sv" "$GITHUB_WORKSPACE/rtl/pcal_date_engine_wide.sv" "$GITHUB_WORKSPACE/tests/tb_pcal_date_engine_wide_sequence.cpp"
+            find /tmp/pcal-date-engine-wide-sequence -maxdepth 1 -name "*.cpp" -printf "%s %f\n" | sort -nr > "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-sizes.txt"
+            test -s "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-sizes.txt"
+            head -n 1 "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-sizes.txt" > "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-largest.txt"
+            largest=$(cut -d " " -f 2 "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-largest.txt")
+            wc -l "/tmp/pcal-date-engine-wide-sequence/$largest" >> "$GITHUB_WORKSPACE/evidence-wide-date-engine-sequence/codegen-largest.txt"
+            make -C /tmp/pcal-date-engine-wide-sequence -f Vpcal_date_engine_wide.mk -j1 CXX=clang++ OPT_FAST=-O0 OPT_SLOW=-O0
+          ' 2>&1 | tee evidence-wide-date-engine-sequence/compile.log
+      - name: Transaktionit marluk misilikkit
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v timeout -k 5s 2400s /tmp/pcal-date-engine-wide-sequence/Vpcal_date_engine_wide 2>&1 | tee evidence-wide-date-engine-sequence/sequence.log
+          test "$(grep -c '^DATE_ENGINE_SEQUENCE_TRANSACTION_PASS id=1 ' evidence-wide-date-engine-sequence/sequence.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_SEQUENCE_TRANSACTION_PASS id=2 ' evidence-wide-date-engine-sequence/sequence.log)" = 1
+          test "$(grep -c '^DATE_ENGINE_SEQUENCE_PASS transactions=2 reset_pulses=1 base_changes=1 stale_table=0 stale_response=0 stale_outputs=0$' evidence-wide-date-engine-sequence/sequence.log)" = 1
+          ! grep -q '^DATE_ENGINE_SEQUENCE_FAIL ' evidence-wide-date-engine-sequence/sequence.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wide-date-engine-sequence-evidence
+          path: evidence-wide-date-engine-sequence/
+          if-no-files-found: warn
