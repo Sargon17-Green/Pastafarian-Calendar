@@ -51,7 +51,7 @@ jobs:
           New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '71b40180cf53a6ab7472d3db78c2a53b94644319'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '494ad6b0ef52b71f72313ceed72d1d17390421e9'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
@@ -70,10 +70,10 @@ jobs:
             if($LASTEXITCODE -ne 0 -or $auditBlob -ne 'f136b77e6f092a1517af5ae8684e238ef5062c00'){throw 'V450 ACL audit blob drift'}
             $adapterBlob=git hash-object --path=qa/v450/acl_preflight_adapter_v450.ps1 -- $adapter
             if($LASTEXITCODE -ne 0 -or $adapterBlob -ne '68c782cf517d0f51630fd9d6bee8ff36a344305f'){throw 'V450 ACL adapter blob drift'}
-            $raw=[IO.File]::ReadAllText($wrapper)
+            $raw=[IO.File]::ReadAllText($wrapper).Replace("`r`n","`n").Replace("`r","`n")
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'71b40180cf53a6ab7472d3db78c2a53b94644319')
+            $new=$raw.Replace($old,'494ad6b0ef52b71f72313ceed72d1d17390421e9')
             $oldDir='function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}'
             if([regex]::Matches($new,[regex]::Escape($oldDir)).Count -ne 1){throw 'Wrapper private scripts directory marker'}
             $newDir=@'
@@ -95,7 +95,7 @@ jobs:
           }
           function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}
           '@
-            $newDir=$newDir.TrimEnd([char]10,[char]13)
+            $newDir=$newDir.Replace("`r`n","`n").Replace("`r","`n").TrimEnd([char]10,[char]13)
             $new=$new.Replace($oldDir,$newDir)
             $oldLoop='foreach($d in @($scripts,$inputs,$outputs,$work,$temp,$art,$manifestDir)){New-Dir $d}'
             if([regex]::Matches($new,[regex]::Escape($oldLoop)).Count -ne 1){throw 'Wrapper scripts directory creation marker'}
@@ -119,11 +119,14 @@ jobs:
           $adapterCopyBlob=git -C $RepositoryRoot hash-object --path=qa/v450/acl_preflight_adapter_v450.ps1 -- $adapterCopy
           if($LASTEXITCODE -ne 0 -or $adapterCopyBlob -ne $adapterBlob){throw 'V450 ACL adapter copy drift'}
           '@
-            $inject=$inject.TrimEnd([char]10,[char]13)
+            $inject=$inject.Replace("`r`n","`n").Replace("`r","`n").TrimEnd([char]10,[char]13)
             $new=$new.Replace($needle,$needle+[string][char]10+$inject)
             $corrected=Join-Path $boot 'run_v450.ps1'
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
-            if((Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant() -ne '741e4df0a3d39c4710d3da0bb8bc002fd1ed121ffcbc2ba0c468b57f0b5e1805'){throw 'Corrected V450 wrapper pin drift'}
+            $actualWrapperHash=(Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant()
+            Copy-Item -LiteralPath $corrected -Destination (Join-Path $out 'run_v450.corrected.ps1')
+            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='93986118fb0721b93f2df3f00e3940eb7cda1bb410efd368bc4d4f77bd5b2954';bytes=(Get-Item -LiteralPath $corrected).Length;parent='494ad6b0ef52b71f72313ceed72d1d17390421e9'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
+            if($actualWrapperHash -ne '93986118fb0721b93f2df3f00e3940eb7cda1bb410efd368bc4d4f77bd5b2954'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
