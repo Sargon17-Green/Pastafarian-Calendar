@@ -58,7 +58,7 @@ jobs:
             ':(exclude)src/patch10_snapshot_stir.rs' \
             ':(exclude)tests/stage21_patch10_snapshot_stir.rs' \
             ':(exclude)tools/stage21_patch10_oracle.py' \
-  ':(exclude)tools/stage04_whole_stage_acceptance.py'
+            ':(exclude)tools/stage04_whole_stage_acceptance.py'
           python3 - <<'PY'
           from pathlib import Path
           import subprocess

@@ -101,3 +101,5 @@ Stage21 qəbulundan sonra layihə əhatəsi bağlanır. Stage22 və sonrakı mə
 Stage04-ün fail-closed bütöv-mərhələ sübut yoxlayıcısı Stage21/PATCH10 qəbul edilmiş vəziyyətini dəstəkləyəcək şəkildə genişləndirildi. Stage21 auditində ACCEPTED markerini ayrıca tələb edir; yanlış Stage21 vəziyyətləri üçün əlavə self-testlər mövcuddur. Bu, Stage04 istehsal kodunu və Stage21 mənbə davranışını dəyişmir.
 
 Stage21 workflow-un mənbə kilidi Stage04-ün bu governance yoxlayıcısını ayrıca istisna edir; onun öz Stage04 workflow-u isə dəyişdirilmiş checker-in 43 self-testini və bütöv-mərhələ sübutunu ayrıca icra edir.
+
+Stage21 workflow mənbə kilidində Stage04 governance aləti üçün əlavə edilmiş pathspec sətrinin YAML run blokundakı girintisi düzəldildi. Əvvəlki cəhd workflow parser mərhələsində job yaratmadı; bu nəticə Native PASS sayılmır.
