@@ -84,7 +84,7 @@
 
 ## 8. 正式來源 Native 回歸閘門
 
-新增獨立工作流程 `.github/workflows/perl-stage23-formal-native.yml` 與執行器 `qa/perl-guoyu/stage23_integration/run_formal_native.sh`。它只載入正式 `lib/` 模組，鎖定正式模組及 `t/97` blob，並在 393,216 KiB VSZ、120 秒逾時、5 秒終止寬限下執行 `t/97`。工作流程只接受提交訊息標記 `[stage23-formal-native]`；不觸發既有隔離候選 Native 工作，也不改動候選驗收契約。該閘門的結果仍須依實際完成的 run/job/log/artifact 裁定。
+在既有 `.github/workflows/canonical-names-lock.yml` 加入獨立 job `stage23-formal-source-native-regression`，依賴 `verify`，只接受提交訊息標記 `[stage23-formal-native]`。執行器為 `qa/perl-guoyu/stage23_integration/run_formal_native.sh`：只載入正式 `lib/` 模組，鎖定正式模組、MonthOccurrence 及 `t/97` blob，並在 393,216 KiB VSZ、120 秒逾時、5 秒終止寬限下執行 `t/97`。既有隔離候選 job 仍只接受 `[stage23-native]`，本標記不會觸發候選 Native，也不改動候選驗收契約。結果仍須依實際完成的 run/job/log/artifact 裁定。
 
 ## 9. 裁定
 

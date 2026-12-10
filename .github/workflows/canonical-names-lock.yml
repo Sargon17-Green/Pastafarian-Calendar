@@ -4241,3 +4241,34 @@ jobs:
           path: qa/perl-guoyu/stage23_native/results/**
           if-no-files-found: warn
           retention-days: 30
+
+  stage23-formal-source-native-regression:
+    name: 第23階段正式來源舊域 Native 回歸
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref_name == 'Perl+國語' && contains(github.event.head_commit.message, '[stage23-formal-native]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+    steps:
+      - name: 取得來源
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 安裝 Perl 5.40
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.40'
+      - name: 執行正式來源舊域 Native 回歸
+        shell: bash
+        run: bash qa/perl-guoyu/stage23_integration/run_formal_native.sh
+      - name: 保存完整原始證據
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage23-formal-native-${{ github.sha }}
+          path: qa/perl-guoyu/stage23_integration/results/**
+          if-no-files-found: warn
+          retention-days: 30
