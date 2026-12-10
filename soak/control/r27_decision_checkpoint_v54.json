@@ -1,0 +1,660 @@
+{
+  "schema": "R27_READINESS_DECISION_CHECKPOINT_V54/1",
+  "date": "2026-12-10",
+  "status": "READINESS_ONLY_NO_DISPATCH",
+  "stop_new_native_soak_dispatch": true,
+  "annual_credit": 0,
+  "admitted_engines": 0,
+  "source_roster": {
+    "commit": "7f8e896b02a8147a4a5357467636d88d886fdaa0",
+    "blob": "ce154853d7f049c7bd44869ff4f98dfe01b43623",
+    "historical_count": 91,
+    "not_current_or_independent_certification": true,
+    "records": [
+      {
+        "record_id": "REF-01",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-02",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-03",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-04",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-05",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-06",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-07",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-08",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-09",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-10",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-11",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-12",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-13",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-14",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-15",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-16",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-17",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-18",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-19",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-20",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-21",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-22",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-23",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-24",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-25",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-26",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-27",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-28",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-29",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-30",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-31",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-32",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-33",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-34",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-35",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-36",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-37",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-38",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-39",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-40",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-41",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-42",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-43",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-44",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-45",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-46",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-47",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-48",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-49",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-50",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-51",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-52",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-53",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-54",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-55",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-56",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-57",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "REF-58",
+        "source_kind": "reference",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-01",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-02",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-03",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-04",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-05",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-06",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-07",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-08",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-09",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TRIAGE-10",
+        "source_kind": "triage",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-AUTH-JS",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-FAST-JS",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-PY",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-RUBY",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-JAVA",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-C",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-CPP",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MAIN-COBOL",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "SEER-NATIVE",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "LATIN-CPP",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "LATIN-CELERITAS",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "VIET-ELIXIR",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "INTERLINGUE-JS",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "TURKISH-PY",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "POLISH-MATLAB",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "COPTIC-X64",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "AMHARIC-V",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "MARATHI-TS",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "PALEO-CODESH",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "WELSH-KOTLIN-PRODUCTION",
+        "source_kind": "production_candidate",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "SEER-NEXT-YEAR-CACHE",
+        "source_kind": "variant",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "SEER-NEXT-HYBRID",
+        "source_kind": "variant",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      },
+      {
+        "record_id": "SEER-NEXT-COLD-PROBE",
+        "source_kind": "variant",
+        "admission": "NOT_ADMITTED",
+        "lineage": "REVIEW_REQUIRED_OR_RECONCILE_EXISTING_EVIDENCE"
+      }
+    ]
+  },
+  "scope": {
+    "first_year": null,
+    "last_year": null,
+    "ordered_calculation_days": null,
+    "calculation_day_policy": null,
+    "boundary_manifest_sha256": null,
+    "admitted_inventory_sha256": null
+  },
+  "historical_boundary_candidate": {
+    "c": "-15055671",
+    "years": [
+      {
+        "year": 4999,
+        "first": "-15061828",
+        "last": "-15057703",
+        "days": 4126
+      },
+      {
+        "year": 5000,
+        "first": "-15057702",
+        "last": "-15053459",
+        "days": 4244
+      },
+      {
+        "year": 5001,
+        "first": "-15053458",
+        "last": "-15047892",
+        "days": 5567
+      }
+    ],
+    "status": "CONCORDANT_NOT_CANONICALLY_CERTIFIED",
+    "source_commit": "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda",
+    "source_blob": "93539b392d115b2cd31bbd42eeed5bece5e4f402"
+  },
+  "gates": [
+    {
+      "id": "R27-D-COMPAT",
+      "status": "VERIFIED_ISOLATED_PROMOTION_DECISION_PENDING",
+      "base": "1222d2c7a42c1ca7ca40a7d3c0b6647a937f5dda",
+      "candidate": "5c142dcd5f6c1e805ce721dfe370f2b6b9da5ac6",
+      "run": 47419009669,
+      "artifact": 15884808669,
+      "sha256": "22e6ae22383cb110cc7daf42964bb618000e7201b706ef21d65fc5fea28e8fd9",
+      "manifest_verified": 48,
+      "tests": {
+        "crashstore": 12,
+        "scheduler": 12,
+        "resource_guards": 2,
+        "year_validator": 10
+      }
+    },
+    {
+      "id": "R27-D-HOST",
+      "status": "ACTIVE_JOB_COMPONENT_ACCEPTED_INTEGRATION_PENDING",
+      "evidence_comment": 7407393127
+    },
+    {
+      "id": "R27-D-INTEGRATED",
+      "status": "NOT_RUN",
+      "remaining": [
+        "actual Windows fixed-c baseline-first supervisor integration",
+        "crash-safe raw receipt binding and live child adoption in integrated path",
+        "visible progress and measured resources"
+      ]
+    },
+    {
+      "id": "R27-E-RANGE-C",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "R27-E-BOUNDARIES",
+      "status": "NOT_CERTIFIED",
+      "historical_candidate_years": 3
+    },
+    {
+      "id": "R27-E-INVENTORY",
+      "status": "NOT_CERTIFIED",
+      "historical_records": 91
+    },
+    {
+      "id": "R27-B-ADA",
+      "status": "FOCUSED_DEFECT_REGRESSION_PASS_ONLY",
+      "run": 48498588415,
+      "artifact": 16380000187,
+      "sha256": "d95287c50ca9f1860e74f3b6458d91965f1ca31bac644f4d4150808c2539686c",
+      "manifest_verified": 51,
+      "unique_new_witnesses": 0,
+      "annual_credit": 0
+    }
+  ],
+  "prohibited": [
+    "F",
+    "native_soak_dispatch",
+    "main_changes",
+    "production_promotion",
+    "merge",
+    "release"
+  ]
+}
