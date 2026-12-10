@@ -443,12 +443,88 @@ function Get-Stage45AncestorMetadataBytes {
     return ,$result
 }
 
+
+# Stage46 exact route: ang metadata ay projection ng eksaktong selyadong Stage45.
+# Tinatanggap lamang ang buong nakapirming suffix; walang pagluwag sa Stage45 classifier.
+function Get-Stage46MetadataSuffixLines {
+    return @(
+        'STAGE46_DISCOVERY=THIRD_NEIGHBOR_YEAR5000_GATE_INTERACTION',
+        'STAGE46_PLANNING_STATUS=CONTRACT_OPEN',
+        'STAGE46_PLANNED_CALC_DAYS=6',
+        'STAGE46_PLANNED_GATES_PER_CONTEXT=4',
+        'STAGE46_PLANNED_TARGET_OFFSETS=-5,-4,4,5',
+        'STAGE46_PLANNED_TARGET_DAYS=16',
+        'STAGE46_PLANNED_SEALS=10',
+        'STAGE46_PLANNED_ENDPOINTS=960',
+        'STAGE46_PLANNED_RECTANGLES=480',
+        'STAGE46_PLANNED_STRUCTURAL_GUARDS=67',
+        'STAGE46_PLANNED_SOURCE_CONTEXTS=96',
+        'STAGE46_PLANNED_ORACLE_CONTEXTS=96',
+        'STAGE46_PLANNED_SHORT_RANK_CASES=3840',
+        'STAGE46_PLANNED_WIDE_RANK_CASES=3840',
+        'STAGE46_PLANNED_ASSERTIONS=45187',
+        'STAGE46_RUNTIME_VERIFICATION=NOT_RUN',
+        'STAGE46_ACTIVATION=NOT_ACTIVATED',
+        'STAGE46_NATIVE_ACCEPTANCE=NOT_CLAIMED',
+        'STAGE46_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN'
+    )
+}
+function Get-Stage46AncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $text = $utf8.GetString($Bytes)
+    $marker = 'STAGE46_DISCOVERY=THIRD_NEIGHBOR_YEAR5000_GATE_INTERACTION'
+    $suffixStart = $text.IndexOf($marker,[StringComparison]::Ordinal)
+    if ($suffixStart -lt 0 -or $text.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $suffixStart) {
+        throw 'STAGE46_SUFFIX_MISSING_OR_DUPLICATED'
+    }
+    if ($suffixStart -gt 0 -and $text[$suffixStart-1] -ne [char]10) {
+        throw 'STAGE46_SUFFIX_NOT_LINE_ALIGNED'
+    }
+    $expectedSuffix = (Get-Stage46MetadataSuffixLines) -join ([string][char]10)
+    $expectedSuffix += [string][char]10
+    $actualSuffix = $text.Substring($suffixStart)
+    if ($actualSuffix -cne $expectedSuffix) { throw 'STAGE46_SUFFIX_NOT_EXACT' }
+    $prefix = $text.Substring(0,$suffixStart)
+    $lf = [string][char]10
+    $projectedText = $prefix.Replace(('CURRENT_STAGE=46' + $lf),('CURRENT_STAGE=45' + $lf)).Replace(('CURRENT_DISCOVERY=31' + $lf),('CURRENT_DISCOVERY=30' + $lf))
+    [byte[]]$projected = $utf8.GetBytes($projectedText)
+    if ((Get-Stage45MetadataRoute -Bytes $projected) -cne 'SEALED_RECHECK_CANDIDATE') {
+        throw 'STAGE46_STAGE45_SEALED_ANCESTOR_MISMATCH'
+    }
+    return ,$projected
+}
+function Get-Stage46MetadataRoute {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    try {
+        $null = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
+        return 'RESEARCH_PREFLIGHT'
+    } catch {
+        return 'REJECT_STATE'
+    }
+}
+
 # Stage44 is classified independently; predecessor consumers see only the frozen
 # Stage43 map. Shape compatibility must not be interpreted as Stage44 acceptance.
 function Get-Stage43PredecessorCompatibilityState {
     [CmdletBinding()]
     param([Parameter(Mandatory=$true)][AllowNull()][AllowEmptyCollection()][byte[]]$Bytes,
           [Parameter(Mandatory=$true)][string]$RepositoryRoot)
+
+    # Unang i-project ang eksaktong Stage46 open-research state sa selyadong Stage45.
+    $stage46Route = 'REJECT_STATE'
+    if ($null -ne $Bytes) { $stage46Route = Get-Stage46MetadataRoute -Bytes $Bytes }
+    if ($stage46Route -ceq 'RESEARCH_PREFLIGHT') {
+        [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
+        $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $stage45Bytes -RepositoryRoot $RepositoryRoot
+        if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or
+            $ancestor.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY' -or
+            $ancestor.Stage45Profile -cne 'SEALED_EXACT_ANCESTOR_ONLY') {
+            return New-StageMetadataStateResult -Success $false -ReasonCode 'STAGE46_INVALID_STAGE45_ANCESTOR' -Profile 'REJECT_STATE'
+        }
+        $ancestor | Add-Member -NotePropertyName Stage46Profile -NotePropertyValue 'RESEARCH_PREFLIGHT_ANCESTOR_ONLY'
+        return $ancestor
+    }
 
     # Tanging eksaktong pending, implementing o sealed na Stage45 bytes ang maaaring i-project para sa mga consumer ng ninuno.
     $stage45Route = 'REJECT_STATE'
