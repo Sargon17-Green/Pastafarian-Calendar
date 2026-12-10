@@ -1,0 +1,59 @@
+{
+  "calculation_jdn": -13334246,
+  "gate_positions": {
+    "-1": -13334749,
+    "-10": -13339112,
+    "-11": -13339658,
+    "-12": -13340404,
+    "-2": -13335190,
+    "-3": -13335519,
+    "-4": -13336278,
+    "-5": -13336711,
+    "-6": -13337601,
+    "-7": -13338159,
+    "-8": -13338573,
+    "-9": -13339061,
+    "0": -13334246,
+    "1": -13333901,
+    "10": -13328341,
+    "11": -13327890,
+    "12": -13327624,
+    "13": -13327204,
+    "14": -13326467,
+    "2": -13333083,
+    "3": -13332252,
+    "4": -13332034,
+    "5": -13331180,
+    "6": -13331044,
+    "7": -13330370,
+    "8": -13329721,
+    "9": -13329104
+  },
+  "gates_sha256": "f2d5c4275dcc4294bd892b8699f8a41b07852940906c13c8f8e43229fefa46c1",
+  "project_id": "PC-BRANCH-PHP-MALAY",
+  "proposed_years": [
+    {"closeGateDay": -13336278, "closeGateIndex": -4, "number": 4999, "openGateDay": -13340404, "openGateIndex": -12},
+    {"closeGateDay": -13332034, "closeGateIndex": 4, "number": 5000, "openGateDay": -13336278, "openGateIndex": -4},
+    {"closeGateDay": -13326467, "closeGateIndex": 14, "number": 5001, "openGateDay": -13332034, "openGateIndex": 4}
+  ],
+  "reference_sha256": "46b2f316eb2b08c2dc99fd827d8e0a227061c9b97bbb708842318c08a7bf1880",
+  "reference_zip_sha256": "27f6de6de2ff525e32d5d5f7bc55ce41ebeae9d488212f5c07a6a74ee800b500",
+  "source_commit": "cc2cf0b422757a5e7c33218ce30cffa8f99c6786",
+  "status": "Q2_INPUT_ONLY_NOT_ACCEPTANCE",
+  "targets": [
+    -13340403,
+    -13338341,
+    -13336278,
+    -13336277,
+    -13334156,
+    -13332034,
+    -13332033,
+    -13329251,
+    -13326467
+  ],
+  "trusted_years": [
+    {"closeGateDay": -13336278, "closeGateIndex": -4, "number": 4999, "openGateDay": -13340404, "openGateIndex": -12},
+    {"closeGateDay": -13332034, "closeGateIndex": 4, "number": 5000, "openGateDay": -13336278, "openGateIndex": -4},
+    {"closeGateDay": -13326467, "closeGateIndex": 14, "number": 5001, "openGateDay": -13332034, "openGateIndex": 4}
+  ]
+}
