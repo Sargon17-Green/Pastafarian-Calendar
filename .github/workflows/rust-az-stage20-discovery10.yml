@@ -13,6 +13,7 @@ on:
       - 'audit/STAGE_20_DISCOVERY10_CONTRACT_2026-12-09.md'
       - 'audit/STAGE_20_DISCOVERY10_CANDIDATE_2026-12-09.md'
       - 'audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md'
+      - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
       - '.github/workflows/rust-az-stage20-discovery10.yml'
       - '.github/workflows/rust-az-stage19-patch09.yml'
 permissions:

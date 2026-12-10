@@ -12,6 +12,7 @@ on:
       - 'DEVELOPMENT_STAGE.md'
       - 'audit/STAGE_19_PATCH09_CANDIDATE_2026-12-09.md'
       - 'audit/STAGE_19_PATCH09_ACCEPTANCE_2026-12-09.md'
+      - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
       - '.github/workflows/rust-az-stage19-patch09.yml'
 permissions:
   contents: read

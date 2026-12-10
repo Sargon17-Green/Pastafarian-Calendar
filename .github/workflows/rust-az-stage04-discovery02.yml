@@ -20,6 +20,7 @@ on:
       - 'audit/STAGE_04_DISCOVERY02_BASELINE_CONTRACT_2026-10-31.md'
       - 'audit/STAGE_04_DISCOVERY02_ARCHIVED_ROUTE_CONTRACT_2026-10-31.md'
       - 'audit/STAGE_04_DISCOVERY02_DIRECT_RUNTIME_DIFFERENTIAL_CONTRACT_2026-11-01.md'
+      - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
       - '.github/workflows/rust-az-stage04-discovery02.yml'
   workflow_dispatch:
 

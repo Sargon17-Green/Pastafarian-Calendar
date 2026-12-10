@@ -11,6 +11,7 @@ on:
       - 'Cargo.lock'
       - 'DEVELOPMENT_STAGE.md'
       - 'audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md'
+      - 'audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md'
       - '.github/workflows/rust-az-stage18-discovery09.yml'
 
 permissions:

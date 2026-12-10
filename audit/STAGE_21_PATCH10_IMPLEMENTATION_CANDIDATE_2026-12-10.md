@@ -36,3 +36,12 @@ MAIN_MERGE_RELEASE=OUT_OF_SCOPE
 src/discovery10_in_place_stir.rs, tests/stage20_discovery10_in_place_stir.rs, tools/stage20_discovery10_oracle.py, Stage19 faylları, Cargo.toml və Cargo.lock dəyişdirilmir. src/lib.rs-də yalnız PATCH10 modul qeydiyyatı, müşahidə sahəsi və onun başlanğıc dəyəri əlavə olunur. Stage20 workflow-u yeni Stage21 fayllarını Stage20 mənbə kilidindən ayrıca istisna edir; Stage20 sınaqları yenə bütün target-lərlə işləyir.
 
 Bu sənəd namizəd tətbiqi təsvir edir. Native, differential, CI artefaktı və bütöv Stage21 qəbulunun nəticələri ayrıca yoxlanılmadan STAGE21_CLOSURE=ACCEPTED elan edilmir.
+
+## CI icra qeydləri — 2026-12-10
+
+- 4188d11: ilk Stage21/Stage20/Stage18/Stage04 yoxlamalarında Rust format fərqləri tapıldı; Native sınaqlara keçilmədi.
+- e0f63df: sələf workflow mənbə kilidləri Stage21 fayllarını ayrıca istisna edəcək şəkildə uzadıldı. Stage21 format yoxlaması hələ iki format fərqi tapdı.
+- 0238294: sələf və format qapıları keçdi. Rust 1.100.1 ilə ilk Cargo sınağı --locked səbəbindən exit 101 verdi: repoda əvvəlcədən Cargo.lock yoxdur. Artefakt run=48501493014, job=148996621204, artifact=16379854531, SHA-256=a2cd1ccbc249bf5ad58585054816f22c26bcd34220080aa2ebb6aa2d695b40d3. stdout.txt 0 bayt; heç bir Rust testi icra edilmədi.
+- 1e2a92e: Stage21 workflow-un ilk Cargo çağırışından --locked çıxarıldı; Cargo mövcud CI qaydasına uyğun olaraq müvəqqəti lock yarada bilər. Bu düzəlişdən sonra Native nəticə hələ yoxdur.
+
+Bu qeydlər əvvəlki uğursuz cəhdləri saxlayır. Onlar PASS kimi sayılmır; Stage21 qəbul edilməyib.
