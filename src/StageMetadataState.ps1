@@ -479,6 +479,12 @@ function Get-Stage46AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     $utf8 = [Text.UTF8Encoding]::new($false,$true)
     $text = $utf8.GetString($Bytes)
+    $crlf = ([string][char]13) + ([string][char]10)
+    $lf = [string][char]10
+    if ($text.Contains([char]13)) {
+        $text = $text.Replace($crlf,$lf)
+        if ($text.Contains([char]13)) { throw 'STAGE46_MIXED_OR_INVALID_LINE_ENDINGS' }
+    }
     $marker = 'STAGE46_DISCOVERY=THIRD_NEIGHBOR_YEAR5000_GATE_INTERACTION'
     $suffixStart = $text.IndexOf($marker,[StringComparison]::Ordinal)
     if ($suffixStart -lt 0 -or $text.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $suffixStart) {

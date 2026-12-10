@@ -55,6 +55,18 @@ try {
     . (Join-Path $root 'src/StageMetadataState.ps1')
     [byte[]]$metadataBytes46 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     if ((Get-Stage46MetadataRoute -Bytes $metadataBytes46) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi eksakto ang bukas na Stage46 metadata route' }
+    $strictUtf8Check46 = [Text.UTF8Encoding]::new($false,$true)
+    $metadataTextCheck46 = $strictUtf8Check46.GetString($metadataBytes46)
+    $lfTextCheck46 = $metadataTextCheck46.Replace((([string][char]13)+([string][char]10)),([string][char]10))
+    if ($lfTextCheck46.Contains([char]13)) { throw 'May mixed line endings sa Stage46 metadata' }
+    $crlfTextCheck46 = $lfTextCheck46.Replace(([string][char]10),(([string][char]13)+([string][char]10)))
+    [byte[]]$crlfBytesCheck46 = [Text.UTF8Encoding]::new($false).GetBytes($crlfTextCheck46)
+    if ((Get-Stage46MetadataRoute -Bytes $crlfBytesCheck46) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi pumasa ang Stage46 CRLF projection check' }
+    [byte[]]$crlfAncestorCheck46 = Get-Stage46AncestorMetadataBytes -Bytes $crlfBytesCheck46
+    $shaCrLfCheck46 = [Security.Cryptography.SHA256]::Create()
+    try { $crlfAncestorDigest46 = [BitConverter]::ToString($shaCrLfCheck46.ComputeHash($crlfAncestorCheck46)).Replace('-','').ToLowerInvariant() }
+    finally { $shaCrLfCheck46.Dispose() }
+    if ($crlfAncestorDigest46 -cne $baseMetadataSha46) { throw 'Hindi byte-identical ang CRLF Stage45 projection' }
     [byte[]]$ancestorBytes46 = Get-Stage46AncestorMetadataBytes -Bytes $metadataBytes46
     $sha46 = [Security.Cryptography.SHA256]::Create()
     try { $ancestorDigest46 = [BitConverter]::ToString($sha46.ComputeHash($ancestorBytes46)).Replace('-','').ToLowerInvariant() }
