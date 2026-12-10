@@ -1,0 +1,51 @@
+# Pelan pelaksanaan Native penuh Q4 — kelulusan pemilik 2026-12-10
+
+PROJECT_ID: PC-BRANCH-PHP-MALAY
+
+Status sebelum pelaksanaan: Q4_PREPARED_NOT_DISPATCHED; Stage56 NOT_ACCEPTED.
+Keputusan pemilik: A — sediakan topologi integrasi Q4 dan jalankan tepat satu proses Native positif penuh pada calon terkunci.
+
+## Skop dan sempadan
+
+- Cabang QA: \`PHP+Bahasa-Melayu-source-shape-qa\`.
+- Sumber pengeluaran yang dipinkan: \`fcaf1674d2c4125b6794fd37312f68d11aa2a8dd\`.
+- Sumber kanonik bebas: \`Sargon17-Green/pastafari-calendar@cc2cf0b422757a5e7c33218ce30cffa8f99c6786\`.
+- Tiada perubahan kepada sumber pengeluaran, cabang pengeluaran, main, merge, release atau promosi.
+- Q1, Q2 dan Q3 terdahulu digunakan sebagai bukti terdahulu yang disahkan; tiada ulangan pasangan atau pengulangan kempen tersebut.
+- Q4 Native positif dilaksanakan sekali sahaja. Jika gagal, bukti dipelihara dan tiada percubaan semula tanpa keputusan pemilik yang baharu.
+
+## Topologi bersepadu
+
+1. **Preflight** mengesahkan run/artifak persediaan Q4, manifest ZIP, Q1/Q2/Q3, artifak perbandingan luaran, semua kerja asal yang diwajibkan dan SHA sumber pengeluaran.
+2. Preflight menghasilkan dua artifak berasingan:
+   - input calon sahaja: \`q2-input.json\`;
+   - bahan oracle beku: \`expected.json\`, \`q2-structure.json\` dan ringkasan preflight.
+3. **Native Q4** menerima input calon sahaja. Ia tidak memuat turun atau menerima fail jangkaan/oracle. Satu proses PHP mengira tiga tahun 4999–5001, sembilan sasaran dan struktur penuh termasuk 19 jahitan dalaman.
+4. **Perbandingan bebas** menerima output Native dan oracle beku. Ia menjalankan pembanding lima medan bagi 9 sasaran (45 komponen), audit Python bebas bagi 19 jahitan (38 rekod, 190 komponen), serta gate SOURCE_BOUND_COORDINATE_PARITY.
+5. **Adjudikasi akhir** memerlukan kejayaan setiap kerja, identiti SHA tepat, resit sumber/masa/memori, pembersihan, dan manifest lengkap. Status lulus Q4 tidak menaik taraf Stage56 secara automatik.
+
+## Gate dan had
+
+- Runtime: PHP 8.3.37, 64-bit, tanpa GMP.
+- Ruang alamat: 536870912 bait; PHP memory_limit: 512M.
+- Had proses Native: CPU maksimum 900 saat dan masa dinding maksimum 900 saat; watchdog dalaman 898 saat dengan eskalasi penamatan.
+- Jejak mmap/mremap/brk dan semakan ENOMEM wajib; stderr kosong; pembersihan worktree dan pembalikan overlay tepat.
+- Gate koordinat baharu mesti membuktikan 9 pasangan sumber, terjemahan/invers tepat, lima pembilang, enam mangkuk, susunan drop-46, tujuh respons kanonik dan tiga kawalan negatif.
+- Ketidakpadanan koordinat mentah sejarah kekal \`raw_parity=false\` dan \`HISTORICAL_COORDINATE_MISMATCH\`. Ia tidak dipadam, tidak disamarkan dan tidak ditandakan PASS. Hanya gate source-bound baharu menggantikan syarat kesamaan mentah yang tidak serasi, mengikut Pindaan A yang telah diluluskan.
+- Semua gate asal yang lain kekal wajib. Tiada \`continue-on-error\`, skip atau pelarasan retrospektif.
+
+## Calon dan bukti yang dipinkan
+
+- Q4 preparation run: \`48266702402\`; artifak \`16264314560\`; SHA256 \`08ca5e1730c1c0120f7624a0742bfc720a00f9c2f0d91884dea5885b6e7568a9\`.
+- Input Q2: SHA256 \`ea0482d2c9777766f06e4fbf6c28d4de145cb1fa0e2ae9b822e2601fd314cb6e\`.
+- Jangkaan beku: SHA256 \`6439606714aa67975b1c923dda1f3fd75739dfbc4ba6a4151924a201a198dc47\`.
+- Struktur jangkaan: SHA256 \`285a33347003387843b93aaa52f436275cd627120566020abcb25ded8a377da7\`.
+- PHP calon: blob \`db1b4d56a01c741ea27e03fca04e833d7d41800a\`.
+- Overlay BigInt: \`049bdf73242b24a51357da1ab832df6c92c69d83\`; overlay interleaving: \`a522a7b18a48a711da4b1803aa75da86802255c0\`.
+- Asal yang mesti dipulihkan tepat: BigInt \`3ec9a816ed2c704998018abab36efa5a8e98d20c\`; interleaving \`05a348188f1752c8f10699ea7b76ecd24ad44238\`.
+
+## Keputusan selepas run
+
+- Q4_FULL_NATIVE_PASS_NOT_STAGE56_ACCEPTANCE hanya boleh dicatat jika semua gate di atas lulus pada SHA yang sama.
+- \`stage56_accepted=false\` kekal dalam laporan ini; tiada penerimaan produksi, merge, main, release atau promosi yang dibenarkan oleh keputusan ini.
+- Jika mana-mana gate gagal, simpan semua log/artifak, tandakan Q4 tidak diterima dan hentikan. Jangan jalankan semula Native tanpa kelulusan baharu.

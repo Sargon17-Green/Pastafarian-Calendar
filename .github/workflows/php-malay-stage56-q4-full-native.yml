@@ -1,0 +1,425 @@
+name: Native penuh Q4 Stage56 PHP-Melayu (QA sahaja)
+
+on:
+  push:
+    branches:
+      - PHP+Bahasa-Melayu-source-shape-qa
+    paths:
+      - .github/workflows/php-malay-stage56-q4-full-native.yml
+      - tools/stage56_gmp_qa/q4_preflight_stage_20261210.py
+      - tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  preflight:
+    if: contains(github.event.head_commit.message, '[q4-full-native-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Daftar keluar commit QA yang tepat
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - name: Daftar keluar sumber pengeluaran dipinkan secara baca sahaja
+        uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: production
+          persist-credentials: false
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sahkan sintaks skrip Python Q4 sebelum sebarang Native
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import ast
+          from pathlib import Path
+          paths = [
+              Path("qa/tools/stage56_gmp_qa/q4_preflight_stage_20261210.py"),
+              Path("qa/tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py"),
+          ]
+          for path in paths:
+              ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+          print("Q4_PYTHON_SYNTAX_PASS")
+          PY
+
+      - name: Muat turun dan sahkan arkib persediaan Q4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C production rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test -z "$(git -C qa status --porcelain --untracked-files=all)"
+          test -z "$(git -C production status --porcelain --untracked-files=all)"
+          curl --fail --silent --show-error --location \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16264314560/zip" \
+            -o "$RUNNER_TEMP/php-malay-q4-preparation.zip"
+          python3 -B qa/tools/stage56_gmp_qa/q4_preflight_stage_20261210.py \
+            --qa-root qa \
+            --production-root production \
+            --preparation-zip "$RUNNER_TEMP/php-malay-q4-preparation.zip" \
+            --output "$RUNNER_TEMP/q4-preflight-package" \
+            --expected-qa-head "$GITHUB_SHA"
+
+      - name: Muat naik input calon terpencil sahaja
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-candidate-input-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-preflight-package/candidate-input/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Muat naik bahan oracle beku untuk kerja bebas sahaja
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-oracle-freeze-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-preflight-package/oracle-freeze/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Muat naik ringkasan gate terdahulu yang disahkan
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-preflight-summary-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-preflight-package/preflight-summary/
+          if-no-files-found: error
+          retention-days: 30
+
+  q4_native:
+    needs: preflight
+    if: needs.preflight.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Daftar keluar calon QA yang tepat
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - name: Daftar keluar sumber pengeluaran dipinkan
+        uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: production
+          persist-credentials: false
+
+      - name: Sediakan PHP 8.3.37 tanpa GMP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: none
+          coverage: none
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pasang dan sahkan alat proses terhad
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y strace
+          command -v strace
+          command -v prlimit
+          command -v timeout
+          test -x /usr/bin/time
+
+      - name: Sahkan runner dipinkan, runtime dan input terpencil
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C production rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q2_candidate_runner_20261209.py)" = 821f0f8e1f739462213a399305f2a4ff54681fc4
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q2_candidate_20261208.php)" = db1b4d56a01c741ea27e03fca04e833d7d41800a
+          test "$(php -r 'echo PHP_VERSION,"|",PHP_INT_SIZE,"|",(int)extension_loaded("gmp");')" = "8.3.37|8|0"
+          mkdir -p "$RUNNER_TEMP/q4-native-package"
+          php -r 'echo PHP_VERSION,"|",PHP_INT_SIZE,"|",(int)extension_loaded("gmp");' \
+            > "$RUNNER_TEMP/q4-native-package/php-runtime.txt"
+
+      - name: Muat turun input calon tanpa data oracle
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-candidate-input-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-candidate-input
+
+      - name: Jalankan tepat satu proses Native positif Q4 yang terhad
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            cd "$RUNNER_TEMP/q4-candidate-input"
+            sha256sum -c SHA256SUMS
+          )
+          test -s "$RUNNER_TEMP/q4-candidate-input/q2-input.json"
+          test ! -e "$RUNNER_TEMP/q4-candidate-input/expected.json"
+          test ! -e "$RUNNER_TEMP/q4-candidate-input/q2-structure.json"
+          set +e
+          python3 -B qa/tools/stage56_gmp_qa/q2_candidate_runner_20261209.py \
+            production \
+            "$RUNNER_TEMP/q4-candidate-input/q2-input.json" \
+            "$RUNNER_TEMP/q4-native-package/candidate" \
+            > "$RUNNER_TEMP/q4-native-package/wrapper.stdout.txt" \
+            2> "$RUNNER_TEMP/q4-native-package/wrapper.stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/q4-native-package/wrapper.exit.txt"
+          cat "$RUNNER_TEMP/q4-native-package/wrapper.stdout.txt"
+          cat "$RUNNER_TEMP/q4-native-package/wrapper.stderr.txt" >&2
+          test "$rc" -eq 0
+          test -s "$RUNNER_TEMP/q4-native-package/candidate/actual.json"
+          test -s "$RUNNER_TEMP/q4-native-package/candidate/provenance.json"
+
+      - name: Kekalkan bukti Native Q4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-native-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-native-package/
+          if-no-files-found: warn
+          retention-days: 30
+
+  independent_comparison:
+    needs: [preflight, q4_native]
+    if: needs.preflight.result == 'success' && needs.q4_native.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Daftar keluar calon QA yang tepat dan skrip bebas
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - name: Daftar keluar sumber pengeluaran PHP dipinkan
+        uses: actions/checkout@v4
+        with:
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: production
+          persist-credentials: false
+
+      - name: Daftar keluar sumber kanonik bebas
+        uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical
+          persist-credentials: false
+
+      - name: Sediakan PHP 8.3.37 tanpa GMP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: none
+          coverage: none
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sahkan skrip bebas dan pin sumber
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C production rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C canonical rev-parse HEAD)" = cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q2_compare_20261208.py)" = f4727a47bbecbf0d90d0fabb343d84e941383551
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/q2_structure_20261209.py)" = b4a494ac6dfbdbaac46fa41c3983df3e75519173
+          test "$(git -C qa rev-parse HEAD:tools/stage56_gmp_qa/coordinate_parity_gate.py)" = 60990737a58672b6f9fed5fb6a2a9be53f931a44
+          test "$(php -r 'echo PHP_VERSION,"|",PHP_INT_SIZE,"|",(int)extension_loaded("gmp");')" = "8.3.37|8|0"
+
+      - name: Muat turun data oracle beku
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-oracle-freeze-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-oracle
+
+      - name: Muat turun output Native Q4
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-native-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-native
+
+      - name: Jalankan perbandingan bebas sembilan sasaran dan jahitan dalaman
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            cd "$RUNNER_TEMP/q4-oracle"
+            sha256sum -c SHA256SUMS
+          )
+          mkdir -p "$RUNNER_TEMP/q4-independent"
+          set +e
+          python3 -B qa/tools/stage56_gmp_qa/q2_compare_20261208.py \
+            "$RUNNER_TEMP/q4-oracle/expected.json" \
+            "$RUNNER_TEMP/q4-native/candidate/actual.json" \
+            canonical/implementations/python/pastafari_calendar/core.py \
+            production/src/SourceLanguageCatalog.php \
+            "$RUNNER_TEMP/q4-independent/comparison.json" \
+            > "$RUNNER_TEMP/q4-independent/comparison.stdout.txt" \
+            2> "$RUNNER_TEMP/q4-independent/comparison.stderr.txt"
+          comparison_rc=$?
+          set -e
+          printf '%s\n' "$comparison_rc" > "$RUNNER_TEMP/q4-independent/comparison.exit.txt"
+          cat "$RUNNER_TEMP/q4-independent/comparison.stdout.txt"
+          cat "$RUNNER_TEMP/q4-independent/comparison.stderr.txt" >&2
+          test "$comparison_rc" -eq 0
+
+          set +e
+          python3 -B qa/tools/stage56_gmp_qa/q2_structure_20261209.py \
+            canonical \
+            "$RUNNER_TEMP/q4-oracle/expected.json" \
+            "$RUNNER_TEMP/q4-native/candidate/actual.json" \
+            production/src/SourceLanguageCatalog.php \
+            "$RUNNER_TEMP/q4-independent/structure.json" \
+            > "$RUNNER_TEMP/q4-independent/structure.stdout.txt" \
+            2> "$RUNNER_TEMP/q4-independent/structure.stderr.txt"
+          structure_rc=$?
+          set -e
+          printf '%s\n' "$structure_rc" > "$RUNNER_TEMP/q4-independent/structure.exit.txt"
+          cat "$RUNNER_TEMP/q4-independent/structure.stdout.txt"
+          cat "$RUNNER_TEMP/q4-independent/structure.stderr.txt" >&2
+          test "$structure_rc" -eq 0
+
+      - name: Jalankan gate keras pariti koordinat terikat sumber yang baharu
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          python3 -B qa/tools/stage56_gmp_qa/coordinate_parity_gate.py \
+            --php-root production \
+            --canonical-root canonical \
+            --output "$RUNNER_TEMP/q4-independent/coordinate-parity.json" \
+            > "$RUNNER_TEMP/q4-independent/coordinate.stdout.txt" \
+            2> "$RUNNER_TEMP/q4-independent/coordinate.stderr.txt"
+          coordinate_rc=$?
+          set -e
+          printf '%s\n' "$coordinate_rc" > "$RUNNER_TEMP/q4-independent/coordinate.exit.txt"
+          cat "$RUNNER_TEMP/q4-independent/coordinate.stdout.txt"
+          cat "$RUNNER_TEMP/q4-independent/coordinate.stderr.txt" >&2
+          test "$coordinate_rc" -eq 0
+
+      - name: Meterai bukti perbandingan bebas
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/q4-independent"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+
+      - name: Kekalkan bukti perbandingan bebas dan koordinat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-independent-comparison-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-independent/
+          if-no-files-found: warn
+          retention-days: 30
+
+  final_adjudication:
+    needs: [preflight, q4_native, independent_comparison]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Daftar keluar adjudikator QA yang tepat
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - name: Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sediakan direktori bukti akhir
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/q4-final/preflight" \
+                   "$RUNNER_TEMP/q4-final/oracle" \
+                   "$RUNNER_TEMP/q4-final/native" \
+                   "$RUNNER_TEMP/q4-final/comparison"
+
+      - name: Muat turun ringkasan gate terdahulu
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-preflight-summary-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-final/preflight
+          if-no-artifact-found: warn
+
+      - name: Muat turun bukti oracle beku
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-oracle-freeze-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-final/oracle
+          if-no-artifact-found: warn
+
+      - name: Muat turun bukti Native Q4
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-native-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-final/native
+          if-no-artifact-found: warn
+
+      - name: Muat turun bukti perbandingan bebas
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: php-malay-q4-independent-comparison-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-final/comparison
+          if-no-artifact-found: warn
+
+      - name: Adjudikasi bukti tepat dan kekalkan sempadan bukan penerimaan
+        if: always()
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B qa/tools/stage56_gmp_qa/q4_final_adjudicator_20261210.py \
+            --preflight-dir "$RUNNER_TEMP/q4-final/preflight" \
+            --oracle-dir "$RUNNER_TEMP/q4-final/oracle" \
+            --native-dir "$RUNNER_TEMP/q4-final/native" \
+            --comparison-dir "$RUNNER_TEMP/q4-final/comparison" \
+            --output-dir "$RUNNER_TEMP/q4-final/report"
+
+      - name: Muat naik adjudikasi akhir Q4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-q4-adjudication-${{ github.sha }}
+          path: ${{ runner.temp }}/q4-final/report/
+          if-no-files-found: warn
+          retention-days: 30
