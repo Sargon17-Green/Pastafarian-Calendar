@@ -85,19 +85,20 @@ function exactPair(){
 }
 function run(full=true){
  const small=testSmall(), e=exactPair(), bound=upper(V);
- let m=1n,x=0n,y=0n,k=0;const probes=[];
+ let m=1n,x=0n,y=0n,k=0;const probes=[],primeList=[];let partial4=null;
  for(let p=67108863;p>33554432&&m<=bound;p-=2){
   if(!prime(p))continue;
   const [a,b]=pair(p),P=BigInt(p);
   if(a!==Number(e.total%P)||b!==Number(e.q%P))throw Error("Diferenco modulara "+p);
   const iv=pow(Number(m%P),p-2,p);
   const u=mul((a-Number(x%P)+p)%p,iv,p),v=mul((b-Number(y%P)+p)%p,iv,p);
-  x+=m*BigInt(u);y+=m*BigInt(v);m*=P;k++;
+  x+=m*BigInt(u);y+=m*BigInt(v);m*=P;k++;primeList.push(p);
   if(probes.length<4)probes.push([p,a,b]);
+  if(k===4)partial4={modulusDecimal:m.toString(),totalDecimal:x.toString(),qDecimal:y.toString()};
   if(!full&&k===4)break;
  }
  if(full&&(m<=bound||x!==e.total||y!==e.q))throw Error("Diferenco CRT");
- return {small,products:e.products,limb4Upper:e.limb4,limb6Upper:e.limb6,totalDigits:e.total.toString().length,qDigits:e.q.toString().length,boundDigits:bound.toString().length,primes:k,probes,crt:full?"PASIS":"NE_EXEKUTITA"};
+ return {small,products:e.products,limb4Upper:e.limb4,limb6Upper:e.limb6,totalDigits:e.total.toString().length,qDigits:e.q.toString().length,boundDigits:bound.toString().length,primes:k,probes,primeList,partial4,totalDecimal:e.total.toString(),qDecimal:e.q.toString(),boundDecimal:bound.toString(),modulusDecimal:m.toString(),crt:full?"PASIS":"NE_EXEKUTITA"};
 }
 if(typeof module!=="undefined")module.exports={run,pair,count,exactPair};
 if(typeof require!=="undefined"&&require.main===module)console.log(JSON.stringify(run()));

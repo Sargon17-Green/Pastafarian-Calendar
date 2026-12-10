@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml
       - qa/logo_weave_modular_crt_pilot.logo
+      - qa/logo_weave_modular_crt_pilot_20261210.js
 
 permissions:
   contents: read
@@ -34,10 +35,10 @@ jobs:
           git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 287c98b9272974f65d179fa941b3a87d65f2abd0
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = 9512eb1b66cdc1cc97a26efec6c726c8dde3f805
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 739fa6234ee9dcaa7922b8efba2e4f08875e2c30
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
           git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
-          printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" | sort > "$d/expected-files.txt"
+          printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" "qa/logo_weave_modular_crt_pilot_20261210.js" | sort > "$d/expected-files.txt"
           diff -u "$d/expected-files.txt" "$d/changed-files.txt"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
           git ls-tree HEAD .github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js > "$d/source-blobs.txt"
@@ -71,7 +72,7 @@ jobs:
           set -euo pipefail
           d="$RUNNER_TEMP/wm"
           timeout 180s node qa/logo_weave_modular_crt_pilot_20261210.js > "$d/host.json"
-          cat "$d/host.json"
+          jq '{small,products,limb4Upper,limb6Upper,totalDigits,qDigits,boundDigits,primes,probes,partial4,crt}' "$d/host.json"
           jq -e '
             .small == 546 and
             .products == 87450 and
@@ -87,7 +88,16 @@ jobs:
               [67108837,33737336,9852668],
               [67108819,55844050,10914933],
               [67108777,2112962,56070880]
-            ]
+            ] and
+            (.primeList | length) == 879 and
+            .primeList[0] == 67108859 and
+            .primeList[3] == 67108777 and
+            (.partial4.modulusDecimal | length) > 0 and
+            (.partial4.totalDecimal | length) > 0 and
+            (.partial4.qDecimal | length) > 0 and
+            (.totalDecimal | length) == 6765 and
+            (.qDecimal | length) == 6763 and
+            (.boundDecimal | length) == 6879
           ' "$d/host.json" > /dev/null
 
       - name: Generar Native-drivers de la host-probi
@@ -210,8 +220,80 @@ jobs:
           (d / "small-driver.logo").write_text(small)
           (d / "one-driver.logo").write_text(one)
           (d / "four-driver.logo").write_text(four)
+          def dec_limbs(s):
+              digits = [0]
+              for ch in s:
+                  carry = int(ch)
+                  for i in range(len(digits)):
+                      value = digits[i] * 10 + carry
+                      digits[i] = value % 10000
+                      carry = value // 10000
+                  while carry:
+                      digits.append(carry % 10000)
+                      carry //= 10000
+              while len(digits) > 1 and digits[-1] == 0:
+                  digits.pop()
+              return digits
+          def logo_digits(xs):
+              return "[" + " ".join(str(x) for x in xs) + "]"
+          partial = h["partial4"]
+          m4 = logo_digits(dec_limbs(partial["modulusDecimal"]))
+          n4 = logo_digits(dec_limbs(partial["totalDecimal"]))
+          q4 = logo_digits(dec_limbs(partial["qDecimal"]))
+          test_product = logo_digits(dec_limbs(str(12345 * 67108859)))
+          p4 = " ".join(str(p[0]) for p in probes)
+          crt_header = """make "WX.N 0
+          make "WX.FAIL "false
+          to wx.test :ok :label
+            make "WX.N (:WX.N + 1)
+            if not :ok [make "WX.FAIL "true print sentence [WX_FAIL] :label]
+          end
+          load "src/exact_integer.logo
+          to bi.small.split.base :n
+            output (list (int (:n / 10000)) (remainder :n 10000))
+          end
+          load "qa/logo_weave_modular_crt_pilot.logo
+          """
+          crt_four = crt_header + f"""print [WX_PHASE CRT_PARTIAL_4]
+          wx.test (equalp (bi.small.split.base 671088590000) [67108859 0]) [BI_SPLIT_LARGE]
+          wx.test (bi.eq (qa.wx.mod.bi.mul.word (bi.make 1 [2345 1]) 67108859) (bi.make 1 {test_product})) [BI_MUL_WORD]
+          wx.test ((qa.wx.mod.bi.mod.small (bi.make 1 [2345 1]) 67108859) = 12345) [BI_MOD_SMALL]
+          make "expectM (bi.make 1 {m4})
+          make "expectN (bi.make 1 {n4})
+          make "expectQ (bi.make 1 {q4})
+          make "M bi.small 1
+          make "N bi.zero
+          make "Q bi.zero
+          make "primes [{p4}]
+          foreach :primes [
+            make "p ?
+            make "inv qa.wx.mod.invtable :p 4244
+            make "got qa.wx.mod.pair :p :inv
+            make "nres first :got
+            make "qres last :got
+            make "mres qa.wx.mod.bi.mod.small :M :p
+            make "ncur qa.wx.mod.bi.mod.small :N :p
+            make "qcur qa.wx.mod.bi.mod.small :Q :p
+            make "invM qa.wx.mod.inverse :mres :p
+            make "un remainder ((:nres - :ncur + :p) * :invM) :p
+            make "uq remainder ((:qres - :qcur + :p) * :invM) :p
+            make "N bi.add :N (qa.wx.mod.bi.mul.word :M :un)
+            make "Q bi.add :Q (qa.wx.mod.bi.mul.word :M :uq)
+            make "M qa.wx.mod.bi.mul.word :M :p
+            make "inv []
+            make "got []
+          ]
+          wx.test (bi.eq :M :expectM) [CRT_M_4]
+          wx.test (bi.eq :N :expectN) [CRT_N_4]
+          wx.test (bi.eq :Q :expectQ) [CRT_Q_4]
+          print [WX_CRT_PARTIAL 4]
+          print sentence [WX_NATIVE_CHECKS] :WX.N
+          ifelse (and (not :WX.FAIL) (:WX.N = 6)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          bye
+          """
+          (d / "crt-four-driver.logo").write_text(crt_four)
           (d / "buffer-driver.logo").write_text(buffer)
-          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\n")
+          (d / "checks.txt").write_text("small=1096\none=2\nfour=8\nbuffer=1\ncrt-four=6\n")
           PY
 
       - name: Konstruktar UCBLogo 6.2.5
@@ -258,12 +340,15 @@ jobs:
           run_native one one-driver.logo 2
           run_native four four-driver.logo 8
           run_native buffer buffer-driver.logo 1
+          run_native crt-four crt-four-driver.logo 6
           test "$(grep -Fxc 'WX_PHASE SMALL_65521' "$d/small.log" || true)" = 1
           test "$(grep -Fxc 'WX_PHASE SMALL_67108859' "$d/small.log" || true)" = 1
           test "$(grep -Fxc 'WX_PHASE K45_ONE_PRIME' "$d/one.log" || true)" = 1
           test "$(grep -Fxc 'WX_PHASE K45_FOUR_PRIMES' "$d/four.log" || true)" = 1
           test "$(grep -c '^WX_PRIME ' "$d/four.log")" = 4
           grep -Fxq 'WX_BUFFER 879 1758' "$d/buffer.log"
+          grep -Fxq 'WX_PHASE CRT_PARTIAL_4' "$d/crt-four.log"
+          grep -Fxq 'WX_CRT_PARTIAL 4' "$d/crt-four.log"
           if [ "$fail" = 0 ]; then printf 'PASS\n' > "$d/native-result.txt"; else printf 'FAIL\n' > "$d/native-result.txt"; fi
           test "$fail" = 0
 

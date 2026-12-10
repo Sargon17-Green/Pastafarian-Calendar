@@ -248,3 +248,48 @@ to qa.wx.mod.test.vectors :prefix :left :p :inv
   ]
   stop
 end
+
+; Helpers exakta por la rekonstruktado CRT en la QA-piloto.
+; La inverso uzas nur entjerala operaciado sub 2^52.
+to qa.wx.mod.inverse :a :p
+  localmake "t 0
+  localmake "newt 1
+  localmake "r :p
+  localmake "newr :a
+  localmake "q 0
+  localmake "tmp 0
+  while [:newr <> 0] [
+    make "q int (:r / :newr)
+    make "tmp (:t - (:q * :newt))
+    make "t :newt
+    make "newt :tmp
+    make "tmp (:r - (:q * :newr))
+    make "r :newr
+    make "newr :tmp
+  ]
+  if :r <> 1 [output []]
+  if :t < 0 [make "t (:t + :p)]
+  output :t
+end
+
+; Modulo de BI pozitiva per malgranda primo, per Horner sur ciferi base-10000.
+to qa.wx.mod.bi.mod.small :x :p
+  if (bi.sign :x) < 0 [output []]
+  localmake "digits bi.digits :x
+  localmake "r 0
+  localmake "i count :digits
+  while [:i >= 1] [
+    make "r remainder ((:r * 10000) + (item :i :digits)) :p
+    make "i (:i - 1)
+  ]
+  output :r
+end
+
+; Multipliko per vorto <2^26: split en du base-10000 ciferi, poste BI.mul.
+to qa.wx.mod.bi.mul.word :x :n
+  if :n < 0 [output []]
+  localmake "qr bi.small.split.base :n
+  localmake "lo last :qr
+  localmake "hi first :qr
+  output bi.mul :x (bi.make 1 (list :lo :hi))
+end
