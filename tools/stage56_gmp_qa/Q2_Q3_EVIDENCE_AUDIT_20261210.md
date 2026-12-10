@@ -45,3 +45,9 @@ Komit QA sahaja:
 Q4 Native PASS dan pariti source-bound PASS tidak bermaksud Stage56 diterima. Ketidakpadanan mentah sejarah `raw_parity=false` kekal sebagai rekod diagnostik. Tiada sumber pengeluaran, cabang pengeluaran, main, merge atau release diubah.
 
 **Keputusan pemilik diperlukan:** benarkan tepat satu larian Q3 terhad pada cabang QA untuk mengesahkan sintaks dan ujian ranking menyeluruh yang telah dibetulkan. Larian itu tidak akan mengulangi Q1/Q2, tidak akan menjalankan Q4 Native, dan tidak akan mengubah pengeluaran. Stage56 kekal `NOT_ACCEPTED` sehingga semua pintu penerimaan penuh disahkan.
+
+## Pembetulan audit dan kelulusan pemilik — 2026-12-10
+
+Pemilik meluluskan tepat satu larian Q3 terhad, tanpa Q4 Native tambahan atau perubahan pengeluaran. Semakan sebelum pencetus mendapati kesilapan tafsiran audit di atas: tenunan yang sah mesti mempunyai kemunculan pertama DAN terakhir mengikut tertib 1..m (kontrak asal blob fee69610b5a82dfefdef0dfe49dcdc5e3c413281). Oleh itu, dua vektor lama sebenarnya lengkap bagi domain masing-masing; semua lapan permutasi bebas yang dicadangkan sebelum ini bukan tenunan sah. Pembetulan terdahulu tidak pernah dijalankan. Jangan gunakan kesimpulan ranking terdahulu sebagai bukti kecacatan algoritma.
+
+Oracle bebas menjana semua 188 perkataan multiset bagi [1,1], [2,2], [3,3], [4,4], [2,2,2], kemudian menapis kedua-dua tertib. Bilangan sah masing-masing 1,2,6,20,5 (34 jumlah), disahkan dengan enumerator JavaScript berasingan. Semua rank/unrank sah, 10 semakan hujung 1/N, 10 penolakan 0/N+1; [4,4] menguji laluan pantas dan mesej julatnya yang tepat. PHP blob a8914c44d3e1e044f423921a1e581c3534591de8; pembalut 8f1e7a4d74c8ccd9495c47e16afb57917e082de7. Tiada keputusan pelaksanaan baharu setakat rekod ini. Stage56 NOT_ACCEPTED.
