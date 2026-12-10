@@ -5,6 +5,7 @@ param(
  [Parameter(Mandatory=$true)][string]$WorkDir,
  [Parameter(Mandatory=$true)][string]$TempDir,
  [Parameter(Mandatory=$true)][string]$EvidenceDir,
+ [Parameter(Mandatory=$true)][string]$BootstrapDir,
  [Parameter(Mandatory=$true)][string]$ReceiptPath
 )
 $ErrorActionPreference='Stop'
@@ -32,6 +33,7 @@ foreach($x in $manifest.files){Add-PathAndParents $x.path}
 Add-PathAndParents $manifest.schema.path
 foreach($n in $manifest.source_pins.Keys){Add-PathAndParents (Join-Path $SourceDir $n)}
 Add-PathAndParents $ManifestPath
+Add-PathAndParents $BootstrapDir
 foreach($p in @($SourceDir,$OutputDir,$WorkDir,$TempDir,$EvidenceDir)){Add-PathAndParents $p}
 $bad=[Collections.Generic.List[object]]::new()
 $rootAces=[Collections.Generic.List[object]]::new()
@@ -40,6 +42,12 @@ $rootCopies=[Collections.Generic.List[object]]::new()
 $ownersBad=[Collections.Generic.List[object]]::new()
 $badCount=0;$rootCopiesCount=0;$ownerBadCount=0
 $rootHash=$null;$rootOwner=$null;$rootHashMatches=$false
+$workspaceRootPath=[IO.Path]::GetPathRoot('D:\')
+$workspaceParentA=Join-Path $workspaceRootPath 'a'
+$workspaceParentTemp=Join-Path $workspaceParentA '_temp'
+$workspaceRootHash=$null;$workspaceRootOwner=$null;$workspaceParentHashes=@{}
+$workspaceSafeAcesCount=0;$privateDirectoryProtectedCount=0
+$privateDirectories=@([IO.Path]::GetFullPath((Split-Path -Path $SourceDir -Parent)),[IO.Path]::GetFullPath($EvidenceDir),[IO.Path]::GetFullPath($BootstrapDir))
 $rootPath=[IO.Path]::GetPathRoot('C:\')
 $journal=Join-Path $EvidenceDir 'acl_audit_progress.jsonl'
 $swriter=[IO.StreamWriter]::new($journal,$false,[Text.UTF8Encoding]::new($false))
@@ -55,7 +63,7 @@ try{
   if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "ACL path is reparse point: $p"}
   $acl=Get-Acl -LiteralPath $p
   $owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
-  if($p -in @('D:\','D:\a','D:\a\_temp')){
+  if($p -in @($workspaceRootPath,$workspaceParentA,$workspaceParentTemp)){
    $wSections=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
    $wSddl=$acl.GetSecurityDescriptorSddlForm($wSections)
    $wHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($wSddl))).ToLowerInvariant()
@@ -65,6 +73,8 @@ try{
     [ordered]@{sid=$_.IdentityReference.Value;type=[string]$_.AccessControlType;rights=[string]$_.FileSystemRights;mask_hex=('0x{0:X8}' -f $wm);inherited=$_.IsInherited;inheritance_flags=[string]$_.InheritanceFlags;propagation_flags=[string]$_.PropagationFlags}
    })
    $workspaceAcls.Add([ordered]@{path=$p;owner_sid=$owner;sddl=$wSddl;sddl_sha256=$wHash;aces=$wAces})
+   if($p -eq $workspaceRootPath){$workspaceRootHash=$wHash;$workspaceRootOwner=$owner}
+   elseif($p -in @($workspaceParentA,$workspaceParentTemp)){$workspaceParentHashes[$p]=$wHash}
   }
   if($p -eq $rootPath){
    $rootOwner=$owner
@@ -73,7 +83,12 @@ try{
    $rootHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sddl))).ToLowerInvariant()
    $rootHashMatches=($rootHash -eq '999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8')
   }
-  if($owner -notin $trustedOwner){$ownerBadCount++;if($ownersBad.Count -lt 250){$ownersBad.Add([ordered]@{path=$p;owner_sid=$owner})}}
+  $workspaceOwnerException=($p -eq $workspaceRootPath -and $owner -eq 'S-1-5-20' -and $workspaceRootHash -eq '2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342')
+  if($owner -notin $trustedOwner -and -not $workspaceOwnerException){$ownerBadCount++;if($ownersBad.Count -lt 250){$ownersBad.Add([ordered]@{path=$p;owner_sid=$owner})}}
+  if($p -in $privateDirectories){
+   if($owner -eq $currentSid -and $acl.AreAccessRulesProtected){$privateDirectoryProtectedCount++}
+   else{$badCount++;if($bad.Count -lt 250){$bad.Add([ordered]@{path=$p;type='PRIVATE_DIRECTORY_NOT_PROTECTED_OR_WRONG_OWNER';owner_sid=$owner;protected=$acl.AreAccessRulesProtected})}}
+  }
   foreach($rule in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])){
    if($rule.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow){continue}
    $sid=$rule.IdentityReference.Value
@@ -83,6 +98,16 @@ try{
    $prop=[string]$rule.PropagationFlags
    $row=[ordered]@{path=$p;sid=$sid;rights=[string]$rule.FileSystemRights;mask_hex=('0x{0:X8}' -f $mask);inherited=$rule.IsInherited;inheritance_flags=$inherit;propagation_flags=$prop}
    $isRoot=$p -eq $rootPath
+   $maskHex=('0x{0:X8}' -f $mask)
+   $isDWorkspaceAce=$false
+   if($sid -eq 'S-1-5-32-545'){
+    if($p -eq $workspaceRootPath -and $workspaceRootHash -eq '2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342' -and -not $rule.IsInherited){
+     if(($maskHex -eq '0x00000004' -and $inherit -eq 'ContainerInherit' -and $prop -eq 'None') -or ($maskHex -eq '0x00000002' -and $inherit -eq 'ContainerInherit' -and $prop -eq 'InheritOnly')){$isDWorkspaceAce=$true}
+    }elseif($p -in @($workspaceParentA,$workspaceParentTemp) -and $workspaceParentHashes[$p] -eq '6ad73f11998b59cab336f9eb573fad1df0700143a170a2e521adfe7eb598cd44' -and $rule.IsInherited){
+     if(($maskHex -eq '0x00000004' -or $maskHex -eq '0x00000002') -and $inherit -eq 'ContainerInherit' -and $prop -eq 'None'){$isDWorkspaceAce=$true}
+    }
+   }
+   if($isDWorkspaceAce){$workspaceSafeAcesCount++;continue}
    $exactRootAce=$false
    if($isRoot -and $rootHashMatches -and $sid -eq 'S-1-5-11' -and -not $rule.IsInherited){
     if(('0x{0:X8}' -f $mask) -eq '0x00000004' -and $inherit -eq 'None' -and $prop -eq 'None'){$exactRootAce=$true}
@@ -100,7 +125,8 @@ try{
  $swriter.Flush()
 } finally {$swriter.Dispose()}
 $rootExceptionMatches=$rootHashMatches -and $rootOwner -in $trustedOwner -and $rootAces.Count -eq 2
-$status=if($rootExceptionMatches -and $badCount -eq 0 -and $ownerBadCount -eq 0){'ACL_AUDIT_PASS_WITH_EXACT_ROOT_EXCEPTION'}else{'ACL_AUDIT_REJECTED'}
+$workspaceExceptionMatches=$workspaceRootHash -eq '2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342' -and $workspaceRootOwner -eq 'S-1-5-20' -and $workspaceParentHashes[$workspaceParentA] -eq '6ad73f11998b59cab336f9eb573fad1df0700143a170a2e521adfe7eb598cd44' -and $workspaceParentHashes[$workspaceParentTemp] -eq '6ad73f11998b59cab336f9eb573fad1df0700143a170a2e521adfe7eb598cd44' -and $workspaceSafeAcesCount -eq 6 -and $privateDirectoryProtectedCount -eq 3
+$status=if($rootExceptionMatches -and $workspaceExceptionMatches -and $badCount -eq 0 -and $ownerBadCount -eq 0){'ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS'}else{'ACL_AUDIT_REJECTED'}
 $receipt=[ordered]@{
  status=$status
  elapsed_ms=$sw.ElapsedMilliseconds
@@ -113,6 +139,12 @@ $receipt=[ordered]@{
  exact_root_ace_count=$rootAces.Count
  exact_root_aces=$rootAces.ToArray()
  workspace_ancestor_acls=$workspaceAcls.ToArray()
+ workspace_root_owner_sid=$workspaceRootOwner
+ workspace_root_sddl_sha256=$workspaceRootHash
+ workspace_parent_sddl_hashes=$workspaceParentHashes
+ workspace_safe_ace_count=$workspaceSafeAcesCount
+ private_directory_protected_count=$privateDirectoryProtectedCount
+ workspace_exception_matches=$workspaceExceptionMatches
  inherited_root_ace_copy_count=$rootCopiesCount
  inherited_root_ace_copies_sample=$rootCopies.ToArray()
  untrusted_writable_ace_count=$badCount
