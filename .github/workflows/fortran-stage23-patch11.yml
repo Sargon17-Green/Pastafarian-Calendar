@@ -73,8 +73,8 @@ jobs:
           echo "$a" > evidence/bounded.exit; echo "$b" > evidence/exhaustive.exit
           test "$a" -eq 0 && test "$b" -eq 0
           test ! -s evidence/bounded.err && test ! -s evidence/exhaustive.err
-          grep -Fxq 'STAGE23_PATCH11_LATCH_GATE_PASS' evidence/bounded.out
-          grep -Fxq 'STAGE23_PATCH11_EXHAUSTIVE_PASS|720|41760|56160|51840|7200' evidence/exhaustive.out
+          grep -Fxq 'PATCH11_LATCH|0' evidence/bounded.out
+          grep -Fxq 'STAGE23_PATCH11_EXHAUSTIVE_PASS|720|41760|9360|56160|51840|7200' evidence/exhaustive.out
       - name: Independent Python oracle
         if: steps.gate.outputs.skip_native == 'false'
         shell: bash
