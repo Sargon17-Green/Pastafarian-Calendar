@@ -24,7 +24,7 @@ const hashWord=w=>{let h=2166136261;for(const x of w)h=Math.imul(h^x,16777619)>>
 function makeStream(){
  let src=fs.readFileSync(path.join(__dirname,"sm83_v32_pair_diagonal_qa.js"),"utf8");
  const rep=(a,b,n)=>{assert.equal(src.split(a).length-1,1,"የለውጥ መለያ: "+n);src=src.replace(a,b)};
- rep("function sweep(S,L,bits){","function sweep(S,L,bits,initial=null,startD=null,precisionBits=64)","ርእሰ ተግባር");
+ rep("function sweep(S,L,bits){","function sweep(S,L,bits,initial=null,startD=null,precisionBits=64){","ርእሰ ተግባር");
  rep("K=BigInt(Math.max(0,bits-64))","K=BigInt(Math.max(0,bits-precisionBits))","የትክክለኛነት ስፋት");
  rep("B=Array(m).fill(0n);","B=initial?initial.slice():Array(m).fill(0n);","የቅድመ ሁኔታ");
  rep("for(let d=m?y[m-1]:-1;d>=0;d-=2){","for(let d=m?(startD===null?y[m-1]:startD):-1;d>=0;d-=2){","የመጀመሪያ ዲያጎናል");
