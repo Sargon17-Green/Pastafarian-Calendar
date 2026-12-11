@@ -4,7 +4,7 @@
 
 Allakkiaq una nalunaarsuutit 64-t tamarmik immikkut Kalaallisut-imi piginnaanilimmik nalilersuinissamut piareersarpaa. Maltese-mi oqaasertat malittarisassatut witness-imiittut allanngorSnneqanngillat; tulleriiaarneq aamma key-it allanngorSnneqanngillat. Allakkiaq una misissuinermut ikiuutaavoq; SourceLanguageCatalog-imut, normative queue-mut imaluunniit taaguuSnik akuerinermut taarsiutaanngilaq.
 
-HEAD misissorneqartoq: b6bace31b2153be51e6262d3bb33f88e3da3b7dd, branch SystemVerilog+Kalaallisut.
+HEAD misissorneqartoq: b6bace31b2153be51e6262d3bb33f88e3da3b7dd; memo-ip allattaasia iluarsineranut commit aff982155941394919ae5ba3c949cbbb2f889f4a allakkatigut allannguutaavoq.
 
 - Witness: key-it 64/64, cutlet 17 aamma month 47; blob 75cd85927188cece31b7a0712d472644a630d550.
 - Queue: key-it 64/64 witness-imut naapertuupput; blob 8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410.
@@ -13,7 +13,7 @@ HEAD misissorneqartoq: b6bace31b2153be51e6262d3bb33f88e3da3b7dd, branch SystemVe
 - Nalunaarsukkat 64-t tamarmik PENDING; APPROVED 0.
 - Normative queue allanngunngilaq: siunnersuuts 8/64; nalilersuisup aamma aalajangiussap paasissutissartai suli imaqanngillat.
 - Catalog-ip allanngorSnneqanngitsumik aalajangersarneqarnissaa suli pinngilaq. Oqaasileriffik saafFicus caricaineqanngilaq; namminersortumik Kalaallisut-imi piginnaanilimmik nalilersuisoq suli toqqarneqanngilaq.
-- Piginnittup aalajangiussaa B atuuppoq: production RTL-ip paasissutissat tallimat tamaasa naatsorsortussaavai; Stage1 suli OPEN/NOT_ACCEPTED. Allakkiaq una gate taanna qaangiinngilaq.
+- Piginnittup aalajangiussaa B atuuppoq: production RTL-ip paasissutissat tallimat tamaasa naatsorsortussaavai; Stage1 suli OPEN/NOT_ACCEPTED. Allakkiaq una killilersuut taanna qaangiinngilaq.
 
 ## Nalilersuisup suliassai
 
@@ -170,7 +170,7 @@ T0-mi oqaasertat ukuupput: Lagas, Palguras, Akkad, Eridu, Karsumav, Uruk, Ninwe,
 - 64/64 PENDING; 0 APPROVED; normative queue 8/64 allanngunngilaq; catalog allanngortinneqanngitsumik aalajangersarneq pinngilaq.
 - Oqaasileriffik saafFicus caricaineqanngilaq.
 - H45, H11, join25007 aamma linked20763 uppernarsaatit uteqqinneqanngillat.
-- Wide Month 23/23 PASS run 48410660446-imi HEAD 69dbce8b1fd053cd5f0fcb952248775a19884892-mi uppernarsarneqarpoq. HEAD 78d2139518c461c2ce270ac9010ebc07d1818860-miit b6bace31b2153be51e6262d3bb33f88e3da3b7dd-mut commits sisamat tamarmik allakkatigut allannguutaapput; RTL, testbench imaluunniit workflow-ip atorsinnaasai allanngunngillat. Taamaattumik Wide Month uppernarsaat maanna HEAD-imut suli atuuppoq, immikkoortup misilitsinnerata killiliussaaniinnaq.
-- Pisoqaq Production Month workflow-p aallartitsinermut aqqutaani rtl/pcal_cutlet_engine.sv ilanngunneqanngilaq, naak compile-imi atorneqartoq. Current blob e9050d00f5e979fddabead76d2cb217763968129; run 47913521064-imi misilitsinnermi blob 604c59dd8830e46c9bda20347bb60ef3e76a7843-mit allaaneruvoq. Taamaattumik maanna atorneqartoq atugassanut aalajangiisuusut misilitsinnermi uppernarsarneqanngilaq.
+- Wide Month 23/23 PASS run 48410660446-imi HEAD 69dbce8b1fd053cd5f0fcb952248775a19884892-mi uppernarsarneqarpoq. HEAD 78d2139518c461c2ce270ac9010ebc07d1818860-miit b6bace31b2153be51e6262d3bb33f88e3da3b7dd-mut commits sisamat tamarmik allakkatigut allannguutaapput; RTL, testbench imaluunniit workflow-ip atorsinnaasai allanngunngillat. Memo-ip allattaasia iluarsineranut commit aff982155941394919ae5ba3c949cbbb2f889f4a aamma allakkatigut allannguutaavoq. Taamaattumik Wide Month uppernarsaat maanna branch HEAD-imut suli atuuppoq, immikkoortup misilitsinnerata killiliussaaniinnaq.
+- Pisoqaq Production Month workflow-p aallartitsinermut aqqutaani rtl/pcal_cutlet_engine.sv ilanngunneqanngilaq, naak compile-imi atorneqartoq. Maanna blob e9050d00f5e979fddabead76d2cb217763968129; run 47913521064-imi misilitsinnermi blob 604c59dd8830e46c9bda20347bb60ef3e76a7843-mit allaaneruvoq. Taamaattumik maanna atorneqartoq atugassanut aalajangiisuusut misilitsinnermi uppernarsarneqanngilaq.
 - Paasissutissat tallimat ataatsimoorlutik c,t-mit production RTL-ikkut naatsorsorneqartarnerat suli uppernarsarneqanngilaq.
 - Stage1 OPEN/NOT_ACCEPTED; production-imi akuersissutaanngilaq. ASIC, Stage2, main, merge aamma release pinngillat.
