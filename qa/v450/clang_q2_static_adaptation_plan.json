@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_ACCEPTED_Q2C04C_STATIC_REVIEW_COMPLETE_ADAPTER_IMPLEMENTATION_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_ACCEPTED_Q2C04C_PINNED_SOURCE_REVIEW_PREPARED_NOT_RUN_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -154,11 +154,13 @@
       "id": "Q2C-04c",
       "description": "Static review of the real V448 worker/outer monitor and design a separate Clang candidate-specific closed adapter. Preserve process/handle/watchdog limits; remove MSVC-only runtime assumptions; enforce a separate closed candidate execution gate before any worker/compiler process creation.",
       "acceptance": "Separate Clang policy/module gate/preflight/worker/outer design; no legacy source mutation; pinned process-list patch; exact Q2C04b ACL receipt binding; AST/fixture-only validation; no worker or compiler process creation.",
-      "status": "STATIC_REVIEW_COMPLETE_IMPLEMENTATION_PENDING",
+      "status": "PINNED_SOURCE_REVIEW_PREPARED_NOT_RUN",
       "evidence": "qa/v450/clang_q2c04c_worker_outer_review.json",
       "contract": "qa/v450/clang_q2c04c_adapter_contract.json",
       "execution_gate": "qa/v450/clang_q2c04c_execution_gate.json",
-      "next": "Implement isolated Clang adapter files and static tests; keep execution gate closed."
+      "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter.",
+      "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
+      "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml"
     }
   ],
   "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
@@ -169,7 +171,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Implement the separate Clang worker/outer adapter in an isolated path and validate only with AST/fixture tests. Do not launch the worker or compiler; Q3 remains blocked.",
+  "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,

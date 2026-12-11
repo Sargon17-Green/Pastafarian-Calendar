@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_STATIC_REVIEW_COMPLETE_ADAPTER_IMPLEMENTATION_PENDING",
+  "status": "Q2C04C_PINNED_SOURCE_REVIEW_PREPARED_NOT_RUN_ADAPTER_IMPLEMENTATION_PENDING",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -95,7 +95,12 @@
     "unknown_module_event_rejected": true,
     "duplicate_module_base_rejected": true,
     "outer_process_limit_and_handle_ledger_fixtures_required": true,
-    "acl_receipt_and_preflight_binding_fixtures_required": true
+    "acl_receipt_and_preflight_binding_fixtures_required": true,
+    "pinned_source_archive_extraction_and_hashes": true,
+    "line_level_worker_outer_gate_analysis": true,
+    "source_not_imported_or_executed": true
   },
-  "next": "Implement the separate Clang worker/outer adapter in an isolated path and validate only with AST/fixture tests. The candidate execution gate remains closed."
+  "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter.",
+  "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
+  "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml"
 }

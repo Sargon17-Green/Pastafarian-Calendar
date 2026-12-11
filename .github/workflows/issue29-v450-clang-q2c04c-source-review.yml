@@ -1,0 +1,51 @@
+name: Issue29 V450 Clang Q2C-04c source review
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - qa/v450/clang_q2c04c_static_review.py
+      - qa/v450/clang_q2c04c_worker_outer_review.json
+      - qa/v450/clang_q2c04c_adapter_contract.json
+      - qa/v450/clang_q2c04c_execution_gate.json
+      - qa/v450/clang_q2c01_command_contract.json
+      - qa/v450/clang_q2c02_48821646992_adjudication.json
+      - qa/v450/clang_q2c03_48839984602_adjudication.json
+      - qa/v450/clang_q2c03_graph_review.json
+      - qa/v450/clang_q2c04b_48879284350_adjudication.json
+      - qa/v450/acl_preflight_adapter_v450.ps1
+      - qa/v450/apply_outer_process_list_patch.py
+      - qa/v450/compile_outer_v448_process_list.patch
+      - qa/v448/compile_v448.zip
+      - .github/workflows/issue29-v448-first-compile.yml
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v450-clang-q2c04c-source-review
+  cancel-in-progress: false
+jobs:
+  clang-q2c04c-source-review:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Q2_APPROVED_SCOPE_CLANG_Q2C04C: source review only; no worker or compiler process'
+    runs-on: windows-2022
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect pinned source archive without importing or executing it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:ImageVersion -ne '20261207.389.1'){throw "Unexpected Windows image: $env:ImageVersion"}
+          $python=(Get-Command python -ErrorAction Stop).Source
+          $out=Join-Path $env:RUNNER_TEMP ('clang-q2c04c-source-review-'+$env:GITHUB_RUN_ID)
+          [void][IO.Directory]::CreateDirectory($out)
+          & $python -I -S -B (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04c_static_review.py') --repo-root $env:GITHUB_WORKSPACE --out-dir $out
+          if($LASTEXITCODE -ne 0){throw 'Q2C04c source review failed'}
+      - name: Preserve extracted source and static evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-clang-q2c04c-source-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/clang-q2c04c-source-review-${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 30

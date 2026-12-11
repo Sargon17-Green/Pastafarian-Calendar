@@ -1,50 +1,22 @@
 {
-  "status": "Q2C04C_WORKER_OUTER_STATIC_REVIEW_COMPLETE_ADAPTER_IMPLEMENTATION_PENDING",
+  "status": "Q2C04C_PINNED_SOURCE_REVIEW_PREPARED_NOT_RUN",
   "date": "2026-12-11",
   "base": "f06cd7d4a8b366afc17aae437842a298c1f2fc1a",
   "source_archive": {
     "path": "qa/v448/compile_v448.zip",
-    "git_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+    "git_blob_sha1": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
     "bytes": 36296,
-    "crc_members": 12
+    "member_count": 12,
+    "crc_and_member_hashes": "TO_BE_VERIFIED_BY_HOSTED_REVIEW"
   },
   "source_members": {
-    "worker": {
-      "member": "compile_worker_v448.py",
-      "lines": 331,
-      "archive_bound": true
-    },
-    "outer": {
-      "member": "compile_outer_v448.py",
-      "lines": 164,
-      "archive_bound": true
-    },
-    "module_gate": {
-      "member": "module_gate_v445.py",
-      "archive_bound": true
-    },
-    "preflight": {
-      "member": "preflight_v448.py",
-      "archive_bound": true
-    },
-    "acl_preflight": {
-      "member": "acl_preflight_v448.ps1",
-      "archive_bound": true
-    },
-    "wrapper": {
-      "member": "run_v448.ps1",
-      "archive_bound": true
-    },
-    "manifest_builder": {
-      "member": "build_manifest_v448.py",
-      "archive_bound": true
-    }
+    "per_member_bytes_lines_git_blob_sha1_sha256": "TO_BE_GENERATED_FROM_EXTRACTED_ARCHIVE"
   },
   "outer_patch": {
     "path": "qa/v450/compile_outer_v448_process_list.patch",
-    "git_blob": "516b28ee3cc73fe317f85f0e28af1864532cb34c",
+    "git_blob_sha1": "516b28ee3cc73fe317f85f0e28af1864532cb34c",
     "patcher": "qa/v450/apply_outer_process_list_patch.py",
-    "patcher_git_blob": "274161d2f4c3b2a1908765e4d3c2b1a098765432",
+    "patcher_git_blob_sha1": "274161769f394dede1989eccb7da167105cf2959",
     "required": true
   },
   "findings": [
@@ -52,8 +24,8 @@
       "id": "F01",
       "severity": "critical",
       "area": "execution gate",
-      "finding": "Neither compile_outer_v448.py nor compile_worker_v448.py checks execution_gate_open, runtime_module_admission or a separate owner approval before creating the worker/compiler process.",
-      "required_change": "Add the same candidate-specific gate verification in the outer before TrackedBackend.create_suspended and in the worker before backend.create_suspended. Require a pinned gate file, explicit owner approval ID, runtime_module_admission=APPROVED and a non-empty exact runtime_module_pins list. The current gate is CLOSED, so both must reject before any process creation."
+      "finding": "The previous record did not contain line-level source evidence sufficient to classify the worker/outer gate semantics. The pinned archive review will report every execution-gate and process-creation occurrence with source line numbers; no fail-open conclusion is assumed before that evidence.",
+      "required_change": "The isolated Clang adapter must enforce the candidate-specific execution gate and owner approval before worker/compiler process creation. The current candidate gate remains closed."
     },
     {
       "id": "F02",
@@ -157,5 +129,14 @@
     "compile_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Implement separate Clang policy, module gate, preflight, worker and outer copies with a closed candidate execution gate. Run AST/fixture-only validation; do not launch the worker or compiler."
+  "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter.",
+  "static_review_automation": {
+    "script": "qa/v450/clang_q2c04c_static_review.py",
+    "script_git_blob_sha1": "bd3e322052b9db2727b3b3ea9889f6b21816a20c",
+    "workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
+    "workflow_git_blob_sha1": "d1770bec2261a1ec23e3e64d8324051a107701b4",
+    "status": "PREPARED_NOT_RUN",
+    "artifact_includes_extracted_source": true,
+    "source_imported_or_executed": false
+  }
 }
