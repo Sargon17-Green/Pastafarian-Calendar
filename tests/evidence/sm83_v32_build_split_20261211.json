@@ -1,0 +1,221 @@
+{
+  "schema": "sm83-v32-mersenne-add-v1",
+  "result": "PASS",
+  "checks": 1987,
+  "sourceSHA": "9f640603a778d38bf79f64a31a0618314eea87b3",
+  "workingTreeModified": true,
+  "sourceSHA256": {
+    "src/runtime/v32_mersenne_add.asm": "b47a10db75ec1820aeb47a8fec260b007957a910d9e4250b908dabee9e9d927d",
+    "tests/v32_mersenne_add_qa.asm": "1e1cda075d2ea1a6cdc5ca4f9ff0fab545c2a8321b472c52b706d8dc71fed511",
+    "tests/test_sm83_v32_mersenne_add.py": "a6cab5028128388088b2bd84d9175ae21a9bab60ab2fcebf695b565745612c7a",
+    "tests/test_sm83_v32_resource_trace.py": "0a8b7df27a2fb075fb46797f0e603bb71863696de55cfbfe6fa0d346d4f084b2"
+  },
+  "buildReceiptSHA256": "6e1f7c36f6e7c000aef0c320e7aaaea37b0763c87198db415e3dad0065443fbb",
+  "romSHA256": "cb98822bd6dbfb2cd8037943a21106c11e576fd6981db81b21669af4fe9075f3",
+  "pyboyVersion": "2.9.0",
+  "kernelROMBytes": 94,
+  "staticWRAMBytes": 1,
+  "vectorSHA256": "90504bd48ac30f7e7afb2b3161f2cbb50840453751292ed7d06423de20a9637f",
+  "calibration": [
+    {
+      "T": 100,
+      "stackBytes": 6,
+      "calls": 1,
+      "stackRestored": true
+    },
+    {
+      "T": 224,
+      "stackBytes": 6,
+      "calls": 2,
+      "stackRestored": true
+    }
+  ],
+  "stackStaticProof": {
+    "upperBoundBytes": 6,
+    "states": 96,
+    "conditionalPaths": "ALL_BRANCHES"
+  },
+  "stackWrittenLowerBoundBytes": 6,
+  "stackBytesIncludingCall": 6,
+  "stackExact": true,
+  "framesIncludingBoot": 2140,
+  "groups": [
+    {
+      "bits": 1,
+      "width": 1,
+      "checks": 5,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 476
+    },
+    {
+      "bits": 2,
+      "width": 1,
+      "checks": 9,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 3,
+      "width": 1,
+      "checks": 49,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 4,
+      "width": 1,
+      "checks": 225,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 5,
+      "width": 1,
+      "checks": 961,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 7,
+      "width": 1,
+      "checks": 35,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 8,
+      "width": 1,
+      "checks": 35,
+      "minTIncludingCall": 476,
+      "maxTIncludingCall": 512
+    },
+    {
+      "bits": 9,
+      "width": 2,
+      "checks": 35,
+      "minTIncludingCall": 512,
+      "maxTIncludingCall": 652
+    },
+    {
+      "bits": 15,
+      "width": 2,
+      "checks": 37,
+      "minTIncludingCall": 512,
+      "maxTIncludingCall": 652
+    },
+    {
+      "bits": 16,
+      "width": 2,
+      "checks": 35,
+      "minTIncludingCall": 512,
+      "maxTIncludingCall": 652
+    },
+    {
+      "bits": 17,
+      "width": 3,
+      "checks": 35,
+      "minTIncludingCall": 560,
+      "maxTIncludingCall": 800
+    },
+    {
+      "bits": 255,
+      "width": 32,
+      "checks": 39,
+      "minTIncludingCall": 1952,
+      "maxTIncludingCall": 5092
+    },
+    {
+      "bits": 256,
+      "width": 32,
+      "checks": 39,
+      "minTIncludingCall": 1952,
+      "maxTIncludingCall": 5092
+    },
+    {
+      "bits": 257,
+      "width": 33,
+      "checks": 39,
+      "minTIncludingCall": 2000,
+      "maxTIncludingCall": 5240
+    },
+    {
+      "bits": 2047,
+      "width": 256,
+      "checks": 43,
+      "minTIncludingCall": 12704,
+      "maxTIncludingCall": 38244
+    },
+    {
+      "bits": 2048,
+      "width": 256,
+      "checks": 41,
+      "minTIncludingCall": 12704,
+      "maxTIncludingCall": 38244
+    },
+    {
+      "bits": 2049,
+      "width": 257,
+      "checks": 41,
+      "minTIncludingCall": 12764,
+      "maxTIncludingCall": 38404
+    },
+    {
+      "bits": 7927,
+      "width": 991,
+      "checks": 71,
+      "minTIncludingCall": 48020,
+      "maxTIncludingCall": 147060
+    },
+    {
+      "bits": 7949,
+      "width": 994,
+      "checks": 71,
+      "minTIncludingCall": 48164,
+      "maxTIncludingCall": 147504
+    },
+    {
+      "bits": 7993,
+      "width": 1000,
+      "checks": 71,
+      "minTIncludingCall": 48452,
+      "maxTIncludingCall": 148392
+    },
+    {
+      "bits": 8009,
+      "width": 1002,
+      "checks": 71,
+      "minTIncludingCall": 48548,
+      "maxTIncludingCall": 148688
+    }
+  ],
+  "scope": "ISOLATED_CONTIGUOUS_MERSENNE_ADD_ONLY",
+  "bankedKernelExecuted": false,
+  "fullV32Executed": false,
+  "stage1Accepted": false,
+  "recordsReference": "tests/evidence/sm83_v32_mersenne_add_20261211.json",
+  "recordsReferenceSHA256": "392bbcba4d12f2d982b756c0ca86af7a3856478618f8641bbbece6869930d980",
+  "all1987RecordsEqualToReference": true,
+  "buildReceipt": {
+    "schema": "sm83-v32-build-v1",
+    "sourceSHA": "9f640603a778d38bf79f64a31a0618314eea87b3",
+    "sourceSHA256": {
+      "src/runtime/v32_mersenne_add.asm": "b47a10db75ec1820aeb47a8fec260b007957a910d9e4250b908dabee9e9d927d",
+      "tests/v32_mersenne_add_qa.asm": "1e1cda075d2ea1a6cdc5ca4f9ff0fab545c2a8321b472c52b706d8dc71fed511",
+      "tests/test_sm83_v32_mersenne_add.py": "a6cab5028128388088b2bd84d9175ae21a9bab60ab2fcebf695b565745612c7a",
+      "tests/test_sm83_v32_resource_trace.py": "0a8b7df27a2fb075fb46797f0e603bb71863696de55cfbfe6fa0d346d4f084b2"
+    },
+    "products": {
+      "qa.gb": "cb98822bd6dbfb2cd8037943a21106c11e576fd6981db81b21669af4fe9075f3",
+      "qa.map": "00e7b1902f4d0367c60e1338bbeb5d7865ddf731fc62e69a8fca47613edeb070",
+      "qa.sym": "7b58b30eec3b53faa728b7bd658e856502e6c7a55301fcf85f15f0b3591a938d"
+    }
+  },
+  "localBuildBackend": "RGBDS_1_0_4_BINARIES",
+  "dockerBuildBackendLocallyExecuted": false,
+  "runLimits": {
+    "virtualMemoryBytes": 805306368,
+    "cpuSeconds": 190,
+    "outerWallSeconds": 200,
+    "innerWallSeconds": 180
+  }
+}

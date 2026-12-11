@@ -234,6 +234,17 @@ jobs:
           path: build/v32_arena_dispatch_qa/
           if-no-files-found: error
 
+      - name: V32 ስብስበ SM83 ድምረ ተረፋት
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          GOMAXPROCS: '2'
+          GOMEMLIMIT: 256MiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_mersenne_add.py --phase build
       - name: V32 ፍትነተ SM83 ድምረ ተረፋት
         timeout-minutes: 4
         env:
@@ -243,7 +254,7 @@ jobs:
           set -euo pipefail
           ulimit -v 786432
           ulimit -t 190
-          timeout 200s python tests/test_sm83_v32_mersenne_add.py --wall-seconds 180
+          timeout 200s python tests/test_sm83_v32_mersenne_add.py --phase run --wall-seconds 180
       - uses: actions/upload-artifact@v4
         if: always()
         with:

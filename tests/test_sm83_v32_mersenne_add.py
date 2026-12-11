@@ -26,7 +26,29 @@ def check(value, token):
         raise AssertionError(token)
 
 
+def source_sha():
+    return os.environ.get("GITHUB_SHA") or subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
+def source_hashes():
+    return {s: sha256((ROOT / s).read_bytes()).hexdigest() for s in SOURCES}
+
+
+def verify_build():
+    receipt = json.loads((OUT / "BUILD.json").read_text())
+    check(receipt["sourceSHA"] == source_sha(), "E_BUILD_SHA")
+    check(receipt["sourceSHA256"] == source_hashes(), "E_BUILD_INPUT")
+    check(set(receipt["products"]) == {"qa.gb", "qa.map", "qa.sym"}, "E_BUILD_PRODUCTS")
+    for name, digest in receipt["products"].items():
+        check(sha256((OUT / name).read_bytes()).hexdigest() == digest, "E_BUILD_PRODUCT_" + name)
+    return receipt
+
+
 def build(rgbds):
+    # ዕቀብ ፍሬ ዘቀደመ፤ ኢታሕብር PASS ቀዳማዊ ምስለ build ሐዲስ።
+    if OUT.exists():
+        OUT.rename(OUT.with_name(OUT.name + "_previous_" + str(time.time_ns())))
     OUT.mkdir(parents=True, exist_ok=True)
     stem = "build/v32_mersenne_add_qa/qa"
     cmds = [["rgbasm", "-Wall", "-Werror", "-o", stem + ".o", "tests/v32_mersenne_add_qa.asm"],
@@ -49,6 +71,12 @@ def build(rgbds):
             capture_output=True, text=True, timeout=180)
         (OUT / "rgbds.log").write_text(p.stdout + p.stderr)
         check(p.returncode == 0, "E_RGBDS")
+    receipt = {"schema": "sm83-v32-build-v1", "sourceSHA": source_sha(),
+               "sourceSHA256": source_hashes(),
+               "products": {n: sha256((OUT / n).read_bytes()).hexdigest()
+                            for n in ("qa.gb", "qa.map", "qa.sym")}}
+    (OUT / "BUILD.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print("V32_MERSENNE_BUILD=PASS " + json.dumps(receipt), flush=True)
 
 
 def vectors():
@@ -75,6 +103,7 @@ def vectors():
 
 def run(wall):
     started = time.monotonic()
+    verify_build()
     rom = (OUT / "qa.gb").read_bytes()
     check_header(rom)
     sym = symbols(OUT / "qa.sym")
@@ -154,9 +183,10 @@ def run(wall):
                         "minTIncludingCall": min(r["TIncludingCall"] for r in rs),
                         "maxTIncludingCall": max(r["TIncludingCall"] for r in rs)})
     return {"schema": "sm83-v32-mersenne-add-v1", "result": "PASS", "checks": len(records),
-            "sourceSHA": os.environ.get("GITHUB_SHA") or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+            "sourceSHA": source_sha(),
             "workingTreeModified": bool(subprocess.check_output(["git", "status", "--porcelain", "--", *SOURCES], cwd=ROOT, text=True)),
-            "sourceSHA256": {s: sha256((ROOT / s).read_bytes()).hexdigest() for s in SOURCES},
+            "sourceSHA256": source_hashes(),
+            "buildReceiptSHA256": sha256((OUT / "BUILD.json").read_bytes()).hexdigest(),
             "romSHA256": sha256(rom).hexdigest(), "pyboyVersion": version("pyboy"),
             "kernelROMBytes": sym["V32MersenneAddEnd"][1] - sym["V32MersenneAdd"][1],
             "staticWRAMBytes": 1, "vectorSHA256": digest.hexdigest(), "calibration": cals,
@@ -171,19 +201,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rgbds-dir")
     ap.add_argument("--wall-seconds", type=float, default=180)
+    ap.add_argument("--phase", choices=("build", "run", "all"), default="all")
     args = ap.parse_args()
-    build(args.rgbds_dir)
     try:
+        if args.phase in ("build", "all"):
+            build(args.rgbds_dir)
+        if args.phase == "build":
+            return
         result = run(args.wall_seconds)
         (OUT / "RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
         for s in SOURCES:
             shutil.copy2(ROOT / s, OUT / Path(s).name)
         (OUT / "SOURCE_SHA").write_text(result["sourceSHA"] + "\n")
-        names = ["qa.gb", "qa.map", "qa.sym", "RESULT.json", "SOURCE_SHA", "rgbds.log", *(Path(s).name for s in SOURCES)]
+        names = ["qa.gb", "qa.map", "qa.sym", "BUILD.json", "RESULT.json", "SOURCE_SHA", "rgbds.log", *(Path(s).name for s in SOURCES)]
         (OUT / "SHA256SUMS").write_text("".join(sha256((OUT / n).read_bytes()).hexdigest() + "  " + n + "\n" for n in names))
         print("V32_MERSENNE_ADD=" + json.dumps({k: v for k, v in result.items() if k != "records"}, ensure_ascii=False))
     except Exception as exc:
-        (OUT / "FAIL.json").write_text(json.dumps({"error": repr(exc), "stage1Accepted": False}) + "\n")
+        OUT.mkdir(parents=True, exist_ok=True)
+        failure = {"error": repr(exc), "phase": args.phase, "sourceSHA": source_sha(),
+                   "result": "FAIL", "stage1Accepted": False}
+        (OUT / "FAIL.json").write_text(json.dumps(failure) + "\n")
+        (OUT / "RESULT.json").write_text(json.dumps(failure) + "\n")
         raise
 
 

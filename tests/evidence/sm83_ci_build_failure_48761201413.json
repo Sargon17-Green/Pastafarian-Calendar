@@ -1,0 +1,267 @@
+{
+  "schema": "sm83-v32-ci-build-failure-v1",
+  "run": 48761201413,
+  "sourceSHA": "9f640603a778d38bf79f64a31a0618314eea87b3",
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "job": 149901288971,
+      "name": "dmg-native-smoke",
+      "conclusion": "failure",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289325,
+      "name": "dmg-bowl-step-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289352,
+      "name": "dmg-hidden3-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289354,
+      "name": "dmg-bowl-init-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289379,
+      "name": "dmg-directional-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289406,
+      "name": "dmg-visible1-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289469,
+      "name": "dmg-chain46-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289476,
+      "name": "dmg-hidden2-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289482,
+      "name": "dmg-bowl-trace46-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289491,
+      "name": "dmg-stone-i46-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289524,
+      "name": "dmg-hidden4-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289531,
+      "name": "dmg-hidden5-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289563,
+      "name": "dmg-bowl-order-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289568,
+      "name": "verify",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289616,
+      "name": "dmg-hidden1-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289626,
+      "name": "dmg-hidden6-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289631,
+      "name": "dmg-chain5-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289643,
+      "name": "dmg-chain2-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289646,
+      "name": "dmg-bowl-answer-rank-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289648,
+      "name": "dmg-chain4-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289658,
+      "name": "dmg-gate-gap-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289669,
+      "name": "dmg-bowl-poststirs-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289674,
+      "name": "dmg-chain1-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289689,
+      "name": "dmg-chain6-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289705,
+      "name": "dmg-bowl-answer-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901289784,
+      "name": "dmg-gate-year-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901290158,
+      "name": "dmg-chain3-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    },
+    {
+      "job": 149901290208,
+      "name": "dmg-hidden7-native",
+      "conclusion": "success",
+      "checkoutVerified": true
+    }
+  ],
+  "failedStep": "V32 ፍትነተ SM83 ድምረ ተረፋት",
+  "failureBeforeAssembly": true,
+  "diagnostic": "runtime/cgo: pthread_create failed: Resource temporarily unavailable",
+  "failedArtifact": {
+    "id": 16509344153,
+    "sha256": "4087f2b1a62535eb9ede50be4a3197240376263aad9e5dd4fe2a8e98f3d171bb",
+    "crcVerified": true
+  },
+  "priorRun": {
+    "id": 48756223150,
+    "sourceSHA": "bd2e5f796e860b4ff7f53adfc4defc1c153caea2",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": 28,
+    "verifyJob": 149884249969
+  },
+  "stage1Accepted": false,
+  "artifacts": [
+    {
+      "id": 16510312676,
+      "name": "sm83-native393-bowl-answer-rank",
+      "sha256": "94dd5a6182ad6824fe65ed0183eba7f747892dd1efab2f327695299689c99ed8",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16510272618,
+      "name": "sm83-native390-9f640603a778d38bf79f64a31a0618314eea87b3",
+      "sha256": "c3aa87e9e3e957429b3c8078aaff12900ffa400116618059552349013d310467",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16510137711,
+      "name": "sm83-v32-mapped-chunk-9f640603a778d38bf79f64a31a0618314eea87b3",
+      "sha256": "ab10ee04c6c0fe4fff3d242c5909398fab5c4b9957873534b9da60eb7747dc78",
+      "CRC": "PASS",
+      "manifestEntries": 5
+    },
+    {
+      "id": 16510048922,
+      "name": "sm83-native391-poststirs",
+      "sha256": "06a3fb0ac3bb66a02957ce05e1013ee46e4d6f448e58c5a07b2af8027b34abf5",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16509757407,
+      "name": "sm83-native394-gate-gap",
+      "sha256": "6e16dccc7667f7256d8a602d34c295f93f7107f3f296a9adcb55b0c706e9012f",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16509508787,
+      "name": "sm83-native392-bowl-answer",
+      "sha256": "3ec082002151f9a7e196a0a8fb87841f18a4c9199ed385a49bcb7b5ff725a84f",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16509457641,
+      "name": "sm83-v32-arena-dispatch-9f640603a778d38bf79f64a31a0618314eea87b3",
+      "sha256": "ede4050d1ab884bf630d220f97acafc6fc2e52cf7681b13624356f555e3581ea",
+      "CRC": "PASS",
+      "manifestEntries": 17
+    },
+    {
+      "id": 16509449690,
+      "name": "sm83-native396-directional",
+      "sha256": "61cf7a8b60c1342abb707097f14ed541665164bf60e0f0dae99cda7276b4e505",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16509373018,
+      "name": "sm83-native395-gate-year",
+      "sha256": "2b92e77d7b27848ef6a5068609b813c1386b246c83a76e762ea9242726ac55f5",
+      "CRC": "PASS",
+      "manifestEntries": 0
+    },
+    {
+      "id": 16509344153,
+      "name": "sm83-v32-mersenne-add-9f640603a778d38bf79f64a31a0618314eea87b3",
+      "sha256": "4087f2b1a62535eb9ede50be4a3197240376263aad9e5dd4fe2a8e98f3d171bb",
+      "CRC": "PASS",
+      "contains": "rgbds.log",
+      "result": "BUILD_CLIENT_FAILURE"
+    }
+  ]
+}
