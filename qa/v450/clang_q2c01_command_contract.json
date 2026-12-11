@@ -1,0 +1,239 @@
+{
+  "status": "Q2C01_SOURCE_OPTION_REVIEW_COMPLETE_COMMAND_TEMPLATE_FROZEN_NOT_EXECUTABLE",
+  "base": "f06a04f361bb6919399ef2dfcaab823583df0948",
+  "upstream": {
+    "repository": "llvm/llvm-project",
+    "ref": "llvmorg-20.1.8",
+    "sources": [
+      {
+        "path": "clang/include/clang/Driver/Options.td",
+        "blob": "02e5c4cbb4bff905240a8664bfa3ed1df5c8d07a",
+        "ranges": [
+          "711-716",
+          "1183-1185",
+          "2077-2086",
+          "3143-3148",
+          "5726-5729",
+          "5846-5853",
+          "5967-5969",
+          "6056-6074",
+          "8565",
+          "8622-8624",
+          "8701-8714",
+          "8836-8839",
+          "8879",
+          "8885-8892",
+          "8914-8917",
+          "8973"
+        ]
+      },
+      {
+        "path": "clang/tools/driver/driver.cpp",
+        "blob": "00c00cea16f470f2c98e4604d9c9922512b3df60",
+        "ranges": [
+          "245-256",
+          "274-317",
+          "363-369",
+          "374-391"
+        ]
+      },
+      {
+        "path": "clang/lib/Driver/Driver.cpp",
+        "blob": "87855fdb7997105d8d425b4c8690b072d3c6cde7",
+        "ranges": [
+          "1240-1281",
+          "1337-1345",
+          "1456-1473",
+          "1599-1600",
+          "1911-1930",
+          "5222-5226",
+          "5416-5430"
+        ]
+      },
+      {
+        "path": "clang/lib/Driver/ToolChains/MSVC.cpp",
+        "blob": "bae41fc06c03698387a4aeced6a4d276bf638948",
+        "ranges": [
+          "430-459",
+          "603-638",
+          "648-706",
+          "789-827"
+        ]
+      },
+      {
+        "path": "clang/lib/Driver/ToolChains/Clang.cpp",
+        "blob": "57b7d2bd46989875f201f46bda2d2811c64e8371",
+        "ranges": [
+          "395-408",
+          "1248-1267",
+          "4975-5045",
+          "6434-6447",
+          "6616-6617",
+          "7311-7314",
+          "8164-8168",
+          "8968-8972"
+        ]
+      },
+      {
+        "path": "clang/lib/Driver/ToolChain.cpp",
+        "blob": "acf9d264d631b33f048e90b7f81ea8ad771c84d9",
+        "ranges": [
+          "157-188",
+          "549-552",
+          "954-958"
+        ]
+      },
+      {
+        "path": "clang/include/clang/Driver/ToolChain.h",
+        "blob": "7d1d8feebf35e34420d60f9268f6a7cf8e7b24ff",
+        "ranges": [
+          "432-446"
+        ]
+      },
+      {
+        "path": "clang/lib/Driver/Job.cpp",
+        "blob": "ae2f1cd1f56c99642fd944cad9aeb7b44108aa20",
+        "ranges": [
+          "407-413",
+          "436-441"
+        ]
+      }
+    ]
+  },
+  "legacy_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+  "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
+  "inventory_blob": "a92ca2547eb209bae0fb1c15ce32a1487f12b4a2",
+  "compiler": {
+    "path": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "size": 101879296,
+    "sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c"
+  },
+  "template": {
+    "argv": [
+      "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+      "/nologo",
+      "/TC",
+      "/c",
+      "/W4",
+      "/WX",
+      "/Zl",
+      "--target=x86_64-pc-windows-msvc",
+      "-fintegrated-cc1",
+      "/clang:-fintegrated-as",
+      "--no-default-config",
+      "-nostdinc",
+      "-resource-dir=C:\\Program Files\\LLVM\\lib\\clang\\20",
+      "-fcrash-diagnostics=off",
+      "-gen-reproducer=off",
+      "/vctoolsdirC:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207",
+      "/winsdkdirC:\\Program Files (x86)\\Windows Kits\\10",
+      "/winsdkversion10.0.22621.0",
+      "-fms-compatibility-version=${VERIFIED_MSVC_FILE_VERSION_TRIPLE}",
+      "/IC:\\Program Files\\LLVM\\lib\\clang\\20\\include",
+      "/IC:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\include",
+      "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\ucrt",
+      "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\shared",
+      "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\um",
+      "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\winrt",
+      "/Fo${PRIVATE_OUTPUT_DIR}\\diagnostic_sdk_abi_v417.obj",
+      "${PRIVATE_INPUT_DIR}\\diagnostic_sdk_abi_v417.c"
+    ],
+    "representation": "Structured argv only, not a shell string. Template placeholders are inert; no executable command issued.",
+    "input": "diagnostic_sdk_abi_v417.c",
+    "other_sources": "diagnostic_launch_v410.c and diagnostic_job_observe_v417.c remain NOT_RUN",
+    "include_order": [
+      "C:\\Program Files\\LLVM\\lib\\clang\\20\\include",
+      "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\include",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\um",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\winrt"
+    ],
+    "environment_exact_keys": [
+      "SystemRoot",
+      "WINDIR",
+      "TEMP",
+      "TMP",
+      "PATH",
+      "VSLANG"
+    ],
+    "environment_rules": {
+      "SystemRoot": "C:\\Windows",
+      "WINDIR": "C:\\Windows",
+      "TEMP": "${PRIVATE_TEMP_DIR}",
+      "TMP": "${PRIVATE_TEMP_DIR}",
+      "PATH": "C:\\Program Files\\LLVM\\bin;C:\\Windows\\System32",
+      "VSLANG": "1033",
+      "inherit_parent": false,
+      "case_insensitive_exact_key_set": true
+    },
+    "cwd": "${PRIVATE_WORK_DIR}",
+    "shell": false,
+    "explicit_response_files": false,
+    "explicit_configs": false,
+    "additional_flags": false,
+    "limits": {
+      "job_seconds": 300,
+      "inventory_seconds": 180,
+      "compile_each_seconds": 30,
+      "total_output_bytes": 262144,
+      "outer_process_max": 2,
+      "inner_process_max": 1
+    }
+  },
+  "legacy_option_map": {
+    "/nologo": "Recognized ignored CL flag; no security role.",
+    "/TC": "C input.",
+    "/c": "Compile only.",
+    "/W4": "Clang -Wall and -Wextra; diagnostic coverage is not identical to MSVC.",
+    "/WX": "-Werror; keep.",
+    "/Zl": "fms_omit_default_lib; suppresses default CRT/oldnames link directives, not proof of no arbitrary directives.",
+    "/X": "Replaced by stronger -nostdinc, with all six observed roots explicitly supplied as /I. Do not silently suppress header warnings by changing roots to system includes.",
+    "/I": "Alias of I; exact ordered roots.",
+    "/Fo": "Exact output path, no directory output mode."
+  },
+  "new_option_findings": {
+    "--target=x86_64-pc-windows-msvc": "Explicit Windows x64 MSVC environment. Effective triple can include detected/explicit compatibility version.",
+    "-fintegrated-cc1": "UseNewCC1Process false only for exact raw argument; do not forward via /clang:. Driver.cpp 5222-5226 disables InProcess for multiple jobs or process stats. Not a guarantee.",
+    "/clang:-fintegrated-as": "Parsed as normal Clang option after CL parsing; enables assembler integration. No save-temps or assembly listing flags.",
+    "--no-default-config": "Direct CLOption checked before loading default configs; no explicit config flags permitted.",
+    "-nostdinc": "Disables built-in and standard include roots; environment include lists are added separately, so exact clean environment is mandatory.",
+    "-resource-dir": "Explicit resource directory, not an include search allowance by itself.",
+    "-fcrash-diagnostics=off": "Driver diagnostic generation returns at Level 0.",
+    "-gen-reproducer=off": "Explicitly disables reproduction mode; FORCE_CLANG_DIAGNOSTICS_CRASH must be absent.",
+    "/vctoolsdir": "Fix VC toolchain root, no automatic alternate VC selection allowed in the qualified environment; inspect fallback if explicit root lookup fails.",
+    "/winsdkdir": "Fix SDK root.",
+    "/winsdkversion": "Fix SDK version.",
+    "-fms-compatibility-version": "Freeze verified three-component file version, rather than infer from directory name or embedded telemetry string."
+  },
+  "version_binding": {
+    "status": "UNRESOLVED_REQUIRES_READ_ONLY_METADATA",
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "expected_size": 677736,
+    "expected_sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+    "method": "Read VS_FIXEDFILEINFO major/minor/micro from exact pinned PE; no cl.exe or clang-cl.exe invocation. MSVC.cpp lines 603-638 reads version resources, not compiler execution. Reject missing or invalid version; freeze value in closed manifest. No substitution from tool directory version.",
+    "reason": "Clang computeMSVCVersion may otherwise read cl.exe version metadata or fall back to 19.33. No verified exact version triple in reviewed evidence."
+  },
+  "constraints": {
+    "no_extra_inputs": true,
+    "no_save_temps": true,
+    "no_assembly_listing": true,
+    "no_process_statistics": true,
+    "no_response_files": true,
+    "no_config_files": true,
+    "no_env_option_overrides": true,
+    "no_link": true,
+    "no_native": true,
+    "no_compiler_invocation": true,
+    "no_retry": true,
+    "legacy_gate_unchanged": true
+  },
+  "remaining": [
+    "Actual accepted option combination and single-job outcome NOT_RUN, including dry-run switches; only source reasoning.",
+    "No runtime child-process guarantee. Monitor must reject unexpected children and modules.",
+    "Verify exact compatibility metadata and complete source pins, closed paths and namespace membership in Q2C-02.",
+    "No ABI or COFF behavioral qualification.",
+    "Q2C-03 static module graph analysis and Q2C-04 monitor adaptation outstanding."
+  ],
+  "next": "Q2C-02 closed manifest/validator and read-only metadata binding; no compiler process or approval."
+}

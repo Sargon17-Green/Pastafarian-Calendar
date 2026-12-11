@@ -1,5 +1,5 @@
 {
-  "status": "Q2C_STATIC_ADAPTATION_PLAN_NOT_IMPLEMENTED",
+  "status": "Q2C01_SOURCE_REVIEW_COMPLETE_Q2C02_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -15,7 +15,10 @@
     {
       "id": "Q2C-01",
       "description": "Review and freeze candidate-specific command arguments from LLVM 20.1.8 source/docs; explicit x64 Windows MSVC target, single integrated frontend/assembler where supported, explicit resource root/include search, no implicit config/environment, no Link, first source only. No compiler invocation, including dry-run/version switches.",
-      "acceptance": "Map each old/new option to exact upstream tag and record semantic differences or unresolved flags."
+      "acceptance": "Map each old/new option to exact upstream tag and record semantic differences or unresolved flags.",
+      "status": "SOURCE_REVIEW_COMPLETE_TEMPLATE_FROZEN_METADATA_BINDING_PENDING",
+      "evidence": "qa/v450/clang_q2c01_command_contract.json",
+      "unresolved": "Exact MSVC compatibility version metadata, actual argument and single-job behavior (NOT_RUN)."
     },
     {
       "id": "Q2C-02",
@@ -40,5 +43,6 @@
     "native_allowed": false,
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
-  }
+  },
+  "next": "Q2C-02"
 }
