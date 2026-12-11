@@ -99,6 +99,18 @@ pub fn hidden_drops_for_days(
   calculation_day: Int,
   target_day: Int,
 ) -> List(Int) {
+  hidden_drops_with_stones(
+    calculation_day,
+    target_day,
+    discovery_06_stones.build_stones(),
+  )
+}
+
+pub fn hidden_drops_with_stones(
+  calculation_day: Int,
+  target_day: Int,
+  stones: List(discovery_06_stones.Stone),
+) -> List(Int) {
   let action = discovery_02_day_tag.day_tag_patch(calculation_day)
   let target = discovery_02_day_tag.day_tag_patch(target_day)
   let distance =
@@ -116,7 +128,7 @@ pub fn hidden_drops_for_days(
       #(13, 19, 26, 28),
       #(15, 22, 30, 32),
     ],
-    discovery_06_stones.build_stones(),
+    stones,
     action,
     target,
     distance,
