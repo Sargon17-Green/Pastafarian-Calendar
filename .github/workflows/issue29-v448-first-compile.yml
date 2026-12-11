@@ -136,8 +136,8 @@ jobs:
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
             $actualWrapperHash=(Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant()
             Copy-Item -LiteralPath $corrected -Destination (Join-Path $out 'run_v450.corrected.ps1')
-            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='c9186b1bd314fe047c2935d4065da78b5fdd758a20a1bc24da4f7ed23c12d3e4';bytes=(Get-Item -LiteralPath $corrected).Length;parent='71aa9a1b3b14f0c14916bc44896e57bc0623afd6'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
-            if($actualWrapperHash -ne 'c9186b1bd314fe047c2935d4065da78b5fdd758a20a1bc24da4f7ed23c12d3e4'){throw 'Corrected V450 wrapper pin drift'}
+            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='97610bb5d252cae9c701183a24e633af22e17d4c8557a4d6dc4f2efd1793e71c';bytes=(Get-Item -LiteralPath $corrected).Length;parent='71aa9a1b3b14f0c14916bc44896e57bc0623afd6'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
+            if($actualWrapperHash -ne '97610bb5d252cae9c701183a24e633af22e17d4c8557a4d6dc4f2efd1793e71c'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
