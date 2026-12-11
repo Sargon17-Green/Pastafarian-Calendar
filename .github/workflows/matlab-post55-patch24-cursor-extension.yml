@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 Actual-Rank Cursor Extension QA — chunk 34
+name: MATLAB Post55 PATCH24 — test QA rozszerzenia kursora według rzeczywistej rangi — sekcja 35
 on:
   push:
     branches:
@@ -25,7 +25,7 @@ jobs:
         with:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
-      - name: Lock source and recover accepted kursor 170 kroków
+      - name: Zablokuj źródło i odzyskaj zaakceptowany kursor 175 kroków
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -39,28 +39,28 @@ jobs:
           mkdir -p prior/extension evidence/extension
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48653216238" -o prior/previous-run.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48662873968" -o prior/previous-run.json
           echo PREVIOUS_QA_RUN_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "4a1bf0ed8c15618bfe425770f307a6d433e98fad" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "c2c0cbbeab6111ec82dc80293b5095ca3be3401c" and .head_branch == "MATLAB+Polski"' prior/previous-run.json >/dev/null
           echo PREVIOUS_QA_RUN_METADATA_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48653216441" -o prior/previous-names-lock.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/runs/48662874009" -o prior/previous-names-lock.json
           echo PREVIOUS_NAMES_LOCK_FETCHED
-          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "4a1bf0ed8c15618bfe425770f307a6d433e98fad"' prior/previous-names-lock.json >/dev/null
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "c2c0cbbeab6111ec82dc80293b5095ca3be3401c"' prior/previous-names-lock.json >/dev/null
           echo PREVIOUS_NAMES_LOCK_OK
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16458919863/zip" -o extension.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16463359494/zip" -o extension.zip
           echo PRIOR_ARTIFACT_FETCHED
-          echo '20810ef72e4378cd661c9e34be295bc0e67a98294b11829b853ef4592ee3982c  extension.zip' | sha256sum -c -
+          echo '8971088c8f590c2cad5c8937a9c53587fea4563bd44809664b17f5cf8351b29f  extension.zip' | sha256sum -c -
           test -s extension.zip
           echo PRIOR_ARTIFACT_SHA256_OK
           unzip -t extension.zip
           echo PRIOR_ARTIFACT_ZIP_TEST_OK
           unzip -q extension.zip -d prior/extension
           test "$(cat prior/extension/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/extension/qa.sha)" = 4a1bf0ed8c15618bfe425770f307a6d433e98fad
+          test "$(cat prior/extension/qa.sha)" = c2c0cbbeab6111ec82dc80293b5095ca3be3401c
           grep -Fx "SMALL_GEOMETRY_DIFFERENTIAL 6651" prior/extension/extension/verify.log
-          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [15, 27, 43, 23, 2]" prior/extension/extension/verify.log
+          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [7, 2, 6, 2, 38]" prior/extension/extension/verify.log
           echo SOURCE_AND_QA_LOCKS_OK
-      - name: Prepare exact cursor input from accepted dowód 170 kroków
+      - name: Przygotuj dokładne wejście kursora z zaakceptowanego dowodu 175 kroków
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -70,21 +70,21 @@ jobs:
           base=Path('prior/extension/extension')
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
-          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42] and prior_input['maxSteps']==5
-          assert prior_input['previousRunId']==48652942361 and prior_input['previousArtifactId']==16458119986
-          assert prior_input['previousArtifactSha256']=='0cc77e593563b09c06e51ccccdca3f8b19ca24dae40488ef2736e682aad2d1e7'
-          assert prior_input['previousHeadSha']=='1f9f2e0cae1b27226d801e2bb98b7e617c19b478'
-          assert prior_input['previousNativeRunId']==48508656515 and prior_input['previousNativeJobId']==149020945738
-          assert prior_input['previousNativeArtifactId']==16385541409 and prior_input['previousNativeHeadSha']=='5ae8f64104e9e02ab9f24a94bed528090ccde4f4'
+          assert prior_input['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42,15,27,43,23,2] and prior_input['maxSteps']==5
+          assert prior_input['previousRunId']==48653216238 and prior_input['previousArtifactId']==16458919863
+          assert prior_input['previousArtifactSha256']=='20810ef72e4378cd661c9e34be295bc0e67a98294b11829b853ef4592ee3982c'
+          assert prior_input['previousHeadSha']=='4a1bf0ed8c15618bfe425770f307a6d433e98fad'
+          assert prior_input['previousNativeRunId']==48653216238 and prior_input['previousNativeJobId']==149533921148
+          assert prior_input['previousNativeArtifactId']==16458919863 and prior_input['previousNativeHeadSha']=='4a1bf0ed8c15618bfe425770f307a6d433e98fad'
           assert len(rows)==5
-          expected_extension=[15,27,43,23,2]
+          expected_extension=[7,2,6,2,38]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
-          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42,15,27,43,23,2]
-          assert last['opened']==43 and last['closed']==0 and sum(last['remaining'])==4074
+          assert prior_prefix==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42,15,27,43,23,2,7,2,6,2,38]
+          assert last['opened']==43 and last['closed']==0 and sum(last['remaining'])==4069
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
@@ -94,24 +94,24 @@ jobs:
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
                 'priorPrefix':prior_prefix,'maxSteps':5,
-                'previousRunId':48653216238,'previousArtifactId':16458919863,
-                'previousArtifactSha256':'20810ef72e4378cd661c9e34be295bc0e67a98294b11829b853ef4592ee3982c',
-                'previousHeadSha':'4a1bf0ed8c15618bfe425770f307a6d433e98fad',
-                'previousNativeRunId':48653216238,'previousNativeJobId':149533921148,
-                'previousNativeArtifactId':16458919863,
-                'previousNativeHeadSha':'4a1bf0ed8c15618bfe425770f307a6d433e98fad'}
+                'previousRunId':48662873968,'previousArtifactId':16463359494,
+                'previousArtifactSha256':'8971088c8f590c2cad5c8937a9c53587fea4563bd44809664b17f5cf8351b29f',
+                'previousHeadSha':'c2c0cbbeab6111ec82dc80293b5095ca3be3401c',
+                'previousNativeRunId':48662873968,'previousNativeJobId':149568172155,
+                'previousNativeArtifactId':16463359494,
+                'previousNativeHeadSha':'c2c0cbbeab6111ec82dc80293b5095ca3be3401c'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_170_KROKOW',data['priorPrefix'],
+          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_175_KROKOW',data['priorPrefix'],
                 'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
-      - name: Prepare MATLAB cursor-extension driver
+      - name: Przygotuj sterownik rozszerzenia kursora MATLAB
         run: |
           set -euo pipefail
           cat > evidence/extension/cursor_extension_probe.m <<'MATLAB'
           function cursor_extension_probe(base)
-          % QA only. q=N-p, d=oldN-f.
-          % Ordered row: V(d)=sum_{q=m-1}^{d+m-1} W(q)*C(q-1,m-2).
-          % Unchanged ordered suffixes retain the same end-coordinate values.
+          % Tylko QA. q=N-p, d=oldN-f.
+          % Wiersz uporządkowany: V(d)=sum_{q=m-1}^{d+m-1} W(q)*C(q-1,m-2).
+          % Niezmienione uporządkowane sufiksy zachowują te same wartości współrzędnych końcowych.
           out=fullfile(base,'evidence','extension');
           f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
           input=jsondecode(fileread(fullfile(out,'cursor-input.json')));
@@ -191,18 +191,18 @@ jobs:
           end
           end
           MATLAB
-      - name: Setup MATLAB R2026a
+      - name: Skonfiguruj MATLAB R2026a
         timeout-minutes: 20
         uses: matlab-actions/setup-matlab@v3
         with:
           release: R2026a
-      - name: Start bounded watchdog
+      - name: Uruchom ograniczony nadzór czasu i pamięci
         run: |
           set -euo pipefail
           nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/extension > evidence/extension/watch.log 2>&1 < /dev/null &
           for i in {1..50}; do test ! -f evidence/extension/watch_started.json || exit 0; sleep 0.2; done
           exit 1
-      - name: Native incremental actual-rank next five-letter cursor extension
+      - name: Natywne przyrostowe rozszerzenie kursora o pięć liter według rzeczywistej rangi
         timeout-minutes: 10
         uses: matlab-actions/run-command@v3
         with:
@@ -210,7 +210,7 @@ jobs:
             base=getenv('GITHUB_WORKSPACE');
             restoredefaultpath; addpath(fullfile(base,'source','src')); addpath(fullfile(base,'evidence','extension'));
             cursor_extension_probe(base);
-      - name: Stop watchdog
+      - name: Zatrzymaj nadzór czasu i pamięci
         if: always()
         run: |
           set -euo pipefail
@@ -219,7 +219,7 @@ jobs:
             for i in {1..40}; do test ! -f evidence/extension/watch.json || exit 0; sleep 0.5; done
             exit 1
           fi
-      - name: Independently verify actual rank, all child blocks and returned cursor
+      - name: Niezależnie zweryfikuj rzeczywistą rangę, wszystkie bloki potomne i zwrócony kursor
         run: |
           set -euo pipefail
           ulimit -v 2097152
@@ -234,13 +234,13 @@ jobs:
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42,15,27,43,23,2] and inp['maxSteps']==5
-          assert inp['previousRunId']==48653216238
-          assert inp['previousArtifactId']==16458919863
-          assert inp['previousArtifactSha256']=='20810ef72e4378cd661c9e34be295bc0e67a98294b11829b853ef4592ee3982c'
-          assert inp['previousHeadSha']=='4a1bf0ed8c15618bfe425770f307a6d433e98fad'
-          assert inp['previousNativeRunId']==48653216238 and inp['previousNativeJobId']==149533921148
-          assert inp['previousNativeArtifactId']==16458919863 and inp['previousNativeHeadSha']=='4a1bf0ed8c15618bfe425770f307a6d433e98fad'
+          assert inp['priorPrefix']==[1,2,3,4,5,6,7,4,8,9,10,11,12,9,13,14,15,16,17,13,18,3,19,5,2,20,15,21,4,22,23,24,4,25,23,26,27,11,21,28,29,8,18,30,31,1,10,10,32,33,12,26,34,25,23,9,35,19,23,36,9,24,37,34,10,23,1,26,17,7,15,25,18,26,29,24,26,10,7,38,28,17,35,10,22,29,7,17,25,3,6,14,23,29,21,20,37,3,7,4,25,34,31,4,27,33,7,25,37,8,4,5,27,39,3,3,19,15,40,15,4,27,34,12,19,21,1,39,27,26,30,4,11,40,14,21,12,2,30,7,15,29,10,17,32,33,30,7,41,28,19,38,4,34,1,8,42,22,22,7,15,40,27,9,42,15,27,43,23,2,7,2,6,2,38] and inp['maxSteps']==5
+          assert inp['previousRunId']==48662873968
+          assert inp['previousArtifactId']==16463359494
+          assert inp['previousArtifactSha256']=='8971088c8f590c2cad5c8937a9c53587fea4563bd44809664b17f5cf8351b29f'
+          assert inp['previousHeadSha']=='c2c0cbbeab6111ec82dc80293b5095ca3be3401c'
+          assert inp['previousNativeRunId']==48662873968 and inp['previousNativeJobId']==149568172155
+          assert inp['previousNativeArtifactId']==16463359494 and inp['previousNativeHeadSha']=='c2c0cbbeab6111ec82dc80293b5095ca3be3401c'
           started=time.monotonic()
           def reference_forward(R,o,c):
               if c==len(R): return 1
@@ -271,9 +271,9 @@ jobs:
                   F=G;n+=m
               return sum(F)
           import functools, itertools
-          # Collapse fully unordered prefix rows to their totals using Vandermonde's
-          # hockey-stick binomial identity; retain the final prefix distribution.
-          # Cache only normalized suffix scalar counts and bounded binomial vectors.
+          # Zwiń wiersze prefiksu w pełni nieuporządkowane do sum za pomocą
+          # tożsamości dwumianowej Vandermonde'a typu „hockey-stick”; zachowaj rozkład końcowego prefiksu.
+          # Buforuj wyłącznie znormalizowane skalarne liczności sufiksów i ograniczone wektory dwumianowe.
           @functools.lru_cache(maxsize=256)
           def coeff(n,m):
               k=m-2; v=1; out=[v]
@@ -368,6 +368,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-actual-rank-incremental-cursor-extension-34
+          name: patch24-rozszerzenie-kursora-rzeczywista-ranga-35
           path: evidence/
           retention-days: 30
