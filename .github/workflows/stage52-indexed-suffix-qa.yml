@@ -1,0 +1,315 @@
+name: Gleam Stadio52 plena indeksita sufikso QA
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-indexed-suffix-20261211'
+permissions:
+  contents: read
+jobs:
+  komparu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Izolita komparo kun ekzaktaj orakoloj
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=f27665dc91b7f01ff87b4955764024e449ca5e2d
+          OUT="$GITHUB_WORKSPACE/artifacts/indekso"
+          mkdir -p "$OUT"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          printf 'QA_SHA=%s\nBAZO=%s\n' "$GITHUB_SHA" "$BASE" | tee "$OUT/identeco.log"
+          gleam --version | tee -a "$OUT/identeco.log"
+          erl -noshell -eval 'io:format("OTP ~s~n",[erlang:system_info(otp_release)]),halt().' | tee -a "$OUT/identeco.log"
+          for phase in bazo kandidato; do
+            mkdir -p "$RUNNER_TEMP/$phase"
+            git archive "$BASE" | tar -xf - -C "$RUNNER_TEMP/$phase"
+          done
+          cat > "$RUNNER_TEMP/preparu.py" <<'PY'
+          from pathlib import Path
+          import sys
+          root = Path(sys.argv[1])
+          phase = sys.argv[2]
+          p = root / "src/pastafari/month_weave_suffix.gleam"
+          s = p.read_text()
+          def one(old, new):
+              global s
+              assert s.count(old) == 1, old
+              s = s.replace(old, new, 1)
+          if phase == "kandidato":
+              one("import gleam/dict.{type Dict}", "import gleam/dict.{type Dict}\nimport gleam/list")
+              one("BinomialWeightCache(Dict(#(Int, Int), List(Int)), Dict(List(Int), List(Int)))",
+                  "BinomialWeightCache(Dict(#(Int, Int), List(Int)), Dict(List(Int), List(Int)), Dict(List(Int), Dict(Int, Int)))")
+              one("  BinomialWeightCache(rows, fused_suffix_rows)",
+                  "  let #(fallback, indexed) = index_suffix_rows(dict.to_list(fused_suffix_rows), dict.new(), dict.new())\n  BinomialWeightCache(rows, fallback, indexed)")
+              one("month_count > 1 && suffix_length < 20", "month_count > 1")
+              one("let BinomialWeightCache(rows, _) = weight_cache", "let BinomialWeightCache(rows, _, _) = weight_cache")
+              one("""  let BinomialWeightCache(rows, fused_suffix_rows) = weight_cache
+            count_unopened(
+              unopened,
+              total,
+              SparseRow(0, [1], [1], 1, 1),
+              rows,
+              fused_suffix_rows,
+            )""", """  let BinomialWeightCache(rows, fused_suffix_rows, indexed) = weight_cache
+            let found = case dict.get(indexed, unopened) {
+              Ok(row) -> dict.get(row, total)
+              Error(_) -> Error(Nil)
+            }
+            case found {
+              Ok(value) -> value
+              Error(_) ->
+                count_unopened(
+                  unopened,
+                  total,
+                  SparseRow(0, [1], [1], 1, 1),
+                  rows,
+                  fused_suffix_rows,
+                )
+            }""")
+              s += """
+          // Izolita kandidato: la malnova rezerva kaŝmemoro restas limigita al 20.
+          fn index_suffix_rows(
+            rows: List(#(List(Int), List(Int))),
+            fallback: Dict(List(Int), List(Int)),
+            indexed: Dict(List(Int), Dict(Int, Int)),
+          ) -> #(Dict(List(Int), List(Int)), Dict(List(Int), Dict(Int, Int))) {
+            case rows {
+              [] -> #(fallback, indexed)
+              [#(suffix, weights), ..rest] -> {
+                let next_fallback = case list.length(suffix) <= 20 {
+                  True -> dict.insert(fallback, suffix, weights)
+                  False -> fallback
+                }
+                let next_indexed = dict.insert(indexed, suffix, index_weights(weights, 0, dict.new()))
+                index_suffix_rows(rest, next_fallback, next_indexed)
+              }
+            }
+          }
+          
+          fn index_weights(weights: List(Int), i: Int, acc: Dict(Int, Int)) -> Dict(Int, Int) {
+            case weights {
+              [] -> acc
+              [weight, ..rest] -> index_weights(rest, i + 1, dict.insert(acc, i, weight))
+            }
+          }
+          """
+              p.write_text(s)
+          c = root / "src/pastafari/calendar.gleam"
+          with c.open("a") as f:
+              f.write("""
+          // Nur en la provizora QA-kopio; ne en la produkta branĉo.
+          pub fn qa_unrank(lengths: List(Int), rank: Int) -> #(Int, List(Int)) {
+            let cache = month_weave_suffix.build_binomial_weight_cache(lengths)
+            let #(mass, memo) = count_weavings(lengths, 0, 0, lengths, dict.new(), cache)
+            #(mass, unrank_weaving(lengths, rank, mass, memo, cache))
+          }
+          
+          pub fn qa_unrank_middle(lengths: List(Int)) -> #(Int, List(Int)) {
+            let cache = month_weave_suffix.build_binomial_weight_cache(lengths)
+            let #(mass, memo) = count_weavings(lengths, 0, 0, lengths, dict.new(), cache)
+            #(mass, unrank_weaving(lengths, (mass + 1) / 2, mass, memo, cache))
+          }
+          """)
+          (root / "test/pastafari_gleam_esperanto_test.gleam").write_text(
+              '@external(erlang, "stage52_indexed_qa", "run")\nfn run_qa() -> Nil\n\npub fn main() {\n  run_qa()\n}\n')
+          PY
+          cat > "$RUNNER_TEMP/stage52_indexed_qa.erl" <<'ERL'
+          -module(stage52_indexed_qa).
+          -export([run/0]).
+          -define(S, 'pastafari@month_weave_suffix').
+          -define(C, 'pastafari@calendar').
+          
+          % Preciza historia geometrio el laboro 144963137779.
+          geometry() -> [115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,97,115,96,107,61,106,115,119,39,84,103,115,107,55,119,97,50,122,110,81,54,101,83,88,40,25,77,98,122,105].
+          
+          choose(N,K) when K < 0; K > N -> 0;
+          choose(N,K) -> choose_loop(N,min(K,N-K),1,1).
+          choose_loop(_,K,I,A) when I > K -> A;
+          choose_loop(N,K,I,A) -> choose_loop(N,K,I+1,A*(N-I+1) div I).
+          
+          % Sendependa rekta enmeta distribuo laŭ la unua aperpozicio.
+          direct(T,L) -> direct(T,L,[{0,1}]).
+          direct(_,[],D) -> lists:sum([V || {_,V} <- D]);
+          direct(T,[0|R],D) -> direct(T,R,D);
+          direct(T,[1|R],D) -> direct(T+1,R,[{T+1,lists:sum([V || {_,V} <- D])}]);
+          direct(T,[N|R],D) ->
+              Next = [{X,choose(T+1-X+N-2,N-2)*lists:sum([V || {P,V} <- D,P<X])}
+                      || X <- lists:seq(1,T+1)],
+              direct(T+N,R,Next).
+          
+          vectors(0,_) -> [[]];
+          vectors(N,Alphabet) -> [[A|R] || A <- Alphabet,R <- vectors(N-1,Alphabet)].
+          
+          small_rows() ->
+              Ls = lists:append([vectors(N,[0,1,2,3]) || N <- lists:seq(0,3)]),
+              lists:foreach(fun(L) ->
+                  lists:foreach(fun(T) ->
+                      Expected = direct(T,L),
+                      Expected = ?S:count_extensions(T,L)
+                  end,lists:seq(0,7))
+              end,Ls),
+              io:format("MALGRANDAJ_VICOJ=~p~n",[8*length(Ls)]).
+          
+          % Sendepende enumeru ĉiujn plur-arajn vortojn; poste filtru laŭ
+          % la ordo de la unuaj kaj lastaj aperoj, ne laŭ produkta rangigo.
+          words([]) -> [[]];
+          words(L) ->
+              [[H|R] || H <- lists:usort(L), R <- words(lists:delete(H,L))].
+          firsts(W) -> firsts(W,[]).
+          firsts([],A) -> lists:reverse(A);
+          firsts([H|T],A) -> case lists:member(H,A) of true -> firsts(T,A); false -> firsts(T,[H|A]) end.
+          valid_words(L) ->
+              Ids = lists:seq(1,length(L)),
+              Multiset = lists:append([lists:duplicate(N,I) || {I,N} <- lists:zip(Ids,L)]),
+              [W || W <- words(Multiset),firsts(W)=:=Ids,firsts(lists:reverse(W))=:=lists:reverse(Ids)].
+          small_ranks() ->
+              Ls = lists:append([vectors(N,[1,2,3]) || N <- lists:seq(1,3)]),
+              Total = lists:sum([begin
+                  Ws = valid_words(L),
+                  Mass = length(Ws),
+                  lists:foreach(fun({Rank,W}) -> {Mass,W} = ?C:qa_unrank(L,Rank) end,
+                                lists:zip(lists:seq(1,Mass),Ws)),
+                  Mass
+              end || L <- Ls]),
+              io:format("MALGRANDAJ_RANGOJ=~p~n",[Total]).
+          
+          % Sendependa matematika konstruo de ĉiu valida ĉelo, sen uzi
+          % la produktan binoman kaŝmemoron aŭ la produktan antaŭkalkulilon.
+          check_row(Suffix,Values,Cache) ->
+              lists:foreach(fun({I,V}) -> V = ?S:count_extensions_with_cache(I,Suffix,Cache) end,
+                            lists:zip(lists:seq(0,length(Values)-1),Values)),
+              length(Values).
+          prepend_row(N,Prev,Len) ->
+              {Rev,_} = lists:foldl(fun({J,V},{A,Sum}) ->
+                  X=Sum+choose(N-2+J,N-2)*V,
+                  {[X|A],X}
+              end,{[],0},lists:zip(lists:seq(0,Len-1),lists:sublist(lists:nthtail(N-1,Prev),Len))),
+              lists:reverse(Rev).
+          full_rows() ->
+              G=geometry(), Total=lists:sum(G), 4244=Total, 45=length(G),
+              Cache=?S:build_binomial_weight_cache(G),
+              [Last|Rest]=lists:reverse(G),
+              Values=[choose(I+Last-1,Last-1)||I<-lists:seq(0,Total-Last)],
+              Count=check_row([Last],Values,Cache),
+              {_,_,_,Cells}=lists:foldl(fun(N,{Suffix,Prev,Sum,C}) ->
+                  New=[N|Suffix], NewSum=Sum+N, Len=Total-NewSum+1,
+                  Row=prepend_row(N,Prev,Len),
+                  {New,Row,NewSum,C+check_row(New,Row,Cache)}
+              end,{[Last],Values,Last,Count},Rest),
+              io:format("PLENA_TABELO_VICOJ=45 CELLOJ=~p~n",[Cells]).
+          
+          timed(Name,F) ->
+              T0=erlang:monotonic_time(microsecond),
+              R=F(),
+              Us=erlang:monotonic_time(microsecond)-T0,
+              io:format("TEMPO ~s ~p~n",[Name,Us]), R.
+          bench() ->
+              F=-15055671,
+              {ok,Modern}='pastafari@gregorian':to_engine_day({gregorian_date,2026,12,1}),
+              A=timed("moderna",fun()->?C:calendar_date(Modern,Modern) end),
+              B=timed("fiksa",fun()->[?C:calendar_date(D,F+750)||D<-[F-500,F,F+500]] end),
+              C=timed("negativa",fun()->?C:calendar_date(F-500,F-1200) end),
+              {Mass,W}=timed("jaro5000",fun()->?C:qa_unrank_middle(geometry()) end),
+              4244=length(W),
+              Hash=crypto:hash(sha256,integer_to_binary(Mass)),
+              Hash=binary:decode_hex(<<"C0C08AC89C8FAAAF589D1B3E076FE1E96405F2AD7172A15EFA9D028FB43FB6F8">>),
+              ok=file:write_file(os:getenv("QA_REZULTO"),term_to_binary({A,B,C,Mass,W})),
+              io:format("JARO5000_MASO_KONGRUA~n").
+          
+          run() ->
+              small_rows(),small_ranks(),bench(),
+              case os:getenv("QA_FAZO") of "kandidato" -> full_rows(); "bazo" -> ok end,
+              io:format("QA_FINO SUKCESO~n"),
+              nil.
+          ERL
+          cat > "$RUNNER_TEMP/gardilo.py" <<'PY'
+          import os,sys,time,subprocess,signal
+          from pathlib import Path
+          phase,root,out,limit=sys.argv[1:]
+          log=Path(out)/f"{phase}.log"
+          env=dict(os.environ, QA_FAZO=phase, QA_REZULTO=str(Path(out)/f"{phase}.bin"), ERL_FLAGS="+S 2:2")
+          page=os.sysconf("SC_PAGE_SIZE")
+          peak=0
+          start=time.monotonic()
+          with log.open("w") as f:
+              p=subprocess.Popen(["gleam","test"],cwd=root,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+              reason="normala"
+              while p.poll() is None:
+                  rss=0
+                  for item in Path("/proc").iterdir():
+                      if not item.name.isdecimal(): continue
+                      try:
+                          stat=(item/"stat").read_text().rsplit(")",1)[1].split()
+                          if int(stat[2])==p.pid: rss+=int(stat[21])*page
+                      except (OSError,ValueError,IndexError): pass
+                  peak=max(peak,rss)
+                  if rss>1024**3 or time.monotonic()-start>int(limit):
+                      reason="memorlimo" if rss>1024**3 else "tempolimo"
+                      try: os.killpg(p.pid,signal.SIGKILL)
+                      except ProcessLookupError: pass
+                      break
+                  time.sleep(.2)
+              rc=p.wait()
+              f.write(f"\nGARDILO fazo={phase} elirkodo={rc} kialo={reason} pinta_RSS_bajtoj={peak} sekundoj={time.monotonic()-start:.3f}\n")
+          print(log.read_text(),end="")
+          sys.exit(0 if rc==0 and reason=="normala" else 1)
+          PY
+          for phase in bazo kandidato; do
+            target="$RUNNER_TEMP/$phase"
+            test "$(git hash-object "$target/src/pastafari/month_weave_suffix.gleam")" = ab4a9f2065de6985dd3bb3342832da64c0e65873
+            test "$(git hash-object "$target/src/pastafari/calendar.gleam")" = d44a3a2f913827da24ba35ac8795fd9a53341961
+            python3 "$RUNNER_TEMP/preparu.py" "$target" "$phase"
+            cp "$RUNNER_TEMP/stage52_indexed_qa.erl" "$target/test/"
+            (cd "$target" && gleam format src/pastafari/month_weave_suffix.gleam src/pastafari/calendar.gleam test/pastafari_gleam_esperanto_test.gleam)
+            sha256sum "$target/src/pastafari/month_weave_suffix.gleam" "$target/src/pastafari/calendar.gleam" >> "$OUT/identeco.log"
+          done
+          cp "$RUNNER_TEMP/preparu.py" "$RUNNER_TEMP/stage52_indexed_qa.erl" "$RUNNER_TEMP/gardilo.py" "$OUT/"
+          set +e
+          python3 "$RUNNER_TEMP/gardilo.py" bazo "$RUNNER_TEMP/bazo" "$OUT" 240
+          b=$?
+          python3 "$RUNNER_TEMP/gardilo.py" kandidato "$RUNNER_TEMP/kandidato" "$OUT" 360
+          k=$?
+          set -e
+          printf 'BAZO_ELIRKODO=%s\nKANDIDATO_ELIRKODO=%s\n' "$b" "$k" | tee "$OUT/komparo.log"
+          test "$b" = 0 && test "$k" = 0
+          cmp "$OUT/bazo.bin" "$OUT/kandidato.bin"
+          sha256sum "$OUT/"*.bin | tee -a "$OUT/komparo.log"
+          python3 - "$OUT" <<'PY' | tee -a "$OUT/komparo.log"
+          from pathlib import Path
+          import sys,re
+          p=Path(sys.argv[1])
+          a,b=[(p/f"{n}.log").read_text() for n in ("bazo","kandidato")]
+          for s in (a,b):
+              assert "QA_FINO SUKCESO" in s
+              assert "MALGRANDAJ_VICOJ=680" in s
+              assert "JARO5000_MASO_KONGRUA" in s
+          assert re.search(r"PLENA_TABELO_VICOJ=45 CELLOJ=\d+",b)
+          assert re.search(r"MALGRANDAJ_RANGOJ=(\d+)",a).group(1)==re.search(r"MALGRANDAJ_RANGOJ=(\d+)",b).group(1)
+          times=[{k:int(v) for k,v in re.findall(r"^TEMPO (\w+) (\d+)$",s,re.M)} for s in (a,b)]
+          assert set(times[0])==set(times[1])=={"moderna","fiksa","negativa","jaro5000"}
+          for n in times[0]:
+              print(f"{n}: {times[0][n]} -> {times[1][n]} mikrosekundoj")
+          x,y=[sum(t.values()) for t in times]
+          print(f"EGALAJ_REZULTOJ=JES BAZO_US={x} KANDIDATO_US={y} RILATUMO={y/x:.6f}")
+          print("MEZURITA_AKCELO="+("JES" if y<=.9*x and all(times[1][n]<=1.05*times[0][n] for n in times[0]) else "NE"))
+          PY
+          git diff --exit-code
+          git diff --cached --exit-code
+          
+      - name: Konservu ĉiujn pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-indexed-suffix-qa
+          path: artifacts/indekso/
+          if-no-files-found: error
