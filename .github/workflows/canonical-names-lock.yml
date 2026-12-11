@@ -290,6 +290,48 @@ jobs:
           path: build/v32_banked_mersenne_qa/
           if-no-files-found: error
 
+      - name: V32 ስብስበ ብዜተ ተረፋት በarena
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          GOMAXPROCS: '2'
+          GOMEMLIMIT: 256MiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_banked_mersenne_mul.py --phase build
+      - name: V32 ፍትነተ ብዜት በarena
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_banked_mersenne_mul.py --phase run --wall-seconds 180
+      - name: V32 ፍትነተ Host ክፍለት በባይት
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 125
+          timeout 130s python tests/test_sm83_v32_modular_division_bytes.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-banked-mersenne-mul-${{ github.sha }}
+          path: build/v32_banked_mersenne_mul_qa/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-modular-division-host-${{ github.sha }}
+          path: build/v32_modular_division_bytes/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:
