@@ -27,7 +27,7 @@ jobs:
           test "$GITHUB_EVENT_NAME" = "push"
           test "$GITHUB_RUN_ATTEMPT" = "1"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "d816fc88771a7af0b226ceb715efcc073a983418"
+          test "$(git rev-parse HEAD^)" = "8070c602f760b2331ba91bb295f464497a6dd3d0"
           python3 - <<'PY'
           import hashlib, json, pathlib, zipfile
           src = pathlib.Path("qa/v448/compile_v448.zip")
@@ -38,7 +38,7 @@ jobs:
           old = b"        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)\n"
           new = b"""        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)
                   # Exact dynamic Windows crypto-provider dependency observed in the first compile-only attempt.
-                  # One canonical path and one pinned file hash; no System32 wildcard.
+                  # This is one canonical path plus a pinned file size and SHA-256, never a System32 wildcard.
                   runtime_path=str(pathlib.PureWindowsPath(r'C:\\Windows\\System32\\rsaenh.dll')).casefold()
                   runtime_pin={'size':232984,'sha256':'659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe'}
                   need(runtime_path not in gate.pins,'runtime module pin collision')
