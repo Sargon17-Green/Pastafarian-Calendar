@@ -131,8 +131,28 @@
       "research_candidate": "Lagas",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Lagash",
+          "title": "1911 Encyclopædia Britannica/Lagash",
+          "publisher": "Wikisource; 1911 Encyclopædia Britannica",
+          "location": "Lagash, opening paragraphs",
+          "excerpt": "LAGASH, or Sirpurla, one of the oldest centres of Sumerian civilization in Babylonia.",
+          "assessment": "Lagaš/Lagash Sumerimi illoqarfittut uppernarsarneqarpoq. Allagaq Lagash allappoq, candidate Lagas Kalaallisut exonym-itut uppernarsarnagu.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Lagaš-imut allattaaseq aamma nipilerineq pisortatigoortumik suli uppernarsarneqanngillat.",
@@ -142,7 +162,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:5",
@@ -312,14 +333,15 @@
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Palgurax nammineq pilersitaavoq; Palguras-imut nipilerinermut malittarisassaq suli uppernarsarneqanngilaq.",
+      "assessment": "Normative witness-imi Palgurax invented-itut nalunaaqutserneqarpoq; T0 candidate Palguras x→s allanngortitsinermik tunngaveqarpoq. Kalaallisut oqaasertani allani attestation imaluunniit x→s-imut allattaasissamik malittarisassaq nassaarineqanngilaq. Candidate suli RESEARCH_PENDING; allanngortinneqanngilaq.",
       "source_review_candidate": "Palguras",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:8",
@@ -633,8 +655,28 @@
       "research_candidate": "Akkad",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Akkad",
+          "title": "1911 Encyclopædia Britannica/Akkad",
+          "publisher": "Wikisource; 1911 Encyclopædia Britannica",
+          "location": "Akkad, opening paragraph",
+          "excerpt": "Akkad ... one of the four chief cities ... in the land of Shinar or Babylonia.",
+          "assessment": "Akkad ancient Mesopotamian place-name-tut uppernarsarneqarpoq; allakkami Agade-mut attuumassuteqarnera probable-tut oqaatigineqarpoq. Kalaallisut allattaasiatut uppernarsaatanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Akkad-ip Kalaallisut-imi oqaluttuarisaanikkut ateqarnissaa suli uppernarsarneqanngilaq.",
@@ -644,7 +686,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:16",
@@ -883,8 +926,28 @@
       "research_candidate": "Eridu",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://whc.unesco.org/document/169033#page=149",
+          "title": "The Ahwar of Southern Iraq: refuge of biodiversity and the relict landscape of the Mesopotamian Cities — Interim Report",
+          "publisher": "UNESCO World Heritage Centre; ICOMOS and IUCN",
+          "location": "2016 interim report, lines 40–46",
+          "excerpt": "The three Mesopotamian urban centres of Ur, Uruk and Tell Eridu.",
+          "assessment": "Uruk aamma Tell Eridu Mesopotamiami illoqarfittut uppernarsarneqarput; Kalaallisut taaguutaat imaluunniit allattaasiat uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Eridu-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
@@ -894,7 +957,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "month:6",
@@ -1039,14 +1103,15 @@
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Karxumav nammineq pilersitaavoq; Karsumav-imut nipilerineq suli uppernarsarneqanngilaq.",
+      "assessment": "Normative witness-imi Karxumav invented-itut nalunaaqutserneqarpoq; T0 candidate Karsumav x→s allanngortitsinermik tunngaveqarpoq. Kalaallisut oqaasertani allani attestation imaluunniit x→s-imut allattaasissamik malittarisassaq nassaarineqanngilaq. Candidate suli RESEARCH_PENDING; allanngortinneqanngilaq.",
       "source_review_candidate": "Karsumav",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "month:9",
@@ -1425,8 +1490,37 @@
       "research_candidate": "Uruk",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://www.metmuseum.org/essays/uruk-the-first-city",
+          "title": "Uruk: The First City",
+          "publisher": "The Metropolitan Museum of Art",
+          "location": "Timeline of Art History, opening paragraph",
+          "excerpt": "By around 3200 B.C. ... the largest settlement in southern Mesopotamia ... was Uruk: a true city.",
+          "assessment": "Uruk Sumerimi illoqarfittut uppernarsarneqarpoq; candidate Uruk Kalaallisut exonym-itut uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://whc.unesco.org/document/169033#page=149",
+          "title": "The Ahwar of Southern Iraq: refuge of biodiversity and the relict landscape of the Mesopotamian Cities — Interim Report",
+          "publisher": "UNESCO World Heritage Centre; ICOMOS and IUCN",
+          "location": "2016 interim report, lines 40–46",
+          "excerpt": "The three Mesopotamian urban centres of Ur, Uruk and Tell Eridu.",
+          "assessment": "Uruk aamma Tell Eridu Mesopotamiami illoqarfittut uppernarsarneqarput; Kalaallisut taaguutaat imaluunniit allattaasiat uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Uruk-imut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
@@ -1436,7 +1530,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "month:17",
@@ -1999,8 +2094,37 @@
       "research_candidate": "Ninwe",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://slovene.ru/2013_2_Lourie.pdf#page=20",
+          "title": "The Syriac Aḥiqar, Its Slavonic Version, and the Relics of the Three Youths in Babylon",
+          "publisher": "Basil Lourié; Scrinium / Slověne, 2013",
+          "location": "Section 7.4.2, PDF pp. 83–84",
+          "excerpt": "The toponyme Nineveh (/ninwē/) is represented ...; the discussion identifies the Syriac form.",
+          "assessment": "Ninwē Syriac-imi Nineveh-ip ilusaa pillugu ilisimatusarnermi atorneqartoq uppernarsarneqarpoq; tamanna Kalaallisut exonym-imik uppernarsaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://archeologie.culture.gouv.fr/en/nineveh",
+          "title": "Nineveh",
+          "publisher": "Ministry of Culture, France — Archéologie",
+          "location": "Overview, opening paragraph",
+          "excerpt": "Nineveh is on the left bank of the Tigris, in Iraq ... it was the last capital of Assyria.",
+          "assessment": "Nineveh Assyriami illoqarfittut uppernarsarneqarpoq; Ninwe candidate Kalaallisut allattaasiatut uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Ninwe-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
@@ -2010,7 +2134,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "month:29",
@@ -2362,8 +2487,28 @@
       "research_candidate": "Susa",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://whc.unesco.org/en/list/1455/",
+          "title": "Susa",
+          "publisher": "UNESCO World Heritage Centre",
+          "location": "Outstanding Universal Value, Brief synthesis",
+          "excerpt": "Susa developed as early as the late 5th millennium BCE as an important centre.",
+          "assessment": "Susa Elamimi illoqarfittut pingaarutilittut uppernarsarneqarpoq; candidate Susa Kalaallisut exonym-itut uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Susa-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
@@ -2373,7 +2518,8 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "month:37",
@@ -2573,8 +2719,28 @@
       "research_candidate": "Babilonja",
       "prior_research_status": "T0_PROVISIONAL",
       "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://whc.unesco.org/en/list/278/",
+          "title": "Babylon",
+          "publisher": "UNESCO World Heritage Centre",
+          "location": "Outstanding Universal Value, Brief synthesis",
+          "excerpt": "Babylon is an archaeological site ... the capital of the Neo-Babylonian Empire (626–539 BCE).",
+          "assessment": "Babylon Mesopotamiami illoqarfittut uppernarsarneqarpoq; Babilonja candidate Kalaallisut exonym-itut uppernarsarneqanngilaq. Babel-imut secondary lead kisimi naammanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+          "title": "Greenland report",
+          "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik",
+          "location": "GEGN.2/2025/102, summary, paragraphs 1–2",
+          "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
+          "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
       "assessment": "Babilonja-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
@@ -2584,7 +2750,17 @@
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://omniglot.com/babel/greenlandic.htm",
+          "title": "Tower of Babel in Greenlandic",
+          "publisher": "Omniglot",
+          "location": "Greenlandic text",
+          "reason": "Qupperneq tamakkiisumik atuarneqarsinnaanngilaq; search snippet uppernarsaatitut atorneqanngilaq. 'Babel' pillugu lead-itut taamaallaat nalunaarsorneqarpoq.",
+          "access_date": "2026-12-11"
+        }
+      ]
     },
     {
       "key": "month:42",
@@ -2929,15 +3105,16 @@
     },
     "limitations": "PDF 2023-ip allagartaa tamakkiisumik atuarneqarsinnaasoq atorneqartoq, quppernerup assinga pissarsiarineqarsinnaanngilaq. KNR aamma JW pillugit quppernerit toqqaannartumik atuarneqarsinnaanngillat; ujarlertarfimmi allagartat nutaat uppernarsaatitut ilanngunneqanngillat. 4/9 aamma 3/5, katersat, qissinermut sakkussaq aamma kittien suli naammattumik uppernarsarneqanngillat. T0-it qulingiluat suli utaqqipput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
     "followup_keys": [
-      "cutlet:4",
-      "cutlet:7",
-      "cutlet:15",
-      "month:5",
-      "month:8",
-      "month:16",
-      "month:28",
-      "month:36",
-      "month:41"
+      "cutlet:1",
+      "cutlet:2",
+      "cutlet:3",
+      "cutlet:5",
+      "cutlet:8",
+      "cutlet:10",
+      "cutlet:11",
+      "cutlet:12",
+      "cutlet:14",
+      "cutlet:16"
     ],
     "supplemental_review": {
       "date": "2026-12-11",
@@ -2975,7 +3152,70 @@
       ],
       "outcome": "Key-it arfineq-marluk ataasiakkaarlugit misissoqqinneqarput. Fraction-it pillugit matematikimik allakkat kisitsisitut 1/4 aamma 3/5 atorneqarnerat takutippaat; tigumasut, spindle, incense aamma flax pillugit allakkat isuma killilersorpaat. SOURCE_VERIFIED 7/64 aamma APPROVED 0/64 allanngunngillat; target key-it tamarmik UNRESOLVED pigiinnarneqarput.",
       "limitations": "Ujarlertarfimmi snippet uppernarsaatitut atorneqanngilaq. Runeberg 1893-ip quppernera suli atuarneqarsinnaanngilaq. Month:15-imut kalaallisut taaguut tamanut saqqummiunneqarsimasoq nassaarineqanngilaq. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
-      "next_action": "T0-importit qulingiluat immikkut misissukkit; kingorna UNRESOLVED key-it sinneri tamaasa immikkut misissoqqillugit."
+      "next_action": "UNRESOLVED key-it 48-it sinneri tamaasa immikkut misissukkit. Tulleriiaarneq: cutlet:1, cutlet:2, cutlet:3, cutlet:5, cutlet:8, cutlet:10, cutlet:11, cutlet:12, cutlet:14 aamma cutlet:16.",
+      "t0_review": {
+        "date": "2026-12-11",
+        "base_sha": "7aefe52c1d7290d60cab098955cb2351e3b81c1f",
+        "reviewed_keys": [
+          "cutlet:4",
+          "cutlet:7",
+          "cutlet:15",
+          "month:5",
+          "month:8",
+          "month:16",
+          "month:28",
+          "month:36",
+          "month:41"
+        ],
+        "sources": [
+          {
+            "url": "https://unstats.un.org/unsd/ungegn/sessions/4th_session_2025/documents/GEGN.2_2025_102_item5b.pdf",
+            "title": "Greenland report",
+            "publisher": "United Nations Group of Experts on Geographical Names; prepared by Arnaq B. Johansen, Oqaasileriffik"
+          },
+          {
+            "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Lagash",
+            "title": "1911 Encyclopædia Britannica/Lagash"
+          },
+          {
+            "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Akkad",
+            "title": "1911 Encyclopædia Britannica/Akkad"
+          },
+          {
+            "url": "https://whc.unesco.org/document/169033#page=149",
+            "title": "The Ahwar of Southern Iraq: refuge of biodiversity and the relict landscape of the Mesopotamian Cities — Interim Report",
+            "publisher": "UNESCO World Heritage Centre; ICOMOS and IUCN"
+          },
+          {
+            "url": "https://www.metmuseum.org/essays/uruk-the-first-city",
+            "title": "Uruk: The First City",
+            "publisher": "The Metropolitan Museum of Art"
+          },
+          {
+            "url": "https://slovene.ru/2013_2_Lourie.pdf#page=20",
+            "title": "The Syriac Aḥiqar, Its Slavonic Version, and the Relics of the Three Youths in Babylon",
+            "publisher": "Basil Lourié; Scrinium / Slověne"
+          },
+          {
+            "url": "https://archeologie.culture.gouv.fr/en/nineveh",
+            "title": "Nineveh",
+            "publisher": "Ministry of Culture, France"
+          },
+          {
+            "url": "https://whc.unesco.org/en/list/1455/",
+            "title": "Susa",
+            "publisher": "UNESCO World Heritage Centre"
+          },
+          {
+            "url": "https://whc.unesco.org/en/list/278/",
+            "title": "Babylon",
+            "publisher": "UNESCO World Heritage Centre"
+          }
+        ],
+        "outcome": "Proper names arfineq-marluk historical referent-ii public sources atorlugit uppernarsarneqarput; tamanna Kalaallisut allattaasiannik uppernarsaanngilaq. Ninwe Syriac form-itut nassuiarneqarpoq. Palgurax aamma Karxumav invented-itut uppernarsaatitigut allanngortinneqanngillat; x→s rule uppernarsarneqanngilaq. Key-it qulingiluat RESEARCH_PENDING pigiinnarneqarput.",
+        "limitations": "UNGEGN report Kalaallit Nunaanni place names-imut tunngavoq, ancient foreign names-imut transliteration rule-imik tunniussinngilaq. Oqaasileriffik language-council page tamakkiisumik atuarneqarsinnaanngilaq; snippets atorneqanngillat. Biibilip corpus-iani aqqit ujartukkat match-ii nassaarineqanngillat, kisianni no-hit absence uppernarsinngilaa. Omniglot Babel page unavailable; evidence-ertut naatsorsuunneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
+        "next_action": "UNRESOLVED key-it 48-it sinneri misissukkit; tulleriiaarneq cutlet:1, cutlet:2, cutlet:3, cutlet:5, cutlet:8, cutlet:10, cutlet:11, cutlet:12, cutlet:14 aamma cutlet:16."
+      }
     }
   }
 }
