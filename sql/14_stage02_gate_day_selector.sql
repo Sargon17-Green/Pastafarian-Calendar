@@ -24,7 +24,10 @@ CREATE OR REPLACE FUNCTION pastafari_sql_tamil.gate_index_at_or_before(p_day num
 RETURNS numeric LANGUAGE SQL STABLE STRICT AS $sql$
  WITH RECURSIVE base AS MATERIALIZED (
    SELECT pastafari_sql_tamil.foundation_day() AS foundation
-   WHERE p_day=trunc(p_day)
+   -- PostgreSQL NUMERIC-இல் NaN மற்றும் ±Infinity truncation-க்கு சமமாக இருக்கலாம்.
+   -- recursive walk-க்கு முன்பே அவற்றை நிராகரிக்கவும்; finite integer உள்ளீடுகள் மாறாது.
+   WHERE p_day NOT IN ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)
+     AND p_day=trunc(p_day)
  ), walk(gate_index,gate_day) AS (
    SELECT 0::numeric,foundation FROM base
    UNION ALL
