@@ -1581,6 +1581,39 @@ type WeavePrefixFactors =
 // t / (t + n - 1). Ĉe la elektita monato ĝi estas
 // (n - 1) / (t + n - 1), aŭ unu por la unua pozitiva monato.
 // La nula prefikso kaj la laŭleĝa fermo de unuopaĵo konservas faktoron unu.
+fn positive_gcd(left: Int, right: Int) -> Int {
+  case right == 0 {
+    True -> left
+    False -> positive_gcd(right, left % right)
+  }
+}
+
+fn multiply_reduced_ratios(
+  numerator: Int,
+  denominator: Int,
+  next_numerator: Int,
+  next_denominator: Int,
+) -> #(Int, Int) {
+  let first_divisor = positive_gcd(numerator, next_denominator)
+  let second_divisor = positive_gcd(next_numerator, denominator)
+  #(
+    numerator / first_divisor * { next_numerator / second_divisor },
+    denominator / second_divisor * { next_denominator / first_divisor },
+  )
+}
+
+fn scaled_ratio(value: Int, numerator: Int, denominator: Int) -> Int {
+  case value % denominator == 0 {
+    True -> value / denominator * numerator
+    False -> value * numerator / denominator
+  }
+}
+
+// La proporcio por posta pozitiva monato kun antaŭa sumo t estas
+// t / (t + n - 1). Ĉe la elektita monato ĝi estas
+// (n - 1) / (t + n - 1), aŭ unu por la unua pozitiva monato.
+// La nula prefikso kaj la laŭleĝa fermo de unuopaĵo konservas faktoron unu.
+// Ĉiu generita frakcio estas reduktita per kruca nuligo.
 fn weave_prefix_ratios(
   remaining: List(Int),
   opened: Int,
@@ -1597,17 +1630,32 @@ fn weave_prefix_ratios(
             True -> #(1, 1)
             False -> #(n - 1, total + n - 1)
           }
-          let next_ratios = [
-            #(numerator * local_num, denominator * local_den),
-            ..ratios
-          ]
+          let local_divisor = positive_gcd(local_num, local_den)
+          let reduced_local_num = local_num / local_divisor
+          let reduced_local_den = local_den / local_divisor
+          let #(ratio_num, ratio_den) =
+            multiply_reduced_ratios(
+              numerator,
+              denominator,
+              reduced_local_num,
+              reduced_local_den,
+            )
+          let next_ratios = [#(ratio_num, ratio_den), ..ratios]
           case total == 0 || n == 1 {
             True -> #(numerator, denominator, next_ratios)
-            False -> #(
-              numerator * total,
-              denominator * { total + n - 1 },
-              next_ratios,
-            )
+            False -> {
+              let factor_divisor = positive_gcd(total, total + n - 1)
+              let factor_num = total / factor_divisor
+              let factor_den = { total + n - 1 } / factor_divisor
+              let #(next_numerator, next_denominator) =
+                multiply_reduced_ratios(
+                  numerator,
+                  denominator,
+                  factor_num,
+                  factor_den,
+                )
+              #(next_numerator, next_denominator, next_ratios)
+            }
           }
         }
       }
@@ -1615,7 +1663,6 @@ fn weave_prefix_ratios(
     _, _ -> #(1, 1, [])
   }
 }
-
 fn weave_prefix_factors(
   remaining: List(Int),
   opened: Int,
@@ -1799,7 +1846,7 @@ fn unrank_weave_choice(
               }
               let #(numerator, denominator) = ratio
               let #(ways, suffix_count) = factors
-              let candidate_ways = ways * numerator / denominator
+              let candidate_ways = scaled_ratio(ways, numerator, denominator)
               #(
                 candidate_ways * suffix_count,
                 updated_memo,
