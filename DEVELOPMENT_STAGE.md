@@ -1,9 +1,9 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=7
-CURRENT_KIND=PATCH
-CURRENT_PATCH=03
+CURRENT_STAGE=8
+CURRENT_KIND=DISCOVERY
+CURRENT_PATCH=04
 LAST_COMPLETED_STAGE=7
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -51,3 +51,8 @@ Ce s-a crezut: diferența absolută dintre etichetele zilelor este distanța cal
 Proprietarul a autorizat continuarea la Stage 7 la 2026-12-06. Conform 06-implementation-prompt.md (sectiunile 5, 9–12, anexa B), distantaPatch03 apeleaza dispecerDistantaVeche, calculeaza diferenta cronologica absoluta dintre zilele intregi exacte, suprascrie rezultatul legacy numai daca difera, apoi adauga 1. Modulul Stage6 ramane neschimbat. Ruta Bootstrap foloseste noul invelis, fara schimbarea indicilor contextului. Regresia Stage6 pastreaza martorii legacy si cere toate opt GREEN; 74 verificari, 140 anterioare si 17 fixtures neschimbate. Stage7 adauga 114 verificari (49 perechi x 2 +16 controale), total 328. Starea istorică înaintea execuției native din 2026-12-08: Native NOT_RUN, Stage7 NOT_ACCEPTED, LAST_COMPLETED_STAGE=6. Data publica NOT_INTEGRATED; fara Stage8/main/merge/release.
 
 2026-12-08 — Etapa 7 / PATCH 03 ACCEPTATĂ nativ, GREEN, în domeniul verificat. Revizia sursei testate: 863f94edbf8720e77381a2fab022e8b9d8de3a66; arbore: 6381bd9365e806825718e3c46aca04ef34cac625. Lansator v26 SHA256=de0ec03ba826bbb1736fcc79ebf65b234730c242e068d8aa2f7d725885bbfa95. Arhiva PC-BRANCH-J-ROMANIAN_STAGE07_V26_RESULTS_20261208-214452.zip, 21574 octeți, SHA256=21408db5d79e1de4fd4cc62ef01e962cae4f4a7e507adb45e7ff258a9d3740b4; CRC 41/41, manifest 35/35 verificat independent la adjudecare; patru jurnale finale goale în afara manifestului. J9.7.1 Windows x64, proba -js fără marcaj, intrarea standard validată. 30/30 obiecte Git confirmate de jurnalul lansatorului, nu prin recuperarea independentă a surselor din arhivă. 140 regresii ale etapelor 1–5, 74 verificări ale etapei 6 și 114 ale etapei 7: 328/328; 17/17 seturi de date de test; toate cele opt aserțiuni normative ale etapei 6 GREEN, marcaj final al etapei 7, zero RED, ieșire 0, toate fluxurile de erori goale, confirmare PASSED. Obiectul Job: limite de 2 GiB pentru proces și grup, plafon CPU 50%, vârf raportat 244305920 octeți conform jurnalului, nu măsurat independent. LAST_COMPLETED_STAGE=7/55. Data publică NOT_INTEGRATED. Nu se repetă v26; etapa 8 nu este începută și necesită extinderea explicită a domeniului. Fără integrare în ramura principală, fuziune sau publicare. Reconciliere documentară la 2026-12-09; dovezile anterioare rămân intacte.
+
+
+## Etapa 8 — DISCOVERY 04 (autorizată la 2026-12-11)
+
+Proprietarul a extins explicit domeniul numai la etapa 8. Baza documentară acceptată: a177a952ec85496371a02257a97e6b91f96e9fe6; sursa executată a etapei 7: 863f94edbf8720e77381a2fab022e8b9d8de3a66, 328 verificări și 17 fixtures. Specificația 06-implementation-prompt.md din 2026-08-26, secțiunile 5, 9–12, harta la linia 963, PATCH 04 la 685–691, APPENDIX A la 1819–1837 și descrierea mecanismului la 3507–3514: mutarea secvențială a celor cinci pietre folosește valorile tocmai actualizate. Implementat în src/stage08_pietre_vechi.ijs, conectat efectiv la contextul Bootstrap la indexul 14. Se păstrează SAVE și indicii 0–13. Tabel 46 x 5, aritmetică întreagă extinsă; rândul 2 legacy 378,1434,3780,9932,25047, normativ 378,1073,2375,6195,10493. Calcul matematic separat al celor două recurențe: egalitate exact la indicii liniari 0–5, divergență la 6–229 (6 GREEN, 224 RED intenționate); aceasta este predicție, nu execuție J. Testul J cere 472 verificări denumite (12 controale, 230 recurențe legacy, 230 comparații normative), în total 800 incluzând 328 regresii anterioare și 17 fixtures. Oracolul J din test/normative_reference.ijs rămâne intact și nu este folosit de producție. Nicio reparație PATCH 04, etapă 9, dată publică, fuziune sau publicare. STAGE08_NATIVE=NOT_RUN; STAGE08_ACCEPTANCE=NO; LAST_COMPLETED_STAGE=7; data publică NOT_INTEGRATED.
