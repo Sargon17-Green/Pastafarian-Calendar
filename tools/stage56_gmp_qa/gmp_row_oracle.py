@@ -54,11 +54,12 @@ def independent_rows(lengths: list[int]) -> tuple[list[dict[str, object]], int]:
         weight = 1
         for q in range(1, q_max + 1):
             r = q - 1
-            coefficient = (
-                math.comb(next_length + r - 2, r)
-                if r == 0 or next_length > 1
-                else 0
-            )
+            if r == 0:
+                coefficient = 1
+            elif next_length > 1:
+                coefficient = math.comb(next_length + r - 2, r)
+            else:
+                coefficient = 0
             if weight != coefficient:
                 raise AssertionError(f"independent binomial recurrence mismatch at row={index}, q={q}")
             target = next_length + r

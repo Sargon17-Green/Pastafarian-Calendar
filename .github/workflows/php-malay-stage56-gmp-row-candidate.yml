@@ -40,18 +40,40 @@ jobs:
       - name: Run bounded candidate and independent DP-cell oracle
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           python3 tools/stage56_gmp_qa/gmp_row_oracle.py \
             > stage56-gmp-row-evidence/stdout.txt \
             2> stage56-gmp-row-evidence/stderr.txt
-          test ! -s stage56-gmp-row-evidence/stderr.txt
-          grep -E '^STAGE56_GMP_ROW_ORACLE row_sets=127 cells=[0-9]+ small_vectors=120 small_words=3940 month_shape_samples=9 max_days=5778 php_peak_rss_kib=[0-9]+ status=PASS$' \
-            stage56-gmp-row-evidence/stdout.txt
+          oracle_exit=$?
+          printf 'oracle_exit=%s\n' "$oracle_exit" > stage56-gmp-row-evidence/oracle-exit.txt
+          printf '%s\n' '--- ORACLE STDOUT ---'
+          cat stage56-gmp-row-evidence/stdout.txt
+          printf '%s\n' '--- ORACLE STDERR ---' >&2
+          cat stage56-gmp-row-evidence/stderr.txt >&2
+          if (( oracle_exit != 0 )); then exit "$oracle_exit"; fi
+          if [[ -s stage56-gmp-row-evidence/stderr.txt ]]; then
+            echo 'ORACLE_STDERR_NOT_EMPTY' >&2
+            exit 1
+          fi
+          if ! grep -Eq '^STAGE56_GMP_ROW_ORACLE row_sets=127 cells=[0-9]+ small_vectors=120 small_words=3940 month_shape_samples=9 max_days=5778 php_peak_rss_kib=[0-9]+ status=PASS
       - name: Retain SHA-bound candidate evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: php-malay-stage56-gmp-row-\${{ github.sha }}
+          name: php-malay-stage56-gmp-row-${{ github.sha }}
+          path: stage56-gmp-row-evidence/
+          if-no-files-found: error
+          retention-days: 30
+ \
+            stage56-gmp-row-evidence/stdout.txt; then
+            echo 'ORACLE_SUMMARY_MISSING_OR_MISMATCHED' >&2
+            exit 1
+          fi
+      - name: Retain SHA-bound candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-gmp-row-${{ github.sha }}
           path: stage56-gmp-row-evidence/
           if-no-files-found: error
           retention-days: 30

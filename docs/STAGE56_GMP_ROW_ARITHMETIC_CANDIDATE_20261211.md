@@ -47,9 +47,19 @@ Profil DP terdahulu menunjukkan pembinaan semula baris menguasai sebahagian besa
 
 - Ujian bulan dan vektor hari besar adalah sintetik. Ia bukan profil tahun sebenar 4999/5000/5001 dan tidak menggantikan provider produksi yang masih tiada.
 - Ujian maksimum 5,778 mengesahkan semua sel DP serta penolakan rank di luar julat, bukan full valid-word rank/unrank pada 5,778.
-- Tiada ujian dijalankan, tiada lint, tiada CI/Native, tiada benchmark dan tiada hasil prestasi. Penyediaan kod dan kontrak bukan PASS.
+- Larian pertama pada SHA d8e0ac568549520fdda0e3f49f26a4f763b0bfb1 gagal pada langkah oracle (run 48864950666); lint PHP lulus, tetapi stdout/stderr oracle tidak direkodkan dalam log dan artifak gagal dimuat naik. Pepijat formula oracle dan konfigurasi nama artifak telah dikenal pasti serta dibetulkan dalam calon seterusnya, tetapi pembetulan belum diuji.
+- Tiada hasil rank/unrank atau kesamaan sel DP yang boleh diterima. Tiada Native atau benchmark. Stage56 kekal NOT_ACCEPTED.
 - Laluan BigInt lalai tidak berubah. Calon tidak diterima untuk integrasi produksi.
 
 ## NEXT
 
-Dapatkan kelulusan berasingan sebelum satu pelaksanaan QA terpencil bagi calon GMP ini. Jika diluluskan, jalankan hanya workflow calon pada SHA yang dibekukan, periksa log mentah, ZIP/manifest, SHA/CRC, semua row digests, rank/unrank, RSS dan had masa. Selepas itu nilai sama ada ia wajar diprofilkan pada input tahun sebenar yang mempunyai provenance sah. Stage56 kekal NOT_ACCEPTED; tiada PATCH22/PATCH23, main, merge atau release.
+Pembetulan oracle dan penyimpanan artifak telah disediakan tetapi belum diuji. Minta kelulusan baharu sebelum satu run pembetulan pada SHA seterusnya. Jika diluluskan, periksa stdout/stderr, artifak ZIP/manifest, semua row digests, rank/unrank, RSS dan had masa. Jika tidak diluluskan, kekalkan calon yang telah dibetulkan tanpa pelaksanaan. Stage56 kekal NOT_ACCEPTED; tiada PATCH22/PATCH23, main, merge atau release.
+
+
+## Rekod pelaksanaan pertama — gagal, bukan penerimaan (2026-12-11)
+
+Run 48864950666, job 150265601546, SHA d8e0ac568549520fdda0e3f49f26a4f763b0bfb1. Runner berjaya menyediakan PHP 8.3.37 dengan GMP; keempat-empat lint PHP berjaya. Langkah oracle Python tamat dengan exit 1. Output stdout/stderr telah dialihkan ke fail dan tidak dipaparkan dalam log. Muat naik artifak juga gagal kerana nama artifak mengandungi aksara backslash literal; tiada artifak disimpan. Oleh itu bukti yang tersedia tidak menentukan sama ada ujian PHP calon selesai atau gagal sebelum oracle bebas bermula.
+
+Audit kod selepas run menemui pepijat deterministik tambahan dalam oracle: bagi r=0 dan next_length=1, ungkapan math.comb(-1,0) tidak sah. Pembetulan menetapkan pekali r=0 kepada 1 secara eksplisit, pekali r>0 kepada 0 apabila next_length=1, dan menggunakan math.comb bagi kes selebihnya. Workflow juga dibetulkan untuk mencetak stdout/stderr sebelum gagal dan menggunakan nama artifak tanpa backslash. Ini pembaikan harness yang disediakan selepas run; belum diuji.
+
+Run sampingan Canonical Names Lock 48864950500 SUCCESS. Tiada pengulangan, tiada Native, tiada benchmark dan tiada penerimaan Stage56. Stage56 kekal NOT_ACCEPTED. Satu lagi run hanya selepas kelulusan pemilik yang baharu.
