@@ -1,10 +1,11 @@
 import gleam/dict.{type Dict}
+import gleam/list
 
 // Ekzakta sufiksa kalkulo kiam ĉiuj monatoj jam malfermiĝis.
 // Enmetu la sekvan pozitivan monaton en la antaŭan vorton:
 // ĝia lasta apero devas esti la nova lasta simbolo.
 pub opaque type BinomialWeightCache {
-  BinomialWeightCache(Dict(#(Int, Int), List(Int)), Dict(List(Int), List(Int)))
+  BinomialWeightCache(Dict(#(Int, Int), List(Int)), Dict(List(Int), List(Int)), Dict(List(Int), Dict(Int, Int)))
 }
 
 // Compact representation: leading zeroes are implicit.
@@ -58,10 +59,11 @@ fn build_binomial_weight_cache_for(
   let max_copies = max_count_in(remaining, 0)
   let rows = build_binomial_rows(max_copies, max_total, 0, dict.new())
   let fused_suffix_rows = build_fused_suffix_rows(remaining, max_total)
-  BinomialWeightCache(rows, fused_suffix_rows)
+  let #(fallback, indexed) = index_suffix_rows(dict.to_list(fused_suffix_rows), dict.new(), dict.new())
+  BinomialWeightCache(rows, fallback, indexed)
 }
 
-// Antaŭkalkulu la pezvektorojn por la lastaj 2 ĝis 10 monatoj.
+// Antaŭkalkulu pezvektorojn por la plej longaj sufiksoj kun monataj nombroj pli grandaj ol 1.
 // La du-monata kazo estas la bazo; ĉiu antaŭa monato p transformas W per
 // W_nova(i) = Σ[j=0..i] C(p-2+j,p-2) * W(p-1+j).
 // La ŝovo p-1 devenas de la p-1 novaj pozicioj enmetitaj de tiu monato.
@@ -111,7 +113,7 @@ fn build_fused_suffix_rows_prepend(
 ) -> Dict(List(Int), List(Int)) {
   case reversed_prefix {
     [month_count, ..rest] ->
-      case month_count > 1 && suffix_length < 20 {
+      case month_count > 1 {
         True -> {
           let next_suffix = [month_count, ..suffix]
           let next_sum = suffix_sum + month_count
@@ -313,7 +315,7 @@ pub fn open_prefix_factor_with_cache(
   opened: Int,
   weight_cache: BinomialWeightCache,
 ) -> #(Int, Int, List(Int)) {
-  let BinomialWeightCache(rows, _) = weight_cache
+  let BinomialWeightCache(rows, _, _) = weight_cache
   count_open_prefix(remaining, opened, 0, 1, rows)
 }
 
@@ -328,14 +330,22 @@ pub fn count_extensions_with_cache(
   unopened: List(Int),
   weight_cache: BinomialWeightCache,
 ) -> Int {
-  let BinomialWeightCache(rows, fused_suffix_rows) = weight_cache
-  count_unopened(
-    unopened,
-    total,
-    SparseRow(0, [1], [1], 1, 1),
-    rows,
-    fused_suffix_rows,
-  )
+  let BinomialWeightCache(rows, fused_suffix_rows, indexed) = weight_cache
+  let found = case dict.get(indexed, unopened) {
+    Ok(row) -> dict.get(row, total)
+    Error(_) -> Error(Nil)
+  }
+  case found {
+    Ok(value) -> value
+    Error(_) ->
+      count_unopened(
+        unopened,
+        total,
+        SparseRow(0, [1], [1], 1, 1),
+        rows,
+        fused_suffix_rows,
+      )
+  }
 }
 
 fn count_open_prefix(
@@ -700,5 +710,33 @@ fn final_weighted_sum(
       let assert [weight, ..rest_weights] = weights
       final_weighted_sum(rest, rest_weights, acc + n * weight)
     }
+  }
+}
+
+ 
+// La rezerva konservas la malnovan listan reprezenton por sufiksoj ĝis 20;
+// la dua mapo ebligas rektan serĉon laŭ la jam malfermita sumo.
+fn index_suffix_rows(
+  rows: List(#(List(Int), List(Int))),
+  fallback: Dict(List(Int), List(Int)),
+  indexed: Dict(List(Int), Dict(Int, Int)),
+) -> #(Dict(List(Int), List(Int)), Dict(List(Int), Dict(Int, Int))) {
+  case rows {
+    [] -> #(fallback, indexed)
+    [#(suffix, weights), ..rest] -> {
+      let next_fallback = case list.length(suffix) <= 20 {
+        True -> dict.insert(fallback, suffix, weights)
+        False -> fallback
+      }
+      let next_indexed = dict.insert(indexed, suffix, index_weights(weights, 0, dict.new()))
+      index_suffix_rows(rest, next_fallback, next_indexed)
+    }
+  }
+}
+
+fn index_weights(weights: List(Int), i: Int, acc: Dict(Int, Int)) -> Dict(Int, Int) {
+  case weights {
+    [] -> acc
+    [weight, ..rest] -> index_weights(rest, i + 1, dict.insert(acc, i, weight))
   }
 }
