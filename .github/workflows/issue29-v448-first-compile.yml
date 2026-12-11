@@ -51,7 +51,7 @@ jobs:
           New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '6121a6c910cb7f847864454e25dac0f72aa08134'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '9a3a180228551cb896cc569717a063766e07404d'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 36296 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
@@ -82,7 +82,7 @@ jobs:
             $raw=[IO.File]::ReadAllText($wrapper).Replace("`r`n","`n").Replace("`r","`n")
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'aabaff8abf7df02da93b2418e8e3076fe56953d4')
+            $new=$raw.Replace($old,'9a3a180228551cb896cc569717a063766e07404d')
             $oldDir='function New-Dir([string]$Path){if(Test-Path -LiteralPath $Path){throw "Directory already exists: $Path"};New-Item -ItemType Directory -Path $Path | Out-Null}'
             if([regex]::Matches($new,[regex]::Escape($oldDir)).Count -ne 1){throw 'Wrapper private scripts directory marker'}
             $newDir=@'
@@ -142,8 +142,8 @@ jobs:
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
             $actualWrapperHash=(Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant()
             Copy-Item -LiteralPath $corrected -Destination (Join-Path $out 'run_v450.corrected.ps1')
-            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='bf83cb8b37c87b80eac0ab922577b1d6ac85853874893ed1962b961ff237e239';bytes=(Get-Item -LiteralPath $corrected).Length;parent='aabaff8abf7df02da93b2418e8e3076fe56953d4'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
-            if($actualWrapperHash -ne 'bf83cb8b37c87b80eac0ab922577b1d6ac85853874893ed1962b961ff237e239'){throw 'Corrected V450 wrapper pin drift'}
+            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='be5c7f0ba1c32faaaa286ccc8894cffa328cf3d105c8232ae077993c661592cb';bytes=(Get-Item -LiteralPath $corrected).Length;parent='9a3a180228551cb896cc569717a063766e07404d'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
+            if($actualWrapperHash -ne 'be5c7f0ba1c32faaaa286ccc8894cffa328cf3d105c8232ae077993c661592cb'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
