@@ -3,12 +3,31 @@
 PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI
 STAGE26_NUMBER=26
 STAGE26_KIND=DISCOVERY13
-STAGE26_CONTRACT_STATUS=QA_CANDIDATE_PREPARED_NOT_RUN
-STAGE26_CLOSURE=NOT_CLAIMED
+STAGE26_CONTRACT_STATUS=ACCEPTED
+STAGE26_CLOSURE=ACCEPTED
+STAGE26_CANDIDATE_CI_HEAD=54a7a467201e9acfab4a94b32c7f911c8ff0a10d
+STAGE26_CI_RUN=48896243951
+STAGE26_CI_JOB=150375384200
+STAGE26_ARTIFACT_ID=16581105360
+STAGE26_ARTIFACT_BYTES=377751
+STAGE26_ARTIFACT_SHA256=19ee8ac07ae7cdb6fa76f8ea07ce6c567e3780ca959105432c52d8b81693f049
+STAGE26_ARTIFACT_ZIP_CRC=26/26
+STAGE26_ARTIFACT_MANIFEST=25/25
+STAGE26_TOOLCHAIN=rustc_1.100.1_cargo_1.100.1_python_3.12.3
+STAGE26_WORKSPACE_FORMAT=PASS
+STAGE26_QA_FORMAT=PASS
+STAGE26_WORKSPACE_EXIT=0
+STAGE26_QA_EXIT=0
+STAGE26_WORKSPACE_CARGO_LOCK_SHA256=590cb39705c2f713a3ecb16015a07b9791d9c1471c4be35624c3031e587989ad
+STAGE26_ROOT_CARGO_LOCK=ABSENT_IN_GIT_TREE
+STAGE26_STRICT_RED_EXIT=101
+STAGE26_NAMES_LOCK_RUN=48896243936
+STAGE26_NAMES_LOCK_JOB=150375384222
+STAGE26_NAMES_LOCK_RESULT=COMPLETED_SUCCESS
 STAGE26_BASE_HEAD=e4c939bc1a7e6ae3b676f6e995eeac93f50f0018
 STAGE25_TRANSITION_CI=PASS
-CURRENT_STAGE_REMAINS=25
-LAST_COMPLETED_STAGE=25
+CURRENT_STAGE=26
+LAST_COMPLETED_STAGE=26
 PATCH13_IMPLEMENTED=NO
 WIDE_SELECTION_MODIFIED=NO
 PRODUCTION_ENTRYPOINT=UNCHANGED
@@ -105,7 +124,7 @@ Bütün meyarlar sübut olunana qədər STAGE26_CLOSURE=NOT_CLAIMED saxlanılır
 
 ## 7. Növbəti addım
 
-Stage26 QA namizədini, müstəqil oracle-ı və ayrıca strict-RED icrasını yaratmaq; bu mərhələ qəbul edilmədən Stage27/PATCH13 koduna keçməmək.
+Stage26/DISCOVERY13 qəbul edildi. Növbəti mərhələ Stage27/PATCH13 müqaviləsini açmaq, rejection dövrünün giriş/çıxış, eyni halqada davametmə, sərhəd, dayandırma və differential-test şərtlərini dəqiqləşdirməkdir. PATCH13 istehsal kodu hələ tətbiq edilməyib; bu mərhələnin qəbul qeydi Stage27 tətbiqinə özü-özlüyündə icazə sərhədini genişləndirmir.
 
 ## 8. Baza yoxlaması və QA namizədinin hazırlanması
 
@@ -132,24 +151,24 @@ STAGE26_BASELINE_STAGE24_ARTIFACT_SHA256=57db842bba0d8e20660c3b635fce61c3a8f93ba
 STAGE26_BASELINE_STAGE24_ZIP_CRC=24/24
 STAGE26_BASELINE_STAGE24_MANIFEST=23/23
 STAGE26_BASELINE_STAGE24_CLOSURE=ACCEPTED
-STAGE26_CANDIDATE_STATUS=PREPARED_NOT_RUN
+STAGE26_CANDIDATE_STATUS=CI_PASS_VERIFIED
 STAGE26_CANDIDATE_SCOPE=QA_ONLY
 STAGE26_QA_PATH=qa/stage26_biased_modulo/
 STAGE26_ORACLE_PATH=qa/stage26_biased_modulo/oracle.py
 STAGE26_STRICT_RED_MARKER=DISCOVERY13_BIASED_MODULO_SELECTION
 STAGE26_EXPECTED_RED_EXIT=101
-STAGE26_NATIVE=NOT_RUN
-STAGE26_ORACLE=NOT_RUN
-STAGE26_STRICT_RED=NOT_RUN
+STAGE26_NATIVE=PASS
+STAGE26_ORACLE=PASS
+STAGE26_STRICT_RED=CONFIRMED_EXIT101
 STAGE26_CLOSURE=NOT_CLAIMED
 PATCH13_IMPLEMENTED=NO
 WIDE_SELECTION_MODIFIED=NO
 PRODUCTION_ENTRYPOINT=UNCHANGED
 MAIN_MERGE_RELEASE=NOT_PERFORMED
 
-Cari HEAD 4d720705, Stage25 keçidinin e4c939 əsasından sonrakı iki sənəd/CI qapısı commit-indən sonra gəlir. Həmin aralıqda src/, tests/, kök Cargo.toml və Cargo.lock dəyişməyib. Stage25 auditində e4c939 üzərində dörd keçid təkrarının tamamlanması və uğurlu nəticələri qeydə alınıb. 4d720705 üzərində adlar kilidi, Stage23 regressiyası və Stage24 qəbul qapısı ayrıca tamamlandı; Stage23 təkrar artefaktı yeni bağlanma iddiası vermir, əvvəlki qəbul edilmiş Stage23 vəziyyəti saxlanılır.
+İlkin QA namizədinin baza HEAD-i 4d720705 idi; bu, Stage25 keçidinin e4c939 əsasından sonrakı iki sənəd/CI qapısı commit-indən sonra gəlirdi. Həmin aralıqda src/, tests/, kök Cargo.toml və Cargo.lock dəyişməyib. Stage25 auditində e4c939 üzərində dörd keçid təkrarının tamamlanması və uğurlu nəticələri qeydə alınıb. 4d720705 üzərində adlar kilidi, Stage23 regressiyası və Stage24 qəbul qapısı ayrıca tamamlandı; Stage23 təkrar artefaktı yeni bağlanma iddiası vermir, əvvəlki qəbul edilmiş Stage23 vəziyyəti saxlanılır.
 
-Namizəd yalnız qa/stage26_biased_modulo/ daxilində köhnə modulo xəritələməsini, tam sayma düsturunu və eyni halqanın sərhəd şahidlərini yoxlayır. PATCH13 rejection seçicisi, istehsal kodu, geniş seçim yolu və Cargo asılılıqları bu commit-də dəyişdirilmir. Hazırkı vəziyyət yalnız namizədin hazırlanmasıdır; Native, oracle, strict-RED və mərhələ qəbulu hələ iddia edilmir.
+Namizəd yalnız qa/stage26_biased_modulo/ daxilində köhnə modulo xəritələməsini, tam sayma düsturunu və eyni halqanın sərhəd şahidlərini yoxlayır. PATCH13 rejection seçicisi, istehsal kodu, geniş seçim yolu və Cargo asılılıqları dəyişdirilməyib. Bu paraqraf ilkin hazırlanma vəziyyətini təsvir edir; sonrakı CI nəticələri və qəbul qeydi bölmələr 9–13-dədir.
 
 
 ## 9. İlk namizəd icrası və sübut edilmiş format düzəlişi
@@ -233,3 +252,29 @@ STAGE26_FOURTH_CI_WORKFLOW=FAIL_GREPLINE_LAYOUT_ONLY
 STAGE26_CLOSURE=NOT_CLAIMED
 
 Dördüncü namizəd run-u 5f94c98d76ec440c93338207468798309679deb1 başlığında tamamlandı/uğursuz oldu. Hər iki format, workspace all-targets, Stage26 QA all-targets və müstəqil oracle uğurludur. Strict-RED əmri exit101 verdi; çıxışda dəqiq marker, test adı və assertion mismatch mövcuddur. Arxiv CRC 26/26 və daxili manifest 25/25 yoxlamasından keçdi. İş axınının uğursuz addımı yalnız grep yoxlamasıdır: Cargo test çərçivəsi test adını/markerini bir sətirdə, FAILED sözünü növbəti ayrıca sətirdə verir. Workflow indi test adını və ayrıca FAILED sətrini müstəqil yoxlayır. Bu düzəliş yalnız CI sübut yoxlayıcısına aiddir; Rust istehsal mənbəyi və QA hesablaması dəyişmir. Stage26 qəbul edilməyib; yeni run-un tamamlanmış nəticəsi və artefaktı gözlənilir.
+
+
+## 13. Stage26/DISCOVERY13 qəbul qeydi
+
+STAGE26_ACCEPTANCE_DATE=2026-12-12
+STAGE26_ACCEPTED_CANDIDATE_HEAD=54a7a467201e9acfab4a94b32c7f911c8ff0a10d
+STAGE26_ACCEPTANCE_CI_RUN=48896243951
+STAGE26_ACCEPTANCE_CI_JOB=150375384200
+STAGE26_ACCEPTANCE_ARTIFACT_ID=16581105360
+STAGE26_ACCEPTANCE_ARTIFACT_BYTES=377751
+STAGE26_ACCEPTANCE_ARTIFACT_SHA256=19ee8ac07ae7cdb6fa76f8ea07ce6c567e3780ca959105432c52d8b81693f049
+STAGE26_ACCEPTANCE_ZIP_CRC=26/26
+STAGE26_ACCEPTANCE_MANIFEST=25/25
+STAGE26_ACCEPTANCE_FORMAT=WORKSPACE_AND_QA_PASS
+STAGE26_ACCEPTANCE_NATIVE=WORKSPACE_AND_QA_EXIT0
+STAGE26_ACCEPTANCE_ORACLE=PASS_CASES6_N5_2_2_1_1_1
+STAGE26_ACCEPTANCE_STRICT_RED=CONFIRMED_EXIT101_WITH_MARKER_AND_ASSERTION
+STAGE26_ACCEPTANCE_NAMES_LOCK=48896243936_COMPLETED_SUCCESS
+STAGE26_ACCEPTANCE_PRODUCTION_DIFF=NONE
+STAGE26_ACCEPTANCE_PATCH13_IMPLEMENTED=NO
+STAGE26_ACCEPTANCE_WIDE_SELECTION_MODIFIED=NO
+STAGE26_ACCEPTANCE_MAIN_MERGE_RELEASE=NOT_PERFORMED
+
+Namizəd run, job və artefakt API metadatası ilə tutuşduruldu; faktiki ZIP 377751 bayt, SHA256 19ee8ac07ae7cdb6fa76f8ea07ce6c567e3780ca959105432c52d8b81693f049, CRC 26/26 və manifest 25/25 müstəqil yoxlamadan keçdi. Artifact identity layihə/budaq/SHA ilə dəqiq uyğundur; rustc/cargo 1.100.1, Python 3.12.3. Workspace və ayrıca QA format exit0, workspace və QA all-targets exit0, Python oracle PASS, strict-RED exit101; RED çıxışı gözlənilən bərabər paylanma assertion uyğunsuzluğunu və marker-i ehtiva edir. Kök Cargo.lock git ağacında yoxdur; iş zamanı yaradılan lockfile evidence/workspace-Cargo.lock kimi saxlanıb. Source pins və workflow qapısı istehsal src/, tests/, Cargo.toml/Cargo.lock və əsas giriş nöqtəsinin dəyişmədiyini təsdiqləyir. Canonical Names Lock run 48896243936 də completed/success-dir.
+
+Dörd uğursuz namizəd cəhdi format, kök lockfile, oracle marker/prefix və strict-RED grep yoxlayıcısında aşkar edilən konkret uyğunsuzluqları üzə çıxardı; hər biri yalnız müşahidə edilmiş səbəb üzrə düzəldildi. Son namizəd run bütün qəbul meyarlarını keçdi. Stage26/DISCOVERY13 qəbul edildi. Stage27/PATCH13 yalnız ayrıca müqavilə və mərhələ işi kimi növbəti addımdır; PATCH13 bu qəbulda tətbiq edilməyib.

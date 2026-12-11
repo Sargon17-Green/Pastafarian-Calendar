@@ -322,7 +322,8 @@ jobs:
               assert "STAGE26_ORACLE=PASS" in archive.read("oracle.txt").decode("utf-8")
               red = archive.read("strict-red.txt").decode("utf-8")
               assert "DISCOVERY13_BIASED_MODULO_SELECTION" in red
-              assert "test discovery13_biased_modulo_expected_red ... FAILED" in red
+              assert "test discovery13_biased_modulo_expected_red" in red
+              assert any(line == "FAILED" for line in red.splitlines())
               print(f"STAGE26_ACCEPTANCE_ARTIFACT=PASS CRC=PASS MANIFEST={len(listed)}/{len(listed)}")
           PY
           {
