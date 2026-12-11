@@ -2,6 +2,8 @@
 
 PROJECT_ID: PC-BRANCH-SM83-ASSEMBLY-GEEZ
 
+ድኅረዚ [ስሌተ ክፍላት ወወሰነ ዝክር](V32_BOUNDARY_POLYNOMIAL_20261211.md)።
+
 ## ምእትዋት ወውጽአት
 
 ምንጭ `bc4c8000dd5c5443ff288292823ee9292883631a`።

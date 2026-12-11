@@ -89,8 +89,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/v32_chunk_qa
-          docker run --rm --mount type=bind,src="$PWD",dst=/work \
-            -w /work ghcr.io/gbdev/rgbds:v1.0.4 \
+          image=ghcr.io/gbdev/rgbds:v1.0.4
+          if ! docker image inspect "$image" >/dev/null 2>&1; then
+            log="$RUNNER_TEMP/v32-rgbds-pull.log"
+            if ! timeout 135s docker pull "$image" 2>&1 | tee "$log"; then
+              grep -Eq '(: |unexpected )EOF[[:space:]]*$' "$log" || exit 1
+              timeout 135s docker pull "$image"
+            fi
+          fi
+          docker run --pull=never --rm --mount type=bind,src="$PWD",dst=/work \
+            -w /work "$image" \
             sh -c 'rgbasm -Wall -o build/v32_chunk_qa/chunks.o src/runtime/v32_byte_suffix_chunk.asm && rgblink -n build/v32_chunk_qa/chunks.sym -m build/v32_chunk_qa/chunks.map -o build/v32_chunk_qa/chunks.gb build/v32_chunk_qa/chunks.o'
           python3 - <<'PY'
           from pathlib import Path
@@ -519,6 +527,35 @@ jobs:
         with:
           name: sm83-v32-event-poset-${{ github.sha }}
           path: build/v32_event_poset_qa/
+          if-no-files-found: error
+
+      - name: V32 ወሰነ ዝክር ወፍትነተ ቍጽር በክፍል
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 240
+          out=build/v32_boundary_polynomial_qa
+          reference=tests/evidence/sm83_v32_event_poset_20261211.json
+          mkdir -p "$out"
+          timeout 190s node --max-old-space-size=640 tests/sm83_v32_boundary_polynomial_qa.js "$reference" "$out/RESULT.json" | tee "$out/run.log"
+          timeout 30s python3 tests/sm83_v32_boundary_polynomial_audit.py "$out/RESULT.json" "$reference" "$out/AUDIT.json" | tee "$out/audit.log"
+          timeout 70s node --max-old-space-size=384 tests/sm83_v32_boundary_skew_qa.js "$out/SKEW.json"
+          timeout 100s python3 tests/sm83_v32_scaled_blocks_qa.py "$reference" "$out/BLOCKS.json"
+          timeout 30s python3 tests/sm83_v32_prefix_payload_bound.py "$out/BOUND.json"
+          cmp "$out/AUDIT.json" tests/evidence/sm83_v32_boundary_polynomial_audit_20261211.json
+          cmp "$out/SKEW.json" tests/evidence/sm83_v32_boundary_skew_20261211.json
+          cmp "$out/BLOCKS.json" tests/evidence/sm83_v32_scaled_blocks_20261211.json
+          cmp "$out/BOUND.json" tests/evidence/sm83_v32_prefix_payload_bound_20261211.json
+          cp tests/sm83_v32_{boundary_polynomial_qa.js,boundary_polynomial_audit.py,boundary_skew_qa.js,shared_prefix_qa.js,scaled_blocks_qa.py,prefix_payload_bound.py} "$reference" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum RESULT.json AUDIT.json SKEW.json BLOCKS.json BOUND.json run.log audit.log SOURCE_SHA sm83_v32_* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-boundary-polynomial-${{ github.sha }}
+          path: build/v32_boundary_polynomial_qa/
           if-no-files-found: error
 
   dmg-stone-i46-native:

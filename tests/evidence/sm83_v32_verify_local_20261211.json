@@ -1,0 +1,22 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "base": "e5d823fddf675eb16638bc8d06f1197b65bd2d17",
+  "run": 48866496819,
+  "failedJob": 150271124952,
+  "localOnly": true,
+  "tools": [
+    "rgbasm v1.0.4",
+    "rgblink v1.0.4"
+  ],
+  "inputSHA256": {
+    "src/runtime/v32_byte_suffix_chunk.asm": "f056b34254a94cabfadef52fd27f27c79dc357285363ee2bb9c3f8949d4720e6",
+    "tests/sm83_native396_vectors.py": "ee6b3a618ed62151700406d23697c2409f180edcd6fb9bd4a9b4e6cbb749ddee",
+    ".github/workflows/canonical-names-lock.yml": "6c07f7d427aaab8289ae95db84766a7a170dc1070dd9b48401cb77459cea0bed"
+  },
+  "romSHA256": "9057751f93a9936522fe6350222848f48be96d437e9d5bcb00e456a4bd384e83",
+  "step22": "V32_CHUNK_ISOLATED_ASSEMBLE_LINK=PASS opcode_bytes=18 native=NOT_EXECUTED",
+  "step23": "HOST_NATIVE396_VECTORS=PASS valid=43 invalid=29 map_sha256=d4bc06694ca0389bac5cc856593c527449f059c81971243c0b481b06f198f407 native=NOT_EXECUTED",
+  "vectorOutputSHA256": "09d773e9ae398f34f69632f98975f7f85d5ea2dd5ada807df02f1392c8cb7ea8",
+  "targetNativeExecuted": false,
+  "remoteConclusion": "failure"
+}
