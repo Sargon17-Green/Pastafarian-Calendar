@@ -1,9 +1,9 @@
 {
-  "status": "APPROVED_FOR_ONE_COMPILE_ONLY",
+  "status": "COMPILE_REJECTED_APPROVAL_CONSUMED",
   "scope": "compile-only",
   "branch": "qa/issue29-27-v425-sdk-inventory",
   "previous_approval_consumed": true,
-  "previous_compile_run_id": 48759934631,
+  "previous_compile_run_id": 48766584273,
   "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: exact inner preflight two-image guard patch; one compile-only attempt; no Link, no Native, no automatic retry",
   "max_compiler_resumes": 1,
   "link_allowed": false,
@@ -17,15 +17,15 @@
   "approval_scope": "One fresh Windows 2022 X64 hosted VM, either approved exact image; exact inner preflight patch; unchanged ACL policy; one compile-only attempt; no link, Native or retry.",
   "expected_parent_sha": "3c79aad393d40c0167df3282f57c47874c28261c",
   "expected_wrapper_sha256": "f80a6f0f703c6420d46cfb24583699112c39a597dfdb6196ddd77d7725074ff9",
-  "approval_consumed": false,
-  "consumed_by_run_id": null,
-  "consumed_by_run_commit": null,
-  "compiler_created": false,
-  "compile_authority_used": false,
-  "failure_phase": null,
-  "failure_reason": null,
-  "next_approval_required": false,
-  "runner_requirement": "Fresh Windows 2022 X64 hosted VM with either exact approved image; unchanged ACL policy; exact preflight patch before execution.",
+  "approval_consumed": true,
+  "consumed_by_run_id": 48766584273,
+  "consumed_by_run_commit": "0c580023916ab641634b29f012593c5d5d76e0a7",
+  "compiler_created": true,
+  "compile_authority_used": true,
+  "failure_phase": "compile_outer_process_list",
+  "failure_reason": "UNEXPECTED_THIRD_PROCESS_VCTIP",
+  "next_approval_required": true,
+  "runner_requirement": "Do not retry. Investigate unexpected vctip.exe using evidence and static analysis first. Preserve exact ACL, module and process constraints; no broad process allowlist, no link, no Native. New explicit approval required before any further compiler execution.",
   "image_observations": [
     {
       "run_id": 48755430649,
@@ -46,5 +46,9 @@
     "20261129.381.1",
     "20261207.389.1"
   ],
-  "expected_preflight_sha256": "53bfdb6f42cb9a3998a486f1d75a7db46e96ea9805149853c3e0f6215df55634"
+  "expected_preflight_sha256": "53bfdb6f42cb9a3998a486f1d75a7db46e96ea9805149853c3e0f6215df55634",
+  "compiler_resumed": true,
+  "compile_accepted": false,
+  "acl_status": "ACL_PREFLIGHT_PASS",
+  "observed_image_version": "20261129.381.1"
 }

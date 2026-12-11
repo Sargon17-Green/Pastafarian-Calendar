@@ -1,0 +1,88 @@
+{
+  "status": "COMPILE_REJECTED_APPROVAL_CONSUMED",
+  "run_id": 48766584273,
+  "run_attempt": 1,
+  "run_commit": "0c580023916ab641634b29f012593c5d5d76e0a7",
+  "workflow_conclusion": "failure",
+  "artifact": {
+    "id": 16512862166,
+    "size_bytes": 96492,
+    "sha256": "b002b1f43965e5fc02bfea589ff19f5235943532ea172c32bc0a0a3d4e74dd89",
+    "crc_entries_verified": 35,
+    "receipt_hashes_verified": 34,
+    "receipt_hash_mismatches": 0
+  },
+  "runner": {
+    "image": "20261129.381.1",
+    "name": "GitHub Actions 1000195633",
+    "machine_name": "runnervmoglh7",
+    "os": "Windows",
+    "arch": "X64"
+  },
+  "wrapper": {
+    "bytes": 18489,
+    "sha256": "f80a6f0f703c6420d46cfb24583699112c39a597dfdb6196ddd77d7725074ff9",
+    "actual_equals_expected": true
+  },
+  "preflight": {
+    "status": "PREFLIGHT_BYTES_NAMESPACE_PASS_NOT_LAUNCH_AUTHORITY",
+    "files_verified": 5499,
+    "source_files": 3,
+    "bytes_read": 669928765,
+    "elapsed_ms": 25922,
+    "file_pin_preflight_pass": true,
+    "namespace_preflight_pass": true,
+    "source_preflight_pass": true,
+    "patch_verified": true
+  },
+  "acl": {
+    "status": "ACL_PREFLIGHT_PASS",
+    "audit_status": "ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS",
+    "paths_checked": 5653,
+    "elapsed_ms": 5646,
+    "untrusted_write_aces": 0,
+    "untrusted_owner_count": 0,
+    "root_hash_matches": true,
+    "root_exception_matches": true,
+    "exact_root_ace_count": 2,
+    "inherited_root_ace_copy_count": 0,
+    "workspace_exception_matches": true,
+    "workspace_safe_ace_count": 6,
+    "private_directory_protected_count": 3,
+    "audit_receipt_sha256": "8543077092d5c00ad19f8cbe315c5e3df0aafba3ff3afb2125618a931e28677e"
+  },
+  "execution": {
+    "compiler_created": true,
+    "compiler_resumed": true,
+    "compiler_pid": 1196,
+    "outer_job_admission": "OUTER_JOB_ADMISSION_PASS",
+    "compile_authority_used": true,
+    "compile_accepted": false,
+    "link_allowed": false,
+    "native_executed": false,
+    "automatic_retry": false
+  },
+  "failure": {
+    "phase": "compile",
+    "error": "ValueError: outer process list",
+    "third_process": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\vctip.exe",
+    "third_process_pid": 1932,
+    "worker_pid": 1588,
+    "compiler_pid": 1196,
+    "active": 3,
+    "total": 3,
+    "elapsed_ms": 516,
+    "compiler_exit": 58419,
+    "termination_requested": true,
+    "cleanup": {
+      "root_exited": true,
+      "root_exit_code": 58419,
+      "active": 0,
+      "total": 3,
+      "pipe_eof": true,
+      "compiler_signaled": true,
+      "outer_owned_after": 0
+    }
+  },
+  "next_action": "Do not retry. Investigate unexpected vctip.exe using evidence and static analysis first. Preserve exact ACL, module and process constraints; no broad process allowlist, no link, no Native. New explicit approval required before any further compiler execution."
+}

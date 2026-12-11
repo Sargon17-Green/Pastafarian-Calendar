@@ -1,5 +1,5 @@
 {
-  "status": "STATIC_PATCH_CANDIDATE_NOT_INTEGRATED_NOT_RUN",
+  "status": "INTEGRATED_VERIFIED_PREFLIGHT_PASS",
   "base_bundle_sha256": "8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef",
   "member": "preflight_v448.py",
   "original_bytes": 4503,
@@ -14,5 +14,10 @@
   "historical_v429_image_pin": "UNCHANGED",
   "acl_policy": "UNCHANGED",
   "integration": "Apply exact byte replacement inside protected scripts directory; verify original and patched SHA-256; regenerate and independently verify wrapper pin against exact parent; do not mutate any other guard. Requires explicit approval for a new compile attempt.",
-  "native_run": "NOT_RUN"
+  "native_run": "NOT_RUN",
+  "verified_run_id": 48766584273,
+  "verified_commit": "0c580023916ab641634b29f012593c5d5d76e0a7",
+  "verified_receipt": "preflight_image_patch_receipt.json",
+  "preflight_status": "PREFLIGHT_BYTES_NAMESPACE_PASS_NOT_LAUNCH_AUTHORITY",
+  "acl_status": "ACL_PREFLIGHT_PASS"
 }
