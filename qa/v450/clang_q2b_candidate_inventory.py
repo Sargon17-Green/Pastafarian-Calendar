@@ -221,7 +221,7 @@ def main():
         guard()
         return data
     def safe_name(name):
-        need(name and pathlib.PureWindowsPath(name).name==name and not any(c in name for c in ":/\\") and name.lower().endswith(".dll"),"unsafe DLL name: "+name)
+        need(name and pathlib.PureWindowsPath(name).name==name and not any(c in name for c in ":/\\") and (name.lower().endswith(".dll") or name.lower()=="winspool.drv"),"unsafe imported module name: "+name)
     try:
         need(os.name=="nt" and os.environ.get("ImageOS")=="win22" and os.environ.get("ImageVersion") in ("20261129.381.1","20261207.389.1") and os.environ.get("RUNNER_ARCH")=="X64","image/arch drift")
         candidate=read(COMPILER,MAX_FILE)

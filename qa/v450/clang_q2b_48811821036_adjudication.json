@@ -1,0 +1,57 @@
+{
+  "status": "Q2B_STATIC_CENSUS_REJECTED_NAME_PREDICATE",
+  "run_id": 48811821036,
+  "run_commit": "a5c29de226e19c43a89f0134495054a92128aaa4",
+  "workflow_conclusion": "failure",
+  "artifact": {
+    "id": 16536472388,
+    "size_bytes": 818,
+    "sha256": "8fc40bca2d8cd27757a945664d875139b780563c8ea025a4b9d29f70e31c275b",
+    "crc_verified": 2,
+    "internal_sha256_verified": 1,
+    "suite_sha256": "74fc17ee8c81846a71020d6cab09415368c234d5c69557aeadfa6e2b09c94014"
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 2938,
+  "bytes_read": 132846056,
+  "api_set_contracts": 936,
+  "schema": {
+    "size": 144800,
+    "sha256": "fd45c0d71100c8d2bff924fc7650b1c2c869fbeea6f8d1f521315e6781de4aaa"
+  },
+  "error": "ValueError('unsafe DLL name: winspool.drv')",
+  "root_cause": "Observational static name validation incorrectly assumed all imported PE module names end in .dll. This failed before any header inventory or completed PE census was emitted.",
+  "fix": {
+    "before": "name.lower().endswith(\".dll\"),\"unsafe DLL name: \"+name)",
+    "after": "(name.lower().endswith(\".dll\") or name.lower()==\"winspool.drv\"),\"unsafe imported module name: \"+name)",
+    "replacement_count": 1,
+    "reverse_replacement_identical": true,
+    "scope": "Exact case-insensitive winspool.drv basename accepted for read-only candidate census; no general .drv allowance, no runtime or module admission change.",
+    "isolated_predicate_checks": {
+      "accepted": [
+        "kernel32.dll",
+        "winspool.drv",
+        "WINSPOOL.DRV"
+      ],
+      "rejected": [
+        "other.drv",
+        "../winspool.drv",
+        "C:winspool.drv",
+        "folder\\winspool.drv",
+        "winspool.exe",
+        ""
+      ]
+    }
+  },
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "acl_policy_changed": false,
+    "installation_performed": false
+  },
+  "next": "One manual continuation of the Q2b static diagnostic on owner instruction; Q3 remains blocked."
+}
