@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_PINNED_SOURCE_REVIEW_PREPARED_NOT_RUN_ADAPTER_IMPLEMENTATION_PENDING",
+  "status": "Q2C04C_PINNED_SOURCE_REVIEW_ACCEPTED_ADAPTER_IMPLEMENTATION_PENDING",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -14,6 +14,7 @@
   "candidate_gate": "qa/v450/clang_q2c04c_execution_gate.json",
   "design": {
     "separate_files": [
+      "clang_q2c04c_gate.py",
       "clang_q2c04c_policy.py",
       "clang_q2c04c_module_gate.py",
       "clang_q2c04c_preflight.py",
@@ -98,9 +99,125 @@
     "acl_receipt_and_preflight_binding_fixtures_required": true,
     "pinned_source_archive_extraction_and_hashes": true,
     "line_level_worker_outer_gate_analysis": true,
-    "source_not_imported_or_executed": true
+    "source_not_imported_or_executed": true,
+    "outer_and_worker_gate_checks_before_create_suspended": true,
+    "closed_gate_negative_fixtures": true,
+    "explicit_runtime_module_pins_only": true,
+    "acl_receipt_exact_hash_binding": true
   },
-  "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter.",
+  "next": "Implement a separate fail-closed Clang execution-gate guard, explicit runtime ModuleGate, Clang command policy and ACL preflight adapter. Validate with pure fixtures only; do not create worker/compiler processes.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
-  "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml"
+  "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
+  "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
+  "source_review_run_id": 48896689158,
+  "source_review_artifact": {
+    "id": 16581130641,
+    "name": "v450-clang-q2c04c-source-review-48896689158-1",
+    "bytes": 47186,
+    "sha256": "08b66a957f060212a5228f81d0f7cebf31478505b931b259ac32e3c17de1143e",
+    "report": "clang_q2c04c_source_review.json",
+    "report_bytes": 63871,
+    "report_sha256": "f7a3c1492ccff4484138eb00fe234a47439f47d3ea1e7c3c7ea90693cb900ecc",
+    "retention_until": "2027-01-10T23:18:34Z"
+  },
+  "source_review_findings": [
+    {
+      "id": "F01",
+      "severity": "critical",
+      "area": "execution gate",
+      "worker": {
+        "gate_marker_occurrences": 0,
+        "process_creation_line": 242
+      },
+      "outer": {
+        "gate_marker_occurrences": 0,
+        "process_creation_line": 79
+      },
+      "finding": "Neither legacy worker nor legacy outer contains execution_gate_open, runtime_module_admission or owner_approval checks. The worker reaches TrackedBackend.create_suspended at line 242; the outer reaches TrackedBackend.create_suspended for the worker at line 79. The worker later waits for outer admission before resuming the compiler, but that does not prevent suspended compiler process creation. The outer creates the worker before any candidate-specific execution gate check.",
+      "required_change": "The new Clang outer must verify the pinned candidate gate, owner approval and exact runtime-module admission before creating the worker. The new Clang worker must independently repeat the same check before creating the compiler process. Current gate remains closed; no process creation is allowed in this stage."
+    },
+    {
+      "id": "F02",
+      "severity": "critical",
+      "area": "runtime module admission",
+      "worker_line": 222,
+      "module_gate_line": 21,
+      "finding": "Legacy ModuleGate derives pins by filtering validate_manifest output for kinds system-pe-candidate and msvc-bin-x64. This is not an acceptable Clang runtime module allowlist; static PE inventory is not runtime observation.",
+      "required_change": "Use a distinct ClangModuleGate whose only admitted set is a separately approved explicit runtime_module_pins list. Reject empty, duplicate, noncanonical and unknown module events, duplicate bases, missing stable file identity and missing file-handle evidence."
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "area": "MSVC-specific dependency",
+      "worker_line": 225,
+      "finding": "Legacy worker adds rsaenh.dll as a hard-coded runtime pin from MSVC run 48740776305.",
+      "required_change": "Do not carry rsaenh.dll into the Clang worker unless a Clang-specific independent observation and explicit approval establish it."
+    },
+    {
+      "id": "F04",
+      "severity": "high",
+      "area": "command policy",
+      "worker_lines": [
+        9,
+        234,
+        235
+      ],
+      "finding": "Worker imports compile_policy_v430 planned_commands and sanitized_environment, then derives MSVC command lines from the legacy manifest.",
+      "required_change": "Create a separate Clang policy bound to Q2C01 frozen argv and compatibility version 19.44.35230; use explicit environment and no inherited parent environment, one first source only, /c, no Link."
+    },
+    {
+      "id": "F05",
+      "severity": "high",
+      "area": "ACL receipt",
+      "worker_line": 233,
+      "outer_line": 75,
+      "finding": "Both legacy worker and outer require ACL_PREFLIGHT_PASS and untrusted_write_aces. The accepted Q2C04b receipt uses ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS and untrusted_writable_aces; the old 5499 threshold must not be reused.",
+      "required_change": "Adapt worker and outer to exact Q2C04b receipt hashes, manifest binding, 4470 path count and exact journal set equality. Never reuse the 5499 threshold."
+    },
+    {
+      "id": "F06",
+      "severity": "high",
+      "area": "preflight",
+      "preflight_lines": [
+        7,
+        24,
+        41
+      ],
+      "finding": "Legacy preflight pins manifest 6c84b880... and image 20261129.381.1, validates 5499 files and imports MSVC compile_policy_v430.",
+      "required_change": "Build a separate Clang preflight bound to the Q2C02 candidate manifest and accepted Q2C04b ACL evidence; preserve exact path-set equality and 4431 fixed path closure."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "area": "outer process accounting",
+      "outer_lines": [
+        59,
+        68,
+        79,
+        90,
+        93,
+        116,
+        117
+      ],
+      "finding": "The outer is compiler-agnostic in parts but uses legacy ACL schema, has no candidate gate and relies on the process-list patch for race-safe PID sampling and process-image diagnostics.",
+      "required_change": "Create a separate Clang outer, reapply the pinned process-list patcher, preserve exact worker+compiler PID set, two-process outer Job ceiling, handle ledger, watchdog and cleanup."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "area": "monitor",
+      "worker_lines": [
+        22,
+        48,
+        60,
+        84,
+        89,
+        93,
+        107,
+        135
+      ],
+      "finding": "Debug event ordering, file-handle identity, system/managed handle ledgers, COFF inspection and watchdog primitives are reusable concepts, but must be ported only after candidate gate and module admission are separated.",
+      "required_change": "Preserve event ordering, stable file identity, duplicate-base rejection, unknown-image fail-closed behavior, one inner Job process and complete handle cleanup."
+    }
+  ]
 }

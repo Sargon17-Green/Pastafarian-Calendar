@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_ACCEPTED_Q2C04C_SOURCE_REVIEW_ASSERTION_FIX_PREPARED_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_ACCEPTED_Q2C04C_PINNED_SOURCE_REVIEW_ACCEPTED_ADAPTER_IMPLEMENTATION_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -42,7 +42,7 @@
       "id": "Q2C-04",
       "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
       "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
-      "status": "Q2C04B_READ_ONLY_ACL_COVERAGE_ACCEPTED_Q2C04C_STATIC_ADAPTER_REVIEW_PENDING",
+      "status": "Q2C04B_READ_ONLY_ACL_COVERAGE_ACCEPTED",
       "evidence": "qa/v450/clang_q2c04b_48879284350_adjudication.json",
       "next": "Proceed to Q2C04c static/live-monitor adapter review, without compiler invocation. Q3 remains blocked.",
       "adjudication": "qa/v450/clang_q2c04b_48879284350_adjudication.json",
@@ -171,7 +171,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Rerun the source-only static review after correcting the /c assertion. Then inspect the extracted source report and proceed with the isolated adapter. Candidate execution gate remains closed.",
+  "next": "Implement a separate fail-closed Clang execution-gate guard, explicit runtime ModuleGate, Clang command policy and ACL preflight adapter. Validate with pure fixtures only; do not create worker/compiler processes. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,
