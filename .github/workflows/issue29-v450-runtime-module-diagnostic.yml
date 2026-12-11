@@ -28,8 +28,8 @@ jobs:
           New-Item -ItemType Directory -Path $out | Out-Null
           $status='FAIL';$failure=$null
           try{
-            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runtime diagnostic scope/image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b738897e3e8fe258d3ac7be8e0da5e6634f82130'){throw 'Diagnostic commit/parent drift'}
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runtime diagnostic scope/image drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b458dbaa51bbd72db75502a1cd7a2092fc0bf456'){throw 'Diagnostic commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned V448 bundle drift'}
             $extract=Join-Path $env:RUNNER_TEMP 'i29-v450-runtime-module-extract'
