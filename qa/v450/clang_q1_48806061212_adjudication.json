@@ -1,0 +1,65 @@
+{
+  "status": "Q1_INVENTORY_ACCEPTED_CANDIDATE_NOT_QUALIFIED",
+  "run_id": 48806061212,
+  "run_commit": "6631f3c63900799c79354469642af90171821ae5",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16534392435,
+    "bytes": 22768,
+    "sha256": "ed73eaeef4ebb3838785976375322885d8d5edfa25f811d6c801871bb290b542",
+    "crc_verified": 7,
+    "internal_sha256_verified": 6
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 10109,
+  "bytes_read_accounted": 146355757,
+  "candidate": {
+    "path": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "bytes": 101879296,
+    "sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+    "file_version": "20.1.8",
+    "product_version": "20.1.8",
+    "machine": "AMD64",
+    "pe_format": "PE32+",
+    "authenticode": "NotSigned",
+    "signer": null,
+    "provenance": "UNVERIFIED_INDEPENDENT_RELEASE_IDENTITY"
+  },
+  "inventory": {
+    "imports": 189,
+    "unique_iat_slots": 189,
+    "import_kinds": [
+      "normal",
+      "delay"
+    ],
+    "direct_dll_names": [
+      "advapi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "oleaut32.dll",
+      "shell32.dll",
+      "version.dll"
+    ],
+    "missing_candidate_names": 0,
+    "loader_resolution": "NOT_TESTED",
+    "resource_version_directory": "20",
+    "resource_files": 294,
+    "sdk_runtime_sample_files": 30
+  },
+  "blocking_findings": [
+    "Candidate Authenticode status NotSigned. Recorded SHA-256 is an observed identity, not independent publisher provenance.",
+    "CreateProcessW, LoadLibraryExA/W, LoadLibraryW and GetProcAddress are imported. Static imports cannot establish actual child-free behavior or complete runtime module closure.",
+    "SDK/runtime inventory is sampled, not a complete manifest."
+  ],
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "acl_policy_changed": false,
+    "installation_performed": false
+  },
+  "next": "Q2 offline review may proceed without compiler execution. Independently establish release provenance, compare exact source and flags, propose separate fail-closed candidate manifest; do not waive signature/provenance constraints. Q3 requires fresh explicit owner approval and satisfactory prerequisites."
+}
