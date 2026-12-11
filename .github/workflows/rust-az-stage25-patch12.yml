@@ -1,0 +1,143 @@
+name: Rust Azərbaycan — Stage25 PATCH12 latch successor
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'qa/stage25_latched_next_bowl/**'
+      - 'audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md'
+      - '.github/workflows/rust-az-stage25-patch12.yml'
+permissions:
+  contents: read
+
+jobs:
+  patch12:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "1"
+      RUST_TEST_THREADS: "1"
+      CARGO_INCREMENTAL: "0"
+      CARGO_TARGET_DIR: /tmp/rust-az-stage25-target
+      RUSTFLAGS: "-C debuginfo=0"
+    steps:
+      - name: Mənbəni götür
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rust 1.100.1 alətlərini hazırla
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+
+      - name: Mərhələ qapıları və dəyişiklik sərhədi
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nHEAD=%s\n' "$GITHUB_SHA" > evidence/identity.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          rustc --version > evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          base='f3f152de1397a727124415150eb639ade89623f8'
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git diff --check "$base" "$GITHUB_SHA"
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests Cargo.toml qa/stage22_order_overwrite qa/stage23_order_latch qa/stage24_fixed_next_bowl DEVELOPMENT_STAGE.md
+          git diff --name-only "$base" "$GITHUB_SHA" | python3 -c 'import sys; p=set(sys.stdin.read().splitlines()); assert p and all(x.startswith("qa/stage25_latched_next_bowl/") or x in {"audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md", ".github/workflows/rust-az-stage25-patch12.yml"} for x in p), p'
+          grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+
+      - name: Format yoxlamaları
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path qa/stage22_order_overwrite/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage23_order_latch/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage24_fixed_next_bowl/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage25_latched_next_bowl/Cargo.toml -- --check
+          echo 'DISCOVERY12_FORMAT=PASS' | tee evidence/format.txt
+
+      - name: Əvvəlki Rust hədəfləri
+        run: |
+          set -euo pipefail
+          timeout 900s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/prior-rust-stdout.txt 2> evidence/prior-rust-stderr.txt
+          echo 'PRIOR_RUST_ALL_TARGETS=PASS' | tee evidence/prior-rust-result.txt
+
+      - name: Stage22 bazası və strict-red
+        run: |
+          set -euo pipefail
+          manifest='qa/stage22_order_overwrite/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage22-stdout.txt 2> evidence/stage22-stderr.txt
+          cp qa/stage22_order_overwrite/Cargo.lock evidence/stage22-Cargo.lock
+          python3 qa/stage22_order_overwrite/oracle.py evidence/stage22-stdout.txt > evidence/stage22-oracle.txt
+          grep -Fq 'STAGE22_MATRIX=PASS ROWS=720 ROUNDS=8640 DIVERGENCE=718 EQUAL=2' evidence/stage22-stdout.txt
+          set +e
+          timeout 600s cargo test --manifest-path "$manifest" --locked --test discovery strict_order46_regression -- --ignored --exact --nocapture --test-threads=1 > evidence/stage22-red.txt 2>&1
+          red=$?
+          set -e
+          test "$red" -eq 101
+          grep -Fq 'DISCOVERY11_ORDER46_OVERWRITE' evidence/stage22-red.txt
+          echo 'STAGE22_BASELINE=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage22-result.txt
+
+      - name: Stage23 latch regresiyası
+        run: |
+          set -euo pipefail
+          manifest='qa/stage23_order_latch/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage23-stdout.txt 2> evidence/stage23-stderr.txt
+          cp qa/stage23_order_latch/Cargo.lock evidence/stage23-Cargo.lock
+          python3 qa/stage23_order_latch/oracle.py evidence/stage23-stdout.txt > evidence/stage23-oracle.txt
+          grep -Fq 'STAGE23_MATRIX=PASS ROWS=720 LATCHES=720 POST_STIRS=8640 NEXT_BOWL=4320 DIVERGENCE=718 EQUAL=2' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_LIFECYCLE=PASS CASES=18' evidence/stage23-stdout.txt
+          echo 'STAGE23_REGRESSION=PASS' | tee evidence/stage23-result.txt
+
+      - name: Stage24 sabit-ID namizədi və ölçmə matrisi
+        run: |
+          set -euo pipefail
+          manifest='qa/stage24_fixed_next_bowl/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage24-stdout.txt 2> evidence/stage24-stderr.txt
+          cp qa/stage24_fixed_next_bowl/Cargo.lock evidence/stage24-Cargo.lock
+          grep -Fq 'DISCOVERY12_LEGACY_MAPPING=PASS IDS=6' evidence/stage24-stdout.txt
+          grep -Fq 'DISCOVERY12_MATRIX=PASS ROWS=720 QUERIES=4320 DIVERGENCE=3456 EQUAL=864' evidence/stage24-stdout.txt
+          grep -Fq 'DISCOVERY12_LIFECYCLE=PASS CASES=5' evidence/stage24-stdout.txt
+          set +e
+          timeout 600s cargo test --manifest-path "$manifest" --locked --test discovery12 discovery12_fixed_next_bowl_expected_red -- --ignored --exact --nocapture --test-threads=1 > evidence/stage24-red.txt 2>&1
+          red=$?
+          set -e
+          test "$red" -eq 101
+          grep -Fq 'DISCOVERY12_FIXED_NEXT_BOWL_DIVERGENCE' evidence/stage24-red.txt
+          grep -Fq 'test discovery12_fixed_next_bowl_expected_red ...' evidence/stage24-red.txt
+          grep -Fxq 'FAILED' evidence/stage24-red.txt
+          echo 'STAGE24_MATRIX=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage24-result.txt
+
+
+      - name: PATCH12 tam matris və müstəqil yoxlama
+        run: |
+          set -euo pipefail
+          manifest='qa/stage25_latched_next_bowl/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage25-stdout.txt 2> evidence/stage25-stderr.txt
+          cp qa/stage25_latched_next_bowl/Cargo.lock evidence/stage25-Cargo.lock
+          python3 qa/stage25_latched_next_bowl/oracle.py evidence/stage25-stdout.txt | tee evidence/stage25-oracle.txt
+          grep -Fq 'PATCH12_MATRIX=PASS ROWS=720 QUERIES=4320 CORRECTED=3456 EQUAL=864' evidence/stage25-stdout.txt
+          grep -Fq 'PATCH12_LIFECYCLE=PASS CASES=6 WITNESS=5' evidence/stage25-stdout.txt
+          grep -Fxq 'PATCH12_ORACLE=PASS ROWS=720 QUERIES=4320 CORRECTED=3456 EQUAL=864' evidence/stage25-oracle.txt
+          echo 'STAGE25_NATIVE=PASS' | tee evidence/stage25-result.txt
+
+      - name: Sübut paketini bağla
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            printf 'STAGE25_CLOSURE=NOT_CLAIMED\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' > evidence/result.txt
+            (cd evidence && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+          fi
+
+      - name: Sübut paketini yüklə
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage25-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
