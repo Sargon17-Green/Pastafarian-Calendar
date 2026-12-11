@@ -29,9 +29,10 @@ jobs:
           $status='FAIL';$failure=$null
           try{
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runtime diagnostic scope/image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '0bcf25a2da9e92a646f8f4f2c96055b064b12993'){throw 'Diagnostic commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '64d5cc0fdfa0c063f6fba4427dd0db627eee214a'){throw 'Diagnostic commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned V448 bundle drift'}
+            Copy-Item -LiteralPath $bundle -Destination (Join-Path $out 'compile_v448.original.zip')
             $extract=Join-Path $env:RUNNER_TEMP 'i29-v450-runtime-module-extract'
             if(Test-Path -LiteralPath $extract){throw 'Extract path exists'}
             New-Item -ItemType Directory -Path $extract | Out-Null
