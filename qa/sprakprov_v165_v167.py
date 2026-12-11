@@ -196,7 +196,7 @@ for namn, rev in revisjonar.items():
         raise ValueError("Prøveradene samsvarar ikkje med uavhengig heiltalsrekning: "+namn)
     if merke!=venta_merke:
         raise ValueError("Uventa vegmerke: "+namn)
-    if potensar!=["POTENS|"+str(n)+"|"+str(modul**n) for n in range(166,177)]:
+    if potensar!=["POTENS|"+str(n)+"|"+str(modul**n) for n in range(164,177)]:
         raise ValueError("Potensane samsvarar ikkje med heiltalsrekninga: "+namn)
     if linjer[-1]!="BESTÅTT: "+str(venta_tal)+" innebygde AWK-grensepåstandar":
         raise ValueError("Uventa sluttmelding: "+namn)
