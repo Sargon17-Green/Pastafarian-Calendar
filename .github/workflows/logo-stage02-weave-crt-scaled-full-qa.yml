@@ -1,4 +1,4 @@
-name: Logo Stage02 - plena seriela skal-CRT
+name: Logo Stage02 - plena seriela in-place DP-CRT
 on:
   push:
     branches:
@@ -22,18 +22,22 @@ jobs:
           mkdir -p "$d"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = b65d35b638f0edf89b5cac30930fa306bbc16a0a
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml
+          test "$(git rev-parse HEAD^)" = b71b0cb6a62574f17affb287217fe802f3264bb0
+          expected_paths="$(printf '%s\n' '.github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml' 'qa/logo_weave_modular_crt_inplace_20261211.logo' | sort)"
+          actual_paths="$(git diff --name-only HEAD^ HEAD | sort)"
+          test "$actual_paths" = "$expected_paths"
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
-          git diff --exit-code b65d35b638f0edf89b5cac30930fa306bbc16a0a HEAD -- src/ test/ qa/
+          git diff --exit-code b65d35b638f0edf89b5cac30930fa306bbc16a0a HEAD -- src/ test/
+          test "$(git diff --name-only b65d35b638f0edf89b5cac30930fa306bbc16a0a HEAD -- qa/)" = qa/logo_weave_modular_crt_inplace_20261211.logo
           test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 9277cc397825d4b18f64cde489d174d7eece721b
           test "$(git hash-object qa/logo_weave_modular_crt_scaled_20261211.logo)" = dadfabddde129d832fd358ee401658fdc8e3c2d3
+          test "$(git hash-object qa/logo_weave_modular_crt_inplace_20261211.logo)" = b4a9a041297c3e9df2657604c015732fbba1958b
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
           test "$(git hash-object qa/logo_weave_crt_shard_verify_20261211.py)" = e03106adf71fa5f4cfb4bc553198d3addf8aa795
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          printf '%s\n' '48805901335/150056026699/16533817465' 'sha256:2a5bcd220328bbb6dc651d513c1266e475c880e5846aa48f1938f3cb764af125' 'bazo=16.26s skal=6.50s CPU' > "$d/precedanta-komparo.txt"
+          printf '%s\n' '48805901335/150056026699/16533817465' 'sha256:2a5bcd220328bbb6dc651d513c1266e475c880e5846aa48f1938f3cb764af125' 'bazo=16.26s skal=6.50s CPU' '48823315263/150117743556/16553236765' 'sha256:68af5a3a6e7a7320547090764b129cb1c244bfb2a92c8cb90211a499ed3e2d1d' '807/879; exit=124; CPU=5398.78s; RSS=90144KiB; 807/807 rezidui kongruas kun la host-oraklo' 'nova kandidato: unu DP-arrayo, mutacion descendentan' > "$d/precedanta-komparo.txt"
           printf 'VA_KiB=2097152\nwatchdog_s=5400\nprimi=879\n' > "$d/limits.txt"
-          git ls-tree HEAD .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_scaled_20261211.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_crt_shard_verify_20261211.py src/exact_integer.logo > "$d/source-blobs.txt"
+          git ls-tree HEAD .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_scaled_20261211.logo qa/logo_weave_modular_crt_inplace_20261211.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_crt_shard_verify_20261211.py src/exact_integer.logo > "$d/source-blobs.txt"
       - name: Konfirmar host-modelo e la 879-prima CRT
         run: |
           set -euo pipefail
@@ -102,7 +106,7 @@ jobs:
             output (list (int (:n / 10000)) (remainder :n 10000))
           end
           load "qa/logo_weave_modular_crt_pilot.logo
-          load "qa/logo_weave_modular_crt_scaled_20261211.logo
+          load "qa/logo_weave_modular_crt_inplace_20261211.logo
           """
           n_full = dec_limbs(h["totalDecimal"])
           q_full = dec_limbs(h["qDecimal"])
@@ -122,7 +126,7 @@ jobs:
             make "p ?
             make "tables qa.wx.mod.tables :p 4244
           make "inv first :tables
-            make "got qa.wx.mod.pair.scaled :p :tables
+            make "got qa.wx.mod.pair.scaled.inplace :p :tables
             make "nres first :got
             make "qres last :got
             make "mres qa.wx.mod.bi.mod.small :M :p
@@ -220,7 +224,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logo-crt-scal-seriela-${{ github.sha }}
+          name: logo-crt-inplace-seriela-${{ github.sha }}
           path: ${{ runner.temp }}/wm/
           if-no-files-found: error
           retention-days: 30

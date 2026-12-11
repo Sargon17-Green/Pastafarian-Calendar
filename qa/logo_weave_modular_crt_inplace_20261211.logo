@@ -1,0 +1,51 @@
+; PC-BRANCH-LOGO-IDO — QA-kandidato in-place, 2026-12-11.
+; Ne chanjas la matematiko di la skalita transformo.
+; Evitas 43 temporara DP-arrayi por prima per mutacion descendanta.
+; Por r>=2, la skrib-celulo r+q-1 esas >q. Dum q decresas,
+; omna superaj font-celuli ja esas legitaj ante eventuala sobreskribo.
+; Do la suffix-sumo restas identa a la out-of-place transformo.
+; La prefikso 0..r-1 esas nuligita nur pos la tota lektado.
+; Stage2 restas NE ACEPTITA til la plena Native/CRT-pordego.
+
+to qa.wx.mod.layer.scaled.inplace :a :t :r :p :fact :invfact
+  if :r < 2 [output []]
+  localmake "s 0
+  localmake "q :t
+  localmake "j (:r + :t - 3)
+  repeat :t [
+    make "s (:s + (item :q :a))
+    if :s >= :p [make "s (:s - :p)]
+    make "c remainder ((item :j :fact) * (item (:q - 1) :invfact)) :p
+    setitem (:r + :q - 1) :a (remainder (:c * :s) :p)
+    make "q (:q - 1)
+    make "j (:j - 1)
+  ]
+  repeat :r [setitem (repcount - 1) :a 0]
+  output :a
+end
+
+to qa.wx.mod.pair.scaled.inplace :p :tables
+  localmake "inv first :tables
+  localmake "fact item 2 :tables
+  localmake "invfact item 3 :tables
+  localmake "v qa.wx.mod.anchor
+  localmake "t last :v
+  localmake "maxT (qa.wx.mod.total :v - first :v - ((count :v) - 2))
+  localmake "a (array (:maxT + 1) 0)
+  repeat (:t + 1) [setitem (repcount - 1) :a 0]
+  setitem :t :a 1
+  localmake "i ((count :v) - 1)
+  localmake "r 0
+  localmake "scale 1
+  localmake "got []
+  while [:i >= 2] [
+    make "r item :i :v
+    if :r < 2 [output []]
+    make "a qa.wx.mod.layer.scaled.inplace :a :t :r :p :fact :invfact
+    make "scale remainder (:scale * (item (:r - 2) :invfact)) :p
+    make "t (:r + :t - 1)
+    make "i (:i - 1)
+  ]
+  make "got qa.wx.mod.pair.sum :a :t (first :v) 2 ((first :v) - 2) 1 :p :inv :fact :invfact
+  output (list (remainder ((first :got) * :scale) :p) (remainder ((last :got) * :scale) :p))
+end
