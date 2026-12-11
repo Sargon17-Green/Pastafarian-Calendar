@@ -23,7 +23,8 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = a6b512e41d60bd9275fff3a7192969d33f5c9c48
+test "$(git rev-parse HEAD^)" = 705cdd5693d542b618843d5aee0d884b104acf31
+test "$(git rev-parse HEAD^^)" = a6b512e41d60bd9275fff3a7192969d33f5c9c48
 git diff --exit-code
 git diff --cached --exit-code
 git diff --quiet 2ec399e531fcfbd1a7170dedd82c86bbed191166 HEAD -- src test/run_stage37_tests.sh test/stage37_discovery19_audit.py test/stage37_discovery19_tests.chpl test/run_checked_resource_gate.py CANONICAL_NAMES_LOCK.sha256

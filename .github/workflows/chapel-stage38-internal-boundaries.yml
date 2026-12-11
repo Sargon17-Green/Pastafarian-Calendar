@@ -1,8 +1,6 @@
 name: Chapel — етап 38, внутрішні межі
 on:
   push:
-    branches:
-      - 'Chapel+Українська-мова'
     paths:
       - '.github/workflows/chapel-stage38-internal-boundaries.yml'
       - 'test/stage38_internal_boundaries.chpl'
@@ -14,6 +12,7 @@ permissions:
   contents: read
 jobs:
   stage38:
+    if: github.ref == 'refs/heads/Chapel+Українська-мова'
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
