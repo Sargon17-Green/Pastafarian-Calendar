@@ -1,0 +1,648 @@
+{
+  "results": {
+    "epoch_forward_one": {
+      "out": [
+        "30111343",
+        "30111345",
+        "2",
+        "60222688",
+        "3",
+        "170141183460469231731687303715884105727",
+        "1"
+      ],
+      "steps": 20715,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "epoch_reverse_one": {
+      "out": [
+        "30111345",
+        "30111343",
+        "2",
+        "60222688",
+        "1",
+        "1",
+        "170141183460469231731687303715884105727"
+      ],
+      "steps": 20715,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "forward_short": {
+      "out": [
+        "30111345",
+        "30111347",
+        "2",
+        "60222692",
+        "3",
+        "1",
+        "2"
+      ],
+      "steps": 20715,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "foundation_cross": {
+      "out": [
+        "2",
+        "3",
+        "3",
+        "5",
+        "3",
+        "170141183460469231731687303715869050055",
+        "170141183460469231731687303715869050057"
+      ],
+      "steps": 50658,
+      "opcodes": " !#$%*+-./0123456789:<>@\\]^_`abcdefgjkpvwx|~",
+      "read": 22,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 40
+    },
+    "foundation_neighbor_forward": {
+      "out": [
+        "1",
+        "3",
+        "2",
+        "4",
+        "3",
+        "170141183460469231731687303715869050056",
+        "170141183460469231731687303715869050057"
+      ],
+      "steps": 50658,
+      "opcodes": " !#$%*+-./0123456789:<>@\\]^_`abcdefgjkpvwx|~",
+      "read": 22,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 40
+    },
+    "foundation_neighbor_reverse": {
+      "out": [
+        "3",
+        "1",
+        "2",
+        "4",
+        "1",
+        "170141183460469231731687303715869050057",
+        "170141183460469231731687303715869050056"
+      ],
+      "steps": 50658,
+      "opcodes": " !#$%*+-./0123456789:<>@\\]^_`abcdefgjkpvwx|~",
+      "read": 22,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 40
+    },
+    "invalid_big_sign": {
+      "out": [
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "steps": 24866,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^_`abcdfgjkprvwx|~",
+      "read": 10,
+      "halt": [
+        1530,
+        1860
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 41
+    },
+    "invalid_target_zero_sign": {
+      "out": [
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "steps": 18133,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdegjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1530,
+        1860
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 36
+    },
+    "invalid_zero_sign": {
+      "out": [
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "steps": 18060,
+      "opcodes": " !#$%*+-./0123456789<>@]^_`abcdegjkpvwx|~",
+      "read": 8,
+      "halt": [
+        1530,
+        1860
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 35
+    },
+    "large_values": {
+      "out": [
+        "340282366920938463463374607431798322799",
+        "340282366920938463463374607431738100112",
+        "340282366920938463463374607431768211456",
+        "680564733841876926926749214863536422911",
+        "1",
+        "1",
+        "170141183460469231731687303715884105727"
+      ],
+      "steps": 183811,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 84,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "mixed_small": {
+      "out": [
+        "30111341",
+        "30111345",
+        "3",
+        "60222686",
+        "3",
+        "170141183460469231731687303715884105726",
+        "1"
+      ],
+      "steps": 20642,
+      "opcodes": " !#$%*+-./0123456789:<>@\\]^_`abcdefgjkpvwx|~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 40
+    },
+    "negative_positive": {
+      "out": [
+        "1945197300",
+        "277024921",
+        "1111111111",
+        "2222222221",
+        "3",
+        "170141183460469231731687303714896451406",
+        "123456789"
+      ],
+      "steps": 54962,
+      "opcodes": " !#$%*+-./0123456789:<>@\\]^_`abcdefgjkpvwx|~",
+      "read": 24,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 1,
+      "modifiedCells": 40
+    },
+    "positive_negative": {
+      "out": [
+        "277024921",
+        "1945197300",
+        "1111111111",
+        "2222222221",
+        "1",
+        "123456789",
+        "170141183460469231731687303714896451406"
+      ],
+      "steps": 55035,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 24,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "recent_anchor_equal": {
+      "out": [
+        "35033981",
+        "35033981",
+        "1",
+        "70067962",
+        "2",
+        "2461319",
+        "2461319"
+      ],
+      "steps": 46467,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 20,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "recent_anchor_next": {
+      "out": [
+        "35033981",
+        "35033983",
+        "2",
+        "70067964",
+        "3",
+        "2461319",
+        "2461320"
+      ],
+      "steps": 46467,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 20,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "reverse_short": {
+      "out": [
+        "30111347",
+        "30111345",
+        "2",
+        "60222692",
+        "1",
+        "2",
+        "1"
+      ],
+      "steps": 20715,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdefgjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 41
+    },
+    "zero_equal": {
+      "out": [
+        "30111343",
+        "30111343",
+        "1",
+        "60222686",
+        "2",
+        "170141183460469231731687303715884105727",
+        "170141183460469231731687303715884105727"
+      ],
+      "steps": 18257,
+      "opcodes": " !#$%*+-./0123456789:<>@[\\^`abcdegjkpruvwx{|}~",
+      "read": 8,
+      "halt": [
+        1500,
+        2014
+      ],
+      "depth": 0,
+      "stack_count": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "maxDepth": 10,
+      "maxStacks": 2,
+      "modifiedCells": 36
+    }
+  },
+  "controls": [
+    {
+      "name": "subtract",
+      "actual": [
+        "-1"
+      ],
+      "expected": [
+        "-1"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "floor_div",
+      "actual": [
+        "-2"
+      ],
+      "expected": [
+        "-2"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "floor_mod",
+      "actual": [
+        "1"
+      ],
+      "expected": [
+        "1"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "underflow",
+      "actual": [
+        "0"
+      ],
+      "expected": [
+        "0"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "swap",
+      "actual": [
+        "1",
+        "2"
+      ],
+      "expected": [
+        "1",
+        "2"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "dup",
+      "actual": [
+        "7",
+        "7"
+      ],
+      "expected": [
+        "7",
+        "7"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "jump",
+      "actual": [
+        "10"
+      ],
+      "expected": [
+        "10"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "trampoline",
+      "actual": [
+        "10"
+      ],
+      "expected": [
+        "10"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "iterate",
+      "actual": [
+        "6"
+      ],
+      "expected": [
+        "6"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "iterate_zero",
+      "actual": [
+        "2"
+      ],
+      "expected": [
+        "2"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "block_transfer",
+      "actual": [
+        "2",
+        "1"
+      ],
+      "expected": [
+        "2",
+        "1"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "get_put",
+      "actual": [
+        "7"
+      ],
+      "expected": [
+        "7"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "character",
+      "actual": [
+        "65"
+      ],
+      "expected": [
+        "65"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    },
+    {
+      "name": "turn",
+      "actual": [
+        "7"
+      ],
+      "expected": [
+        "7"
+      ],
+      "positive": true,
+      "hostile_rejected": true
+    }
+  ],
+  "guards": [
+    {
+      "name": "unsupported",
+      "error": "Error: unsupported ?",
+      "pass": true
+    },
+    {
+      "name": "zero_delta",
+      "error": "Error: zero delta",
+      "pass": true
+    },
+    {
+      "name": "step_limit",
+      "error": "Error: step cap",
+      "pass": true
+    }
+  ],
+  "fields": 119,
+  "matched": 119,
+  "all_halted": true,
+  "total_steps": 721534,
+  "max_steps": 183811,
+  "opcode_union": " !#$%*+-./0123456789:<>@[\\]^_`abcdefgjkpruvwx{|}~"
+}

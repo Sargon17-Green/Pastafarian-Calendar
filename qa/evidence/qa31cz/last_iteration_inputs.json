@@ -1,0 +1,1191 @@
+{
+  "active_source_blob": "7418e1ec5fe88fe5c14b75710dea2d5607527f28",
+  "active_source_sha256": "a59c1066843abfde9b059e9ec62b2c9daf0483f116095bbd78c19cf28ab59137",
+  "baseline_source_blob": "560d6aa5807a7f766213a33835cce85eab0fa40c",
+  "cases": [
+    {
+      "cells": {
+        "B": {
+          "first_suffix_read": {
+            "ip": [
+              1337,
+              670
+            ],
+            "opcode": "g",
+            "tick": 33644,
+            "value": 9
+          },
+          "first_suffix_write": {
+            "ip": [
+              765,
+              1518
+            ],
+            "new": 0,
+            "old": 9,
+            "tick": 33687
+          },
+          "last_writer": {
+            "ip": [
+              765,
+              1518
+            ],
+            "opcode": "p",
+            "tick": 31302,
+            "value": 9
+          }
+        },
+        "D": {
+          "first_suffix_read": {
+            "ip": [
+              664,
+              1050
+            ],
+            "opcode": "g",
+            "tick": 33726,
+            "value": 8
+          },
+          "first_suffix_write": {
+            "ip": [
+              399,
+              195
+            ],
+            "new": 0,
+            "old": 8,
+            "tick": 33771
+          },
+          "last_writer": {
+            "ip": [
+              399,
+              195
+            ],
+            "opcode": "p",
+            "tick": 31386,
+            "value": 8
+          }
+        },
+        "DIFF": {
+          "first_suffix_read": {
+            "ip": [
+              1433,
+              1620
+            ],
+            "opcode": "g",
+            "tick": 32497,
+            "value": 100000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1041,
+              860
+            ],
+            "opcode": "p",
+            "tick": 32216,
+            "value": 100000
+          }
+        },
+        "GAP": {
+          "first_suffix_read": {
+            "ip": [
+              860,
+              80
+            ],
+            "opcode": "g",
+            "tick": 32432,
+            "value": 1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              575,
+              959
+            ],
+            "new": 101101,
+            "old": 1101,
+            "tick": 32541
+          },
+          "last_writer": {
+            "ip": [
+              575,
+              959
+            ],
+            "opcode": "p",
+            "tick": 30156,
+            "value": 1101
+          }
+        },
+        "INC": {
+          "first_suffix_read": {
+            "ip": [
+              174,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32603,
+            "value": 1700000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              962,
+              480
+            ],
+            "opcode": "p",
+            "tick": 32030,
+            "value": 1700000
+          }
+        },
+        "P": {
+          "first_suffix_read": {
+            "ip": [
+              1038,
+              100
+            ],
+            "opcode": "g",
+            "tick": 33540,
+            "value": 100000
+          },
+          "first_suffix_write": {
+            "ip": [
+              100,
+              1512
+            ],
+            "new": 1000000,
+            "old": 100000,
+            "tick": 33587
+          },
+          "last_writer": {
+            "ip": [
+              100,
+              1512
+            ],
+            "opcode": "p",
+            "tick": 31202,
+            "value": 100000
+          }
+        },
+        "U": {
+          "first_suffix_read": {
+            "ip": [
+              193,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32584,
+            "value": 18717
+          },
+          "first_suffix_write": {
+            "ip": [
+              1440,
+              575
+            ],
+            "new": 1718717,
+            "old": 18717,
+            "tick": 33011
+          },
+          "last_writer": {
+            "ip": [
+              1440,
+              575
+            ],
+            "opcode": "p",
+            "tick": 30626,
+            "value": 18717
+          }
+        },
+        "V": {
+          "first_suffix_read": {
+            "ip": [
+              385,
+              753
+            ],
+            "opcode": "g",
+            "tick": 33056,
+            "value": 1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              1145,
+              204
+            ],
+            "new": 101101,
+            "old": 1101,
+            "tick": 33501
+          },
+          "last_writer": {
+            "ip": [
+              1145,
+              204
+            ],
+            "opcode": "p",
+            "tick": 31116,
+            "value": 1101
+          }
+        },
+        "VALID": {
+          "first_suffix_read": {
+            "ip": [
+              677,
+              765
+            ],
+            "opcode": "g",
+            "tick": 39842,
+            "value": 1
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1332,
+              480
+            ],
+            "opcode": "p",
+            "tick": 18923,
+            "value": 1
+          }
+        }
+      },
+      "final_iteration": {
+        "B": 9,
+        "B_after_divide": 0,
+        "D": 8,
+        "DIFF": 100000,
+        "D_after_divide": 0,
+        "GAP": 1101,
+        "INC": 1700000,
+        "P": 100000,
+        "P_after_multiply": 1000000,
+        "U": 18717,
+        "V": 1101,
+        "VALID": 1,
+        "difference_signed": 101101,
+        "iterations": 6,
+        "low_c": 9909,
+        "low_t": 8808,
+        "sum_signed": 1718717
+      },
+      "first_suffix_read_order": [
+        "GAP",
+        "DIFF",
+        "U",
+        "INC",
+        "V",
+        "P",
+        "B",
+        "D",
+        "VALID"
+      ],
+      "input": [
+        0,
+        909909,
+        0,
+        808808
+      ],
+      "join_stack": [
+        1718717,
+        5
+      ],
+      "join_tick": 32372,
+      "label": "positive_healthy",
+      "trace_steps": 40097
+    },
+    {
+      "cells": {
+        "B": {
+          "first_suffix_read": {
+            "ip": [
+              1337,
+              670
+            ],
+            "opcode": "g",
+            "tick": 33640,
+            "value": 9
+          },
+          "first_suffix_write": {
+            "ip": [
+              765,
+              1518
+            ],
+            "new": 0,
+            "old": 9,
+            "tick": 33683
+          },
+          "last_writer": {
+            "ip": [
+              765,
+              1518
+            ],
+            "opcode": "p",
+            "tick": 31300,
+            "value": 9
+          }
+        },
+        "D": {
+          "first_suffix_read": {
+            "ip": [
+              664,
+              1050
+            ],
+            "opcode": "g",
+            "tick": 33722,
+            "value": 8
+          },
+          "first_suffix_write": {
+            "ip": [
+              399,
+              195
+            ],
+            "new": 0,
+            "old": 8,
+            "tick": 33767
+          },
+          "last_writer": {
+            "ip": [
+              399,
+              195
+            ],
+            "opcode": "p",
+            "tick": 31384,
+            "value": 8
+          }
+        },
+        "DIFF": {
+          "first_suffix_read": {
+            "ip": [
+              1433,
+              1620
+            ],
+            "opcode": "g",
+            "tick": 32493,
+            "value": 100000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1041,
+              860
+            ],
+            "opcode": "p",
+            "tick": 32214,
+            "value": 100000
+          }
+        },
+        "GAP": {
+          "first_suffix_read": {
+            "ip": [
+              860,
+              80
+            ],
+            "opcode": "g",
+            "tick": 32428,
+            "value": 1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              575,
+              959
+            ],
+            "new": 101101,
+            "old": 1101,
+            "tick": 32537
+          },
+          "last_writer": {
+            "ip": [
+              575,
+              959
+            ],
+            "opcode": "p",
+            "tick": 30154,
+            "value": 1101
+          }
+        },
+        "INC": {
+          "first_suffix_read": {
+            "ip": [
+              174,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32599,
+            "value": 1700000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              962,
+              480
+            ],
+            "opcode": "p",
+            "tick": 32028,
+            "value": 1700000
+          }
+        },
+        "P": {
+          "first_suffix_read": {
+            "ip": [
+              1038,
+              100
+            ],
+            "opcode": "g",
+            "tick": 33536,
+            "value": 100000
+          },
+          "first_suffix_write": {
+            "ip": [
+              100,
+              1512
+            ],
+            "new": 1000000,
+            "old": 100000,
+            "tick": 33583
+          },
+          "last_writer": {
+            "ip": [
+              100,
+              1512
+            ],
+            "opcode": "p",
+            "tick": 31200,
+            "value": 100000
+          }
+        },
+        "U": {
+          "first_suffix_read": {
+            "ip": [
+              193,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32580,
+            "value": 18717
+          },
+          "first_suffix_write": {
+            "ip": [
+              1440,
+              575
+            ],
+            "new": 1718717,
+            "old": 18717,
+            "tick": 33007
+          },
+          "last_writer": {
+            "ip": [
+              1440,
+              575
+            ],
+            "opcode": "p",
+            "tick": 30624,
+            "value": 18717
+          }
+        },
+        "V": {
+          "first_suffix_read": {
+            "ip": [
+              385,
+              753
+            ],
+            "opcode": "g",
+            "tick": 33052,
+            "value": 1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              1145,
+              204
+            ],
+            "new": 101101,
+            "old": 1101,
+            "tick": 33497
+          },
+          "last_writer": {
+            "ip": [
+              1145,
+              204
+            ],
+            "opcode": "p",
+            "tick": 31114,
+            "value": 1101
+          }
+        },
+        "VALID": {
+          "first_suffix_read": {
+            "ip": [
+              677,
+              765
+            ],
+            "opcode": "g",
+            "tick": 39838,
+            "value": 1
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1332,
+              480
+            ],
+            "opcode": "p",
+            "tick": 18923,
+            "value": 1
+          }
+        }
+      },
+      "final_iteration": {
+        "B": 9,
+        "B_after_divide": 0,
+        "D": 8,
+        "DIFF": 100000,
+        "D_after_divide": 0,
+        "GAP": 1101,
+        "INC": 1700000,
+        "P": 100000,
+        "P_after_multiply": 1000000,
+        "U": 18717,
+        "V": 1101,
+        "VALID": 1,
+        "difference_signed": 101101,
+        "iterations": 6,
+        "low_c": 9909,
+        "low_t": 8808,
+        "sum_signed": 1718717
+      },
+      "first_suffix_read_order": [
+        "GAP",
+        "DIFF",
+        "U",
+        "INC",
+        "V",
+        "P",
+        "B",
+        "D",
+        "VALID"
+      ],
+      "input": [
+        0,
+        909909,
+        0,
+        808808
+      ],
+      "join_stack": [
+        -1681317,
+        5
+      ],
+      "join_tick": 32368,
+      "label": "positive_forced_mask33",
+      "trace_steps": 40093
+    },
+    {
+      "cells": {
+        "B": {
+          "first_suffix_read": {
+            "ip": [
+              1337,
+              670
+            ],
+            "opcode": "g",
+            "tick": 33560,
+            "value": 9
+          },
+          "first_suffix_write": {
+            "ip": [
+              765,
+              1518
+            ],
+            "new": 0,
+            "old": 9,
+            "tick": 33603
+          },
+          "last_writer": {
+            "ip": [
+              765,
+              1518
+            ],
+            "opcode": "p",
+            "tick": 31220,
+            "value": 9
+          }
+        },
+        "D": {
+          "first_suffix_read": {
+            "ip": [
+              664,
+              1050
+            ],
+            "opcode": "g",
+            "tick": 33642,
+            "value": 8
+          },
+          "first_suffix_write": {
+            "ip": [
+              399,
+              195
+            ],
+            "new": 0,
+            "old": 8,
+            "tick": 33687
+          },
+          "last_writer": {
+            "ip": [
+              399,
+              195
+            ],
+            "opcode": "p",
+            "tick": 31304,
+            "value": 8
+          }
+        },
+        "DIFF": {
+          "first_suffix_read": {
+            "ip": [
+              1433,
+              1620
+            ],
+            "opcode": "g",
+            "tick": 32413,
+            "value": -100000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1041,
+              860
+            ],
+            "opcode": "p",
+            "tick": 32134,
+            "value": -100000
+          }
+        },
+        "GAP": {
+          "first_suffix_read": {
+            "ip": [
+              860,
+              80
+            ],
+            "opcode": "g",
+            "tick": 32348,
+            "value": -1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              575,
+              959
+            ],
+            "new": -101101,
+            "old": -1101,
+            "tick": 32457
+          },
+          "last_writer": {
+            "ip": [
+              575,
+              959
+            ],
+            "opcode": "p",
+            "tick": 30074,
+            "value": -1101
+          }
+        },
+        "INC": {
+          "first_suffix_read": {
+            "ip": [
+              174,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32519,
+            "value": -1700000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              962,
+              480
+            ],
+            "opcode": "p",
+            "tick": 31948,
+            "value": -1700000
+          }
+        },
+        "P": {
+          "first_suffix_read": {
+            "ip": [
+              1038,
+              100
+            ],
+            "opcode": "g",
+            "tick": 33456,
+            "value": 100000
+          },
+          "first_suffix_write": {
+            "ip": [
+              100,
+              1512
+            ],
+            "new": 1000000,
+            "old": 100000,
+            "tick": 33503
+          },
+          "last_writer": {
+            "ip": [
+              100,
+              1512
+            ],
+            "opcode": "p",
+            "tick": 31120,
+            "value": 100000
+          }
+        },
+        "U": {
+          "first_suffix_read": {
+            "ip": [
+              193,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32500,
+            "value": 170141183460469231731687303715884087010
+          },
+          "first_suffix_write": {
+            "ip": [
+              1440,
+              575
+            ],
+            "new": 170141183460469231731687303715882387010,
+            "old": 170141183460469231731687303715884087010,
+            "tick": 32927
+          },
+          "last_writer": {
+            "ip": [
+              1440,
+              575
+            ],
+            "opcode": "p",
+            "tick": 30544,
+            "value": 170141183460469231731687303715884087010
+          }
+        },
+        "V": {
+          "first_suffix_read": {
+            "ip": [
+              385,
+              753
+            ],
+            "opcode": "g",
+            "tick": 32972,
+            "value": 170141183460469231731687303715884104626
+          },
+          "first_suffix_write": {
+            "ip": [
+              1145,
+              204
+            ],
+            "new": 170141183460469231731687303715884004626,
+            "old": 170141183460469231731687303715884104626,
+            "tick": 33417
+          },
+          "last_writer": {
+            "ip": [
+              1145,
+              204
+            ],
+            "opcode": "p",
+            "tick": 31034,
+            "value": 170141183460469231731687303715884104626
+          }
+        },
+        "VALID": {
+          "first_suffix_read": {
+            "ip": [
+              677,
+              765
+            ],
+            "opcode": "g",
+            "tick": 39758,
+            "value": 1
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1332,
+              480
+            ],
+            "opcode": "p",
+            "tick": 18847,
+            "value": 1
+          }
+        }
+      },
+      "final_iteration": {
+        "B": 9,
+        "B_after_divide": 0,
+        "D": 8,
+        "DIFF": -100000,
+        "D_after_divide": 0,
+        "GAP": -1101,
+        "INC": -1700000,
+        "P": 100000,
+        "P_after_multiply": 1000000,
+        "U": 170141183460469231731687303715884087010,
+        "V": 170141183460469231731687303715884104626,
+        "VALID": 1,
+        "difference_signed": -101101,
+        "iterations": 6,
+        "low_c": 9909,
+        "low_t": 8808,
+        "sum_signed": -1718717
+      },
+      "first_suffix_read_order": [
+        "GAP",
+        "DIFF",
+        "U",
+        "INC",
+        "V",
+        "P",
+        "B",
+        "D",
+        "VALID"
+      ],
+      "input": [
+        1,
+        909909,
+        1,
+        808808
+      ],
+      "join_stack": [
+        -1718717,
+        5
+      ],
+      "join_tick": 32288,
+      "label": "negative_healthy",
+      "trace_steps": 40013
+    },
+    {
+      "cells": {
+        "B": {
+          "first_suffix_read": {
+            "ip": [
+              1337,
+              670
+            ],
+            "opcode": "g",
+            "tick": 33564,
+            "value": 9
+          },
+          "first_suffix_write": {
+            "ip": [
+              765,
+              1518
+            ],
+            "new": 0,
+            "old": 9,
+            "tick": 33607
+          },
+          "last_writer": {
+            "ip": [
+              765,
+              1518
+            ],
+            "opcode": "p",
+            "tick": 31222,
+            "value": 9
+          }
+        },
+        "D": {
+          "first_suffix_read": {
+            "ip": [
+              664,
+              1050
+            ],
+            "opcode": "g",
+            "tick": 33646,
+            "value": 8
+          },
+          "first_suffix_write": {
+            "ip": [
+              399,
+              195
+            ],
+            "new": 0,
+            "old": 8,
+            "tick": 33691
+          },
+          "last_writer": {
+            "ip": [
+              399,
+              195
+            ],
+            "opcode": "p",
+            "tick": 31306,
+            "value": 8
+          }
+        },
+        "DIFF": {
+          "first_suffix_read": {
+            "ip": [
+              1433,
+              1620
+            ],
+            "opcode": "g",
+            "tick": 32417,
+            "value": -100000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1041,
+              860
+            ],
+            "opcode": "p",
+            "tick": 32136,
+            "value": -100000
+          }
+        },
+        "GAP": {
+          "first_suffix_read": {
+            "ip": [
+              860,
+              80
+            ],
+            "opcode": "g",
+            "tick": 32352,
+            "value": -1101
+          },
+          "first_suffix_write": {
+            "ip": [
+              575,
+              959
+            ],
+            "new": -101101,
+            "old": -1101,
+            "tick": 32461
+          },
+          "last_writer": {
+            "ip": [
+              575,
+              959
+            ],
+            "opcode": "p",
+            "tick": 30076,
+            "value": -1101
+          }
+        },
+        "INC": {
+          "first_suffix_read": {
+            "ip": [
+              174,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32523,
+            "value": -1700000
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              962,
+              480
+            ],
+            "opcode": "p",
+            "tick": 31950,
+            "value": -1700000
+          }
+        },
+        "P": {
+          "first_suffix_read": {
+            "ip": [
+              1038,
+              100
+            ],
+            "opcode": "g",
+            "tick": 33460,
+            "value": 100000
+          },
+          "first_suffix_write": {
+            "ip": [              100,
+              1512
+            ],
+            "new": 1000000,
+            "old": 100000,
+            "tick": 33507
+          },
+          "last_writer": {
+            "ip": [
+              100,
+              1512
+            ],
+            "opcode": "p",
+            "tick": 31122,
+            "value": 100000
+          }
+        },
+        "U": {
+          "first_suffix_read": {
+            "ip": [
+              193,
+              195
+            ],
+            "opcode": "g",
+            "tick": 32504,
+            "value": 170141183460469231731687303715884087010
+          },
+          "first_suffix_write": {
+            "ip": [
+              1440,
+              575
+            ],
+            "new": 170141183460469231731687303715882387010,
+            "old": 170141183460469231731687303715884087010,
+            "tick": 32931
+          },
+          "last_writer": {
+            "ip": [
+              1440,
+              575
+            ],
+            "opcode": "p",
+            "tick": 30546,
+            "value": 170141183460469231731687303715884087010
+          }
+        },
+        "V": {
+          "first_suffix_read": {
+            "ip": [
+              385,
+              753
+            ],
+            "opcode": "g",
+            "tick": 32976,
+            "value": 170141183460469231731687303715884104626
+          },
+          "first_suffix_write": {
+            "ip": [
+              1145,
+              204
+            ],
+            "new": 170141183460469231731687303715884004626,
+            "old": 170141183460469231731687303715884104626,
+            "tick": 33421
+          },
+          "last_writer": {
+            "ip": [
+              1145,
+              204
+            ],
+            "opcode": "p",
+            "tick": 31036,
+            "value": 170141183460469231731687303715884104626
+          }
+        },
+        "VALID": {
+          "first_suffix_read": {
+            "ip": [
+              677,
+              765
+            ],
+            "opcode": "g",
+            "tick": 39762,
+            "value": 1
+          },
+          "first_suffix_write": null,
+          "last_writer": {
+            "ip": [
+              1332,
+              480
+            ],
+            "opcode": "p",
+            "tick": 18847,
+            "value": 1
+          }
+        }
+      },
+      "final_iteration": {
+        "B": 9,
+        "B_after_divide": 0,
+        "D": 8,
+        "DIFF": -100000,
+        "D_after_divide": 0,
+        "GAP": -1101,
+        "INC": -1700000,
+        "P": 100000,
+        "P_after_multiply": 1000000,
+        "U": 170141183460469231731687303715884087010,
+        "V": 170141183460469231731687303715884104626,
+        "VALID": 1,
+        "difference_signed": -101101,
+        "iterations": 6,
+        "low_c": 9909,
+        "low_t": 8808,
+        "sum_signed": -1718717
+      },
+      "first_suffix_read_order": [
+        "GAP",
+        "DIFF",
+        "U",
+        "INC",
+        "V",
+        "P",
+        "B",
+        "D",
+        "VALID"
+      ],
+      "input": [
+        1,
+        909909,
+        1,
+        808808
+      ],
+      "join_stack": [
+        1681317,
+        5
+      ],
+      "join_tick": 32292,
+      "label": "negative_forced_mask33",
+      "trace_steps": 40017
+    }
+  ],
+  "composition": {
+    "QA31CK": "all 36 sign/magnitude classes establish VALID owner and first gate",
+    "QA31CL": "rank max(B,D) decreases under decimal quotient; n iterations for max>0; zero iterations iff both magnitudes zero",
+    "QA31CM": "source-derived per-iteration equations for B,D,P,INC,DIFF,GAP,U,V and output contracts",
+    "QA31CP": "active signed-increment replacement preserves S+INC for z<0,z=0,z>0 and has no external arithmetic alias",
+    "QA31CU": "pinned patch/source composition; QA31CT semantic-domain result remains non-acceptance evidence",
+    "QA31CZ": "four physical traces and eight independent reference receipts; final suffix reads nine cells before their first suffix writes"
+  },
+  "count_reference_blob": "f941efc793c9eee4accf5d03873f8ed029b16725",
+  "execution_head": "4526a6bfbe79b0800b5a3994fd96efe52094c59c",
+  "final_audit_sha256": "3080784823e3550dd74e7d8265a1fd94694f0bac4660eeca1ab6ce12f5d09047",
+  "frozen_source_commit": "4644e9a42b091fec7ab05d0c4d9b5ff4c256b909",
+  "generic_algebra_samples": 43680,
+  "generic_valid_nonzero_invariant": {
+    "B": "floor(mC/P)",
+    "D": "floor(mT/P)",
+    "DIFF": "P*(alpha*B-beta*D)",
+    "GAP": "alpha*(mC mod P)-beta*(mT mod P)",
+    "INC": "P*(alpha*B+beta*D)",
+    "M": 170141183460469231731687303715884105727,
+    "P": "10^(n-1)",
+    "U": "(alpha*(mC mod P)+beta*(mT mod P)) mod (2^127-1)",
+    "V": "(alpha*(mC mod P)-beta*(mT mod P)) mod (2^127-1)",
+    "VALID": 1,
+    "alpha": "1-2*signC",
+    "beta": "1-2*signT",
+    "domain": "signC,signT in {0,1}; sign=1 requires magnitude>0; magnitudes are unbounded nonnegative integers; max(mC,mT)>0",
+    "last_iteration_exit": "B//10=0; D//10=0; P'=10P",
+    "n": "decimal digit count of max(mC,mT)",
+    "post_update_equalities": [
+      "GAP+DIFF=alpha*mC-beta*mT",
+      "(U+INC) mod M=(alpha*mC+beta*mT) mod M",
+      "(V+DIFF) mod M=(alpha*mC-beta*mT) mod M"
+    ]
+  },
+  "native_replay_performed": false,
+  "new_native_runs": 0,
+  "project_id": "PC-BRANCH-BEFUNGE98-KYRGYZ",
+  "runtime_sha256": "e72d8beec82082134a752c9e23f131092bf1fe9e0f39d2c20c9de25bfbcfd4ac",
+  "save_reference_blob": "7b5e79aa6e2bfb636717cb018a3db6a13fb2bb44",
+  "schema": "qa31cz-last-iteration-inputs-v1",
+  "separate_paths": {
+    "invalid_input": "VALID=0; bypasses arithmetic loop; separately covered by QA31CK validity owner, QA31CT six semantic invalids, and QA31CR nine raw-negative lexical probes",
+    "zero_iteration": "max(mC,mT)=0; no last iteration; separately covered by QA31CP zero-loop control and QA31CT both-zero valid Native case"
+  },
+  "signed_increment_patch_blob": "96690deb1360ec35ba64e997957b6b1a6cea64f2",
+  "stage1_accepted": false,
+  "trace_steps": 160220,
+  "trace_zip_sha256": "8897479c647ff4e967ec09b62db41fd9487e6fc6f5dcad6c695e9069bb7b3661"
+}

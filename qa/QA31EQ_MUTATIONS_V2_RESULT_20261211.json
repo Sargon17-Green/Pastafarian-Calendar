@@ -1,0 +1,191 @@
+[
+  {
+    "name": "subtract",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "-1"
+    ],
+    "mutant": [
+      "1"
+    ]
+  },
+  {
+    "name": "floor_div",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "-2"
+    ],
+    "mutant": [
+      "-1"
+    ]
+  },
+  {
+    "name": "floor_mod",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "1"
+    ],
+    "mutant": [
+      "-1"
+    ]
+  },
+  {
+    "name": "underflow",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "0"
+    ],
+    "mutant": [
+      "1"
+    ]
+  },
+  {
+    "name": "duplicate",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "7",
+      "7"
+    ],
+    "mutant": [
+      "7",
+      "0"
+    ]
+  },
+  {
+    "name": "swap",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "1",
+      "2"
+    ],
+    "mutant": [
+      "2",
+      "1"
+    ]
+  },
+  {
+    "name": "jump",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "10",
+      "0"
+    ],
+    "mutant": [
+      "10",
+      "8"
+    ]
+  },
+  {
+    "name": "trampoline",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "10",
+      "0"
+    ],
+    "mutant": [
+      "10",
+      "9"
+    ]
+  },
+  {
+    "name": "iterate",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "6"
+    ],
+    "mutant": [
+      "5"
+    ]
+  },
+  {
+    "name": "iterate_zero",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "2"
+    ],
+    "mutant": [
+      "3"
+    ]
+  },
+  {
+    "name": "block_transfer",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "2",
+      "1"
+    ],
+    "mutant": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "offset",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "7"
+    ],
+    "mutant": [
+      "32"
+    ]
+  },
+  {
+    "name": "stack_under",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "1",
+      "2",
+      "0",
+      "0"
+    ],
+    "mutant": [
+      "0",
+      "0",
+      "2",
+      "1"
+    ]
+  },
+  {
+    "name": "get",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "7"
+    ],
+    "mutant": [
+      "32"
+    ]
+  },
+  {
+    "name": "put",
+    "positive": true,
+    "rejected": true,
+    "baseline": [
+      "7"
+    ],
+    "mutant": [
+      "32"
+    ]
+  },
+  {
+    "name": "eof",
+    "positive": true,
+    "rejected": true,
+    "baseline": [],
+    "baseline_error": "Error: wrap unsupported",
+    "mutant": []
+  }
+]
