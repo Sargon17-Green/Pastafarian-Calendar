@@ -117,7 +117,6 @@ jobs:
           cp artifacts/stage-38/STAGE38_DISCOVERY19_ACCEPTANCE_20261211.md "$out/"
           cp artifacts/stage-39/canonical-patch19/CONTRACT.md "$out/"
           cp "$out/source-git-locks.txt" "$src/"
-          cp "$out/source-git-locks.txt" "$out/"
           sed -n '/^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)/,/^\$save_value\$;/p' \
             "$src/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql" \
             > "$src/restore_patch01_save_value.sql"
