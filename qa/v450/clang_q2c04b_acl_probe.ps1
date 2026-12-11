@@ -390,7 +390,7 @@ try{
  $outerSuite=ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($outer['suite.json'])) -AsHashtable
  $q2c02Fixtures=ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($outer['fixture-tests.json'])) -AsHashtable
  if($closed.status -ne 'CLOSED_CANDIDATE_MANIFEST_METADATA_BOUND_NOT_EXECUTION_AUTHORITY' -or $closed.execution_gate_open -ne $false -or $closed.runtime_module_admission -ne 'NOT_AUTHORIZED' -or $closed.image_version -ne '20261207.389.1'){throw 'Closed manifest state'}
- if($outerSuite.status -ne 'Q2C02_READ_ONLY_VALIDATION_PASS_NOT_EXECUTION_AUTHORITY' -or [int]$outerSuite.run_id -ne 48821646992 -or $outerSuite.compiler_executed -ne $false -or $outerSuite.execution_gate_open -ne $false){throw 'Q2C02 suite receipt'}
+ if($outerSuite.status -ne 'Q2C02_READ_ONLY_VALIDATION_PASS_NOT_EXECUTION_AUTHORITY' -or [long]$outerSuite.run_id -ne 48821646992 -or $outerSuite.compiler_executed -ne $false -or $outerSuite.execution_gate_open -ne $false){throw 'Q2C02 suite receipt'}
  if($q2c02Fixtures.status -ne 'PASS' -or [int]$q2c02Fixtures.count -ne 20){throw 'Q2C02 fixture receipt'}
  $nested=Get-ZipMap $outer['upstream-inventory.zip'] 8 16MB
  $nestedNames=@('candidate-manifest.json','header-namespaces.json','pe-candidates.json','suite.json','hashes.json')
@@ -406,7 +406,7 @@ try{
  $pe=ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($nested['pe-candidates.json'])) -AsHashtable
  $nestedSuite=ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($nested['suite.json'])) -AsHashtable
  if($candidate.status -ne 'CLANG_CANDIDATE_INVENTORY_ONLY_NOT_AUTHORIZED_TO_EXECUTE' -or $candidate.execution_gate_open -ne $false -or $candidate.runtime_module_admission -ne 'NOT_AUTHORIZED'){throw 'Candidate inventory is not closed'}
- if($nestedSuite.status -ne 'Q2B_STATIC_INVENTORY_COMPLETE_NOT_QUALIFIED' -or [int]$nestedSuite.run_id -ne 48812557406 -or $nestedSuite.image -ne '20261207.389.1'){throw 'Q2B inventory receipt'}
+ if($nestedSuite.status -ne 'Q2B_STATIC_INVENTORY_COMPLETE_NOT_QUALIFIED' -or [long]$nestedSuite.run_id -ne 48812557406 -or $nestedSuite.image -ne '20261207.389.1'){throw 'Q2B inventory receipt'}
  if($headerRoots.Count -ne 6 -or ($headerRoots | ForEach-Object {$_.files.Count} | Measure-Object -Sum).Sum -ne 4033 -or ($headerRoots | ForEach-Object {$_.directories.Count} | Measure-Object -Sum).Sum -ne 40){throw 'Header inventory dimensions'}
  if($pe.files.Count -ne 326 -or $pe.edges.Count -ne 12311 -or $pe.unresolved.Count -ne 91){throw 'PE inventory dimensions'}
  if((Get-Sha256Bytes $nested['header-namespaces.json']) -ne $headerSha -or (Get-Sha256Bytes $nested['pe-candidates.json']) -ne $peSha){throw 'Nested inventory pins'}

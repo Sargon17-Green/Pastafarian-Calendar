@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_PREFLIGHT_CORRECTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_PREFLIGHT_PASSED_ACL_AUDIT_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Run one new hosted read-only Q2C04b ACL coverage audit; no compiler execution.",
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit; no compiler execution.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -222,19 +222,49 @@
     "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
   },
   "acl_audit": {
-    "status": "IMPLEMENTED_PREFLIGHT_CORRECTED_NOT_RUN",
+    "status": "IMPLEMENTED_PREFLIGHT_CORRECTED_RUN_ID_CAST_FIXED_NOT_RUN",
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
-    "probe_blob": "9b2319682c7e3e0a3886d38d8b3e21c09027003c",
+    "probe_blob": "4c2a04563bfd4524824fa08823ba81b867cce7a0",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
     "workflow_blob": "f86f696b8e86f5930777d1556e29115d9739d821",
-    "first_attempt": {
-      "run_id": 48873462029,
-      "failed_before_acl_audit": true,
-      "compiler_executed": false,
-      "acl_policy_changed": false
-    },
-    "fixed_inventory_entries": 4406,
-    "fixed_path_closure": 4431,
+    "attempts": [
+      {
+        "run_id": 48873462029,
+        "conclusion": "failure",
+        "failed_stage": "Git blob preflight for clang_q2c04b_acl_adapter_contract.json",
+        "acl_audit_started": false,
+        "private_audit_directories_created": false,
+        "artifact_uploaded": false,
+        "compiler_executed": false,
+        "link_executed": false,
+        "native_executed": false,
+        "acl_policy_changed": false,
+        "correction": "Switched tracked-file pin verification to git hash-object --path and pinned .gitattributes."
+      },
+      {
+        "run_id": 48873845133,
+        "conclusion": "failure",
+        "failed_stage": "Q2C02 suite run_id type check",
+        "artifact": {
+          "id": 16568996055,
+          "bytes": 413624,
+          "sha256": "09d972a4f7d89903227384a9596524c27d405c3634f77653ff07f1408418862d",
+          "crc_verified": true
+        },
+        "evidence": {
+          "new_private_directories_created": 3,
+          "acl_journal_bytes": 0,
+          "acl_audit_receipt": "placeholder_not_written",
+          "suite_error": "Cannot convert value 48821646992 to Int32"
+        },
+        "acl_audit_started": false,
+        "existing_acl_mutations": false,
+        "compiler_executed": false,
+        "link_executed": false,
+        "native_executed": false,
+        "correction": "Changed both historical GitHub run_id comparisons to Int64; the run identifiers exceed Int32."
+      }
+    ],
     "existing_acl_mutations": false,
     "compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   }

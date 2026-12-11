@@ -1,11 +1,11 @@
 {
   "status": "Q2C04B_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_NOT_RUN",
-  "base": "e6eb84173bc0a851705abab70eeb588db58ccbdb",
+  "base": "376cf2f4e42b5ceb94d6198859b500b28abfea23",
   "files": {
     "probe": {
       "path": "qa/v450/clang_q2c04b_acl_probe.ps1",
-      "git_blob": "9b2319682c7e3e0a3886d38d8b3e21c09027003c",
-      "bytes": 43817,
+      "git_blob": "4c2a04563bfd4524824fa08823ba81b867cce7a0",
+      "bytes": 43819,
       "lines": 603
     },
     "workflow": {
@@ -67,7 +67,8 @@
     "workflow_timeout_minutes": 8,
     "attempts": 1,
     "git_blob_pin_method": "git hash-object --path (clean-filter aware)",
-    "gitattributes_blob_pinned": true
+    "gitattributes_blob_pinned": true,
+    "run_id_fields_use_64bit": true
   },
   "fixture_tests": {
     "expected_count": 24,
@@ -80,7 +81,7 @@
     "Static PE inventory is audited for ACL coverage, not admitted as a runtime module allowlist.",
     "Unresolved delay edges (91) and forwarder exceptions (4) remain unadmitted."
   ],
-  "next": "Run one new hosted read-only Q2C04b ACL coverage audit with the corrected clean-filter-aware Git pin check. No compiler, Link, or Native.",
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit after the Int64 run_id fix. Do not invoke compiler, Link, or Native.",
   "first_hosted_attempt": {
     "run_id": 48873462029,
     "conclusion": "failure",
@@ -93,5 +94,43 @@
     "native_executed": false,
     "acl_policy_changed": false,
     "correction": "Use Git's path-aware hash-object for checkout files and pin .gitattributes; do not treat raw working-tree bytes as canonical blob bytes."
-  }
+  },
+  "hosted_attempts": [
+    {
+      "run_id": 48873462029,
+      "conclusion": "failure",
+      "failed_stage": "Git blob preflight for clang_q2c04b_acl_adapter_contract.json",
+      "acl_audit_started": false,
+      "private_audit_directories_created": false,
+      "artifact_uploaded": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "acl_policy_changed": false,
+      "correction": "Switched tracked-file pin verification to git hash-object --path and pinned .gitattributes."
+    },
+    {
+      "run_id": 48873845133,
+      "conclusion": "failure",
+      "failed_stage": "Q2C02 suite run_id type check",
+      "artifact": {
+        "id": 16568996055,
+        "bytes": 413624,
+        "sha256": "09d972a4f7d89903227384a9596524c27d405c3634f77653ff07f1408418862d",
+        "crc_verified": true
+      },
+      "evidence": {
+        "new_private_directories_created": 3,
+        "acl_journal_bytes": 0,
+        "acl_audit_receipt": "placeholder_not_written",
+        "suite_error": "Cannot convert value 48821646992 to Int32"
+      },
+      "acl_audit_started": false,
+      "existing_acl_mutations": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "correction": "Changed both historical GitHub run_id comparisons to Int64; the run identifiers exceed Int32."
+    }
+  ]
 }

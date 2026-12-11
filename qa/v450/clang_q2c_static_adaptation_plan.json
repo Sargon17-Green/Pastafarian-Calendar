@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_ACCEPTED_Q2C04B_GIT_PIN_PREFLIGHT_CORRECTED_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_ACCEPTED_Q2C04B_GIT_PIN_PREFLIGHT_PASSED_RUN_ID_CAST_FIXED_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -42,28 +42,61 @@
       "id": "Q2C-04",
       "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
       "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
-      "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_IMPLEMENTED_GIT_PIN_PREFLIGHT_CORRECTED_NOT_RUN",
+      "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_IMPLEMENTED_PREFLIGHT_PASSED_RUN_ID_CAST_FIXED_NOT_RUN",
       "evidence": "qa/v450/clang_q2c04a_monitor_mapping.json",
       "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path.",
       "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
       "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
       "implementation": {
         "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
-        "probe_blob": "9b2319682c7e3e0a3886d38d8b3e21c09027003c",
+        "probe_blob": "4c2a04563bfd4524824fa08823ba81b867cce7a0",
         "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
         "workflow_blob": "f86f696b8e86f5930777d1556e29115d9739d821",
         "contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
         "contract_blob": "8c33d37c251e4571649f25a3a11312a78b937003",
         "git_pin_method": "git hash-object --path",
         "gitattributes_blob": "37ae0d1898eeede6e3143e8b1933c158711a1fdb",
+        "run_id_type": "Int64",
         "compiler_executed": false
       },
-      "first_attempt": {
-        "run_id": 48873462029,
-        "result": "FAILED_BEFORE_ACL_AUDIT_AT_CONTRACT_GIT_BLOB_PREFLIGHT",
-        "acl_audit_started": false,
-        "compiler_executed": false
-      }
+      "hosted_attempts": [
+        {
+          "run_id": 48873462029,
+          "conclusion": "failure",
+          "failed_stage": "Git blob preflight for clang_q2c04b_acl_adapter_contract.json",
+          "acl_audit_started": false,
+          "private_audit_directories_created": false,
+          "artifact_uploaded": false,
+          "compiler_executed": false,
+          "link_executed": false,
+          "native_executed": false,
+          "acl_policy_changed": false,
+          "correction": "Switched tracked-file pin verification to git hash-object --path and pinned .gitattributes."
+        },
+        {
+          "run_id": 48873845133,
+          "conclusion": "failure",
+          "failed_stage": "Q2C02 suite run_id type check",
+          "artifact": {
+            "id": 16568996055,
+            "bytes": 413624,
+            "sha256": "09d972a4f7d89903227384a9596524c27d405c3634f77653ff07f1408418862d",
+            "crc_verified": true
+          },
+          "evidence": {
+            "new_private_directories_created": 3,
+            "acl_journal_bytes": 0,
+            "acl_audit_receipt": "placeholder_not_written",
+            "suite_error": "Cannot convert value 48821646992 to Int32"
+          },
+          "acl_audit_started": false,
+          "existing_acl_mutations": false,
+          "compiler_executed": false,
+          "link_executed": false,
+          "native_executed": false,
+          "correction": "Changed both historical GitHub run_id comparisons to Int64; the run identifiers exceed Int32."
+        }
+      ]
     }
   ],
   "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
@@ -74,5 +107,5 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Run one new hosted read-only exact ACL coverage audit. Q2C04c remains blocked until that result is adjudicated."
+  "next": "Run one hosted read-only exact ACL coverage audit. Q2C04c remains blocked until that result is adjudicated."
 }
