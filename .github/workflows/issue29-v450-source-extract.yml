@@ -48,10 +48,10 @@ jobs:
             $envRecord=[ordered]@{ref=$env:GITHUB_REF;event=$env:GITHUB_EVENT_NAME;attempt=$env:GITHUB_RUN_ATTEMPT;image_os=$env:ImageOS;image_version=$env:ImageVersion;runner_arch=$env:RUNNER_ARCH;run_id=$env:GITHUB_RUN_ID;commit=$env:GITHUB_SHA;runner_temp=$env:RUNNER_TEMP}
             $envRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'environment.json') -Encoding utf8
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '1c12f215cb7c52ba27830ed714295d9742229752'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '37712ae905274fda726e413e47b49c019f4410bb'){throw 'Commit/parent drift'}
             New-PrivateDirectory $work
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
-            if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned bundle drift'}
+            if((Get-Item -LiteralPath $bundle).Length -ne 36296 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef'){throw 'Pinned bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $work
             $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
             $files=@(Get-ChildItem -LiteralPath $work -Recurse -File -Force)
@@ -76,7 +76,7 @@ jobs:
             $failure=$_.Exception.Message
             [ordered]@{status='FAIL';error=$failure;bundle_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'failure.json') -Encoding utf8
           }finally{
-            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;bundle_sha256='53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5';bundle_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false;scope='read-only extraction and hash verification of the exact V448 bundle; no source execution, compiler, link, or Native'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
+            [ordered]@{status=$status;error=$failure;commit=$env:GITHUB_SHA;run_id=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion;bundle_sha256='8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef';bundle_executed=$false;compiler_created=$false;compiler_resumed=$false;native_executed=$false;scope='read-only extraction and hash verification of the exact V448 bundle; no source execution, compiler, link, or Native'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'suite.json') -Encoding utf8
             @(Get-ChildItem -LiteralPath $out -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
           }
           if($status -ne 'SOURCE_EXTRACTION_PASS_NO_EXECUTION'){throw "Source extraction failed: $failure"}
