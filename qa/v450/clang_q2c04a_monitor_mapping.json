@@ -1,0 +1,51 @@
+{
+  "status": "Q2C04A_FIXTURE_POLICY_PREPARED_LIVE_ADAPTER_NOT_IMPLEMENTED",
+  "base": "8054d35006c346e6e9e530e0a5e3d607d5ee1a4f",
+  "scope": "Synthetic event-policy tests only. No process creation/resume API, no actual module loading, no compiler/link/native execution or runtime permission.",
+  "evidence": {
+    "closed_archive_id": 16542237314,
+    "closed_archive_sha256": "329f4aa7d4538ef73b7afa7c6735223ef3e14114b1f83d961a6bec80423bf6f0",
+    "symbol_archive_id": 16554130510,
+    "symbol_archive_sha256": "aff3e3fad3cbd778b629e969fa72e56a4858460995e27af0217d066504194a01",
+    "legacy_gate_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
+  },
+  "proposed_fixture_subset": {
+    "ordinary_candidates_including_root": 14,
+    "additional_root_delay_targets": 2,
+    "total": 16,
+    "not_admitted": 310,
+    "new_observations_admitted": 0,
+    "unresolved_delay_edges": 91,
+    "unresolved_forwarders": 4,
+    "selection": "Exact union of ordinary candidate graph and direct root-symbol trace paths. This is a bounded starting proposal, not proof of sufficient modules or admission."
+  },
+  "mapping": [
+    {
+      "legacy": "compile_policy_v430 / preflight_v448",
+      "candidate": "Q2C02 closed manifest, exact source/namespace/pin checks and Q2C01 argv/environment; same-host ACL and private path binding still required"
+    },
+    {
+      "legacy": "module_gate_v445 / worker image-file evidence",
+      "candidate": "Exact path, bytes, SHA-256, stable file identity, event PID/base and reject unknowns; fixture model now, real adapter pending"
+    },
+    {
+      "legacy": "compile_worker_v448",
+      "candidate": "Inner 1 active and 1 cumulative compiler, suspend/outer acknowledgment/resume ordering, 30 s and 262144 output cap; live integration pending"
+    },
+    {
+      "legacy": "compile_outer_v448 + V450 process-list patch",
+      "candidate": "Outer 2 active and 2 cumulative worker+compiler, unexpected child rejects even if gone, retained handles, exact cleanup; live integration pending"
+    },
+    {
+      "legacy": "inspect_coff, ACL V450, watchdog and residual handles",
+      "candidate": "Preserve original implementations and actual evidence requirements; boolean fixture inputs not substitute for real checks; adaptation and review pending"
+    }
+  ],
+  "remaining": [
+    "Do not use entire 326-file census as runtime allowlist. Verify same-host ACL, namespace and exact file identity, including candidate-specific inputs.",
+    "Do not claim live adapter, COFF validator, real watchdog, debugging, process accounting or cleanup qualified by synthetic fixtures.",
+    "Resolve whether prior trust decisions require Authenticode; PE remains NotSigned. No implicit waiver.",
+    "Prepare real adapter only after fixture adjudication, keep gate closed. Q3 requires separate explicit approval."
+  ],
+  "next": "Adjudicate fixture results then Q2C04b actual adapter mapping/integration with no compiler execution."
+}
