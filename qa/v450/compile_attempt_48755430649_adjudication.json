@@ -1,0 +1,42 @@
+{
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
+  "run_id": 48755430649,
+  "run_attempt": 1,
+  "run_commit": "90319b4048a60b2675f59d656cec0c5a7b482042",
+  "workflow_conclusion": "failure",
+  "failure_phase": "bootstrap_scope_image_validation",
+  "failure_reason": "PINNED_HOSTED_IMAGE_VERSION_MISMATCH",
+  "expected_image_version": "20261129.381.1",
+  "actual_image_version": "20261207.389.1",
+  "root_cause": "The fresh GitHub-hosted Windows 2022 runner was provisioned with image 20261207.389.1, while the workflow still required 20261129.381.1. The scope guard stopped the job before ACL audit, wrapper hash validation, or compiler invocation.",
+  "runner": {
+    "name": "GitHub Actions 1000195495",
+    "machine_name": "runnervm7itno",
+    "os": "Windows",
+    "arch": "X64",
+    "image": "20261207.389.1",
+    "fresh_hosted_instance": true
+  },
+  "artifact": {
+    "id": 16505731402,
+    "sha256": "f218b4a317356fce123ecbbf5ef645c7b98d8d2ccf0911ee5b37d3f107b3bf00",
+    "size_bytes": 1085,
+    "files": [
+      "failure.json",
+      "hashes.json",
+      "workflow_identity.json"
+    ]
+  },
+  "execution": {
+    "wrapper_hash_validation_reached": false,
+    "acl_audit_started": false,
+    "compiler_created": false,
+    "compiler_resume_receipt_present": false,
+    "compile_authority_used": false,
+    "compile_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "automatic_retry": false
+  },
+  "next_action": "A new explicit owner approval is required after deciding whether to update the hosted image version pin to 20261207.389.1 or require a runner matching 20261129.381.1. No further workflow run is authorized."
+}
