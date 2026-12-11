@@ -440,7 +440,7 @@
                   (alt-mul context base
                            (if (= :canonical-p2122-v1 contract)
                              (tail-factor-p2122-inplace active-days (subvec counts opened) false context)
-                             (tail-factor-inplace active-days (subvec counts opened) false context))))]
+                             (tail-factor-inplace active-days (subvec counts opened) false context)))))]
           (cache-put! cache state answer))))))
 
 (defn- legal-moves [state]
