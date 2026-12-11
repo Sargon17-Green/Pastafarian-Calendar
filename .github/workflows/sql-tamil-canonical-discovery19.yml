@@ -1,0 +1,256 @@
+name: SQL தமிழ் — கட்டம் 38 DISCOVERY19
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - '.github/workflows/sql-tamil-canonical-discovery19.yml'
+      - 'artifacts/stage-38/canonical-discovery19/**'
+      - 'artifacts/stage-37/canonical-patch18/discovery18_years.csv'
+      - 'artifacts/stage-37/canonical-patch18/discovery18_actual_path.csv'
+      - 'artifacts/stage-37/STAGE37_PATCH18_ACCEPTANCE_20261211.md'
+      - 'artifacts/stage-36/STAGE36_DISCOVERY18_ACCEPTANCE_20261209.md'
+      - 'sql/**'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-stage38-discovery19-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  isolated-discovery19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: கிளை, வரலாறு, fixture மற்றும் 21 மூலப் பூட்டுகளைச் சரிபார்த்தல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=82390f302d97c2886935b4a0fffe2dbfdc94f937
+          out="$RUNNER_TEMP/stage38-evidence"
+          src="$RUNNER_TEMP/stage38-src"
+          mkdir -p "$out" "$src"
+          chmod 777 "$out"
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git rev-parse "$base:DEVELOPMENT_STAGE.md")" = f28ef5ded4d738a3669457dc729a80193dd8665e
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-36/STAGE36_DISCOVERY18_ACCEPTANCE_20261209.md")" = 7f2cc44e87ff4f3e7ce10b4eb215788070c8cb12
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-37/STAGE37_PATCH18_ACCEPTANCE_20261211.md")" = 019daff87676ade91b382c3a333a1cb926992a7a
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-37/canonical-patch18/CONTRACT.md")" = 7718ee18766c6cdbe894d7a7852dfb07a41c070e
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/CONTRACT.md")" = 2f704e9de5bdf4c27512851942853ae7af668156
+          test "$(git rev-parse "$GITHUB_SHA:sql/test/10_normative_reference.sql")" = ce17bf6fd166451b6904411c5e29d1b26d92e278
+          grep -qx 'CURRENT_STAGE=38' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -qx 'CURRENT_DISCOVERY=19' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_SCOPE=DISCOVERY19_GATE_INDEX_BOUNDARIES_AND_NONFINITE_GUARD' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_STATUS=OPEN_NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_CI_STATUS=NOT_RUN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_NATIVE_STATUS=NOT_RUN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_PRODUCTION_SQL_CHANGED=NO' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_FINITE_TARGETS=12' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_NONFINITE_PROBES=9' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE38_NEXT=IMPLEMENT_AND_RUN_BOUNDED_NATIVE_DIFFERENTIAL_DISCOVERY19' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE36_ARTIFACT_ID=16327653195' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE36_ARTIFACT_SHA256=7498de78de3e4f9113ee6882c6a7909f0f1ee6f338093e9fd713df2c8236c378' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE37_SOURCE_GIT_LOCKS_EXPECTED=21' DEVELOPMENT_STAGE.md
+          git diff --exit-code "$base" "$GITHUB_SHA" -- sql/ artifacts/stage-36/ artifacts/stage-02/ artifacts/stage-03/
+          git diff --name-only "$base" "$GITHUB_SHA" | LC_ALL=C sort > "$out/changed-paths.txt"
+          printf '%s\n' \
+            '.github/workflows/sql-tamil-canonical-discovery19.yml' \
+            'artifacts/stage-38/canonical-discovery19/audit_discovery19.py' \
+            'artifacts/stage-38/canonical-discovery19/run_discovery19.py' \
+            | LC_ALL=C sort > "$out/expected-changed-paths.txt"
+          diff -u "$out/expected-changed-paths.txt" "$out/changed-paths.txt"
+          : > "$out/source-git-locks.txt"
+          while read -r expected path; do
+            test "$(git rev-parse "$GITHUB_SHA:$path")" = "$expected"
+            mkdir -p "$src/$(dirname "$path")"
+            cp "$path" "$src/$path"
+            test "$(git hash-object "$src/$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/source-git-locks.txt"
+          done <<'LOCKS'
+          9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5 sql/00_schema.sql
+          b28730931e26ee65eaf9108621320d73f458ba07 sql/01_source_language_catalog.sql
+          3367fe9c34e830b0bd99049ebef64398d150cd79 sql/02_monster_bootstrap.sql
+          1ce2241ce7bfc22283028e4c881a0f5fa593a33e artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql
+          fa5eecee2f01510e6f17bd8ef50fa99f2e979e39 artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql
+          72ae68d3ec009f65f081a099c8bf06e0dd3ed9d6 sql/03_stage02_production_core.sql
+          caed82dc41d7a259953dc817d5e0722038821310 sql/04_stage02_stone_states.sql
+          f465b466d4a00e24baa689561725a12e5478bf55 sql/05_stage02_hidden_drop.sql
+          caf2991b2ae89f99074d80814655d162f6c68b78 sql/06_stage02_visible_drops.sql
+          0ad25cc4054f46fba66c10dfeffcd81d49f32399 sql/07_stage02_bowls.sql
+          f84f0ac6c2b570aa3ef61038247a44e602014534 sql/08_stage02_bowl_round.sql
+          2f2f2e19e8851b3130f3c3d5edafd5dfbc6923f9 sql/09_stage02_post_stir_round.sql
+          c5c6be7c02c255382ae7c317bfbf17138a12788c sql/10_stage02_sauce.sql
+          b9339560c58cd7a6ab13871ad144257e01c26b84 sql/11_stage02_answer_stream.sql
+          bde130055cead8d3e5677acac516af7329819748 sql/12_stage02_choose_rank.sql
+          d4044e6a4f2f2ae94795233dd3aa14a7d7edaf9e sql/13_stage02_gate_gaps.sql
+          be1d5450f37e3448f7683aea2a0cabdd4620a6c0 sql/14_stage02_gate_day_selector.sql
+          4d0ad4326b2488e8d2260ffff37f0a93ce49e4f9 sql/15_stage02_year5000_gate_candidates.sql
+          7671040bd0ec5a182ed811f6f3713d970b2f7c98 sql/16_stage02_year5000.sql
+          116e330d0215f58e23e94b4b573071ad24d44664 sql/17_stage02_adjacent_year_navigation.sql
+          c204a314972b22a4a38f06a02c2fe1bd5bde7acf sql/18_stage02_target_year_navigation.sql
+          LOCKS
+          test "$(wc -l < "$out/source-git-locks.txt")" -eq 21
+          test "$(git rev-parse "$GITHUB_SHA:sql/test/10_normative_reference.sql")" = ce17bf6fd166451b6904411c5e29d1b26d92e278
+          mkdir -p "$src/sql/test"
+          cp sql/test/10_normative_reference.sql "$src/sql/test/10_normative_reference.sql"
+          printf '%s %s\n' \
+            ce17bf6fd166451b6904411c5e29d1b26d92e278 \
+            sql/test/10_normative_reference.sql >> "$out/source-git-locks.txt"
+          test "$(wc -l < "$out/source-git-locks.txt")" -eq 22
+          test "$(sha256sum artifacts/stage-37/canonical-patch18/discovery18_years.csv | cut -d ' ' -f1)" = 0447c2e163d0bc3172f3c8704b18b337c4e7e0218c05aded14f6111bf42b8eba
+          test "$(sha256sum artifacts/stage-37/canonical-patch18/discovery18_actual_path.csv | cut -d ' ' -f1)" = c551ec62821b873de78530c1dab3a2a955f7eeb04c0d202e154b99e934eb0fc3
+          cp artifacts/stage-37/canonical-patch18/discovery18_years.csv "$out/discovery18_years.csv"
+          cp artifacts/stage-37/canonical-patch18/discovery18_actual_path.csv "$out/discovery18_actual_path.csv"
+          cp artifacts/stage-36/STAGE36_DISCOVERY18_ACCEPTANCE_20261209.md "$out/STAGE36_ACCEPTANCE.md"
+          cp artifacts/stage-37/STAGE37_PATCH18_ACCEPTANCE_20261211.md "$out/STAGE37_ACCEPTANCE.md"
+          cp artifacts/stage-38/canonical-discovery19/CONTRACT.md "$out/STAGE38_CONTRACT.md"
+          cp artifacts/stage-38/canonical-discovery19/run_discovery19.py "$src/run_discovery19.py"
+          cp artifacts/stage-38/canonical-discovery19/audit_discovery19.py "$src/audit_discovery19.py"
+          test "$(git hash-object "$src/run_discovery19.py")" = "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/run_discovery19.py")"
+          test "$(git hash-object "$src/audit_discovery19.py")" = "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/audit_discovery19.py")"
+          grep -c '^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$' \
+            "$src/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql" | grep -qx '1'
+          sed -n '/^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)$/,$p' \
+            "$src/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql" \
+            > "$src/restore_patch01_save_value.sql"
+          test "$(wc -l < "$src/restore_patch01_save_value.sql")" -eq 5
+          (cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$out/source-sha256.txt"
+          printf '%s\n' \
+            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \
+            "BRANCH=$GITHUB_REF_NAME" \
+            "CHECKOUT=$GITHUB_SHA" \
+            'STAGE36_RUN_ID=48391446621' \
+            'STAGE36_JOB_ID=148616098797' \
+            'STAGE36_ARTIFACT_ID=16327653195' \
+            'STAGE36_ARTIFACT_SHA256=7498de78de3e4f9113ee6882c6a7909f0f1ee6f338093e9fd713df2c8236c378' \
+            'STAGE36_YEARS_SHA256=0447c2e163d0bc3172f3c8704b18b337c4e7e0218c05aded14f6111bf42b8eba' \
+            'STAGE37_TESTED_SHA=da530ec18da63e8668dda7ceaa5915faf3c0aec3' \
+            'STAGE37_CI_RUN_ID=48650817264' \
+            'STAGE37_CI_JOB_ID=149525407229' \
+            'STAGE37_ACCEPTANCE=ACCEPTED_GREEN' \
+            'STAGE38_SCOPE=DISCOVERY19_TEST_AND_AUDIT_ONLY' \
+            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
+            | tee "$out/versions.txt"
+      - name: தனிமைப்படுத்தப்பட்ட PostgreSQL 17.12 சூழலை உருவாக்குதல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-evidence"
+          src="$RUNNER_TEMP/stage38-src"
+          docker run -d --name sql-tamil-stage38 --network none --cpus 2 --memory 2g \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -v "$src:/work:ro" -v "$out:/evidence" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-stage38 pg_isready -q -U postgres; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-stage38 postgres --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-stage38 psql --version | tee -a "$out/versions.txt"
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE candidate_prod'
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE differential_ref'
+          timeout 600s docker exec -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage38 \
+            psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -f /work/sql/00_schema.sql \
+            -f /work/sql/01_source_language_catalog.sql \
+            -f /work/sql/02_monster_bootstrap.sql \
+            -f /work/artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql \
+            -f /work/artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql \
+            -f /work/sql/03_stage02_production_core.sql \
+            -f /work/sql/04_stage02_stone_states.sql \
+            -f /work/sql/05_stage02_hidden_drop.sql \
+            -f /work/sql/06_stage02_visible_drops.sql \
+            -f /work/restore_patch01_save_value.sql \
+            -f /work/sql/07_stage02_bowls.sql \
+            -f /work/sql/08_stage02_bowl_round.sql \
+            -f /work/sql/09_stage02_post_stir_round.sql \
+            -f /work/sql/10_stage02_sauce.sql \
+            -f /work/sql/11_stage02_answer_stream.sql \
+            -f /work/sql/12_stage02_choose_rank.sql \
+            -f /work/sql/13_stage02_gate_gaps.sql \
+            -f /work/sql/14_stage02_gate_day_selector.sql \
+            -f /work/sql/15_stage02_year5000_gate_candidates.sql \
+            -f /work/sql/16_stage02_year5000.sql \
+            -f /work/sql/17_stage02_adjacent_year_navigation.sql \
+            -f /work/sql/18_stage02_target_year_navigation.sql \
+            > "$out/production-load.txt" 2>&1
+          cat "$out/production-load.txt"
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil') IS NOT NULL AND to_regnamespace('pastafari_sql_tamil_test') IS NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_before(numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_after(numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.exact_gate_index(numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_day(numeric)') IS NOT NULL)::integer) AS stage38_production_only_preflight;" \
+            | tee "$out/production-preflight.txt"
+          grep -q 'stage38_production_only_preflight' "$out/production-preflight.txt"
+          timeout 600s docker exec -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage38 \
+            psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -f /work/sql/test/10_normative_reference.sql \
+            > "$out/reference-load.txt" 2>&1
+          cat "$out/reference-load.txt"
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regnamespace('pastafari_sql_tamil') IS NULL AND to_regclass('pastafari_sql_tamil_test.gate_cache') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil_test.gate_index_at_or_before(numeric)') IS NOT NULL)::integer) AS stage38_reference_only_preflight;" \
+            | tee "$out/reference-preflight.txt"
+          grep -q 'stage38_reference_only_preflight' "$out/reference-preflight.txt"
+          docker exec -u postgres sql-tamil-stage38 psql -X -A -t -v ON_ERROR_STOP=1 -d candidate_prod \
+            -c "SELECT pg_get_functiondef(p.oid) FROM pg_proc p WHERE p.pronamespace='pastafari_sql_tamil'::regnamespace AND p.prokind='f' ORDER BY p.oid;" \
+            > "$out/production-functions-before.sql"
+      - name: 12 finite targets, 9 non-finite probes, 6 controls மற்றும் Python audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-evidence"
+          src="$RUNNER_TEMP/stage38-src"
+          timeout 3600s python3 "$src/run_discovery19.py" --container sql-tamil-stage38 --evidence "$out" \
+            | tee "$out/runner.txt"
+          timeout 120s python3 "$src/audit_discovery19.py" "$out" \
+            | tee "$out/audit.txt"
+          classification="$(sed -n 's/^DISCOVERY19_CLASSIFICATION=//p' "$out/audit.txt")"
+          case "$classification" in
+            ACCEPTED_EXPECTED_RED|ACCEPTED_GREEN_NO_DEFECT) ;;
+            *) echo "தவறான வகைப்பாடு: $classification" >&2; exit 1 ;;
+          esac
+          docker exec -u postgres sql-tamil-stage38 psql -X -A -t -v ON_ERROR_STOP=1 -d candidate_prod \
+            -c "SELECT pg_get_functiondef(p.oid) FROM pg_proc p WHERE p.pronamespace='pastafari_sql_tamil'::regnamespace AND p.prokind='f' ORDER BY p.oid;" \
+            > "$out/production-functions-after.sql"
+          diff -u "$out/production-functions-before.sql" "$out/production-functions-after.sql"
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d candidate_prod \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NULL)::integer) AS stage38_production_schema_stays_isolated;" \
+            | tee "$out/production-isolation-after.txt"
+          grep -q 'stage38_production_schema_stays_isolated' "$out/production-isolation-after.txt"
+          printf '%s\n' \
+            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \
+            "CHECKOUT=$GITHUB_SHA" \
+            "STAGE38_CLASSIFICATION=$classification" \
+            "STAGE38_FINITE_TARGETS=$(($(wc -l < "$out/finite_results.csv")-1))/12" \
+            "STAGE38_NONFINITE_PROBES=$(($(wc -l < "$out/nonfinite_receipts.csv")-1))/9" \
+            "STAGE38_CONTROLS=$(($(wc -l < "$out/control_receipts.csv")-1))/6" \
+            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
+            'STAGE38_PRODUCTION_FUNCTIONS_UNCHANGED=PASS' \
+            | tee "$out/acceptance-summary.txt"
+      - name: சான்றுத் தொகுப்பின் SHA-256 manifest உருவாக்குதல்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-evidence"
+          mkdir -p "$out"
+          cd "$out"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 \
+            | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage38-discovery19-\${{ github.run_id }}
+          path: \${{ runner.temp }}/stage38-evidence/
+          if-no-files-found: error
+          retention-days: 90
+      - name: தனிமைப்படுத்தப்பட்ட சூழலை அகற்றுதல்
+        if: always()
+        shell: bash
+        run: docker rm -f sql-tamil-stage38 2>/dev/null || true
