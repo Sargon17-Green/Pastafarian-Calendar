@@ -1,0 +1,298 @@
+name: SQL தமிழ் — கட்டம் 38 சான்று மறுதணிக்கை
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - '.github/workflows/sql-tamil-canonical-discovery19-adjudication.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sql-tamil-stage38-adjudication-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  adjudicate-discovery19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: கிளை, மூல SHA மற்றும் முந்தைய Native சான்றைச் சரிபார்த்தல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          native_sha=8ec64a9e12f61c6c4508c036dd37d6c9f0110e4f
+          test "$GITHUB_REF_NAME" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$native_sha" HEAD
+          git diff --exit-code "$native_sha" "$GITHUB_SHA" -- sql/ artifacts/stage-38/canonical-discovery19/
+          test "$(git rev-parse "$GITHUB_SHA:sql/00_schema.sql")" = 9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5
+          test "$(git rev-parse "$GITHUB_SHA:sql/01_source_language_catalog.sql")" = b28730931e26ee65eaf9108621320d73f458ba07
+          test "$(git rev-parse "$GITHUB_SHA:sql/test/10_normative_reference.sql")" = ce17bf6fd166451b6904411c5e29d1b26d92e278
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/audit_discovery19.py")" = f3ffe8082829a9eacc383abf7304e0e089335b75
+          mkdir -p "$RUNNER_TEMP/stage38-native" "$RUNNER_TEMP/stage38-adjudication"
+          chmod 777 "$RUNNER_TEMP/stage38-adjudication"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sql-tamil-stage38-discovery19-48742507769
+          run-id: 48742507769
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/stage38-native
+      - name: Native சான்றுத் தொகுப்பின் manifest மற்றும் அளவுகளைச் சரிபார்த்தல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          native="$RUNNER_TEMP/stage38-native"
+          out="$RUNNER_TEMP/stage38-adjudication"
+          (cd "$native" && sha256sum -c artifact-sha256.txt)
+          grep -qx 'CHECKOUT=8ec64a9e12f61c6c4508c036dd37d6c9f0110e4f' "$native/versions.txt"
+          test "$(wc -l < "$native/finite_results.csv")" -eq 13
+          test "$(wc -l < "$native/nonfinite_receipts.csv")" -eq 10
+          test "$(wc -l < "$native/control_receipts.csv")" -eq 7
+          test "$(wc -l < "$native/source-git-locks.txt")" -eq 22
+          cp -a "$native/." "$out/"
+          mv "$out/artifact-sha256.txt" "$out/native-artifact-sha256.txt"
+          cp "$out/audit.txt" "$out/native-audit-first-attempt.txt"
+          cat >> "$out/versions.txt" <<'VERSIONS'
+          STAGE38_NATIVE_RUN_ID=48742507769
+          STAGE38_NATIVE_JOB_ID=149837940782
+          STAGE38_NATIVE_ARTIFACT_ID=16500625021
+          STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a
+          STAGE38_NATIVE_ARTIFACT_CRC=23/23
+          STAGE38_NATIVE_TESTED_SHA=8ec64a9e12f61c6c4508c036dd37d6c9f0110e4f
+          STAGE38_REFERENCE_ADJUDICATION=GATE_DAY_FROM_REFERENCE_INDEX
+          VERSIONS
+          sha256sum sql/00_schema.sql sql/01_source_language_catalog.sql sql/test/10_normative_reference.sql \
+            artifacts/stage-38/canonical-discovery19/audit_discovery19.py \
+            > "$out/adjudication-source-sha256.txt"
+          cat > "$out/adjudication-notes.txt" <<'NOTES'
+          முதல் Native ஓட்டத்தில் 12 finite index முடிவுகளும் 9 non-finite probes-உம் 6 controls-உம் முழுமையாகப் பதிவானது. முதல் தணிக்கையில் gate_cache அட்டவணையை முழுமையான index-to-day cache எனக் கருதியது தவறு; அந்த அட்டவணை seed வரிசையை மட்டுமே கொண்டுள்ளது. ஆகவே முந்தைய cache-query வெளியீடுகள் தனியாகப் பாதுகாக்கப்பட்டன. சரியான சுயாதீன oracle-ஆக reference gate_index_at_or_before வழங்கிய index-இன் gate_day(index), gate_day(index+1) மதிப்புகள் தனி Native மறுஓட்டமின்றி கணக்கிடப்படுகின்றன. Production SQL மாற்றப்படவில்லை; 9 non-finite probes அல்லது 6 controls மீண்டும் இயக்கப்படவில்லை.
+          NOTES
+      - name: தனிமைப்படுத்தப்பட்ட reference oracle-ஐ ஏற்றுதல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-adjudication"
+          docker run -d --name sql-tamil-stage38-adjudication --network none --cpus 2 --memory 2g \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$out:/evidence" postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec -u postgres sql-tamil-stage38-adjudication pg_isready -q -U postgres; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          docker exec -u postgres sql-tamil-stage38-adjudication psql -X -v ON_ERROR_STOP=1 -d postgres \
+            -c 'CREATE DATABASE differential_ref'
+          timeout 600s docker exec -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage38-adjudication \
+            psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -f /repo/sql/00_schema.sql \
+            -f /repo/sql/01_source_language_catalog.sql \
+            -f /repo/sql/test/10_normative_reference.sql \
+            > "$out/reference-load.txt" 2>&1
+          cat "$out/reference-load.txt"
+          docker exec -u postgres sql-tamil-stage38-adjudication psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regnamespace('pastafari_sql_tamil') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.source_name(text,integer)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil_test.gate_index_at_or_before(numeric)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil_test.gate_day(bigint)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_before(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_after(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.exact_gate_index(numeric)') IS NULL AND to_regclass('pastafari_sql_tamil_test.gate_cache') IS NOT NULL)::integer) AS stage38_reference_oracle_isolated;" \
+            | tee "$out/reference-preflight.txt"
+          grep -q 'stage38_reference_oracle_isolated' "$out/reference-preflight.txt"
+      - name: 12 reference gate-day intervals-ஐ மறுதணிக்கை செய்தல்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-adjudication"
+          cat > "$RUNNER_TEMP/adjudicate_discovery19.py" <<'PY'
+          from __future__ import annotations
+          import argparse
+          import csv
+          import subprocess
+          import time
+          from pathlib import Path
+
+          def run_psql(container: str, sql: str) -> dict[str, object]:
+              command = [
+                  "docker", "exec", "-e", "PGOPTIONS=-c statement_timeout=120000",
+                  "-u", "postgres", container, "psql", "-X", "-A", "-t",
+                  "-v", "ON_ERROR_STOP=1", "-d", "differential_ref", "-c", sql,
+              ]
+              started = time.monotonic()
+              try:
+                  result = subprocess.run(
+                      command, capture_output=True, text=True, encoding="utf-8",
+                      errors="replace", timeout=125, check=False
+                  )
+                  stdout = result.stdout.strip()
+                  stderr = result.stderr.strip()
+                  status = "OK" if result.returncode == 0 else "SQL_ERROR"
+                  exit_code: int | None = result.returncode
+              except subprocess.TimeoutExpired as exc:
+                  stdout = exc.stdout.decode("utf-8", errors="replace").strip() if isinstance(exc.stdout, bytes) else (exc.stdout or "").strip()
+                  stderr = exc.stderr.decode("utf-8", errors="replace").strip() if isinstance(exc.stderr, bytes) else (exc.stderr or "").strip()
+                  status = "WATCHDOG_TIMEOUT"
+                  exit_code = None
+              return {
+                  "stdout": stdout, "stderr": stderr, "status": status,
+                  "exit_code": exit_code,
+                  "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+              }
+
+          def main() -> int:
+              parser = argparse.ArgumentParser(description="கட்டம் 38 reference gate-day மறுதணிக்கை")
+              parser.add_argument("--container", required=True)
+              parser.add_argument("--evidence", required=True, type=Path)
+              args = parser.parse_args()
+              path = args.evidence / "finite_results.csv"
+              with path.open("r", encoding="utf-8", newline="") as stream:
+                  reader = csv.DictReader(stream)
+                  rows = list(reader)
+                  original_fields = list(reader.fieldnames or [])
+              assert len(rows) == 12, f"12 இலக்குகள் தேவை; கிடைத்தவை {len(rows)}"
+
+              new_fields = [
+                  "reference_cache_index", "reference_cache_previous_gate_day",
+                  "reference_cache_next_gate_day", "reference_cache_status",
+                  "reference_cache_exit_code", "reference_cache_stdout",
+                  "reference_cache_stderr", "reference_cache_elapsed_ms",
+                  "reference_oracle_sql", "reference_oracle_status",
+                  "reference_oracle_exit_code", "reference_oracle_stdout",
+                  "reference_oracle_stderr", "reference_oracle_elapsed_ms",
+              ]
+              receipts: list[dict[str, object]] = []
+              failures: list[str] = []
+              for row in rows:
+                  label = row["label"]
+                  assert row["reference_warm_status"] == "OK", f"{label}: reference index இயங்கவில்லை"
+                  assert row["reference_warm_exit_code"] == "0", f"{label}: reference index exit code தவறு"
+                  index = int(row["reference_warm_index"])
+                  target = int(row["target"])
+                  sql = (
+                      "SELECT COALESCE(pastafari_sql_tamil_test.gate_day("
+                      f"{index}::bigint)::text,'NULL') || '|' || "
+                      "COALESCE(pastafari_sql_tamil_test.gate_day("
+                      f"{index + 1}::bigint)::text,'NULL');"
+                  )
+                  result = run_psql(args.container, sql)
+                  parts = [x.strip() for x in str(result["stdout"]).splitlines() if x.strip()]
+                  previous = next_day = ""
+                  if result["status"] == "OK" and len(parts) == 1:
+                      values = parts[0].split("|")
+                      if len(values) == 2 and "NULL" not in values:
+                          previous, next_day = values
+                      else:
+                          result["status"] = "INVALID_OUTPUT"
+                  else:
+                      result["status"] = result["status"] if result["status"] != "OK" else "INVALID_OUTPUT"
+                  if result["status"] == "OK":
+                      prev_i, next_i = int(previous), int(next_day)
+                      if not (prev_i <= target < next_i and prev_i < next_i):
+                          result["status"] = "INVALID_INTERVAL"
+                  if result["status"] != "OK":
+                      failures.append(f"{label}:{result['status']}")
+                  for old, new in (
+                      ("reference_index", "reference_cache_index"),
+                      ("reference_previous_gate_day", "reference_cache_previous_gate_day"),
+                      ("reference_next_gate_day", "reference_cache_next_gate_day"),
+                      ("reference_status", "reference_cache_status"),
+                      ("reference_exit_code", "reference_cache_exit_code"),
+                      ("reference_stdout", "reference_cache_stdout"),
+                      ("reference_stderr", "reference_cache_stderr"),
+                      ("reference_elapsed_ms", "reference_cache_elapsed_ms"),
+                  ):
+                      row[new] = row.get(old, "")
+                  row["reference_oracle_sql"] = sql
+                  row["reference_oracle_status"] = result["status"]
+                  row["reference_oracle_exit_code"] = "" if result["exit_code"] is None else str(result["exit_code"])
+                  row["reference_oracle_stdout"] = result["stdout"]
+                  row["reference_oracle_stderr"] = result["stderr"]
+                  row["reference_oracle_elapsed_ms"] = str(result["elapsed_ms"])
+                  row["reference_index"] = str(index)
+                  row["reference_previous_gate_day"] = previous
+                  row["reference_next_gate_day"] = next_day
+                  row["reference_status"] = result["status"]
+                  row["reference_exit_code"] = row["reference_oracle_exit_code"]
+                  row["reference_stdout"] = f"{index}|{previous}|{next_day}" if result["status"] == "OK" else str(result["stdout"])
+                  row["reference_stderr"] = str(result["stderr"])
+                  row["reference_elapsed_ms"] = str(result["elapsed_ms"])
+                  receipts.append({
+                      "label": label, "target": target, "reference_index": index,
+                      "sql": sql, "status": result["status"],
+                      "exit_code": row["reference_oracle_exit_code"],
+                      "stdout": result["stdout"], "stderr": result["stderr"],
+                      "elapsed_ms": result["elapsed_ms"],
+                      "previous_gate_day": previous, "next_gate_day": next_day,
+                  })
+
+              fields = original_fields + [x for x in new_fields if x not in original_fields]
+              with path.open("w", encoding="utf-8", newline="") as stream:
+                  writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+                  writer.writeheader()
+                  writer.writerows(rows)
+              with (args.evidence / "reference-adjudication.csv").open("w", encoding="utf-8", newline="") as stream:
+                  writer = csv.DictWriter(stream, fieldnames=list(receipts[0].keys()))
+                  writer.writeheader()
+                  writer.writerows(receipts)
+              print(f"REFERENCE_GATE_DAY_RECEIPTS={len(receipts)}/12")
+              print(f"REFERENCE_GATE_DAY_FAILURES={len(failures)}")
+              if failures:
+                  raise SystemExit("reference gate-day மறுதணிக்கை தோல்வி: " + ",".join(failures))
+              print("REFERENCE_GATE_DAY_ADJUDICATION=PASS")
+              return 0
+
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          PY
+          cp "$RUNNER_TEMP/adjudicate_discovery19.py" "$out/adjudicate_discovery19.py"
+          timeout 1800s python3 "$RUNNER_TEMP/adjudicate_discovery19.py" \
+            --container sql-tamil-stage38-adjudication --evidence "$out" \
+            | tee "$out/reference-adjudication.txt"
+          timeout 120s python3 artifacts/stage-38/canonical-discovery19/audit_discovery19.py "$out" \
+            | tee "$out/audit.txt"
+          docker exec -u postgres sql-tamil-stage38-adjudication psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_before(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_after(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.exact_gate_index(numeric)') IS NULL)::integer) AS stage38_reference_oracle_remains_independent;" \
+            | tee "$out/reference-isolation-after.txt"
+          grep -q 'stage38_reference_oracle_remains_independent' "$out/reference-isolation-after.txt"
+          classification="$(sed -n 's/^DISCOVERY19_CLASSIFICATION=//p' "$out/audit.txt")"
+          case "$classification" in
+            ACCEPTED_EXPECTED_RED|ACCEPTED_GREEN_NO_DEFECT) ;;
+            *) echo "தவறான வகைப்பாடு: $classification" >&2; exit 1 ;;
+          esac
+          printf '%s\n' \
+            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \
+            'STAGE38_NATIVE_RUN_ID=48742507769' \
+            'STAGE38_NATIVE_ARTIFACT_ID=16500625021' \
+            'STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a' \
+            "STAGE38_ADJUDICATION_RUN_ID=$GITHUB_RUN_ID" \
+            "STAGE38_ADJUDICATION_SHA=$GITHUB_SHA" \
+            "STAGE38_CLASSIFICATION=$classification" \
+            "STAGE38_FINITE_TARGETS=$(($(wc -l < "$out/finite_results.csv")-1))/12" \
+            "STAGE38_NONFINITE_PROBES=$(($(wc -l < "$out/nonfinite_receipts.csv")-1))/9" \
+            "STAGE38_CONTROLS=$(($(wc -l < "$out/control_receipts.csv")-1))/6" \
+            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
+            'STAGE38_NATIVE_PROBES_REPEATED=NO' \
+            | tee "$out/acceptance-summary.txt"
+      - name: இறுதி சான்றுத் தொகுப்பின் SHA-256 manifest உருவாக்குதல்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage38-adjudication"
+          mkdir -p "$out"
+          cd "$out"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 \
+            | sort -z | xargs -0 sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage38-discovery19-adjudication-${{ github.run_id }}
+          path: ${{ runner.temp }}/stage38-adjudication/
+          if-no-files-found: error
+          retention-days: 90
+      - name: தனிமைப்படுத்தப்பட்ட சூழலை அகற்றுதல்
+        if: always()
+        shell: bash
+        run: docker rm -f sql-tamil-stage38-adjudication 2>/dev/null || true
