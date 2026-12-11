@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04B_PRIVATE_BOOTSTRAP_ADAPTED_PREPARED_NOT_RUN",
+  "status": "Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_PREPARED_NOT_RUN",
   "base": "8f67f541aa99a963e5669343bce0f882f4eb8541",
   "fixture_record": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
   "source_audit": {
@@ -69,7 +69,7 @@
     "acl_policy_changed": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the protected bootstrap and both checkout-root and runner-workspace-parent excluded from the manifest. No compiler, Link, or Native.",
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the probe script directly in the verified protected root and both checkout-root and runner-workspace-parent excluded from the manifest. No compiler, Link, or Native.",
   "implementation": {
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
     "workflow": {
@@ -145,8 +145,8 @@
       ],
       "root_acl_verified": true,
       "root_reparse_point_rejected": true,
-      "launch_directory": "bootstrap-launch",
-      "launch_directory_acl": "Must inherit only the verified root ACEs; exact SID set, FullControl, Allow, inherited, unprotected DACL.",
+      "launch_directory": "The protected private root itself; no separate child launch directory.",
+      "launch_directory_acl": "The probe script is created directly under the protected root and inherits the root's exact ObjectInherit ACEs. The unchanged ACL audit will verify the file's effective ACL.",
       "launch_script": "qa/v450/clang_q2c04b_acl_probe.ps1",
       "launch_script_sha256_verified": true,
       "launch_script_git_blob_verified": true,
@@ -165,7 +165,8 @@
       "checkout_root_and_parent_excluded_from_manifest": true,
       "explicit_no_checkout_path_assertion": true,
       "private_directory_acl_count": 3,
-      "existing_acl_mutations": false
+      "existing_acl_mutations": false,
+      "child_launch_directory_created": false
     }
   },
   "hosted_acl_evidence": {
@@ -198,6 +199,21 @@
     ],
     "classification": "Runner checkout workspace directories only; no untrusted owners and no C:/D: root exception failures.",
     "no_compiler_link_or_native": true,
-    "acl_policy_changed": false
+    "acl_policy_changed": false,
+    "latest_bootstrap_attempt": {
+      "run_id": 48878934483,
+      "conclusion": "failure_before_probe_launch",
+      "private_root_created": true,
+      "private_root_acl_verified": true,
+      "failure": "The additional bootstrap-launch child directory did not satisfy the overly strict inherited ACL shape check.",
+      "probe_started": false,
+      "acl_audit_started": false,
+      "artifact_uploaded": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "acl_policy_changed": false,
+      "correction": "Place the launch script directly in the protected root; do not create or independently validate a child launch directory."
+    }
   }
 }

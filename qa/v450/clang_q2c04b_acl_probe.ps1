@@ -23,7 +23,7 @@ $RepoRoot=[IO.Path]::GetFullPath($RepoRoot)
 $privateRoot=[IO.Path]::GetFullPath($PrivateRoot)
 $expectedPrivateRoot=[IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP ('v450-clang-q2c04b-'+$env:GITHUB_RUN_ID)))
 if($privateRoot -cne $expectedPrivateRoot){throw 'Private root path binding mismatch'}
-$launchDir=Join-Path $privateRoot 'bootstrap-launch'
+$launchDir=$privateRoot
 $probeSource=[IO.Path]::GetFullPath($PSCommandPath)
 if(-not $probeSource.StartsWith([IO.Path]::GetFullPath($launchDir).TrimEnd([char]92)+[string][char]92,[StringComparison]::OrdinalIgnoreCase)){throw 'Probe is not running from protected launch directory'}
 if($ProbeSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $probeSource -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ProbeSha256){throw 'Protected launch script SHA-256 mismatch'}
@@ -52,7 +52,7 @@ $nestedSha='33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537'
 $headerSha='afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0'
 $peSha='3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47'
 $gateBlob='aa36a4524ae80ef17cd7c97982869bb55850adeb'
-$contractBlob='2b513c6873671eae5a10dbb17d00e94bf71fa05a'
+$contractBlob='74c18609c27d1f405c5162af4eb02705656d517c'
 $mappingBlob='799609d2f3789113f91466c9a88e03b86ebeea0d'
 $auditBlob='f136b77e6f092a1517af5ae8684e238ef5062c00'
 $attributesBlob='37ae0d1898eeede6e3143e8b1933c158711a1fdb'

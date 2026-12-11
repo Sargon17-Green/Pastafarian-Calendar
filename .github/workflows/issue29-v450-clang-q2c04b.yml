@@ -65,17 +65,9 @@ jobs:
           $rootRules=@($rootAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
           $rootRuleSids=@($rootRules | ForEach-Object {$_.IdentityReference.Value} | Sort-Object -Unique)
           if(-not $rootAcl.AreAccessRulesProtected -or $rootAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $rootRules.Count -ne $ids.Count -or $rootRuleSids.Count -ne $ids.Count -or @($ids | Where-Object {$_ -notin $rootRuleSids}).Count -ne 0 -or @($rootRules | Where-Object {$_.IdentityReference.Value -notin $ids -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private root ACL verification failed'}
-          $launchDir=Join-Path $privateRoot 'bootstrap-launch'
-          [void][IO.Directory]::CreateDirectory($launchDir)
-          $launchItem=Get-Item -LiteralPath $launchDir -Force
-          if(($launchItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Launch directory is a reparse point'}
-          $launchAcl=Get-Acl -LiteralPath $launchDir
-          $launchRules=@($launchAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
-          $launchRuleSids=@($launchRules | ForEach-Object {$_.IdentityReference.Value} | Sort-Object -Unique)
-          if($launchAcl.AreAccessRulesProtected -or $launchAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $launchRules.Count -ne $ids.Count -or $launchRuleSids.Count -ne $ids.Count -or @($ids | Where-Object {$_ -notin $launchRuleSids}).Count -ne 0 -or @($launchRules | Where-Object {$_.IdentityReference.Value -notin $ids -or -not $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Launch directory inherited ACL verification failed'}
           $sourceItem=Get-Item -LiteralPath $source -Force
           if($sourceItem.PSIsContainer -or ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Checkout probe source is not a regular file'}
-          $launchScript=Join-Path $launchDir 'clang_q2c04b_acl_probe.ps1'
+          $launchScript=Join-Path $privateRoot 'clang_q2c04b_acl_probe.ps1'
           if(Test-Path -LiteralPath $launchScript){throw 'Protected launch script already exists'}
           $sourceBytes=[IO.File]::ReadAllBytes($source)
           [IO.File]::WriteAllBytes($launchScript,$sourceBytes)

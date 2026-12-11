@@ -1,22 +1,23 @@
 {
-  "status": "Q2C04B_PRIVATE_BOOTSTRAP_IMPLEMENTED_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_PENDING",
+  "status": "Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_PENDING",
   "base": "2a8e03a921550523443f7fcd4e0af68959366a4b",
   "files": {
     "probe": {
       "path": "qa/v450/clang_q2c04b_acl_probe.ps1",
-      "git_blob": "5c1324aac513ef2d9d8ed43c0f7b2f6593c17e46",
-      "bytes": 49650,
+      "git_blob": "f19928e48af6a4c6edec1269d300287515055c27",
+      "bytes": 49621,
       "lines": 672
     },
     "workflow": {
       "path": ".github/workflows/issue29-v450-clang-q2c04b.yml",
-      "git_blob": "a9a0b67b1e5fe38caa77338f7fca49c76cef498a",
-      "bytes": 7481,
-      "lines": 100
+      "git_blob": "39822fc52196e1f6ca77232201a1177ee433dfd9",
+      "bytes": 6285,
+      "lines": 93
     },
     "contract": {
       "path": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
-      "git_blob": "2b513c6873671eae5a10dbb17d00e94bf71fa05a"
+      "git_blob": "74c18609c27d1f405c5162af4eb02705656d517c",
+      "bytes": 10747
     },
     "acl_audit": {
       "path": "qa/v450/acl_inheritance_audit_v450.ps1",
@@ -75,20 +76,24 @@
     "workflow_timeout_minutes": 8,
     "attempts": 1,
     "protected_private_directories_expected": 3,
-    "existing_acl_mutations": false
+    "existing_acl_mutations": false,
+    "launch_script_directly_under_protected_root": true,
+    "child_launch_directory_created": false,
+    "root_acl_verified_before_probe": true,
+    "exact_path_set_excludes_checkout_root_and_workspace_parent": true
   },
   "fixture_tests": {
     "expected_count": 26,
     "scope": "Synthetic journal, checkout-exclusion and ACL receipt tests; not Windows ACL evidence."
   },
   "limitations": [
-    "The new protected-bootstrap and checkout-exclusion architecture has not yet been executed on the pinned Windows image.",
     "The previous live ACL rejection applies to the old manifest that included checkout directories; it is not evidence of failure of the new manifest.",
     "The exact journal set-equality verifier is implemented but has not yet completed on a passing live ACL run.",
     "Static PE inventory remains ACL coverage only and does not authorize runtime module loading.",
-    "Unresolved delay edges (91) and forwarder exceptions (4) remain unadmitted."
+    "Unresolved delay edges (91) and forwarder exceptions (4) remain unadmitted.",
+    "The direct-under-protected-root launch revision has not yet been executed on the pinned Windows image."
   ],
-  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the protected bootstrap and checkout-root plus runner-workspace-parent excluded. Do not invoke clang-cl.exe, link, or native execution.",
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the launch script directly under the protected root and checkout-root plus runner-workspace-parent excluded. Do not invoke clang-cl.exe, link, or native execution.",
   "first_hosted_attempt": {
     "run_id": 48873462029,
     "conclusion": "failure",
@@ -185,6 +190,23 @@
       "native_executed": false,
       "acl_policy_changed": false,
       "correction": "Move every audit control and required input to protected private copies; exclude checkout and its runner workspace parent from the runtime ACL manifest. Keep the ACL policy unchanged."
+    },
+    {
+      "run_id": 48878934483,
+      "conclusion": "failure_before_probe_launch",
+      "failed_stage": "launch directory inherited ACL verification",
+      "private_root_created": true,
+      "private_root_acl_verified": true,
+      "child_launch_directory_created": true,
+      "child_launch_directory_acl_verified": false,
+      "probe_started": false,
+      "acl_audit_started": false,
+      "artifact_uploaded": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "acl_policy_changed": false,
+      "correction": "Eliminate the unnecessary child launch directory and place the probe script directly under the already verified protected root."
     }
   ],
   "last_live_acl_result": {

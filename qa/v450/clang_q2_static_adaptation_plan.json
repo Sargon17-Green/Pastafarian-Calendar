@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_ACCEPTED_Q2C04B_PRIVATE_BOOTSTRAP_IMPLEMENTED_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_ACCEPTED_Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -42,18 +42,18 @@
       "id": "Q2C-04",
       "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
       "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
-      "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_PRIVATE_BOOTSTRAP_IMPLEMENTED_NOT_RUN",
+      "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_NOT_RUN",
       "evidence": "qa/v450/clang_q2c04b_static_review.json",
-      "next": "Run one hosted read-only exact ACL coverage audit with the protected bootstrap and checkout-root plus runner-workspace-parent excluded. Q2C04c and Q3 remain blocked.",
+      "next": "Run one hosted read-only exact ACL coverage audit with the launch script directly under the protected root and checkout-root plus workspace-parent excluded. Q2C04c and Q3 remain blocked.",
       "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
       "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
       "implementation": {
         "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
-        "probe_blob": "5c1324aac513ef2d9d8ed43c0f7b2f6593c17e46",
+        "probe_blob": "f19928e48af6a4c6edec1269d300287515055c27",
         "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
-        "workflow_blob": "a9a0b67b1e5fe38caa77338f7fca49c76cef498a",
+        "workflow_blob": "39822fc52196e1f6ca77232201a1177ee433dfd9",
         "contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
-        "contract_blob": "2b513c6873671eae5a10dbb17d00e94bf71fa05a",
+        "contract_blob": "74c18609c27d1f405c5162af4eb02705656d517c",
         "audit_script": "qa/v450/acl_inheritance_audit_v450.ps1",
         "audit_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
         "unchanged": true,
@@ -73,7 +73,10 @@
         "existing_acl_mutations": false,
         "compiler_executed": false,
         "link_executed": false,
-        "native_executed": false
+        "native_executed": false,
+        "launch_script_directly_under_protected_root": true,
+        "child_launch_directory": false,
+        "root_acl_verified_in_prior_attempt": true
       },
       "hosted_attempts": [
         {
@@ -158,6 +161,23 @@
           "native_executed": false,
           "acl_policy_changed": false,
           "correction": "Move every audit control and required input to protected private copies; exclude checkout and its runner workspace parent from the runtime ACL manifest. Keep the ACL policy unchanged."
+        },
+        {
+          "run_id": 48878934483,
+          "conclusion": "failure_before_probe_launch",
+          "failed_stage": "launch directory inherited ACL verification",
+          "private_root_created": true,
+          "private_root_acl_verified": true,
+          "child_launch_directory_created": true,
+          "child_launch_directory_acl_verified": false,
+          "probe_started": false,
+          "acl_audit_started": false,
+          "artifact_uploaded": false,
+          "compiler_executed": false,
+          "link_executed": false,
+          "native_executed": false,
+          "acl_policy_changed": false,
+          "correction": "Eliminate the unnecessary child launch directory and place the probe script directly under the already verified protected root."
         }
       ]
     }
@@ -170,7 +190,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the protected bootstrap and checkout-root plus runner-workspace-parent excluded. No compiler, Link, or Native.",
+  "next": "Run one hosted read-only exact ACL coverage audit with the launch script directly under the protected root and checkout-root plus workspace-parent excluded. Q2C04c and Q3 remain blocked.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,
@@ -254,6 +274,23 @@
       "native_executed": false,
       "acl_policy_changed": false,
       "correction": "Move every audit control and required input to protected private copies; exclude checkout and its runner workspace parent from the runtime ACL manifest. Keep the ACL policy unchanged."
+    },
+    {
+      "run_id": 48878934483,
+      "conclusion": "failure_before_probe_launch",
+      "failed_stage": "launch directory inherited ACL verification",
+      "private_root_created": true,
+      "private_root_acl_verified": true,
+      "child_launch_directory_created": true,
+      "child_launch_directory_acl_verified": false,
+      "probe_started": false,
+      "acl_audit_started": false,
+      "artifact_uploaded": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "acl_policy_changed": false,
+      "correction": "Eliminate the unnecessary child launch directory and place the probe script directly under the already verified protected root."
     }
   ]
 }
