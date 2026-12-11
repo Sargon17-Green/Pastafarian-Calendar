@@ -11,6 +11,7 @@ on:
       - 'audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md'
       - 'audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md'
       - '.github/workflows/rust-az-stage23-patch11.yml'
+      - '.github/workflows/rust-az-stage18-discovery09.yml'
       - '.github/workflows/rust-az-stage21-patch10.yml'
       - '.github/workflows/rust-az-stage22-discovery11.yml'
 permissions:
