@@ -19,7 +19,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4e178887b21917a47d1f46300883fdbc5ef2929f
+          ref: 0b14a518e12736ed59715bb07c9c63b338817fa7
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-prefix-calltime-silent"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "4e178887b21917a47d1f46300883fdbc5ef2929f"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "b414f8dc85f08bdf9ee11073677be0d61d541119"
+          test "$(git rev-parse HEAD)" = "0b14a518e12736ed59715bb07c9c63b338817fa7"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "abfba2bd0419990c2b7dd11be780fb1cb7458a58"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
           test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
           gleam build 2>&1 | tee "$out/gleam-build.log"
