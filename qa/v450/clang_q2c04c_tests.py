@@ -226,6 +226,27 @@ class AdapterStructureTests(unittest.TestCase):
         self.assertNotIn("compile_outer_v448", source)
         self.assertNotIn("win32_backend_v433", source)
 
+    def test_clang_query_type_has_no_missing_trace_handles_dependency(self):
+        import ast
+        source = (HERE / "clang_q2c04c_query_type.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        imports = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                imports.append(node.module)
+        self.assertNotIn("trace_handles_v436", imports)
+        self.assertIn("clang_q2c04c_handle_identity", imports)
+        self.assertTrue(any(isinstance(n, ast.ClassDef) and n.name == "TypeQuery" for n in ast.walk(tree)))
+
+    def test_clang_handle_identity_has_no_diagnostic_trace_import(self):
+        import ast
+        source = (HERE / "clang_q2c04c_handle_identity.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        imports = [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module]
+        self.assertNotIn("trace_handles_v436", imports)
+        self.assertTrue(any(isinstance(n, ast.ClassDef) and n.name == "Observer" for n in ast.walk(tree)))
+        self.assertTrue(any(isinstance(n, ast.FunctionDef) and n.name == "diff" for n in ast.walk(tree)))
+
     def test_worker_gate_check_precedes_backend_factory(self):
         import ast
         source = (HERE / "clang_q2c04c_worker.py").read_text(encoding="utf-8")

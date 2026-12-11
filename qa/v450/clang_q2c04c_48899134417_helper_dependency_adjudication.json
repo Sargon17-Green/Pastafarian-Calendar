@@ -144,5 +144,15 @@
     "execution_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes."
+  "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor.",
+  "clang_only_resolution": {
+    "status": "CLANG_ONLY_QUERY_AND_HANDLE_IDENTITY_COPIES_IMPLEMENTED_FIXTURE_RUN_PENDING",
+    "missing_trace_handles": "Removed from the Clang-only query/handle observer import closure. The diagnostic main paths that referenced trace_handles_v436 are not copied.",
+    "legacy_dependency_preserved": "Original V448 helper files remain unchanged.",
+    "remaining_monitor_dependencies": [
+      "win32_backend_v433 -> compile_supervisor_v431 -> compile_policy_v430",
+      "debug_adapter_v446 -> fixture_v433 -> compile_policy_v430"
+    ],
+    "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor."
+  }
 }

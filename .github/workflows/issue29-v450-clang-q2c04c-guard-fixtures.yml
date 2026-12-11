@@ -9,6 +9,8 @@ on:
       - qa/v450/clang_q2c04c_preflight.py
       - qa/v450/clang_q2c04c_worker.py
       - qa/v450/clang_q2c04c_outer.py
+      - qa/v450/clang_q2c04c_handle_identity.py
+      - qa/v450/clang_q2c04c_query_type.py
       - qa/v450/clang_q2c04c_tests.py
       - qa/v450/clang_q2c04c_run_tests.py
       - qa/v450/clang_q2c04c_execution_gate.json

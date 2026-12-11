@@ -110,7 +110,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes.",
+  "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -259,6 +259,14 @@
       "runner": {
         "path": "qa/v450/clang_q2c04c_run_tests.py",
         "blob": "cc40b7541b29a6db93c0ed278073a07a0d9909d5"
+      },
+      "handle_identity": {
+        "path": "qa/v450/clang_q2c04c_handle_identity.py",
+        "blob": "13e49e8109c8c7015480bf448f1a5c60481d1d1d"
+      },
+      "query_type": {
+        "path": "qa/v450/clang_q2c04c_query_type.py",
+        "blob": "697a0dbb09ec41a6a7ade7a98bc11a39eefa5b7c"
       }
     },
     "scope": {
@@ -358,7 +366,8 @@
         "VSLANG"
       ],
       "parent_environment_inherited": false
-    }
+    },
+    "tests_count_pending": 23
   },
   "static_fixture_runner": "qa/v450/clang_q2c04c_run_tests.py",
   "static_fixture_tests": "qa/v450/clang_q2c04c_tests.py",
@@ -437,5 +446,15 @@
       "finding": "Reusing the legacy backend/debug adapter transitively loads the MSVC policy module, even if the worker's direct planned_commands import is removed.",
       "repair": "Create a Clang-specific supervisor/backend/debug-adapter copy: retain only Created/Snapshot data contracts and Win32 process/Job/handle primitives; use the Clang policy's own OutputBudget and explicit environment; remove fixture_v433 and compile_policy_v430 imports."
     }
-  ]
+  ],
+  "helper_dependency_resolution": {
+    "status": "CLANG_ONLY_QUERY_AND_HANDLE_IDENTITY_COPIES_IMPLEMENTED_FIXTURE_RUN_PENDING",
+    "missing_trace_handles": "Removed from the Clang-only query/handle observer import closure. The diagnostic main paths that referenced trace_handles_v436 are not copied.",
+    "legacy_dependency_preserved": "Original V448 helper files remain unchanged.",
+    "remaining_monitor_dependencies": [
+      "win32_backend_v433 -> compile_supervisor_v431 -> compile_policy_v430",
+      "debug_adapter_v446 -> fixture_v433 -> compile_policy_v430"
+    ],
+    "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor."
+  }
 }
