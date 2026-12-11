@@ -1,0 +1,44 @@
+{
+  "status": "Q2C_STATIC_ADAPTATION_PLAN_NOT_IMPLEMENTED",
+  "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
+  "evidence": {
+    "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
+    "inventory_artifact_id": 16535913458,
+    "inventory_sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
+    "manifest_sha256": "3f9479761fbf77e4889cc70c014818009d1553abf14abead1922ec182fcab818",
+    "header_sha256": "afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0",
+    "pe_sha256": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47",
+    "legacy_policy_blob": "180814492995a6164b53894644ce7d9eea670575",
+    "legacy_compile_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68"
+  },
+  "tasks": [
+    {
+      "id": "Q2C-01",
+      "description": "Review and freeze candidate-specific command arguments from LLVM 20.1.8 source/docs; explicit x64 Windows MSVC target, single integrated frontend/assembler where supported, explicit resource root/include search, no implicit config/environment, no Link, first source only. No compiler invocation, including dry-run/version switches.",
+      "acceptance": "Map each old/new option to exact upstream tag and record semantic differences or unresolved flags."
+    },
+    {
+      "id": "Q2C-02",
+      "description": "Construct a distinct closed candidate manifest/validator referencing authenticated inventory and exact original source pins. Validate full include namespace, no reparse or aliases, exact hashes, image-specific constraints, exact PE and source paths. Preserve original manifest/validator byte-identical.",
+      "acceptance": "Positive static validation and negative tamper/missing/duplicate/path/image/gate tests; no process launch API or compile authorization."
+    },
+    {
+      "id": "Q2C-03",
+      "description": "Review static module graph and export forwarder targets, unresolved delay names, and API-set alias/hashed-prefix ambiguities. Keep observed candidates separate from execution admission.",
+      "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census."
+    },
+    {
+      "id": "Q2C-04",
+      "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
+      "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval."
+    }
+  ],
+  "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
+  "scope": {
+    "compiler_execution_allowed": false,
+    "link_allowed": false,
+    "native_allowed": false,
+    "automatic_retry_allowed": false,
+    "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
+  }
+}

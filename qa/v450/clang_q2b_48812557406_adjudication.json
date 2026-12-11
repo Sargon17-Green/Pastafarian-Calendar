@@ -1,0 +1,132 @@
+{
+  "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
+  "run_id": 48812557406,
+  "run_commit": "1e5dbc9dae513028334403053d0d10d6016e1234",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16535913458,
+    "bytes": 374032,
+    "sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
+    "expires_at": "2026-12-18T15:22:38Z",
+    "crc_verified": 5,
+    "internal_sha256_verified": 4,
+    "internal_sha256_mismatches": 0,
+    "member_hashes": {
+      "candidate-manifest.json": "3f9479761fbf77e4889cc70c014818009d1553abf14abead1922ec182fcab818",
+      "header-namespaces.json": "afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0",
+      "pe-candidates.json": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47",
+      "suite.json": "e1d796c6f04af19195b7d32272647e054ff8fbc478a8e68bc27ccd6a1c3e3abe"
+    },
+    "manifest_embedded_member_hashes_verified": 2
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 59203,
+  "bytes_read": 624970654,
+  "compiler": {
+    "path": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "bytes": 101879296,
+    "sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+    "authenticode": "NotSigned (Q1/Q2a evidence)"
+  },
+  "api_set_schema": {
+    "path": "C:\\Windows\\System32\\apisetschema.dll",
+    "bytes": 144800,
+    "sha256": "fd45c0d71100c8d2bff924fc7650b1c2c869fbeea6f8d1f521315e6781de4aaa",
+    "contracts": 936
+  },
+  "headers": {
+    "roots": 6,
+    "files": 4033,
+    "directories": 40,
+    "counts": [
+      {
+        "kind": "llvm-resource",
+        "files": 294,
+        "directories": 12
+      },
+      {
+        "kind": "msvc-include",
+        "files": 361,
+        "directories": 14
+      },
+      {
+        "kind": "sdk-ucrt",
+        "files": 66,
+        "directories": 1
+      },
+      {
+        "kind": "sdk-shared",
+        "files": 303,
+        "directories": 6
+      },
+      {
+        "kind": "sdk-um",
+        "files": 2214,
+        "directories": 5
+      },
+      {
+        "kind": "sdk-winrt",
+        "files": 795,
+        "directories": 2
+      }
+    ]
+  },
+  "pe": {
+    "files": 326,
+    "system32_files": 325,
+    "edges": 12311,
+    "normal_import_edges": 8998,
+    "delay_import_edges": 3313,
+    "unresolved_normal": 0,
+    "unresolved_delay": 91,
+    "unresolved_unique_names": 42,
+    "ambiguous_multiple_candidate_edges": 633,
+    "exact_schema_name_edges": 3989,
+    "hashed_prefix_candidate_only_edges": 6001,
+    "no_schema_match_edges": 2321,
+    "recorded_forwarder_strings": 2620,
+    "root_edges": 7,
+    "unresolved_root_edges": 0,
+    "root_imports": [
+      "advapi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "version.dll"
+    ],
+    "root_delay": [
+      "ole32.dll",
+      "shell32.dll"
+    ]
+  },
+  "q1_crosscheck": {
+    "artifact_id": 16534392435,
+    "artifact_sha256": "ed73eaeef4ebb3838785976375322885d8d5edfa25f811d6c801871bb290b542",
+    "crc_verified": 7,
+    "internal_sha256_verified": 6,
+    "resource_file_count_q1": 294,
+    "resource_file_count_q2b": 294,
+    "resource_relative_name_size_sha256_matches": 294,
+    "direct_dll_path_size_sha256_matches": 7,
+    "root_candidate_sha256_matches": true
+  },
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "acl_policy_changed": false,
+    "installation_performed": false
+  },
+  "limitations": [
+    "Static PE enumeration of candidates is not loader resolution; all export forwarders recorded but not individually resolved.",
+    "91 unresolved delay edges across 42 distinct names remain unadmitted. No wildcard acceptance or claim of unreachable behavior.",
+    "633 multiple-candidate edges and 6001 hashed-prefix-only edges require distinction from exact loader results.",
+    "Header membership observed, but actual driver include/config search not established.",
+    "No runtime closure, no ACL preflight for candidate execution, no Q3 authority.",
+    "Raw Actions artifact has retention deadline; this record preserves digests and findings, not the full artifact bytes."
+  ],
+  "next": "qa/v450/clang_q2c_static_adaptation_plan.json"
+}

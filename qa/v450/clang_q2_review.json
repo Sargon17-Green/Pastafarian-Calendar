@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_ACCEPTED_Q2B_SECURITY_CONTRACT_DRAFT_Q3_BLOCKED",
+  "status": "Q2A_ACCEPTED_Q2B_INVENTORY_ACCEPTED_Q2C_ADAPTATION_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,5 +117,30 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Q2b construct and verify separate candidate manifest, full exact header namespaces, PE/API-set/module candidate closure, executable trust prerequisites and monitor adaptation. No candidate execution; Q3 blocked."
+  "next": "Complete Q2C-01 through Q2C-04 in separate closed candidate path; no compiler invocation; Q3 blocked.",
+  "inventory": {
+    "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
+    "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
+    "run_id": 48812557406,
+    "artifact": {
+      "id": 16535913458,
+      "bytes": 374032,
+      "sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
+      "expires_at": "2026-12-18T15:22:38Z",
+      "crc_verified": 5,
+      "internal_sha256_verified": 4,
+      "internal_sha256_mismatches": 0,
+      "member_hashes": {
+        "candidate-manifest.json": "3f9479761fbf77e4889cc70c014818009d1553abf14abead1922ec182fcab818",
+        "header-namespaces.json": "afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0",
+        "pe-candidates.json": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47",
+        "suite.json": "e1d796c6f04af19195b7d32272647e054ff8fbc478a8e68bc27ccd6a1c3e3abe"
+      },
+      "manifest_embedded_member_hashes_verified": 2
+    },
+    "pe_files": 326,
+    "header_files": 4033,
+    "unresolved_delay_edges": 91,
+    "ambiguous_edges": 633
+  }
 }
