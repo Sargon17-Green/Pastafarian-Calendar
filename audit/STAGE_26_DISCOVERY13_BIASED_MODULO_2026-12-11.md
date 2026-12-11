@@ -211,3 +211,25 @@ STAGE26_THIRD_CI_ORACLE=FAIL_CASE_N1_PREFIX_AND_DOMAIN_MARKER_MISSING
 STAGE26_THIRD_CI_STRICT_RED=NOT_RUN
 
 Üçüncü namizəd run-u 305fcfbb9bff12c74b7e4c78b969be0f76d0e02a başlığında tamamlandı/uğursuz oldu. Hər iki format yoxlaması və workspace/QA all-targets testləri exit0 verdi. Workspace lockfile yaradıldı, 1128 baytlıq evidence/workspace-Cargo.lock kimi saxlanıldı; SHA256 yuxarıda qeydə alınıb. Arxiv CRC 22/22, daxili manifest 21/21 yoxlamasından keçdi. Oracle ilk N=1 sətrini Cargo test prefiksinə görə tanımadı; əlavə olaraq müqavilənin tələb etdiyi STAGE26_DOMAIN_AND_MAPPING=PASS marker-i Rust testlərində yox idi. Bu parser/fixture müqaviləsi uyğunsuzluğudur, paylanma hesablaması üzrə uğursuz Rust testi deyil. Strict-RED oracle uğursuz olduğuna görə başlamadı. Növbəti namizəd düzəlişi marker sətirlərini normallaşdırır, giriş sahəsi və köhnə xəritələmə üçün ayrıca test əlavə edir və sərhəd müqayisəsini birbaşa boolean predicate ilə yoxlayır.
+
+
+## 12. Dördüncü namizəd icrası və strict-RED çıxış yoxlayıcısının düzəlişi
+
+STAGE26_FOURTH_CI_RUN=48895956474
+STAGE26_FOURTH_CI_JOB=150374396246
+STAGE26_FOURTH_CI_ARTIFACT_ID=16581095033
+STAGE26_FOURTH_CI_ARTIFACT_BYTES=377760
+STAGE26_FOURTH_CI_ARTIFACT_SHA256=ac3ac1053a3a04bb54e04dae17e3ab24508b566113028215a49bebf45c04a39b
+STAGE26_FOURTH_CI_ZIP_CRC=26/26
+STAGE26_FOURTH_CI_MANIFEST=25/25
+STAGE26_FOURTH_CI_FORMAT=PASS
+STAGE26_FOURTH_CI_WORKSPACE_NATIVE=PASS
+STAGE26_FOURTH_CI_QA_NATIVE=PASS
+STAGE26_FOURTH_CI_ORACLE=PASS
+STAGE26_FOURTH_CI_STRICT_RED_EXIT=101
+STAGE26_FOURTH_CI_STRICT_RED_MARKER=PASS
+STAGE26_FOURTH_CI_ASSERTION=EXPECTED_DISTRIBUTION_MISMATCH
+STAGE26_FOURTH_CI_WORKFLOW=FAIL_GREPLINE_LAYOUT_ONLY
+STAGE26_CLOSURE=NOT_CLAIMED
+
+Dördüncü namizəd run-u 5f94c98d76ec440c93338207468798309679deb1 başlığında tamamlandı/uğursuz oldu. Hər iki format, workspace all-targets, Stage26 QA all-targets və müstəqil oracle uğurludur. Strict-RED əmri exit101 verdi; çıxışda dəqiq marker, test adı və assertion mismatch mövcuddur. Arxiv CRC 26/26 və daxili manifest 25/25 yoxlamasından keçdi. İş axınının uğursuz addımı yalnız grep yoxlamasıdır: Cargo test çərçivəsi test adını/markerini bir sətirdə, FAILED sözünü növbəti ayrıca sətirdə verir. Workflow indi test adını və ayrıca FAILED sətrini müstəqil yoxlayır. Bu düzəliş yalnız CI sübut yoxlayıcısına aiddir; Rust istehsal mənbəyi və QA hesablaması dəyişmir. Stage26 qəbul edilməyib; yeni run-un tamamlanmış nəticəsi və artefaktı gözlənilir.

@@ -209,7 +209,8 @@ jobs:
           cat evidence/strict-red-stdout.txt evidence/strict-red-stderr.txt > evidence/strict-red.txt
           test "$rc" -eq 101
           grep -Fq 'DISCOVERY13_BIASED_MODULO_SELECTION' evidence/strict-red.txt
-          grep -Fq 'test discovery13_biased_modulo_expected_red ... FAILED' evidence/strict-red.txt
+          grep -Fq 'test discovery13_biased_modulo_expected_red' evidence/strict-red.txt
+          grep -Fxq 'FAILED' evidence/strict-red.txt
           grep -Fq 'assertion' evidence/strict-red.txt
 
       - name: Namizəd sübutunu yekunlaşdır
