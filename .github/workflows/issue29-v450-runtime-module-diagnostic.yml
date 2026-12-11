@@ -29,7 +29,7 @@ jobs:
           $status='FAIL';$failure=$null
           try{
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runtime diagnostic scope/image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'b458dbaa51bbd72db75502a1cd7a2092fc0bf456'){throw 'Diagnostic commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'eb4e011ea561b4c01675662d7543a7739875a951'){throw 'Diagnostic commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned V448 bundle drift'}
             $extract=Join-Path $env:RUNNER_TEMP 'i29-v450-runtime-module-extract'
@@ -39,11 +39,20 @@ jobs:
             $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
             $found=@(Get-ChildItem -LiteralPath $extract -Recurse -File -Force | ForEach-Object {[IO.Path]::GetRelativePath($extract,$_.FullName).Replace('\','/')})
             if($found.Count -ne $expected.Count -or @(Compare-Object ($expected|Sort-Object) ($found|Sort-Object)).Count){throw 'V448 bundle membership drift'}
-            foreach($name in @('compile_worker_v448.py','compile_outer_v448.py','module_gate_v445.py','preflight_v448.py','acl_preflight_v448.ps1','run_v448.ps1')){
+            foreach($name in @('build_manifest_v448.py','compile_worker_v448.py','compile_outer_v448.py','module_gate_v445.py','preflight_v448.py','acl_preflight_v448.ps1','run_v448.ps1','compile_policy_v430.py')){
               $src=Join-Path $extract $name
               if(-not (Test-Path -LiteralPath $src -PathType Leaf)){throw "Missing bundle source: $name"}
               Copy-Item -LiteralPath $src -Destination (Join-Path $out $name)
             }
+            $helperZip=Join-Path $env:GITHUB_WORKSPACE 'qa/v434/fixtures_v433.zip'
+            if((Get-FileHash -LiteralPath $helperZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518'){throw 'Pinned helper ZIP drift'}
+            $helperDir=Join-Path $env:RUNNER_TEMP 'i29-v450-runtime-helper-extract'
+            if(Test-Path -LiteralPath $helperDir){throw 'Helper extract path exists'}
+            New-Item -ItemType Directory -Path $helperDir | Out-Null
+            Expand-Archive -LiteralPath $helperZip -DestinationPath $helperDir
+            $policy=Join-Path $helperDir 'compile_policy_v430.py'
+            if(-not (Test-Path -LiteralPath $policy -PathType Leaf)){throw 'compile_policy_v430.py missing'}
+            Copy-Item -LiteralPath $policy -Destination (Join-Path $out 'compile_policy_v430.py')
             $dll=[IO.Path]::GetFullPath((Join-Path $env:windir 'System32\rsaenh.dll'))
             if($dll -ine 'C:\Windows\System32\rsaenh.dll'){throw 'Unexpected RSAENH path'}
             if(-not (Test-Path -LiteralPath $dll -PathType Leaf)){throw 'RSAENH missing'}
@@ -86,7 +95,7 @@ jobs:
               scope='Observe exact Windows image file metadata, hash, signature and ACL only. No module allowlist change; no compiler or target process launched.'
             } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'rsaenh_file_evidence.json') -Encoding utf8
             $scriptHashes=@()
-            foreach($name in @('compile_worker_v448.py','compile_outer_v448.py','module_gate_v445.py','preflight_v448.py','acl_preflight_v448.ps1','run_v448.ps1')){
+            foreach($name in @('build_manifest_v448.py','compile_worker_v448.py','compile_outer_v448.py','module_gate_v445.py','preflight_v448.py','acl_preflight_v448.ps1','run_v448.ps1','compile_policy_v430.py')){
               $p=Join-Path $out $name
               $scriptHashes+=,[ordered]@{path=$name;bytes=(Get-Item -LiteralPath $p).Length;sha256=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
             }
