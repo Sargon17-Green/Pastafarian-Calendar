@@ -46,6 +46,7 @@ try {
         'docs/STAGE46_DISCOVERY31_THIRD_NEIGHBOR_GATE_CONTRACT_20261211.md',
         'src/StageMetadataState.ps1',
         'tests/Stage46.Tests.ps1',
+        'tests/StrictUtf8StageMetadata.Tests.ps1',
         'tests/VerifyStage46Evidence.ps1'
     )
     if ($changed46.Count -ne $expectedChanged46.Count) { throw 'Hindi eksakto ang allowlist ng mga Stage46 file' }

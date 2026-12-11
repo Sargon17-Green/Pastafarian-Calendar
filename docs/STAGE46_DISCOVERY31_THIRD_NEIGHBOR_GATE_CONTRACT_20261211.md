@@ -17,6 +17,19 @@ Ang eksaktong selyadong Stage45 predecessor ay commit 3228badbd362788f85d1da0fa8
 
 Dapat maging ninuno ng kasalukuyang Stage46 checkout ang eksaktong Stage45 commit. Dapat maibalik ng Stage46 metadata projection ang eksaktong selyadong Stage45 metadata bytes. Hindi maaaring baguhin ang LAST_COMPLETED_STAGE=45. Nananatiling hindi binabago ang mga source at oracle file.
 
+## Eksaktong saklaw ng mga file
+
+Ang diff mula sa nakapirming Stage45 commit hanggang sa Stage46 checkout ay dapat maglaman lamang ng pitong landas na ito:
+
+- `.github/workflows/canonical-names-lock.yml`
+- `DEVELOPMENT_STAGE.md`
+- `docs/STAGE46_DISCOVERY31_THIRD_NEIGHBOR_GATE_CONTRACT_20261211.md`
+- `src/StageMetadataState.ps1`
+- `tests/Stage46.Tests.ps1`
+- `tests/StrictUtf8StageMetadata.Tests.ps1`
+- `tests/VerifyStage46Evidence.ps1`
+
+Ang `tests/StrictUtf8StageMetadata.Tests.ps1` ay regression guard ng Stage01 para tanggapin lamang ang eksaktong Stage46 research-only metadata habang pinananatili ang mga nakapirming kondisyon ng Stage45. Pagsusulit lamang ito; hindi nito binabago ang production source o ang normative oracle.
 ## Eksaktong matrix
 
 Itakda ang F = Get-NormFoundationDay at Y = Get-NormYear5000(F), na may O = OpenGateDay at C = CloseGateDay. Gamitin ang anim na calculation day:
