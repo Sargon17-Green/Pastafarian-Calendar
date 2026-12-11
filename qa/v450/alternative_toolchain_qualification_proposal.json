@@ -1,0 +1,58 @@
+{
+  "status": "PROPOSED_NOT_APPROVED_NOT_QUALIFIED",
+  "date": "2026-12-11",
+  "baseline": "74b206f160cfa68efdcc62c7f36346593a1e70b5",
+  "msvc": {
+    "toolset": "14.44.35207",
+    "compile_accepted": false,
+    "last_compile_run": 48766584273,
+    "acl_pass_preserved": true,
+    "reason": "UNEXPECTED_THIRD_PROCESS_VCTIP",
+    "iat_adjudication": "qa/v450/vctip_iat_48775238142_adjudication.json",
+    "suppression": "No supported launch suppression established; no fabricated crash state or registry modification."
+  },
+  "candidate": {
+    "name": "LLVM clang-cl",
+    "version_from_public_image_inventory": "20.1.8",
+    "actual_file_identity": "NOT_VERIFIED",
+    "candidate_path": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "path_status": "HYPOTHESIS_TO_VERIFY",
+    "compatibility": "MSVC-compatible driver, not identical compiler or automatic ABI equivalence",
+    "integrated_frontend_and_assembler": "Documented capabilities; version-specific flag acceptance and child-free behavior NOT_VERIFIED"
+  },
+  "sources": [
+    "https://clang.llvm.org/docs/UsersManual.html#clang-cl",
+    "https://clang.llvm.org/docs/ClangCommandLineReference.html",
+    "https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md"
+  ],
+  "qualification": [
+    {
+      "stage": "Q1",
+      "scope": "Read-only inventory of candidate executable, PE architecture, exact file hashes, signature status, static imports, installed resource headers, SDK and runtime candidates. No target executable invocation; no installation.",
+      "acceptance": "Exact paths and identities captured on approved image, bounded and no unresolved claims about dynamic dependencies."
+    },
+    {
+      "stage": "Q2",
+      "scope": "Offline review of existing diagnostic C source, required flags, ABI, toolchain manifest and monitor adaptation proposal.",
+      "acceptance": "Enumerate unsupported or altered flags and dependencies; preserve historical MSVC pins; separate candidate manifest and fail-closed process/module policy."
+    },
+    {
+      "stage": "Q3",
+      "scope": "Only after separate explicit owner approval, bounded compile-only experiment with one candidate compiler execution, no link or Native.",
+      "acceptance": "Same-host ACL pass, exact source and dependency pins, strict monitored process and module constraints, verified exit and cleanup; no unexpected child; no acceptance by telemetry assumptions."
+    }
+  ],
+  "invariants": {
+    "historical_msvc_evidence_preserved": true,
+    "acl_policy_changed": false,
+    "process_count_relaxed": false,
+    "module_allowlist_relaxed": false,
+    "registry_changed": false,
+    "compiler_invoked": false,
+    "link_invoked": false,
+    "native_invoked": false,
+    "installation_performed": false,
+    "compile_gate_reopened": false
+  },
+  "decision_required": "Approve Q1 read-only inventory of clang-cl candidate in a separate qualification path. No approval for candidate adoption or compiler execution is implied."
+}
