@@ -1,0 +1,126 @@
+name: Stadio 52 — pura tri-kaza mezurado post optimumigo
+
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-profile-20261207'
+    paths:
+      - '.github/workflows/stage52-fixed-target-three-case-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-target-three-case-profile:
+    name: Pura mezurado de tri produktaj kazoj
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Elprenu la precizan produktan fonton
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 926aafe1f34b106f112a198339aaff8ba5c56f23
+          persist-credentials: false
+
+      - name: Instalu la fiksitajn ilojn
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Kontrolu la precizan fonton kaj konstruu sen ŝanĝoj
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-fixed-target-three-case-profile"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "926aafe1f34b106f112a198339aaff8ba5c56f23"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "a84bbeea6a73e00aadf81fe60ae2b62ac709504f"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
+          test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
+          test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
+          {
+            echo "SOURCE_HEAD=926aafe1f34b106f112a198339aaff8ba5c56f23"
+            echo "FOUNDATION_DAY=-15055671"
+            echo "TARGET_DAY=-15054921"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+          } 2>&1 | tee "$out/setup.log"
+          gleam build 2>&1 | tee "$out/gleam-build.log"
+          git diff --exit-code -- src test
+          test -z "$(git status --porcelain -- src test)"
+          echo "FONTARO_NETUSXITA" > "$out/source-integrity.txt"
+
+      - name: Mezuru la tri kazojn sen instrumentado
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-fixed-target-three-case-profile"
+          cat > "$out/stage52_clean_case.erl" <<'ERL'
+          -module(stage52_clean_case).
+          -export([run/0]).
+          
+          run() ->
+            C = list_to_integer(os:getenv("CALC_DAY")),
+            T = list_to_integer(os:getenv("TARGET_DAY")),
+            Started = erlang:monotonic_time(millisecond),
+            Result = 'pastafari@calendar':calendar_date(C, T),
+            Elapsed = erlang:monotonic_time(millisecond) - Started,
+            io:format(
+              "CLEAN_PROFILE_RESULT calc=~p target=~p elapsed_ms=~p result=~p result_hash=~p~n",
+              [C, T, Elapsed, Result, erlang:phash2(Result)]
+            ),
+            halt(0).
+          
+          ERL
+          erlc -o "$out" "$out/stage52_clean_case.erl"
+          printf 'case\tcalc_day\ttarget_day\texit\n' > "$out/clean-exits.tsv"
+          run_clean_case() {
+            label="$1"
+            calc="$2"
+            target="$3"
+            set +e
+            /usr/bin/time -v timeout --kill-after=5s 90s env \
+              CALC_DAY="$calc" TARGET_DAY="$target" \
+              erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_clean_case run \
+              > "$out/clean-$label.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\t%s\t%s\n' "$label" "$calc" "$target" "$rc" >> "$out/clean-exits.tsv"
+            grep -E '^(CLEAN_PROFILE_RESULT)|Maximum resident set size|Exit status' "$out/clean-$label.log" || true
+          }
+          run_clean_case minus-500 -15056171 -15054921
+          run_clean_case zero -15055671 -15054921
+          run_clean_case plus-500 -15055171 -15054921
+          cat "$out/clean-exits.tsv"
+          awk -F '\t' 'NR>1 && $4 != 0 { bad=1 } END { exit bad }' "$out/clean-exits.tsv"
+
+          printf 'case\tcalc_day\ttarget_day\telapsed_ms\tresult_hash\texpected_hash\n' > "$out/clean-results.tsv"
+          record_clean_result() {
+            label="$1"
+            expected_hash="$2"
+            first_line="$(grep -m1 '^CLEAN_PROFILE_RESULT' "$out/clean-$label.log")"
+            hash_line="$(grep -m1 'result_hash=' "$out/clean-$label.log")"
+            calc="$(sed -E 's/.* calc=([^ ]+).*/\1/' <<<"$first_line")"
+            target="$(sed -E 's/.* target=([^ ]+).*/\1/' <<<"$first_line")"
+            elapsed="$(sed -E 's/.* elapsed_ms=([^ ]+).*/\1/' <<<"$first_line")"
+            actual_hash="$(sed -E 's/.* result_hash=([0-9]+).*/\1/' <<<"$hash_line")"
+            test -n "$elapsed"
+            test "$actual_hash" = "$expected_hash"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$calc" "$target" "$elapsed" "$actual_hash" "$expected_hash" >> "$out/clean-results.tsv"
+          }
+          record_clean_result minus-500 31073921
+          record_clean_result zero 114432857
+          record_clean_result plus-500 127121884
+          sum="$(awk -F '\t' 'NR>1 { total += $4 } END { printf "%.0f", total }' "$out/clean-results.tsv")"
+          printf 'PRODUCT_SUM_MS=%s\nBASELINE_SUM_MS=55933\nTARGET_SUM_MS=40000\n' "$sum" | tee "$out/product-sum.txt"
+          test "$sum" -le 40000
+
+      - name: Konservu la tri-kazajn mezurpruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-fixed-target-three-case-\${{ github.run_id }}
+          path: stage52-fixed-target-three-case-profile/
+          if-no-files-found: error
+          retention-days: 30

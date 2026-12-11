@@ -19,7 +19,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4a9c76a219375b350f529e59e4db749bf649836e
+          ref: 926aafe1f34b106f112a198339aaff8ba5c56f23
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-prefix-calltime-silent"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "4a9c76a219375b350f529e59e4db749bf649836e"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "7e9a8e8ebc6273985ef5ac06357d1faae894a3bd"
+          test "$(git rev-parse HEAD)" = "926aafe1f34b106f112a198339aaff8ba5c56f23"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "a84bbeea6a73e00aadf81fe60ae2b62ac709504f"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
           test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
           gleam build 2>&1 | tee "$out/gleam-build.log"
@@ -83,7 +83,7 @@ jobs:
             Setup = [{MFA, enable_trace(MFA)} || MFA <- Mfas],
             io:format("PROFILE_BEGIN engine=~s phase=~s calc=~p target=~p state_source=~s limit_ms=~p~n",
               [Engine, Phase, C, T, StateSource, Limit]),
-            io:format("PROFILE_METRIC call_time=inkluziva_por_funkcio; ne_sumu_nestitajn_MFAojn~n", []),
+            io:format("PROFILE_METRIC call_time=akumulita_por_MFA; ne_sumu_MFAojn~n", []),
             io:format("TRACE_SETUP ~p~n", [Setup]),
             validate_trace_setup(Setup, Cal, Suffix),
             Parent = self(),
@@ -158,6 +158,7 @@ jobs:
               {Cal, sort_anchor_candidates, 3}, {Cal, build_year_structure, 3},
               {Cal, weave_prefix_factors, 4}, {Cal, unrank_weave_choice, 13},
               {Cal, count_weavings_from_factor, 6}, {Cal, choose_month_weaving, 2},
+              {Cal, positive_gcd, 2}, {Cal, multiply_reduced_ratios, 4}, {Cal, scaled_ratio, 3},
               {Suffix, open_prefix_factor_with_cache, 3},
               {Suffix, count_open_prefix, 5}, {Suffix, insertion_row, 5},
               {Suffix, fused_final_rows, 7}, {Suffix, fused_final_rows_with_weights, 6},
