@@ -1,0 +1,18 @@
+{
+  "status": "Q2B_INVENTORY_PREPARED_NOT_RUN",
+  "base": "6df531b45b2364c6218bd4801ca0abf70014df6c",
+  "q2a_blob": "fc182c66c1c6b05c7056291b2c7de60532aa17ad",
+  "contract_blob": "529ba4997a720b1cfb9c7eb5b1d065395b5f3d48",
+  "scope": "Observational exact six header trees, normal/delay imports recursively, API-set schema candidates and all export forwarder strings. No loader claim, no compiler or helper invocation, no installation, no policy mutation.",
+  "limits": {
+    "job_minutes": 5,
+    "inventory_seconds": 210,
+    "total_bytes": 1610612736,
+    "header_files": 16000,
+    "pe_files": 512,
+    "pe_edges": 20000
+  },
+  "candidate_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+  "legacy_compile_gate": "CONSUMED_UNCHANGED",
+  "next": "Inspect artifact and identify unresolved static imports/forwarders and command, trust and monitoring prerequisites; no Q3 authority."
+}
