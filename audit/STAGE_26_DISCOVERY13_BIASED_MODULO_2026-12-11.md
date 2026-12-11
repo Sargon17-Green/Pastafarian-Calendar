@@ -171,3 +171,23 @@ STAGE26_ROOT_CARGO_LOCK=ABSENT
 STAGE26_FIRST_CI_FAILURE=ONLY_QA_RUSTFMT_BEFORE_NATIVE
 
 İlk namizəd run-u 89cec6d6e9130f60846784d312953dffe19bbe83 başlığında tamamlandı/uğursuz oldu. Arxiv CRC 14/14, daxili manifest 13/13 yoxlamasından keçdi. Format fərqi yalnız tests/discovery13.rs faylında assert_eq! arqumentlərinin bir sətirdə yerləşdirilməsi idi; mənbə tokenləri və test məntiqi dəyişdirilmir. Workspace format exit0, QA format exit1; buna görə workspace/QA Native, oracle və strict-RED işə düşmədi. Kök Cargo.lock Git ağacında mövcud deyil; əvvəlki source-pins addımı bu yoxluğu fatal git rev-parse mesajı ilə göstərirdi, lakin addımın çıxış kodunu pozmurdu. Növbəti workflow düzəlişi bu vəziyyəti açıq şəkildə Cargo.lock=ABSENT kimi qeydə alır.
+
+
+## 10. İkinci namizəd icrası və workspace lock düzəlişi
+
+STAGE26_SECOND_CI_RUN=48895275768
+STAGE26_SECOND_CI_JOB=150372041530
+STAGE26_SECOND_CI_ARTIFACT_ID=16579703986
+STAGE26_SECOND_CI_ARTIFACT_BYTES=3793
+STAGE26_SECOND_CI_ARTIFACT_SHA256=54e232cbe502a220c2a56ef817df3aaf51e52c94d9a2fcbe0a7d78a9f1c69e2f
+STAGE26_SECOND_CI_ZIP_CRC=17/17
+STAGE26_SECOND_CI_MANIFEST=16/16
+STAGE26_SECOND_CI_FORMAT=PASS
+STAGE26_SECOND_CI_WORKSPACE_EXIT=101
+STAGE26_SECOND_CI_FAILURE=ROOT_CARGO_LOCK_MISSING_WITH_LOCKED_FLAG
+STAGE26_SECOND_CI_QA_NATIVE=NOT_RUN
+STAGE26_SECOND_CI_ORACLE=NOT_RUN
+STAGE26_SECOND_CI_STRICT_RED=NOT_RUN
+STAGE26_ROOT_CARGO_LOCK_POLICY=GENERATE_AND_CAPTURE_DURING_WORKSPACE_TEST
+
+İkinci namizəd run-u eeb110ffc7dbea92bd389c3fa349f8573f191d04 başlığında tamamlandı/uğursuz oldu. Arxiv CRC 17/17, daxili manifest 16/16 yoxlamasından keçdi. Hər iki format yoxlaması exit0 verdi. Workspace test isə exit101 ilə dayandı: kök Cargo.lock repozitoriyada yoxdur və --locked parametrinə görə Cargo onu yarada bilmədi. Bu, test uğursuzluğu deyil, testdən əvvəlki lockfile müqaviləsinin uyğunsuzluğudur; QA crate, oracle və strict-RED icrası başlamadı. Workflow indi workspace cargo test-i --locked olmadan işlədir və uğurlu olduqda yaranmış Cargo.lock-u workspace-Cargo.lock adı ilə sübut arxivinə köçürür. QA crate-in öz izlənən Cargo.lock faylı üçün --locked saxlanılır. İstehsal mənbələri dəyişdirilmir.

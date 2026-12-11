@@ -121,7 +121,7 @@ jobs:
           {
             echo 'cargo fmt --all -- --check'
             echo 'cargo fmt --manifest-path qa/stage26_biased_modulo/Cargo.toml -- --check'
-            echo 'cargo test --locked --all-targets -- --nocapture --test-threads=1'
+            echo 'cargo test --all-targets -- --nocapture --test-threads=1'
             echo 'cargo test --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked --all-targets -- --nocapture --test-threads=1'
             echo 'python3 qa/stage26_biased_modulo/oracle.py evidence/qa-stdout.txt'
             echo 'cargo test --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked --test discovery13 discovery13_biased_modulo_expected_red -- --ignored --exact --nocapture --test-threads=1'
@@ -160,12 +160,14 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          timeout --signal=TERM --kill-after=5s 900s cargo test --locked --all-targets -- --nocapture --test-threads=1 \
+          timeout --signal=TERM --kill-after=5s 900s cargo test --all-targets -- --nocapture --test-threads=1 \
             > evidence/workspace-stdout.txt 2> evidence/workspace-stderr.txt
           rc=$?
           set -e
           printf '%s\n' "$rc" > evidence/workspace-exit.txt
           test "$rc" -eq 0
+          test -f Cargo.lock
+          cp Cargo.lock evidence/workspace-Cargo.lock
 
       - name: Stage26 QA all-targets yoxlaması
         if: steps.gate.outputs.mode == 'candidate'
