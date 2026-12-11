@@ -1,0 +1,277 @@
+name: SQL தமிழ் — கட்டம் 40 DISCOVERY20
+on:
+  push:
+    branches:
+      - 'SQL\+தமிழ்'
+    paths:
+      - '.github/workflows/sql-tamil-canonical-discovery20.yml'
+      - 'artifacts/stage-40/canonical-discovery20/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sql-tamil-stage40-discovery20
+  cancel-in-progress: false
+jobs:
+  isolated-discovery20:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: அடையாளம் மற்றும் மூலப் பூட்டுகள்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage40-evidence"
+          mkdir -p "$out"
+          test "$(git branch --show-current)" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor e40c2001caa22a00a5c991bde5c9407409f72488 "$GITHUB_SHA"
+          git diff --exit-code e40c2001caa22a00a5c991bde5c9407409f72488 "$GITHUB_SHA" -- sql/
+          git diff --check e40c2001caa22a00a5c991bde5c9407409f72488 "$GITHUB_SHA"
+          grep -qx 'CURRENT_STAGE=40' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE39_STATUS=ACCEPTED_GREEN' DEVELOPMENT_STAGE.md
+          grep -qx 'STAGE40_STATUS=OPEN_NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-40/canonical-discovery20/CONTRACT.md")" = 7fb650f3e85b0b968dd05e83a5f49363fb23387b
+          while read -r expected path; do
+            test "$(git hash-object "$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/source-git-locks.txt"
+          done <<'LOCKS'
+          9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5 sql/00_schema.sql
+          b28730931e26ee65eaf9108621320d73f458ba07 sql/01_source_language_catalog.sql
+          3367fe9c34e830b0bd99049ebef64398d150cd79 sql/02_monster_bootstrap.sql
+          1ce2241ce7bfc22283028e4c881a0f5fa593a33e artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql
+          fa5eecee2f01510e6f17bd8ef50fa99f2e979e39 artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql
+          72ae68d3ec009f65f081a099c8bf06e0dd3ed9d6 sql/03_stage02_production_core.sql
+          caed82dc41d7a259953dc817d5e0722038821310 sql/04_stage02_stone_states.sql
+          f465b466d4a00e24baa689561725a12e5478bf55 sql/05_stage02_hidden_drop.sql
+          caf2991b2ae89f99074d80814655d162f6c68b78 sql/06_stage02_visible_drops.sql
+          0ad25cc4054f46fba66c10dfeffcd81d49f32399 sql/07_stage02_bowls.sql
+          f84f0ac6c2b570aa3ef61038247a44e602014534 sql/08_stage02_bowl_round.sql
+          2f2f2e19e8851b3130f3c3d5edafd5dfbc6923f9 sql/09_stage02_post_stir_round.sql
+          c5c6be7c02c255382ae7c317bfbf17138a12788c sql/10_stage02_sauce.sql
+          b9339560c58cd7a6ab13871ad144257e01c26b84 sql/11_stage02_answer_stream.sql
+          bde130055cead8d3e5677acac516af7329819748 sql/12_stage02_choose_rank.sql
+          d4044e6a4f2f2ae94795233dd3aa14a7d7edaf9e sql/13_stage02_gate_gaps.sql
+          b94cf35123b30d46cb2fb38296d65d676747252a sql/14_stage02_gate_day_selector.sql
+          4d0ad4326b2488e8d2260ffff37f0a93ce49e4f9 sql/15_stage02_year5000_gate_candidates.sql
+          7671040bd0ec5a182ed811f6f3713d970b2f7c98 sql/16_stage02_year5000.sql
+          116e330d0215f58e23e94b4b573071ad24d44664 sql/17_stage02_adjacent_year_navigation.sql
+          c204a314972b22a4a38f06a02c2fe1bd5bde7acf sql/18_stage02_target_year_navigation.sql
+          ce17bf6fd166451b6904411c5e29d1b26d92e278 sql/test/10_normative_reference.sql
+          LOCKS
+          test "$(wc -l < "$out/source-git-locks.txt")" -eq 22
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nTESTED_SHA=%s\nRUN_ID=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$out/versions.txt"
+          cp artifacts/stage-40/canonical-discovery20/CONTRACT.md "$out/"
+      - name: ஏற்கப்பட்ட முந்தைய சான்றுத் தொகுப்பைப் பெறுதல்
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 120 --header "Authorization: Bearer $GH_TOKEN" --header "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16507445478/zip" --output "$RUNNER_TEMP/stage39.zip"
+          echo '9c59c17e520dba0688113deff100f6f73bb6b713ab35442a4d068922ce57cb02  stage39.zip' | (cd "$RUNNER_TEMP" && sha256sum -c -)
+      - name: தனிமைப்படுத்தப்பட்ட PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name sql-tamil-stage40 --network none --cpus=2 --memory=2g -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.12
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec sql-tamil-stage40 pg_isready -U postgres; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          docker exec -u postgres sql-tamil-stage40 createdb candidate_prod
+          docker exec -u postgres sql-tamil-stage40 psql -X -At -d candidate_prod -c 'SHOW server_version;' | tee -a "$RUNNER_TEMP/stage40-evidence/versions.txt"
+          docker exec -u postgres sql-tamil-stage40 psql -X -At -d candidate_prod -c 'SHOW server_version_num;' | grep -qx 170012
+          sed -n '/^CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)/,/^\$save_value\$;/p' artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql > "$RUNNER_TEMP/restore_patch01_save_value.sql"
+          test "$(wc -l < "$RUNNER_TEMP/restore_patch01_save_value.sql")" -eq 5
+          for file in \
+            sql/00_schema.sql \
+            sql/01_source_language_catalog.sql \
+            sql/02_monster_bootstrap.sql \
+            artifacts/stage-02/canonical-discovery01/03_canonical_discovery01.sql \
+            artifacts/stage-03/canonical-patch01/04_canonical_patch01.sql \
+            sql/03_stage02_production_core.sql \
+            sql/04_stage02_stone_states.sql \
+            sql/05_stage02_hidden_drop.sql \
+            sql/06_stage02_visible_drops.sql \
+            "$RUNNER_TEMP/restore_patch01_save_value.sql" \
+            sql/07_stage02_bowls.sql \
+            sql/08_stage02_bowl_round.sql \
+            sql/09_stage02_post_stir_round.sql \
+            sql/10_stage02_sauce.sql \
+            sql/11_stage02_answer_stream.sql \
+            sql/12_stage02_choose_rank.sql \
+            sql/13_stage02_gate_gaps.sql \
+            sql/14_stage02_gate_day_selector.sql \
+            sql/15_stage02_year5000_gate_candidates.sql \
+            sql/16_stage02_year5000.sql \
+            sql/17_stage02_adjacent_year_navigation.sql \
+            sql/18_stage02_target_year_navigation.sql
+          ; do
+            timeout 600s docker exec -i -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage40 psql -X -v ON_ERROR_STOP=1 -d candidate_prod < "$file"
+          done
+      - name: செயல்பாட்டு பண்புகளும் தொடக்க நிலையும்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage40-evidence"
+          props="SELECT CASE WHEN to_regnamespace('pastafari_sql_tamil_test') IS NULL AND (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='pastafari_sql_tamil' AND p.proname IN ('gate_index_at_or_after','exact_gate_index') AND pg_get_function_identity_arguments(p.oid)='p_day numeric' AND p.provolatile='s' AND p.proisstrict)=2 THEN 'PASS' ELSE 'FAIL' END;"
+          snap="SELECT pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='pastafari_sql_tamil' AND p.proname IN ('gate_day','gate_index_at_or_before','gate_index_at_or_after','exact_gate_index') ORDER BY p.proname,pg_get_function_identity_arguments(p.oid);"
+          printf '%s\n' "$props" > "$out/properties-query.sql"
+          printf '%s\n' "$snap" > "$out/snapshot-query.sql"
+          timeout 60s docker exec -u postgres sql-tamil-stage40 psql -X -At -v ON_ERROR_STOP=1 -d candidate_prod -c "$props" | tee "$out/properties-before.txt"
+          grep -qx PASS "$out/properties-before.txt"
+          timeout 60s docker exec -u postgres sql-tamil-stage40 psql -X -At -v ON_ERROR_STOP=1 -d candidate_prod -c "$snap" > "$out/functions-before.sql"
+          test "$(grep -c '^CREATE OR REPLACE FUNCTION' "$out/functions-before.sql")" -eq 4
+      - name: 24 நாள் சோதனைகளும் நான்கு கட்டுப்பாடுகளும்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage40-evidence"
+          cat > "$out/discovery20.py" <<'PY'
+          import csv, hashlib, io, json, math, os, pathlib, subprocess, sys, time, zipfile
+          from decimal import Decimal
+          from collections import Counter
+          
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "stage40-evidence"
+          archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "stage39.zip"
+          functions = ("gate_index_at_or_after", "exact_gate_index")
+          targets = {d + k for d in (-15061829,-15057703,-15053459,-15047892) for k in (-1,0,1)}
+          
+          def integer(s):
+              v = Decimal(s)
+              assert v.is_finite() and v == v.to_integral_value(), s
+              return int(v)
+          
+          def oracle():
+              assert hashlib.sha256(archive.read_bytes()).hexdigest() == "9c59c17e520dba0688113deff100f6f73bb6b713ab35442a4d068922ce57cb02"
+              with zipfile.ZipFile(archive) as z:
+                  names=z.namelist()
+                  assert len(names)==24 and len(set(names))==24 and z.testzip() is None
+                  manifest=z.read("artifact-sha256.txt").decode().splitlines()
+                  assert len(manifest)==23
+                  seen=set()
+                  for line in manifest:
+                      digest, name=line.split(maxsplit=1)
+                      name=name.removeprefix("*").removeprefix("./")
+                      assert name not in seen and name != "artifact-sha256.txt"
+                      assert hashlib.sha256(z.read(name)).hexdigest()==digest
+                      seen.add(name)
+                  assert seen == set(names)-{"artifact-sha256.txt"}
+                  summary=z.read("acceptance-summary.txt").decode()
+                  assert "STAGE39_CLASSIFICATION=ACCEPTED_GREEN" in summary.splitlines()
+                  assert "STAGE39_TESTED_SHA=c979b50f3b903dad5ef00a2c05035f5cedc17adf" in summary.splitlines()
+                  raw=z.read("finite_results.csv")
+                  years=z.read("discovery18_years.csv")
+                  assert hashlib.sha256(years).hexdigest()=="0447c2e163d0bc3172f3c8704b18b337c4e7e0218c05aded14f6111bf42b8eba"
+                  (out/"stage39-acceptance-summary.txt").write_text(summary)
+                  (out/"stage39-manifest.txt").write_text("\n".join(manifest)+"\n")
+                  (out/"stage39-finite-results.csv").write_bytes(raw)
+                  (out/"discovery18_years.csv").write_bytes(years)
+              rows=list(csv.DictReader(io.StringIO(raw.decode())))
+              assert len(rows)==12
+              result={}
+              for r in rows:
+                  d,i,a,b=map(integer,(r["target"],r["reference_index"],r["reference_previous_gate_day"],r["reference_next_gate_day"]))
+                  assert r["reference_status"]=="OK" and r["reference_exit_code"]=="0"
+                  assert a<=d<b and d not in result
+                  result[d]=(i,a,b)
+              assert set(result)==targets and sum(d==a for d,(i,a,b) in result.items())==4
+              (out/"oracle-integrity.txt").write_text("ZIP_SHA256=PASS\nCRC=24/24\nMANIFEST=23/23\nREFERENCE_INTERVALS=12/12\n")
+              return result
+          
+          def execute(function, literal, timeout_ms, watchdog):
+              sql=f"SELECT COALESCE(pastafari_sql_tamil.{function}({literal})::text,'NULL');"
+              cmd=["docker","exec","-e",f"PGOPTIONS=-c statement_timeout={timeout_ms}","-u","postgres","sql-tamil-stage40","psql","-X","-A","-t","-v","ON_ERROR_STOP=1","-d","candidate_prod","-c",sql]
+              start=time.monotonic()
+              try:
+                  p=subprocess.run(cmd,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=watchdog)
+                  status="OK" if p.returncode==0 else "SQL_ERROR"
+                  code,stdout,stderr=p.returncode,p.stdout.strip(),p.stderr.strip()
+              except subprocess.TimeoutExpired as e:
+                  status,code="WATCHDOG_TIMEOUT",None
+                  stdout,stderr=str(e.stdout or ""),str(e.stderr or "")
+              return {"function":function,"input":literal,"sql":sql,"status":status,"exit_code":code,"stdout":stdout,"stderr":stderr,"elapsed_ms":round((time.monotonic()-start)*1000,3)}
+          
+          def run():
+              refs=oracle()
+              with (out/"receipts.jsonl").open("w",encoding="utf-8") as stream:
+                  for f in functions:
+                      for d in sorted(refs):
+                          r=execute(f,f"{d}::numeric",120000,125)
+                          stream.write(json.dumps(r,ensure_ascii=False)+"\n"); stream.flush()
+                      for literal in ("NULL::numeric","0.5::numeric"):
+                          r=execute(f,literal,2000,5)
+                          stream.write(json.dumps(r,ensure_ascii=False)+"\n"); stream.flush()
+          
+          def audit():
+              refs=oracle()
+              rows=[json.loads(line) for line in (out/"receipts.jsonl").read_text().splitlines()]
+              expected={}
+              for f in functions:
+                  for d,(i,a,b) in refs.items():
+                      expected[f,f"{d}::numeric"]=i if d==a else (i+1 if f==functions[0] else None)
+                  for literal in ("NULL::numeric","0.5::numeric"):
+                      expected[f,literal]=None
+              assert len(rows)==28 and Counter((r["function"],r["input"]) for r in rows)==Counter(expected.keys())
+              matches=Counter()
+              errors=[]
+              for r in rows:
+                  key=(r["function"],r["input"])
+                  control=r["input"] in ("NULL::numeric","0.5::numeric")
+                  try:
+                      actual=None if r["stdout"]=="NULL" else integer(r["stdout"])
+                      elapsed=r["elapsed_ms"]
+                      assert math.isfinite(elapsed) and 0<=elapsed<(2000 if control else 125000)
+                      assert r["status"]=="OK" and r["exit_code"]==0
+                      assert actual==expected[key]
+                      matches["controls" if control else r["function"]]+=1
+                  except Exception as e:
+                      errors.append({"receipt":r,"expected":expected[key],"error":repr(e)})
+              print(json.dumps({"matches":dict(matches),"errors":errors},ensure_ascii=False))
+              assert not errors and matches==Counter({functions[0]:12,functions[1]:12,"controls":4})
+              print("DISCOVERY20_CLASSIFICATION=ACCEPTED_GREEN")
+          
+          if __name__=="__main__":
+              assert sys.argv[1] in ("run","audit")
+              (run if sys.argv[1]=="run" else audit)()
+          PY
+          python3 -m py_compile "$out/discovery20.py"
+          timeout 3300s python3 "$out/discovery20.py" run
+      - name: இறுதி நிலையும் தனித்த தணிக்கையும்
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage40-evidence"
+          timeout 60s docker exec -u postgres sql-tamil-stage40 psql -X -At -v ON_ERROR_STOP=1 -d candidate_prod -c "$(cat "$out/properties-query.sql")" > "$out/properties-after.txt"
+          grep -qx PASS "$out/properties-after.txt"
+          timeout 60s docker exec -u postgres sql-tamil-stage40 psql -X -At -v ON_ERROR_STOP=1 -d candidate_prod -c "$(cat "$out/snapshot-query.sql")" > "$out/functions-after.sql"
+          cmp "$out/functions-before.sql" "$out/functions-after.sql"
+          python3 "$out/discovery20.py" audit | tee "$out/audit.txt"
+          grep -qx DISCOVERY20_CLASSIFICATION=ACCEPTED_GREEN "$out/audit.txt"
+      - name: சான்றுப் பட்டியல்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage40-evidence"
+          mkdir -p "$out"
+          (cd "$out" && find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 -r sha256sum > artifact-sha256.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage40-discovery20
+          path: |
+            ${{ runner.temp }}/stage40-evidence/*
+            !${{ runner.temp }}/stage40-evidence/__pycache__/**
+          if-no-files-found: error
+          retention-days: 90
+      - name: கொள்கலன் நீக்கம்
+        if: always()
+        run: docker rm -f sql-tamil-stage40 >/dev/null 2>&1 || true
