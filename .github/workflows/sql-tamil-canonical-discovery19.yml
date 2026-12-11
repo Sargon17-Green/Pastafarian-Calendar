@@ -4,13 +4,12 @@ on:
     branches:
       - 'SQL\+தமிழ்'
     paths:
-      - '.github/workflows/sql-tamil-canonical-discovery19.yml'
+      # கட்டம் 38 ஏற்றுக்கொள்ளப்பட்டது; பிந்தைய production SQL மாற்றங்கள் தனித்த கட்ட workflow-களில் சோதிக்கப்படும்.
       - 'artifacts/stage-38/canonical-discovery19/**'
       - 'artifacts/stage-37/canonical-patch18/discovery18_years.csv'
       - 'artifacts/stage-37/canonical-patch18/discovery18_actual_path.csv'
       - 'artifacts/stage-37/STAGE37_PATCH18_ACCEPTANCE_20261211.md'
       - 'artifacts/stage-36/STAGE36_DISCOVERY18_ACCEPTANCE_20261209.md'
-      - 'sql/**'
 permissions:
   contents: read
 concurrency:
