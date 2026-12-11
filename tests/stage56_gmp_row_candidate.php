@@ -210,8 +210,12 @@ stage56GmpReject(
     static fn() => $maxCandidate->unrank($maxTotal->add(BigInt::one())),
     'MAX_PAST_END_RANK'
 );
+$tooLargeLengths = [...array_fill(0, 45, 123), 122, 122];
+if (count($tooLargeLengths) !== 47 || array_sum($tooLargeLengths) !== 5779) {
+    throw new RuntimeException('STAGE56_GMP_5779_VECTOR_CONSTRUCTION');
+}
 stage56GmpReject(
-    static fn() => new MonthWeavingInterleaving56([...$maxLengths, 1], false, false, true),
+    static fn() => new MonthWeavingInterleaving56($tooLargeLengths, false, false, true),
     'MAX_PLUS_ONE_DAYS'
 );
 $maxRows = stage56GmpCollectRows($maxCandidate, $maxLengths, true);
