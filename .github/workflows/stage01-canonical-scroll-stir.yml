@@ -602,3 +602,8 @@ jobs:
     needs: [stage22-discovery11]
     if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage22-discovery11.result == 'success' }}
     uses: ./.github/workflows/fortran-stage23-patch11.yml
+
+  stage24-discovery12:
+    needs: [stage23-patch11]
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/Fortran+English' && needs.stage23-patch11.result == 'success' }}
+    uses: ./.github/workflows/fortran-stage24-discovery12.yml

@@ -38,8 +38,19 @@ jobs:
             git diff --check HEAD^ HEAD
             echo 'skip_native=false' >> "$GITHUB_OUTPUT"
           elif g 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH'; then
-            g 'CURRENT_STAGE=23' && g 'CURRENT_KIND=PATCH' && g 'CURRENT_PATCH=11'
-            g 'LAST_COMPLETED_STAGE=23' && g 'EXPECTED_REPOSITORY_STATE=PATCH11_ACCEPTED_NEXT_STAGE_NOT_STARTED'
+            if g 'CURRENT_STAGE=23'; then
+              g 'CURRENT_KIND=PATCH' && g 'CURRENT_PATCH=11'
+              g 'LAST_COMPLETED_STAGE=23' && g 'EXPECTED_REPOSITORY_STATE=PATCH11_ACCEPTED_NEXT_STAGE_NOT_STARTED'
+            elif g 'CURRENT_STAGE=24'; then
+              g 'CURRENT_KIND=DISCOVERY' && g 'CURRENT_DISCOVERY=12'
+              g 'LAST_COMPLETED_STAGE=23' && g 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_EXPECTED_RED_PENDING'
+              g 'CANONICAL_STAGE24_STATUS=IMPLEMENTED_NATIVE_PENDING'
+              g 'CANONICAL_STAGE24_PREREQUISITE_TESTED_SHA=68077a48e3db4c541c4dd9156b877907ef09aeee'
+              g 'CANONICAL_STAGE24_PREREQUISITE_ACCEPTANCE_BLOB=ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
+            else
+              echo 'Invalid Stage23 accepted-state successor' >&2
+              exit 1
+            fi
             a=$(sed -n 's/^CANONICAL_STAGE23_TESTED_SHA=//p' DEVELOPMENT_STAGE.md)
             r=$(sed -n 's/^CANONICAL_STAGE23_ACCEPTANCE_BLOB=//p' DEVELOPMENT_STAGE.md)
             [[ "$a" =~ ^[0-9a-f]{40}$ && "$r" =~ ^[0-9a-f]{40}$ ]]

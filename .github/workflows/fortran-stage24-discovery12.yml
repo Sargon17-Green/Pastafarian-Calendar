@@ -1,0 +1,174 @@
+name: Fortran Stage24 Discovery12 Fixed Successor
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  stage24-discovery12-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact push commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Create evidence workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          printf '%s\n' "$GITHUB_SHA" > evidence/commit.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/ref.txt
+          git rev-parse HEAD^{tree} > evidence/tree.txt
+          git rev-parse HEAD^ > evidence/parent.txt
+
+      - name: Stage24 and predecessor lifecycle preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_DISCOVERY=12' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE24_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE24_EXPECTED=720_PERMUTATIONS_4320_QUERIES_3456_EXPECTED_RED_864_MATCHES_7_CONTROLS' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE23_TESTED_SHA=68077a48e3db4c541c4dd9156b877907ef09aeee' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE23_ACCEPTANCE_BLOB=ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE22_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE21_TESTED_SHA=ca6db318d82a99bb9f7a573896f9083dd1925cc0' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:test/STAGE21_PATCH10_ACCEPTANCE.md)" = 'c3073050a8da0917d28f293df795f6e353059b21'
+          test "$(git rev-parse HEAD:test/STAGE22_DISCOVERY11_ACCEPTANCE.md)" = '9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+          test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
+          git merge-base --is-ancestor ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD
+          git merge-base --is-ancestor 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD
+          git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
+          git diff --exit-code ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD -- src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md
+          git diff --exit-code 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD -- src/discovery11_order_memory.f90 test/stage22_discovery11.f90 test/stage22_discovery11_oracle.py test/STAGE22_DISCOVERY11_CONTRACT.md
+          git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
+          ! grep -Fq 'use discovery12_fixed_successor' test/stage24_discovery12_oracle.f90
+          ! grep -Fq 'oldNextBowlFixedName' test/stage24_discovery12_oracle.f90
+          git diff --check HEAD^ HEAD
+          cat > evidence/expected-paths.txt <<'EOF'
+          .github/workflows/fortran-stage16-discovery08.yml
+          .github/workflows/fortran-stage17-patch08.yml
+          .github/workflows/fortran-stage21-patch10.yml
+          .github/workflows/fortran-stage22-discovery11.yml
+          .github/workflows/fortran-stage23-patch11.yml
+          .github/workflows/fortran-stage24-discovery12.yml
+          .github/workflows/stage01-canonical-scroll-stir.yml
+          DEVELOPMENT_STAGE.md
+          src/discovery12_fixed_successor.f90
+          test/STAGE24_DISCOVERY12_CONTRACT.md
+          test/stage24_discovery12.f90
+          test/stage24_discovery12_oracle.f90
+          EOF
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          diff -u evidence/expected-paths.txt evidence/actual-paths.txt
+          sha256sum DEVELOPMENT_STAGE.md src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 test/stage24_discovery12_oracle.f90 test/STAGE24_DISCOVERY12_CONTRACT.md .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
+          {
+            printf 'HEAD=%s\n' "$(git rev-parse HEAD)"
+            printf 'PARENT=%s\n' "$(git rev-parse HEAD^)"
+            printf 'TREE=%s\n' "$(git rev-parse HEAD^{tree})"
+            printf 'REF=%s\n' "$GITHUB_REF"
+            printf 'STAGE24_EXPECTED=720 permutations; 4320 queries; 3456 expected red; 864 matches; 7 controls\n'
+          } > evidence/preflight.txt
+
+      - name: Install GNU Fortran
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+          test -s evidence/compiler.txt
+
+      - name: Compile Native probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout 120s gfortran -std=f2008 -Wall -Wextra -fcheck=all -ffree-line-length-none -J build -I build src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 -o build/stage24-native > evidence/compile-native.stdout 2> evidence/compile-native.stderr
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-native.exit
+          test "$rc" -eq 0
+          test ! -s evidence/compile-native.stderr
+
+      - name: Compile independent Fortran oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout 120s gfortran -std=f2008 -Wall -Wextra -fcheck=all -ffree-line-length-none test/stage24_discovery12_oracle.f90 -o build/stage24-oracle > evidence/compile-oracle.stdout 2> evidence/compile-oracle.stderr
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile-oracle.exit
+          test "$rc" -eq 0
+          test ! -s evidence/compile-oracle.stderr
+
+      - name: Run bounded Native probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/native.time timeout 60s build/stage24-native > evidence/native.stdout 2> evidence/native.stderr)
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native.exit
+          test "$rc" -eq 0
+          test ! -s evidence/native.stderr
+          test "$(wc -l < evidence/native.stdout)" -eq 5048
+          test "$(grep -c '^ORDER|' evidence/native.stdout)" -eq 720
+          test "$(grep -c '^QUERY|' evidence/native.stdout)" -eq 4320
+          test "$(grep -c '^CONTROL|' evidence/native.stdout)" -eq 7
+          grep -Fxq 'STAGE24_DISCOVERY12_NATIVE_COMPLETE|720|4320' evidence/native.stdout
+
+      - name: Run independent oracle self-test and full comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/oracle-selftest.time timeout 30s build/stage24-oracle --self-test > evidence/oracle-selftest.stdout 2> evidence/oracle-selftest.stderr)
+          selftest_rc=$?
+          set -e
+          printf '%s\n' "$selftest_rc" > evidence/oracle-selftest.exit
+          test "$selftest_rc" -eq 0
+          test ! -s evidence/oracle-selftest.stderr
+          grep -Fxq 'STAGE24_DISCOVERY12_ORACLE_SELFTEST=9/9' evidence/oracle-selftest.stdout
+
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/oracle.time timeout 60s build/stage24-oracle evidence/native.stdout > evidence/oracle.stdout 2> evidence/oracle.stderr)
+          oracle_rc=$?
+          set -e
+          printf '%s\n' "$oracle_rc" > evidence/oracle.exit
+          test "$oracle_rc" -eq 0
+          test ! -s evidence/oracle.stderr
+          grep -Fxq 'STAGE24_DISCOVERY12_ORACLE_PASS|720|4320|3456|864' evidence/oracle.stdout
+
+      - name: Verify and seal evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd evidence && find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+
+      - name: Upload Stage24 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage24-discovery12-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
