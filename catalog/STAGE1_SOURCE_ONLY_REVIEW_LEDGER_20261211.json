@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 4,
+  "source_verified": 7,
   "native_approved": 0,
   "entries": [
     {
@@ -275,7 +275,7 @@
         }
       ],
       "review_date": "2026-12-11",
-      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat. KNR-imi 9-nit 4-t pillugit oqaaseqatigiit nassaarineqarput; fraction-ip nammineerluni taaguutaa suli uppernarsarneqanngilaq.",
+      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat. KNR-imi 9-nit 4-t pillugit oqaaseqatigiit nassaarineqarput; fraction-ip nammineerluni taaguutaa suli uppernarsarneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -398,7 +398,7 @@
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq. Maltese-mi ataatsimoortut pillugit isuma erseqqissarneqarpoq; kalaallisut siunnersuut suli aalajangerneqanngilaq.",
+      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq. Maltese-mi ataatsimoortut pillugit isuma erseqqissarneqarpoq; kalaallisut siunnersuut suli aalajangerneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -519,7 +519,7 @@
       "normative_maltese_witness": "Xmara",
       "research_candidate": "kuuk",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L17219",
@@ -528,6 +528,24 @@
           "location": "L17219",
           "excerpt": "kuuk:elv (-en)%; vandløb (-et)%; å (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://cdn1.gopublic.dk/geodatastyrelsen/Media/638380712620542855/181111_DGL_Vestgronland_ENG_SKR_47_2023.pdf#page=13",
+          "title": "Greenland Pilot — Sailing Directions for West Greenland, 47/2023",
+          "publisher": "Danish Geodata Agency",
+          "location": "qupp. 11, Greenlandic geographical terms",
+          "excerpt": "Kuuk | Kûk | River, stream",
+          "assessment": "Allattaaseq nutaaq aamma isuma ordbogimut naapertuupput. PDF-ip allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/xmara",
+          "title": "xmara",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Noun",
+          "excerpt": "xmara ... river",
+          "assessment": "Maltese-mi imermik kuuttumik taaguut ataasiakkaatut allassimavoq.",
           "access_date": "2026-12-11"
         }
       ],
@@ -540,11 +558,20 @@
           "excerpt": "kuuk:elv (-en)%; vandløb (-et)%; å (-en) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://cdn1.gopublic.dk/geodatastyrelsen/Media/638380712620542855/181111_DGL_Vestgronland_ENG_SKR_47_2023.pdf#page=13",
+          "title": "Greenland Pilot — Sailing Directions for West Greenland, 47/2023",
+          "publisher": "Danish Geodata Agency",
+          "location": "qupp. 11, Greenlandic geographical terms",
+          "excerpt": "Kuuk | Kûk | River, stream",
+          "assessment": "Allattaaseq nutaaq aamma isuma ordbogimut naapertuupput. PDF-ip allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Kuuk ordbogimi arlalinnik imermik kuuttumik nassuiaateqarpoq; Maltese-mi isuma aamma atorneqarnera suli immikkut uppernarsarneqassapput.",
+      "assessment": "Kuuk ataasiakkaatut imermik kuuttumik taaguutaavoq. GiellaLT-p nassuiaataa aamma 2023-mi pisortat nunap taaguutaanut allattorsimaffiat imminnut naapertuupput; Maltese-mi xmara aamma taama isumaqarpoq. NFC uppernarsarneqarpoq. Pissarsiat tunngavigalugit uppernarsarneqarpoq, inummit akuersissutaanngilaq.",
       "source_review_candidate": "kuuk",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -664,7 +691,7 @@
       "normative_maltese_witness": "Tafal",
       "research_candidate": "marraq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18479",
@@ -673,6 +700,24 @@
           "location": "L18479",
           "excerpt": "marraq:ler (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://cdn1.gopublic.dk/geodatastyrelsen/Media/638380712620542855/181111_DGL_Vestgronland_ENG_SKR_47_2023.pdf#page=13",
+          "title": "Greenland Pilot — Sailing Directions for West Greenland, 47/2023",
+          "publisher": "Danish Geodata Agency",
+          "location": "qupp. 11, Greenlandic geographical terms",
+          "excerpt": "Marraq | Marraq | Clay",
+          "assessment": "Marrap taaguutaa allattaasialu nutaaq pisortat allattorsimaffianni takuneqarput. PDF-ip allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/tafal",
+          "title": "tafal",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Noun",
+          "excerpt": "tafal ... clay",
+          "assessment": "Maltese-mi atortussiamut ataatsimut taaguut, ataasiakkaanik kisitsinani.",
           "access_date": "2026-12-11"
         }
       ],
@@ -685,11 +730,20 @@
           "excerpt": "marraq:ler (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://cdn1.gopublic.dk/geodatastyrelsen/Media/638380712620542855/181111_DGL_Vestgronland_ENG_SKR_47_2023.pdf#page=13",
+          "title": "Greenland Pilot — Sailing Directions for West Greenland, 47/2023",
+          "publisher": "Danish Geodata Agency",
+          "location": "qupp. 11, Greenlandic geographical terms",
+          "excerpt": "Marraq | Marraq | Clay",
+          "assessment": "Marrap taaguutaa allattaasialu nutaaq pisortat allattorsimaffianni takuneqarput. PDF-ip allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Marraq ordbogimi marramut tunngavoq; atortussiap isumaata killiliussaa suli sanilliunneqassaaq.",
+      "assessment": "Marraq atortussiamut taggit, GiellaLT aamma 2023-mi nunap taaguutaanut allattorsimaffik naapertuupput. Maltese-mi tafal marramut ataatsimut taaguutaavoq. NFC uppernarsarneqarpoq; inummit akuersissutaanngilaq.",
       "source_review_candidate": "marraq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -929,7 +983,7 @@
         }
       ],
       "review_date": "2026-12-11",
-      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq. Tallimararterut pillugu ullumikkut atuineq nassaarineqarpoq, kisianni siunnersuutip tallimararterutit pingasut tamakkiisumik atorneqarnissaa suli uppernarsarneqanngilaq.",
+      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq. Tallimararterut pillugu ullumikkut atuineq nassaarineqarpoq, kisianni siunnersuutip tallimararterutit pingasut tamakkiisumik atorneqarnissaa suli uppernarsarneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
       "source_review_candidate": "tallimararterutit pingasut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1120,9 +1174,28 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://www.airports.gl/kl-gl/sikkerhedskontrol/",
+          "title": "Isumannaallisaavik",
+          "publisher": "Greenland Airports",
+          "location": "Suut imerpalasutut isigineqarpat?",
+          "excerpt": "Quligut, tarngut, tipigissaat aamma kigutit qaqorsaataat.",
+          "assessment": "Tipigissaat ullumikkut imerpalasut pillugit atorneqartoq takuneqarpoq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://www.airports.gl/sikkerhedskontrol/",
+          "title": "Sikkerhedskontrol",
+          "publisher": "Greenland Airports",
+          "location": "Hvad tæller som væske?",
+          "excerpt": "Shampoo, lotion, parfume og tandpasta.",
+          "assessment": "Kalaallisut qallunaatullu immikkoortut sanilliullugit tipigissaat parfume-mut naapertuuppoq; pissarsiat taakku ataatsimeersuupput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Tipigissaat ordbogimi ikumasartumik tipigissaatitut nassuiarneqarpoq; Libien nalinginnaasumik imaluunniit immikkut orpiup kuugaanik pineqarnersoq suli nalorninarpoq. Maltese-mi isuma arlariiuvoq, taamaattumik tipigissaat nalinginnaasoq suli naammattumik uppernarsarneqanngilaq.",
+      "assessment": "GiellaLT-mi tipigissaat ikuallatitsilluni tipigissaatitut nassuiarneqarpoq; Greenland Airports-imi parfume-mut aamma atorneqartoq oqaatsit marluk atorlugit quppernerni uppernarsarneqarpoq. Taamaattumik Libien-ip orpiup kuugaanik aalajangersimasumik isumaqarnera suli uppernarsarneqanngilaq.",
       "source_review_candidate": "tipigissaat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1178,7 +1251,7 @@
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq. Maltese-mi sakkussap suussusia pillugu nassuiaatit assigiinngitsut marluk nassaarineqarput. Kaavittagaq assammillu sakkussaq immikkoortinneqassapput.",
+      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq. Maltese-mi sakkussap suussusia pillugu nassuiaatit assigiinngitsut marluk nassaarineqarput. Kaavittagaq assammillu sakkussaq immikkoortinneqassapput. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -1268,12 +1341,21 @@
           "excerpt": "Ceratonia siliqua — Ħarrub — Carob",
           "assessment": "Naasup suussusia inatsisini allanneqarpoq; kalaallisut taaguut suli uppernarsarneqanngilaq. PDF allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:485647-1",
+          "title": "Ceratonia siliqua L.",
+          "publisher": "Royal Botanic Gardens, Kew",
+          "location": "Taxonomy; Distribution",
+          "excerpt": "This species is accepted",
+          "assessment": "Naasoq ilisimatusarnermi aalajangersimasoq uppernarsarneqarpoq; Kalaallit Nunaanni taaguut uani allassimanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Ħarrub orpimmut paarnartaanullu tunngavoq; Kalaallisut naasup aalajangersimasup taaguutaa suli uppernarsarneqanngilaq. Biibilimi naatitat puui naasup suussusiata uppernarsaatiginngilaat. Maltese-mi naasup suussusia Ceratonia siliqua pisortat allagaanni uppernarsarneqarpoq; kalaallisut taaguut suli amigaataavoq.",
+      "assessment": "Maltese-mi Ħarrub orpimmut paarnartaanullu tunngavoq. Kew-mi Ceratonia siliqua suussusitut akuerisaavoq, kalaallisut taaguut suli uppernarsarneqanngilaq. Siunnersuut imaqanngitsutut pigiinnarneqarpoq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -2454,7 +2536,7 @@
       "normative_maltese_witness": "Ilsien",
       "research_candidate": "oqaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L26136",
@@ -2463,6 +2545,24 @@
           "location": "L26136",
           "excerpt": "oqaq:tunge (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://www.nuukkunstmuseum.com/en/behind-the-art/tupilak-the-language-of-the-tongue/",
+          "title": "Tupilak – the language of the tongue",
+          "publisher": "Nuuk Art Museum",
+          "location": "THE TONGUE IN THE LANGUAGE",
+          "excerpt": "The tongue is called oqaq in Greenlandic.",
+          "assessment": "Timi pillugu oqaaseq allattaasialu ordbogimit allaanerusumi uppernarsarneqarput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/lsien",
+          "title": "lsien",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Alternative forms; Noun",
+          "excerpt": "ilsien; (anatomy) tongue",
+          "assessment": "Ilsien tassaavoq lsien-ip ilusaa; timip ilaa aamma oqaatsit isumaasinnaapput.",
           "access_date": "2026-12-11"
         }
       ],
@@ -2475,11 +2575,20 @@
           "excerpt": "oqaq:tunge (-n) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://www.nuukkunstmuseum.com/en/behind-the-art/tupilak-the-language-of-the-tongue/",
+          "title": "Tupilak – the language of the tongue",
+          "publisher": "Nuuk Art Museum",
+          "location": "THE TONGUE IN THE LANGUAGE",
+          "excerpt": "The tongue is called oqaq in Greenlandic.",
+          "assessment": "Timi pillugu oqaaseq allattaasialu ordbogimit allaanerusumi uppernarsarneqarput.",
+          "access_date": "2026-12-11"
         }
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Oqaq ordbogimi timip ilaanut naapertuuppoq; Maltese-mi isuma aamma ullumikkut atorneqarnera suli sanilliunneqassapput.",
+      "assessment": "Oqaq timip ilaanut ataasiakkaatut taaguutaavoq. GiellaLT aamma Nuummi eqqumiitsulianik saqqummersitsivik namminersorlutik isuma allattaasialu uppernarsarpaat. Maltese-mi ilsien timip ilaanut aamma oqaatsinut atorneqarsinnaavoq; uani timip ilaa pineqarpoq. NFC uppernarsarneqarpoq; inummit akuersissutaanngilaq.",
       "source_review_candidate": "oqaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2536,7 +2645,7 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput. DAKA 2018-ip allattorsimaffiani allattaaseq takuneqarpoq; isuma tassani atuarneqarsinnaanngilaq.",
+      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput. DAKA 2018-ip allattorsimaffiani allattaaseq takuneqarpoq; isuma tassani atuarneqarsinnaanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
       "source_review_candidate": "ilupaassiassaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2740,8 +2849,8 @@
   ],
   "last_review": {
     "date": "2026-12-11",
-    "base_sha": "cc116cc1e451a4d29183448127bbede2b4fe1f31",
-    "method": "Siusinnerusukkut 64-it sanilliunneqarnerat tunngavigalugu key-it qulingiluat immikkut misissoqqinneqarput. Pissarsiat namminersortut atorlugit oqaaseqatigiit marluk uppernarsarneqarput. Sinnerini nalornissutit nalunaarsorneqarput.",
+    "base_sha": "bba31bbb5c00b7d27aad7f0939bd5b56b6b9e84d",
+    "method": "Key-it qulit immikkut misissoqqinneqarput. Kuuk, marraq aamma oqaq ordbogip saniatigut namminersortunit uppernarsarneqarput. Tipigissaat aamma Ceratonia siliqua pillugit paasissutissat nutaat ilanngunneqarput. Key-it tallimat pillugit uppernarsaat nutaaq naammattoq nassaarineqanngilaq.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -2749,20 +2858,21 @@
     "entries_with_exact_or_related_hits": 46,
     "matching_rows": 62,
     "status_counts": {
-      "UNRESOLVED": 51,
+      "UNRESOLVED": 48,
       "RESEARCH_PENDING": 9,
-      "SOURCE_VERIFIED": 4
+      "SOURCE_VERIFIED": 7
     },
-    "limitations": "PDF-it allagartaat atuarneqarput; assingi pissarsiarineqanngillat. Oqaasileriffiup KNR-illu quppernerisa ilaat ujarlertarfimmi allagartaat atorneqarput, toqqaannartumik ammarneqarsinnaanngimmata. T0-it 9 aamma sinneruttut suli misissorneqassapput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
+    "limitations": "PDF 2023-ip allagartaa tamakkiisumik atuarneqarsinnaasoq atorneqartoq, quppernerup assinga pissarsiarineqarsinnaanngilaq. KNR aamma JW pillugit quppernerit toqqaannartumik atuarneqarsinnaanngillat; ujarlertarfimmi allagartat nutaat uppernarsaatitut ilanngunneqanngillat. 4/9 aamma 3/5, katersat, qissinermut sakkussaq aamma kittien suli naammattumik uppernarsarneqanngillat. T0-it qulingiluat suli utaqqipput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
     "followup_keys": [
       "cutlet:6",
       "cutlet:9",
+      "cutlet:13",
+      "month:1",
       "month:7",
       "month:12",
       "month:13",
       "month:15",
-      "month:21",
-      "month:25",
+      "month:42",
       "month:43"
     ]
   }
