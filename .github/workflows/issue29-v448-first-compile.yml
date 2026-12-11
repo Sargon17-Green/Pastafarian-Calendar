@@ -53,7 +53,7 @@ jobs:
           New-PrivateDirectory $root
           New-PrivateDirectory $boot
           try{
-            if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:OWNER_APPROVAL_MESSAGE -notlike 'OWNER_APPROVED_ONE_COMPILE_ONLY:*' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
+            if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:OWNER_APPROVAL_MESSAGE -notlike 'OWNER_APPROVED_ONE_COMPILE_ONLY:*' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261207.389.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
             if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '06480221990ea9a019ce688f0dd3956e70c15edd'){throw 'Commit/parent drift'}
             $approvalPath=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/compile_approval_gate.json'
             $approval=Get-Content -LiteralPath $approvalPath -Raw | ConvertFrom-Json
