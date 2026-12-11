@@ -1,5 +1,5 @@
 {
-  "status": "Q2C01_SOURCE_OPTION_REVIEW_COMPLETE_COMMAND_TEMPLATE_FROZEN_NOT_EXECUTABLE",
+  "status": "Q2C01_SOURCE_REVIEW_COMPLETE_VERSION_BOUND_COMMAND_TEMPLATE_FROZEN_NOT_EXECUTABLE",
   "base": "f06a04f361bb6919399ef2dfcaab823583df0948",
   "upstream": {
     "repository": "llvm/llvm-project",
@@ -128,7 +128,7 @@
       "/vctoolsdirC:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207",
       "/winsdkdirC:\\Program Files (x86)\\Windows Kits\\10",
       "/winsdkversion10.0.22621.0",
-      "-fms-compatibility-version=${VERIFIED_MSVC_FILE_VERSION_TRIPLE}",
+      "-fms-compatibility-version=19.44.35230",
       "/IC:\\Program Files\\LLVM\\lib\\clang\\20\\include",
       "/IC:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\include",
       "/IC:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.22621.0\\ucrt",
@@ -207,12 +207,14 @@
     "-fms-compatibility-version": "Freeze verified three-component file version, rather than infer from directory name or embedded telemetry string."
   },
   "version_binding": {
-    "status": "UNRESOLVED_REQUIRES_READ_ONLY_METADATA",
+    "status": "RESOLVED_FROM_EXACT_PINNED_CL_EXE_FILE_VERSION",
+    "value": "19.44.35230",
     "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
-    "expected_size": 677736,
-    "expected_sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
-    "method": "Read VS_FIXEDFILEINFO major/minor/micro from exact pinned PE; no cl.exe or clang-cl.exe invocation. MSVC.cpp lines 603-638 reads version resources, not compiler execution. Reject missing or invalid version; freeze value in closed manifest. No substitution from tool directory version.",
-    "reason": "Clang computeMSVCVersion may otherwise read cl.exe version metadata or fall back to 19.33. No verified exact version triple in reviewed evidence."
+    "size": 677736,
+    "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+    "evidence_run_id": 48821646992,
+    "evidence_record": "qa/v450/clang_q2c02_48821646992_adjudication.json",
+    "method": "Read-only VS_FIXEDFILEINFO from exact pinned PE; no cl.exe or clang-cl.exe invocation."
   },
   "constraints": {
     "no_extra_inputs": true,
@@ -226,7 +228,11 @@
     "no_native": true,
     "no_compiler_invocation": true,
     "no_retry": true,
-    "legacy_gate_unchanged": true
+    "legacy_gate_unchanged": true,
+    "version_binding_resolved": true,
+    "compiler_invocation": false,
+    "link": false,
+    "native": false
   },
   "remaining": [
     "Actual accepted option combination and single-job outcome NOT_RUN, including dry-run switches; only source reasoning.",
@@ -235,5 +241,5 @@
     "No ABI or COFF behavioral qualification.",
     "Q2C-03 static module graph analysis and Q2C-04 monitor adaptation outstanding."
   ],
-  "next": "Q2C-02 closed manifest/validator and read-only metadata binding; no compiler process or approval."
+  "next": "Use the frozen compatibility version 19.44.35230 in the candidate-specific closed Clang worker adapter. No compiler invocation is authorized."
 }

@@ -1,0 +1,161 @@
+{
+  "status": "Q2C04C_WORKER_OUTER_STATIC_REVIEW_COMPLETE_ADAPTER_IMPLEMENTATION_PENDING",
+  "date": "2026-12-11",
+  "base": "f06cd7d4a8b366afc17aae437842a298c1f2fc1a",
+  "source_archive": {
+    "path": "qa/v448/compile_v448.zip",
+    "git_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+    "bytes": 36296,
+    "crc_members": 12
+  },
+  "source_members": {
+    "worker": {
+      "member": "compile_worker_v448.py",
+      "lines": 331,
+      "archive_bound": true
+    },
+    "outer": {
+      "member": "compile_outer_v448.py",
+      "lines": 164,
+      "archive_bound": true
+    },
+    "module_gate": {
+      "member": "module_gate_v445.py",
+      "archive_bound": true
+    },
+    "preflight": {
+      "member": "preflight_v448.py",
+      "archive_bound": true
+    },
+    "acl_preflight": {
+      "member": "acl_preflight_v448.ps1",
+      "archive_bound": true
+    },
+    "wrapper": {
+      "member": "run_v448.ps1",
+      "archive_bound": true
+    },
+    "manifest_builder": {
+      "member": "build_manifest_v448.py",
+      "archive_bound": true
+    }
+  },
+  "outer_patch": {
+    "path": "qa/v450/compile_outer_v448_process_list.patch",
+    "git_blob": "516b28ee3cc73fe317f85f0e28af1864532cb34c",
+    "patcher": "qa/v450/apply_outer_process_list_patch.py",
+    "patcher_git_blob": "274161d2f4c3b2a1908765e4d3c2b1a098765432",
+    "required": true
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "critical",
+      "area": "execution gate",
+      "finding": "Neither compile_outer_v448.py nor compile_worker_v448.py checks execution_gate_open, runtime_module_admission or a separate owner approval before creating the worker/compiler process.",
+      "required_change": "Add the same candidate-specific gate verification in the outer before TrackedBackend.create_suspended and in the worker before backend.create_suspended. Require a pinned gate file, explicit owner approval ID, runtime_module_admission=APPROVED and a non-empty exact runtime_module_pins list. The current gate is CLOSED, so both must reject before any process creation."
+    },
+    {
+      "id": "F02",
+      "severity": "critical",
+      "area": "runtime module gate",
+      "finding": "The legacy ModuleGate derives pins from the MSVC candidate manifest/static PE census. This must not be reused for Clang because the 326-file static PE census is not a runtime module allowlist.",
+      "required_change": "Create a separate ClangModuleGate that accepts only an explicit runtime_module_pins list. Reject missing, duplicate or noncanonical pins and all unknown module events. The current list is empty and admission is NOT_AUTHORIZED."
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "area": "MSVC-specific dependency",
+      "finding": "The legacy worker hardcodes rsaenh.dll as an observed MSVC runtime dependency from run 48740776305.",
+      "required_change": "Remove this exception from the Clang worker. Do not carry rsaenh.dll or any other MSVC-only runtime dependency unless independently observed and explicitly pinned for Clang."
+    },
+    {
+      "id": "F04",
+      "severity": "high",
+      "area": "command policy",
+      "finding": "The legacy worker imports planned_commands and sanitized_environment from compile_policy_v430, which creates MSVC cl.exe command lines.",
+      "required_change": "Use a separate Clang policy module bound to Q2C01's frozen argv and exact compatibility version 19.44.35230. Preserve one source per invocation, first source only, -c, no Link, no implicit config or environment."
+    },
+    {
+      "id": "F05",
+      "severity": "high",
+      "area": "ACL receipt schema",
+      "finding": "The legacy worker and outer require ACL_PREFLIGHT_PASS and untrusted_write_aces; Q2C04b emits ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS and untrusted_writable_ace_count.",
+      "required_change": "Adapt both worker and outer to the Q2C04b receipt schema and verify receipt SHA/manifest binding. Do not reuse the legacy 5499 ACL threshold."
+    },
+    {
+      "id": "F06",
+      "severity": "high",
+      "area": "preflight",
+      "finding": "preflight_v448.py and build_manifest_v448.py are MSVC/image-specific and retain the legacy 5499-path expectation.",
+      "required_change": "Create a separate Clang preflight bound to the Q2C02 candidate manifest and Q2C04b exact ACL evidence; preserve exact path-set equality and the 4431 fixed path closure. No launch authority is implied."
+    },
+    {
+      "id": "F07",
+      "severity": "medium",
+      "area": "outer process accounting",
+      "finding": "The outer monitor is largely compiler-agnostic but pins the old MSVC manifest hash and expects the old ACL receipt.",
+      "required_change": "Create a separate Clang outer copy, update candidate-specific manifest/preflight/ACL bindings and gate checks, and reapply the existing pinned process-list patcher. Preserve exact worker+compiler PID set, two-process outer Job ceiling, handle ledger, watchdog and cleanup."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "area": "worker monitor",
+      "finding": "CompileMonitor and the debug-object/file-handle identity path are reusable if the gate interface remains compatible.",
+      "required_change": "Keep event ordering, file-handle evidence, stable identity, duplicate-base rejection, unknown-image fail-closed behavior, one inner Job process and complete handle cleanup."
+    }
+  ],
+  "preserved_limits": {
+    "inner_job_active_process_limit": 1,
+    "inner_job_total_process_limit": 1,
+    "inner_soft_cutoff_seconds": 24,
+    "inner_hard_cutoff_seconds": 27.5,
+    "inner_job_flags": "0x0008040d",
+    "outer_job_active_process_limit": 2,
+    "outer_job_total_process_limit": 2,
+    "outer_soft_cutoff_seconds": 25,
+    "outer_hard_cutoff_seconds": 28,
+    "external_cutoff_seconds": 29,
+    "outer_job_flags": "0x0008040c",
+    "worker_output_cap_bytes": 262144,
+    "outer_worker_pipe_cap_bytes": 131072,
+    "outer_sample_bound": 14000,
+    "compile_attempts": 1,
+    "first_source_only": true,
+    "coff_validation": true,
+    "cleanup_and_handle_ledgers": true
+  },
+  "runtime_closure": {
+    "static_pe_census": 326,
+    "proposed_fixture_subset": 16,
+    "not_admitted_from_census": 310,
+    "unresolved_delay_edges": 91,
+    "unresolved_forwarder_targets": 4,
+    "ambiguous_edges": 633,
+    "new_observations_admitted": 0,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "q2c01": {
+    "contract": "qa/v450/clang_q2c01_command_contract.json",
+    "status": "VERSION_BOUND_NOT_EXECUTED",
+    "compatibility_version": "19.44.35230",
+    "warnings_mapping": "MSVC /W4 maps to -Wall and -Wextra; diagnostic sets differ; no equivalence claim."
+  },
+  "q2c04b": {
+    "adjudication": "qa/v450/clang_q2c04b_48879284350_adjudication.json",
+    "status": "ACCEPTED_READ_ONLY_ACL_COVERAGE_PASS",
+    "paths_checked": 4470,
+    "untrusted_writable_aces": 0,
+    "untrusted_owners": 0
+  },
+  "execution_scope": {
+    "adapter_code_executed": false,
+    "worker_launched": false,
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "next": "Implement separate Clang policy, module gate, preflight, worker and outer copies with a closed candidate execution gate. Run AST/fixture-only validation; do not launch the worker or compiler."
+}

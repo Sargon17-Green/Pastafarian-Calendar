@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "project": "Issue29 V450 Clang candidate",
+  "status": "CLANG_CANDIDATE_EXECUTION_CLOSED_NOT_AUTHORIZED",
+  "candidate": {
+    "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "compiler_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+    "release": "LLVM 20.1.8",
+    "target": "x86_64-pc-windows-msvc"
+  },
+  "execution_gate_open": false,
+  "compiler_invocation_allowed": false,
+  "link_allowed": false,
+  "native_allowed": false,
+  "runtime_module_admission": "NOT_AUTHORIZED",
+  "runtime_module_pins": [],
+  "owner_compile_approval_required": true,
+  "owner_approval_id": null,
+  "approval_consumed": false,
+  "preconditions_unmet": [
+    "No explicit owner approval for this candidate compile.",
+    "Q2C03 has 91 unresolved delay-load edges, 4 unresolved forwarder targets and 633 ambiguous edges.",
+    "The proposed 16-module fixture subset is not runtime admission; the remaining 310 static PE candidates are not admitted.",
+    "PE Authenticode is NotSigned and the detached-signature GPG trust state is TRUST_UNDEFINED."
+  ],
+  "invariant": "Q2C04b ACL coverage PASS is not compiler execution authority.",
+  "next": "Keep closed until a separate explicit owner approval and complete runtime-module trust/closure decision."
+}

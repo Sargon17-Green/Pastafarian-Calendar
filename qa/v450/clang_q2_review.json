@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_Q2C04B_READ_ONLY_ACL_COVERAGE_ACCEPTED_Q2C04C_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_Q2C04B_ACCEPTED_Q2C04C_STATIC_REVIEW_COMPLETE_IMPLEMENTATION_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Proceed to Q2C04c static/live-monitor adapter review. No compiler invocation; Q3 remains blocked.",
+  "next": "Implement the separate Clang worker/outer adapter with a closed candidate gate; AST/fixture-only validation, no worker/compiler process creation. Q3 remains blocked.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -343,6 +343,56 @@
       "compile_gate_approval_consumed": true,
       "legacy_acl_audit_script_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
       "legacy_acl_audit_script_unchanged": true
+    }
+  },
+  "monitor_adapter_review": {
+    "status": "STATIC_REVIEW_COMPLETE_IMPLEMENTATION_PENDING",
+    "review": "qa/v450/clang_q2c04c_worker_outer_review.json",
+    "contract": "qa/v450/clang_q2c04c_adapter_contract.json",
+    "execution_gate": "qa/v450/clang_q2c04c_execution_gate.json",
+    "critical_findings": [
+      "Legacy outer and worker do not explicitly enforce execution_gate_open or owner approval before process creation.",
+      "Legacy worker imports MSVC command policy and module gate, and hardcodes rsaenh.dll.",
+      "Legacy preflight and ACL receipt schemas are incompatible with Q2C04b."
+    ],
+    "preserved_limits": {
+      "inner_job_active_process_limit": 1,
+      "inner_job_total_process_limit": 1,
+      "inner_soft_cutoff_seconds": 24,
+      "inner_hard_cutoff_seconds": 27.5,
+      "inner_job_flags": "0x0008040d",
+      "outer_job_active_process_limit": 2,
+      "outer_job_total_process_limit": 2,
+      "outer_soft_cutoff_seconds": 25,
+      "outer_hard_cutoff_seconds": 28,
+      "external_cutoff_seconds": 29,
+      "outer_job_flags": "0x0008040c",
+      "worker_output_cap_bytes": 262144,
+      "outer_worker_pipe_cap_bytes": 131072,
+      "outer_sample_bound": 14000,
+      "compile_attempts": 1,
+      "first_source_only": true,
+      "coff_validation": true,
+      "cleanup_and_handle_ledgers": true
+    },
+    "runtime_closure": {
+      "static_pe_census": 326,
+      "proposed_fixture_subset": 16,
+      "not_admitted_from_census": 310,
+      "unresolved_delay_edges": 91,
+      "unresolved_forwarder_targets": 4,
+      "ambiguous_edges": 633,
+      "new_observations_admitted": 0,
+      "runtime_module_admission": "NOT_AUTHORIZED"
+    },
+    "execution_scope": {
+      "adapter_code_executed": false,
+      "worker_launched": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "compile_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED"
     }
   }
 }

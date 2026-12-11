@@ -1,0 +1,101 @@
+{
+  "status": "Q2C04C_STATIC_REVIEW_COMPLETE_ADAPTER_IMPLEMENTATION_PENDING",
+  "version": "1.0",
+  "project": "Issue29 V450 Clang candidate",
+  "inputs": {
+    "command_contract": "qa/v450/clang_q2c01_command_contract.json",
+    "q2c02_adjudication": "qa/v450/clang_q2c02_48821646992_adjudication.json",
+    "q2c03_adjudication": "qa/v450/clang_q2c03_48839984602_adjudication.json",
+    "q2c04a_mapping": "qa/v450/clang_q2c04a_monitor_mapping.json",
+    "q2c04b_acl_adjudication": "qa/v450/clang_q2c04b_48879284350_adjudication.json",
+    "legacy_source_archive": "qa/v448/compile_v448.zip",
+    "legacy_outer_process_patch": "qa/v450/compile_outer_v448_process_list.patch"
+  },
+  "candidate_gate": "qa/v450/clang_q2c04c_execution_gate.json",
+  "design": {
+    "separate_files": [
+      "clang_q2c04c_policy.py",
+      "clang_q2c04c_module_gate.py",
+      "clang_q2c04c_preflight.py",
+      "clang_q2c04c_worker.py",
+      "clang_q2c04c_outer.py"
+    ],
+    "no_legacy_source_mutation": true,
+    "source_copies_from_pinned_v448_archive": true,
+    "outer_process_list_patch_reapplied_to_copy": true,
+    "outer_gate_check_before_worker_creation": true,
+    "worker_gate_check_before_compiler_creation": true,
+    "gate_file_sha256_bound_into_candidate_manifest": true,
+    "runtime_module_pins_separate_from_static_pe_census": true,
+    "no_msvc_rsaenh_exception": true,
+    "acl_receipt_schema": "ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS",
+    "preflight_status": "CLANG_PREFLIGHT_PASS_NOT_LAUNCH_AUTHORITY",
+    "candidate_execution_gate_status": "CLOSED_NOT_AUTHORIZED"
+  },
+  "command_contract": {
+    "target": "x86_64-pc-windows-msvc",
+    "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "compatibility_version": "19.44.35230",
+    "first_source_only": true,
+    "source_count": 3,
+    "one_source_per_invocation": true,
+    "compile_only": true,
+    "link": false,
+    "implicit_config": false,
+    "implicit_environment": false,
+    "integrated_cc1": true,
+    "integrated_assembler": true,
+    "include_roots": [
+      "MSVC include",
+      "Windows SDK 10.0.22621.0 ucrt",
+      "shared",
+      "um",
+      "winrt"
+    ],
+    "resource_dir": "C:\\Program Files\\LLVM\\lib\\clang\\20",
+    "warnings": "/W4 maps to -Wall and -Wextra; diagnostic set differs"
+  },
+  "process_contract": {
+    "inner_job_active": 1,
+    "inner_job_total": 1,
+    "outer_job_active": 2,
+    "outer_job_total": 2,
+    "inner_soft_seconds": 24,
+    "inner_hard_seconds": 27.5,
+    "outer_soft_seconds": 25,
+    "outer_hard_seconds": 28,
+    "external_seconds": 29,
+    "worker_output_cap": 262144,
+    "outer_pipe_cap": 131072,
+    "attempts": 1,
+    "coff_validation": true,
+    "handle_ledgers": true,
+    "debug_object_monitor": true
+  },
+  "runtime_gate": {
+    "current_status": "NOT_AUTHORIZED",
+    "runtime_module_pins": [],
+    "static_pe_census": 326,
+    "proposed_fixture_subset": 16,
+    "not_admitted_from_census": 310,
+    "unresolved_delay_edges": 91,
+    "unresolved_forwarders": 4,
+    "ambiguous_edges": 633,
+    "admit_static_census_as_runtime_allowlist": false,
+    "carry_msvc_rsaenh_pin": false
+  },
+  "acceptance": {
+    "original_v448_worker_outer_archive_bound": true,
+    "process_list_patcher_pinned": true,
+    "candidate_worker_outer_ast_parse_pass_required": true,
+    "no_compiler_or_linker_invocation": true,
+    "no_worker_or_compiler_process_creation": true,
+    "negative_gate_closed_fixture_required": true,
+    "negative_missing_runtime_pin_fixture_required": true,
+    "unknown_module_event_rejected": true,
+    "duplicate_module_base_rejected": true,
+    "outer_process_limit_and_handle_ledger_fixtures_required": true,
+    "acl_receipt_and_preflight_binding_fixtures_required": true
+  },
+  "next": "Implement the separate Clang worker/outer adapter in an isolated path and validate only with AST/fixture tests. The candidate execution gate remains closed."
+}
