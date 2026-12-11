@@ -181,7 +181,7 @@ def run_finite(
                 f"WHERE gate_day>{target}::numeric ORDER BY gate_day ASC LIMIT 1),'NULL');"
             )
             reference = run_psql(
-                container, "differential_ref", reference_cache_sql, 120000, 125.0
+                container, "differential_ref", reference_cache_sql, 10000, 15.0
             )
             reference_index, reference_prev, reference_next = parse_triplet(reference["stdout"])
 
