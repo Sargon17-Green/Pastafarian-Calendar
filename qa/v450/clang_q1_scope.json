@@ -1,0 +1,11 @@
+{
+  "status": "Q1_OWNER_APPROVED_STATIC_ONLY",
+  "proposal_blob": "b6860f6aeee4950b43f58d3f428cd56ac3bbe500",
+  "base": "cea892cf4442a91324fc3d5774e58f25412a0297",
+  "scope": "One bounded hosted inventory, no tool installation or compiler invocation, no Link or Native, no retry; MSVC approval gate remains consumed.",
+  "candidate_path": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+  "read_budget_bytes": 536870912,
+  "timeout_minutes": 3,
+  "qualification": "Observational identities only, not runtime or compile qualification.",
+  "next": "Adjudicate receipts and resolve gaps before Q2. Q3 needs separate explicit approval."
+}
