@@ -178,7 +178,7 @@ jobs:
           test "$red" = 101
           grep -Fq 'DISCOVERY09_FIXED_BOWL_POUR_DIVERGENCE' evidence/red.stderr.txt
           grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stdout.txt || grep -Fq 'test stage18_discovery09_strict_red_fixed_bowl ... FAILED' evidence/red.stderr.txt
-          if grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md; then
+          if grep -Fxq 'CURRENT_STAGE=19' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=20' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=21' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
             closure='ACCEPTED'
           elif grep -Fxq 'LAST_COMPLETED_STAGE=17' DEVELOPMENT_STAGE.md; then
             grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY09_STAGE18_PENDING_NATIVE' DEVELOPMENT_STAGE.md
