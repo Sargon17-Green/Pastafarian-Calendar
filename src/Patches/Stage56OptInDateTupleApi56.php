@@ -134,13 +134,9 @@ final class Stage56OptInDateTupleApi56
         $trustedYears = $this->trustedYears;
         $gateDays = $this->gateDays;
 
-        $trustedAnchorYearProvider = static function (int $c) use (
-            $calculationJdn,
-            $trustedAnchor
-        ): array {
-            if ($c !== $calculationJdn) {
-                throw new RuntimeException('STAGE56_API_TRUSTED_ANCHOR_CONTEXT');
-            }
+        // Patch21 meminta saksi tahun tanpa argumen; konteks sudah diikat dalam pembina.
+        // Pembekal sampul berasingan di bawah masih menyemak hari pengiraan.
+        $trustedAnchorYearProvider = static function () use ($trustedAnchor): array {
             return self::copyArray($trustedAnchor['year'], 'trusted_anchor_year');
         };
         $trustedAnchorEnvelopeProvider = static function (int $c) use (
