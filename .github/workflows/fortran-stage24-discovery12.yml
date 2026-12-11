@@ -59,7 +59,8 @@ jobs:
           git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
           ! grep -Fq 'use discovery12_fixed_successor' test/stage24_discovery12_oracle.f90
           ! grep -Fq 'oldNextBowlFixedName' test/stage24_discovery12_oracle.f90
-          git diff --check HEAD^ HEAD
+          git merge-base --is-ancestor 72a00fb8948c5096c5c465bd4f44cf29d868ee4f HEAD
+          git diff --check 72a00fb8948c5096c5c465bd4f44cf29d868ee4f HEAD
           cat > evidence/expected-paths.txt <<'EOF'
           .github/workflows/fortran-stage16-discovery08.yml
           .github/workflows/fortran-stage17-patch08.yml
@@ -74,7 +75,7 @@ jobs:
           test/stage24_discovery12.f90
           test/stage24_discovery12_oracle.f90
           EOF
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          git diff --name-only 72a00fb8948c5096c5c465bd4f44cf29d868ee4f HEAD | LC_ALL=C sort > evidence/actual-paths.txt
           diff -u evidence/expected-paths.txt evidence/actual-paths.txt
           sha256sum DEVELOPMENT_STAGE.md src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 test/stage24_discovery12_oracle.f90 test/STAGE24_DISCOVERY12_CONTRACT.md .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/stage01-canonical-scroll-stir.yml > evidence/source-sha256.txt
           {

@@ -101,8 +101,6 @@ jobs:
                 echo 'Invalid Stage23 lifecycle state' >&2
                 exit 1
               fi
-            else
-
             elif grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md; then
               grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
               grep -Fxq 'CURRENT_DISCOVERY=12' DEVELOPMENT_STAGE.md
@@ -118,6 +116,7 @@ jobs:
               test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
               git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
               git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
+            else
               echo 'Invalid Stage22 accepted-state successor' >&2
               exit 1
             fi
