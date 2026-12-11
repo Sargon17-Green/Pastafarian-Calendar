@@ -6812,6 +6812,12 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^159+1 (160 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
+    if (FAILURES) {
+        printf "FEIL: %d av %d innebygde AWK-grensepåstandar\n", FAILURES, CASES
+        exit 1
+    }
+    printf "BESTÅTT: %d innebygde AWK-grensepåstandar\n", CASES
+}
     # Overgang frå 160 til 161 siffer ved M=2^127−1 (V161).
     # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
     # Grense og bakoveraksept: 6117 desimalsiffer; avvisingsrang: 1; framoveromslag: 6081 siffer.
@@ -7540,9 +7546,3 @@ BEGIN {
     }
     expect_exact("vid opphavleg 177-siffer omslag framover", CHOSEN_RANK, EXPECTED_WRAP)
 
-    if (FAILURES) {
-        printf "FEIL: %d av %d innebygde AWK-grensepåstandar\n", FAILURES, CASES
-        exit 1
-    }
-    printf "BESTÅTT: %d innebygde AWK-grensepåstandar\n", CASES
-}
