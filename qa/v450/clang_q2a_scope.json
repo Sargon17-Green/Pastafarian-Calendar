@@ -1,0 +1,9 @@
+{
+  "status": "Q2A_APPROVED_SCOPE_PREPARED",
+  "base": "fa7f67b213ba43889b4088bb357a2e16c7765616",
+  "scope": "One hosted provenance inspection under Q2 approval. Official HTTPS release keys, pinned package and detached signature, isolated GPG keyring, extract exactly one member with existing 7-Zip. No installation or execution of candidate or installer. No new compile authority.",
+  "max_download_bytes": 389853501,
+  "timeout_minutes": 8,
+  "authenticode": "NotSigned is not waived; provenance evidence is separate from policy acceptance.",
+  "failure": "Stop on any mismatch, missing tool, signature rejection or ambiguous member. No automatic retry."
+}
