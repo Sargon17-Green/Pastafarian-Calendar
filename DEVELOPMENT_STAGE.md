@@ -1112,3 +1112,29 @@ STAGE_37_RESOURCE=Chapel2.10.0;compile180s;Native300s_each;RSS768MiB;threads2;vi
 STAGE_37_NEXT=Оцінити лише точний CI-запуск нового HEAD: усі три Native-процеси, 10/10 полів незалежного диференціалу, межі ресурсів, коди виходу та артефакт/маніфест. Не дублювати запуск; без Stage6, production promotion, main, merge або release.
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
+
+
+## 2026-12-11 — підтверджене прийняття етапу 37
+
+STAGE_37_STATE=CLOSED_PASS
+STAGE_37_ACCEPTANCE=ACCEPTED
+STAGE_37_HEAD=629c5376c8cf265b6238a3fce382ac3d99d10221
+STAGE_37_TREE=fff257a8e60caecd5bd9806093ee2c0b8e10857e
+STAGE_37_PARENT=6dffee70e53b3274edaf96f83012984c8a31414a
+STAGE_37_RUN=48766346108
+STAGE_37_NATIVE_JOB=149918919920
+STAGE_37_VERIFY_JOB=149918919458
+STAGE_37_GMP_JOB=149918919823
+STAGE_37_ARTIFACT_ID=16514080832
+STAGE_37_ARTIFACT_SHA256=e19b5bc3df17412715d4364adfee1229bfce83c4bc33fde0641b65ec0e00e176
+STAGE_37_ARTIFACT_CRC=26/26
+STAGE_37_MANIFEST=24/24
+STAGE_37_DIFFERENTIAL=10/10
+STAGE_37_NATIVE_EXIT=0
+STAGE_37_RUNNER_EXIT=0
+
+Повторно перевірено точний запуск, три завдання, кроки 74/75, журнал, ZIP та всі хеші маніфесту. Знімок структури: SHA256 9da170e68aa7992913ec478ce9bbc03e7f4d05f6df2a41f9b4090eb5ee1317c4; 11 воріт, 8 котлет, 46 місяців, 5567 днів. Максимум часу 150.432423 с, RSS 380236 KiB; усі три дочірні процеси та обгортки завершилися з кодом 0. Прийняття обмежено дослідницькою перевіркою двох крайніх дат; незалежний еталон використовує знімок структури, а не незалежний повний генератор календаря.
+
+Наступний контракт: docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md. Вісім внутрішніх дат, 40 очікуваних порівнянь; реалізація та Native ще не виконані.
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
