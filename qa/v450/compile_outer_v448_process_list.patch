@@ -1,0 +1,49 @@
+--- compile_outer_v448.py
++++ compile_outer_v448.py
+@@ -23,6 +23,18 @@
+  buf=C.create_unicode_buffer(2048);n=w.D(len(buf))
+  if not f(handle,0,buf,C.byref(n)):raise C.WinError(C.get_last_error())
+  return buf.value
++
++def process_image(pid):
++ k=C.WinDLL('kernel32',use_last_error=True);op=k.OpenProcess;op.restype=w.H;op.argtypes=[w.D,w.B,w.D]
++ handle=op(0x1000,0,pid)
++ if not handle:return {'pid':pid,'open_error':C.get_last_error()}
++ close=k.CloseHandle;close.restype=w.B;close.argtypes=[w.H]
++ try:return {'pid':pid,'image':image_path(handle)}
++ except Exception as e:return {'pid':pid,'error':type(e).__name__+': '+str(e)}
++ finally:close(handle)
++
++def process_inventory(pids):
++ return [process_image(pid) for pid in pids]
+ class TrackedBackend(w.Backend):
+  def __init__(self,*args):self.ledger=[];super().__init__(*args)
+  def _put(self,name,handle):
+@@ -58,14 +70,22 @@
+  def ms():return round((time.monotonic()-start)*1000,3)
+  def sample():
+   data=backend.peek_read(min(4096,131072-len(out)+1));out.extend(data);need(len(out)<=131072,'outer worker receipt pipe cap')
+-  s=backend.snapshot();a=backend._account();ids=job_ids(backend)['pids']
++  # Query the Job PID list before the process-handle snapshot. The reverse order
++  # can observe root_exited=False, then lose the root PID before QueryInformationJobObject.
++  job=job_ids(backend);ids=job['pids'];s=backend.snapshot();a=backend._account()
++  def reject(label):
++   detail={'reason':label,'job_id_list':job,'pids':ids,'worker_pid':backend.pid,'compiler_pid':member_pid,'active':a.active,'total':a.total,'root_exited':s.root_exited,'root_exit_code':s.root_exit_code,'pipe_eof':s.pipe_eof,'processes':process_inventory(ids),'elapsed_ms':ms()}
++   r['process_list_violation']=detail
++   write_json(evidence/'outer_process_list_violation.json',detail)
++   raise ValueError(label)
+   if s.root_exited:
+-   need(a.active==0 and (not ids or set(ids)<={backend.pid,member_pid} if member_pid else set(ids)<={backend.pid}),'outer exited process list')
++   allowed={backend.pid,member_pid} if member_pid is not None else {backend.pid}
++   if a.active!=0 or (ids and not set(ids)<=allowed):reject('outer exited process list')
+   else:
+-   need(backend.pid in ids and len(ids)<=2,'outer process list')
+-   if member_pid is not None:need(set(ids)<={backend.pid,member_pid},'outer process identity')
++   if backend.pid not in ids or len(ids)>2:reject('outer process list')
++   if member_pid is not None and not set(ids)<={backend.pid,member_pid}:reject('outer process identity')
+   need(len(r['samples'])<14000,'outer sample bound')
+-  r['samples'].append({'ms':ms(),'pids':ids,'active':a.active,'total':a.total,'root_exited':s.root_exited,'root_exit_code':s.root_exit_code,'pipe_eof':s.pipe_eof})
++  r['samples'].append({'ms':ms(),'assigned':job['assigned'],'listed':job['listed'],'pids':ids,'active':a.active,'total':a.total,'root_exited':s.root_exited,'root_exit_code':s.root_exit_code,'pipe_eof':s.pipe_eof})
+   return s,a,ids
+  try:
+   need(os.name=='nt' and sys.executable.casefold()==PYTHON.casefold() and python_path.casefold()==PYTHON.casefold() and h(pathlib.Path(PYTHON).read_bytes())==PYHASH,'outer Python pin')

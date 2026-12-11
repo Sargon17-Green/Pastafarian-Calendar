@@ -1,0 +1,70 @@
+{
+  "status": "STATIC_ANALYSIS_COMPLETE_PATCH_PREPARED_NOT_APPLIED",
+  "scope": "read-only analysis of the one monitored V450 compile-only attempt; no new compiler, link, or Native execution",
+  "run": {
+    "run_id": 48744911941,
+    "job_id": 149846004277,
+    "commit": "37712ae905274fda726e413e47b49c019f4410bb",
+    "artifact_id": 16501095367,
+    "artifact_sha256": "c176c8d8bfe6579bc318bc15f4a9199ba123be89eac4bea2d9d54f85d6ef9a21"
+  },
+  "execution_authority": {
+    "compiler_created": true,
+    "compiler_resumed": true,
+    "compile_authority_used": true,
+    "compiler_executed_in_worker_progress": true,
+    "link_executed": false,
+    "native_executed": false,
+    "automatic_retry_allowed": false
+  },
+  "failure": {
+    "phase": "compile",
+    "error": "ValueError: outer process list",
+    "source": "compile_outer_v448.py",
+    "source_line": 65,
+    "guard": "backend.pid in ids and len(ids) <= 2",
+    "last_recorded_sample": {
+      "elapsed_ms": 453.0,
+      "pids": [5924, 5092],
+      "active": 2,
+      "total": 2,
+      "root_exited": false
+    },
+    "failure_cleanup": {
+      "root_exited": true,
+      "root_exit_code": 58419,
+      "active": 0,
+      "total_assigned": 3,
+      "pipe_eof": true,
+      "compiler_exit_code": 58419,
+      "compiler_signaled": true,
+      "outer_owned_after": 0
+    }
+  },
+  "interpretation": {
+    "certain": [
+      "The compile worker was resumed; compile_authority_used is true.",
+      "The failure was raised by the running-root process-list guard, not the exited-root guard.",
+      "The failing PID list was not written because the guard raises before appending the sample.",
+      "The outer cleanup subsequently terminated the job; exit code 58419 is therefore not evidence of a normal compiler diagnostic or successful compilation."
+    ],
+    "not_proven": [
+      "Whether the failing PID list contained more than two PIDs or omitted the worker PID.",
+      "The identity and image path of any third process.",
+      "Whether the failure was a transient snapshot/PID-list race or an additional live process in the outer Job."
+    ],
+    "supporting_observation": "The previous sample contained only worker PID 5924 and compiler PID 5092. Cleanup reports three processes assigned over the Job lifetime, but does not identify the third PID or prove that it was still live at the failing sample."
+  },
+  "prepared_patch": {
+    "path": "qa/v450/compile_outer_v448_process_list.patch",
+    "sha256": "a10a74911fb197600d34ce94446fec94a728fe7497096643b73ca2c41abfcd3c",
+    "changes": [
+      "Query the Job PID list before taking the process-handle snapshot, removing the specific snapshot-then-enumerate race window.",
+      "On any process-list rejection, persist assigned/listed counts, PIDs, worker/compiler identities, accounting, root state, and best-effort process image paths before raising.",
+      "Retain the existing fail-closed process-count and identity checks; do not silently authorize an unknown process."
+    ],
+    "validation": "Python syntax compilation passed; no Windows execution and no compiler execution.",
+    "patched_source_sha256": "b472ca13642b0ed0bdbfa17dc2702f108798717edb2c960b67773878125c91b4"
+  },
+  "next_gate": "A new owner approval is required before any further compiler execution. The current one-shot approval has been consumed."
+}
