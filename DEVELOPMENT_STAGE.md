@@ -463,3 +463,7 @@ STAGE56_B5_PREFLIGHT_LOCAL=PHP8.4.24_2_LINTS_16_VALIDATOR_CHECKS_PASS_NOT_NATIVE
 STAGE56_B5_NATIVE_ACCEPTANCE=PENDING
 STAGE56_B5_GENUINE_YEARS_PROVENANCE=NOT_AVAILABLE_NOT_PROFILED
 STAGE56_B5_PRODUCTION_PATCH_INTEGRATION=NONE
+
+
+[2026-12-11 | STAGE56_GMP_ROW_CANDIDATE_PREPARED_NOT_RUN]
+Keputusan pemilik A dilaksanakan dalam skop persediaan sahaja. Audit scratch: 4999 9.2426% (ditolak), 5000 11.1580% (QA sahaja), 5001 timeout900s (ditolak); tiada ulangan. Audit fused: keenam-enam proses paired 4999/5000/5001 timeout900s tanpa JSON akhir; tiada ulangan. Calon baharu menggunakan GMP hanya untuk aritmetik pembinaan baris suffix-DP, di belakang flag eksplisit, dengan BigInt sebagai laluan lalai. Ujian disediakan: kesamaan setiap sel terhadap baseline bagi 120 vektor kecil, oracle Python/math.comb bebas bagi semua row digests, DFS rank/unrank 3940 perkataan, kawalan 34/45/46 bulan, stress sintetik 4126/4244/5567 hari, serta had 5778/5779 dan penolakan rank luar julat. Kontrak runner PHP8.3.37+GMP, memory_limit512M, OS RSS<=524288KiB dan 900s/proses. Semua kod dan workflow calon sahaja; tiada lint, ujian, CI, Native, benchmark atau pelaksanaan. Input stress sintetik bukan tahun sebenar; full valid rank/unrank pada 5778 tidak didakwa. NEXT: kelulusan berasingan diperlukan sebelum satu QA terpencil. Stage56 NOT_ACCEPTED; tiada production/PATCH22/PATCH23/main/merge/release.

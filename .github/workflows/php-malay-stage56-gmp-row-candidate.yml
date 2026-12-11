@@ -1,0 +1,57 @@
+name: PHP Malay Stage56 isolated GMP row candidate
+on:
+  push:
+    branches:
+      - 'qa/php-malay-stage56-production-candidate-20261210'
+    paths:
+      - 'src/Patches/MonthWeavingInterleaving56.php'
+      - 'src/Patches/MonthWeavingRanker56.php'
+      - 'tests/stage56_gmp_row_candidate.php'
+      - 'tools/stage56_gmp_qa/gmp_row_oracle.py'
+      - 'docs/STAGE56_GMP_ROW_ARITHMETIC_CANDIDATE_20261211.md'
+      - '.github/workflows/php-malay-stage56-gmp-row-candidate.yml'
+  workflow_dispatch:
+
+jobs:
+  stage56-gmp-row-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: gmp
+          coverage: none
+      - name: Record exact runtime and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p stage56-gmp-row-evidence
+          printf '%s\n' 'PC-BRANCH-PHP-MALAY' > stage56-gmp-row-evidence/PROJECT_ID.txt
+          printf '%s\n' "$GITHUB_SHA" > stage56-gmp-row-evidence/SHA.txt
+          php -v > stage56-gmp-row-evidence/php-version.txt
+          php -m > stage56-gmp-row-evidence/php-modules.txt
+          grep -Fx 'gmp' stage56-gmp-row-evidence/php-modules.txt
+          php -l src/BigInt.php > stage56-gmp-row-evidence/lint-bigint.txt 2>&1
+          php -l src/Patches/MonthWeavingInterleaving56.php > stage56-gmp-row-evidence/lint-interleaving.txt 2>&1
+          php -l src/Patches/MonthWeavingRanker56.php > stage56-gmp-row-evidence/lint-ranker.txt 2>&1
+          php -l tests/stage56_gmp_row_candidate.php > stage56-gmp-row-evidence/lint-candidate.txt 2>&1
+      - name: Run bounded candidate and independent DP-cell oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/stage56_gmp_qa/gmp_row_oracle.py \
+            > stage56-gmp-row-evidence/stdout.txt \
+            2> stage56-gmp-row-evidence/stderr.txt
+          test ! -s stage56-gmp-row-evidence/stderr.txt
+          grep -E '^STAGE56_GMP_ROW_ORACLE row_sets=127 cells=[0-9]+ small_vectors=120 small_words=3940 month_shape_samples=9 max_days=5778 php_peak_rss_kib=[0-9]+ status=PASS$' \
+            stage56-gmp-row-evidence/stdout.txt
+      - name: Retain SHA-bound candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-stage56-gmp-row-\${{ github.sha }}
+          path: stage56-gmp-row-evidence/
+          if-no-files-found: error
+          retention-days: 30
