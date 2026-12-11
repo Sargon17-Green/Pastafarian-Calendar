@@ -561,6 +561,37 @@ jobs:
           path: build/v32_boundary_polynomial_qa/
           if-no-files-found: error
 
+      - name: V32 ወሰነ ዕፅ ወምሕዳሰ ቅርንጫፋት በክፍለት
+        timeout-minutes: 11
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 215
+          out=build/v32_hierarchy_qa
+          reference=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          mkdir -p "$out"
+          timeout 25s python3 -B tests/sm83_v32_hierarchy_tiny.py "$out/TINY.json" | tee "$out/tiny.log"
+          timeout 45s python3 -B tests/sm83_v32_hierarchy_qa.py "$out/TREE.json" | tee "$out/tree.log"
+          timeout 210s python3 -B tests/sm83_v32_ratio_tree_qa.py "$reference" "$skew" "$out/TREE.json" "$out/RATIO.json" | tee "$out/ratio.log"
+          timeout 180s python3 -B tests/sm83_v32_ratio_tree_traffic.py "$out/RATIO.json" "$skew" "$reference" "$out/TRAFFIC.json" | tee "$out/traffic.log"
+          timeout 120s python3 -B tests/sm83_v32_rising_basis_qa.py "$reference" "$skew" "$out/BASIS.json" | tee "$out/basis.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_hierarchy_tiny_20261212.json
+          cmp "$out/TREE.json" tests/evidence/sm83_v32_hierarchy_20261212.json
+          cmp "$out/RATIO.json" tests/evidence/sm83_v32_ratio_tree_20261212.json
+          cmp "$out/TRAFFIC.json" tests/evidence/sm83_v32_ratio_tree_traffic_20261212.json
+          cmp "$out/BASIS.json" tests/evidence/sm83_v32_rising_basis_20261212.json
+          cp tests/sm83_v32_{hierarchy_tiny,hierarchy_qa,common_divisor_qa,ratio_tree_qa,ratio_tree_traffic,rising_basis_qa}.py "$reference" "$skew" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum TINY.json TREE.json RATIO.json TRAFFIC.json BASIS.json tiny.log tree.log ratio.log traffic.log basis.log SOURCE_SHA sm83_v32_* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-hierarchy-${{ github.sha }}
+          path: build/v32_hierarchy_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

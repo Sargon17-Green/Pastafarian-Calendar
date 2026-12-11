@@ -1,0 +1,360 @@
+{
+  "schema": "sm83-v32-ratio-tree-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "limitBytes": 98134,
+  "budgetT": 8426880000,
+  "smallAndMedium": 109,
+  "tiny": [
+    {
+      "S": 0,
+      "L": [
+        4
+      ],
+      "N": 1,
+      "states": 1
+    },
+    {
+      "S": 2,
+      "L": [
+        4
+      ],
+      "N": 10,
+      "states": 3
+    },
+    {
+      "S": 1,
+      "L": [
+        4,
+        3,
+        2
+      ],
+      "N": 305,
+      "states": 7
+    },
+    {
+      "S": 0,
+      "L": [
+        2,
+        2,
+        2,
+        3
+      ],
+      "N": 28,
+      "states": 4
+    },
+    {
+      "S": 2,
+      "L": [
+        3,
+        4,
+        4
+      ],
+      "N": 12366,
+      "states": 8
+    }
+  ],
+  "full": [
+    {
+      "S": 1252,
+      "L": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        113,
+        82,
+        56,
+        35,
+        20,
+        10,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "steps": 5728,
+      "drops": 46,
+      "updates": 183327,
+      "persistentPeakBytesAndD": [
+        97313,
+        1617
+      ],
+      "mixedPeakBytesDAndJ": [
+        97314,
+        1611,
+        6
+      ],
+      "scratchWitnessBytesDAndJLiveABPTE": [
+        107569,
+        1617,
+        46,
+        97313,
+        2,
+        4,
+        3417,
+        3416,
+        3417
+      ],
+      "firstExplicitScratchOverLimit": [
+        587,
+        45,
+        89134,
+        9009
+      ],
+      "coefficientBytePairs": 19130166853,
+      "schoolbook4TLower": 76520667412,
+      "firstSchoolbookOverLimit": [
+        661,
+        27,
+        2106911754
+      ],
+      "traces": [
+        {
+          "d": 0,
+          "start": 0,
+          "liveBytes": 4291,
+          "hSHA256": "819b32490a8b7867a06faed6a544998358138b266d1d9afe000d1865dc866390",
+          "treeSHA256": "5c11ed09f6d19980c25082b0439cfc8a456deb3fa2d47fa2d0ed30b296bec5c4",
+          "bytePairs": 0
+        },
+        {
+          "d": 1,
+          "start": 0,
+          "liveBytes": 5378,
+          "hSHA256": "5dbc7bfcbaba47fe6bea814b6d01434abbab671abd8591f6045e20d26ef9a429",
+          "treeSHA256": "26a0d3b097290a5395d26591c2e4ff73876b93d271dd0d62d82c1527efc3942b",
+          "bytePairs": 28463
+        },
+        {
+          "d": 1200,
+          "start": 0,
+          "liveBytes": 96301,
+          "hSHA256": "03f38475d65539491e6e17101eab30721a825c7f0e6c2407afc6806fe2e3bbda",
+          "treeSHA256": "2a44be687ba07f25ac764ca63376763e2fc733bb29bf2d95724f1623aafdab6e",
+          "bytePairs": 4818210754
+        },
+        {
+          "d": 1201,
+          "start": 0,
+          "liveBytes": 96314,
+          "hSHA256": "dc01d3b4e0ff38591395cd32e21d45566bed0f1c90c8bfeb1c5d4e3c67762c4a",
+          "treeSHA256": "80e511dafe8aa5e1d2d017c0692097a5cf9d60c89c1398772584c8e923b7faf9",
+          "bytePairs": 4823401643
+        },
+        {
+          "d": 1252,
+          "start": 0,
+          "liveBytes": 96336,
+          "hSHA256": "40f7141c30a44e9464531ee4bb276bc9f0be0de46ec1e6ab65987c8b4121d350",
+          "treeSHA256": "f85381051c2e7df8c73c3cc6f3c743113cf9b2bacfebe0885e0cf05e23295064",
+          "bytePairs": 5091980860
+        },
+        {
+          "d": 1374,
+          "start": 1,
+          "liveBytes": 96809,
+          "hSHA256": "56d249f41661d9bfb17633a291d72dfcbc7935bd2ea112e0d1f5c8962059606e",
+          "treeSHA256": "5ac1de8b4c4379e53193c9f331d730dc685836ce5d6c5e39e324fe5154f15fe7",
+          "bytePairs": 5738548701
+        },
+        {
+          "d": 1530,
+          "start": 2,
+          "liveBytes": 97155,
+          "hSHA256": "77361a14ae024c2d1395ac0d08a6c8950398ff3ae78c7c6da97acc297f872a05",
+          "treeSHA256": "dd6276e66c233c8eeb1ccc5d7f6ce4051d65ccd42755e37f3f9849c20d6b7ba2",
+          "bytePairs": 6565692564
+        },
+        {
+          "d": 5728,
+          "start": 46,
+          "liveBytes": 3460,
+          "hSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+          "treeSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+          "bytePairs": 19130166853
+        }
+      ],
+      "Nbits": 27676,
+      "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e"
+    },
+    {
+      "S": 0,
+      "L": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        120
+      ],
+      "steps": 5612,
+      "drops": 46,
+      "updates": 131882,
+      "persistentPeakBytesAndD": [
+        80247,
+        1341
+      ],
+      "mixedPeakBytesDAndJ": [
+        80249,
+        1341,
+        41
+      ],
+      "scratchWitnessBytesDAndJLiveABPTE": [
+        91402,
+        1463,
+        46,
+        80132,
+        1,
+        94,
+        3727,
+        3721,
+        3727
+      ],
+      "firstExplicitScratchOverLimit": null,
+      "coefficientBytePairs": 20484732566,
+      "schoolbook4TLower": 81938930264,
+      "firstSchoolbookOverLimit": [
+        711,
+        40,
+        2106757396
+      ],
+      "traces": [
+        {
+          "d": 0,
+          "start": 0,
+          "liveBytes": 4020,
+          "hSHA256": "86f9590faf5d335a77514248cf5d305ca50fa347715b030cd184c743f114e04a",
+          "treeSHA256": "b002687d8740e3ba6afa50e8ba20175d312b0d15d07d6dae6a5124d90cfbb593",
+          "bytePairs": 0
+        },
+        {
+          "d": 1,
+          "start": 0,
+          "liveBytes": 4066,
+          "hSHA256": "5ecfd5838cd8fc2bf1cf0136c25989629df56b3c26ca6e12cc762539bdd60a12",
+          "treeSHA256": "a44e3440f6e76846727c807b66ae712011005c1a08849f606abe1c7046758cb8",
+          "bytePairs": 188
+        },
+        {
+          "d": 122,
+          "start": 1,
+          "liveBytes": 35797,
+          "hSHA256": "b58889d04d922025bcee800963be201dbe99dd53fdae7e2c245d14a00be8b2e7",
+          "treeSHA256": "c164a9f67358cc2aef606336691906fd067ac3769b84c7ce118fa8fc4625c0be",
+          "bytePairs": 53652367
+        },
+        {
+          "d": 1200,
+          "start": 9,
+          "liveBytes": 79904,
+          "hSHA256": "5dfe912e0314ea1673faa843211b4f214b8827f0d3ea1c9168894e46a0022eda",
+          "treeSHA256": "25ab56bbdc0561555595d5d4c4cbf74331d83f48a275c482dfe8fd1efa035c64",
+          "bytePairs": 4783370202
+        },
+        {
+          "d": 1201,
+          "start": 9,
+          "liveBytes": 79911,
+          "hSHA256": "bbe2473aaf4b269b22ba04bb138082101d16a7abe0587ebe7d0c7f2246a893ee",
+          "treeSHA256": "d3418545d7f7d5ba0b9bc135ed68403387188e95c200d017d226e3ce247df6f2",
+          "bytePairs": 4789116282
+        },
+        {
+          "d": 1530,
+          "start": 12,
+          "liveBytes": 79723,
+          "hSHA256": "261c3550f6cab051d02159daba18993e82d5a5db43338c747a3e01a1c4a2ebb1",
+          "treeSHA256": "a94881d1be21620dfd8e5325853ce1f6e40e464b7c062080e40316484e669004",
+          "bytePairs": 6727085192
+        },
+        {
+          "d": 5612,
+          "start": 46,
+          "liveBytes": 3936,
+          "hSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+          "treeSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+          "bytePairs": 20484732566
+        }
+      ],
+      "Nbits": 31483,
+      "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0"
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

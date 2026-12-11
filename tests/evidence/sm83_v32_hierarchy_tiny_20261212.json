@@ -1,0 +1,191 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "schema": "sm83-v32-hierarchy-tiny-v1",
+  "cases": [
+    {
+      "S": 1,
+      "L": [
+        4
+      ],
+      "d": 0,
+      "H": [
+        3
+      ],
+      "hierarchies": 1,
+      "allDivisors": true,
+      "encodings": 1,
+      "pathProducts": 1,
+      "spanningTrees": 1,
+      "rawBits": 2,
+      "maximumWeight": 0,
+      "lowerBits": 2,
+      "smallestTestedBits": 2
+    },
+    {
+      "S": 2,
+      "L": [
+        4,
+        4
+      ],
+      "d": 1,
+      "H": [
+        315,
+        261
+      ],
+      "hierarchies": 1,
+      "allDivisors": true,
+      "encodings": 3,
+      "pathProducts": 6,
+      "spanningTrees": 1,
+      "rawBits": 18,
+      "maximumWeight": 4,
+      "lowerBits": 14,
+      "smallestTestedBits": 15
+    },
+    {
+      "S": 1,
+      "L": [
+        3,
+        4,
+        5
+      ],
+      "d": 1,
+      "H": [
+        3780,
+        4788,
+        3808
+      ],
+      "hierarchies": 4,
+      "allDivisors": true,
+      "encodings": 96,
+      "pathProducts": 288,
+      "spanningTrees": 3,
+      "rawBits": 37,
+      "maximumWeight": 13,
+      "lowerBits": 24,
+      "smallestTestedBits": 26
+    },
+    {
+      "S": 3,
+      "L": [
+        4,
+        4,
+        5,
+        4
+      ],
+      "d": 2,
+      "H": [
+        79879800,
+        108228120,
+        98775040,
+        42488920
+      ],
+      "hierarchies": 26,
+      "allDivisors": true,
+      "encodings": 13108,
+      "pathProducts": 52432,
+      "spanningTrees": 16,
+      "rawBits": 107,
+      "maximumWeight": 41,
+      "lowerBits": 66,
+      "smallestTestedBits": 75
+    },
+    {
+      "S": 0,
+      "L": [
+        2,
+        3,
+        2,
+        4,
+        3,
+        4
+      ],
+      "d": 2,
+      "H": [
+        151200,
+        201600,
+        322560,
+        188160,
+        105648
+      ],
+      "hierarchies": 236,
+      "allDivisors": false,
+      "encodings": 236,
+      "pathProducts": 1180,
+      "spanningTrees": 125,
+      "rawBits": 90,
+      "maximumWeight": 53,
+      "lowerBits": 37,
+      "smallestTestedBits": 45
+    },
+    {
+      "S": 2,
+      "L": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "d": 2,
+      "H": [
+        1372250880000,
+        2476912838400,
+        2056252598400,
+        1047449938080,
+        375885345696,
+        102921862456
+      ],
+      "hierarchies": 2752,
+      "allDivisors": false,
+      "encodings": 2752,
+      "pathProducts": 16512,
+      "spanningTrees": 1296,
+      "rawBits": 240,
+      "maximumWeight": 104,
+      "lowerBits": 136,
+      "smallestTestedBits": 143
+    },
+    {
+      "S": 0,
+      "L": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "d": 0,
+      "H": [
+        5040,
+        2520,
+        840,
+        210,
+        42,
+        7,
+        1
+      ],
+      "hierarchies": 39208,
+      "allDivisors": false,
+      "encodings": 39208,
+      "pathProducts": 274456,
+      "spanningTrees": 16807,
+      "rawBits": 53,
+      "maximumWeight": 40,
+      "lowerBits": 13,
+      "smallestTestedBits": 23
+    }
+  ],
+  "totals": {
+    "hierarchies": 42228,
+    "encodings": 55404,
+    "pathProducts": 344875,
+    "spanningTrees": 18249
+  },
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

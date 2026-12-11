@@ -2,6 +2,8 @@
 
 PROJECT_ID: PC-BRANCH-SM83-ASSEMBLY-GEEZ
 
+[ፍሬ ዘመክፈልታት ዘይትካተቱ ወምሕዳሰ ዕፅ](V32_RATIO_TREE_20261212.md)።
+
 ምንጭ `388121fa1a2d674dca511e833d92af51e7a4318d`።
 [ኪዳነ ስሌተ H](V32_BOUNDARY_POLYNOMIAL_20261211.md)፡
 [ፍትነት](../tests/sm83_v32_common_divisor_qa.py)፡
