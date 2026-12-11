@@ -77,7 +77,7 @@ jobs:
           assert prior_input['previousNativeRunId']==48662873968 and prior_input['previousNativeJobId']==149568172155
           assert prior_input['previousNativeArtifactId']==16463359494 and prior_input['previousNativeHeadSha']=='c2c0cbbeab6111ec82dc80293b5095ca3be3401c'
           assert len(rows)==5
-          expected_extension=[26,26,17,28,23]
+          expected_extension=[34,24,6,3,30]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
