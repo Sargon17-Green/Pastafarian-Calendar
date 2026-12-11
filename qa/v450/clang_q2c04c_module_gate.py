@@ -35,6 +35,7 @@ class ClangModuleGate:
             self.pins[path] = self._pin(item, path)
         self.pid = None
         self.loaded = {}
+        self.observed_modules = set()
         self.seen = []
         self.exit_code = None
         self.failed = False
@@ -82,6 +83,7 @@ class ClangModuleGate:
                     if self.pid != event["pid"]:
                         raise ModuleGateError("module load belongs to an unknown process")
                 self.loaded[base] = path
+                self.observed_modules.add(path)
             elif kind == "unload":
                 base = event.get("base")
                 if self.pid != event["pid"] or type(base) is not int or base not in self.loaded:
@@ -102,5 +104,5 @@ class ClangModuleGate:
         if self.failed or self.pid is None or self.exit_code != 0 or self.loaded:
             raise ModuleGateError("runtime module event stream did not close cleanly")
         return {"status": "CLANG_RUNTIME_MODULE_TRACE_PASS", "pid": self.pid,
-                "events": len(self.seen), "modules_observed": len(self.seen) - 2,
+                "events": len(self.seen), "modules_observed": len(self.observed_modules),
                 "admission_source": "explicit runtime_module_pins only"}

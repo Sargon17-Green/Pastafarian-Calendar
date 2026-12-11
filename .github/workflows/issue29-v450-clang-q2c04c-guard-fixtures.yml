@@ -1,0 +1,54 @@
+name: Issue29 V450 Clang Q2C-04c guard and policy fixtures
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - qa/v450/clang_q2c04c_gate.py
+      - qa/v450/clang_q2c04c_policy.py
+      - qa/v450/clang_q2c04c_module_gate.py
+      - qa/v450/clang_q2c04c_preflight.py
+      - qa/v450/clang_q2c04c_worker.py
+      - qa/v450/clang_q2c04c_outer.py
+      - qa/v450/clang_q2c04c_tests.py
+      - qa/v450/clang_q2c04c_run_tests.py
+      - qa/v450/clang_q2c04c_execution_gate.json
+      - qa/v450/clang_q2c01_command_contract.json
+      - qa/v450/clang_q2c04b_48879284350_adjudication.json
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v450-clang-q2c04c-guard-fixtures
+  cancel-in-progress: false
+jobs:
+  clang-q2c04c-guard-fixtures:
+    runs-on: windows-2022
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run pure-Python guard, policy, module-gate and ACL fixtures only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $expectedMessage='Q2C04C_GUARD_FIXTURE_VALIDATION: pure Python only; no worker/compiler process'
+          $event=Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          if([string]$event.head_commit.message -cne $expectedMessage){throw 'Unexpected commit message for Q2C04c fixture validation'}
+          if($env:GITHUB_REF -cne 'refs/heads/qa/issue29-27-v425-sdk-inventory'){throw 'Unexpected Q2C04c fixture branch'}
+          if($env:GITHUB_RUN_ATTEMPT -cne '1'){throw 'Automatic reruns are disabled'}
+          if($env:ImageVersion -ne '20261207.389.1'){throw "Unexpected Windows image: $env:ImageVersion"}
+          $python=(Get-Command python -ErrorAction Stop).Source
+          $out=Join-Path $env:RUNNER_TEMP ('clang-q2c04c-guard-fixtures-'+$env:GITHUB_RUN_ID)
+          [void][IO.Directory]::CreateDirectory($out)
+          $bootstrap=[ordered]@{run_id=$env:GITHUB_RUN_ID;commit=$env:GITHUB_SHA;image=$env:ImageVersion;python=$python;pure_python_only=$true;worker_launch_allowed=$false;compiler_launch_allowed=$false;link_allowed=$false;native_allowed=$false}
+          $bootstrap | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'bootstrap.json') -Encoding utf8
+          & $python -I -S -B (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04c_run_tests.py') --repo-root $env:GITHUB_WORKSPACE --out-dir $out
+          if($LASTEXITCODE -ne 0){throw 'Q2C04c guard fixture suite failed'}
+      - name: Preserve fixture results only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-clang-q2c04c-guard-fixtures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/clang-q2c04c-guard-fixtures-${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 30

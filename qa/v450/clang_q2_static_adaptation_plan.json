@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_ACCEPTED_Q2C04C_PINNED_SOURCE_REVIEW_ACCEPTED_ADAPTER_IMPLEMENTATION_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_Q2C04C_SOURCE_REVIEW_ACCEPTED_GUARD_SLICE_IMPLEMENTED_FIXTURES_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -171,7 +171,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Implement a separate fail-closed Clang execution-gate guard, explicit runtime ModuleGate, Clang command policy and ACL preflight adapter. Validate with pure fixtures only; do not create worker/compiler processes. Candidate execution gate remains closed.",
+  "next": "Run the Windows Hosted pure-Python guard/policy/module-gate fixtures. If they pass, port the actual V448 monitor, Job, watchdog, COFF and handle-ledger logic into the isolated Clang worker/outer while preserving all limits. Do not create any worker/compiler process. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,

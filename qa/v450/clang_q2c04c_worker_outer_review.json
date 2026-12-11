@@ -189,7 +189,7 @@
     "compile_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Implement a separate fail-closed Clang execution-gate guard, explicit runtime ModuleGate, Clang command policy and ACL preflight adapter. Validate with pure fixtures only; do not create worker/compiler processes.",
+  "next": "Run the Windows Hosted pure-Python guard/policy/module-gate fixtures. If they pass, port the actual V448 monitor, Job, watchdog, COFF and handle-ledger logic into the isolated Clang worker/outer while preserving all limits. Do not create any worker/compiler process.",
   "static_review_automation": {
     "script": "qa/v450/clang_q2c04c_static_review.py",
     "script_git_blob_sha1": "b37f7bf9f63f1122d4fdf0913fbfea94aa913aac",
@@ -309,5 +309,48 @@
       "finding": "Debug event ordering, file-handle identity, system/managed handle ledgers, COFF inspection and watchdog primitives are reusable concepts, but must be ported only after candidate gate and module admission are separated.",
       "required_change": "Preserve event ordering, stable file identity, duplicate-base rejection, unknown-image fail-closed behavior, one inner Job process and complete handle cleanup."
     }
-  ]
+  ],
+  "guard_slice": {
+    "status": "IMPLEMENTED_NOT_RUN",
+    "files": {
+      "gate": {
+        "path": "qa/v450/clang_q2c04c_gate.py",
+        "blob": "88050e6b316436a07ab62439946842d09c90d192"
+      },
+      "policy": {
+        "path": "qa/v450/clang_q2c04c_policy.py",
+        "blob": "fcf80da7bb96563fb1ce02bf2b064d026981ec54"
+      },
+      "module_gate": {
+        "path": "qa/v450/clang_q2c04c_module_gate.py",
+        "blob": "e61169bc3a2bb50e93846fe5440d7799fbb986b8"
+      },
+      "preflight": {
+        "path": "qa/v450/clang_q2c04c_preflight.py",
+        "blob": "7fb518a69260428fb4f477af60082e8debdb3098"
+      },
+      "worker_guard": {
+        "path": "qa/v450/clang_q2c04c_worker.py",
+        "blob": "936db33657623e0202f56fd3f4c8d240aac1db97"
+      },
+      "outer_guard": {
+        "path": "qa/v450/clang_q2c04c_outer.py",
+        "blob": "9c3df75abdd7c79d43f265a58ad52d3f36cbc28b"
+      },
+      "tests": {
+        "path": "qa/v450/clang_q2c04c_tests.py",
+        "blob": "3a3da4e8cc42b3387b4222203cf5841b151393c9"
+      },
+      "runner": {
+        "path": "qa/v450/clang_q2c04c_run_tests.py",
+        "blob": "cc40b7541b29a6db93c0ed278073a07a0d9909d5"
+      }
+    },
+    "scope": "Pure Python validation and guard wrappers only. No Windows backend, worker or compiler is imported, instantiated or launched.",
+    "closed_gate_behavior": "Both outer and worker validate the exact gate SHA-256 and candidate identity before invoking their injected factory. The checked-in closed gate raises GateClosed and factory fixtures assert zero calls.",
+    "runtime_module_policy": "Only explicit runtime_module_pins can be admitted; no static PE census or MSVC module-kind inference.",
+    "command_policy": "Q2C01 frozen argv uses /c, first source only, exact compatibility version 19.44.35230, explicit environment key set, no Link.",
+    "acl_policy": "Validates exact accepted Q2C04b receipt/journal hashes and 4470 path equality. Does not create a new ACL snapshot.",
+    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files."
+  }
 }

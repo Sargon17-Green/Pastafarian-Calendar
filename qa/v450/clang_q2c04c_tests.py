@@ -209,5 +209,40 @@ class PolicyAndPreflightTests(unittest.TestCase):
         with self.assertRaises(PreflightError):
             validate_candidate_manifest(raw, "0" * 64, "c" * 64)
 
+class AdapterStructureTests(unittest.TestCase):
+    def test_outer_gate_check_precedes_worker_factory(self):
+        import ast
+        source = (HERE / "clang_q2c04c_outer.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "create_worker_after_gate")
+        calls = []
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call):
+                name = node.func.attr if isinstance(node.func, ast.Attribute) else (node.func.id if isinstance(node.func, ast.Name) else "")
+                if name in ("authorize_gate", "worker_factory"):
+                    calls.append((node.lineno, name))
+        self.assertLess(next(n for n, name in calls if name == "authorize_gate"),
+                        next(n for n, name in calls if name == "worker_factory"))
+        self.assertNotIn("compile_outer_v448", source)
+        self.assertNotIn("win32_backend_v433", source)
+
+    def test_worker_gate_check_precedes_backend_factory(self):
+        import ast
+        source = (HERE / "clang_q2c04c_worker.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "create_compiler_after_gate")
+        calls = []
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call):
+                name = node.func.attr if isinstance(node.func, ast.Attribute) else (node.func.id if isinstance(node.func, ast.Name) else "")
+                if name in ("authorize_gate", "backend_factory", "create_suspended"):
+                    calls.append((node.lineno, name))
+        self.assertLess(next(n for n, name in calls if name == "authorize_gate"),
+                        next(n for n, name in calls if name == "backend_factory"))
+        self.assertLess(next(n for n, name in calls if name == "backend_factory"),
+                        next(n for n, name in calls if name == "create_suspended"))
+        self.assertNotIn("compile_worker_v448", source)
+        self.assertNotIn("win32_backend_v433", source)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
