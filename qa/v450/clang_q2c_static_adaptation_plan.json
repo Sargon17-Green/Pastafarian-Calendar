@@ -1,5 +1,5 @@
 {
-  "status": "Q2C03_OFFLINE_GRAPH_REVIEW_COMPLETE_STATIC_SYMBOL_PROBE_PREPARED_Q3_BLOCKED",
+  "status": "Q2C03_ACCEPTED_STATIC_REVIEW_Q2C04_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -31,15 +31,18 @@
       "id": "Q2C-03",
       "description": "Review static module graph and export forwarder targets, unresolved delay names, and API-set alias/hashed-prefix ambiguities. Keep observed candidates separate from execution admission.",
       "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census.",
-      "status": "OFFLINE_GRAPH_REVIEW_COMPLETE_TARGETED_PROBE_PREPARED",
+      "status": "ACCEPTED_STATIC_GRAPH_AND_SYMBOL_REVIEW_WITH_EXPLICIT_UNRESOLVED",
       "evidence": "qa/v450/clang_q2c03_graph_review.json",
       "next": "Adjudicate exact schema and forwarded export symbols; no target execution or runtime module admission.",
-      "probe": "qa/v450/clang_q2c03_forwarder_static.py"
+      "probe": "qa/v450/clang_q2c03_forwarder_static.py",
+      "adjudication": "qa/v450/clang_q2c03_48839984602_adjudication.json",
+      "remaining": "Runtime selection unproved; 91 delay edges and 4 forwarder exceptions unresolved; no automatic module admission."
     },
     {
       "id": "Q2C-04",
       "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
-      "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval."
+      "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
+      "status": "PENDING_CANDIDATE_MONITOR_ADAPTATION"
     }
   ],
   "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
@@ -50,5 +53,5 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Q2C-03 static symbol probe adjudication"
+  "next": "Q2C-04"
 }

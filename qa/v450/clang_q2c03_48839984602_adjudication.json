@@ -1,0 +1,147 @@
+{
+  "status": "Q2C03_ACCEPTED_STATIC_GRAPH_AND_SYMBOL_REVIEW_NOT_RUNTIME_QUALIFICATION",
+  "run_id": 48839984602,
+  "run_commit": "fc6b1d895760ae6dd13d1bc5208e1b1d922ba1bc",
+  "workflow_conclusion": "success",
+  "image": "20261207.389.1",
+  "artifact": {
+    "id": 16554130510,
+    "bytes": 62290,
+    "sha256": "aff3e3fad3cbd778b629e969fa72e56a4858460995e27af0217d066504194a01",
+    "expires_at": "2027-01-10T17:46:54Z",
+    "crc_verified": 7,
+    "internal_sha256_verified": 6,
+    "internal_sha256_mismatches": 0,
+    "member_hashes": {
+      "candidate-name-map.json": "7ec47dacb4be6d86bdfde118dc5dee5e0771cc8419135db6f82a254f3dbdcdf7",
+      "forwarder-targets.json": "e3abad0649fe0ad85e5bd934acab131abe583705497eec13df6cfc1f7ec8ea2e",
+      "hashes.json": "d27c6b3a370d22fe48eaac9d202cd256a8d6762a7bf59abd372bbd6d670fd940",
+      "file-observations.json": "442bf8d2aa62d2bafeb77db4a9b3588f0b09a7989d2830ff20ec2b0233485528",
+      "root-import-symbol-traces.json": "aa396295c88cf08c27a3dcdb7f6f0b99769ee5e92f468c031665128ab733d3af",
+      "suite.json": "4d1b74b47700b003ff3f4dd6970a4987cea77506d72ae3b691501c4801950b4a",
+      "unresolved-delay-review.json": "b5a3ec5938cbc96c0fbf911be850228804689cf0cb08cf4af8d434e3b08128a6"
+    }
+  },
+  "measurements": {
+    "elapsed_ms": 6250,
+    "bytes_read": 149755745,
+    "names_checked": 134,
+    "export_table_files": 52,
+    "prior_pinned_files": 48,
+    "new_observations": 4
+  },
+  "root_symbols": {
+    "unique_imports": 189,
+    "normal": 183,
+    "delay": 6,
+    "terminal_candidate_present": 189,
+    "direct_candidate_leaves": 189,
+    "max_nodes": 2,
+    "max_chain_length": 2,
+    "normal_one_step": 161,
+    "normal_two_step": 22,
+    "delay_one_step": 2,
+    "delay_two_step": 4,
+    "normal_chain_modules": [
+      "advapi32.dll",
+      "kernel32.dll",
+      "kernelbase.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "version.dll"
+    ],
+    "delay_chain_modules": [
+      "combase.dll",
+      "ole32.dll",
+      "shell32.dll"
+    ],
+    "scope": "Exactly one direct terminal candidate per traced root symbol under this conservative model; not actual loader selection or transitive import closure."
+  },
+  "forwarders": {
+    "total": 2620,
+    "static_export_candidate": 2616,
+    "no_candidate": 2,
+    "no_export_in_candidates": 2,
+    "exceptions": [
+      {
+        "from": "shell32.dll",
+        "forwarder": "api-ms-win-core-url-l1.PathIsURLW",
+        "status": "NO_CANDIDATE"
+      },
+      {
+        "from": "shell32.dll",
+        "forwarder": "shcore.Win32CreateDirectory",
+        "status": "NO_EXPORT_IN_CANDIDATES"
+      },
+      {
+        "from": "feclient.dll",
+        "forwarder": "efsutil._EfsUtilGetCurrentKey_Deprecated@16",
+        "status": "NO_EXPORT_IN_CANDIDATES"
+      },
+      {
+        "from": "gdi32.dll",
+        "forwarder": "ext-ms-win-gdi-desktop-l1-1-0.DeviceCapabilitiesExA",
+        "status": "NO_CANDIDATE"
+      }
+    ],
+    "exceptions_in_root_symbol_traces": 0,
+    "scope": "One-hop target export presence for all recorded forwarders; only root imports recursively traced."
+  },
+  "unresolved_delay": {
+    "edges": 91,
+    "unique_names": 42,
+    "exact_schema": 53,
+    "hashed_prefix": 33,
+    "no_schema_match": 5,
+    "still_without_candidates": 91,
+    "admission": "DENIED_UNLESS_SEPARATELY_QUALIFIED"
+  },
+  "new_files": [
+    {
+      "name": "shunimpl.dll",
+      "size": 40960,
+      "sha256": "26ae70e99f433050cd5a4315306d378c1423cda7f7ce32d5520c994c302266d8",
+      "path": "C:\\Windows\\System32\\shunimpl.dll",
+      "admitted": false
+    },
+    {
+      "name": "ieframe.dll",
+      "size": 8146944,
+      "sha256": "1db49d3c0eb0fa799b7e0b0610095447e639ed62cfb82b7fccd8a4e0e9f3e334",
+      "path": "C:\\Windows\\System32\\ieframe.dll",
+      "admitted": false
+    },
+    {
+      "name": "mswsock.dll",
+      "size": 435328,
+      "sha256": "54ace887d3adc9f0a6492fcc1eb80be892999a1a4ef11030d436bbac38d2e5ba",
+      "path": "C:\\Windows\\System32\\mswsock.dll",
+      "admitted": false
+    },
+    {
+      "name": "schedcli.dll",
+      "size": 49152,
+      "sha256": "693a106e408d3cf0851399d84a60ce57bf12e44ef47836a856f742fc8c8e23c8",
+      "path": "C:\\Windows\\System32\\schedcli.dll",
+      "admitted": false
+    }
+  ],
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "target_modules_loaded_by_probe": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED",
+    "acl_policy_changed": false
+  },
+  "limitations": [
+    "Static candidates do not establish Windows loader selection, dependency closure, actual loaded modules, or absence of child processes.",
+    "Four forwarder exceptions and 91 unresolved delay edges are retained explicitly; their reachability in actual execution is unknown.",
+    "New observations are not added to an execution allowlist.",
+    "Authenticode and independent key trust status unchanged.",
+    "No full ACL admission or runtime qualification."
+  ],
+  "next": "Q2C-04 candidate-specific fail-closed monitor adaptation and static/fixture tests, with no actual compiler execution. Q3 requires separate explicit owner approval after prerequisites."
+}

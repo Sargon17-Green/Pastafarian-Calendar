@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_ACCEPTED_STATIC_ONLY_Q2C03_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_ACCEPTED_STATIC_ONLY_Q2C04_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Q2C-03 static dependency graph and forwarder analysis; Q2C-04 monitor adaptation; Q3 remains blocked.",
+  "next": "Q2C-04 candidate-specific fail-closed monitor adaptation and static/fixture tests, with no actual compiler execution. Q3 requires separate explicit owner approval after prerequisites.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -171,5 +171,32 @@
     "header_files": 4033,
     "pe_files": 326,
     "msvc_compatibility": "19.44.35230"
+  },
+  "symbol_review": {
+    "adjudication": "qa/v450/clang_q2c03_48839984602_adjudication.json",
+    "run_id": 48839984602,
+    "artifact": {
+      "id": 16554130510,
+      "bytes": 62290,
+      "sha256": "aff3e3fad3cbd778b629e969fa72e56a4858460995e27af0217d066504194a01",
+      "expires_at": "2027-01-10T17:46:54Z",
+      "crc_verified": 7,
+      "internal_sha256_verified": 6,
+      "internal_sha256_mismatches": 0,
+      "member_hashes": {
+        "candidate-name-map.json": "7ec47dacb4be6d86bdfde118dc5dee5e0771cc8419135db6f82a254f3dbdcdf7",
+        "forwarder-targets.json": "e3abad0649fe0ad85e5bd934acab131abe583705497eec13df6cfc1f7ec8ea2e",
+        "hashes.json": "d27c6b3a370d22fe48eaac9d202cd256a8d6762a7bf59abd372bbd6d670fd940",
+        "file-observations.json": "442bf8d2aa62d2bafeb77db4a9b3588f0b09a7989d2830ff20ec2b0233485528",
+        "root-import-symbol-traces.json": "aa396295c88cf08c27a3dcdb7f6f0b99769ee5e92f468c031665128ab733d3af",
+        "suite.json": "4d1b74b47700b003ff3f4dd6970a4987cea77506d72ae3b691501c4801950b4a",
+        "unresolved-delay-review.json": "b5a3ec5938cbc96c0fbf911be850228804689cf0cb08cf4af8d434e3b08128a6"
+      }
+    },
+    "root_symbols_terminal_candidate": 189,
+    "forwarders_candidate": 2616,
+    "forwarders_unresolved": 4,
+    "unresolved_delay_edges": 91,
+    "new_observations_not_admitted": 4
   }
 }
