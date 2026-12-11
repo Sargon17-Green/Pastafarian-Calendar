@@ -102,6 +102,7 @@ jobs:
                   "qa/stage25_latched_next_bowl/oracle.py",
                   "audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",
                   ".github/workflows/rust-az-stage25-patch12.yml",
+                  "audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md",
               }
           if not changed <= allowed | optional:
               raise SystemExit("İcazəsiz dəyişən fayllar: " + repr(sorted(changed - allowed)))
