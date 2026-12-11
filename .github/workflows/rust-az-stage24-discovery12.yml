@@ -170,7 +170,7 @@ jobs:
           timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage23-stdout.txt 2> evidence/stage23-stderr.txt
           cp qa/stage23_order_latch/Cargo.lock evidence/stage23-Cargo.lock
           python3 qa/stage23_order_latch/oracle.py evidence/stage23-stdout.txt > evidence/stage23-oracle.txt
-          grep -Fq 'STAGE23_MATRIX=PASS ROWS=720 POST_STIRS=8640 NEXT_BOWL=4320 DIVERGENCE=718 EQUAL=2' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_MATRIX=PASS ROWS=720 LATCHES=720 POST_STIRS=8640 NEXT_BOWL=4320 DIVERGENCE=718 EQUAL=2' evidence/stage23-stdout.txt
           grep -Fq 'STAGE23_LIFECYCLE=PASS CASES=18' evidence/stage23-stdout.txt
           echo 'STAGE23_REGRESSION=PASS' | tee evidence/stage23-result.txt
 
