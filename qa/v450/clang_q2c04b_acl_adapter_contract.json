@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_PREPARED_NOT_RUN",
+  "status": "Q2C04B_ACCEPTED_READ_ONLY_ACL_COVERAGE_PASS_NOT_EXECUTION_AUTHORITY",
   "base": "8f67f541aa99a963e5669343bce0f882f4eb8541",
   "fixture_record": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
   "source_audit": {
@@ -69,7 +69,7 @@
     "acl_policy_changed": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the probe script directly in the verified protected root and both checkout-root and runner-workspace-parent excluded from the manifest. No compiler, Link, or Native.",
+  "next": "Proceed to Q2C04c static/live-monitor adapter review. Keep all execution gates closed.",
   "implementation": {
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
     "workflow": {
@@ -133,7 +133,7 @@
       "acl_policy_changed": false
     },
     "private_bootstrap": {
-      "status": "IMPLEMENTED_STATIC_REVIEW_COMPLETE_NOT_RUN",
+      "status": "ACCEPTED_LIVE_HOSTED_ACL_COVERAGE_PASS",
       "workflow_path": ".github/workflows/issue29-v450-clang-q2c04b.yml",
       "bootstrap_root": "${RUNNER_TEMP}/v450-clang-q2c04b-${GITHUB_RUN_ID}",
       "root_creation": "Inline workflow creates the root with a protected DACL before copying or invoking the probe.",
@@ -145,7 +145,7 @@
       ],
       "root_acl_verified": true,
       "root_reparse_point_rejected": true,
-      "launch_directory": "The protected private root itself; no separate child launch directory.",
+      "launch_directory": "Protected private root itself; probe script launched directly from the root, no separate child launch directory.",
       "launch_directory_acl": "The probe script is created directly under the protected root and inherits the root's exact ObjectInherit ACEs. The unchanged ACL audit will verify the file's effective ACL.",
       "launch_script": "qa/v450/clang_q2c04b_acl_probe.ps1",
       "launch_script_sha256_verified": true,
@@ -170,50 +170,90 @@
     }
   },
   "hosted_acl_evidence": {
-    "run_id": 48874559777,
-    "artifact_id": 16568692141,
-    "artifact_bytes": 714456,
-    "artifact_sha256": "7dc103b516d8f5881f8def034765efe8963c62cb983beffec6fe962d91272bd8",
-    "paths_checked": 4479,
-    "journal_rows": 4479,
-    "audit_elapsed_ms": 3149,
-    "status": "ACL_AUDIT_REJECTED",
-    "untrusted_writable_ace_count": 14,
-    "untrusted_owner_count": 0,
-    "root_exception_matches": true,
-    "workspace_exception_matches": true,
-    "private_directory_protected_count": 3,
-    "affected_sid": "S-1-5-32-545",
-    "affected_rights": [
-      "CreateDirectories",
-      "CreateFiles"
-    ],
-    "affected_directories": [
-      "D:\\a\\Pastafarian-Calendar",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\.github",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\.github\\workflows",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa\\v448",
-      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa\\v450"
-    ],
-    "classification": "Runner checkout workspace directories only; no untrusted owners and no C:/D: root exception failures.",
-    "no_compiler_link_or_native": true,
-    "acl_policy_changed": false,
-    "latest_bootstrap_attempt": {
-      "run_id": 48878934483,
-      "conclusion": "failure_before_probe_launch",
-      "private_root_created": true,
-      "private_root_acl_verified": true,
-      "failure": "The additional bootstrap-launch child directory did not satisfy the overly strict inherited ACL shape check.",
-      "probe_started": false,
-      "acl_audit_started": false,
-      "artifact_uploaded": false,
+    "status": "Q2C04B_ACCEPTED_READ_ONLY_ACL_COVERAGE_PASS_NOT_EXECUTION_AUTHORITY",
+    "project": "Issue29 V450 Clang candidate",
+    "run": {
+      "id": 48879284350,
+      "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48879284350",
+      "conclusion": "success",
+      "commit": "5a93b7142948eee10aaa32e4cafb7cc4a78cfaab",
+      "image": "20261207.389.1",
+      "workflow_attempt": 1
+    },
+    "artifact": {
+      "id": 16571348804,
+      "name": "v450-clang-q2c04b-48879284350-1",
+      "bytes": 713619,
+      "sha256": "99fecc041398ff591eb5fd42e30f8044fd4a6386f90c0c2c03d659c3ba6cbd96",
+      "retention_until": "2027-01-10T21:28:44Z"
+    },
+    "audit": {
+      "status": "ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS",
+      "elapsed_ms": 2559,
+      "expected_paths": 4470,
+      "journal_rows": 4470,
+      "paths_checked": 4470,
+      "exact_journal_set_equality": true,
+      "expected_paths_sha256": "ae28c30941780e4c1420cb9287e9e59905ab034c348cfb3d101cd7235b08814f",
+      "journal_sha256": "e03ec3370e3914d3a7ba33547761d6c3ee8f3554210ad36d69231fcbc5a1dcc6",
+      "receipt_sha256": "19816411b22f1b71a358a2b4404f980ffb7eeed84f1e8d446899bbea8c0d129c",
+      "coverage_sha256": "849ef2f83fd45fa346d7c1af0190ec9743e35ecc6c0d35da02b71fbe80f87ff8",
+      "manifest_sha256": "214b0a6710c052e8e712b855c771e3c46d2f1dddcd0a1966f2caef3408bc926b",
+      "root_exception_matches": true,
+      "root_sddl_sha256": "999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8",
+      "workspace_exception_matches": true,
+      "workspace_root_sddl_sha256": "2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342",
+      "workspace_parent_dacl_sha256": "b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65",
+      "private_directories_protected": 3,
+      "untrusted_writable_aces": 0,
+      "untrusted_owners": 0
+    },
+    "inventory": {
+      "fixed_entries": 4406,
+      "fixed_path_closure": 4431,
+      "manifest_entries": 4420,
+      "header_files": 4033,
+      "header_subdirectories": 40,
+      "header_root_directories": 6,
+      "header_directory_entries": 46,
+      "pe_candidates": 326,
+      "source_pins": 3,
+      "header_files_verified": 4033,
+      "header_directories_verified": 46,
+      "bytes_hashed": 646811323,
+      "inventory_elapsed_ms": 91569
+    },
+    "fixtures": {
+      "status": "PASS",
+      "count": 26,
+      "positive_checkout_exclusion": true,
+      "negative_checkout_leak_rejected": true
+    },
+    "bootstrap": {
+      "protected_root_created_before_probe": true,
+      "probe_script_directly_under_protected_root": true,
+      "root_acl_verified": true,
+      "checkout_root_excluded": true,
+      "runner_workspace_parent_excluded": true,
+      "checkout_paths_in_manifest": 0,
+      "private_control_and_evidence_copies_sha256_verified": true
+    },
+    "scope": {
       "compiler_executed": false,
       "link_executed": false,
       "native_executed": false,
+      "compile_authority_used": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED",
       "acl_policy_changed": false,
-      "correction": "Place the launch script directly in the protected root; do not create or independently validate a child launch directory."
-    }
-  }
+      "existing_acl_mutations": false,
+      "compile_gate_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+      "compile_gate_approval_consumed": true,
+      "legacy_acl_audit_script_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
+      "legacy_acl_audit_script_unchanged": true
+    },
+    "acceptance": "Q2C04b accepted for read-only ACL path coverage only. This does not authorize the compiler, Link, Native execution, or runtime module admission.",
+    "next": "Proceed to Q2C04c static/live-monitor adapter review. Keep all execution gates closed."
+  },
+  "adjudication": "qa/v450/clang_q2c04b_48879284350_adjudication.json"
 }

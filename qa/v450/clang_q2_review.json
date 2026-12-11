@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_PRIVATE_ROOT_LAUNCH_ADAPTED_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_Q2C04B_READ_ONLY_ACL_COVERAGE_ACCEPTED_Q2C04C_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the launch script directly under the verified protected root; no compiler execution.",
+  "next": "Proceed to Q2C04c static/live-monitor adapter review. No compiler invocation; Q3 remains blocked.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -222,7 +222,7 @@
     "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
   },
   "acl_audit": {
-    "status": "PRIVATE_ROOT_LAUNCH_ADAPTED_STATIC_REVIEW_COMPLETE_NOT_RUN",
+    "status": "ACCEPTED_READ_ONLY_ACL_COVERAGE_PASS_NOT_EXECUTION_AUTHORITY",
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
     "probe_blob": "f19928e48af6a4c6edec1269d300287515055c27",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
@@ -244,105 +244,105 @@
       {
         "run_id": 48873462029,
         "conclusion": "failure",
-        "failed_stage": "Git blob preflight for clang_q2c04b_acl_adapter_contract.json",
+        "failed_stage": "Git blob preflight for contract",
         "acl_audit_started": false,
-        "private_root_created": false,
-        "compiler_executed": false,
-        "link_executed": false,
-        "native_executed": false,
-        "acl_policy_changed": false,
-        "correction": "Use Git path-aware hash-object verification for checkout sources and pin .gitattributes."
+        "compiler_executed": false
       },
       {
         "run_id": 48873845133,
         "conclusion": "failure",
-        "failed_stage": "Q2C02 suite run_id type check",
-        "artifact": {
-          "id": 16568996055,
-          "bytes": 413624,
-          "sha256": "09d972a4f7d89903227384a9596524c27d405c3634f77653ff07f1408418862d"
-        },
+        "failed_stage": "Int32 conversion of historical run_id",
         "acl_audit_started": false,
-        "private_directories_created": 3,
-        "compiler_executed": false,
-        "link_executed": false,
-        "native_executed": false,
-        "acl_policy_changed": false,
-        "correction": "Use Int64 for GitHub Actions run_id values."
+        "compiler_executed": false
       },
       {
         "run_id": 48874113178,
         "conclusion": "failure",
-        "failed_stage": "header root aggregate reporting",
-        "artifact": {
-          "id": 16568816466,
-          "bytes": 634759,
-          "sha256": "f901cd1c31e44d5ee69c123da56320b291ee51ee77df0265f0b0266e2edaa597"
-        },
-        "evidence": {
-          "header_files_verified": 4033,
-          "header_subdirectories_verified": 40,
-          "header_roots_verified": 6,
-          "journal_rows": 0,
-          "acl_audit_started": false,
-          "private_directories_created": 3
-        },
-        "compiler_executed": false,
-        "link_executed": false,
-        "native_executed": false,
-        "acl_policy_changed": false,
-        "correction": "Use explicit key-indexed aggregate sums for OrderedDictionary root results."
+        "failed_stage": "OrderedDictionary header aggregate",
+        "acl_audit_started": false,
+        "compiler_executed": false
       },
       {
         "run_id": 48874559777,
-        "conclusion": "failure_acl_rejected",
-        "failed_stage": "unchanged V450 ACL audit",
-        "artifact": {
-          "id": 16568692141,
-          "bytes": 714456,
-          "sha256": "7dc103b516d8f5881f8def034765efe8963c62cb983beffec6fe962d91272bd8"
-        },
-        "evidence": {
-          "paths_checked": 4479,
-          "journal_rows": 4479,
-          "acl_elapsed_ms": 3149,
-          "root_exception_matches": true,
-          "workspace_exception_matches": true,
-          "private_directories_protected": 3,
-          "untrusted_writable_aces": 14,
-          "untrusted_owners": 0,
-          "affected_sid": "S-1-5-32-545",
-          "rights": [
-            "CreateDirectories",
-            "CreateFiles"
-          ],
-          "affected_checkout_directories": 7
-        },
-        "compiler_executed": false,
-        "link_executed": false,
-        "native_executed": false,
-        "acl_policy_changed": false,
-        "correction": "Move every audit control and required input to protected private copies; exclude checkout and its runner workspace parent from the runtime ACL manifest. Keep the ACL policy unchanged."
+        "conclusion": "ACL_AUDIT_REJECTED",
+        "failed_stage": "Old manifest included seven checkout directories",
+        "paths_checked": 4479,
+        "untrusted_writable_aces": 14,
+        "untrusted_owners": 0,
+        "compiler_executed": false
       },
       {
         "run_id": 48878934483,
         "conclusion": "failure_before_probe_launch",
-        "failed_stage": "launch directory inherited ACL verification",
-        "private_root_created": true,
+        "failed_stage": "Unnecessary child launch-directory ACL shape check",
         "private_root_acl_verified": true,
-        "child_launch_directory_created": true,
-        "child_launch_directory_acl_verified": false,
         "probe_started": false,
-        "acl_audit_started": false,
-        "artifact_uploaded": false,
-        "compiler_executed": false,
-        "link_executed": false,
-        "native_executed": false,
-        "acl_policy_changed": false,
-        "correction": "Eliminate the unnecessary child launch directory and place the probe script directly under the already verified protected root."
+        "compiler_executed": false
+      },
+      {
+        "run_id": 48879284350,
+        "conclusion": "success",
+        "acl_status": "ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS",
+        "paths_checked": 4470,
+        "untrusted_writable_aces": 0,
+        "untrusted_owners": 0,
+        "compiler_executed": false
       }
     ],
     "launch_script_directly_under_protected_root": true,
-    "child_launch_directory": false
+    "child_launch_directory": false,
+    "adjudication": "qa/v450/clang_q2c04b_48879284350_adjudication.json",
+    "run_id": 48879284350,
+    "artifact": {
+      "id": 16571348804,
+      "name": "v450-clang-q2c04b-48879284350-1",
+      "bytes": 713619,
+      "sha256": "99fecc041398ff591eb5fd42e30f8044fd4a6386f90c0c2c03d659c3ba6cbd96",
+      "retention_until": "2027-01-10T21:28:44Z"
+    },
+    "metrics": {
+      "status": "ACL_AUDIT_PASS_WITH_EXACT_ROOT_AND_WORKSPACE_EXCEPTIONS",
+      "elapsed_ms": 2559,
+      "expected_paths": 4470,
+      "journal_rows": 4470,
+      "paths_checked": 4470,
+      "exact_journal_set_equality": true,
+      "expected_paths_sha256": "ae28c30941780e4c1420cb9287e9e59905ab034c348cfb3d101cd7235b08814f",
+      "journal_sha256": "e03ec3370e3914d3a7ba33547761d6c3ee8f3554210ad36d69231fcbc5a1dcc6",
+      "receipt_sha256": "19816411b22f1b71a358a2b4404f980ffb7eeed84f1e8d446899bbea8c0d129c",
+      "coverage_sha256": "849ef2f83fd45fa346d7c1af0190ec9743e35ecc6c0d35da02b71fbe80f87ff8",
+      "manifest_sha256": "214b0a6710c052e8e712b855c771e3c46d2f1dddcd0a1966f2caef3408bc926b",
+      "root_exception_matches": true,
+      "root_sddl_sha256": "999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8",
+      "workspace_exception_matches": true,
+      "workspace_root_sddl_sha256": "2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342",
+      "workspace_parent_dacl_sha256": "b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65",
+      "private_directories_protected": 3,
+      "untrusted_writable_aces": 0,
+      "untrusted_owners": 0
+    },
+    "bootstrap": {
+      "protected_root_created_before_probe": true,
+      "probe_script_directly_under_protected_root": true,
+      "root_acl_verified": true,
+      "checkout_root_excluded": true,
+      "runner_workspace_parent_excluded": true,
+      "checkout_paths_in_manifest": 0,
+      "private_control_and_evidence_copies_sha256_verified": true
+    },
+    "scope": {
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "compile_authority_used": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED",
+      "acl_policy_changed": false,
+      "existing_acl_mutations": false,
+      "compile_gate_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+      "compile_gate_approval_consumed": true,
+      "legacy_acl_audit_script_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
+      "legacy_acl_audit_script_unchanged": true
+    }
   }
 }
