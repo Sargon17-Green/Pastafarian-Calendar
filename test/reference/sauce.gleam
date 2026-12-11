@@ -1,6 +1,79 @@
 import gleam/list
+import gleeunit/should
 import reference/core.{
   type AnswerStream, type Grind, type SauceResult, type Stone, type WorkCounts,
+}
+
+fn at1_six(items: List(a), index: Int) -> a {
+  case items {
+    [first, second, third, fourth, fifth, sixth] ->
+      case index {
+        1 -> first
+        2 -> second
+        3 -> third
+        4 -> fourth
+        5 -> fifth
+        6 -> sixth
+        _ -> panic as "Indekso ekster ses-elementa listo"
+      }
+    _ -> panic as "Atendita listo kun ses elementoj"
+  }
+}
+
+fn at1_seven(items: List(a), index: Int) -> a {
+  case items {
+    [first, second, third, fourth, fifth, sixth, seventh] ->
+      case index {
+        1 -> first
+        2 -> second
+        3 -> third
+        4 -> fourth
+        5 -> fifth
+        6 -> sixth
+        7 -> seventh
+        _ -> panic as "Indekso ekster sep-elementa listo"
+      }
+    _ -> panic as "Atendita listo kun sep elementoj"
+  }
+}
+
+fn position_of_six(items: List(Int), wanted: Int) -> Int {
+  case items {
+    [first, second, third, fourth, fifth, sixth] ->
+      case first == wanted {
+        True -> 1
+        False ->
+          case second == wanted {
+            True -> 2
+            False ->
+              case third == wanted {
+                True -> 3
+                False ->
+                  case fourth == wanted {
+                    True -> 4
+                    False ->
+                      case fifth == wanted {
+                        True -> 5
+                        False ->
+                          case sixth == wanted {
+                            True -> 6
+                            False -> panic as "Valoro ne trovita en ses-elementa listo"
+                          }
+                      }
+                  }
+              }
+          }
+      }
+    _ -> panic as "Atendita listo kun ses elementoj"
+  }
+}
+
+fn shift_prior_window(window: List(Int), value: Int) -> List(Int) {
+  case window {
+    [first, second, third, fourth, fifth, sixth, _] ->
+      [value, first, second, third, fourth, fifth, sixth]
+    _ -> panic as "Atendita antaŭa fenestro kun sep elementoj"
+  }
 }
 
 fn hidden_coefficients() -> List(#(Int, Int, Int, Int)) {
@@ -39,13 +112,18 @@ pub fn build_hidden_drops(
   counts: WorkCounts,
   stones: List(Stone),
 ) -> List(Int) {
-  build_hidden_loop(1, counts, stones, []) |> list.reverse
+  let coefficients = hidden_coefficients()
+  let grind_stones = hidden_grind_stone()
+  build_hidden_loop(1, counts, stones, coefficients, grind_stones, [])
+  |> list.reverse
 }
 
 fn build_hidden_loop(
   k: Int,
   counts: WorkCounts,
   stones: List(Stone),
+  coefficients: List(#(Int, Int, Int, Int)),
+  grind_stones: List(Int),
   acc: List(Int),
 ) -> List(Int) {
   case k > 7 {
@@ -53,49 +131,64 @@ fn build_hidden_loop(
       acc
     }
     False -> {
-      let coeff = core.at1(hidden_coefficients(), k)
-      let #(a, b, c, d) = coeff
-      let stone = core.at1(stones, k)
-      let x0 =
-        core.save(
-          counts.action
-          + a
-          * counts.target
-          + b
-          * counts.distance
-          + c
-          * counts.connection
-          + d
-          * counts.direction
-          + stone.wheat
-          + stone.barley
-          + stone.salt
-          + stone.bitter
-          + stone.red,
-        )
-      let x = hidden_grind_loop(1, x0, stone)
-      build_hidden_loop(k + 1, counts, stones, [x, ..acc])
+      case stones {
+        [stone, ..stones_tail] -> {
+          let #(a, b, c, d) = at1_seven(coefficients, k)
+          let x0 =
+            core.save(
+              counts.action
+              + a
+              * counts.target
+              + b
+              * counts.distance
+              + c
+              * counts.connection
+              + d
+              * counts.direction
+              + stone.wheat
+              + stone.barley
+              + stone.salt
+              + stone.bitter
+              + stone.red,
+            )
+          let x = hidden_grind_loop(1, x0, stone, grind_stones)
+          build_hidden_loop(
+            k + 1,
+            counts,
+            stones_tail,
+            coefficients,
+            grind_stones,
+            [x, ..acc],
+          )
+        }
+        _ -> panic as "Ne sufiĉas ŝtonoj por la sep kaŝitaj gutoj"
+      }
     }
   }
 }
 
-fn hidden_grind_loop(grind: Int, x: Int, stone: Stone) -> Int {
+fn hidden_grind_loop(
+  grind: Int,
+  x: Int,
+  stone: Stone,
+  grind_stones: List(Int),
+) -> Int {
   case grind > 7 {
     True -> {
       x
     }
     False -> {
-      let kind = core.at1(hidden_grind_stone(), grind)
+      let kind = at1_seven(grind_stones, grind)
       let next =
         core.save(
           core.square(x) + 3 * x + core.stone_value(stone, kind) + grind,
         )
-      hidden_grind_loop(grind + 1, next, stone)
+      hidden_grind_loop(grind + 1, next, stone, grind_stones)
     }
   }
 }
 
-fn prior(
+fn prior_slow(
   visible_so_far: List(Int),
   hidden: List(Int),
   i: Int,
@@ -117,52 +210,59 @@ pub fn build_visible_drops(
   stones: List(Stone),
   hidden: List(Int),
 ) -> List(Int) {
-  build_visible_loop(1, counts, stones, hidden, [])
+  build_visible_loop(1, counts, stones, hidden, [], visible_grinds())
+  |> list.reverse
 }
 
 fn build_visible_loop(
   i: Int,
   counts: WorkCounts,
   stones: List(Stone),
-  hidden: List(Int),
-  visible: List(Int),
+  prior_window: List(Int),
+  visible_rev: List(Int),
+  grinds: List(Grind),
 ) -> List(Int) {
   case i > 46 {
     True -> {
-      visible
+      visible_rev
     }
     False -> {
-      let p1 = prior(visible, hidden, i, 1)
-      let p3 = prior(visible, hidden, i, 3)
-      let p7 = prior(visible, hidden, i, 7)
-      let stone = core.at1(stones, i)
-      let x0 =
-        core.save(
-          stone.wheat
-          * counts.action
-          + stone.barley
-          * counts.target
-          + stone.salt
-          * counts.distance
-          + stone.bitter
-          * counts.connection
-          + stone.red
-          * counts.direction
-          + p1
-          + 3
-          * p3
-          + 5
-          * p7
-          + i,
-        )
-      let x = visible_grind_loop(visible_grinds(), x0, p1, p3, p7, stone)
-      build_visible_loop(
-        i + 1,
-        counts,
-        stones,
-        hidden,
-        list.append(visible, [x]),
-      )
+      case stones {
+        [stone, ..stones_tail] -> {
+          let p1 = at1_seven(prior_window, 1)
+          let p3 = at1_seven(prior_window, 3)
+          let p7 = at1_seven(prior_window, 7)
+          let x0 =
+            core.save(
+              stone.wheat
+              * counts.action
+              + stone.barley
+              * counts.target
+              + stone.salt
+              * counts.distance
+              + stone.bitter
+              * counts.connection
+              + stone.red
+              * counts.direction
+              + p1
+              + 3
+              * p3
+              + 5
+              * p7
+              + i,
+            )
+          let x = visible_grind_loop(grinds, x0, p1, p3, p7, stone)
+          build_visible_loop(
+            i + 1,
+            counts,
+            stones_tail,
+            shift_prior_window(prior_window, x),
+            [x, ..visible_rev],
+            grinds,
+          )
+        }
+        _ -> panic as "Ne sufiĉas ŝtonoj por la 46 videblaj gutoj"
+      }
     }
   }
 }
@@ -212,7 +312,7 @@ fn initial_bowls_loop(
       acc
     }
     False -> {
-      let prime = core.at1(primes, bowl_id)
+      let prime = at1_six(primes, bowl_id)
       let s =
         counts.action
         + counts.target
@@ -247,22 +347,25 @@ fn apply_drop_loop(
       #(bowls, order_at_46)
     }
     False -> {
-      let drop = core.at1(visible, i)
-      let order = core.bowl_order_from_drop(drop)
-      let stone = core.at1(stones, i)
-      let pours = build_pours(drop, i, stone, bowls, order)
-      let next_bowls =
-        stir_drop_positions(1, bowls, order, pours, stone, drop, i, [])
-        |> list.reverse
-      let latch = case i == 46 {
-        True -> {
-          order
+      case visible, stones {
+        [drop, ..visible_tail], [stone, ..stones_tail] -> {
+          let order = core.bowl_order_from_drop(drop)
+          let pours = build_pours(drop, i, stone, bowls, order)
+          let next_bowls =
+            stir_drop_positions(1, bowls, order, pours, stone, drop, i, [])
+            |> list.reverse
+          let latch = case i == 46 {
+            True -> {
+              order
+            }
+            False -> {
+              order_at_46
+            }
+          }
+          apply_drop_loop(i + 1, next_bowls, visible_tail, stones_tail, latch)
         }
-        False -> {
-          order_at_46
-        }
+        _, _ -> panic as "Mankas videbla guto aŭ ŝtono dum la 46-guta buklo"
       }
-      apply_drop_loop(i + 1, next_bowls, visible, stones, latch)
     }
   }
 }
@@ -274,18 +377,18 @@ fn build_pours(
   bowls: List(Int),
   order: List(Int),
 ) -> List(Int) {
-  let first_id = core.at1(order, 1)
-  let second_id = core.at1(order, 2)
-  let third_id = core.at1(order, 3)
+  let first_id = at1_six(order, 1)
+  let second_id = at1_six(order, 2)
+  let third_id = at1_six(order, 3)
   [
     core.save(
-      core.square(drop) + stone.wheat * core.at1(bowls, first_id) + 3 * i,
+      core.square(drop) + stone.wheat * at1_six(bowls, first_id) + 3 * i,
     ),
     core.save(
-      core.square(drop) + stone.barley * core.at1(bowls, second_id) + 5 * i,
+      core.square(drop) + stone.barley * at1_six(bowls, second_id) + 5 * i,
     ),
     core.save(
-      core.square(drop) + stone.salt * core.at1(bowls, third_id) + 7 * i,
+      core.square(drop) + stone.salt * at1_six(bowls, third_id) + 7 * i,
     ),
     0,
     0,
@@ -309,28 +412,32 @@ fn stir_drop_positions(
     }
     False -> {
       let bowl_id = position
-      let order_position = core.position_of(order, bowl_id)
-      let prev_id = core.at1(order, core.wrap1(order_position - 1, 6))
-      let next_id = core.at1(order, core.wrap1(order_position + 1, 6))
-      let stone_kinds = [1, 2, 3, 4, 5, 1]
-      let stone_kind = core.at1(stone_kinds, order_position)
+      let order_position = position_of_six(order, bowl_id)
+      let prev_id = at1_six(order, core.wrap1(order_position - 1, 6))
+      let next_id = at1_six(order, core.wrap1(order_position + 1, 6))
+      let stone_kind = case order_position {
+        1 -> 1
+        2 -> 2
+        3 -> 3
+        4 -> 4
+        5 -> 5
+        6 -> 1
+        _ -> panic as "Pozicio ekster la ses bovloj"
+      }
+      let old_value = at1_six(old, bowl_id)
+      let prev_value = at1_six(old, prev_id)
+      let next_value = at1_six(old, next_id)
+      let pour_value = at1_six(pours, order_position)
       let s =
-        core.at1(old, bowl_id)
-        + 2
-        * core.at1(old, prev_id)
-        + 3
-        * core.at1(old, next_id)
-        + core.at1(pours, order_position)
+        old_value
+        + 2 * prev_value
+        + 3 * next_value
+        + pour_value
         + drop
         + core.stone_value(stone, stone_kind)
       let value =
         core.save(
-          core.square(s)
-          + 5
-          * core.at1(old, prev_id)
-          * core.at1(old, next_id)
-          + i
-          * order_position,
+          core.square(s) + 5 * prev_value * next_value + i * order_position,
         )
       stir_drop_positions(position + 1, old, order, pours, stone, drop, i, [
         value,
@@ -374,23 +481,21 @@ fn post_stir_bowls_by_id(
       acc
     }
     False -> {
-      let position = core.position_of(order, bowl_id)
-      let prev_id = core.at1(order, core.wrap1(position - 1, 6))
-      let next_id = core.at1(order, core.wrap1(position + 1, 6))
+      let position = position_of_six(order, bowl_id)
+      let prev_id = at1_six(order, core.wrap1(position - 1, 6))
+      let next_id = at1_six(order, core.wrap1(position + 1, 6))
+      let old_value = at1_six(old, bowl_id)
+      let prev_value = at1_six(old, prev_id)
+      let next_value = at1_six(old, next_id)
       let s =
-        core.at1(old, bowl_id)
-        + 3
-        * core.at1(old, prev_id)
-        + 5
-        * core.at1(old, next_id)
+        old_value
+        + 3 * prev_value
+        + 5 * next_value
         + saved_bowl_sum
         + stir
-        + position
-        * position
+        + position * position
       let value =
-        core.save(
-          core.square(s) + 7 * core.at1(old, prev_id) * core.at1(old, next_id),
-        )
+        core.save(core.square(s) + 7 * prev_value * next_value)
       post_stir_bowls_by_id(bowl_id + 1, old, order, saved_bowl_sum, stir, [
         value,
         ..acc
@@ -419,8 +524,8 @@ pub fn next_bowl_in_drop_46_order(
   result: SauceResult,
   queried_bowl_id: Int,
 ) -> Int {
-  let position = core.position_of(result.order_at_drop_46, queried_bowl_id)
-  core.at1(result.order_at_drop_46, core.wrap1(position + 1, 6))
+  let position = position_of_six(result.order_at_drop_46, queried_bowl_id)
+  at1_six(result.order_at_drop_46, core.wrap1(position + 1, 6))
 }
 
 pub fn ask_bowl(
@@ -431,9 +536,9 @@ pub fn ask_bowl(
   let next_id = next_bowl_in_drop_46_order(result, queried_bowl_id)
   let first =
     core.save(
-      core.square(core.at1(result.bowls, queried_bowl_id) + seal + 181)
+      core.square(at1_six(result.bowls, queried_bowl_id) + seal + 181)
       + 179
-      * core.at1(result.bowls, next_id)
+      * at1_six(result.bowls, next_id)
       + seal,
     )
   let direction_number =
@@ -442,7 +547,7 @@ pub fn ask_bowl(
       + 193
       * first
       + 197
-      * core.at1(result.bowls, 6),
+      * at1_six(result.bowls, 6),
     )
   let step = case core.regular_mod(direction_number, 2) == 1 {
     True -> {
@@ -453,6 +558,63 @@ pub fn ask_bowl(
     }
   }
   core.AnswerStream(first: first, direction_step: step)
+}
+
+pub fn fixed_six_accessors_match_core_test() {
+  check_six_accessors([1, 2, 3, 4, 5, 6], 1)
+  check_six_accessors([6, 5, 4, 3, 2, 1], 1)
+  check_six_accessors([3, 6, 1, 5, 2, 4], 1)
+}
+
+fn check_six_accessors(items: List(Int), index: Int) {
+  case index > 6 {
+    True -> Nil
+    False -> {
+      let item = at1_six(items, index)
+      item |> should.equal(core.at1(items, index))
+      position_of_six(items, item) |> should.equal(core.position_of(items, item))
+      check_six_accessors(items, index + 1)
+    }
+  }
+}
+
+pub fn rolling_prior_window_matches_indexed_prior_test() {
+  let hidden = [13, 17, 19, 23, 29, 31, 37]
+  check_prior_window(1, hidden, [], hidden, test_visible_values(1))
+}
+
+fn test_visible_values(i: Int) -> List(Int) {
+  case i > 46 {
+    True -> []
+    False -> [i * 37 + 11, ..test_visible_values(i + 1)]
+  }
+}
+
+fn check_prior_window(
+  i: Int,
+  hidden: List(Int),
+  visible_so_far: List(Int),
+  window: List(Int),
+  values: List(Int),
+) {
+  case values {
+    [] -> Nil
+    [value, ..rest] -> {
+      at1_seven(window, 1)
+      |> should.equal(prior_slow(visible_so_far, hidden, i, 1))
+      at1_seven(window, 3)
+      |> should.equal(prior_slow(visible_so_far, hidden, i, 3))
+      at1_seven(window, 7)
+      |> should.equal(prior_slow(visible_so_far, hidden, i, 7))
+      check_prior_window(
+        i + 1,
+        hidden,
+        list.append(visible_so_far, [value]),
+        shift_prior_window(window, value),
+        rest,
+      )
+    }
+  }
 }
 
 pub fn answer_at(stream: AnswerStream, k: Int) -> Int {
