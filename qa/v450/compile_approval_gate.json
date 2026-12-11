@@ -1,9 +1,9 @@
 {
-  "status": "APPROVED_FOR_ONE_COMPILE_ONLY",
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
   "scope": "compile-only",
   "branch": "qa/issue29-27-v425-sdk-inventory",
   "previous_approval_consumed": true,
-  "previous_compile_run_id": 48756621643,
+  "previous_compile_run_id": 48759934631,
   "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: two exact Windows 2022 image versions; one compile-only attempt; no Link, no Native, no automatic retry",
   "max_compiler_resumes": 1,
   "link_allowed": false,
@@ -17,15 +17,15 @@
   "approval_scope": "One fresh Windows 2022 X64 hosted instance, either of the two exact approved image versions, unchanged ACL policy; one compile-only attempt; no link, Native or retry.",
   "expected_parent_sha": "2148b65d8aeda21b77b5087a702bfdd23f507b3c",
   "expected_wrapper_sha256": "df7c7b14825116ddf8a7042b606d4015e1dabf72e838f97fa22630485c19fba1",
-  "approval_consumed": false,
-  "consumed_by_run_id": null,
-  "consumed_by_run_commit": null,
+  "approval_consumed": true,
+  "consumed_by_run_id": 48759934631,
+  "consumed_by_run_commit": "334f613b5abc1dc886cac0670c477aea673620b7",
   "compiler_created": false,
   "compile_authority_used": false,
-  "failure_phase": null,
-  "failure_reason": null,
-  "next_approval_required": false,
-  "runner_requirement": "Fresh GitHub-hosted windows-2022 X64 VM; exactly one of the two approved image versions; unchanged ACL and byte pins.",
+  "failure_phase": "preflight",
+  "failure_reason": "INNER_PYTHON_PREFLIGHT_SINGLE_IMAGE_PIN",
+  "next_approval_required": true,
+  "runner_requirement": "Keep exact two-image allowlist; align live inner Python preflight guard with approved policy; keep historical V429 evidence pin unchanged; no further compile attempt without new explicit owner approval.",
   "image_observations": [
     {
       "run_id": 48755430649,
@@ -45,5 +45,6 @@
   "allowed_image_versions": [
     "20261129.381.1",
     "20261207.389.1"
-  ]
+  ],
+  "observed_image_version": "20261207.389.1"
 }
