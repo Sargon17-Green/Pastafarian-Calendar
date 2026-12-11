@@ -1,0 +1,129 @@
+name: Fortran Stage25 Patch12 Latched Successor
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  stage25-patch12-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact push commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Stage25 exact source and lifecycle preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          printf '%s\n' "$GITHUB_SHA" > evidence/commit.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/ref.txt
+          git rev-parse HEAD^{tree} > evidence/tree.txt
+          git rev-parse HEAD^ > evidence/parent.txt
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = 'refs/heads/Fortran+English'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '64e502cfe501caaf1de36539d25737b565be80d4'
+          grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=12' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE25_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_TESTED_SHA=f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_ACCEPTANCE_BLOB=11f858335d0f8f5e69099120ddd8c707e19dc08c' DEVELOPMENT_STAGE.md
+          grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
+          grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CANONICAL_STAGE25_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+          test "$(git rev-parse HEAD:src/discovery11_order_memory.f90)" = '4b44768c4232b09e01e157f501ee937e89b6bf90'
+          test "$(git rev-parse HEAD:src/patch11_order46_latch.f90)" = 'f443a81b8bd25ab6d3521f59468a2d5dfbbb9af1'
+          test "$(git rev-parse HEAD:src/discovery12_fixed_successor.f90)" = 'dec04c16ace6e29290b8460b5175bed8ca893f2d'
+          test "$(git rev-parse HEAD:test/STAGE24_DISCOVERY12_ACCEPTANCE.md)" = '11f858335d0f8f5e69099120ddd8c707e19dc08c'
+          test "$(git rev-parse HEAD:src/patch12_latched_successor.f90)" = '715e8a9b7d3a1aed7dc0c375703282cda643b01b'
+          test "$(git rev-parse HEAD:test/stage25_patch12.f90)" = '280e32b032f94cd51aa250a5f1c68ee457e65255'
+          test "$(git rev-parse HEAD:test/stage25_patch12_oracle.py)" = '63d3a83a1a94630e7c34dd7ec2e9fe72eec9fac6'
+          test "$(git rev-parse HEAD:test/STAGE25_PATCH12_CONTRACT.md)" = 'a12b33ba53c8d1eb7de216e7b361c02e63a35cbd'
+          git diff --check HEAD^ HEAD
+          printf '%s\n' '.github/workflows/fortran-stage16-discovery08.yml' '.github/workflows/fortran-stage17-patch08.yml' '.github/workflows/fortran-stage21-patch10.yml' '.github/workflows/fortran-stage22-discovery11.yml' '.github/workflows/fortran-stage23-patch11.yml' '.github/workflows/fortran-stage24-discovery12.yml' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/stage01-canonical-scroll-stir.yml' 'DEVELOPMENT_STAGE.md' 'src/patch12_latched_successor.f90' 'test/STAGE25_PATCH12_CONTRACT.md' 'test/stage25_patch12.f90' 'test/stage25_patch12_oracle.py' > evidence/expected-paths.txt
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          diff -u evidence/expected-paths.txt evidence/actual-paths.txt
+          sha256sum .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/discovery11_order_memory.f90 src/discovery12_fixed_successor.f90 src/patch11_order46_latch.f90 src/patch12_latched_successor.f90 test/STAGE24_DISCOVERY12_ACCEPTANCE.md test/STAGE25_PATCH12_CONTRACT.md test/stage25_patch12.f90 test/stage25_patch12_oracle.py > evidence/source-sha256.txt
+          printf '%s\n' 'STAGE25_EXACT_PARENT_SOURCE_AND_PATH_PREFLIGHT_PASS' > evidence/preflight.txt
+      - name: Install compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+          python3 --version > evidence/python-version.txt
+      - name: compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/compile.time timeout 120s gfortran -std=f2008 -Wall -Wextra -fcheck=all -J build -I build src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 src/patch12_latched_successor.f90 test/stage25_patch12.f90 -o build/stage25-native > evidence/compile.stdout 2> evidence/compile.stderr)
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/compile.exit
+          test "$rc" -eq 0
+          test ! -s evidence/compile.stderr
+      - name: native
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/native.time timeout 60s build/stage25-native > evidence/native.stdout 2> evidence/native.stderr)
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native.exit
+          test "$rc" -eq 0
+          test ! -s evidence/native.stderr
+          test "$(wc -l < evidence/native.stdout)" -eq 5042
+          test "$(grep -c '^ORDER|' evidence/native.stdout)" -eq 720
+          test "$(grep -c '^QUERY|' evidence/native.stdout)" -eq 4320
+          grep -Fxq 'CONTROLS|PRE_LATCH|1440|INVALID_ID|1440|PRE_STIR|4320|STATE|13680' evidence/native.stdout
+          grep -Fxq 'STAGE25_PATCH12_NATIVE_COMPLETE|720|4320|3456|864' evidence/native.stdout
+      - name: oracle-selftest
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/oracle-selftest.time timeout 30s python3 test/stage25_patch12_oracle.py --self-test > evidence/oracle-selftest.stdout 2> evidence/oracle-selftest.stderr)
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/oracle-selftest.exit
+          test "$rc" -eq 0
+          test ! -s evidence/oracle-selftest.stderr
+          grep -Fxq 'STAGE25_PATCH12_ORACLE_SELFTEST=5/5' evidence/oracle-selftest.stdout
+      - name: oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          (ulimit -v 524288; /usr/bin/time -v -o evidence/oracle.time timeout 60s python3 test/stage25_patch12_oracle.py evidence/native.stdout > evidence/oracle.stdout 2> evidence/oracle.stderr)
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/oracle.exit
+          test "$rc" -eq 0
+          test ! -s evidence/oracle.stderr
+          grep -Fxq 'STAGE25_PATCH12_ORACLE_PASS|720|4320|3456|864' evidence/oracle.stdout
+      - name: Verify and seal evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd evidence && find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+      - name: Upload Stage25 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage25-patch12-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

@@ -34,9 +34,21 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = 'refs/heads/Fortran+English'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_DISCOVERY=12' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE25_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_TESTED_SHA=f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_ACCEPTANCE_BLOB=11f858335d0f8f5e69099120ddd8c707e19dc08c' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+          else
+            grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_DISCOVERY=12' DEVELOPMENT_STAGE.md
+          fi
           # Stage24 lifecycle is verified after predecessor source checks.
           grep -Fxq 'CANONICAL_STAGE24_EXPECTED=720_PERMUTATIONS_4320_QUERIES_3456_EXPECTED_RED_864_MATCHES_7_CONTROLS' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
@@ -58,7 +70,14 @@ jobs:
           git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
           if grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
             grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
-            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+            acceptance_head=HEAD
+            if grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+              acceptance_head=64e502cfe501caaf1de36539d25737b565be80d4
+              git merge-base --is-ancestor "$acceptance_head" HEAD
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+            else
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+            fi
             grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
             grep -Fxq 'CANONICAL_STAGE24_ACCEPTANCE=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
             grep -Fxq 'CANONICAL_STAGE24_TESTED_SHA=f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e' DEVELOPMENT_STAGE.md
@@ -67,9 +86,9 @@ jobs:
             test "$(git rev-parse HEAD:test/STAGE24_DISCOVERY12_ACCEPTANCE.md)" = '11f858335d0f8f5e69099120ddd8c707e19dc08c'
             git merge-base --is-ancestor f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD
             git diff --exit-code f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD -- src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 test/stage24_discovery12_oracle.f90 test/STAGE24_DISCOVERY12_CONTRACT.md
-            git diff --check f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD
+            git diff --check f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e "$acceptance_head"
             printf '%s\n' '.github/workflows/fortran-stage16-discovery08.yml' '.github/workflows/fortran-stage17-patch08.yml' '.github/workflows/fortran-stage21-patch10.yml' '.github/workflows/fortran-stage22-discovery11.yml' '.github/workflows/fortran-stage23-patch11.yml' '.github/workflows/fortran-stage24-discovery12.yml' 'DEVELOPMENT_STAGE.md' 'test/STAGE24_DISCOVERY12_ACCEPTANCE.md' > evidence/expected-acceptance-paths.txt
-            git diff --name-only f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD | LC_ALL=C sort > evidence/actual-acceptance-paths.txt
+            git diff --name-only f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e "$acceptance_head" | LC_ALL=C sort > evidence/actual-acceptance-paths.txt
             diff -u evidence/expected-acceptance-paths.txt evidence/actual-acceptance-paths.txt
             sha256sum src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 test/stage24_discovery12_oracle.f90 test/STAGE24_DISCOVERY12_CONTRACT.md test/STAGE24_DISCOVERY12_ACCEPTANCE.md DEVELOPMENT_STAGE.md > evidence/source-sha256.txt
             printf '%s\n' 'STAGE24_NATIVE_RERUN_SKIPPED_EXACT_ACCEPTED_SOURCE' > evidence/preflight.txt

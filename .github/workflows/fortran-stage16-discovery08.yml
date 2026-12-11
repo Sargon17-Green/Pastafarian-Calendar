@@ -244,6 +244,46 @@ jobs:
               test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
               git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
               git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
+            elif grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_KIND=PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CURRENT_PATCH=12' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE25_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_TESTED_SHA=f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE25_PREREQUISITE_ACCEPTANCE_BLOB=11f858335d0f8f5e69099120ddd8c707e19dc08c' DEVELOPMENT_STAGE.md
+              grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_ACCEPTANCE=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_TESTED_SHA=f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_ACCEPTANCE_RECORD=test/STAGE24_DISCOVERY12_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_ACCEPTANCE_BLOB=11f858335d0f8f5e69099120ddd8c707e19dc08c' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE24_DISCOVERY12_ACCEPTANCE.md)" = '11f858335d0f8f5e69099120ddd8c707e19dc08c'
+              git merge-base --is-ancestor f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD
+              git diff --exit-code f6a6f8ccd9ef9ba968b8e5eea0b20d46dab4cc4e HEAD -- src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 test/stage24_discovery12.f90 test/stage24_discovery12_oracle.f90 test/STAGE24_DISCOVERY12_CONTRACT.md
+              grep -Fxq 'CANONICAL_STAGE24_PREREQUISITE_TESTED_SHA=68077a48e3db4c541c4dd9156b877907ef09aeee' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE24_PREREQUISITE_ACCEPTANCE_BLOB=ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6' DEVELOPMENT_STAGE.md
+
+              grep -Fxq 'CANONICAL_STAGE21_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE21_TESTED_SHA=ca6db318d82a99bb9f7a573896f9083dd1925cc0' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE21_PATCH10_ACCEPTANCE.md)" = 'c3073050a8da0917d28f293df795f6e353059b21'
+              git merge-base --is-ancestor ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD
+              git diff --exit-code ca6db318d82a99bb9f7a573896f9083dd1925cc0 HEAD -- src/patch10_snapshot_stir.f90 test/stage21_patch10.f90 test/stage21_patch10_oracle.py test/STAGE21_PATCH10_PREFLIGHT.md
+
+              grep -Fxq 'CANONICAL_STAGE22_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_TESTED_SHA=84bd288a3caede29eed9ea0e5504f5d7ce4ccccc' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE22_ACCEPTANCE_BLOB=9a73644db1aec62b7c489b1b0b9c66dddbb451c2' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE22_DISCOVERY11_ACCEPTANCE.md)" = '9a73644db1aec62b7c489b1b0b9c66dddbb451c2'
+              git merge-base --is-ancestor 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD
+              git diff --exit-code 84bd288a3caede29eed9ea0e5504f5d7ce4ccccc HEAD -- src/discovery11_order_memory.f90 test/stage22_discovery11.f90 test/stage22_discovery11_oracle.py test/STAGE22_DISCOVERY11_CONTRACT.md
+
+              grep -Fxq 'CANONICAL_STAGE23_STATUS=ACCEPTED_NATIVE_PATCH' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE23_TESTED_SHA=68077a48e3db4c541c4dd9156b877907ef09aeee' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE23_ACCEPTANCE_BLOB=ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6' DEVELOPMENT_STAGE.md
+              test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
+              git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
+              git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
             else
               echo 'Invalid Stage16 accepted-state successor' >&2
               exit 1
