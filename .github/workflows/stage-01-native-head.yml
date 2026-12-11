@@ -1,16 +1,17 @@
-name: Gleam Stage01 Native HEAD verification
+name: Gleam Stage52 date-module profile
 
 on:
   push:
     branches:
       - 'Gleam\+Esperanto'
+      - 'qa/gleam-stage52-date-module-profile-20261211'
 
 permissions:
   contents: read
 
 jobs:
   stage01-native:
-    name: Gleam 1.18.1 / OTP 28 / Stage01
+    name: Gleam 1.18.1 / OTP 28 / date-converter module
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -55,6 +56,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage01-native-head
+          name: gleam-stage52-date-module-profile
           path: artifacts/stage-01/verification.log
           if-no-files-found: error
