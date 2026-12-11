@@ -6,7 +6,7 @@
       "path": "qa/v450/clang_q2c04b_acl_probe.ps1",
       "git_blob": "4c2a04563bfd4524824fa08823ba81b867cce7a0",
       "bytes": 43819,
-      "lines": 603
+      "lines": 608
     },
     "workflow": {
       "path": ".github/workflows/issue29-v450-clang-q2c04b.yml",

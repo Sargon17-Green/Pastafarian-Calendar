@@ -519,8 +519,13 @@ try{
  $script:suite.inventory_bytes_hashed=$script:bytesHashed
  $script:suite.manifest_entries=$script:manifestFiles.Count
  $script:suite.header_root_results=@(foreach($root in $headerRoots){Verify-HeaderRoot $root})
- $script:suite.header_files_verified=($script:suite.header_root_results | Measure-Object -Property files -Sum).Sum
- $script:suite.header_subdirectories_verified=($script:suite.header_root_results | Measure-Object -Property directories -Sum).Sum
+ $script:suite.header_files_verified=0
+ $script:suite.header_subdirectories_verified=0
+ foreach($rootResult in $script:suite.header_root_results){
+  $script:suite.header_files_verified += [int]$rootResult['files']
+  $script:suite.header_subdirectories_verified += [int]$rootResult['directories']
+ }
+ if($script:suite.header_files_verified -ne 4033 -or $script:suite.header_subdirectories_verified -ne 40){throw 'Verified header namespace aggregate mismatch'}
  $script:suite.header_root_directories_verified=$headerRoots.Count
  $script:suite.header_directory_entries_verified=$script:suite.header_subdirectories_verified+$headerRoots.Count
  foreach($file in $pe.files){Test-FilePin ([string]$file.path) ([long]$file.size) ([string]$file.sha256)}

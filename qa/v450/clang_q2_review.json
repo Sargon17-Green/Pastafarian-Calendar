@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_PREFLIGHT_PASSED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_HEADER_NAMESPACE_VERIFIED_ACL_AUDIT_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -222,11 +222,10 @@
     "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
   },
   "acl_audit": {
-    "status": "IMPLEMENTED_PREFLIGHT_CORRECTED_RUN_ID_CAST_FIXED_NOT_RUN",
+    "status": "IMPLEMENTED_HEADER_NAMESPACE_VERIFIED_AGGREGATION_FIXED_NOT_RUN",
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
-    "probe_blob": "4c2a04563bfd4524824fa08823ba81b867cce7a0",
+    "probe_blob": "51e59c64575f2523b12266b83f9f0f5cbf0ed455",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
-    "workflow_blob": "f86f696b8e86f5930777d1556e29115d9739d821",
     "attempts": [
       {
         "run_id": 48873462029,
@@ -263,8 +262,39 @@
         "link_executed": false,
         "native_executed": false,
         "correction": "Changed both historical GitHub run_id comparisons to Int64; the run identifiers exceed Int32."
+      },
+      {
+        "run_id": 48874113178,
+        "conclusion": "failure",
+        "failed_stage": "header root aggregate reporting",
+        "artifact": {
+          "id": 16568816466,
+          "bytes": 634759,
+          "sha256": "f901cd1c31e44d5ee69c123da56320b291ee51ee77df0265f0b0266e2edaa597",
+          "crc_verified": true
+        },
+        "evidence": {
+          "header_files_verified": 4033,
+          "header_subdirectories_verified": 40,
+          "header_roots_verified": 6,
+          "new_private_directories_created": 3,
+          "acl_journal_bytes": 0,
+          "acl_audit_receipt": "placeholder_not_written",
+          "manifest_bytes": 1126824,
+          "error": "Measure-Object could not aggregate the files property from OrderedDictionary results"
+        },
+        "acl_audit_started": false,
+        "existing_acl_mutations": false,
+        "compiler_executed": false,
+        "link_executed": false,
+        "native_executed": false,
+        "correction": "Replace Measure-Object over OrderedDictionary with explicit key-indexed sums and assert the expected totals."
       }
     ],
+    "header_files_verified": 4033,
+    "header_subdirectories_verified": 40,
+    "header_root_directories_verified": 6,
+    "acl_audit_started": false,
     "existing_acl_mutations": false,
     "compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   }
