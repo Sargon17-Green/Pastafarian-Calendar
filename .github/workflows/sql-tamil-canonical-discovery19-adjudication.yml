@@ -31,7 +31,7 @@ jobs:
           test "$(git rev-parse "$GITHUB_SHA:sql/00_schema.sql")" = 9ca6f6ea5b3932facbe92aee6a2b38f6557cedd5
           test "$(git rev-parse "$GITHUB_SHA:sql/01_source_language_catalog.sql")" = b28730931e26ee65eaf9108621320d73f458ba07
           test "$(git rev-parse "$GITHUB_SHA:sql/test/10_normative_reference.sql")" = ce17bf6fd166451b6904411c5e29d1b26d92e278
-          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/audit_discovery19.py")" = f3ffe8082829a9eacc383abf7304e0e089335b75
+          test "$(git rev-parse "$GITHUB_SHA:artifacts/stage-38/canonical-discovery19/audit_discovery19.py")" = af9680df780d492038899e110a57d1067e94a8fc
           mkdir -p "$RUNNER_TEMP/stage38-native" "$RUNNER_TEMP/stage38-adjudication"
           chmod 777 "$RUNNER_TEMP/stage38-adjudication"
       - uses: actions/download-artifact@v4
