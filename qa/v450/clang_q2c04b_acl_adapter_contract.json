@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04B_READ_ONLY_ACL_PROBE_IMPLEMENTED_PREPARED_NOT_RUN",
+  "status": "Q2C04B_PRIVATE_BOOTSTRAP_ADAPTED_PREPARED_NOT_RUN",
   "base": "8f67f541aa99a963e5669343bce0f882f4eb8541",
   "fixture_record": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
   "source_audit": {
@@ -48,8 +48,9 @@
     "fixed_unique_paths_including_all_ancestors": 4431,
     "fixture_subset_in_fixed_paths": 16,
     "source_pins": 3,
-    "private_work_paths_bound": false,
-    "method": "Independently enumerate six header roots and all listed directory/file relative paths, exact 326 PE paths, exact MSVC version metadata input and schema. Reject duplicate/overlapping case-folded paths and invalid absolute paths; take unique Windows ancestor closure. Verify fixture subset contained. No host filesystem ACL examination; counts are not approval thresholds."
+    "private_work_paths_bound": true,
+    "method": "Independently enumerate six header roots and all listed directory/file relative paths, exact 326 PE paths, exact MSVC version metadata input and schema. Reject duplicate/overlapping case-folded paths and invalid absolute paths; take unique Windows ancestor closure. Verify fixture subset contained. No host filesystem ACL examination; counts are not approval thresholds.",
+    "private_work_path_policy": "The checkout and its parent runner workspace are source-only. The audit manifest includes protected private copies of all runtime controls and evidence, never checkout paths."
   },
   "adapter_requirements": [
     "Build a separate audit input projection of all pinned header files/directories, static PE census files, metadata file, schema and exact extracted source pins; distinguish audit coverage from runtime module permission.",
@@ -68,7 +69,7 @@
     "acl_policy_changed": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Adjudicate one hosted read-only ACL audit. If it passes, proceed to Q2C04c live monitor adapter review without invoking the compiler.",
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit with the protected bootstrap and both checkout-root and runner-workspace-parent excluded from the manifest. No compiler, Link, or Native.",
   "implementation": {
     "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
     "workflow": {
@@ -130,6 +131,73 @@
       "execution_gate_open": false,
       "runtime_module_admission": "NOT_AUTHORIZED",
       "acl_policy_changed": false
+    },
+    "private_bootstrap": {
+      "status": "IMPLEMENTED_STATIC_REVIEW_COMPLETE_NOT_RUN",
+      "workflow_path": ".github/workflows/issue29-v450-clang-q2c04b.yml",
+      "bootstrap_root": "${RUNNER_TEMP}/v450-clang-q2c04b-${GITHUB_RUN_ID}",
+      "root_creation": "Inline workflow creates the root with a protected DACL before copying or invoking the probe.",
+      "root_owner": "Current hosted runner identity",
+      "root_acl_allowlist": [
+        "current runner SID",
+        "S-1-5-18",
+        "S-1-5-32-544"
+      ],
+      "root_acl_verified": true,
+      "root_reparse_point_rejected": true,
+      "launch_directory": "bootstrap-launch",
+      "launch_directory_acl": "Must inherit only the verified root ACEs; exact SID set, FullControl, Allow, inherited, unprotected DACL.",
+      "launch_script": "qa/v450/clang_q2c04b_acl_probe.ps1",
+      "launch_script_sha256_verified": true,
+      "launch_script_git_blob_verified": true,
+      "powershell_parse_only_precheck": true,
+      "protected_copies": [
+        "qa/v450/acl_inheritance_audit_v450.ps1",
+        "qa/v450/compile_approval_gate.json",
+        "qa/v450/clang_q2c04b_acl_adapter_contract.json",
+        "qa/v450/clang_q2c04a_monitor_mapping.json",
+        ".github/workflows/issue29-v450-clang-q2c04b.yml",
+        "qa/v450/clang_q2c04b_acl_probe.ps1",
+        "qa/v448/compile_v448.zip",
+        "q2c02-closed-evidence.zip"
+      ],
+      "all_copies_sha256_verified": true,
+      "checkout_root_and_parent_excluded_from_manifest": true,
+      "explicit_no_checkout_path_assertion": true,
+      "private_directory_acl_count": 3,
+      "existing_acl_mutations": false
     }
+  },
+  "hosted_acl_evidence": {
+    "run_id": 48874559777,
+    "artifact_id": 16568692141,
+    "artifact_bytes": 714456,
+    "artifact_sha256": "7dc103b516d8f5881f8def034765efe8963c62cb983beffec6fe962d91272bd8",
+    "paths_checked": 4479,
+    "journal_rows": 4479,
+    "audit_elapsed_ms": 3149,
+    "status": "ACL_AUDIT_REJECTED",
+    "untrusted_writable_ace_count": 14,
+    "untrusted_owner_count": 0,
+    "root_exception_matches": true,
+    "workspace_exception_matches": true,
+    "private_directory_protected_count": 3,
+    "affected_sid": "S-1-5-32-545",
+    "affected_rights": [
+      "CreateDirectories",
+      "CreateFiles"
+    ],
+    "affected_directories": [
+      "D:\\a\\Pastafarian-Calendar",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\.github",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\.github\\workflows",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa\\v448",
+      "D:\\a\\Pastafarian-Calendar\\Pastafarian-Calendar\\qa\\v450"
+    ],
+    "classification": "Runner checkout workspace directories only; no untrusted owners and no C:/D: root exception failures.",
+    "no_compiler_link_or_native": true,
+    "acl_policy_changed": false
   }
 }

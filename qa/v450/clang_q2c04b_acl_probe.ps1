@@ -1,6 +1,8 @@
 param(
  [Parameter(Mandatory=$true)][string]$RepoRoot,
- [Parameter(Mandatory=$true)][string]$GitHubToken
+ [Parameter(Mandatory=$true)][string]$GitHubToken,
+ [Parameter(Mandatory=$true)][string]$PrivateRoot,
+ [Parameter(Mandatory=$true)][string]$ProbeSha256
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -15,10 +17,16 @@ $script:suite=[ordered]@{
  status='FAIL';run_id=$env:GITHUB_RUN_ID;commit=$env:GITHUB_SHA;attempt=$env:GITHUB_RUN_ATTEMPT;image=$env:ImageVersion
  compiler_executed=$false;link_executed=$false;native_executed=$false;compile_authority_used=$false
  execution_gate_open=$false;runtime_module_admission='NOT_AUTHORIZED';acl_policy_changed=$false
- existing_acl_mutations=$false;new_private_directories_created=0
+ existing_acl_mutations=$false;new_private_directories_created=1
 }
 $RepoRoot=[IO.Path]::GetFullPath($RepoRoot)
-$privateRoot=Join-Path $env:RUNNER_TEMP ('v450-clang-q2c04b-'+$env:GITHUB_RUN_ID)
+$privateRoot=[IO.Path]::GetFullPath($PrivateRoot)
+$expectedPrivateRoot=[IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP ('v450-clang-q2c04b-'+$env:GITHUB_RUN_ID)))
+if($privateRoot -cne $expectedPrivateRoot){throw 'Private root path binding mismatch'}
+$launchDir=Join-Path $privateRoot 'bootstrap-launch'
+$probeSource=[IO.Path]::GetFullPath($PSCommandPath)
+if(-not $probeSource.StartsWith([IO.Path]::GetFullPath($launchDir).TrimEnd([char]92)+[string][char]92,[StringComparison]::OrdinalIgnoreCase)){throw 'Probe is not running from protected launch directory'}
+if($ProbeSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-FileHash -LiteralPath $probeSource -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ProbeSha256){throw 'Protected launch script SHA-256 mismatch'}
 $sourceDir=Join-Path $privateRoot 'source'
 $inputsDir=Join-Path $privateRoot 'inputs'
 $outputDir=Join-Path $privateRoot 'output'
@@ -44,10 +52,9 @@ $nestedSha='33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537'
 $headerSha='afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0'
 $peSha='3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47'
 $gateBlob='aa36a4524ae80ef17cd7c97982869bb55850adeb'
-$contractBlob='8c33d37c251e4571649f25a3a11312a78b937003'
+$contractBlob='2b513c6873671eae5a10dbb17d00e94bf71fa05a'
 $mappingBlob='799609d2f3789113f91466c9a88e03b86ebeea0d'
 $auditBlob='f136b77e6f092a1517af5ae8684e238ef5062c00'
-$workflowBlob='f86f696b8e86f5930777d1556e29115d9739d821'
 $attributesBlob='37ae0d1898eeede6e3143e8b1933c158711a1fdb'
 $sourceBlob='44b2e1ad68c265ba65b6fcefe0c87d611d549a68'
 $expectedRootSddl='999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8'
@@ -80,6 +87,8 @@ function Assert-GitBlob([string]$Path,[string]$Expected){
  $full=[IO.Path]::GetFullPath($Path)
  $relative=[IO.Path]::GetRelativePath($RepoRoot,$full).Replace('\','/')
  if($relative -eq '..' -or $relative.StartsWith('../',[StringComparison]::Ordinal) -or [IO.Path]::IsPathRooted($relative)){throw "Git pin path outside checkout: $Path"}
+ $item=Get-Item -LiteralPath $full -Force -ErrorAction Stop
+ if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "Git-pinned source is not a regular file: $Path"}
  $actual=(& git -C $RepoRoot hash-object ('--path='+$relative) $full 2>$null)
  if($LASTEXITCODE -ne 0 -or ([string]$actual).Trim() -cne $Expected){throw "Git blob pin mismatch: $Path expected=$Expected actual=$([string]$actual)"}
  return [IO.File]::ReadAllBytes($full)
@@ -122,16 +131,40 @@ function New-ProtectedDirectory([string]$Path){
  $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
  $security=[Security.AccessControl.DirectorySecurity]::new()
  $security.SetOwner($sid);$security.SetAccessRuleProtection($true,$false)
- [string[]]$ids=@($sid.Value,'S-1-5-18','S-1-5-32-544')
+ $ids=[Collections.Generic.List[string]]::new()
+ foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544')){if(-not $ids.Contains($id)){$ids.Add($id)}}
  foreach($id in $ids){
   $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
   [void]$security.AddAccessRule($rule)
  }
  [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$Path)
+ $created=Get-Item -LiteralPath $Path -Force
+ if(($created.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "New private directory is a reparse point: $Path"}
  $acl=Get-Acl -LiteralPath $Path
  $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
  if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $ids.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $ids -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw "New private directory ACL rejected: $Path"}
  $script:suite.new_private_directories_created++
+}
+function Test-ProtectedDirectory([string]$Path){
+ if(-not (Test-Path -LiteralPath $Path -PathType Container)){throw "Protected root missing: $Path"}
+ $item=Get-Item -LiteralPath $Path -Force
+ if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "Protected root is a reparse point: $Path"}
+ $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+ $ids=[Collections.Generic.List[string]]::new()
+ foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544')){if(-not $ids.Contains($id)){$ids.Add($id)}}
+ $acl=Get-Acl -LiteralPath $Path
+ $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+ if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $ids.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $ids -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw "Protected root ACL rejected: $Path"}
+}
+function Test-NoCheckoutPaths([Collections.Generic.HashSet[string]]$Paths,[string]$Root){
+ $rootPath=[IO.Path]::GetFullPath($Root).TrimEnd([char]92)
+ $workspaceRoot=[IO.Path]::GetDirectoryName($rootPath)
+ $excludedRoots=@($rootPath,$workspaceRoot)
+ foreach($excluded in $excludedRoots){
+  $excludedPath=[IO.Path]::GetFullPath($excluded).TrimEnd([char]92)
+  $prefix=$excludedPath+[string][char]92
+  foreach($path in $Paths){if($path.Equals($excludedPath,[StringComparison]::OrdinalIgnoreCase) -or $path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){throw "Checkout workspace path leaked into ACL projection: $path"}}
+ }
 }
 function New-PlainDirectory([string]$Path){
  if(Test-Path -LiteralPath $Path){throw "Private child directory already exists: $Path"}
@@ -280,6 +313,10 @@ function Run-FixtureTests{
   [ordered]@{path='D:\Fixture\two.txt';index=2;elapsed_ms=2}
  )
  Test-JournalData $rows $set 2;$script:fixtureResults.Add('positive_exact_path_coverage')
+ Test-NoCheckoutPaths $set 'D:\a\repo';$script:fixtureResults.Add('positive_checkout_workspace_excluded')
+ $leak=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+ $null=$leak.Add('D:\a\repo\untrusted.txt');$null=$leak.Add('D:\a\other\workspace.log')
+ Assert-Rejected 'checkout_workspace_path_leak' {Test-NoCheckoutPaths $leak 'D:\a\repo'}
  $bad=@([ordered]@{path='C:\Fixture\one.txt';index=1;elapsed_ms=1},[ordered]@{path='C:\Elsewhere\missing.txt';index=2;elapsed_ms=2})
  Assert-Rejected 'missing_path' {Test-JournalData $bad $set 2}
  $bad=@([ordered]@{path='C:\Fixture\one.txt';index=1;elapsed_ms=1},[ordered]@{path='C:\Elsewhere\extra.txt';index=2;elapsed_ms=2})
@@ -341,19 +378,27 @@ try{
  $contractPath=Join-Path $RepoRoot 'qa/v450/clang_q2c04b_acl_adapter_contract.json'
  $mappingPath=Join-Path $RepoRoot 'qa/v450/clang_q2c04a_monitor_mapping.json'
  $auditSource=Join-Path $RepoRoot 'qa/v450/acl_inheritance_audit_v450.ps1'
- $probeSource=Join-Path $RepoRoot 'qa/v450/clang_q2c04b_acl_probe.ps1'
+ $probeRepoSource=Join-Path $RepoRoot 'qa/v450/clang_q2c04b_acl_probe.ps1'
  $workflowSource=Join-Path $RepoRoot '.github/workflows/issue29-v450-clang-q2c04b.yml'
  $attributesPath=Join-Path $RepoRoot '.gitattributes'
  $sourceBundle=Join-Path $RepoRoot 'qa/v448/compile_v448.zip'
- $sourceBlobBytes=Assert-GitBlob $gatePath $script:gateBlob
- $null=Assert-GitBlob $contractPath $script:contractBlob
- $null=Assert-GitBlob $mappingPath $script:mappingBlob
- $null=Assert-GitBlob $workflowSource $script:workflowBlob
+ $gateBytes=Assert-GitBlob $gatePath $script:gateBlob
+ $contractBytes=Assert-GitBlob $contractPath $script:contractBlob
+ $mappingBytes=Assert-GitBlob $mappingPath $script:mappingBlob
  $null=Assert-GitBlob $attributesPath $script:attributesBlob
  $auditSourceBytes=Assert-GitBlob $auditSource $script:auditBlob
+ $probeRelative='qa/v450/clang_q2c04b_acl_probe.ps1'
+ $probeGitBlob=(& git -C $RepoRoot rev-parse ('HEAD:'+ $probeRelative) 2>$null)
+ if($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$probeGitBlob)){throw 'Probe commit blob missing'}
+ $probeRepoBytes=Assert-GitBlob $probeRepoSource $probeGitBlob.Trim()
+ if((Get-Sha256Bytes $probeRepoBytes) -ne $ProbeSha256){throw 'Protected launch probe differs from committed source bytes'}
+ $workflowRelative='.github/workflows/issue29-v450-clang-q2c04b.yml'
+ $workflowGitBlob=(& git -C $RepoRoot rev-parse ('HEAD:'+ $workflowRelative) 2>$null)
+ if($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$workflowGitBlob)){throw 'Workflow commit blob missing'}
+ $workflowBytes=Assert-GitBlob $workflowSource $workflowGitBlob.Trim()
  $sourceBundleBytes=Assert-GitBlob $sourceBundle $script:sourceBlob
  if($sourceBundleBytes.Length -ne 36296){throw 'Legacy source bundle size'}
- New-ProtectedDirectory $privateRoot
+ Test-ProtectedDirectory $privateRoot
  New-ProtectedDirectory $evidenceDir
  New-ProtectedDirectory $bootstrapDir
  New-PlainDirectory $sourceDir;New-PlainDirectory $inputsDir;New-PlainDirectory $outputDir;New-PlainDirectory $workDir;New-PlainDirectory $tempDir
@@ -362,10 +407,22 @@ try{
  Write-Placeholder $hashesPath '[]'
  $auditCopyPath=Join-Path $bootstrapDir 'acl_inheritance_audit_v450.ps1'
  $probeCopyPath=Join-Path $bootstrapDir 'clang_q2c04b_acl_probe.ps1'
+ $gateCopyPath=Join-Path $bootstrapDir 'compile_approval_gate.json'
+ $contractCopyPath=Join-Path $bootstrapDir 'clang_q2c04b_acl_adapter_contract.json'
+ $mappingCopyPath=Join-Path $bootstrapDir 'clang_q2c04a_monitor_mapping.json'
+ $workflowCopyPath=Join-Path $bootstrapDir 'issue29-v450-clang-q2c04b.yml'
  Copy-Item -LiteralPath $auditSource -Destination $auditCopyPath
  Copy-Item -LiteralPath $probeSource -Destination $probeCopyPath
+ [IO.File]::WriteAllBytes($gateCopyPath,$gateBytes)
+ [IO.File]::WriteAllBytes($contractCopyPath,$contractBytes)
+ [IO.File]::WriteAllBytes($mappingCopyPath,$mappingBytes)
+ [IO.File]::WriteAllBytes($workflowCopyPath,$workflowBytes)
  if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($auditCopyPath))) -ne (Get-Sha256Bytes $auditSourceBytes)){throw 'Bootstrap ACL audit copy mismatch'}
- if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($probeCopyPath))) -ne (Get-Sha256Bytes ([IO.File]::ReadAllBytes($probeSource)) )){throw 'Bootstrap probe copy mismatch'}
+ if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($probeCopyPath))) -ne $ProbeSha256){throw 'Bootstrap probe copy mismatch'}
+ if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($gateCopyPath))) -ne (Get-Sha256Bytes $gateBytes)){throw 'Bootstrap gate copy mismatch'}
+ if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($contractCopyPath))) -ne (Get-Sha256Bytes $contractBytes)){throw 'Bootstrap contract copy mismatch'}
+ if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($mappingCopyPath))) -ne (Get-Sha256Bytes $mappingBytes)){throw 'Bootstrap mapping copy mismatch'}
+ if((Get-Sha256Bytes ([IO.File]::ReadAllBytes($workflowCopyPath))) -ne (Get-Sha256Bytes $workflowBytes)){throw 'Bootstrap workflow copy mismatch'}
  $headers=@{Authorization="Bearer $GitHubToken";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
  Invoke-WebRequest -Uri 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16542237314/zip' -Headers $headers -OutFile $artifactPath -TimeoutSec 45 -MaximumRedirection 5
  Assert-GlobalBudget
@@ -410,7 +467,9 @@ try{
  if($headerRoots.Count -ne 6 -or ($headerRoots | ForEach-Object {$_.files.Count} | Measure-Object -Sum).Sum -ne 4033 -or ($headerRoots | ForEach-Object {$_.directories.Count} | Measure-Object -Sum).Sum -ne 40){throw 'Header inventory dimensions'}
  if($pe.files.Count -ne 326 -or $pe.edges.Count -ne 12311 -or $pe.unresolved.Count -ne 91){throw 'PE inventory dimensions'}
  if((Get-Sha256Bytes $nested['header-namespaces.json']) -ne $headerSha -or (Get-Sha256Bytes $nested['pe-candidates.json']) -ne $peSha){throw 'Nested inventory pins'}
- $sourceZip=Get-ZipMap $sourceBundleBytes 16 8MB
+ $sourcePrivateBytes=[IO.File]::ReadAllBytes($sourceCopyPath)
+ if((Get-Sha256Bytes $sourcePrivateBytes) -ne (Get-Sha256Bytes $sourceBundleBytes)){throw 'Private source archive bytes mismatch'}
+ $sourceZip=Get-ZipMap $sourcePrivateBytes 16 8MB
  if($sourceZip.Count -ne 12){throw 'Legacy source archive member count'}
  foreach($name in $sourcePins.Keys){
   $entryName='source/'+$name
@@ -476,13 +535,13 @@ try{
   @{path=$pwshPath;kind='audit-runtime'},
   @{path=$pwshDll;kind='audit-runtime'},
   @{path=$automationDll;kind='audit-runtime'},
-  @{path=$gatePath;kind='policy-control'},
-  @{path=$contractPath;kind='q2c04b-contract'},
-  @{path=$mappingPath;kind='q2c04a-mapping'},
-  @{path=$auditSource;kind='acl-audit-source'},
-  @{path=$probeSource;kind='acl-probe-source'},
-  @{path=$workflowSource;kind='workflow-source'},
-  @{path=$sourceBundle;kind='legacy-source-archive'},
+  @{path=$gateCopyPath;kind='private-policy-control'},
+  @{path=$contractCopyPath;kind='private-q2c04b-contract'},
+  @{path=$mappingCopyPath;kind='private-q2c04a-mapping'},
+  @{path=$auditCopyPath;kind='private-acl-audit-source'},
+  @{path=$probeSource;kind='protected-launch-probe'},
+  @{path=$probeCopyPath;kind='private-probe-copy'},
+  @{path=$workflowCopyPath;kind='private-workflow-source'},
   @{path=$sourceCopyPath;kind='private-source-archive'},
   @{path=$artifactPath;kind='private-q2c02-evidence'},
   @{path=$artifactEvidenceCopy;kind='preserved-q2c02-evidence'},
@@ -493,12 +552,6 @@ try{
   if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "Audit tool/input path rejected: $($extra.path)"}
   $hash=(Get-FileHash -LiteralPath $extra.path -Algorithm SHA256).Hash.ToLowerInvariant()
   Add-ManifestFile ([IO.Path]::GetFullPath($extra.path)) ([string]$extra.kind) ([long]$item.Length) $hash
- }
- foreach($path in @($auditCopyPath,$probeCopyPath)){
-  $item=Get-Item -LiteralPath $path -Force
-  if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "Bootstrap file rejected: $path"}
-  $hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
-  Add-ManifestFile ([IO.Path]::GetFullPath($path)) 'private-bootstrap-script' ([long]$item.Length) $hash
  }
  $manifest=[ordered]@{
   status='CLANG_ACL_AUDIT_PATH_PROJECTION_ONLY_NOT_RUNTIME_ADMISSION'
@@ -512,7 +565,11 @@ try{
   fixed_path_closure_expected=4431
   header_roots=$headerRoots.Count;header_files=4033;header_directories=46;pe_files=326
   unresolved_delay_edges=91;unresolved_forwarders=4
-  audit_scope='Exact ACL path coverage for pinned headers, directories, static PE candidates, schema, MSVC version metadata, source pins, audit tools, private inputs and private workspace. Audit-only; no runtime module admission.'
+  checkout_workspace_excluded=$true
+  checkout_workspace_root=[IO.Path]::GetFullPath($RepoRoot)
+  checkout_workspace_parent=[IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($RepoRoot))
+  protected_bootstrap_root=$privateRoot
+  audit_scope='Exact ACL path coverage for pinned headers, directories, static PE candidates, schema, MSVC version metadata, source pins and protected private copies of all audit controls, launch code and evidence. Both the repository checkout and its runner workspace parent are excluded because neither is a runtime path; no runtime module admission.'
  }
  Save-Json $manifestPath $manifest
  $script:suite.inventory_watch_ms=$script:inventoryWatch.ElapsedMilliseconds
@@ -539,6 +596,10 @@ try{
  $script:suite.bytes_hashed=$script:bytesHashed
  $script:suite.manifest_git_blob_sha1=Get-GitBlobSha1 ([IO.File]::ReadAllBytes($manifestPath))
  $expected=Build-ExpectedPathSet $manifest $manifestPath $sourceDir $outputDir $workDir $tempDir $evidenceDir $bootstrapDir
+ Test-NoCheckoutPaths $expected $RepoRoot
+ $script:suite.workspace_checkout_paths_in_acl=0
+ $script:suite.checkout_workspace_parent_excluded=$true
+ $script:suite.protected_bootstrap_root=$privateRoot
  $expectedArray=[string[]]@($expected)
  [Array]::Sort($expectedArray,[StringComparer]::OrdinalIgnoreCase)
  $expectedText=($expectedArray -join [Environment]::NewLine)+[Environment]::NewLine
@@ -581,6 +642,9 @@ try{
   fixed_inventory_entries=4406;fixed_path_closure=4431
   header_files=4033;header_directories=46;pe_candidates=326;source_pins=3
   expected_audit_paths=$expected.Count;journal_rows=$journalRows.Count;paths_checked=$auditReceipt.paths_checked
+  workspace_checkout_paths_in_acl=0
+  checkout_workspace_parent_excluded=$true
+  protected_bootstrap_root=$privateRoot
   expected_paths_sha256=$expectedHash
   audit_receipt_sha256=(Get-FileHash -LiteralPath $auditReceiptPath -Algorithm SHA256).Hash.ToLowerInvariant()
   journal_sha256=(Get-FileHash -LiteralPath $journal -Algorithm SHA256).Hash.ToLowerInvariant()

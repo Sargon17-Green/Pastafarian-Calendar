@@ -3,10 +3,15 @@ on:
   push:
     branches: [qa/issue29-27-v425-sdk-inventory]
     paths:
+      - .gitattributes
       - .github/workflows/issue29-v450-clang-q2c04b.yml
       - qa/v450/clang_q2c04b_acl_probe.ps1
       - qa/v450/clang_q2c04b_acl_adapter_contract.json
       - qa/v450/acl_inheritance_audit_v450.ps1
+      - qa/v450/acl_preflight_adapter_v450.ps1
+      - qa/v450/compile_approval_gate.json
+      - qa/v450/clang_q2c04a_monitor_mapping.json
+      - qa/v448/compile_v448.zip
 permissions:
   contents: read
   actions: read
@@ -23,14 +28,67 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Run exact candidate ACL coverage audit
+      - name: Bootstrap and run protected ACL probe
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
-          $script=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04b_acl_probe.ps1'
-          & $script -RepoRoot $env:GITHUB_WORKSPACE -GitHubToken $env:GH_TOKEN
+          Set-StrictMode -Version Latest
+          $repo=$env:GITHUB_WORKSPACE
+          $relative='qa/v450/clang_q2c04b_acl_probe.ps1'
+          $source=Join-Path $repo $relative
+          $head=(& git -C $repo rev-parse HEAD 2>$null)
+          if($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$head) -or $head.Trim() -cne $env:GITHUB_SHA){throw 'Checkout commit identity mismatch'}
+          $status=@(& git -C $repo status --porcelain --untracked-files=all 2>$null)
+          if($LASTEXITCODE -ne 0 -or $status.Count -ne 0){throw 'Checkout worktree is not clean'}
+          $expectedBlob=(& git -C $repo rev-parse ('HEAD:'+ $relative) 2>$null)
+          if($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace([string]$expectedBlob)){throw 'Probe commit blob missing'}
+          $actualBlob=(& git -C $repo hash-object ('--path='+$relative) $source 2>$null)
+          if($LASTEXITCODE -ne 0 -or $actualBlob.Trim() -cne $expectedBlob.Trim()){throw 'Probe checkout blob mismatch'}
+          $privateRoot=Join-Path $env:RUNNER_TEMP ('v450-clang-q2c04b-'+$env:GITHUB_RUN_ID)
+          if(Test-Path -LiteralPath $privateRoot){throw 'Private root already exists'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          $security=[Security.AccessControl.DirectorySecurity]::new()
+          $security.SetOwner($sid)
+          $security.SetAccessRuleProtection($true,$false)
+          $ids=[Collections.Generic.List[string]]::new()
+          foreach($candidate in @($sid.Value,'S-1-5-18','S-1-5-32-544')){if(-not $ids.Contains($candidate)){$ids.Add($candidate)}}
+          foreach($id in $ids){
+            $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+            [void]$security.AddAccessRule($rule)
+          }
+          [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$privateRoot)
+          $rootItem=Get-Item -LiteralPath $privateRoot -Force
+          if(($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Private root is a reparse point'}
+          $rootAcl=Get-Acl -LiteralPath $privateRoot
+          $rootRules=@($rootAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+          $rootRuleSids=@($rootRules | ForEach-Object {$_.IdentityReference.Value} | Sort-Object -Unique)
+          if(-not $rootAcl.AreAccessRulesProtected -or $rootAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $rootRules.Count -ne $ids.Count -or $rootRuleSids.Count -ne $ids.Count -or @($ids | Where-Object {$_ -notin $rootRuleSids}).Count -ne 0 -or @($rootRules | Where-Object {$_.IdentityReference.Value -notin $ids -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Private root ACL verification failed'}
+          $launchDir=Join-Path $privateRoot 'bootstrap-launch'
+          [void][IO.Directory]::CreateDirectory($launchDir)
+          $launchItem=Get-Item -LiteralPath $launchDir -Force
+          if(($launchItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Launch directory is a reparse point'}
+          $launchAcl=Get-Acl -LiteralPath $launchDir
+          $launchRules=@($launchAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+          $launchRuleSids=@($launchRules | ForEach-Object {$_.IdentityReference.Value} | Sort-Object -Unique)
+          if($launchAcl.AreAccessRulesProtected -or $launchAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $launchRules.Count -ne $ids.Count -or $launchRuleSids.Count -ne $ids.Count -or @($ids | Where-Object {$_ -notin $launchRuleSids}).Count -ne 0 -or @($launchRules | Where-Object {$_.IdentityReference.Value -notin $ids -or -not $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Launch directory inherited ACL verification failed'}
+          $sourceItem=Get-Item -LiteralPath $source -Force
+          if($sourceItem.PSIsContainer -or ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Checkout probe source is not a regular file'}
+          $launchScript=Join-Path $launchDir 'clang_q2c04b_acl_probe.ps1'
+          if(Test-Path -LiteralPath $launchScript){throw 'Protected launch script already exists'}
+          $sourceBytes=[IO.File]::ReadAllBytes($source)
+          [IO.File]::WriteAllBytes($launchScript,$sourceBytes)
+          $sourceHash=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
+          $copyHash=(Get-FileHash -LiteralPath $launchScript -Algorithm SHA256).Hash.ToLowerInvariant()
+          if($copyHash -ne $sourceHash){throw 'Protected probe copy mismatch'}
+          $actualBlobAfter=(& git -C $repo hash-object ('--path='+$relative) $source 2>$null)
+          if($LASTEXITCODE -ne 0 -or $actualBlobAfter.Trim() -cne $expectedBlob.Trim()){throw 'Probe source changed during protected copy'}
+          $tokens=$null
+          $parseErrors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($launchScript,[ref]$tokens,[ref]$parseErrors)
+          if(@($parseErrors).Count -ne 0){throw ('Protected probe PowerShell parse failed: '+(@($parseErrors | ForEach-Object {$_.Message}) -join '; '))}
+          & $launchScript -RepoRoot $repo -GitHubToken $env:GH_TOKEN -PrivateRoot $privateRoot -ProbeSha256 $copyHash
       - name: Preserve ACL evidence only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
