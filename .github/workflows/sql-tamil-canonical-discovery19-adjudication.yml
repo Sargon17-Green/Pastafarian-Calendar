@@ -49,9 +49,24 @@ jobs:
           out="$RUNNER_TEMP/stage38-adjudication"
           (cd "$native" && sha256sum -c artifact-sha256.txt)
           grep -qx 'CHECKOUT=8ec64a9e12f61c6c4508c036dd37d6c9f0110e4f' "$native/versions.txt"
-          test "$(wc -l < "$native/finite_results.csv")" -eq 13
-          test "$(wc -l < "$native/nonfinite_receipts.csv")" -eq 10
-          test "$(wc -l < "$native/control_receipts.csv")" -eq 7
+          # CSV stderr fields may contain embedded newlines; count parsed records, not physical lines.
+          python3 - "$native" <<'PY'
+          import csv
+          import sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          expected = {
+              "finite_results.csv": 12,
+              "nonfinite_receipts.csv": 9,
+              "control_receipts.csv": 6,
+          }
+          for name, count in expected.items():
+              with (root / name).open("r", encoding="utf-8", newline="") as stream:
+                  actual = sum(1 for _ in csv.DictReader(stream))
+              if actual != count:
+                  raise SystemExit(f"{name}: expected {count} records, got {actual}")
+              print(f"{name}={actual}/{count}")
+          PY
           test "$(wc -l < "$native/source-git-locks.txt")" -eq 22
           cp -a "$native/." "$out/"
           mv "$out/artifact-sha256.txt" "$out/native-artifact-sha256.txt"
@@ -261,19 +276,36 @@ jobs:
             ACCEPTED_EXPECTED_RED|ACCEPTED_GREEN_NO_DEFECT) ;;
             *) echo "தவறான வகைப்பாடு: $classification" >&2; exit 1 ;;
           esac
-          printf '%s\n' \
-            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \
-            'STAGE38_NATIVE_RUN_ID=48742507769' \
-            'STAGE38_NATIVE_ARTIFACT_ID=16500625021' \
-            'STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a' \
-            "STAGE38_ADJUDICATION_RUN_ID=$GITHUB_RUN_ID" \
-            "STAGE38_ADJUDICATION_SHA=$GITHUB_SHA" \
-            "STAGE38_CLASSIFICATION=$classification" \
-            "STAGE38_FINITE_TARGETS=$(($(wc -l < "$out/finite_results.csv")-1))/12" \
-            "STAGE38_NONFINITE_PROBES=$(($(wc -l < "$out/nonfinite_receipts.csv")-1))/9" \
-            "STAGE38_CONTROLS=$(($(wc -l < "$out/control_receipts.csv")-1))/6" \
-            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
-            'STAGE38_NATIVE_PROBES_REPEATED=NO' \
+          python3 - "$out" <<'PY'
+          import csv
+          import sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          counts = {}
+          for name in ("finite_results.csv", "nonfinite_receipts.csv", "control_receipts.csv"):
+              with (root / name).open("r", encoding="utf-8", newline="") as stream:
+                  counts[name] = sum(1 for _ in csv.DictReader(stream))
+          (root / "csv-counts.env").write_text(
+              f"finite_count={counts['finite_results.csv']}\\n"
+              f"nonfinite_count={counts['nonfinite_receipts.csv']}\\n"
+              f"control_count={counts['control_receipts.csv']}\\n",
+              encoding="utf-8",
+          )
+          PY
+          source "$out/csv-counts.env"
+          printf '%s\\n' \\
+            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \\
+            'STAGE38_NATIVE_RUN_ID=48742507769' \\
+            'STAGE38_NATIVE_ARTIFACT_ID=16500625021' \\
+            'STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a' \\
+            "STAGE38_ADJUDICATION_RUN_ID=$GITHUB_RUN_ID" \\
+            "STAGE38_ADJUDICATION_SHA=$GITHUB_SHA" \\
+            "STAGE38_CLASSIFICATION=$classification" \\
+            "STAGE38_FINITE_TARGETS=$finite_count/12" \\
+            "STAGE38_NONFINITE_PROBES=$nonfinite_count/9" \\
+            "STAGE38_CONTROLS=$control_count/6" \\
+            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \\
+            'STAGE38_NATIVE_PROBES_REPEATED=NO' \\
             | tee "$out/acceptance-summary.txt"
       - name: இறுதி சான்றுத் தொகுப்பின் SHA-256 manifest உருவாக்குதல்
         if: always()
