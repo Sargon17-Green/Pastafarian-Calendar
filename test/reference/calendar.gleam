@@ -250,17 +250,11 @@ pub fn year_5000(calculation_day: Int, state: GateState) -> #(Year, GateState) {
       calculation_day + core.year_max_days,
     )
   let #(first_open_index, covered1) =
-    gate_index_at_or_after(
-      covered,
-      calculation_day - core.year_max_days,
-    )
+    gate_index_at_or_after(covered, calculation_day - core.year_max_days)
   let #(first_close_index, covered2) =
     gate_index_at_or_after(covered1, calculation_day)
   let #(last_close_index, covered3) =
-    gate_index_at_or_before(
-      covered2,
-      calculation_day + core.year_max_days,
-    )
+    gate_index_at_or_before(covered2, calculation_day + core.year_max_days)
   let candidates =
     collect_anchor_candidates_bounded(
       covered3,
@@ -348,7 +342,6 @@ fn collect_anchor_candidates(
     }
   }
 }
-
 
 fn collect_anchor_candidates_bounded(
   state: GateState,

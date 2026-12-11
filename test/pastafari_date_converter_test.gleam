@@ -649,7 +649,6 @@ pub fn calendar_modern_self_date_test() {
   actual.day_in_month |> should.equal(expected.day_in_month)
 }
 
-
 // La nombroj estis kontrolitaj per sendependa rekta enumerado de laŭleĝaj movoj.
 fn repeated_twos(count: Int) -> List(Int) {
   case count {
@@ -660,19 +659,19 @@ fn repeated_twos(count: Int) -> List(Int) {
 
 pub fn month_weave_suffix_extended_cache_exact_counts_test() {
   month_weave_suffix.count_extensions(0, repeated_twos(11))
-  |> should.equal(58786)
+  |> should.equal(58_786)
   month_weave_suffix.count_extensions(0, repeated_twos(15))
-  |> should.equal(9694845)
+  |> should.equal(9_694_845)
   month_weave_suffix.count_extensions(0, repeated_twos(20))
-  |> should.equal(6564120420)
+  |> should.equal(6_564_120_420)
   month_weave_suffix.count_extensions(0, repeated_twos(47))
-  |> should.equal(33868773757191046886429490)
+  |> should.equal(33_868_773_757_191_046_886_429_490)
   month_weave_suffix.count_extensions(0, [2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2])
-  |> should.equal(11023750373)
+  |> should.equal(11_023_750_373)
   month_weave_suffix.count_extensions(0, [3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2])
-  |> should.equal(1267982553655)
+  |> should.equal(1_267_982_553_655)
   month_weave_suffix.count_extensions(0, [4, 3, 2, 5, 2, 3, 4, 2, 5, 2, 3])
-  |> should.equal(300966268392216)
+  |> should.equal(300_966_268_392_216)
 }
 
 pub fn reference_year_5000_bounded_window_matches_full_scan_test() {
