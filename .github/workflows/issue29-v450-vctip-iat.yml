@@ -1,0 +1,61 @@
+name: Issue29 V450 VCTIP IAT inspection only
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - .github/workflows/issue29-v450-vctip-iat.yml
+      - qa/v450/vctip_iat_static.py
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v450-vctip-iat
+  cancel-in-progress: false
+jobs:
+  iat-inspection:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'OWNER_APPROVED_VCTIP_IAT_ONLY: bounded read-only import and callee analysis; no compiler or helper execution'
+    runs-on: windows-2022
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Resolve pinned PE imports and bounded callee ranges
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $out=Join-Path $env:RUNNER_TEMP 'v450-vctip-iat-receipts'
+          if(Test-Path -LiteralPath $out){throw 'Receipt directory already exists'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          $security=[Security.AccessControl.DirectorySecurity]::new()
+          $security.SetOwner($sid)
+          $security.SetAccessRuleProtection($true,$false)
+          foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+            $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+            $security.AddAccessRule($rule)
+          }
+          [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$out)
+          $acl=Get-Acl -LiteralPath $out
+          $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+          $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+          if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Receipt ACL verification'}
+          try{
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope/image drift'}
+            $gate=Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/compile_approval_gate.json') -Raw | ConvertFrom-Json
+            if($gate.approval_consumed -ne $true -or $gate.status -ne 'COMPILE_REJECTED_APPROVAL_CONSUMED'){throw 'Compile gate drift'}
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            $script=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/vctip_iat_static.py'
+            & $py -I -S -B $script $out
+            if($LASTEXITCODE -ne 0){throw 'Static inspection failed'}
+          }finally{
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -AsArray | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+      - name: Preserve static evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-vctip-iat-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v450-vctip-iat-receipts/
+          if-no-files-found: error
+          retention-days: 7
