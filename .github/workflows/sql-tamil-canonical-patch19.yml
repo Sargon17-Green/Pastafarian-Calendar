@@ -161,7 +161,7 @@ jobs:
           grep -qx 'STAGE38_FINITE_TARGETS=12/12' "$stage38/acceptance-summary.txt"
           grep -qx 'STAGE38_NONFINITE_PROBES=9/9' "$stage38/acceptance-summary.txt"
           grep -qx 'STAGE38_CONTROLS=6/6' "$stage38/acceptance-summary.txt"
-          grep -qx 'STAGE38_ADJUDICATION_SHA=f1e2d39a75af79f14fb778094f43a78f7024ec9b' "$stage38/versions.txt"
+          grep -qx 'STAGE38_ADJUDICATION_SHA=f1e2d39a75af79f14fb778094f43a78f7024ec9b' "$stage38/acceptance-summary.txt"
           echo '0447c2e163d0bc3172f3c8704b18b337c4e7e0218c05aded14f6111bf42b8eba  discovery18_years.csv' | (cd "$stage38" && sha256sum -c -)
           echo 'c551ec62821b873de78530c1dab3a2a955f7eeb04c0d202e154b99e934eb0fc3  discovery18_actual_path.csv' | (cd "$stage38" && sha256sum -c -)
           cp "$stage38/discovery18_years.csv" "$out/"
