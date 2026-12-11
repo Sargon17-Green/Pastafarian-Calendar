@@ -1,0 +1,47 @@
+{
+  "status": "Q2B_STATIC_SECURITY_MAPPING_DRAFT_NOT_IMPLEMENTED",
+  "base": "6aa7114a555f5e5e166c100f3391404351832c0b",
+  "inputs": {
+    "q2a": "qa/v450/clang_q2a_48809331091_adjudication.json",
+    "legacy_policy_archive": {
+      "path": "qa/v434/fixtures_v433.zip",
+      "blob": "180814492995a6164b53894644ce7d9eea670575",
+      "crc_members": 4,
+      "member": "compile_policy_v430.py"
+    },
+    "legacy_compile_archive": {
+      "path": "qa/v448/compile_v448.zip",
+      "blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+      "crc_members": 12
+    },
+    "governing_issue": "https://github.com/Sargon17-Green/Pastafarian-Calendar/issues/27",
+    "hold_issue": "https://github.com/Sargon17-Green/Pastafarian-Calendar/issues/29"
+  },
+  "review": {
+    "authenticode": "The inspected V430 manifest/check_file policy and V448 module event checks use exact path, size and SHA-256 and stable file-handle evidence; they do not implement a general Authenticode-required predicate. The V450 rsaenh.dll exception has separate recorded valid Authenticode evidence. Do not infer a global policy waiver from absence of a code check; preserve all earlier constraints and review any applicable owner decisions before Q3.",
+    "provenance": "Q2a identifies the unsigned PE as a byte-identical member of the officially signed LLVM package, not as an Authenticode-signed PE. No execution admission yet.",
+    "manifest": "V430 is intentionally MSVC-specific: cl.exe, 5499 files, five include roots, frozen manifest hash and historical image. Preserve it unchanged. Separate candidate-specific manifest/validator required.",
+    "modules": "ModuleGate V445 admits exact pinned system/MSVC image types; candidate-specific types and independently verified exact identities required, not a wildcard. No static claim of full runtime closure.",
+    "processes": "Preserve strict outer worker+compiler and inner compiler-only accounting, monitored image events, cleanup and fail-closed unknown children.",
+    "namespace": "Require complete pinned MSVC/SDK/LLVM resource-header membership and explicit include search order; selected Q1 samples do not qualify the tree.",
+    "command": "Review exact Clang flags, target, resource directory and default config suppression; retain compile-only, first diagnostic source only, no implicit Link, Native or retry.",
+    "output": "Retain bounded combined output, strict exit checks, ordinary AMD64 COFF validation and cleanup; no semantic/ABI acceptance without evidence."
+  },
+  "next_inventory": {
+    "status": "NOT_RUN",
+    "scope": "Read-only full candidate namespace and bounded transitive static PE/API-set census on approved hosted image; exact candidate SHA-256 from Q2a; separate candidate manifest; distinguish unresolved static names and dynamic loads; no compiler invocation."
+  },
+  "invariants": {
+    "legacy_gate_consumed": true,
+    "legacy_acl_code_unchanged": true,
+    "legacy_msvc_manifest_unchanged": true,
+    "no_process_limit_relaxation": true,
+    "no_module_allowlist_relaxation": true,
+    "no_compile": true,
+    "no_link": true,
+    "no_native": true,
+    "no_install": true,
+    "no_registry_change": true
+  },
+  "q3": "BLOCKED_PENDING_Q2_QUALIFICATION_AND_EXPLICIT_OWNER_APPROVAL"
+}

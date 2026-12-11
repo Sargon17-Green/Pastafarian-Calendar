@@ -1,5 +1,5 @@
 {
-  "status": "Q2_OPEN_STATIC_REVIEW_PARTIAL_PROVENANCE_AND_RUNTIME_BLOCKED",
+  "status": "Q2A_ACCEPTED_Q2B_SECURITY_CONTRACT_DRAFT_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -23,11 +23,15 @@
     "corroboration": "https://community.chocolatey.org/packages/llvm/20.1.8",
     "release_page": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-20.1.8",
     "official_key_source": "https://releases.llvm.org/release-keys.asc",
-    "key_retrieval_status": "Web retrieval failed; no trusted key material independently captured in this turn.",
-    "package_bytes_verified": false,
-    "detached_signature_verified": false,
-    "installed_member_match": "NOT_TESTED",
-    "note": "Release tag signature and package signature are distinct. Official asset digest and Chocolatey checksum agreement do not identify installed member bytes. Even a matching signed package does not change PE Authenticode status."
+    "key_retrieval_status": "Official HTTPS key bundle retrieved and hashed; 6 imported in isolated keyring.",
+    "package_bytes_verified": true,
+    "detached_signature_verified": true,
+    "installed_member_match": true,
+    "note": "Verified detached signature using official LLVM key bundle; matched exact extracted and installed member hash. Independent web-of-trust certification was not established. PE Authenticode remains NotSigned.",
+    "signature_fingerprint": "B6C8F98282B944E3B0D5C2530FC3042E345AD05D",
+    "gpg_trust": "TRUST_UNDEFINED",
+    "artifact_id": 16537330623,
+    "adjudication": "qa/v450/clang_q2a_48809331091_adjudication.json"
   },
   "source_review": {
     "bundle_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
@@ -113,5 +117,5 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Q2a verify the release's detached GPG signature using authoritative release keys and compare extracted clang-cl.exe bytes without running installer or compiler. Do not treat unsuccessful or incomplete trust verification as provenance PASS. Then complete source/monitor review; Q3 remains blocked."
+  "next": "Q2b construct and verify separate candidate manifest, full exact header namespaces, PE/API-set/module candidate closure, executable trust prerequisites and monitor adaptation. No candidate execution; Q3 blocked."
 }

@@ -1,0 +1,50 @@
+{
+  "status": "Q2A_ACCEPTED_OFFICIAL_RELEASE_MEMBER_MATCH_NOT_EXECUTION_AUTHORITY",
+  "run_id": 48809331091,
+  "run_commit": "6aa7114a555f5e5e166c100f3391404351832c0b",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16537330623,
+    "bytes": 4267,
+    "sha256": "6ea7cb772fa18587db091d6ec6a739d634cea922fe018bf52305c7d43285a29c",
+    "crc_verified": 6,
+    "internal_sha256_verified": 5,
+    "internal_sha256_mismatches": 0,
+    "suite_sha256": "d18da01aa44cd29311d2e0dac4e31a24ef7ea2c9dd155dfac4151b8596ab8635"
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 25185,
+  "package": {
+    "name": "LLVM-20.1.8-win64.exe",
+    "bytes": 385658654,
+    "sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
+    "signature_sha256": "71b99180765fd38bd961b69567ce41aedc1ea546e9a856cf337d1976d36fb2c0",
+    "signature_verified": true,
+    "key_source": "https://releases.llvm.org/release-keys.asc",
+    "keys_bytes": 13300,
+    "keys_sha256": "f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b084839001",
+    "keys_imported": 6,
+    "signer_fingerprint": "B6C8F98282B944E3B0D5C2530FC3042E345AD05D",
+    "signer_uid": "Hans Wennborg <hans@chromium.org>",
+    "signature_date": "2025-07-09",
+    "gpg_trust": "TRUST_UNDEFINED",
+    "trust_basis": "Official LLVM HTTPS key distribution and cryptographic signature; no independent web-of-trust certification."
+  },
+  "member": {
+    "archive_path": "bin\\clang-cl.exe",
+    "bytes": 101879296,
+    "sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+    "installed_match": true,
+    "authenticode": "NotSigned"
+  },
+  "scope": {
+    "installer_executed": false,
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "installation_performed": false,
+    "acl_policy_changed": false,
+    "compile_authority_used": false
+  },
+  "remaining": "Release-member identity established relative to official key distribution. Authenticode status unchanged. Qualification of exact candidate trust policy, namespace and runtime monitoring remains open."
+}
