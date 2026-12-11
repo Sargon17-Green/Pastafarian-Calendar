@@ -311,7 +311,7 @@
     }
   ],
   "guard_slice": {
-    "status": "IMPLEMENTED_NOT_RUN",
+    "status": "ENVIRONMENT_CONTRACT_FIXTURE_FAILURE_CORRECTED_PENDING_RERUN",
     "files": {
       "gate": {
         "path": "qa/v450/clang_q2c04c_gate.py",
@@ -351,6 +351,16 @@
     "runtime_module_policy": "Only explicit runtime_module_pins can be admitted; no static PE census or MSVC module-kind inference.",
     "command_policy": "Q2C01 frozen argv uses /c, first source only, exact compatibility version 19.44.35230, explicit environment key set, no Link.",
     "acl_policy": "Validates exact accepted Q2C04b receipt/journal hashes and 4470 path equality. Does not create a new ACL snapshot.",
-    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files."
+    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files.",
+    "last_run": {
+      "id": 48897936915,
+      "tests_run": 21,
+      "failures": 0,
+      "errors": 1,
+      "failed_test": "environment contract key set drift",
+      "process_factories_invoked": 0,
+      "compiler_executed": false
+    },
+    "next": "Rerun pure-Python guard/policy/module-gate fixtures after separating the environment metadata fields from the six environment variables. No process launch."
   }
 }

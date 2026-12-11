@@ -54,10 +54,13 @@ def build_environment(contract: dict, private_temp_dir: str) -> dict[str, str]:
     template = contract.get("template", {})
     rules = template.get("environment_rules")
     expected_keys = {"SystemRoot", "WINDIR", "TEMP", "TMP", "PATH", "VSLANG"}
-    if not isinstance(rules, dict) or set(rules) != expected_keys:
+    metadata_keys = {"inherit_parent", "case_insensitive_exact_key_set"}
+    if not isinstance(rules, dict) or set(rules) != expected_keys | metadata_keys:
         raise PolicyError("environment contract key set drift")
+    if rules["inherit_parent"] is not False or rules["case_insensitive_exact_key_set"] is not True:
+        raise PolicyError("environment inheritance/case policy drift")
     temp = _absolute(private_temp_dir, "private temp directory")
-    env = {key: str(value).replace("$" + "{PRIVATE_TEMP_DIR}", temp) for key, value in rules.items()}
+    env = {key: str(rules[key]).replace("$" + "{PRIVATE_TEMP_DIR}", temp) for key in expected_keys}
     if env["SystemRoot"] != r"C:\Windows" or env["WINDIR"] != r"C:\Windows":
         raise PolicyError("Windows root differs from frozen environment")
     if env["TEMP"].casefold() != temp.casefold() or env["TMP"].casefold() != temp.casefold():

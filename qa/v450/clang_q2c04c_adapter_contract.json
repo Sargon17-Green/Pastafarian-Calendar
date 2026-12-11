@@ -105,7 +105,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Run the Windows Hosted pure-Python guard/policy/module-gate fixtures. If they pass, port the actual V448 monitor, Job, watchdog, COFF and handle-ledger logic into the isolated Clang worker/outer while preserving all limits. Do not create any worker/compiler process.",
+  "next": "Rerun pure-Python guard/policy/module-gate fixtures after separating the environment metadata fields from the six environment variables. No process launch.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -221,7 +221,7 @@
     }
   ],
   "guard_slice": {
-    "status": "IMPLEMENTED_NOT_RUN",
+    "status": "FIXTURE_RUN_FOUND_ENVIRONMENT_METADATA_KEY_MISMATCH_CORRECTED",
     "files": {
       "gate": {
         "path": "qa/v450/clang_q2c04c_gate.py",
@@ -261,7 +261,21 @@
     "runtime_module_policy": "Only explicit runtime_module_pins can be admitted; no static PE census or MSVC module-kind inference.",
     "command_policy": "Q2C01 frozen argv uses /c, first source only, exact compatibility version 19.44.35230, explicit environment key set, no Link.",
     "acl_policy": "Validates exact accepted Q2C04b receipt/journal hashes and 4470 path equality. Does not create a new ACL snapshot.",
-    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files."
+    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files.",
+    "environment_contract_fix": "Separate six process environment variables from the two contract metadata fields inherit_parent=false and case_insensitive_exact_key_set=true.",
+    "last_fixture_attempt": {
+      "run_id": 48897936915,
+      "artifact_id": 16581676396,
+      "tests_run": 21,
+      "failures": 0,
+      "errors": 1,
+      "failed_test": "PolicyAndPreflightTests.test_environment_is_exact_and_not_inherited",
+      "error": "environment contract key set drift",
+      "process_factories_invoked": 0,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false
+    }
   },
   "static_fixture_runner": "qa/v450/clang_q2c04c_run_tests.py",
   "static_fixture_tests": "qa/v450/clang_q2c04c_tests.py"

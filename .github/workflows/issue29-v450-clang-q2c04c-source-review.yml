@@ -4,8 +4,6 @@ on:
     branches: [qa/issue29-27-v425-sdk-inventory]
     paths:
       - qa/v450/clang_q2c04c_static_review.py
-      - qa/v450/clang_q2c04c_worker_outer_review.json
-      - qa/v450/clang_q2c04c_adapter_contract.json
       - qa/v450/clang_q2c04c_execution_gate.json
       - qa/v450/clang_q2c01_command_contract.json
       - qa/v450/clang_q2c02_48821646992_adjudication.json
