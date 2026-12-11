@@ -1,0 +1,18 @@
+{
+  "status": "Q2C02_READ_ONLY_VALIDATOR_PREPARED_NOT_RUN",
+  "base": "af7059a34d22e6428b9bb83443a22ae4b6d3493c",
+  "command_blob": "cdf22748d5266d46c79e483a2cfaa1714db73a0f",
+  "inventory_blob": "a92ca2547eb209bae0fb1c15ce32a1487f12b4a2",
+  "legacy_gate_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+  "scope": "One hosted static validation only; exact Q2b image; exact archive and member pins; legacy source archive and source hashes; full namespace and PE rehash; MSVC fixed version metadata; positive and negative fixture tests. No compiler or installer invocation; no execution gate reopening.",
+  "max_job_minutes": 6,
+  "validation_seconds": 180,
+  "bytes_read_cap": 1610612736,
+  "artifact_retention_days": 30,
+  "limitations": [
+    "No runtime admission or complete race/alias proof.",
+    "No Q3 authority.",
+    "A failure stops the job; no automatic retry."
+  ],
+  "next": "Adjudicate actual evidence; Q2C-03 and Q2C-04 remain pending."
+}

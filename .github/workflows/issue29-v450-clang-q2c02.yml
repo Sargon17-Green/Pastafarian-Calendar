@@ -1,0 +1,73 @@
+name: Issue29 V450 Clang Q2C-02 closed validator
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - .github/workflows/issue29-v450-clang-q2c02.yml
+      - qa/v450/clang_q2c02_closed_validator.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-v450-clang-q2c02
+  cancel-in-progress: false
+jobs:
+  clang-q2c02:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'Q2_APPROVED_SCOPE_CLANG_Q2C02: closed candidate manifest validation and metadata only; no compiler execution'
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download exact prior inventory archive
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $path=Join-Path $env:RUNNER_TEMP 'v450-q2b-pinned-inventory.zip'
+          if(Test-Path -LiteralPath $path){throw 'Archive exists'}
+          $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
+          Invoke-WebRequest -Uri 'https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16535913458/zip' -Headers $headers -OutFile $path -TimeoutSec 45 -MaximumRedirection 5
+          if((Get-Item -LiteralPath $path).Length -ne 374032 -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne '33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537'){throw 'Archive pin mismatch'}
+      - name: Validate closed manifest and pinned source/version evidence
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-StrictMode -Version Latest
+          $out=Join-Path $env:RUNNER_TEMP 'v450-clang-q2c02-receipts'
+          if(Test-Path -LiteralPath $out){throw 'Receipt directory already exists'}
+          $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+          $security=[Security.AccessControl.DirectorySecurity]::new()
+          $security.SetOwner($sid)
+          $security.SetAccessRuleProtection($true,$false)
+          foreach($id in @($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique){
+            $rule=[Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($id),[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+            $security.AddAccessRule($rule)
+          }
+          [void][IO.FileSystemAclExtensions]::CreateDirectory($security,$out)
+          $acl=Get-Acl -LiteralPath $out
+          $actual=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+          $expected=@(@($sid.Value,'S-1-5-18','S-1-5-32-544') | Select-Object -Unique)
+          if(-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value -or $actual.Count -ne $expected.Count -or @($actual | Where-Object {$_.IdentityReference.Value -notin $expected -or $_.IsInherited -or $_.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $_.FileSystemRights -ne [Security.AccessControl.FileSystemRights]::FullControl}).Count -ne 0){throw 'Receipt ACL verification'}
+          try{
+            if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261207.389.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope/image drift'}
+            $gate=Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/compile_approval_gate.json') -Raw | ConvertFrom-Json
+            if($gate.approval_consumed -ne $true -or $gate.status -ne 'COMPILE_REJECTED_APPROVAL_CONSUMED'){throw 'Compile gate drift'}
+            $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
+            $script=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c02_closed_validator.py'
+            & $py -I -S -B $script $env:GITHUB_WORKSPACE (Join-Path $env:RUNNER_TEMP 'v450-q2b-pinned-inventory.zip') $out
+            if($LASTEXITCODE -ne 0){throw 'Closed validation failed'}
+          }finally{
+            @(Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash,Path) | ConvertTo-Json -AsArray | Set-Content -LiteralPath (Join-Path $out 'hashes.json') -Encoding utf8
+          }
+      - name: Preserve static evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-clang-q2c02-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v450-clang-q2c02-receipts/
+          if-no-files-found: error
+          retention-days: 30
