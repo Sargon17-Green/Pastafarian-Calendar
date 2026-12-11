@@ -1,0 +1,99 @@
+{
+  "status": "Q2C04A_ACCEPTED_SYNTHETIC_FIXTURES_ONLY",
+  "run_id": 48844784819,
+  "run_commit": "8f67f541aa99a963e5669343bce0f882f4eb8541",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16554904207,
+    "bytes": 2765,
+    "sha256": "41e90305a10b7ebf629e062d078439740d3e51e2066989b87b9f8981ed0bd44b",
+    "expires_at": "2027-01-10T18:14:12Z",
+    "crc_verified": 4,
+    "internal_sha256_verified": 3,
+    "member_hashes": {
+      "fixture-tests.json": "aba0137e906ff4e9c209ca3f0d6b5e465abbfea47d35d702a076fb0592a40004",
+      "hashes.json": "357753b3b17c495fe450e3b26ac5dfbe777dcde6656a4ca61fb2b957ec5bd901",
+      "proposed-module-pins.json": "3721cb573bac1d09f10c81c561bfd461fc8c9f31d9ab7be44a5e2299c580bda5",
+      "suite.json": "ced6f4ec4c55648860adb3a40c9ac5c304c8674620318dffa79dcd21130e6c3e"
+    }
+  },
+  "fixtures": {
+    "passed": 37,
+    "total": 37,
+    "positive": 1,
+    "negative": 36,
+    "names": [
+      "positive_bounded_lifecycle",
+      "execution_gate_open",
+      "live_mode",
+      "acl_missing",
+      "resume_without_ack",
+      "third_outer_process",
+      "hidden_exited_child",
+      "inner_child",
+      "inner_lifetime_child",
+      "wrong_worker",
+      "wrong_hash",
+      "wrong_size",
+      "untrusted_handle",
+      "unstable_identity",
+      "wrong_pid",
+      "alternate_path",
+      "unlisted_module",
+      "root_reloaded",
+      "duplicate_base",
+      "duplicate_module",
+      "unknown_unload",
+      "output_overflow",
+      "deadline",
+      "clock_regression",
+      "nonzero_exit",
+      "not_coff",
+      "extra_object",
+      "diagnostic_reject",
+      "inner_final_child",
+      "cleanup_handle_leak",
+      "cleanup_pipe_open",
+      "cleanup_active_child",
+      "cleanup_lifetime_child",
+      "cleanup_residual_bad",
+      "worker_exit_bad",
+      "unknown_event",
+      "failure_latched"
+    ]
+  },
+  "proposal": {
+    "ordinary_candidates_including_compiler": 14,
+    "direct_delay_candidates_added": 2,
+    "total": 16,
+    "other_census_files_not_proposed": 310,
+    "new_observations_admitted": 0,
+    "unresolved_delay_edges": 91,
+    "unresolved_forwarders": 4,
+    "execution_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "limits": {
+    "job_seconds": 300,
+    "inventory_seconds": 180,
+    "compile_each_seconds": 30,
+    "total_output_bytes": 262144,
+    "outer_process_max": 2,
+    "inner_process_max": 1
+  },
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "live_monitor_tested": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "limitations": [
+    "Synthetic evidence fields are inputs, not observations of Windows. No live ACL, process, debug handle, watchdog, COFF or cleanup qualification.",
+    "The 16 paths are fixture candidates, not an execution allowlist. Static unresolved edges remain unadmitted.",
+    "Actual worker/outer integration and same-host ACL evidence are pending."
+  ],
+  "next": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
+}

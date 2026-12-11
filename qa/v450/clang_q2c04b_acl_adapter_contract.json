@@ -1,0 +1,72 @@
+{
+  "status": "Q2C04B_ACL_COVERAGE_STATIC_ANALYSIS_COMPLETE_ADAPTER_NOT_IMPLEMENTED",
+  "base": "8f67f541aa99a963e5669343bce0f882f4eb8541",
+  "fixture_record": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
+  "source_audit": {
+    "legacy_compile_zip": {
+      "path": "qa/v448/compile_v448.zip",
+      "blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+      "bytes": 36296,
+      "crc_members": 12
+    },
+    "legacy_fixtures_zip": {
+      "path": "qa/v434/fixtures_v433.zip",
+      "blob": "180814492995a6164b53894644ce7d9eea670575",
+      "bytes": 11419,
+      "crc_members": 4
+    },
+    "acl_audit": {
+      "path": "qa/v450/acl_inheritance_audit_v450.ps1",
+      "blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
+      "relevant_lines": "15-43,59-66,136-173"
+    },
+    "acl_adapter": {
+      "path": "qa/v450/acl_preflight_adapter_v450.ps1",
+      "blob": "68c782cf517d0f51630fd9d6bee8ff36a344305f",
+      "finding": "Legacy adapter hard-codes paths_checked >= 5499, a legacy manifest cardinality. Do not modify legacy adapter or replace threshold with guessed lower count."
+    },
+    "outer_patch": {
+      "path": "qa/v450/compile_outer_v448_process_list.patch",
+      "blob": "516b28ee3cc73fe317f85f0e28af1864532cb34c"
+    },
+    "runtime_exception": {
+      "path": "qa/v450/runtime_module_pin_receipt.json",
+      "blob": "db859f4508c300ea6aff1d5781de85eef057550d",
+      "finding": "Legacy worker adds exact rsaenh.dll pin under MSVC-specific evidence. Do not carry exception into Clang automatically."
+    }
+  },
+  "actual_offline_coverage": {
+    "source_closed_archive_sha256": "329f4aa7d4538ef73b7afa7c6735223ef3e14114b1f83d961a6bec80423bf6f0",
+    "nested_inventory_sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
+    "archives_crc_and_internal_hashes_verified": true,
+    "header_files": 4033,
+    "pe_census_files": 326,
+    "compatibility_metadata_file": 1,
+    "api_set_schema_file": 1,
+    "fixed_unique_files": 4361,
+    "explicit_header_dirs": 46,
+    "fixed_unique_paths_including_all_ancestors": 4431,
+    "fixture_subset_in_fixed_paths": 16,
+    "source_pins": 3,
+    "private_work_paths_bound": false,
+    "method": "Independently enumerate six header roots and all listed directory/file relative paths, exact 326 PE paths, exact MSVC version metadata input and schema. Reject duplicate/overlapping case-folded paths and invalid absolute paths; take unique Windows ancestor closure. Verify fixture subset contained. No host filesystem ACL examination; counts are not approval thresholds."
+  },
+  "adapter_requirements": [
+    "Build a separate audit input projection of all pinned header files/directories, static PE census files, metadata file, schema and exact extracted source pins; distinguish audit coverage from runtime module permission.",
+    "Reconstruct complete path set, including ancestors, all six include roots, all directories including empty ones, and actual protected private workspace, bootstrap and evidence tree members before audit. Bind exact manifest and paths; check path-set equality against the sequential V450 progress journal plus successful completed audit receipt, not a count threshold.",
+    "Run unchanged V450 ACL audit on exact approved image 20261207.389.1 using fresh protected private directories. Verify its exact C/D root SDDL/DACL exceptions, exact ACE counts, owners, zero inherited C root copies, three protected private directories, zero untrusted write ACEs and owners. No ACL weakening, no global changes.",
+    "Preserve shared 180 s inventory/preflight bound, audit 150 s, outer cutoffs 25/28/29 s and launch-to-disposal <30 s, inner/outer handle-ledger and residual checks, real debug image-file evidence, one resume, output cap and ordinary AMD64 COFF validator. Synthetic boolean fixtures cannot replace actual checks.",
+    "Keep candidate runtime module permission closed. Distinguish audit of all 326 candidates from proposed fixture subset of 16; no implicit authorization of either set.",
+    "Separate Q2C04b read-only same-host ACL/preflight diagnostic from Q2C04c actual worker/outer adaptation. No compiler execution in either; separate explicit Q3 approval required."
+  ],
+  "invariants": {
+    "legacy_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+    "legacy_acl_scripts_unchanged": true,
+    "legacy_manifest_unchanged": true,
+    "compile_gate_open": false,
+    "compiler_executed": false,
+    "acl_policy_changed": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path."
+}

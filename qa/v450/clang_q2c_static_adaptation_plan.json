@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_FIXTURE_POLICY_PREPARED_Q3_BLOCKED",
+  "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_ACL_ADAPTER_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -42,9 +42,11 @@
       "id": "Q2C-04",
       "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
       "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
-      "status": "SYNTHETIC_POLICY_FIXTURES_PREPARED_LIVE_ADAPTER_PENDING",
+      "status": "SYNTHETIC_FIXTURES_ACCEPTED_ACL_COVERAGE_STATIC_ANALYSIS_COMPLETE_ADAPTER_PENDING",
       "evidence": "qa/v450/clang_q2c04a_monitor_mapping.json",
-      "next": "Adjudicate fixture evidence before Q2C04b adapter integration."
+      "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path.",
+      "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
+      "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
     }
   ],
   "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
@@ -55,5 +57,5 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Q2C-04a fixture adjudication"
+  "next": "Q2C-04b candidate-specific ACL projection and exact coverage verifier"
 }

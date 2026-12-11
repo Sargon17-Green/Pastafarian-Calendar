@@ -1,5 +1,5 @@
 {
-  "status": "Q2A_Q2B_Q2C02_Q2C03_ACCEPTED_STATIC_ONLY_Q2C04_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_ACCEPTED_SYNTHETIC_ONLY_Q2C04B_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
   "base": "884193d607430ad5eba561e6331870752beb443e",
   "q1": {
@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Q2C-04 candidate-specific fail-closed monitor adaptation and static/fixture tests, with no actual compiler execution. Q3 requires separate explicit owner approval after prerequisites.",
+  "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -198,5 +198,27 @@
     "forwarders_unresolved": 4,
     "unresolved_delay_edges": 91,
     "new_observations_not_admitted": 4
+  },
+  "monitor_fixture_review": {
+    "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
+    "run_id": 48844784819,
+    "artifact": {
+      "id": 16554904207,
+      "bytes": 2765,
+      "sha256": "41e90305a10b7ebf629e062d078439740d3e51e2066989b87b9f8981ed0bd44b",
+      "expires_at": "2027-01-10T18:14:12Z",
+      "crc_verified": 4,
+      "internal_sha256_verified": 3,
+      "member_hashes": {
+        "fixture-tests.json": "aba0137e906ff4e9c209ca3f0d6b5e465abbfea47d35d702a076fb0592a40004",
+        "hashes.json": "357753b3b17c495fe450e3b26ac5dfbe777dcde6656a4ca61fb2b957ec5bd901",
+        "proposed-module-pins.json": "3721cb573bac1d09f10c81c561bfd461fc8c9f31d9ab7be44a5e2299c580bda5",
+        "suite.json": "ced6f4ec4c55648860adb3a40c9ac5c304c8674620318dffa79dcd21130e6c3e"
+      }
+    },
+    "fixtures_passed": 37,
+    "fixture_candidate_pins": 16,
+    "live_monitor_tested": false,
+    "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
   }
 }
