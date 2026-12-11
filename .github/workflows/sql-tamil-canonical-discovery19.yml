@@ -135,6 +135,7 @@ jobs:
             'STAGE37_ACCEPTANCE=ACCEPTED_GREEN' \
             'STAGE38_SCOPE=DISCOVERY19_TEST_AND_AUDIT_ONLY' \
             'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
+            'STAGE38_REFERENCE_PREREQUISITE=SCHEMA_AND_SOURCE_NAME_ONLY' \
             | tee "$out/versions.txt"
       - name: தனிமைப்படுத்தப்பட்ட PostgreSQL 17.12 சூழலை உருவாக்குதல்
         shell: bash
@@ -190,11 +191,17 @@ jobs:
           grep -q 'stage38_production_only_preflight' "$out/production-preflight.txt"
           timeout 600s docker exec -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage38 \
             psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -f /work/sql/00_schema.sql \
+            -f /work/sql/01_source_language_catalog.sql \
+            > "$out/reference-prerequisite-load.txt" 2>&1
+          cat "$out/reference-prerequisite-load.txt"
+          timeout 600s docker exec -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage38 \
+            psql -X -v ON_ERROR_STOP=1 -d differential_ref \
             -f /work/sql/test/10_normative_reference.sql \
             > "$out/reference-load.txt" 2>&1
           cat "$out/reference-load.txt"
           docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d differential_ref \
-            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regnamespace('pastafari_sql_tamil') IS NULL AND to_regclass('pastafari_sql_tamil_test.gate_cache') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil_test.gate_index_at_or_before(numeric)') IS NOT NULL)::integer) AS stage38_reference_only_preflight;" \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regnamespace('pastafari_sql_tamil') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.source_name(text,text)') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_before(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_after(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.exact_gate_index(numeric)') IS NULL AND to_regclass('pastafari_sql_tamil_test.gate_cache') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil_test.gate_index_at_or_before(numeric)') IS NOT NULL)::integer) AS stage38_reference_only_preflight;" \
             | tee "$out/reference-preflight.txt"
           grep -q 'stage38_reference_only_preflight' "$out/reference-preflight.txt"
           docker exec -u postgres sql-tamil-stage38 psql -X -A -t -v ON_ERROR_STOP=1 -d candidate_prod \
@@ -223,6 +230,10 @@ jobs:
             -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NULL)::integer) AS stage38_production_schema_stays_isolated;" \
             | tee "$out/production-isolation-after.txt"
           grep -q 'stage38_production_schema_stays_isolated' "$out/production-isolation-after.txt"
+          docker exec -u postgres sql-tamil-stage38 psql -X -v ON_ERROR_STOP=1 -d differential_ref \
+            -c "SELECT 1/((to_regnamespace('pastafari_sql_tamil_test') IS NOT NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_before(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.gate_index_at_or_after(numeric)') IS NULL AND to_regprocedure('pastafari_sql_tamil.exact_gate_index(numeric)') IS NULL)::integer) AS stage38_reference_oracle_remains_independent;" \
+            | tee "$out/reference-isolation-after.txt"
+          grep -q 'stage38_reference_oracle_remains_independent' "$out/reference-isolation-after.txt"
           printf '%s\n' \
             'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \
             "CHECKOUT=$GITHUB_SHA" \
@@ -231,6 +242,7 @@ jobs:
             "STAGE38_NONFINITE_PROBES=$(($(wc -l < "$out/nonfinite_receipts.csv")-1))/9" \
             "STAGE38_CONTROLS=$(($(wc -l < "$out/control_receipts.csv")-1))/6" \
             'STAGE38_PRODUCTION_SQL_CHANGED=NO' \
+            'STAGE38_REFERENCE_PREREQUISITE=SCHEMA_AND_SOURCE_NAME_ONLY' \
             'STAGE38_PRODUCTION_FUNCTIONS_UNCHANGED=PASS' \
             | tee "$out/acceptance-summary.txt"
       - name: சான்றுத் தொகுப்பின் SHA-256 manifest உருவாக்குதல்
