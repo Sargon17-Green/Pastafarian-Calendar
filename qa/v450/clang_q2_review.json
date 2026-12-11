@@ -1,0 +1,117 @@
+{
+  "status": "Q2_OPEN_STATIC_REVIEW_PARTIAL_PROVENANCE_AND_RUNTIME_BLOCKED",
+  "date": "2026-12-11",
+  "base": "884193d607430ad5eba561e6331870752beb443e",
+  "q1": {
+    "run_id": 48806061212,
+    "artifact_id": 16534392435,
+    "artifact_sha256": "ed73eaeef4ebb3838785976375322885d8d5edfa25f811d6c801871bb290b542",
+    "observed_candidate_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
+    "authenticode": "NotSigned"
+  },
+  "release": {
+    "tag": "llvmorg-20.1.8",
+    "published_at": "2025-07-09T03:20:57Z",
+    "asset_id": 271333229,
+    "asset": "LLVM-20.1.8-win64.exe",
+    "bytes": 385658654,
+    "sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
+    "signature_asset_id": 271333295,
+    "signature_bytes": 543,
+    "signature_sha256": "71b99180765fd38bd961b69567ce41aedc1ea546e9a856cf337d1976d36fb2c0",
+    "metadata_source": "https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-20.1.8",
+    "corroboration": "https://community.chocolatey.org/packages/llvm/20.1.8",
+    "release_page": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-20.1.8",
+    "official_key_source": "https://releases.llvm.org/release-keys.asc",
+    "key_retrieval_status": "Web retrieval failed; no trusted key material independently captured in this turn.",
+    "package_bytes_verified": false,
+    "detached_signature_verified": false,
+    "installed_member_match": "NOT_TESTED",
+    "note": "Release tag signature and package signature are distinct. Official asset digest and Chocolatey checksum agreement do not identify installed member bytes. Even a matching signed package does not change PE Authenticode status."
+  },
+  "source_review": {
+    "bundle_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+    "bundle_bytes": 36296,
+    "all_members_crc_verified": true,
+    "flags": [
+      "/nologo",
+      "/TC",
+      "/c",
+      "/W4",
+      "/WX",
+      "/Zl",
+      "/X"
+    ],
+    "flags_location": "build_manifest_v448.py line 70",
+    "include_roots": [
+      "MSVC include",
+      "Windows SDK 10.0.22621.0 ucrt",
+      "shared",
+      "um",
+      "winrt"
+    ],
+    "sources": [
+      {
+        "name": "diagnostic_job_observe_v417.c",
+        "includes": [
+          "windows.h"
+        ]
+      },
+      {
+        "name": "diagnostic_launch_v410.c",
+        "includes": [
+          "windows.h",
+          "stddef.h",
+          "string.h"
+        ],
+        "abi_assertion": "typedef char CHECK"
+      },
+      {
+        "name": "diagnostic_sdk_abi_v417.c",
+        "includes": [
+          "windows.h",
+          "stddef.h"
+        ],
+        "abi_assertion": "typedef char C"
+      }
+    ],
+    "source_review_limit": "Direct include and macro/ABI assertion review only; not a compiler test or full transitive header review.",
+    "manual": "https://releases.llvm.org/20.1.0/tools/clang/docs/UsersManual.html",
+    "flag_findings": {
+      "/TC": "documented C mode",
+      "/c": "compile-only",
+      "/W4": "maps to -Wall and -Wextra; diagnostic set differs",
+      "/WX": "documented warnings as errors",
+      "/Zl": "documented no default libraries",
+      "/X": "documented ignore INCLUDE; does not alone prove all default/implicit search roots closed",
+      "/nologo": "retain pending exact driver option/source review"
+    },
+    "abi": "Windows x64 COFF and source assertions require later verification; no binary equivalence claim."
+  },
+  "qualification_contract": {
+    "status": "DRAFT_NOT_IMPLEMENTED",
+    "separate_candidate_manifest": true,
+    "original_msvc_pins_preserved": true,
+    "require_independent_release_identity": true,
+    "authenticode_status_not_waived": true,
+    "require_explicit_policy_review_if_authenticode_is_mandatory": true,
+    "require_exact_source_and_header_pins": true,
+    "require_full_candidate_module_and_dependency_review": true,
+    "require_no_unapproved_child_processes": true,
+    "require_same_host_acl": true,
+    "require_explicit_target_and_include_search_review": true,
+    "require_no_implicit_config_environment_or_link": true,
+    "require_coff_validation_and_cleanup": true,
+    "require_new_owner_approval_for_compile": true
+  },
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "installed_software": false,
+    "registry_changed": false,
+    "acl_changed": false,
+    "compile_gate_reopened": false
+  },
+  "next": "Q2a verify the release's detached GPG signature using authoritative release keys and compare extracted clang-cl.exe bytes without running installer or compiler. Do not treat unsuccessful or incomplete trust verification as provenance PASS. Then complete source/monitor review; Q3 remains blocked."
+}
