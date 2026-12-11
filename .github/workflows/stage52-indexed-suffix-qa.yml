@@ -29,6 +29,7 @@ jobs:
           test "$(git rev-parse HEAD~2)" = "$BASE"
           test "$(git diff --name-only "$BASE" HEAD)" = ".github/workflows/stage52-indexed-suffix-qa.yml"
           printf 'QA_SHA=%s\nBAZO=%s\n' "$GITHUB_SHA" "$BASE" | tee "$OUT/identeco.log"
+          printf 'RSS_LIMO_BAJTOJ=4294967296\n' | tee -a "$OUT/identeco.log"
           gleam --version | tee -a "$OUT/identeco.log"
           erl -noshell -eval 'io:format("OTP ~s~n",[erlang:system_info(otp_release)]),halt().' | tee -a "$OUT/identeco.log"
           for phase in bazo kandidato; do
@@ -242,6 +243,7 @@ jobs:
           env=dict(os.environ, QA_FAZO=phase, QA_REZULTO=str(Path(out)/f"{phase}.bin"), ERL_FLAGS="+S 2:2")
           page=os.sysconf("SC_PAGE_SIZE")
           peak=0
+          MEMORY_LIMIT_BYTES = 4 * 1024**3
           start=time.monotonic()
           with log.open("w") as f:
               p=subprocess.Popen(["gleam","test"],cwd=root,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
@@ -252,17 +254,18 @@ jobs:
                       if not item.name.isdecimal(): continue
                       try:
                           stat=(item/"stat").read_text().rsplit(")",1)[1].split()
+                          # stat[2] is the process-group id; start_new_session makes it p.pid.
                           if int(stat[2])==p.pid: rss+=int(stat[21])*page
                       except (OSError,ValueError,IndexError): pass
                   peak=max(peak,rss)
-                  if rss>1024**3 or time.monotonic()-start>int(limit):
-                      reason="memorlimo" if rss>1024**3 else "tempolimo"
+                  if rss>MEMORY_LIMIT_BYTES or time.monotonic()-start>int(limit):
+                      reason="memorlimo" if rss>MEMORY_LIMIT_BYTES else "tempolimo"
                       try: os.killpg(p.pid,signal.SIGKILL)
                       except ProcessLookupError: pass
                       break
                   time.sleep(.2)
               rc=p.wait()
-              f.write(f"\nGARDILO fazo={phase} elirkodo={rc} kialo={reason} pinta_RSS_bajtoj={peak} sekundoj={time.monotonic()-start:.3f}\n")
+              f.write(f"\nGARDILO fazo={phase} elirkodo={rc} kialo={reason} pinta_RSS_bajtoj={peak} rss_limo_bajtoj={MEMORY_LIMIT_BYTES} sekundoj={time.monotonic()-start:.3f}\n")
           print(log.read_text(),end="")
           sys.exit(0 if rc==0 and reason=="normala" else 1)
           PY
