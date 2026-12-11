@@ -55,16 +55,7 @@ jobs:
             echo 'ORACLE_STDERR_NOT_EMPTY' >&2
             exit 1
           fi
-          if ! grep -Eq '^STAGE56_GMP_ROW_ORACLE row_sets=127 cells=[0-9]+ small_vectors=120 small_words=3940 month_shape_samples=9 max_days=5778 php_peak_rss_kib=[0-9]+ status=PASS
-      - name: Retain SHA-bound candidate evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: php-malay-stage56-gmp-row-${{ github.sha }}
-          path: stage56-gmp-row-evidence/
-          if-no-files-found: error
-          retention-days: 30
- \
+          if ! grep -Eq '^STAGE56_GMP_ROW_ORACLE row_sets=127 cells=[0-9]+ small_vectors=120 small_words=3940 month_shape_samples=9 max_days=5778 php_peak_rss_kib=[0-9]+ status=PASS$' \
             stage56-gmp-row-evidence/stdout.txt; then
             echo 'ORACLE_SUMMARY_MISSING_OR_MISMATCHED' >&2
             exit 1
