@@ -218,6 +218,15 @@ jobs:
       - name: Isolated cached-owner V32 arena dispatcher QA
         timeout-minutes: 5
         run: python tests/test_sm83_v32_arena_dispatch.py
+      - name: V32 ልክዐ T ወstack ለROM ዘፍትነት
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          ulimit -v 786432
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_resource_trace.py --wall-seconds 180
       - uses: actions/upload-artifact@v4
         if: always()
         with:
