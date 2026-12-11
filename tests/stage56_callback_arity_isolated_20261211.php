@@ -12,8 +12,10 @@ namespace {
     require_once __DIR__ . '/../src/Patches/ContextualYear5000Anchor56.php';
     require_once __DIR__ . '/../src/Patches/Stage56YearStructureValidator56.php';
 
-    if (class_exists(\Pastafari\Stage01\Patches\YearStructureProvider56::class, false)) {
-        throw new \RuntimeException('QA_PROVIDER_ALREADY_LOADED');
+    // PHP boleh mengikat deklarasi kelas sebelum pernyataan pertama.
+    // Semak asal kelas, bukan semata-mata kewujudannya.
+    if ((new \ReflectionClass(\Pastafari\Stage01\Patches\YearStructureProvider56::class))->getFileName() !== __FILE__) {
+        throw new \RuntimeException('QA_PROVIDER_ORIGIN_MISMATCH');
     }
 
     function qaArityCheck(bool $ok, string $label): void
