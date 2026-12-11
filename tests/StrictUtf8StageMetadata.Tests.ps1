@@ -181,11 +181,17 @@ Assert-StageTrue -Condition ($strictMetadataResult.Values.Count -ge 728) -Name '
 Assert-StageEqual -Expected '55' -Actual $strictMetadataResult.Values['TOTAL_STAGES'] -Name 'Live total stage count'
 Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CURRENT_KIND'] -Name 'Live current kind'
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
-Assert-StageTrue -Condition (@('42','43','44','45') -ccontains $strictMetadataResult.Values['CURRENT_STAGE']) -Name 'Live current stage is Stage42 research, Stage43 lifecycle, Stage44 lifecycle, or Stage45 lifecycle'
-Assert-StageTrue -Condition (@('27','28','29','30') -ccontains $strictMetadataResult.Values['CURRENT_DISCOVERY']) -Name 'Live discovery pointer is Stage42, Stage43, Stage44, or Stage45'
+$strictStage46Research = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'RESEARCH_PREFLIGHT'
+$strictCurrentStage = $strictMetadataResult.Values['CURRENT_STAGE']
+$strictCurrentStageAllowed = (@('42','43','44','45') -ccontains $strictCurrentStage) -or ($strictCurrentStage -ceq '46' -and $strictStage46Research)
+Assert-StageTrue -Condition $strictCurrentStageAllowed -Name 'Live current stage is Stage42-45 or exact Stage46 research-only'
+$strictCurrentDiscovery = $strictMetadataResult.Values['CURRENT_DISCOVERY']
+$strictCurrentDiscoveryAllowed = (@('27','28','29','30') -ccontains $strictCurrentDiscovery) -or ($strictCurrentStage -ceq '46' -and $strictCurrentDiscovery -ceq '31' -and $strictStage46Research)
+Assert-StageTrue -Condition $strictCurrentDiscoveryAllowed -Name 'Live discovery pointer is Stage42-45 or exact Stage46 research-only'
 $strictLast45 = $strictMetadataResult.Values['LAST_COMPLETED_STAGE']
-$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE'))
-Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang pinahihintulutang huling yugto o eksaktong implementing o selyadong profile ng Stage45'
+$strictStage45AcceptedRoute = (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')
+$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and ($strictStage45AcceptedRoute -or ($strictCurrentStage -ceq '46' -and $strictStage46Research)))
+Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang Stage45 seal o ang eksaktong Stage46 research-only na ninuno'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.
