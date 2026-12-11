@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 0,
+  "source_verified": 2,
   "native_approved": 0,
   "entries": [
     {
@@ -13,36 +13,117 @@
       "normative_maltese_witness": "Bronż",
       "research_candidate": "bronze",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L5951",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L5951",
+          "excerpt": "bronze:bronze # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L5951",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L5951",
+          "excerpt": "bronze:bronze # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Atortussiap saffiugassap taaguutaa ordbogimiippoq; tigusamik allattaaseq aamma ullumikkut atorneqarnera immikkut uppernarsarneqassapput.",
+      "source_review_candidate": "bronze",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:2",
       "normative_maltese_witness": "Volpi",
       "research_candidate": "terianniaq",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L44094",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L44094",
+          "excerpt": "terianniaq:ræv (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L44094",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L44094",
+          "excerpt": "terianniaq:ræv (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Terianniaq nalinginnaasumik teriannianut atorneqartoq takuneqarsinnaavoq; uumasup suussusia aamma Maltese-mi amerlassusia suli sanilliunneqassapput.",
+      "source_review_candidate": "terianniaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:3",
       "normative_maltese_witness": "Kilwa",
       "research_candidate": "tartoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43686",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L43686",
+          "excerpt": "tartoq:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43686",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L43686",
+          "excerpt": "tartoq:nil # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Taaguutip inuit timaannut isumaqarnera ordbogimi nassuiarneqanngilaq; aalisakkap timaa kisimi naammassanngilaq.",
+      "source_review_candidate": "tartoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:4",
@@ -53,32 +134,154 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Lagaš-imut allattaaseq aamma nipilerineq pisortatigoortumik suli uppernarsarneqanngillat.",
+      "source_review_candidate": "Lagas",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:5",
       "normative_maltese_witness": "Ħsieb",
       "research_candidate": "isuma",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12927",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12927",
+          "excerpt": "isuma:holdning # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12928",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12928",
+          "excerpt": "isuma:indstilling ( til ) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12929",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12929",
+          "excerpt": "isuma:synspunkt # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12932",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12932",
+          "excerpt": "isuma:mening (-en)%; betydning (-en)%; opfattelse (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12933",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12933",
+          "excerpt": "isuma:sind (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12927",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12927",
+          "excerpt": "isuma:holdning # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12928",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12928",
+          "excerpt": "isuma:indstilling ( til ) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12929",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12929",
+          "excerpt": "isuma:synspunkt # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12932",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12932",
+          "excerpt": "isuma:mening (-en)%; betydning (-en)%; opfattelse (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12933",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L12933",
+          "excerpt": "isuma:sind (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Isuma arlalinnik isumaqarpoq; eqqarsaat, isumaliut imaluunniit isuma immikkoortillugit misissuineq suli pisariaqarpoq.",
+      "source_review_candidate": "isuma",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 5,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:6",
       "normative_maltese_witness": "Erba’ Partijiet minn Disgħa",
       "research_candidate": null,
       "prior_research_status": "FRACTION_UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat.",
+      "source_review_candidate": null,
+      "source_review_candidate_nfc": null,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://www.knr.gl/kl/nutaarsiassat/arsaattartunit-pikkorissunit-kajumissaarut-arnat-arsaattarnerat-ima-qulingiluaasunit-sisamaannaat",
+          "title": "KNR",
+          "publisher": "KNR",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq atuarneqarsinnaanngilaq."
+        }
+      ]
     },
     {
       "key": "cutlet:7",
@@ -89,92 +292,266 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Palgurax nammineq pilersitaavoq; Palguras-imut nipilerinermut malittarisassaq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Palguras",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:8",
       "normative_maltese_witness": "Papiru",
       "research_candidate": "papyrusi",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L27065",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L27065",
+          "excerpt": "papyrusi:papyrus (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L27065",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L27065",
+          "excerpt": "papyrusi:papyrus (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ordbogimi taaguut takuneqarsinnaavoq; naasup aamma pappialap akornanni isuma suli erseqqissarneqassaaq.",
+      "source_review_candidate": "papyrusi",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:9",
       "normative_maltese_witness": "Għanqud",
       "research_candidate": null,
       "prior_research_status": "UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31576",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31576",
+          "excerpt": "paarnat=tigumasut:bær der sidder i en tæt klynge # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L44209",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L44209",
+          "excerpt": "tigumasut:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L50406",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L50406",
+          "excerpt": "viinnissat=tigumasut:vindrueklase (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq.",
+      "source_review_candidate": null,
+      "source_review_candidate_nfc": null,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 3
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://ordbog.gl/2018-kal-eng/#e15715",
+          "title": "Greenlandic-English Dictionary (2018)",
+          "publisher": "University of Chicago & Oqaasileriffik",
+          "location": "e15715",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq ammarpoq, taaguulli imarisai takutinneqaratik."
+        }
+      ]
     },
     {
       "key": "cutlet:10",
       "normative_maltese_witness": "Skorpjun",
       "research_candidate": "sukorpiuuni",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Sukorpiuuni uumasumut tunngatillugu siusinnerusukkut siunnersuutigineqarpoq; uani ordbogimi taaguut eqqortoqanngilaq. Allamik aallaavimmik pisariaqartitsisoqarpoq.",
+      "source_review_candidate": "sukorpiuuni",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:11",
       "normative_maltese_witness": "Rmied",
       "research_candidate": "arsat",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L4253",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L4253",
+          "excerpt": "arsat:aske (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L4253",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L4253",
+          "excerpt": "arsat:aske (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Arsat ikuallareernerup sinnikuinut tunngavoq; oqaasip amerlassusia aamma Maltese-mi taaguutip killiliussaa suli misissorneqassapput.",
+      "source_review_candidate": "arsat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:12",
       "normative_maltese_witness": "Qamħ",
       "research_candidate": "qajuusiassat",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31935",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31935",
+          "excerpt": "qajuusiassat:hvede (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31935",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31935",
+          "excerpt": "qajuusiassat:hvede (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qajuusiassat qajuusanit allaanerupput; naasup imaluunniit naasussap pineqarnissaa suli sanilliunneqassaaq.",
+      "source_review_candidate": "qajuusiassat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:13",
       "normative_maltese_witness": "Xmara",
       "research_candidate": "kuuk",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L17219",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L17219",
+          "excerpt": "kuuk:elv (-en)%; vandløb (-et)%; å (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L17219",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L17219",
+          "excerpt": "kuuk:elv (-en)%; vandløb (-et)%; å (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Kuuk ordbogimi arlalinnik imermik kuuttumik nassuiaateqarpoq; Maltese-mi isuma aamma atorneqarnera suli immikkut uppernarsarneqassapput.",
+      "source_review_candidate": "kuuk",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:14",
       "normative_maltese_witness": "Daħk",
       "research_candidate": "illarneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Illarneq ordbogimi uani ilusimisut nassaarineqanngilaq; taaguutitut atorneqarnera suli uppernarsarneqassaaq.",
+      "source_review_candidate": "illarneq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:15",
@@ -185,80 +562,219 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Akkad-ip Kalaallisut-imi oqaluttuarisaanikkut ateqarnissaa suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Akkad",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:16",
       "normative_maltese_witness": "Qarn",
       "research_candidate": "nassuk",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L22082",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L22082",
+          "excerpt": "nassuk:horn (-et)%; gevir (-et)%; tak (-ken) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L22082",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L22082",
+          "excerpt": "nassuk:horn (-et)%; gevir (-et)%; tak (-ken) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Nassuk uumasup nassuanut arlalinnik isumaqarpoq; Maltese-mi isuma suli killilerneqassaaq.",
+      "source_review_candidate": "nassuk",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "cutlet:17",
       "normative_maltese_witness": "Il-Ġarra Vojta",
       "research_candidate": "qummuattaq imaqanngitsoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35920",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35920",
+          "excerpt": "qummuattaq:krukke (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qummuattaq ordbogimiippoq, kisianni oqaaseqatigiit tamakkiisut suli uppernarsarneqanngillat.",
+      "source_review_candidate": "qummuattaq imaqanngitsoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 1
+      }
     },
     {
       "key": "month:1",
       "normative_maltese_witness": "Tafal",
       "research_candidate": "marraq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18479",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18479",
+          "excerpt": "marraq:ler (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18479",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18479",
+          "excerpt": "marraq:ler (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Marraq ordbogimi marramut tunngavoq; atortussiap isumaata killiliussaa suli sanilliunneqassaaq.",
+      "source_review_candidate": "marraq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:2",
       "normative_maltese_witness": "Rummiena",
       "research_candidate": "granatæble",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Granatæble-mut Kalaallisut allattaaseq aamma naasup suussusia suli uppernarsarneqanngillat.",
+      "source_review_candidate": "granatæble",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:3",
       "normative_maltese_witness": "Minkeb",
       "research_candidate": "ikusik",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L8022",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L8022",
+          "excerpt": "ikusik:albue (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L8022",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L8022",
+          "excerpt": "ikusik:albue (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ikusik ordbogimi timip ilaanut naapertuuppoq; Maltese-mi isuma aamma ullumikkut atorneqarnera suli sanilliunneqassapput.",
+      "source_review_candidate": "ikusik",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:4",
       "normative_maltese_witness": "Għira",
       "research_candidate": "sinnganeq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39584",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39584",
+          "excerpt": "sinnganeq:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39584",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39584",
+          "excerpt": "sinnganeq:nil # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Sinnganeq ordbogimi nassuiaatitaqanngilaq; asanninnermut imaluunniit allanut sinnganeq suli immikkoortinneqassaaq.",
+      "source_review_candidate": "sinnganeq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:5",
@@ -269,32 +785,129 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Eridu-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Eridu",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:6",
       "normative_maltese_witness": "Tutpejst",
       "research_candidate": null,
       "prior_research_status": "UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
-      "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "source_review_status": "SOURCE_VERIFIED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L15053",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L15053",
+          "excerpt": "kigutinut=qaqorsaat:tandpasta # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/toothpaste",
+          "title": "toothpaste",
+          "publisher": "Wiktionary",
+          "location": "Nutsernerit, Maltese",
+          "excerpt": "tutpejst",
+          "assessment": "Maltese-mi oqaaseq kigutit qaqorsaataannut naapertuuppoq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://www.opolsum.com/mt/body",
+          "title": "Ġisem",
+          "publisher": "opolsum",
+          "location": "Tooth care",
+          "excerpt": "tutpejst · Zahnpasta",
+          "assessment": "Oqaaseq kigutigissarnermut tunngavoq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://peqqik.gl/-/media/Files/Patientinfo/Samtalebog/Sygehusparlr-web-enkelt.pdf?la=kl-GL#page=30",
+          "title": "Napparsimavimmi",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik (2020)",
+          "location": "qupperneq 30; titarnerit 508–510",
+          "excerpt": "Kigutit qaqorsaataat / Tandpasta / Toothpaste",
+          "assessment": "Oqaaseqatigiit tamakkiisut oqaatsinut pingasunut sanilliussinermi uppernarsarneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://peqqik.gl/-/media/Files/Patientinfo/Samtalebog/Sygehusparlr-web-enkelt.pdf?la=kl-GL#page=30",
+          "title": "Napparsimavimmi",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik (2020)",
+          "location": "qupperneq 30; titarnerit 508–510",
+          "excerpt": "Kigutit qaqorsaataat / Tandpasta / Toothpaste",
+          "assessment": "Oqaaseqatigiit tamakkiisut oqaatsinut pingasunut sanilliussinermi uppernarsarneqarput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://peqqik.gl/-/media/Files/Tandsundhed/Tandavis_2022.pdf?la=kl-GL#page=16",
+          "title": "Inuunerit tamaat kigutitit paarikkit",
+          "publisher": "Sermitsineq.AG / Nunatsinni Kigutigissaaneq (2022)",
+          "location": "qupperneq 16; titarnerit 1542–1551",
+          "excerpt": "Kigutit qaqorsaataat flouritaqarluartoq / tandpasta",
+          "assessment": "Oqaaseqatigiit kigutigissarnermut ilitsersuummi atorneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "usage_evidence": [
+        {
+          "url": "https://peqqik.gl/-/media/Files/Tandsundhed/Tandavis_2022.pdf?la=kl-GL#page=16",
+          "title": "Inuunerit tamaat kigutitit paarikkit",
+          "publisher": "Sermitsineq.AG / Nunatsinni Kigutigissaaneq (2022)",
+          "location": "qupperneq 16; titarnerit 1542–1551",
+          "excerpt": "Kigutit qaqorsaataat flouritaqarluartoq / tandpasta",
+          "assessment": "Oqaaseqatigiit kigutigissarnermut ilitsersuummi atorneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "review_date": "2026-12-11",
+      "assessment": "Siusinnerusukkut paarnanit sanaatut nassuiaat kukkusuuvoq. Maltese-mi oqaaseq kigutit qaqorsaataannik isumaqarpoq; Kalaallit Nunaanni 2020 aamma 2022 allakkani oqaaseqatigiit tamakkiisut atorneqarsimapput. Oqaaseq siunnersuutigineqartoq NFC-uvoq, siusinnerusukkut imaqanngitsoq oqaluttuarisaanermi pigiinnarneqarpoq.",
+      "source_review_candidate": "kigutit qaqorsaataat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 1
+      }
     },
     {
       "key": "month:7",
       "normative_maltese_witness": "Tliet Partijiet minn Ħamsa",
       "research_candidate": "tallimararterutit pingasut",
       "prior_research_status": "FRACTION_RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L42730",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L42730",
+          "excerpt": "tallimararterut:femtedel (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "tallimararterutit pingasut",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 1
+      }
     },
     {
       "key": "month:8",
@@ -305,92 +918,304 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Karxumav nammineq pilersitaavoq; Karsumav-imut nipilerineq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Karsumav",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:9",
       "normative_maltese_witness": "Leopard",
       "research_candidate": "milakulaaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L19085",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L19085",
+          "excerpt": "milakulaaq:leopard (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L19085",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L19085",
+          "excerpt": "milakulaaq:leopard (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Milakulaaq ordbogimi uumasumut naapertuuppoq; uumasup suussusia aamma ullumikkut atorneqarnera suli sanilliunneqassapput.",
+      "source_review_candidate": "milakulaaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:10",
       "normative_maltese_witness": "Landa",
       "research_candidate": "aqerloq manngertoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3845",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L3845",
+          "excerpt": "aqerloq=manngertoq:tinmalm # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3845",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L3845",
+          "excerpt": "aqerloq=manngertoq:tinmalm # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Aqerloq manngertoq ordbogimi ujaqqamut saffiugassartalimmut tunngavoq; saffiugaq Sn nammineq uppernarsarneqanngilaq.",
+      "source_review_candidate": "aqerloq manngertoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:11",
       "normative_maltese_witness": "Ċpar",
       "research_candidate": "pujoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L30790",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L30790",
+          "excerpt": "pujoq:tåge (-n)%; røg (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L30790",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L30790",
+          "excerpt": "pujoq:tåge (-n)%; røg (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Pujoq ordbogimi silaannarmi pujumut ikuallannerullu pujuanut atorneqartarpoq; isuma suli killilerneqassaaq.",
+      "source_review_candidate": "pujoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:12",
       "normative_maltese_witness": "Libien",
       "research_candidate": "tipigissaat",
       "prior_research_status": "REVIEW_ONLY",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L44906",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L44906",
+          "excerpt": "tipigissaat:røgelse (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/l/",
+          "title": "L — kliemustorja",
+          "publisher": "Kliem u Storja",
+          "location": "LIBIEN",
+          "excerpt": "Inċens, bħur",
+          "assessment": "Orpiup kuugaa tipigissaatitut ikuallanneqartartoq nassuiarneqarpoq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L44906",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L44906",
+          "excerpt": "tipigissaat:røgelse (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Tipigissaat ordbogimi ikumasartumik tipigissaatitut nassuiarneqarpoq; Libien nalinginnaasumik imaluunniit immikkut orpiup kuugaanik pineqarnersoq suli nalorninarpoq.",
+      "source_review_candidate": "tipigissaat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:13",
       "normative_maltese_witness": "Magħżel",
       "research_candidate": null,
       "prior_research_status": "UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L34933",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L34933",
+          "excerpt": "qissit:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L34937",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L34937",
+          "excerpt": "qissivik:spinderok (-ken) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq.",
+      "source_review_candidate": null,
+      "source_review_candidate_nfc": null,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 2
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://runeberg.org/dakl1893/0545.html",
+          "title": "Dansk-grønlandsk Ordbog (1893)",
+          "publisher": "Runeberg",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq atuarneqarsinnaanngilaq."
+        }
+      ]
     },
     {
       "key": "month:14",
       "normative_maltese_witness": "Kustilja",
       "research_candidate": "tulimaaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L45778",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L45778",
+          "excerpt": "tulimaaq:ribben (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L45778",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L45778",
+          "excerpt": "tulimaaq:ribben (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Tulimaaq ordbogimi saarngup ilaanut naapertuuppoq; inuit timaani ullumikkut atorneqartarnera suli uppernarsarneqassaaq.",
+      "source_review_candidate": "tulimaaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:15",
       "normative_maltese_witness": "Ħarrub",
       "research_candidate": null,
       "prior_research_status": "UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://en.wiktionary.org/wiki/%C4%A7arrub",
+          "title": "ħarrub",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Noun",
+          "excerpt": "carob (fruit and tree of Ceratonia siliqua L.)",
+          "assessment": "Paarnartaa aamma orpia pineqarsinnaapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://tips.translation.bible/tip_verse/luke-1516/",
+          "title": "Luke 15:16",
+          "publisher": "Translation Insights and Perspectives",
+          "location": "Lukasi 15:16",
+          "excerpt": "pods",
+          "assessment": "Biibilimi puut pineqarput; Kalaallisut naasumut taaguut uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ħarrub orpimmut paarnartaanullu tunngavoq; Kalaallisut naasup aalajangersimasup taaguutaa suli uppernarsarneqanngilaq. Biibilimi naatitat puui naasup suussusiata uppernarsaatiginngilaat.",
+      "source_review_candidate": null,
+      "source_review_candidate_nfc": null,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:16",
@@ -401,140 +1226,456 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Uruk-imut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Uruk",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:17",
       "normative_maltese_witness": "Mistħija",
       "research_candidate": "kanngusunneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L14307",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L14307",
+          "excerpt": "kanngusunneq:skam # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L14307",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L14307",
+          "excerpt": "kanngusunneq:skam # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Kanngusunneq ordbogimi misigissutsimut naapertuuppoq; Maltese-mi isuma aamma atorneqarnera suli sanilliunneqassapput.",
+      "source_review_candidate": "kanngusunneq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:18",
       "normative_maltese_witness": "Ġemel",
       "research_candidate": "qatigattooq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L33326",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L33326",
+          "excerpt": "qatigattooq:(marlunnik tinupanilik) kamel (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L33326",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L33326",
+          "excerpt": "qatigattooq:(marlunnik tinupanilik) kamel (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qatigattooq ordbogimi marlunnik qatigattulimmut tunngavoq; Maltese-mi uumasup killiliussaa suli misissorneqassaaq.",
+      "source_review_candidate": "qatigattooq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:19",
       "normative_maltese_witness": "Ram",
       "research_candidate": "kanngussak",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L14300",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L14300",
+          "excerpt": "kanngussak:kobber (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L14300",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L14300",
+          "excerpt": "kanngussak:kobber (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Kanngussak ordbogimi saffiugassamut naapertuuppoq; allamik aallaavimmik aamma ullumikkut atorneqarneranik misissuisoqassaaq.",
+      "source_review_candidate": "kanngussak",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:20",
       "normative_maltese_witness": "Bir",
       "research_candidate": "puilasuliaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L30677",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L30677",
+          "excerpt": "puilasuliaq:brønd (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L30677",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L30677",
+          "excerpt": "puilasuliaq:brønd (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Puilasuliaq ordbogimi puilasuliamut naapertuuppoq; puilasumit immikkoortitsineq aamma ullumikkut atorneqarnera suli uppernarsarneqassapput.",
+      "source_review_candidate": "puilasuliaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:21",
       "normative_maltese_witness": "Isfar tal-Bajd",
       "research_candidate": "manniup aappaluttortaa",
       "prior_research_status": "RESEARCH_ONLY",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "SOURCE_UNAVAILABLE",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ordbogit 2003-mi taaguut siusinnerusukkut nalunaarsorneqarpoq; uani quppernerup imarisaa takuneqarsinnaanngilaq. GiellaLT-mi oqaaseqatigiit tamakkiisut nassaarineqanngillat; inummut atsiunneqartup nassuiaataa kisimi naammassanngilaq.",
+      "source_review_candidate": "manniup aappaluttortaa",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://ordbog.gl/2003-dan-kal/#e35446",
+          "title": "Ordbogen (2003)",
+          "publisher": "Kirsten Gade Jones & Robert Petersen",
+          "location": "e35446",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq ammarpoq, taaguulli imarisai takutinneqaratik."
+        },
+        {
+          "url": "https://oqaasileriffik.gl/iaa/ujaruk/?n=1052",
+          "title": "Sequssuna",
+          "publisher": "Oqaasileriffik",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq atuarneqarsinnaanngilaq."
+        }
+      ]
     },
     {
       "key": "month:22",
       "normative_maltese_witness": "Kewkba",
       "research_candidate": "ulloriaq",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L48371",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L48371",
+          "excerpt": "ulloriaq:stjerne (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L48371",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L48371",
+          "excerpt": "ulloriaq:stjerne (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ulloriaq ordbogimi ulloriamut naapertuuppoq; Maltese-mi isuma aamma ullumikkut atorneqarnera suli uppernarsarneqassapput.",
+      "source_review_candidate": "ulloriaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:23",
       "normative_maltese_witness": "Għasel",
       "research_candidate": "tungusunnitsuut",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L46055",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L46055",
+          "excerpt": "tungusunnitsuut:honning (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L46055",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L46055",
+          "excerpt": "tungusunnitsuut:honning (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Tungusunnitsuut ordbogimi tungusunnitsuutimut naapertuuppoq; nerisassiap killiliussaa suli misissorneqassaaq.",
+      "source_review_candidate": "tungusunnitsuut",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:24",
       "normative_maltese_witness": "Milsa",
       "research_candidate": "massak",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18567",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18567",
+          "excerpt": "massak:milt (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18568",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18568",
+          "excerpt": "massak:milten # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18567",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18567",
+          "excerpt": "massak:milt (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L18568",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L18568",
+          "excerpt": "massak:milten # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Massak ordbogimi timip ilaanut naapertuuppoq; aalisakkap aamma inuup timaa immikkoortillugit misissuineq suli pisariaqarpoq.",
+      "source_review_candidate": "massak",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 2,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:25",
       "normative_maltese_witness": "Ġebla tal-Ġir",
       "research_candidate": "ujarak kalkilik",
       "prior_research_status": "RESEARCH_ONLY",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "SOURCE_UNAVAILABLE",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ujarak kalkilik pillugu 2018 aamma 2003 ordbogit siusinnerusukkut nalunaarsorneqarput; uani quppernerit taaguutaata imarisaa takuneqarsinnaanngilaq. Naalakkersuisut allagaat aamma uani atuarneqarsinnaanngilaq.",
+      "source_review_candidate": "ujarak kalkilik",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://ordbog.gl/2018-eng-kal-dan/#e2070",
+          "title": "Oqaatsit allattukkat (2018)",
+          "publisher": "Ilinniusiorfik",
+          "location": "e2070",
+          "access_date": "2026-12-11",
+          "assessment": "Qupperneq ammarpoq, taaguulli imarisai takutinneqaratik."
+        },
+        {
+          "url": "https://naalakkersuisut.gl/-/media/filer/raastoffer/ccs-strategi-kal.pdf#page=8",
+          "title": "CCS-strategi 2023–2028",
+          "publisher": "Naalakkersuisut",
+          "access_date": "2026-12-11",
+          "assessment": "Allagaq atuarneqarsinnaanngilaq."
+        }
+      ]
     },
     {
       "key": "month:26",
       "normative_maltese_witness": "Ferħ",
       "research_candidate": "nuannaarneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L23962",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L23962",
+          "excerpt": "nuannaarneq:glæde (-n)%; fryd (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L23962",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L23962",
+          "excerpt": "nuannaarneq:glæde (-n)%; fryd (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Nuannaarneq ordbogimi nuannaarnerup misigissusiannut naapertuuppoq; Maltese-mi isuma suli sanilliunneqassaaq.",
+      "source_review_candidate": "nuannaarneq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:27",
       "normative_maltese_witness": "Tina",
       "research_candidate": "paarnarsuaq-qaqortoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31573",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31573",
+          "excerpt": "paarnarsuaq-qaqortoq:figen (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31573",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31573",
+          "excerpt": "paarnarsuaq-qaqortoq:figen (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Paarnarsuaq-qaqortoq ordbogimiippoq; naasup suussusia, paarnartaa aamma allattaaseq suli uppernarsarneqassapput.",
+      "source_review_candidate": "paarnarsuaq-qaqortoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:28",
@@ -545,92 +1686,359 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ninwe-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Ninwe",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:29",
       "normative_maltese_witness": "Żrinġ",
       "research_candidate": "naraseq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L21837",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L21837",
+          "excerpt": "naraseq:frø (-en) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L21837",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L21837",
+          "excerpt": "naraseq:frø (-en) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Naraseq ordbogimi uumasumut naapertuuppoq; uumasup suussusia aamma atorneqarnera suli uppernarsarneqassapput.",
+      "source_review_candidate": "naraseq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:30",
       "normative_maltese_witness": "Żift",
       "research_candidate": "usserut",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L49650",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L49650",
+          "excerpt": "usserut:tjære (-n)%; beg (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L49650",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L49650",
+          "excerpt": "usserut:tjære (-n)%; beg (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Usserut ordbogimi marlunnik attuumassuteqartunik isumaqarpoq; orsuut aamma sumiiffinni atorneqarnera suli sanilliunneqassapput.",
+      "source_review_candidate": "usserut",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:31",
       "normative_maltese_witness": "Lampa",
       "research_candidate": "qulleq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35738",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35738",
+          "excerpt": "qulleq:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35739",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35739",
+          "excerpt": "qulleq:øvre # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35740",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35740",
+          "excerpt": "qulleq:den øverste # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35741",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35741",
+          "excerpt": "qulleq:lampe (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35742",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35742",
+          "excerpt": "qulleq:tåre (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35738",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35738",
+          "excerpt": "qulleq:nil # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35739",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35739",
+          "excerpt": "qulleq:øvre # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35740",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35740",
+          "excerpt": "qulleq:den øverste # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35741",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35741",
+          "excerpt": "qulleq:lampe (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35742",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L35742",
+          "excerpt": "qulleq:tåre (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qulleq ordbogimi qulleq-mut aamma allanik isumaqarpoq; Maltese-mi isuma aamma atorneqarnera suli misissorneqassapput.",
+      "source_review_candidate": "qulleq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 5,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:32",
       "normative_maltese_witness": "Il-Bieb Magħluq",
       "research_candidate": "matu matoqqasoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Matu matoqqasoq oqaaseqatigiittut tamakkiisumik ordbogimi uani nassaarineqanngilaq; atorneqarnera immikkut uppernarsarneqassaaq.",
+      "source_review_candidate": "matu matoqqasoq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:33",
       "normative_maltese_witness": "Ġulġlien",
       "research_candidate": null,
       "prior_research_status": "UNRESOLVED",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
-      "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "source_review_status": "SOURCE_VERIFIED",
+      "semantic_evidence": [
+        {
+          "url": "https://malti.mt/glossarji/gulglien/",
+          "title": "ġulġlien",
+          "publisher": "Università ta’ Malta, Dipartiment tal-Malti",
+          "location": "Grammatika; Definizzjoni; titarnerit 51–60",
+          "excerpt": "sesame seeds",
+          "assessment": "Naasussanik ataatsimoortumik taaguut, naasoq tamaat pineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=28",
+          "title": "Aalisa – Igasa – Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik (2017)",
+          "location": "quppernerit 28–29; titarnerit 782–783 aamma 841",
+          "excerpt": "sesamip naasussartai / sesamfrø",
+          "assessment": "Nerisassiornermi oqaatsit marluk naapertupput; quppernerni 30–31 aamma 39-mi uteqqinneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=28",
+          "title": "Aalisa – Igasa – Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik (2017)",
+          "location": "quppernerit 28–29; titarnerit 782–783 aamma 841",
+          "excerpt": "sesamip naasussartai / sesamfrø",
+          "assessment": "Nerisassiornermi oqaatsit marluk naapertupput; quppernerni 30–31 aamma 39-mi uteqqinneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "usage_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=28",
+          "title": "Aalisa – Igasa – Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik (2017)",
+          "location": "quppernerit 28–29; titarnerit 782–783 aamma 841",
+          "excerpt": "sesamip naasussartai / sesamfrø",
+          "assessment": "Nerisassiornermi oqaatsit marluk naapertupput; quppernerni 30–31 aamma 39-mi uteqqinneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "review_date": "2026-12-11",
+      "assessment": "Maltese-mi taaguusersuut naasussanut amerlassusilinnut tunngasoq erseqqissumik nassuiarpaa. 2017-imi Kalaallit Nunaanni iganermut atuakkami oqaaseqatigiit tamakkiisut qallunaatut naasussanut assingupput. Siunnersuut NFC-uvoq; naasoq tamaat pineqanngilaq.",
+      "source_review_candidate": "sesamip naasussartai",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:34",
       "normative_maltese_witness": "Kozz",
       "research_candidate": "qilertat",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L34015",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L34015",
+          "excerpt": "qilertat:bundt (-et)%; neg (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L34015",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L34015",
+          "excerpt": "qilertat:bundt (-et)%; neg (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qilertat ordbogimi qilerlugit katersanut aamma naasussanut qilersukkanut tunngavoq; Kozz-ip isumaata killiliussaa suli misissorneqassaaq.",
+      "source_review_candidate": "qilertat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:35",
       "normative_maltese_witness": "Fidda",
       "research_candidate": "sølvi",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L41986",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L41986",
+          "excerpt": "sølvi:sølv (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L41986",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L41986",
+          "excerpt": "sølvi:sølv (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Sølvi ordbogimiippoq; ø-mik allattaaseq ullumikkut Kalaallisut-imi atorneqarnera suli uppernarsarneqassaaq.",
+      "source_review_candidate": "sølvi",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:36",
@@ -641,56 +2049,207 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Susa-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Susa",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:37",
       "normative_maltese_witness": "Maltempata",
       "research_candidate": "anorersuaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3564",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L3564",
+          "excerpt": "anorersuaq:storm (-en)%; orkan (-en)%; stærk storm # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3564",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L3564",
+          "excerpt": "anorersuaq:storm (-en)%; orkan (-en)%; stærk storm # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Anorersuaq ordbogimi anorersuarmut arlalinnut tunngavoq; Maltese-mi silap qanoq ittuunera suli sanilliunneqassaaq.",
+      "source_review_candidate": "anorersuaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:38",
       "normative_maltese_witness": "Ħmar",
       "research_candidate": "siutitooq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L40358",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L40358",
+          "excerpt": "siutitooq:mosehornugle # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L40359",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L40359",
+          "excerpt": "siutitooq:æsel (æslet) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L40358",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L40358",
+          "excerpt": "siutitooq:mosehornugle # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L40359",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L40359",
+          "excerpt": "siutitooq:æsel (æslet) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Siutitooq ordbogimi uumasunut marlunnut atorneqartarpoq; siutitooq uumasup eqqortup taaguutaatut atorneqarnera suli uppernarsarneqassaaq.",
+      "source_review_candidate": "siutitooq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 2,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:39",
       "normative_maltese_witness": "Dqiq",
       "research_candidate": "qajuusat",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31932",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31932",
+          "excerpt": "qajuusat:hvedemel (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31933",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31933",
+          "excerpt": "qajuusat:mel # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31932",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31932",
+          "excerpt": "qajuusat:hvedemel (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31933",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31933",
+          "excerpt": "qajuusat:mel # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Qajuusat ordbogimi qajuusanut naapertuupput; qajuusiassat aamma Maltese-mi taaguutip killiliussaa suli sanilliunneqassapput.",
+      "source_review_candidate": "qajuusat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 2,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:40",
       "normative_maltese_witness": "Dispjaċir",
       "research_candidate": "aliasunneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L1906",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L1906",
+          "excerpt": "aliasunneq:sorg (-en)%; det at være bedrøvet # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L1906",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L1906",
+          "excerpt": "aliasunneq:sorg (-en)%; det at være bedrøvet # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Aliasunneq ordbogimi aliasunnermut tunngavoq; Maltese-mi isuma, soorlu ugguarneq, suli immikkoortinneqassaaq.",
+      "source_review_candidate": "aliasunneq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:41",
@@ -701,80 +2260,312 @@
       "semantic_evidence": [],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Babilonja-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "source_review_candidate": "Babilonja",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 0,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:42",
       "normative_maltese_witness": "Ilsien",
       "research_candidate": "oqaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L26136",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L26136",
+          "excerpt": "oqaq:tunge (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L26136",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L26136",
+          "excerpt": "oqaq:tunge (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Oqaq ordbogimi timip ilaanut naapertuuppoq; Maltese-mi isuma aamma ullumikkut atorneqarnera suli sanilliunneqassapput.",
+      "source_review_candidate": "oqaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:43",
       "normative_maltese_witness": "Kittien",
       "research_candidate": "ilupaassiassaq",
       "prior_research_status": "REVIEW_ONLY",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L9585",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L9585",
+          "excerpt": "ilupaassiassaq:hør (-ren) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://maltawildplants.com/LINA/Linum_usitatissimum.php",
+          "title": "Linum usitatissimum",
+          "publisher": "Stephen Mifsud, MaltaWildPlants",
+          "location": "Maltese name(s)",
+          "excerpt": "Kittien",
+          "assessment": "Naasoq Linum usitatissimum pineqartoq uppernarsarneqarpoq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L9585",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L9585",
+          "excerpt": "ilupaassiassaq:hør (-ren) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput.",
+      "source_review_candidate": "ilupaassiassaq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:44",
       "normative_maltese_witness": "Melħ",
       "research_candidate": "taratsut",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43469",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L43469",
+          "excerpt": "taratsut:salt (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43469",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L43469",
+          "excerpt": "taratsut:salt (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Taratsut ordbogimiippoq; amerlassusia aamma ataasiakkaanut isikkua suli misissorneqassapput.",
+      "source_review_candidate": "taratsut",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:45",
       "normative_maltese_witness": "Lanġasa",
       "research_candidate": "pære",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31356",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31356",
+          "excerpt": "pære:pære (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31356",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L31356",
+          "excerpt": "pære:pære (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Pære ordbogimiippoq; æ-mik allattaaseq aamma naasup suussusia suli uppernarsarneqassapput.",
+      "source_review_candidate": "pære",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:46",
       "normative_maltese_witness": "Qaws",
       "research_candidate": "pisisseq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L29636",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L29636",
+          "excerpt": "pisisseq:bue (-n)%; flitsbue (-n) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L29636",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L29636",
+          "excerpt": "pisisseq:bue (-n)%; flitsbue (-n) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Pisisseq ordbogimi sakkussamut tunngavoq; Maltese-mi qajannaatsumik isuma aalajangerneqassaaq.",
+      "source_review_candidate": "pisisseq",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 1,
+        "related_hits": 0
+      }
     },
     {
       "key": "month:47",
       "normative_maltese_witness": "Ramel",
       "research_candidate": "sioqqat",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "RESEARCH_PENDING",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
+      "source_review_status": "UNRESOLVED",
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39709",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39709",
+          "excerpt": "sioqqat:nil # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39710",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39710",
+          "excerpt": "sioqqat:sand (-et) # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39711",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39711",
+          "excerpt": "sioqqat:et skindbroderi på forsiden af kvindebukser af sælskind # ;",
+          "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39709",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39709",
+          "excerpt": "sioqqat:nil # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39710",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39710",
+          "excerpt": "sioqqat:sand (-et) # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L39711",
+          "title": "kaldan.lexc",
+          "publisher": "GiellaLT",
+          "location": "L39711",
+          "excerpt": "sioqqat:et skindbroderi på forsiden af kvindebukser af sælskind # ;",
+          "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": null,
-      "assessment": null
+      "review_date": "2026-12-11",
+      "assessment": "Sioqqat ordbogimi arlalinnik isumaqarput; sioraq aamma sioqqat pillugit amerlassuseq suli uppernarsarneqassaaq.",
+      "source_review_candidate": "sioqqat",
+      "source_review_candidate_nfc": true,
+      "lexicon_scan": {
+        "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+        "exact_candidate_hits": 3,
+        "related_hits": 0
+      }
     }
-  ]
+  ],
+  "last_review": {
+    "date": "2026-12-11",
+    "base_sha": "e59cedbbee76c178b1dac63c65f24ece8f2fdea8",
+    "method": "Katersorsimaffik tamakkerlugu key-it 64-it ataasiakkaarlugit sanilliunneqarput. Pissarsiat allat siullertut amigaataasunut aamma nalorninartunut atorneqarlutik. Pissarsiat ataasiakkaarlugit misissorneqarnerat suli naammassinngilaq; naliliinerit tamarmik akuersissutaaanngillat.",
+    "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+    "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+    "lexicon_lines": 51245,
+    "entries_scanned": 64,
+    "entries_with_exact_or_related_hits": 46,
+    "matching_rows": 62,
+    "status_counts": {
+      "UNRESOLVED": 51,
+      "RESEARCH_PENDING": 9,
+      "SOURCE_VERIFIED": 2,
+      "SOURCE_UNAVAILABLE": 2
+    },
+    "limitations": "Ordbogit-mi taaguutit ataasiakkaat uani atuarneqarsinnaanngillat; PDF-it quppernerisa assingi pissarsiarineqarsinnaanngillat, allakkat atuarneqarsinnaasut atorneqarput. GiellaLT-mi nassaartoqannginnera oqaasip piunnginneranut uppernarsaataanngilaq. T0-mut naliliineq naammassinngilaq. Pissarsiat saniatigut inunnut saaffiginnittoqanngilaq."
+  }
 }
