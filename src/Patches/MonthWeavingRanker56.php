@@ -17,14 +17,22 @@ final class MonthWeavingRanker56
 {
     private MonthWeavingAdjoint56 $adjoint;
     private bool $forceLegacy;
+    private bool $gmpRowExperiment;
     private ?MonthWeavingInterleaving56 $fastEngine = null;
     /** @var list<int>|null */
     private ?array $fastCounts = null;
 
-    public function __construct(?MonthWeavingAdjoint56 $adjoint = null)
+    public function __construct(?MonthWeavingAdjoint56 $adjoint = null, bool $gmpRowExperiment = false)
     {
+        if ($adjoint !== null && $gmpRowExperiment) {
+            throw new InvalidArgumentException('STAGE56_RANKER_EXPERIMENT_CONFLICT');
+        }
+        if ($gmpRowExperiment && !extension_loaded('gmp')) {
+            throw new InvalidArgumentException('STAGE56_GMP_EXTENSION_REQUIRED');
+        }
         $this->forceLegacy = $adjoint !== null;
         $this->adjoint = $adjoint ?? new MonthWeavingAdjoint56();
+        $this->gmpRowExperiment = $gmpRowExperiment;
     }
 
     /** @param list<int> $counts */
@@ -151,7 +159,7 @@ final class MonthWeavingRanker56
     private function fastEngineFor(array $counts): MonthWeavingInterleaving56
     {
         if ($this->fastEngine === null || $this->fastCounts !== $counts) {
-            $this->fastEngine = new MonthWeavingInterleaving56($counts);
+            $this->fastEngine = new MonthWeavingInterleaving56($counts, false, false, $this->gmpRowExperiment);
             $this->fastCounts = array_values($counts);
         }
         return $this->fastEngine;

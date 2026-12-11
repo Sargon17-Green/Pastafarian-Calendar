@@ -22,12 +22,17 @@ final class MonthWeavingInterleaving56
     private int $monthCount;
     private bool $scratchExperiment;
     private bool $fusedExperiment;
+    private bool $gmpRowExperiment;
+    /** @var array<int, list<object>> */
+    private array $gmpSuffixCache = [];
+    /** @var array<int, list<object>> */
+    private array $gmpSuffixCheckpoints = [];
     private bool $scratchFailed = false;
     private ?SuffixScratchRows56 $scratch = null;
     private int $scratchLoads = 0;
 
     /** @param list<int> $lengths */
-    public function __construct(array $lengths, bool $scratchExperiment = false, bool $fusedExperiment = false)
+    public function __construct(array $lengths, bool $scratchExperiment = false, bool $fusedExperiment = false, bool $gmpRowExperiment = false)
     {
         if (!array_is_list($lengths) || $lengths === [] || count($lengths) > 47) {
             throw new InvalidArgumentException('STAGE56_INTERLEAVING_LENGTHS');
@@ -42,9 +47,16 @@ final class MonthWeavingInterleaving56
         if ($total > 5778) throw new InvalidArgumentException('STAGE56_INTERLEAVING_TOTAL');
         $this->lengths = array_values($lengths);
         $this->monthCount = count($lengths);
-        if ($scratchExperiment && $fusedExperiment) throw new InvalidArgumentException('STAGE56_EXPERIMENT_CONFLICT');
+        if (($scratchExperiment && $fusedExperiment) ||
+            ($gmpRowExperiment && ($scratchExperiment || $fusedExperiment))) {
+            throw new InvalidArgumentException('STAGE56_EXPERIMENT_CONFLICT');
+        }
+        if ($gmpRowExperiment && !extension_loaded('gmp')) {
+            throw new InvalidArgumentException('STAGE56_GMP_EXTENSION_REQUIRED');
+        }
         $this->scratchExperiment = $scratchExperiment;
         $this->fusedExperiment = $fusedExperiment;
+        $this->gmpRowExperiment = $gmpRowExperiment;
     }
 
     public function count(): BigInt
@@ -476,6 +488,7 @@ final class MonthWeavingInterleaving56
 
     private function suffixCount(int $lastSeen, int $q, ?array &$profile = null): BigInt
     {
+        if ($this->gmpRowExperiment) return $this->gmpSuffixCount($lastSeen, $q, $profile);
         if ($profile !== null) ++$profile['suffix_count_calls'];
         if ($lastSeen >= $this->monthCount - 1) {
             if ($profile !== null) ++$profile['suffix_terminal_shortcuts'];
@@ -498,6 +511,152 @@ final class MonthWeavingInterleaving56
         $this->rebuildSuffix($lastSeen, $q);
         return $this->suffixCache[$lastSeen][$q]
             ?? throw new LogicException('STAGE56_INTERLEAVING_CACHE_MISS');
+    }
+
+    /**
+     * QA-only exact suffix lookup using GMP rows. The default BigInt path is
+     * unchanged; each requested cell is converted back to BigInt at the API edge.
+     */
+    private function gmpSuffixCount(int $lastSeen, int $q, ?array &$profile = null): BigInt
+    {
+        if ($profile !== null) ++$profile['suffix_count_calls'];
+        if ($lastSeen >= $this->monthCount - 1) {
+            if ($profile !== null) ++$profile['suffix_terminal_shortcuts'];
+            return BigInt::one();
+        }
+
+        $cached = $this->gmpSuffixCache[$lastSeen] ?? null;
+        if ($cached !== null && count($cached) > $q) {
+            if ($profile !== null) ++$profile['suffix_cache_hits'];
+            return BigInt::fromString(gmp_strval($cached[$q], 10));
+        }
+        $checkpoint = $this->gmpSuffixCheckpoints[$lastSeen] ?? null;
+        if ($checkpoint !== null && count($checkpoint) > $q) {
+            if ($profile !== null) ++$profile['suffix_checkpoint_hits'];
+            return BigInt::fromString(gmp_strval($checkpoint[$q], 10));
+        }
+        if ($profile !== null) ++$profile['suffix_rebuilds'];
+        unset($cached, $checkpoint);
+        $this->rebuildGmpSuffix($lastSeen, $q);
+        $row = $this->gmpSuffixCache[$lastSeen] ?? null;
+        if (!is_array($row) || !isset($row[$q])) {
+            throw new LogicException('STAGE56_GMP_INTERLEAVING_CACHE_MISS');
+        }
+        return BigInt::fromString(gmp_strval($row[$q], 10));
+    }
+
+    /**
+     * Build the same exact DP rows as rebuildSuffix(), but keep GMP values
+     * throughout each row. This flag is isolated QA only and is never default.
+     */
+    private function rebuildGmpSuffix(int $start, int $qStart): void
+    {
+        $needed = array_fill(0, $this->monthCount, 0);
+        $needed[$start] = $qStart;
+        for ($index = $start; $index < $this->monthCount - 1; ++$index) {
+            $needed[$index + 1] = $needed[$index] + $this->lengths[$index + 1] - 1;
+        }
+
+        foreach (array_keys($this->gmpSuffixCheckpoints) as $oldIndex) {
+            if ($oldIndex < $start) unset($this->gmpSuffixCheckpoints[$oldIndex]);
+        }
+
+        $following = null;
+        $stop = $this->monthCount - 1;
+        for ($index = $start + 1; $index < $this->monthCount - 1; ++$index) {
+            $checkpoint = $this->gmpSuffixCheckpoints[$index] ?? null;
+            if ($checkpoint !== null && count($checkpoint) > $needed[$index]) {
+                $following = $checkpoint;
+                $stop = $index - 1;
+                break;
+            }
+        }
+        unset($checkpoint);
+
+        $activeRows = 8 - intdiv($this->monthCount - 2, 8);
+        $profilePath = getenv('STAGE56_DP_PROFILE_PATH');
+        $profileEnabled = is_string($profilePath) && $profilePath !== '';
+        $profileId = $profileEnabled ? ++self::$dpProfileSequence : 0;
+        $profileStart = $profileEnabled ? hrtime(true) : 0;
+        $plannedCells = 0;
+        if ($profileEnabled) {
+            for ($i = $start; $i <= min($stop, $this->monthCount - 2); ++$i) {
+                $plannedCells += $needed[$i];
+            }
+            self::writeDpProfile($profilePath, [
+                'event' => 'start',
+                'id' => $profileId,
+                'engine' => spl_object_id($this),
+                'month_count' => $this->monthCount,
+                'start' => $start,
+                'stop' => $stop,
+                'q_start' => $qStart,
+                'planned_cells' => $plannedCells,
+                'checkpoint_reused' => $stop < $this->monthCount - 1,
+                'timestamp_ns' => $profileStart,
+            ]);
+        }
+
+        $this->gmpSuffixCache = [];
+        $zero = gmp_init(0);
+        $one = gmp_init(1);
+        for ($index = $stop; $index >= $start; --$index) {
+            $qMax = $needed[$index];
+            if ($index === $this->monthCount - 1) {
+                $current = array_fill(0, $qMax + 1, $one);
+            } else {
+                if (!is_array($following)) {
+                    throw new LogicException('STAGE56_GMP_INTERLEAVING_DP_SUFFIX');
+                }
+                $current = array_fill(0, $qMax + 1, $zero);
+                $monthLength = $this->lengths[$index + 1];
+                $cumulative = $zero;
+                $weight = $one;
+                for ($q = 1; $q <= $qMax; ++$q) {
+                    $r = $q - 1;
+                    $target = $monthLength + $r;
+                    if (!isset($following[$target])) {
+                        throw new LogicException('STAGE56_GMP_INTERLEAVING_DP_INDEX');
+                    }
+                    $cumulative = gmp_add($cumulative, gmp_mul($weight, $following[$target]));
+                    $current[$q] = $cumulative;
+                    $product = gmp_mul($weight, gmp_init($monthLength + $r - 1));
+                    [$nextWeight, $remainder] = gmp_div_qr($product, gmp_init($r + 1));
+                    if (gmp_cmp($remainder, 0) !== 0) {
+                        throw new LogicException('STAGE56_GMP_INTERLEAVING_NONEXACT');
+                    }
+                    $weight = $nextWeight;
+                }
+            }
+
+            $following = $current;
+            if ($index < $start + $activeRows) $this->gmpSuffixCache[$index] = $current;
+            if ($index > 0 && $index % 8 === 0 && $index < $this->monthCount - 1 &&
+                count($this->gmpSuffixCheckpoints[$index] ?? []) < count($current)) {
+                $this->gmpSuffixCheckpoints[$index] = $current;
+            }
+            if ($profileEnabled) {
+                self::writeDpProfile($profilePath, [
+                    'event' => 'row',
+                    'id' => $profileId,
+                    'index' => $index,
+                    'q_max' => $qMax,
+                    'cells' => $index === $this->monthCount - 1 ? 0 : $qMax,
+                    'active_rows' => count($this->gmpSuffixCache),
+                    'checkpoint_rows' => count($this->gmpSuffixCheckpoints),
+                    'timestamp_ns' => hrtime(true),
+                ]);
+            }
+        }
+        if ($profileEnabled) {
+            self::writeDpProfile($profilePath, [
+                'event' => 'end',
+                'id' => $profileId,
+                'cells' => $plannedCells,
+                'seconds' => (hrtime(true) - $profileStart) / 1e9,
+                'timestamp_ns' => hrtime(true),
+            ]);
+        }
     }
 
     private function rebuildSuffix(int $start, int $qStart): void
