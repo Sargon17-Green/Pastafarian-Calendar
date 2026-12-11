@@ -5,7 +5,11 @@ import gleam/list
 // Enmetu la sekvan pozitivan monaton en la antaŭan vorton:
 // ĝia lasta apero devas esti la nova lasta simbolo.
 pub opaque type BinomialWeightCache {
-  BinomialWeightCache(Dict(#(Int, Int), List(Int)), Dict(List(Int), List(Int)), Dict(List(Int), Dict(Int, Int)))
+  BinomialWeightCache(
+    Dict(#(Int, Int), List(Int)),
+    Dict(List(Int), List(Int)),
+    Dict(List(Int), Dict(Int, Int)),
+  )
 }
 
 // Compact representation: leading zeroes are implicit.
@@ -59,7 +63,8 @@ fn build_binomial_weight_cache_for(
   let max_copies = max_count_in(remaining, 0)
   let rows = build_binomial_rows(max_copies, max_total, 0, dict.new())
   let fused_suffix_rows = build_fused_suffix_rows(remaining, max_total)
-  let #(fallback, indexed) = index_suffix_rows(dict.to_list(fused_suffix_rows), dict.new(), dict.new())
+  let #(fallback, indexed) =
+    index_suffix_rows(dict.to_list(fused_suffix_rows), dict.new(), dict.new())
   BinomialWeightCache(rows, fallback, indexed)
 }
 
@@ -713,7 +718,6 @@ fn final_weighted_sum(
   }
 }
 
- 
 // La rezerva konservas la malnovan listan reprezenton por sufiksoj ĝis 20;
 // la dua mapo ebligas rektan serĉon laŭ la jam malfermita sumo.
 fn index_suffix_rows(
@@ -728,13 +732,18 @@ fn index_suffix_rows(
         True -> dict.insert(fallback, suffix, weights)
         False -> fallback
       }
-      let next_indexed = dict.insert(indexed, suffix, index_weights(weights, 0, dict.new()))
+      let next_indexed =
+        dict.insert(indexed, suffix, index_weights(weights, 0, dict.new()))
       index_suffix_rows(rest, next_fallback, next_indexed)
     }
   }
 }
 
-fn index_weights(weights: List(Int), i: Int, acc: Dict(Int, Int)) -> Dict(Int, Int) {
+fn index_weights(
+  weights: List(Int),
+  i: Int,
+  acc: Dict(Int, Int),
+) -> Dict(Int, Int) {
   case weights {
     [] -> acc
     [weight, ..rest] -> index_weights(rest, i + 1, dict.insert(acc, i, weight))
