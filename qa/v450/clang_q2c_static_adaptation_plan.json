@@ -1,5 +1,5 @@
 {
-  "status": "Q2C01_SOURCE_REVIEW_COMPLETE_Q2C02_PENDING_Q3_BLOCKED",
+  "status": "Q2C01_TEMPLATE_METADATA_BOUND_Q2C02_ACCEPTED_Q2C03_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -16,19 +16,22 @@
       "id": "Q2C-01",
       "description": "Review and freeze candidate-specific command arguments from LLVM 20.1.8 source/docs; explicit x64 Windows MSVC target, single integrated frontend/assembler where supported, explicit resource root/include search, no implicit config/environment, no Link, first source only. No compiler invocation, including dry-run/version switches.",
       "acceptance": "Map each old/new option to exact upstream tag and record semantic differences or unresolved flags.",
-      "status": "SOURCE_REVIEW_COMPLETE_TEMPLATE_FROZEN_METADATA_BINDING_PENDING",
+      "status": "SOURCE_REVIEW_COMPLETE_METADATA_BOUND_NOT_EXECUTED",
       "evidence": "qa/v450/clang_q2c01_command_contract.json",
-      "unresolved": "Exact MSVC compatibility version metadata, actual argument and single-job behavior (NOT_RUN)."
+      "unresolved": "Actual argument and single-job behavior NOT_RUN."
     },
     {
       "id": "Q2C-02",
       "description": "Construct a distinct closed candidate manifest/validator referencing authenticated inventory and exact original source pins. Validate full include namespace, no reparse or aliases, exact hashes, image-specific constraints, exact PE and source paths. Preserve original manifest/validator byte-identical.",
-      "acceptance": "Positive static validation and negative tamper/missing/duplicate/path/image/gate tests; no process launch API or compile authorization."
+      "acceptance": "Positive static validation and negative tamper/missing/duplicate/path/image/gate tests; no process launch API or compile authorization.",
+      "status": "ACCEPTED_READ_ONLY_VALIDATION",
+      "evidence": "qa/v450/clang_q2c02_48821646992_adjudication.json"
     },
     {
       "id": "Q2C-03",
       "description": "Review static module graph and export forwarder targets, unresolved delay names, and API-set alias/hashed-prefix ambiguities. Keep observed candidates separate from execution admission.",
-      "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census."
+      "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census.",
+      "status": "PENDING_STATIC_GRAPH_REVIEW"
     },
     {
       "id": "Q2C-04",
@@ -44,5 +47,5 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Q2C-02"
+  "next": "Q2C-03"
 }

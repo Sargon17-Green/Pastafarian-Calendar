@@ -1,0 +1,111 @@
+{
+  "status": "Q2C02_ACCEPTED_CLOSED_STATIC_VALIDATION_NOT_EXECUTION_AUTHORITY",
+  "run_id": 48821646992,
+  "run_commit": "f5289bddca1e98075d785e4e3d9a57d725f4863b",
+  "workflow_conclusion": "success",
+  "image": "20261207.389.1",
+  "artifact": {
+    "id": 16542237314,
+    "bytes": 375841,
+    "sha256": "329f4aa7d4538ef73b7afa7c6735223ef3e14114b1f83d961a6bec80423bf6f0",
+    "expires_at": "2027-01-10T16:10:22Z",
+    "crc_verified": 5,
+    "internal_sha256_verified": 4,
+    "internal_sha256_mismatches": 0,
+    "member_hashes": {
+      "fixture-tests.json": "a8b6bfc6dd56a21d656a8d8aff33223c30e7918093bc2d143a31b5d209e8fd24",
+      "hashes.json": "fbb68ce15b94cdf255efd998826b0fcc117d574c4140575ee32f489b79eabbed",
+      "closed-manifest.json": "f932d3f5c8cc1c61293c7d68fbead0db7c3e299037f8575d56e04ef79ea1d233",
+      "suite.json": "dbbb1698ece9c43571179b94cf029e1b7d69fb3cbcc6ee8c2d802d70362f5f7d",
+      "upstream-inventory.zip": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537"
+    },
+    "nested_inventory": {
+      "crc_verified": 5,
+      "pinned_members_sha256_verified": 4,
+      "archive_exact_match": true
+    }
+  },
+  "control_files": {
+    "gate": {
+      "git_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+      "bytes": 2498,
+      "crlf": 0,
+      "lf": 54
+    },
+    "command": {
+      "git_blob": "cdf22748d5266d46c79e483a2cfaa1714db73a0f",
+      "bytes": 9818,
+      "crlf": 0,
+      "lf": 239
+    },
+    "prior_failure_cause": "Checkout CRLF hypothesis remains unproven for the failed run; new raw byte observations establish the corrected checkout matches both exact pins."
+  },
+  "fixture_tests": {
+    "passed": 20,
+    "total": 20,
+    "names": [
+      "positive_pinned_structure",
+      "tampered_archive",
+      "duplicate_json_key",
+      "gate_open",
+      "module_admission_open",
+      "wrong_image",
+      "missing_header",
+      "duplicate_header_case_alias",
+      "traversal",
+      "alternate_data_stream",
+      "trailing_dot",
+      "invalid_digest",
+      "unexpected_pe_path",
+      "duplicate_pe",
+      "legacy_source_bundle_tamper",
+      "positive_exact_tree",
+      "changed_file_bytes",
+      "added_file",
+      "missing_file",
+      "added_directory"
+    ]
+  },
+  "validation": {
+    "headers": 4033,
+    "header_roots": 6,
+    "header_directories": 40,
+    "pe_files": 326,
+    "source_pins": 3,
+    "schema_verified": true,
+    "bytes_read": 626326130,
+    "elapsed_ms": 57125,
+    "msvc_fixed_file_version": {
+      "major": 19,
+      "minor": 44,
+      "micro": 35230,
+      "build": 0,
+      "compatibility_triple": "19.44.35230"
+    },
+    "argv_count": 27,
+    "compatibility_arg": "-fms-compatibility-version=19.44.35230"
+  },
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "acl_policy_changed": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "preliminary_q2c03": {
+    "unresolved_delay_edges": 91,
+    "unique_unresolved_names": 42,
+    "source_modules_with_unresolved_edges": 52,
+    "scope": "Read from verified nested artifact; not a completed forwarder or loader analysis."
+  },
+  "limitations": [
+    "Actual compiler behavior and command acceptance NOT_RUN.",
+    "Private path placeholders remain unbound.",
+    "No full ACL admission, runtime module closure or global hardlink/TOCTOU guarantee.",
+    "Authenticode status and trust basis unchanged.",
+    "Evidence archive retains exact nested inventory but expires; record preserves hashes, not full bytes."
+  ],
+  "next": "Q2C-03 static dependency graph and forwarder analysis; Q2C-04 monitor adaptation; Q3 remains blocked."
+}
