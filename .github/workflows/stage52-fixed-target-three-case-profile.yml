@@ -19,7 +19,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0b14a518e12736ed59715bb07c9c63b338817fa7
+          ref: e42e19dd38dd946cf1123f33ff703928a8578db9
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -34,13 +34,13 @@ jobs:
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-fixed-target-three-case-profile"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "0b14a518e12736ed59715bb07c9c63b338817fa7"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "abfba2bd0419990c2b7dd11be780fb1cb7458a58"
+          test "$(git rev-parse HEAD)" = "e42e19dd38dd946cf1123f33ff703928a8578db9"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "85c56f493e58d2dbd901a7d787bca15d0637cc46"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
           test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
           test "$(git rev-parse HEAD:test/pastafari_date_converter_test.gleam)" = "a78f76cdbed4710991de3233c47c3879d4146c20"
           {
-            echo "SOURCE_HEAD=0b14a518e12736ed59715bb07c9c63b338817fa7"
+            echo "SOURCE_HEAD=e42e19dd38dd946cf1123f33ff703928a8578db9"
             echo "FOUNDATION_DAY=-15055671"
             echo "TARGET_DAY=-15054921"
             gleam --version
