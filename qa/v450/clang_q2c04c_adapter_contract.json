@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_FAIL_CLOSED_GUARD_SLICE_IMPLEMENTED_FIXTURE_RUN_PENDING",
+  "status": "Q2C04C_FAIL_CLOSED_GUARD_SLICE_FIXTURES_ACCEPTED_MONITOR_PORT_PENDING",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -105,7 +105,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Rerun pure-Python guard/policy/module-gate fixtures after separating the environment metadata fields from the six environment variables. No process launch.",
+  "next": "Port the actual V448 monitor/Job/debug-event/COFF/handle-ledger logic into the separate Clang worker and outer, using the new gate and module gate. Keep the gate closed and run static/fixture tests only.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -221,7 +221,7 @@
     }
   ],
   "guard_slice": {
-    "status": "FIXTURE_RUN_FOUND_ENVIRONMENT_METADATA_KEY_MISMATCH_CORRECTED",
+    "status": "ACCEPTED_FIXTURE_PASS",
     "files": {
       "gate": {
         "path": "qa/v450/clang_q2c04c_gate.py",
@@ -256,12 +256,22 @@
         "blob": "cc40b7541b29a6db93c0ed278073a07a0d9909d5"
       }
     },
-    "scope": "Pure Python validation and guard wrappers only. No Windows backend, worker or compiler is imported, instantiated or launched.",
+    "scope": {
+      "pure_python_only": true,
+      "windows_backend_imported": false,
+      "worker_process_created": false,
+      "compiler_process_created": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED"
+    },
     "closed_gate_behavior": "Both outer and worker validate the exact gate SHA-256 and candidate identity before invoking their injected factory. The checked-in closed gate raises GateClosed and factory fixtures assert zero calls.",
     "runtime_module_policy": "Only explicit runtime_module_pins can be admitted; no static PE census or MSVC module-kind inference.",
     "command_policy": "Q2C01 frozen argv uses /c, first source only, exact compatibility version 19.44.35230, explicit environment key set, no Link.",
     "acl_policy": "Validates exact accepted Q2C04b receipt/journal hashes and 4470 path equality. Does not create a new ACL snapshot.",
-    "limitation": "This is a guard/policy/module-gate slice, not a runtime-ready worker/outer monitor. The original V448 monitor, debug-event, Job, watchdog, COFF and handle-ledger machinery has not yet been ported into the new Clang files.",
+    "limitation": "This accepted slice is a pure-Python gate/policy/module-gate/preflight guard with injectable worker/outer factories. It is not a runtime-ready Clang worker or outer monitor; the V448 debug-event, Job, watchdog, COFF, output-budget and handle-ledger machinery still must be ported and statically/fixture validated.",
     "environment_contract_fix": "Separate six process environment variables from the two contract metadata fields inherit_parent=false and case_insensitive_exact_key_set=true.",
     "last_fixture_attempt": {
       "run_id": 48897936915,
@@ -275,6 +285,74 @@
       "compiler_executed": false,
       "link_executed": false,
       "native_executed": false
+    },
+    "fixture_run": {
+      "id": 48898149248,
+      "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48898149248",
+      "job_id": 150381971157,
+      "conclusion": "success",
+      "commit": "2cdba170ee0c148a7c9102777208e98cee91fb93",
+      "image": "20261207.389.1",
+      "python": "3.12.10",
+      "workflow_attempt": 1
+    },
+    "fixture_artifact": {
+      "id": 16580537317,
+      "name": "v450-clang-q2c04c-guard-fixtures-48898149248-1",
+      "bytes": 1462,
+      "sha256": "b28dcab17484869ac9ce6a3202abb66ba5b5de770ef3c70a312d44cded427d60",
+      "report": "clang_q2c04c_guard_fixture_report.json",
+      "report_bytes": 410,
+      "report_sha256": "5224c3afef608b1571216c2e482a085aab94dac012fc981007db80b99e640d00",
+      "test_output": "test-output.txt",
+      "test_output_bytes": 3009,
+      "test_output_sha256": "90525070b0a078e00bfabd972f0e2b0a2017ac51e22f62089a4c784785e09f8b",
+      "retention_until": "2027-01-10T23:28:51Z"
+    },
+    "fixture_results": {
+      "status": "PASS",
+      "tests_run": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "groups": {
+        "gate": 8,
+        "module_gate": 5,
+        "policy_preflight": 6,
+        "adapter_order": 2
+      }
+    },
+    "security_results": {
+      "current_gate_sha256_verified": true,
+      "closed_gate_rejected": true,
+      "outer_worker_factory_calls_when_closed": 0,
+      "worker_compiler_backend_factory_calls_when_closed": 0,
+      "owner_approval_required_for_future_open_gate": true,
+      "nonempty_explicit_runtime_module_pins_required": true,
+      "duplicate_runtime_pin_rejected": true,
+      "unknown_module_rejected": true,
+      "duplicate_image_base_rejected": true,
+      "stable_file_identity_required": true,
+      "acl_receipt_exact_hashes_checked": true,
+      "acl_path_count": 4470,
+      "exact_journal_set_equality": true,
+      "untrusted_writable_aces": 0,
+      "untrusted_owners": 0
+    },
+    "policy_results": {
+      "frozen_compatibility_version": "19.44.35230",
+      "compile_only_flag": "/c",
+      "link_options_rejected": true,
+      "first_source_only": true,
+      "environment_keys": [
+        "SystemRoot",
+        "WINDIR",
+        "TEMP",
+        "TMP",
+        "PATH",
+        "VSLANG"
+      ],
+      "parent_environment_inherited": false
     }
   },
   "static_fixture_runner": "qa/v450/clang_q2c04c_run_tests.py",
