@@ -1574,8 +1574,9 @@ fn count_weavings_from_factor(
   }
 }
 
+// La prefiksa maso estas konstanta por ĉiuj kandidatoj en la nuna serĉo.
 type WeavePrefixFactors =
-  #(Int, Int)
+  #(Int, Int, Int)
 
 // La proporcio por posta pozitiva monato kun antaŭa sumo t estas
 // t / (t + n - 1). Ĉe la elektita monato ĝi estas
@@ -1639,7 +1640,7 @@ fn weave_prefix_factors(
       memo,
       weight_cache,
     )
-  #(#(ways, suffix_count), ratios, next_memo)
+  #(#(ways, suffix_count, ways * suffix_count), ratios, next_memo)
 }
 
 fn unrank_weaving(
@@ -1798,10 +1799,9 @@ fn unrank_weave_choice(
                 _, _ -> panic as "Malkongrua prefiksa proporcia kursoro"
               }
               let #(numerator, denominator) = ratio
-              let #(ways, suffix_count) = factors
-              let candidate_ways = ways * numerator / denominator
+              let #(_, _, prefix_mass) = factors
               #(
-                candidate_ways * suffix_count,
+                prefix_mass * numerator / denominator,
                 updated_memo,
                 Some(factors),
                 updated_ratio_cursor,
