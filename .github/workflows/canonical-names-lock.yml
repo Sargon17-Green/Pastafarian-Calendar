@@ -388,6 +388,41 @@ jobs:
           path: build/v32_banked_count_cell_qa/
           if-no-files-found: error
 
+      - name: V32 ስብስበ fused numerator digit
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          GOMAXPROCS: '2'
+          GOMEMLIMIT: 256MiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_fused_numerator_digit.py --build
+      - name: V32 ፍትነተ ብዜት ወfused digit
+        timeout-minutes: 3
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 130
+          timeout 140s python tests/test_sm83_v32_fused_numerator_digit.py --wall-seconds 120
+      - name: V32 መዝገበ paired schedule ወወሰነ T
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s node --max-old-space-size=640 tests/sm83_v32_fused_digit_schedule_qa.js build/v32_fused_numerator_digit_qa/RESULT.json build/v32_fused_numerator_digit_qa/SCHEDULE.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-fused-digit-${{ github.sha }}
+          path: build/v32_fused_numerator_digit_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

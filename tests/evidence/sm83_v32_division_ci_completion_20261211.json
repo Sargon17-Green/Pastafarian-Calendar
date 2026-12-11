@@ -1,0 +1,886 @@
+{
+  "schema": "sm83-v32-division-ci-completion-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+  "run": 48806965630,
+  "runStatus": "completed",
+  "runConclusion": "success",
+  "jobs": [
+    {
+      "id": 150059834068,
+      "name": "dmg-hidden3-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834286,
+      "name": "dmg-bowl-poststirs-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834426,
+      "name": "verify",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834449,
+      "name": "dmg-bowl-trace46-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834452,
+      "name": "dmg-hidden5-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834517,
+      "name": "dmg-stone-i46-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834523,
+      "name": "dmg-bowl-answer-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834563,
+      "name": "dmg-hidden2-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834580,
+      "name": "dmg-hidden1-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834602,
+      "name": "dmg-native-smoke",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834611,
+      "name": "dmg-chain1-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059834719,
+      "name": "dmg-hidden4-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835135,
+      "name": "dmg-chain46-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835248,
+      "name": "dmg-directional-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835253,
+      "name": "dmg-gate-gap-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835285,
+      "name": "dmg-bowl-step-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835322,
+      "name": "dmg-bowl-answer-rank-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835326,
+      "name": "dmg-chain2-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835328,
+      "name": "dmg-chain4-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835345,
+      "name": "dmg-chain3-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835418,
+      "name": "dmg-chain6-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835431,
+      "name": "dmg-gate-year-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835472,
+      "name": "dmg-chain5-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835500,
+      "name": "dmg-bowl-order-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835503,
+      "name": "dmg-visible1-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835595,
+      "name": "dmg-hidden6-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835633,
+      "name": "dmg-bowl-init-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150059835641,
+      "name": "dmg-hidden7-native",
+      "sha": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16534887897,
+      "name": "sm83-v32-banked-mersenne-div-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 111277
+    },
+    {
+      "id": 16534864080,
+      "name": "sm83-v32-mapped-chunk-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 9931
+    },
+    {
+      "id": 16534652907,
+      "name": "sm83-native393-bowl-answer-rank",
+      "bytes": 33642
+    },
+    {
+      "id": 16534568361,
+      "name": "sm83-native392-bowl-answer",
+      "bytes": 33206
+    },
+    {
+      "id": 16534549319,
+      "name": "sm83-v32-mersenne-add-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 24441
+    },
+    {
+      "id": 16534319917,
+      "name": "sm83-native396-directional",
+      "bytes": 42859
+    },
+    {
+      "id": 16534307829,
+      "name": "sm83-v32-arena-dispatch-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 72438
+    },
+    {
+      "id": 16533708103,
+      "name": "sm83-native394-gate-gap",
+      "bytes": 34557
+    },
+    {
+      "id": 16532768843,
+      "name": "sm83-native390-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 33158
+    },
+    {
+      "id": 16532703975,
+      "name": "sm83-v32-banked-mersenne-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 60275
+    },
+    {
+      "id": 16532553972,
+      "name": "sm83-native395-gate-year",
+      "bytes": 42396
+    },
+    {
+      "id": 16532289211,
+      "name": "sm83-v32-banked-mersenne-mul-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 96795
+    },
+    {
+      "id": 16532103922,
+      "name": "sm83-native391-poststirs",
+      "bytes": 33371
+    },
+    {
+      "id": 16531809414,
+      "name": "sm83-v32-modular-division-host-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 9380
+    }
+  ],
+  "priorArtifactAudit": "tests/evidence/sm83_v32_division_ci_artifacts_20261211.json",
+  "verifyJob": 150059834426,
+  "stage1Accepted": false,
+  "verifyLogSHA256": "38de7c2402fd2162012fa45bcf2e3031b49c848bb8df7fc293eab6e8427890df",
+  "verifyLogBytes": 282601,
+  "verifyExactPrefix": {
+    "schema": "sm83-v32-exact-prefix-stream-qa-v1",
+    "actualPaths": [
+      {
+        "path": 1,
+        "L": 4244,
+        "Nbits": 22470,
+        "rankBits": 22469,
+        "wordLength": 4244,
+        "wordFNV32": "ab2f9df9",
+        "forwardCells": 97395,
+        "forwardRatios": 186631,
+        "inverseUndoCells": 1174,
+        "inverseProbes": 254,
+        "inverseRebases": 946,
+        "inverseJoins": 253,
+        "independentRankAndWord": true
+      },
+      {
+        "path": 2,
+        "L": 4126,
+        "Nbits": 20580,
+        "rankBits": 20580,
+        "wordLength": 4126,
+        "wordFNV32": "64438f20",
+        "forwardCells": 67744,
+        "forwardRatios": 127594,
+        "inverseUndoCells": 614,
+        "inverseProbes": 190,
+        "inverseRebases": 528,
+        "inverseJoins": 189,
+        "independentRankAndWord": true
+      },
+      {
+        "path": 3,
+        "L": 5567,
+        "Nbits": 30153,
+        "rankBits": 30152,
+        "wordLength": 5567,
+        "wordFNV32": "494e0e37",
+        "forwardCells": 124264,
+        "forwardRatios": 237760,
+        "inverseUndoCells": 906,
+        "inverseProbes": 245,
+        "inverseRebases": 990,
+        "inverseJoins": 244,
+        "independentRankAndWord": true
+      },
+      {
+        "path": 4,
+        "L": 3628,
+        "Nbits": 18314,
+        "rankBits": 18312,
+        "wordLength": 3628,
+        "wordFNV32": "b23f7d54",
+        "forwardCells": 67370,
+        "forwardRatios": 127778,
+        "inverseUndoCells": 1066,
+        "inverseProbes": 233,
+        "inverseRebases": 666,
+        "inverseJoins": 232,
+        "independentRankAndWord": true
+      },
+      {
+        "path": 5,
+        "L": 3531,
+        "Nbits": 18147,
+        "rankBits": 18147,
+        "wordLength": 3531,
+        "wordFNV32": "b9b2fa07",
+        "forwardCells": 72460,
+        "forwardRatios": 138040,
+        "inverseUndoCells": 824,
+        "inverseProbes": 398,
+        "inverseRebases": 861,
+        "inverseJoins": 397,
+        "independentRankAndWord": true
+      },
+      {
+        "path": 6,
+        "L": 3911,
+        "Nbits": 20372,
+        "rankBits": 20371,
+        "wordLength": 3911,
+        "wordFNV32": "7a2c2996",
+        "forwardCells": 80098,
+        "forwardRatios": 152733,
+        "inverseUndoCells": 811,
+        "inverseProbes": 139,
+        "inverseRebases": 903,
+        "inverseJoins": 138,
+        "independentRankAndWord": true
+      }
+    ],
+    "full5778": {
+      "Nbits": 31483,
+      "rows": [
+        {
+          "name": "rank1",
+          "Nbits": 31483,
+          "rankBits": 1,
+          "wordLength": 5778,
+          "wordFNV32": "8352f854",
+          "inverseUndoCells": 131882,
+          "inverseProbes": 5612,
+          "inverseRebases": 0,
+          "inverseJoins": 0,
+          "independentRankAndWord": true
+        },
+        {
+          "name": "middle",
+          "Nbits": 31483,
+          "rankBits": 31482,
+          "wordLength": 5778,
+          "wordFNV32": "7ef01b42",
+          "inverseUndoCells": 1507,
+          "inverseProbes": 352,
+          "inverseRebases": 1035,
+          "inverseJoins": 351,
+          "independentRankAndWord": true
+        },
+        {
+          "name": "last",
+          "Nbits": 31483,
+          "rankBits": 31483,
+          "wordLength": 5778,
+          "wordFNV32": "117c1cfc",
+          "inverseUndoCells": 0,
+          "inverseProbes": 46,
+          "inverseRebases": 1035,
+          "inverseJoins": 45,
+          "independentRankAndWord": true
+        }
+      ]
+    },
+    "S2000L5690": {
+      "Nbits": 23031,
+      "independentCountEqual": true,
+      "hybrid": {
+        "S": 2000,
+        "L": 3690,
+        "setName": "three",
+        "checkpointD": 4000,
+        "Nbits": 23031,
+        "productBits": 32341,
+        "unitChecks": 17334,
+        "prefix": {
+          "active": 13,
+          "cells": 10491,
+          "ratios": 19430,
+          "frontierBytes": 10139,
+          "gcdBits": 157,
+          "descriptorBytes": 39,
+          "transferFloorT": 200173164
+        },
+        "rows": [
+          {
+            "bits": 10771,
+            "widthBytes": 1347,
+            "cells": 102609,
+            "pairedStageChecks": 51296,
+            "fastCells": 102609,
+            "fallbackCells": 0,
+            "idealT": 2270069420,
+            "liveBytes": 54187
+          },
+          {
+            "bits": 10781,
+            "widthBytes": 1348,
+            "cells": 102609,
+            "pairedStageChecks": 51296,
+            "fastCells": 102609,
+            "fallbackCells": 0,
+            "idealT": 2271475100,
+            "liveBytes": 55566
+          },
+          {
+            "bits": 10789,
+            "widthBytes": 1349,
+            "cells": 102609,
+            "pairedStageChecks": 51296,
+            "fastCells": 102609,
+            "fallbackCells": 0,
+            "idealT": 2273196212,
+            "liveBytes": 56946
+          }
+        ],
+        "modularSuffixT": 6814740732,
+        "modelT": 7014913896,
+        "crt": {
+          "runtimeLowerBoundT": 103936088,
+          "runtimeModelT": 266008720,
+          "peakBytes": 24877,
+          "residueBytes": 4044,
+          "precomputeDivSteps": 26,
+          "precomputeDivPairs": 19976104,
+          "precomputeMulPairs": 52553
+        },
+        "modelPlusCrtFloorT": 7118849984,
+        "modelPlusCrtModelT": 7280922616,
+        "peakDuringSweep": 56946,
+        "peakWorkspaceBytes": 56946,
+        "savedResidueBytes": 4044,
+        "headroomAfterCrtFloorT": 1308030016
+      }
+    },
+    "hybrid": {
+      "three": {
+        "S": 0,
+        "L": 5778,
+        "setName": "three",
+        "checkpointD": 3300,
+        "Nbits": 31483,
+        "productBits": 32341,
+        "unitChecks": 17334,
+        "prefix": {
+          "active": 19,
+          "cells": 23085,
+          "ratios": 43838,
+          "frontierBytes": 24709,
+          "gcdBits": 220,
+          "descriptorBytes": 57,
+          "transferFloorT": 761189504
+        },
+        "rows": [
+          {
+            "bits": 10771,
+            "widthBytes": 1347,
+            "cells": 108844,
+            "pairedStageChecks": 54408,
+            "fastCells": 108844,
+            "fallbackCells": 0,
+            "idealT": 2484532720,
+            "liveBytes": 90679
+          },
+          {
+            "bits": 10781,
+            "widthBytes": 1348,
+            "cells": 108844,
+            "pairedStageChecks": 54408,
+            "fastCells": 108844,
+            "fallbackCells": 0,
+            "idealT": 2486232308,
+            "liveBytes": 92074
+          },
+          {
+            "bits": 10789,
+            "widthBytes": 1349,
+            "cells": 108844,
+            "pairedStageChecks": 54408,
+            "fastCells": 108844,
+            "fallbackCells": 0,
+            "idealT": 2488324384,
+            "liveBytes": 93470
+          }
+        ],
+        "modularSuffixT": 7459089412,
+        "modelT": 8220278916,
+        "crt": {
+          "runtimeLowerBoundT": 115340172,
+          "runtimeModelT": 288822284,
+          "peakBytes": 28049,
+          "residueBytes": 4044,
+          "precomputeDivSteps": 26,
+          "precomputeDivPairs": 19976104,
+          "precomputeMulPairs": 52553
+        },
+        "modelPlusCrtFloorT": 8335619088,
+        "modelPlusCrtModelT": 8509101200,
+        "peakDuringSweep": 93470,
+        "peakWorkspaceBytes": 93470,
+        "savedResidueBytes": 4044,
+        "headroomAfterCrtFloorT": 91260912
+      },
+      "four": {
+        "S": 0,
+        "L": 5778,
+        "setName": "four",
+        "checkpointD": 2700,
+        "Nbits": 31483,
+        "productBits": 32326,
+        "unitChecks": 23112,
+        "prefix": {
+          "active": 24,
+          "cells": 36240,
+          "ratios": 69543,
+          "frontierBytes": 41820,
+          "gcdBits": 41,
+          "descriptorBytes": 72,
+          "transferFloorT": 1621912492
+        },
+        "rows": [
+          {
+            "bits": 8069,
+            "widthBytes": 1009,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1646853272,
+            "liveBytes": 91581
+          },
+          {
+            "bits": 8081,
+            "widthBytes": 1011,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1649171932,
+            "liveBytes": 92686
+          },
+          {
+            "bits": 8087,
+            "widthBytes": 1011,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1650096688,
+            "liveBytes": 93697
+          },
+          {
+            "bits": 8089,
+            "widthBytes": 1012,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1650764620,
+            "liveBytes": 94756
+          }
+        ],
+        "modularSuffixT": 6596886512,
+        "modelT": 8218799004,
+        "crt": {
+          "runtimeLowerBoundT": 113369652,
+          "runtimeModelT": 279853208,
+          "peakBytes": 27032,
+          "residueBytes": 4043,
+          "precomputeDivSteps": 65,
+          "precomputeDivPairs": 26523821,
+          "precomputeMulPairs": 84855
+        },
+        "modelPlusCrtFloorT": 8332168656,
+        "modelPlusCrtModelT": 8498652212,
+        "peakDuringSweep": 94756,
+        "peakWorkspaceBytes": 94756,
+        "savedResidueBytes": 4043,
+        "headroomAfterCrtFloorT": 94711344
+      },
+      "five": {
+        "S": 0,
+        "L": 5778,
+        "setName": "five",
+        "checkpointD": 2700,
+        "Nbits": 31483,
+        "productBits": 32365,
+        "unitChecks": 28890,
+        "prefix": {
+          "active": 24,
+          "cells": 36240,
+          "ratios": 69543,
+          "frontierBytes": 41820,
+          "gcdBits": 41,
+          "descriptorBytes": 72,
+          "transferFloorT": 1621912492
+        },
+        "rows": [
+          {
+            "bits": 6451,
+            "widthBytes": 807,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1323549164,
+            "liveBytes": 81885
+          },
+          {
+            "bits": 6469,
+            "widthBytes": 809,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1326925180,
+            "liveBytes": 82788
+          },
+          {
+            "bits": 6473,
+            "widthBytes": 810,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1327637236,
+            "liveBytes": 83645
+          },
+          {
+            "bits": 6481,
+            "widthBytes": 811,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1329232124,
+            "liveBytes": 84503
+          },
+          {
+            "bits": 6491,
+            "widthBytes": 812,
+            "cells": 95689,
+            "pairedStageChecks": 47833,
+            "fastCells": 95689,
+            "fallbackCells": 0,
+            "idealT": 1331337136,
+            "liveBytes": 85362
+          }
+        ],
+        "modularSuffixT": 6638680840,
+        "modelT": 8260593332,
+        "crt": {
+          "runtimeLowerBoundT": 111621948,
+          "runtimeModelT": 273062168,
+          "peakBytes": 26446,
+          "residueBytes": 4045,
+          "precomputeDivSteps": 173,
+          "precomputeDivPairs": 52072792,
+          "precomputeMulPairs": 189835
+        },
+        "modelPlusCrtFloorT": 8372215280,
+        "modelPlusCrtModelT": 8533655500,
+        "peakDuringSweep": 85362,
+        "peakWorkspaceBytes": 85362,
+        "savedResidueBytes": 4049,
+        "headroomAfterCrtFloorT": 54664720
+      },
+      "fourTight": {
+        "S": 0,
+        "L": 5778,
+        "setName": "fourTight",
+        "checkpointD": 2900,
+        "Nbits": 31483,
+        "productBits": 31878,
+        "unitChecks": 23112,
+        "prefix": {
+          "active": 23,
+          "cells": 31533,
+          "ratios": 60330,
+          "frontierBytes": 36741,
+          "gcdBits": 96,
+          "descriptorBytes": 69,
+          "transferFloorT": 1285045464
+        },
+        "rows": [
+          {
+            "bits": 7927,
+            "widthBytes": 991,
+            "cells": 100396,
+            "pairedStageChecks": 50186,
+            "fastCells": 100396,
+            "fallbackCells": 0,
+            "idealT": 1697019568,
+            "liveBytes": 85635
+          },
+          {
+            "bits": 7949,
+            "widthBytes": 994,
+            "cells": 100396,
+            "pairedStageChecks": 50186,
+            "fastCells": 100396,
+            "fallbackCells": 0,
+            "idealT": 1701729596,
+            "liveBytes": 86770
+          },
+          {
+            "bits": 7993,
+            "widthBytes": 1000,
+            "cells": 100396,
+            "pairedStageChecks": 50186,
+            "fastCells": 100396,
+            "fallbackCells": 0,
+            "idealT": 1711144048,
+            "liveBytes": 88052
+          },
+          {
+            "bits": 8009,
+            "widthBytes": 1002,
+            "cells": 100396,
+            "pairedStageChecks": 50186,
+            "fastCells": 100396,
+            "fallbackCells": 0,
+            "idealT": 1714502296,
+            "liveBytes": 89148
+          }
+        ],
+        "modularSuffixT": 6824395508,
+        "modelT": 8109440972,
+        "crt": {
+          "runtimeLowerBoundT": 110994448,
+          "runtimeModelT": 273681620,
+          "peakBytes": 26834,
+          "residueBytes": 3986,
+          "precomputeDivSteps": 233,
+          "precomputeDivPairs": 68524555,
+          "precomputeMulPairs": 323797
+        },
+        "modelPlusCrtFloorT": 8220435420,
+        "modelPlusCrtModelT": 8383122592,
+        "peakDuringSweep": 89148,
+        "peakWorkspaceBytes": 89148,
+        "savedResidueBytes": 3987,
+        "headroomAfterCrtFloorT": 206444580
+      }
+    },
+    "fallbackStress": {
+      "precisionBits": 8,
+      "fastCells": 2565,
+      "fallbackCells": 129363,
+      "fallback1": 63571,
+      "fallback2": 65792,
+      "fallbackReadBytes": 638644388,
+      "pairedStageChecks": 65941,
+      "exactResidue": true
+    },
+    "sram": {
+      "capacityBytes": 98134,
+      "peakScratchBytes": 94756,
+      "headroomBytes": 3378,
+      "countPeakThreeBytes": 93470,
+      "countPeakFourBytes": 94756,
+      "countPeakFiveBytes": 85362,
+      "countPeakFourTightBytes": 89148,
+      "crtPeakThreeBytes": 28049,
+      "crtPeakFourBytes": 27032,
+      "crtPeakFiveBytes": 26446,
+      "crtPeakFourTightBytes": 26834,
+      "adaptivePeakBytes": 21128,
+      "bankPeakBytes": 20714,
+      "ringRankBytes": 4028,
+      "outputBytes": 4334,
+      "stackMeasured": false
+    },
+    "callerAndBanks": {
+      "callerStateUnchanged": true,
+      "reservedBanksUntouched": true,
+      "successOutputRetainedAndTailScrubbed": true,
+      "abortTemporaryLeasesScrubbed": true,
+      "totalBankSwitches": 24907327,
+      "byteSuffixReplayFourTProxy": 760661396,
+      "byteSuffixReplayScrubBytes": 188231,
+      "adaptiveSixPathAllocationZeroBytes": 638976,
+      "adaptiveSixPathReleaseZeroBytes": 589824,
+      "adaptiveSixPathOutputTailScrubBytes": 30394,
+      "adaptiveSixPathFourTProxy": 664461248,
+      "adaptiveSixPathScrubBytes": 188168,
+      "leases": {
+        "ringOwnerReleased": true,
+        "unrankScratchOwnerReleased": true,
+        "outputOwnerRetained": true
+      }
+    },
+    "T": {
+      "budgetT": 8426880000,
+      "threeCountPlusCrtFloorT": 8335619088,
+      "fourCountPlusCrtFloorT": 8332168656,
+      "fiveCountPlusCrtFloorT": 8372215280,
+      "fourTightCountPlusCrtFloorT": 8220435420,
+      "ringMandatoryFloorT": 151151056,
+      "ringDesignBudgetT": 825579840,
+      "ringOutputAccessT": 748288,
+      "combinedThreeFloorT": 8487518432,
+      "combinedFourFloorT": 8484068000,
+      "combinedFiveFloorT": 8524114624,
+      "combinedFourTightFloorT": 8372334764,
+      "threeOverBudgetT": 60638432,
+      "fourOverBudgetT": 57188000,
+      "fiveOverBudgetT": 97234624,
+      "fourTightHeadroomT": 54545236,
+      "fourTightWithinFloorBudget": true,
+      "fiveWithinFloorBudget": false,
+      "fourCountPlusCrtModelT": 8498652212,
+      "fourTightCountPlusCrtModelT": 8383122592,
+      "certifiedCountBoundBits": 31877,
+      "actualSm83TcyclesMeasured": false,
+      "fullBudgetAccepted": false
+    },
+    "gcd": {
+      "threeCheckpointBits": 220,
+      "fourCheckpointBits": 41,
+      "fiveCheckpointBits": 41,
+      "fourTightCheckpointBits": 96,
+      "twoModulusReductionAvailable": false
+    },
+    "stage1Status": "OPEN",
+    "nativeV32Executed": false
+  },
+  "artifactSetUnchanged": true,
+  "artifactsReDownloaded": false,
+  "verifiedArtifactCount": 14,
+  "priorVerifiedCheckoutLogs": 27,
+  "currentVerifiedCheckoutLogs": 1
+}
