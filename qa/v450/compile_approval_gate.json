@@ -1,10 +1,10 @@
 {
-  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
+  "status": "APPROVED_FOR_ONE_COMPILE_ONLY",
   "scope": "compile-only",
   "branch": "qa/issue29-27-v425-sdk-inventory",
   "previous_approval_consumed": true,
   "previous_compile_run_id": 48756621643,
-  "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: fresh Windows Hosted instance with approved image pin 20261207.389.1; one compile-only attempt; no Link, no Native, no automatic retry",
+  "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: two exact Windows 2022 image versions; one compile-only attempt; no Link, no Native, no automatic retry",
   "max_compiler_resumes": 1,
   "link_allowed": false,
   "native_allowed": false,
@@ -14,20 +14,18 @@
   "patcher_git_blob": "274161769f394dede1989eccb7da167105cf2959",
   "required_commit_message_prefix": "OWNER_APPROVED_ONE_COMPILE_ONLY:",
   "approval_recorded_at": "2026-12-11",
-  "approval_scope": "One fresh GitHub-hosted Windows 2022 VM; one compile-only attempt; no Link, no Native, no automatic retry; ACL policy unchanged.",
-  "expected_parent_sha": "06480221990ea9a019ce688f0dd3956e70c15edd",
-  "expected_wrapper_sha256": "05b4bc6f1aeaa8ff5ff56aed5e0648a0733e7c160718c9beb84f9731ae5652ef",
-  "expected_image_version": "20261207.389.1",
-  "observed_image_version": "20261129.381.1",
-  "approval_consumed": true,
-  "consumed_by_run_id": 48756621643,
-  "consumed_by_run_commit": "2b8850fe986fab50022f16f657afeb5df356c09e",
+  "approval_scope": "One fresh Windows 2022 X64 hosted instance, either of the two exact approved image versions, unchanged ACL policy; one compile-only attempt; no link, Native or retry.",
+  "expected_parent_sha": "2148b65d8aeda21b77b5087a702bfdd23f507b3c",
+  "expected_wrapper_sha256": "df7c7b14825116ddf8a7042b606d4015e1dabf72e838f97fa22630485c19fba1",
+  "approval_consumed": false,
+  "consumed_by_run_id": null,
+  "consumed_by_run_commit": null,
   "compiler_created": false,
   "compile_authority_used": false,
-  "failure_phase": "bootstrap_scope_image_validation",
-  "failure_reason": "PINNED_HOSTED_IMAGE_VERSION_MISMATCH",
-  "next_approval_required": true,
-  "runner_requirement": "Owner decision required: approve an allow-list containing the two observed Windows 2022 X64 image versions 20261129.381.1 and 20261207.389.1, or select one exact version and an execution strategy that can guarantee it; no further workflow run is authorized.",
+  "failure_phase": null,
+  "failure_reason": null,
+  "next_approval_required": false,
+  "runner_requirement": "Fresh GitHub-hosted windows-2022 X64 VM; exactly one of the two approved image versions; unchanged ACL and byte pins.",
   "image_observations": [
     {
       "run_id": 48755430649,
@@ -42,5 +40,10 @@
       "arch": "X64"
     }
   ],
-  "previous_acl_rejection_run_id": 48750618789
+  "previous_acl_rejection_run_id": 48750618789,
+  "expected_wrapper_bytes": 17103,
+  "allowed_image_versions": [
+    "20261129.381.1",
+    "20261207.389.1"
+  ]
 }
