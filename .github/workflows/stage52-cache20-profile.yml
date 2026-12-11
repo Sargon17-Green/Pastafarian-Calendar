@@ -1,0 +1,477 @@
+name: Stadio 52 — eksperimenta cache20 profilo kaj rekta orakolo
+
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-cache20-20261211'
+    paths:
+      - '.github/workflows/stage52-cache20-profile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prefix-calltime-profile:
+    name: Mezurado de la produktaj prefiksaj kalkuloj
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Elprenu la precizan produktan fonton
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1f961d4fe5db09c9d35dc8a423005c0255a88b29
+          persist-credentials: false
+
+      - name: Instalu la fiksitajn ilojn
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+
+      - name: Kontrolu la precizan fonton kaj konstruu sen ŝanĝoj
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-cache20-profile"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "1f961d4fe5db09c9d35dc8a423005c0255a88b29"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "d44a3a2f913827da24ba35ac8795fd9a53341961"
+          test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "ab4a9f2065de6985dd3bb3342832da64c0e65873"
+          test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
+          gleam build 2>&1 | tee "$out/gleam-build.log"
+          git diff --exit-code -- src test
+          test -z "$(git status --porcelain -- src test)"
+          echo "FONTARO_NETUSXITA" > "$out/source-integrity.txt"
+
+      - name: Kontrolu la sufiksan kaŝmemoron per sendependa rekta orakolo
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-cache20-profile"
+          cat > "$out/stage52_suffix_oracle.erl" <<'ERL'
+          -module(stage52_suffix_oracle).
+          -export([run/0]).
+
+          run() ->
+            Cases = [
+              lists:duplicate(11, 2),
+              lists:duplicate(15, 2),
+              lists:duplicate(20, 2),
+              lists:duplicate(47, 2),
+              [2,3,2,4,2,3,2,4,2,3,2],
+              [3,2,4,2,3,2,4,2,3,2,4,2],
+              [4,3,2,5,2,3,4,2,5,2,3]
+            ],
+            lists:foreach(fun check_case/1, Cases),
+            io:format("SUFFIX_ORACLE_PASS cases=~p~n", [length(Cases)]),
+            halt(0).
+
+          check_case(Counts) ->
+            put(stage52_original, list_to_tuple(Counts)),
+            put(stage52_memo, #{}),
+            Actual = apply('pastafari@month_weave_suffix', count_extensions, [0, Counts]),
+            Expected = brute_count(list_to_tuple(Counts), 0, 0),
+            true = Actual =:= Expected,
+            States = map_size(get(stage52_memo)),
+            io:format("SUFFIX_ORACLE_CASE_PASS months=~p count=~p states=~p~n",
+                      [length(Counts), Actual, States]),
+            erase(stage52_original),
+            erase(stage52_memo),
+            ok.
+
+          brute_count(Remaining, Opened, Closed) ->
+            case all_zero(Remaining, 1) of
+              true -> 1;
+              false ->
+                Key = {Remaining, Opened, Closed},
+                Memo = get(stage52_memo),
+                case maps:find(Key, Memo) of
+                  {ok, Value} -> Value;
+                  error ->
+                    Value = brute_choices(
+                      1, tuple_size(Remaining), Remaining, Opened, Closed, 0
+                    ),
+                    put(stage52_memo, maps:put(Key, Value, get(stage52_memo))),
+                    Value
+                end
+            end.
+
+          brute_choices(Index, Maximum, _Remaining, _Opened, _Closed, Acc)
+            when Index > Maximum -> Acc;
+          brute_choices(Index, Maximum, Remaining, Opened, Closed, Acc) ->
+            Rest = element(Index, Remaining),
+            Original = element(Index, get(stage52_original)),
+            AlreadyOpened = Rest < Original,
+            WillClose = Rest == 1,
+            Legal = Rest > 0
+              andalso (AlreadyOpened orelse Index == Opened + 1)
+              andalso ((not WillClose) orelse Index == Closed + 1),
+            NextAcc = case Legal of
+              true ->
+                NextRemaining = setelement(Index, Remaining, Rest - 1),
+                NextOpened = case Rest == Original of
+                  true -> Index;
+                  false -> Opened
+                end,
+                NextClosed = case Rest - 1 == 0 of
+                  true -> Index;
+                  false -> Closed
+                end,
+                Acc + brute_count(NextRemaining, NextOpened, NextClosed);
+              false -> Acc
+            end,
+            brute_choices(Index + 1, Maximum, Remaining, Opened, Closed, NextAcc).
+
+          all_zero(Remaining, Index) when Index > tuple_size(Remaining) -> true;
+          all_zero(Remaining, Index) ->
+            element(Index, Remaining) == 0 andalso all_zero(Remaining, Index + 1).
+          ERL
+          erlc -o "$out" "$out/stage52_suffix_oracle.erl"
+          erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_suffix_oracle run \
+            > "$out/suffix-oracle.log" 2>&1
+          cat "$out/suffix-oracle.log"
+
+      - name: Mezuru tri purajn produktajn kazojn
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-cache20-profile"
+          cat > "$out/stage52_clean_case.erl" <<'ERL'
+          -module(stage52_clean_case).
+          -export([run/0]).
+          run() ->
+            C = list_to_integer(os:getenv("CALC_DAY")),
+            T = list_to_integer(os:getenv("TARGET_DAY")),
+            Started = erlang:monotonic_time(millisecond),
+            Result = apply('pastafari@calendar', calendar_date, [C, T]),
+            Elapsed = erlang:monotonic_time(millisecond) - Started,
+            io:format("CLEAN_PROFILE_RESULT calc=~p target=~p elapsed_ms=~p result=~p result_hash=~p~n",
+                      [C, T, Elapsed, Result, erlang:phash2(Result)]),
+            halt(0).
+          ERL
+          erlc -o "$out" "$out/stage52_clean_case.erl"
+          printf 'case\tcalc_day\ttarget_day\texit\n' > "$out/clean-exits.tsv"
+          for name in minus-500 zero plus-500; do
+            case "$name" in
+              minus-500) calc=-15056171 ;;
+              zero) calc=-15055671 ;;
+              plus-500) calc=-15055171 ;;
+            esac
+            set +e
+            /usr/bin/time -v timeout --kill-after=5s 90s env \
+              CALC_DAY="$calc" TARGET_DAY=-15054921 \
+              erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_clean_case run \
+              > "$out/clean-$name.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\t-15054921\t%s\n' "$name" "$calc" "$rc" >> "$out/clean-exits.tsv"
+            cat "$out/clean-$name.log"
+            test "$rc" = "0"
+          done
+          cat "$out/clean-exits.tsv"
+
+      - name: Mezuru la malrapidan produktan kazon per silenta call_time
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/stage52-cache20-profile"
+          cat > "$out/stage52_modern_profile.erl" <<'ERL'
+          -module(stage52_modern_profile).
+          -export([run/0]).
+          
+          run() ->
+            Engine = os:getenv("PROFILE_ENGINE"),
+            Phase = os:getenv("PROFILE_PHASE"),
+            Cal = list_to_atom(os:getenv("PROFILE_MODULE")),
+            Sauce = list_to_atom(os:getenv("SAUCE_MODULE")),
+            Core = case os:getenv("CORE_MODULE") of
+              "none" -> none;
+              CoreName -> list_to_atom(CoreName)
+            end,
+            Suffix = list_to_atom("pastafari@month_weave_suffix"),
+            C = list_to_integer(os:getenv("CALC_DAY")),
+            T = list_to_integer(os:getenv("TARGET_DAY")),
+            StatePath = os:getenv("STATE_PATH"),
+            StateSource = os:getenv("STATE_SOURCE"),
+            ResultPath = os:getenv("RESULT_PATH"),
+            Limit = list_to_integer(os:getenv("TIME_LIMIT_MS")),
+            {module, Cal} = code:ensure_loaded(Cal),
+            {module, Sauce} = code:ensure_loaded(Sauce),
+            {module, Suffix} = code:ensure_loaded(Suffix),
+            case Core of
+              none -> ok;
+              _ -> {module, Core} = code:ensure_loaded(Core)
+            end,
+            CandidateArity = case Engine of
+              "product" -> 7;
+              "reference" -> 5
+            end,
+            Mfas = lists:usort(trace_mfas(Phase, Cal, Sauce, Core, CandidateArity, Suffix)),
+            Setup = [{MFA, enable_trace(MFA)} || MFA <- Mfas],
+            io:format("PROFILE_BEGIN engine=~s phase=~s calc=~p target=~p state_source=~s limit_ms=~p~n",
+              [Engine, Phase, C, T, StateSource, Limit]),
+            io:format("PROFILE_METRIC call_time=akumulita_por_MFA; ne_sumu_MFAojn~n", []),
+            io:format("TRACE_SETUP ~p~n", [Setup]),
+            validate_trace_setup(Setup, Cal, Suffix),
+            Parent = self(),
+            Started = erlang:monotonic_time(millisecond),
+            {Pid, Monitor} = spawn_monitor(fun() ->
+              receive
+                start_profile ->
+                  try
+                    Result = run_phase(Phase, Cal, C, T, StatePath, ResultPath),
+                    Elapsed = erlang:monotonic_time(millisecond) - Started,
+                    Parent ! {profile_result, self(), Result, Elapsed}
+                  catch
+                    Class:Reason:Stack ->
+                      Parent ! {profile_error, self(), Class, Reason, Stack}
+                  end
+              end
+            end),
+            %% Aktivigu spuradon antaŭ liberigi la laborprocezon; silent malebligas mesaĝon por ĉiu voko.
+            ProcessTrace = erlang:trace(Pid, true, [call, silent]),
+            io:format("PROCESS_TRACE_SETUP ~p~n", [ProcessTrace]),
+            case ProcessTrace of
+              1 -> ok;
+              OtherTrace ->
+                exit(Pid, kill),
+                erlang:error({process_trace_setup_failed, OtherTrace})
+            end,
+            Pid ! start_profile,
+            wait_loop(Engine, Phase, Pid, Monitor, Started, Limit, 1500000000,
+                      Mfas, Cal, Suffix, Sauce, CandidateArity).
+          
+          run_phase("gate", Cal, C, _T, StatePath, ResultPath) ->
+            State0 = apply(Cal, new_gate_state, []),
+            State = apply(Cal, ensure_gates_cover, [State0, C - 5778, C + 5778]),
+            ok = file:write_file(StatePath, term_to_binary(State, [compressed])),
+            MinIndex = element(3, State),
+            MaxIndex = element(4, State),
+            Result = {gate, MinIndex, MaxIndex, MaxIndex - MinIndex + 1},
+            ok = file:write_file(ResultPath, term_to_binary(Result, [compressed])),
+            Result;
+          run_phase("anchor", Cal, C, _T, StatePath, ResultPath) ->
+            {ok, Binary} = file:read_file(StatePath),
+            State = binary_to_term(Binary),
+            {Year, _Covered} = apply(Cal, year_5000, [C, State]),
+            Result = {anchor, Year},
+            ok = file:write_file(ResultPath, term_to_binary(Result, [compressed])),
+            Result;
+          run_phase("date", Cal, C, T, _StatePath, ResultPath) ->
+            Date = apply(Cal, calendar_date, [C, T]),
+            Result = {date, Date},
+            ok = file:write_file(ResultPath, term_to_binary(Result, [compressed])),
+            Result.
+          
+          trace_mfas("gate", Cal, Sauce, Core, _CandidateArity, _Suffix) ->
+            Base = [{Cal, ensure_gates_cover, 3}, {Cal, ensure_forward, 3},
+                    {Cal, ensure_backward, 3}, {Cal, positive_gate_gap, 1},
+                    {Cal, negative_gate_gap, 1}, {Sauce, sauce, 2}],
+            Base ++ reference_mfas(Core, Sauce);
+          trace_mfas("anchor", Cal, Sauce, Core, CandidateArity, _Suffix) ->
+            Base = [{Cal, year_5000, 2}, {Cal, ensure_gates_cover, 3},
+                    {Cal, collect_anchor_candidates, CandidateArity},
+                    {Cal, collect_anchor_closes, 6}, {Cal, valid_year_pair, 3},
+                    {Cal, sort_anchor_candidates, 3}, {Cal, insert_anchor, 3},
+                    {Sauce, sauce, 2}],
+            Base ++ reference_mfas(Core, Sauce);
+          trace_mfas("date", Cal, Sauce, Core, CandidateArity, Suffix) ->
+            Base = [
+              {Cal, calendar_date, 2}, {Cal, year_5000, 2},
+              {Cal, ensure_gates_cover, 3}, {Cal, ensure_forward, 3},
+              {Cal, positive_gate_gap, 1}, {Cal, negative_gate_gap, 1},
+              {Cal, collect_anchor_candidates, CandidateArity},
+              {Cal, collect_anchor_closes, 6}, {Cal, valid_year_pair, 3},
+              {Cal, sort_anchor_candidates, 3}, {Cal, build_year_structure, 3},
+              {Cal, weave_prefix_blocks, 4}, {Cal, weave_prefix_block_list, 4}, {Cal, unrank_weave_choice, 12},
+              {Cal, count_weavings_from_factor, 6}, {Cal, choose_month_weaving, 2},
+              {Cal, legal_weave_move, 5}, {Cal, apply_weave_move, 5}, {Cal, last_legal_weave_move, 4},
+              {Suffix, reverse_counts, 2}, {Suffix, reverse_counts_with_length, 3}, {Suffix, reverse_prefix_counts, 3},
+              {Suffix, fused_final_rows_with_weights, 6}, {Suffix, count_unopened, 7}, {Suffix, drop_counts, 2}, {Suffix, sum_counts, 2},
+              {Suffix, open_prefix_factor_with_cache, 3},
+              {Suffix, count_open_prefix, 5}, {Suffix, insertion_row, 5},
+              {Suffix, fused_final_rows, 7}, {Suffix, fused_final_rows_with_weights, 6},
+              {Suffix, count_extensions_with_cache, 3}, {Suffix, count_unopened, 5},
+              {Suffix, build_binomial_rows_for_k, 5}, {Suffix, build_binomial_rows, 4},
+              {Suffix, build_binomial_weight_cache_for, 2},
+              {Suffix, build_fused_suffix_rows, 2},
+              {Suffix, build_fused_suffix_rows_prepend, 7},
+              {Suffix, build_two_month_fused_weights, 3},
+              {Suffix, build_two_month_fused_weights_loop, 7},
+              {Suffix, prepend_fused_month, 3},
+              {Suffix, prepend_fused_month_loop, 7},
+              {Suffix, count_unopened, 5},
+              {Suffix, fused_final_rows_weighted_loop, 3},
+              {Cal, legal_weave_move, 5}, {Cal, apply_weave_move, 5},
+              {Sauce, sauce, 2}
+            ],
+            Base ++ reference_mfas(Core, Sauce).
+          
+          reference_mfas(none, _Sauce) -> [];
+          reference_mfas(Core, Sauce) ->
+            [{Core, at1_loop, 2}, {Core, position_of_loop, 3},
+             {Sauce, apply_drop_loop, 5}, {Sauce, stir_drop_positions, 8},
+             {Sauce, post_stir_loop, 2}].
+          
+          enable_trace(MFA) ->
+            try erlang:trace_pattern(MFA, true, [local, call_time])
+            catch Class:Reason -> {error, Class, Reason}
+            end.
+          
+          validate_trace_setup(Setup, Cal, Suffix) ->
+            Required = [{Cal, calendar_date, 2}, {Suffix, insertion_row, 5},
+                        {Suffix, count_open_prefix, 5}],
+            Missing = [{MFA, proplists:get_value(MFA, Setup, missing)}
+                       || MFA <- Required,
+                          proplists:get_value(MFA, Setup, missing) =/= 1],
+            case Missing of
+              [] -> ok;
+              _ -> erlang:error({required_call_time_patterns_missing, Missing})
+            end.
+          
+          trace_time(MFA) ->
+            case catch erlang:trace_info(MFA, call_time) of
+              {call_time, Values} when is_list(Values) ->
+                Count = lists:sum([N || {_Pid, N, _Seconds, _Microseconds} <- Values]),
+                TotalUs = lists:sum([Seconds * 1000000 + Microseconds
+                                     || {_Pid, _N, Seconds, Microseconds} <- Values]),
+                {Count, TotalUs, length(Values)};
+              Other -> {unavailable, Other}
+            end.
+          
+          report_call_times(Mfas) ->
+            lists:foreach(fun(MFA) ->
+              case trace_time(MFA) of
+                {Count, TotalUs, Processes} ->
+                  io:format("CALL_TIME mfa=~p calls=~p total_us=~p processes=~p~n",
+                            [MFA, Count, TotalUs, Processes]);
+                Other -> io:format("CALL_TIME_UNAVAILABLE mfa=~p info=~p~n", [MFA, Other])
+              end
+            end, Mfas).
+          
+          assert_profile(Cal, Suffix) ->
+            Date = trace_time({Cal, calendar_date, 2}),
+            Insert = trace_time({Suffix, insertion_row, 5}),
+            Open = trace_time({Suffix, count_open_prefix, 5}),
+            case {Date, Insert, Open} of
+              {{DC, DU, DP}, {IC, IU, IP}, {OC, OU, OP}} ->
+                case DC > 0 andalso DU > 0 andalso DP > 0
+                     andalso IC > 0 andalso IU > 0 andalso IP > 0
+                     andalso OC > 0 andalso OU > 0 andalso OP > 0 of
+                  true ->
+                    io:format("PROFILE_ASSERT PASS date_calls=~p date_us=~p insertion_row_calls=~p insertion_row_us=~p count_open_prefix_calls=~p count_open_prefix_us=~p~n",
+                              [DC, DU, IC, IU, OC, OU]),
+                    ok;
+                  false ->
+                    io:format("PROFILE_ASSERT FAIL metrics=~p~n", [{Date, Insert, Open}]),
+                    halt(3)
+                end;
+              Other ->
+                io:format("PROFILE_ASSERT FAIL metrics=~p~n", [Other]),
+                halt(3)
+            end.
+          
+          report_summary("gate", Cal, Sauce, _CandidateArity) ->
+            io:format("GATE_SUMMARY sauce=~p positive_gap=~p negative_gap=~p forward=~p backward=~p~n",
+              [trace_time({Sauce, sauce, 2}), trace_time({Cal, positive_gate_gap, 1}),
+               trace_time({Cal, negative_gate_gap, 1}), trace_time({Cal, ensure_forward, 3}),
+               trace_time({Cal, ensure_backward, 3})]);
+          report_summary("anchor", Cal, Sauce, CandidateArity) ->
+            io:format("ANCHOR_SUMMARY pair_checks=~p open_calls=~p close_calls=~p sort_calls=~p sauce=~p~n",
+              [trace_time({Cal, valid_year_pair, 3}),
+               trace_time({Cal, collect_anchor_candidates, CandidateArity}),
+               trace_time({Cal, collect_anchor_closes, 6}),
+               trace_time({Cal, sort_anchor_candidates, 3}),
+               trace_time({Sauce, sauce, 2})]);
+          report_summary("date", Cal, Sauce, CandidateArity) ->
+            io:format("DATE_SUMMARY sauce=~p positive_gap=~p open_calls=~p close_calls=~p valid_pair=~p sort=~p year_structure=~p~n",
+              [trace_time({Sauce, sauce, 2}), trace_time({Cal, positive_gate_gap, 1}),
+               trace_time({Cal, collect_anchor_candidates, CandidateArity}),
+               trace_time({Cal, collect_anchor_closes, 6}), trace_time({Cal, valid_year_pair, 3}),
+               trace_time({Cal, sort_anchor_candidates, 3}),
+               trace_time({Cal, build_year_structure, 3})]).
+          
+          wait_loop(Engine, Phase, Pid, Monitor, Started, Limit, MaxMemory, Mfas, Cal, Suffix, Sauce, CandidateArity) ->
+            receive
+              {profile_result, Pid, Result, Elapsed} ->
+                io:format("PROFILE_RESULT engine=~s phase=~s elapsed_ms=~p result=~p result_hash=~p~n",
+                          [Engine, Phase, Elapsed, Result, erlang:phash2(Result)]),
+                report_call_times(Mfas),
+                report_summary(Phase, Cal, Sauce, CandidateArity),
+                case Phase of "date" -> assert_profile(Cal, Suffix); _ -> ok end,
+                halt(0);
+              {profile_error, Pid, Class, Reason, Stack} ->
+                io:format("PROFILE_ERROR engine=~s phase=~s class=~p reason=~p stack=~p~n",
+                          [Engine, Phase, Class, Reason, Stack]),
+                report_call_times(Mfas),
+                report_summary(Phase, Cal, Sauce, CandidateArity),
+                halt(2);
+              {'DOWN', Monitor, process, Pid, Reason} ->
+                io:format("PROFILE_DOWN engine=~s phase=~s reason=~p~n", [Engine, Phase, Reason]),
+                report_call_times(Mfas),
+                report_summary(Phase, Cal, Sauce, CandidateArity),
+                halt(2)
+            after 1000 ->
+              ElapsedNow = erlang:monotonic_time(millisecond) - Started,
+              TotalMemory = erlang:memory(total),
+              Sample = process_info(Pid, [current_stacktrace, reductions, memory, total_heap_size]),
+              io:format("PROFILE_SAMPLE engine=~s phase=~s elapsed_ms=~p total_memory=~p process=~p~n",
+                        [Engine, Phase, ElapsedNow, TotalMemory, Sample]),
+              case TotalMemory >= MaxMemory of
+                true ->
+                  exit(Pid, kill),
+                  wait_down(Monitor, Pid),
+                  io:format("PROFILE_MEMORY_LIMIT engine=~s phase=~s elapsed_ms=~p~n", [Engine, Phase, ElapsedNow]),
+                  report_call_times(Mfas),
+                  report_summary(Phase, Cal, Sauce, CandidateArity),
+                  halt(125);
+                false ->
+                  case ElapsedNow >= Limit of
+                    true ->
+                      exit(Pid, kill),
+                      wait_down(Monitor, Pid),
+                      io:format("PROFILE_TIME_LIMIT engine=~s phase=~s elapsed_ms=~p~n", [Engine, Phase, ElapsedNow]),
+                      report_call_times(Mfas),
+                      report_summary(Phase, Cal, Sauce, CandidateArity),
+                      halt(124);
+                    false ->
+                      wait_loop(Engine, Phase, Pid, Monitor, Started, Limit, MaxMemory, Mfas, Cal, Suffix, Sauce, CandidateArity)
+                  end
+              end
+            end.
+          
+          wait_down(Monitor, Pid) ->
+            receive
+              {'DOWN', Monitor, process, Pid, _Reason} -> ok
+            after 2000 -> ok
+            end.
+          
+          ERL
+          erlc -o "$out" "$out/stage52_modern_profile.erl" > "$out/profile-compile.log" 2>&1
+          cat "$out/profile-compile.log"
+          test -s "$out/stage52_modern_profile.beam"
+          set +e
+          /usr/bin/time -v timeout --kill-after=3s 95s env \
+            PROFILE_ENGINE=product PROFILE_PHASE=date \
+            PROFILE_MODULE=pastafari@calendar SAUCE_MODULE=pastafari@calendar_sauce \
+            CORE_MODULE=none STATE_PATH="" STATE_SOURCE=none \
+            RESULT_PATH="$out/product-minus500-result.term" TIME_LIMIT_MS=90000 \
+            CALC_DAY=-15056171 TARGET_DAY=-15054921 \
+            erl +S 2:2 +A 2 -pa "$out" build/dev/erlang/*/ebin -noshell -s stage52_modern_profile run \
+            > "$out/product-minus500-calltime-silent.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$out/profile.exit"
+          grep -E '^(PROFILE_|TRACE_SETUP|PROCESS_TRACE_SETUP|CALL_TIME|DATE_SUMMARY)|Maximum resident set size|Exit status' \
+            "$out/product-minus500-calltime-silent.log" > "$out/profile-summary.log" || true
+          cat "$out/profile-summary.log"
+          test "$rc" = "0"
+
+      - name: Konservu la precizajn profilajn pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-cache20-profile-${{ github.run_id }}
+          path: stage52-cache20-profile/
+          if-no-files-found: error
+          retention-days: 30
