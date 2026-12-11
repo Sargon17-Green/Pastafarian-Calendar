@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -533,3 +533,95 @@ jobs:
           name: basic-punjabi-stage5-cost-profile
           path: ${{ runner.temp }}/basic-cost-profile/
           if-no-files-found: warn
+
+  stage5-remainder-ab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == '098c35fc9b9913723d67a63c1af9bf53ea4ba6b0' && contains(github.event.head_commit.message, '[stage5-remainder-ab]')
+    needs: [verify]
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ਮਨਜ਼ੂਰੀ ਅਤੇ ਸਟੀਕ ਸਰੋਤ ਪਿੰਨ
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/remainder-ab-evidence"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 098c35fc9b9913723d67a63c1af9bf53ea4ba6b0
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/canonical-names-lock.yml
+          test "$(git hash-object qa/stage5_remainder_ab.py)" = ffd515d4e8a3eab51f34af1befc9a984cfdf13da
+          test "$(git hash-object qa/STAGE5_REMAINDER_ONLY_AB_CONTRACT_20261211.md)" = 3daed0c2db28541fb2f573f727621718549abca5
+          /usr/bin/python3 -m py_compile qa/stage5_remainder_ab.py
+          /usr/bin/python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "qa")
+          import stage5_remainder_ab as q
+          assert len(q.cases()) == 37
+          assert sum(q.expected_mod(x,d) == "ERR:9002" for x,d in q.cases()) == 3
+          print("REMAINDER_STATIC_PREFLIGHT_PASS")
+          PY
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/remainder-ab-evidence/checked-head.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/remainder-ab-evidence/run-id.txt"
+      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno'
+      - name: ਸਟੀਕ ਜਮਿਆ ਹੋਇਆ ਪੁਰਾਲੇਖ
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16151886962/zip" -o "$RUNNER_TEMP/remainder-frozen.zip"
+          test "$(wc -c < "$RUNNER_TEMP/remainder-frozen.zip")" = 12393
+          echo "fdcbf8ff362dfec6fba6e369db7d9f3c15383a31a9ac9adca1cef9afe1112555  $RUNNER_TEMP/remainder-frozen.zip" | sha256sum -c -
+      - name: ਮਨਜ਼ੂਰ ਇੱਕੋ ਸੀਮਾਬੱਧ A/B ਚਲਾਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test ! -e "$RUNNER_TEMP/remainder-authorization.json"
+          /usr/bin/python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "remainder-authorization.json"
+          with p.open("x", encoding="utf-8") as f:
+              json.dump({"project_id":"PC-BRANCH-BASIC-PUNJABI",
+                         "head":os.environ["GITHUB_SHA"],
+                         "archive_sha256":"fdcbf8ff362dfec6fba6e369db7d9f3c15383a31a9ac9adca1cef9afe1112555",
+                         "scope":"ONE_REMAINDER_AB_QA"},f)
+          PY
+          ulimit -v 4194304
+          ulimit -t 420
+          set +e
+          timeout --kill-after=10s 540s /usr/bin/python3 qa/stage5_remainder_ab.py --basic-dir basic --output-dir "$RUNNER_TEMP/remainder-ab-evidence/result" --archive "$RUNNER_TEMP/remainder-frozen.zip" --authorization "$RUNNER_TEMP/remainder-authorization.json" --expected-head "$GITHUB_SHA" > "$RUNNER_TEMP/remainder-ab-evidence/stdout.txt" 2> "$RUNNER_TEMP/remainder-ab-evidence/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/remainder-ab-evidence/exit.txt"
+          if [ -f "$RUNNER_TEMP/remainder-authorization.json.consumed" ]; then
+            cp "$RUNNER_TEMP/remainder-authorization.json.consumed" "$RUNNER_TEMP/remainder-ab-evidence/authorization-consumed.txt"
+          fi
+          test "$rc" = 0
+          cd "$RUNNER_TEMP/remainder-ab-evidence/result"
+          sha256sum -c SHA256SUMS
+          cat report.json
+          grep -Fx REMAINDER_QA_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+          test -f ../authorization-consumed.txt
+      - name: ਸਬੂਤ ਸੁਰੱਖਿਅਤ ਕਰੋ
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-remainder-ab
+          path: ${{ runner.temp }}/remainder-ab-evidence/
+          if-no-files-found: warn
+
