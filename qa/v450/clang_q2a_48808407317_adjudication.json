@@ -1,0 +1,30 @@
+{
+  "status": "Q2A_PACKAGE_HASH_PASS_GPG_PATH_SETUP_FAILED",
+  "run_id": 48808407317,
+  "run_commit": "1d669df27f9ccc17caa95f2afbf19f5c5816406c",
+  "image": "20261207.389.1",
+  "elapsed_ms": 54265,
+  "artifact": {
+    "id": 16534609916,
+    "bytes": 1534,
+    "sha256": "c341872847fdb6ac9abdef49ba311cd24cc43c90172d3ec31a37e80d17197770",
+    "crc_verified": 3,
+    "internal_hashes_manifest_entries": 2
+  },
+  "package_verified": true,
+  "package_sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
+  "signature_file_sha256": "71b99180765fd38bd961b69567ce41aedc1ea546e9a856cf337d1976d36fb2c0",
+  "official_keys": {
+    "source": "https://releases.llvm.org/release-keys.asc",
+    "bytes": 13300,
+    "sha256": "f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b084839001"
+  },
+  "signature_verified": false,
+  "installed_member_match": false,
+  "root_cause": "Git for Windows GPG treated Windows drive paths as relative MSYS paths; gpg-import.txt reports no writable keyring and input read failure.",
+  "fix": "Use existing cygpath for the four GPG paths, verify Windows roundtrip, preserve all signature rejection and file pins. No automatic retries.",
+  "compiler_executed": false,
+  "installer_executed": false,
+  "compile_authority_used": false,
+  "acl_policy_changed": false
+}

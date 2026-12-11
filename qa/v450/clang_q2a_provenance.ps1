@@ -55,13 +55,29 @@ try{
  $receipt.package_verified=$true
  $receipt.package_sha256=Hash $package
  $receipt.signature_sha256=Hash $sig
+ # Git for Windows GPG uses MSYS paths. Convert only its four path arguments.
+ $cygpath='C:\Program Files\Git\usr\bin\cygpath.exe'
+ if(-not(Test-Path -LiteralPath $cygpath -PathType Leaf)){throw 'Existing cygpath unavailable'}
+ function GpgPath([string]$p){
+  $v=@(& $cygpath -u -- $p)
+  if($LASTEXITCODE -ne 0 -or $v.Count -ne 1 -or [string]$v[0] -notmatch '^/[a-zA-Z]/'){throw 'GPG path conversion failed'}
+  $back=@(& $cygpath -w -- ([string]$v[0]))
+  if($LASTEXITCODE -ne 0 -or $back.Count -ne 1 -or [IO.Path]::GetFullPath([string]$back[0]) -ne [IO.Path]::GetFullPath($p)){throw 'GPG path roundtrip failed'}
+  return [string]$v[0]
+ }
+ $gpgHomePosix=GpgPath $gpgHome
+ $keysPosix=GpgPath $keys
+ $sigPosix=GpgPath $sig
+ $packagePosix=GpgPath $package
+ $receipt.gpg_path_roundtrip_verified=$true
+ $receipt.cygpath_sha256=Hash $cygpath
  # Isolated keyring, no global config, no keyserver fetches.
- & $gpg --no-options --homedir $gpgHome --batch --no-tty --no-auto-key-retrieve --import $keys 2>&1 | Out-File -LiteralPath (Join-Path $Out 'gpg-import.txt') -Encoding utf8
+ & $gpg --no-options --homedir $gpgHomePosix --batch --no-tty --no-auto-key-retrieve --import $keysPosix 2>&1 | Out-File -LiteralPath (Join-Path $Out 'gpg-import.txt') -Encoding utf8
  if($LASTEXITCODE -ne 0){throw 'Official key import failed'}
- $keylist=@(& $gpg --no-options --homedir $gpgHome --batch --with-colons --fingerprint --list-keys 2>&1)
+ $keylist=@(& $gpg --no-options --homedir $gpgHomePosix --batch --with-colons --fingerprint --list-keys 2>&1)
  if($LASTEXITCODE -ne 0){throw 'Key listing failed'}
  $keylist|Set-Content -LiteralPath (Join-Path $Out 'official-key-fingerprints.txt') -Encoding utf8
- $verify=@(& $gpg --no-options --homedir $gpgHome --batch --no-tty --no-auto-key-retrieve --status-fd 1 --verify $sig $package 2>&1)
+ $verify=@(& $gpg --no-options --homedir $gpgHomePosix --batch --no-tty --no-auto-key-retrieve --status-fd 1 --verify $sigPosix $packagePosix 2>&1)
  $verifyExit=$LASTEXITCODE
  $verify|Set-Content -LiteralPath (Join-Path $Out 'gpg-verify.txt') -Encoding utf8
  $valid=@($verify|Where-Object{[string]$_ -match '^\[GNUPG:\] VALIDSIG [0-9A-F]{40,64} '})
