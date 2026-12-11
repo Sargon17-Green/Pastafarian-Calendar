@@ -272,10 +272,19 @@
           "excerpt": "iligiit qulingiluaasunit sisamaannaat",
           "assessment": "9-nit 4-t peqataasut pineqartut uppernarsarneqarput, kisianni 4/9-ip taaguutaa tamakkiisoq nassaarineqanngilaq. Ujarlertarfimmi allagartaq takuneqarsinnaavoq; toqqaannartumik ammarneqarnera iluatsinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://tidsskrift.dk/NOMAD/article/download/148975/191878/327734#page=12",
+          "title": "En registeranalyse af centrale matematiske begreber i en grønlandsk kontekst",
+          "publisher": "Nordic Studies in Mathematics Education",
+          "location": "2018, 23(3–4), PDF qupp. 153–154, immikkoortoq brøkregning",
+          "excerpt": "Aningaasat ilaat ¼-t 45 kr.-upput; 3/5 tassaapput 75 kr., taava ilivitsua naatsorsoruk.",
+          "assessment": "Matematikimik atuarnermi ¼ aamma 3/5 kisitsisitut allanneqarput. Allagaq 4/9-ip kalaallisut oqaasertaanik tamakkiisumik uppernarsaanngilaq; taaguut suli UNRESOLVED.",
+          "access_date": "2026-12-11"
         }
       ],
       "review_date": "2026-12-11",
-      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat. KNR-imi 9-nit 4-t pillugit oqaaseqatigiit nassaarineqarput; fraction-ip nammineerluni taaguutaa suli uppernarsarneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
+      "assessment": "4/9-ip oqaaseqatigiit tamakkiisumik taaguutaa suli nassaarineqanngilaq. KNR-imi qulingiluaasunit sisamaannaat pillugu assersuut 4/9-ip naatsorsuutiginera takutippaa, kisianni fraction-ip nammineq taaguutaa pinnagu. Matematikimik allakkami ¼ aamma 3/5 kisitsisitut allanneqarput; 4/9-ip kalaallisut oqaasertaa suli UNRESOLVED.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -393,12 +402,31 @@
           "excerpt": "bunch (of fruits, such as grapes)",
           "assessment": "Maltese-mi paarnat ataatsimoortut pillugit taaguut ataasiakkaatut allassimavoq; kalaallisut taaguutip ataasiakkaatut ilusaa suli uppernarsarneqanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/2011/03/29/oqaasiliortut-2011-2/",
+          "title": "Oqaasiliortut 2011 – 2",
+          "publisher": "Oqaasileriffik",
+          "location": "2011-03-29, ataatsimiinnermi immikkoortoq 18",
+          "excerpt": "Klynge — Qulliit/qulleeqqat ataatsimoortut.",
+          "assessment": "Klynge pillugu nassuiaat qullinut ataatsimoortunut tunngavoq; viinnissanik paarnanilluunniit tigumasut-imut taaguummik uppernarsaanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "Biibilip corpus-ia, viinnissat pillugit oqaaseqatigiit",
+          "excerpt": "viinnissaataat tassa viinnissat toqunartut, paarmai katinngasut qasilipput.",
+          "assessment": "Viinnissat viinnissatut/paarnatut atorneqarpoq; tigumasut oqaaseqatigiinni tassani atorneqanngilaq. Taamaattumik Għanqud-imut naapertuuttuunera suli uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq. Maltese-mi ataatsimoortut pillugit isuma erseqqissarneqarpoq; kalaallisut siunnersuut suli aalajangerneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
+      "assessment": "GiellaLT-mi paarnat/viinnissat tigumasut pillugit nassuiaatitipput, kisianni immikkut taaguutip allattaasia aamma ullumikkut atorneqartarnera allatigut uppernarsarneqanngilaq. Oqaasiliortut-ip klynge pillugu nassuiaataa qullinut ataatsimoortunut tunngavoq; Biibilip corpus-iani viinnissat takuneqarput, tigumasut pinnagu. Għanqud-imut naapertuuttuunera suli UNRESOLVED.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -980,10 +1008,19 @@
           "excerpt": "apersorneqartut tallimararterutaasa",
           "assessment": "Tallimararterut pillugu ullumikkut atuineq takuneqarpoq; 3/5-ip taaguutaa tamakkiisoq pinnagu.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://tidsskrift.dk/NOMAD/article/download/148975/191878/327734#page=12",
+          "title": "En registeranalyse af centrale matematiske begreber i en grønlandsk kontekst",
+          "publisher": "Nordic Studies in Mathematics Education",
+          "location": "2018, 23(3–4), PDF qupp. 153–154, Opgave 5",
+          "excerpt": "3/5 tassaapput 75 kr., taava ilivitsua naatsorsoruk.",
+          "assessment": "3/5 matematikimik allakkami kisitsisitut allanneqarpoq; tallimararterutit pingasut oqaasertatut atorneqarnera uppernarsarneqanngilaq. Siunnersuut suli UNRESOLVED.",
+          "access_date": "2026-12-11"
         }
       ],
       "review_date": "2026-12-11",
-      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq. Tallimararterut pillugu ullumikkut atuineq nassaarineqarpoq, kisianni siunnersuutip tallimararterutit pingasut tamakkiisumik atorneqarnissaa suli uppernarsarneqanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
+      "assessment": "Tallimararterut ataasiakkaatut GiellaLT-mi nassaarineqarpoq. Matematikimik atuarnermi 3/5 kisitsisitut allanneqarpoq; tallimararterutit pingasut oqaasertatut atorneqartoq uppernarsarneqanngilaq. Siunnersuut suli UNRESOLVED.",
       "source_review_candidate": "tallimararterutit pingasut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1192,10 +1229,19 @@
           "excerpt": "Shampoo, lotion, parfume og tandpasta.",
           "assessment": "Kalaallisut qallunaatullu immikkoortut sanilliullugit tipigissaat parfume-mut naapertuuppoq; pissarsiat taakku ataatsimeersuupput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "Biibilip corpus-ia, tipigissaatinik ilisisarneq pillugu assersuut",
+          "excerpt": "tipigissaatinik ilisisarput qinngavit saannut, tunissutinillu iluunngarsimasunik tunisiviutivit qaanut.",
+          "assessment": "Tipigissaat pujoorutissatut tipigissaatitut pilliutinik ilisisarnermi atorneqartoq takuneqarsinnaavoq. Tamanna nalinginnaasumik incense uppernarsarpaa, frankincense/olibanum aalajangersimasoq pinnagu.",
+          "access_date": "2026-12-11"
         }
       ],
       "review_date": "2026-12-11",
-      "assessment": "GiellaLT-mi tipigissaat ikuallatitsilluni tipigissaatitut nassuiarneqarpoq; Greenland Airports-imi parfume-mut aamma atorneqartoq oqaatsit marluk atorlugit quppernerni uppernarsarneqarpoq. Taamaattumik Libien-ip orpiup kuugaanik aalajangersimasumik isumaqarnera suli uppernarsarneqanngilaq.",
+      "assessment": "GiellaLT-mi tipigissaat nalinginnaasumik røgelse/incense-mut atorneqartoq takuneqarsinnaavoq; Greenland Airports-imi tipigissaat parfume-mut aamma atorneqartoq. Biibilip corpus-iani pujoorutissatut tipigissaatinik ilisisarneq uppernarsarneqarpoq, kisianni Libien-ip frankincense/olibanum aalajangersimasoq isumaqarnera suli uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "tipigissaat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1246,12 +1292,21 @@
           "excerpt": "maġħzel ‘distaff’",
           "assessment": "Qissinermut sakkussaq alla taaneqarpoq; isumaa nalorninartoq, qissivik-mik taarserneqarsinnaanera uppernarsarneqanngilaq. Allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://ordnet.dk/ddo/ordbog/spinderok",
+          "title": "spinderok — Den Danske Ordbog",
+          "publisher": "Det Danske Sprog- og Litteraturselskab",
+          "location": "Betydninger",
+          "excerpt": "apparat som bruges til at spinde garn med idet en ten drejes rundt ved hjælp af et hjul der drives med hånden eller ved tryk på en pedal",
+          "assessment": "Spinderok qissinermut atortuuvoq, tassani ten/tenneq kaavittumit kaavisinneqarluni; spinning wheel tamakkiisoq pineqarpoq, spindle kisimi pinnagu. GiellaLT-mi qissivik:spinderok-mut nassuiaat tamanna immikkoortitsivoq; qissit suli nassuiaatitaqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq. Maltese-mi sakkussap suussusia pillugu nassuiaatit assigiinngitsut marluk nassaarineqarput. Kaavittagaq assammillu sakkussaq immikkoortinneqassapput. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
+      "assessment": "GiellaLT-mi qissivik spinderok-imut naapertuuppoq; Den Danske Ordbog-ip nassuiaataa naapertorlugu spinderok qissinermut atortuuvoq, ten-imik kaavittartumik kaavisinneqartoq — spindle nammineq pinnagu. Qissit nassuiaatitaqanngilaq. Maltese-mi spindle/distaff immikkoortinneqassapput; kalaallisut taaguut eqqortoq suli UNRESOLVED.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -2643,9 +2698,19 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "Biibilip corpus-ia, Saqqummersitat 18:12 aamma atisanik sanaartorneq pillugu assersuutit",
+          "excerpt": "... ilupaassiassallu purpurilu siilikilu annoraamerngillu aappallarissakkat ...; ... ilupaassiassarissunit ikaartitikkat ...",
+          "assessment": "Ilupaassiassaq atisanik annoraamernginnillu allattorsimaffinni atorneqartoq takuneqarsinnaavoq; tekstili/linen isuma tapersersorpaa, Linum usitatissimum-ip naasuanut immikkut taaguutitut uppernarsaanngilaq. Isuma suli UNRESOLVED.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput. DAKA 2018-ip allattorsimaffiani allattaaseq takuneqarpoq; isuma tassani atuarneqarsinnaanngilaq. 2026-12-11 misissoqqinnermi oqaasertamut tamakkiisumik uppernarsaat nutaaq pissarsiarineqanngilaq; siusinnerusukkut naliliineq atuuppoq.",
+      "assessment": "GiellaLT-mi ilupaassiassaq hør-imut naapertuuppoq, Biibilillu corpus-iani annoraaminernik atisanillu sanaartornermi atorneqartoq takuneqarsinnaavoq. Tamanna linen/fabric isuma tapersersorpaa, kisianni Linum usitatissimum-ip naasuanut immikkut taaguutitut uppernarsaanngilaq. Naasoq, fiber aamma annoraamineq immikkoortillugit uppernarsarneqarnissaat amigaataavoq; UNRESOLVED.",
       "source_review_candidate": "ilupaassiassaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2864,16 +2929,53 @@
     },
     "limitations": "PDF 2023-ip allagartaa tamakkiisumik atuarneqarsinnaasoq atorneqartoq, quppernerup assinga pissarsiarineqarsinnaanngilaq. KNR aamma JW pillugit quppernerit toqqaannartumik atuarneqarsinnaanngillat; ujarlertarfimmi allagartat nutaat uppernarsaatitut ilanngunneqanngillat. 4/9 aamma 3/5, katersat, qissinermut sakkussaq aamma kittien suli naammattumik uppernarsarneqanngillat. T0-it qulingiluat suli utaqqipput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
     "followup_keys": [
-      "cutlet:6",
-      "cutlet:9",
-      "cutlet:13",
-      "month:1",
-      "month:7",
-      "month:12",
-      "month:13",
-      "month:15",
-      "month:42",
-      "month:43"
-    ]
+      "cutlet:4",
+      "cutlet:7",
+      "cutlet:15",
+      "month:5",
+      "month:8",
+      "month:16",
+      "month:28",
+      "month:36",
+      "month:41"
+    ],
+    "supplemental_review": {
+      "date": "2026-12-11",
+      "base_sha": "92e1f5bdcec34dd39d9d23c1ad3f2b9499dd0fb0",
+      "reviewed_keys": [
+        "cutlet:6",
+        "cutlet:9",
+        "month:7",
+        "month:12",
+        "month:13",
+        "month:15",
+        "month:43"
+      ],
+      "source_set": [
+        {
+          "url": "https://tidsskrift.dk/NOMAD/article/download/148975/191878/327734#page=12",
+          "title": "En registeranalyse af centrale matematiske begreber i en grønlandsk kontekst",
+          "publisher": "Nordic Studies in Mathematics Education"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/2011/03/29/oqaasiliortut-2011-2/",
+          "title": "Oqaasiliortut 2011 – 2",
+          "publisher": "Oqaasileriffik"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik"
+        },
+        {
+          "url": "https://ordnet.dk/ddo/ordbog/spinderok",
+          "title": "spinderok — Den Danske Ordbog",
+          "publisher": "Det Danske Sprog- og Litteraturselskab"
+        }
+      ],
+      "outcome": "Key-it arfineq-marluk ataasiakkaarlugit misissoqqinneqarput. Fraction-it pillugit matematikimik allakkat kisitsisitut 1/4 aamma 3/5 atorneqarnerat takutippaat; tigumasut, spindle, incense aamma flax pillugit allakkat isuma killilersorpaat. SOURCE_VERIFIED 7/64 aamma APPROVED 0/64 allanngunngillat; target key-it tamarmik UNRESOLVED pigiinnarneqarput.",
+      "limitations": "Ujarlertarfimmi snippet uppernarsaatitut atorneqanngilaq. Runeberg 1893-ip quppernera suli atuarneqarsinnaanngilaq. Month:15-imut kalaallisut taaguut tamanut saqqummiunneqarsimasoq nassaarineqanngilaq. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
+      "next_action": "T0-importit qulingiluat immikkut misissukkit; kingorna UNRESOLVED key-it sinneri tamaasa immikkut misissoqqillugit."
+    }
   }
 }
