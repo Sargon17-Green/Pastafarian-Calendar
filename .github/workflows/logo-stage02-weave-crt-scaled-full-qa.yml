@@ -22,7 +22,7 @@ jobs:
           mkdir -p "$d"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 27ff36b74b68c44b5ca0ed6c376eea5c1d250eb7
+          test "$(git rev-parse HEAD^)" = a0b51c51f8431e1d2d18b0b0f19391d249e93410
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code b65d35b638f0edf89b5cac30930fa306bbc16a0a HEAD -- src/ test/
@@ -33,7 +33,7 @@ jobs:
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
           test "$(git hash-object qa/logo_weave_crt_shard_verify_20261211.py)" = e03106adf71fa5f4cfb4bc553198d3addf8aa795
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          printf '%s\n' '48805901335/150056026699/16533817465' 'sha256:2a5bcd220328bbb6dc651d513c1266e475c880e5846aa48f1938f3cb764af125' 'bazo=16.26s skal=6.50s CPU' '48823315263/150117743556/16553236765' 'sha256:68af5a3a6e7a7320547090764b129cb1c244bfb2a92c8cb90211a499ed3e2d1d' '807/879; exit=124; CPU=5398.78s; RSS=90144KiB; 807/807 rezidui kongruas kun la host-oraklo' '48855052942/150230450135/16560520303' 'sha256:0b347d89cbdd0f56c23f18fb9d4f8853ef0ec9ed96641a2bd844768a29316cb3' 'Python driver-generado haltis: 6765-cifera int-konverto; Logo ne lanĉita' 'korektita per sys.set_int_max_str_digits(10000); un-prima smoke ante la plena CRT' > "$d/precedanta-komparo.txt"
+          printf '%s\n' '48805901335/150056026699/16533817465' 'sha256:2a5bcd220328bbb6dc651d513c1266e475c880e5846aa48f1938f3cb764af125' 'bazo=16.26s skal=6.50s CPU' '48823315263/150117743556/16553236765' 'sha256:68af5a3a6e7a7320547090764b129cb1c244bfb2a92c8cb90211a499ed3e2d1d' '807/879; exit=124; CPU=5398.78s; RSS=90144KiB; 807/807 rezidui kongruas kun la host-oraklo' '48855052942/150230450135/16560520303' 'sha256:0b347d89cbdd0f56c23f18fb9d4f8853ef0ec9ed96641a2bd844768a29316cb3' 'Python driver-generado haltis: 6765-cifera int-konverto; Logo ne lanĉita' '48855976456/150233728301/16559284761' 'sha256:833e53e38311eebba0dabfa2d09857efa5bcb6720bd64cb9ef3ef18a632dc832' 'smoke kalkulis N=33191648 korekte, sed sentence-aranjo malformis; Q ne kontrolita; plena CRT ne lanĉita' 'korektita per parentesigita sentence e reala newline; smoke devas kontroli N/Q' > "$d/precedanta-komparo.txt"
           printf 'VA_KiB=2097152\nwatchdog_s=5400\nprimi=879\n' > "$d/limits.txt"
           git ls-tree HEAD .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_scaled_20261211.logo qa/logo_weave_modular_crt_inplace_20261211.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_crt_shard_verify_20261211.py src/exact_integer.logo > "$d/source-blobs.txt"
       - name: Konfirmar host-modelo e la 879-prima CRT
@@ -168,11 +168,11 @@ jobs:
           smoke = crt_header + f"""make "p {p}
           make "tables qa.wx.mod.tables :p 4244
           make "got qa.wx.mod.pair.scaled.inplace :p :tables
-          print sentence [WX_INPLACE_SMOKE] :p (first :got) (last :got)
+          print (sentence [WX_INPLACE_SMOKE] :p (first :got) (last :got))
           bye
           """
           (d / "inplace-smoke-driver.logo").write_text(smoke)
-          (d / "inplace-smoke-expected.txt").write_text(f"WX_INPLACE_SMOKE {p} {nres} {qres}\\n")
+          (d / "inplace-smoke-expected.txt").write_text(f"WX_INPLACE_SMOKE {p} {nres} {qres}\n")
           PY
       - name: Konstruktar UCBLogo 6.2.5
         run: |
@@ -197,7 +197,7 @@ jobs:
           stdbuf -oL -eL "$LOGO_BIN" "$d/inplace-smoke-driver.logo" > "$d/inplace-smoke.log" 2>&1
           code=$?
           set -e
-          printf '%s\\n' "$code" > "$d/inplace-smoke-exit.txt"
+          printf '%s\n' "$code" > "$d/inplace-smoke-exit.txt"
           cat "$d/inplace-smoke.log"
           test "$code" = 0
           grep -Fxq "$(cat "$d/inplace-smoke-expected.txt")" "$d/inplace-smoke.log"
