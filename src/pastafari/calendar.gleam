@@ -1623,7 +1623,8 @@ fn weave_prefix_block_list(
             True -> #(tail_mass, [tail_mass, ..tail_blocks])
             False -> {
               let denominator = total + n - 1
-              let block = tail_mass * (n - 1) / denominator
+              let selected_numerator = n - 1
+              let block = tail_mass * selected_numerator / denominator
               let open_mass = tail_mass * total / denominator
               #(open_mass, [block, ..tail_blocks])
             }
