@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_GUARD_FIXTURES_ACCEPTED_HELPER_DEPENDENCY_REVIEW_PREPARED",
+  "status": "Q2C04C_HELPER_DEPENDENCY_REVIEW_ACCEPTED_ADAPTER_PORT_DESIGN_REVISED",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -18,6 +18,11 @@
       "clang_q2c04c_policy.py",
       "clang_q2c04c_module_gate.py",
       "clang_q2c04c_preflight.py",
+      "clang_q2c04c_supervisor.py",
+      "clang_q2c04c_backend.py",
+      "clang_q2c04c_debug_adapter.py",
+      "clang_q2c04c_handle_identity.py",
+      "clang_q2c04c_query_type.py",
       "clang_q2c04c_worker.py",
       "clang_q2c04c_outer.py"
     ],
@@ -105,7 +110,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Run the pinned helper dependency review. Resolve any missing transitive source dependency before porting the monitor; do not launch worker/compiler.",
+  "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -363,5 +368,74 @@
     "workflow": ".github/workflows/issue29-v450-clang-q2c04c-helper-review.yml",
     "scope": "Extract and hash the V448 worker/outer source plus every helper ZIP/direct source pinned by run_v448.ps1; AST parse only; resolve transitive imports; no imports/execution/process creation.",
     "expected_known_risk": "query_type_v439.py and handle_identity_v438.py import trace_handles_v436, which is not present in the current repository tree or the three helper ZIP member maps. The hosted review will confirm the exact dependency closure."
-  }
+  },
+  "helper_dependency_adjudication": "qa/v450/clang_q2c04c_48899134417_helper_dependency_adjudication.json",
+  "helper_dependency_run_id": 48899134417,
+  "helper_dependency_artifact": {
+    "id": 16582147052,
+    "name": "v450-clang-q2c04c-helper-review-48899134417-1",
+    "bytes": 75888,
+    "sha256": "35bdcdc44c9b13b6dcdbcda35df46dad648b580abd1dcfeb1f55f85695b1ae5e",
+    "report": "clang_q2c04c_helper_dependency_review.json",
+    "report_bytes": 14755,
+    "report_sha256": "ef9b0265690912a7f2d6eb99ea7471a2ae19004f2104cdf751fd0a4cb8afb345",
+    "retention_until": "2027-01-10T23:35:52Z"
+  },
+  "helper_dependency_findings": [
+    {
+      "id": "D01",
+      "severity": "critical",
+      "module": "trace_handles_v436",
+      "importers": [
+        "query_type_v439.py"
+      ],
+      "import_scope": "module-level",
+      "present_in_repository_or_pinned_archives": false,
+      "worker_chain": "compile_worker_v448.py imports query_type_v439.py at module import; query_type_v439.py imports trace_handles_v436 at module level.",
+      "finding": "The pinned V448 helper closure omits trace_handles_v436.py. Reusing the legacy query_type_v439 module will fail at import time before the worker reaches its main function.",
+      "repair": "Create a Clang-only query-type/handle-observation copy that retains Observer, diff and TypeQuery but removes the unused trace_handles_v436 diagnostic runner import and its diagnostic main path."
+    },
+    {
+      "id": "D02",
+      "severity": "medium",
+      "module": "trace_handles_v436",
+      "importers": [
+        "handle_identity_v438.py"
+      ],
+      "import_scope": "function-local inside diagnostic main()",
+      "present_in_repository_or_pinned_archives": false,
+      "worker_chain": "The worker/outer use Observer and diff, not handle_identity_v438.main().",
+      "finding": "This is a deferred diagnostic-only import, not required by the imported Observer/diff API.",
+      "repair": "Exclude the legacy diagnostic main from the Clang handle-identity copy or keep the import unreachable and document it; preferred: create a minimal Clang-only copy without the unused main."
+    },
+    {
+      "id": "D03",
+      "severity": "low",
+      "module": "lifetime_v441",
+      "importers": [
+        "residual_fixture_v442.py"
+      ],
+      "import_scope": "module-level",
+      "present_in_repository": true,
+      "present_in_pinned_wrapper_dependencies": false,
+      "worker_chain": "Neither compile_worker_v448.py nor compile_outer_v448.py imports residual_fixture_v442.py; both import residual_gate_v442.py, which imports lifetime_gate_v440.py.",
+      "finding": "The residual fixture archive is not self-contained for standalone execution, but the missing module exists as qa/v441/lifetime_v441.py and is not on the V448 worker/outer import path.",
+      "repair": "If the residual fixture is run in Clang validation, add and pin qa/v441/lifetime_v441.py; do not add it to the runtime worker unless needed."
+    },
+    {
+      "id": "D04",
+      "severity": "high",
+      "module": "compile_policy_v430",
+      "importers": [
+        "compile_supervisor_v431.py",
+        "fixture_v433.py",
+        "compile_worker_v448.py"
+      ],
+      "import_scope": "module-level/transitive",
+      "present_in_pinned_archives": true,
+      "worker_chain": "win32_backend_v433 imports compile_supervisor_v431, which imports OutputBudget from compile_policy_v430; debug_adapter_v446 imports fixture_v433, which also imports compile_policy_v430.",
+      "finding": "Reusing the legacy backend/debug adapter transitively loads the MSVC policy module, even if the worker's direct planned_commands import is removed.",
+      "repair": "Create a Clang-specific supervisor/backend/debug-adapter copy: retain only Created/Snapshot data contracts and Win32 process/Job/handle primitives; use the Clang policy's own OutputBudget and explicit environment; remove fixture_v433 and compile_policy_v430 imports."
+    }
+  ]
 }

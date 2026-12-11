@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_FIXTURES_ACCEPTED_HELPER_DEPENDENCY_REVIEW_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_FIXTURES_ACCEPTED_HELPER_DEPENDENCY_REVIEW_COMPLETE_MONITOR_PORT_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -171,7 +171,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Run the pinned helper dependency review. Resolve any missing transitive source dependency before porting the monitor; do not launch worker/compiler. Candidate execution gate remains closed.",
+  "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,

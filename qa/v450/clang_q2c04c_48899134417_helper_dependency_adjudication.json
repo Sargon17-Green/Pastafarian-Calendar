@@ -1,0 +1,148 @@
+{
+  "status": "Q2C04C_HELPER_DEPENDENCY_REVIEW_COMPLETE_GAPS_FOUND_ADAPTER_PORT_DESIGN_UPDATED",
+  "run": {
+    "id": 48899134417,
+    "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48899134417",
+    "job_id": 150385314299,
+    "conclusion": "success",
+    "commit": "fc65ee32e58daf02971111ccf3354592e4cc02a3",
+    "image": "20261207.389.1",
+    "python": "3.12.10"
+  },
+  "artifact": {
+    "id": 16582147052,
+    "name": "v450-clang-q2c04c-helper-review-48899134417-1",
+    "bytes": 75888,
+    "sha256": "35bdcdc44c9b13b6dcdbcda35df46dad648b580abd1dcfeb1f55f85695b1ae5e",
+    "report": "clang_q2c04c_helper_dependency_review.json",
+    "report_bytes": 14755,
+    "report_sha256": "ef9b0265690912a7f2d6eb99ea7471a2ae19004f2104cdf751fd0a4cb8afb345",
+    "retention_until": "2027-01-10T23:35:52Z"
+  },
+  "archives": {
+    "v448": {
+      "path": "qa/v448/compile_v448.zip",
+      "git_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+      "sha256": "8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef",
+      "members": 12,
+      "crc": true
+    },
+    "backend_fixtures": {
+      "path": "qa/v434/fixtures_v433.zip",
+      "git_blob": "180814492995a6164b53894644ce7d9eea670575",
+      "sha256": "12433fd94f12e7bdbcb766ce294b8d74898a0605313ebcb237e66806bb2d2518",
+      "members": 4,
+      "crc": true
+    },
+    "residual_fixtures": {
+      "path": "qa/v442/fixture_v442.zip",
+      "git_blob": "fb0d252675136941be6e7b4da312f88b2de7582c",
+      "sha256": "b4414bfbad3fd62d34de621cbc6efb60f2dca56eac6168340368670d8a4d9b8d",
+      "members": 2,
+      "crc": true
+    },
+    "debug_adapter": {
+      "path": "qa/v446/adapter_v446.zip",
+      "git_blob": "dfb43eb958f443bb449d00fdca2370c98e737a14",
+      "sha256": "7a5202b30f7c653f092e1cc1d70659b26138e6a0964f52878776943fa16f48c8",
+      "members": 1,
+      "crc": true
+    }
+  },
+  "ast": {
+    "modules": 20,
+    "all_parsed": true,
+    "source_imported": false,
+    "source_executed": false
+  },
+  "dependency_findings": [
+    {
+      "id": "D01",
+      "severity": "critical",
+      "module": "trace_handles_v436",
+      "importers": [
+        "query_type_v439.py"
+      ],
+      "import_scope": "module-level",
+      "present_in_repository_or_pinned_archives": false,
+      "worker_chain": "compile_worker_v448.py imports query_type_v439.py at module import; query_type_v439.py imports trace_handles_v436 at module level.",
+      "finding": "The pinned V448 helper closure omits trace_handles_v436.py. Reusing the legacy query_type_v439 module will fail at import time before the worker reaches its main function.",
+      "repair": "Create a Clang-only query-type/handle-observation copy that retains Observer, diff and TypeQuery but removes the unused trace_handles_v436 diagnostic runner import and its diagnostic main path."
+    },
+    {
+      "id": "D02",
+      "severity": "medium",
+      "module": "trace_handles_v436",
+      "importers": [
+        "handle_identity_v438.py"
+      ],
+      "import_scope": "function-local inside diagnostic main()",
+      "present_in_repository_or_pinned_archives": false,
+      "worker_chain": "The worker/outer use Observer and diff, not handle_identity_v438.main().",
+      "finding": "This is a deferred diagnostic-only import, not required by the imported Observer/diff API.",
+      "repair": "Exclude the legacy diagnostic main from the Clang handle-identity copy or keep the import unreachable and document it; preferred: create a minimal Clang-only copy without the unused main."
+    },
+    {
+      "id": "D03",
+      "severity": "low",
+      "module": "lifetime_v441",
+      "importers": [
+        "residual_fixture_v442.py"
+      ],
+      "import_scope": "module-level",
+      "present_in_repository": true,
+      "present_in_pinned_wrapper_dependencies": false,
+      "worker_chain": "Neither compile_worker_v448.py nor compile_outer_v448.py imports residual_fixture_v442.py; both import residual_gate_v442.py, which imports lifetime_gate_v440.py.",
+      "finding": "The residual fixture archive is not self-contained for standalone execution, but the missing module exists as qa/v441/lifetime_v441.py and is not on the V448 worker/outer import path.",
+      "repair": "If the residual fixture is run in Clang validation, add and pin qa/v441/lifetime_v441.py; do not add it to the runtime worker unless needed."
+    },
+    {
+      "id": "D04",
+      "severity": "high",
+      "module": "compile_policy_v430",
+      "importers": [
+        "compile_supervisor_v431.py",
+        "fixture_v433.py",
+        "compile_worker_v448.py"
+      ],
+      "import_scope": "module-level/transitive",
+      "present_in_pinned_archives": true,
+      "worker_chain": "win32_backend_v433 imports compile_supervisor_v431, which imports OutputBudget from compile_policy_v430; debug_adapter_v446 imports fixture_v433, which also imports compile_policy_v430.",
+      "finding": "Reusing the legacy backend/debug adapter transitively loads the MSVC policy module, even if the worker's direct planned_commands import is removed.",
+      "repair": "Create a Clang-specific supervisor/backend/debug-adapter copy: retain only Created/Snapshot data contracts and Win32 process/Job/handle primitives; use the Clang policy's own OutputBudget and explicit environment; remove fixture_v433 and compile_policy_v430 imports."
+    }
+  ],
+  "reusable_components": {
+    "win32_backend_v433": "Windows x64 process/Job/pipe/handle primitives are generic, but must be copied and rebound to a Clang-only supervisor data contract to remove compile_policy_v430 dependency.",
+    "debug_adapter_v446": "Debug event ABI, Sequence and file-handle identity concepts are reusable; copy only the monitor/sequence, replace its Python/System32-only path rule with explicit ClangModuleGate admission, and remove fixture_v433 dependency.",
+    "residual_gate_v442": "Potentially reusable for OS handle-type residual checks through lifetime_gate_v440; pin both and keep separate from runtime module admission.",
+    "compile_policy_v430": "Do not import or reuse planned_commands, validate_manifest, sanitized_environment or MSVC manifest logic. Port only required generic OutputBudget and COFF parser into Clang-specific policy."
+  },
+  "wrapper": {
+    "helper_zip_dependencies": [
+      "qa/v434/fixtures_v433.zip",
+      "qa/v442/fixture_v442.zip",
+      "qa/v446/adapter_v446.zip"
+    ],
+    "direct_dependencies": [
+      "qa/v428/pe_inventory.py",
+      "qa/v435/deadline_v435.py",
+      "qa/v436/diagnose_accounting_v436.py",
+      "qa/v438/handle_identity_v438.py",
+      "qa/v439/query_type_v439.py",
+      "qa/v441/lifetime_gate_v440.py",
+      "source_pins.json"
+    ],
+    "missing_trace_handles_dependency": true
+  },
+  "scope": {
+    "no_worker_process_created": true,
+    "no_compiler_process_created": true,
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "execution_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED"
+  },
+  "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes."
+}
