@@ -286,27 +286,27 @@ jobs:
               with (root / name).open("r", encoding="utf-8", newline="") as stream:
                   counts[name] = sum(1 for _ in csv.DictReader(stream))
           (root / "csv-counts.env").write_text(
-              f"finite_count={counts['finite_results.csv']}\\n"
-              f"nonfinite_count={counts['nonfinite_receipts.csv']}\\n"
-              f"control_count={counts['control_receipts.csv']}\\n",
+              f"finite_count={counts['finite_results.csv']}\n"
+              f"nonfinite_count={counts['nonfinite_receipts.csv']}\n"
+              f"control_count={counts['control_receipts.csv']}\n",
               encoding="utf-8",
           )
           PY
           source "$out/csv-counts.env"
-          printf '%s\\n' \\
-            'PROJECT_ID=PC-BRANCH-SQL-TAMIL' \\
-            'STAGE38_NATIVE_RUN_ID=48742507769' \\
-            'STAGE38_NATIVE_ARTIFACT_ID=16500625021' \\
-            'STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a' \\
-            "STAGE38_ADJUDICATION_RUN_ID=$GITHUB_RUN_ID" \\
-            "STAGE38_ADJUDICATION_SHA=$GITHUB_SHA" \\
-            "STAGE38_CLASSIFICATION=$classification" \\
-            "STAGE38_FINITE_TARGETS=$finite_count/12" \\
-            "STAGE38_NONFINITE_PROBES=$nonfinite_count/9" \\
-            "STAGE38_CONTROLS=$control_count/6" \\
-            'STAGE38_PRODUCTION_SQL_CHANGED=NO' \\
-            'STAGE38_NATIVE_PROBES_REPEATED=NO' \\
-            | tee "$out/acceptance-summary.txt"
+          {
+            echo 'PROJECT_ID=PC-BRANCH-SQL-TAMIL'
+            echo 'STAGE38_NATIVE_RUN_ID=48742507769'
+            echo 'STAGE38_NATIVE_ARTIFACT_ID=16500625021'
+            echo 'STAGE38_NATIVE_ARTIFACT_SHA256=71678d38175659266fc6c8528f5f73f351e769f644292fff540ddbb245b4ea5a'
+            echo "STAGE38_ADJUDICATION_RUN_ID=$GITHUB_RUN_ID"
+            echo "STAGE38_ADJUDICATION_SHA=$GITHUB_SHA"
+            echo "STAGE38_CLASSIFICATION=$classification"
+            echo "STAGE38_FINITE_TARGETS=$finite_count/12"
+            echo "STAGE38_NONFINITE_PROBES=$nonfinite_count/9"
+            echo "STAGE38_CONTROLS=$control_count/6"
+            echo 'STAGE38_PRODUCTION_SQL_CHANGED=NO'
+            echo 'STAGE38_NATIVE_PROBES_REPEATED=NO'
+          } | tee "$out/acceptance-summary.txt"
       - name: இறுதி சான்றுத் தொகுப்பின் SHA-256 manifest உருவாக்குதல்
         if: always()
         shell: bash
