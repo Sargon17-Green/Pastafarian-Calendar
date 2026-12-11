@@ -39,7 +39,7 @@ def main():
  st=ast.parse(supervisor)
  classes={n.name:ast.get_source_segment(supervisor,n) for n in st.body if isinstance(n,ast.ClassDef)}
  need("Snapshot" in classes and "Created" in classes,"V431 supervisor data classes missing")
- sup='"""Clang-only Win32 backend result data contracts; no MSVC policy imports."""\nfrom dataclasses import dataclass\n\n'+classes["Snapshot"]+"\n\n"+classes["Created"]+"\n"
+ sup='"""Clang-only Win32 backend result data contracts; no MSVC policy imports."""\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\n'+classes["Snapshot"]+"\n\n@dataclass(frozen=True)\n"+classes["Created"]+"\n"
  backend_old="from compile_supervisor_v431 import Created, Snapshot"
  need(backend.count(backend_old)==1,"backend supervisor import marker drift")
  backend=backend.replace(backend_old,"from clang_q2c04c_supervisor import Created, Snapshot")
