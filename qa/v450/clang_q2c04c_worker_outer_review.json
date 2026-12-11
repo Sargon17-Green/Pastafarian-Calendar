@@ -129,13 +129,13 @@
     "compile_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Run one source-only Q2C04c Windows job. It validates the triggering commit/branch in-step, records bootstrap diagnostics, extracts and hashes the pinned V448 source archive, and performs AST/static review only.",
+  "next": "Rerun the source-only static review after correcting the /c assertion. Then inspect the extracted source report and proceed with the isolated adapter.",
   "static_review_automation": {
     "script": "qa/v450/clang_q2c04c_static_review.py",
     "script_git_blob_sha1": "bd3e322052b9db2727b3b3ea9889f6b21816a20c",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
     "workflow_git_blob_sha1": "d1770bec2261a1ec23e3e64d8324051a107701b4",
-    "status": "RETRY_PREPARED_NO_JOB_CREATED_ON_FIRST_ATTEMPT",
+    "status": "SOURCE_REVIEW_RAN_FIXTURE_ASSERTION_CORRECTED",
     "artifact_includes_extracted_source": true,
     "source_imported_or_executed": false,
     "first_run_id": 48894351659,
@@ -145,6 +145,20 @@
     "workflow_job_if_removed": true,
     "trigger_validation_moved_to_step": true,
     "bootstrap_evidence_written_before_script": true,
-    "automatic_reruns": false
+    "automatic_reruns": false,
+    "first_job_run_id": 48896539501,
+    "first_job_id": 150376398361,
+    "first_job_created": true,
+    "windows_runner_allocated": true,
+    "checkout_passed": true,
+    "python_script_started": true,
+    "archive_extraction_and_ast_parsing_reached": true,
+    "failed_assertion": "Q2C01 compile-only flag check incorrectly expected -c; frozen clang-cl argv uses /c.",
+    "artifact": {
+      "id": 16579849241,
+      "bytes": 37181,
+      "sha256": "697447887a6424ccbe684bb95424dfa8d7d9007d52e7f46896ec1fad0528e623"
+    },
+    "correction": "Check the actual frozen /c flag and reject /link/fuse-ld options. No compiler/worker process was launched."
   }
 }

@@ -71,7 +71,7 @@ def main():
  q4=read_json(root,"qa/v450/clang_q2c04b_48879284350_adjudication.json")
  gate=read_json(root,"qa/v450/clang_q2c04c_execution_gate.json")
  need(q1["version_binding"]["value"]=="19.44.35230" and any("19.44.35230" in x for x in q1["template"]["argv"]),"Q2C01 version binding drift")
- need("-c" in q1["template"]["argv"],"Q2C01 compile-only flag missing")
+ need("/c" in q1["template"]["argv"] and "/link" not in q1["template"]["argv"] and not any("fuse-ld" in x for x in q1["template"]["argv"]),"Q2C01 compile-only/no-link command contract mismatch")
  need(q2["fixture_tests"]["passed"]==20 and q2["fixture_tests"]["total"]==20,"Q2C02 fixture result drift")
  need(q2["validation"]["msvc_fixed_file_version"]["compatibility_triple"]=="19.44.35230","Q2C02 version metadata drift")
  need(q3["unresolved_delay"]["edges"]==91 and len(q3["forwarders"]["exceptions"])==4,"Q2C03 unresolved evidence drift")
