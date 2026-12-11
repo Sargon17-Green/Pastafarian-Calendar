@@ -1778,6 +1778,7 @@ fn unrank_weave_choice(
                   #(head, updated_memo, Some(tail))
                 }
               }
+          }
           case rank > block {
             True -> {
               unrank_weave_choice(
