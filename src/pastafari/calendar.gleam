@@ -1760,7 +1760,9 @@ fn unrank_weave_choice(
         )
       {
         True -> {
-          let #(block, next_memo, next_block_cursor) = case month_id == max_month {
+          let #(block, next_memo, next_block_cursor) = case
+            month_id == max_month
+          {
             True -> #(mass, memo, block_cursor)
             False ->
               case block_cursor {
