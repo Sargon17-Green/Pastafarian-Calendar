@@ -189,7 +189,8 @@ jobs:
           set -e
           test "$red" -eq 101
           grep -Fq 'DISCOVERY12_FIXED_NEXT_BOWL_DIVERGENCE' evidence/stage24-red.txt
-          grep -Fq 'test discovery12_fixed_next_bowl_expected_red ... FAILED' evidence/stage24-red.txt
+          grep -Fq 'test discovery12_fixed_next_bowl_expected_red ...' evidence/stage24-red.txt
+          grep -Fxq 'FAILED' evidence/stage24-red.txt
           echo 'STAGE24_MATRIX=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage24-result.txt
 
       - name: Sübut paketini bağla
