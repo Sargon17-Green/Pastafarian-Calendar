@@ -1,5 +1,5 @@
 {
-  "status": "APPROVED_FOR_ONE_COMPILE_ONLY",
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
   "scope": "compile-only",
   "branch": "qa/issue29-27-v425-sdk-inventory",
   "previous_approval_consumed": true,
@@ -16,5 +16,13 @@
   "approval_recorded_at": "2026-12-11T11:00:00+02:00",
   "approval_scope": "one compile-only attempt, no link, no Native, no automatic retry",
   "expected_parent_sha": "82110999dc1096e4811f5f14b98ab1e2a36eb79b",
-  "expected_wrapper_sha256": "498b8e8e55b8139a678c2d0ad26c51c447c86f11e2bab482ab217800c88948a3"
+  "expected_wrapper_sha256": "498b8e8e55b8139a678c2d0ad26c51c447c86f11e2bab482ab217800c88948a3",
+  "approval_consumed": true,
+  "consumed_by_run_id": 48750618789,
+  "consumed_by_run_commit": "37674a302ef0f2bcf58245ac41dfc0a6badb1742",
+  "compiler_created": false,
+  "compile_authority_used": false,
+  "failure_phase": "preflight",
+  "failure_reason": "ACL_AUDIT_REJECTED_UNTRUSTED_AUTHENTICATED_USERS_WRITE_ACE",
+  "next_approval_required": true
 }

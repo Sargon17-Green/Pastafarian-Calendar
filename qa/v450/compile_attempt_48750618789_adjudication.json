@@ -1,0 +1,113 @@
+{
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
+  "run_id": 48750618789,
+  "run_attempt": 1,
+  "run_commit": "37674a302ef0f2bcf58245ac41dfc0a6badb1742",
+  "workflow_conclusion": "failure",
+  "failure_phase": "preflight",
+  "failure": "Bounded step rejected: acl_process; ACL audit rejected: 6 untrusted writable ACEs; root copies 0; owner count 0",
+  "artifact": {
+    "id": 16504040690,
+    "sha256": "fb7380a6376b42eb3c813b4c86747cb2d06f6526078338cbee100a80425f7b11",
+    "size_bytes": 83684
+  },
+  "execution": {
+    "compiler_created": false,
+    "compiler_resume_receipt_present": false,
+    "compile_authority_used": false,
+    "outer_invocation_attempted": false,
+    "compile_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "automatic_retry": false
+  },
+  "preflight": {
+    "manifest_and_file_pins": "PASS",
+    "namespace_preflight": "PASS",
+    "paths_checked": 5652,
+    "acl_audit": "REJECTED"
+  },
+  "acl": {
+    "root_c": {
+      "hash_matches": true,
+      "exception_matches": true,
+      "exact_root_ace_count": 2,
+      "inherited_root_ace_copies": 0
+    },
+    "workspace_d": {
+      "root_owner_sid": "S-1-5-18",
+      "root_sddl_sha256": "638a2f7c393c454628587f4bf2e6ac6fda7ccf90b98bc735282631283ebbb208",
+      "expected_root_sddl_sha256": "2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342",
+      "parent_dacl_sha256": "60870330d17b77a8e3340ccb7f01e427dd3176d1ce390449692a0e5b9e54a07f",
+      "expected_parent_dacl_sha256": "b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65",
+      "safe_ace_count": 0,
+      "exception_matches": false
+    },
+    "untrusted_writable_ace_count": 6,
+    "untrusted_owner_count": 0,
+    "untrusted_writable_aces": [
+      {
+        "path": "D:\\",
+        "sid": "S-1-5-11",
+        "rights": "-536805376",
+        "mask_hex": "0xE0010000",
+        "inherited": false,
+        "inheritance_flags": "ContainerInherit, ObjectInherit",
+        "propagation_flags": "InheritOnly"
+      },
+      {
+        "path": "D:\\",
+        "sid": "S-1-5-11",
+        "rights": "Modify, Synchronize",
+        "mask_hex": "0x001301BF",
+        "inherited": false,
+        "inheritance_flags": "None",
+        "propagation_flags": "None"
+      },
+      {
+        "path": "D:\\a",
+        "sid": "S-1-5-11",
+        "rights": "Modify, Synchronize",
+        "mask_hex": "0x001301BF",
+        "inherited": true,
+        "inheritance_flags": "None",
+        "propagation_flags": "None"
+      },
+      {
+        "path": "D:\\a",
+        "sid": "S-1-5-11",
+        "rights": "-536805376",
+        "mask_hex": "0xE0010000",
+        "inherited": true,
+        "inheritance_flags": "ContainerInherit, ObjectInherit",
+        "propagation_flags": "InheritOnly"
+      },
+      {
+        "path": "D:\\a\\_temp",
+        "sid": "S-1-5-11",
+        "rights": "Modify, Synchronize",
+        "mask_hex": "0x001301BF",
+        "inherited": true,
+        "inheritance_flags": "None",
+        "propagation_flags": "None"
+      },
+      {
+        "path": "D:\\a\\_temp",
+        "sid": "S-1-5-11",
+        "rights": "-536805376",
+        "mask_hex": "0xE0010000",
+        "inherited": true,
+        "inheritance_flags": "ContainerInherit, ObjectInherit",
+        "propagation_flags": "InheritOnly"
+      }
+    ]
+  },
+  "comparison": {
+    "prior_acl_pass_run_id": 48744911941,
+    "prior_runner_image": "20261129.381.1",
+    "prior_workspace_root_sddl_sha256": "2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342",
+    "prior_parent_dacl_sha256": "b866c50b73bee39b6186d461a103af0b060ad5e4c03056e23e2a16bca0cf9e65",
+    "interpretation": "The same image version produced a different D: workspace ACL baseline. The current host grants Authenticated Users (S-1-5-11) Modify on D:, inherited by D:\\a and D:\\a\\_temp. This is outside the allowlist and was correctly rejected. Do not weaken the ACL policy or treat this SID as trusted."
+  },
+  "next_action": "A new explicit owner approval is required before another workflow run or any change to the ACL trust policy."
+}
