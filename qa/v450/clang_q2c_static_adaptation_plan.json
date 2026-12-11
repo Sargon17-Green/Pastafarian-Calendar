@@ -1,5 +1,5 @@
 {
-  "status": "Q2C03_OFFLINE_GRAPH_REVIEW_COMPLETE_TARGETED_STATIC_PROBE_PENDING_Q3_BLOCKED",
+  "status": "Q2C03_OFFLINE_GRAPH_REVIEW_COMPLETE_STATIC_SYMBOL_PROBE_PREPARED_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -31,9 +31,10 @@
       "id": "Q2C-03",
       "description": "Review static module graph and export forwarder targets, unresolved delay names, and API-set alias/hashed-prefix ambiguities. Keep observed candidates separate from execution admission.",
       "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census.",
-      "status": "OFFLINE_GRAPH_REVIEW_COMPLETE_TARGETED_PROBE_PENDING",
+      "status": "OFFLINE_GRAPH_REVIEW_COMPLETE_TARGETED_PROBE_PREPARED",
       "evidence": "qa/v450/clang_q2c03_graph_review.json",
-      "next": "Inspect exact schema and forwarded export symbols; no target execution or runtime module admission."
+      "next": "Adjudicate exact schema and forwarded export symbols; no target execution or runtime module admission.",
+      "probe": "qa/v450/clang_q2c03_forwarder_static.py"
     },
     {
       "id": "Q2C-04",
@@ -49,5 +50,5 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Q2C-03 targeted static symbol probe"
+  "next": "Q2C-03 static symbol probe adjudication"
 }
