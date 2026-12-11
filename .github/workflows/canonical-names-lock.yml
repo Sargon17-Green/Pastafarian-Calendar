@@ -23,6 +23,12 @@ on:
       - 'test/discovery03_distance_audit.py'
       - 'test/discovery03_distance_qa.chpl'
       - 'test/run_discovery03_distance_qa.sh'
+      - '.github/workflows/chapel-stage38-internal-boundaries.yml'
+      - 'test/stage38_internal_boundaries.chpl'
+      - 'test/stage38_internal_boundaries_audit.py'
+      - 'test/run_stage38_tests.sh'
+      - 'test/fixtures/stage38_structure.log.gz'
+      - 'docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md'
   pull_request:
 
 permissions:
