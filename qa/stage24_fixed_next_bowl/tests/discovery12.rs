@@ -105,9 +105,7 @@ fn discovery12_fixed_id_matrix_measures_divergence() {
     assert_eq!(divergence + equal, QUERIES);
     assert_eq!(divergence, 3456);
     assert_eq!(equal, 864);
-    println!(
-        "DISCOVERY12_MATRIX=PASS ROWS=720 QUERIES=4320 DIVERGENCE=3456 EQUAL=864"
-    );
+    println!("DISCOVERY12_MATRIX=PASS ROWS=720 QUERIES=4320 DIVERGENCE=3456 EQUAL=864");
 }
 
 #[test]
@@ -123,7 +121,9 @@ fn discovery12_handler_and_lifecycle_guards() {
     for invalid_id in [0u8, 7u8] {
         let mut invalid_context = base.clone();
         let before_invalid = invalid_context.clone();
-        let invalid_handler = Discovery12FixedNextBowl { queried_bowl_id: invalid_id };
+        let invalid_handler = Discovery12FixedNextBowl {
+            queried_bowl_id: invalid_id,
+        };
         assert!(invalid_handler.query(&mut invalid_context).is_err());
         assert_eq!(invalid_context, before_invalid);
     }
@@ -133,7 +133,12 @@ fn discovery12_handler_and_lifecycle_guards() {
         .handle(&mut repeated)
         .expect("PhaseHandler faktiki sorğu yolunu icra etməlidir");
     assert_eq!(repeated.metrics.get("discovery12.fixed_next_bowl.calls"), 1);
-    assert!(repeated.logs.entries().last().unwrap().contains("DISCOVERY12"));
+    assert!(repeated
+        .logs
+        .entries()
+        .last()
+        .unwrap()
+        .contains("DISCOVERY12"));
     let before_repeat = repeated.clone();
     assert!(handler.handle(&mut repeated).is_err());
     assert_eq!(repeated, before_repeat);
@@ -162,10 +167,8 @@ fn discovery12_fixed_next_bowl_expected_red() {
     let actual = handler.query(&mut context).unwrap();
     let expected = correct_successor(&latch, 6);
     assert_eq!(
-        actual,
-        expected,
+        actual, expected,
         "DISCOVERY12_FIXED_NEXT_BOWL_DIVERGENCE rank=2 queried=6 expected={} actual={}",
-        expected,
-        actual
+        expected, actual
     );
 }
