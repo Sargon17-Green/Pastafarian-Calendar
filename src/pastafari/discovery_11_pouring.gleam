@@ -177,9 +177,13 @@ pub fn pour_visible_drops_for_days(
       calculation_day,
       target_day,
     )
-  let drops =
-    discovery_09_visible.visible_drops_for_days(calculation_day, target_day)
   let stones = discovery_06_stones.build_stones()
+  let drops =
+    discovery_09_visible.visible_drops_with_stones(
+      calculation_day,
+      target_day,
+      stones,
+    )
   run_drops(1, drops, stones, initial, [])
 }
 
