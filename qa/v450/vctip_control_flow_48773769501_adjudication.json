@@ -1,0 +1,91 @@
+{
+  "status": "STATIC_CONTROL_FLOW_ACCEPTED_NO_SUPPRESSION_PROOF",
+  "run_id": 48773769501,
+  "run_commit": "a902b15a0e9217d778afddd5ada9415a72b26299",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16517423723,
+    "bytes": 9832,
+    "sha256": "29b9f8a8078a2b1a379ec82f4e3e0fe04b39a07bdf9bcf166ae29e070b63266c",
+    "crc_verified": 5,
+    "receipt_sha256_verified": 4
+  },
+  "image": "20261129.381.1",
+  "objdump_sha256": "dad81b151bde105292a07c2ccc763f18667715a8fd1f7f2f4c35c8440ec1ed83",
+  "elapsed_ms": 766,
+  "files": [
+    {
+      "name": "cl.exe",
+      "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+      "range_rva": [
+        "0x43318",
+        "0x4370d"
+      ],
+      "xref_rvas": [
+        "0x43358",
+        "0x433ac",
+        "0x433e4",
+        "0x43439"
+      ]
+    },
+    {
+      "name": "c1.dll",
+      "sha256": "3b82d58d21354fdb611efdd5ab82ec0484acfa5f3de37ca6bea42c630ff2c24a",
+      "range_rva": [
+        "0xd02ae",
+        "0xd0494"
+      ],
+      "xref_rvas": [
+        "0xd02b7",
+        "0xd02ec",
+        "0xd0362",
+        "0xd045d"
+      ]
+    },
+    {
+      "name": "c2.dll",
+      "sha256": "e2fdfd6505cd6e9b670922733a914fbf22cae5d226943290548f24eaf699267a",
+      "range_rva": [
+        "0x4c6222",
+        "0x4c6511"
+      ],
+      "xref_rvas": [
+        "0x4c6227",
+        "0x4c62b0",
+        "0x4c63dc",
+        "0x4c64de"
+      ]
+    }
+  ],
+  "all_disassemblies_exit_zero": true,
+  "findings": {
+    "cl_unstable_path": {
+      "call_rva": "0x43416",
+      "callee_rva": "0x43040",
+      "indirect_call_rva": "0x43423",
+      "iat_slot_rva": "0x452b8",
+      "subtract_rva": "0x43429",
+      "compare_rva": "0x4342c",
+      "constant_decimal": 3600000,
+      "conditional_branch_rva": "0x43432",
+      "message_xref_rva": "0x43439",
+      "interpretation": "A nonzero callee return, subtraction from an indirect-call result, and unsigned comparison precede the unstable diagnostic. Time units, API identity and value origin not resolved. One-hour millisecond threshold is a hypothesis only."
+    },
+    "logging_guard": "The repeated test r14b,r14b in cl.exe is adjacent to message output and not evidence of an independent launch-disable switch.",
+    "limitations": [
+      "c1.dll and c2.dll ranges contain out-of-range branches, so their recovered unwind fragments are not complete decision functions.",
+      "LLVM symbol labels are nearest symbols, not verified function names.",
+      "No supported invocation-local suppression mechanism established. Do not manipulate instability state, mutexes, CLR, tool files or registry."
+    ]
+  },
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "tool_files_modified": false,
+    "acl_policy_changed": false
+  },
+  "next": "Read-only follow-up: resolve import address table and exact cl.exe callees to identify origin and units of the unstable predicate and distinguish logging from launch control. No invocation, state mutation or compiler approval."
+}
