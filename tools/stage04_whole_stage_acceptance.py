@@ -285,6 +285,16 @@ def supported_stage_state(s):
                         and "CURRENT_KIND=PATCH11" in s
                         and "CURRENT_PATCH=PATCH11" in s
                         and "EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24" in s)
+    stage24_pending = ("CURRENT_STAGE=24" in s
+                       and "LAST_COMPLETED_STAGE=23" in s
+                       and "CURRENT_KIND=DISCOVERY12" in s
+                       and "CURRENT_PATCH=PATCH12" in s
+                       and "EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_PENDING_NATIVE" in s)
+    stage24_accepted = ("CURRENT_STAGE=24" in s
+                        and "LAST_COMPLETED_STAGE=24" in s
+                        and "CURRENT_KIND=DISCOVERY12" in s
+                        and "CURRENT_PATCH=PATCH12" in s
+                        and "EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25" in s)
     return (stage04_accepted or stage05_started or stage05_accepted
             or stage06_started or stage06_accepted
             or stage07_started or stage07_accepted
@@ -300,7 +310,8 @@ def supported_stage_state(s):
             or stage18_started or stage18_accepted
             or stage19_started or stage19_accepted
             or stage20_started or stage20_accepted
-            or stage21_accepted or stage23_pending or stage23_accepted)
+            or stage21_accepted or stage23_pending or stage23_accepted
+            or stage24_pending or stage24_accepted)
 
 def verify_repo(repo:Path,sha:str):
     def git(*args):
@@ -313,11 +324,11 @@ def verify_repo(repo:Path,sha:str):
     s=(repo/"DEVELOPMENT_STAGE.md").read_text(encoding="utf-8").splitlines()
     require(supported_stage_state(s),
             "Stage04 provenance or enumerated successor state invalid")
-    if "CURRENT_STAGE=21" in s or "CURRENT_STAGE=23" in s:
+    if "CURRENT_STAGE=21" in s or "CURRENT_STAGE=23" in s or "CURRENT_STAGE=24" in s:
         stage21_record=(repo/"audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md").read_text(encoding="utf-8")
         require("STAGE21_CLOSURE=ACCEPTED" in stage21_record.splitlines(),
                 "Stage21 closure marker missing")
-    if "CURRENT_STAGE=23" in s:
+    if "CURRENT_STAGE=23" in s or "CURRENT_STAGE=24" in s:
         stage22_record=(repo/"audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md").read_text(encoding="utf-8").splitlines()
         for pin in (
             "STAGE22_CLOSURE=ACCEPTED",
@@ -339,10 +350,24 @@ def verify_repo(repo:Path,sha:str):
             "STAGE22_EQUAL=2",
         ):
             require(pin in stage22_record, "Stage22 acceptance pin missing: " + pin)
-        if "LAST_COMPLETED_STAGE=23" in s:
+        if "LAST_COMPLETED_STAGE=23" in s or "CURRENT_STAGE=24" in s:
             stage23_record=(repo/"audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md").read_text(encoding="utf-8").splitlines()
             require("STAGE23_CLOSURE=ACCEPTED" in stage23_record,
                     "Stage23 closure marker missing")
+    if "CURRENT_STAGE=24" in s:
+        stage24_record=(repo/"audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md").read_text(encoding="utf-8").splitlines()
+        require("STAGE24_SCOPE=FIXED_ID_NEXT_BOWL" in stage24_record,
+                "Stage24 scope marker missing")
+        require("PATCH12_IMPLEMENTED=NO" in stage24_record,
+                "Stage24 must not include PATCH12")
+        if "LAST_COMPLETED_STAGE=23" in s:
+            require("STAGE24_CLOSURE=NOT_CLAIMED" in stage24_record,
+                    "Stage24 pending closure marker mismatch")
+        elif "LAST_COMPLETED_STAGE=24" in s:
+            require("STAGE24_CLOSURE=ACCEPTED" in stage24_record,
+                    "Stage24 accepted closure marker mismatch")
+        else:
+            raise AssertionError("Stage24 predecessor state invalid")
     record=(repo/"audit/STAGE_04_RUST_FINAL_ACCEPTANCE_2026-11-22.md").read_text(encoding="utf-8")
     for pin in ("STAGE04_FINAL_DISPOSITION=ACCEPTED", "SOURCE_CI_SHA=fd0d125a2621c99fb9b356a845d40ebb91aa3e53",
                 "STAGE04_CI_RUN=45069086364", "NAMES_LOCK_RUN=45069086363",
@@ -691,6 +716,33 @@ class UnitTests(unittest.TestCase):
             with self.subTest(last=last, kind=kind, patch=patch, marker=marker):
                 self.assertFalse(supported_stage_state([
                     "CURRENT_STAGE=23", f"LAST_COMPLETED_STAGE={last}",
+                    f"CURRENT_KIND={kind}", f"CURRENT_PATCH={patch}",
+                    f"EXPECTED_REPOSITORY_STATE={marker}"]))
+
+    def test_stage24_pending_is_supported_successor(self):
+        self.assertTrue(supported_stage_state([
+            "CURRENT_STAGE=24", "LAST_COMPLETED_STAGE=23",
+            "CURRENT_KIND=DISCOVERY12", "CURRENT_PATCH=PATCH12",
+            "EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_PENDING_NATIVE"]))
+
+    def test_stage24_accepted_is_supported_successor(self):
+        self.assertTrue(supported_stage_state([
+            "CURRENT_STAGE=24", "LAST_COMPLETED_STAGE=24",
+            "CURRENT_KIND=DISCOVERY12", "CURRENT_PATCH=PATCH12",
+            "EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25"]))
+
+    def test_stage24_inconsistent_state_fails_closed(self):
+        for last, kind, patch, marker in (
+            (22, "DISCOVERY12", "PATCH12", "DISCOVERY12_STAGE24_PENDING_NATIVE"),
+            (23, "DISCOVERY12", "PATCH12", "DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25"),
+            (24, "DISCOVERY12", "PATCH12", "DISCOVERY12_STAGE24_PENDING_NATIVE"),
+            (24, "PATCH11", "PATCH11", "DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25"),
+            (24, "DISCOVERY12", "PATCH11", "DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25"),
+            (25, "DISCOVERY12", "PATCH12", "DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25"),
+        ):
+            with self.subTest(last=last, kind=kind, patch=patch, marker=marker):
+                self.assertFalse(supported_stage_state([
+                    "CURRENT_STAGE=24", f"LAST_COMPLETED_STAGE={last}",
                     f"CURRENT_KIND={kind}", f"CURRENT_PATCH={patch}",
                     f"EXPECTED_REPOSITORY_STATE={marker}"]))
 

@@ -8,6 +8,7 @@ on:
       - 'DEVELOPMENT_STAGE.md'
       - 'src/lib.rs'
       - 'src/patch11_order_latch.rs'
+      - 'tools/stage04_whole_stage_acceptance.py'
       - 'qa/stage23_order_latch/**'
       - 'qa/stage24_fixed_next_bowl/**'
       - 'audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md'

@@ -7,6 +7,7 @@ on:
     paths:
       - 'DEVELOPMENT_STAGE.md'
       - 'src/patch11_order_latch.rs'
+      - 'tools/stage04_whole_stage_acceptance.py'
       - 'qa/stage24_fixed_next_bowl/**'
       - 'audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md'
       - '.github/workflows/rust-az-stage24-discovery12.yml'
@@ -94,6 +95,7 @@ jobs:
               ".github/workflows/rust-az-stage19-patch09.yml",
               ".github/workflows/rust-az-stage20-discovery10.yml",
               ".github/workflows/rust-az-stage21-patch10.yml",
+              "tools/stage04_whole_stage_acceptance.py",
           }
           base = "2c99185990b9cbe72c51c900a34e51f46b161e32"
           head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
