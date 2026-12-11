@@ -93,13 +93,14 @@
 (defn- binomial-factorial-cache-qa! []
   (let [old (private-var 'binomial)
         cached (private-var 'binomial-product-cached-exact)
-        context ((private-var 'new-context))
+        context (assoc ((private-var 'new-context)) :budget-contract :canonical-p3332-v1)
         cases (concat (for [n (range 31) k (range (inc n))] [n k])
                       (for [n [122 123 1024 3699 3700]
                             k [0 1 2 17 61 121 122]
                             :when (<= k n)] [n k]))
         ledger ((private-var 'new-arithmetic-ledger) {:W 88866N :payload 1311791198N})
-        charged ((private-var 'new-context) {:ledger ledger})
+        charged (assoc ((private-var 'new-context) {:ledger ledger})
+                       :budget-contract :canonical-p3332-v1)
         cache (:suffix-cache charged)]
     (doseq [[n k] cases]
       (require! (= (old n k) (cached context n k))
@@ -117,12 +118,16 @@
               :binomial-factorial-cache-control-drift {})
     (require! (= 1 (.size ^java.util.LinkedHashMap cache))
               :binomial-factorial-cache-reuse-drift {})
-    ;; Fill the SAME LRU with distinct ordinary suffix-shaped keys. The
-    ;; factorial is evicted, not retained in an extra cache.
+    (require! (.containsKey ^java.util.LinkedHashMap cache
+                            [:canonical-p3332-v1 :binomial-factorial 7])
+              :binomial-factorial-cache-key-missing {})
+    ;; Vul dezelfde LRU met verschillende gewone suffixsleutels.
+    ;; De echte P3332-factorialsleutel moet verdwijnen; er is geen aparte cache.
     (doseq [i (range 2048)]
       ((private-var 'cache-put!) cache [[i] 0 0] 1N))
     (require! (and (= 2048 (.size ^java.util.LinkedHashMap cache))
-                   (not (.containsKey ^java.util.LinkedHashMap cache [:p3332-factorial 7])))
+                   (not (.containsKey ^java.util.LinkedHashMap cache
+                                      [:canonical-p3332-v1 :binomial-factorial 7])))
               :binomial-factorial-cache-eviction-drift {})
     (require! (= (old 102 7) (cached charged 102 7))
               :binomial-factorial-cache-recompute-value {})

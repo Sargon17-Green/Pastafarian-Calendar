@@ -400,19 +400,22 @@
           (throw (ex-info "closed month still has remaining days" {:state state})))
         (when (some #(not (pos? %)) (subvec counts closed))
           (throw (ex-info "live month has no remaining days" {:state state})))
-        (let [tail-factor (if (= :canonical-p2122-v1 (:budget-contract context))
-                            tail-factor-p2122-inplace
-                            tail-factor-inplace)
+        (let [contract (:budget-contract context)
               answer
               (cond
                 (= closed month-count)
                 1N
 
                 (= opened closed)
-                (tail-factor (nth counts closed)
-                             (subvec counts (inc closed))
-                             true
-                             context)
+                (if (= :canonical-p2122-v1 contract)
+                  (tail-factor-p2122-inplace (nth counts closed)
+                                             (subvec counts (inc closed))
+                                             true
+                                             context)
+                  (tail-factor-inplace (nth counts closed)
+                                       (subvec counts (inc closed))
+                                       true
+                                       context))
 
                 :else
                 (let [[active-days base]
@@ -424,15 +427,20 @@
                           (let [amount (nth counts index)
                                 next-active (alt-add context active-days amount)
                                 next-base (alt-mul context base
-                                              (if (#{:canonical-p3332-v1 :canonical-p2122-v1}
-                                                     (:budget-contract context))
+                                              (case contract
+                                                :canonical-p3332-v1
+                                                (binomial-product-cached-exact context (dec next-active)
+                                                                               (dec amount))
+                                                :canonical-p2122-v1
                                                 (binomial-product-cached-exact context (dec next-active)
                                                                                (dec amount))
                                                 (binomial context (dec next-active)
                                                           (dec amount))))]
                             (recur (inc index) next-active next-base))))]
                   (alt-mul context base
-                           (tail-factor active-days (subvec counts opened) false context))))]
+                           (if (= :canonical-p2122-v1 contract)
+                             (tail-factor-p2122-inplace active-days (subvec counts opened) false context)
+                             (tail-factor-inplace active-days (subvec counts opened) false context))))]
           (cache-put! cache state answer))))))
 
 (defn- legal-moves [state]
