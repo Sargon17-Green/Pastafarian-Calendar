@@ -262,6 +262,34 @@ jobs:
           path: build/v32_mersenne_add_qa/
           if-no-files-found: error
 
+      - name: V32 ስብስበ ድምረ ተረፋት በarena
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          GOMAXPROCS: '2'
+          GOMEMLIMIT: 256MiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_banked_mersenne.py --phase build
+      - name: V32 ፍትነተ chunk ወbank ድምረ ተረፋት
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_banked_mersenne.py --phase run --wall-seconds 180
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-banked-mersenne-${{ github.sha }}
+          path: build/v32_banked_mersenne_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:
