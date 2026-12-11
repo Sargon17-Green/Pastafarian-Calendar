@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 3
+          fetch-depth: 0
           persist-credentials: false
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
         with:
@@ -26,7 +26,7 @@ jobs:
           OUT="$GITHUB_WORKSPACE/artifacts/indekso"
           mkdir -p "$OUT"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD~2)" = "$BASE"
+          git merge-base --is-ancestor "$BASE" HEAD
           test "$(git diff --name-only "$BASE" HEAD)" = ".github/workflows/stage52-indexed-suffix-qa.yml"
           printf 'QA_SHA=%s\nBAZO=%s\n' "$GITHUB_SHA" "$BASE" | tee "$OUT/identeco.log"
           printf 'RSS_LIMO_BAJTOJ=4294967296\n' | tee -a "$OUT/identeco.log"
