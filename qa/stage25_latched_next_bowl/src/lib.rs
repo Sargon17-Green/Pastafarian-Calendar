@@ -2,7 +2,7 @@
 
 use pastafarian_calendar_rust_az::patch11_order_latch::{
     discovery12_fixed_next_bowl::old_next_bowl_fixed_name, latched_order_at_46,
-    next_bowl_from_latch,
+    legacy_order_diagnostic, next_bowl_from_latch,
 };
 use pastafarian_calendar_rust_az::{MonsterContext, MonsterError, MonsterErrorCode, PhaseHandler};
 
@@ -30,7 +30,7 @@ pub fn next_bowl_query_patch12(
         || observation.drop_ordinal != 46
         || observation.post_stir_orders.len() != 12
         || observation.post_stir_orders.last() != Some(&observation.final_legacy_order)
-        || context.post_stir_order_diagnostic != Some(observation.final_legacy_order)
+        || legacy_order_diagnostic(context) != Some(observation.final_legacy_order)
         || context.metrics.get("patch11.order_latch.calls") != 1
         || context.metrics.get("patch10.snapshot_stir.calls") != 1
         || context.metrics.get("discovery12.fixed_next_bowl.calls") != 0
