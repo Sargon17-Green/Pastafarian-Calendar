@@ -234,6 +234,23 @@ jobs:
           path: build/v32_arena_dispatch_qa/
           if-no-files-found: error
 
+      - name: V32 ፍትነተ SM83 ድምረ ተረፋት
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_mersenne_add.py --wall-seconds 180
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-mersenne-add-${{ github.sha }}
+          path: build/v32_mersenne_add_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:
