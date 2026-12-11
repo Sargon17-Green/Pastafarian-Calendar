@@ -1,0 +1,178 @@
+name: المرحلة 23 — قبول القفل الجديد للأوراق الأربع
+
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-new-source-matrix.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: false-arabic-stage23-new-source-matrix
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/FALSE+العربية' && github.run_attempt == 1 && github.event.before == '293a2ab28d2e6a178b1acee84c536cc239bedbc3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: تثبيت الرأس والمصدر والمفسر
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git rev-parse HEAD^)" = 293a2ab28d2e6a178b1acee84c536cc239bedbc3
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/false-arabic-stage23-new-source-matrix.yml
+          test "$(git rev-parse HEAD:src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          test "$(git hash-object tools/stage23_new_source_matrix.py)" = 79504de616a328717bdf474bc6e7dcde63f2bb61
+          echo '6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false' | sha256sum -c -
+          test "$(git -C source_lock rev-parse HEAD)" = 422874de123623dc262eecc80e3624fc9f02c281
+          test "$(git diff --name-only 422874de123623dc262eecc80e3624fc9f02c281 HEAD -- src)" = src/bigint.false
+          mkdir -p upstream upstream_src evidence/runtime_build
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          git -C upstream_src rev-parse HEAD > evidence/runtime_build/runtime_observed.txt
+          gcc --version > evidence/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/runtime_build/compiler_stdout.txt 2> evidence/runtime_build/compiler_stderr.txt
+          test -z "$(git -C upstream_src status --porcelain)"
+          echo 'a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int' | sha256sum -c -
+          sha256sum upstream/false_int > evidence/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/runtime_build/false_int
+          python3 -m py_compile tools/stage23_new_source_matrix.py tools/stage23_leaf_lifetime.py tools/stage23_full_differential.py tools/stage23_full_differential_batch.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+      - name: بوابة العمر المحدود والتنظيف والزوج 8
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_new_source_matrix.py --mode instrumented --pair-index 8 --preflight
+      - name: حفظ بصمات الأدلة
+        if: always()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence
+          (cd evidence && find runtime_build stage23_new_source -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum > NEW_SOURCE_SHA256SUMS) || test -s evidence/NEW_SOURCE_SHA256SUMS
+      - name: حفظ الأدلة حتى عند الإخفاق
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-instrumented-8-gate-${{ github.run_id }}
+          path: |
+            evidence/runtime_build/
+            evidence/stage23_new_source/
+            evidence/NEW_SOURCE_SHA256SUMS
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
+
+  matrix:
+    needs: gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/FALSE+العربية' && github.run_attempt == 1 && github.event.before == '293a2ab28d2e6a178b1acee84c536cc239bedbc3' && needs.gate.result == 'success'
+    name: ${{ matrix.mode }}-pair-${{ matrix.index }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mode: [instrumented, original]
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]
+        exclude:
+          - mode: instrumented
+            index: 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: ${{ github.sha }}
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 422874de123623dc262eecc80e3624fc9f02c281
+          path: source_lock
+          persist-credentials: false
+      - name: تثبيت الرأس والمصدر والمفسر
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git rev-parse HEAD^)" = 293a2ab28d2e6a178b1acee84c536cc239bedbc3
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/false-arabic-stage23-new-source-matrix.yml
+          test "$(git rev-parse HEAD:src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          test "$(git hash-object tools/stage23_new_source_matrix.py)" = 79504de616a328717bdf474bc6e7dcde63f2bb61
+          echo '6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false' | sha256sum -c -
+          test "$(git -C source_lock rev-parse HEAD)" = 422874de123623dc262eecc80e3624fc9f02c281
+          test "$(git diff --name-only 422874de123623dc262eecc80e3624fc9f02c281 HEAD -- src)" = src/bigint.false
+          mkdir -p upstream upstream_src evidence/runtime_build
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/runtime_build/runtime_fetch.log 2>&1
+          git -C upstream_src checkout -q --detach FETCH_HEAD
+          test "$(git -C upstream_src rev-parse HEAD)" = "$RUNTIME_PIN"
+          git -C upstream_src rev-parse HEAD > evidence/runtime_build/runtime_observed.txt
+          gcc --version > evidence/runtime_build/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src \
+            upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c \
+            upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c \
+            upstream_src/src/token.c -o upstream/false_int \
+            > evidence/runtime_build/compiler_stdout.txt 2> evidence/runtime_build/compiler_stderr.txt
+          test -z "$(git -C upstream_src status --porcelain)"
+          echo 'a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int' | sha256sum -c -
+          sha256sum upstream/false_int > evidence/runtime_build/runtime.sha256
+          cp upstream/false_int evidence/runtime_build/false_int
+          python3 -m py_compile tools/stage23_new_source_matrix.py tools/stage23_leaf_lifetime.py tools/stage23_full_differential.py tools/stage23_full_differential_batch.py
+          node --check source_lock/tools/preintegration_op57_design_oracle.mjs
+      - name: تنفيذ خلية واحدة من القفل الجديد
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/stage23_new_source_matrix.py --mode "${{ matrix.mode }}" --pair-index "${{ matrix.index }}"
+      - name: حفظ بصمات الأدلة
+        if: always()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence
+          (cd evidence && find runtime_build stage23_new_source -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum > NEW_SOURCE_SHA256SUMS) || test -s evidence/NEW_SOURCE_SHA256SUMS
+      - name: حفظ الأدلة حتى عند الإخفاق
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-${{ matrix.mode }}-${{ matrix.index }}-${{ github.run_id }}
+          path: |
+            evidence/runtime_build/
+            evidence/stage23_new_source/
+            evidence/NEW_SOURCE_SHA256SUMS
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
