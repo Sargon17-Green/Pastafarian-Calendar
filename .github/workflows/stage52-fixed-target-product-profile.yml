@@ -19,7 +19,7 @@ jobs:
       - name: Elprenu la precizan produktan fonton
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 856ec5941dd14d7e6b642aeb49ebb9a7265822e4
+          ref: 4e178887b21917a47d1f46300883fdbc5ef2929f
           persist-credentials: false
 
       - name: Instalu la fiksitajn ilojn
@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           out="$GITHUB_WORKSPACE/stage52-prefix-calltime-silent"
           mkdir -p "$out"
-          test "$(git rev-parse HEAD)" = "856ec5941dd14d7e6b642aeb49ebb9a7265822e4"
-          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "287b7783259601473c336405a10b4438212c234a"
+          test "$(git rev-parse HEAD)" = "4e178887b21917a47d1f46300883fdbc5ef2929f"
+          test "$(git rev-parse HEAD:src/pastafari/calendar.gleam)" = "b414f8dc85f08bdf9ee11073677be0d61d541119"
           test "$(git rev-parse HEAD:src/pastafari/month_weave_suffix.gleam)" = "9743caf128b3503ac21c471e61f81b322c4a03aa"
           test "$(git rev-parse HEAD:src/pastafari/calendar_sauce.gleam)" = "c7486619b97d97d26698b5dbb81260c6d4d6675b"
           gleam build 2>&1 | tee "$out/gleam-build.log"
@@ -156,7 +156,7 @@ jobs:
               {Cal, collect_anchor_candidates, CandidateArity},
               {Cal, collect_anchor_closes, 6}, {Cal, valid_year_pair, 3},
               {Cal, sort_anchor_candidates, 3}, {Cal, build_year_structure, 3},
-              {Cal, weave_prefix_factors, 4}, {Cal, unrank_weave_choice, 13},
+              {Cal, weave_prefix_blocks, 4}, {Cal, weave_prefix_block_list, 4}, {Cal, unrank_weave_choice, 13},
               {Cal, count_weavings_from_factor, 6}, {Cal, choose_month_weaving, 2},
               {Cal, legal_weave_move, 5}, {Cal, apply_weave_move, 5}, {Cal, last_legal_weave_move, 4},
               {Suffix, reverse_counts, 2}, {Suffix, reverse_counts_with_length, 3}, {Suffix, reverse_prefix_counts, 3},
@@ -168,7 +168,6 @@ jobs:
               {Suffix, build_binomial_rows_for_k, 5}, {Suffix, build_binomial_rows, 4},
               {Suffix, build_binomial_weight_cache_for, 2},
               {Suffix, fused_final_rows_weighted_loop, 3},
-              {Suffix, weave_prefix_ratios, 3},
               {Cal, legal_weave_move, 5}, {Cal, apply_weave_move, 5},
               {Sauce, sauce, 2}
             ],
