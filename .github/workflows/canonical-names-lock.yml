@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE36_DISCOVERY18_CONTRACT.md'
+      - 'docs/STAGE37_DISCOVERY19_CONTRACT.md'
       - 'docs/ARCHITECTURE.md'
       - 'docs/STAGE06_DISCOVERY03_CONTRACT.md'
       - 'docs/STAGE07_PATCH03_CONTRACT.md'
@@ -767,7 +768,7 @@ jobs:
           retention-days: 30
 
       - name: Виконати етап 36 Discovery18 — характеристика переходів між роками
-        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        if: github.ref == 'refs/heads/Chapel+Українська-мова' && github.sha == '55edad4934825cbd0f96d9c966512b426c0a5fdc'
         shell: bash
         run: |
           set -euo pipefail
@@ -776,7 +777,7 @@ jobs:
           grep -Fxq 'STAGE_36_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage36-native.log"
 
       - name: Зберегти докази етапу 36 навіть за помилки
-        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова' && github.sha == '55edad4934825cbd0f96d9c966512b426c0a5fdc'
         uses: actions/upload-artifact@v4
         with:
           name: chapel-stage36-discovery18-evidence
@@ -785,6 +786,26 @@ jobs:
             ${{ runner.temp }}/chapel-stage36-evidence/
           if-no-files-found: warn
           retention-days: 30
+      - name: Виконати етап 37 Discovery19 — API calendarDate для року 5001
+        if: github.ref == 'refs/heads/Chapel+Українська-мова'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage37-native.log"
+          bash test/run_stage37_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage37-native.log"
+          grep -Fxq 'STAGE_37_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage37-native.log"
+
+      - name: Зберегти докази етапу 37 навіть за помилки
+        if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage37-discovery19-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage37-native.log
+            ${{ runner.temp }}/chapel-stage37-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
 
       - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
         shell: bash

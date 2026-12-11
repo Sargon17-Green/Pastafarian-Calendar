@@ -1094,3 +1094,21 @@ STAGE_36_SUPPLEMENTARY_AUDIT_NEXT=Оцінити лише точний CI-зап
 STAGE_37_CONTRACT=NOT_PRESENT
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
+
+
+## Stage37 Discovery19 — перевірка API calendarDate для року 5001
+
+[2026-12-11 | STAGE37_DISCOVERY19_IMPLEMENTED_CI_PENDING]
+
+Після прийняття Stage36 визначено окремий обмежений контракт: перевірити фактичний API calendarDate на першому й останньому дні року 5001. Контракт: docs/STAGE37_DISCOVERY19_CONTRACT.md. Базовий день FOUNDATION_DAY=-15055671; рік 5001 має ворота 4..14, дні -15053459..-15047892. Native окремо формує знімок структури; два свіжі API-запуски перевіряють перший і останній день. Незалежний Python відтворює п'ять полів дати з меж воріт, розбиття котлет, плетіння місяців і канонічного каталогу.
+
+STAGE_37_KIND=DISCOVERY19_YEAR5001_CALENDAR_DATE_API_BOUNDARY
+STAGE_37_STATE=IMPLEMENTED_CI_PENDING
+STAGE_37_ACCEPTANCE=NOT_ACCEPTED
+STAGE_37_PARENT_HEAD=55edad4934825cbd0f96d9c966512b426c0a5fdc
+STAGE_37_CONTRACT=docs/STAGE37_DISCOVERY19_CONTRACT.md
+STAGE_37_TARGETS=first_day:-15053458;last_day:-15047892
+STAGE_37_RESOURCE=Chapel2.10.0;compile180s;Native300s_each;RSS768MiB;threads2;virtual4GiB
+STAGE_37_NEXT=Оцінити лише точний CI-запуск нового HEAD: усі три Native-процеси, 10/10 полів незалежного диференціалу, межі ресурсів, коди виходу та артефакт/маніфест. Не дублювати запуск; без Stage6, production promotion, main, merge або release.
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
