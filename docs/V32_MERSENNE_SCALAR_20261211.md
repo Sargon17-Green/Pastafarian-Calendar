@@ -54,7 +54,7 @@ s=(2*s+1) mod d፤ k በbounded additive cycle። ዑደት እመ
 በባይት ይትፈጠር x+k*M፡ ድኅረዚ long division እምላዕለ ወታሕተ።
 ቅድመ ጽሕፈት ይትፈተን capacity፡ unit ወlease።
 መመለስ በchunk ይጠቀም 256-byte stage ከtable ዘcursor/length፤
-አልቦ Native division ውስተ ዝንቱ commit። ቅምሩ በHost byte QA
+አልቦ Native division ውስተ ቀዳማይ commit03171b98። ቅምሩ በHost byte QA
 ይትፈተን ምስለ Python `pow(d,-1,M)` oracle።
 
 ## አናቅጽ
@@ -85,13 +85,13 @@ RGBDS1.0.4/PyBoy2.9.0፡ በbinaries ተፈትነ፤ Docker እምCI ይትጸ�
 10588 small exact cases፡ 4943 nonunit መከልከላት፡ 5 invalid፡
 23112 fourTight unit ፍትነታት፡ 128 full-width ውጽአት ምስለ
 Python modular inverse ተሣነዩ። numerator እስከ1004 bytes፡
-አኮ ዝክረ Native ልክዕ። ዘSM83 division ግብር ገና ኢተገብረ።
+አኮ ዝክረ Native ልክዕ። ዘSM83 division ግብር ይእዜ ተገብረ፤ ኪዳን ወ1427 ፍትነታት
+በ[V32_MERSENNE_DIVISION_20261211.md](V32_MERSENNE_DIVISION_20261211.md)።
 
 ## NEXT
 
-መርምር ሐዲስ CI በSHA/log/BUILD/RESULT/manifests።
-ቀጽል Native scalar division ከመ ኪዳነ ላዕለ፡ reverse chunk
-table ውስተ256 B stage፡ bounded additive cycle፡ W+2 SRAM capacity
-preflight፡ independent byte/Python oracle፡ ወcaller/lease/scrub ፍትነት።
+መርምር ሐዲስ division CI በSHA/log/BUILD/RESULT/manifests።
+ድኅረዚ ደምር add/mul/div በክፍለ count recurrence ዘተወሰነ፡
+fourTight ወindependent exact oracle፡ measured T/stack/lease/scrub።
 ዘእንበለ ሙሉ count/CRT/rank/unrank ወT/stack/ROM አናቅጽ
 Stage1 ኢይትወከፍ።
