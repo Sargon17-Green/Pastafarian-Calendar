@@ -110,8 +110,7 @@ fn discovery13_biased_modulo_expected_red() {
         actual, expected
     );
     assert_eq!(
-        actual,
-        expected,
+        actual, expected,
         "DISCOVERY13_BIASED_MODULO_SELECTION: bərabər saylar gözlənirdi"
     );
 }

@@ -130,7 +130,11 @@ jobs:
           {
             echo "src/lib.rs=$(git rev-parse "$GITHUB_SHA:src/lib.rs")"
             echo "Cargo.toml=$(git rev-parse "$GITHUB_SHA:Cargo.toml")"
-            echo "Cargo.lock=$(git rev-parse "$GITHUB_SHA:Cargo.lock")"
+            if git cat-file -e "$GITHUB_SHA:Cargo.lock" 2>/dev/null; then
+              echo "Cargo.lock=$(git rev-parse "$GITHUB_SHA:Cargo.lock")"
+            else
+              echo 'Cargo.lock=ABSENT'
+            fi
             echo 'PRODUCTION_DIFF_FROM_STAGE26_BASE=NONE'
           } > evidence/source-pins.txt
 

@@ -150,3 +150,24 @@ MAIN_MERGE_RELEASE=NOT_PERFORMED
 Cari HEAD 4d720705, Stage25 keçidinin e4c939 əsasından sonrakı iki sənəd/CI qapısı commit-indən sonra gəlir. Həmin aralıqda src/, tests/, kök Cargo.toml və Cargo.lock dəyişməyib. Stage25 auditində e4c939 üzərində dörd keçid təkrarının tamamlanması və uğurlu nəticələri qeydə alınıb. 4d720705 üzərində adlar kilidi, Stage23 regressiyası və Stage24 qəbul qapısı ayrıca tamamlandı; Stage23 təkrar artefaktı yeni bağlanma iddiası vermir, əvvəlki qəbul edilmiş Stage23 vəziyyəti saxlanılır.
 
 Namizəd yalnız qa/stage26_biased_modulo/ daxilində köhnə modulo xəritələməsini, tam sayma düsturunu və eyni halqanın sərhəd şahidlərini yoxlayır. PATCH13 rejection seçicisi, istehsal kodu, geniş seçim yolu və Cargo asılılıqları bu commit-də dəyişdirilmir. Hazırkı vəziyyət yalnız namizədin hazırlanmasıdır; Native, oracle, strict-RED və mərhələ qəbulu hələ iddia edilmir.
+
+
+## 9. İlk namizəd icrası və sübut edilmiş format düzəlişi
+
+STAGE26_FIRST_CI_RUN=48870037623
+STAGE26_FIRST_CI_JOB=150283724801
+STAGE26_FIRST_CI_ARTIFACT_ID=16567191946
+STAGE26_FIRST_CI_ARTIFACT_BYTES=3421
+STAGE26_FIRST_CI_ARTIFACT_SHA256=08a588619ea5a0c93039c4e74b88988ed7c5a759de4765b7990733b192fbcf25
+STAGE26_FIRST_CI_ZIP_CRC=14/14
+STAGE26_FIRST_CI_MANIFEST=13/13
+STAGE26_FIRST_CI_WORKSPACE_FORMAT=PASS
+STAGE26_FIRST_CI_QA_FORMAT=FAIL_ONE_ASSERT_EQ_LAYOUT
+STAGE26_FIRST_CI_WORKSPACE_NATIVE=NOT_RUN
+STAGE26_FIRST_CI_QA_NATIVE=NOT_RUN
+STAGE26_FIRST_CI_ORACLE=NOT_RUN
+STAGE26_FIRST_CI_STRICT_RED=NOT_RUN
+STAGE26_ROOT_CARGO_LOCK=ABSENT
+STAGE26_FIRST_CI_FAILURE=ONLY_QA_RUSTFMT_BEFORE_NATIVE
+
+İlk namizəd run-u 89cec6d6e9130f60846784d312953dffe19bbe83 başlığında tamamlandı/uğursuz oldu. Arxiv CRC 14/14, daxili manifest 13/13 yoxlamasından keçdi. Format fərqi yalnız tests/discovery13.rs faylında assert_eq! arqumentlərinin bir sətirdə yerləşdirilməsi idi; mənbə tokenləri və test məntiqi dəyişdirilmir. Workspace format exit0, QA format exit1; buna görə workspace/QA Native, oracle və strict-RED işə düşmədi. Kök Cargo.lock Git ağacında mövcud deyil; əvvəlki source-pins addımı bu yoxluğu fatal git rev-parse mesajı ilə göstərirdi, lakin addımın çıxış kodunu pozmurdu. Növbəti workflow düzəlişi bu vəziyyəti açıq şəkildə Cargo.lock=ABSENT kimi qeydə alır.
