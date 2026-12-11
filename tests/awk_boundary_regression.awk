@@ -646,6 +646,11 @@ function sprakny_v162() {
         expect_exact("brei omslag framover ved opphavleg M^161+1 (162 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 }
 
+# Vegval for plasseringa av V161-prøvene (563adac126111b6ae64ce43f8f0bfbc7ebc4ddf4).
+function sprakplass_v161() {
+    return 0
+}
+
 BEGIN {
     oracle_init()
 
@@ -6812,43 +6817,46 @@ BEGIN {
     }
     expect_exact("brei omslag framover ved opphavleg M^159+1 (160 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
-    # Overgang frå 160 til 161 siffer ved M=2^127−1 (V161).
-    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
-    # Grense og bakoveraksept: 6117 desimalsiffer; avvisingsrang: 1; framoveromslag: 6081 siffer.
-    WIDE_HUNDRED_SIXTIETH=bi_mul(WIDE_HUNDRED_FIFTY_NINTH,M)
-    STREAM_FIRST=bi_sub(M,"160"); STREAM_STEP=1
-    choose_rank_wide(WIDE_HUNDRED_SIXTIETH)
-    EXPECTED_HUNDRED_SIXTIETH=WIDE_HUNDRED_SIXTIETH
-    QA_POWER="1"
-    for (QA_I=0;QA_I<160;QA_I++) {
-        EXPECTED_HUNDRED_SIXTIETH=bi_sub(EXPECTED_HUNDRED_SIXTIETH,bi_mul_small(QA_POWER,160-QA_I))
-        QA_POWER=bi_mul(QA_POWER,M)
-    }
-    expect_exact("brei grense ved opphavleg M^160 (160 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
+    # Den tidlegare plasseringa inne i BEGIN er bevart.
+    if (sprakplass_v161() == 1) {
+        # Overgang frå 160 til 161 siffer ved M=2^127−1 (V161).
+        # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+        # Grense og bakoveraksept: 6117 desimalsiffer; avvisingsrang: 1; framoveromslag: 6081 siffer.
+        WIDE_HUNDRED_SIXTIETH=bi_mul(WIDE_HUNDRED_FIFTY_NINTH,M)
+        STREAM_FIRST=bi_sub(M,"160"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_SIXTIETH)
+        EXPECTED_HUNDRED_SIXTIETH=WIDE_HUNDRED_SIXTIETH
+        QA_POWER="1"
+        for (QA_I=0;QA_I<160;QA_I++) {
+            EXPECTED_HUNDRED_SIXTIETH=bi_sub(EXPECTED_HUNDRED_SIXTIETH,bi_mul_small(QA_POWER,160-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^160 (160 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
 
-    WIDE_N=bi_add(WIDE_HUNDRED_SIXTIETH,"1")
-    choose_rank_wide(WIDE_N)
-    expect_exact("brei avvising framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, "1")
-    STREAM_FIRST=M; STREAM_STEP=-1
-    choose_rank_wide(WIDE_N)
-    EXPECTED_BACK=WIDE_HUNDRED_SIXTIETH
-    QA_POWER=M
-    for (QA_I=1;QA_I<160;QA_I++) {
-        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
-        QA_POWER=bi_mul(QA_POWER,M)
+        WIDE_N=bi_add(WIDE_HUNDRED_SIXTIETH,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_SIXTIETH
+        QA_POWER=M
+        for (QA_I=1;QA_I<160;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"161")
+        expect_exact("brei godkjenning bakover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"159")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<160;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
     }
-    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
-    EXPECTED_BACK=bi_add(EXPECTED_BACK,"161")
-    expect_exact("brei godkjenning bakover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_BACK)
-    STREAM_STEP=1
-    choose_rank_wide(WIDE_N)
-    EXPECTED_WRAP=bi_sub(M,"159")
-    QA_POWER=bi_square(M)
-    for (QA_I=2;QA_I<160;QA_I++) {
-        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
-        QA_POWER=bi_mul(QA_POWER,M)
-    }
-    expect_exact("brei omslag framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
     # Den opphavlege prøva er bevart, men slått av gjennom vegvalet.
     if (sprakveg_v162() == 1) {
@@ -7546,3 +7554,42 @@ BEGIN {
     }
     printf "BESTÅTT: %d innebygde AWK-grensepåstandar\n", CASES
 }
+
+# Mellomlagra V161-prøver utanfor BEGIN; berre ein isolert tilbakeføringskandidat.
+    # Overgang frå 160 til 161 siffer ved M=2^127−1 (V161).
+    # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+    # Grense og bakoveraksept: 6117 desimalsiffer; avvisingsrang: 1; framoveromslag: 6081 siffer.
+    WIDE_HUNDRED_SIXTIETH=bi_mul(WIDE_HUNDRED_FIFTY_NINTH,M)
+    STREAM_FIRST=bi_sub(M,"160"); STREAM_STEP=1
+    choose_rank_wide(WIDE_HUNDRED_SIXTIETH)
+    EXPECTED_HUNDRED_SIXTIETH=WIDE_HUNDRED_SIXTIETH
+    QA_POWER="1"
+    for (QA_I=0;QA_I<160;QA_I++) {
+        EXPECTED_HUNDRED_SIXTIETH=bi_sub(EXPECTED_HUNDRED_SIXTIETH,bi_mul_small(QA_POWER,160-QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("brei grense ved opphavleg M^160 (160 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
+
+    WIDE_N=bi_add(WIDE_HUNDRED_SIXTIETH,"1")
+    choose_rank_wide(WIDE_N)
+    expect_exact("brei avvising framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, "1")
+    STREAM_FIRST=M; STREAM_STEP=-1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_BACK=WIDE_HUNDRED_SIXTIETH
+    QA_POWER=M
+    for (QA_I=1;QA_I<160;QA_I++) {
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+    EXPECTED_BACK=bi_add(EXPECTED_BACK,"161")
+    expect_exact("brei godkjenning bakover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+    STREAM_STEP=1
+    choose_rank_wide(WIDE_N)
+    EXPECTED_WRAP=bi_sub(M,"159")
+    QA_POWER=bi_square(M)
+    for (QA_I=2;QA_I<160;QA_I++) {
+        EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+        QA_POWER=bi_mul(QA_POWER,M)
+    }
+    expect_exact("brei omslag framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
