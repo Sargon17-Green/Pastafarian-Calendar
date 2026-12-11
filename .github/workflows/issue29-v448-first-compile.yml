@@ -53,8 +53,8 @@ jobs:
           New-PrivateDirectory $root
           New-PrivateDirectory $boot
           try{
-            if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:OWNER_APPROVAL_MESSAGE -notlike 'OWNER_APPROVED_ONE_COMPILE_ONLY:*' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'dd6ff288c4f7e8486cd8b1971826f8835d9751b3'){throw 'Commit/parent drift'}
+            if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:OWNER_APPROVAL_MESSAGE -notlike 'OWNER_APPROVED_ONE_COMPILE_ONLY:*' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261207.389.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '06480221990ea9a019ce688f0dd3956e70c15edd'){throw 'Commit/parent drift'}
             $approvalPath=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/compile_approval_gate.json'
             $approval=Get-Content -LiteralPath $approvalPath -Raw | ConvertFrom-Json
             if($approval.status -ne 'APPROVED_FOR_ONE_COMPILE_ONLY' -or $approval.approval_commit_message -ne $env:OWNER_APPROVAL_MESSAGE -or $approval.scope -ne 'compile-only' -or $approval.max_compiler_resumes -ne 1 -or $approval.link_allowed -ne $false -or $approval.native_allowed -ne $false -or $approval.retry_allowed -ne $false -or $approval.bundle_sha256 -ne '8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef' -or $approval.patched_outer_sha256 -ne 'b472ca13642b0ed0bdbfa17dc2702f108798717edb2c960b67773878125c91b4'){throw 'Owner approval gate mismatch'}
@@ -88,7 +88,7 @@ jobs:
             $raw=[IO.File]::ReadAllText($wrapper).Replace("`r`n","`n").Replace("`r","`n")
             $old='a9b4db6aba627e6f787249d42cede13161f181bc'
             if([regex]::Matches($raw,[regex]::Escape($old)).Count -ne 1){throw 'Wrapper parent marker'}
-            $new=$raw.Replace($old,'dd6ff288c4f7e8486cd8b1971826f8835d9751b3')
+            $new=$raw.Replace($old,'06480221990ea9a019ce688f0dd3956e70c15edd')
             $oldEvent='-or $env:GITHUB_EVENT_NAME -ne ''push'''
             $newEvent='-or $env:GITHUB_EVENT_NAME -ne ''push'' -or -not $env:OWNER_APPROVAL_MESSAGE.StartsWith(''OWNER_APPROVED_ONE_COMPILE_ONLY:'')'
             if([regex]::Matches($new,[regex]::Escape($oldEvent)).Count -ne 1){throw 'Wrapper owner approval marker'}
@@ -165,8 +165,8 @@ jobs:
             [IO.File]::WriteAllText($corrected,$new,[Text.UTF8Encoding]::new($false))
             $actualWrapperHash=(Get-FileHash -LiteralPath $corrected -Algorithm SHA256).Hash.ToLowerInvariant()
             Copy-Item -LiteralPath $corrected -Destination (Join-Path $out 'run_v450.corrected.ps1')
-            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='a9072bee7c13e2439449eb8cf7b76ce70311988d4506de6f0982cc0581fe4d23';bytes=(Get-Item -LiteralPath $corrected).Length;parent='dd6ff288c4f7e8486cd8b1971826f8835d9751b3'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
-            if($actualWrapperHash -ne 'a9072bee7c13e2439449eb8cf7b76ce70311988d4506de6f0982cc0581fe4d23'){throw 'Corrected V450 wrapper pin drift'}
+            [ordered]@{actual_sha256=$actualWrapperHash;expected_sha256='05b4bc6f1aeaa8ff5ff56aed5e0648a0733e7c160718c9beb84f9731ae5652ef';bytes=(Get-Item -LiteralPath $corrected).Length;parent='06480221990ea9a019ce688f0dd3956e70c15edd'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'wrapper_hash.json') -Encoding utf8
+            if($actualWrapperHash -ne '05b4bc6f1aeaa8ff5ff56aed5e0648a0733e7c160718c9beb84f9731ae5652ef'){throw 'Corrected V450 wrapper pin drift'}
             & $corrected -Root $root -RepositoryRoot $env:GITHUB_WORKSPACE -ReceiptDir $out
           } catch {
             if(-not (Test-Path -LiteralPath (Join-Path $out 'failure.json'))){
