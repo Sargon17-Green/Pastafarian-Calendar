@@ -1,9 +1,7 @@
 use num_bigint::BigInt;
 use pastafarian_calendar_rust_az::patch10_snapshot_stir::observe_snapshot_stir;
 use pastafarian_calendar_rust_az::patch11_order_latch::{
-    discovery12_fixed_next_bowl::{
-        old_next_bowl_fixed_name, Discovery12FixedNextBowl,
-    },
+    discovery12_fixed_next_bowl::{old_next_bowl_fixed_name, Discovery12FixedNextBowl},
     latched_order_at_46, OrderLatchPatch11,
 };
 use pastafarian_calendar_rust_az::{MonsterContext, PhaseHandler};
@@ -85,9 +83,18 @@ fn discovery12_fixed_id_matrix_measures_divergence() {
             }
 
             assert_eq!(latched_order_at_46(&context), Some(latch));
-            assert_eq!(context.patch11_order_latch_observation, base.patch11_order_latch_observation);
-            assert_eq!(context.patch10_snapshot_stir_observation, base.patch10_snapshot_stir_observation);
-            assert_eq!(context.patch10_snapshot_stir_input, base.patch10_snapshot_stir_input);
+            assert_eq!(
+                context.patch11_order_latch_observation,
+                base.patch11_order_latch_observation
+            );
+            assert_eq!(
+                context.patch10_snapshot_stir_observation,
+                base.patch10_snapshot_stir_observation
+            );
+            assert_eq!(
+                context.patch10_snapshot_stir_input,
+                base.patch10_snapshot_stir_input
+            );
             assert_eq!(context.metrics.get("patch11.order_latch.calls"), 1);
             assert_eq!(context.metrics.get("discovery12.fixed_next_bowl.calls"), 1);
             assert_eq!(context.diagnostics.len(), base.diagnostics.len() + 1);

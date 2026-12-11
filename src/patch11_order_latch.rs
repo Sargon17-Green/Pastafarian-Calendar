@@ -194,7 +194,11 @@ pub mod discovery12_fixed_next_bowl {
     ///
     /// Bu funksiya qəsdən order_at_46_latch sırasını nəzərə almır.
     pub fn old_next_bowl_fixed_name(id: u8) -> u8 {
-        if id == 6 { 1 } else { id + 1 }
+        if id == 6 {
+            1
+        } else {
+            id + 1
+        }
     }
 
     /// Stage24-ün faktiki sorğu yolu. Latch yalnız predecessor-un hazır
@@ -226,11 +230,15 @@ pub mod discovery12_fixed_next_bowl {
             || context.metrics.get("patch11.order_latch.calls") != 1
             || context.metrics.get("patch10.snapshot_stir.calls") != 1
         {
-            return Err(invalid("PATCH11 predecessor müşahidəsi və sayğacları uyğun gəlmir"));
+            return Err(invalid(
+                "PATCH11 predecessor müşahidəsi və sayğacları uyğun gəlmir",
+            ));
         }
 
         if context.metrics.get("discovery12.fixed_next_bowl.calls") != 0 {
-            return Err(invalid("sabit-ID sorğusu eyni kontekstdə yalnız bir dəfə icra edilə bilər"));
+            return Err(invalid(
+                "sabit-ID sorğusu eyni kontekstdə yalnız bir dəfə icra edilə bilər",
+            ));
         }
 
         let fixed_next = old_next_bowl_fixed_name(queried_bowl_id);
@@ -244,9 +252,9 @@ pub mod discovery12_fixed_next_bowl {
             "DISCOVERY12_FIXED_NEXT_BOWL queried={} fixed_next={} order_at_46_latch={}",
             queried_bowl_id, fixed_next, latch_text
         ));
-        context.logs.push(
-            "DISCOVERY12: növbəti kasa köhnə sabit ID qaydası ilə seçildi",
-        );
+        context
+            .logs
+            .push("DISCOVERY12: növbəti kasa köhnə sabit ID qaydası ilə seçildi");
         context.metrics.bump("discovery12.fixed_next_bowl.calls");
         Ok(fixed_next)
     }
