@@ -1,0 +1,44 @@
+{
+  "status": "STATIC_IAT_ACCEPTED_CRASH_BACKOFF_IDENTIFIED_NO_SUPPORTED_SUPPRESSION",
+  "run_id": 48775238142,
+  "run_commit": "95feb8a9062a2922b6912c3979f8fea1e4ba98d6",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16518640808,
+    "bytes": 6191,
+    "sha256": "00d050635496b2ae2886bbb384b2e2750b1810d826612467dadb9fa9ddbd2148",
+    "crc_verified": 3,
+    "internal_sha256_verified": 2,
+    "cl_iat_sha256": "71f43cffe775a52c6c452ed889900295c4b1c47fd89bef033c7d86551335625c",
+    "suite_sha256": "1b88201be5935ddc4d6c8f639715988d91a7e2419e195fcede3e11393a8bc2bc"
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 329,
+  "cl_sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+  "objdump_sha256": "dad81b151bde105292a07c2ccc763f18667715a8fd1f7f2f4c35c8440ec1ed83",
+  "imports": 318,
+  "ranges": 2,
+  "findings": {
+    "clock": "KERNEL32!GetTickCount64 returns milliseconds since system startup",
+    "registry_reader": "ADVAPI32!RegOpenKeyExW, RegGetValueW, RegCloseKey; reads LastCrash as REG_QWORD, requires successful 8-byte read, otherwise returns zero",
+    "registry_version_string": "14.44.35230.0 (embedded; tool directory 14.44.35207; not a pin mismatch)",
+    "threshold_ms": 3600000,
+    "comparison": "Unsigned elapsed tick difference; nonzero recorded value within threshold follows nonlaunch return path; zero or elapsed >= threshold continues to launch path.",
+    "launch_api": "KERNEL32!CreateProcessW",
+    "interpretation": "Static evidence supports internal crash backoff, not a supported telemetry-disable option. Post-launch timeout/crash diagnostic paths call another internal function whose writes were not analyzed. No state manipulation or behavioral test authorized."
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-gettickcount64",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-reggetvaluew"
+  ],
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "acl_policy_changed": false,
+    "tool_files_modified": false
+  },
+  "next": "Do not fabricate crash state or alter registry. No documented supported launch suppression established. Recommend evaluating a separately qualified alternative compiler or asking Microsoft for a supported invocation-local option. No further compiler execution without new explicit approval."
+}
