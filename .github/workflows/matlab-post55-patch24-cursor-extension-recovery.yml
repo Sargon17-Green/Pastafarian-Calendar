@@ -1,0 +1,233 @@
+name: MATLAB Post55 PATCH24 — odzyskowa weryfikacja zamrożonego artefaktu — sekcja 42
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-cursor-extension-recovery.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify-frozen-artifact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONINTMAXSTRDIGITS: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sprawdź dokładne uruchomienie, zadanie, blokady nazw i poprzedni zaakceptowany artefakt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p evidence/recovery
+          api=https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions
+          for run in 48865892119 48852685746 48865891883 48852685610; do
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/runs/$run" -o "evidence/recovery/run-$run.json"
+          done
+          jq -e '.status=="completed" and .conclusion=="failure" and .head_sha=="a51858fa467a9c5f5cc99d89a18aff71a2e66592" and .head_branch=="MATLAB+Polski"' evidence/recovery/run-48865892119.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="566d8a3c9aba448c8060a7208665c16998bd495a" and .head_branch=="MATLAB+Polski"' evidence/recovery/run-48852685746.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="a51858fa467a9c5f5cc99d89a18aff71a2e66592" and .head_branch=="MATLAB+Polski"' evidence/recovery/run-48865891883.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="566d8a3c9aba448c8060a7208665c16998bd495a" and .head_branch=="MATLAB+Polski"' evidence/recovery/run-48852685610.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/jobs/150268962615" -o evidence/recovery/original-job.json
+          jq -e '.run_id==48865892119 and .status=="completed" and .conclusion=="failure" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="failure")' evidence/recovery/original-job.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/jobs/150222076030" -o evidence/recovery/previous-native-job.json
+          jq -e '.run_id==48852685746 and .status=="completed" and .conclusion=="success"' evidence/recovery/previous-native-job.json
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16566335549/zip" -o sekcja42.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16560330901/zip" -o prior.zip
+          test "$(stat -c%s sekcja42.zip)" = 731417
+          printf '%s\n' 'fdfeff84fc5eb01dc6018b2f41ffab25917f596f4f3eeca165e2aca5f2f63559  sekcja42.zip' '64378fbd7eee358d294e1924a16dae39649c8df93d8b15ebb0251e867c4767f8  prior.zip' | sha256sum -c -
+          unzip -t sekcja42.zip
+          unzip -t prior.zip
+          unzip -q sekcja42.zip -d evidence
+          test "$(cat evidence/qa.sha)" = a51858fa467a9c5f5cc99d89a18aff71a2e66592
+          test "$(cat evidence/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
+          python3 - <<'PY'
+          import zipfile,json
+          from pathlib import Path
+          with zipfile.ZipFile('sekcja42.zip') as z:
+              assert z.testzip() is None and len(z.namelist())==12
+          with zipfile.ZipFile('prior.zip') as z:
+              assert z.testzip() is None and len(z.namelist())==12
+              assert z.read('qa.sha').decode().strip()=='566d8a3c9aba448c8060a7208665c16998bd495a'
+              assert z.read('source.sha').decode().strip()=='341927541dccc940bfc5e2b4073c21c647261278'
+              prior_input=json.loads(z.read('extension/cursor-input.json'))
+              prior_rows=json.loads(z.read('extension/result.json'))
+              assert len(prior_input['priorPrefix'])==205 and len(prior_rows)==5
+              a=prior_rows[-1]
+              assert a['prefix']==[44,19,17,15,4]
+          b=json.loads(Path('evidence/extension/cursor-input.json').read_text())
+          assert b['priorPrefix']==prior_input['priorPrefix']+a['prefix']
+          assert len(b['priorPrefix'])==210
+          assert all(a[x]==b[y] for x,y in [('remaining','remaining'),('opened','openedUpTo'),('closed','closedUpTo'),('rank','rank'),('count','expectedCount')])
+          assert b['previousRunId']==48852685746 and b['previousArtifactId']==16560330901
+          assert b['previousArtifactSha256']=='64378fbd7eee358d294e1924a16dae39649c8df93d8b15ebb0251e867c4767f8'
+          assert b['previousHeadSha']=='566d8a3c9aba448c8060a7208665c16998bd495a'
+          assert b['previousNativeRunId']==48852685746 and b['previousNativeJobId']==150222076030
+          assert b['previousNativeArtifactId']==16560330901 and b['previousNativeHeadSha']=='566d8a3c9aba448c8060a7208665c16998bd495a'
+          print('PREDECESSOR_EXACT')
+          PY
+          grep -F "assert prefix==[44,19,17,15,4]" <(git show a51858fa467a9c5f5cc99d89a18aff71a2e66592:.github/workflows/matlab-post55-patch24-cursor-extension.yml)
+          ! grep -F "assert prefix==[44,19,17,15,4]" .github/workflows/matlab-post55-patch24-cursor-extension.yml
+          grep -F "assert len(prefix)==5" .github/workflows/matlab-post55-patch24-cursor-extension.yml
+          grep -F "[WERYFIKACJA_ODBUDOWY]" .github/workflows/matlab-post55-patch24-cursor-extension.yml
+          git rev-parse HEAD > evidence/recovery/qa-recovery.sha
+      - name: Niezależnie zweryfikuj zamrożony artefakt sekcji 42 bez ponawiania Native
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          timeout 300s python3 -u - <<'PY' | tee evidence/recovery/recovery-verifier.log
+          import json, math, sys, time
+          from pathlib import Path
+          sys.set_int_max_str_digits(0)
+          p=Path('evidence/extension')
+          rows=json.loads((p/'result.json').read_text())
+          w=json.loads((p/'watch.json').read_text())
+          ws=json.loads((p/'watch_started.json').read_text())
+          inp=json.loads((p/'cursor-input.json').read_text())
+          L=inp['originalLengths']; R=inp['remaining'].copy()
+          o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
+          assert len(inp['priorPrefix'])==210 and inp['maxSteps']==5
+          assert inp['previousRunId']==48852685746
+          assert inp['previousArtifactId']==16560330901
+          assert inp['previousArtifactSha256']=='64378fbd7eee358d294e1924a16dae39649c8df93d8b15ebb0251e867c4767f8'
+          assert inp['previousHeadSha']=='566d8a3c9aba448c8060a7208665c16998bd495a'
+          assert inp['previousNativeRunId']==48852685746 and inp['previousNativeJobId']==150222076030
+          assert inp['previousNativeArtifactId']==16560330901 and inp['previousNativeHeadSha']=='566d8a3c9aba448c8060a7208665c16998bd495a'
+          started=time.monotonic()
+          def reference_forward(R,o,c):
+              if c==len(R): return 1
+              n=R[c]; F=[0,1]+[0]*(n-1)
+              for j in range(c+1,len(R)):
+                  m=R[j]; total=sum(F); G=[0]*(n+m+1)
+                  if m==1: G[n+m]=total
+                  else:
+                      s=0
+                      for k in range(1,n+2):
+                          s+=F[k-1]
+                          e=s if j>o else total
+                          if e: G[k]=e*math.comb(n+m-k-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          def reference_reverse(R,o,c):
+              if c==len(R):return 1
+              n=R[c];F=[0]*n;F[-1]=1
+              for j in range(c+1,len(R)):
+                  m=R[j];total=sum(F);G=[0]*(n+m)
+                  if m==1:G[0]=total
+                  else:
+                      s=0
+                      for q in range(n+m-1,m-2,-1):
+                          d=q-m+1
+                          if d<n:s+=F[d]
+                          G[q]=(s if j>o else total)*math.comb(q-1,m-2)
+                  F=G;n+=m
+              return sum(F)
+          import functools, itertools
+          # Zwiń nieuporządkowane wiersze prefiksu do sum z użyciem tożsamości Vandermonde'a.
+          # Zachowaj rozkład ostatniego prefiksu.
+          # Buforuj wyłącznie znormalizowane liczności sufiksów i ograniczone wektory dwumianowe.
+          @functools.lru_cache(maxsize=256)
+          def coeff(n,m):
+              k=m-2; v=1; out=[v]
+              for q in range(k+1,n+m-1):
+                  v=v*q//(q-k);out.append(v)
+              return tuple(out)
+          @functools.lru_cache(maxsize=512)
+          def suffix(n,m,tail,rev):
+              if m==0: F=[0]*(n-1)+[1] if rev else [0,1]+[0]*(n-1)
+              elif m==1:
+                  F=[1]+[0]*n if rev else [0]*(n+1)+[1];n+=m
+              else:
+                  cs=coeff(n,m);F=[0]*(m-1)+list(cs) if rev else [0]+list(reversed(cs))+[0]*(m-1);n+=m
+              for m in tail:
+                  if m==1: F=[sum(F)]+[0]*n if rev else [0]*(n+1)+[sum(F)]
+                  else:
+                      cs=coeff(n,m);s=0
+                      if rev:
+                          G=[0]*(n+m)
+                          for q in range(n+m-1,m-2,-1):
+                              d=q-m+1
+                              if d<n:s+=F[d]
+                              if s:G[q]=s*cs[q-m+1]
+                      else:
+                          G=[0]*(n+m+1)
+                          for k in range(1,n+2):
+                              s+=F[k-1]
+                              if s:G[k]=s*cs[n+1-k]
+                      F=G
+                  n+=m
+              return sum(F)
+          def normalized_count(R,o,c,rev):
+              if c==len(R):return 1
+              last=min(o,len(R)-1);n=R[c];total=1
+              if last==c:return suffix(n,0,tuple(R[c+1:]),rev)
+              for m in R[c+1:last]:
+                  n+=m;total*=math.comb(n-1,m-1)
+              return total*suffix(n,R[last],tuple(R[last+1:]),rev)
+          def count(R,o,c):return normalized_count(R,o,c,False)
+          def count_end(R,o,c):return normalized_count(R,o,c,True)
+          tests=0
+          for size in range(1,6):
+              for lengths in itertools.product(range(1,4),repeat=size):
+                  for cc in range(size+1):
+                      for oo in range(cc,size+1):
+                          rr=[0]*cc+list(lengths[cc:])
+                          assert reference_forward(rr,oo,cc)==reference_reverse(rr,oo,cc)==count(rr,oo,cc)==count_end(rr,oo,cc)
+                          tests+=1
+          assert tests==6651
+          print('SMALL_GEOMETRY_DIFFERENTIAL',tests,flush=True)
+          suffix.cache_clear();coeff.cache_clear()
+          assert count(R,o,c)==count_end(R,o,c)==int(inp['expectedCount'])
+          assert len(rows)==inp['maxSteps']==5
+          prefix=[];reuse=0;blocks_checked=0
+          for row in rows:
+              before_c=c
+              choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
+              blocks_checked+=len(choices)
+              parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
+              blocks=[0]*len(L)
+              for j in choices:
+                  child=R.copy();n=child[j];child[j]-=1
+                  no=o+int(n==L[j]);nc=c+int(n==1)
+                  blocks[j]=count(child,no,nc)
+                  assert blocks[j]==count_end(child,no,nc)>0
+              assert len(row['blocks'])==len(L)==45
+              assert sum(blocks)==parent and list(map(int,row['blocks']))==blocks
+              for j in choices:
+                  if rank>blocks[j]:rank-=blocks[j]
+                  else:break
+              assert j in choices and 0<rank<=blocks[j]
+              n=R[j];R[j]-=1;o+=int(n==L[j]);c+=int(n==1);prefix.append(j+1)
+              assert row['prefix']==(prefix[0] if len(prefix)==1 else prefix)
+              assert row['remaining']==R and row['opened']==o and row['closed']==c
+              assert int(row['rank'])==rank and int(row['count'])==blocks[j]
+              assert 0<row['seconds']<=600
+              assert row['reused']>=0 and row['built']>=0
+              assert row['built']+row['reused']==len(L)-before_c-1
+              reuse+=row['reused']
+              print('STEP_VERIFIED',len(prefix),prefix[-1],len(choices),flush=True)
+          assert len(prefix)==5
+          assert blocks_checked==225
+          assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
+          assert 0<rank<=int(rows[-1]['count'])
+          assert reuse==sum(r['reused'] for r in rows)
+          assert w['reason'] is None and w['samples']>0 and w['pid']==int((p/'matlab.pid').read_text())>0
+          assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
+          assert ws['limit_bytes']==3*1024**3 and ws['limit_seconds']==10000
+          assert 0<time.monotonic()-started<=300
+          print('INCREMENTAL_CURSOR_EXTENSION_ARTIFACT_ORACLE_PASS',prefix,'reused',reuse,
+                'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
+                'opened',o,'closed',c,'rankDigits',len(str(rank)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-sekcja42-weryfikacja-odzyskowa
+          path: evidence/
+          retention-days: 30
