@@ -1,0 +1,24 @@
+{
+  "families": 28,
+  "internal_offset_cases": 252,
+  "legacy_rows": 26024,
+  "valid_rows": 15322,
+  "invalid_rows": 10702,
+  "control_cases": 84,
+  "first_invalid": {
+    "g": 7,
+    "k": 6,
+    "r": 1,
+    "legacy_rank": 6,
+    "partition": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "legacy_count": 6,
+    "valid_count": 5
+  }
+}
