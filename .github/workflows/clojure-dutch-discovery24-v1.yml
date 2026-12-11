@@ -1,0 +1,125 @@
+name: DISCOVERY24-v1 — zeven afzonderlijke Native-vergelijkingen
+on:
+  push:
+    branches: ['Clojure\+Nederlands']
+    paths:
+      - '.github/workflows/clojure-dutch-discovery24-v1.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: clojure-dutch-discovery24-v1
+  cancel-in-progress: false
+jobs:
+  vergelijking:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Clojure+Nederlands' && github.run_attempt == 1 && github.event.before == 'b9f2e38dfb0411f04d051482a4bea8ad5002de00'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        geval: [base-first, base-middle, base-last, previous-last, next-first, shifted-plus-17, shifted-minus-23]
+    env:
+      GEVAL: ${{ matrix.geval }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exacte bron en ongewijzigde bestaande routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p discovery24-v1-evidence
+          {
+            git rev-parse HEAD
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD^)" = b9f2e38dfb0411f04d051482a4bea8ad5002de00
+            test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/clojure-dutch-discovery24-v1.yml
+            test "$(git diff --name-only c463cd6c657240e030177c928b5f6777800d320e HEAD -- src)" = src/pastafari/discovery24_v1.clj
+            test "$(git hash-object src/pastafari/discovery24_v1.clj)" = 2dbe17b63acf1bbca9764af3cc41c9b0788d68b0
+            test "$(git hash-object test/pastafari/discovery24_v1_test.clj)" = cc35fa042f058d760ace2fa89214a56e064d306b
+            test "$(git hash-object qa/clojure-dutch/discovery24_v1_oracle_pins.edn)" = 2273b75a1e89b57a5236de79364b928327017980
+            test "$(git hash-object test/pastafari/normative_oracle.clj)" = 5b2f486a12aeb8ff3cea0d762ba26882d67fb4cc
+            sha256sum src/pastafari/discovery24_v1.clj test/pastafari/discovery24_v1_test.clj qa/clojure-dutch/discovery24_v1_oracle_pins.edn
+          } | tee discovery24-v1-evidence/identiteit.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - name: Vast historisch onafhankelijk prefixbewijs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GEVAL" in
+            base-middle) aid=16382161237; bytes=51595; sha=73a88f62c500343516b8adfa01ff29440b3df3f1ec409b13c69d030d2ffc803b; invoer=p2122_v1_normative_input.json; inputsha=f1c61c5f3b779e3a44ac3ed4d7f062f7635b25d6519fa8e4a67adce7b870ad05; bewijs=p2122_v1_five_field_oracle.edn; proofsha=3a7cb18d08b40ee0e1616a84731a63adee1cd18187c83a8b5a4382223bde7823 ;;
+            shifted-plus-17) aid=15427597263; bytes=8686; sha=d20f9b49ab6f1b109a3fbd938a183dacdb54eaaf21a0abeb67d78e5f9f105e7d; invoer=discovery24_canonical_dp_input.json; inputsha=3c23ca964deaf3986f4a00fae711c3cb1281800902456bb132ebc700ad81259a; bewijs=discovery24_p520_v2_oracle.edn; proofsha=b34fba84efcd44e5597309cb4ff32f01b0d623142170e2e9eed77df592deab47 ;;
+            shifted-minus-23) aid=16498357742; bytes=12544; sha=7dd83af3e045ef47dba0607cad4f56de53829cb8f320de7479a1380cbf9bc3a5; invoer=discovery24_p3332_v1_input.json; inputsha=dd4c027a3bfb830e9da981519fc0d3ccac51b61d2ae46982e68d56a2570a9705; bewijs=discovery24_p3332_v1_oracle.edn; proofsha=f9f3c9f073de6f72600ccf935f5d05e6b1cea857e67f490dfa1b0188fb59a913 ;;
+            *) exit 0 ;;
+          esac
+          e=discovery24-v1-evidence
+          curl --fail --silent --show-error --location --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$aid/zip" -o "$e/historisch.zip"
+          test "$(stat -c %s "$e/historisch.zip")" = "$bytes"
+          echo "$sha  $e/historisch.zip" | sha256sum -c -
+          python3 - "$invoer" "$inputsha" "$bewijs" "$proofsha" <<'PY'
+          import hashlib,json,pathlib,re,sys,zipfile
+          p=pathlib.Path("discovery24-v1-evidence")
+          i,ih,b,bh=sys.argv[1:]
+          with zipfile.ZipFile(p/"historisch.zip") as z:
+              assert z.testzip() is None
+              x,y=z.read(i),z.read(b)
+          assert hashlib.sha256(x).hexdigest()==ih
+          assert hashlib.sha256(y).hexdigest()==bh
+          d=json.loads(x)
+          assert d["project_id"]=="PC-BRANCH-CLOJURE-DUTCH"
+          profile=d["profile"]
+          total=str(d["weaving_total"])
+          rank=str(d["weaving_rank"])
+          assert all(type(n)==int and 4<=n<=123 for n in profile)
+          assert re.fullmatch("[1-9][0-9]*",total) and re.fullmatch("[1-9][0-9]*",rank)
+          (p/"oracle.edn").write_bytes(y)
+          (p/"oracle-input.edn").write_text('{:profile ['+" ".join(map(str,profile))+'] :total "'+total+'" :rank "'+rank+'"}\n')
+          print("HISTORISCH_ORAKEL_SHA_CRC_PASS")
+          PY
+      - name: Begrensde echte opt-in en onafhankelijke vijfveldvergelijking
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$PWD/discovery24-v1-evidence"
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          timeout --kill-after=5s 90s clojure -Sdeps '{:paths ["src" "test"]}' -Spath > "$e/classpath.txt"
+          cp="$(cat "$e/classpath.txt")"
+          case "$GEVAL" in
+            base-middle) wall=660s ;;
+            shifted-plus-17) wall=300s ;;
+            shifted-minus-23) wall=600s ;;
+            *) wall=180s ;;
+          esac
+          unit="discovery24-v1-$GITHUB_RUN_ID-$GEVAL"
+          # De bestaande cgroup-bewaker leest de grenzen en de werkelijke piek terug.
+          # Modus oracle vermijdt uitsluitend de P2122-specifieke oude uitvoermarker;
+          # de nieuwe resultaatmarker wordt hieronder afzonderlijk verplicht.
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --property=MemoryMax=768M --property=RuntimeMaxSec="$wall" --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="GITHUB_RUN_ID=$GITHUB_RUN_ID" --setenv="GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT" --unit="$unit" /bin/bash "$PWD/qa/clojure-dutch/p2122_native_service.sh" oracle "$e" "$JAVA_HOME/bin/java" -Xmx512m -XX:ActiveProcessorCount=2 -cp "$cp" clojure.main -m pastafari.discovery24-v1-test "$GEVAL"
+          grep -Fx "PASS_DISCOVERY24_V1_CASE_ONLY $GEVAL" "$e/oracle.log"
+          test -s "$e/resultaat.edn"
+      - name: Bewaar de ruwe bewijzen
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p discovery24-v1-evidence
+          (cd discovery24-v1-evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery24-v1-${{ matrix.geval }}-${{ github.run_id }}
+          path: discovery24-v1-evidence/
+          if-no-files-found: error
+          retention-days: 90
