@@ -6824,9 +6824,11 @@ BEGIN {
         EXPECTED_HUNDRED_SIXTIETH=bi_sub(EXPECTED_HUNDRED_SIXTIETH,bi_mul_small(QA_POWER,160-QA_I))
         QA_POWER=bi_mul(QA_POWER,M)
     }
+    expect_exact("brei grense ved opphavleg M^160 (160 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTIETH)
 
     WIDE_N=bi_add(WIDE_HUNDRED_SIXTIETH,"1")
     choose_rank_wide(WIDE_N)
+    expect_exact("brei avvising framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, "1")
     STREAM_FIRST=M; STREAM_STEP=-1
     choose_rank_wide(WIDE_N)
     EXPECTED_BACK=WIDE_HUNDRED_SIXTIETH
@@ -6837,6 +6839,7 @@ BEGIN {
     }
     EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
     EXPECTED_BACK=bi_add(EXPECTED_BACK,"161")
+    expect_exact("brei godkjenning bakover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_BACK)
     STREAM_STEP=1
     choose_rank_wide(WIDE_N)
     EXPECTED_WRAP=bi_sub(M,"159")
@@ -6845,6 +6848,7 @@ BEGIN {
         EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
         QA_POWER=bi_mul(QA_POWER,M)
     }
+    expect_exact("brei omslag framover ved opphavleg M^160+1 (161 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 
     # Den opphavlege prøva er bevart, men slått av gjennom vegvalet.
     if (sprakveg_v162() == 1) {
