@@ -8,18 +8,26 @@ use pastafarian_calendar_rust_az::{MonsterContext, PhaseHandler};
 use rust_az_stage22_qa::legacy_order_overwrite;
 use rust_az_stage24_qa::{BOWL_IDS, QUERIES, RANKS};
 
-fn stones() -> Vec<BigInt> {
-    (1..=6).map(BigInt::from).collect()
+fn stones() -> [BigInt; 5] {
+    [2u8, 3, 5, 7, 11].map(BigInt::from)
 }
 
-fn bowls() -> Vec<BigInt> {
-    (11..=16).map(BigInt::from).collect()
+fn bowls() -> [BigInt; 6] {
+    [11u8, 23, 37, 53, 71, 97].map(BigInt::from)
 }
 
 fn predecessor(rank: usize) -> MonsterContext {
     let legacy = legacy_order_overwrite(rank);
-    let mut context = observe_snapshot_stir(0, 1, 1, BigInt::from(rank), 46, stones(), bowls())
-        .expect("Stage21 müşahidəsi hazırlanmalıdır");
+    let mut context = observe_snapshot_stir(
+        0u8.into(),
+        1u8.into(),
+        1,
+        BigInt::from(rank),
+        46,
+        stones(),
+        bowls(),
+    )
+    .expect("Stage21 müşahidəsi hazırlanmalıdır");
 
     let handler = OrderLatchPatch11 {
         drop_ordinal: 46,
