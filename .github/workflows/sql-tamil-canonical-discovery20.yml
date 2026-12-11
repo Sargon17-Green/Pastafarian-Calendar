@@ -111,8 +111,7 @@ jobs:
             sql/15_stage02_year5000_gate_candidates.sql \
             sql/16_stage02_year5000.sql \
             sql/17_stage02_adjacent_year_navigation.sql \
-            sql/18_stage02_target_year_navigation.sql
-          ; do
+            sql/18_stage02_target_year_navigation.sql; do
             timeout 600s docker exec -i -e PGOPTIONS='-c statement_timeout=540000' -u postgres sql-tamil-stage40 psql -X -v ON_ERROR_STOP=1 -d candidate_prod < "$file"
           done
       - name: செயல்பாட்டு பண்புகளும் தொடக்க நிலையும்
@@ -137,17 +136,17 @@ jobs:
           import csv, hashlib, io, json, math, os, pathlib, subprocess, sys, time, zipfile
           from decimal import Decimal
           from collections import Counter
-          
+
           out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "stage40-evidence"
           archive = pathlib.Path(os.environ["RUNNER_TEMP"]) / "stage39.zip"
           functions = ("gate_index_at_or_after", "exact_gate_index")
           targets = {d + k for d in (-15061829,-15057703,-15053459,-15047892) for k in (-1,0,1)}
-          
+
           def integer(s):
               v = Decimal(s)
               assert v.is_finite() and v == v.to_integral_value(), s
               return int(v)
-          
+
           def oracle():
               assert hashlib.sha256(archive.read_bytes()).hexdigest() == "9c59c17e520dba0688113deff100f6f73bb6b713ab35442a4d068922ce57cb02"
               with zipfile.ZipFile(archive) as z:
@@ -184,7 +183,7 @@ jobs:
               assert set(result)==targets and sum(d==a for d,(i,a,b) in result.items())==4
               (out/"oracle-integrity.txt").write_text("ZIP_SHA256=PASS\nCRC=24/24\nMANIFEST=23/23\nREFERENCE_INTERVALS=12/12\n")
               return result
-          
+
           def execute(function, literal, timeout_ms, watchdog):
               sql=f"SELECT COALESCE(pastafari_sql_tamil.{function}({literal})::text,'NULL');"
               cmd=["docker","exec","-e",f"PGOPTIONS=-c statement_timeout={timeout_ms}","-u","postgres","sql-tamil-stage40","psql","-X","-A","-t","-v","ON_ERROR_STOP=1","-d","candidate_prod","-c",sql]
@@ -197,7 +196,7 @@ jobs:
                   status,code="WATCHDOG_TIMEOUT",None
                   stdout,stderr=str(e.stdout or ""),str(e.stderr or "")
               return {"function":function,"input":literal,"sql":sql,"status":status,"exit_code":code,"stdout":stdout,"stderr":stderr,"elapsed_ms":round((time.monotonic()-start)*1000,3)}
-          
+
           def run():
               refs=oracle()
               with (out/"receipts.jsonl").open("w",encoding="utf-8") as stream:
@@ -208,7 +207,7 @@ jobs:
                       for literal in ("NULL::numeric","0.5::numeric"):
                           r=execute(f,literal,2000,5)
                           stream.write(json.dumps(r,ensure_ascii=False)+"\n"); stream.flush()
-          
+
           def audit():
               refs=oracle()
               rows=[json.loads(line) for line in (out/"receipts.jsonl").read_text().splitlines()]
@@ -236,7 +235,7 @@ jobs:
               print(json.dumps({"matches":dict(matches),"errors":errors},ensure_ascii=False))
               assert not errors and matches==Counter({functions[0]:12,functions[1]:12,"controls":4})
               print("DISCOVERY20_CLASSIFICATION=ACCEPTED_GREEN")
-          
+
           if __name__=="__main__":
               assert sys.argv[1] in ("run","audit")
               (run if sys.argv[1]=="run" else audit)()
