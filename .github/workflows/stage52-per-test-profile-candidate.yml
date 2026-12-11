@@ -27,7 +27,7 @@ jobs:
           {
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
             git merge-base --is-ancestor "$CANDIDATE" HEAD
-            EXPECTED="$(printf '%s\\n' '.github/workflows/.github/workflows/stage52-per-test-profile-candidate.yml' 'test/pastafari_gleam_esperanto_test.gleam' 'test/stage52_profile_v2.erl' | sort)"
+            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-per-test-profile-candidate.yml' 'test/pastafari_gleam_esperanto_test.gleam' 'test/stage52_profile_v2.erl' | sort)"
             ACTUAL="$(git diff --name-only "$CANDIDATE" HEAD | sort)"
             test "$ACTUAL" = "$EXPECTED"
             echo "CANDIDATE=$CANDIDATE"
