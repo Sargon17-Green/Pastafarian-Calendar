@@ -398,15 +398,53 @@ function sprakny_v167() {
 
 # Vegval for den språklege rettinga av V166.
 function sprakveg_v166() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v167(forrige, modulus) {
     if (sprakveg_v166() != 0) return WIDE_HUNDRED_SIXTY_FIFTH
     return bi_mul(forrige,modulus)
 }
+# Ny gjennomføring av V166-prøvene med dei opphavlege kontrolluttrykka.
 function sprakny_v166() {
-    return
+        # Overgang frå 165 til 166 siffer ved M=2^127−1 (V166).
+        # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+        # Grense og bakoveraksept: 6309 desimalsiffer; avvisingsrang: 1; framoveromslag: 6273 siffer.
+        WIDE_HUNDRED_SIXTY_FIFTH=bi_mul(WIDE_HUNDRED_SIXTY_FOURTH,M)
+        STREAM_FIRST=bi_sub(M,"165"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_SIXTY_FIFTH)
+        EXPECTED_HUNDRED_SIXTY_FIFTH=WIDE_HUNDRED_SIXTY_FIFTH
+        QA_POWER="1"
+        for (QA_I=0;QA_I<165;QA_I++) {
+            EXPECTED_HUNDRED_SIXTY_FIFTH=bi_sub(EXPECTED_HUNDRED_SIXTY_FIFTH,bi_mul_small(QA_POWER,165-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^165 (165 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_SIXTY_FIFTH)
+
+        WIDE_N=bi_add(WIDE_HUNDRED_SIXTY_FIFTH,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_SIXTY_FIFTH
+        QA_POWER=M
+        for (QA_I=1;QA_I<165;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"166")
+        expect_exact("brei godkjenning bakover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"164")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<165;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^165+1 (166 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 }
+
 
 BEGIN {
     oracle_init()
