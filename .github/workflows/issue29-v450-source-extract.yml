@@ -72,7 +72,8 @@ jobs:
             }
             $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'source_manifest.json') -Encoding utf8
             $patcher=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/apply_outer_process_list_patch.py'
-            if((Get-FileHash -LiteralPath $patcher -Algorithm SHA256).Hash.ToLowerInvariant() -ne '454477521e5dcc3dfc8e1da24c42b6f5ea4015c0f70db31552fce16ac2c23177'){throw 'Outer process-list patcher pin drift'}
+            $patcherBlob=git hash-object --path=qa/v450/apply_outer_process_list_patch.py -- $patcher
+            if($LASTEXITCODE -ne 0 -or $patcherBlob -ne '274161769f394dede1989eccb7da167105cf2959'){throw 'Outer process-list patcher blob pin drift'}
             $patcherCopy=Join-Path $out 'apply_outer_process_list_patch.py'
             Copy-Item -LiteralPath $patcher -Destination $patcherCopy
             $py='C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe'
