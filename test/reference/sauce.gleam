@@ -57,7 +57,8 @@ fn position_of_six(items: List(Int), wanted: Int) -> Int {
                         False ->
                           case sixth == wanted {
                             True -> 6
-                            False -> panic as "Valoro ne trovita en ses-elementa listo"
+                            False ->
+                              panic as "Valoro ne trovita en ses-elementa listo"
                           }
                       }
                   }
@@ -70,8 +71,15 @@ fn position_of_six(items: List(Int), wanted: Int) -> Int {
 
 fn shift_prior_window(window: List(Int), value: Int) -> List(Int) {
   case window {
-    [first, second, third, fourth, fifth, sixth, _] ->
-      [value, first, second, third, fourth, fifth, sixth]
+    [first, second, third, fourth, fifth, sixth, _] -> [
+      value,
+      first,
+      second,
+      third,
+      fourth,
+      fifth,
+      sixth,
+    ]
     _ -> panic as "Atendita antaŭa fenestro kun sep elementoj"
   }
 }
@@ -387,9 +395,7 @@ fn build_pours(
     core.save(
       core.square(drop) + stone.barley * at1_six(bowls, second_id) + 5 * i,
     ),
-    core.save(
-      core.square(drop) + stone.salt * at1_six(bowls, third_id) + 7 * i,
-    ),
+    core.save(core.square(drop) + stone.salt * at1_six(bowls, third_id) + 7 * i),
     0,
     0,
     0,
@@ -430,8 +436,10 @@ fn stir_drop_positions(
       let pour_value = at1_six(pours, order_position)
       let s =
         old_value
-        + 2 * prev_value
-        + 3 * next_value
+        + 2
+        * prev_value
+        + 3
+        * next_value
         + pour_value
         + drop
         + core.stone_value(stone, stone_kind)
@@ -489,13 +497,15 @@ fn post_stir_bowls_by_id(
       let next_value = at1_six(old, next_id)
       let s =
         old_value
-        + 3 * prev_value
-        + 5 * next_value
+        + 3
+        * prev_value
+        + 5
+        * next_value
         + saved_bowl_sum
         + stir
-        + position * position
-      let value =
-        core.save(core.square(s) + 7 * prev_value * next_value)
+        + position
+        * position
+      let value = core.save(core.square(s) + 7 * prev_value * next_value)
       post_stir_bowls_by_id(bowl_id + 1, old, order, saved_bowl_sum, stir, [
         value,
         ..acc
@@ -572,7 +582,8 @@ fn check_six_accessors(items: List(Int), index: Int) {
     False -> {
       let item = at1_six(items, index)
       item |> should.equal(core.at1(items, index))
-      position_of_six(items, item) |> should.equal(core.position_of(items, item))
+      position_of_six(items, item)
+      |> should.equal(core.position_of(items, item))
       check_six_accessors(items, index + 1)
     }
   }
