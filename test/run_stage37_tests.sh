@@ -43,7 +43,8 @@ trap finish EXIT
 
 git diff --exit-code
 git diff --cached --exit-code
-test "$(git rev-parse HEAD^)" = "55edad4934825cbd0f96d9c966512b426c0a5fdc"
+test "$(git rev-parse HEAD^)" = "6dffee70e53b3274edaf96f83012984c8a31414a"
+test "$(git rev-parse HEAD^^)" = "55edad4934825cbd0f96d9c966512b426c0a5fdc"
 git diff --quiet HEAD^ HEAD -- src
 git diff --quiet 55edad4934825cbd0f96d9c966512b426c0a5fdc HEAD -- src
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"

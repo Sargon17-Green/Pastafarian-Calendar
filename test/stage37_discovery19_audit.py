@@ -74,7 +74,7 @@ def expected_date(
     require(1 <= month_id <= len(month_name_indices), "month ID outside name-index list")
     month_name_index = month_name_indices[month_id - 1]
     month_name = month_names[month_name_index - 1]
-    day_in_month = 1 + sum(1 for value in month_weaving[: offset + 1] if value == month_id)
+    day_in_month = sum(1 for value in month_weaving[: offset + 1] if value == month_id)
     return {
         "yearNumber": str(year_number),
         "cutletName": cutlet_name,
