@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: sql-tamil-stage38-discovery19-\${{ github.ref }}
+  group: sql-tamil-stage38-discovery19-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   isolated-discovery19:
@@ -246,8 +246,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sql-tamil-stage38-discovery19-\${{ github.run_id }}
-          path: \${{ runner.temp }}/stage38-evidence/
+          name: sql-tamil-stage38-discovery19-${{ github.run_id }}
+          path: ${{ runner.temp }}/stage38-evidence/
           if-no-files-found: error
           retention-days: 90
       - name: தனிமைப்படுத்தப்பட்ட சூழலை அகற்றுதல்
