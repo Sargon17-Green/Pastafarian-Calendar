@@ -110,7 +110,12 @@ CI48815300336 28/28 completed/success፡ 28 checkout logs ወ16 ZIP/CRC
 ተጸንዑ። [ሰማዕት](../tests/evidence/sm83_v32_fused_digit_ci_20261211.json)።
 
 NEXT፡ መርምር ሐዲስ CI በSHA/job/log/artifact፡ ኢትድገም dispatch።
-ቀጽል non-diagonal binomial-basis block transform ውሱን ምርመራ።
+2026-12-11፡ CI48824856578 ተፈጸመ28/28፡ 17 artifacts SHA256/CRC
+ተጸንዑ፤ unscaled deterministic fields ተሣነዩ ምስለ መካን።
+Non-diagonal Newton/Pascal block ምርመራ ተፈጸመ፤
+[ሐዲስ ኪዳን፡ ፍሬ ወNEXT](V32_NEWTON_BLOCK_20261211.md)።
+6 static encodings ኢሐለዉ ወሰነ ዝክር፤ ቀጽል temporal
+binomial block kernel ውሱን ምርመራ በexact degree ኪዳን።
 ምእትዋት ዘኪዳን ይትዐቀቡ፤ ውጽአት exact N ወinverse frontier
 ይኹኑ እኩላን ምስለ ዝንቱ ዘተጸንዐ U። ቅድመ Native አስቀድም
 integer change-of-basis ኪዳን፡ ኪሳራ/እድገተ coefficients፡

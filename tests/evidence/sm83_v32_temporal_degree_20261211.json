@@ -1,0 +1,447 @@
+{
+  "schema": "sm83-v32-temporal-degree-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "sourceSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+  "sourceSHA256": "d1a35d55f651e23422996e823e123c5cb58bd4b01f691216e4af49702309b37c",
+  "oracleBlob": "25ba632e849c71428dcb068b6176a0289bab2e7b",
+  "cases": 40,
+  "evaluations": 200,
+  "small": [
+    {
+      "lengths": [],
+      "degree": 0,
+      "leadingNewton": "1",
+      "coefficientSHA256": "b0e4f9bb7b55e4b181760ae93c958c14b451a7556206dfa952d81f0f2165a9da"
+    },
+    {
+      "lengths": [
+        2
+      ],
+      "degree": 1,
+      "leadingNewton": "1",
+      "coefficientSHA256": "fdcc75483f5e22c93d36a3051dbe0fee0671d3bf55936a099d5724cb3ec307b0"
+    },
+    {
+      "lengths": [
+        2,
+        2
+      ],
+      "degree": 2,
+      "leadingNewton": "1",
+      "coefficientSHA256": "8e696c618fe4ccc6f3c93214a100e370449e44d66328a8aaf0043055836d1038"
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        2
+      ],
+      "degree": 3,
+      "leadingNewton": "1",
+      "coefficientSHA256": "18f8fc5b4dbddf10996b2a66268870b844c46e3a5b857028587e2eca2d74dd9b"
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        3
+      ],
+      "degree": 4,
+      "leadingNewton": "1",
+      "coefficientSHA256": "c6a1df31a4fbe3b5a4cb4df2ce34c6abf72fd2115b4b5d8ca91f082d93acd3db"
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        4
+      ],
+      "degree": 5,
+      "leadingNewton": "1",
+      "coefficientSHA256": "b15097435f33d1a6b7a400b0b20f9fbbbd65f41186cbf4a1971c76b7a2ee3597"
+    },
+    {
+      "lengths": [
+        2,
+        3
+      ],
+      "degree": 3,
+      "leadingNewton": "1",
+      "coefficientSHA256": "c8e8575b0fa9e6f3efd0e7508659aae6b9b2c38260c565b63eecb2fdc41c07db"
+    },
+    {
+      "lengths": [
+        2,
+        3,
+        2
+      ],
+      "degree": 4,
+      "leadingNewton": "2",
+      "coefficientSHA256": "428287721956c9d66e982a62344ed51a19a7b8382e84a267b151c802572bee52"
+    },
+    {
+      "lengths": [
+        2,
+        3,
+        3
+      ],
+      "degree": 5,
+      "leadingNewton": "3",
+      "coefficientSHA256": "2d3ae6f9166f8e761bf7b1bd97fe69680ceb54520d2c33cb5233527e4d9322da"
+    },
+    {
+      "lengths": [
+        2,
+        3,
+        4
+      ],
+      "degree": 6,
+      "leadingNewton": "4",
+      "coefficientSHA256": "3fdc56db9d1b7a94366cce735f6d3244413fabde0dd6cbcef588d2a74b997ea1"
+    },
+    {
+      "lengths": [
+        2,
+        4
+      ],
+      "degree": 4,
+      "leadingNewton": "1",
+      "coefficientSHA256": "225d592ebd87a767fbf37e9c04bc5fca2ac4408829f1bc44fdcd4d05dbf60a5b"
+    },
+    {
+      "lengths": [
+        2,
+        4,
+        2
+      ],
+      "degree": 5,
+      "leadingNewton": "3",
+      "coefficientSHA256": "b9c0464d092d9b6b40a3fb5c62c2b0c1422a2a17f8c57d646a116703429bad96"
+    },
+    {
+      "lengths": [
+        2,
+        4,
+        3
+      ],
+      "degree": 6,
+      "leadingNewton": "6",
+      "coefficientSHA256": "0d2048700b9c149064333901514d38be021d2d8e4cbe3b78c5b83479c63b219c"
+    },
+    {
+      "lengths": [
+        2,
+        4,
+        4
+      ],
+      "degree": 7,
+      "leadingNewton": "10",
+      "coefficientSHA256": "991787364d256228be4f04f03310d237b949e21268e28cf861add21dd3ba13d2"
+    },
+    {
+      "lengths": [
+        3
+      ],
+      "degree": 2,
+      "leadingNewton": "1",
+      "coefficientSHA256": "949d69ec237fc639c099d417b57fe346f122a8e4eb494e740283c7a3f582be0d"
+    },
+    {
+      "lengths": [
+        3,
+        2
+      ],
+      "degree": 3,
+      "leadingNewton": "2",
+      "coefficientSHA256": "caa813c4980832dbb8f4385f8db73396de9a671df99dd77c330baff1d9303710"
+    },
+    {
+      "lengths": [
+        3,
+        2,
+        2
+      ],
+      "degree": 4,
+      "leadingNewton": "3",
+      "coefficientSHA256": "236fb0587b4b0fd08f0857a594745ed6959349a545ab477c853fbfee13e9bc95"
+    },
+    {
+      "lengths": [
+        3,
+        2,
+        3
+      ],
+      "degree": 5,
+      "leadingNewton": "4",
+      "coefficientSHA256": "217299c90f9685bea64f73384c04107cd415fc8631256d9fda4ec21139804d5b"
+    },
+    {
+      "lengths": [
+        3,
+        2,
+        4
+      ],
+      "degree": 6,
+      "leadingNewton": "5",
+      "coefficientSHA256": "72e5c9a04fbc6bd1356a1af7ed439a6a3e5c7374b12d15dcf33257ae78d46020"
+    },
+    {
+      "lengths": [
+        3,
+        3
+      ],
+      "degree": 4,
+      "leadingNewton": "3",
+      "coefficientSHA256": "7b61004d342ff44eec96234c666183de6cf3a027c1043bb26b4d823b9037f5da"
+    },
+    {
+      "lengths": [
+        3,
+        3,
+        2
+      ],
+      "degree": 5,
+      "leadingNewton": "8",
+      "coefficientSHA256": "3ebeeed1ea1b363dc094f9764067a32b867f17fce6c775b5a6173824f72f10f9"
+    },
+    {
+      "lengths": [
+        3,
+        3,
+        3
+      ],
+      "degree": 6,
+      "leadingNewton": "15",
+      "coefficientSHA256": "a919dc91d4cbdc2084872d71ed8d445f57144b40db6b5dc9311aff48e8106bc5"
+    },
+    {
+      "lengths": [
+        3,
+        3,
+        4
+      ],
+      "degree": 7,
+      "leadingNewton": "24",
+      "coefficientSHA256": "364591401458df4c73a6dadce0d8784f3b1e8faabb6a0e5a65812b7d65de8560"
+    },
+    {
+      "lengths": [
+        3,
+        4
+      ],
+      "degree": 5,
+      "leadingNewton": "4",
+      "coefficientSHA256": "70c050108a77c0864857293fbbbfc89692807a06d21b4dbef62f198350a563b2"
+    },
+    {
+      "lengths": [
+        3,
+        4,
+        2
+      ],
+      "degree": 6,
+      "leadingNewton": "15",
+      "coefficientSHA256": "3971303797be680cf0fd35575d06a4cba1a313a1be84858bcf5894be01bceed0"
+    },
+    {
+      "lengths": [
+        3,
+        4,
+        3
+      ],
+      "degree": 7,
+      "leadingNewton": "36",
+      "coefficientSHA256": "852bb6f94d52e0453e38c7bd9e203eedcc6110848a831352a1e29527f1c5210a"
+    },
+    {
+      "lengths": [
+        3,
+        4,
+        4
+      ],
+      "degree": 8,
+      "leadingNewton": "70",
+      "coefficientSHA256": "13cedb441e4f6f91fcf5a822abf97fb84e83ab8ba0c2397a1212f8512fcbd11c"
+    },
+    {
+      "lengths": [
+        4
+      ],
+      "degree": 3,
+      "leadingNewton": "1",
+      "coefficientSHA256": "cf2d61cf4fc964d9a7c4828d6ccb18b8a43408867f33c14ab2535f688f259e5c"
+    },
+    {
+      "lengths": [
+        4,
+        2
+      ],
+      "degree": 4,
+      "leadingNewton": "3",
+      "coefficientSHA256": "8545ef0ece991b4a073e835cab37cc6dbc8b25a66b8461fb15f94ac2670ded70"
+    },
+    {
+      "lengths": [
+        4,
+        2,
+        2
+      ],
+      "degree": 5,
+      "leadingNewton": "6",
+      "coefficientSHA256": "235a2dfc18af48f54bda32de1043dc1fbef1f908db2943101c25e053d412f2b2"
+    },
+    {
+      "lengths": [
+        4,
+        2,
+        3
+      ],
+      "degree": 6,
+      "leadingNewton": "10",
+      "coefficientSHA256": "065d559d51b4f06eba79788865bb5e0389b74df10e8f95c086027265272549f3"
+    },
+    {
+      "lengths": [
+        4,
+        2,
+        4
+      ],
+      "degree": 7,
+      "leadingNewton": "15",
+      "coefficientSHA256": "a77742f247a97bbc76512c9136742a4613c936a6d32ca91559efea9a59dae9e9"
+    },
+    {
+      "lengths": [
+        4,
+        3
+      ],
+      "degree": 5,
+      "leadingNewton": "6",
+      "coefficientSHA256": "ba66e3e3a5b29067b6d8f855122a87001c9bc472b41a649c0afafcf4a14a85b3"
+    },
+    {
+      "lengths": [
+        4,
+        3,
+        2
+      ],
+      "degree": 6,
+      "leadingNewton": "20",
+      "coefficientSHA256": "857a8a959ae0bcb12b3aabcecfd650723c97ace72c388105af06c141252c0aa2"
+    },
+    {
+      "lengths": [
+        4,
+        3,
+        3
+      ],
+      "degree": 7,
+      "leadingNewton": "45",
+      "coefficientSHA256": "f63357ec864382b211a3578b32e30c9f96e17a73f5bb8abe882e36cbc12c47ed"
+    },
+    {
+      "lengths": [
+        4,
+        3,
+        4
+      ],
+      "degree": 8,
+      "leadingNewton": "84",
+      "coefficientSHA256": "257805786ff50e0ed8113f5d0feb729733bf53a9a43fa6c3bdf4f199ce953091"
+    },
+    {
+      "lengths": [
+        4,
+        4
+      ],
+      "degree": 6,
+      "leadingNewton": "10",
+      "coefficientSHA256": "54f79de27413a7aa5659aa64be7fb3c6dd2f8ac82cc9cb23e72ea7719a792318"
+    },
+    {
+      "lengths": [
+        4,
+        4,
+        2
+      ],
+      "degree": 7,
+      "leadingNewton": "45",
+      "coefficientSHA256": "3589751587a8e1a44874cfa60169d82f5b490277e08e56600a48b65600334258"
+    },
+    {
+      "lengths": [
+        4,
+        4,
+        3
+      ],
+      "degree": 8,
+      "leadingNewton": "126",
+      "coefficientSHA256": "06e475531b6788871db94bd2ce8b9a3756eab8e9ded7adf40979365091e138e7"
+    },
+    {
+      "lengths": [
+        4,
+        4,
+        4
+      ],
+      "degree": 9,
+      "leadingNewton": "280",
+      "coefficientSHA256": "a4dc17e64778fa4a8eeaa38e5387d22608572003fa7a0a70e3cdf8198a0a8835"
+    }
+  ],
+  "large": [
+    {
+      "tag": "L5778",
+      "degree": 5731,
+      "coefficientCount": 5732,
+      "topBits": 31419,
+      "topSHA256": "879043e7b24bd3e10c8cab74ba3a82ed387a723fa30fabacc964a4ab595ff229"
+    },
+    {
+      "tag": "actual1",
+      "degree": 4199,
+      "coefficientCount": 4200,
+      "topBits": 22415,
+      "topSHA256": "4736345457357ec78cc682f9b8f44ecf1f48c6750ee3497d56708a45c9c250a4"
+    },
+    {
+      "tag": "actual2",
+      "degree": 4092,
+      "coefficientCount": 4093,
+      "topBits": 20535,
+      "topSHA256": "d993e85e81248ec8b664173d2ab8fd3b97c9aa72057b77090aca008508877181"
+    },
+    {
+      "tag": "actual3",
+      "degree": 5521,
+      "coefficientCount": 5522,
+      "topBits": 30090,
+      "topSHA256": "d92d9623c656b67873d02d182eb2e128567c4fb43d21398cc86bc08258edc29d"
+    },
+    {
+      "tag": "actual4",
+      "degree": 3590,
+      "coefficientCount": 3591,
+      "topBits": 18265,
+      "topSHA256": "6872be43a87549e240b57ca87de38f8a10cce1f244503c7785fe0e242d12ec39"
+    },
+    {
+      "tag": "actual5",
+      "degree": 3488,
+      "coefficientCount": 3489,
+      "topBits": 18088,
+      "topSHA256": "55f533cd138826cf53275771cd40bddbd2c042ce839fdebc5b6f82238bb7dca4"
+    },
+    {
+      "tag": "actual6",
+      "degree": 3867,
+      "coefficientCount": 3868,
+      "topBits": 20310,
+      "topSHA256": "21482ad1cca025c5fe7698160475d8fc24263fd09788b5c25e6eadc6ee81dd96"
+    }
+  ],
+  "claim": "EXACT_POLYNOMIAL_EXTENSION_DEGREE_AND_TOP_NEWTON_COEFFICIENT_ONLY",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

@@ -1,0 +1,422 @@
+{
+  "schema": "sm83-v32-unscaled-ci-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "run": 48824856578,
+  "sourceSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 150123191341,
+      "name": "dmg-hidden7-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "bd0fba83d538e02700a1d8e49463b5d7792a069f18f62b6160f210f26089f941",
+      "logBytes": 21154
+    },
+    {
+      "id": 150123191843,
+      "name": "dmg-chain3-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "d6d3bda917ecfb677b01ad8de211ddc0d65d6a6e88a1f36e8cf875f244acfc9c",
+      "logBytes": 21193
+    },
+    {
+      "id": 150123191974,
+      "name": "dmg-hidden2-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "2c5cf7e2ebf153c43c8a2be09d145dfc9f7ae640f9c24ddfbfb815a136fcdfcd",
+      "logBytes": 21166
+    },
+    {
+      "id": 150123191980,
+      "name": "dmg-visible1-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "3075a6cfafaeaa07400f038a3ae2b5c2e7421529089a6b0078126b42fead88e6",
+      "logBytes": 21275
+    },
+    {
+      "id": 150123191991,
+      "name": "dmg-hidden4-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "922ae919cbb154c38811c4ca2703255d3390ca84dbd8422a307b2b271ae08783",
+      "logBytes": 21156
+    },
+    {
+      "id": 150123192008,
+      "name": "dmg-native-smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "9079c8a9f956f3f74c4f1b3b10ccc98c59b092594ef1fc6172836411b5085997",
+      "logBytes": 133268
+    },
+    {
+      "id": 150123192010,
+      "name": "dmg-hidden1-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "a13efcb7c88d0e87f878d1c9f7d8bf605435980ae406787e0b4d74360ffa29a1",
+      "logBytes": 21126
+    },
+    {
+      "id": 150123192018,
+      "name": "dmg-bowl-step-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "9f6ac0c516cf5d1a4f8e7d298a03c6cc034d005920e4593ffb351b3de21a52a7",
+      "logBytes": 21173
+    },
+    {
+      "id": 150123192019,
+      "name": "dmg-stone-i46-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "30eeeb503af4a0b76e0ba6459dfb4ccae17b3b7663073c52f24e5ba957a9b882",
+      "logBytes": 21317
+    },
+    {
+      "id": 150123192025,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "9d39fcb40b7d6ccaf97afae111ac79919a546f31aa87bdacaf8d2717102a8802",
+      "logBytes": 282601
+    },
+    {
+      "id": 150123192040,
+      "name": "dmg-hidden3-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "9a68e7dfabe3f945f00e5ee3ac4db3c437289343f83cdd365cf27ab3bb285a74",
+      "logBytes": 21160
+    },
+    {
+      "id": 150123192215,
+      "name": "dmg-hidden6-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "d6093c14045ca7b6ac07eb1a1f0e59449d1188408908dad85f687b6faefa1e4c",
+      "logBytes": 21145
+    },
+    {
+      "id": 150123192220,
+      "name": "dmg-directional-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "872851db4bc033385670044ce879579aab7d2624bd1116333ea3ca5663a709bc",
+      "logBytes": 43723
+    },
+    {
+      "id": 150123192226,
+      "name": "dmg-bowl-poststirs-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "6e963b4521f3951d1cc19bcf7f9c51ac6231dc6f7eefd122ced3737847e592f9",
+      "logBytes": 24413
+    },
+    {
+      "id": 150123192244,
+      "name": "dmg-bowl-answer-rank-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "b8caa6a01fca538b0bfea9b056e199dda028493c962a5b8f8985e10ab4b23ae5",
+      "logBytes": 28384
+    },
+    {
+      "id": 150123192280,
+      "name": "dmg-chain2-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "71a0f91be5f1fbfff751d0b27bfaf56f95355116524c9a821ef96ff26afae37d",
+      "logBytes": 21188
+    },
+    {
+      "id": 150123192289,
+      "name": "dmg-chain46-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "aa6af16463862e107d5acb7325a06c4bdc6e7270f36b99d26a881eac57e24b22",
+      "logBytes": 21579
+    },
+    {
+      "id": 150123192296,
+      "name": "dmg-gate-gap-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "2c60074e27a96acc96dcd5a134010d444d10fe57cac4fb43a72afdba74fa95e5",
+      "logBytes": 33671
+    },
+    {
+      "id": 150123192348,
+      "name": "dmg-bowl-init-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "f5af13fbbb5473009fbda8072a015a28b5457be742781f34c3c71cf67fad2e59",
+      "logBytes": 21140
+    },
+    {
+      "id": 150123192403,
+      "name": "dmg-bowl-order-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "bbbffc779b66f949bced5b8be7ffa022ac01bf166fa9f32e86070959ca9ebf0c",
+      "logBytes": 21184
+    },
+    {
+      "id": 150123192409,
+      "name": "dmg-bowl-answer-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "ec9cc2fba4e8e67d13a75ae84c0b99a669a2f4eb74382befbe0ecc08ad01fd29",
+      "logBytes": 24201
+    },
+    {
+      "id": 150123192422,
+      "name": "dmg-hidden5-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "733423d193aaa75e28853c728de6e8e6bf3db189aff76c6c90518fbafeb939f5",
+      "logBytes": 21150
+    },
+    {
+      "id": 150123192490,
+      "name": "dmg-chain5-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "774257cf46d84e584ca3b97f10a0b71cb381fd5feb346019c534c583002067c0",
+      "logBytes": 21203
+    },
+    {
+      "id": 150123192555,
+      "name": "dmg-bowl-trace46-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "05b180fd4c8765b3e378451ba4ae63ba0c429728f836b63eba0ae9a8c84d7b67",
+      "logBytes": 24446
+    },
+    {
+      "id": 150123192610,
+      "name": "dmg-chain4-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "a41a983d6593a383d1d953895f244aa6f3f66b6341440ca4f24f3dc3ce67aca2",
+      "logBytes": 21194
+    },
+    {
+      "id": 150123192623,
+      "name": "dmg-chain1-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "97bd29845eef0745d3ba834f8d14530748ad31f68bd635968b441b126264daa5",
+      "logBytes": 21231
+    },
+    {
+      "id": 150123192700,
+      "name": "dmg-chain6-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "7c3631609422f85f522a5e8a9e43b7ef492cd2c2ecf4f90b2c76e4d770d7cac2",
+      "logBytes": 21210
+    },
+    {
+      "id": 150123192709,
+      "name": "dmg-gate-year-native",
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "logSHA256": "626473f3d19fbafaa113550b05f488a3da18b01ea264c1590421fc0d3d301117",
+      "logBytes": 32866
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16545400082,
+      "name": "sm83-native396-directional",
+      "bytes": 42859,
+      "sha256": "6c3a22e4b0f100241ee6bf61a38ba91a9baf7398372f28ccaa61725d8d1e0004",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16545135075,
+      "name": "sm83-native390-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 33158,
+      "sha256": "eae1b81ce660227ac3019c95b6ce4d95fe1e4e02b0b5676ba83ed5684355c217",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16545041119,
+      "name": "sm83-native392-bowl-answer",
+      "bytes": 33206,
+      "sha256": "33cd31762d8de1d1fc060eb074d58d429de940e836b70c2a9ae037019dacf079",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16544806918,
+      "name": "sm83-v32-count-cell-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 91870,
+      "sha256": "6574436d0bce27796caa250622614497049bb309350a3179e10297b1cda70a3d",
+      "crc": "PASS",
+      "entries": 24
+    },
+    {
+      "id": 16544676783,
+      "name": "sm83-native395-gate-year",
+      "bytes": 42396,
+      "sha256": "e5fd51c10312552a4b94d1337997e27f15106cb4a2f3dfe45bfe5a9ff6eee68f",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16544592321,
+      "name": "sm83-v32-fused-digit-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 74208,
+      "sha256": "5f41ffa47e67d7219a83f2af14968af7155a50df30c7c30caa9292af69979144",
+      "crc": "PASS",
+      "entries": 18
+    },
+    {
+      "id": 16544388821,
+      "name": "sm83-v32-banked-mersenne-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 60275,
+      "sha256": "d9b36d22af4f5e0b0184396b92cbc2fdb2fb6f34f5d80cef55608ad94027d0ba",
+      "crc": "PASS",
+      "entries": 20
+    },
+    {
+      "id": 16544268774,
+      "name": "sm83-v32-modular-division-host-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 9380,
+      "sha256": "e6a10631ada232b8010b4c9942e0739da9764ef8dc3bedefc1cacfa17c0d65f8",
+      "crc": "PASS",
+      "entries": 4
+    },
+    {
+      "id": 16544139027,
+      "name": "sm83-v32-arena-dispatch-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 72438,
+      "sha256": "369c546a5531e4317b55a4974f04eca0aa51e579cb8e00ccf72a033a0a57dbe5",
+      "crc": "PASS",
+      "entries": 20
+    },
+    {
+      "id": 16544054021,
+      "name": "sm83-v32-banked-mersenne-mul-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 96794,
+      "sha256": "7d0e7ad2ce665cf0e3868af2940ae3f0727cda75d6d03fc476667a5d43e86bcf",
+      "crc": "PASS",
+      "entries": 19
+    },
+    {
+      "id": 16543938842,
+      "name": "sm83-native394-gate-gap",
+      "bytes": 34557,
+      "sha256": "c77577ed07acbf1ae69295b9e9d47a8380364be0cfe3bc3655932ab8ca9feae4",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16543934059,
+      "name": "sm83-v32-mapped-chunk-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 9931,
+      "sha256": "6339b1280f462d54d94bfd61ec760607d2b081c61125a877f62c049b77e99f0b",
+      "crc": "PASS",
+      "entries": 6
+    },
+    {
+      "id": 16543854277,
+      "name": "sm83-native393-bowl-answer-rank",
+      "bytes": 33642,
+      "sha256": "472dc9665609776c69dc8702a5f2b64265d9e0090c29f9f0509c6cb4dd486208",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16543339773,
+      "name": "sm83-v32-unscaled-frontier-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 82143,
+      "sha256": "2034aafdf6918fa2acd5424d1ed30ae478207ddff2f33b74e7755bca179050d9",
+      "crc": "PASS",
+      "entries": 7
+    },
+    {
+      "id": 16543324102,
+      "name": "sm83-v32-mersenne-add-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 24441,
+      "sha256": "04fa0d4703e4ebdea1e2e08397e1caf6d018f847bcdf1b2039d711be569b0922",
+      "crc": "PASS",
+      "entries": 13
+    },
+    {
+      "id": 16543094178,
+      "name": "sm83-native391-poststirs",
+      "bytes": 33371,
+      "sha256": "768fbac6c5d7ad35e0716881da59c578d67a0beb70c34b8d9a3f68f0340b5e92",
+      "crc": "PASS",
+      "entries": 3
+    },
+    {
+      "id": 16541989827,
+      "name": "sm83-v32-banked-mersenne-div-53ee8ab7644d53c0c01312a17bbc868716ac407b",
+      "bytes": 111282,
+      "sha256": "4ab41926657cd5bfd94c0b413bf7d0f9e84f5ab905b452060f9381fb6f5bf544",
+      "crc": "PASS",
+      "entries": 20
+    }
+  ],
+  "unscaled": {
+    "artifact": 16543339773,
+    "job": 150123192008,
+    "manifestEntries": 6,
+    "counts": {
+      "small": 160,
+      "enumeratedWords": 567,
+      "syntheticWords": 6,
+      "actualWords": 6,
+      "coefficientChecks": 3321
+    },
+    "sourceEqual": true,
+    "allDeterministicFieldsEqual": true,
+    "RESULT_SHA256": "bf2e3b0d8d7617d78bcd26bad6d1c7d6ed52452a39ecc4d6843a229aa4823a26",
+    "sourceFiles": {
+      "tests/sm83_v32_unscaled_frontier_qa.js": "9c13ac6ae87ca23230f5ab870a2cc9f3c73f7587072d3de5c7bd78544648a3a5",
+      "tests/sm83_v32_shared_prefix_qa.js": "4765a0f3b3a3d3e604072d0a58d4ac323ffd30550ccbf8fdcee54d2c28408f0e",
+      "tests/evidence/sm83_v32_unscaled_inputs_20261211.json": "f8e6ff9dd6bbf9643c74c0cefb3567e63589984a2f6bb175d98c8b746b4d9fd5"
+    },
+    "targetNativeExecuted": false
+  },
+  "fullStageAccepted": false
+}
