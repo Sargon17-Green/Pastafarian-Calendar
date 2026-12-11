@@ -86,9 +86,11 @@ fn patch12_full_matrix() {
 
 fn rejected(context: &mut MonsterContext, id: u8) {
     let before = context.clone();
-    assert!(LatchedNextBowlPatch12 { queried_bowl_id: id }
-        .query(context)
-        .is_err());
+    assert!(LatchedNextBowlPatch12 {
+        queried_bowl_id: id
+    }
+    .query(context)
+    .is_err());
     assert_eq!(*context, before);
 }
 

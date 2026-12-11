@@ -18,8 +18,8 @@ pub fn next_bowl_query_patch12(
     context: &mut MonsterContext,
     queried_bowl_id: u8,
 ) -> Result<u8, MonsterError> {
-    let latch = latched_order_at_46(context)
-        .ok_or_else(|| invalid("46-cı damcının latch-i yoxdur"))?;
+    let latch =
+        latched_order_at_46(context).ok_or_else(|| invalid("46-cı damcının latch-i yoxdur"))?;
     let observation = context
         .patch11_order_latch_observation
         .as_ref()
