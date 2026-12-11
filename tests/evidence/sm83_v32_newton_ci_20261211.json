@@ -3,8 +3,8 @@
   "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
   "run": 48834534072,
   "sourceSHA": "d17cfdb53547e126440d059d82865a878cb2b8c2",
-  "status": "in_progress",
-  "conclusion": null,
+  "status": "completed",
+  "conclusion": "success",
   "jobs": [
     {
       "id": 150157581327,
@@ -248,15 +248,18 @@
       "checkoutSHA": "d17cfdb53547e126440d059d82865a878cb2b8c2",
       "logBytes": 32865,
       "logSHA256": "3c055e3037c6bbf7967788f1c7be80bacecfbe3e86cfc691dd2d7965483a362a"
-    }
-  ],
-  "pendingJobs": [
+    },
     {
       "id": 150157582050,
       "name": "verify",
-      "status": "in_progress"
+      "status": "completed",
+      "conclusion": "success",
+      "checkoutSHA": "d17cfdb53547e126440d059d82865a878cb2b8c2",
+      "logBytes": 282601,
+      "logSHA256": "2817eb62ffcbd134fa97577b0e25dee9bde07a389e2ae0d5eff310e977754678"
     }
   ],
+  "pendingJobs": [],
   "artifacts": [
     {
       "id": 16551850812,

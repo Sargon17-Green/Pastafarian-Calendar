@@ -1,0 +1,10 @@
+KARATSUBA_GATE_CASE=PASS {"tag":"L282","cells":5452,"widthBins":470,"schoolbook":670979,"leafT1":506010,"T152":76913520,"workspace":283,"words":3}
+KARATSUBA_GATE_CASE=PASS {"tag":"S2000L5690","cells":113100,"widthBins":16090,"schoolbook":9107553405,"leafT1":1986067122,"T152":301882202544,"workspace":4686,"words":0}
+KARATSUBA_GATE_CASE=PASS {"tag":"L5778","cells":131929,"widthBins":22945,"schoolbook":12184266218,"leafT1":2703243345,"T152":410892988440,"workspace":5448,"words":3}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual1","cells":97395,"widthBins":15782,"schoolbook":4604385706,"leafT1":1142487002,"T152":173658024304,"workspace":4237,"words":1}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual2","cells":67744,"widthBins":11736,"schoolbook":3628125972,"leafT1":863279398,"T152":131218468496,"workspace":4088,"words":1}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual3","cells":124264,"widthBins":21634,"schoolbook":10750425963,"leafT1":2417888020,"T152":367518979040,"workspace":5285,"words":1}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual4","cells":67370,"widthBins":11462,"schoolbook":2542405428,"leafT1":638498998,"T152":97051847696,"workspace":3702,"words":1}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual5","cells":72460,"widthBins":12423,"schoolbook":2435425259,"leafT1":637889042,"T152":96959134384,"workspace":3535,"words":1}
+KARATSUBA_GATE_CASE=PASS {"tag":"actual6","cells":80098,"widthBins":14492,"schoolbook":3391986856,"leafT1":859123116,"T152":130586713632,"workspace":3885,"words":1}
+HOST_V32_KARATSUBA_GATE=PASS {"edgeProducts":168,"actualOperandProducts":126,"profiles":21,"histogram":{"rows":151071,"plainBytes":3866402,"plainSHA256":"d924c7f7a3bd46a51b97776b64ef3dafa6b3ae91a668c8f5f99d2608ebd435a6","gzipBytes":430765,"gzipSHA256":"360d20581950ab6fb2fa5fc77809f6d2530214638974abb4f7a308523973091a"}}

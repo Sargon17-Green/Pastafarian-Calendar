@@ -481,6 +481,26 @@ jobs:
           path: build/v32_temporal_kernel_qa/
           if-no-files-found: error
 
+      - name: V32 ፍትነተ Karatsuba ወዋጋ
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 485
+          mkdir -p build/v32_karatsuba_gate_qa
+          timeout 490s node --max-old-space-size=640 tests/sm83_v32_karatsuba_gate_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_karatsuba_gate_qa/RESULT.json build/v32_karatsuba_gate_qa/WIDTHS.csv.gz | tee build/v32_karatsuba_gate_qa/run.log
+          timeout 30s python3 tests/sm83_v32_karatsuba_histogram_audit.py build/v32_karatsuba_gate_qa/RESULT.json build/v32_karatsuba_gate_qa/WIDTHS.csv.gz build/v32_karatsuba_gate_qa/AUDIT.json | tee build/v32_karatsuba_gate_qa/audit.log
+          cp tests/sm83_v32_karatsuba_gate_qa.js tests/sm83_v32_karatsuba_histogram_audit.py tests/sm83_v32_unscaled_frontier_qa.js tests/sm83_v32_shared_prefix_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json tests/evidence/sm83_v32_fused_digit_20261211.json build/v32_karatsuba_gate_qa/
+          printf '%s\n' "$GITHUB_SHA" > build/v32_karatsuba_gate_qa/SOURCE_SHA
+          cd build/v32_karatsuba_gate_qa
+          sha256sum RESULT.json WIDTHS.csv.gz AUDIT.json run.log audit.log SOURCE_SHA sm83_v32_karatsuba_gate_qa.js sm83_v32_karatsuba_histogram_audit.py sm83_v32_unscaled_frontier_qa.js sm83_v32_shared_prefix_qa.js sm83_v32_unscaled_inputs_20261211.json sm83_v32_fused_digit_20261211.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-karatsuba-gate-${{ github.sha }}
+          path: build/v32_karatsuba_gate_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

@@ -129,7 +129,11 @@ verify150157582050 ገና in_progress በጊዜ ዝንቱ ምርመራ።
 አኮ full-CI PASS። [ሰማዕት](../tests/evidence/sm83_v32_newton_ci_20261211.json)።
 
 NEXT፡ መርምር ቀዳሚ verify ወሐዲስ CI በSHA/run/job/log/artifact።
-ቀጽል ውሱን asymmetric Karatsuba cost gate ላዕለ ዘተጸንዐ
+2026-12-11፡ ክልኤቱ CI48834534072/48838175358 ተፈጸሙ28/28።
+Karatsuba cost gate ተፈጸመ፤ 294 exact products ሰመሩ፡
+6 thresholds በ21 profiles ተቈጽሩ፤ fixed-leaf T ወሰን ኢሰመረ።
+[ሐዲስ ኪዳን፡ ፍሬ ወNEXT](V32_KARATSUBA_GATE_20261211.md)።
+ቀዳሚ ኪዳን ይትዐቀብ፦ asymmetric Karatsuba cost gate ላዕለ ዘተጸንዐ
 unscaled frontier፤ temporal materialization ዋጋ ኢነከሰ።
 ምእትዋት፡ exact operand widths/values ዘ9 count suites ወ6 actual words።
 ውጽአት፡ exact products፡ ordered width histogram፡ recursion/scratch
