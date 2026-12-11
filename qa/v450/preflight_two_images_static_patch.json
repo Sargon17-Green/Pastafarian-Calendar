@@ -1,0 +1,18 @@
+{
+  "status": "STATIC_PATCH_CANDIDATE_NOT_INTEGRATED_NOT_RUN",
+  "base_bundle_sha256": "8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef",
+  "member": "preflight_v448.py",
+  "original_bytes": 4503,
+  "original_crc32": "c0d28a0b",
+  "original_sha256": "2f36501dbece404aca49b8293d7fbce1b96676bee21c1ed9ffe626a575a24fb0",
+  "replacement_count": 1,
+  "old": "os.environ.get('ImageVersion')=='20261129.381.1'",
+  "new": "os.environ.get('ImageVersion') in ('20261129.381.1','20261207.389.1')",
+  "patched_bytes": 4524,
+  "patched_sha256": "53bfdb6f42cb9a3998a486f1d75a7db46e96ea9805149853c3e0f6215df55634",
+  "python_syntax_compile": "PASS",
+  "historical_v429_image_pin": "UNCHANGED",
+  "acl_policy": "UNCHANGED",
+  "integration": "Apply exact byte replacement inside protected scripts directory; verify original and patched SHA-256; regenerate and independently verify wrapper pin against exact parent; do not mutate any other guard. Requires explicit approval for a new compile attempt.",
+  "native_run": "NOT_RUN"
+}
