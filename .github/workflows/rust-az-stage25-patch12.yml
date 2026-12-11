@@ -59,7 +59,7 @@ jobs:
             git merge-base --is-ancestor "$candidate" "$GITHUB_SHA"
             git diff --check "$candidate" "$GITHUB_SHA"
             git diff --quiet "$candidate" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock qa
-            git diff --name-only "$candidate" "$GITHUB_SHA" | python3 -c 'import sys; p=set(sys.stdin.read().splitlines()); assert p == set(["DEVELOPMENT_STAGE.md","tools/stage04_whole_stage_acceptance.py","audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",".github/workflows/rust-az-stage25-patch12.yml",".github/workflows/rust-az-reconstructed-discovery08.yml",".github/workflows/rust-az-stage04-discovery02.yml",".github/workflows/rust-az-stage05-patch02.yml",".github/workflows/rust-az-stage06-discovery03.yml",".github/workflows/rust-az-stage07-patch03.yml",".github/workflows/rust-az-stage08-discovery04.yml",".github/workflows/rust-az-stage09-patch04.yml",".github/workflows/rust-az-stage10-discovery05.yml",".github/workflows/rust-az-stage11-patch05.yml",".github/workflows/rust-az-stage12-discovery06.yml",".github/workflows/rust-az-stage13-patch06.yml",".github/workflows/rust-az-stage14-discovery07.yml",".github/workflows/rust-az-stage15-patch07.yml",".github/workflows/rust-az-stage16-patch08.yml",".github/workflows/rust-az-stage18-discovery09.yml",".github/workflows/rust-az-stage19-patch09.yml",".github/workflows/rust-az-stage20-discovery10.yml",".github/workflows/rust-az-stage21-patch10.yml",".github/workflows/rust-az-stage23-patch11.yml",".github/workflows/rust-az-stage24-discovery12.yml"]), p'
+            git diff --name-only "$candidate" "$GITHUB_SHA" | python3 -c 'import sys; p=set(sys.stdin.read().splitlines()); assert p == set(["DEVELOPMENT_STAGE.md","tools/stage04_whole_stage_acceptance.py","audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",".github/workflows/rust-az-stage25-patch12.yml",".github/workflows/rust-az-reconstructed-discovery08.yml",".github/workflows/rust-az-stage04-discovery02.yml",".github/workflows/rust-az-stage05-patch02.yml",".github/workflows/rust-az-stage06-discovery03.yml",".github/workflows/rust-az-stage07-patch03.yml",".github/workflows/rust-az-stage08-discovery04.yml",".github/workflows/rust-az-stage09-patch04.yml",".github/workflows/rust-az-stage10-discovery05.yml",".github/workflows/rust-az-stage11-patch05.yml",".github/workflows/rust-az-stage12-discovery06.yml",".github/workflows/rust-az-stage13-patch06.yml",".github/workflows/rust-az-stage14-discovery07.yml",".github/workflows/rust-az-stage15-patch07.yml",".github/workflows/rust-az-stage16-patch08.yml",".github/workflows/rust-az-stage18-discovery09.yml",".github/workflows/rust-az-stage19-patch09.yml",".github/workflows/rust-az-stage20-discovery10.yml",".github/workflows/rust-az-stage21-patch10.yml",".github/workflows/rust-az-stage23-patch11.yml",".github/workflows/rust-az-stage24-discovery12.yml","audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md"]), p'
             for pin in \
               'STAGE25_CLOSURE=ACCEPTED' \
               'STAGE25_CI_HEAD=1bf6750d31fb27a04124e716ff6ce8b836fbb41e' \
@@ -74,6 +74,16 @@ jobs:
               'STAGE25_DIFFERENTIAL=PASS' \
               'STAGE25_MATRIX=ROWS720_QUERIES4320_CORRECTED3456_EQUAL864' \
               'STAGE25_LIFECYCLE=PASS_CASES6_WITNESS5' \
+              'STAGE25_TRANSITION_CI=PASS' \
+              'STAGE25_TRANSITION_CI_HEAD=e4c939bc1a7e6ae3b676f6e995eeac93f50f0018' \
+              'STAGE25_TRANSITION_RECHECKS=4/4_COMPLETED_SUCCESS' \
+              'STAGE18_RECHECK_RUN=48833140972' \
+              'STAGE18_RECHECK_ARTIFACT_SHA256=69dd6a4ce881ac1158b48426e4622faa82b5969452f70752cc68cbdcd11016da' \
+              'STAGE23_RECHECK_RUN=48833141114' \
+              'STAGE23_RECHECK_ARTIFACT_SHA256=69f6a27edcbe56f5b5002e5a35bfabef1044890a3b1d72ae0c5c50ba2c23c3a5' \
+              'STAGE24_RECHECK_RUN=48833141166' \
+              'STAGE24_RECHECK_ARTIFACT_SHA256=03e879319bc1b42780d34f1486f23f59ae96255bef802c192e0c602885b57da2' \
+              'NAMES_LOCK_RECHECK_RUN=48833141107' \
               'PRODUCTION_ENTRYPOINT=UNCHANGED'; do
               grep -Fxq "$pin" audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
             done
