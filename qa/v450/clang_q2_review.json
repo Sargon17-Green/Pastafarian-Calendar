@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Port the actual V448 monitor/Job/debug-event/COFF/handle-ledger logic into the separate Clang worker and outer, using the new gate and module gate. Keep the gate closed and run static/fixture tests only.",
+  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -346,7 +346,7 @@
     }
   },
   "monitor_adapter_review": {
-    "status": "Q2C04C_GUARD_SLICE_FIXTURES_ACCEPTED_MONITOR_PORT_PENDING",
+    "status": "Q2C04C_GUARD_AND_QUERY_COPIES_FIXTURES_ACCEPTED_BACKEND_MONITOR_PORT_PENDING",
     "review": "qa/v450/clang_q2c04c_worker_outer_review.json",
     "contract": "qa/v450/clang_q2c04c_adapter_contract.json",
     "execution_gate": "qa/v450/clang_q2c04c_execution_gate.json",
@@ -407,14 +407,15 @@
       "retention_until": "2027-01-10T23:18:34Z"
     },
     "critical_finding": "Neither legacy worker nor outer checks execution_gate_open/runtime_module_admission/owner_approval before its create_suspended call.",
-    "next": "Port the actual V448 monitor/Job/debug-event/COFF/handle-ledger logic into the separate Clang worker and outer, using the new gate and module gate. Keep the gate closed and run static/fixture tests only.",
-    "fixture_adjudication": "qa/v450/clang_q2c04c_48898149248_guard_fixture_adjudication.json",
-    "fixture_run_id": 48898149248,
-    "tests_run": 21,
+    "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
+    "fixture_adjudication": "qa/v450/clang_q2c04c_48899852918_guard_fixture_adjudication.json",
+    "fixture_run_id": 48899852918,
+    "tests_run": 23,
     "failures": 0,
     "errors": 0,
     "worker_or_compiler_processes_created": 0,
     "execution_gate_open": false,
-    "runtime_module_admission": "NOT_AUTHORIZED"
+    "runtime_module_admission": "NOT_AUTHORIZED",
+    "missing_trace_handles_removed_from_clang_query_copy": true
   }
 }

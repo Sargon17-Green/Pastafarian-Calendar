@@ -144,15 +144,15 @@
     "execution_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor.",
+  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
   "clang_only_resolution": {
-    "status": "CLANG_ONLY_QUERY_AND_HANDLE_IDENTITY_COPIES_IMPLEMENTED_FIXTURE_RUN_PENDING",
-    "missing_trace_handles": "Removed from the Clang-only query/handle observer import closure. The diagnostic main paths that referenced trace_handles_v436 are not copied.",
-    "legacy_dependency_preserved": "Original V448 helper files remain unchanged.",
-    "remaining_monitor_dependencies": [
-      "win32_backend_v433 -> compile_supervisor_v431 -> compile_policy_v430",
-      "debug_adapter_v446 -> fixture_v433 -> compile_policy_v430"
-    ],
-    "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor."
+    "status": "IMPLEMENTED_AND_FIXTURE_VERIFIED",
+    "query_type_copy": "qa/v450/clang_q2c04c_query_type.py",
+    "query_type_blob": "697a0dbb09ec41a6a7ade7a98bc11a39eefa5b7c",
+    "handle_identity_copy": "qa/v450/clang_q2c04c_handle_identity.py",
+    "handle_identity_blob": "13e49e8109c8c7015480bf448f1a5c60481d1d1d",
+    "trace_handles_import_removed": true,
+    "fixture_run_id": 48899852918,
+    "tests_passed": 23
   }
 }

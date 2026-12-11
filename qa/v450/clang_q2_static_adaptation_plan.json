@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_FIXTURES_ACCEPTED_QUERY_HANDLE_COPY_IMPLEMENTED_MONITOR_PORT_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_Q2C04C_SOURCE_REVIEW_GUARD_FIXTURES_AND_QUERY_COPIES_ACCEPTED_BACKEND_MONITOR_PORT_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -171,7 +171,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor. Candidate execution gate remains closed.",
+  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,
