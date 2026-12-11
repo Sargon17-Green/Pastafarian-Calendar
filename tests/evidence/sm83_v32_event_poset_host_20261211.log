@@ -1,0 +1,14 @@
+EVENT_POSET_CASE=PASS {"tag":"L282","vertices":282,"width":2,"Nbits":1061,"payload":30337,"pairs":1284060}
+EVENT_POSET_CASE=PASS {"tag":"S2000L5690","vertices":5690,"width":2,"Nbits":23031,"payload":15831784,"pairs":14274980849}
+EVENT_POSET_CASE=PASS {"tag":"L5778","vertices":5778,"width":2,"Nbits":31483,"payload":21976253,"pairs":24584808800}
+EVENT_POSET_CASE=PASS {"tag":"actual1","vertices":4244,"width":2,"Nbits":22470,"payload":11433995,"pairs":9229717935}
+EVENT_POSET_CASE=PASS {"tag":"actual2","vertices":4126,"width":2,"Nbits":20580,"payload":10141344,"pairs":7343391673}
+EVENT_POSET_CASE=PASS {"tag":"actual3","vertices":5567,"width":2,"Nbits":30153,"payload":20242077,"pairs":21691678579}
+EVENT_POSET_CASE=PASS {"tag":"actual4","vertices":3628,"width":2,"Nbits":18314,"payload":7964950,"pairs":5137048927}
+EVENT_POSET_CASE=PASS {"tag":"actual5","vertices":3531,"width":2,"Nbits":18147,"payload":7813514,"pairs":4909676055}
+EVENT_POSET_CASE=PASS {"tag":"actual6","vertices":3911,"width":2,"Nbits":20372,"payload":9473277,"pairs":6833476005}
+EVENT_POSET_CASE=PASS {"tag":"EMPTY","vertices":0,"width":0,"Nbits":1,"payload":0,"pairs":0}
+EVENT_POSET_CASE=PASS {"tag":"S5778","vertices":5778,"width":1,"Nbits":1,"payload":0,"pairs":0}
+EVENT_POSET_CASE=PASS {"tag":"MIN47","vertices":94,"width":2,"Nbits":85,"payload":343,"pairs":0}
+EVENT_POSET_CASE=PASS {"tag":"S5655L123","vertices":5778,"width":2,"Nbits":849,"payload":481023,"pairs":0}
+HOST_V32_EVENT_POSET=PASS {"small":105,"medium":4,"allWords":423671,"legalWords":8732,"full":13,"elapsedMS":20172}

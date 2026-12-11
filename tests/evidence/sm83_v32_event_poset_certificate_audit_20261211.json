@@ -1,0 +1,103 @@
+{
+  "schema": "sm83-v32-event-poset-certificate-audit-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "certificates": 13,
+  "vertices": 48407,
+  "edges": 48806,
+  "maxWidth": 2,
+  "plainSHA256": "97213dcd21cb45ecee67c25d76e1ef26bc65de6d5935f98d2823d7fb2eefc36e",
+  "cases": [
+    {
+      "tag": "L282",
+      "vertices": 282,
+      "edges": 327,
+      "width": 2,
+      "bags": 283
+    },
+    {
+      "tag": "S2000L5690",
+      "vertices": 5690,
+      "edges": 5718,
+      "width": 2,
+      "bags": 5691
+    },
+    {
+      "tag": "L5778",
+      "vertices": 5778,
+      "edges": 5823,
+      "width": 2,
+      "bags": 5779
+    },
+    {
+      "tag": "actual1",
+      "vertices": 4244,
+      "edges": 4287,
+      "width": 2,
+      "bags": 4245
+    },
+    {
+      "tag": "actual2",
+      "vertices": 4126,
+      "edges": 4158,
+      "width": 2,
+      "bags": 4127
+    },
+    {
+      "tag": "actual3",
+      "vertices": 5567,
+      "edges": 5611,
+      "width": 2,
+      "bags": 5568
+    },
+    {
+      "tag": "actual4",
+      "vertices": 3628,
+      "edges": 3664,
+      "width": 2,
+      "bags": 3629
+    },
+    {
+      "tag": "actual5",
+      "vertices": 3531,
+      "edges": 3572,
+      "width": 2,
+      "bags": 3532
+    },
+    {
+      "tag": "actual6",
+      "vertices": 3911,
+      "edges": 3953,
+      "width": 2,
+      "bags": 3912
+    },
+    {
+      "tag": "EMPTY",
+      "vertices": 0,
+      "edges": 0,
+      "width": 0,
+      "bags": 1
+    },
+    {
+      "tag": "S5778",
+      "vertices": 5778,
+      "edges": 5777,
+      "width": 1,
+      "bags": 5779
+    },
+    {
+      "tag": "MIN47",
+      "vertices": 94,
+      "edges": 139,
+      "width": 2,
+      "bags": 95
+    },
+    {
+      "tag": "S5655L123",
+      "vertices": 5778,
+      "edges": 5777,
+      "width": 2,
+      "bags": 5779
+    }
+  ]
+}

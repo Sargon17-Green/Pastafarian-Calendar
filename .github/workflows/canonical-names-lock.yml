@@ -501,6 +501,26 @@ jobs:
           path: build/v32_karatsuba_gate_qa/
           if-no-files-found: error
 
+      - name: V32 ፍትነተ event-poset ወሰማዕተ bags
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 245
+          mkdir -p build/v32_event_poset_qa
+          timeout 250s node --max-old-space-size=640 tests/sm83_v32_event_poset_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_event_poset_qa/RESULT.json build/v32_event_poset_qa/CERTIFICATES.json.gz | tee build/v32_event_poset_qa/run.log
+          timeout 30s python3 tests/sm83_v32_event_poset_certificate_audit.py build/v32_event_poset_qa/RESULT.json build/v32_event_poset_qa/CERTIFICATES.json.gz build/v32_event_poset_qa/AUDIT.json | tee build/v32_event_poset_qa/audit.log
+          cp tests/sm83_v32_event_poset_qa.js tests/sm83_v32_event_poset_certificate_audit.py tests/sm83_v32_shared_prefix_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_event_poset_qa/
+          printf '%s\n' "$GITHUB_SHA" > build/v32_event_poset_qa/SOURCE_SHA
+          cd build/v32_event_poset_qa
+          sha256sum RESULT.json CERTIFICATES.json.gz AUDIT.json run.log audit.log SOURCE_SHA sm83_v32_event_poset_qa.js sm83_v32_event_poset_certificate_audit.py sm83_v32_shared_prefix_qa.js sm83_v32_unscaled_inputs_20261211.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-event-poset-${{ github.sha }}
+          path: build/v32_event_poset_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:
