@@ -177,3 +177,98 @@ pub fn next_bowl_from_latch(
         .ok_or_else(|| invalid("soruşulan kasa latch-də yoxdur"))?;
     Ok(order[(position + 1) % 6])
 }
+
+/// Stage24 / DISCOVERY12: sabit kasa ID-si üzrə köhnə növbəti-kasa yolu.
+pub mod discovery12_fixed_next_bowl {
+    use super::{latched_order_at_46, valid_order};
+    use crate::{MonsterContext, MonsterError, MonsterErrorCode, PhaseHandler};
+
+    fn invalid(message: &str) -> MonsterError {
+        MonsterError {
+            code: MonsterErrorCode::InvalidState,
+            message: format!("DISCOVERY12: {message}"),
+        }
+    }
+
+    /// Köhnə qayda: kasa ID-si 6-dırsa 1, əks halda ID + 1.
+    ///
+    /// Bu funksiya qəsdən order_at_46_latch sırasını nəzərə almır.
+    pub fn old_next_bowl_fixed_name(id: u8) -> u8 {
+        if id == 6 { 1 } else { id + 1 }
+    }
+
+    /// Stage24-ün faktiki sorğu yolu. Latch yalnız predecessor-un hazır
+    /// olduğunu yoxlamaq və müşahidə izinə yazmaq üçün oxunur; seçim isə
+    /// köhnə sabit ID qaydasından edilir.
+    pub fn next_bowl_query_discovery12(
+        context: &mut MonsterContext,
+        queried_bowl_id: u8,
+    ) -> Result<u8, MonsterError> {
+        if !(1..=6).contains(&queried_bowl_id) {
+            return Err(invalid("sorğu kasa ID-si 1..=6 aralığında olmalıdır"));
+        }
+
+        let latch = latched_order_at_46(context)
+            .ok_or_else(|| invalid("46-cı damcı sırası əvvəlcədən latch edilməyib"))?;
+        if !valid_order(&latch) {
+            return Err(invalid("latch sırası 1..=6 permutasiyası deyil"));
+        }
+
+        let observation = context
+            .patch11_order_latch_observation
+            .as_ref()
+            .ok_or_else(|| invalid("PATCH11 müşahidəsi yoxdur"))?;
+
+        if observation.latched_order != latch
+            || observation.query_order != latch
+            || observation.post_stir_orders.len() != 12
+            || context.post_stir_order_diagnostic != Some(observation.final_legacy_order)
+            || context.metrics.get("patch11.order_latch.calls") != 1
+            || context.metrics.get("patch10.snapshot_stir.calls") != 1
+        {
+            return Err(invalid("PATCH11 predecessor müşahidəsi və sayğacları uyğun gəlmir"));
+        }
+
+        if context.metrics.get("discovery12.fixed_next_bowl.calls") != 0 {
+            return Err(invalid("sabit-ID sorğusu eyni kontekstdə yalnız bir dəfə icra edilə bilər"));
+        }
+
+        let fixed_next = old_next_bowl_fixed_name(queried_bowl_id);
+        let latch_text = latch
+            .iter()
+            .map(u8::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+
+        context.diagnostics.push(format!(
+            "DISCOVERY12_FIXED_NEXT_BOWL queried={} fixed_next={} order_at_46_latch={}",
+            queried_bowl_id, fixed_next, latch_text
+        ));
+        context.logs.push(
+            "DISCOVERY12: növbəti kasa köhnə sabit ID qaydası ilə seçildi",
+        );
+        context.metrics.bump("discovery12.fixed_next_bowl.calls");
+        Ok(fixed_next)
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Discovery12FixedNextBowl {
+        pub queried_bowl_id: u8,
+    }
+
+    impl Discovery12FixedNextBowl {
+        pub fn query(&self, context: &mut MonsterContext) -> Result<u8, MonsterError> {
+            next_bowl_query_discovery12(context, self.queried_bowl_id)
+        }
+    }
+
+    impl PhaseHandler for Discovery12FixedNextBowl {
+        fn name(&self) -> &'static str {
+            "DISCOVERY12:SABIT-ID-NEXT-BOWL"
+        }
+
+        fn handle(&self, context: &mut MonsterContext) -> Result<(), MonsterError> {
+            self.query(context).map(|_| ())
+        }
+    }
+}

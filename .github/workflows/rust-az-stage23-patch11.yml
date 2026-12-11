@@ -8,6 +8,9 @@ on:
       - 'src/lib.rs'
       - 'src/patch11_order_latch.rs'
       - 'qa/stage23_order_latch/**'
+      - 'qa/stage24_fixed_next_bowl/**'
+      - 'audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md'
+      - '.github/workflows/rust-az-stage24-discovery12.yml'
       - 'audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md'
       - 'audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md'
       - '.github/workflows/rust-az-stage23-patch11.yml'
@@ -82,7 +85,14 @@ jobs:
               ".github/workflows/rust-az-stage22-discovery11.yml",
               ".github/workflows/rust-az-stage23-patch11.yml",
           }
-          if not changed <= allowed:
+          optional = {
+              "qa/stage24_fixed_next_bowl/Cargo.toml",
+              "qa/stage24_fixed_next_bowl/src/lib.rs",
+              "qa/stage24_fixed_next_bowl/tests/discovery12.rs",
+              "audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md",
+              ".github/workflows/rust-az-stage24-discovery12.yml",
+          }
+          if not changed <= allowed | optional:
               raise SystemExit("İcazəsiz dəyişən fayllar: " + repr(sorted(changed - allowed)))
           if not allowed <= changed:
               raise SystemExit("Gözlənilən dəyişiklik çatışmır: " + repr(sorted(allowed - changed)))
@@ -110,17 +120,30 @@ jobs:
           if current != original:
               raise SystemExit("src/lib.rs-də PATCH11 xaricində dəyişiklik var")
           PY
-          grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
-          grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
-          grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
-          if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
-            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
-            grep -Fxq 'STAGE23_CLOSURE=NOT_CLAIMED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
-          elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
-            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CURRENT_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH11' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH11' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=22' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH11_STAGE23_ACCEPTED_READY_STAGE24' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            else
+              exit 1
+            fi
+          elif grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=DISCOVERY12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
             grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            if grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE24_CLOSURE=NOT_CLAIMED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+            elif grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25' DEVELOPMENT_STAGE.md
+              grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+            else
+              exit 1
+            fi
           else
             exit 1
           fi

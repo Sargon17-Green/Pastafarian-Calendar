@@ -1,0 +1,229 @@
+name: Rust Azərbaycan — Stage24 DISCOVERY12 sabit kasa ID-si
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'DEVELOPMENT_STAGE.md'
+      - 'src/patch11_order_latch.rs'
+      - 'qa/stage24_fixed_next_bowl/**'
+      - 'audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md'
+      - '.github/workflows/rust-az-stage24-discovery12.yml'
+      - '.github/workflows/rust-az-stage23-patch11.yml'
+      - '.github/workflows/rust-az-stage04-discovery02.yml'
+      - '.github/workflows/rust-az-stage05-patch02.yml'
+      - '.github/workflows/rust-az-stage06-discovery03.yml'
+      - '.github/workflows/rust-az-stage07-patch03.yml'
+      - '.github/workflows/rust-az-stage08-discovery04.yml'
+      - '.github/workflows/rust-az-stage09-patch04.yml'
+      - '.github/workflows/rust-az-stage10-discovery05.yml'
+      - '.github/workflows/rust-az-stage11-patch05.yml'
+      - '.github/workflows/rust-az-stage12-discovery06.yml'
+      - '.github/workflows/rust-az-stage13-patch06.yml'
+      - '.github/workflows/rust-az-stage14-discovery07.yml'
+      - '.github/workflows/rust-az-stage15-patch07.yml'
+      - '.github/workflows/rust-az-stage16-patch08.yml'
+      - '.github/workflows/rust-az-reconstructed-discovery08.yml'
+      - '.github/workflows/rust-az-stage18-discovery09.yml'
+      - '.github/workflows/rust-az-stage19-patch09.yml'
+      - '.github/workflows/rust-az-stage20-discovery10.yml'
+      - '.github/workflows/rust-az-stage21-patch10.yml'
+permissions:
+  contents: read
+
+jobs:
+  discovery12:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "1"
+      RUST_TEST_THREADS: "1"
+      CARGO_INCREMENTAL: "0"
+      CARGO_TARGET_DIR: /tmp/rust-az-stage24-target
+      RUSTFLAGS: "-C debuginfo=0"
+    steps:
+      - name: Mənbəni götür
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rust 1.100.1 alətlərini hazırla
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+
+      - name: Mərhələ qapıları və dəyişiklik sərhədi
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          printf 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI\nHEAD=%s\n' "$GITHUB_SHA" > evidence/identity.txt
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          rustc --version > evidence/toolchain.txt
+          cargo --version >> evidence/toolchain.txt
+          base='2c99185990b9cbe72c51c900a34e51f46b161e32'
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git diff --check "$base" "$GITHUB_SHA"
+          python3 - <<'PY'
+          import subprocess, sys
+          allowed = {
+              "DEVELOPMENT_STAGE.md",
+              "src/patch11_order_latch.rs",
+              "qa/stage24_fixed_next_bowl/Cargo.toml",
+              "qa/stage24_fixed_next_bowl/src/lib.rs",
+              "qa/stage24_fixed_next_bowl/tests/discovery12.rs",
+              "audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md",
+              ".github/workflows/rust-az-stage24-discovery12.yml",
+              ".github/workflows/rust-az-stage23-patch11.yml",
+              ".github/workflows/rust-az-stage04-discovery02.yml",
+              ".github/workflows/rust-az-stage05-patch02.yml",
+              ".github/workflows/rust-az-stage06-discovery03.yml",
+              ".github/workflows/rust-az-stage07-patch03.yml",
+              ".github/workflows/rust-az-stage08-discovery04.yml",
+              ".github/workflows/rust-az-stage09-patch04.yml",
+              ".github/workflows/rust-az-stage10-discovery05.yml",
+              ".github/workflows/rust-az-stage11-patch05.yml",
+              ".github/workflows/rust-az-stage12-discovery06.yml",
+              ".github/workflows/rust-az-stage13-patch06.yml",
+              ".github/workflows/rust-az-stage14-discovery07.yml",
+              ".github/workflows/rust-az-stage15-patch07.yml",
+              ".github/workflows/rust-az-stage16-patch08.yml",
+              ".github/workflows/rust-az-reconstructed-discovery08.yml",
+              ".github/workflows/rust-az-stage18-discovery09.yml",
+              ".github/workflows/rust-az-stage19-patch09.yml",
+              ".github/workflows/rust-az-stage20-discovery10.yml",
+              ".github/workflows/rust-az-stage21-patch10.yml",
+          }
+          base = "2c99185990b9cbe72c51c900a34e51f46b161e32"
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", base, head], text=True
+          ).splitlines())
+          if changed != allowed:
+              print("Dəyişmiş fayllar gözlənilən Stage24 sərhədinə uyğun deyil.")
+              print("Çatışmır:", sorted(allowed - changed))
+              print("Artıqdır:", sorted(changed - allowed))
+              sys.exit(1)
+          PY
+          grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_KIND=DISCOVERY12' DEVELOPMENT_STAGE.md
+          grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+          grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+          grep -Fxq 'STAGE24_SCOPE=FIXED_ID_NEXT_BOWL' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+          grep -Fxq 'PATCH12_IMPLEMENTED=NO' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+          if grep -Fxq 'LAST_COMPLETED_STAGE=23' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_PENDING_NATIVE' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE24_CLOSURE=NOT_CLAIMED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+          elif grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+          else
+            exit 1
+          fi
+          grep -Fxq 'STAGE22_CLOSURE=ACCEPTED' audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md
+          grep -Fxq 'STAGE21_CLOSURE=ACCEPTED' audit/STAGE_21_PATCH10_IMPLEMENTATION_CANDIDATE_2026-12-10.md
+          grep -Fxq 'STAGE20_CLOSURE=ACCEPTED' audit/STAGE_20_DISCOVERY10_ACCEPTANCE_2026-12-09.md
+          grep -Fxq 'STAGE19_CLOSURE=ACCEPTED' audit/STAGE_19_PATCH09_FINAL_READJUDICATION_2026-12-09.md
+          grep -Fxq 'STAGE18_CLOSURE=ACCEPTED' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+          grep -Fxq 'REMOTE_CI=PASS' audit/STAGE_18_DISCOVERY09_CANDIDATE_2026-12-04.md
+          git diff --quiet "$base" "$GITHUB_SHA" -- src/patch10_snapshot_stir.rs tests/stage21_patch10_snapshot_stir.rs qa/stage22_order_overwrite qa/stage23_order_latch audit/STAGE_22_DISCOVERY11_ACCEPTANCE_2026-12-11.md audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+          git diff --check "$base" "$GITHUB_SHA"
+
+      - name: Format yoxlamaları
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path qa/stage22_order_overwrite/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage23_order_latch/Cargo.toml -- --check
+          cargo fmt --manifest-path qa/stage24_fixed_next_bowl/Cargo.toml -- --check
+          echo 'DISCOVERY12_FORMAT=PASS' | tee evidence/format.txt
+
+      - name: Əvvəlki Rust hədəfləri
+        run: |
+          set -euo pipefail
+          timeout 900s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/prior-rust-stdout.txt 2> evidence/prior-rust-stderr.txt
+          echo 'PRIOR_RUST_ALL_TARGETS=PASS' | tee evidence/prior-rust-result.txt
+
+      - name: Stage22 bazası və strict-red
+        run: |
+          set -euo pipefail
+          manifest='qa/stage22_order_overwrite/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage22-stdout.txt 2> evidence/stage22-stderr.txt
+          cp qa/stage22_order_overwrite/Cargo.lock evidence/stage22-Cargo.lock
+          python3 qa/stage22_order_overwrite/oracle.py evidence/stage22-stdout.txt > evidence/stage22-oracle.txt
+          grep -Fq 'STAGE22_MATRIX=PASS ROWS=720 ROUNDS=8640 DIVERGENCE=718 EQUAL=2' evidence/stage22-stdout.txt
+          set +e
+          timeout 600s cargo test --manifest-path "$manifest" --locked --test discovery strict_order46_regression -- --ignored --exact --nocapture --test-threads=1 > evidence/stage22-red.txt 2>&1
+          red=$?
+          set -e
+          test "$red" -eq 101
+          grep -Fq 'DISCOVERY11_ORDER46_OVERWRITE' evidence/stage22-red.txt
+          echo 'STAGE22_BASELINE=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage22-result.txt
+
+      - name: Stage23 latch regresiyası
+        run: |
+          set -euo pipefail
+          manifest='qa/stage23_order_latch/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage23-stdout.txt 2> evidence/stage23-stderr.txt
+          cp qa/stage23_order_latch/Cargo.lock evidence/stage23-Cargo.lock
+          python3 qa/stage23_order_latch/oracle.py evidence/stage23-stdout.txt > evidence/stage23-oracle.txt
+          grep -Fq 'STAGE23_MATRIX=PASS ROWS=720 POST_STIRS=8640 NEXT_BOWL=4320 DIVERGENCE=718 EQUAL=2' evidence/stage23-stdout.txt
+          grep -Fq 'STAGE23_LIFECYCLE=PASS CASES=18' evidence/stage23-stdout.txt
+          echo 'STAGE23_REGRESSION=PASS' | tee evidence/stage23-result.txt
+
+      - name: Stage24 sabit-ID namizədi və ölçmə matrisi
+        run: |
+          set -euo pipefail
+          manifest='qa/stage24_fixed_next_bowl/Cargo.toml'
+          timeout 900s cargo test --manifest-path "$manifest" --all-targets -- --nocapture --test-threads=1 > evidence/stage24-stdout.txt 2> evidence/stage24-stderr.txt
+          cp qa/stage24_fixed_next_bowl/Cargo.lock evidence/stage24-Cargo.lock
+          grep -Fq 'DISCOVERY12_LEGACY_MAPPING=PASS IDS=6' evidence/stage24-stdout.txt
+          grep -Fq 'DISCOVERY12_MATRIX=PASS ROWS=720 QUERIES=4320 DIVERGENCE=3456 EQUAL=864' evidence/stage24-stdout.txt
+          grep -Fq 'DISCOVERY12_LIFECYCLE=PASS CASES=5' evidence/stage24-stdout.txt
+          set +e
+          timeout 600s cargo test --manifest-path "$manifest" --locked --test discovery12 discovery12_fixed_next_bowl_expected_red -- --ignored --exact --nocapture --test-threads=1 > evidence/stage24-red.txt 2>&1
+          red=$?
+          set -e
+          test "$red" -eq 101
+          grep -Fq 'DISCOVERY12_FIXED_NEXT_BOWL_DIVERGENCE' evidence/stage24-red.txt
+          grep -Fq 'test discovery12_fixed_next_bowl_expected_red ... FAILED' evidence/stage24-red.txt
+          echo 'STAGE24_MATRIX=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage24-result.txt
+
+      - name: Sübut paketini bağla
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence ]; then
+            native='FAIL'
+            if grep -Fq 'DISCOVERY12_FORMAT=PASS' evidence/format.txt \
+              && grep -Fq 'PRIOR_RUST_ALL_TARGETS=PASS' evidence/prior-rust-result.txt \
+              && grep -Fq 'STAGE22_BASELINE=PASS STRICT_RED=CONFIRMED EXIT=101' evidence/stage22-result.txt \
+              && grep -Fq 'STAGE23_REGRESSION=PASS' evidence/stage23-result.txt \
+              && grep -Fq 'STAGE24_MATRIX=PASS STRICT_RED=CONFIRMED EXIT=101' evidence/stage24-result.txt; then
+              native='PASS'
+            fi
+            matrix='NOT_CONFIRMED'
+            if grep -Fq 'DISCOVERY12_MATRIX=PASS ROWS=720 QUERIES=4320 DIVERGENCE=3456 EQUAL=864' evidence/stage24-stdout.txt; then matrix='PASS'; fi
+            strict_red='NOT_CONFIRMED'
+            red_exit='NA'
+            if grep -Fq 'DISCOVERY12_FIXED_NEXT_BOWL_DIVERGENCE' evidence/stage24-red.txt; then
+              strict_red='CONFIRMED'
+              red_exit='101'
+            fi
+            closure='NOT_CLAIMED'
+            if [ "$native" = 'PASS' ] && [ "$matrix" = 'PASS' ] && [ "$strict_red" = 'CONFIRMED' ] && grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md; then
+              closure='ACCEPTED'
+            fi
+            printf 'STAGE24_NATIVE=%s\nSTAGE24_MATRIX=%s\nSTAGE24_STRICT_RED=%s\nSTAGE24_STRICT_RED_EXIT=%s\nSTAGE24_CLOSURE=%s\nPATCH12_IMPLEMENTED=NO\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' "$native" "$matrix" "$strict_red" "$red_exit" "$closure" > evidence/result.txt
+            (cd evidence && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+          fi
+
+      - name: Sübut paketini yüklə
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage24-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
