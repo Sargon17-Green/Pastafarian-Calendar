@@ -1,113 +1,7 @@
 {
-  "status": "Q2C04A_ACCEPTED_SYNTHETIC_ONLY_Q2C04B_PENDING_Q3_BLOCKED",
+  "status": "Q2A_Q2B_Q2C02_Q2C03_Q2C04A_ACCEPTED_Q2C04B_IMPLEMENTED_STATIC_REVIEW_COMPLETE_ACL_AUDIT_PENDING_Q3_BLOCKED",
   "date": "2026-12-11",
-  "base": "884193d607430ad5eba561e6331870752beb443e",
-  "q1": {
-    "run_id": 48806061212,
-    "artifact_id": 16534392435,
-    "artifact_sha256": "ed73eaeef4ebb3838785976375322885d8d5edfa25f811d6c801871bb290b542",
-    "observed_candidate_sha256": "57e32b1ea2456f12f97bf802453171bbff12d56b2c486b4eca0c75343c0cda2c",
-    "authenticode": "NotSigned"
-  },
-  "release": {
-    "tag": "llvmorg-20.1.8",
-    "published_at": "2025-07-09T03:20:57Z",
-    "asset_id": 271333229,
-    "asset": "LLVM-20.1.8-win64.exe",
-    "bytes": 385658654,
-    "sha256": "3197846a2b19063687dd56e93e34cd941e3548d907f23a6131571321bdf9fe7b",
-    "signature_asset_id": 271333295,
-    "signature_bytes": 543,
-    "signature_sha256": "71b99180765fd38bd961b69567ce41aedc1ea546e9a856cf337d1976d36fb2c0",
-    "metadata_source": "https://api.github.com/repos/llvm/llvm-project/releases/tags/llvmorg-20.1.8",
-    "corroboration": "https://community.chocolatey.org/packages/llvm/20.1.8",
-    "release_page": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-20.1.8",
-    "official_key_source": "https://releases.llvm.org/release-keys.asc",
-    "key_retrieval_status": "Official HTTPS key bundle retrieved and hashed; 6 imported in isolated keyring.",
-    "package_bytes_verified": true,
-    "detached_signature_verified": true,
-    "installed_member_match": true,
-    "note": "Verified detached signature using official LLVM key bundle; matched exact extracted and installed member hash. Independent web-of-trust certification was not established. PE Authenticode remains NotSigned.",
-    "signature_fingerprint": "B6C8F98282B944E3B0D5C2530FC3042E345AD05D",
-    "gpg_trust": "TRUST_UNDEFINED",
-    "artifact_id": 16537330623,
-    "adjudication": "qa/v450/clang_q2a_48809331091_adjudication.json"
-  },
-  "source_review": {
-    "bundle_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
-    "bundle_bytes": 36296,
-    "all_members_crc_verified": true,
-    "flags": [
-      "/nologo",
-      "/TC",
-      "/c",
-      "/W4",
-      "/WX",
-      "/Zl",
-      "/X"
-    ],
-    "flags_location": "build_manifest_v448.py line 70",
-    "include_roots": [
-      "MSVC include",
-      "Windows SDK 10.0.22621.0 ucrt",
-      "shared",
-      "um",
-      "winrt"
-    ],
-    "sources": [
-      {
-        "name": "diagnostic_job_observe_v417.c",
-        "includes": [
-          "windows.h"
-        ]
-      },
-      {
-        "name": "diagnostic_launch_v410.c",
-        "includes": [
-          "windows.h",
-          "stddef.h",
-          "string.h"
-        ],
-        "abi_assertion": "typedef char CHECK"
-      },
-      {
-        "name": "diagnostic_sdk_abi_v417.c",
-        "includes": [
-          "windows.h",
-          "stddef.h"
-        ],
-        "abi_assertion": "typedef char C"
-      }
-    ],
-    "source_review_limit": "Direct include and macro/ABI assertion review only; not a compiler test or full transitive header review.",
-    "manual": "https://releases.llvm.org/20.1.0/tools/clang/docs/UsersManual.html",
-    "flag_findings": {
-      "/TC": "documented C mode",
-      "/c": "compile-only",
-      "/W4": "maps to -Wall and -Wextra; diagnostic set differs",
-      "/WX": "documented warnings as errors",
-      "/Zl": "documented no default libraries",
-      "/X": "documented ignore INCLUDE; does not alone prove all default/implicit search roots closed",
-      "/nologo": "retain pending exact driver option/source review"
-    },
-    "abi": "Windows x64 COFF and source assertions require later verification; no binary equivalence claim."
-  },
-  "qualification_contract": {
-    "status": "DRAFT_NOT_IMPLEMENTED",
-    "separate_candidate_manifest": true,
-    "original_msvc_pins_preserved": true,
-    "require_independent_release_identity": true,
-    "authenticode_status_not_waived": true,
-    "require_explicit_policy_review_if_authenticode_is_mandatory": true,
-    "require_exact_source_and_header_pins": true,
-    "require_full_candidate_module_and_dependency_review": true,
-    "require_no_unapproved_child_processes": true,
-    "require_same_host_acl": true,
-    "require_explicit_target_and_include_search_review": true,
-    "require_no_implicit_config_environment_or_link": true,
-    "require_coff_validation_and_cleanup": true,
-    "require_new_owner_approval_for_compile": true
-  },
+  "base": "2ca5e96597a98d0ba9c68e9778e29fc0076f9b5d",
   "scope": {
     "compiler_executed": false,
     "link_executed": false,
@@ -117,108 +11,23 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path.",
-  "inventory": {
-    "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
-    "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
-    "run_id": 48812557406,
-    "artifact": {
-      "id": 16535913458,
-      "bytes": 374032,
-      "sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
-      "expires_at": "2026-12-18T15:22:38Z",
-      "crc_verified": 5,
-      "internal_sha256_verified": 4,
-      "internal_sha256_mismatches": 0,
-      "member_hashes": {
-        "candidate-manifest.json": "3f9479761fbf77e4889cc70c014818009d1553abf14abead1922ec182fcab818",
-        "header-namespaces.json": "afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0",
-        "pe-candidates.json": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47",
-        "suite.json": "e1d796c6f04af19195b7d32272647e054ff8fbc478a8e68bc27ccd6a1c3e3abe"
-      },
-      "manifest_embedded_member_hashes_verified": 2
-    },
-    "pe_files": 326,
-    "header_files": 4033,
-    "unresolved_delay_edges": 91,
-    "ambiguous_edges": 633
-  },
-  "closed_validation": {
-    "record": "qa/v450/clang_q2c02_48821646992_adjudication.json",
-    "run_id": 48821646992,
-    "artifact": {
-      "id": 16542237314,
-      "bytes": 375841,
-      "sha256": "329f4aa7d4538ef73b7afa7c6735223ef3e14114b1f83d961a6bec80423bf6f0",
-      "expires_at": "2027-01-10T16:10:22Z",
-      "crc_verified": 5,
-      "internal_sha256_verified": 4,
-      "internal_sha256_mismatches": 0,
-      "member_hashes": {
-        "fixture-tests.json": "a8b6bfc6dd56a21d656a8d8aff33223c30e7918093bc2d143a31b5d209e8fd24",
-        "hashes.json": "fbb68ce15b94cdf255efd998826b0fcc117d574c4140575ee32f489b79eabbed",
-        "closed-manifest.json": "f932d3f5c8cc1c61293c7d68fbead0db7c3e299037f8575d56e04ef79ea1d233",
-        "suite.json": "dbbb1698ece9c43571179b94cf029e1b7d69fb3cbcc6ee8c2d802d70362f5f7d",
-        "upstream-inventory.zip": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537"
-      },
-      "nested_inventory": {
-        "crc_verified": 5,
-        "pinned_members_sha256_verified": 4,
-        "archive_exact_match": true
-      }
-    },
-    "fixture_tests": 20,
-    "header_files": 4033,
-    "pe_files": 326,
-    "msvc_compatibility": "19.44.35230"
-  },
-  "symbol_review": {
-    "adjudication": "qa/v450/clang_q2c03_48839984602_adjudication.json",
-    "run_id": 48839984602,
-    "artifact": {
-      "id": 16554130510,
-      "bytes": 62290,
-      "sha256": "aff3e3fad3cbd778b629e969fa72e56a4858460995e27af0217d066504194a01",
-      "expires_at": "2027-01-10T17:46:54Z",
-      "crc_verified": 7,
-      "internal_sha256_verified": 6,
-      "internal_sha256_mismatches": 0,
-      "member_hashes": {
-        "candidate-name-map.json": "7ec47dacb4be6d86bdfde118dc5dee5e0771cc8419135db6f82a254f3dbdcdf7",
-        "forwarder-targets.json": "e3abad0649fe0ad85e5bd934acab131abe583705497eec13df6cfc1f7ec8ea2e",
-        "hashes.json": "d27c6b3a370d22fe48eaac9d202cd256a8d6762a7bf59abd372bbd6d670fd940",
-        "file-observations.json": "442bf8d2aa62d2bafeb77db4a9b3588f0b09a7989d2830ff20ec2b0233485528",
-        "root-import-symbol-traces.json": "aa396295c88cf08c27a3dcdb7f6f0b99769ee5e92f468c031665128ab733d3af",
-        "suite.json": "4d1b74b47700b003ff3f4dd6970a4987cea77506d72ae3b691501c4801950b4a",
-        "unresolved-delay-review.json": "b5a3ec5938cbc96c0fbf911be850228804689cf0cb08cf4af8d434e3b08128a6"
-      }
-    },
-    "root_symbols_terminal_candidate": 189,
-    "forwarders_candidate": 2616,
-    "forwarders_unresolved": 4,
-    "unresolved_delay_edges": 91,
-    "new_observations_not_admitted": 4
+  "acl_audit": {
+    "status": "IMPLEMENTED_STATIC_REVIEW_COMPLETE_NOT_RUN",
+    "static_review": "qa/v450/clang_q2c04b_static_review.json",
+    "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
+    "probe_blob": "4ee8909b54cef353019717d99473b8aedb90a6d5",
+    "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
+    "workflow_blob": "f86f696b8e86f5930777d1556e29115d9739d821",
+    "fixed_inventory_entries": 4406,
+    "fixed_path_closure": 4431,
+    "existing_acl_mutations": false,
+    "compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
   "monitor_fixture_review": {
     "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
     "run_id": 48844784819,
-    "artifact": {
-      "id": 16554904207,
-      "bytes": 2765,
-      "sha256": "41e90305a10b7ebf629e062d078439740d3e51e2066989b87b9f8981ed0bd44b",
-      "expires_at": "2027-01-10T18:14:12Z",
-      "crc_verified": 4,
-      "internal_sha256_verified": 3,
-      "member_hashes": {
-        "fixture-tests.json": "aba0137e906ff4e9c209ca3f0d6b5e465abbfea47d35d702a076fb0592a40004",
-        "hashes.json": "357753b3b17c495fe450e3b26ac5dfbe777dcde6656a4ca61fb2b957ec5bd901",
-        "proposed-module-pins.json": "3721cb573bac1d09f10c81c561bfd461fc8c9f31d9ab7be44a5e2299c580bda5",
-        "suite.json": "ced6f4ec4c55648860adb3a40c9ac5c304c8674620318dffa79dcd21130e6c3e"
-      }
-    },
     "fixtures_passed": 37,
-    "fixture_candidate_pins": 16,
-    "live_monitor_tested": false,
-    "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
-  }
+    "live_monitor_tested": false
+  },
+  "next": "Run one hosted read-only Q2C04b ACL coverage audit; no compiler execution."
 }

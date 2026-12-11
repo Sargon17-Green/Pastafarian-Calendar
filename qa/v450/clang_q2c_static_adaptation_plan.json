@@ -1,55 +1,40 @@
 {
-  "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_ACL_ADAPTER_PENDING_Q3_BLOCKED",
-  "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
-  "evidence": {
-    "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
-    "inventory_artifact_id": 16535913458,
-    "inventory_sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
-    "manifest_sha256": "3f9479761fbf77e4889cc70c014818009d1553abf14abead1922ec182fcab818",
-    "header_sha256": "afa8a459ae08b3cafe2da0b449685d0b4a67d2d8302933271952cf5077cfe1a0",
-    "pe_sha256": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47",
-    "legacy_policy_blob": "180814492995a6164b53894644ce7d9eea670575",
-    "legacy_compile_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68"
-  },
+  "status": "Q2C04A_ACCEPTED_Q2C04B_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_PENDING_Q3_BLOCKED",
+  "base": "2ca5e96597a98d0ba9c68e9778e29fc0076f9b5d",
   "tasks": [
     {
       "id": "Q2C-01",
-      "description": "Review and freeze candidate-specific command arguments from LLVM 20.1.8 source/docs; explicit x64 Windows MSVC target, single integrated frontend/assembler where supported, explicit resource root/include search, no implicit config/environment, no Link, first source only. No compiler invocation, including dry-run/version switches.",
-      "acceptance": "Map each old/new option to exact upstream tag and record semantic differences or unresolved flags.",
-      "status": "SOURCE_REVIEW_COMPLETE_METADATA_BOUND_NOT_EXECUTED",
-      "evidence": "qa/v450/clang_q2c01_command_contract.json",
-      "unresolved": "Actual argument and single-job behavior NOT_RUN."
+      "status": "SOURCE_REVIEW_COMPLETE_METADATA_BOUND_NOT_EXECUTED"
     },
     {
       "id": "Q2C-02",
-      "description": "Construct a distinct closed candidate manifest/validator referencing authenticated inventory and exact original source pins. Validate full include namespace, no reparse or aliases, exact hashes, image-specific constraints, exact PE and source paths. Preserve original manifest/validator byte-identical.",
-      "acceptance": "Positive static validation and negative tamper/missing/duplicate/path/image/gate tests; no process launch API or compile authorization.",
-      "status": "ACCEPTED_READ_ONLY_VALIDATION",
-      "evidence": "qa/v450/clang_q2c02_48821646992_adjudication.json"
+      "status": "ACCEPTED_READ_ONLY_VALIDATION"
     },
     {
       "id": "Q2C-03",
-      "description": "Review static module graph and export forwarder targets, unresolved delay names, and API-set alias/hashed-prefix ambiguities. Keep observed candidates separate from execution admission.",
-      "acceptance": "Document precise scope and unresolved cases; do not infer actual runtime closure or authorize entire census.",
-      "status": "ACCEPTED_STATIC_GRAPH_AND_SYMBOL_REVIEW_WITH_EXPLICIT_UNRESOLVED",
-      "evidence": "qa/v450/clang_q2c03_graph_review.json",
-      "next": "Adjudicate exact schema and forwarded export symbols; no target execution or runtime module admission.",
-      "probe": "qa/v450/clang_q2c03_forwarder_static.py",
-      "adjudication": "qa/v450/clang_q2c03_48839984602_adjudication.json",
-      "remaining": "Runtime selection unproved; 91 delay edges and 4 forwarder exceptions unresolved; no automatic module admission."
+      "status": "ACCEPTED_STATIC_GRAPH_AND_SYMBOL_REVIEW_WITH_EXPLICIT_UNRESOLVED"
     },
     {
       "id": "Q2C-04",
-      "description": "Map candidate-specific module gate, preflight, ACL, worker and outer monitor adaptation; retain all limits, file-handle hashes, exact paths, strict inner one/outer two process ceilings, COFF, watchdog, cleanup.",
-      "acceptance": "No legacy policy mutation; candidate execution gate closed; static/fixture verification only. Any actual compiler execution needs separate explicit owner approval.",
-      "status": "SYNTHETIC_FIXTURES_ACCEPTED_ACL_COVERAGE_STATIC_ANALYSIS_COMPLETE_ADAPTER_PENDING",
-      "evidence": "qa/v450/clang_q2c04a_monitor_mapping.json",
-      "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path.",
-      "adjudication": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
-      "acl_adapter_contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json"
+      "status": "Q2C04A_FIXTURES_ACCEPTED_Q2C04B_IMPLEMENTED_STATIC_REVIEW_COMPLETE_NOT_RUN",
+      "evidence": "qa/v450/clang_q2c04b_static_review.json",
+      "implementation": {
+        "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
+        "probe_blob": "4ee8909b54cef353019717d99473b8aedb90a6d5",
+        "workflow": ".github/workflows/issue29-v450-clang-q2c04b.yml",
+        "workflow_blob": "f86f696b8e86f5930777d1556e29115d9739d821",
+        "contract": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
+        "contract_blob": "8c33d37c251e4571649f25a3a11312a78b937003",
+        "exact_fixed_entries": 4406,
+        "exact_path_closure": 4431,
+        "full_journal_set_equality": true,
+        "identity_rehash_before_acl": true,
+        "unchanged_v450_acl_audit": true,
+        "existing_acl_mutations": false,
+        "compiler_executed": false
+      }
     }
   ],
-  "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
   "scope": {
     "compiler_execution_allowed": false,
     "link_allowed": false,
@@ -57,5 +42,6 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Q2C-04b candidate-specific ACL projection and exact coverage verifier"
+  "blocked": "Q3 remains blocked. Authenticode NotSigned and GPG trust basis must be treated explicitly; no signature/provenance requirement silently waived. Unknown dynamic loads or unexpected children fail closed.",
+  "next": "Run one hosted read-only exact ACL coverage audit. Q2C04c remains blocked until the result is adjudicated."
 }

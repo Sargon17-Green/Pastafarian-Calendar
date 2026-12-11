@@ -1,0 +1,78 @@
+{
+  "status": "Q2C04B_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_NOT_RUN",
+  "base": "2ca5e96597a98d0ba9c68e9778e29fc0076f9b5d",
+  "files": {
+    "probe": {
+      "path": "qa/v450/clang_q2c04b_acl_probe.ps1",
+      "git_blob": "4ee8909b54cef353019717d99473b8aedb90a6d5",
+      "bytes": 43246,
+      "lines": 597
+    },
+    "workflow": {
+      "path": ".github/workflows/issue29-v450-clang-q2c04b.yml",
+      "git_blob": "f86f696b8e86f5930777d1556e29115d9739d821"
+    },
+    "contract": {
+      "path": "qa/v450/clang_q2c04b_acl_adapter_contract.json",
+      "git_blob": "8c33d37c251e4571649f25a3a11312a78b937003"
+    },
+    "acl_audit": {
+      "path": "qa/v450/acl_inheritance_audit_v450.ps1",
+      "git_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
+      "changed": false
+    },
+    "legacy_adapter": {
+      "path": "qa/v450/acl_preflight_adapter_v450.ps1",
+      "git_blob": "68c782cf517d0f51630fd9d6bee8ff36a344305f",
+      "changed": false,
+      "legacy_5499_minimum_not_reused": true
+    },
+    "source_archive": {
+      "path": "qa/v448/compile_v448.zip",
+      "git_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
+      "changed": false
+    }
+  },
+  "static_checks": {
+    "no_compiler_invocation": true,
+    "no_link_invocation": true,
+    "no_native_invocation": true,
+    "no_existing_acl_mutation": true,
+    "gate_blob_unchanged": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+    "gate_approval_consumed": true,
+    "execution_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED",
+    "checkout_head_verified": true,
+    "clean_checkout_required": true,
+    "workflow_blob_pinned": true,
+    "contract_blob_pinned": true,
+    "acl_script_blob_pinned": true,
+    "full_journal_set_equality": true,
+    "identity_rehash_before_acl": true,
+    "preserved_evidence_copies_rehashed": true,
+    "fixed_inventory_entries": 4406,
+    "fixed_path_closure": 4431,
+    "header_files": 4033,
+    "header_subdirectories": 40,
+    "header_root_directories": 6,
+    "pe_candidates": 326,
+    "source_pins": 3,
+    "acl_deadline_seconds": 150,
+    "inventory_deadline_seconds": 120,
+    "total_script_budget_seconds": 300,
+    "workflow_timeout_minutes": 8,
+    "attempts": 1
+  },
+  "fixture_tests": {
+    "expected_count": 24,
+    "scope": "Synthetic journal and ACL receipt tests; not Windows ACL evidence."
+  },
+  "limitations": [
+    "PowerShell script has not yet been parsed or executed on the pinned Windows image.",
+    "Actual ACL state, owners, ACEs, root/workspace exceptions and journal coverage remain NOT_RUN.",
+    "File hashing and ACL audit are read-only for existing paths; only three new private directories receive protected ACLs.",
+    "Static PE inventory is audited for ACL coverage, not admitted as a runtime module allowlist.",
+    "Unresolved delay edges (91) and forwarder exceptions (4) remain unadmitted."
+  ],
+  "next": "Run exactly one hosted read-only Q2C04b ACL coverage audit. Do not invoke clang-cl.exe, link, or native execution."
+}

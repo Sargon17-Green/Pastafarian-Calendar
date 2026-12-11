@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04B_ACL_COVERAGE_STATIC_ANALYSIS_COMPLETE_ADAPTER_NOT_IMPLEMENTED",
+  "status": "Q2C04B_READ_ONLY_ACL_PROBE_IMPLEMENTED_PREPARED_NOT_RUN",
   "base": "8f67f541aa99a963e5669343bce0f882f4eb8541",
   "fixture_record": "qa/v450/clang_q2c04a_48844784819_adjudication.json",
   "source_audit": {
@@ -68,5 +68,68 @@
     "acl_policy_changed": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Implement candidate-specific audit projection and exact journal coverage verifier; validate with fixtures and one hosted read-only ACL diagnostic. Then adapt real worker/outer monitor in separate closed path."
+  "next": "Adjudicate one hosted read-only ACL audit. If it passes, proceed to Q2C04c live monitor adapter review without invoking the compiler.",
+  "implementation": {
+    "probe": "qa/v450/clang_q2c04b_acl_probe.ps1",
+    "workflow": {
+      "image": "20261207.389.1",
+      "timeout_minutes": 8,
+      "attempts": 1,
+      "artifact_retention_days": 30
+    },
+    "audit_script": {
+      "path": "qa/v450/acl_inheritance_audit_v450.ps1",
+      "git_blob": "f136b77e6f092a1517af5ae8684e238ef5062c00",
+      "modified": false
+    },
+    "legacy_adapter": {
+      "path": "qa/v450/acl_preflight_adapter_v450.ps1",
+      "git_blob": "68c782cf517d0f51630fd9d6bee8ff36a344305f",
+      "modified": false,
+      "legacy_5499_threshold_not_reused": true
+    },
+    "evidence_inputs_preserved": [
+      "q2c02-closed-evidence.zip",
+      "compile-v448.zip"
+    ],
+    "exact_projection": {
+      "fixed_inventory_entries": 4406,
+      "fixed_path_closure": 4431,
+      "header_files": 4033,
+      "header_subdirectories": 40,
+      "header_root_directories": 6,
+      "header_directory_entries_including_roots": 46,
+      "pe_candidates": 326,
+      "source_pins": 3
+    },
+    "same_host_revalidation": {
+      "exact_image": "20261207.389.1",
+      "header_namespace_membership": true,
+      "header_sha256": true,
+      "pe_sha256": true,
+      "cl_exe_sha256": true,
+      "api_set_schema_sha256": true,
+      "source_sha256": true,
+      "tool_files_sha256": true,
+      "inventory_deadline_seconds": 120
+    },
+    "acl_audit": {
+      "unchanged_v450_script": true,
+      "deadline_seconds": 150,
+      "full_journal_set_equality": true,
+      "exact_root_sddl_and_ace_checks": true,
+      "exact_workspace_dacl_checks": true,
+      "three_new_private_directories_protected": true,
+      "existing_acl_mutations": false
+    },
+    "scope": {
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "compile_authority_used": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED",
+      "acl_policy_changed": false
+    }
+  }
 }

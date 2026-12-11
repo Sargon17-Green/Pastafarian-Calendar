@@ -1,0 +1,41 @@
+name: Issue29 V450 Clang Q2C-04b exact ACL path coverage
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - .github/workflows/issue29-v450-clang-q2c04b.yml
+      - qa/v450/clang_q2c04b_acl_probe.ps1
+      - qa/v450/clang_q2c04b_acl_adapter_contract.json
+      - qa/v450/acl_inheritance_audit_v450.ps1
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: issue29-v450-clang-q2c04b
+  cancel-in-progress: false
+jobs:
+  clang-q2c04b:
+    if: >-
+      github.run_attempt == 1 && github.event.head_commit.message == 'Q2_APPROVED_SCOPE_CLANG_Q2C04B: exact candidate ACL coverage audit only; no compiler execution'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run exact candidate ACL coverage audit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $script=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04b_acl_probe.ps1'
+          & $script -RepoRoot $env:GITHUB_WORKSPACE -GitHubToken $env:GH_TOKEN
+      - name: Preserve ACL evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-clang-q2c04b-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v450-clang-q2c04b-${{ github.run_id }}/evidence/
+          if-no-files-found: warn
+          retention-days: 30
