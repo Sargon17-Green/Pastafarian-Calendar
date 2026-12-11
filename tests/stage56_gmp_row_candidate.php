@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/stage56_weaving_frontier.php';
 require_once dirname(__DIR__) . '/src/Patches/MonthWeavingInterleaving56.php';
+require_once dirname(__DIR__) . '/src/Patches/MonthWeavingAdjoint56.php';
 require_once dirname(__DIR__) . '/src/Patches/MonthWeavingRanker56.php';
 
 use Pastafari\Stage01\BigInt;
