@@ -1,12 +1,12 @@
 {
   "status": "Q2C04B_STATIC_REVIEW_COMPLETE_HOSTED_ACL_AUDIT_NOT_RUN",
-  "base": "2ca5e96597a98d0ba9c68e9778e29fc0076f9b5d",
+  "base": "e6eb84173bc0a851705abab70eeb588db58ccbdb",
   "files": {
     "probe": {
       "path": "qa/v450/clang_q2c04b_acl_probe.ps1",
-      "git_blob": "4ee8909b54cef353019717d99473b8aedb90a6d5",
-      "bytes": 43246,
-      "lines": 597
+      "git_blob": "9b2319682c7e3e0a3886d38d8b3e21c09027003c",
+      "bytes": 43817,
+      "lines": 603
     },
     "workflow": {
       "path": ".github/workflows/issue29-v450-clang-q2c04b.yml",
@@ -31,6 +31,10 @@
       "path": "qa/v448/compile_v448.zip",
       "git_blob": "44b2e1ad68c265ba65b6fcefe0c87d611d549a68",
       "changed": false
+    },
+    "gitattributes": {
+      "path": ".gitattributes",
+      "git_blob": "37ae0d1898eeede6e3143e8b1933c158711a1fdb"
     }
   },
   "static_checks": {
@@ -61,7 +65,9 @@
     "inventory_deadline_seconds": 120,
     "total_script_budget_seconds": 300,
     "workflow_timeout_minutes": 8,
-    "attempts": 1
+    "attempts": 1,
+    "git_blob_pin_method": "git hash-object --path (clean-filter aware)",
+    "gitattributes_blob_pinned": true
   },
   "fixture_tests": {
     "expected_count": 24,
@@ -74,5 +80,18 @@
     "Static PE inventory is audited for ACL coverage, not admitted as a runtime module allowlist.",
     "Unresolved delay edges (91) and forwarder exceptions (4) remain unadmitted."
   ],
-  "next": "Run exactly one hosted read-only Q2C04b ACL coverage audit. Do not invoke clang-cl.exe, link, or native execution."
+  "next": "Run one new hosted read-only Q2C04b ACL coverage audit with the corrected clean-filter-aware Git pin check. No compiler, Link, or Native.",
+  "first_hosted_attempt": {
+    "run_id": 48873462029,
+    "conclusion": "failure",
+    "failed_stage": "Git blob preflight for clang_q2c04b_acl_adapter_contract.json",
+    "acl_audit_started": false,
+    "private_audit_directories_created": false,
+    "artifact_uploaded": false,
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "acl_policy_changed": false,
+    "correction": "Use Git's path-aware hash-object for checkout files and pin .gitattributes; do not treat raw working-tree bytes as canonical blob bytes."
+  }
 }

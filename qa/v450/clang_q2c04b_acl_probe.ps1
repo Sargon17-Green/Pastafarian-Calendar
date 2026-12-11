@@ -48,6 +48,7 @@ $contractBlob='8c33d37c251e4571649f25a3a11312a78b937003'
 $mappingBlob='799609d2f3789113f91466c9a88e03b86ebeea0d'
 $auditBlob='f136b77e6f092a1517af5ae8684e238ef5062c00'
 $workflowBlob='f86f696b8e86f5930777d1556e29115d9739d821'
+$attributesBlob='37ae0d1898eeede6e3143e8b1933c158711a1fdb'
 $sourceBlob='44b2e1ad68c265ba65b6fcefe0c87d611d549a68'
 $expectedRootSddl='999c2eed17859fd121bddda19208fd0c066db52e04381878eacf87655a3363a8'
 $expectedWorkspaceRoot='2ab9a243e147f4dbad3c6bc75f084c124d24ea7dc8b12403d88aaa78d77fc342'
@@ -76,9 +77,12 @@ function Get-GitBlobSha1([byte[]]$Bytes){
  }finally{$ms.Dispose()}
 }
 function Assert-GitBlob([string]$Path,[string]$Expected){
- $bytes=[IO.File]::ReadAllBytes($Path);$actual=Get-GitBlobSha1 $bytes
- if($actual -ne $Expected){throw "Git blob pin mismatch: $Path"}
- return $bytes
+ $full=[IO.Path]::GetFullPath($Path)
+ $relative=[IO.Path]::GetRelativePath($RepoRoot,$full).Replace('\','/')
+ if($relative -eq '..' -or $relative.StartsWith('../',[StringComparison]::Ordinal) -or [IO.Path]::IsPathRooted($relative)){throw "Git pin path outside checkout: $Path"}
+ $actual=(& git -C $RepoRoot hash-object ('--path='+$relative) $full 2>$null)
+ if($LASTEXITCODE -ne 0 -or ([string]$actual).Trim() -cne $Expected){throw "Git blob pin mismatch: $Path expected=$Expected actual=$([string]$actual)"}
+ return [IO.File]::ReadAllBytes($full)
 }
 function Get-ZipMap([byte[]]$Bytes,[int]$MaxEntries,[long]$MaxExpanded){
  $ms=[IO.MemoryStream]::new($Bytes)
@@ -339,11 +343,13 @@ try{
  $auditSource=Join-Path $RepoRoot 'qa/v450/acl_inheritance_audit_v450.ps1'
  $probeSource=Join-Path $RepoRoot 'qa/v450/clang_q2c04b_acl_probe.ps1'
  $workflowSource=Join-Path $RepoRoot '.github/workflows/issue29-v450-clang-q2c04b.yml'
+ $attributesPath=Join-Path $RepoRoot '.gitattributes'
  $sourceBundle=Join-Path $RepoRoot 'qa/v448/compile_v448.zip'
  $sourceBlobBytes=Assert-GitBlob $gatePath $script:gateBlob
  $null=Assert-GitBlob $contractPath $script:contractBlob
  $null=Assert-GitBlob $mappingPath $script:mappingBlob
  $null=Assert-GitBlob $workflowSource $script:workflowBlob
+ $null=Assert-GitBlob $attributesPath $script:attributesBlob
  $auditSourceBytes=Assert-GitBlob $auditSource $script:auditBlob
  $sourceBundleBytes=Assert-GitBlob $sourceBundle $script:sourceBlob
  if($sourceBundleBytes.Length -ne 36296){throw 'Legacy source bundle size'}
