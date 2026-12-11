@@ -29,7 +29,7 @@ jobs:
           $status='FAIL';$failure=$null
           try{
             if($env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1') -or $env:RUNNER_ARCH -ne 'X64'){throw 'Runtime diagnostic scope/image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '6f2ba7e33a2e521de1e3862ecd48722b187eb40f'){throw 'Diagnostic commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '0bcf25a2da9e92a646f8f4f2c96055b064b12993'){throw 'Diagnostic commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
             if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Pinned V448 bundle drift'}
             $extract=Join-Path $env:RUNNER_TEMP 'i29-v450-runtime-module-extract'
@@ -61,6 +61,7 @@ jobs:
               if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "RSAENH path contains reparse point: $p"}
             }
             $item=Get-Item -LiteralPath $dll -Force
+            Copy-Item -LiteralPath $dll -Destination (Join-Path $out 'rsaenh.dll')
             $hash=(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant()
             $sig=Get-AuthenticodeSignature -FilePath $dll
             $acl=Get-Acl -LiteralPath $dll
