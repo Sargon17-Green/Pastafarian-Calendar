@@ -23,7 +23,14 @@ def one(pattern: str, text: str, label: str) -> re.Match[str]:
 
 
 def verify(path: Path) -> None:
-    text = path.read_text(encoding="utf-8")
+    raw_text = path.read_text(encoding="utf-8")
+    # Cargo test harness may prefix the first println! of each test with its test name.
+    # Keep each Stage26 evidence marker anchored at the beginning of its normalized line.
+    normalized_lines = []
+    for line in raw_text.splitlines():
+        marker_at = line.find("STAGE26_")
+        normalized_lines.append(line[marker_at:] if marker_at >= 0 else line)
+    text = "\n".join(normalized_lines)
     case_re = re.compile(
         r"^STAGE26_CASE N=(\d+) Q=(\d+) R=(\d+) LIMIT=(\d+) FIRST=(\d+) LAST=(\d+) TOTAL=(\d+)$",
         re.MULTILINE,

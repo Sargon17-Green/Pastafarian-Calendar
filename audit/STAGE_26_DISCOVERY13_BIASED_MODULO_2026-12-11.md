@@ -191,3 +191,23 @@ STAGE26_SECOND_CI_STRICT_RED=NOT_RUN
 STAGE26_ROOT_CARGO_LOCK_POLICY=GENERATE_AND_CAPTURE_DURING_WORKSPACE_TEST
 
 İkinci namizəd run-u eeb110ffc7dbea92bd389c3fa349f8573f191d04 başlığında tamamlandı/uğursuz oldu. Arxiv CRC 17/17, daxili manifest 16/16 yoxlamasından keçdi. Hər iki format yoxlaması exit0 verdi. Workspace test isə exit101 ilə dayandı: kök Cargo.lock repozitoriyada yoxdur və --locked parametrinə görə Cargo onu yarada bilmədi. Bu, test uğursuzluğu deyil, testdən əvvəlki lockfile müqaviləsinin uyğunsuzluğudur; QA crate, oracle və strict-RED icrası başlamadı. Workflow indi workspace cargo test-i --locked olmadan işlədir və uğurlu olduqda yaranmış Cargo.lock-u workspace-Cargo.lock adı ilə sübut arxivinə köçürür. QA crate-in öz izlənən Cargo.lock faylı üçün --locked saxlanılır. İstehsal mənbələri dəyişdirilmir.
+
+
+## 11. Üçüncü namizəd icrası və oracle çıxış müqaviləsi düzəlişi
+
+STAGE26_THIRD_CI_RUN=48895574901
+STAGE26_THIRD_CI_JOB=150373073629
+STAGE26_THIRD_CI_ARTIFACT_ID=16578454884
+STAGE26_THIRD_CI_ARTIFACT_BYTES=375635
+STAGE26_THIRD_CI_ARTIFACT_SHA256=916350c450c0320d5b7d27d7aebf37471f7757b84ffd0c58c7c810e8b69759f3
+STAGE26_THIRD_CI_ZIP_CRC=22/22
+STAGE26_THIRD_CI_MANIFEST=21/21
+STAGE26_THIRD_CI_WORKSPACE_FORMAT=PASS
+STAGE26_THIRD_CI_QA_FORMAT=PASS
+STAGE26_THIRD_CI_WORKSPACE_EXIT=0
+STAGE26_THIRD_CI_WORKSPACE_LOCK_SHA256=590cb39705c2f713a3ecb16015a07b9791d9c1471c4be35624c3031e587989ad
+STAGE26_THIRD_CI_QA_EXIT=0
+STAGE26_THIRD_CI_ORACLE=FAIL_CASE_N1_PREFIX_AND_DOMAIN_MARKER_MISSING
+STAGE26_THIRD_CI_STRICT_RED=NOT_RUN
+
+Üçüncü namizəd run-u 305fcfbb9bff12c74b7e4c78b969be0f76d0e02a başlığında tamamlandı/uğursuz oldu. Hər iki format yoxlaması və workspace/QA all-targets testləri exit0 verdi. Workspace lockfile yaradıldı, 1128 baytlıq evidence/workspace-Cargo.lock kimi saxlanıldı; SHA256 yuxarıda qeydə alınıb. Arxiv CRC 22/22, daxili manifest 21/21 yoxlamasından keçdi. Oracle ilk N=1 sətrini Cargo test prefiksinə görə tanımadı; əlavə olaraq müqavilənin tələb etdiyi STAGE26_DOMAIN_AND_MAPPING=PASS marker-i Rust testlərində yox idi. Bu parser/fixture müqaviləsi uyğunsuzluğudur, paylanma hesablaması üzrə uğursuz Rust testi deyil. Strict-RED oracle uğursuz olduğuna görə başlamadı. Növbəti namizəd düzəlişi marker sətirlərini normallaşdırır, giriş sahəsi və köhnə xəritələmə üçün ayrıca test əlavə edir və sərhəd müqayisəsini birbaşa boolean predicate ilə yoxlayır.

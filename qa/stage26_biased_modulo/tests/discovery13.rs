@@ -3,6 +3,21 @@ use rust_az_stage26_biased_modulo_qa::{
 };
 
 #[test]
+fn domain_and_legacy_mapping_guards() {
+    assert_eq!(legacy_pick(0, 5), None);
+    assert_eq!(legacy_pick(M_OLD + 1, 5), None);
+    assert_eq!(legacy_pick(1, 0), None);
+    assert_eq!(legacy_pick(1, M_OLD + 1), None);
+    assert_eq!(legacy_pick(1, 5), Some(1));
+    assert_eq!(legacy_pick(2, 5), Some(2));
+    assert_eq!(legacy_pick(5, 5), Some(5));
+    assert_eq!(legacy_pick(6, 5), Some(1));
+    assert_eq!(legacy_pick(M_OLD, 5), Some(2));
+    assert_eq!(legacy_pick(M_OLD, M_OLD), Some(M_OLD));
+    println!("STAGE26_DOMAIN_AND_MAPPING=PASS");
+}
+
+#[test]
 fn exact_distribution_cases() {
     let cases = [1_u128, 2, 3, 5, M_OLD - 1, M_OLD];
     for n in cases {
@@ -43,8 +58,9 @@ fn n5_exact_bias_witness() {
 fn rejection_boundary_and_same_ring_witnesses() {
     let (_, _, limit5) = quotient_remainder_limit(5).expect("N=5 düzgündür");
     assert_eq!(limit5, M_OLD - 2);
-    assert!(limit5 <= limit5);
-    assert!(limit5 + 1 > limit5);
+    let accepted = |x: u128| x <= limit5;
+    assert!(accepted(limit5));
+    assert!(!accepted(limit5 + 1));
     println!(
         "STAGE26_BOUNDARY_N5=PASS LIMIT={} ACCEPTED_AT_LIMIT=1 REJECTED_AT_LIMIT_PLUS_ONE=1",
         limit5
