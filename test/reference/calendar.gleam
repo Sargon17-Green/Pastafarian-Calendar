@@ -249,6 +249,41 @@ pub fn year_5000(calculation_day: Int, state: GateState) -> #(Year, GateState) {
       calculation_day - core.year_max_days,
       calculation_day + core.year_max_days,
     )
+  let #(first_open_index, covered1) =
+    gate_index_at_or_after(
+      covered,
+      calculation_day - core.year_max_days,
+    )
+  let #(first_close_index, covered2) =
+    gate_index_at_or_after(covered1, calculation_day)
+  let #(last_close_index, covered3) =
+    gate_index_at_or_before(
+      covered2,
+      calculation_day + core.year_max_days,
+    )
+  let candidates =
+    collect_anchor_candidates_bounded(
+      covered3,
+      calculation_day,
+      first_open_index,
+      first_close_index - 1,
+      first_close_index,
+      last_close_index,
+      [],
+    )
+  choose_year_from_candidates(calculation_day, covered3, candidates)
+}
+
+pub fn year_5000_full_scan_for_test(
+  calculation_day: Int,
+  state: GateState,
+) -> #(Year, GateState) {
+  let covered =
+    ensure_gates_cover(
+      state,
+      calculation_day - core.year_max_days,
+      calculation_day + core.year_max_days,
+    )
   let candidates =
     collect_anchor_candidates(
       covered,
@@ -257,6 +292,14 @@ pub fn year_5000(calculation_day: Int, state: GateState) -> #(Year, GateState) {
       covered.max_index,
       [],
     )
+  choose_year_from_candidates(calculation_day, covered, candidates)
+}
+
+fn choose_year_from_candidates(
+  calculation_day: Int,
+  covered: GateState,
+  candidates: List(YearCandidate),
+) -> #(Year, GateState) {
   let sorted = sort_anchor_candidates(candidates, covered, [])
   let result = sauce.sauce(calculation_day, calculation_day)
   let stream = sauce.ask_bowl(result, 1, core.seal_year_5000)
@@ -300,6 +343,52 @@ fn collect_anchor_candidates(
         calculation_day,
         open_index + 1,
         max_index,
+        with_open,
+      )
+    }
+  }
+}
+
+
+fn collect_anchor_candidates_bounded(
+  state: GateState,
+  calculation_day: Int,
+  open_index: Int,
+  last_open_index: Int,
+  first_close_index: Int,
+  last_close_index: Int,
+  acc: List(YearCandidate),
+) -> List(YearCandidate) {
+  case open_index > last_open_index {
+    True -> {
+      acc
+    }
+    False -> {
+      let minimum_close_index = open_index + core.min_gate_gaps_per_year
+      let first_close_for_open = case minimum_close_index > first_close_index {
+        True -> {
+          minimum_close_index
+        }
+        False -> {
+          first_close_index
+        }
+      }
+      let with_open =
+        collect_anchor_closes(
+          state,
+          calculation_day,
+          open_index,
+          first_close_for_open,
+          last_close_index,
+          acc,
+        )
+      collect_anchor_candidates_bounded(
+        state,
+        calculation_day,
+        open_index + 1,
+        last_open_index,
+        first_close_index,
+        last_close_index,
         with_open,
       )
     }
