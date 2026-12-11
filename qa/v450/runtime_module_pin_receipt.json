@@ -1,0 +1,21 @@
+{
+  "status": "RUNTIME_PIN_ADDED_NOT_COMPILED",
+  "base_bundle_sha256": "53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5",
+  "new_bundle_sha256": "8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef",
+  "new_bundle_bytes": 36296,
+  "worker_sha256": "ee38d636db2ec261b9fa4df17cf7c31113e5c4f9e628172070f5679e5d93f06f",
+  "worker_bytes": 26040,
+  "runtime_module": {
+    "path": "C:\\Windows\\System32\\rsaenh.dll",
+    "size": 232984,
+    "sha256": "659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe",
+    "evidence_run_id": 48740776305,
+    "authenticode_status": "Valid",
+    "signer": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+    "signer_thumbprint": "AD714D3C4B2B794A95441375C954130E9109EF4C"
+  },
+  "policy": "Only this exact canonical path, size and SHA-256 are added to the runtime module pin map. All other module paths remain closed by ModuleGate.",
+  "compiler_executed": false,
+  "native_executed": false,
+  "link_executed": false
+}
