@@ -115,7 +115,15 @@ def ein(gammal, ny, tekst):
 
 def lag_prov(kjelde, namn):
     hovud = kjelde.index("BEGIN {\n")
-    start = kjelde.index("    # Overgang frå 164 til 165 siffer ved M=2^127−1 (V165).\n")
+    v165_anker = "    if (sprakveg_v165() == 1) {\n"
+    start = kjelde.find(v165_anker, hovud)
+    if start < 0:
+        start = kjelde.find(
+            "    # Overgang frå 164 til 165 siffer ved M=2^127−1 (V165).\n",
+            hovud,
+        )
+    if start < 0:
+        raise ValueError("V165-ankeret vart ikkje funne etter BEGIN")
     if start <= hovud:
         raise ValueError("Uventa rekkjefølgje")
     prefiks = kjelde[:hovud]
