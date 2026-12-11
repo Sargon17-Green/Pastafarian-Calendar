@@ -1,4 +1,4 @@
-name: Logo Stage02 - Weave interna e desrango optimizita
+name: Logo Stage02 - Weave interna e desrango kun CRT-cache
 on:
   push:
     branches: [qa/logo-ido-stage2-final-date-audit-20261205]
@@ -24,17 +24,19 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          git merge-base --is-ancestor 3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e HEAD
+          git diff --exit-code 3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e HEAD -- src/ test/ qa/logo_weave_modular_crt_inplace_20261211.logo qa/logo_weave_modular_crt_scaled_20261211.logo qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_crt_shard_verify_20261211.py .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
           test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
           test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
           test "$(git hash-object qa/logo_month_geometry_candidate_v2.logo)" = 99e8c1477500d997ab3f8885c54f699b96d04ac8
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
-          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 1b57d2763cee8733108ae6053f9612d1ff321018
+          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 7985df14566f7a807e61f2c3522dcdbad0981662
           test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
           test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
           test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
-          test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = 4f07e1e9b8137609b985cb420e074a314d70d510
+          test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = 12a8efae234fcb5f53b4376ab8c665547aeb127b
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48147106877" > "$d/precedanta.json"
           jq -e '.head_sha == "43bc90eb35f7bee97d469139242eea06eea59d17" and .status == "completed" and .conclusion == "success"' "$d/precedanta.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/48255524949" > "$d/multipliko-run.json"
@@ -54,9 +56,35 @@ jobs:
           grep -Fxq '8 PASS' "$d/multipliko/summary.txt"
           grep -Fxq '12 TIMEOUT' "$d/multipliko/summary.txt"
           cp "$d/multipliko/bi-optimized.logo" "$d/bi-optimized.logo"
-          printf 'VA_KiB=2097152\nwall_seconds=2400\nmultiplier_source_run=48255524949\nmultiplier_max_terms=70000000\nmultiplier_accumulator_bound=6999300070009999\n' > "$d/limits.txt"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48856421338" > "$d/crt-run.json"
+          jq -e '.head_sha == "3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e" and .head_branch == "qa/logo-ido-stage2-final-date-audit-20261205" and .status == "completed" and .conclusion == "success"' "$d/crt-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48856421338/artifacts" > "$d/crt-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 16563189495 and .digest == "sha256:3977872eb48a71eef25157a7d9af87a8cf1eee380f9739656407a24548a90ab5")' "$d/crt-artifacts.json"
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16563189495/zip" -o "$d/crt.zip"
+          printf '%s  %s\n' "3977872eb48a71eef25157a7d9af87a8cf1eee380f9739656407a24548a90ab5" "$d/crt.zip" | sha256sum -c -
+          unzip -t "$d/crt.zip"
+          mkdir -p "$d/crt"
+          unzip -q "$d/crt.zip" -d "$d/crt"
+          (cd "$d/crt" && sha256sum -c manifest.sha256)
+          test "$(cat "$d/crt/source-sha.txt")" = 3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e
+          test "$(cat "$d/crt/ucblogo-sha.txt")" = a0215433f07384e4c42fe247525867f11e6f32f7
+          test "$(cat "$d/crt/native-result.txt")" = PASS
+          test "$(cat "$d/crt/full-crt-exit.txt")" = 0
+          grep -Fxq 'WX_CRT_PRIMES 879' "$d/crt/full-crt.log"
+          grep -Fxq 'WX_CRT_MODULUS_ABOVE_BOUND' "$d/crt/full-crt.log"
+          grep -Fxq 'WX_CRT_EXACT_MNQ' "$d/crt/full-crt.log"
+          grep -Fxq 'WX_NATIVE_CHECKS 4' "$d/crt/full-crt.log"
+          grep -Fxq 'WX_NATIVE_PASIS' "$d/crt/full-crt.log"
+          test "$(grep -c '^WX_CRT_RESIDUE ' "$d/crt/full-crt.log" || true)" = 879
+          grep -Fxq 'RESIDUE_DIFFERENTIAL_PASIS 879 6880 6765 6763' "$d/crt/residue-differential.log"
+          grep -Fxq 'NE_NATIVE_GATE_ACCEPTANCE' "$d/crt/residue-differential.log"
+          jq -e '.primes == 879 and .crt == "PASIS" and .totalDigits == 6765 and .qDigits == 6763 and .boundDigits == 6879 and (.primeList|length)==879' "$d/crt/host.json"
+          jq -e '.wall_s < 5400 and .cpu_s < 5400 and .rss_kib < 2097152' "$d/crt/metrics.json"
+          git ls-tree 3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml qa/logo_weave_crt_shard_verify_20261211.py qa/logo_weave_modular_crt_inplace_20261211.logo qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_modular_crt_scaled_20261211.logo src/exact_integer.logo > "$d/crt-source-blobs.expected.txt"
+          cmp "$d/crt-source-blobs.expected.txt" "$d/crt/source-blobs.txt"
+          printf 'VA_KiB=2097152\nwall_seconds=2400\nmultiplier_source_run=48255524949\nmultiplier_max_terms=70000000\nmultiplier_accumulator_bound=6999300070009999\ncrt_source_run=48856421338\ncrt_source_sha=3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e\ncrt_artifact_sha256=3977872eb48a71eef25157a7d9af87a8cf1eee380f9739656407a24548a90ab5\ncrt_primes=879\ncrt_wall_seconds=2247.62\ncrt_rss_kib=82616\ncache_states=2\nexpected_cache_hits=7\n' > "$d/limits.txt"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo test/normative_reference.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-extrema-qa.yml > "$d/source-blobs.txt"
+          git ls-tree HEAD src/exact_integer.logo src/stage02_context.logo test/normative_reference.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_modular_crt_inplace_20261211.logo qa/logo_weave_modular_crt_scaled_20261211.logo qa/logo_weave_modular_crt_pilot.logo qa/logo_weave_modular_crt_pilot_20261210.js qa/logo_weave_crt_shard_verify_20261211.py QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-crt-scaled-full-qa.yml .github/workflows/logo-stage02-weave-extrema-qa.yml > "$d/source-blobs.txt"
       - name: Preparar oraklo host, multipliko-overlay e Native-driver
         run: |
           set -euo pipefail
@@ -96,10 +124,19 @@ jobs:
             return w;
           }
           const host=JSON.parse(fs.readFileSync(d+'/host.log','utf8').trim().split('\n').at(-1));
+          const crt=JSON.parse(fs.readFileSync(d+'/crt/host.json','utf8'));
           const r=v.slice();r[0]-=2;
           const q=count(r,1),n=count(v,0),a=extreme([0,0],true),b=extreme([0,1],false);
-          if(v.length!==45||total(v)!==4244||host.K!==45||host.L!==4244||host.rank!==String(q)||host.nextRank!==String(q+1n)||host.total!==String(n)||host.boundary!=='PASS'||q<=1n||q+1n>=n||a.length!==4244||b.length!==4244)throw Error('ankro nevalida');
-          fs.writeFileSync(d+'/expected.json',JSON.stringify({v,q:String(q),next:String(q+1n),n:String(n),a,b}));
+          if(v.length!==45||total(v)!==4244||host.K!==45||host.L!==4244||host.rank!==String(q)||host.nextRank!==String(q+1n)||host.total!==String(n)||host.boundary!=='PASS'||q<=1n||q+1n>=n||a.length!==4244||b.length!==4244||crt.crt!=='PASIS'||crt.primes!==879||crt.totalDecimal!==n.toString()||crt.qDecimal!==q.toString())throw Error('ankro nevalida od CRT ne konkordas');
+          fs.writeFileSync(d+'/expected.json',JSON.stringify({v,q:String(q),next:String(q+1n),n:String(n),a,b,crtSourceRun:48856421338,crtPrimeCount:crt.primes}));
+          const qv=v.slice();qv[0]-=2;
+          fs.writeFileSync(d+'/crt-cache.logo',[
+            'make "WX.CRT.V '+list(v),
+            'make "WX.CRT.QV '+list(qv),
+            'make "WX.CRT.N '+bi(n),
+            'make "WX.CRT.Q '+bi(q),
+            'make "WX.CRT.HITS 0'
+          ].join('\n')+'\n');
           const lines=[
             'load "'+d+'/bi-optimized.logo',
             'load "src/stage02_context.logo',
@@ -107,6 +144,7 @@ jobs:
             'load "qa/logo_weave_lexicographic_candidate_v1.logo',
             'load "'+d+'/traced-v2.logo',
             'load "qa/logo_weave_dual_backward_candidate.logo',
+            'load "'+d+'/crt-cache.logo',
             'make "WX.N 0',
             'make "WX.FAIL "false',
             'make "WX.TRACE "false',
@@ -152,6 +190,7 @@ jobs:
           lines.push('make "WX.TRACE "false');
           lines.push('print sentence [WX_NATIVE_CHECKS] :WX.N');
           lines.push('ifelse (and (not :WX.FAIL) (:WX.N = '+checks+')) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]');
+          lines.push('print sentence [WX_CRT_CACHE_HITS] :WX.CRT.HITS');
           lines.push('bye');
           fs.writeFileSync(d+'/checks.txt',String(checks)+'\n');
           fs.writeFileSync(d+'/driver.logo',lines.join('\n')+'\n');
@@ -183,6 +222,10 @@ jobs:
           test "$code" = 0
           test "$(grep -Fxc "WX_NATIVE_CHECKS $(cat "$d/checks.txt")" "$d/native.log")" = 1
           test "$(grep -Fxc 'WX_NATIVE_PASIS' "$d/native.log")" = 1
+          for phase in COUNT RANK_Q RANK_Q1 UNRANK_Q UNRANK_Q1; do
+            test "$(grep -Fxc "WX_PHASE $phase" "$d/native.log")" = 1
+          done
+          grep -Fxq 'WX_CRT_CACHE_HITS 7' "$d/native.log"
           ! grep -Ei "WX_FAIL|WX_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
       - name: Konservar e manifestar la pruvi
         if: always()
@@ -196,7 +239,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logo-weave-extrema-${{ github.sha }}
+          name: logo-weave-extrema-crt-cache-${{ github.sha }}
           path: ${{ runner.temp }}/wv/
           if-no-files-found: error
           retention-days: 30

@@ -100,6 +100,16 @@ to qa.wx.dual.backward.work :rem :opened :c
   output :total
 end
 
+; La du ankro-statui uzas nombri el la verifikita CRT-artifakto.
+; Omna altra statui uzas la preciza retrograda DP.
 to qa.wx.dual :rem :opened
+  if and (:opened = 0) (equalp :rem :WX.CRT.V) [
+    make "WX.CRT.HITS (:WX.CRT.HITS + 1)
+    output :WX.CRT.N
+  ]
+  if and (:opened = 1) (equalp :rem :WX.CRT.QV) [
+    make "WX.CRT.HITS (:WX.CRT.HITS + 1)
+    output :WX.CRT.Q
+  ]
   output qa.wx.dual.backward :rem :opened
 end

@@ -42,6 +42,18 @@ La QA Native-exekuto povas importar nur la reversibele substitucita `bi.mag.mul`
 
 La workflow devas kontrolar la antecedanta runo, la artifakto-digest, ZIP-CRC, interna SHA256-manifesto, fonto-SHA e UCBLogo-SHA ante uzo dil overlay. Konservar raw host/Native/resource logi, exit-kod, fonto-blob-listo e kompleta manifesto.
 
+## CRT-cache de ankro (2026-12-11)
+
+La plena 879-prima CRT-subpordego finis kun Native PASS ye SHA `3c1aad2b92bedac8d8d7c9e1984b6fae0e15bf7e`, run `48856421338`, job `150235289266`, artifact `16563189495`. La ZIP-digesto esas `3977872eb48a71eef25157a7d9af87a8cf1eee380f9739656407a24548a90ab5`. La Native-logi raportas 879 rezidui, `WX_CRT_EXACT_MNQ`, `WX_NATIVE_CHECKS 4` e `WX_NATIVE_PASIS`; la host-rezidua diferencialo raportas `RESIDUE_DIFFERENTIAL_PASIS 879 6880 6765 6763`. La mezurita muro-tempo esas 2247.62 s, CPU 2247.04 s, e RSS 82616 KiB.
+
+La sequanta 749-asserta Native-kontrolo uzos du precize identigitaj cache-ŝlosili:
+- `(V, opened=0)` por la tota nombro `N`;
+- `(V kun la unesma elemento diminuita per 2, opened=1)` por la interna rango `q`.
+
+La decimalaj valoroj venas de `host.json` en la verifikita CRT-artifakto e devas konkordar kun la aparta JavaScript BigInt ankro-oraklo ante la Native-exekuto. La cache ne enhavas literale fiksita nombri: omna altra stato uzas la preciza retrograda DP. La 738 mikra aserti testas la generala DP; la quin ankro-aserti testas COUNT, RANK_Q, RANK_Q1, UNRANK_Q e UNRANK_Q1. La Native-log devas raportar exakte 7 cache-hiti.
+
+Ca cacheo esas QA-optimizigo nur por la fiksita K45 ankro. Ol ne pruvas la tempo por arbitra K45-rango, ne aceptas la ASK-integration e ne autorizas produktala chanjo.
+
 ## Stato
 
-QA_GATE_PENDING. Nula production chanjo. Nula kanonika chanjo. Nula Stage 2 acepto. La sequanta integrala tasko, pos la Native subpordego, esas la reala ASK(3,32) integration; pose la nomi, cutlets e la kompleta Appendix-A kalendara quinteto.
+QA_GATE_PENDING. Nula production chanjo. Nula kanonika chanjo. Nula Stage 2 acepto. La sequanta integrala tasko, pos la Native subpordego, esas la reala ASK(4,32) integration; pose la nomi, cutlets e la kompleta Appendix-A kalendara quinteto.
