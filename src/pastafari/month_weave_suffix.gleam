@@ -111,7 +111,7 @@ fn build_fused_suffix_rows_prepend(
 ) -> Dict(List(Int), List(Int)) {
   case reversed_prefix {
     [month_count, ..rest] ->
-      case month_count > 1 && suffix_length < 10 {
+      case month_count > 1 && suffix_length < 20 {
         True -> {
           let next_suffix = [month_count, ..suffix]
           let next_sum = suffix_sum + month_count
