@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 2,
+  "source_verified": 4,
   "native_approved": 0,
   "entries": [
     {
@@ -263,9 +263,19 @@
       "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
       "orthography_evidence": [],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://www.knr.gl/kl/nutaarsiassat/arsaattartunit-pikkorissunit-kajumissaarut-arnat-arsaattarnerat-ima",
+          "title": "Arsaattartunit pikkorissunit kajumissaarut: Arnat arsaattarnerat ima malunnarsiseqqinneqarsinnaavoq",
+          "publisher": "KNR",
+          "location": "2019-08-08, allaaserisap aallartinnera",
+          "excerpt": "iligiit qulingiluaasunit sisamaannaat",
+          "assessment": "9-nit 4-t peqataasut pineqartut uppernarsarneqarput, kisianni 4/9-ip taaguutaa tamakkiisoq nassaarineqanngilaq. Ujarlertarfimmi allagartaq takuneqarsinnaavoq; toqqaannartumik ammarneqarnera iluatsinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat.",
+      "assessment": "4/9-ip oqaaseqatigiittut tamakkiisumik taaguutaa suli nassaarineqanngilaq; kisitsisit nalinginnaasut fraction-imut uppernarsaataanngillat. KNR-imi 9-nit 4-t pillugit oqaaseqatigiit nassaarineqarput; fraction-ip nammineerluni taaguutaa suli uppernarsarneqanngilaq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -374,12 +384,21 @@
           "excerpt": "viinnissat=tigumasut:vindrueklase (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/g%C4%A7anqud",
+          "title": "għanqud",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Noun",
+          "excerpt": "bunch (of fruits, such as grapes)",
+          "assessment": "Maltese-mi paarnat ataatsimoortut pillugit taaguut ataasiakkaatut allassimavoq; kalaallisut taaguutip ataasiakkaatut ilusaa suli uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq.",
+      "assessment": "Paarnat viinnissallu ataatsimoortut pillugit oqaaseqatigiit takuneqarput; tigumasut kisimi nassuiaatitaqanngilaq. Ataasiakkaatut taaguut suli uppernarsarneqanngilaq. Maltese-mi ataatsimoortut pillugit isuma erseqqissarneqarpoq; kalaallisut siunnersuut suli aalajangerneqanngilaq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -898,9 +917,19 @@
         }
       ],
       "orthography_evidence": [],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://knr.gl/kl/nutaarsiassat/tatiginninneq-pissaanermik-atornerluineq-peqquserlullunilu-iluanaarniartarneq",
+          "title": "Tatiginninneq, pissaanermik atornerluineq peqquserlullunilu iluanaarniartarneq pillugit misissuineq nutaaq",
+          "publisher": "KNR",
+          "location": "2026, misissuinerup nassuiaataa",
+          "excerpt": "apersorneqartut tallimararterutaasa",
+          "assessment": "Tallimararterut pillugu ullumikkut atuineq takuneqarpoq; 3/5-ip taaguutaa tamakkiisoq pinnagu.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq.",
+      "assessment": "Ordbogimi tallimararterut ataasiakkaatut takuneqarsinnaavoq; 3/5-ip oqaasertaa tamakkiisoq ullumikkut atorneqartoq suli uppernarsarneqanngilaq. Tallimararterut pillugu ullumikkut atuineq nassaarineqarpoq, kisianni siunnersuutip tallimararterutit pingasut tamakkiisumik atorneqarnissaa suli uppernarsarneqanngilaq.",
       "source_review_candidate": "tallimararterutit pingasut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1069,6 +1098,15 @@
           "excerpt": "Inċens, bħur",
           "assessment": "Orpiup kuugaa tipigissaatitut ikuallanneqartartoq nassuiarneqarpoq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/libien",
+          "title": "libien",
+          "publisher": "Wiktionary",
+          "location": "Maltese, Noun",
+          "excerpt": "incense, olibanum, frankincense",
+          "assessment": "Nalinginnaasumik tipigissaat aamma orpiup kuugaa aalajangersimasoq isumaasinnaapput. Oqaaseq suna aalajangersimasoq siunertarineqarnersoq suli nalorninarpoq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [
@@ -1084,7 +1122,7 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Tipigissaat ordbogimi ikumasartumik tipigissaatitut nassuiarneqarpoq; Libien nalinginnaasumik imaluunniit immikkut orpiup kuugaanik pineqarnersoq suli nalorninarpoq.",
+      "assessment": "Tipigissaat ordbogimi ikumasartumik tipigissaatitut nassuiarneqarpoq; Libien nalinginnaasumik imaluunniit immikkut orpiup kuugaanik pineqarnersoq suli nalorninarpoq. Maltese-mi isuma arlariiuvoq, taamaattumik tipigissaat nalinginnaasoq suli naammattumik uppernarsarneqanngilaq.",
       "source_review_candidate": "tipigissaat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1117,12 +1155,30 @@
           "excerpt": "qissivik:spinderok (-ken) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://api.pageplace.de/preview/DT0400.9783050057200_A21743304/preview-9783050057200_A21743304.pdf#page=17",
+          "title": "Variation and Change: The Dynamics of Maltese in Space, Time and Society",
+          "publisher": "Akademie Verlag",
+          "location": "2011, §5.2.5.2, PDF qupp. 17",
+          "excerpt": "magħżel ‘spindle’",
+          "assessment": "Assammik qissinermut sakkussap isumaa tapersersorneqarpoq; PDF allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/Afro-Asiatic/Semitic/Maltese%2C%20Teach%20Yourself%20%28Aquilina%29.pdf#page=46",
+          "title": "Teach Yourself Maltese",
+          "publisher": "English Universities Press",
+          "location": "1965, PDF qupp. 46",
+          "excerpt": "maġħzel ‘distaff’",
+          "assessment": "Qissinermut sakkussaq alla taaneqarpoq; isumaa nalorninartoq, qissivik-mik taarserneqarsinnaanera uppernarsarneqanngilaq. Allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq.",
+      "assessment": "Qissivik kaavittakkamut atorneqartoq ordbogimiippoq; qissit nammineq nassuiaatitaqanngilaq. Assammik qissinermut sakkussaq suli immikkoortinneqassaaq. Maltese-mi sakkussap suussusia pillugu nassuiaatit assigiinngitsut marluk nassaarineqarput. Kaavittagaq assammillu sakkussaq immikkoortinneqassapput.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -1203,12 +1259,21 @@
           "excerpt": "pods",
           "assessment": "Biibilimi puut pineqarput; Kalaallisut naasumut taaguut uppernarsarneqanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://www.parlament.mt/media/69204/7302.pdf#page=22",
+          "title": "Regolamenti ta’ l-2011 dwar il-Ħarsien tas-Siġar u l-Imsaġar",
+          "publisher": "Malta, Gazzetta tal-Gvern",
+          "location": "2011, B 2588, Skeda II",
+          "excerpt": "Ceratonia siliqua — Ħarrub — Carob",
+          "assessment": "Naasup suussusia inatsisini allanneqarpoq; kalaallisut taaguut suli uppernarsarneqanngilaq. PDF allagartaa atuarneqarpoq, assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Ħarrub orpimmut paarnartaanullu tunngavoq; Kalaallisut naasup aalajangersimasup taaguutaa suli uppernarsarneqanngilaq. Biibilimi naatitat puui naasup suussusiata uppernarsaatiginngilaat.",
+      "assessment": "Ħarrub orpimmut paarnartaanullu tunngavoq; Kalaallisut naasup aalajangersimasup taaguutaa suli uppernarsarneqanngilaq. Biibilimi naatitat puui naasup suussusiata uppernarsaatiginngilaat. Maltese-mi naasup suussusia Ceratonia siliqua pisortat allagaanni uppernarsarneqarpoq; kalaallisut taaguut suli amigaataavoq.",
       "source_review_candidate": null,
       "source_review_candidate_nfc": null,
       "lexicon_scan": {
@@ -1397,12 +1462,69 @@
       "normative_maltese_witness": "Isfar tal-Bajd",
       "research_candidate": "manniup aappaluttortaa",
       "prior_research_status": "RESEARCH_ONLY",
-      "source_review_status": "SOURCE_UNAVAILABLE",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
-      "usage_evidence": [],
+      "source_review_status": "SOURCE_VERIFIED",
+      "semantic_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=52",
+          "title": "Aalisa - Igasa - Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik",
+          "location": "2017, qupp. 52–53, Mayonnaise kuannilik",
+          "excerpt": "1 manniup aappaluttortaa / 1 æggeblomme",
+          "assessment": "Quppernerni tulleriinni akussaq ataaseq kalaallisut qallunaatullu toqqaannartumik sanilliunneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/iaa/ujaruk/?n=1052",
+          "title": "Ateq ujaruk",
+          "publisher": "Oqaasileriffik",
+          "location": "Sequssuna",
+          "excerpt": "manniup aappaluttortaa (æggeblomme)",
+          "assessment": "Inummut atsiunneqartup isumaa nassuiarneqarpoq, kisianni nassuiaammi nammineq nalinginnaasumik manniup aappaluttortaa atorneqarpoq. Ujarlertarfimmi quppernerup allagartaa tamakkerlugu takuneqarsinnaavoq; toqqaannartumik ammarneqarnera iluatsinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=52",
+          "title": "Aalisa - Igasa - Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik",
+          "location": "2017, qupp. 52–53, Mayonnaise kuannilik",
+          "excerpt": "1 manniup aappaluttortaa / 1 æggeblomme",
+          "assessment": "Quppernerni tulleriinni akussaq ataaseq kalaallisut qallunaatullu toqqaannartumik sanilliunneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/iaa/ujaruk/?n=1052",
+          "title": "Ateq ujaruk",
+          "publisher": "Oqaasileriffik",
+          "location": "Sequssuna",
+          "excerpt": "manniup aappaluttortaa (æggeblomme)",
+          "assessment": "Inummut atsiunneqartup isumaa nassuiarneqarpoq, kisianni nassuiaammi nammineq nalinginnaasumik manniup aappaluttortaa atorneqarpoq. Ujarlertarfimmi quppernerup allagartaa tamakkerlugu takuneqarsinnaavoq; toqqaannartumik ammarneqarnera iluatsinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "usage_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/for-born/spis-fisk/fiskekogebog.pdf#page=52",
+          "title": "Aalisa - Igasa - Nerisa",
+          "publisher": "Peqqissutsimut Naalakkersuisoqarfik",
+          "location": "2017, qupp. 52–53, Mayonnaise kuannilik",
+          "excerpt": "1 manniup aappaluttortaa / 1 æggeblomme",
+          "assessment": "Quppernerni tulleriinni akussaq ataaseq kalaallisut qallunaatullu toqqaannartumik sanilliunneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/iaa/ujaruk/?n=1052",
+          "title": "Ateq ujaruk",
+          "publisher": "Oqaasileriffik",
+          "location": "Sequssuna",
+          "excerpt": "manniup aappaluttortaa (æggeblomme)",
+          "assessment": "Inummut atsiunneqartup isumaa nassuiarneqarpoq, kisianni nassuiaammi nammineq nalinginnaasumik manniup aappaluttortaa atorneqarpoq. Ujarlertarfimmi quppernerup allagartaa tamakkerlugu takuneqarsinnaavoq; toqqaannartumik ammarneqarnera iluatsinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Ordbogit 2003-mi taaguut siusinnerusukkut nalunaarsorneqarpoq; uani quppernerup imarisaa takuneqarsinnaanngilaq. GiellaLT-mi oqaaseqatigiit tamakkiisut nassaarineqanngillat; inummut atsiunneqartup nassuiaataa kisimi naammassanngilaq.",
+      "assessment": "Nerisassiornermi akussaq ataasiakkaatut aamma Oqaasileriffiup nassuiaataani toqqaannartumik taaneqarpoq. Oqaasertaq aamma allattaaseq ullumikkut atuuttut uppernarsarneqarput. Inummit akuersissutigineqanngilaq. Siusinnerusukkut pissarsiffiit atuarneqarsinnaanngitsut oqaluttuarisaanermut pigiinnarneqarput.",
       "source_review_candidate": "manniup aappaluttortaa",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1568,12 +1690,69 @@
       "normative_maltese_witness": "Ġebla tal-Ġir",
       "research_candidate": "ujarak kalkilik",
       "prior_research_status": "RESEARCH_ONLY",
-      "source_review_status": "SOURCE_UNAVAILABLE",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
-      "usage_evidence": [],
+      "source_review_status": "SOURCE_VERIFIED",
+      "semantic_evidence": [
+        {
+          "url": "https://northeastgreenlandcavesproject.com/wp-content/uploads/2025/07/Expedition-Report_Final_Electronic_LowRes.pdf#page=18",
+          "title": "Northern Caves 2023 — Expedition Report",
+          "publisher": "Northeast Greenland Caves Project",
+          "location": "2025, qupp. 7, Takussutissiaq 10",
+          "excerpt": "Ujarak kalkilik / limestone",
+          "assessment": "Kalaallisut tuluttullu assip nassuiaatai imminnut naapertuupput; Oline Petersenip nutsernera. Allakkat atuarneqarput; assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://naalakkersuisut.gl/-/media/filer/raastoffer/ccs-strategi-kal.pdf#page=8",
+          "title": "2023–2028-mut CCS-inut periusissiaq",
+          "publisher": "Aatsitassanut Inatsisillu Atuutsinneqarnerannut Naalakkersuisoqarfik",
+          "location": "2023, qupp. 8, nassuiaat 7",
+          "excerpt": "Ujarak kalkilik - pingaartumik CaCO³",
+          "assessment": "Ujarak karbonatimik imalik pineqartoq nassuiaammi takuneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "url": "https://northeastgreenlandcavesproject.com/wp-content/uploads/2025/07/Expedition-Report_Final_Electronic_LowRes.pdf#page=18",
+          "title": "Northern Caves 2023 — Expedition Report",
+          "publisher": "Northeast Greenland Caves Project",
+          "location": "2025, qupp. 7, Takussutissiaq 10",
+          "excerpt": "Ujarak kalkilik / limestone",
+          "assessment": "Kalaallisut tuluttullu assip nassuiaatai imminnut naapertuupput; Oline Petersenip nutsernera. Allakkat atuarneqarput; assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://naalakkersuisut.gl/-/media/filer/raastoffer/ccs-strategi-kal.pdf#page=8",
+          "title": "2023–2028-mut CCS-inut periusissiaq",
+          "publisher": "Aatsitassanut Inatsisillu Atuutsinneqarnerannut Naalakkersuisoqarfik",
+          "location": "2023, qupp. 8, nassuiaat 7",
+          "excerpt": "Ujarak kalkilik - pingaartumik CaCO³",
+          "assessment": "Ujarak karbonatimik imalik pineqartoq nassuiaammi takuneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
+      "usage_evidence": [
+        {
+          "url": "https://northeastgreenlandcavesproject.com/wp-content/uploads/2025/07/Expedition-Report_Final_Electronic_LowRes.pdf#page=18",
+          "title": "Northern Caves 2023 — Expedition Report",
+          "publisher": "Northeast Greenland Caves Project",
+          "location": "2025, qupp. 7, Takussutissiaq 10",
+          "excerpt": "Ujarak kalkilik / limestone",
+          "assessment": "Kalaallisut tuluttullu assip nassuiaatai imminnut naapertuupput; Oline Petersenip nutsernera. Allakkat atuarneqarput; assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://naalakkersuisut.gl/-/media/filer/raastoffer/ccs-strategi-kal.pdf#page=8",
+          "title": "2023–2028-mut CCS-inut periusissiaq",
+          "publisher": "Aatsitassanut Inatsisillu Atuutsinneqarnerannut Naalakkersuisoqarfik",
+          "location": "2023, qupp. 8, nassuiaat 7",
+          "excerpt": "Ujarak kalkilik - pingaartumik CaCO³",
+          "assessment": "Ujarak karbonatimik imalik pineqartoq nassuiaammi takuneqarsinnaavoq. Allakkat atuarneqarput; PDF-ip assinga pissarsiarineqanngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Ujarak kalkilik pillugu 2018 aamma 2003 ordbogit siusinnerusukkut nalunaarsorneqarput; uani quppernerit taaguutaata imarisaa takuneqarsinnaanngilaq. Naalakkersuisut allagaat aamma uani atuarneqarsinnaanngilaq.",
+      "assessment": "Ujarak kalkilik 2025-imi ilisimatusarnermi aamma 2023-imi Naalakkersuisut allagaanni atorneqarpoq. Siulleq tuluttumut sanilliussisoq, aappaa ujarak nassuiarlugu. Oqaasertaq ataasiakkaatut aamma allattaaseq uppernarsarneqarput. Inummit akuersissutigineqanngilaq. Siusinnerusukkut pissarsiffiit atuarneqarsinnaanngitsut oqaluttuarisaanermut pigiinnarneqarput.",
       "source_review_candidate": "ujarak kalkilik",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2344,11 +2523,20 @@
           "excerpt": "ilupaassiassaq:hør (-ren) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://daka.gl/2018-kal-eng/",
+          "title": "Greenlandic-English Dictionary (2018)",
+          "publisher": "University of Chicago & Oqaasileriffik",
+          "location": "ilupaassiassaq, allattorsimaffik",
+          "excerpt": "ilupaassiassaq",
+          "assessment": "Ordbogip taaguutit allattorsimaffianni takuneqarsinnaavoq; nassuiaataa atuarneqarsinnaanngilaq. Naasoq atortussiallu immikkoortinneqarnissaat suli pisariaqarpoq.",
+          "access_date": "2026-12-11"
         }
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput.",
+      "assessment": "Ilupaassiassaq ordbogimi hør-imut, Maltese-mi Linum usitatissimum-imut naapertuuppoq; naasoq, naasussaq aamma qissinermut atortussiaq immikkoortillugit uppernarsarneqassapput. DAKA 2018-ip allattorsimaffiani allattaaseq takuneqarpoq; isuma tassani atuarneqarsinnaanngilaq.",
       "source_review_candidate": "ilupaassiassaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2552,8 +2740,8 @@
   ],
   "last_review": {
     "date": "2026-12-11",
-    "base_sha": "e59cedbbee76c178b1dac63c65f24ece8f2fdea8",
-    "method": "Katersorsimaffik tamakkerlugu key-it 64-it ataasiakkaarlugit sanilliunneqarput. Pissarsiat allat siullertut amigaataasunut aamma nalorninartunut atorneqarlutik. Pissarsiat ataasiakkaarlugit misissorneqarnerat suli naammassinngilaq; naliliinerit tamarmik akuersissutaaanngillat.",
+    "base_sha": "cc116cc1e451a4d29183448127bbede2b4fe1f31",
+    "method": "Siusinnerusukkut 64-it sanilliunneqarnerat tunngavigalugu key-it qulingiluat immikkut misissoqqinneqarput. Pissarsiat namminersortut atorlugit oqaaseqatigiit marluk uppernarsarneqarput. Sinnerini nalornissutit nalunaarsorneqarput.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -2563,9 +2751,19 @@
     "status_counts": {
       "UNRESOLVED": 51,
       "RESEARCH_PENDING": 9,
-      "SOURCE_VERIFIED": 2,
-      "SOURCE_UNAVAILABLE": 2
+      "SOURCE_VERIFIED": 4
     },
-    "limitations": "Ordbogit-mi taaguutit ataasiakkaat uani atuarneqarsinnaanngillat; PDF-it quppernerisa assingi pissarsiarineqarsinnaanngillat, allakkat atuarneqarsinnaasut atorneqarput. GiellaLT-mi nassaartoqannginnera oqaasip piunnginneranut uppernarsaataanngilaq. T0-mut naliliineq naammassinngilaq. Pissarsiat saniatigut inunnut saaffiginnittoqanngilaq."
+    "limitations": "PDF-it allagartaat atuarneqarput; assingi pissarsiarineqanngillat. Oqaasileriffiup KNR-illu quppernerisa ilaat ujarlertarfimmi allagartaat atorneqarput, toqqaannartumik ammarneqarsinnaanngimmata. T0-it 9 aamma sinneruttut suli misissorneqassapput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
+    "followup_keys": [
+      "cutlet:6",
+      "cutlet:9",
+      "month:7",
+      "month:12",
+      "month:13",
+      "month:15",
+      "month:21",
+      "month:25",
+      "month:43"
+    ]
   }
 }
