@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
 
+ob_start();
 require_once __DIR__ . '/stage56_weaving_frontier.php';
+$frontierOutput = ob_get_clean();
+$expectedFrontierOutput = "STAGE56_WEAVING_FRONTIER_B1 vectors=120 prefixes=18302 words=3940 rejected=6 status=PASS\n";
+if ($frontierOutput !== $expectedFrontierOutput) {
+    fwrite(STDERR, 'STAGE56_GMP_FRONTIER_OUTPUT_MISMATCH: ' . json_encode($frontierOutput, JSON_THROW_ON_ERROR) . "\n");
+    exit(1);
+}
 require_once dirname(__DIR__) . '/src/Patches/MonthWeavingInterleaving56.php';
 require_once dirname(__DIR__) . '/src/Patches/MonthWeavingAdjoint56.php';
 require_once dirname(__DIR__) . '/src/Patches/MonthWeavingRanker56.php';
