@@ -129,14 +129,22 @@
     "compile_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Run the pinned-archive source review. Inspect line-level worker/outer gate and process-creation evidence before implementing the separate Clang adapter.",
+  "next": "Run one source-only Q2C04c Windows job. It validates the triggering commit/branch in-step, records bootstrap diagnostics, extracts and hashes the pinned V448 source archive, and performs AST/static review only.",
   "static_review_automation": {
     "script": "qa/v450/clang_q2c04c_static_review.py",
     "script_git_blob_sha1": "bd3e322052b9db2727b3b3ea9889f6b21816a20c",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
     "workflow_git_blob_sha1": "d1770bec2261a1ec23e3e64d8324051a107701b4",
-    "status": "PREPARED_NOT_RUN",
+    "status": "RETRY_PREPARED_NO_JOB_CREATED_ON_FIRST_ATTEMPT",
     "artifact_includes_extracted_source": true,
-    "source_imported_or_executed": false
+    "source_imported_or_executed": false,
+    "first_run_id": 48894351659,
+    "first_run_conclusion": "failure",
+    "first_run_jobs": 0,
+    "diagnosis": "The job-level if expression prevented a job from being created; the run record contains no jobs and no runner logs. Remove the job-level message/run_attempt expression and validate both values in the first PowerShell step instead.",
+    "workflow_job_if_removed": true,
+    "trigger_validation_moved_to_step": true,
+    "bootstrap_evidence_written_before_script": true,
+    "automatic_reruns": false
   }
 }

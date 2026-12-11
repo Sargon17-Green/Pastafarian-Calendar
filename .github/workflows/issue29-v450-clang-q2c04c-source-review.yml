@@ -24,7 +24,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   clang-q2c04c-source-review:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'Q2_APPROVED_SCOPE_CLANG_Q2C04C: source review only; no worker or compiler process'
     runs-on: windows-2022
     timeout-minutes: 4
     steps:
@@ -35,10 +34,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
+          $expectedMessage='Q2_APPROVED_SCOPE_CLANG_Q2C04C: source review only; no worker or compiler process'
+          $event=Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          if([string]$event.head_commit.message -cne $expectedMessage){throw 'Unexpected commit message for Q2C04c source-only review'}
+          if($env:GITHUB_REF -cne 'refs/heads/qa/issue29-27-v425-sdk-inventory'){throw 'Unexpected branch for Q2C04c source review'}
+          if($env:GITHUB_RUN_ATTEMPT -cne '1'){throw 'Q2C04c automatic reruns are disabled'}
           if($env:ImageVersion -ne '20261207.389.1'){throw "Unexpected Windows image: $env:ImageVersion"}
           $python=(Get-Command python -ErrorAction Stop).Source
           $out=Join-Path $env:RUNNER_TEMP ('clang-q2c04c-source-review-'+$env:GITHUB_RUN_ID)
           [void][IO.Directory]::CreateDirectory($out)
+          $bootstrap=[ordered]@{run_id=$env:GITHUB_RUN_ID;run_attempt=$env:GITHUB_RUN_ATTEMPT;commit=$env:GITHUB_SHA;branch=$env:GITHUB_REF;image=$env:ImageVersion;python=$python;source_review_only=$true;worker_launch_allowed=$false;compiler_launch_allowed=$false;link_allowed=$false;native_allowed=$false}
+          $bootstrap | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'bootstrap.json') -Encoding utf8
           & $python -I -S -B (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04c_static_review.py') --repo-root $env:GITHUB_WORKSPACE --out-dir $out
           if($LASTEXITCODE -ne 0){throw 'Q2C04c source review failed'}
       - name: Preserve extracted source and static evidence only
