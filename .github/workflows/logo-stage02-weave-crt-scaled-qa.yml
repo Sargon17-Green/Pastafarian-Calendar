@@ -1,0 +1,119 @@
+name: Logo Stage02 - komparo di skal-faktoro K45
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-weave-crt-scaled-qa.yml
+permissions:
+  contents: read
+jobs:
+  komparo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifikar fonti e preparar refero
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/skal"
+          mkdir -p "$d"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 18b1d6219a0dc0e60ef65b28c784fbe890bd5ac1
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/logo-stage02-weave-crt-scaled-qa.yml
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 9277cc397825d4b18f64cde489d174d7eece721b
+          test "$(git hash-object qa/logo_weave_modular_crt_scaled_20261211.logo)" = dadfabddde129d832fd358ee401658fdc8e3c2d3
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          timeout 180s node qa/logo_weave_modular_crt_pilot_20261210.js > "$d/host.json"
+          python3 - "$d" <<'PY'
+          import json, pathlib, sys
+          d=pathlib.Path(sys.argv[1])
+          h=json.loads((d/'host.json').read_text())
+          primes=' '.join(str(h['primeList'][i-1]) for i in [1,220,221,440,660,879])
+          for mode,proc in [('bazo','qa.wx.mod.pair'),('skal','qa.wx.mod.pair.scaled')]:
+              s=f'''load "qa/logo_weave_modular_crt_pilot.logo
+          load "qa/logo_weave_modular_crt_scaled_20261211.logo
+          foreach [{primes}] [
+            make "p ?
+            make "tables qa.wx.mod.tables :p 4244
+            make "got {proc} :p :tables
+            print (sentence [WX_REZ] :p (first :got) (last :got))
+            make "tables []
+            make "got []
+          ]
+          print [WX_FINIS]
+          bye
+          '''
+              (d/(mode+'.logo')).write_text(s)
+          PY
+      - name: Konstruktar fixigita UCBLogo
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/skal/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Komparar rezidui e kosto en sama mashino
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/skal"
+          for mode in bazo skal; do
+            set +e
+            (ulimit -v 2097152; /usr/bin/time -v -o "$d/$mode.resource" timeout --signal=TERM --kill-after=10s 240s stdbuf -oL -eL "$LOGO_BIN" "$d/$mode.logo") > "$d/$mode.log" 2>&1
+            code=$?
+            set -e
+            echo "$code" > "$d/$mode.exit"
+            test "$code" = 0
+          done
+          python3 - "$d" <<'PY'
+          import json, pathlib, re, sys
+          sys.set_int_max_str_digits(10000)
+          d=pathlib.Path(sys.argv[1])
+          h=json.loads((d/'host.json').read_text())
+          n,q=int(h['totalDecimal']),int(h['qDecimal'])
+          ps=[h['primeList'][i-1] for i in [1,220,221,440,660,879]]
+          want=[(p,n%p,q%p) for p in ps]
+          cpu={}
+          for mode in ['bazo','skal']:
+              log=(d/(mode+'.log')).read_text()
+              assert not re.search(r"WX_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:",log,re.I)
+              assert [tuple(map(int,x.split()[1:])) for x in log.splitlines() if x.startswith('WX_REZ ')]==want
+              assert log.splitlines().count('WX_FINIS')==1
+              res=(d/(mode+'.resource')).read_text()
+              cpu[mode]=float(re.search(r'User time \(seconds\): ([0-9.]+)',res).group(1))
+              rss=int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',res).group(1))
+              assert 0<cpu[mode]<240 and 0<rss<2097152
+              print(mode,cpu[mode],rss)
+          ratio=cpu['skal']/cpu['bazo']
+          print('WX_SKAL_REZIDUI_PASIS 6')
+          print('WX_SKAL_CPU_RATIO',ratio)
+          print('WX_SKAL_KOSTO_CELO', 'PASIS' if ratio<=0.75 else 'NE_PASIS')
+          print('NE_NATIVE_GATE_ACCEPTANCE')
+          PY
+      - name: Konservar pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/skal"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-crt-scal-komparo-${{ github.sha }}
+          path: ${{ runner.temp }}/skal/
+          if-no-files-found: error
+          retention-days: 30
