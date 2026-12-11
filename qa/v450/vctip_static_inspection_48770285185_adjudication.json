@@ -1,0 +1,69 @@
+{
+  "status": "STATIC_INSPECTION_ACCEPTED_NO_SUPPRESSION_PROOF",
+  "run_id": 48770285185,
+  "run_attempt": 1,
+  "run_commit": "bee16a4e6ce12c1c27025c1da11136563aa1792b",
+  "workflow_conclusion": "success",
+  "artifact": {
+    "id": 16517355031,
+    "bytes": 5328,
+    "sha256": "305969ea6abab9b7df581cf5bb17944ba5e5b640e909287d9d8b669e9395dd3b",
+    "crc_verified": 3,
+    "internal_sha256_verified": 2
+  },
+  "historical_inventory": {
+    "artifact_id": 16213375069,
+    "bytes": 151983,
+    "sha256": "7a3ea7dfbc968a44868be60aba83a7503269159bae798b807019dc298a59304c",
+    "crc_verified": 7,
+    "exact_path_size_hash_matches": 12,
+    "inventory_status": "UNRESOLVED_STATIC_IMPORTS",
+    "limitation": "Identity matches only; not complete dependency resolution."
+  },
+  "runner": {
+    "image": "20261129.381.1",
+    "name": "GitHub Actions 1000195748",
+    "machine": "runnervmoglh7"
+  },
+  "scan": {
+    "files": 13,
+    "bytes": 17972056,
+    "elapsed_ms": 1631,
+    "candidates": 206,
+    "retained": 206,
+    "truncated_files": 0,
+    "mode": "ASCII and UTF-16LE printable candidate strings"
+  },
+  "helper": {
+    "name": "vctip.exe",
+    "bytes": 335288,
+    "sha256": "c344a9dba77c62d271abb0a982486cfc9ae26b1f96dda6f5ec02703ff55526e6",
+    "historical_pin_verified": false,
+    "identity_only": true
+  },
+  "findings": {
+    "compiler_components": [
+      "cl.exe",
+      "c1.dll",
+      "c2.dll"
+    ],
+    "nonlaunch_messages": [
+      "Not launching VCTIP: CLR not present",
+      "Not launching VCTIP: VCTIP is already running",
+      "Not launching VCTIP: Binary not found @ '%S'",
+      "Not launching VCTIP: it is flagged as unstable"
+    ],
+    "helper_upload_option": "-upload:[optout|optin|skip]",
+    "limitation": "Upload option is a helper-side string, not proof of compiler-side launch suppression. Nonlaunch messages are not proof of reachable paths or supported control settings."
+  },
+  "scope": {
+    "compiler_executed": false,
+    "helper_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "acl_policy_changed": false,
+    "tool_files_modified": false
+  },
+  "next": "Keep compile approval consumed. Consider focused read-only control-flow inspection of compiler launch decision, without changing registry, tool binaries, or security gates. If no supported invocation-local control is established, qualify alternative toolchain; no compile retry authorized."
+}
