@@ -1,0 +1,169 @@
+name: Logo Stage02 - CRT quar-bloka diagnozo
+
+on:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-weave-crt-shards-qa.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bloki:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {id: 1, lo: 1, hi: 220}
+          - {id: 2, lo: 221, hi: 440}
+          - {id: 3, lo: 441, hi: 660}
+          - {id: 4, lo: 661, hi: 879}
+    env:
+      LO: '${{ matrix.lo }}'
+      HI: '${{ matrix.hi }}'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifikar fonti e preparar independanta refero
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          mkdir -p "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 01199b80ece85b3ff6b2ae2e991ba3decc7287ef
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/logo-stage02-weave-crt-shards-qa.yml
+          git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 9277cc397825d4b18f64cde489d174d7eece721b
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
+          test "$(git hash-object qa/logo_weave_crt_shard_verify_20261211.py)" = e03106adf71fa5f4cfb4bc553198d3addf8aa795
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          printf 'lo=%s\nhi=%s\nVA_KiB=2097152\nwatchdog_s=2400\n' "$LO" "$HI" > "$d/limits.txt"
+          timeout 180s node qa/logo_weave_modular_crt_pilot_20261210.js > "$d/host.json"
+          timeout 180s python3 qa/logo_weave_crt_shard_verify_20261211.py "$d/host.json" --host-self-test > "$d/host-self-test.log"
+          python3 - "$d" <<'PY'
+          import json, os, pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          h = json.loads((d / "host.json").read_text())
+          lo, hi = int(os.environ["LO"]), int(os.environ["HI"])
+          assert (lo, hi) in [(1,220),(221,440),(441,660),(661,879)]
+          primes = " ".join(map(str, h["primeList"][lo-1:hi]))
+          driver = f"""load "qa/logo_weave_modular_crt_pilot.logo
+          make "idx {lo-1}
+          foreach [{primes}] [
+            make "p ?
+            make "tables qa.wx.mod.tables :p 4244
+            make "got qa.wx.mod.pair :p :tables
+            make "idx (:idx + 1)
+            print (sentence [WX_CRT_RESIDUE] :idx :p (first :got) (last :got))
+            make "tables []
+            make "got []
+          ]
+          print (sentence [WX_SHARD_FINIS] :idx)
+          bye
+          """
+          (d / "shard-driver.logo").write_text(driver)
+          PY
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$d/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+
+
+      - name: Mezurar Native-rezidui por la bloko
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=10s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/shard-driver.logo") > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/exit.txt"
+          cat "$d/resource.log"
+          test "$code" = 0
+          python3 - "$d" <<'PY'
+          import json, os, pathlib, re, sys
+          d = pathlib.Path(sys.argv[1])
+          sys.set_int_max_str_digits(10000)
+          h = json.loads((d/"host.json").read_text())
+          lo, hi = int(os.environ["LO"]), int(os.environ["HI"])
+          log = (d/"native.log").read_text()
+          assert not re.search(r"WX_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:", log, re.I)
+          rec = [tuple(map(int, s.split()[1:])) for s in log.splitlines() if s.startswith("WX_CRT_RESIDUE ")]
+          n, q = int(h["totalDecimal"]), int(h["qDecimal"])
+          assert rec == [(i,p,n%p,q%p) for i,p in enumerate(h["primeList"],1) if lo<=i<=hi]
+          assert log.splitlines().count(f"WX_SHARD_FINIS {hi}") == 1
+          s = (d/"resource.log").read_text()
+          cpu = float(re.search(r"User time \(seconds\): ([0-9.]+)",s).group(1))
+          rss = int(re.search(r"Maximum resident set size \(kbytes\): (\d+)",s).group(1))
+          w = re.search(r"Elapsed \(wall clock\) time .*?: ([0-9:.]+)",s).group(1)
+          wall = sum(float(t)*60**i for i,t in enumerate(reversed(w.split(":"))))
+          assert 0 <= cpu and 0 < wall < 2400 and 0 < rss < 2097152
+          (d/"metrics.json").write_text(json.dumps(dict(lo=lo,hi=hi,count=len(rec),cpu_s=cpu,wall_s=wall,rss_kib=rss))+"\n")
+          print("BLOKO_REZIDUI_PASIS",len(rec))
+          PY
+      - name: Manifestar la pruvo
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wm"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-crt-bloko-${{ matrix.id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/wm/
+          if-no-files-found: error
+          retention-days: 30
+  kunigo:
+    needs: bloki
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: logo-crt-bloko-*-${{ github.sha }}
+          path: pruvi
+      - name: Kontrolar omna rezidui e exakta CRT
+        run: |
+          set -euo pipefail
+          dirs=()
+          for i in 1 2 3 4; do
+            d="pruvi/logo-crt-bloko-$i-$GITHUB_SHA"
+            (cd "$d" && sha256sum -c manifest.sha256)
+            test "$(cat "$d/source-sha.txt")" = "$GITHUB_SHA"
+            test "$(cat "$d/exit.txt")" = 0
+            test -s "$d/metrics.json"
+            cmp "$d/host.json" "pruvi/logo-crt-bloko-1-$GITHUB_SHA/host.json"
+            dirs+=("$d/native.log")
+            cat "$d/metrics.json"
+          done
+          python3 qa/logo_weave_crt_shard_verify_20261211.py "pruvi/logo-crt-bloko-1-$GITHUB_SHA/host.json" "${dirs[@]}" | tee kunigo.log
+          grep -Fxq 'RESIDUE_DIFFERENTIAL_PASIS 879 6880 6765 6763' kunigo.log
+          grep -Fxq 'NE_NATIVE_GATE_ACCEPTANCE' kunigo.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logo-crt-kunigo-${{ github.sha }}
+          path: kunigo.log
+          if-no-files-found: error
