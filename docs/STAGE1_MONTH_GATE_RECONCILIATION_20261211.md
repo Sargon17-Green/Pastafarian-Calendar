@@ -55,3 +55,14 @@ Maanna HEAD `78d2139518c461c2ce270ac9010ebc07d1818860` Wide Month run-ip HEAD-ia
 - Wide Month component-test kisimi Stage1-ip field-it tallimat ataatsimoorlutik naatsorsorneqartarnerannik uppernarsaataanngilaq.
 - Stage1 suli `OPEN/NOT_ACCEPTED`; production-ikkut akuersissuteqartoqanngilaq.
 - H45, H11, join25007 aamma linked20763 uteqqinneqanngillat. Manual dispatch, ASIC, Stage2, main, merge aamma release ingerlanneqarputanngilaq.
+
+
+## HEAD-ip kingusinnerusukkut misissorneqarnera — 2026-12-11
+
+Misissuinermi HEAD 78d2139518c461c2ce270ac9010ebc07d1818860-miit branch-ip HEAD 3d98b4393f198e983f1d7d608c8f5c593151056e-mut allannguutit misissorneqarput. Git compare naapertorlugu commits pingasut ilanngunneqarput; taakku tamarmik documentation-only: month gate reconciliation, semantic audit aamma 64-inik ataasiakkaarlugit review memo. RTL, testbench imaluunniit workflow dependency allanngortinneqanngilaq. Taamaattumik Wide Month run 48410660446-imi 23/23 PASS maanna HEAD-imut suli atuuppoq, component gate-ip killiliussaaniinnaq.
+
+Wide Month workflow-p trigger paths-ii aamma compile source list-i misissorneqarput: rtl/pcal_sauce_engine_wide.sv, rtl/pcal_choice_engine.sv, rtl/pcal_gate_cursor_wide.sv, rtl/pcal_year_engine_wide.sv, rtl/pcal_cutlet_engine_wide.sv, rtl/pcal_month_engine_wide.sv aamma tests/tb_month_wide.sv. Taakku current HEAD-imi allanngunngillat. Run 48410660446 SUCCESS, checked HEAD 69dbce8b1fd053cd5f0fcb952248775a19884892; artifact stage1-wide-month-evidence suli available.
+
+Legacy Production Month workflow-p paths list-iani rtl/pcal_cutlet_engine.sv ilanngunneqanngilaq, kisianni compile command-imi ilanngunneqarpoq. Current file blob e9050d00f5e979fddabead76d2cb217763968129; run 47913521064-imi tested blob 604c59dd8830e46c9bda20347bb60ef3e76a7843. Taamaattumik dependency taanna allanngorsimagaluartoq workflow trigger-ernagu, run 47913521064 current legacy Month dependency tree uppernarsanngilaq. Legacy Month gate suli NOT_VERIFIED.
+
+Fields tallimat tamarmik ataatsikkut c,t-mit naatsorsorneqartarnerat suli Native production evidence-ikkut uppernarsarneqanngilaq. Stage1 OPEN/NOT_ACCEPTED; production acceptance, ASIC, Stage2, main, merge aamma release pinngillat. H45/H11/join25007/linked20763 uteqqinneqanngillat. Addendum una documentation-only-uvoq.
