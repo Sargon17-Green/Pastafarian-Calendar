@@ -1,0 +1,10 @@
+{
+  "status": "OWNER_APPROVED_STATIC_ONLY",
+  "decision": "Read-only static inspection of exact MSVC 14.44.35207 binaries; no compiler or helper launch, link, Native, or modification.",
+  "previous_compile_run": 48766584273,
+  "previous_compile_approval_consumed": true,
+  "inventory_artifact": 16213375069,
+  "inventory_sha256": "7a3ea7dfbc968a44868be60aba83a7503269159bae798b807019dc298a59304c",
+  "inspection": "12 historically pinned tool files and vctip.exe (observed identity only). ASCII and UTF-16LE candidate strings, bounded, no tool binary publication. Static candidates cannot prove invocation suppression.",
+  "next": "Adjudicate static artifact; no automatic retry and no compile approval."
+}
