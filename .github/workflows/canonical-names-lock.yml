@@ -592,6 +592,48 @@ jobs:
           path: build/v32_hierarchy_qa/
           if-no-files-found: error
 
+      - name: V32 መፍለጢያት ዘክልኤ ወገን ወወሰነ ጊዜ
+        timeout-minutes: 23
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 315
+          out=build/v32_cut_qa
+          reference=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          timeout 25s python3 -B tests/sm83_v32_cut_tiny.py "$reference" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_cut_tiny_20261212.json
+          timeout 30s python3 -B tests/sm83_v32_cut_floor.py "$reference" "$skew" "$out/FLOOR.json" | tee -a "$out/run.log"
+          cmp "$out/FLOOR.json" tests/evidence/sm83_v32_cut_floor_20261212.json
+          timeout 300s python3 -B tests/sm83_v32_cut_profile.py "$reference" "$skew" "$out/PROFILE.json" | tee -a "$out/run.log"
+          cmp "$out/PROFILE.json" tests/evidence/sm83_v32_cut_profile_20261212.json
+          timeout 300s python3 -B tests/sm83_v32_cut_replay.py "$out/PROFILE.json" "$out/REPLAY.json" | tee -a "$out/run.log"
+          cmp "$out/REPLAY.json" tests/evidence/sm83_v32_cut_replay_20261212.json
+          timeout 40s python3 -B tests/sm83_v32_cut_audit.py "$out/PROFILE.json" "$out/FLOOR.json" "$out/AUDIT.json" | tee -a "$out/run.log"
+          cmp "$out/AUDIT.json" tests/evidence/sm83_v32_cut_audit_20261212.json
+          timeout 45s python3 -B tests/sm83_v32_threshold_tiny.py "$reference" "$out/SMALL_T.json" | tee -a "$out/run.log"
+          cmp "$out/SMALL_T.json" tests/evidence/sm83_v32_threshold_tiny_20261212.json
+          timeout 240s python3 -B tests/sm83_v32_threshold_qa.py "$out/PROFILE.json" "$out/THRESHOLD.json" | tee -a "$out/run.log"
+          cmp "$out/THRESHOLD.json" tests/evidence/sm83_v32_threshold_20261212.json
+          timeout 45s python3 -B tests/sm83_v32_cell_floor.py "$reference" "$skew" "$out/CELL.json" | tee -a "$out/run.log"
+          cmp "$out/CELL.json" tests/evidence/sm83_v32_cell_floor_20261212.json
+          timeout 70s python3 -B tests/sm83_v32_moving_floor.py "$out/CELL.json" "$out/MOVING.json" | tee -a "$out/run.log"
+          cmp "$out/MOVING.json" tests/evidence/sm83_v32_moving_floor_20261212.json
+          timeout 120s python3 -B tests/sm83_v32_hybrid_floor.py "$out/CELL.json" "$out/MOVING.json" "$out/HYBRID.json" | tee -a "$out/run.log"
+          cmp "$out/HYBRID.json" tests/evidence/sm83_v32_hybrid_floor_20261212.json
+          cp tests/sm83_v32_{cut_tiny,cut_floor,cut_profile,cut_replay,cut_audit,threshold_tiny,threshold_qa,cell_floor,moving_floor,hybrid_floor,hierarchy_tiny,rising_basis_qa}.py "$reference" "$skew" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum TINY.json FLOOR.json PROFILE.json REPLAY.json AUDIT.json SMALL_T.json THRESHOLD.json CELL.json MOVING.json HYBRID.json run.log SOURCE_SHA sm83_v32_* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-cut-${{ github.sha }}
+          path: build/v32_cut_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

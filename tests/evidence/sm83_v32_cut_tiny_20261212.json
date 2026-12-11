@@ -1,0 +1,14 @@
+{
+  "schema": "sm83-v32-cut-tiny-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "referenceSHA256": "40f284f669928e0da9497762a1a97f6d7d4fa823daa3b3362b711abb9b039a94",
+  "result": "PASS",
+  "empty": 4,
+  "single": 12,
+  "cutInputs": 93,
+  "cuts": 153,
+  "pairs": 426,
+  "pairsSHA256": "8b57f66a72a3a1e3513fb1f6c8658cb2e4c3131fbd4c73b5650f5f3596093947",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

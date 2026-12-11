@@ -1,0 +1,213 @@
+{
+  "schema": "sm83-v32-threshold-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "cases": [
+    {
+      "S": 0,
+      "L": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        120
+      ],
+      "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+      "Nbits": 31483,
+      "thresholds": 5612,
+      "joinTerms": 137494,
+      "withinPayload": 2806,
+      "withinBoth": 0,
+      "selected": {
+        "t": 2807,
+        "first": 24,
+        "left": [
+          98257,
+          18048775904,
+          648885910,
+          433057082
+        ],
+        "right": [
+          33672,
+          1036250772,
+          61164179,
+          40780490
+        ],
+        "join": [
+          24,
+          53061396,
+          262195,
+          177412
+        ],
+        "leftPeak": 86519,
+        "rightPeak": 23879,
+        "leftAtCut": 66526,
+        "rightAtCut": 22192,
+        "joinPeak": 95348,
+        "peakBytes": 95348,
+        "traffic8T": 9474618144,
+        "schoolbook4T": 76552352288
+      },
+      "minBytesAndTIndex": [
+        86519,
+        3173
+      ],
+      "minScoreAndTIndex": [
+        49185869916,
+        9
+      ],
+      "minFloorAndTIndex": [
+        36903533192,
+        1
+      ],
+      "traceSHA256": "13bdcbc7d08d816d6284a1f1f9b5ad138c0fe50d37982c5eed7f09b92e46bae0"
+    },
+    {
+      "S": 1252,
+      "L": [
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        113,
+        82,
+        56,
+        35,
+        20,
+        10,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+      "Nbits": 27676,
+      "thresholds": 5728,
+      "joinTerms": 190307,
+      "withinPayload": 0,
+      "withinBoth": 0,
+      "selected": {
+        "t": 3571,
+        "first": 20,
+        "left": [
+          144657,
+          17114666868,
+          988369967,
+          659520340
+        ],
+        "right": [
+          39969,
+          375631375,
+          26428051,
+          17618344
+        ],
+        "join": [
+          28,
+          27814676,
+          274339,
+          185188
+        ],
+        "leftPeak": 99716,
+        "rightPeak": 13190,
+        "leftAtCut": 80599,
+        "rightAtCut": 12011,
+        "joinPeak": 98362,
+        "peakBytes": 99716,
+        "traffic8T": 13539169832,
+        "schoolbook4T": 70072451676
+      },
+      "minBytesAndTIndex": [
+        99716,
+        3571
+      ],
+      "minScoreAndTIndex": [
+        47088325748,
+        70
+      ],
+      "minFloorAndTIndex": [
+        34791577048,
+        1
+      ],
+      "traceSHA256": "0ac7257acd395bb34fae5bc122d7a6b573619ed8c5ecc6bc5d857c8f7d851d01"
+    }
+  ],
+  "limitBytes": 98134,
+  "limitT": 8426880000,
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

@@ -1,0 +1,279 @@
+{
+  "schema": "sm83-v32-cut-audit-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "cases": [
+    {
+      "S": 0,
+      "profiles": 92,
+      "modes": [
+        {
+          "mode": "direct",
+          "lowerT": 26479369244,
+          "lowerP": 24,
+          "selectedP": 5,
+          "selectedT": 62032985016,
+          "selectedBytes": 95353,
+          "cutsWithinPayload": 42
+        },
+        {
+          "mode": "mirror",
+          "lowerT": 26468505744,
+          "lowerP": 23,
+          "selectedP": 42,
+          "selectedT": 61937246104,
+          "selectedBytes": 95419,
+          "cutsWithinPayload": 42
+        }
+      ],
+      "payloadWithin": 84,
+      "bothWithin": 0,
+      "omissions": [
+        {
+          "omit": [
+            "seed"
+          ],
+          "residualT": 13817685632,
+          "mode": "mirror",
+          "p": 42,
+          "remainingT": -5390805632,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "left"
+          ],
+          "residualT": 7144599388,
+          "mode": "direct",
+          "p": 46,
+          "remainingT": 1282280612,
+          "possible": 2
+        },
+        {
+          "omit": [
+            "join"
+          ],
+          "residualT": 50642598188,
+          "mode": "mirror",
+          "p": 15,
+          "remainingT": -42215718188,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "inverse"
+          ],
+          "residualT": 49254079488,
+          "mode": "mirror",
+          "p": 42,
+          "remainingT": -40827199488,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "seed",
+            "left"
+          ],
+          "residualT": 7144599388,
+          "mode": "direct",
+          "p": 46,
+          "remainingT": 1282280612,
+          "possible": 2
+        },
+        {
+          "omit": [
+            "seed",
+            "join"
+          ],
+          "residualT": 12696398148,
+          "mode": "mirror",
+          "p": 42,
+          "remainingT": -4269518148,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "seed",
+            "inverse"
+          ],
+          "residualT": 1134519016,
+          "mode": "mirror",
+          "p": 42,
+          "remainingT": 7292360984,
+          "possible": 12
+        },
+        {
+          "omit": [
+            "left",
+            "join"
+          ],
+          "residualT": 37488928,
+          "mode": "direct",
+          "p": 46,
+          "remainingT": 8389391072,
+          "possible": 16
+        },
+        {
+          "omit": [
+            "left",
+            "inverse"
+          ],
+          "residualT": 7144599388,
+          "mode": "direct",
+          "p": 46,
+          "remainingT": 1282280612,
+          "possible": 2
+        },
+        {
+          "omit": [
+            "join",
+            "inverse"
+          ],
+          "residualT": 34795880488,
+          "mode": "mirror",
+          "p": 21,
+          "remainingT": -26369000488,
+          "possible": 0
+        }
+      ]
+    },
+    {
+      "S": 1252,
+      "profiles": 92,
+      "modes": [
+        {
+          "mode": "direct",
+          "lowerT": 22757866152,
+          "lowerP": 17,
+          "selectedP": 1,
+          "selectedT": 71707782768,
+          "selectedBytes": 73451,
+          "cutsWithinPayload": 45
+        },
+        {
+          "mode": "mirror",
+          "lowerT": 15195535332,
+          "lowerP": 16,
+          "selectedP": 39,
+          "selectedT": 30836282612,
+          "selectedBytes": 96335,
+          "cutsWithinPayload": 39
+        }
+      ],
+      "payloadWithin": 84,
+      "bothWithin": 0,
+      "omissions": [
+        {
+          "omit": [
+            "seed"
+          ],
+          "residualT": 480600520,
+          "mode": "mirror",
+          "p": 39,
+          "remainingT": 7946279480,
+          "possible": 7
+        },
+        {
+          "omit": [
+            "left"
+          ],
+          "residualT": 796824440,
+          "mode": "direct",
+          "p": 45,
+          "remainingT": 7630055560,
+          "possible": 9
+        },
+        {
+          "omit": [
+            "join"
+          ],
+          "residualT": 30687181192,
+          "mode": "mirror",
+          "p": 8,
+          "remainingT": -22260301192,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "inverse"
+          ],
+          "residualT": 30357970168,
+          "mode": "mirror",
+          "p": 39,
+          "remainingT": -21931090168,
+          "possible": 0
+        },
+        {
+          "omit": [
+            "seed",
+            "left"
+          ],
+          "residualT": 480598568,
+          "mode": "mirror",
+          "p": 39,
+          "remainingT": 7946281432,
+          "possible": 16
+        },
+        {
+          "omit": [
+            "seed",
+            "join"
+          ],
+          "residualT": 478314396,
+          "mode": "mirror",
+          "p": 39,
+          "remainingT": 7948565604,
+          "possible": 7
+        },
+        {
+          "omit": [
+            "seed",
+            "inverse"
+          ],
+          "residualT": 3024816,
+          "mode": "mirror",
+          "p": 39,
+          "remainingT": 8423855184,
+          "possible": 19
+        },
+        {
+          "omit": [
+            "left",
+            "join"
+          ],
+          "residualT": 5129256,
+          "mode": "direct",
+          "p": 45,
+          "remainingT": 8421750744,
+          "possible": 21
+        },
+        {
+          "omit": [
+            "left",
+            "inverse"
+          ],
+          "residualT": 794260096,
+          "mode": "direct",
+          "p": 45,
+          "remainingT": 7632619904,
+          "possible": 9
+        },
+        {
+          "omit": [
+            "join",
+            "inverse"
+          ],
+          "residualT": 21432271812,
+          "mode": "mirror",
+          "p": 13,
+          "remainingT": -13005391812,
+          "possible": 0
+        }
+      ]
+    }
+  ],
+  "limitT": 8426880000,
+  "limitBytes": 98134,
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
