@@ -1,5 +1,7 @@
 # Nalilersuisussatut toqqagassat — 2026-12-11
 
+**2026-12-11 — oqaluttuassartaq:** Piginnittoq aalajangerpoq inummik imaluunniit suliffeqarfimmik saaffiginnittoqassanngitsoq. Nalilersuisussamik toqqaanissaq atorunnaarpoq. Allakkiaq una toqqortaatitut taamaallaat atorneqassaaq. [Misissuinermi malittarisassat nutaat](STAGE1_SOURCE_ONLY_REVIEW_CONTRACT_20261211.md).
+
 ## Siunertaq
 
 Allakkiaq una nalunaarsuutit 64-it tamarmik ataasiakkaarlugit misissorneqarnissaannut Kalaallisut-imi piginnaanilimmik namminersortumik nalilersuisussamik toqqaanissamut ikiuutaavoq.
