@@ -102,15 +102,35 @@ jobs:
           changed = set(subprocess.check_output(
               ["git", "diff", "--name-only", base, head], text=True
           ).splitlines())
+          if "CURRENT_STAGE=25" in open("DEVELOPMENT_STAGE.md", encoding="utf-8").read().splitlines():
+              allowed |= {
+                  "qa/stage25_latched_next_bowl/Cargo.toml",
+                  "qa/stage25_latched_next_bowl/src/lib.rs",
+                  "qa/stage25_latched_next_bowl/tests/patch12.rs",
+                  "qa/stage25_latched_next_bowl/oracle.py",
+                  "audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",
+                  ".github/workflows/rust-az-stage25-patch12.yml",
+              }
           if changed != allowed:
               print("Dəyişmiş fayllar gözlənilən Stage24 sərhədinə uyğun deyil.")
               print("Çatışmır:", sorted(allowed - changed))
               print("Artıqdır:", sorted(changed - allowed))
               sys.exit(1)
           PY
-          grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_KIND=DISCOVERY12' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+          if grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_STAGE25_ACCEPTED_READY_STAGE26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CLOSURE=ACCEPTED' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CI_HEAD=1bf6750d31fb27a04124e716ff6ce8b836fbb41e' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+          else
+            grep -Fxq 'CURRENT_STAGE=24' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_KIND=DISCOVERY12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+          fi
           grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
           grep -Fxq 'STAGE24_SCOPE=FIXED_ID_NEXT_BOWL' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
           grep -Fxq 'PATCH12_IMPLEMENTED=NO' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
@@ -119,6 +139,9 @@ jobs:
             grep -Fxq 'STAGE24_CLOSURE=NOT_CLAIMED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
           elif grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md; then
             grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY12_STAGE24_ACCEPTED_READY_STAGE25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+          elif grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md
             grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
           else
             exit 1
@@ -215,7 +238,7 @@ jobs:
               red_exit='101'
             fi
             closure='NOT_CLAIMED'
-            if [ "$native" = 'PASS' ] && [ "$matrix" = 'PASS' ] && [ "$strict_red" = 'CONFIRMED' ] && grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md; then
+            if [ "$native" = 'PASS' ] && [ "$matrix" = 'PASS' ] && [ "$strict_red" = 'CONFIRMED' ] && { grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md || grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md; }; then
               closure='ACCEPTED'
             fi
             printf 'STAGE24_NATIVE=%s\nSTAGE24_MATRIX=%s\nSTAGE24_STRICT_RED=%s\nSTAGE24_STRICT_RED_EXIT=%s\nSTAGE24_CLOSURE=%s\nPATCH12_IMPLEMENTED=NO\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' "$native" "$matrix" "$strict_red" "$red_exit" "$closure" > evidence/result.txt

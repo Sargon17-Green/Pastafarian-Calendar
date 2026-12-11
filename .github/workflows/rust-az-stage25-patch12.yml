@@ -5,11 +5,13 @@ on:
     branches:
       - 'Rust\+Azərbaycan-dili'
     paths:
+      - 'DEVELOPMENT_STAGE.md'
       - 'qa/stage25_latched_next_bowl/**'
       - 'audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md'
       - '.github/workflows/rust-az-stage25-patch12.yml'
 permissions:
   contents: read
+  actions: read
 
 jobs:
   patch12:
@@ -33,6 +35,9 @@ jobs:
           components: rustfmt
 
       - name: Mərhələ qapıları və dəyişiklik sərhədi
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -41,6 +46,59 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           rustc --version > evidence/toolchain.txt
           cargo --version >> evidence/toolchain.txt
+          if grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_STAGE25_ACCEPTED_READY_STAGE26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CLOSURE=ACCEPTED' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CI_HEAD=1bf6750d31fb27a04124e716ff6ce8b836fbb41e' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+            candidate='1bf6750d31fb27a04124e716ff6ce8b836fbb41e'
+            git merge-base --is-ancestor "$candidate" "$GITHUB_SHA"
+            git diff --check "$candidate" "$GITHUB_SHA"
+            git diff --quiet "$candidate" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock qa
+            git diff --name-only "$candidate" "$GITHUB_SHA" | python3 -c 'import sys; p=set(sys.stdin.read().splitlines()); assert p == set(["DEVELOPMENT_STAGE.md","tools/stage04_whole_stage_acceptance.py","audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",".github/workflows/rust-az-stage25-patch12.yml",".github/workflows/rust-az-reconstructed-discovery08.yml",".github/workflows/rust-az-stage04-discovery02.yml",".github/workflows/rust-az-stage05-patch02.yml",".github/workflows/rust-az-stage06-discovery03.yml",".github/workflows/rust-az-stage07-patch03.yml",".github/workflows/rust-az-stage08-discovery04.yml",".github/workflows/rust-az-stage09-patch04.yml",".github/workflows/rust-az-stage10-discovery05.yml",".github/workflows/rust-az-stage11-patch05.yml",".github/workflows/rust-az-stage12-discovery06.yml",".github/workflows/rust-az-stage13-patch06.yml",".github/workflows/rust-az-stage14-discovery07.yml",".github/workflows/rust-az-stage15-patch07.yml",".github/workflows/rust-az-stage16-patch08.yml",".github/workflows/rust-az-stage18-discovery09.yml",".github/workflows/rust-az-stage19-patch09.yml",".github/workflows/rust-az-stage20-discovery10.yml",".github/workflows/rust-az-stage21-patch10.yml",".github/workflows/rust-az-stage23-patch11.yml",".github/workflows/rust-az-stage24-discovery12.yml"]), p'
+            for pin in \
+              'STAGE25_CLOSURE=ACCEPTED' \
+              'STAGE25_CI_HEAD=1bf6750d31fb27a04124e716ff6ce8b836fbb41e' \
+              'STAGE25_CI_RUN=48774373866' \
+              'STAGE25_CI_JOB=149946335123' \
+              'STAGE25_ARTIFACT_ID=16518465290' \
+              'STAGE25_ARTIFACT_BYTES=1635003' \
+              'STAGE25_ARTIFACT_SHA256=dbb000413dda040670e6a499dfc2b65f4e8f051cb43228409dbb3d4ea405bba5' \
+              'STAGE25_ZIP_CRC=29/29' \
+              'STAGE25_MANIFEST=28/28' \
+              'STAGE25_NATIVE=PASS' \
+              'STAGE25_DIFFERENTIAL=PASS' \
+              'STAGE25_MATRIX=ROWS720_QUERIES4320_CORRECTED3456_EQUAL864' \
+              'STAGE25_LIFECYCLE=PASS_CASES6_WITNESS5' \
+              'PRODUCTION_ENTRYPOINT=UNCHANGED'; do
+              grep -Fxq "$pin" audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+            done
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/48774373866" > evidence/candidate-run.json
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/149946335123" > evidence/candidate-job.json
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16518465290" > evidence/candidate-artifact.json
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          def read(name):
+              return json.loads(Path("evidence", name).read_text(encoding="utf-8"))
+          sha = "1bf6750d31fb27a04124e716ff6ce8b836fbb41e"
+          run = read("candidate-run.json")
+          job = read("candidate-job.json")
+          art = read("candidate-artifact.json")
+          assert run["id"] == 48774373866 and run["head_sha"] == sha and run["status"] == "completed" and run["conclusion"] == "success"
+          assert job["id"] == 149946335123 and job["run_id"] == run["id"] and job["status"] == "completed" and job["conclusion"] == "success"
+          assert art["id"] == 16518465290 and art["workflow_run"]["head_sha"] == sha and art["workflow_run"]["id"] == run["id"]
+          assert art["size_in_bytes"] == 1635003 and art["digest"] == "sha256:dbb000413dda040670e6a499dfc2b65f4e8f051cb43228409dbb3d4ea405bba5"
+          PY
+            printf 'STAGE25_ACCEPTANCE_GATE=PASS\nSTAGE25_NATIVE_EVIDENCE_SHA=%s\nSTAGE25_CANDIDATE_REEXECUTED=NO\n' "$candidate" > evidence/acceptance.txt
+            echo 'mode=acceptance' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo 'mode=candidate' >> "$GITHUB_OUTPUT"
           base='f3f152de1397a727124415150eb639ade89623f8'
           git merge-base --is-ancestor "$base" "$GITHUB_SHA"
           git diff --check "$base" "$GITHUB_SHA"
@@ -50,6 +108,7 @@ jobs:
           grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
 
       - name: Format yoxlamaları
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           cargo fmt --all -- --check
@@ -60,12 +119,14 @@ jobs:
           echo 'DISCOVERY12_FORMAT=PASS' | tee evidence/format.txt
 
       - name: Əvvəlki Rust hədəfləri
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           timeout 900s cargo test --all-targets -- --nocapture --test-threads=1 > evidence/prior-rust-stdout.txt 2> evidence/prior-rust-stderr.txt
           echo 'PRIOR_RUST_ALL_TARGETS=PASS' | tee evidence/prior-rust-result.txt
 
       - name: Stage22 bazası və strict-red
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           manifest='qa/stage22_order_overwrite/Cargo.toml'
@@ -82,6 +143,7 @@ jobs:
           echo 'STAGE22_BASELINE=PASS STRICT_RED=CONFIRMED EXIT=101' | tee evidence/stage22-result.txt
 
       - name: Stage23 latch regresiyası
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           manifest='qa/stage23_order_latch/Cargo.toml'
@@ -93,6 +155,7 @@ jobs:
           echo 'STAGE23_REGRESSION=PASS' | tee evidence/stage23-result.txt
 
       - name: Stage24 sabit-ID namizədi və ölçmə matrisi
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           manifest='qa/stage24_fixed_next_bowl/Cargo.toml'
@@ -113,6 +176,7 @@ jobs:
 
 
       - name: PATCH12 tam matris və müstəqil yoxlama
+        if: steps.gate.outputs.mode == 'candidate'
         run: |
           set -euo pipefail
           manifest='qa/stage25_latched_next_bowl/Cargo.toml'
@@ -129,7 +193,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ -d evidence ]; then
-            printf 'STAGE25_CLOSURE=NOT_CLAIMED\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' > evidence/result.txt
+            if [ -f evidence/acceptance.txt ] && grep -Fxq 'STAGE25_ACCEPTANCE_GATE=PASS' evidence/acceptance.txt; then
+              printf 'STAGE25_CLOSURE=ACCEPTED\nSTAGE25_ACCEPTANCE_GATE=PASS\nSTAGE25_CANDIDATE_REEXECUTED=NO\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' > evidence/result.txt
+            else
+              printf 'STAGE25_CLOSURE=NOT_CLAIMED\nPRODUCTION_ENTRYPOINT=UNCHANGED\n' > evidence/result.txt
+            fi
             (cd evidence && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
           fi
 

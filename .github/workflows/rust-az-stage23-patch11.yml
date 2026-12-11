@@ -94,6 +94,15 @@ jobs:
               "audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md",
               ".github/workflows/rust-az-stage24-discovery12.yml",
           }
+          if "CURRENT_STAGE=25" in open("DEVELOPMENT_STAGE.md", encoding="utf-8").read().splitlines():
+              optional |= {
+                  "qa/stage25_latched_next_bowl/Cargo.toml",
+                  "qa/stage25_latched_next_bowl/src/lib.rs",
+                  "qa/stage25_latched_next_bowl/tests/patch12.rs",
+                  "qa/stage25_latched_next_bowl/oracle.py",
+                  "audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md",
+                  ".github/workflows/rust-az-stage25-patch12.yml",
+              }
           if not changed <= allowed | optional:
               raise SystemExit("İcazəsiz dəyişən fayllar: " + repr(sorted(changed - allowed)))
           if not allowed <= changed:
@@ -146,6 +155,15 @@ jobs:
             else
               exit 1
             fi
+          elif grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_STAGE25_ACCEPTED_READY_STAGE26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE23_CLOSURE=ACCEPTED' audit/STAGE_23_PATCH11_ORDER46_LATCH_2026-12-11.md
+            grep -Fxq 'STAGE24_CLOSURE=ACCEPTED' audit/STAGE_24_DISCOVERY12_FIXED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CLOSURE=ACCEPTED' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
+            grep -Fxq 'STAGE25_CI_HEAD=1bf6750d31fb27a04124e716ff6ce8b836fbb41e' audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md
           else
             exit 1
           fi
