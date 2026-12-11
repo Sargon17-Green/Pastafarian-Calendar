@@ -101,7 +101,9 @@ const stream=makeStream(),cap=report.sramPlan.maxUnrankScratchPayloadCapacity;
 assert.equal(cap,98134,"የscratch አቅም");
 assert.equal(bank.minScratchCapacityBytes,cap,"የbank እና adaptive አቅም");
 function runHybrid(S,L,d0,setName){
+ assert.ok(L.length<=47&&(S===0||L.length<=46)&&L.every(x=>x>=4&&x<=123)&&S+L.reduce((a,b)=>a+b,0)<=5778,"የወሰነ ግብዓት");
  const p=exactPrefix(S,L,d0),table=diag.seed(S,L),cert=multi.certify(multi.SETS[setName]),rs=[],rows=[];
+ assert.ok(multi.MAX_WORDS_BOUND>table.N,"የተመጣጠነ ላይኛ ወሰን");
  assert.ok(cert.product>table.N,"የሞዱሎ ምርት");
  let saved=0,peak=0,modT=0;
  for(let i=0;i<cert.ms.length;i++){
@@ -124,7 +126,7 @@ function runHybrid(S,L,d0,setName){
 }
 
 const fullL=[...Array(46).fill(123),120],fullTable=diag.seed(0,fullL),fullN=fullTable.N;
-const three=runHybrid(0,fullL,3300,"three"),four=runHybrid(0,fullL,2700,"four"),five=runHybrid(0,fullL,2700,"five");
+const three=runHybrid(0,fullL,3300,"three"),four=runHybrid(0,fullL,2700,"four"),five=runHybrid(0,fullL,2700,"five"),fourTight=runHybrid(0,fullL,2900,"fourTight");
 const baseline=pairOriginal.sweep(0,fullL,10771),fastFull=stream.sweep(0,fullL,10771,null,null,64);
 assert.equal(fastFull.N,baseline.N,"64-bit ቀሪ");assert.equal(fastFull.cells,baseline.cells,"64-bit ሕዋስ");assert.equal(fastFull.idealT,baseline.idealT,"64-bit T");
 const stress=stream.sweep(0,fullL,10771,null,null,8);
@@ -158,8 +160,9 @@ const hybrid2000=runHybrid(2000,L2000,4000,"three");
 
 const ringFloor=report.ringCycleModel.mandatoryOperationFloorT,ringDesign=report.ringCycleModel.designBudgetT;
 const ringOutput=report.ringCycleModel.rankOutputAccessModel.perSymbolSwitchCycles+report.ringCycleModel.rankOutputAccessModel.chunkSwitchCycles;
-const budget=8426880000,combined3=three.modelPlusCrtFloorT+ringFloor+ringOutput,combined4=four.modelPlusCrtFloorT+ringFloor+ringOutput,combined5=five.modelPlusCrtFloorT+ringFloor+ringOutput;
-assert.ok(combined3>budget&&combined4>budget,"የሙሉ T መለኪያ");
+const budget=8426880000,combined3=three.modelPlusCrtFloorT+ringFloor+ringOutput,combined4=four.modelPlusCrtFloorT+ringFloor+ringOutput,combined5=five.modelPlusCrtFloorT+ringFloor+ringOutput,combinedFourTight=fourTight.modelPlusCrtFloorT+ringFloor+ringOutput;
+assert.ok(combined3>budget&&combined4>budget&&combined5>budget,"የቀደሙ ስብስቦች ከወሰን በላይ");
+assert.ok(combinedFourTight<=budget,"የተመጣጠነ ወሰን በጀት ውስጥ");
 assert.equal(bank.callerStateUnchanged,true,"caller ጥበቃ");
 assert.equal(bank.reservedBanksUntouched,true,"የተያዙ ባንኮች");
 assert.equal(bank.successOutputRetainedAndTailScrubbed,true,"የውጤት ጥበቃ");
@@ -170,7 +173,7 @@ assert.equal(report.leaseRelease.unrankScratchOwnerReleased,true,"unrank scratch
 assert.equal(report.leaseRelease.outputOwnerRetained,true,"output owner");
 assert.equal(bank.allocationFailureAtomic,true,"ፈተና ዘጉድለተ መጠን");
 assert.equal(report.byteSuffixCycleModel.actualSm83Tcycles,"NOT_MEASURED_NO_V32_ASSEMBLY","SM83 T መለኪያ");
-const peakScratch=Math.max(three.peakWorkspaceBytes,four.peakWorkspaceBytes,five.peakWorkspaceBytes,hybrid2000.peakWorkspaceBytes,report.adaptiveTotals.byteSuffixPeakScratchBytes,bank.byteSuffixReplayPeakScratchBytes);
+const peakScratch=Math.max(three.peakWorkspaceBytes,four.peakWorkspaceBytes,five.peakWorkspaceBytes,fourTight.peakWorkspaceBytes,hybrid2000.peakWorkspaceBytes,report.adaptiveTotals.byteSuffixPeakScratchBytes,bank.byteSuffixReplayPeakScratchBytes);
 assert.ok(peakScratch<=cap,"ሙሉ scratch ጫፍ");
 
 const result={
@@ -178,12 +181,12 @@ const result={
  actualPaths:actualRows,
  full5778:{Nbits:fullN.toString(2).length,rows:fullWords},
  S2000L5690:{Nbits:table2000.N.toString(2).length,independentCountEqual:true,hybrid:hybrid2000},
- hybrid:{three,four,five},
+ hybrid:{three,four,five,fourTight},
  fallbackStress:{precisionBits:8,fastCells:stress.fastCells,fallbackCells:stress.fallbackCells,fallback1:stress.fallback1,fallback2:stress.fallback2,fallbackReadBytes:stress.fallbackRead,pairedStageChecks:stress.checks,exactResidue:true},
- sram:{capacityBytes:cap,peakScratchBytes:peakScratch,headroomBytes:cap-peakScratch,countPeakThreeBytes:three.peakDuringSweep,countPeakFourBytes:four.peakDuringSweep,countPeakFiveBytes:five.peakDuringSweep,crtPeakThreeBytes:three.crt.peakBytes,crtPeakFourBytes:four.crt.peakBytes,crtPeakFiveBytes:five.crt.peakBytes,adaptivePeakBytes:report.adaptiveTotals.byteSuffixPeakScratchBytes,bankPeakBytes:bank.byteSuffixReplayPeakScratchBytes,ringRankBytes:bank.maxRankBytes,outputBytes:bank.maxOutputBytes,stackMeasured:false},
+ sram:{capacityBytes:cap,peakScratchBytes:peakScratch,headroomBytes:cap-peakScratch,countPeakThreeBytes:three.peakDuringSweep,countPeakFourBytes:four.peakDuringSweep,countPeakFiveBytes:five.peakDuringSweep,countPeakFourTightBytes:fourTight.peakDuringSweep,crtPeakThreeBytes:three.crt.peakBytes,crtPeakFourBytes:four.crt.peakBytes,crtPeakFiveBytes:five.crt.peakBytes,crtPeakFourTightBytes:fourTight.crt.peakBytes,adaptivePeakBytes:report.adaptiveTotals.byteSuffixPeakScratchBytes,bankPeakBytes:bank.byteSuffixReplayPeakScratchBytes,ringRankBytes:bank.maxRankBytes,outputBytes:bank.maxOutputBytes,stackMeasured:false},
  callerAndBanks:{callerStateUnchanged:bank.callerStateUnchanged,reservedBanksUntouched:bank.reservedBanksUntouched,successOutputRetainedAndTailScrubbed:bank.successOutputRetainedAndTailScrubbed,abortTemporaryLeasesScrubbed:bank.abortTemporaryLeasesScrubbed,totalBankSwitches:bank.totalBankSwitches,byteSuffixReplayFourTProxy:bank.byteSuffixReplayFourTProxy,byteSuffixReplayScrubBytes:bank.byteSuffixReplayScrubBytes,adaptiveSixPathAllocationZeroBytes:report.adaptiveTotals.byteFrameAllocationZeroBytes,adaptiveSixPathReleaseZeroBytes:report.adaptiveTotals.byteFrameReleaseZeroBytes,adaptiveSixPathOutputTailScrubBytes:report.adaptiveTotals.byteFrameOutputTailScrubBytes,adaptiveSixPathFourTProxy:report.adaptiveTotals.byteSuffixFourTProxy,adaptiveSixPathScrubBytes:report.adaptiveTotals.byteSuffixScrubBytes,leases:report.leaseRelease},
- T:{budgetT:budget,threeCountPlusCrtFloorT:three.modelPlusCrtFloorT,fourCountPlusCrtFloorT:four.modelPlusCrtFloorT,fiveCountPlusCrtFloorT:five.modelPlusCrtFloorT,ringMandatoryFloorT:ringFloor,ringDesignBudgetT:ringDesign,ringOutputAccessT:ringOutput,combinedThreeFloorT:combined3,combinedFourFloorT:combined4,combinedFiveFloorT:combined5,threeOverBudgetT:combined3-budget,fourOverBudgetT:combined4-budget,fiveOverBudgetT:combined5-budget,fiveWithinFloorBudget:combined5<=budget,fourCountPlusCrtModelT:four.modelPlusCrtModelT,actualSm83TcyclesMeasured:false,fullBudgetAccepted:false},
- gcd:{threeCheckpointBits:three.prefix.gcdBits,fourCheckpointBits:four.prefix.gcdBits,fiveCheckpointBits:five.prefix.gcdBits,twoModulusReductionAvailable:false},
+ T:{budgetT:budget,threeCountPlusCrtFloorT:three.modelPlusCrtFloorT,fourCountPlusCrtFloorT:four.modelPlusCrtFloorT,fiveCountPlusCrtFloorT:five.modelPlusCrtFloorT,fourTightCountPlusCrtFloorT:fourTight.modelPlusCrtFloorT,ringMandatoryFloorT:ringFloor,ringDesignBudgetT:ringDesign,ringOutputAccessT:ringOutput,combinedThreeFloorT:combined3,combinedFourFloorT:combined4,combinedFiveFloorT:combined5,combinedFourTightFloorT:combinedFourTight,threeOverBudgetT:combined3-budget,fourOverBudgetT:combined4-budget,fiveOverBudgetT:combined5-budget,fourTightHeadroomT:budget-combinedFourTight,fourTightWithinFloorBudget:combinedFourTight<=budget,fiveWithinFloorBudget:combined5<=budget,fourCountPlusCrtModelT:four.modelPlusCrtModelT,fourTightCountPlusCrtModelT:fourTight.modelPlusCrtModelT,certifiedCountBoundBits:multi.MAX_WORDS_BOUND.toString(2).length,actualSm83TcyclesMeasured:false,fullBudgetAccepted:false},
+ gcd:{threeCheckpointBits:three.prefix.gcdBits,fourCheckpointBits:four.prefix.gcdBits,fiveCheckpointBits:five.prefix.gcdBits,fourTightCheckpointBits:fourTight.prefix.gcdBits,twoModulusReductionAvailable:false},
  stage1Status:"OPEN",
  nativeV32Executed:false
 };
