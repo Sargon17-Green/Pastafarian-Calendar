@@ -3,8 +3,8 @@
   "scope": "compile-only",
   "branch": "qa/issue29-27-v425-sdk-inventory",
   "previous_approval_consumed": true,
-  "previous_compile_run_id": 48750618789,
-  "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: fresh Windows Hosted instance; one compile-only attempt; no Link, no Native, no automatic retry",
+  "previous_compile_run_id": 48752403462,
+  "approval_commit_message": "OWNER_APPROVED_ONE_COMPILE_ONLY: fresh Windows Hosted instance after wrapper hash repair; one compile-only attempt; no Link, no Native, no automatic retry",
   "max_compiler_resumes": 1,
   "link_allowed": false,
   "native_allowed": false,
@@ -14,9 +14,9 @@
   "patcher_git_blob": "274161769f394dede1989eccb7da167105cf2959",
   "required_commit_message_prefix": "OWNER_APPROVED_ONE_COMPILE_ONLY:",
   "approval_recorded_at": "2026-12-11",
-  "approval_scope": "One fresh Windows Hosted VM; one compile-only attempt; no Link, no Native, no automatic retry.",
-  "expected_parent_sha": "dd6ff288c4f7e8486cd8b1971826f8835d9751b3",
-  "expected_wrapper_sha256": "a9072bee7c13e2439449eb8cf7b76ce70311988d4506de6f0982cc0581fe4d23",
+  "approval_scope": "One fresh GitHub-hosted Windows 2022 VM; one compile-only attempt; no Link, no Native, no automatic retry; ACL policy unchanged.",
+  "expected_parent_sha": "06480221990ea9a019ce688f0dd3956e70c15edd",
+  "expected_wrapper_sha256": "05b4bc6f1aeaa8ff5ff56aed5e0648a0733e7c160718c9beb84f9731ae5652ef",
   "approval_consumed": false,
   "consumed_by_run_id": null,
   "consumed_by_run_commit": null,
@@ -25,5 +25,6 @@
   "failure_phase": null,
   "failure_reason": null,
   "next_approval_required": false,
-  "runner_requirement": "Fresh GitHub-hosted windows-2022 VM for this new workflow run; same pinned image and unchanged ACL policy."
+  "runner_requirement": "Fresh GitHub-hosted windows-2022 VM; pinned image 20261129.381.1; unchanged ACL policy.",
+  "previous_acl_rejection_run_id": 48750618789
 }

@@ -1,0 +1,42 @@
+{
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
+  "run_id": 48752403462,
+  "run_attempt": 1,
+  "run_commit": "06480221990ea9a019ce688f0dd3956e70c15edd",
+  "workflow_conclusion": "failure",
+  "failure_phase": "bootstrap_wrapper_hash_validation",
+  "failure_reason": "CORRECTED_WRAPPER_SHA256_PIN_MISMATCH",
+  "root_cause": "The expected SHA-256 was mistakenly calculated over the workflow YAML instead of the generated run_v450.corrected.ps1. This was an orchestration/hash-pinning error in the workflow preparation, not a runner ACL or compiler failure.",
+  "expected_wrapper_sha256": "a9072bee7c13e2439449eb8cf7b76ce70311988d4506de6f0982cc0581fe4d23",
+  "actual_wrapper_sha256": "8a06fcca4c5de80667670d22c7a3a6de4070afb784171854cc0dcb9f4aca0b5e",
+  "wrapper_bytes": 17080,
+  "corrected_next_parent_sha256": "05b4bc6f1aeaa8ff5ff56aed5e0648a0733e7c160718c9beb84f9731ae5652ef",
+  "runner": {
+    "name": "GitHub Actions 1000195323",
+    "machine_name": "runnervmoglh7",
+    "os": "Windows",
+    "arch": "X64",
+    "image": "20261129.381.1",
+    "fresh_hosted_instance": true
+  },
+  "artifact": {
+    "id": 16503796575,
+    "sha256": "sha256:e1a1b30afe7c640b972e1487b0c3c83f0fc28aae0f5711c5ba0d29d3b91c092e",
+    "size_bytes": 8099
+  },
+  "execution": {
+    "wrapper_generated": true,
+    "outer_source_patch_prepared": true,
+    "outer_invocation_attempted": false,
+    "acl_audit_started": false,
+    "compiler_created": false,
+    "compiler_resume_receipt_present": false,
+    "compile_authority_used": false,
+    "compile_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "automatic_retry": false
+  },
+  "previous_acl_rejection_run_id": 48750618789,
+  "next_action": "The consumed one-shot approval is closed. A new explicit owner approval is required before any further workflow run."
+}
