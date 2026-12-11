@@ -1,0 +1,48 @@
+{
+  "status": "PRECOMPILE_REJECTED_APPROVAL_CONSUMED",
+  "run_id": 48756621643,
+  "run_attempt": 1,
+  "run_commit": "2b8850fe986fab50022f16f657afeb5df356c09e",
+  "workflow_conclusion": "failure",
+  "failure_phase": "bootstrap_scope_image_validation",
+  "failure_reason": "PINNED_HOSTED_IMAGE_VERSION_MISMATCH",
+  "expected_image_version": "20261207.389.1",
+  "actual_image_version": "20261129.381.1",
+  "root_cause": "The Windows 2022 hosted runner pool provisioned image 20261129.381.1, while this run's approved workflow pin required 20261207.389.1. The preceding fresh hosted run 48755430649 had instead provisioned 20261207.389.1. The hosted pool therefore supplied two distinct image versions across consecutive runs; the exact-version guard correctly stopped this attempt before ACL audit or compiler invocation.",
+  "runner": {
+    "name": "GitHub Actions 1000195536",
+    "machine_name": "runnervmoglh7",
+    "os": "Windows",
+    "arch": "X64",
+    "image": "20261129.381.1",
+    "fresh_hosted_instance": true
+  },
+  "artifact": {
+    "id": 16507466294,
+    "sha256": "1539244380129c257504b9535fbe2fc07befebfb20f7d733cc11f21dc9e437c9",
+    "size_bytes": 1085,
+    "files": [
+      "failure.json",
+      "hashes.json",
+      "workflow_identity.json"
+    ]
+  },
+  "prior_image_observation": {
+    "run_id": 48755430649,
+    "image": "20261207.389.1",
+    "artifact_id": 16505731402,
+    "artifact_sha256": "f218b4a317356fce123ecbbf5ef645c7b98d8d2ccf0911ee5b37d3f107b3bf00"
+  },
+  "execution": {
+    "wrapper_hash_validation_reached": false,
+    "acl_audit_started": false,
+    "compiler_created": false,
+    "compiler_resume_receipt_present": false,
+    "compile_authority_used": false,
+    "compile_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "automatic_retry": false
+  },
+  "next_action": "A new explicit owner approval is required to replace the single exact image pin with an allow-list of the two observed Windows 2022 X64 images, or to choose another strategy. No further workflow run is authorized."
+}
