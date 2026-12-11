@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'Gleam\+Esperanto'
+      - 'qa/stage52-indexed-suffix-product-20261211'
 
 permissions:
   contents: read
