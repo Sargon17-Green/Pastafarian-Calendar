@@ -19,3 +19,5 @@ qa/v445/forwarders_v445.py -text
 qa/v447/integrated_v447.py -text
 qa/v447/debugobject_v447.py -text
 source_pins.json -text
+qa/v450/compile_approval_gate.json -text
+qa/v450/clang_q2c01_command_contract.json -text

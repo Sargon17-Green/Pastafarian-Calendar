@@ -250,6 +250,7 @@ def main():
         verify_image(os.environ.get("ImageOS"),os.environ.get("RUNNER_ARCH"),os.environ.get("ImageVersion"))
         gate=(repo/"qa/v450/compile_approval_gate.json").read_bytes()
         cmd=(repo/"qa/v450/clang_q2c01_command_contract.json").read_bytes()
+        suite["control_file_observations"]={"gate":{"git_blob":blob(gate),"bytes":len(gate),"crlf":gate.count(b"\r\n"),"lf":gate.count(b"\n")},"command":{"git_blob":blob(cmd),"bytes":len(cmd),"crlf":cmd.count(b"\r\n"),"lf":cmd.count(b"\n")}}
         need(blob(gate)==GATE_BLOB and load(gate)["approval_consumed"] is True and blob(cmd)==COMMAND_BLOB,"historical gate/command pin")
         contract=load(cmd);need(contract["template"]["include_order"]==[r[1] for r in ROOTS],"command include order")
         data=archive.read_bytes();models=read_archive(data)

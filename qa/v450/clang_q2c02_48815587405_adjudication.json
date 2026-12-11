@@ -1,0 +1,54 @@
+{
+  "status": "Q2C02_REJECTED_CONTROL_FILE_BYTE_PIN",
+  "run_id": 48815587405,
+  "run_commit": "3a8570a3116cf841721502113207e7bae1432500",
+  "workflow_conclusion": "failure",
+  "artifact": {
+    "id": 16538962093,
+    "bytes": 641,
+    "sha256": "98772f0962258d579c7634a86c9f96ea2539c418de0d3d8b7f323c5bda99164a",
+    "crc_verified": 2,
+    "internal_sha256_verified": 1,
+    "suite_sha256": "21db57a68c870e7c14dcf27ab87bd5a2263b8f4bc87837ef2a22b487a602885e"
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 16,
+  "bytes_read": 0,
+  "error": "ValueError('historical gate/command pin')",
+  "prior_inventory_download_step": "SUCCESS",
+  "cause": {
+    "status": "CRLF_CHECKOUT_HYPOTHESIS_NOT_YET_PROVEN",
+    "observations": "Both committed LF byte sequences independently match their exact Git blob hashes. Existing .gitattributes has no explicit -text rule for either file. Previous failed receipt does not report the actual working tree hashes, so the precise mismatch cannot be established yet.",
+    "gate": {
+      "committed_blob": "aa36a4524ae80ef17cd7c97982869bb55850adeb",
+      "lf_count": 54,
+      "lf_bytes": 2498,
+      "predicted_crlf_blob": "fbab993e3f28888f411d0d80b49c3a55a35c6c36"
+    },
+    "command": {
+      "committed_blob": "cdf22748d5266d46c79e483a2cfaa1714db73a0f",
+      "lf_count": 239,
+      "lf_bytes": 9818,
+      "predicted_crlf_blob": "42e10b3088a3b374582232500f5ab85545f54ad9"
+    }
+  },
+  "fix": {
+    "attributes_append": [
+      "qa/v450/compile_approval_gate.json -text",
+      "qa/v450/clang_q2c01_command_contract.json -text"
+    ],
+    "validator_change": "Report observed raw Git blob, byte count and CRLF/LF counts for both files before unchanged fail-closed predicate.",
+    "hash_predicate_changed": false,
+    "normalization_at_validation": false,
+    "legacy_control_bytes_changed": false
+  },
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "acl_policy_changed": false
+  },
+  "next": "One manual static validation continuation, not a compiler retry. No further automatic retry."
+}
