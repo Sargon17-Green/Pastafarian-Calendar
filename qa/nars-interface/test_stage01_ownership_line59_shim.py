@@ -259,7 +259,30 @@ class SetupTransportTests(unittest.TestCase):
         new, meta = split_setup_transport(candidate, receipt)
         self.assertEqual(" ⋄ ".join(x["expression"] for x in meta["setup_transport_phases"]), setup)
         self.assertEqual(len(meta["setup_transport_phases"]),4)
-        self.assertEqual(len(meta["evidence_paths"]),27)
+        # Unabhängiger Pfadvertrag: drei Grundpfade und acht Belege je Phase.
+        # Keine Ableitung aus dem Generator, den Phasenmetadaten oder der Istmenge.
+        erwartet = {
+            "load_count": r"C:\qa\count.txt",
+            "load_gate": r"C:\qa\gate.txt",
+            "setup_ec": r"C:\qa\setup_ec.txt",
+        }
+        for phase in (1, 2, 3, 4):
+            for suffix in ("pre", "ec", "et", "payload", "full", "post",
+                           "structure", "format_ucs"):
+                key = f"setup_phase_{phase:02d}_{suffix}"
+                erwartet[key] = r"C:\qa\setup_ec_" + key + ".txt"
+        pfade = meta["evidence_paths"]
+        self.assertEqual(len(erwartet), 35)
+        self.assertEqual(len(pfade), 35)
+        self.assertEqual(set(pfade), set(erwartet))
+        self.assertEqual(pfade, erwartet)
+        # Windows-Pfade auch ohne Beachtung der Groß-/Kleinschreibung eindeutig.
+        self.assertEqual(len({pathlib.PureWindowsPath(p) for p in pfade.values()}), 35)
+        self.assertEqual(receipt["evidence_paths"], {
+            "load_count": r"C:\qa\count.txt",
+            "load_gate": r"C:\qa\gate.txt",
+            "setup_ec": r"C:\qa\setup_ec.txt",
+        })
         self.assertTrue(meta["setup_transport_reverse_diff_exact"])
         self.assertNotEqual(candidate,new)
         self.assertEqual(meta["candidate_sha256"],hashlib.sha256(new).hexdigest())
