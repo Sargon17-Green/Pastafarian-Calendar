@@ -30,7 +30,13 @@ to qa.wx.mod.pair.scaled.inplace :p :tables
   localmake "invfact item 3 :tables
   localmake "v qa.wx.mod.anchor
   localmake "t last :v
-  localmake "maxT (qa.wx.mod.total :v - first :v - ((count :v) - 2))
+  localmake "maxT 0
+  foreach :v [make "maxT (:maxT + ?)]
+  localmake "firstV first :v
+  localmake "layerCount ((count :v) - 2)
+  make "maxT (:maxT - :firstV)
+  make "maxT (:maxT - :layerCount)
+  if :maxT < :t [output []]
   localmake "a (array (:maxT + 1) 0)
   repeat (:t + 1) [setitem (repcount - 1) :a 0]
   setitem :t :a 1
