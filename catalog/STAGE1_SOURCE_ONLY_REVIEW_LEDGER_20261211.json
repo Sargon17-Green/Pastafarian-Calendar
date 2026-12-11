@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 11,
+  "source_verified": 14,
   "native_approved": 0,
   "entries": [
     {
@@ -13,7 +13,7 @@
       "normative_maltese_witness": "Bronż",
       "research_candidate": "bronze",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L5951",
@@ -50,6 +50,24 @@
           "excerpt": "kuultiusartigaq:belagt med guldbronze%; malet med guldbronze # ;",
           "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "official_legal_document",
+          "url": "https://nalunaarutit.gl/-/media/lovfiler/2021/bilag/bkg_03-2021_bilag1_kn.pdf#page=31",
+          "title": "Ilanngussaq 1 – Eqqakkat allattorsimaffii",
+          "publisher": "Naalakkersuisut / Nalunaarutit.gl",
+          "location": "PDF qupperneq 31; naqitami qupperneq 50; immikkoortoq 17 04; titarnerit 2061–2065",
+          "excerpt": "17 04 Saffiugassat (taakkuninngalu akuukkat); 17 04 01 Kobber, bronze, messing.",
+          "assessment": "Oqaaseq bronze saffiugassanik akuukkanik immikkoortumi inissinneqarpoq; taamaalilluni saffiugassatut isuma uppernarsarneqarpoq."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://glosbe.com/en/mt/bronze",
+          "title": "bronze in Maltese – English-Maltese Dictionary",
+          "publisher": "Glosbe",
+          "location": "Maltese entry bronż; titarnerit 41–45",
+          "excerpt": "bronż; masculine; alloy.",
+          "assessment": "Maltese-mi bronż tassaavoq taaguut atsiut, alloy-mut atorneqartoq."
         }
       ],
       "orthography_evidence": [
@@ -61,11 +79,39 @@
           "excerpt": "bronze:bronze # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "official_legal_document",
+          "url": "https://nalunaarutit.gl/-/media/lovfiler/2021/bilag/bkg_03-2021_bilag1_kn.pdf#page=31",
+          "title": "Ilanngussaq 1 – Eqqakkat allattorsimaffii",
+          "publisher": "Naalakkersuisut / Nalunaarutit.gl",
+          "location": "PDF qupperneq 31; naqitami qupperneq 50; immikkoortoq 17 04; titarnerit 2061–2065",
+          "excerpt": "17 04 01 Kobber, bronze, messing.",
+          "assessment": "Allattaaseq bronze inatsimmi atuuttumi taama isikkoqarluni atorneqarsimavoq."
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "source_type": "official_legal_document",
+          "url": "https://nalunaarutit.gl/-/media/lovfiler/2021/bilag/bkg_03-2021_bilag1_kn.pdf#page=31",
+          "title": "Ilanngussaq 1 – Eqqakkat allattorsimaffii",
+          "publisher": "Naalakkersuisut / Nalunaarutit.gl",
+          "location": "PDF qupperneq 31; naqitami qupperneq 50; immikkoortoq 17 04; titarnerit 2061–2065",
+          "excerpt": "bronze 17 04 01-mi, saffiugassanik akuukkanik immikkoortumi.",
+          "assessment": "Kalaallit oqaasertaani inatsimmi saffiugassatut atorneqartoq uppernarsarneqarpoq."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/bron%C5%BC",
+          "title": "bronż",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun; titarnerit 120–126",
+          "excerpt": "bronż m — bronze.",
+          "assessment": "Maltese-mi oqaatsip allattaasia aamma atsiutitut immikkoortinneqarnera uppernarsarneqarpoq."
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Bronż bronze-mut naapertuuppoq. GiellaLT leksikonimi bronze candidate-iusoq takuneqarsinnaavoq, kisianni current Kalaallisut usage uppernarsarneqanngilaq. Oqaasersiorfik 2008-imi saffiugassaq akusaq pillugu search lead takuneqartoq direct page atorlugu uppernarsarneqarsinnaanngilaq; snippet evidence-ertut atorneqanngilaq. UNRESOLVED.",
+      "assessment": "Bronż Maltese-mi alloy-mut taaguutaavoq. Kalaallisut allagartami inatsisitigut atorneqartumi bronze saffiugassanik akuukkanik immikkoortumi (17 04 01) inissinneqarpoq. Allattaaseq bronze aamma atsiutitut atorneqarnissaa uppernarsarneqarput. Oqaaseq Kalaallisut-imut ilanngunneqarsimasoq taaguutaavoq; oqaatsip nammineq pilersinneqarnera imaluunniit kalaallisut morfologialimmik allanngortinneqarnera oqaatigineqanngilaq.",
       "source_review_candidate": "bronze",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -135,6 +181,24 @@
           "excerpt": "volpi — fox; red fox (Vulpes vulpes).",
           "assessment": "Maltese witness-i fox-imut tunngavoq; Kalaallisut candidate terianniaq generic fox-itut leksikonimiippoq, kisianni species-level equivalence suli uppernarsarneqanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/uumasunut-taaguutit/",
+          "title": "Uumasunut taaguutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 385; terianniaq",
+          "excerpt": "terianniaq — polarræv — Arctic Fox.",
+          "assessment": "Oqaasileriffiup taaguutaa terianniaq Arctic Fox-imut, tassa terianniaap issittup suussusianut, immikkut atorneqarpoq."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/volpi",
+          "title": "volpi",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun; titarnerit 222–230",
+          "excerpt": "volpi m (plural volpijiet) — fox.",
+          "assessment": "Maltese-mi volpi tassaavoq terianniaq pillugu nalinginnaasumik taaguut; suussuseq Arctic Fox-imut killilerneqanngilaq."
         }
       ],
       "orthography_evidence": [
@@ -146,11 +210,30 @@
           "excerpt": "terianniaq:ræv (-en) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/uumasunut-taaguutit/",
+          "title": "Uumasunut taaguutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 385",
+          "excerpt": "terianniaq",
+          "assessment": "Taaguut pisortatigoortumik allattaatsimi taama allassimavoq."
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/uumasunut-taaguutit/",
+          "title": "Uumasunut taaguutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 385",
+          "excerpt": "terianniaq — Arctic Fox.",
+          "assessment": "Ullumikkut pisortatigoortumik uumasut taaguutaanni atorneqartoq; suussuseq Arctic Fox-imut aalajangersimasoq."
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Volpi fox-imut tunngavoq. GiellaLT leksikonimi terianniaq fox-itut gloss-erpaa; Maltese dictionary-mi volpi red fox/Vulpes vulpes-tut aamma takuneqarsinnaavoq. Greenlandic candidate-ip species-scope-a aamma source witness-ip exact species-a naapertuunnersoq suli nalorninarpoq; UNRESOLVED.",
+      "assessment": "Volpi Maltese-mi teriannianut nalinginnaasumik taaguutaavoq. Terianniaq Oqaasileriffiup uumasunut taaguutaani Arctic Fox-imik isumaqartinneqarpoq. Taamaattumik kalaallisut siunnersuutip suussuseq annikillisippaa; fox nalinginnaasoq aamma Arctic Fox imminnut naligiinngillat. SOURCE_VERIFIED-inngortinneqanngilaq; suussutsip assigiinnginnera suli aaqqinneqanngilaq.",
       "source_review_candidate": "terianniaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -553,6 +636,15 @@
           "excerpt": "papyrusi:papyrus (-en) # ;",
           "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "historical_language_journal",
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/60392/1/Il-Malti%201971%2047%282%29.PDF#page=20",
+          "title": "Il-Malti, Ġunju 1971",
+          "publisher": "Akkademja tal-Malti / University of Malta",
+          "location": "PDF qupperneq 20; taaguutit P-mi",
+          "excerpt": "PAPIRU — T. papiro.",
+          "assessment": "Maltese-mi allattaaseq Papiru aamma Italiami papiro-mut attuumassuteqarnera uppernarsarneqarpoq; naasup imaluunniit pappialap pineqarnersoq nammineq kisimi aalajangersinngilaq."
         }
       ],
       "orthography_evidence": [
@@ -564,11 +656,20 @@
           "excerpt": "papyrusi:papyrus (-en) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "historical_language_journal",
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/60392/1/Il-Malti%201971%2047%282%29.PDF#page=20",
+          "title": "Il-Malti, Ġunju 1971",
+          "publisher": "Akkademja tal-Malti / University of Malta",
+          "location": "PDF qupperneq 20",
+          "excerpt": "PAPIRU",
+          "assessment": "Maltese-p witness-ip allattaasia pillugu uppernarsaat."
         }
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Papiru papyrus-mut tunngasoq witness-imi allassimavoq; GiellaLT leksikonimi papyrusi candidate-iusoq nalunaarsorneqarpoq, kisianni allakkani Kalaallisut current usage imaluunniit independent dictionary attestation nassaarineqanngilaq. UNRESOLVED.",
+      "assessment": "Maltese Papiru naasumut Cyperus papyrus-imut taaguutaavoq (MaltaWildPlants-ip paasissutissaani). Kalaallisut papyrusi GiellaLT-mi papyrus-imik taaguuserneqarpoq, Glosbe-milu pappialamut attuumassuteqartumik nassuiarneqarpoq. Il-Malti 1971-imi Papiru Italiami papiro-mut attuumassuteqarpoq. Naasup nammineq taaguutaa aamma naasumit sanaaq pappialaq immikkoortinneqanngillat; naasup taaguutaatut SOURCE_VERIFIED-inngortinneqanngilaq. MaltaWildPlants-ip paasissutissartaa full page-itut ammaqqinneqarsinnaanngimmat snippet kisiat uppernarsaatitut naatsorsuutigineqanngilaq.",
       "source_review_candidate": "papyrusi",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -576,7 +677,9 @@
         "exact_candidate_hits": 1,
         "related_hits": 0
       },
-      "unavailable_sources": []
+      "unavailable_sources": [
+        "MaltaWildPlants, Cyperus papyrus profile: https://cpanel.maltawildplants.com/CYPR/Cyperus_papyrus.php — search result-imi Papiru = Cyperus papyrus uppernarsarneqarpoq, kisianni full page ammaqqinneqarsinnaanngilaq; snippet kisiat tunngavigineqanngilaq."
+      ]
     },
     {
       "key": "cutlet:9",
@@ -669,11 +772,50 @@
       "research_candidate": "sukorpiuuni",
       "prior_research_status": "RESEARCH_CANDIDATE",
       "source_review_status": "UNRESOLVED",
-      "semantic_evidence": [],
-      "orthography_evidence": [],
-      "usage_evidence": [],
+      "semantic_evidence": [
+        {
+          "source_type": "official_historical_terminology",
+          "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
+          "title": "Termer om dyr i andre lande",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 236; sukorpiuuni",
+          "excerpt": "sukorpiuuni — skorpion — Kjær & Rasmussen 1893.",
+          "assessment": "Taaguut sukorpiuuni skorpion-imut attuumassuteqartoq uppernarsarneqarpoq, kisianni allattorsimaffimmi allassimasoq tunngavigalugu allattaasia 1893-imeersuuvoq."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/skorpjun",
+          "title": "skorpjun",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun; titarnerit 121–129",
+          "excerpt": "skorpjun m (plural skorpjuni) — scorpion.",
+          "assessment": "Maltese-mi witness-ip uumasoq suussusaa aamma atsiutitut oqaaseqarnera uppernarsarneqarpoq."
+        }
+      ],
+      "orthography_evidence": [
+        {
+          "source_type": "official_historical_terminology",
+          "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
+          "title": "Termer om dyr i andre lande",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 236",
+          "excerpt": "sukorpiuuni",
+          "assessment": "Allattaaseq pisortatigoortumik nittartakkami allassimavoq, kisianni allassimanera 1893-imi allakkanut tunngavoq."
+        }
+      ],
+      "usage_evidence": [
+        {
+          "source_type": "official_historical_terminology",
+          "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
+          "title": "Termer om dyr i andre lande",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 236",
+          "excerpt": "Kjær & Rasmussen 1893.",
+          "assessment": "Uppernarsaat oqaluttuarisaanermut tunngavoq; ullumikkut atorneqartarneranik uppernarsaatinngilaq."
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Skorpjun scorpion-imut tunngavoq. GiellaLT leksikonip sukorp... form-i nalunaarsorsinnaavaa, kisianni current usage aamma orthography independent public source-ikkut naammattumik uppernarsarneqanngilaq; Oqaasileriffik-p animal-term page-imi historical source Kjær & Rasmussen 1893 innersuussutigineqartoq current use-inut kisimi naammanngilaq. UNRESOLVED.",
+      "assessment": "Maltese skorpjun tassaavoq skorpion. Oqaasileriffiup nunani allani uumasunut taaguutaani sukorpiuuni skorpion-imut atavoq, kisianni allattorsimaffik allattaatsip tunngavianik Kjær & Rasmussen 1893-mik nalunaaqutsigaavoq. GiellaLT-mi maanna lexicon-imi exact hit soqanngilaq, ullumikkullu atorneqartarneranik corpus-imit uppernarsaat nassaarineqanngilaq. Taamaattumik oqaluttuarisaanermut uppernarsaatissaqarluni, SOURCE_VERIFIED-inngilaq.",
       "source_review_candidate": "sukorpiuuni",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -908,7 +1050,7 @@
       "normative_maltese_witness": "Daħk",
       "research_candidate": "illarneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
@@ -936,12 +1078,50 @@
           "excerpt": "pillarneqaataasussaq:strafbar # ;",
           "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "current_press_usage",
+          "url": "https://kl.sermitsiaq.ag/kulturi/pinnguarneq-illarneq-misigisassarsiornerlu/2191104",
+          "title": "Pinnguarneq, illarneq misigisassarsiornerlu",
+          "publisher": "Sermitsia",
+          "location": "Qulequtaq, titarneq 73; ilanngullugu titarnerit 113 aamma 127",
+          "excerpt": "Pinnguarneq, illarneq misigisassarsiornerlu.",
+          "assessment": "Illarneq pinnguarneq aamma misigisassarsiorneq peqatigalugit atsiutitut atorneqarsimavoq; ilanngutassiap iluani illartarlunilu aamma illartigisimaner- pillugit oqaatsit illarnermik attuumassuteqarnerat takuneqarsinnaavoq."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/da%C4%A7k",
+          "title": "daħk",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun; titarnerit 126–133",
+          "excerpt": "verbal noun of daħak; act of laughing; laughter.",
+          "assessment": "Maltese witness tassaavoq illarnermik iliuuseq imaluunniit illarneq nammineq, ataasiartumik illarnerunngitsoq."
         }
       ],
-      "orthography_evidence": [],
-      "usage_evidence": [],
+      "orthography_evidence": [
+        {
+          "source_type": "current_press_usage",
+          "url": "https://kl.sermitsiaq.ag/kulturi/pinnguarneq-illarneq-misigisassarsiornerlu/2191104",
+          "title": "Pinnguarneq, illarneq misigisassarsiornerlu",
+          "publisher": "Sermitsia",
+          "location": "Qulequtaq, titarneq 73; saqqummersinneqarpoq 8. Februaari 2025",
+          "excerpt": "illarneq",
+          "assessment": "Allattaaseq illarneq nutaaliaasumik kalaallisut tusagassiorfimmi atorneqartoq."
+        }
+      ],
+      "usage_evidence": [
+        {
+          "source_type": "current_press_usage",
+          "url": "https://kl.sermitsiaq.ag/kulturi/pinnguarneq-illarneq-misigisassarsiornerlu/2191104",
+          "title": "Pinnguarneq, illarneq misigisassarsiornerlu",
+          "publisher": "Sermitsia",
+          "location": "Qulequtaq titarneq 73; oqaaseqatigiit titarnerit 113 aamma 127",
+          "excerpt": "Illartarlunilu nuannaarpoq; ... taama illartigisimanerlunga.",
+          "assessment": "Oqaaseq illarneq aamma illarpoq-p tunngavia maanna atorneqartoq ilanngutassiamit uppernarsarneqarpoq."
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Daħk laughter-mut tunngavoq. Illarneq pillugu academic/public search hits takuneqarsimapput, kisianni exact full source URL/readback ledger-imut ilanngunneqarsinnaasumik maanna uppernarsarneqanngilaq; source-only status-ip allanngortinneqannginnera aalajangiunneqarpoq. UNRESOLVED.",
+      "assessment": "Maltese daħk tassaavoq illarnermik iliuuseq imaluunniit illarneq (verbal noun), ataasiartumik illarnerunngitsoq. Sermitsiap 8. Februaari 2025-imi ilanngutassiaani illarneq pinnguarneq aamma misigisassarsiorneq peqatigalugit qulequttami atsiutitut atorneqarsimavoq; ilanngutassiap iluani illartarlunilu aamma illartigisimaner- allassimapput. Taamaattumik illarneq atsiutitut isumaqarnermigut, allattaatsimigut aamma ullumikkut atorneqarnermigut SOURCE_VERIFIED-iuvoq.",
       "source_review_candidate": "illarneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -996,7 +1176,7 @@
       "normative_maltese_witness": "Qarn",
       "research_candidate": "nassuk",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L22082",
@@ -1024,6 +1204,42 @@
           "excerpt": "nassukippoq:nil # ;",
           "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/nassuk",
+          "title": "nassuk",
+          "publisher": "Wiktionary",
+          "location": "Kalaallisut noun; titarnerit 122–141",
+          "excerpt": "nassuk (plural nassuit); antler, horn.",
+          "assessment": "Nassuk atsiutaavoq, nassuit nalinginnaasumik pluralitut nalunaarneqarpoq."
+        },
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/en/terms-about-caribou-hunting/",
+          "title": "Terms about caribou hunting",
+          "publisher": "Oqaasileriffik",
+          "location": "Entry nassuk",
+          "excerpt": "nassuk — qass. nassut, tuttup nassui — reindeer antler.",
+          "assessment": "Taaguut pisortatigoortumik piniarnermut tunngasumi nassuk tuttup nassuanut atorneqartoq."
+        },
+        {
+          "source_type": "linguistic_reference",
+          "url": "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/North%20American/Eskimo-Aleut/Greenlandic%20%28West%29%3B%20West%20Greenlandic%20%28Fortescue%29.pdf#page=137",
+          "title": "West Greenlandic",
+          "publisher": "Michael Fortescue, Croom Helm, 1984",
+          "location": "Qupperneq 118; nassuk pillugu assersuut",
+          "excerpt": "nassuk ... 'a knife, the tip of whose shaft is (made of) sharp horn'.",
+          "assessment": "Nassuk tuttup nassuanut taamaallaat pinnani nalinginnaasumik nassumut/horn-imut aamma atorneqarsinnaasoq assersuutip takutippaa."
+        },
+        {
+          "source_type": "dictionary",
+          "url": "https://en.wiktionary.org/wiki/qarn",
+          "title": "qarn",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun entry",
+          "excerpt": "qarn m (plural qrun); (anatomy) horn.",
+          "assessment": "Maltese witness qarn tassaavoq uumasup nassua."
         }
       ],
       "orthography_evidence": [
@@ -1035,11 +1251,39 @@
           "excerpt": "nassuk:horn (-et)%; gevir (-et)%; tak (-ken) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/en/terms-about-caribou-hunting/",
+          "title": "Terms about caribou hunting",
+          "publisher": "Oqaasileriffik",
+          "location": "Entry nassuk",
+          "excerpt": "nassuk",
+          "assessment": "Allattaaseq nassuk Oqaasileriffiup taaguutaani atorneqartoq."
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "source_type": "official_terminology",
+          "url": "https://oqaasileriffik.gl/en/terms-about-caribou-hunting/",
+          "title": "Terms about caribou hunting",
+          "publisher": "Oqaasileriffik",
+          "location": "Entry nassuk",
+          "excerpt": "nassuk — reindeer antler.",
+          "assessment": "Taaguut pisortatigoortumik piniarnermut tunngasumi maanna atorneqartoq."
+        },
+        {
+          "source_type": "linguistic_reference",
+          "url": "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/North%20American/Eskimo-Aleut/Greenlandic%20%28West%29%3B%20West%20Greenlandic%20%28Fortescue%29.pdf#page=137",
+          "title": "West Greenlandic",
+          "publisher": "Michael Fortescue, Croom Helm, 1984",
+          "location": "Qupperneq 118",
+          "excerpt": "nassuk ... horn.",
+          "assessment": "Oqaaseq nassuk horn-imik isumaqartillugu atuinermut uppernarsaat."
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Qarn horn-imut tunngavoq. GiellaLT leksikonimi nassuk horn/gevir-tut gloss-erpaa; Oqaasileriffik-p hunting terminology-mi nassuk tuttup nassuanut atorneqartoq takuneqarsimavoq. Generic horn aamma reindeer antler semantic scope-i assigiinngissinnaapput; UNRESOLVED.",
+      "assessment": "Maltese qarn tassaavoq uumasup nassua (singular; plural qrun). Kalaallisut nassuk atsiutaavoq; GiellaLT aamma Wiktionary nassumik/antler-imik isumaqartippaat, Fortescue-p assersuutaani saviup nuua nassummik sanaajusoq allassimavoq, Oqaasileriffiullu piniarnermut taaguutaani tuttup nassuanut atorneqarluni. Singular-imi isuma naapertuuppoq. Plural pillugu Wiktionary nassuit nalunaarpaa, Oqaasileriffiulli immikkut piniarnermut taaguutaani nassut allassimalluni; taakku assigiinngissutaat paasinninnerup immikkoortuini allanngortinneqanngillat. Singular-imi taaguut SOURCE_VERIFIED-iuvoq.",
       "source_review_candidate": "nassuk",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3426,12 +3670,9 @@
     },
     "limitations": "PDF 2023-ip allagartaa tamakkiisumik atuarneqarsinnaasoq atorneqartoq, quppernerup assinga pissarsiarineqarsinnaanngilaq. KNR aamma JW pillugit quppernerit toqqaannartumik atuarneqarsinnaanngillat; ujarlertarfimmi allagartat nutaat uppernarsaatitut ilanngunneqanngillat. 4/9 aamma 3/5, katersat, qissinermut sakkussaq aamma kittien suli naammattumik uppernarsarneqanngillat. T0-it qulingiluat suli utaqqipput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
     "followup_keys": [
-      "cutlet:1",
       "cutlet:2",
       "cutlet:8",
       "cutlet:10",
-      "cutlet:14",
-      "cutlet:16",
       "cutlet:17",
       "month:2",
       "month:3",
@@ -3605,9 +3846,51 @@
         "limitations": "Bronze dictionary query page unavailable; search snippet evidence-ertut atorneqanngilaq. Volpi/terianniaq species-scope suli nalorninarpoq. Papyrusi current usage uppernarsarneqanngilaq. Sukorpiuuni historical dictionary source kisimi current use-imut naammanngilaq. Illarneq pillugu public academic hits direct source URL-imut/readback-imut attuumassuteqartumik uppernarsarneqanngillat. Nassuk generic horn imaluunniit reindeer antler pineqarnersoq suli nalorninarpoq.",
         "next_action": "Unresolved key-it arfinillit taakku pigiinnarlugit, tulliani cutlet:17, month:2, month:3, month:4, month:9, month:10, month:11, month:14, month:17, month:18 misissukkit."
       }
+    },
+    "followup_batch_6": {
+      "date": "2026-12-11",
+      "base_sha": "7f958b2fa6a5e1973b3d324d13f20daebb12ebe2",
+      "reviewed_keys": [
+        "cutlet:1",
+        "cutlet:2",
+        "cutlet:8",
+        "cutlet:10",
+        "cutlet:14",
+        "cutlet:16"
+      ],
+      "source_verified_keys": [
+        "cutlet:1",
+        "cutlet:14",
+        "cutlet:16"
+      ],
+      "still_unresolved_keys": [
+        "cutlet:2",
+        "cutlet:8",
+        "cutlet:10"
+      ],
+      "status_counts": {
+        "SOURCE_VERIFIED": 14,
+        "UNRESOLVED": 41,
+        "RESEARCH_PENDING": 9,
+        "APPROVED": 0
+      },
+      "findings": [
+        "cutlet:1 bronze: saffiugassanik akuukkanik immikkoortumi inatsisitigut atorneqartoq; SOURCE_VERIFIED.",
+        "cutlet:2 terianniaq: Arctic Fox-imut aalajangersimasoq; Maltese volpi nalinginnaasumik fox; suussuseq naammattumik naapinngilaq.",
+        "cutlet:8 papyrusi: witness Papiru naasumut attuumassuteqarpoq; Kalaallisut papyrusi pappialamut/naasumit sanaamut attuumassuteqarsinnaalluni; naasup taaguutaa suli uppernarsanngilaq.",
+        "cutlet:10 sukorpiuuni: Oqaasileriffik-imi allassimavoq, kisianni allattaatsip tunngavia Kjær & Rasmussen 1893; ullumikkut atorneqartarnera uppernarsarneqanngilaq.",
+        "cutlet:14 illarneq: 2025-imi tusagassiorfimmi qulequttami atsiutitut atorneqartoq; SOURCE_VERIFIED.",
+        "cutlet:16 nassuk: singular-imi horn-imut naapertuuppoq; plural-it nassuit/nassut assigiinngitsumik nalunaarneqarput; SOURCE_VERIFIED singular-imut."
+      ],
+      "limitations": [
+        "Inuk imaluunniit suliffeqarfik saaffigineqanngilaq.",
+        "Search snippet kisimi uppernarsaatitut atorneqanngilaq; MaltaWildPlants-ip Papiru page-a full page-itut ammaqqinneqarsinnaanngimmat source-unavailable-tut nalunaarsorneqarpoq.",
+        "cutlet:2, cutlet:8 aamma cutlet:10 suli unresolved-upput."
+      ],
+      "next_action": "cutlet:2, cutlet:8 aamma cutlet:10 pillugit allanik tamanut saqqummiunneqarsimasunik uppernarsaatinik ujarlerneq; kingorna cutlet:17 aamma month:2, month:3, month:4, month:9, month:10, month:11, month:14, month:17, month:18 misissorlugit."
     }
   },
-  "unresolved": 44,
+  "unresolved": 41,
   "research_pending": 9,
   "source_unavailable": 0
 }
