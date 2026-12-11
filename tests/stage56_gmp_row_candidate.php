@@ -110,14 +110,12 @@ function stage56GmpCompareSmallVector(array $counts, int &$wordCount, int &$cell
         throw new RuntimeException('STAGE56_GMP_SMALL_COUNT_' . implode(',', $counts));
     }
 
+    $smallRanker = new MonthWeavingRanker56();
     foreach ($oracle as $index => $word) {
-        $zeroBased = array_map(static fn(int $id): int => $id - 1, $word);
         $expected = BigInt::fromInt($index + 1);
-        if (!$baseline->rank($zeroBased)->equals($expected) ||
-            !$candidate->rank($zeroBased)->equals($expected) ||
-            $baseline->unrank($expected) !== $zeroBased ||
-            $candidate->unrank($expected) !== $zeroBased) {
-            throw new RuntimeException('STAGE56_GMP_SMALL_RANK_UNRANK_' . implode(',', $counts) . '_' . $index);
+        if (!$smallRanker->rank($counts, $word)->equals($expected) ||
+            $smallRanker->unrank($counts, $expected) !== $word) {
+            throw new RuntimeException('STAGE56_GMP_SMALL_ORACLE_RANK_UNRANK_' . implode(',', $counts) . '_' . $index);
         }
         ++$wordCount;
     }

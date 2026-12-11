@@ -36,7 +36,7 @@ Profil DP terdahulu menunjukkan pembinaan semula baris menguasai sebahagian besa
 ## Kontrak pengesahan
 
 1. **Kesamaan setiap sel DP:** semua baris bagi 120 vektor kecil dibandingkan sel demi sel dengan laluan BigInt; setiap baris turut dibandingkan dengan oracle Python bebas menggunakan math.comb dan SHA-256 terhadap jujukan perpuluhan kanonik semua sel.
-2. **Oracle bebas:** enumerator DFS sedia ada mengesahkan 120 vektor, 3,940 perkataan dan rank/unrank satu-asas bagi setiap perkataan. Calon dan baseline mesti mengembalikan perkataan yang sama.
+2. **Oracle bebas:** enumerator DFS sedia ada bersama ranker kanonik mengesahkan 120 vektor dan 3,940 perkataan. Laluan GMP ranker diuji berasingan pada 1,301 perkataan bagi vektor [4,4,4], serta roundtrip rank/unrank untuk 34, 45 dan 46 bulan.
 3. **Rank/unrank:** 34, 45 dan 46 bulan menggunakan kawalan sintetik empat hari sebulan; rank pertama, pertengahan dan terakhir diuji melalui roundtrip dan dibandingkan dengan baseline. Ini kawalan bilangan bulan, bukan data tahun sebenar.
 4. **Saiz DP besar:** tiga vektor sintetik mempunyai jumlah 4,126, 4,244 dan 5,567 hari; oracle Python mengira setiap sel setiap baris. Vektor maksimum 5,778 hari juga diperiksa sepenuhnya pada semua baris.
 5. **Sempadan 5,778:** konstruktor menerima tepat 5,778 hari, menolak 5,779; rank sifar dan rank melebihi jumlah ditolak. Ujian ini tidak mendakwa full valid-word rank/unrank pada 5,778 hari.
