@@ -12,7 +12,14 @@ $root = Split-Path -Parent $PSScriptRoot
 $head = ((& git -C $root rev-parse HEAD) -join '').Trim()
 if ($LASTEXITCODE -ne 0 -or $head -cne $ExpectedHead) { throw 'Hindi tugma ang eksaktong Stage46 checkout SHA' }
 [byte[]]$liveBytes = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
-if ((Get-Stage46MetadataRoute -Bytes $liveBytes) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi wasto ang live Stage46 metadata route' }
+$route = Get-Stage46MetadataRoute -Bytes $liveBytes
+if ($route -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) { throw 'Hindi wasto ang live Stage46 metadata route' }
+$candidate = $route -ceq 'EVIDENCE_ONLY_CANDIDATE'
+$result = 'BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
+if ($candidate) {
+    if ($env:STAGE46_EXECUTION_ROUTE -cne $route -or $env:STAGE44_PREDECESSOR_RECHECK -cne 'success' -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Hindi wasto ang G3 same-run dependency' }
+    $result = 'G3_CANDIDATE_MATRIX_PASS_NOT_ACCEPTED'
+}
 if (@(& git -C $root status --porcelain --untracked-files=no).Count -ne 0) { throw 'May binagong tracked file pagkatapos ng Stage46' }
 $metadataPath = Join-Path $root 'stage46-third-neighbor-metadata.txt'
 $transcriptPath = Join-Path $root 'stage46-third-neighbor-transcript.txt'
@@ -31,12 +38,13 @@ $required = @(
     'STAGE46_STRUCTURAL_GUARDS','STAGE46_ASSERTIONS_PASSED','STAGE46_ASSERTIONS_FAILED',
     'STAGE46_ACTIVATION','STAGE46_ACCEPTANCE'
 )
+if ($candidate) { $required += @('STAGE46_STAGE44_PREDECESSOR_RECHECK','STAGE46_RUN_ATTEMPT') }
 $parsed = ConvertFrom-StrictStageMetadataBytes -Bytes $metadataBytes -RequiredKeys $required
 if (-not $parsed.Success -or $parsed.Values.Count -ne $required.Count) { throw 'Hindi eksakto ang Stage46 evidence inventory' }
 $expected = @{
     PROJECT_ID='PC-BRANCH-POWERSHELL-TAGALOG'
-    STAGE46_PHASE='RESEARCH_PREFLIGHT'
-    STAGE46_RESULT='BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
+    STAGE46_PHASE=$route
+    STAGE46_RESULT=$result
     STAGE46_CHECKED_OUT_SHA=$ExpectedHead
     STAGE46_BASE_SEALED_SHA='3228badbd362788f85d1da0fa86548aaae4c4ba0'
     STAGE46_BASE_METADATA_BLOB='ffced91511a6797d08323121786d1b64e80af6c4'
@@ -62,6 +70,12 @@ $expected = @{
     STAGE46_ACTIVATION='NOT_ACTIVATED'
     STAGE46_ACCEPTANCE='NOT_CLAIMED'
 }
+if ($candidate) {
+    $expected['STAGE46_STAGE44_PREDECESSOR_RECHECK']='SUCCESS'
+    $expected['STAGE46_RUN_ATTEMPT']='1'
+    $expected['STAGE46_SHORT_REJECTING_CASES']='480'
+    $expected['STAGE46_WIDE_REJECTING_CASES']='480'
+}
 foreach ($key in $expected.Keys) {
     if (-not $parsed.Values.ContainsKey($key) -or $parsed.Values[$key] -cne $expected[$key]) {
         throw ('Hindi tugma ang Stage46 evidence field: ' + $key)
@@ -75,7 +89,8 @@ foreach ($prefix in @('STAGE46_SHORT_REJECTING_CASES=','STAGE46_WIDE_REJECTING_C
     }
 }
 $transcriptLines = @(Get-Content -LiteralPath $transcriptPath)
-if (@($transcriptLines | Where-Object { $_ -ceq 'STAGE46_RESULT=BOUNDED_ORACLE_PASS_NOT_ACCEPTED' }).Count -ne 1) {
+if (@($transcriptLines | Where-Object { $_ -ceq ('STAGE46_RESULT=' + $result) }).Count -ne 1) {
     throw 'Nawawala o nadoble ang terminal marker ng Stage46 transcript'
 }
-Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_RESEARCH_ONLY_NOT_ACCEPTED'
+if ($candidate) { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_G3_MATRIX_ONLY_NOT_ACCEPTED' }
+else { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_RESEARCH_ONLY_NOT_ACCEPTED' }

@@ -426,7 +426,7 @@ function Get-Stage45AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     # Sa Stage46, i-project muna ang eksaktong Stage45 bytes bago kunin ang Stage44 view.
     # Pinananatili nito ang backward compatibility ng Stage24-30 predecessor tests.
-    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -ceq 'RESEARCH_PREFLIGHT') {
+    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         return Get-Stage45AncestorMetadataBytes -Bytes $stage45Bytes
     }
@@ -475,7 +475,7 @@ function Get-Stage46MetadataSuffixLines {
         'STAGE46_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN'
     )
 }
-function Get-Stage46AncestorMetadataBytes {
+function Get-Stage46ResearchAncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     $utf8 = [Text.UTF8Encoding]::new($false,$true)
     $text = $utf8.GetString($Bytes)
@@ -512,13 +512,55 @@ function Get-Stage46AncestorMetadataBytes {
     }
     return ,$projected
 }
+# Hiwalay na kandidato ng G3: eksaktong nakapirming LF bytes lamang.
+# Ang digest ay hindi patunay ng pagtanggap o activation.
+function Get-Stage46CandidateAncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    if ($digest -cne 'e48272ebbf771ba3af027adf48cdba7e4448c36867d3bd8e123249d7cf9958d4') {
+        throw 'STAGE46_CANDIDATE_FROZEN_DIGEST_MISMATCH'
+    }
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $text = $utf8.GetString($Bytes)
+    $lf = [string][char]10
+    $marker = 'STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY' + $lf
+    $start = $text.IndexOf($marker,[StringComparison]::Ordinal)
+    if ($start -lt 1 -or $text[$start-1] -ne [char]10 -or $text.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $start) {
+        throw 'STAGE46_CANDIDATE_SUFFIX_MISMATCH'
+    }
+    $research = $text.Substring(0,$start).Replace(('STAGE46_PLANNING_STATUS=EVIDENCE_ONLY_CANDIDATE' + $lf),('STAGE46_PLANNING_STATUS=CONTRACT_OPEN' + $lf)).Replace(('STAGE46_RUNTIME_VERIFICATION=RESEARCH_PREFLIGHT_VERIFIED' + $lf),('STAGE46_RUNTIME_VERIFICATION=NOT_RUN' + $lf))
+    [byte[]]$researchBytes = $utf8.GetBytes($research)
+    [byte[]]$ancestor = Get-Stage46ResearchAncestorMetadataBytes -Bytes $researchBytes
+    return ,$ancestor
+}
 function Get-Stage46MetadataRoute {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     try {
-        $null = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
+        $null = Get-Stage46ResearchAncestorMetadataBytes -Bytes $Bytes
         return 'RESEARCH_PREFLIGHT'
+    } catch {}
+    try {
+        $null = Get-Stage46CandidateAncestorMetadataBytes -Bytes $Bytes
+        return 'EVIDENCE_ONLY_CANDIDATE'
     } catch {
         return 'REJECT_STATE'
+    }
+}
+function Get-Stage46AncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $route = Get-Stage46MetadataRoute -Bytes $Bytes
+    switch -CaseSensitive ($route) {
+        'RESEARCH_PREFLIGHT' {
+            [byte[]]$result = Get-Stage46ResearchAncestorMetadataBytes -Bytes $Bytes
+            return ,$result
+        }
+        'EVIDENCE_ONLY_CANDIDATE' {
+            [byte[]]$result = Get-Stage46CandidateAncestorMetadataBytes -Bytes $Bytes
+            return ,$result
+        }
+        default { throw 'STAGE46_PROJECTION_REQUIRES_EXACT_ROUTE' }
     }
 }
 
@@ -532,7 +574,7 @@ function Get-Stage43PredecessorCompatibilityState {
     # Unang i-project ang eksaktong Stage46 open-research state sa selyadong Stage45.
     $stage46Route = 'REJECT_STATE'
     if ($null -ne $Bytes) { $stage46Route = Get-Stage46MetadataRoute -Bytes $Bytes }
-    if ($stage46Route -ceq 'RESEARCH_PREFLIGHT') {
+    if ($stage46Route -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $stage45Bytes -RepositoryRoot $RepositoryRoot
         if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or
@@ -540,7 +582,7 @@ function Get-Stage43PredecessorCompatibilityState {
             $ancestor.Stage45Profile -cne 'SEALED_EXACT_ANCESTOR_ONLY') {
             return New-StageMetadataStateResult -Success $false -ReasonCode 'STAGE46_INVALID_STAGE45_ANCESTOR' -Profile 'REJECT_STATE'
         }
-        $ancestor | Add-Member -NotePropertyName Stage46Profile -NotePropertyValue 'RESEARCH_PREFLIGHT_ANCESTOR_ONLY'
+        $ancestor | Add-Member -NotePropertyName Stage46Profile -NotePropertyValue ($stage46Route + '_ANCESTOR_ONLY')
         return $ancestor
     }
 
@@ -563,6 +605,9 @@ function Get-Stage43PredecessorCompatibilityState {
     $parsed = ConvertFrom-StrictStageMetadataBytes -Bytes $Bytes -RequiredKeys @('CURRENT_STAGE')
     if (-not $parsed.Success) {
         return Get-StageMetadataState -Bytes $Bytes -RepositoryRoot $RepositoryRoot
+    }
+    if ($parsed.Values['CURRENT_STAGE'] -ceq '46' -or @($parsed.Values.Keys | Where-Object { $_.StartsWith('STAGE46_',[StringComparison]::Ordinal) }).Count -gt 0) {
+        return New-StageMetadataStateResult -Success $false -ReasonCode 'STAGE46_EXACT_ROUTE_REQUIRED' -Profile 'REJECT_STATE'
     }
     $has44 = $parsed.Values['CURRENT_STAGE'] -ceq '44'
     foreach ($key in $parsed.Values.Keys) {

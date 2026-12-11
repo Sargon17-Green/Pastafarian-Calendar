@@ -181,18 +181,58 @@ Assert-StageTrue -Condition ($strictMetadataResult.Values.Count -ge 728) -Name '
 Assert-StageEqual -Expected '55' -Actual $strictMetadataResult.Values['TOTAL_STAGES'] -Name 'Live total stage count'
 Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CURRENT_KIND'] -Name 'Live current kind'
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
-$strictStage46Research = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'RESEARCH_PREFLIGHT'
+$strictStage46Exact = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')
 $strictCurrentStage = $strictMetadataResult.Values['CURRENT_STAGE']
-$strictCurrentStageAllowed = (@('42','43','44','45') -ccontains $strictCurrentStage) -or ($strictCurrentStage -ceq '46' -and $strictStage46Research)
-Assert-StageTrue -Condition $strictCurrentStageAllowed -Name 'Live current stage is Stage42-45 or exact Stage46 research-only'
+$strictCurrentStageAllowed = (@('42','43','44','45') -ccontains $strictCurrentStage) -or ($strictCurrentStage -ceq '46' -and $strictStage46Exact)
+Assert-StageTrue -Condition $strictCurrentStageAllowed -Name 'Live current stage is Stage42-45 or exact Stage46 route'
 $strictCurrentDiscovery = $strictMetadataResult.Values['CURRENT_DISCOVERY']
-$strictCurrentDiscoveryAllowed = (@('27','28','29','30') -ccontains $strictCurrentDiscovery) -or ($strictCurrentStage -ceq '46' -and $strictCurrentDiscovery -ceq '31' -and $strictStage46Research)
-Assert-StageTrue -Condition $strictCurrentDiscoveryAllowed -Name 'Live discovery pointer is Stage42-45 or exact Stage46 research-only'
+$strictCurrentDiscoveryAllowed = (@('27','28','29','30') -ccontains $strictCurrentDiscovery) -or ($strictCurrentStage -ceq '46' -and $strictCurrentDiscovery -ceq '31' -and $strictStage46Exact)
+Assert-StageTrue -Condition $strictCurrentDiscoveryAllowed -Name 'Live discovery pointer is Stage42-45 or exact Stage46 route'
 $strictLast45 = $strictMetadataResult.Values['LAST_COMPLETED_STAGE']
 $strictStage45AcceptedRoute = (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')
-$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and ($strictStage45AcceptedRoute -or ($strictCurrentStage -ceq '46' -and $strictStage46Research)))
-Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang Stage45 seal o ang eksaktong Stage46 research-only na ninuno'
+$strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and ($strictStage45AcceptedRoute -or ($strictCurrentStage -ceq '46' -and $strictStage46Exact)))
+Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang Stage45 seal o ang eksaktong Stage46 na ninuno'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
+
+
+# Mga lifecycle check na hiwalay sa nakapirming 45187 assertion ng numerikal na matrix.
+if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'EVIDENCE_ONLY_CANDIDATE') {
+    $candidateUtf8 = [Text.UTF8Encoding]::new($false,$true)
+    $candidateText = $candidateUtf8.GetString($strictMetadataBytes)
+    $candidateLf = [string][char]10
+    if ($strictMetadataResult.Values.Count -ne 981) { throw 'Hindi eksakto ang 981 key' }
+    [byte[]]$candidateAncestor = Get-Stage46AncestorMetadataBytes -Bytes $strictMetadataBytes
+    if ((Get-Stage45MetadataRoute -Bytes $candidateAncestor) -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Hindi eksakto ang projection ng kandidato' }
+    $candidateCompat = Get-Stage43PredecessorCompatibilityState -Bytes $strictMetadataBytes -RepositoryRoot $strictUtf8MetadataRoot
+    if (-not $candidateCompat.Success -or $candidateCompat.Stage46Profile -cne 'EVIDENCE_ONLY_CANDIDATE_ANCESTOR_ONLY') { throw 'Hindi eksakto ang compatibility ng kandidato' }
+    $candidateMutations = @(
+        @('maagang LAST','LAST_COMPLETED_STAGE=45<LF>','LAST_COMPLETED_STAGE=46<LF>'),
+        @('activation','STAGE46_ACTIVATION=NOT_ACTIVATED<LF>','STAGE46_ACTIVATION=EVIDENCE_ONLY_CONFIRMED<LF>'),
+        @('acceptance','STAGE46_NATIVE_ACCEPTANCE=NOT_CLAIMED<LF>','STAGE46_NATIVE_ACCEPTANCE=IMPLEMENTING_SHA_ACCEPTED<LF>'),
+        @('seal','STAGE46_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN<LF>','STAGE46_SEAL_COMMIT_NATIVE_RECHECK=PASS<LF>'),
+        @('ninuno','CURRENT_PATCH=14<LF>','CURRENT_PATCH=15<LF>'),
+        @('digest','STAGE46_RESEARCH_ARTIFACT_SHA256=2c84','STAGE46_RESEARCH_ARTIFACT_SHA256=3c84'),
+        @('duplicate','STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>','STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>'),
+        @('dagdag','STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>','STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>STAGE46_UNEXPECTED=1<LF>'),
+        @('kulang','STAGE46_G2_OWNER_DECISION=2026-12-11_A_EVIDENCE_ONLY<LF>',''),
+        @('isolated','STAGE46_RESEARCH_STAGE44_DEPENDENCY=NOT_RUN_QA_ISOLATED<LF>','STAGE46_RESEARCH_STAGE44_DEPENDENCY=SUCCESS<LF>'),
+        @('maagang G3','STAGE46_G3_CANDIDATE_REGRESSION=PENDING_NEW_SHA<LF>','STAGE46_G3_CANDIDATE_REGRESSION=PASS<LF>')
+    )
+    $candidateRejected = 0
+    foreach ($mutation in $candidateMutations) {
+        $old = $mutation[1].Replace('<LF>',$candidateLf)
+        $new = $mutation[2].Replace('<LF>',$candidateLf)
+        if ($candidateText.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidateText.LastIndexOf($old,[StringComparison]::Ordinal) -ne $candidateText.IndexOf($old,[StringComparison]::Ordinal)) { throw ('Hindi iisa ang mutation anchor: ' + $mutation[0]) }
+        [byte[]]$mutated = $candidateUtf8.GetBytes($candidateText.Replace($old,$new))
+        if ((Get-Stage46MetadataRoute -Bytes $mutated) -cne 'REJECT_STATE') { throw ('Hindi tinanggihan ang mutation: ' + $mutation[0]) }
+        $candidateRejected++
+    }
+    [byte[]]$candidateBom = $candidateUtf8.GetBytes(([string][char]0xFEFF) + $candidateText)
+    if ((Get-Stage46MetadataRoute -Bytes $candidateBom) -cne 'REJECT_STATE') { throw 'Hindi tinanggihan ang BOM' }
+    $candidateRejected++
+    if ($candidateRejected -ne 12) { throw 'Hindi eksakto ang bilang ng tinanggihang mutation' }
+    Write-Host 'STAGE46_CANDIDATE_CLASSIFIER=1_POSITIVE_12_REJECTED'
+}
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.
 [byte[]]$pinnedStage42Bytes = Get-FrozenStage42BlobBytes -RepositoryRoot $strictUtf8MetadataRoot

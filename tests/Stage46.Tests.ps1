@@ -55,15 +55,31 @@ try {
     }
     . (Join-Path $root 'src/StageMetadataState.ps1')
     [byte[]]$metadataBytes46 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
-    if ((Get-Stage46MetadataRoute -Bytes $metadataBytes46) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi eksakto ang bukas na Stage46 metadata route' }
+    $route46 = Get-Stage46MetadataRoute -Bytes $metadataBytes46
+    if ($route46 -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) { throw 'Hindi eksakto ang Stage46 metadata route' }
+    $candidate46 = $route46 -ceq 'EVIDENCE_ONLY_CANDIDATE'
+    $result46 = 'BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
+    $expectedPlanning46 = 'CONTRACT_OPEN'
+    $expectedRuntime46 = 'NOT_RUN'
+    if ($candidate46) {
+        if ($env:STAGE46_EXECUTION_ROUTE -cne $route46 -or $env:STAGE44_PREDECESSOR_RECHECK -cne 'success' -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Kailangan ang eksaktong G3 route at tunay na same-run Stage44 regression' }
+        $result46 = 'G3_CANDIDATE_MATRIX_PASS_NOT_ACCEPTED'
+        $expectedPlanning46 = 'EVIDENCE_ONLY_CANDIDATE'
+        $expectedRuntime46 = 'RESEARCH_PREFLIGHT_VERIFIED'
+    }
     $strictUtf8Check46 = [Text.UTF8Encoding]::new($false,$true)
     $metadataTextCheck46 = $strictUtf8Check46.GetString($metadataBytes46)
     $lfTextCheck46 = $metadataTextCheck46.Replace((([string][char]13)+([string][char]10)),([string][char]10))
     if ($lfTextCheck46.Contains([char]13)) { throw 'May mixed line endings sa Stage46 metadata' }
     $crlfTextCheck46 = $lfTextCheck46.Replace(([string][char]10),(([string][char]13)+([string][char]10)))
     [byte[]]$crlfBytesCheck46 = [Text.UTF8Encoding]::new($false).GetBytes($crlfTextCheck46)
-    if ((Get-Stage46MetadataRoute -Bytes $crlfBytesCheck46) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi pumasa ang Stage46 CRLF projection check' }
-    [byte[]]$crlfAncestorCheck46 = Get-Stage46AncestorMetadataBytes -Bytes $crlfBytesCheck46
+    if ($candidate46) {
+        if ((Get-Stage46MetadataRoute -Bytes $crlfBytesCheck46) -cne 'REJECT_STATE') { throw 'Tinanggap ang hindi eksaktong CRLF candidate' }
+        [byte[]]$crlfAncestorCheck46 = Get-Stage46AncestorMetadataBytes -Bytes $metadataBytes46
+    } else {
+        if ((Get-Stage46MetadataRoute -Bytes $crlfBytesCheck46) -cne 'RESEARCH_PREFLIGHT') { throw 'Hindi pumasa ang Stage46 CRLF projection check' }
+        [byte[]]$crlfAncestorCheck46 = Get-Stage46AncestorMetadataBytes -Bytes $crlfBytesCheck46
+    }
     $shaCrLfCheck46 = [Security.Cryptography.SHA256]::Create()
     try { $crlfAncestorDigest46 = [BitConverter]::ToString($shaCrLfCheck46.ComputeHash($crlfAncestorCheck46)).Replace('-','').ToLowerInvariant() }
     finally { $shaCrLfCheck46.Dispose() }
@@ -79,7 +95,7 @@ try {
     if (-not $compat46.Success -or $compat46.Profile -cne 'SEALED_SHAPE_ONLY' -or
         $compat46.Stage44Profile -cne 'STAGE44_SEALED_SHAPE_ONLY' -or
         $compat46.Stage45Profile -cne 'SEALED_EXACT_ANCESTOR_ONLY' -or
-        $compat46.Stage46Profile -cne 'RESEARCH_PREFLIGHT_ANCESTOR_ONLY') {
+        $compat46.Stage46Profile -cne ($route46 + '_ANCESTOR_ONLY')) {
         throw 'Hindi napanatili ng Stage46 ang sealed predecessor chain'
     }
     $parsed46 = ConvertFrom-StrictStageMetadataBytes -Bytes $metadataBytes46 -RequiredKeys @(
@@ -90,8 +106,8 @@ try {
     if (-not $parsed46.Success -or $parsed46.Values['CURRENT_STAGE'] -cne '46' -or
         $parsed46.Values['CURRENT_DISCOVERY'] -cne '31' -or $parsed46.Values['LAST_COMPLETED_STAGE'] -cne '45' -or
         $parsed46.Values['STAGE46_DISCOVERY'] -cne 'THIRD_NEIGHBOR_YEAR5000_GATE_INTERACTION' -or
-        $parsed46.Values['STAGE46_PLANNING_STATUS'] -cne 'CONTRACT_OPEN' -or
-        $parsed46.Values['STAGE46_RUNTIME_VERIFICATION'] -cne 'NOT_RUN' -or
+        $parsed46.Values['STAGE46_PLANNING_STATUS'] -cne $expectedPlanning46 -or
+        $parsed46.Values['STAGE46_RUNTIME_VERIFICATION'] -cne $expectedRuntime46 -or
         $parsed46.Values['STAGE46_ACTIVATION'] -cne 'NOT_ACTIVATED' -or
         $parsed46.Values['STAGE46_NATIVE_ACCEPTANCE'] -cne 'NOT_CLAIMED' -or
         $parsed46.Values['STAGE46_SEAL_COMMIT_NATIVE_RECHECK'] -cne 'NOT_RUN') {
@@ -328,6 +344,7 @@ try {
         $script:StageTestPassed -ne 45187 -or $script:StageTestFailed -ne 0) {
         throw 'Hindi tugma ang eksaktong bilang ng Stage46 matrix'
     }
+    if ($candidate46 -and ($shortReject46 -ne 480 -or $wideReject46 -ne 480)) { throw 'Hindi eksaktong 480/480 ang G3 rejection counts' }
     [byte[]]$metadataAfter46 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     if ([Convert]::ToBase64String($metadataAfter46) -cne [Convert]::ToBase64String($metadataBytes46)) {
         throw 'Binago ng Stage46 test ang DEVELOPMENT_STAGE.md'
@@ -336,8 +353,8 @@ try {
     if ($LASTEXITCODE -ne 0 -or $headAfter46 -cne $head46) { throw 'Nagbago ang HEAD habang isinasagawa ang Stage46' }
     $evidenceLines46 = @(
         'PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',
-        'STAGE46_PHASE=RESEARCH_PREFLIGHT',
-        'STAGE46_RESULT=BOUNDED_ORACLE_PASS_NOT_ACCEPTED',
+        ('STAGE46_PHASE=' + $route46),
+        ('STAGE46_RESULT=' + $result46),
         ('STAGE46_CHECKED_OUT_SHA=' + $head46),
         'STAGE46_BASE_SEALED_SHA=3228badbd362788f85d1da0fa86548aaae4c4ba0',
         'STAGE46_BASE_METADATA_BLOB=ffced91511a6797d08323121786d1b64e80af6c4',
@@ -366,8 +383,9 @@ try {
         'STAGE46_ACTIVATION=NOT_ACTIVATED',
         'STAGE46_ACCEPTANCE=NOT_CLAIMED'
     )
+    if ($candidate46) { $evidenceLines46 += @('STAGE46_STAGE44_PREDECESSOR_RECHECK=SUCCESS','STAGE46_RUN_ATTEMPT=1') }
     [IO.File]::WriteAllLines($metadataPath46,[string[]]$evidenceLines46,[Text.Encoding]::ASCII)
-    Write-Host 'STAGE46_RESULT=BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
+    Write-Host ('STAGE46_RESULT=' + $result46)
 }
 finally {
     Stop-Transcript | Out-Null

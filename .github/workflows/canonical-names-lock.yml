@@ -33,6 +33,9 @@ jobs:
           if ($phase46 -ceq 'RESEARCH_PREFLIGHT') {
             $phase = 'STAGE46_RESEARCH_ONLY'
             $phase45 = 'STAGE46_RESEARCH_ONLY'
+          } elseif ($phase46 -ceq 'EVIDENCE_ONLY_CANDIDATE') {
+            $phase = 'STAGE46_EVIDENCE_ONLY_CANDIDATE'
+            $phase45 = 'STAGE46_EVIDENCE_ONLY_CANDIDATE'
           } else {
             $phase = Get-Stage44ExecutionRoute -Bytes $bytes -RepositoryRoot (Get-Location).Path
             $phase45 = Get-Stage45MetadataRoute -Bytes $bytes
@@ -1470,17 +1473,85 @@ jobs:
             DEVELOPMENT_STAGE.md
           if-no-files-found: error
 
-  stage45-sealed-predecessor-regression:
-    name: Stage45 selyadong predecessor regression sa naka-pin na SHA
+  stage44-sealed-predecessor-regression:
+    name: Stage44 selyadong muling pagsusuri para sa G3
     needs:
       - verify
+      - windows-native-stage-current
     if: >-
       github.event_name == 'push' &&
       github.ref == 'refs/heads/PowerShell+Tagalog' &&
       needs.verify.result == 'success' &&
-      needs.verify.outputs.stage46_phase == 'RESEARCH_PREFLIGHT'
+      needs.windows-native-stage-current.result == 'success' &&
+      needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: 3228badbd362788f85d1da0fa86548aaae4c4ba0
+      - name: Patakbuhin ang selyadong Stage44 sa naka-pin na ninuno
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
+          if ($env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Kailangan ang unang pagtatangka' }
+          $eventHead = [string]$env:GITHUB_SHA
+          $base = '3228badbd362788f85d1da0fa86548aaae4c4ba0'
+          $head = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $base -or $eventHead -ceq $base -or $eventHead -cnotmatch '\A[0-9a-f]{40}\z') { throw 'Hindi eksakto ang dalawang SHA' }
+          & git merge-base --is-ancestor $base $eventHead
+          if ($LASTEXITCODE -ne 0) { throw 'Hindi ninuno ang naka-pin na SHA' }
+          $blob = ((& git rev-parse ($base + ':DEVELOPMENT_STAGE.md')) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $blob -cne 'ffced91511a6797d08323121786d1b64e80af6c4') { throw 'Hindi eksakto ang predecessor blob' }
+          Write-Host ('STAGE46_G3_WORKFLOW_HEAD=' + $eventHead)
+          Write-Host ('STAGE44_PINNED_CHECKOUT_SHA=' + $base)
+          # Ang legacy runner ay gumagamit ng GITHUB_SHA bilang checkout argument.
+          # Lokal sa prosesong ito lamang; hindi binabago ang tunay na API run head.
+          try {
+            $env:GITHUB_SHA = $base
+            & .\scripts\Stage44RunCandidate.ps1 -ExecutionRoute SEAL_RECHECK_CANDIDATE
+            if (-not $?) { throw 'Nabigo ang selyadong Stage44 regression' }
+          } finally {
+            $env:GITHUB_SHA = $eventHead
+          }
+          foreach ($path in @('stage44-sealed-regression-metadata.txt','stage44-sealed-regression-transcript.txt','DEVELOPMENT_STAGE.md')) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw ('Kulang ang Stage44 evidence: ' + $path) }
+          }
+          $binding = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('WORKFLOW_HEAD_SHA=' + $eventHead),('CHECKED_OUT_SHA=' + $base),('RUN_ID=' + $env:GITHUB_RUN_ID),'RUN_ATTEMPT=1','ROUTE=SEAL_RECHECK_CANDIDATE')
+          [IO.File]::WriteAllLines((Join-Path (Get-Location).Path 'stage44-g3-run-binding.txt'),[string[]]$binding,[Text.Encoding]::ASCII)
+      - name: Panatilihin ang Stage44 G3 evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage44-g3-pinned-sealed-regression
+          path: |
+            stage44-sealed-regression-metadata.txt
+            stage44-sealed-regression-transcript.txt
+            stage44-g3-run-binding.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: error
+
+  stage45-sealed-predecessor-regression:
+    name: Stage45 selyadong predecessor regression sa naka-pin na SHA
+    needs:
+      - verify
+      - stage44-sealed-predecessor-regression
+    if: >-
+      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      needs.verify.result == 'success' &&
+      ((needs.verify.outputs.stage46_phase == 'RESEARCH_PREFLIGHT' && needs.stage44-sealed-predecessor-regression.result == 'skipped') ||
+      (needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE' && needs.stage44-sealed-predecessor-regression.result == 'success'))
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      STAGE46_EXECUTION_ROUTE: ${{ needs.verify.outputs.stage46_phase }}
+      STAGE44_PREDECESSOR_RECHECK: ${{ needs.stage44-sealed-predecessor-regression.result }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1498,6 +1569,14 @@ jobs:
           $base = '3228badbd362788f85d1da0fa86548aaae4c4ba0'
           $env:STAGE45_EXPECTED_HEAD = $base
           $env:STAGE45_EXECUTION_ROUTE = 'SEALED_RECHECK_CANDIDATE'
+          $isolated = $env:STAGE46_EXECUTION_ROUTE -ceq 'RESEARCH_PREFLIGHT'
+          if ($isolated) {
+            if ($env:STAGE44_PREDECESSOR_RECHECK -cne 'skipped') { throw 'Hindi wasto ang research-only dependency' }
+            $dependency = 'NOT_RUN_QA_ISOLATED'
+          } else {
+            if ($env:STAGE46_EXECUTION_ROUTE -cne 'EVIDENCE_ONLY_CANDIDATE' -or $env:STAGE44_PREDECESSOR_RECHECK -cne 'success' -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Kailangan ang tunay na G3 Stage44 SUCCESS' }
+            $dependency = $env:STAGE44_PREDECESSOR_RECHECK
+          }
           $worktree = Join-Path $env:RUNNER_TEMP 'stage45-sealed-predecessor'
           $evidence = Join-Path $env:RUNNER_TEMP 'stage45-predecessor-evidence'
           New-Item -ItemType Directory -Path $evidence -Force | Out-Null
@@ -1508,10 +1587,17 @@ jobs:
           try {
             Push-Location $worktree
             $pushed = $true
-            & .\tests\Stage45.Tests.ps1 -ExpectedHead $base -ExecutionRoute SEALED_RECHECK_CANDIDATE -Stage44Dependency NOT_RUN_QA_ISOLATED
+            & .\tests\Stage45.Tests.ps1 -ExpectedHead $base -ExecutionRoute SEALED_RECHECK_CANDIDATE -Stage44Dependency $dependency
             if (-not $?) { throw 'Nabigo ang naka-pin na Stage45 regression' }
-            & .\tests\VerifyStage45Evidence.ps1 -ExpectedHead $base -ExecutionRoute SEALED_RECHECK_CANDIDATE -RunId $env:GITHUB_RUN_ID -AllowIsolatedStage44Dependency
+            & .\tests\VerifyStage45Evidence.ps1 -ExpectedHead $base -ExecutionRoute SEALED_RECHECK_CANDIDATE -RunId $env:GITHUB_RUN_ID -AllowIsolatedStage44Dependency:$isolated
             if (-not $?) { throw 'Hindi wasto ang naka-pin na Stage45 evidence' }
+            if (-not $isolated) {
+              foreach ($name in @('stage45-sealed-recheck-metadata.txt','stage45-sealed-recheck-transcript.txt')) {
+                if (-not (Test-Path -LiteralPath $name -PathType Leaf)) { throw ('Kulang ang G3 predecessor evidence: ' + $name) }
+              }
+              $binding = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('WORKFLOW_HEAD_SHA=' + $head),('CHECKED_OUT_SHA=' + $base),('RUN_ID=' + $env:GITHUB_RUN_ID),'RUN_ATTEMPT=1','STAGE44_RECHECK=SUCCESS')
+              [IO.File]::WriteAllLines((Join-Path $evidence 'stage45-g3-run-binding.txt'),[string[]]$binding,[Text.Encoding]::ASCII)
+            }
           } finally {
             if ($pushed) { Pop-Location }
             foreach ($name in @('stage45-sealed-recheck-metadata.txt','stage45-sealed-recheck-transcript.txt')) {
@@ -1520,10 +1606,15 @@ jobs:
             }
             & git worktree remove --force $worktree
             if ($LASTEXITCODE -ne 0) { Write-Warning 'Hindi naalis ang pansamantalang Stage45 worktree' }
+            if (-not $isolated) {
+              foreach ($name in @('stage45-sealed-recheck-metadata.txt','stage45-sealed-recheck-transcript.txt','stage45-g3-run-binding.txt')) {
+                if (-not (Test-Path -LiteralPath (Join-Path $evidence $name) -PathType Leaf)) { throw ('Kulang ang napanatiling G3 evidence: ' + $name) }
+              }
+            }
           }
 
       - name: Panatilihin ang ebidensya ng Stage45 predecessor
-        if: always()
+        if: always() && env.STAGE46_EXECUTION_ROUTE == 'RESEARCH_PREFLIGHT'
         uses: actions/upload-artifact@v4
         with:
           name: powershell-tagalog-stage45-pinned-predecessor-regression
@@ -1532,23 +1623,38 @@ jobs:
             ${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-transcript.txt
           if-no-files-found: warn
 
+      - name: Panatilihin ang ebidensya ng Stage45 G3 predecessor
+        if: success() && env.STAGE46_EXECUTION_ROUTE == 'EVIDENCE_ONLY_CANDIDATE'
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage45-g3-pinned-sealed-regression
+          path: |
+            ${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-metadata.txt
+            ${{ runner.temp }}/stage45-predecessor-evidence/stage45-sealed-recheck-transcript.txt
+            ${{ runner.temp }}/stage45-predecessor-evidence/stage45-g3-run-binding.txt
+          if-no-files-found: error
+
   stage46-third-neighbor-research:
-    name: Stage46 Discovery31 ikatlong kapitbahay na pananaliksik
+    name: ${{ needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE' && 'Stage46 G3 matrix ng kandidatong ebidensya lamang' || 'Stage46 Discovery31 ikatlong kapitbahay na pananaliksik' }}
     needs:
       - verify
       - windows-native-stage-current
+      - stage44-sealed-predecessor-regression
       - stage45-sealed-predecessor-regression
     if: >-
       always() &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/PowerShell+Tagalog' &&
       needs.verify.result == 'success' &&
-      needs.verify.outputs.stage46_phase == 'RESEARCH_PREFLIGHT' &&
+      ((needs.verify.outputs.stage46_phase == 'RESEARCH_PREFLIGHT' && needs.stage44-sealed-predecessor-regression.result == 'skipped') ||
+      (needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE' && needs.stage44-sealed-predecessor-regression.result == 'success')) &&
       needs.windows-native-stage-current.result == 'success' &&
       needs.stage45-sealed-predecessor-regression.result == 'success'
     runs-on: windows-latest
     timeout-minutes: 45
     env:
+      STAGE46_EXECUTION_ROUTE: ${{ needs.verify.outputs.stage46_phase }}
+      STAGE44_PREDECESSOR_RECHECK: ${{ needs.stage44-sealed-predecessor-regression.result }}
       STAGE45_PREDECESSOR_RECHECK: ${{ needs.stage45-sealed-predecessor-regression.result }}
       WINDOWS_NATIVE_BASELINE: ${{ needs.windows-native-stage-current.result }}
     steps:
@@ -1575,7 +1681,7 @@ jobs:
           if (-not $?) { throw 'Hindi wasto ang Stage46 evidence' }
 
       - name: Panatilihin ang Stage46 research evidence
-        if: always()
+        if: always() && env.STAGE46_EXECUTION_ROUTE == 'RESEARCH_PREFLIGHT'
         uses: actions/upload-artifact@v4
         with:
           name: powershell-tagalog-stage46-discovery31-third-neighbor
@@ -1585,3 +1691,14 @@ jobs:
             DEVELOPMENT_STAGE.md
           if-no-files-found: warn
 
+
+      - name: Panatilihin ang Stage46 G3 candidate evidence
+        if: success() && env.STAGE46_EXECUTION_ROUTE == 'EVIDENCE_ONLY_CANDIDATE'
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-stage46-g3-candidate-matrix
+          path: |
+            stage46-third-neighbor-metadata.txt
+            stage46-third-neighbor-transcript.txt
+            DEVELOPMENT_STAGE.md
+          if-no-files-found: error
