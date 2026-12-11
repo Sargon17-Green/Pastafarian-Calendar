@@ -16,6 +16,82 @@ to qa.wx.mod.prime :p
   output "true
 end
 
+to qa.wx.mod.pow :a :n :p
+  localmake "r 1
+  localmake "b remainder :a :p
+  localmake "e :n
+  while [:e > 0] [
+    if (remainder :e 2) = 1 [make "r remainder (:r * :b) :p]
+    make "b remainder (:b * :b) :p
+    make "e int (:e / 2)
+  ]
+  output :r
+end
+
+; Determinista Miller-Rabin por p<2^26, kun bazoj 2,3,5,7,11.
+to qa.wx.mod.prime.fast :p
+  if not numberp :p [output "false]
+  if (int :p) <> :p [output "false]
+  if or (:p <= 4244) (:p >= 67108864) [output "false]
+  if (remainder :p 2) = 0 [output "false]
+  localmake "d (:p - 1)
+  localmake "s 0
+  while [(remainder :d 2) = 0] [
+    make "d int (:d / 2)
+    make "s (:s + 1)
+  ]
+  localmake "bases [2 3 5 7 11]
+  localmake "a 0
+  localmake "x 0
+  localmake "pass "false
+  localmake "j 0
+  foreach :bases [
+    make "a ?
+    if :a < :p [
+      make "x qa.wx.mod.pow :a :d :p
+      if and (:x <> 1) (:x <> (:p - 1)) [
+        make "pass "false
+        make "j 1
+        while [and (:j < :s) (not :pass)] [
+          make "x remainder (:x * :x) :p
+          if :x = (:p - 1) [make "pass "true]
+          make "j (:j + 1)
+        ]
+        if not :pass [output "false]
+      ]
+    ]
+  ]
+  output "true
+end
+
+; Inversa, faktorialo e inversa faktorialo en un sola paso.
+to qa.wx.mod.tables :p :n
+  if not (qa.wx.mod.prime.fast :p) [output []]
+  if :n >= :p [output []]
+  localmake "inv (array (:n + 1) 0)
+  localmake "fact (array (:n + 1) 0)
+  localmake "invfact (array (:n + 1) 0)
+  setitem 0 :fact 1
+  setitem 0 :invfact 1
+  setitem 1 :inv 1
+  setitem 1 :fact 1
+  setitem 1 :invfact 1
+  localmake "i 2
+  localmake "q 0
+  localmake "r 0
+  localmake "u 0
+  while [:i <= :n] [
+    make "q int (:p / :i)
+    make "r remainder :p :i
+    make "u remainder (:q * (item :r :inv)) :p
+    setitem :i :inv (:p - :u)
+    setitem :i :fact (remainder ((item (:i - 1) :fact) * :i) :p)
+    setitem :i :invfact (remainder ((item (:i - 1) :invfact) * (item :i :inv)) :p)
+    make "i (:i + 1)
+  ]
+  output (list :inv :fact :invfact)
+end
+
 to qa.wx.mod.zeros :n
   localmake "a (array :n 0)
   repeat :n [setitem (repcount - 1) :a 0]
@@ -75,6 +151,77 @@ to qa.wx.mod.layer :a :t :r :d :p :inv
   ]
   output :b
 end
+; c_q = binomial(r-d+q-1,q-1), komencita per la
+; faktoriala tabeli; retroversa recuro per inversi de r+q-d-1.
+to qa.wx.mod.coefficient :r :t :d :p :fact :invfact
+  localmake "n (:r + :t - :d - 1)
+  localmake "c remainder ((item :n :fact) * (item (:r - :d) :invfact)) :p
+  output remainder (:c * (item (:t - 1) :invfact)) :p
+end
+
+; Un sola retroira trairo kalkulas samtempe suffix-sumon e koeficienton.
+to qa.wx.mod.layer.fast :a :t :r :d :p :inv :fact :invfact
+  if and (:d = 2) (:r = 1) [
+    localmake "b qa.wx.mod.zeros (:r + :t)
+    localmake "s 0
+    localmake "q :t
+    while [:q >= 1] [
+      make "s (:s + (item :q :a))
+      if :s >= :p [make "s (:s - :p)]
+      make "q (:q - 1)
+    ]
+    setitem 1 :b :s
+    output :b
+  ]
+  localmake "b (array (:r + :t) 0)
+  repeat :r [setitem (repcount - 1) :b 0]
+  localmake "c qa.wx.mod.coefficient :r :t :d :p :fact :invfact
+  localmake "s 0
+  localmake "q :t
+  localmake "u 0
+  while [:q >= 1] [
+    make "s (:s + (item :q :a))
+    if :s >= :p [make "s (:s - :p)]
+    setitem (:r + :q - 1) :b (remainder (:c * :s) :p)
+    if :q > 1 [
+      make "u remainder (:c * (:q - 1)) :p
+      make "c remainder (:u * (item (:r + :q - :d - 1) :inv)) :p
+    ]
+    make "q (:q - 1)
+  ]
+  output :b
+end
+
+; Rekta modulara sumo de la du fina transformoj; nula fina tabelo bezonatas.
+to qa.wx.mod.pair.sum :a :t :r1 :d1 :r2 :d2 :p :inv :fact :invfact
+  localmake "c1 qa.wx.mod.coefficient :r1 :t :d1 :p :fact :invfact
+  localmake "c2 qa.wx.mod.coefficient :r2 :t :d2 :p :fact :invfact
+  localmake "s 0
+  localmake "sum1 0
+  localmake "sum2 0
+  localmake "term 0
+  localmake "u 0
+  localmake "q :t
+  while [:q >= 1] [
+    make "s (:s + (item :q :a))
+    if :s >= :p [make "s (:s - :p)]
+    make "term remainder (:c1 * :s) :p
+    make "sum1 (:sum1 + :term)
+    if :sum1 >= :p [make "sum1 (:sum1 - :p)]
+    make "term remainder (:c2 * :s) :p
+    make "sum2 (:sum2 + :term)
+    if :sum2 >= :p [make "sum2 (:sum2 - :p)]
+    if :q > 1 [
+      make "u remainder (:c1 * (:q - 1)) :p
+      make "c1 remainder (:u * (item (:r1 + :q - :d1 - 1) :inv)) :p
+      make "u remainder (:c2 * (:q - 1)) :p
+      make "c2 remainder (:u * (item (:r2 + :q - :d2 - 1) :inv)) :p
+    ]
+    make "q (:q - 1)
+  ]
+  output (list :sum1 :sum2)
+end
+
 to qa.wx.mod.sum :a :t :p
   localmake "s 0
   localmake "i 0
@@ -110,6 +257,33 @@ to qa.wx.mod.count :v :opened :p :inv
   output qa.wx.mod.sum :a :t :p
 end
 
+; Sama DP kun la unu-pasa transformo, por komparado kun la rekursiva oraklo.
+to qa.wx.mod.count.fast :v :opened :p :tables
+  if not listp :v [output []]
+  if emptyp :v [output []]
+  if or (:opened < 0) (:opened > (count :v)) [output []]
+  localmake "inv first :tables
+  localmake "fact item 2 :tables
+  localmake "invfact item 3 :tables
+  localmake "t last :v
+  localmake "a qa.wx.mod.zeros (:t + 1)
+  setitem :t :a 1
+  localmake "i ((count :v) - 1)
+  localmake "r 0
+  localmake "d 2
+  localmake "newt 0
+  while [:i >= 1] [
+    make "r item :i :v
+    make "d 2
+    if :i <= :opened [make "d 1]
+    make "newt (:r + :t - 1)
+    make "a qa.wx.mod.layer.fast :a :t :r :d :p :inv :fact :invfact
+    make "t :newt
+    make "i (:i - 1)
+  ]
+  output qa.wx.mod.sum :a :t :p
+end
+
 ; La fiksa 45-monato vektoro uzata por la granda ankro.
 to qa.wx.mod.anchor
   output [115 108 119 109 106 81 115 114 117 120 98 52 81 97 121 97 115 96 107 61 106 115 119 39 84 103 115 107 55 119 97 50 122 110 81 54 101 83 88 40 25 77 98 122 105]
@@ -127,7 +301,7 @@ end
 
 ; Komuna suffixo esas kalkulata nur unfoye. Rezulto: [N mod p, Q mod p].
 ; Q esas la restanta nombro pos prefikso [1 1], do la nexta rango esas Q+1.
-to qa.wx.mod.pair :p :inv
+to qa.wx.mod.pair.reference :p :inv
   ; La inv-tabelo ja validigis p; la komuna DP-vico esas kopiata nur por Q.
   localmake "v qa.wx.mod.anchor
   localmake "t last :v
@@ -151,6 +325,27 @@ to qa.wx.mod.pair :p :inv
   localmake "n qa.wx.mod.sum :narr :nnewt :p
   localmake "q qa.wx.mod.sum :qarr :qnewt :p
   output (list :n :q)
+end
+
+to qa.wx.mod.pair :p :tables
+  localmake "inv first :tables
+  localmake "fact item 2 :tables
+  localmake "invfact item 3 :tables
+  localmake "v qa.wx.mod.anchor
+  localmake "t last :v
+  localmake "a qa.wx.mod.zeros (:t + 1)
+  setitem :t :a 1
+  localmake "i ((count :v) - 1)
+  localmake "r 0
+  localmake "newt 0
+  while [:i >= 2] [
+    make "r item :i :v
+    make "newt (:r + :t - 1)
+    make "a qa.wx.mod.layer.fast :a :t :r 2 :p :inv :fact :invfact
+    make "t :newt
+    make "i (:i - 1)
+  ]
+  output qa.wx.mod.pair.sum :a :t (first :v) 2 ((first :v) - 2) 1 :p :inv :fact :invfact
 end
 
 to qa.wx.mod.total :v
@@ -249,6 +444,28 @@ to qa.wx.mod.test.vectors :prefix :left :p :inv
   stop
 end
 
+; La sama mikra vektoro kontrolas la rapida transformo kontre la rekursiva oraklo.
+to qa.wx.mod.test.vectors.fast :prefix :left :p :tables
+  if :left = 0 [
+    localmake "o 0
+    localmake "want 0
+    localmake "got 0
+    while [:o <= (count :prefix)] [
+      make "want qa.wx.mod.literal :prefix :o
+      make "got qa.wx.mod.count.fast :prefix :o :p :tables
+      wx.test (:got = (remainder :want :p)) (sentence [SMALL_FAST] :p :o :prefix)
+      make "o (:o + 1)
+    ]
+    stop
+  ]
+  localmake "r 1
+  repeat 3 [
+    qa.wx.mod.test.vectors.fast (lput :r :prefix) (:left - 1) :p :tables
+    make "r (:r + 1)
+  ]
+  stop
+end
+
 ; Helpers exakta por la rekonstruktado CRT en la QA-piloto.
 ; La inverso uzas nur entjerala operaciado sub 2^52.
 to qa.wx.mod.inverse :a :p
@@ -286,10 +503,18 @@ to qa.wx.mod.bi.mod.small :x :p
 end
 
 ; Multipliko per vorto <2^26: split en du base-10000 ciferi, poste BI.mul.
+to qa.wx.mod.bi.mul.word.carry :carry
+  if :carry = 0 [output []]
+  output fput (remainder :carry 10000) qa.wx.mod.bi.mul.word.carry int (:carry / 10000)
+end
+
+to qa.wx.mod.bi.mul.word.work :digits :n :carry
+  if emptyp :digits [output qa.wx.mod.bi.mul.word.carry :carry]
+  localmake "raw ((first :digits) * :n + :carry)
+  output fput (remainder :raw 10000) qa.wx.mod.bi.mul.word.work butfirst :digits :n int (:raw / 10000)
+end
+
 to qa.wx.mod.bi.mul.word :x :n
   if :n < 0 [output []]
-  localmake "qr bi.small.split.base :n
-  localmake "lo last :qr
-  localmake "hi first :qr
-  output bi.mul :x (bi.make 1 (list :lo :hi))
+  output bi.make (bi.sign :x) qa.wx.mod.bi.mul.word.work bi.digits :x :n 0
 end

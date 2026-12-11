@@ -35,7 +35,7 @@ jobs:
           git merge-base --is-ancestor 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD
           git diff --exit-code ad001c6aeeb6c758f5004b206a656fec5d6fc403 HEAD -- src/
           git diff --exit-code 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD -- src/ test/
-          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 739fa6234ee9dcaa7922b8efba2e4f08875e2c30
+          test "$(git hash-object qa/logo_weave_modular_crt_pilot.logo)" = 9277cc397825d4b18f64cde489d174d7eece721b
           test "$(git hash-object qa/logo_weave_modular_crt_pilot_20261210.js)" = ba9bd418eab583eb4f6a3546556df806021af51c
           git diff --name-only 6dade4b6e0c8488f1a8c1a98fd65e1e3289d0325 HEAD | sort > "$d/changed-files.txt"
           printf '%s\n' ".github/workflows/logo-stage02-weave-modular-crt-pilot-qa.yml" "qa/logo_weave_modular_crt_pilot.logo" "qa/logo_weave_modular_crt_pilot_20261210.js" | sort > "$d/expected-files.txt"
@@ -123,40 +123,48 @@ jobs:
           while [:cachei < 1592] [setitem :cachei :WX.CACHE -1 make "cachei (:cachei + 1)]
           print [WX_PHASE SMALL_65521]
           make "p 65521
-          make "inv qa.wx.mod.invtable :p 4244
+          make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
           make "k 1
           while [:k <= 4] [
             qa.wx.mod.test.vectors [] :k :p :inv
+            qa.wx.mod.test.vectors.fast [] :k :p :tables
             make "k (:k + 1)
           ]
           make "inv []
+          make "tables []
           gc
           print [WX_PHASE SMALL_67108859]
           make "p 67108859
-          make "inv qa.wx.mod.invtable :p 4244
+          make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
           make "k 1
           while [:k <= 4] [
             qa.wx.mod.test.vectors [] :k :p :inv
+            qa.wx.mod.test.vectors.fast [] :k :p :tables
             make "k (:k + 1)
           ]
           make "inv []
+          make "tables []
           gc
-          wx.test (qa.wx.mod.prime 65521) [PRIME_65521]
-          wx.test (qa.wx.mod.prime 67108859) [PRIME_67108859]
-          wx.test (not (qa.wx.mod.prime 67108864)) [PRIME_UPPER_BOUND]
-          wx.test (not (qa.wx.mod.prime 4244)) [PRIME_LOWER_BOUND]
+          wx.test (and (qa.wx.mod.prime 65521) (qa.wx.mod.prime.fast 65521)) [PRIME_65521]
+          wx.test (and (qa.wx.mod.prime 67108859) (qa.wx.mod.prime.fast 67108859)) [PRIME_67108859]
+          wx.test (and (not (qa.wx.mod.prime 67108864)) (not (qa.wx.mod.prime.fast 67108864))) [PRIME_UPPER_BOUND]
+          wx.test (and (not (qa.wx.mod.prime 4244)) (not (qa.wx.mod.prime.fast 4244))) [PRIME_LOWER_BOUND]
           print sentence [WX_NATIVE_CHECKS] :WX.N
-          ifelse (and (not :WX.FAIL) (:WX.N = 1096)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
+          ifelse (and (not :WX.FAIL) (:WX.N = 2188)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
           bye
           """
           p, n, q = probes[0]
           one = header + f"""print [WX_PHASE K45_ONE_PRIME]
           make "p {p}
-          make "inv qa.wx.mod.invtable :p 4244
-          make "got qa.wx.mod.pair :p :inv
+          make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
+          make "got qa.wx.mod.pair :p :tables
           wx.test ((first :got) = {n}) [K45_N]
           wx.test ((last :got) = {q}) [K45_Q]
           make "inv []
+          make "tables []
           print sentence [WX_NATIVE_CHECKS] :WX.N
           ifelse (and (not :WX.FAIL) (:WX.N = 2)) [print [WX_NATIVE_PASIS]] [print [WX_NATIVE_FAIL]]
           bye
@@ -170,12 +178,14 @@ jobs:
           foreach :primes [
             make "p ?
             print sentence [WX_PRIME] :p
-            make "inv qa.wx.mod.invtable :p 4244
-            make "got qa.wx.mod.pair :p :inv
+            make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
+            make "got qa.wx.mod.pair :p :tables
             make "want item :idx :expected
             wx.test ((first :got) = (first :want)) (sentence [K45_N] :p)
             wx.test ((last :got) = (last :want)) (sentence [K45_Q] :p)
             make "inv []
+          make "tables []
             make "idx (:idx + 1)
           ]
           print sentence [WX_NATIVE_CHECKS] :WX.N
@@ -293,8 +303,9 @@ jobs:
           make "primes [{p4}]
           foreach :primes [
             make "p ?
-            make "inv qa.wx.mod.invtable :p 4244
-            make "got qa.wx.mod.pair :p :inv
+            make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
+            make "got qa.wx.mod.pair :p :tables
             make "nres first :got
             make "qres last :got
             make "mres qa.wx.mod.bi.mod.small :M :p
@@ -307,6 +318,7 @@ jobs:
             make "Q bi.add :Q (qa.wx.mod.bi.mul.word :M :uq)
             make "M qa.wx.mod.bi.mul.word :M :p
             make "inv []
+          make "tables []
             make "got []
           ]
           wx.test (bi.eq :M :expectM) [CRT_M_4]
@@ -359,8 +371,9 @@ jobs:
           make "idx 0
           foreach :primes [
             make "p ?
-            make "inv qa.wx.mod.invtable :p 4244
-            make "got qa.wx.mod.pair :p :inv
+            make "tables qa.wx.mod.tables :p 4244
+          make "inv first :tables
+            make "got qa.wx.mod.pair :p :tables
             make "nres first :got
             make "qres last :got
             make "mres qa.wx.mod.bi.mod.small :M :p
@@ -373,6 +386,7 @@ jobs:
             make "Q bi.add :Q (qa.wx.mod.bi.mul.word :M :uq)
             make "M qa.wx.mod.bi.mul.word :M :p
             make "inv []
+          make "tables []
             make "got []
             make "idx (:idx + 1)
             if (remainder :idx 16) = 0 [print sentence [WX_CRT_PROGRESS] :idx]
@@ -396,7 +410,7 @@ jobs:
           """
           (d / "full-crt-driver.logo").write_text(full_crt)
           (d / "buffer-driver.logo").write_text(buffer)
-          (d / "checks.txt").write_text("full-crt=4\n")
+          (d / "checks.txt").write_text("small=2188\nbigint-stress=6\nfull-crt=4\n")
           PY
 
       - name: Konstruktar UCBLogo 6.2.5
@@ -440,6 +454,12 @@ jobs:
             if [ "$checks" != 1 ] || [ "$passes" != 1 ]; then fail=1; fi
             if grep -Eiq "WX_FAIL|WX_NATIVE_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/$label.log"; then fail=1; fi
           }
+          run_native small small-driver.logo 2188 120
+          grep -Fxq 'WX_PHASE SMALL_65521' "$d/small.log"
+          grep -Fxq 'WX_PHASE SMALL_67108859' "$d/small.log"
+          run_native bigint-stress bigint-stress-driver.logo 6 120
+          grep -Fxq 'WX_PHASE BIGINT_STRESS_FULL_SIZE' "$d/bigint-stress.log"
+          grep -Fxq 'WX_BIGINT_STRESS 6765 6763 6879' "$d/bigint-stress.log"
           run_native full-crt full-crt-driver.logo 4 5400
           grep -Fxq 'WX_PHASE CRT_FULL_879' "$d/full-crt.log"
           grep -Fxq 'WX_CRT_PRIMES 879' "$d/full-crt.log"
@@ -473,46 +493,37 @@ jobs:
                   "wall_seconds": wall,
                   "max_rss_kib": number(r"Maximum resident set size \(kbytes\): ([0-9]+)")
               }
-          one = {"user_seconds": 2.96, "wall_seconds": 2.97, "max_rss_kib": 9868}
-          four = {"user_seconds": 15.99, "wall_seconds": 16.00, "max_rss_kib": 15804}
-          buffer = {"user_seconds": 0.01, "wall_seconds": 0.02, "max_rss_kib": 3980}
           full = metrics("full-crt")
-          per = (four["user_seconds"] - one["user_seconds"]) / 3
-          estimate = one["user_seconds"] + 878 * per
           t = V[-1]
-          tail = inner = prefix_zero = 0
+          fast_layer_iterations = 0
+          fast_prefix_zero = 0
           for r in reversed(V[1:-1]):
-              prefix_zero += r
-              tail += t
-              inner += t
+              fast_layer_iterations += t
+              fast_prefix_zero += r
               t += r - 1
-          for r in (V[0], V[0] - 2):
-              prefix_zero += r
-              tail += t
-              inner += t
-          inv_zero = 4245
-          inv_loops = 4243
-          sum_loops = (V[0] + t) + (V[0] - 2 + t)
+          final_pair_iterations = t
+          table_iterations = 4243
           initial_a_zero = V[-1] + 1
-          common_suffix_copy = t + 1
-          prime_trial_divisions = 4095
-          loops_per_prime = prefix_zero + tail + inner + inv_zero + inv_loops + sum_loops + initial_a_zero + common_suffix_copy + prime_trial_divisions
+          miller_rabin_steps = 150
+          loops_per_prime = fast_layer_iterations + fast_prefix_zero + final_pair_iterations + table_iterations + initial_a_zero + miller_rabin_steps
           old_reference_loops_per_prime = 395625
           loop_reduction_percent = 100 * (old_reference_loops_per_prime - loops_per_prime) / old_reference_loops_per_prime
           result = {
-              "native_one_prime": one,
-              "native_four_primes": four,
-              "native_879_pair_buffer": buffer,
               "native_full_crt_879": full,
               "full_crt_watchdog_seconds": 5400,
               "memory_limit_kib": 2097152,
-              "estimated_879_prime_cpu_seconds_linear": estimate,
               "residue_pairs": 879,
               "residue_values": 1758,
               "binary64_payload_bytes_for_pairs": 879 * 2 * 8,
+              "fast_common_suffix_iterations": fast_layer_iterations,
+              "fast_prefix_zero_initializations": fast_prefix_zero,
+              "final_pair_sum_iterations": final_pair_iterations,
+              "modular_tables_iterations": table_iterations,
+              "miller_rabin_steps_upper_estimate": miller_rabin_steps,
+              "initial_dp_zero_initializations": initial_a_zero,
               "explicit_logo_loop_iterations_per_prime_approx": loops_per_prime,
               "explicit_logo_loop_iterations_for_879_primes_approx": loops_per_prime * 879,
-              "reference_loop_iterations_per_prime_before_in_place": old_reference_loops_per_prime,
+              "reference_loop_iterations_per_prime_before_fast_path": old_reference_loops_per_prime,
               "loop_reduction_percent": loop_reduction_percent,
               "forced_gc_inside_prime_loop": False,
               "host_full_crt_primes": 879,
@@ -524,13 +535,12 @@ jobs:
           (d / "resource-estimate.json").write_text(json.dumps(result, indent=2) + "\n")
           (d / "resource-estimate.txt").write_text(
               "La buffer di 879 paroj kontenas 1758 residui; la nuda binary64-payload esas 14064 bytes.\n"
-              f"Iteracii modulara DP/inversi (aproksime): {loops_per_prime} por primo, {loops_per_prime * 879} por 879 primi.\n"
-              f"CPU lineara extrapolita de 1/4-prima Native-probi: {estimate if estimate is not None else 'NE DISPONEBLA'} s.\n"
-              f"Peak RSS di 1-prima: {one['max_rss_kib'] if one else 'NE DISPONEBLA'} KiB.\n"
-              f"Peak RSS di 4-prima: {four['max_rss_kib'] if four else 'NE DISPONEBLA'} KiB.\n"
-              f"Peak RSS di buffer-879 (priora Native): {buffer['max_rss_kib']} KiB.\n"
+              f"Unu-pasa modulara DP: {fast_layer_iterations} iteracii di tavolo, {fast_prefix_zero} prefiks-nuligoj, {final_pair_iterations} fina sum-iteracii.\n"
+              f"Tabuli inversi/faktoriali: {table_iterations} iteracii; Miller-Rabin: maksimume {miller_rabin_steps} rondi/iteracii aproximita.\n"
+              f"Estimita totala: {loops_per_prime} iteracii por primo, {loops_per_prime * 879} por 879 primi.\n"
+              f"Redukto kontre la antiga referenca: {loop_reduction_percent:.2f}%.\n"
               f"Plena Logo CRT: CPU {full['user_seconds'] if full else 'NE DISPONEBLA'} s; wall {full['wall_seconds'] if full else 'NE DISPONEBLA'} s; RSS {full['max_rss_kib'] if full else 'NE DISPONEBLA'} KiB.\n"
-              "La plena CRT devas rekonstruktar 879 primi e konkordar kun host N/Q/M; watchdog 5400s, VA 2GiB.\n"
+              "La fina Native devas rekonstruktar 879 primi e konkordar precize kun host N/Q/M; watchdog 5400s, VA 2GiB.\n"
           )
           PY
 
