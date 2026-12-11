@@ -1,0 +1,55 @@
+name: Issue29 V450 Clang Q2C-04c helper dependency review
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - qa/v450/clang_q2c04c_helper_dependency_review.py
+      - qa/v448/compile_v448.zip
+      - qa/v448/compile_v448.zip
+      - qa/v434/fixtures_v433.zip
+      - qa/v442/fixture_v442.zip
+      - qa/v446/adapter_v446.zip
+      - qa/v428/pe_inventory.py
+      - qa/v435/deadline_v435.py
+      - qa/v436/diagnose_accounting_v436.py
+      - qa/v438/handle_identity_v438.py
+      - qa/v439/query_type_v439.py
+      - qa/v441/lifetime_gate_v440.py
+      - source_pins.json
+permissions:
+  contents: read
+concurrency:
+  group: issue29-v450-clang-q2c04c-helper-review
+  cancel-in-progress: false
+jobs:
+  helper-review:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Extract and inspect pinned helper sources without importing or executing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $expectedMessage='Q2C04C_HELPER_REVIEW: extract pinned V448 helper closure only; no process launch'
+          $event=Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          if([string]$event.head_commit.message -cne $expectedMessage){throw 'Unexpected commit message for helper review'}
+          if($env:GITHUB_REF -cne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:GITHUB_RUN_ATTEMPT -cne '1'){throw 'Helper review scope drift'}
+          if($env:ImageVersion -ne '20261207.389.1'){throw "Unexpected Windows image: $env:ImageVersion"}
+          $python=(Get-Command python -ErrorAction Stop).Source
+          $out=Join-Path $env:RUNNER_TEMP ('clang-q2c04c-helper-review-'+$env:GITHUB_RUN_ID)
+          [void][IO.Directory]::CreateDirectory($out)
+          $boot=[ordered]@{run_id=$env:GITHUB_RUN_ID;commit=$env:GITHUB_SHA;image=$env:ImageVersion;python=$python;source_only=$true;worker_launch_allowed=$false;compiler_launch_allowed=$false;link_allowed=$false;native_allowed=$false}
+          $boot | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'bootstrap.json') -Encoding utf8
+          & $python -I -S -B (Join-Path $env:GITHUB_WORKSPACE 'qa/v450/clang_q2c04c_helper_dependency_review.py') --repo-root $env:GITHUB_WORKSPACE --out-dir $out
+          if($LASTEXITCODE -ne 0){throw 'Helper dependency source review failed'}
+      - name: Preserve extracted helper sources and dependency report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v450-clang-q2c04c-helper-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/clang-q2c04c-helper-review-${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 30

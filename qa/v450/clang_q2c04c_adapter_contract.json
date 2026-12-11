@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_FAIL_CLOSED_GUARD_SLICE_FIXTURES_ACCEPTED_MONITOR_PORT_PENDING",
+  "status": "Q2C04C_GUARD_FIXTURES_ACCEPTED_HELPER_DEPENDENCY_REVIEW_PREPARED",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -105,7 +105,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Port the actual V448 monitor/Job/debug-event/COFF/handle-ledger logic into the separate Clang worker and outer, using the new gate and module gate. Keep the gate closed and run static/fixture tests only.",
+  "next": "Run the pinned helper dependency review. Resolve any missing transitive source dependency before porting the monitor; do not launch worker/compiler.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -356,5 +356,12 @@
     }
   },
   "static_fixture_runner": "qa/v450/clang_q2c04c_run_tests.py",
-  "static_fixture_tests": "qa/v450/clang_q2c04c_tests.py"
+  "static_fixture_tests": "qa/v450/clang_q2c04c_tests.py",
+  "helper_dependency_review": {
+    "status": "PREPARED_NOT_RUN",
+    "script": "qa/v450/clang_q2c04c_helper_dependency_review.py",
+    "workflow": ".github/workflows/issue29-v450-clang-q2c04c-helper-review.yml",
+    "scope": "Extract and hash the V448 worker/outer source plus every helper ZIP/direct source pinned by run_v448.ps1; AST parse only; resolve transitive imports; no imports/execution/process creation.",
+    "expected_known_risk": "query_type_v439.py and handle_identity_v438.py import trace_handles_v436, which is not present in the current repository tree or the three helper ZIP member maps. The hosted review will confirm the exact dependency closure."
+  }
 }
