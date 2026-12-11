@@ -30,7 +30,7 @@ function Download([string]$url,[string]$file,[long]$max,[int]$seconds){
 try{
  if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:ImageOS -ne 'win22' -or $env:RUNNER_ARCH -ne 'X64' -or $env:ImageVersion -notin @('20261129.381.1','20261207.389.1')){throw 'Scope/image drift'}
  PrivateDir $work
- $home=Join-Path $work 'gpg-home';PrivateDir $home
+ $gpgHome=Join-Path $work 'gpg-home';PrivateDir $gpgHome
  $extract=Join-Path $work 'extract';PrivateDir $extract
  $curl='C:\Windows\System32\curl.exe'
  $gpg='C:\Program Files\Git\usr\bin\gpg.exe'
@@ -56,12 +56,12 @@ try{
  $receipt.package_sha256=Hash $package
  $receipt.signature_sha256=Hash $sig
  # Isolated keyring, no global config, no keyserver fetches.
- & $gpg --no-options --homedir $home --batch --no-tty --no-auto-key-retrieve --import $keys 2>&1 | Out-File -LiteralPath (Join-Path $Out 'gpg-import.txt') -Encoding utf8
+ & $gpg --no-options --homedir $gpgHome --batch --no-tty --no-auto-key-retrieve --import $keys 2>&1 | Out-File -LiteralPath (Join-Path $Out 'gpg-import.txt') -Encoding utf8
  if($LASTEXITCODE -ne 0){throw 'Official key import failed'}
- $keylist=@(& $gpg --no-options --homedir $home --batch --with-colons --fingerprint --list-keys 2>&1)
+ $keylist=@(& $gpg --no-options --homedir $gpgHome --batch --with-colons --fingerprint --list-keys 2>&1)
  if($LASTEXITCODE -ne 0){throw 'Key listing failed'}
  $keylist|Set-Content -LiteralPath (Join-Path $Out 'official-key-fingerprints.txt') -Encoding utf8
- $verify=@(& $gpg --no-options --homedir $home --batch --no-tty --no-auto-key-retrieve --status-fd 1 --verify $sig $package 2>&1)
+ $verify=@(& $gpg --no-options --homedir $gpgHome --batch --no-tty --no-auto-key-retrieve --status-fd 1 --verify $sig $package 2>&1)
  $verifyExit=$LASTEXITCODE
  $verify|Set-Content -LiteralPath (Join-Path $Out 'gpg-verify.txt') -Encoding utf8
  $valid=@($verify|Where-Object{[string]$_ -match '^\[GNUPG:\] VALIDSIG [0-9A-F]{40,64} '})

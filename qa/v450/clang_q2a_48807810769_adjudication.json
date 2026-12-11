@@ -1,0 +1,31 @@
+{
+  "status": "Q2A_PRE_DOWNLOAD_SETUP_FAILED",
+  "run_id": 48807810769,
+  "run_commit": "aa96a98de6e9bfc8a2850b09473d6f68b7c2e547",
+  "artifact": {
+    "id": 16535226164,
+    "bytes": 690,
+    "sha256": "407a729e32a9cbf4ddae59e109124879bb3ab71fe641f27d9125693be1bef686",
+    "crc_verified": 2,
+    "internal_sha256_verified": 1,
+    "suite_sha256": "7993d965e18ae21d9638b92e9bb62d696ce986b9c3c3ccf3b3c5a5db197361d7"
+  },
+  "image": "20261207.389.1",
+  "elapsed_ms": 116,
+  "error": "Cannot overwrite variable HOME because it is read-only or constant.",
+  "cause": "PowerShell variable names are case-insensitive; local $home collides with automatic read-only $HOME.",
+  "package_verified": false,
+  "signature_verified": false,
+  "installed_member_match": false,
+  "installer_executed": false,
+  "compiler_executed": false,
+  "compile_authority_used": false,
+  "acl_policy_changed": false,
+  "fix": {
+    "old": "$home",
+    "new": "$gpgHome",
+    "occurrences": 5,
+    "reverse_replacement_equals_original": true
+  },
+  "scope": "Manual continuation of Q2 after pre-download setup failure. No compiler approval or automatic retry."
+}
