@@ -156,7 +156,7 @@ jobs:
               {Cal, collect_anchor_candidates, CandidateArity},
               {Cal, collect_anchor_closes, 6}, {Cal, valid_year_pair, 3},
               {Cal, sort_anchor_candidates, 3}, {Cal, build_year_structure, 3},
-              {Cal, weave_prefix_blocks, 4}, {Cal, weave_prefix_block_list, 4}, {Cal, unrank_weave_choice, 13},
+              {Cal, weave_prefix_blocks, 4}, {Cal, weave_prefix_block_list, 4}, {Cal, unrank_weave_choice, 12},
               {Cal, count_weavings_from_factor, 6}, {Cal, choose_month_weaving, 2},
               {Cal, legal_weave_move, 5}, {Cal, apply_weave_move, 5}, {Cal, last_legal_weave_move, 4},
               {Suffix, reverse_counts, 2}, {Suffix, reverse_counts_with_length, 3}, {Suffix, reverse_prefix_counts, 3},
