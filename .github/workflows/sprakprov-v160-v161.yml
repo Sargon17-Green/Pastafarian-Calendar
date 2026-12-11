@@ -1,0 +1,29 @@
+name: Samanlikn språkprøvene for V161 og V160
+on:
+  push:
+    branches:
+      - 'qa/awk-sprakrevisjon-v160-v161-20261211'
+permissions:
+  contents: read
+jobs:
+  sprakprov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kontroller Python-syntaksen
+        run: python3 -c 'from pathlib import Path; p=Path("qa/sprakprov_v160_v161.py"); compile(p.read_bytes(), str(p), "exec")'
+      - name: Køyr seks talprøver og den venta syntaksfeilen
+        run: python3 qa/sprakprov_v160_v161.py
+      - name: Ta vare på kjelder, utskrifter og målingar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprakprov-v160-v161
+          path: sprakprov/
+          if-no-files-found: error
