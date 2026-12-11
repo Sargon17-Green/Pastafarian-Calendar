@@ -1,4 +1,4 @@
-name: Gleam Stadio52 po-testa profilado de la sufiksa kandidato
+name: Gleam Stadio52 plena testara profilado de la sufiksa kandidato
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ permissions:
 jobs:
   profile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -18,7 +18,7 @@ jobs:
         with:
           otp-version: '28'
           gleam-version: '1.18.1'
-      - name: Kontrolu la ekzaktan kandidaton kaj mezuru ĉiun Stage52-teston
+      - name: Profilu ĉiujn 621 testojn kaj la kvin plej longajn
         shell: bash
         run: |
           set -euo pipefail
@@ -37,7 +37,7 @@ jobs:
             erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
             gleam format --check src test
             set +e
-            timeout -k 10s 1200s gleam test
+            timeout -k 10s 1800s gleam test
             rc=$?
             set -e
             echo "PROFILE_EXIT=$rc"
@@ -46,13 +46,14 @@ jobs:
             test -z "$(git ls-files --others --exclude-standard -- src test)"
             test "$rc" = 0
           } 2>&1 | tee artifacts/profile/verification.log
-          grep -q '^STAGE52_PROFILE_START ' artifacts/profile/verification.log
+          grep -q '^STAGE52_PROFILE_START modules=53 tests=621$' artifacts/profile/verification.log
+          grep -q '^STAGE52_PROFILE_PURE_SUM tests=621 ' artifacts/profile/verification.log
+          grep -q '^STAGE52_PROFILE_END modules=53 tests=621 ' artifacts/profile/verification.log
           grep -q '^STAGE52_CALL_TIME ' artifacts/profile/verification.log
-          grep -q '^STAGE52_PROFILE_END ' artifacts/profile/verification.log
-      - name: Konservu la profilajn pruvojn
+      - name: Konservu la plenan profil-pruvon
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-per-test-profile-candidate
+          name: gleam-stage52-full-suite-profile-candidate
           path: artifacts/profile/verification.log
           if-no-files-found: error
