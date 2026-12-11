@@ -18,7 +18,7 @@ jobs:
         with:
           otp-version: '28'
           gleam-version: '1.18.1'
-      - name: Profilu ĉiujn 621 testojn kaj la kvin plej longajn
+      - name: Profilu la 54 testmodulojn kaj la 621 testojn
         shell: bash
         run: |
           set -euo pipefail
@@ -46,9 +46,9 @@ jobs:
             test -z "$(git ls-files --others --exclude-standard -- src test)"
             test "$rc" = 0
           } 2>&1 | tee artifacts/profile/verification.log
-          grep -q '^STAGE52_PROFILE_START modules=53 tests=621$' artifacts/profile/verification.log
+          grep -q '^STAGE52_PROFILE_START modules=54 tests=621$' artifacts/profile/verification.log
           grep -q '^STAGE52_PROFILE_PURE_SUM tests=621 ' artifacts/profile/verification.log
-          grep -q '^STAGE52_PROFILE_END modules=53 tests=621 ' artifacts/profile/verification.log
+          grep -q '^STAGE52_PROFILE_END modules=54 tests=621 ' artifacts/profile/verification.log
           grep -q '^STAGE52_CALL_TIME ' artifacts/profile/verification.log
       - name: Konservu la plenan profil-pruvon
         if: always()

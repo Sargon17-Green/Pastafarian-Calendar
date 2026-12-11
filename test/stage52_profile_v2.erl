@@ -8,7 +8,7 @@ test_modules() ->
     [bootstrap_test, bootstrap_validation_boundaries_test] ++
     [list_to_atom("discovery_" ++ two_digits(N) ++ "_test") || N <- lists:seq(1, 47)] ++
     [pastafari_date_converter_test, patch_01_test, patch_02_test,
-     source_catalog_freeze_test].
+     source_catalog_freeze_test, 'reference@sauce'].
 
 test_functions() ->
     lists:sort(lists:flatmap(fun(M) ->
@@ -96,7 +96,7 @@ measure(M, F, Mode, Limit) ->
 run() ->
     Modules = test_modules(),
     Tests = test_functions(),
-    true = length(Modules) =:= 53,
+    true = length(Modules) =:= 54,
     true = length(Tests) =:= 621,
     io:format("STAGE52_PROFILE_START modules=~p tests=~p~n",
               [length(Modules), length(Tests)]),
