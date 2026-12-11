@@ -1,0 +1,32 @@
+name: Avgrensa V160–V161-kontroll
+
+on:
+  push:
+    branches:
+      - qa/awk-nynorsk-cd-v161-place-add-v160-20261211
+
+permissions:
+  contents: read
+
+jobs:
+  kandidatkontroll:
+    name: Kandidat-, syntaks- og heiltalskontroll
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Hent heile greinshistoria
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Kontroller C/D-para og dei uavhengige heiltalsverdiane
+        run: python3 qa/awk_v160_v161.py
+
+      - name: Last opp kontrollprov
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: awk-v160-v161-prov
+          path: qa-output/awk-v160-v161/
+          if-no-files-found: warn
+          retention-days: 7
