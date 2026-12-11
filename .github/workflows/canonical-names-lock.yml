@@ -543,14 +543,17 @@ jobs:
           timeout 70s node --max-old-space-size=384 tests/sm83_v32_boundary_skew_qa.js "$out/SKEW.json"
           timeout 100s python3 tests/sm83_v32_scaled_blocks_qa.py "$reference" "$out/BLOCKS.json"
           timeout 30s python3 tests/sm83_v32_prefix_payload_bound.py "$out/BOUND.json"
+          timeout 45s python3 tests/sm83_v32_common_divisor_qa.py "$out/DIVISOR.json"
           cmp "$out/AUDIT.json" tests/evidence/sm83_v32_boundary_polynomial_audit_20261211.json
           cmp "$out/SKEW.json" tests/evidence/sm83_v32_boundary_skew_20261211.json
           cmp "$out/BLOCKS.json" tests/evidence/sm83_v32_scaled_blocks_20261211.json
           cmp "$out/BOUND.json" tests/evidence/sm83_v32_prefix_payload_bound_20261211.json
+          cmp "$out/DIVISOR.json" tests/evidence/sm83_v32_common_divisor_20261211.json
+          cp tests/sm83_v32_common_divisor_qa.py "$out/"
           cp tests/sm83_v32_{boundary_polynomial_qa.js,boundary_polynomial_audit.py,boundary_skew_qa.js,shared_prefix_qa.js,scaled_blocks_qa.py,prefix_payload_bound.py} "$reference" "$out/"
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
           cd "$out"
-          sha256sum RESULT.json AUDIT.json SKEW.json BLOCKS.json BOUND.json run.log audit.log SOURCE_SHA sm83_v32_* > SHA256SUMS
+          sha256sum RESULT.json AUDIT.json SKEW.json BLOCKS.json BOUND.json DIVISOR.json run.log audit.log SOURCE_SHA sm83_v32_* > SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: always()
         with:

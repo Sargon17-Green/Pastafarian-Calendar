@@ -138,7 +138,9 @@ rgbasm/rgblink v1.0.4 ወ18 B ዘትእዛዝ ተሣነዩ። 43 ሕጋውያን
 ሐዲስ ሰማዕት በdmg-native-smoke ይነብር በ`sm83-v32-boundary-polynomial-${GITHUB_SHA}`።
 ይትመርመር SHA256SUMS ምስለ SOURCE_SHA፡ RESULT፡ AUDIT፡ SKEW፡ BLOCKS፡ BOUND ወምንጮች።
 
-## ዘይቀጽል በምዕራፍ 1
+## ኪዳነ ሕብረ መክፈልት በምዕራፍ 1
+
+[ፍሬ ወወሰን ለነፍስ ወከፍ ክፍል](V32_COMMON_DIVISOR_20261211.md)።
 
 ፈትን ሕብረ መክፈልት ለH ዘአሐዱ ክፍል [0,m)። እስመ ይትደገሙ ብዜታተ M በጎረቤታት፡
 ይኹን G(d)=gcd ዘኵሉ H ዘይትዐቀብ በd ምስለ ቀዳሚ ዘይትነበብ ለd+1። ይትዐቀብ G አሐተ ጊዜ ወQ_j=H_j/G።
