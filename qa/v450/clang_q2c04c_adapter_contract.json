@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_FAIL_CLOSED_GUARD_AND_QUERY_COPIES_FIXTURES_ACCEPTED_MONITOR_PORT_PENDING",
+  "status": "Q2C04C_CLANG_ONLY_MONITOR_COMPONENT_GENERATION_PREPARED_NOT_RUN",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -110,7 +110,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
+  "next": "Generate and inspect the three isolated monitor components. Then port the actual Clang worker and outer around the closed gate and exact Q2C04b receipt.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -452,5 +452,21 @@
       "debug_adapter_v446 -> fixture_v433 -> compile_policy_v430"
     ],
     "next": "Create Clang-only backend/supervisor/debug-adapter copies to remove transitive MSVC compile_policy_v430 imports; then port worker/outer monitor."
+  },
+  "monitor_component_generation": {
+    "status": "PREPARED_NOT_RUN",
+    "script": "qa/v450/clang_q2c04c_generate_monitor_slice.py",
+    "workflow": ".github/workflows/issue29-v450-clang-q2c04c-monitor-generation.yml",
+    "generated_files": [
+      "clang_q2c04c_supervisor.py",
+      "clang_q2c04c_backend.py",
+      "clang_q2c04c_debug_adapter.py"
+    ],
+    "transformations": [
+      "Replace V431 supervisor import with a Clang-only Created/Snapshot data contract.",
+      "Copy generic Win32 backend with no compile_policy_v430 dependency.",
+      "Copy debug-event Sequence/Monitor, remove fixture_v433 environment harness and Python-only root pin; delegate path/hash admission to ClangModuleGate."
+    ],
+    "scope": "AST/source transforms only; no source import, backend instantiation, process creation or compiler invocation."
   }
 }
