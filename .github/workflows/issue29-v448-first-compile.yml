@@ -51,13 +51,19 @@ jobs:
           New-PrivateDirectory $boot
           try{
             if($env:GITHUB_RUN_ATTEMPT -ne '1' -or $env:GITHUB_EVENT_NAME -ne 'push' -or $env:GITHUB_REF -ne 'refs/heads/qa/issue29-27-v425-sdk-inventory' -or $env:ImageOS -ne 'win22' -or $env:ImageVersion -ne '20261129.381.1' -or $env:RUNNER_ARCH -ne 'X64'){throw 'Scope or image drift'}
-            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne 'aabaff8abf7df02da93b2418e8e3076fe56953d4'){throw 'Commit/parent drift'}
+            if((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse HEAD^) -ne '6121a6c910cb7f847864454e25dac0f72aa08134'){throw 'Commit/parent drift'}
             $bundle=Join-Path $env:GITHUB_WORKSPACE 'qa/v448/compile_v448.zip'
-            if((Get-Item -LiteralPath $bundle).Length -ne 35928 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5'){throw 'Bundle drift'}
+            if((Get-Item -LiteralPath $bundle).Length -ne 36296 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef'){throw 'Bundle drift'}
             Expand-Archive -LiteralPath $bundle -DestinationPath $boot
             $expected=@('acl_preflight_v448.ps1','adjudicate_v448.py','build_manifest_v448.py','compile_outer_v448.py','compile_worker_v448.py','module_gate_v445.py','namespace_membership_v431.py','preflight_v448.py','run_v448.ps1','source/diagnostic_job_observe_v417.c','source/diagnostic_launch_v410.c','source/diagnostic_sdk_abi_v417.c')
             $found=@(Get-ChildItem -LiteralPath $boot -Recurse -File -Force | ForEach-Object {[IO.Path]::GetRelativePath($boot,$_.FullName).Replace('\','/')})
             if($found.Count -ne $expected.Count -or @(Compare-Object ($expected | Sort-Object) ($found | Sort-Object)).Count){throw 'Bundle membership'}
+            $worker=Join-Path $boot 'compile_worker_v448.py'
+            if((Get-Item -LiteralPath $worker).Length -ne 26040 -or (Get-FileHash -LiteralPath $worker -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'ee38d636db2ec261b9fa4df17cf7c31113e5c4f9e628172070f5679e5d93f06f'){throw 'V450 worker runtime pin drift'}
+            $pinReceiptPath=Join-Path $env:GITHUB_WORKSPACE 'qa/v450/runtime_module_pin_receipt.json'
+            $pinReceipt=Get-Content -LiteralPath $pinReceiptPath -Raw | ConvertFrom-Json
+            if($pinReceipt.status -ne 'RUNTIME_PIN_ADDED_NOT_COMPILED' -or $pinReceipt.new_bundle_sha256 -ne '8cdcb70d98f0132c8d4e1d952679446d58837851b4adfd445956b1feda60c0ef' -or $pinReceipt.worker_sha256 -ne 'ee38d636db2ec261b9fa4df17cf7c31113e5c4f9e628172070f5679e5d93f06f' -or $pinReceipt.worker_bytes -ne 26040 -or $pinReceipt.runtime_module.path -ne 'C:\Windows\System32\rsaenh.dll' -or $pinReceipt.runtime_module.size -ne 232984 -or $pinReceipt.runtime_module.sha256 -ne '659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe' -or $pinReceipt.compiler_executed -ne $false -or $pinReceipt.native_executed -ne $false -or $pinReceipt.link_executed -ne $false){throw 'V450 runtime pin receipt drift'}
+
             $sourcePins=Join-Path $env:GITHUB_WORKSPACE 'source_pins.json'
             $observed=(Get-FileHash -LiteralPath $sourcePins -Algorithm SHA256).Hash.ToLowerInvariant()
             [ordered]@{git_blob=(git hash-object --no-filters -- $sourcePins);observed_sha256=$observed;expected_sha256='5dacfce6d68c80ead5c313e4905463ed0d109a76b2f6856d4ff7f7b9fcfc2c4d';prior_run=48499727131;prior_compiler_created=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'checkout_correction.json') -Encoding utf8
