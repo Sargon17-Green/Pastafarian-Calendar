@@ -1,0 +1,155 @@
+{
+  "status": "Q2C03_OFFLINE_GRAPH_REVIEW_COMPLETE_TARGETED_STATIC_SYMBOL_PROBE_PENDING",
+  "base": "4e96f7eaad654168b62ed332418679816688a0d1",
+  "evidence": {
+    "outer_artifact_id": 16542237314,
+    "outer_bytes": 375841,
+    "outer_sha256": "329f4aa7d4538ef73b7afa7c6735223ef3e14114b1f83d961a6bec80423bf6f0",
+    "outer_crc_verified": 5,
+    "outer_internal_sha256_verified": 4,
+    "nested_bytes": 374032,
+    "nested_sha256": "33e604daa5eec7891abfc515e5f16c78c90abe599d8ea5f115a332a1ddb84537",
+    "nested_crc_verified": 5,
+    "nested_internal_sha256_verified": 4,
+    "pe_sha256": "3451f3a9aced66375a7434f2badccba1a190a8d49ba18525c9e457005100bd47"
+  },
+  "graph": {
+    "paths": 326,
+    "edges": 12311,
+    "edge_endpoints_in_census": true,
+    "unresolved_exact_list_consistent": true,
+    "root_normal": [
+      "advapi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "version.dll"
+    ],
+    "root_delay": [
+      "ole32.dll",
+      "shell32.dll"
+    ],
+    "ordinary_candidate_reachable_including_root": 14,
+    "ordinary_candidate_reachable_modules": [
+      "clang-cl.exe",
+      "advapi32.dll",
+      "bcrypt.dll",
+      "combase.dll",
+      "kernel32.dll",
+      "kernelbase.dll",
+      "msvcp_win.dll",
+      "msvcrt.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "rpcrt4.dll",
+      "sechost.dll",
+      "ucrtbase.dll",
+      "version.dll"
+    ],
+    "all_candidate_reachable_including_root": 326,
+    "ordinary_reachable_source_edges": {
+      "import": 404,
+      "delay": 129
+    },
+    "ordinary_reachable_source_ambiguous_normal_edges": 31,
+    "ambiguous_edges": {
+      "normal_hashed_prefix": 620,
+      "normal_exact_schema": 11,
+      "delay_hashed_prefix": 1,
+      "delay_exact_schema": 1,
+      "max_candidates_per_edge": 2
+    },
+    "unresolved": {
+      "all": 91,
+      "unique_names": 42,
+      "exact_schema_empty_host": 53,
+      "hashed_prefix_empty_host": 33,
+      "no_schema_match": 5,
+      "ordinary_reachable_source_edges": 7,
+      "ordinary_reachable_source_details": [
+        [
+          "advapi32.dll",
+          "ext-ms-win32-subsystem-query-l1-1-0.dll"
+        ],
+        [
+          "kernel32.dll",
+          "ext-ms-win-oobe-query-l1-1-0.dll"
+        ],
+        [
+          "combase.dll",
+          "ext-ms-win-com-apartmentrestriction-l1-1-0.dll"
+        ],
+        [
+          "combase.dll",
+          "ext-ms-win-com-suspendresiliency-l1-1-0.dll"
+        ],
+        [
+          "combase.dll",
+          "ext-ms-win-core-winrt-remote-l1-1-0.dll"
+        ],
+        [
+          "sechost.dll",
+          "ext-ms-win-security-chambers-l1-1-0.dll"
+        ],
+        [
+          "rpcrt4.dll",
+          "ext-ms-win-core-winrt-remote-l1-1-0.dll"
+        ]
+      ],
+      "non_schema_names": {
+        "hvsifiletrust.dll": 2,
+        "updateapi.dll": 1,
+        "wfdsconmgr.dll": 1,
+        "wpaxholder.dll": 1
+      }
+    }
+  },
+  "forwarders": {
+    "recorded_strings_per_source": 2620,
+    "source_modules": 36,
+    "distinct_target_module_names": 88,
+    "classification": {
+      "target_basename_in_census": 1837,
+      "target_import_schema_candidates_observed": 304,
+      "target_not_in_observed_import_graph": 479
+    },
+    "ordinary_reachable_source_strings": {
+      "target_basename_in_census": 313,
+      "target_import_schema_candidates_observed": 53,
+      "target_not_in_observed_import_graph": 35
+    },
+    "outside_observed_import_graph_target_counts": {
+      "shunimpl.dll": 407,
+      "ieframe.dll": 30,
+      "api-ms-win-core-perfcounters-l1-2-0.dll": 14,
+      "api-ms-win-core-processthreads-l1-1-6.dll": 5,
+      "api-ms-win-core-enclave-l1-1-0.dll": 4,
+      "schedcli.dll": 4,
+      "api-ms-win-core-file-l1-2-3.dll": 2,
+      "api-ms-win-core-timezone-l1-1-1.dll": 2,
+      "api-ms-win-core-url-l1.dll": 1,
+      "api-ms-win-service-private-l1-1-1.dll": 1,
+      "api-ms-win-core-debug-l1-1-2.dll": 1,
+      "api-ms-win-core-processthreads-l1-1-4.dll": 1,
+      "api-ms-win-core-processthreads-l1-1-5.dll": 1,
+      "api-ms-win-core-sysinfo-l1-2-2.dll": 1,
+      "api-ms-win-core-sysinfo-l1-2-6.dll": 1,
+      "api-ms-win-core-systemtopology-l1-1-2.dll": 1,
+      "api-ms-win-core-wow64-l1-1-2.dll": 1,
+      "ext-ms-win-gdi-desktop-l1-1-0.dll": 1,
+      "mswsock.dll": 1
+    },
+    "limitations": "Forwarder strings are all recorded export targets, not necessarily imports used by Clang. The old inventory stores import-edge schema evidence rather than every schema entry; absent target in graph is not evidence of absence on the host or lack of exported symbol."
+  },
+  "method": "Offline analysis of verified nested PE census: case-insensitive exact path set, BFS candidate-union edges for normal only and normal+delay, group unresolved edges by schema match/empty host, split each export-forwarder string at final dot and normalize DLL basename; compare to observed path basenames and import-edge candidate map. All edge endpoints and unresolved membership verified.",
+  "scope": {
+    "compiler_executed": false,
+    "link_executed": false,
+    "native_executed": false,
+    "compile_authority_used": false,
+    "execution_gate_open": false,
+    "runtime_module_admission": "NOT_AUTHORIZED",
+    "acl_policy_changed": false
+  },
+  "next": "One bounded static host probe of exact API-set schema, all recorded forwarder target symbols and root import symbol chains. Rehash existing candidate files, report separate observed new target files, no LoadLibrary/GetProcAddress or target execution. Q2C03 remains open; Q3 blocked."
+}
