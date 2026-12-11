@@ -1,0 +1,50 @@
+name: Gleam Stadio52 komuna ŝtonaro QA
+on:
+  push:
+    branches:
+      - 'qa/gleam-stage52-shared-stones-20261211'
+permissions:
+  contents: read
+jobs:
+  kontrolu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Ekzaktaj komparoj kaj puraj tempoj
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/qa
+          {
+            echo "HEAD=$(git rev-parse HEAD)"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s~n", [erlang:system_info(otp_release)]), halt().'
+            gleam format --check src test
+            set +e
+            timeout -k 10s 300s gleam test
+            rc=$?
+            set -e
+            echo "QA_ELIRKODO=$rc"
+            git diff --exit-code
+            git diff --cached --exit-code
+            test -z "$(git ls-files --others --exclude-standard -- src test)"
+            test "$rc" = 0
+          } 2>&1 | tee artifacts/qa/verification.log
+          grep -q '^PORD_EGALAJ=520 KUMULAJ_EGALAJ=513$' artifacts/qa/verification.log
+          test "$(grep -c '^PURA_TEMPO .* SUKCESO$' artifacts/qa/verification.log)" = 3
+          grep -q '^QA_FINO SUKCESO$' artifacts/qa/verification.log
+      - name: Konservu pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-shared-stones-qa
+          path: artifacts/qa/verification.log
+          if-no-files-found: error
