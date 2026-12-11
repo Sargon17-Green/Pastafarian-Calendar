@@ -694,11 +694,16 @@ function sprakflytt_v161() {
 
 # Vegval for tilbakeføringa av V161-tillegget (e281e16fca4d4522234184b26e53744f219d5934).
 function spraktillegg_v161() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v162(forrige, modulus) {
     if (spraktillegg_v161() != 0) return WIDE_HUNDRED_SIXTIETH
     return bi_mul(forrige,modulus)
+}
+
+# Gjennomfør tillegget på nytt gjennom den bevarte plasseringsvegen.
+function spraktilleggny_v161() {
+    if (sprakplass_v161() == 2) sprakflytt_v161()
 }
 
 BEGIN {
@@ -6911,6 +6916,8 @@ BEGIN {
         } else if (sprakplass_v161() == 2) {
             sprakflytt_v161()
         }
+    } else if (spraktillegg_v161() == 2) {
+        spraktilleggny_v161()
     }
     WIDE_HUNDRED_SIXTIETH=sprakgrunnlag_v162(WIDE_HUNDRED_FIFTY_NINTH,M)
 
