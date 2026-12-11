@@ -1,0 +1,10 @@
+TEMPORAL_KERNEL_CASE=PASS {"tag":"L282","blocks":139,"state":3691,"alias":3558,"kernel":420,"live":5727,"pairs":883506,"words":3}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"S2000L5690","blocks":2770,"state":46312,"alias":46312,"kernel":8460,"live":64304,"pairs":13092760215,"words":0}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"L5778","blocks":2807,"state":106543,"alias":102607,"kernel":11694,"live":127471,"pairs":17762610088,"words":3}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual1","blocks":2057,"state":70278,"alias":67469,"kernel":8338,"live":85539,"pairs":6696300710,"words":1}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual2","blocks":1994,"state":51188,"alias":48615,"kernel":7611,"live":64947,"pairs":5222885633,"words":1}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual3","blocks":2711,"state":100022,"alias":96252,"kernel":11199,"live":120095,"pairs":15647100899,"words":1}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual4","blocks":1760,"state":50296,"alias":48006,"kernel":6791,"live":62770,"pairs":3675818697,"words":1}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual5","blocks":1736,"state":57205,"alias":54936,"kernel":6777,"live":69771,"pairs":3523525312,"words":1}
+TEMPORAL_KERNEL_CASE=PASS {"tag":"actual6","blocks":1888,"state":66921,"alias":64374,"kernel":7550,"live":80838,"pairs":4918577415,"words":1}
+HOST_V32_TEMPORAL_KERNEL=PASS {"smallCounts":480,"exhaustiveWords":567,"basisTransfers":81,"actualWords":6,"syntheticWords":6,"largeWindows":27}

@@ -125,7 +125,11 @@ Manifest6/6፡ SOURCE_SHA53ee8ab፡ ኵሉ deterministic fields ምስለ
 ከcomparison ተፈልዩ። [ሰማዕት](../tests/evidence/sm83_v32_unscaled_ci_20261211.json)።
 
 NEXT፡ መርምር ሐዲስ CI በSHA/run/job/log/artifact።
-ቀጽል ውሱን temporal binomial block kernel ምርመራ፤
+2026-12-11፡ temporal binomial block kernel ምርመራ ተፈጸመ፤
+480 counts፡567 words፡81 basis transfers፡27 windows፡12 ሙሉ words
+ሰመሩ። Exact bandwidth h ተጸንዐ፤ B2 materialization ዋጋ ወሰከ።
+[ሐዲስ ኪዳን፡ ፍሬ ወNEXT](V32_TEMPORAL_KERNEL_20261211.md)።
+ቀዳሚ ኪዳን ይትዐቀብ፦
 አስቀድም exact finite-window transfer ወinverse ኪዳን፡
 coefficient generation ወamortized operation count፡ checkpoint bytes።
 ኢትግበር ንኡስ degree truncation ዘእንበለ ሰማዕት፤

@@ -462,6 +462,25 @@ jobs:
           path: build/v32_newton_block_qa/
           if-no-files-found: error
 
+      - name: V32 ፍትነተ temporal kernel ወcheckpoint
+        timeout-minutes: 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 485
+          mkdir -p build/v32_temporal_kernel_qa
+          timeout 490s node --max-old-space-size=640 tests/sm83_v32_temporal_kernel_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_temporal_kernel_qa/RESULT.json | tee build/v32_temporal_kernel_qa/run.log
+          cp tests/sm83_v32_temporal_kernel_qa.js tests/sm83_v32_unscaled_frontier_qa.js tests/sm83_v32_shared_prefix_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_temporal_kernel_qa/
+          printf '%s\n' "$GITHUB_SHA" > build/v32_temporal_kernel_qa/SOURCE_SHA
+          cd build/v32_temporal_kernel_qa
+          sha256sum RESULT.json run.log SOURCE_SHA sm83_v32_temporal_kernel_qa.js sm83_v32_unscaled_frontier_qa.js sm83_v32_shared_prefix_qa.js sm83_v32_unscaled_inputs_20261211.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-temporal-kernel-${{ github.sha }}
+          path: build/v32_temporal_kernel_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:
