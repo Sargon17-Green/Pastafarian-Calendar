@@ -1,0 +1,79 @@
+{
+  "schema": "sm83-v32-count-cell-qa-diagnostics-v1",
+  "failures": [
+    {
+      "failure": {
+        "result": "FAIL",
+        "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+        "phase": "run",
+        "error": "AssertionError('not a pure DMG cartridge')",
+        "stage1Accepted": false
+      },
+      "failureSHA256": "d50f65b30ca84bded6b54d24eb8b6a23c5076d15bc664bea5321eda97d9a4dfa",
+      "buildReceiptSHA256": "0984834fe6151db25afa8a5ab5b39070e7ccae09e96bbaf4fd9f61ac88591dc6",
+      "build": {
+        "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+        "sourceSHA256": {
+          "tests/v32_banked_count_cell_qa.asm": "4e941825e18b2734884312179ba4d8fa7aae8bca2398305476bbdb49b35cfdf0",
+          "tests/test_sm83_v32_banked_count_cell.py": "235e634e1e2ca1118158b2adca28daf0a35de2f8937f38283e0c21819bbbcddf",
+          "tests/test_sm83_v32_resource_trace.py": "0a8b7df27a2fb075fb46797f0e603bb71863696de55cfbfe6fa0d346d4f084b2",
+          "tests/test_rom.py": "b3792fbcc6a748fe304cd441b7e06492b14b2eea2d6d579483116ab5ba00f9ec",
+          "tests/test_sm83_v32_count_cell_oracle.py": "dae928059da2f154253c25fc8ea7ba217f8f03667eb9e5ea7209cb9b084dab92",
+          "src/runtime/mbc5.asm": "087afda0bf7d8f8a4822ae7373d25e3fef0403922e60284ba49957ed1184c8a0",
+          "src/runtime/sram_lease.asm": "429b0be5390daa3719e5e8f618b47c83afbdcb170617fda3305a811745c39a88",
+          "src/runtime/sram_owner.asm": "7832c5de5e09adf40c22fa869cb47f0adbe4796695bbecddeb28156e2ff0cf22",
+          "src/runtime/v32_arena_locate.asm": "3b31e8b2c692723d670b6abdb5673df841bb4a0689cc894d45448a984dfb6b45",
+          "src/runtime/v32_arena_dispatch.asm": "470ad3db3a79b51ec7ba89ff95ed5f2bdb6dfa85d1c2bd76f331bf8ed2ac6313",
+          "src/runtime/v32_banked_mersenne_div_small.asm": "89f8618ba21f41a79d6431f91ae5bb3cb4401821e5e6415dccc981d21cc83442",
+          "src/runtime/v32_byte_suffix_chunk.asm": "f056b34254a94cabfadef52fd27f27c79dc357285363ee2bb9c3f8949d4720e6",
+          "src/runtime/v32_banked_mersenne_add.asm": "6cbeb9d644a581df21ed909e6015b2cc59f5d86fc2bc13ddb2aa3ee136feabf1",
+          "src/runtime/v32_banked_mersenne_mul_small.asm": "fa7bd5202686f178d10cde56795f262b46280386b2713b12f52a1f4fcbc94d01",
+          "src/runtime/v32_banked_count_cell.asm": "54976f59f28d6b4e117509af719fac118909884c3111fe286fd3e418555bdb77"
+        },
+        "products": {
+          "qa.gb": "0ea2f5398362aa334ef01bfc6b45976c6bfd308859a01597ea1c3096444e6fba",
+          "qa.map": "6f71eb2cb55497f6f8963811ce14c920b1841bebc763b05f912576e826d6b12e",
+          "qa.sym": "b6b44c9ecb2410c6bdd3dc44fe337417860843b18be0cf6dc46da00a3ca28a8a"
+        }
+      }
+    },
+    {
+      "failure": {
+        "result": "FAIL",
+        "error": "INSTRUCTION_HOOK_MEMORY_ERROR",
+        "scope": "QA_INSTRUMENTATION",
+        "nativeCellPreviouslyPassed": 387
+      },
+      "failureSHA256": "08fafd728e3a130bb048bade1e76fbfc315faa5609acb3bd7b853aa29c448d97",
+      "buildReceiptSHA256": "8d9fefc5003c33f342fe1c64f403ec92fbef10ad8a38a5d018bc7b65c43d089e",
+      "build": {
+        "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+        "sourceSHA256": {
+          "tests/v32_banked_count_cell_qa.asm": "4e941825e18b2734884312179ba4d8fa7aae8bca2398305476bbdb49b35cfdf0",
+          "tests/test_sm83_v32_banked_count_cell.py": "47bab6ac7de90832e3553930fc91d13673b5b1f9819ef3a69e07da855ff82711",
+          "tests/test_sm83_v32_resource_trace.py": "0a8b7df27a2fb075fb46797f0e603bb71863696de55cfbfe6fa0d346d4f084b2",
+          "tests/test_rom.py": "b3792fbcc6a748fe304cd441b7e06492b14b2eea2d6d579483116ab5ba00f9ec",
+          "tests/test_sm83_v32_count_cell_oracle.py": "5cfaa64b6f058e6a9f4e035ea44fece75dc48ef9a3e8144cbcb3ed3d10a6e72b",
+          "src/runtime/mbc5.asm": "087afda0bf7d8f8a4822ae7373d25e3fef0403922e60284ba49957ed1184c8a0",
+          "src/runtime/sram_lease.asm": "429b0be5390daa3719e5e8f618b47c83afbdcb170617fda3305a811745c39a88",
+          "src/runtime/sram_owner.asm": "7832c5de5e09adf40c22fa869cb47f0adbe4796695bbecddeb28156e2ff0cf22",
+          "src/runtime/v32_arena_locate.asm": "3b31e8b2c692723d670b6abdb5673df841bb4a0689cc894d45448a984dfb6b45",
+          "src/runtime/v32_arena_dispatch.asm": "470ad3db3a79b51ec7ba89ff95ed5f2bdb6dfa85d1c2bd76f331bf8ed2ac6313",
+          "src/runtime/v32_banked_mersenne_div_small.asm": "89f8618ba21f41a79d6431f91ae5bb3cb4401821e5e6415dccc981d21cc83442",
+          "src/runtime/v32_byte_suffix_chunk.asm": "f056b34254a94cabfadef52fd27f27c79dc357285363ee2bb9c3f8949d4720e6",
+          "src/runtime/v32_banked_mersenne_add.asm": "6cbeb9d644a581df21ed909e6015b2cc59f5d86fc2bc13ddb2aa3ee136feabf1",
+          "src/runtime/v32_banked_mersenne_mul_small.asm": "fa7bd5202686f178d10cde56795f262b46280386b2713b12f52a1f4fcbc94d01",
+          "src/runtime/v32_banked_count_cell.asm": "54976f59f28d6b4e117509af719fac118909884c3111fe286fd3e418555bdb77"
+        },
+        "products": {
+          "qa.gb": "1d29d32397ea6168b9307c653dfaffd79b75307b0d650a2d2d39b515d8451afa",
+          "qa.map": "6f71eb2cb55497f6f8963811ce14c920b1841bebc763b05f912576e826d6b12e",
+          "qa.sym": "b6b44c9ecb2410c6bdd3dc44fe337417860843b18be0cf6dc46da00a3ca28a8a"
+        }
+      }
+    }
+  ],
+  "finalResult": "PASS",
+  "finalChecks": 387,
+  "arithmeticChangedAfterFirstPass": false
+}

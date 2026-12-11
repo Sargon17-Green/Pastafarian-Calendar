@@ -360,6 +360,34 @@ jobs:
           path: build/v32_banked_mersenne_div_qa/
           if-no-files-found: error
 
+      - name: V32 ስብስበ count cell በarena
+        timeout-minutes: 4
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          GOMAXPROCS: '2'
+          GOMEMLIMIT: 256MiB
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 190
+          timeout 200s python tests/test_sm83_v32_banked_count_cell.py --phase build
+      - name: V32 ፍትነተ count cell ወወሰነ T
+        timeout-minutes: 5
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 786432
+          ulimit -t 250
+          timeout 270s python tests/test_sm83_v32_banked_count_cell.py --phase run --wall-seconds 240
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-count-cell-${{ github.sha }}
+          path: build/v32_banked_count_cell_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

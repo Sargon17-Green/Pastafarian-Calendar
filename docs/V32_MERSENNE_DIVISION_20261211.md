@@ -87,10 +87,7 @@ Native395 23/23 payloads፡ Native396 72/72 እኩላን።
 
 ## NEXT
 
-መርምር ሐዲስ CI smoke በSHA/job/log/BUILD/RESULT/artifact።
-ድኅረዚ ደምር add/mul/div በክፍለ count recurrence ዘተወሰነ፡
-fourTight e7927/7949/7993/8009፡ independent exact oracle፡
-ወትክክለ T/stack/lease/scrub ልክዕ። ቅድመ ሙሉ ረጅም ፍትነት፡
-አነጻጽር measured operation trace ምስለ8426880000 T ወሰን።
-ዘእንበለ ትክክለ ሙሉ count/CRT/rank/unrank ወ120000-frame ሰማዕት
-V32 ወStage1 ኢይትወከፉ። ይእዜ isolated QA ROM ባሕቲቱ።
+[Count cell ተገብረ](V32_COUNT_CELL_20261211.md)፡ 387/387 ፍትነታት።
+ሙሉ fixed-width composition ኢይበቅዕ T ወሰን፤ ሰማዕት ወNEXT
+ውስተ count-cell ኪዳን። ቀጽል fused ratio/paired-cell ውሱን
+ምርመራ፡ ዘእንበለ ውላጤ 8426880000 T ወሰን።

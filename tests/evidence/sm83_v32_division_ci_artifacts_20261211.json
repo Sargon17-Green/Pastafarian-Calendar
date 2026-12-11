@@ -1,0 +1,220 @@
+{
+  "schema": "sm83-v32-division-ci-artifacts-v1",
+  "run": 48806965630,
+  "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+  "verifiedArtifacts": 14,
+  "division": {
+    "artifact": 16534887897,
+    "zipSHA256": "3a0f82c2218af9025814be0a56cecb43ab3c062ad2d8da02288185fd1d5a6f5a",
+    "zipBytes": 111277,
+    "crc": "PASS",
+    "manifestEntries": 18,
+    "recordsEqual": 1427,
+    "buildSHA256": "e076cad681e0cd81a3f25fdeb06b25f8a9406e5fe5290e6177218635627e03a0",
+    "sourceSHA": "5bfd7b011f362bd578c744809ce80de52f57b8d3",
+    "ROM": "0dea86683f3d9fae585d0f3963fa0015b3aa4d41d8ad88b0c013c8a49c1d7ed3"
+  },
+  "otherArtifacts": [
+    {
+      "id": 16534864080,
+      "name": "sm83-v32-mapped-chunk-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 9931,
+      "sha256": "f84b5ac21462dfa8810acab3cb786a3a7abb489a6e114f8ad645d82ebb72f9f9",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "SHA256SUMS",
+          "entries": 5
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": []
+    },
+    {
+      "id": 16534652907,
+      "name": "sm83-native393-bowl-answer-rank",
+      "bytes": 33642,
+      "sha256": "ce68dadff58896037eabf95e931872237a346114887db0b11cd8c7e2ee6de8b3",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16534568361,
+      "name": "sm83-native392-bowl-answer",
+      "bytes": 33206,
+      "sha256": "d88d2b050e520602386fe19ed6133f4ecb8a2f2f0705ec80e214f315ec3d0606",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16534549319,
+      "name": "sm83-v32-mersenne-add-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 24441,
+      "sha256": "67000c7f395e83287457f4b92e84e7f1aaf4db53c218dfa3345498695d2de580",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "SHA256SUMS",
+          "entries": 11
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": [
+        {
+          "result": "PASS",
+          "checks": 1987
+        }
+      ]
+    },
+    {
+      "id": 16534319917,
+      "name": "sm83-native396-directional",
+      "bytes": 42859,
+      "sha256": "1642c0efe3d7c97dfa3934c5012da21c210832b5c09d4ed9929388beb71d64f3",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16534307829,
+      "name": "sm83-v32-arena-dispatch-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 72438,
+      "sha256": "983e80aca52329c41d91b84fd6356e4088e802cea38752cbfd74ef99a7690ecc",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "RESOURCE_TRACE.sha256",
+          "entries": 1
+        },
+        {
+          "path": "SHA256SUMS",
+          "entries": 16
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": []
+    },
+    {
+      "id": 16533708103,
+      "name": "sm83-native394-gate-gap",
+      "bytes": 34557,
+      "sha256": "5db269db6662ecbd305e19fbb9ac3878f08592798fc4b4c90597e04a18a192d3",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16532768843,
+      "name": "sm83-native390-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 33158,
+      "sha256": "3a104dbf57bba4ff8c8cdf4bbf05d5c7c727bb06dc9eafdfa16a9dac041057e8",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16532703975,
+      "name": "sm83-v32-banked-mersenne-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 60275,
+      "sha256": "cea793bb5236fbf7522b97cf850179daf002a8fd6a84d596d4bc106aeafdeaec",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "SHA256SUMS",
+          "entries": 18
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": [
+        {
+          "result": "PASS",
+          "checks": 564,
+          "maxT": 320296,
+          "maxFrames": 5
+        }
+      ]
+    },
+    {
+      "id": 16532553972,
+      "name": "sm83-native395-gate-year",
+      "bytes": 42396,
+      "sha256": "437e6ecf62d55f4483c795a048310284b824093d91ce4893535ef0940218f08d",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16532289211,
+      "name": "sm83-v32-banked-mersenne-mul-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 96795,
+      "sha256": "6e59fa1a40ca9712cce519c0076868215f821899560f7fb07e583d08fb4bb584",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "SHA256SUMS",
+          "entries": 17
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": [
+        {
+          "result": "PASS",
+          "checks": 1436,
+          "maxT": 1255532,
+          "maxFrames": 18
+        }
+      ]
+    },
+    {
+      "id": 16532103922,
+      "name": "sm83-native391-poststirs",
+      "bytes": 33371,
+      "sha256": "84437bf8969d3d42eb8a7f00e34c281b3461806f8daec61b6200f4e055d88a29",
+      "crc": "PASS",
+      "manifests": [],
+      "sources": [],
+      "results": []
+    },
+    {
+      "id": 16531809414,
+      "name": "sm83-v32-modular-division-host-5bfd7b011f362bd578c744809ce80de52f57b8d3",
+      "bytes": 9380,
+      "sha256": "7e91237ec93b97b7966bf276e5acbffa071a4da7f3882a26ab4d493ff3bdb338",
+      "crc": "PASS",
+      "manifests": [
+        {
+          "path": "SHA256SUMS",
+          "entries": 3
+        }
+      ],
+      "sources": [
+        "SOURCE_SHA"
+      ],
+      "results": [
+        {
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "fullCIStatus": "IN_PROGRESS",
+  "stage1Accepted": false
+}
