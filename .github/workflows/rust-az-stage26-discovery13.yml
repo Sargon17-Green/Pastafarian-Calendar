@@ -1,0 +1,348 @@
+name: Rust Azərbaycan — Mərhələ 26 DISCOVERY13
+
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - 'DEVELOPMENT_STAGE.md'
+      - 'audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md'
+      - 'qa/stage26_biased_modulo/**'
+      - '.github/workflows/rust-az-stage26-discovery13.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  stage26-discovery13:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CARGO_BUILD_JOBS: '1'
+      CARGO_INCREMENTAL: '0'
+      CARGO_TARGET_DIR: /tmp/rust-az-stage26-target
+      RUST_TEST_THREADS: '1'
+    steps:
+      - name: Mənbəni yoxlanmış HEAD-dən götür
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Layihə, baza və mərhələ qapısı
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          audit='audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md'
+          previous='audit/STAGE_25_PATCH12_LATCHED_NEXT_BOWL_2026-12-11.md'
+          base='e4c939bc1a7e6ae3b676f6e995eeac93f50f0018'
+          execution_base='4d720705cc7e41b078094f84207004ec476fe3d3'
+          grep -Fxq 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI' "$audit"
+          grep -Fxq 'STAGE26_NUMBER=26' "$audit"
+          grep -Fxq 'STAGE26_KIND=DISCOVERY13' "$audit"
+          grep -Fxq "STAGE26_BASE_HEAD=$base" "$audit"
+          grep -Fxq "STAGE26_EXECUTION_BASE_HEAD=$execution_base" "$audit"
+          grep -Fxq 'STAGE25_TRANSITION_CI=PASS' "$audit"
+          grep -Fxq 'STAGE25_TRANSITION_RECHECKS=4/4_COMPLETED_SUCCESS' "$previous"
+          grep -Fxq 'STAGE26_BASELINE_CI_RECHECKS=3/3_COMPLETED_SUCCESS' "$audit"
+          grep -Fxq 'PATCH13_IMPLEMENTED=NO' "$audit"
+          grep -Fxq 'WIDE_SELECTION_MODIFIED=NO' "$audit"
+          grep -Fxq 'PRODUCTION_ENTRYPOINT=UNCHANGED' "$audit"
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          git merge-base --is-ancestor "$execution_base" "$GITHUB_SHA"
+          git diff --quiet "$base" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock
+          if grep -Fxq 'CURRENT_STAGE=25' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH12_STAGE25_ACCEPTED_READY_STAGE26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE25_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE26_CANDIDATE_STATUS=PREPARED_NOT_RUN' "$audit"
+            actual="$(git diff --name-only "$execution_base" "$GITHUB_SHA" | LC_ALL=C sort)"
+            expected="$(printf '%s\n' \
+              '.github/workflows/rust-az-stage26-discovery13.yml' \
+              'audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md' \
+              'qa/stage26_biased_modulo/Cargo.lock' \
+              'qa/stage26_biased_modulo/Cargo.toml' \
+              'qa/stage26_biased_modulo/oracle.py' \
+              'qa/stage26_biased_modulo/src/lib.rs' \
+              'qa/stage26_biased_modulo/tests/discovery13.rs' | LC_ALL=C sort)"
+            test "$actual" = "$expected"
+            mode='candidate'
+          elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'CURRENT_KIND=DISCOVERY13' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CURRENT_PATCH=PATCH12' DEVELOPMENT_STAGE.md
+            grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_STAGE26_ACCEPTED_READY_STAGE27' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE26_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'STAGE26_CANDIDATE_STATUS=CI_PASS_VERIFIED' "$audit"
+            grep -Fxq 'STAGE26_NATIVE=PASS' "$audit"
+            grep -Fxq 'STAGE26_ORACLE=PASS' "$audit"
+            grep -Fxq 'STAGE26_STRICT_RED=CONFIRMED_EXIT101' "$audit"
+            candidate_sha="$(sed -n 's/^STAGE26_CANDIDATE_CI_HEAD=//p' "$audit")"
+            test -n "$candidate_sha"
+            git merge-base --is-ancestor "$candidate_sha" "$GITHUB_SHA"
+            git diff --quiet "$candidate_sha" "$GITHUB_SHA" -- src tests Cargo.toml Cargo.lock qa/stage26_biased_modulo
+            mode='accepted'
+          else
+            echo 'Mərhələ vəziyyəti dəstəklənmir.' >&2
+            exit 1
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - name: Rust 1.100.1 alətlərini quraşdır
+        if: steps.gate.outputs.mode == 'candidate'
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+
+      - name: Sübut qovluğunu hazırla
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo 'PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI'
+            echo 'BASE_HEAD=e4c939bc1a7e6ae3b676f6e995eeac93f50f0018'
+            echo 'EXECUTION_BASE_HEAD=4d720705cc7e41b078094f84207004ec476fe3d3'
+            echo "HEAD=$GITHUB_SHA"
+            echo "BRANCH=$GITHUB_REF_NAME"
+          } > evidence/identity.txt
+          {
+            rustc --version
+            cargo --version
+            python3 --version
+          } > evidence/toolchain.txt
+          grep -Eq '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          grep -Eq '^cargo 1\.100\.1 ' evidence/toolchain.txt
+          {
+            echo 'cargo fmt --all -- --check'
+            echo 'cargo fmt --manifest-path qa/stage26_biased_modulo/Cargo.toml -- --check'
+            echo 'cargo test --locked --all-targets -- --nocapture --test-threads=1'
+            echo 'cargo test --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked --all-targets -- --nocapture --test-threads=1'
+            echo 'python3 qa/stage26_biased_modulo/oracle.py evidence/qa-stdout.txt'
+            echo 'cargo test --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked --test discovery13 discovery13_biased_modulo_expected_red -- --ignored --exact --nocapture --test-threads=1'
+          } > evidence/commands.txt
+          cp qa/stage26_biased_modulo/Cargo.lock evidence/qa-Cargo.lock
+          {
+            echo "src/lib.rs=$(git rev-parse "$GITHUB_SHA:src/lib.rs")"
+            echo "Cargo.toml=$(git rev-parse "$GITHUB_SHA:Cargo.toml")"
+            echo "Cargo.lock=$(git rev-parse "$GITHUB_SHA:Cargo.lock")"
+            echo 'PRODUCTION_DIFF_FROM_STAGE26_BASE=NONE'
+          } > evidence/source-pins.txt
+
+      - name: Rust format yoxlaması
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          cargo fmt --all -- --check > evidence/format-workspace-stdout.txt 2> evidence/format-workspace-stderr.txt
+          workspace_rc=$?
+          cargo fmt --manifest-path qa/stage26_biased_modulo/Cargo.toml -- --check > evidence/format-qa-stdout.txt 2> evidence/format-qa-stderr.txt
+          qa_rc=$?
+          set -e
+          printf '%s\n' "$workspace_rc" > evidence/format-workspace-exit.txt
+          printf '%s\n' "$qa_rc" > evidence/format-qa-exit.txt
+          test "$workspace_rc" -eq 0
+          test "$qa_rc" -eq 0
+
+      - name: Workspace all-targets yoxlaması
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=5s 900s cargo test --locked --all-targets -- --nocapture --test-threads=1 \
+            > evidence/workspace-stdout.txt 2> evidence/workspace-stderr.txt
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/workspace-exit.txt
+          test "$rc" -eq 0
+
+      - name: Stage26 QA all-targets yoxlaması
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=5s 900s cargo test \
+            --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked --all-targets \
+            -- --nocapture --test-threads=1 \
+            > evidence/qa-stdout.txt 2> evidence/qa-stderr.txt
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/qa-exit.txt
+          test "$rc" -eq 0
+
+      - name: Müstəqil Python oracle
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 qa/stage26_biased_modulo/oracle.py evidence/qa-stdout.txt > evidence/oracle.txt
+          grep -Fxq 'STAGE26_ORACLE=PASS CASES=6 N5=2,2,1,1,1 BOUNDARIES=PASS RINGS=3' evidence/oracle.txt
+
+      - name: Ayrı strict-RED sübutu
+        if: steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=5s 60s cargo test \
+            --manifest-path qa/stage26_biased_modulo/Cargo.toml --locked \
+            --test discovery13 discovery13_biased_modulo_expected_red \
+            -- --ignored --exact --nocapture --test-threads=1 \
+            > evidence/strict-red-stdout.txt 2> evidence/strict-red-stderr.txt
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/strict-red-exit.txt
+          cat evidence/strict-red-stdout.txt evidence/strict-red-stderr.txt > evidence/strict-red.txt
+          test "$rc" -eq 101
+          grep -Fq 'DISCOVERY13_BIASED_MODULO_SELECTION' evidence/strict-red.txt
+          grep -Fq 'test discovery13_biased_modulo_expected_red ... FAILED' evidence/strict-red.txt
+          grep -Fq 'assertion' evidence/strict-red.txt
+
+      - name: Namizəd sübutunu yekunlaşdır
+        if: always() && steps.gate.outputs.mode == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f evidence/format-workspace-exit.txt && "$(cat evidence/format-workspace-exit.txt)" = '0' \
+             && -f evidence/format-qa-exit.txt && "$(cat evidence/format-qa-exit.txt)" = '0' \
+             && -f evidence/workspace-exit.txt && "$(cat evidence/workspace-exit.txt)" = '0' \
+             && -f evidence/qa-exit.txt && "$(cat evidence/qa-exit.txt)" = '0' \
+             && -f evidence/strict-red-exit.txt && "$(cat evidence/strict-red-exit.txt)" = '101' \
+             && -f evidence/oracle.txt && "$(grep -c '^STAGE26_ORACLE=PASS ' evidence/oracle.txt)" = '1' ]]; then
+            printf '%s\n' \
+              'STAGE26_NATIVE=PASS' \
+              'STAGE26_ORACLE=PASS' \
+              'STAGE26_STRICT_RED=CONFIRMED_EXIT101' \
+              'STAGE26_CLOSURE=NOT_CLAIMED' \
+              'PATCH13_IMPLEMENTED=NO' \
+              'WIDE_SELECTION_MODIFIED=NO' \
+              'PRODUCTION_ENTRYPOINT=UNCHANGED' > evidence/result.txt
+            echo '0' > evidence/exit.txt
+          else
+            printf '%s\n' \
+              'STAGE26_NATIVE=NOT_ACCEPTED' \
+              'STAGE26_CLOSURE=NOT_CLAIMED' \
+              'PATCH13_IMPLEMENTED=NO' \
+              'PRODUCTION_ENTRYPOINT=UNCHANGED' > evidence/result.txt
+            echo 'NOT_ACCEPTED' > evidence/exit.txt
+          fi
+          (
+            cd evidence
+            find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > manifest.sha256
+            sha256sum -c manifest.sha256
+          )
+
+      - name: Əvvəlki namizəd artefaktını və qəbul qeydini yoxla
+        if: steps.gate.outputs.mode == 'accepted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          audit='audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md'
+          run_id="$(sed -n 's/^STAGE26_CI_RUN=//p' "$audit")"
+          job_id="$(sed -n 's/^STAGE26_CI_JOB=//p' "$audit")"
+          artifact_id="$(sed -n 's/^STAGE26_ARTIFACT_ID=//p' "$audit")"
+          artifact_bytes="$(sed -n 's/^STAGE26_ARTIFACT_BYTES=//p' "$audit")"
+          artifact_sha="$(sed -n 's/^STAGE26_ARTIFACT_SHA256=//p' "$audit")"
+          candidate_sha="$(sed -n 's/^STAGE26_CANDIDATE_CI_HEAD=//p' "$audit")"
+          test -n "$run_id" && test -n "$job_id" && test -n "$artifact_id"
+          test -n "$artifact_bytes" && test -n "$artifact_sha" && test -n "$candidate_sha"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > /tmp/stage26-run.json
+          gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" > /tmp/stage26-jobs.json
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id" > /tmp/stage26-artifact.json
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > /tmp/stage26-artifact.zip
+          python3 - /tmp/stage26-run.json /tmp/stage26-jobs.json /tmp/stage26-artifact.json \
+            "$candidate_sha" "$job_id" "$artifact_id" "$artifact_bytes" "$artifact_sha" <<'PY'
+          import json
+          import sys
+          run_path, jobs_path, artifact_path, candidate_sha, job_id, artifact_id, size, digest = sys.argv[1:]
+          run = json.load(open(run_path, encoding="utf-8"))
+          jobs = json.load(open(jobs_path, encoding="utf-8")).get("jobs", [])
+          artifact = json.load(open(artifact_path, encoding="utf-8"))
+          assert run.get("head_sha") == candidate_sha, "Namizəd run SHA uyğunsuzdur"
+          assert run.get("status") == "completed" and run.get("conclusion") == "success", "Namizəd run uğurlu deyil"
+          job = next((item for item in jobs if str(item.get("id")) == job_id), None)
+          assert job is not None and job.get("conclusion") == "success", "Namizəd job uğurlu deyil"
+          assert str(artifact.get("id")) == artifact_id, "Artefakt ID uyğunsuzdur"
+          assert artifact.get("name") == "rust-az-stage26-discovery13", "Artefakt adı uyğunsuzdur"
+          assert artifact.get("expired") is False, "Artefaktın vaxtı bitib"
+          assert int(artifact.get("size_in_bytes", -1)) == int(size), "Artefakt ölçüsü uyğunsuzdur"
+          api_digest = artifact.get("digest")
+          if api_digest:
+              assert api_digest == "sha256:" + digest, "API artefakt digest-i uyğunsuzdur"
+          PY
+          actual_bytes="$(stat -c '%s' /tmp/stage26-artifact.zip)"
+          actual_sha="$(sha256sum /tmp/stage26-artifact.zip | awk '{print $1}')"
+          test "$actual_bytes" = "$artifact_bytes"
+          test "$actual_sha" = "$artifact_sha"
+          python3 - /tmp/stage26-artifact.zip "$candidate_sha" <<'PY'
+          import hashlib
+          import sys
+          import zipfile
+          path, candidate_sha = sys.argv[1:]
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None, "ZIP CRC xətası"
+              names = set(archive.namelist())
+              manifest = archive.read("manifest.sha256").decode("utf-8").splitlines()
+              listed = set()
+              for line in manifest:
+                  digest, name = line.split("  ", 1)
+                  name = name.removeprefix("./")
+                  assert name in names, f"Manifest faylı yoxdur: {name}"
+                  assert hashlib.sha256(archive.read(name)).hexdigest() == digest, f"Manifest SHA xətası: {name}"
+                  listed.add(name)
+              files = {name for name in names if not name.endswith("/")}
+              assert listed == files - {"manifest.sha256"}, "Manifest fayl siyahısı tam deyil"
+              result = archive.read("result.txt").decode("utf-8")
+              assert "STAGE26_NATIVE=PASS" in result
+              assert "STAGE26_ORACLE=PASS" in result
+              assert "STAGE26_STRICT_RED=CONFIRMED_EXIT101" in result
+              assert "STAGE26_CLOSURE=NOT_CLAIMED" in result
+              assert archive.read("exit.txt").decode("utf-8").strip() == "0"
+              assert archive.read("strict-red-exit.txt").decode("utf-8").strip() == "101"
+              assert ("HEAD=" + candidate_sha) in archive.read("identity.txt").decode("utf-8")
+              toolchain = archive.read("toolchain.txt").decode("utf-8")
+              assert "rustc 1.100.1 " in toolchain and "cargo 1.100.1 " in toolchain
+              assert "STAGE26_ORACLE=PASS" in archive.read("oracle.txt").decode("utf-8")
+              red = archive.read("strict-red.txt").decode("utf-8")
+              assert "DISCOVERY13_BIASED_MODULO_SELECTION" in red
+              assert "test discovery13_biased_modulo_expected_red ... FAILED" in red
+              print(f"STAGE26_ACCEPTANCE_ARTIFACT=PASS CRC=PASS MANIFEST={len(listed)}/{len(listed)}")
+          PY
+          {
+            echo "STAGE26_ACCEPTED_HEAD=$GITHUB_SHA"
+            echo "STAGE26_CANDIDATE_HEAD=$candidate_sha"
+            echo "STAGE26_CI_RUN=$run_id"
+            echo "STAGE26_CI_JOB=$job_id"
+            echo "STAGE26_ARTIFACT_ID=$artifact_id"
+            echo "STAGE26_ARTIFACT_BYTES=$artifact_bytes"
+            echo "STAGE26_ARTIFACT_SHA256=$artifact_sha"
+            echo 'STAGE26_ACCEPTANCE_GATE=PASS'
+          } > evidence/accepted-verification.txt
+
+      - name: Namizəd sübut artefaktını yüklə
+        if: always() && steps.gate.outputs.mode == 'candidate'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage26-discovery13
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Qəbul yoxlamasının sübutunu yüklə
+        if: steps.gate.outputs.mode == 'accepted'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage26-acceptance-verification
+          path: evidence/accepted-verification.txt
+          if-no-files-found: error
+          retention-days: 14
