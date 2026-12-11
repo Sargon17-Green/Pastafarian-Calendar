@@ -27,7 +27,7 @@ jobs:
           test "$GITHUB_EVENT_NAME" = "push"
           test "$GITHUB_RUN_ATTEMPT" = "1"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "de871898f8514c302ec7566defc6ede602fdb457"
+          test "$(git rev-parse HEAD^)" = "56db641ade2b60f7a9f8cac1ba373398444c9645"
           python3 - <<'PY'
           import hashlib, json, pathlib, zipfile
           src = pathlib.Path("qa/v448/compile_v448.zip")
@@ -37,13 +37,13 @@ jobs:
           assert hashlib.sha256(raw).hexdigest() == expected_bundle
           old = b"        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)\n"
           new = b"""        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)
-                  # Exact dynamic Windows crypto-provider dependency observed in the first compile-only attempt.
-                  # One canonical path and one pinned file hash; no System32 wildcard.
-                  runtime_path=str(pathlib.PureWindowsPath(r'C:\\Windows\\System32\\rsaenh.dll')).casefold()
-                  runtime_pin={'size':232984,'sha256':'659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe'}
-                  need(runtime_path not in gate.pins,'runtime module pin collision')
-                  gate.pins[runtime_path]=runtime_pin
-                  receipt['runtime_module_pins']=[{'path':runtime_path,'size':runtime_pin['size'],'sha256':runtime_pin['sha256'],'evidence_run_id':48740776305,'authenticode_status':'Valid','signer_thumbprint':'AD714D3C4B2B794A95441375C954130E9109EF4C'}]
+        # Exact dynamic Windows crypto-provider dependency observed in the first compile-only attempt.
+        # One canonical path and one pinned file hash; no System32 wildcard.
+        runtime_path=str(pathlib.PureWindowsPath(r'C:\\Windows\\System32\\rsaenh.dll')).casefold()
+        runtime_pin={'size':232984,'sha256':'659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe'}
+        need(runtime_path not in gate.pins,'runtime module pin collision')
+        gate.pins[runtime_path]=runtime_pin
+        receipt['runtime_module_pins']=[{'path':runtime_path,'size':runtime_pin['size'],'sha256':runtime_pin['sha256'],'evidence_run_id':48740776305,'authenticode_status':'Valid','signer_thumbprint':'AD714D3C4B2B794A95441375C954130E9109EF4C'}]
           """
           new = new.rstrip(b" \t\r\n") + b"\n"
           with zipfile.ZipFile(src, "r") as zin:
