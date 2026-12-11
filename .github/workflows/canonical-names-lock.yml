@@ -423,6 +423,25 @@ jobs:
           path: build/v32_fused_numerator_digit_qa/
           if-no-files-found: error
 
+      - name: V32 ፍትነተ unscaled frontier ወወሰነ ዝክር
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 245
+          mkdir -p build/v32_unscaled_frontier_qa
+          timeout 250s node --max-old-space-size=640 tests/sm83_v32_unscaled_frontier_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_unscaled_frontier_qa/RESULT.json | tee build/v32_unscaled_frontier_qa/run.log
+          cp tests/sm83_v32_unscaled_frontier_qa.js tests/sm83_v32_shared_prefix_qa.js tests/evidence/sm83_v32_unscaled_inputs_20261211.json build/v32_unscaled_frontier_qa/
+          printf '%s\n' "$GITHUB_SHA" > build/v32_unscaled_frontier_qa/SOURCE_SHA
+          cd build/v32_unscaled_frontier_qa
+          sha256sum RESULT.json run.log SOURCE_SHA sm83_v32_unscaled_frontier_qa.js sm83_v32_shared_prefix_qa.js sm83_v32_unscaled_inputs_20261211.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-unscaled-frontier-${{ github.sha }}
+          path: build/v32_unscaled_frontier_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

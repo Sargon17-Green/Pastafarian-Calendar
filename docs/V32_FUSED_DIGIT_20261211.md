@@ -95,11 +95,8 @@ CI48811217004 በ195f13c7fd0b3d2e525d4d3eead5a23d88a623bb
 
 መርምር ዘተፈጸመ CI በSHA/job/log/artifact፤ ኢትድገም dispatch።
 ኢትግበር ሙሉ quotient/controller ላዕለ quarter-square መንገድ።
-NEXT፡ ውሱነ ምርመራ ዘdivision-free frontier normalization።
-ምእትዋት S/L በዘተፈቅደ ወሰን፤ ውጽአት እኩል N ወfrontier።
-አስቀድም ሒሳበ ውላጠ ምልክት፡ ወሰነ coefficients፡ ፍጹም
-live-memory/operation trace፡ ንጽጽር ምስለ row recurrence ዘርእሱ።
-ለN5778 ወ6 መንገዳት ዕቀብ98134 B scratch ወ8426880000 T።
-ቅድመ Native ስብስብ አጽንዕ መንገዱ ኢይገብር ዝንቱ ብዜተ
-ሙሉ ስፋት በኵሉ ratio። Stage1 ዘተርኅወ፡ G=ድልው።
+[Unscaled frontier](V32_UNSCALED_FRONTIER_20261211.md) ተጸንዐ በHost፤
+ዐቢይ division ዘfrontier/rebase ተወገደ፡ ወሰናተ SRAM/T ግን ኢሰምሩ።
+NEXT፡ non-diagonal binomial-basis block transform ከመ ኪዳኑ።
+ዕቀብ98134 B scratch ወ8426880000 T። Stage1 ዘተርኅወ፡ G=ድልው።
 አልቦ ስእለተ እግዚአ ተግባር፤ አልቦ main/merge/release/Stage2።
