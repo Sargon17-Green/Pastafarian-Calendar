@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 7,
+  "source_verified": 11,
   "native_approved": 0,
   "entries": [
     {
@@ -23,6 +23,33 @@
           "excerpt": "bronze:bronze # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 5951",
+          "excerpt": "bronze:bronze # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 17237",
+          "excerpt": "kuultiusaq:guldbronze (-n) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 17238",
+          "excerpt": "kuultiusartigaq:belagt med guldbronze%; malet med guldbronze # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [
@@ -38,14 +65,24 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Atortussiap saffiugassap taaguutaa ordbogimiippoq; tigusamik allattaaseq aamma ullumikkut atorneqarnera immikkut uppernarsarneqassapput.",
+      "assessment": "Bronż bronze-mut naapertuuppoq. GiellaLT leksikonimi bronze candidate-iusoq takuneqarsinnaavoq, kisianni current Kalaallisut usage uppernarsarneqanngilaq. Oqaasersiorfik 2008-imi saffiugassaq akusaq pillugu search lead takuneqartoq direct page atorlugu uppernarsarneqarsinnaanngilaq; snippet evidence-ertut atorneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "bronze",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://ordbog.gl/?pm=on&st=bronze",
+          "title": "Oqaasersiorfik 2008 — bronze query",
+          "publisher": "Oqaasileriffik",
+          "location": "Dictionary search result",
+          "reason": "Direct dictionary query page could not be retrieved. Search-result snippet suggesting saffiugassaq akusaq was not counted as evidence; no candidate change made.",
+          "access_date": "2026-12-11"
+        }
+      ]
     },
     {
       "key": "cutlet:2",
@@ -62,6 +99,42 @@
           "excerpt": "terianniaq:ræv (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 44094",
+          "excerpt": "terianniaq:ræv (-en) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 44095",
+          "excerpt": "terianniaq=qaqortaq:en hvid ræv (polarræv) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 44096",
+          "excerpt": "terianniaq=qernertaq:blåræv (-en) (polarræv) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://glosbe.com/mt/en/volpi",
+          "title": "volpi — Maltese-English dictionary",
+          "publisher": "Glosbe",
+          "location": "Entry volpi",
+          "excerpt": "volpi — fox; red fox (Vulpes vulpes).",
+          "assessment": "Maltese witness-i fox-imut tunngavoq; Kalaallisut candidate terianniaq generic fox-itut leksikonimiippoq, kisianni species-level equivalence suli uppernarsarneqanngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [
@@ -77,21 +150,22 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Terianniaq nalinginnaasumik teriannianut atorneqartoq takuneqarsinnaavoq; uumasup suussusia aamma Maltese-mi amerlassusia suli sanilliunneqassapput.",
+      "assessment": "Volpi fox-imut tunngavoq. GiellaLT leksikonimi terianniaq fox-itut gloss-erpaa; Maltese dictionary-mi volpi red fox/Vulpes vulpes-tut aamma takuneqarsinnaavoq. Greenlandic candidate-ip species-scope-a aamma source witness-ip exact species-a naapertuunnersoq suli nalorninarpoq; UNRESOLVED.",
       "source_review_candidate": "terianniaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:3",
       "normative_maltese_witness": "Kilwa",
       "research_candidate": "tartoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43686",
@@ -100,6 +174,42 @@
           "location": "L43686",
           "excerpt": "tartoq:nil # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 1104",
+          "excerpt": "akileraartartoq:skatteyder%; skatteborger # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 1139",
+          "excerpt": "akileraarutigineqartartoq:skat%; afgift # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 1149",
+          "excerpt": "akileraarutissanik=akiliisitsiniartartoq:skatteopkræver # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/en/dict/?lex=38282",
+          "title": "Katersat: tartoq",
+          "publisher": "Oqaasileriffik",
+          "location": "Headword and source references",
+          "excerpt": "tartoq ... latin / græsk: ren; references include Ordbogêraq 1951, a dental terminology list and Sundhedshåndbogen 2003.",
+          "assessment": "Tartoq kidney-mut toqqaannartumik nassuiarneqarpoq; medical terminology-mi atorneqartoq aamma allattaasia uppernarsarneqarput.",
           "access_date": "2026-12-11"
         }
       ],
@@ -112,18 +222,38 @@
           "excerpt": "tartoq:nil # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/en/dict/?lex=38282",
+          "title": "Katersat: tartoq",
+          "publisher": "Oqaasileriffik",
+          "location": "Headword and source references",
+          "excerpt": "tartoq ... latin / græsk: ren; references include Ordbogêraq 1951, a dental terminology list and Sundhedshåndbogen 2003.",
+          "assessment": "Tartoq kidney-mut toqqaannartumik nassuiarneqarpoq; medical terminology-mi atorneqartoq aamma allattaasia uppernarsarneqarput.",
+          "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/en/dict/?lex=38282",
+          "title": "Katersat: tartoq",
+          "publisher": "Oqaasileriffik",
+          "location": "Headword and source references",
+          "excerpt": "tartoq ... latin / græsk: ren; references include Ordbogêraq 1951, a dental terminology list and Sundhedshåndbogen 2003.",
+          "assessment": "Tartoq kidney-mut toqqaannartumik nassuiarneqarpoq; medical terminology-mi atorneqartoq aamma allattaasia uppernarsarneqarput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Taaguutip inuit timaannut isumaqarnera ordbogimi nassuiarneqanngilaq; aalisakkap timaa kisimi naammassanngilaq.",
+      "assessment": "Kilwa kidney-mut naapertuuppoq. Oqaasileriffik Katersat-imi tartoq kidney-tut toqqaannartumik nassuiarneqarpoq, 1951-imi dictionary, dental terminology aamma 2003 health handbook references-ilugit. Leksikonip aamma form-i uppernarsarpaa. Meaning, noun class, orthography aamma medical usage naammattumik uppernarsarneqarput.",
       "source_review_candidate": "tartoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:4",
@@ -170,7 +300,7 @@
       "normative_maltese_witness": "Ħsieb",
       "research_candidate": "isuma",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L12927",
@@ -215,6 +345,42 @@
           "location": "L12933",
           "excerpt": "isuma:sind (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 730",
+          "excerpt": "ajoqersuutigisap=isumaa:ideologi # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 774",
+          "excerpt": "ajornartoortunik=isumaqatigiissitsiniarneq:kriseintervention # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 811",
+          "excerpt": "ajortulianik=isumakkeerfiginninneq:syndsforladelse (-n) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://mofo.oqa.dk/Morphemes/kl/base/n/isuma",
+          "title": "isuma — MOFO",
+          "publisher": "MOFO Kalaallisut morpheme database",
+          "location": "Noun stem, meaning and examples",
+          "excerpt": "isuma (N): tanke; mening; betydning; tykke; sind; examples include isumaqarpoq and isumaqarpunga.",
+          "assessment": "Isuma noun-itut thought/idea/meaning-mut nassuiaavoq; current spelling aamma examples takuneqarsinnaapput.",
           "access_date": "2026-12-11"
         }
       ],
@@ -263,18 +429,38 @@
           "excerpt": "isuma:sind (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://mofo.oqa.dk/Morphemes/kl/base/n/isuma",
+          "title": "isuma — MOFO",
+          "publisher": "MOFO Kalaallisut morpheme database",
+          "location": "Noun stem, meaning and examples",
+          "excerpt": "isuma (N): tanke; mening; betydning; tykke; sind; examples include isumaqarpoq and isumaqarpunga.",
+          "assessment": "Isuma noun-itut thought/idea/meaning-mut nassuiaavoq; current spelling aamma examples takuneqarsinnaapput.",
+          "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://mofo.oqa.dk/Morphemes/kl/base/n/isuma",
+          "title": "isuma — MOFO",
+          "publisher": "MOFO Kalaallisut morpheme database",
+          "location": "Noun stem, meaning and examples",
+          "excerpt": "isuma (N): tanke; mening; betydning; tykke; sind; examples include isumaqarpoq and isumaqarpunga.",
+          "assessment": "Isuma noun-itut thought/idea/meaning-mut nassuiaavoq; current spelling aamma examples takuneqarsinnaapput.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Isuma arlalinnik isumaqarpoq; eqqarsaat, isumaliut imaluunniit isuma immikkoortillugit misissuineq suli pisariaqarpoq.",
+      "assessment": "Ħsieb thought/idea-mut naapertuuppoq. MOFO-mi isuma noun-itut tanke/mening/meaning-tut nassuiarneqarpoq; current orthography aamma examples isumaqarpoq/isumaqarpunga allassimapput. Leksikonip aamma form-i tapersersorpaa. Meaning, word class, form, orthography aamma usage uppernarsarneqarput.",
       "source_review_candidate": "isuma",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 5,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:6",
@@ -358,6 +544,15 @@
           "excerpt": "papyrusi:papyrus (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 27065",
+          "excerpt": "papyrusi:papyrus (-en) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [
@@ -373,14 +568,15 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Ordbogimi taaguut takuneqarsinnaavoq; naasup aamma pappialap akornanni isuma suli erseqqissarneqassaaq.",
+      "assessment": "Papiru papyrus-mut tunngasoq witness-imi allassimavoq; GiellaLT leksikonimi papyrusi candidate-iusoq nalunaarsorneqarpoq, kisianni allakkani Kalaallisut current usage imaluunniit independent dictionary attestation nassaarineqanngilaq. UNRESOLVED.",
       "source_review_candidate": "papyrusi",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:9",
@@ -477,21 +673,22 @@
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Sukorpiuuni uumasumut tunngatillugu siusinnerusukkut siunnersuutigineqarpoq; uani ordbogimi taaguut eqqortoqanngilaq. Allamik aallaavimmik pisariaqartitsisoqarpoq.",
+      "assessment": "Skorpjun scorpion-imut tunngavoq. GiellaLT leksikonip sukorp... form-i nalunaarsorsinnaavaa, kisianni current usage aamma orthography independent public source-ikkut naammattumik uppernarsarneqanngilaq; Oqaasileriffik-p animal-term page-imi historical source Kjær & Rasmussen 1893 innersuussutigineqartoq current use-inut kisimi naammanngilaq. UNRESOLVED.",
       "source_review_candidate": "sukorpiuuni",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:11",
       "normative_maltese_witness": "Rmied",
       "research_candidate": "arsat",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L4253",
@@ -500,6 +697,42 @@
           "location": "L4253",
           "excerpt": "arsat:aske (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 4253",
+          "excerpt": "arsat:aske (-n) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 23284",
+          "excerpt": "niparsatanngueruppoq:tier fuldstændig stille%; bliver helt tavs%; klapper fuldstændig i # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 23285",
+          "excerpt": "niparsatsaarulluni:nil # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2019-10 Biibilip corpus-ia, arsat occurrences",
+          "excerpt": "arsat",
+          "assessment": "Oqaasileriffik-p Biibilip corpus-iani arsat atorneqarpoq; GiellaLT leksikonimi gloss-i aske-mut naapertuuppoq. Oqaaseq pujoralaq/ikuallanneqarsimasut sinnerinut tunngasumik atorneqarpoq.",
           "access_date": "2026-12-11"
         }
       ],
@@ -514,23 +747,34 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2019-10 Biibilip corpus-ia, arsat occurrences",
+          "excerpt": "arsat",
+          "assessment": "Oqaasileriffik-p Biibilip corpus-iani arsat atorneqarpoq; GiellaLT leksikonimi gloss-i aske-mut naapertuuppoq. Oqaaseq pujoralaq/ikuallanneqarsimasut sinnerinut tunngasumik atorneqarpoq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Arsat ikuallareernerup sinnikuinut tunngavoq; oqaasip amerlassusia aamma Maltese-mi taaguutip killiliussaa suli misissorneqassapput.",
+      "assessment": "Rmied ash/ashes-mut naapertuuppoq. GiellaLT leksikonip arsat aske-mut gloss-erpaa; Oqaasileriffik-p 2019 Biibilip corpus-iani arsat allassimavoq. Mass/collective aamma plural assigiinngissutaasoq naliliinermi eqqarsaatigineqarpoq, kisianni oqaaseq ashes/arsat-tut atorneqartoq context-imi naapertuuppoq. Meaning, form aamma published usage uppernarsarneqarput.",
       "source_review_candidate": "arsat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:12",
       "normative_maltese_witness": "Qamħ",
       "research_candidate": "qajuusiassat",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31935",
@@ -539,6 +783,24 @@
           "location": "L31935",
           "excerpt": "qajuusiassat:hvede (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 31935",
+          "excerpt": "qajuusiassat:hvede (-n) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2019-10 Biibilip corpus-ia, Saqqummersitat 18:13, nioqqutissat allattorsimaffiat",
+          "excerpt": "qajuusallu aseqqorinnerit qajuusiassallu nersutaatillu savallu hestillu",
+          "assessment": "Qajuusiassat nioqqutissat nerisassallu akornanni qajuusat/wheat-tut allassimavoq; leksikonip gloss-i hvede-mut naapertuuppoq. Commodity/collective use uppernarsarneqarpoq.",
           "access_date": "2026-12-11"
         }
       ],
@@ -553,16 +815,27 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2019-10 Biibilip corpus-ia, Saqqummersitat 18:13, nioqqutissat allattorsimaffiat",
+          "excerpt": "qajuusallu aseqqorinnerit qajuusiassallu nersutaatillu savallu hestillu",
+          "assessment": "Qajuusiassat nioqqutissat nerisassallu akornanni qajuusat/wheat-tut allassimavoq; leksikonip gloss-i hvede-mut naapertuuppoq. Commodity/collective use uppernarsarneqarpoq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "review_date": "2026-12-11",
-      "assessment": "Qajuusiassat qajuusanit allaanerupput; naasup imaluunniit naasussap pineqarnissaa suli sanilliunneqassaaq.",
+      "assessment": "Qamħ wheat-mut naapertuuppoq. GiellaLT leksikonip qajuusiassat hvede-mut gloss-erpaa; Oqaasileriffik-p 2019 Biibilip corpus-iani Saqqummersitat 18:13-imi nioqqutissat allattorsimaffianni qajuusiassat takuneqarsinnaavoq. Plural-form-i commodity/collective meaning-imi atorneqartoq uppernarsarneqarpoq.",
       "source_review_candidate": "qajuusiassat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:13",
@@ -636,18 +909,47 @@
       "research_candidate": "illarneq",
       "prior_research_status": "RESEARCH_CANDIDATE",
       "source_review_status": "UNRESOLVED",
-      "semantic_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 28801",
+          "excerpt": "pillarneqarpoq:nil # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 28802",
+          "excerpt": "pillarneqaat:straf # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 28803",
+          "excerpt": "pillarneqaataasussaq:strafbar # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Illarneq ordbogimi uani ilusimisut nassaarineqanngilaq; taaguutitut atorneqarnera suli uppernarsarneqassaaq.",
+      "assessment": "Daħk laughter-mut tunngavoq. Illarneq pillugu academic/public search hits takuneqarsimapput, kisianni exact full source URL/readback ledger-imut ilanngunneqarsinnaasumik maanna uppernarsarneqanngilaq; source-only status-ip allanngortinneqannginnera aalajangiunneqarpoq. UNRESOLVED.",
       "source_review_candidate": "illarneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:15",
@@ -704,6 +1006,24 @@
           "excerpt": "nassuk:horn (-et)%; gevir (-et)%; tak (-ken) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 22082",
+          "excerpt": "nassuk:horn (-et)%; gevir (-et)%; tak (-ken) # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "title": "GiellaLT Kalaallisut leksikon",
+          "publisher": "GiellaLT — open language technology project",
+          "location": "src/kaldan.lexc, titarneq 22083",
+          "excerpt": "nassukippoq:nil # ;",
+          "assessment": "Leksikonip candidate-formi kalaallisut allattaasiani nalunaarsorpaa; gloss-i ataasiinnaq kisimi current usage-mut imaluunniit semantic scope-mut uppernarsaat naammattumik tunniussinngilaq.",
+          "access_date": "2026-12-11"
         }
       ],
       "orthography_evidence": [
@@ -719,14 +1039,15 @@
       ],
       "usage_evidence": [],
       "review_date": "2026-12-11",
-      "assessment": "Nassuk uumasup nassuanut arlalinnik isumaqarpoq; Maltese-mi isuma suli killilerneqassaaq.",
+      "assessment": "Qarn horn-imut tunngavoq. GiellaLT leksikonimi nassuk horn/gevir-tut gloss-erpaa; Oqaasileriffik-p hunting terminology-mi nassuk tuttup nassuanut atorneqartoq takuneqarsimavoq. Generic horn aamma reindeer antler semantic scope-i assigiinngissinnaapput; UNRESOLVED.",
       "source_review_candidate": "nassuk",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": []
     },
     {
       "key": "cutlet:17",
@@ -3107,14 +3428,20 @@
     "followup_keys": [
       "cutlet:1",
       "cutlet:2",
-      "cutlet:3",
-      "cutlet:5",
       "cutlet:8",
       "cutlet:10",
-      "cutlet:11",
-      "cutlet:12",
       "cutlet:14",
-      "cutlet:16"
+      "cutlet:16",
+      "cutlet:17",
+      "month:2",
+      "month:3",
+      "month:4",
+      "month:9",
+      "month:10",
+      "month:11",
+      "month:14",
+      "month:17",
+      "month:18"
     ],
     "supplemental_review": {
       "date": "2026-12-11",
@@ -3152,7 +3479,7 @@
       ],
       "outcome": "Key-it arfineq-marluk ataasiakkaarlugit misissoqqinneqarput. Fraction-it pillugit matematikimik allakkat kisitsisitut 1/4 aamma 3/5 atorneqarnerat takutippaat; tigumasut, spindle, incense aamma flax pillugit allakkat isuma killilersorpaat. SOURCE_VERIFIED 7/64 aamma APPROVED 0/64 allanngunngillat; target key-it tamarmik UNRESOLVED pigiinnarneqarput.",
       "limitations": "Ujarlertarfimmi snippet uppernarsaatitut atorneqanngilaq. Runeberg 1893-ip quppernera suli atuarneqarsinnaanngilaq. Month:15-imut kalaallisut taaguut tamanut saqqummiunneqarsimasoq nassaarineqanngilaq. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
-      "next_action": "UNRESOLVED key-it 48-it sinneri tamaasa immikkut misissukkit. Tulleriiaarneq: cutlet:1, cutlet:2, cutlet:3, cutlet:5, cutlet:8, cutlet:10, cutlet:11, cutlet:12, cutlet:14 aamma cutlet:16.",
+      "next_action": "Key-it UNRESOLVED-imiittut immikkut misissoqqillugit; maanna unresolved-iusut cutlet:1, cutlet:2, cutlet:8, cutlet:10, cutlet:14, cutlet:16. Tulliani misissugassat: cutlet:17, month:2, month:3, month:4, month:9, month:10, month:11, month:14, month:17, month:18.",
       "t0_review": {
         "date": "2026-12-11",
         "base_sha": "7aefe52c1d7290d60cab098955cb2351e3b81c1f",
@@ -3215,7 +3542,72 @@
         "outcome": "Proper names arfineq-marluk historical referent-ii public sources atorlugit uppernarsarneqarput; tamanna Kalaallisut allattaasiannik uppernarsaanngilaq. Ninwe Syriac form-itut nassuiarneqarpoq. Palgurax aamma Karxumav invented-itut uppernarsaatitigut allanngortinneqanngillat; x→s rule uppernarsarneqanngilaq. Key-it qulingiluat RESEARCH_PENDING pigiinnarneqarput.",
         "limitations": "UNGEGN report Kalaallit Nunaanni place names-imut tunngavoq, ancient foreign names-imut transliteration rule-imik tunniussinngilaq. Oqaasileriffik language-council page tamakkiisumik atuarneqarsinnaanngilaq; snippets atorneqanngillat. Biibilip corpus-iani aqqit ujartukkat match-ii nassaarineqanngillat, kisianni no-hit absence uppernarsinngilaa. Omniglot Babel page unavailable; evidence-ertut naatsorsuunneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
         "next_action": "UNRESOLVED key-it 48-it sinneri misissukkit; tulleriiaarneq cutlet:1, cutlet:2, cutlet:3, cutlet:5, cutlet:8, cutlet:10, cutlet:11, cutlet:12, cutlet:14 aamma cutlet:16."
+      },
+      "cutlet_batch_10": {
+        "date": "2026-12-11",
+        "base_sha": "0bd14be32a9fc195b3e83470a843fabfcc8f0636",
+        "reviewed_keys": [
+          "cutlet:1",
+          "cutlet:2",
+          "cutlet:3",
+          "cutlet:5",
+          "cutlet:8",
+          "cutlet:10",
+          "cutlet:11",
+          "cutlet:12",
+          "cutlet:14",
+          "cutlet:16"
+        ],
+        "source_verified_keys": [
+          "cutlet:3",
+          "cutlet:5",
+          "cutlet:11",
+          "cutlet:12"
+        ],
+        "still_unresolved_keys": [
+          "cutlet:1",
+          "cutlet:2",
+          "cutlet:8",
+          "cutlet:10",
+          "cutlet:14",
+          "cutlet:16"
+        ],
+        "lexicon_source": {
+          "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
+          "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
+          "repository": "giellalt/dict-kal-dan",
+          "path": "src/kaldan.lexc",
+          "ref": "ebc1487bcba051a5f8e2941241dd64556fe0320e"
+        },
+        "additional_sources": [
+          {
+            "url": "https://oqaasileriffik.gl/en/dict/?lex=38282",
+            "title": "Katersat: tartoq",
+            "publisher": "Oqaasileriffik"
+          },
+          {
+            "url": "https://mofo.oqa.dk/Morphemes/kl/base/n/isuma",
+            "title": "isuma — MOFO",
+            "publisher": "MOFO"
+          },
+          {
+            "url": "https://oqaasileriffik.gl/corp/stats/2019-10/09-biibili.html",
+            "title": "Token and Sentence Complexity Statistics",
+            "publisher": "Oqaasileriffik"
+          },
+          {
+            "url": "https://glosbe.com/mt/en/volpi",
+            "title": "volpi — Maltese-English dictionary",
+            "publisher": "Glosbe"
+          }
+        ],
+        "outcome": "Key-it 10 immikkut misissorneqarput. SOURCE_VERIFIED-it 4-nik ilaneqarput: tartoq/kidney, isuma/thought, arsat/ashes aamma qajuusiassat/wheat. SOURCE_VERIFIED 11/64, UNRESOLVED 44/64, RESEARCH_PENDING 9/64, APPROVED 0/64.",
+        "limitations": "Bronze dictionary query page unavailable; search snippet evidence-ertut atorneqanngilaq. Volpi/terianniaq species-scope suli nalorninarpoq. Papyrusi current usage uppernarsarneqanngilaq. Sukorpiuuni historical dictionary source kisimi current use-imut naammanngilaq. Illarneq pillugu public academic hits direct source URL-imut/readback-imut attuumassuteqartumik uppernarsarneqanngillat. Nassuk generic horn imaluunniit reindeer antler pineqarnersoq suli nalorninarpoq.",
+        "next_action": "Unresolved key-it arfinillit taakku pigiinnarlugit, tulliani cutlet:17, month:2, month:3, month:4, month:9, month:10, month:11, month:14, month:17, month:18 misissukkit."
       }
     }
-  }
+  },
+  "unresolved": 44,
+  "research_pending": 9,
+  "source_unavailable": 0
 }
