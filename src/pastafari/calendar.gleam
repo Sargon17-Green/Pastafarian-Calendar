@@ -1663,6 +1663,7 @@ fn weave_prefix_ratios(
     _, _ -> #(1, 1, [])
   }
 }
+
 fn weave_prefix_factors(
   remaining: List(Int),
   opened: Int,
