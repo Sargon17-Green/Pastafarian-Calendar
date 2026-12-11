@@ -1,0 +1,102 @@
+name: Issue29 V450 prepare exact RSAENH runtime pin bundle
+on:
+  push:
+    branches: [qa/issue29-27-v425-sdk-inventory]
+    paths:
+      - .github/workflows/issue29-v450-prepare-runtime-pin.yml
+permissions:
+  contents: write
+concurrency:
+  group: issue29-v450-prepare-runtime-pin
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+          fetch-depth: 2
+      - name: Add one exact signed runtime module pin; no compile or execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/qa/issue29-27-v425-sdk-inventory"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$GITHUB_RUN_ATTEMPT" = "1"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "de871898f8514c302ec7566defc6ede602fdb457"
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          src = pathlib.Path("qa/v448/compile_v448.zip")
+          expected_bundle = "53de85933a1f324f5b3d9d1b5042a5c99ad187c7cd9cb771387bb53b0a3cc9e5"
+          raw = src.read_bytes()
+          assert len(raw) == 35928
+          assert hashlib.sha256(raw).hexdigest() == expected_bundle
+          old = b"        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)\n"
+          new = b"""        m=json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'));gate=ModuleGate(m)
+                  # Exact dynamic Windows crypto-provider dependency observed in the first compile-only attempt.
+                  # One canonical path and one pinned file hash; no System32 wildcard.
+                  runtime_path=str(pathlib.PureWindowsPath(r'C:\\Windows\\System32\\rsaenh.dll')).casefold()
+                  runtime_pin={'size':232984,'sha256':'659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe'}
+                  need(runtime_path not in gate.pins,'runtime module pin collision')
+                  gate.pins[runtime_path]=runtime_pin
+                  receipt['runtime_module_pins']=[{'path':runtime_path,'size':runtime_pin['size'],'sha256':runtime_pin['sha256'],'evidence_run_id':48740776305,'authenticode_status':'Valid','signer_thumbprint':'AD714D3C4B2B794A95441375C954130E9109EF4C'}]
+          """
+          new = new.rstrip(b" \t\r\n") + b"\n"
+          with zipfile.ZipFile(src, "r") as zin:
+              names = zin.namelist()
+              assert len(names) == 12 and "compile_worker_v448.py" in names
+              worker = zin.read("compile_worker_v448.py")
+              assert len(worker) == 25265
+              assert hashlib.sha256(worker).hexdigest() == "d9576d03e0778b822decf93f1f5a897b52db95e05b256fe75d9c23e55c6d4c04"
+              assert worker.count(old) == 1
+              patched = worker.replace(old, new)
+              assert b"runtime_path=str(pathlib.PureWindowsPath(r'C:\\Windows\\System32\\rsaenh.dll')).casefold()" in patched
+              assert b"gate.pins[runtime_path]=runtime_pin" in patched
+              assert b"receipt['runtime_module_pins']" in patched
+              compile(patched.decode("utf-8"), "<compile_worker_v450>", "exec")
+              with zipfile.ZipFile("/tmp/compile_v450.zip", "w") as zout:
+                  for info in zin.infolist():
+                      data = patched if info.filename == "compile_worker_v448.py" else zin.read(info.filename)
+                      zout.writestr(info, data)
+          new_bundle = pathlib.Path("/tmp/compile_v450.zip").read_bytes()
+          with zipfile.ZipFile("/tmp/compile_v450.zip", "r") as z:
+              assert z.namelist() == names
+              worker_new = z.read("compile_worker_v448.py")
+              assert len(worker_new) == 26040
+              worker_sha = hashlib.sha256(worker_new).hexdigest()
+              assert worker_sha == "ee38d636db2ec261b9fa4df17cf7c31113e5c4f9e628172070f5679e5d93f06f"
+          new_sha = hashlib.sha256(new_bundle).hexdigest()
+          pathlib.Path("qa/v448/compile_v448.zip").write_bytes(new_bundle)
+          receipt = {
+              "status": "RUNTIME_PIN_ADDED_NOT_COMPILED",
+              "base_bundle_sha256": expected_bundle,
+              "new_bundle_sha256": new_sha,
+              "new_bundle_bytes": len(new_bundle),
+              "worker_sha256": worker_sha,
+              "worker_bytes": len(worker_new),
+              "runtime_module": {
+                  "path": r"C:\Windows\System32\rsaenh.dll",
+                  "size": 232984,
+                  "sha256": "659311a642f38890cab223d9150634bcb57bb9a7b25809464ac53ac7b8dd78fe",
+                  "evidence_run_id": 48740776305,
+                  "authenticode_status": "Valid",
+                  "signer": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                  "signer_thumbprint": "AD714D3C4B2B794A95441375C954130E9109EF4C"
+              },
+              "policy": "Only this exact canonical path, size and SHA-256 are added to the runtime module pin map. All other module paths remain closed by ModuleGate.",
+              "compiler_executed": False,
+              "native_executed": False,
+              "link_executed": False
+          }
+          pathlib.Path("qa/v450/runtime_module_pin_receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/v448/compile_v448.zip qa/v450/runtime_module_pin_receipt.json
+          git commit -m "V450 pin exact signed RSAENH runtime dependency"
+          git push origin HEAD:qa/issue29-27-v425-sdk-inventory
