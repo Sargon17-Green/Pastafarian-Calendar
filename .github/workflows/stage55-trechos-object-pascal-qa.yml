@@ -1,0 +1,56 @@
+name: Etapa 55 Object Pascal — intervalos por trechos e cursor
+on:
+  push:
+    branches: ['qa/pascal-etapa55-trechos-v1-20261212']
+permissions:
+  contents: read
+concurrency:
+  group: pascal-etapa55-trechos
+  cancel-in-progress: false
+jobs:
+  prova:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar o compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Comparar intervalos e percurso por trechos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/trechos evidence
+          trap '(cd evidence && find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'd9e5399bf33aa47c57c3fd57eb9e523169e01638'
+          expected="$(printf '%s\n' '.github/workflows/stage55-trechos-object-pascal-qa.yml' 'docs/STAGE55_TRECHOS_CONTRATO_20261212.md' 'qa/etapa55/Stage55PortoesEmTrechos.pas' 'qa/etapa55/sonda_trechos.pas' | LC_ALL=C sort)"
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          git diff --exit-code HEAD^ HEAD -- src test CANONICAL_NAMES_LOCK.sha256
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > evidence/recibo.txt
+          fpc -iV > evidence/compilador.txt
+          ulimit -v 2097152
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -Fu./src -Fu./test -Fu./qa/etapa55 -FU./build/trechos -FE./build/trechos 'qa/etapa55/sonda_trechos.pas' > evidence/compilacao.log 2>&1 || { cat evidence/compilacao.log; exit 1; }
+          for modo in intervalos percurso; do
+            timeout --kill-after=5s 120s /usr/bin/time -v -o "evidence/tempo-$modo.txt" build/trechos/sonda_trechos "$modo" > "evidence/$modo.tsv" 2> "evidence/$modo.log" || { cat "evidence/$modo.log"; exit 1; }
+            test ! -s "evidence/$modo.log"
+          done
+          grep -Fx $'INTERVALOS_PASS\t32\t5' evidence/intervalos.tsv
+          grep -Fx $'PERCURSO_PASS\t8\t98\t4' evidence/percurso.tsv
+          test "$(wc -l < evidence/intervalos.tsv)" = 33
+          test "$(wc -l < evidence/percurso.tsv)" = 7
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa55-trechos-v1
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
