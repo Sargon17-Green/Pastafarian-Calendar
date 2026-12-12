@@ -1,0 +1,37 @@
+name: INT02 逐行进位乘积与切换验证
+on:
+  push:
+    branches: [qa/cobol-int02-cache-snapshot-native-smoke-20261207]
+    paths: [".github/workflows/int02-row-carry-once.yml"]
+permissions:
+  contents: read
+jobs:
+  row-carry:
+    if: github.run_attempt == 1 && github.event.before == '83fd578270aa3073140235cd61fefb94b758e873'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 安装固定系列编译器
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y gnucobol3 time
+      - name: 严格编译后核对独立整数乘积与切换路径
+        run: bash qa/int02-row-carry/run.sh
+      - name: 保留逐文件摘要
+        if: always()
+        run: |
+          set -euo pipefail
+          cd proof
+          find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-ROW-CARRY
+          path: proof/
+          if-no-files-found: error
