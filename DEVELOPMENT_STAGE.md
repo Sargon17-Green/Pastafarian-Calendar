@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=41
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=20
+CURRENT_STAGE=42
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=21
 CURRENT_PATCH=20
 LAST_COMPLETED_DISCOVERY=20
 LAST_COMPLETED_PATCH=20
 LAST_COMPLETED_STAGE=41
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1290,3 +1290,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE42_DISCOVERY21
 
 Після виправлення передачі контексту прийнято вибір на першому дні. Два збіги дат дозволяють використати готовий стан, вісім інших випадків потребують перерахунку. Застарілий стан не здійснював вибору. Попередні 7 відхилень відтворились, у виправленому маршруті 0/10 помилок. Із перевіреного журналу Stage40 окремо відтворено всі 12699 байтів Stage41, 60 рядків і маркер. Перевірено завдання й журнал, CRC 16/16, маніфест 13/13, чотири коди 0, самотест 9/9, незмінність попередніх тестів. Наступний окремий дослід стосується меж розбиття котлет.
+
+## Канонічний Stage42 DISCOVERY21 відкрито
+
+CANONICAL_STAGE42_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE42_CONTRACT=docs/STAGE42_DISCOVERY21_CONTRACT.md
+CANONICAL_STAGE42_ACCEPTANCE=NOT_ACCEPTED
+
+Запроваджено вибір із усіх додатних розбиттів. Прогноз на дев’яти реальних входах дає п’ять відхилень, три пропуски обов’язкової межі, чотири контролі. Перевірка арифметичної моделі старого лексикографічного вибору до 15 проміжків дала 32767 збігів. Нативного підтвердження ще немає.
