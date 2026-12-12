@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=47
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=23
+CURRENT_STAGE=48
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=24
 CURRENT_PATCH=23
 LAST_COMPLETED_DISCOVERY=23
 LAST_COMPLETED_PATCH=23
 LAST_COMPLETED_STAGE=47
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1446,3 +1446,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE48_DISCOVERY24
 
 Замість повної матеріалізації обчислюються числа завершень префіксів. Для 9 родин збігаються розміри й усі 45 проб, а всі 202 попередні рядки мають тотожні значення. Окремо відновлено ранг широкого вибору з трьох цифр у системі з основою 2^127−1 та перевірено його зворотно через включення й виключення. 45 місяців, 4244 дні. Перевірено кроки й журнал, 30062 байти Native, 264 записи та маркер, CRC 16/16, маніфест 13/13, коди 0, самотест 9/9. Далі ізольоване дослідження поденного вибору місяців.
+
+## Канонічний Stage48 DISCOVERY24 відкрито
+
+CANONICAL_STAGE48_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE48_CONTRACT=docs/STAGE48_DISCOVERY24_CONTRACT.md
+CANONICAL_STAGE48_ACCEPTANCE=NOT_ACCEPTED
+
+Старий поденний маршрут підтримує кількість днів у місяці, не перевіряючи загальний порядок. Прогноз — шість хибних слів і перший ідентифікатор 18 у році 5000. До перевірки запуску прийняття немає.
