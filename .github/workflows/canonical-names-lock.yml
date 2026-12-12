@@ -81,6 +81,12 @@ on:
       - 'test/run_stage44_discovery22_tests.sh'
       - 'docs/STAGE44_DISCOVERY22_CONTRACT.md'
       - '.github/workflows/chapel-stage44-discovery22.yml'
+      - 'src/Patch22DistinctNames.chpl'
+      - 'test/stage45_patch22_tests.chpl'
+      - 'test/stage45_patch22_audit.py'
+      - 'test/run_stage45_patch22_tests.sh'
+      - 'docs/STAGE45_PATCH22_CONTRACT.md'
+      - '.github/workflows/chapel-stage45-patch22.yml'
   pull_request:
 
 permissions:
