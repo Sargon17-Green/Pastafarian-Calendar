@@ -19,7 +19,6 @@ if hasattr(sys, "set_int_max_str_digits"):
 
 BASE = "982c2b82f71585171bab6a18415a42b9836060e6"
 BASE_TREE = "2f9e4785ba47a5cefc69df20902fe5ce627cdef0"
-BASE_TEST_BLOB = "36d893a55ae4bd7999c54d1695df69f65039654c0"
 BIGINT_BLOB = "8fe3803e6a2c4c6c7e9608bcb70db89b526e060f"
 ORACLE_BLOB = "aa8d40ecc1fb01bb12dba29850890ae479462458"
 BRANCH = "qa/awk-sprakrevisjon-v157-v159-20261212"
@@ -73,14 +72,6 @@ POWER_SUFFIXES = (
     "SEVENTY_SECOND", "SEVENTY_THIRD", "SEVENTY_FOURTH", "SEVENTY_FIFTH",
     "SEVENTY_SIXTH",
 )
-TOTALS = {
-    "assertions": 5105,
-    "powers": 147,
-    "route_markers": 124,
-    "new_path_markers": 121,
-    "old_path_markers": 0,
-    "transcript_lines": 5504,
-}
 
 def require(condition: bool, message: str) -> None:
     if not condition:
@@ -88,9 +79,6 @@ def require(condition: bool, message: str) -> None:
 
 def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
-
-def git_blob_sha(raw: bytes) -> str:
-    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
 
 def git(*args: str, input_bytes: bytes | None = None) -> bytes:
     return subprocess.check_output(["git", *args], input=input_bytes, timeout=60)
