@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=40
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=41
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=20
-CURRENT_PATCH=19
+CURRENT_PATCH=20
 LAST_COMPLETED_DISCOVERY=20
 LAST_COMPLETED_PATCH=19
 LAST_COMPLETED_STAGE=40
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1260,3 +1260,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE41_PATCH20
 
 Початкова дата змінює чаші й потік у 8 із 10 випадків. Різні кількості на запитах 2, 3, 4, 5, 7, 8, 10. На запиті 9 обидва вибори дають 8 попри різні стани. Перші дні 1 і 6 збігаються. Еталон дає 6 протягом року 5000 й 8 протягом 5001 для перевірених дат. Прийнято саме виявлення дефекту. На SHA перевірено 9 файлів, завдання й журнал, CRC 16/16, маніфест 13/13, 4 коди завершення 0, самотест 9/9. Побайтно перевірено 6787 байтів, 30 рядків і маркер. Попередні джерела та тести незмінні. Далі окрема латка 20.
+
+## Канонічний Stage41 PATCH20 відкрито
+
+CANONICAL_STAGE41_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE41_CONTRACT=docs/STAGE41_PATCH20_CONTRACT.md
+CANONICAL_STAGE41_ACCEPTANCE=NOT_ACCEPTED
+
+Збережено історичний вибір Stage40. Окремий адаптер виконує старий розрахунок, у разі відмінності дат повторно обчислює стан на першому дні й допускає до вибору лише авторитетний контекст. Перевіряємо обидва маршрути та повні стани на тих самих десяти датах.
