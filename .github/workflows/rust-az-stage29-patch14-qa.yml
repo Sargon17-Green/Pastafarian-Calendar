@@ -1,0 +1,83 @@
+name: Rust Azərbaycan — Stage29 ayrıca geniş seçim QA
+on:
+  push:
+    branches: ['qa/rust-az-stage29-patch14-v2-20261212']
+    paths:
+      - 'qa/stage29_patch14/**'
+      - 'audit/STAGE_29_PATCH14_ISOLATED_DISPATCH_2026-12-12.md'
+      - '.github/workflows/rust-az-stage29-patch14-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: rust-az-stage29-patch14-isolated
+  cancel-in-progress: false
+jobs:
+  yoxla:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CARGO_BUILD_JOBS: '1'
+      CARGO_INCREMENTAL: '0'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Dəqiq ağac və sələf kilidləri
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$GITHUB_REF_NAME" = 'qa/rust-az-stage29-patch14-v2-20261212'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = '276a114e85caee8a16092642bd1da89acb629492'
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          expected="$(printf '%s\n' '.github/workflows/rust-az-stage29-patch14-qa.yml' 'audit/STAGE_29_PATCH14_ISOLATED_DISPATCH_2026-12-12.md' 'qa/stage29_patch14/Cargo.lock' 'qa/stage29_patch14/Cargo.toml' 'qa/stage29_patch14/src/lib.rs' 'qa/stage29_patch14/src/main.rs' 'qa/stage29_patch14/verify.py' | LC_ALL=C sort)"
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          test "$(git rev-parse HEAD:tests/support/normative_oracle.rs)" = '8881f34deadecf43a2c897088b791f4892a160db'
+          test "$(git rev-parse HEAD:qa/stage27_canonical_ring/src/lib.rs)" = '18fbb3cbf9b0a40b0bb9d36fc35991f224e20fe8'
+          test "$(git rev-parse HEAD:qa/stage26_biased_modulo/src/lib.rs)" = '113989b8e0b376350617404493013fcc1fc3062a'
+          test "$(git rev-parse HEAD:qa/stage28_domain/src/lib.rs)" = '25d562b320551a2b695f90e91ecbf3deb5223738'
+          grep -Fxq 'STAGE28_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -Fxq 'PATCH14_IMPLEMENTED=NO' DEVELOPMENT_STAGE.md
+          printf '%s\n' 'PC-BRANCH-RUST-AZERBAIJANI' "$GITHUB_SHA" '276a114e85caee8a16092642bd1da89acb629492' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+      - name: Məhdud yerli Rust sınağı və müstəqil yoxlama
+        run: |
+          set -euo pipefail
+          file='qa/stage29_patch14/Cargo.toml'
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/stage29"
+          { rustc -V; cargo -V; python3 -V; } > evidence/toolchain.txt
+          grep -E '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          grep -E '^cargo 1\.100\.1 ' evidence/toolchain.txt
+          cp 'qa/stage29_patch14/Cargo.lock' evidence/Cargo.lock
+          timeout -k 5s 60s cargo fmt --manifest-path "$file" -- --check > evidence/format.txt 2>&1
+          timeout -k 5s 120s cargo fetch --locked --manifest-path "$file" > evidence/fetch.txt 2>&1
+          ulimit -v 3145728
+          ulimit -t 180
+          timeout -k 5s 180s cargo test --manifest-path "$file" --locked --offline --release --all-targets -- --test-threads=1 > evidence/test.txt 2>&1
+          timeout -k 5s 180s cargo build --manifest-path "$file" --locked --offline --release > evidence/build.txt 2>&1
+          /usr/bin/time -v -o evidence/time.txt timeout -k 5s 120s "$CARGO_TARGET_DIR/release/rust-az-stage29-patch14-qa" > evidence/rows.tsv 2> evidence/stderr.txt
+          test ! -s evidence/stderr.txt
+          timeout -k 5s 60s python3 -IB 'qa/stage29_patch14/verify.py' evidence/rows.tsv > evidence/oracle.txt
+          cat evidence/oracle.txt
+          git diff --exit-code HEAD
+          printf '%s\n' 'PATCH14_QA_CANDIDATE=PASS' 'STAGE29_CLOSURE=NOT_ACCEPTED' 'PRODUCTION_ENTRYPOINT=UNCHANGED' > evidence/status.txt
+      - name: Sübut manifesti
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage29-patch14-qa
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
