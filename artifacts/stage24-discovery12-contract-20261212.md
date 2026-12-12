@@ -1,0 +1,7 @@
+# Etapa 24 · DISCOVERY12
+
+Base aceptada `23f1d75eade6bb18dc4fae9194237e222b3f6020`. El apartado PATCH12 y el anexo §8 de 06-implementation-prompt.md, versión 3, precisan la hipótesis equivocada. Un sucesor fijo devuelve id+1 o 1 para id=6. El resultado correcto busca el identificador en el orden capturado y toma el siguiente circular. $next46 ya implementa esta última opción. La prueba añade solo en la copia el legado reconstruido.
+
+Se comparan los seis identificadores en las 720 permutaciones. Se instala el orden mediante la captura real y después se sustituye el orden de trabajo por el descendente en la sonda. En cada caso se exigen el sucesor normativo, la respuesta de legado, el primer valor de $ask y la dirección codificada como 0 para −1 o 1 para +1. Los sellos elegidos son 1, 11 y 12. Se requieren 4320 consultas, 720 cierres circulares, 864 coincidencias por adyacencia y 3456 divergencias del legado, sin mutar los cuencos ni los ocho centinelas. Matriz stage24-discovery12-expected-20261212.json. Se mantienen las 56 fuentes y 56 constancias y la evidencia del mismo motor en la etapa 23. Sin PATCH12.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

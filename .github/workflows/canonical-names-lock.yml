@@ -587,3 +587,10 @@ jobs:
     uses: ./.github/workflows/wat-stage23-patch11.yml
     permissions:
       contents: read
+
+  wat-stage24-discovery12:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage24-discovery12]')"
+    needs: verify
+    uses: ./.github/workflows/wat-stage24-discovery12.yml
+    permissions:
+      contents: read
