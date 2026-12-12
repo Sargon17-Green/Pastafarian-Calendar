@@ -39,12 +39,22 @@ def main():
  st=ast.parse(supervisor)
  classes={n.name:ast.get_source_segment(supervisor,n) for n in st.body if isinstance(n,ast.ClassDef)}
  need("Snapshot" in classes and "Created" in classes,"V431 supervisor data classes missing")
- sup='"""Clang-only Win32 backend result data contracts; no MSVC policy imports."""\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\n'+classes["Snapshot"]+"\n\n@dataclass(frozen=True)\n"+classes["Created"]+"\n"
+ created=classes["Created"].replace("handles_restricted: bool","handles_restricted: bool\n    active_process_limit_verified: bool")
+ need(created!=classes["Created"],"Created contract extension marker drift")
+ sup='"""Clang-only Win32 backend result data contracts; no MSVC policy imports."""\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\n'+classes["Snapshot"]+"\n\n@dataclass(frozen=True)\n"+created+"\n"
  backend_old="from compile_supervisor_v431 import Created, Snapshot"
  need(backend.count(backend_old)==1,"backend supervisor import marker drift")
  backend=backend.replace(backend_old,"from clang_q2c04c_supervisor import Created, Snapshot")
- backend=backend.replace("Windows x64 backend draft for the V431 supervisor. No compiler CLI.","Clang-only Windows x64 process/Job/pipe backend. No compiler CLI.")
+ backend=backend.replace("Windows x64 backend draft for the V431 supervisor. No compiler CLI.","Clang-only Windows x64 process/Job/pipe backend with OS-enforced active-process ceiling. No compiler CLI.")
+ backend=backend.replace("KILL_ON_CLOSE=0x2000","KILL_ON_CLOSE=0x2000\nACTIVE_PROCESS_LIMIT=0x0008")
+ backend=backend.replace("def __init__(self,argv,cwd,env):\n        if not isinstance(argv,(tuple,list))", "def __init__(self,argv,cwd,env,active_process_limit):\n        if type(active_process_limit) is not int or active_process_limit not in (1,2):raise ValueError('active process limit must be 1 or 2')\n        self.active_process_limit=active_process_limit\n        if not isinstance(argv,(tuple,list))")
+ backend=backend.replace("    def _limits(self):\n        a=EXT_LIMIT();self.api.check(self.api.QueryInformationJobObject(self.handles['job'],9,C.byref(a),C.sizeof(a),None),'Query limits');return a.basic.flags", "    def _limits(self):\n        a=EXT_LIMIT();self.api.check(self.api.QueryInformationJobObject(self.handles['job'],9,C.byref(a),C.sizeof(a),None),'Query limits');return a.basic.flags\n    def _active_limit(self):\n        a=EXT_LIMIT();self.api.check(self.api.QueryInformationJobObject(self.handles['job'],9,C.byref(a),C.sizeof(a),None),'Query active process limit');return a.basic.active_limit")
+ backend=backend.replace("limits=EXT_LIMIT();limits.basic.flags=KILL_ON_CLOSE","limits=EXT_LIMIT();limits.basic.flags=KILL_ON_CLOSE|ACTIVE_PROCESS_LIMIT;limits.basic.active_limit=self.active_process_limit")
+ backend=backend.replace("if empty.total or empty.active or flags!=KILL_ON_CLOSE or self._inherit('job'):raise RuntimeError('fresh job proof failed')", "if empty.total or empty.active or flags!=(KILL_ON_CLOSE|ACTIVE_PROCESS_LIMIT) or self._active_limit()!=self.active_process_limit or self._inherit('job'):raise RuntimeError('fresh job active-process limit proof failed')")
+ backend=backend.replace("if not member.value or acc.active!=1 or acc.total!=1 or flags!=KILL_ON_CLOSE or a.WaitForSingleObject(self.handles['process'],0)!=WAIT_TIMEOUT:raise RuntimeError('post-create proof failed')", "if not member.value or acc.active!=1 or acc.total!=1 or flags!=(KILL_ON_CLOSE|ACTIVE_PROCESS_LIMIT) or self._active_limit()!=self.active_process_limit or a.WaitForSingleObject(self.handles['process'],0)!=WAIT_TIMEOUT:raise RuntimeError('post-create active-process limit proof failed')")
+ backend=backend.replace("self.proof=Created(True,True,True,True,True,restricted)","self.proof=Created(True,True,True,True,True,restricted,True)")
  need("compile_policy_v430" not in backend and "compile_supervisor_v431" not in backend,"backend retains MSVC policy dependency")
+ need("ACTIVE_PROCESS_LIMIT=0x0008" in backend and "active_limit=self.active_process_limit" in backend and "def _active_limit(self)" in backend,"OS active-process limit enforcement missing")
 
  debug=debug.replace("import ctypes as C\nimport hashlib,json,os,pathlib,sys,time\nsys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))\nimport win32_backend_v433 as w\nfrom fixture_v433 import environment\nD=w.D;H=w.H;B=w.B;P=w.P\nPYTHON=r'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe'\nPYHASH='4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'",
  "import ctypes as C\nimport hashlib\nimport pathlib\nimport time\nimport clang_q2c04c_backend as w\nD=w.D;H=w.H;B=w.B;P=w.P")
@@ -81,7 +91,7 @@ def main():
  report={"status":"Q2C04C_MONITOR_COMPONENT_GENERATION_PASS_STATIC_ONLY","image":IMAGE,
   "sources":{name:{"sha256":sha(data),"bytes":len(data)} for name,data in extracted.items()},
   "generated":{},"scope":{"source_imported":False,"source_executed":False,"backend_instantiated":False,"worker_launched":False,"compiler_executed":False,"link_executed":False,"native_executed":False},
-  "design":{"backend_rebound_to_clang_supervisor":True,"supervisor_contains_only_Created_Snapshot_contracts":True,"debug_adapter_fixture_runner_removed":True,"debug_adapter_path_admission_delegated_to_explicit_ClangModuleGate":True,"legacy_compile_policy_transitive_dependency_removed":True}}
+  "design":{"backend_rebound_to_clang_supervisor":True,"supervisor_contains_only_Created_Snapshot_contracts":True,"debug_adapter_fixture_runner_removed":True,"debug_adapter_path_admission_delegated_to_explicit_ClangModuleGate":True,"legacy_compile_policy_transitive_dependency_removed":True,"os_enforced_active_process_limit":True,"inner_limit":1,"outer_limit":2}}
  for name,source in generated.items():
   ast.parse(source,filename=name)
   target=out/"generated"/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(source,encoding="utf-8")

@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_CLANG_ONLY_MONITOR_COMPONENT_GENERATION_PREPARED_NOT_RUN",
+  "status": "Q2C04C_MONITOR_COMPONENT_GENERATION_WITH_OS_ACTIVE_PROCESS_LIMITS_PREPARED_NOT_RUN",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -76,7 +76,13 @@
     "attempts": 1,
     "coff_validation": true,
     "handle_ledgers": true,
-    "debug_object_monitor": true
+    "debug_object_monitor": true,
+    "inner_job_active_process": 1,
+    "outer_job_active_process": 2,
+    "active_process_limit_enforced_by_job_object": true,
+    "job_limit_flag": "JOB_OBJECT_LIMIT_ACTIVE_PROCESS|JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE",
+    "inner_job_flags": "0x00002008",
+    "outer_job_flags": "0x00002008"
   },
   "runtime_gate": {
     "current_status": "NOT_AUTHORIZED",
@@ -110,7 +116,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Generate and inspect the three isolated monitor components. Then port the actual Clang worker and outer around the closed gate and exact Q2C04b receipt.",
+  "next": "Run the monitor-component generator. Inspect the generated backend and verify OS-enforced inner=1/outer=2 Job limits before porting worker and outer.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -468,5 +474,17 @@
       "Copy debug-event Sequence/Monitor, remove fixture_v433 environment harness and Python-only root pin; delegate path/hash admission to ClangModuleGate."
     ],
     "scope": "AST/source transforms only; no source import, backend instantiation, process creation or compiler invocation."
+  },
+  "monitor_generation": {
+    "status": "PREPARED_NOT_RUN",
+    "script": "qa/v450/clang_q2c04c_generate_monitor_slice.py",
+    "script_blob": "bd20456b36e87afa780be5230a53a1762880d3f3",
+    "workflow": ".github/workflows/issue29-v450-clang-q2c04c-monitor-generation.yml",
+    "expected_generated_changes": {
+      "supervisor": "Created adds active_process_limit_verified",
+      "backend": "requires active_process_limit 1 or 2; sets JOB_OBJECT_LIMIT_ACTIVE_PROCESS and verifies limit before and after process creation",
+      "debug_adapter": "unchanged except it imports the Clang backend"
+    },
+    "scope": "Static generation only; no backend instantiation or process creation."
   }
 }
