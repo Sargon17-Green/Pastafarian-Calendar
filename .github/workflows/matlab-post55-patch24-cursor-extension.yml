@@ -93,9 +93,11 @@ jobs:
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
           assert len(prior_input['priorPrefix'])==215 and prior_input['maxSteps']==5
-          assert prior_input['previousRunId']==48852685746 and prior_input['previousArtifactId']==16560330901
-          assert prior_input['previousArtifactSha256']=='64378fbd7eee358d294e1924a16dae39649c8df93d8b15ebb0251e867c4767f8'
-          assert prior_input['previousHeadSha']=='566d8a3c9aba448c8060a7208665c16998bd495a'
+          assert prior_input['previousRunId']==48881953582 and prior_input['previousArtifactId']==16572353156
+          assert prior_input['previousArtifactSha256']=='822d73d10726f4e79cb7d13ecb8b9e36c8119e9cdb8b1d8ee8c11684e8c9832f'
+          assert prior_input['previousHeadSha']=='be49272909f6b20004c8a4e84ca4d17649845ae7'
+          assert prior_input['previousNativeRunId']==48865892119 and prior_input['previousNativeJobId']==150268962615
+          assert prior_input['previousNativeArtifactId']==16566335549 and prior_input['previousNativeHeadSha']=='a51858fa467a9c5f5cc99d89a18aff71a2e66592'
           assert len(rows)==5
           expected_extension=[38,27,30,43,33]
           for i,row in enumerate(rows,1):
