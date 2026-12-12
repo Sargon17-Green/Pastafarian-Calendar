@@ -1,0 +1,93 @@
+name: APL Stufe 1 – Formflicken und ursprüngliche Tests
+on:
+  push:
+    branches:
+      - 'qa/apl-de-stage01-formflicken-native-20261212'
+permissions:
+  contents: read
+concurrency:
+  group: apl-de-stage01-formflicken
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prüfe den genauen QA-Umfang
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git show -s --format=%P HEAD) -cne '56e7bfb9abd2a2aacd383de7190be51b724bde84'){throw 'QA_SHA'}
+          $expected=@('.github/workflows/apl-german-stage01-formflicken.yml','qa/nars-interface/STAGE01_FORMFLICKEN_20261212.md','qa/nars-interface/begrenzte_formflicken.ps1','qa/nars-interface/pruefe_formflicken.py','qa/nars-interface/stage01_formflicken_import.py')
+          $changed=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if($LASTEXITCODE -ne 0 -or $changed.Count -ne $expected.Count -or @($changed | Where-Object {$_ -cnotin $expected}).Count -ne 0){throw 'QA_UMFANG'}
+          if((git rev-parse 'refs/remotes/origin/qa/apl-de-stage01-formflicken-quelle-20261212') -cne '48dc9ae6d46f2d29c659eea58ddb18fc47f03cdd'){throw 'QUELLKANDIDAT'}
+          python -m py_compile 'qa/nars-interface/stage01_formflicken_import.py' 'qa/nars-interface/pruefe_formflicken.py'
+          if($LASTEXITCODE -ne 0){throw 'PYTHON_SYNTAX'}
+      - name: Prüfe das offizielle NARS-Installationsprogramm
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $uri='https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe'
+          $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release','formbelege','font_bootstrap_evidence' | Out-Null
+          $downloaded=$false
+          for($attempt=1;$attempt -le 4;$attempt++){
+            try {
+              Invoke-WebRequest -Uri $uri -OutFile $installer -MaximumRedirection 3 -TimeoutSec 90
+              if((Get-Item -LiteralPath $installer).Length -ne 9430788 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -cne '28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'){throw 'INSTALLERSPERRE'}
+              $downloaded=$true
+              break
+            } catch {
+              Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+              if($attempt -eq 4){throw}
+              Start-Sleep -Seconds (3*$attempt)
+            }
+          }
+          if(-not $downloaded){throw 'INSTALLER_NICHT_VERFUEGBAR'}
+      - name: Stelle die gesperrte Laufzeit bereit
+        shell: pwsh
+        run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
+      - name: Prüfe die PowerShell-Syntax
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/nars-interface/begrenzte_formflicken.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -gt 0){$errors | Format-List | Out-String | Write-Output; throw 'POWERSHELL_SYNTAX'}
+      - name: Führe die ursprüngliche Testsuite einmal aus
+        shell: pwsh
+        run: ./qa/nars-interface/begrenzte_formflicken.ps1 -Runtime verified_runtime -Evidence formbelege
+      - name: Prüfe die echten Rohmarken unabhängig
+        shell: pwsh
+        run: |
+          python 'qa/nars-interface/pruefe_formflicken.py' formbelege $env:GITHUB_SHA
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_KANDIDAT_NICHT_BESTAETIGT'}
+      - name: Sichere die Belege
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force formbelege,font_bootstrap_evidence | Out-Null
+          Get-ChildItem formbelege,font_bootstrap_evidence -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.FullName)"
+          } | Set-Content -Encoding utf8 formbelege.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-de-stage01-formflicken
+          path: |
+            formbelege/
+            font_bootstrap_evidence/
+            formbelege.sha256
+          if-no-files-found: error
+          retention-days: 21
