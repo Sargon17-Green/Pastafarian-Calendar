@@ -1,0 +1,86 @@
+; PC-BRANCH-LOGO-IDO | QA por la ne-negativa faktori di qa.fp.walk.
+; Privata funkciono. Ne redefinas bi.mul o la BI-overlay.
+; 3 ciferi en bazo 10000 donas 2 ciferi en bazo 1000000.
+to qa.fx.pack :a
+  localmake "x 0
+  localmake "y 0
+  localmake "z 0
+  localmake "rev []
+  localmake "len count :a
+  repeat (int (:len / 3)) [
+    make "x first :a
+    make "y item 2 :a
+    make "z item 3 :a
+    make "rev fput (:x + 10000 * (remainder :y 100)) :rev
+    make "rev fput ((int (:y / 100)) + 100 * :z) :rev
+    make "a butfirst butfirst butfirst :a
+  ]
+  if not emptyp :a [
+    make "x first :a
+    make "y 0
+    if (count :a) = 2 [make "y item 2 :a]
+    make "rev fput (:x + 10000 * (remainder :y 100)) :rev
+    if :y >= 100 [make "rev fput (int (:y / 100)) :rev]
+  ]
+  output reverse :rev
+end
+
+to qa.fx.unpack :d
+  localmake "x 0
+  localmake "y 0
+  localmake "rev []
+  repeat (int ((1 + (count :d)) / 2)) [
+    make "x first :d
+    make "d butfirst :d
+    make "y 0
+    if not emptyp :d [make "y first :d make "d butfirst :d]
+    make "rev fput (remainder :x 10000) :rev
+    make "rev fput ((int (:x / 10000)) + 100 * (remainder :y 100)) :rev
+    make "rev fput (int (:y / 100)) :rev
+  ]
+  while [(first :rev) = 0] [make "rev butfirst :rev]
+  output (list 1 (reverse :rev))
+end
+
+; Cifero di produkto k, sumo sur max(0,k-lb+1)..min(k,la-1).
+; B=10^6. Kun h=min(la,lb)<=4000, carry <= h(B-1).
+; Akumulilo <= h B(B-1) <= 3999996000000000 < 2^52.
+; La resto determinas la cifero, la restanta divido esas exakta.
+to qa.fx.mul :x :y
+  if or ((bi.sign :x) < 0) ((bi.sign :y) < 0) [output []]
+  if or ((bi.sign :x) = 0) ((bi.sign :y) = 0) [output bi.zero]
+  if equalp :x [1 [1]] [output :y]
+  if equalp :y [1 [1]] [output :x]
+  localmake "xx qa.fx.pack (bi.digits :x)
+  localmake "yy qa.fx.pack (bi.digits :y)
+  localmake "la count :xx
+  localmake "lb count :yy
+  if and (:la > 4000) (:lb > 4000) [output []]
+  localmake "a (listtoarray :xx 0)
+  localmake "b (listtoarray :yy 0)
+  localmake "d []
+  localmake "k 0
+  localmake "start 0
+  localmake "lim 0
+  localmake "ix 0
+  localmake "iy 0
+  localmake "s 0
+  localmake "unit 0
+  repeat (:la + :lb - 1) [
+    make "start 0
+    if :k >= :lb [make "start (:k - :lb + 1)]
+    make "lim (:k + 1)
+    if :lim > :la [make "lim :la]
+    make "ix (:start - 1)
+    make "iy (:k - :ix)
+    repeat (:lim - :start) [
+      make "s (:s + (item (:ix + repcount) :a) * (item (:iy - repcount) :b))
+    ]
+    make "unit remainder :s 1000000
+    make "d fput :unit :d
+    make "s int ((:s - :unit) / 1000000)
+    make "k (:k + 1)
+  ]
+  if :s > 0 [make "d fput :s :d]
+  output qa.fx.unpack (reverse :d)
+end

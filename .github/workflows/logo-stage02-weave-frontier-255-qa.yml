@@ -1,0 +1,99 @@
+name: Logo Stadio 2 — intervalo di la 255 unesma selekti
+on:
+  push:
+    branches: [qa/logo-ido-stage2-final-date-audit-20261205]
+    paths: [.github/workflows/logo-stage02-weave-frontier-255-qa.yml]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 54
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verifikar la fonti, la reala rango e la 46 pezi
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wf"
+          mkdir -p "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor 4c3ef842bab2ccb3ede5ae5de98948ce5dacdbc8 HEAD
+          git diff --exit-code beb4cfbc7198223c18b5e2198001924bc2715732 HEAD -- src/ test/ qa/logo_weave_ask_candidate.logo .github/workflows/logo-stage02-weave-ask-qa.yml
+          test "$(git hash-object qa/evidence/weave-prefix-20261212/bi-optimized.logo)" = 42e56eaa6fac345372e165a12705ee84e4fdb102
+          test "$(git hash-object qa/evidence/weave-prefix-20261212/wf.zip)" = 02130d40f33384251150de47c6ee8aa1de41b70b
+          test "$(git hash-object qa/logo_weave_ask_driver.logo)" = b71adacd9c3a79045d1e1941619ec1d6ed1d2c44
+          test "$(git hash-object qa/logo_weave_ask_gate.js)" = 0cde59bc807585c02be97f7f5e993ee2becd8337
+          test "$(git hash-object qa/logo_weave_factor_pack_compare_v3.py)" = 232cca3e375dc471e30525ddfa46859d7a275357
+          test "$(git hash-object qa/logo_weave_factor_pack_gate_v3.js)" = 13e5e09e3923bca2b07ad603424b0d3329c7a560
+          test "$(git hash-object qa/logo_weave_factor_pack_v3.logo)" = 4e80f3154a7e60d1edc75834a03cfca28bc96aa2
+          test "$(git hash-object qa/logo_weave_factor_prefix_gate_v2.js)" = aef00137252621d7a618a919ed7a4e6c2fc7eca6
+          test "$(git hash-object qa/logo_weave_factor_prefix_meter_v3.py)" = 0a5749c316a30d515dfcd3db59c52dfb896e232e
+          test "$(git hash-object qa/logo_weave_factor_prefix_replay_v2.py)" = ff68870cf6a68216461b136205f47e6704f116c7
+          test "$(git hash-object qa/logo_weave_factor_prefix_v2.logo)" = 0eb10e5847748e93a6a25b242782ad6a008c59d1
+          test "$(git hash-object qa/logo_weave_factor_walk_v1.logo)" = 3ff32e5b68bbe93bdb762925d15fb161ec4f61dc
+          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object qa/logo_weave_tail_oracle_v1.js)" = 855f7409e733e33606d1fd6499ed8bd1ff0c6aa5
+          src=qa/evidence/weave-prefix-20261212
+          (cd "$src" && sha256sum -c manifest.sha256)
+          echo "4c0116696dcd71ee40d36adf2670917af9f0ca2f7d04ea71cece47f7579c56c4  $src/wf.zip" | sha256sum -c -
+          unzip -tq "$src/wf.zip"
+          unzip -q "$src/wf.zip" -d "$RUNNER_TEMP/crt"
+          (cd "$RUNNER_TEMP/crt" && test "$(wc -l < manifest.sha256)" -eq 26 && sha256sum -c manifest.sha256)
+          cp "$src/bi-optimized.logo" "$d/"
+          git ls-tree -r HEAD -- qa/ src/ test/ .github/workflows/logo-stage02-weave-frontier-255-qa.yml > "$d/source-blobs.txt"
+          git rev-parse HEAD > "$d/source-sha.txt"
+          node --version > "$d/node.txt"
+          timeout -k 5s 180s node --max-old-space-size=960 qa/logo_weave_factor_prefix_gate_v2.js preti reala "$d" 255 "$RUNNER_TEMP/crt" v3
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/wf/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Desrangar 255 pozicioni e kalkular la inversa intervalo
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wf"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout -k 5s 2400s python3 qa/logo_weave_factor_prefix_meter_v3.py "$LOGO_BIN" "$d")
+          code=$?
+          set -e
+          echo "$code" > "$d/native-exit.txt"
+          cat "$d/resource.log"
+          grep '^FP_' "$d/walk.log" | cut -c1-125
+          test "$code" = 0
+          grep -Fxq FP_FIN "$d/walk.log"
+      - name: Komparar kun la sufixa oraklo e la reziduala nombrado
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wf"
+          timeout -k 5s 240s node --max-old-space-size=960 qa/logo_weave_factor_prefix_gate_v2.js kontrolo reala "$d" 255 "$RUNNER_TEMP/crt" v3 | tee "$d/verify.log"
+          grep -Fxq FP_INTERVALO_PASIS "$d/verify.log"
+          echo STADIO_2_NE_ACEPTITA
+      - name: Konservar la pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wf"
+          cd "$RUNNER_TEMP/wf"
+          find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-prefix-255-${{ github.sha }}
+          path: ${{ runner.temp }}/wf/
+          if-no-files-found: error
+          retention-days: 30

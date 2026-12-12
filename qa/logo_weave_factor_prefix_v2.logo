@@ -1,0 +1,140 @@
+; PC-BRANCH-LOGO-IDO | QA di prefixo. Bezonas la BI e factor_walk_v1.
+; Limitigez la nombra strati segun la nombro di ankore demandata loki.
+; La valoroj :gs esas G di la originala vektoro, de la verifikita CRT
+; o de qa.fw.start. Nek vorto nek elektenda etiketi eniras la desrango.
+; La eniranta :arg esas BI-rango por desrango, prefixo por retro-rango.
+; Ekiro [prefixo, reziduala rango o unesma rango dil intervalo, grandeso].
+
+to qa.fp.walk :v :gs :arg :decode :lim
+  if not (qa.fw.valid :v) [output []]
+  if not numberp :lim [output []]
+  localmake "len 0
+  foreach :v [make "len (:len + ?)]
+  if (or (:lim <> int :lim) (:lim < 1) (:lim > :len)) [output []]
+  localmake "k count :v
+  if not listp :gs [output []]
+  if (count :gs) <> (:k + 1) [output []]
+  foreach :gs [if not (qa.fw.pos ?) [output []]]
+  localmake "one bi.small 1
+  if not (bi.eq (last :gs) :one) [output []]
+  localmake "n first :gs
+  localmake "q :one
+  ifelse :decode [
+    if not (qa.fw.pos :arg) [output []]
+    if bi.gt :arg :n [output []]
+    make "q :arg
+  ] [
+    if not listp :arg [output []]
+    if (count :arg) <> :lim [output []]
+  ]
+  localmake "a listtoarray :v
+  localmake "rest :v
+  localmake "s 0
+  localmake "o 0
+  localmake "c 1
+  localmake "w :one
+  localmake "out []
+  localmake "j 0
+  localmake "m 0
+  localmake "t 0
+  localmake "target 0
+  localmake "isnew "false
+  localmake "neww []
+  localmake "newn []
+  localmake "cut []
+  localmake "pw []
+  localmake "pn []
+  localmake "done "false
+  localmake "left :lim
+  repeat :lim [
+    if not :decode [
+      make "target first :arg
+      make "arg butfirst :arg
+      if not numberp :target [output []]
+      if (or (:target <> int :target) (:target < :c) (:target > :k) (:target > (:o + 1))) [output []]
+      if and (:target <> :c) ((item :target :a) = 1) [output []]
+    ]
+    ; N minus la unika nova bloko donas la sumo dil ja apertiti.
+    make "newn bi.zero
+    if :o < :k [
+      make "m first :rest
+      ifelse :s = 0 [
+        make "neww :w
+        make "newn :n
+      ] [
+        make "neww bi.mul :w (qa.fw.bin :s :m)
+        make "newn bi.mul :neww (item 2 :gs)
+      ]
+    ]
+    if bi.gt :newn :n [output []]
+    make "cut bi.sub :n :newn
+    ifelse :decode [make "isnew bi.gt :q :cut] [make "isnew (:target > :o)]
+    make "left (:left - 1)
+    ifelse :isnew [
+      if :o = :k [output []]
+      make "o (:o + 1)
+      make "j :o
+      make "s (:s + :m - 1)
+      make "rest butfirst :rest
+      make "gs butfirst :gs
+      make "n :newn
+      make "w :neww
+    ] [
+      ; La sama fraciono validas por la nombro di vorti e por W.
+      ; Ne multiplikar longa BI per G por singla provita etiketo.
+      make "n :cut
+      make "j :o
+      make "t :s
+      make "done "false
+      while [and (not :done) (:j >= :c)] [
+        make "m item :j :a
+        make "pn bi.zero
+        make "pw bi.zero
+        if :j > :c [
+          make "pn qa.fw.ratio :n (:t - :m) (:t - 1)
+          ifelse :o = :k [make "pw :pn] [make "pw qa.fw.ratio :w (:t - :m) (:t - 1)]
+        ]
+        ifelse :decode [make "done bi.gt :q :pn] [make "done (:target = :j)]
+        ifelse :done [
+          make "cut :pn
+          make "w bi.sub :w :pw
+          make "n bi.sub :n :pn
+        ] [
+          make "w :pw
+          make "n :pn
+          make "t (:t - :m)
+          make "j (:j - 1)
+        ]
+      ]
+      if not :done [output []]
+      ; Nur la sequanta :left strati esas atingebla. La lasta
+      ; helpala strato pos la diminuto ne povas esar lektata.
+      if and (:left > 0) (:o < :k) [
+        while [(count :rest) > (:left + 1)] [make "rest butlast :rest]
+        make "gs qa.fw.lower :gs :rest :s
+        if (count :rest) > :left [
+          make "rest butlast :rest
+          make "gs butlast :gs
+        ]
+      ]
+      make "s (:s - 1)
+    ]
+    if not bi.gt :n bi.zero [output []]
+    ifelse :decode [
+      make "q bi.sub :q :cut
+      if (or (bi.lt :q :one) (bi.gt :q :n)) [output []]
+    ] [
+      make "q bi.add :q :cut
+    ]
+    make "out fput :j :out
+    setitem :j :a (:m - 1)
+    if :m = 1 [
+      if :j <> :c [output []]
+      make "c (:c + 1)
+    ]
+  ]
+  if :lim = :len [
+    if (or (:c <> (:k + 1)) (:s <> 0) (:o <> :k) (not bi.eq :n :one)) [output []]
+  ]
+  output (list (reverse :out) :q :n)
+end
