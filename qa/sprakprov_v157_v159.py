@@ -399,11 +399,11 @@ def main() -> None:
     require(not git("status", "--porcelain", "--untracked-files=all"), "Working tree is not clean before testing")
     require(git("rev-parse", BASE + "^{tree}").decode().strip() == BASE_TREE, "D160 base tree mismatch")
     qa_initial = "6f425f3d80336b21eec09d1f6e402e99c84f18d1"
-    qa_parent = "314e920365297c2bcdb3be96ad5b5e16f5d6a13f"
-    require(parent_of(head) == qa_parent, "QA correction commit has an unexpected parent")
-    require(changed_paths(head) == ["qa/sprakprov_v157_v159.py"], "QA correction commit changed unexpected files")
+    require(parent_of(qa_initial) == REVISIONS["D157"], "Initial QA commit is not based on D157")
+    require(git("merge-base", "--is-ancestor", qa_initial, head) == b"", "Initial QA commit is not an ancestor of HEAD")
+    require(changed_paths(qa_initial) == sorted(QA_FILES), "Initial QA commit changed unexpected files")
+    require(changed_paths(head) == ["qa/sprakprov_v157_v159.py"], "Latest QA correction changed unexpected files")
     require(sorted(line for line in git("diff", "--name-only", REVISIONS["D157"], head).decode().splitlines() if line) == sorted(QA_FILES), "QA chain changed unexpected files since D157")
-    require(sorted(line for line in git("diff", "--name-only", REVISIONS["D157"], qa_initial).decode().splitlines() if line) == sorted(QA_FILES), "Initial QA commit changed unexpected files")
     require(git("rev-parse", BASE + "^{commit}").decode().strip() == BASE, "D160 commit mismatch")
 
     revision_file = json.loads((repo / REVISION_PATH).read_text(encoding="utf-8"))
