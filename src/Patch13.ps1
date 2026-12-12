@@ -28,8 +28,12 @@ function Get-Patch13AcceptedRank {
             $accepted = [System.Numerics.BigInteger]::One
         }
     }
+    # Sa dating daloy, nailalapat ang modulo sa sagot na maaari pang tanggihan.
+    # Panatilihin ang lumang pormula. Tawagin lamang ito sa unang tinanggap
+    # na sagot. Tuloy-tuloy ang tinatanggihang dulo kaya tama ang pagtalon.
+    $rank = oldFirstAnswerModuloRank -First $accepted -N $N
     return [pscustomobject]@{
-        Rank = [System.Numerics.BigInteger](1 + (($accepted - 1) % $N))
+        Rank = $rank
         Accepted = [System.Numerics.BigInteger]$accepted
         RejectedAnswers = [System.Numerics.BigInteger]$skipped
         Limit = [System.Numerics.BigInteger]$limit
@@ -43,22 +47,36 @@ function Invoke-Patch13RejectionRank {
         [Parameter(Mandatory)][System.Numerics.BigInteger]$N,
         [Parameter(Mandatory)][int]$Seal
     )
-    # Real Stage25 producer exactly once via Stage26's existing witness.
-    $old = Invoke-Discovery13HistoricalRank -CalculationDay $CalculationDay -TargetDay $TargetDay -N $N -Seal $Seal
-    $fixed = Get-Patch13AcceptedRank -First $old.Stream.First -Step $old.Stream.Step -N $N
-    Add-BaseMetric -Context $old.Context -Name 'patch13.rejectionSampling.calls'
-    Add-BaseLog -Context $old.Context -Code 'monster.patch13.shortRejection' -Data ([pscustomobject]@{
+    if ($N -lt 1 -or $N -gt $script:Discovery01M -or $Seal -lt 1 -or $Seal -gt 10) {
+        throw 'Hindi wasto ang laki ng pamilya o selyo sa Patch13.'
+    }
+    # Iisang tunay na konteksto. Bukod ang tanong ng Discovery13 sa pagsusuri ng kasaysayan.
+    $context = Invoke-CalendarDateSpaghetti -CalculationDay $CalculationDay -TargetDay $TargetDay
+    $stream = Get-Discovery13AnswerStreamFromContext -Context $context -QueriedBowlId 1 -Seal $Seal
+    $fixed = Get-Patch13AcceptedRank -First $stream.First -Step $stream.Step -N $N
+    # Impormasyon lamang ang dating ranggo. Hindi ito gagamitin sa pagpapasya.
+    $historic = [System.Numerics.BigInteger](1 + (($stream.First - 1) % $N))
+    Add-BaseMetric -Context $context -Name 'discovery13.oldModulo.calls'
+    Add-BaseLog -Context $context -Code 'monster.discovery13.historicalModulo' -Data ([pscustomobject]@{
         n = $N
-        historicalFirstAnswerRank = $old.LegacyRank
+        first = $stream.First
+        step = $stream.Step
+        oldRank = $historic
+        rejectionSamplingApplied = $false
+    })
+    Add-BaseMetric -Context $context -Name 'patch13.rejectionSampling.calls'
+    Add-BaseLog -Context $context -Code 'monster.patch13.shortRejection' -Data ([pscustomobject]@{
+        n = $N
+        historicalFirstAnswerRank = $historic
         acceptedAnswer = $fixed.Accepted
         rejectedAnswers = $fixed.RejectedAnswers
         patchedRank = $fixed.Rank
         rejectionSamplingApplied = $true
     })
     return [pscustomobject]@{
-        Context = $old.Context
-        Stream = $old.Stream
-        LegacyRank = $old.LegacyRank
+        Context = $context
+        Stream = $stream
+        LegacyRank = $historic
         Rank = $fixed.Rank
         Accepted = $fixed.Accepted
         RejectedAnswers = $fixed.RejectedAnswers

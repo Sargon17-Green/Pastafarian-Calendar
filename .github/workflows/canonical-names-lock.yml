@@ -1709,7 +1709,7 @@ jobs:
           if-no-files-found: error
 
   stage46-third-neighbor-research:
-    name: ${{ needs.verify.outputs.stage46_phase == 'SEALED_RECHECK_CANDIDATE' && 'Stage46 pinal na muling pagsusuri sa eksaktong selyo' || needs.verify.outputs.stage46_phase == 'SEAL_PENDING_CANDIDATE' && 'Stage46 G4 matrix ng pansamantalang selyo' || needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE' && 'Stage46 G3 matrix ng kandidatong ebidensya lamang' || 'Stage46 Discovery31 ikatlong kapitbahay na pananaliksik' }}
+    name: ${{ needs.verify.outputs.stage46_phase == 'SEALED_RECHECK_CANDIDATE' && 'Stage46 muling pagsusuri sa nakapirming selyo' || needs.verify.outputs.stage46_phase == 'SEAL_PENDING_CANDIDATE' && 'Stage46 G4 matrix ng pansamantalang selyo' || needs.verify.outputs.stage46_phase == 'EVIDENCE_ONLY_CANDIDATE' && 'Stage46 G3 matrix ng kandidatong ebidensya lamang' || 'Stage46 Discovery31 ikatlong kapitbahay na pananaliksik' }}
     needs:
       - verify
       - windows-native-stage-current
@@ -1727,6 +1727,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     env:
+      STAGE46_SEALED_HEAD: 6b76020e6e0010678a15bf31cc9a4f51ff2ba2f9
       STAGE46_EXECUTION_ROUTE: ${{ needs.verify.outputs.stage46_phase }}
       STAGE44_PREDECESSOR_RECHECK: ${{ needs.stage44-sealed-predecessor-regression.result }}
       STAGE45_PREDECESSOR_RECHECK: ${{ needs.stage45-sealed-predecessor-regression.result }}
@@ -1734,6 +1735,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 6b76020e6e0010678a15bf31cc9a4f51ff2ba2f9
           fetch-depth: 0
 
       - name: Patakbuhin ang eksaktong Stage46 Native matrix
@@ -1742,8 +1744,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
           $head = ((& git rev-parse HEAD) -join '').Trim()
-          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Hindi tugma ang eksaktong Stage46 checkout SHA' }
-          & .\tests\Stage46.Tests.ps1 -ExpectedHead $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:STAGE46_SEALED_HEAD) { throw 'Hindi tugma ang eksaktong Stage46 checkout SHA' }
+          if ($env:STAGE46_EXECUTION_ROUTE -cne 'SEALED_RECHECK_CANDIDATE' -or $env:GITHUB_SHA -ceq $head) { throw 'Kailangan ang hiwalay na selyo ng Stage46' }
+          Write-Host ('STAGE46_SANGAY_SHA=' + $env:GITHUB_SHA)
+          Write-Host ('STAGE46_SELYO_SHA=' + $head)
+          & .\tests\Stage46.Tests.ps1 -ExpectedHead $env:STAGE46_SEALED_HEAD
           if (-not $?) { throw 'Nabigo ang Stage46 third-neighbor matrix' }
 
       - name: Beripikahin ang Stage46 evidence
@@ -1751,7 +1756,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          & .\tests\VerifyStage46Evidence.ps1 -ExpectedHead $env:GITHUB_SHA -RunId $env:GITHUB_RUN_ID -Stage45PredecessorRecheck $env:STAGE45_PREDECESSOR_RECHECK -WindowsNativeBaseline $env:WINDOWS_NATIVE_BASELINE
+          & .\tests\VerifyStage46Evidence.ps1 -ExpectedHead $env:STAGE46_SEALED_HEAD -RunId $env:GITHUB_RUN_ID -Stage45PredecessorRecheck $env:STAGE45_PREDECESSOR_RECHECK -WindowsNativeBaseline $env:WINDOWS_NATIVE_BASELINE
           if (-not $?) { throw 'Hindi wasto ang Stage46 evidence' }
 
       - name: Panatilihin ang Stage46 research evidence
@@ -1792,9 +1797,69 @@ jobs:
         if: success() && env.STAGE46_EXECUTION_ROUTE == 'SEALED_RECHECK_CANDIDATE'
         uses: actions/upload-artifact@v4
         with:
-          name: powershell-tagalog-stage46-final-exact-seal
+          name: powershell-tagalog-stage46-nakapirming-selyo
           path: |
             stage46-third-neighbor-metadata.txt
             stage46-third-neighbor-transcript.txt
             DEVELOPMENT_STAGE.md
+          if-no-files-found: error
+
+  patch13-pagkakasunod:
+    name: PATCH13 pagtanggi bago ang modulo
+    needs: verify
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      needs.verify.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patunayan ang ninuno at sukatin ang mga tawag sa bagong SHA
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
+          $selyo = '6b76020e6e0010678a15bf31cc9a4f51ff2ba2f9'
+          $ulo = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $ulo -cne $env:GITHUB_SHA -or $ulo -ceq $selyo -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Hindi wasto ang SHA o pagtatangka' }
+          & git merge-base --is-ancestor $selyo $ulo
+          if ($LASTEXITCODE -ne 0) { throw 'Walang napatunayang ninunong Stage46' }
+          $binago = @(& git diff --no-renames --name-only $selyo $ulo)
+          if ($LASTEXITCODE -ne 0) { throw 'Hindi nasuri ang mga landas' }
+          $tala = [ordered]@{
+            'src/Patch13.ps1' = 'd6a0b66fa81269074f0d360db8bb1c90a1d46a66'
+            'tests/Stage27.Tests.ps1' = '0ac7f595d3012608f7029cd9d810e5cdf8083564'
+            'tests/Patch13Order.Tests.ps1' = '964a364e71d4389f7cdd1377424a7d6ab6cae0fb'
+          }
+          $dapat = @($tala.Keys) + @('docs/PATCH13_PAGKAKASUNOD_20261212.md','.github/workflows/canonical-names-lock.yml')
+          if ($binago.Count -ne 5 -or @(Compare-Object -ReferenceObject $dapat -DifferenceObject $binago -CaseSensitive).Count -ne 0) { throw 'Hindi eksakto ang limang landas' }
+          $ulat = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('HEAD='+$ulo),('SELYO='+$selyo),('RUN_ID='+$env:GITHUB_RUN_ID),('ATTEMPT='+$env:GITHUB_RUN_ATTEMPT),('RUNTIME='+$PSVersionTable.PSVersion))
+          foreach ($landas in $tala.Keys) {
+            $id = ((& git rev-parse ('HEAD:'+$landas)) -join '').Trim()
+            if ($LASTEXITCODE -ne 0 -or $id -cne $tala[$landas]) { throw ('Hindi tugma ang blob ng '+$landas) }
+            $ulat += ($landas+'='+$id)
+          }
+          $ulat | ForEach-Object { Write-Host $_ }
+          $ulat | Set-Content -LiteralPath .\patch13-ugnay.txt -Encoding Ascii
+          $sagot = @(& powershell.exe -NoProfile -NonInteractive -File .\tests\Patch13Order.Tests.ps1)
+          if ($LASTEXITCODE -ne 0) { $sagot | ForEach-Object { Write-Host $_ }; throw 'Nabigo ang pagsusuri ng PATCH13' }
+          $sagot | ForEach-Object { Write-Host $_ }
+          $sagot | Set-Content -LiteralPath .\patch13-tala.txt -Encoding Ascii
+          foreach ($kailangan in @('TUGMANG_RANGGO=56','PAGTANGGI=20 PATAAS=10 PABABA=10','MALING_TAWAG_SA_TUWIRANG_PAGSUBOK=0','TUNAY=3 MAAGA=0','PATCH13_ORDER=PASS')) {
+            if (@($sagot | Where-Object { $_ -ceq $kailangan }).Count -ne 1) { throw ('Hindi napatunayan ang '+$kailangan) }
+          }
+          if (@($sagot | Where-Object { $_ -cmatch '^DELTA=' }).Count -ne 3 -or $sagot.Count -ne 8) { throw 'Di-inaasahang sukat ng tala' }
+          $pagbabago = @(& git status --porcelain --untracked-files=no)
+          if ($LASTEXITCODE -ne 0 -or $pagbabago.Count -ne 0) { throw 'May di-inaasahang pagbabago sa kodigo' }
+      - name: Itabi ang resulta at pagkakakilanlan ng PATCH13
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-patch13-pagkakasunod
+          path: |
+            patch13-ugnay.txt
+            patch13-tala.txt
           if-no-files-found: error

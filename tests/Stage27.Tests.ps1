@@ -80,7 +80,7 @@ foreach($delta in @(0,3,11)){
 }
 Assert-StageEqual -Expected 3 -Actual $real -Name 'Three full predecessor histories'
 $text=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/Patch13.ps1')
-Assert-StageTrue -Condition ($text -match 'Invoke-Discovery13HistoricalRank' -and $text -match 'RejectedAnswers') -Name 'Real precursor and accepted answer used'
+Assert-StageTrue -Condition ($text -match 'Invoke-CalendarDateSpaghetti' -and $text -match 'Get-Discovery13AnswerStreamFromContext' -and $text -match 'RejectedAnswers' -and $text -notmatch 'Invoke-Discovery13HistoricalRank' -and $text.Contains('oldFirstAnswerModuloRank -First $accepted -N $N')) -Name 'Tunay na pinagmulan at modulo ng tinanggap na sagot'
 Assert-StageTrue -Condition ($text -notmatch 'Get-Norm|NormativeScroll|Get-NormChooseRank|Get-NormAnswerAt') -Name 'No normative oracle in production'
 Write-Host "STAGE27_DIRECT_CASES=$cases"
 Write-Host "STAGE27_ORACLE_MATCHES=$matching"
