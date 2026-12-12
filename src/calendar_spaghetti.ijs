@@ -7,6 +7,7 @@ load 'src/stage05_eticheta_patch.ijs'
 load 'src/stage06_distanta_veche.ijs'
 load 'src/stage07_distanta_patch.ijs'
 load 'src/stage08_pietre_vechi.ijs'
+load 'src/stage09_pietre_patch.ijs'
 
 NB. Calea publică folosește învelișul SAVE peste dispecerul istoric.
 NB. Data calendaristica completa nu este inca integrata.

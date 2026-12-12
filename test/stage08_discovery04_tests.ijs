@@ -31,7 +31,8 @@ stage08MartorRand=: 4 : 0
 )
 
 stage08Ruleaza=: 3 : 0
-  actual=. calendarTabelPietreSpaghete ''
+  actual=. dispecerPietreVechi ''
+  activ=. calendarTabelPietreSpaghete ''
   normativ=. nr_buildStones ''
   seed=. 17x 29x 43x 71x 101x
   (($actual) -: 46 5) stage08Verifica 'forma 46 x 5'
@@ -44,9 +45,9 @@ stage08Ruleaza=: 3 : 0
   ((118770386089319316263556950639169879948x 108611667402997880462142775424276000135x 136025650143927806769446050036952498894x 32116062476790515497926088211239081898x 78540708704199165895720164580040574844x) -: 45{actual) stage08Verifica 'randul 46 legacy'
   ((73799454308499791987382386781055001470x 147925408106533232424672641008220632365x 94499522601819303005579577099149028685x 108473647672201258090947028490673028834x 137131922036975206684616468948804344042x) -: 45{normativ) stage08Verifica 'randul 46 normativ'
   ctx=. FOUNDATION_DAY calendarDateSpaghettiBootstrap FOUNDATION_DAY
-  ((monsterContextPietre ctx) -: actual) stage08Verifica 'ruta contextului'
+  ((monsterContextPietre ctx) -: activ) stage08Verifica 'ruta contextului'
   ctx2=. (FOUNDATION_DAY-1x) calendarDateSpaghettiBootstrap FOUNDATION_DAY+1x
-  ((actual -: monsterContextPietre ctx2) *. actual -: monsterContextPietre ctx) stage08Verifica 'invocari independente'
+  ((activ -: monsterContextPietre ctx2) *. activ -: monsterContextPietre ctx) stage08Verifica 'invocari independente'
   ((MONSTER_STATUS_NOT_INTEGRATED -: monsterContextStatus ctx2) *. (3x -: monsterContextDistanta ctx2)) stage08Verifica 'status si PATCH03 neschimbate'
   for_i. i.46 do.
     curent=. i { actual
@@ -59,16 +60,12 @@ stage08Ruleaza=: 3 : 0
       a=. j{curent
       n=. j{i{normativ
       (a -: j{martor) stage08Verifica 'recurenta legacy ',":k
-      if. k < 6 do.
-        (a -: n) stage08Verifica 'control normativ ',":k
-        echo 'GREEN_STAGE08: ',":k
-      else.
-        (-. a -: n) stage08Verifica 'divergenta normativ ',":k
-        echo 'RED_STAGE08: ',":k
-      end.
+      ac=. j{i{activ
+      (ac -: n) stage08Verifica 'control normativ ',":k
+      echo 'GREEN_STAGE08: ',":k
     end.
   end.
-  echo 'STAGE08_DISCOVERY04_EXPECTED_RED_COMPLETE'
+  echo 'STAGE08_PATCH04_GREEN_COMPLETE'
   1
 )
 stage08Ruleaza ''
