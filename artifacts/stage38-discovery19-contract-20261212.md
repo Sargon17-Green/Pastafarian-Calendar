@@ -1,0 +1,7 @@
+# Etapa 38 · DISCOVERY19
+
+Base aceptada `b17b19b8fd1f097d498dca111bd79a5b99b28fc8`. PATCH19 y anexo §12. Reproducir en una copia de prueba el mapa con el número de año como única clave. Comparar seis entradas de año y las 16 combinaciones de igualdad de número, día de cálculo, apertura y cierre. El oráculo contrasta tuplas de enteros matemáticos, incluidos negativos, cero y varios miembros. Se esperan 42 aciertos falsos del mapa simple, 6 válidos y 48 claves ausentes. Comprobar también el estado vacío, la modificación de los objetos originales, la sustitución de un valor bajo la misma clave y el estado neutro de producción. Las etiquetas son punteros de prueba no desreferenciados. No se habilita la reutilización de una instancia ni se atribuye al DUT un fallo de caché que aún no implementa.
+
+La sonda se retira sin diferencias. Se fijan la matriz 56+56 y el último parche. El flujo reutilizable recibe una única etapa, comprueba el número y su correspondencia con la clase y pareja, y mantiene el disparador exclusivo de la rama, las versiones, permisos de lectura y límites. Cada etapa conserva su prueba y su artefacto propios.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

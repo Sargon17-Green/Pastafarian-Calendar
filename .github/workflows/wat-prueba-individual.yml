@@ -1,0 +1,80 @@
+name: WAT · Prueba individual de la etapa seleccionada
+
+on:
+  workflow_call:
+    inputs:
+      fase:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  prueba:
+    env:
+      FASE: ${{ inputs.fase }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Comprobar el identificador de la etapa
+        id: control
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$FASE" =~ ^stage(3[89]|4[0-9]|5[0-3])-(discovery|patch)([0-9]{2})$ ]]
+          etapa="${BASH_REMATCH[1]}"
+          clase="${BASH_REMATCH[2]}"
+          pareja="${BASH_REMATCH[3]}"
+          (( etapa / 2 == 10#$pareja ))
+          if (( etapa % 2 == 0 )); then
+            [[ "$clase" = discovery ]]
+          else
+            [[ "$clase" = patch ]]
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar WasmKit 0.1.6 y WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/wasmkit.tar.gz"
+          curl --fail --location --max-time 90 https://github.com/swiftwasm/WasmKit/releases/download/0.1.6/wasmkit-x86_64-swift-linux-musl.tar.gz -o "$archive"
+          echo "57085becd37769ed618a9057dee6d70303195e31d3b46d09dac1cfb5d477aa24  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/wasmkit-x86_64-swift-linux-musl"
+          test -x "$bin/wasmkit"
+          "$bin/wasmkit" --version | grep -F '0.1.6'
+          echo "$bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          test "$(wat2wasm --version)" = '1.0.34'
+          test "$(wasm-validate --version)" = '1.0.34'
+
+      - name: Ejecutar la prueba nativa de una sola etapa
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B "tests/${FASE/-/_}.py" "$RUNNER_TEMP/$FASE"
+
+      - name: Conservar identidad y manifiesto
+        if: always() && steps.control.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/$FASE"
+          mkdir -p "$out"
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/identity-ci.txt"
+          cd "$out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Subir evidencias
+        if: always() && steps.control.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-${{ inputs.fase }}
+          path: ${{ runner.temp }}/${{ inputs.fase }}/
+          if-no-files-found: error
+          retention-days: 30

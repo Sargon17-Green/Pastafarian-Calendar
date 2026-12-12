@@ -692,3 +692,12 @@ jobs:
     uses: ./.github/workflows/wat-stage37-patch18.yml
     permissions:
       contents: read
+
+  wat-stage38-discovery19:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage38-discovery19]')"
+    needs: verify
+    uses: ./.github/workflows/wat-prueba-individual.yml
+    with:
+      fase: stage38-discovery19
+    permissions:
+      contents: read
