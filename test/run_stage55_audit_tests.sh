@@ -23,7 +23,7 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = 6b95f9fce7ee8745b94ffd453fcb974e3e50a891
+test "$(git rev-parse HEAD^)" = 55c7af6a6e51ed44690cc2c698e95cf22b9bb144
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 test ! -s "$out/worktree-status.txt"
 git merge-base --is-ancestor dafade217526aaae814dcdfabc6fe35af5c0574b HEAD
@@ -50,7 +50,6 @@ rc=$?
 set -e
 printf '%s\n' "$rc" > "$out/compile.exit"
 test "$rc" = 0
-timeout --kill-after=5s 120s python3 -B test/stage55_far.py --generate > "$out/expected-years.log"
 : > "$out/cases.log"
 : > "$out/native.log"
 : > "$out/walk.log"
@@ -62,6 +61,7 @@ run_case() {
   if ((status!=0)); then
     printf '%s\n' "$status" > "$out/native.exit"
     tail -c 1500 "$out/errors.log"
+    tail -c 1200 "$file"
     exit "$status"
   fi
 }
@@ -70,6 +70,7 @@ LC_ALL=C run_case 4 "$out/catalog-c.log"
 LC_ALL=C.UTF-8 run_case 4 "$out/catalog-utf.log"
 cmp "$out/catalog-c.log" "$out/catalog-utf.log"
 cat "$out/catalog-c.log" >> "$out/native.log"
+timeout --kill-after=5s 120s python3 -B test/stage55_far.py --generate > "$out/expected-years.log"
 for ((block=0;block<20;block++)); do
   steps=250
   if ((block==19)); then steps=251; fi

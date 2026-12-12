@@ -53,6 +53,40 @@ module AuditPrimitives {
     }
   }
 
+  private proc checkWide(ref ctx: Discovery14Context, direction: int, width: int,
+                         spaceInput: string, power: string, value: string, rank: string) throws {
+    const n = new bigint(spaceInput);
+    const expectedWide = new bigint(value);
+    const expectedSpace = new bigint(power);
+    const expectedRank = new bigint(rank);
+    var size = new bigint(1);
+    for j in 1..width do size *= M;
+    var expected = new bigint(0);
+    for j in 0..<width by -1 {
+      expected *= M;
+      expected += 3+j*direction;
+    }
+    expected += 1;
+    if n:string != spaceInput || size != expectedSpace || expected != expectedWide ||
+       1+regularMod(expectedWide-1,n) != expectedRank {
+      writeln("INPUT|",direction,"|",n,"|",size,"|",expected,"|",expectedRank);
+      throw new owned Error("Перевірка вхідних векторів широкого вибору.");
+    }
+    const source = new Discovery13Stream(new bigint(4),direction);
+    const actual = patch14Pick(ctx,source,n);
+    checkAudit(n:string == spaceInput,"Змінено N у виборі.");
+    const reference = new NormativeOracle.AnswerStream(new bigint(4),direction);
+    const normative = NormativeOracle.chooseRank(reference,n);
+    if actual.places != width || actual.space != expectedSpace ||
+       actual.wide0 != expectedWide || actual.rejected != 0 ||
+       actual.accepted != expectedWide || actual.selected != expectedRank ||
+       normative != expectedRank || n:string != spaceInput {
+      writeln("PROBE|",direction,"|",n,"|",actual.places,"|",actual.space,"|",actual.wide0,
+              "|",actual.rejected,"|",actual.accepted,"|",actual.selected,"|",normative);
+      throw new owned Error("Помилка розрядності чи рангу широкого вибору.");
+    }
+  }
+
   private proc selections() throws {
     var ctx: Discovery14Context;
     const one = new bigint(1);
@@ -83,37 +117,6 @@ module AuditPrimitives {
                    actual.accepted == save(x+step*skipped) && actual.selected == expected,
                    "Порушено коротке відхилення або напрямок.");
       }
-      // Вибрані цифри дають гарантовано прийнятний ранг навіть у трирозрядному просторі.
-      const initial = new bigint(4);
-      const source = new Discovery13Stream(initial,step);
-      const reference = new NormativeOracle.AnswerStream(initial,step);
-      for probe in 1..3 {
-        const n = if probe == 1 then M+1 else if probe == 2 then m2 else m2+1;
-        const width = if probe == 3 then 3 else 2;
-        const space = if width == 3 then m3 else m2;
-        var wide = initial + (3+step)*M;
-        if width == 3 then wide += (3+2*step)*m2;
-        const squareRef = new bigint("28948022309329048855892746252171976962977213799489202546401021394546514198529");
-        const requiredN = if probe == 1 then M+1 else squareRef+(probe-2);
-        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід до вибору.");
-        const actual = patch14Pick(ctx,source,n);
-        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід після вибору.");
-        const normative = NormativeOracle.chooseRank(reference,n);
-        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід після еталона.");
-        const direct = if probe == 1 then (if step == 1 then M+1 else new bigint(2))
-                       else if probe == 2 then 4+(3+step)*M
-                       else if step == 1 then 4*M-1 else 3+2*M;
-        if actual.places != width || actual.space != space || actual.wide0 != wide ||
-           actual.rejected != 0 || actual.accepted != wide || actual.selected != normative {
-          writeln("PROBE|",probe,"|",step,"|",n,"|",source.first,"|",source.step,"|",initial,"|",reference.first);
-          writeln("GOT|",actual.places,"|",actual.space,"|",actual.wide0,"|",actual.rejected,"|",actual.accepted,"|",actual.selected,"|",actual.limit);
-          writeln("WANT|",width,"|",space,"|",wide,"|0|",wide,"|",normative);
-        }
-        checkAudit(actual.places == width && actual.space == space && actual.wide0 == wide &&
-                   actual.rejected == 0 && actual.accepted == wide &&
-                   actual.selected == NormativeOracle.chooseRank(reference,n) && actual.selected == direct,
-                   "Помилка розрядності чи рангу широкого вибору.");
-      }
       // Останній елемент квадрата є єдиним відхиленням для M+1.
       const edge = acceptWideNumber(m2,step,M+1,m2);
       const accepted = if step == 1 then one else m2-1;
@@ -126,6 +129,19 @@ module AuditPrimitives {
       checkAudit(rejected.limit == limit && rejected.rejected == skip && rejected.accepted == last &&
                  rejected.selected == regularMod(last-1,m2+1)+1, "Хибна межа трьох розрядів.");
     }
+    // Незалежні десяткові вектори усувають залежність від проміжних значень інших проб.
+    checkWide(ctx,1,2,"170141183460469231731687303715884105728","28948022309329048855892746252171976962977213799489202546401021394546514198529",
+              "680564733841876926926749214863536422912","170141183460469231731687303715884105728");
+    checkWide(ctx,1,2,"28948022309329048855892746252171976962977213799489202546401021394546514198529","28948022309329048855892746252171976962977213799489202546401021394546514198529",
+              "680564733841876926926749214863536422912","680564733841876926926749214863536422912");
+    checkWide(ctx,1,3,"28948022309329048855892746252171976962977213799489202546401021394546514198530","4925250774549309901534880012517951725548123341880193686925858436774199290547709261477934266526216329006041303875583",
+              "144740111546645244279463731260859884815566633731287889658931856187596107415557","680564733841876926926749214863536422907");
+    checkWide(ctx,-1,2,"170141183460469231731687303715884105728","28948022309329048855892746252171976962977213799489202546401021394546514198529",
+              "340282366920938463463374607431768211458","2");
+    checkWide(ctx,-1,2,"28948022309329048855892746252171976962977213799489202546401021394546514198529","28948022309329048855892746252171976962977213799489202546401021394546514198529",
+              "340282366920938463463374607431768211458","340282366920938463463374607431768211458");
+    checkWide(ctx,-1,3,"28948022309329048855892746252171976962977213799489202546401021394546514198530","4925250774549309901534880012517951725548123341880193686925858436774199290547709261477934266526216329006041303875583",
+              "28948022309329048855892746252171976963317496166410141009864396001978282409987","340282366920938463463374607431768211457");
     checkAudit(ctx.shortDispatches == 20 && ctx.wideDispatches == 6, "Хибний маршрут вибору.");
   }
 
