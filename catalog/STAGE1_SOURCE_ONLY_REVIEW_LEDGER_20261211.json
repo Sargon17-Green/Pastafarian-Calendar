@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 30,
+  "source_verified": 33,
   "native_approved": 0,
   "entries": [
     {
@@ -353,7 +353,7 @@
       "normative_maltese_witness": "Lagaš",
       "research_candidate": "Lagas",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [
         {
           "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Lagash",
@@ -363,6 +363,16 @@
           "excerpt": "LAGASH, or Sirpurla, one of the oldest centres of Sumerian civilization in Babylonia.",
           "assessment": "Lagaš/Lagash Sumerimi illoqarfittut uppernarsarneqarpoq. Allagaq Lagash allappoq, candidate Lagas Kalaallisut exonym-itut uppernarsarnagu.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "scholarly_corpus",
+          "title": "ORACC — BLMS: Lagaš",
+          "publisher": "University of Pennsylvania, Open Richly Annotated Cuneiform Corpus",
+          "url": "https://oracc.museum.upenn.edu/blms/cbd/qpn-x-places/L.html",
+          "location": "Normalized place-name entry Lagaš [1]",
+          "excerpt": "Lagaš [1]; written forms include la-ga-aš₂.",
+          "assessment": "Uppernarsarpaa aallaqqaammut Sumerian-imi sumiiffiup aqqa `Lagaš`-itut allanneqartartoq; Kalaallisut `g`-ip qanoq allanngortinneqarnissaa aalajangiinngilaa.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -374,11 +384,31 @@
           "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
           "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "academic_language_reference",
+          "title": "ETCSL — Transliteration and pronunciation",
+          "publisher": "University of Oxford",
+          "url": "https://etcsl.orinst.ox.ac.uk/edition2/language.php",
+          "location": "Pronunciation guide; symbol š",
+          "excerpt": "š is pronounced as the 'sh' in 'ship' (/ʃ/).",
+          "assessment": "Uppernarsarpaa Sumerian-imi `š`-ip /ʃ/-itut atuuffia; Kalaallisut allannissamut kisimi aalajangiinngilaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "source_type": "peer_reviewed_phonetics_study",
+          "title": "Perception of English consonants by Kalaallisut speakers",
+          "publisher": "Proceedings of the 20th International Congress of Phonetic Sciences (ICPhS 2023)",
+          "url": "https://pure.au.dk/ws/files/359807547/Paper_68_icphs_2023_Bohn_and_Korneliussen_final_version.pdf",
+          "location": "Table 1; Table 3b and Table 3d; experimental response categories",
+          "excerpt": "The study maps English /ʃ/ to the Kalaallisut /s/ response category; /v/ maps to /v/ and English /ɹ/ to the Kalaallisut rhotic /r/ category.",
+          "assessment": "Misissuinerup kalaallisut nipilersornermi /ʃ/ `s`-imut qaninnerpaatut immikkoortinneqartoq takutippaa. Aamma /v/ aamma rhotic /ɹ/ pillugit assingusumik immikkoortitsineq takuneqarsinnaavoq. Tamanna suliniutip nipilersornikkut allannermut tunngavilersuutaa taperserpaa; pisortatigoortumik malittarisassaq imaluunniit inummit akuersissutaanngilaq.",
+          "access_date": "2026-12-12"
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Lagaš-imut allattaaseq aamma nipilerineq pisortatigoortumik suli uppernarsarneqanngillat.",
+      "review_date": "2026-12-12",
+      "assessment": "ORACC uppernarsarpaa aallaqqaammut aqqa `Lagaš`-itut; Oxford ETCSL-imi `š` /ʃ/-itut nassuiarneqarpoq, Kalaallisut misissuinerullu /ʃ/-ip `s`-imut qaninnerpaatut immikkoortinneqarnissaa taperserpaa. Kisianni `g`-ip Sumerian /g/-imit Kalaallisut allannermut qanoq nuunneqarnissaa misissuinerit taakku aalajangiinngilaat. Taamaattumik `Lagas` suli ilimagisatut taamaallaat inissisimavoq; tamakkerlugu allannera SOURCE_VERIFIED-inngilaq.",
       "source_review_candidate": "Lagas",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -607,12 +637,33 @@
       "normative_maltese_witness": "Palgurax",
       "research_candidate": "Palguras",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [],
-      "orthography_evidence": [],
+      "orthography_evidence": [
+        {
+          "source_type": "academic_phonology",
+          "title": "Languages and varieties in use in Malta today",
+          "publisher": "University of Malta",
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/60201/1/Languages_and_varieties_in_use_in_Malta_today.pdf",
+          "location": "Maltese orthography and consonant pronunciation; section on the letter x",
+          "excerpt": "The Maltese letter x represents the voiceless postalveolar fricative [ʃ], as in English 'sh'.",
+          "assessment": "Uppernarsarpaa `x`-ip Maltimi /ʃ/-imik nipiliunneqartarnera; oqaatsit nammineq pilersitat nipaat pillugu T0-mi tunngavigisaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "source_type": "peer_reviewed_phonetics_study",
+          "title": "Perception of English consonants by Kalaallisut speakers",
+          "publisher": "Proceedings of the 20th International Congress of Phonetic Sciences (ICPhS 2023)",
+          "url": "https://pure.au.dk/ws/files/359807547/Paper_68_icphs_2023_Bohn_and_Korneliussen_final_version.pdf",
+          "location": "Table 1; Table 3b and Table 3d; experimental response categories",
+          "excerpt": "The study maps English /ʃ/ to the Kalaallisut /s/ response category; /v/ maps to /v/ and English /ɹ/ to the Kalaallisut rhotic /r/ category.",
+          "assessment": "Misissuinerup kalaallisut nipilersornermi /ʃ/ `s`-imut qaninnerpaatut immikkoortinneqartoq takutippaa. Aamma /v/ aamma rhotic /ɹ/ pillugit assingusumik immikkoortitsineq takuneqarsinnaavoq. Tamanna suliniutip nipilersornikkut allannermut tunngavilersuutaa taperserpaa; pisortatigoortumik malittarisassaq imaluunniit inummit akuersissutaanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Normative witness-imi Palgurax invented-itut nalunaaqutserneqarpoq; T0 candidate Palguras x→s allanngortitsinermik tunngaveqarpoq. Kalaallisut oqaasertani allani attestation imaluunniit x→s-imut allattaasissamik malittarisassaq nassaarineqanngilaq. Candidate suli RESEARCH_PENDING; allanngortinneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Palgurax nammineq pilersitaavoq; Maltimi `x` /ʃ/-imik oqaatigineqarpoq, Kalaallisut misissuinerullu /ʃ/ `s`-imut qaninnerpaatut immikkoortippaa. Taamaattorli `g`-ip Kalaallisut allannermut qanoq nuunneqarnissaa uppernarsarneqanngilaq. Taamaattumik `Palguras`-imi `x→s` tunngavilersorneqaraluartoq, aqqa tamakkiisumik SOURCE_VERIFIED-inngilaq. Isuma imaluunniit oqaatsip atorneqarnissaa nammineq pilersinneqanngilaq.",
       "source_review_candidate": "Palguras",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1166,7 +1217,7 @@
       "normative_maltese_witness": "Akkad",
       "research_candidate": "Akkad",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [
         {
           "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Akkad",
@@ -1190,8 +1241,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Akkad-ip Kalaallisut-imi oqaluttuarisaanikkut ateqarnissaa suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Akkadip sumiiffittut isumaata uppernarsaatai pioreersut allanngortinneqanngillat. Ujarlernerni Kalaallisut allakkani nutaaliaasuni aqqup nammineq atorneqarsimanera uppernarsarsinnaasumik nassaarinngilara; GiellaLT-p pinned lexicon-iani exact headword hit uppernarsarneqanngilaq. Taamaattumik `Akkad` suli ilimagisatut inissisimavoq, allannera SOURCE_VERIFIED-inngilaq.",
       "source_review_candidate": "Akkad",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1576,7 +1627,7 @@
       "normative_maltese_witness": "Eridu",
       "research_candidate": "Eridu",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [
         {
           "url": "https://whc.unesco.org/document/169033#page=149",
@@ -1600,8 +1651,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Eridu-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Eridup sumiiffittut isumaata uppernarsaatai pioreersut allanngortinneqanngillat. Ujarlernerni Kalaallisut allakkani nutaaliaasuni aqqa toqqaannartumik uppernarsarneqanngilaq; lexicon-imi exact headword hit uppernarsarneqanngilaq. Taamaattumik `Eridu` suli ilimagisatut inissisimavoq.",
       "source_review_candidate": "Eridu",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1776,12 +1827,33 @@
       "normative_maltese_witness": "Karxumav",
       "research_candidate": "Karsumav",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [],
-      "orthography_evidence": [],
+      "orthography_evidence": [
+        {
+          "source_type": "academic_phonology",
+          "title": "Languages and varieties in use in Malta today",
+          "publisher": "University of Malta",
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/60201/1/Languages_and_varieties_in_use_in_Malta_today.pdf",
+          "location": "Maltese orthography and consonant pronunciation; section on the letter x",
+          "excerpt": "The Maltese letter x represents the voiceless postalveolar fricative [ʃ], as in English 'sh'.",
+          "assessment": "Uppernarsarpaa `x`-ip Maltimi /ʃ/-imik nipiliunneqartarnera; oqaatsit nammineq pilersitat nipaat pillugu T0-mi tunngavigisaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "source_type": "peer_reviewed_phonetics_study",
+          "title": "Perception of English consonants by Kalaallisut speakers",
+          "publisher": "Proceedings of the 20th International Congress of Phonetic Sciences (ICPhS 2023)",
+          "url": "https://pure.au.dk/ws/files/359807547/Paper_68_icphs_2023_Bohn_and_Korneliussen_final_version.pdf",
+          "location": "Table 1; Table 3b and Table 3d; experimental response categories",
+          "excerpt": "The study maps English /ʃ/ to the Kalaallisut /s/ response category; /v/ maps to /v/ and English /ɹ/ to the Kalaallisut rhotic /r/ category.",
+          "assessment": "Misissuinerup kalaallisut nipilersornermi /ʃ/ `s`-imut qaninnerpaatut immikkoortinneqartoq takutippaa. Aamma /v/ aamma rhotic /ɹ/ pillugit assingusumik immikkoortitsineq takuneqarsinnaavoq. Tamanna suliniutip nipilersornikkut allannermut tunngavilersuutaa taperserpaa; pisortatigoortumik malittarisassaq imaluunniit inummit akuersissutaanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Normative witness-imi Karxumav invented-itut nalunaaqutserneqarpoq; T0 candidate Karsumav x→s allanngortitsinermik tunngaveqarpoq. Kalaallisut oqaasertani allani attestation imaluunniit x→s-imut allattaasissamik malittarisassaq nassaarineqanngilaq. Candidate suli RESEARCH_PENDING; allanngortinneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Karxumav nammineq pilersitaavoq, isumaqartinneqanngilaq. Maltimi `x` /ʃ/-imik oqaatigineqarpoq; Kalaallisut nipilersornermi /ʃ/ `s`-imut qaninnerpaatut immikkoortinneqarpoq. Misissuinerup aamma /v/ aamma rhotic /ɹ/ Kalaallisut `v` aamma `r`-imut immikkoortinneqarnissaat taperserpaa; `k` aamma `m`-it Kalaallisut allannermi atorneqarsinnaapput. Taamaalilluni `Karsumav` suliniutip nipilersornikkut transliteration-ianut uppernarsaatitalimmik naleqquppoq. Tamanna oqaaseq atorneqartoq, pisortatigoortumik exonym imaluunniit inummit akuersissutaanngilaq.",
       "source_review_candidate": "Karsumav",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2231,7 +2303,7 @@
       "normative_maltese_witness": "Uruk",
       "research_candidate": "Uruk",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [
         {
           "url": "https://www.metmuseum.org/essays/uruk-the-first-city",
@@ -2264,8 +2336,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Uruk-imut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Uruk pillugu sumiiffiup oqaluttuarisaanikkut kinaassusia uppernarsaatini pioreersuniippoq. Kalaallisut `Ereki`-mik allassimasoq nunap assingani ujarlernerup inernerani takuneqarpoq, kisianni qupperneq nammineq misissorneqarsinnaanngilaq; search-result snippet kisimi uppernarsaatitut atorneqanngilaq. Taamaattumik `Uruk`-imut kalaallisut allannissaq suli aalajangerneqanngilaq.",
       "source_review_candidate": "Uruk",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3001,7 +3073,7 @@
       "normative_maltese_witness": "Ninwe",
       "research_candidate": "Ninwe",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://slovene.ru/2013_2_Lourie.pdf#page=20",
@@ -3031,12 +3103,33 @@
           "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
           "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "published_greenlandic_text",
+          "title": "Bibellaeseplanen Groenlandsk 2023",
+          "publisher": "Bibelselskabet",
+          "url": "https://www.bibelselskabet.dk/sites/default/files/files/bibellaeseplanen_groenlandsk_2023.pdf",
+          "location": "Jonah 1:2 and 3:4; PDF page 28, extracted text lines 605–608",
+          "excerpt": "Illoqarfissuarmut Ninevemut aallarit; Nineve piuneerunneqassaaq!",
+          "assessment": "Kalaallisut Biibilip atuagassiaani nutaaliaasumi `Nineve` aamma `Ninevemut` toqqaannartumik atorneqartut takuneqarsinnaapput. Taamaattumik T0 `Ninwe` taarserlugu `Nineve` source-verification-imut toqqarneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Ninwe-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
-      "source_review_candidate": "Ninwe",
+      "usage_evidence": [
+        {
+          "source_type": "published_greenlandic_text",
+          "title": "Bibellaeseplanen Groenlandsk 2023",
+          "publisher": "Bibelselskabet",
+          "url": "https://www.bibelselskabet.dk/sites/default/files/files/bibellaeseplanen_groenlandsk_2023.pdf",
+          "location": "Jonah 1:2 and 3:4; PDF page 28, extracted text lines 605–608",
+          "excerpt": "Illoqarfissuarmut Ninevemut aallarit; Nineve piuneerunneqassaaq!",
+          "assessment": "Kalaallisut Biibilip atuagassiaani nutaaliaasumi `Nineve` aamma `Ninevemut` toqqaannartumik atorneqartut takuneqarsinnaapput. Taamaattumik T0 `Ninwe` taarserlugu `Nineve` source-verification-imut toqqarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Bibelselskabet-ip 2023-mi Kalaallisut Biibilimik atuagassiaani Jonah 1:2-mi `Ninevemut`, Jonah 3:4-milu `Nineve` toqqaannartumik atorneqartut uppernarsarneqarput. Taamaalilluni `Nineve` kalaallisut allannertut saqqummersinneqarsimasoq tassaavoq; T0 `Ninwe` taarserneqarpoq. SOURCE_VERIFIED isumaqarpoq allakkatigut uppernarsarneqartoq, inummit akuersissutigineqarsimanera pinnagu.",
+      "source_review_candidate": "Nineve",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
@@ -3544,7 +3637,7 @@
       "normative_maltese_witness": "Susa",
       "research_candidate": "Susa",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "UNRESOLVED",
       "semantic_evidence": [
         {
           "url": "https://whc.unesco.org/en/list/1455/",
@@ -3568,8 +3661,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Susa-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Susa pillugu sumiiffiup kinaassusia uppernarsaatini pioreersuniippoq. Kalaallisut allakkani nutaaliaasuni illoqarfiup aqqanik `Susa`-mik toqqaannartumik atuinissaq uppernarsarsinnaasumik nassaarinngilara; dictionary-mi substring hits-it exact proper-name headword-inngillat. Taamaattumik `Susa` suli ilimagisatut inissisimavoq.",
       "source_review_candidate": "Susa",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3906,7 +3999,7 @@
       "normative_maltese_witness": "Babilonja",
       "research_candidate": "Babilonja",
       "prior_research_status": "T0_PROVISIONAL",
-      "source_review_status": "RESEARCH_PENDING",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://whc.unesco.org/en/list/278/",
@@ -3927,12 +4020,33 @@
           "excerpt": "The current orthography was developed based on the Central West Greenlandic way of writing; it is used to write place names throughout Greenland.",
           "assessment": "Nalunaarusiaq Kalaallit Nunaanni sumiiffiit aqqisa allattaasiannut tunngavoq. Lagaš, Akkad, Eridu, Uruk, Ninwe, Susa imaluunniit Babylon-imut Kalaallisut allattaasissamik imaluunniit nunani allani illoqarfinnut nuussinissamik malittarisassaq aalajangersimasoq saqqummiutinngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "source_type": "published_greenlandic_text",
+          "title": "Greenlandic Bible reading plan 2025–2026 (110x210_bib_groenlandsk_2025-26.pdf)",
+          "publisher": "Bibelselskabet",
+          "url": "https://www.bibelselskabet.dk/sites/default/files/files/110x210_bib_groenlandsk_2025-26.pdf",
+          "location": "PDF page 1–2; extracted text lines 27–28, section on the Babylonian exile",
+          "excerpt": "juutit babylon-imiunit tigusaaqqanerisa tungaanut",
+          "assessment": "Kalaallisut allakkami nutaaliaasumi `babylon`-ip `-imiunit`-mik ilanngussilluni atorneqarnissaa takuneqarsinnaavoq. Aqqa `Babylon`-itut tunngavilerneqarpoq; T0 `Babilonja` taarserneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Babilonja-mut Kalaallisut allattaaseq suli uppernarsarneqanngilaq.",
-      "source_review_candidate": "Babilonja",
+      "usage_evidence": [
+        {
+          "source_type": "published_greenlandic_text",
+          "title": "Greenlandic Bible reading plan 2025–2026 (110x210_bib_groenlandsk_2025-26.pdf)",
+          "publisher": "Bibelselskabet",
+          "url": "https://www.bibelselskabet.dk/sites/default/files/files/110x210_bib_groenlandsk_2025-26.pdf",
+          "location": "PDF page 1–2; extracted text lines 27–28, section on the Babylonian exile",
+          "excerpt": "juutit babylon-imiunit tigusaaqqanerisa tungaanut",
+          "assessment": "Kalaallisut allakkami nutaaliaasumi `babylon`-ip `-imiunit`-mik ilanngussilluni atorneqarnissaa takuneqarsinnaavoq. Aqqa `Babylon`-itut tunngavilerneqarpoq; T0 `Babilonja` taarserneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Bibelselskabet-ip 2025–2026-mi Kalaallisut Biibilimik atuagassiaani juutit Babylon-imiunit tigusaanerat pillugu `babylon-imiunit` atorneqartoq uppernarsarneqarpoq. Tamanna `Babylon`-ip aqqa Kalaallisut allakkani nutaaliaasuni atorneqartoq uppernarsarpaa; T0 `Babilonja` taarserneqarpoq. SOURCE_VERIFIED isumaqarpoq allakkatigut uppernarsarneqartoq, inummit akuersissutigineqarsimanera pinnagu.",
+      "source_review_candidate": "Babylon",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
@@ -4315,8 +4429,8 @@
   ],
   "last_review": {
     "date": "2026-12-12",
-    "base_sha": "fa5ae05e8fd844c39b4066ac990f9f574541e369",
-    "method": "Key-it qulit arfineq-marluk tamarmik immikkut misissoqqissaarneqarput; Maltese witness-it, Kalaallisut lexicon hits aamma public usage sources sanilliunneqarput. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
+    "base_sha": "c603cbde9936ff8e34e0c54e914c97c0f7d31268",
+    "method": "Key-it qulingiluat immikkut misissorneqarput. Uppernarsaatit kalaallisut allakkani saqqummersinneqartunit, oqaatsit pillugit ilisimatusarnermiit, Oxford ETCSL-imit ORACC-imillu tiguneqarput. /ʃ/→s mapping taperserneqarpoq; g mapping-imi nalornineq piuvoq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq; isumaqatigiissut, witness, queue imaluunniit catalog freeze allanngortinneqanngilaq.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -4324,11 +4438,10 @@
     "entries_with_exact_or_related_hits": 46,
     "matching_rows": 62,
     "status_counts": {
-      "SOURCE_VERIFIED": 24,
+      "SOURCE_VERIFIED": 33,
       "UNRESOLVED": 31,
-      "RESEARCH_PENDING": 9,
-      "SOURCE_UNAVAILABLE": 0,
-      "APPROVED": 0
+      "RESEARCH_PENDING": 0,
+      "SOURCE_UNAVAILABLE": 0
     },
     "limitations": "Fraction 3/5-imut phrase exact atorneqartoq nassaarineqanngilaq. Puilasuliaq, ulloriaq, massak, paarnarsuaq-qaqortoq aamma naraseq pillugit modern usage imaluunniit sense disambiguation amigaataavoq. Nuannaarneq pisortatigoortumik suliniutip aqqaniippoq, nalinginnaasumik sentence-mi usage suli uppernarsarneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq; APPROVED 0/64.",
     "followup_keys": [
@@ -4623,7 +4736,7 @@
       "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order.",
       "correction_20261212": "Month:2 pillugu 2026-12-11-imi granatæble Kalaallisut-imi Danish loanword-itut atorneqartoq oqaatigineqartoq kukkusumik nassuiarneqarpoq. Kahn aamma Valijärvi (2019) granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Granatæble Kalaallisut-imi atorneqartutut uppernarsarneqanngilaq; UNRESOLVED pigiinnarneqarpoq."
     },
-    "next_action": "Key-it suli misissorneqanngitsut qulingiluat: cutlet:4, cutlet:7, cutlet:15, month:5, month:8, month:16, month:28, month:36, month:41. Sumiiffiit aamma nammineq pilersitat pillugit malittarisassat aalajangersimasut misissukkit; APPROVED 0/64 pigiinnaruk.",
+    "next_action": "Tulliani followup_keys-imi key-it qulit misissukkit: month:31, month:32, month:34, month:35, month:37, month:38, month:39, month:40, month:44, month:45. Source-only malittarisassat atuutiinnarput; APPROVED=0/64, Stage1 OPEN/NOT_ACCEPTED.",
     "followup_batch_7_20261212": {
       "date": "2026-12-12",
       "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
@@ -4812,9 +4925,65 @@
         "SOURCE_VERIFIED inummit akuersissutigineqarsimanerunngilaq."
       ],
       "next_action": "Key-it suli misissorneqanngitsut qulingiluat: cutlet:4, cutlet:7, cutlet:15, month:5, month:8, month:16, month:28, month:36, month:41. Sumiiffiit aamma nammineq pilersitat pillugit malittarisassat aalajangersimasut misissukkit; APPROVED 0/64 pigiinnaruk."
+    },
+    "source_only_batch_9_20261212": {
+      "date": "2026-12-12",
+      "base_sha": "c603cbde9936ff8e34e0c54e914c97c0f7d31268",
+      "keys": [
+        "cutlet:4",
+        "cutlet:7",
+        "cutlet:15",
+        "month:5",
+        "month:8",
+        "month:16",
+        "month:28",
+        "month:36",
+        "month:41"
+      ],
+      "results": {
+        "cutlet:4": "UNRESOLVED — š→s taperserneqarpoq, g mapping suli nalorninartoq.",
+        "cutlet:7": "UNRESOLVED — x→s taperserneqarpoq, g mapping suli nalorninartoq.",
+        "cutlet:15": "UNRESOLVED — Kalaallisut allakkani nutaaliaasuni toqqaannartumik attestation amigaataavoq.",
+        "month:5": "UNRESOLVED — Kalaallisut allakkani nutaaliaasuni toqqaannartumik attestation amigaataavoq.",
+        "month:8": "SOURCE_VERIFIED — Karsumav nipilersornikkut transliteration taperserneqarpoq.",
+        "month:16": "UNRESOLVED — Ereki search lead qupperneq nammineq misissorneqarsinnaanngilaq.",
+        "month:28": "SOURCE_VERIFIED — Nineve Bibelselskabet 2023-mi allakkani uppernarsarneqarpoq.",
+        "month:36": "UNRESOLVED — Kalaallisut allakkani nutaaliaasuni toqqaannartumik attestation amigaataavoq.",
+        "month:41": "SOURCE_VERIFIED — Babylon Bibelselskabet 2025–2026-mi allakkani uppernarsarneqarpoq."
+      },
+      "summary": {
+        "source_verified": 3,
+        "unresolved": 6,
+        "research_pending": 0,
+        "source_unavailable": 0,
+        "native_approved": 0
+      },
+      "constraints": {
+        "external_contact": false,
+        "reviewer_solicitation": false,
+        "contract_changed": false,
+        "witness_changed": false,
+        "queue_changed": false,
+        "catalog_frozen": false,
+        "production_rtl_changed": false,
+        "asic_or_stage2_started": false,
+        "merge_or_release": false
+      },
+      "next_keys": [
+        "month:31",
+        "month:32",
+        "month:34",
+        "month:35",
+        "month:37",
+        "month:38",
+        "month:39",
+        "month:40",
+        "month:44",
+        "month:45"
+      ]
     }
   },
-  "unresolved": 25,
-  "research_pending": 9,
+  "unresolved": 31,
+  "research_pending": 0,
   "source_unavailable": 0
 }
