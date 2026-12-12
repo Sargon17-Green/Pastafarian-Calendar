@@ -1,0 +1,7 @@
+# Etapa 28 · DISCOVERY14
+
+Base aceptada `842705f59e3bdff1edf4980c3eaf0f9e83946a54`. PATCH14, §12.2–12.3 y anexo §9 de 06-implementation-prompt.md. La lectura de producción ya muestra una bifurcación por N≤M. Reconstruir únicamente la hipótesis de que siempre bastaría la ruta corta. Medir el límite real de su prefijo sin entrar en el bucle si N>M, pues floor(M/N)·N=0 excluye todas las respuestas positivas. No se atribuye esa ruta al historial.
+
+Comparar el despachador sin modificar contra enteros independientes en 134 entradas. Controles cortos 40, amplios 94, con M=2^127−1, fronteras M y M², potencias hasta M⁶, entradas de ambos sentidos y 20 rechazos amplios. Probar dos casos integrados con cuenco 4, sello 32, coeficiente 179 invertido en el anillo y cociente 2. Medir la respuesta inicial, tamaño, límite, resultado, valor aceptado, cursor y último peso y dígito. Tras el rechazo se avanza ±1 sobre el entero amplio sin consumir dígitos adicionales. Comprobar entradas, dos centinelas, igualdad al retirar la sonda y matriz 56+56. Cota previa de 512 avances, máximo en la matriz 221. Sin afirmación probabilística ni prueba de capacidad arbitraria. La etapa 27 permanece fijada.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.
