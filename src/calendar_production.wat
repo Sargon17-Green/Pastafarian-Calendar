@@ -3243,12 +3243,27 @@
     (if (i32.ne (local.get $off) (local.get $L)) (then unreachable))
     (local.get $required))
 
+  (func $oldStructureSauce (param $cDay i32) (param $originalTargetDay i32)
+    (call $sauce_wide (local.get $cDay) (local.get $originalTargetDay)))
+
+  ;; PATCH20. La salsa inicial dependía de la fecha consultada. Se ejecuta
+  ;; siempre y se sustituye antes de elegir si esa fecha no abre el año.
+  (func $structureSaucePatch (param $cDay i32) (param $originalTargetDay i32) (param $year i32)
+    (local $firstDay i32) (local $mark i32)
+    (call $oldStructureSauce (local.get $cDay) (local.get $originalTargetDay))
+    (local.set $mark (global.get $W_HEAP))
+    (local.set $firstDay (call $w_copy (call $year_open_day (local.get $year))))
+    (call $w_add_small_signed_inplace (local.get $firstDay) (i32.const 1))
+    (if (call $w_cmp (local.get $originalTargetDay) (local.get $firstDay))
+      (then (call $sauce_wide (local.get $cDay) (local.get $firstDay))))
+    (global.set $W_HEAP (local.get $mark)))
+
   (func $build_year_structure_wide
-    (param $cDay i32) (param $year i32) (result i32)
+    (param $cDay i32) (param $year i32) (param $originalTargetDay i32) (result i32)
     (local $G i32) (local $L i32) (local $required i32)
     (local $candidateCount i32) (local $cutletCount i32)
     (local $minMonths i32) (local $maxMonths i32) (local $monthCount i32)
-    (local $firstDay i32) (local $i i32)
+    (local $i i32)
 
     (call $s_init_constants)
     (local.set $G (call $w_diff_small_owned (call $year_close_idx (local.get $year)) (call $year_open_idx (local.get $year))))
@@ -3259,9 +3274,7 @@
     (local.set $required
       (call $s_prepare_gate_offsets_and_required
         (local.get $cDay) (local.get $year) (local.get $G) (local.get $L)))
-    (local.set $firstDay (call $w_copy (call $year_open_day (local.get $year))))
-    (call $w_add_small_signed_inplace (local.get $firstDay) (i32.const 1))
-    (call $sauce_wide (local.get $cDay) (local.get $firstDay))
+    (call $structureSaucePatch (local.get $cDay) (local.get $originalTargetDay) (local.get $year))
 
     ;; Número de chuletas: 6..min(17,G), sello 20 en la vasija 2.
     (local.set $candidateCount (i32.sub (select (i32.const 17) (local.get $G) (i32.gt_u (local.get $G) (i32.const 17))) (i32.const 5)))
@@ -3366,13 +3379,13 @@
     (global.set $cacheCloseDay (local.get $close))
     (call $oldCacheSet (local.get $year) (local.get $value)))
 
-  (func $cachedYearStructure (param $cDay i32) (param $year i32) (result i32)
+  (func $cachedYearStructure (param $cDay i32) (param $year i32) (param $originalTargetDay i32) (result i32)
     (local $entry i32)
     (local.set $entry (call $cacheGetWithActionGuard (local.get $year) (local.get $cDay)))
     (if (local.get $entry) (then (return (local.get $entry))))
     ;; Invalidar antes de tocar los vectores compartidos y publicar solo tras validar.
     (global.set $legacyCacheValue (i32.const 0))
-    (local.set $entry (call $build_year_structure_wide (local.get $cDay) (local.get $year)))
+    (local.set $entry (call $build_year_structure_wide (local.get $cDay) (local.get $year) (local.get $originalTargetDay)))
     (if (i32.eqz (call $s_validate_structure (local.get $entry))) (then unreachable))
     (call $cachePutWithGuard (local.get $year) (local.get $cDay) (local.get $entry))
     (local.get $entry))
@@ -3386,7 +3399,7 @@
     (local $monthName i32) (local $dayInMonth i32) (local $p i32)
 
     (if (i32.eqz (call $year_interval_contains (local.get $year) (local.get $tDay))) (then unreachable))
-    (local.set $structure (call $cachedYearStructure (local.get $cDay) (local.get $year)))
+    (local.set $structure (call $cachedYearStructure (local.get $cDay) (local.get $year) (local.get $tDay)))
     (local.set $cutletCount (i32.load (local.get $structure)))
     (local.set $offsetFromOpen (call $w_diff_small_owned (local.get $tDay) (call $year_open_day (local.get $year))))
     (if (i32.eqz (local.get $offsetFromOpen)) (then unreachable))
