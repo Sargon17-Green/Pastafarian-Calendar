@@ -29,6 +29,14 @@ on:
       - 'test/run_stage38_tests.sh'
       - 'test/fixtures/stage38_structure.log.gz'
       - 'docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md'
+      - 'src/Patch18YearWalk.chpl'
+      - 'test/stage37_patch18_tests.chpl'
+      - 'test/stage37_patch18_audit.py'
+      - 'test/run_stage37_patch18_tests.sh'
+      - 'test/fixtures/stage36_patch18_years.txt'
+      - 'docs/STAGE36_OLD_JUMP_AUDIT_20261212.md'
+      - 'docs/STAGE37_PATCH18_CONTRACT.md'
+      - '.github/workflows/chapel-stage37-patch18.yml'
   pull_request:
 
 permissions:
