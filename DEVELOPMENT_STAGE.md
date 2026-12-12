@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=45
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=22
+CURRENT_STAGE=46
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=23
 CURRENT_PATCH=22
 LAST_COMPLETED_DISCOVERY=22
 LAST_COMPLETED_PATCH=22
 LAST_COMPLETED_STAGE=45
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1394,3 +1394,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE46_DISCOVERY23
 
 Підтверджено 22 обходи старого генератора та 4 повні збіги з 26. Обернене ранжування правильне в обох каталогах. Прямий перебір 2365 малих випадків дає 29 повних збігів та зважену суму 34299622. 105 рядків та маркер, 7568 байтів, побайтно відтворено від журналу Stage44 і незалежних перестановок. У додатковій локальній перевірці довжини враховано новий рядок SMALL, архів не змінювали. Журнал завдання, CRC 16/16, маніфест 13/13, 4 коди 0, самотест 9/9 перевірено. Далі дослідження розміру списку довжин місяців без виснаження пам’яті.
+
+## Канонічний Stage46 DISCOVERY23 відкрито
+
+CANONICAL_STAGE46_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE46_CONTRACT=docs/STAGE46_DISCOVERY23_CONTRACT.md
+CANONICAL_STAGE46_ACCEPTANCE=NOT_ACCEPTED
+
+Збереження всіх розбиттів перевіряється з видимим обмеженням 64 рядки. Діагностичний підрахунок відокремлено від матеріалізації. Перевіряються шість родин і всі 202 очікувані записи.
