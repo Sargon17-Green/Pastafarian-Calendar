@@ -409,7 +409,7 @@ def main() -> None:
     revision_file = json.loads((repo / REVISION_PATH).read_text(encoding="utf-8"))
     require(revision_file == REVISIONS, "Revision manifest mismatch")
     base_source = git_bytes(BASE, SOURCE_PATH)
-    require(git_blob_sha(base_source) == BASE_TEST_BLOB, "D160 test blob mismatch")
+    require(git("rev-parse", f"{BASE}:{SOURCE_PATH}").decode().strip() == BASE_TEST_BLOB, "D160 test blob mismatch")
     require(sha(base_source) == PINS["B"][1] and len(base_source) == PINS["B"][2], "D160 source SHA/size mismatch")
     for path, expected_blob in ((BASE_FILES[0], BIGINT_BLOB), (BASE_FILES[1], ORACLE_BLOB)):
         raw = git_bytes(BASE, path)
@@ -446,7 +446,7 @@ def main() -> None:
         source = git_bytes(revision, SOURCE_PATH)
         expected_source = states[name].encode("utf-8")
         require(source == expected_source, name + ": source is not the exact defined C/D transformation")
-        blob = git_blob_sha(source)
+        blob = git("rev-parse", f"{revision}:{SOURCE_PATH}").decode().strip()
         digest = sha(source)
         require((blob, digest, len(source)) == PINS[name], name + ": source pin mismatch")
         sources[name] = source.decode("utf-8", "strict")
