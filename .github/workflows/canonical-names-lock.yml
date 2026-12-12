@@ -99,6 +99,12 @@ on:
       - 'test/run_stage47_patch23_tests.sh'
       - 'docs/STAGE47_PATCH23_CONTRACT.md'
       - '.github/workflows/chapel-stage47-patch23.yml'
+      - 'src/Discovery24DailyMonth.chpl'
+      - 'test/stage48_discovery24_tests.chpl'
+      - 'test/stage48_discovery24_audit.py'
+      - 'test/run_stage48_discovery24_tests.sh'
+      - 'docs/STAGE48_DISCOVERY24_CONTRACT.md'
+      - '.github/workflows/chapel-stage48-discovery24.yml'
   pull_request:
 
 permissions:
