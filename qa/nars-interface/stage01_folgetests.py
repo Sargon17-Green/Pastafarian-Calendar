@@ -15,6 +15,12 @@ from stage01_fx_prefix_probe import nested_fx_expression
 from stage01_ownership_line59_shim import SETUP_PREFIX, _codes, _decode_codes, split_setup_transport
 
 SCHEMA = "APL_GERMAN_STAGE01_FOLGETESTS_V1"
+JAHR_SCHEMA = "APL_GERMAN_STAGE01_JAHR_V1"
+JAHRESRUFE = {
+    153: ("  anchorAgain←Year5000 FOUNDATION_DAY", "  anchorAgain←QAS01Jahr FOUNDATION_DAY"),
+    156: ("  nextYear←FOUNDATION_DAY NextYear anchor", "  nextYear←FOUNDATION_DAY QAS01Weiter anchor"),
+    162: ("  previousYear←FOUNDATION_DAY PreviousYear anchor", "  previousYear←FOUNDATION_DAY QAS01Zurueck anchor"),
+}
 TESTS = (
     ("oracle", "RunStage01OracleStateTests", "QAS01OracleTraceMain", "R", 99, 143, 36),
     ("year", "RunStage01YearTests", "QAS01YearTraceMain", "Y", 145, 169, 21),
@@ -28,7 +34,7 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _definition(block: dict, spec: tuple, kopf: str) -> tuple[list[str], dict]:
+def _definition(block: dict, spec: tuple, kopf: str, jahr: bool = False) -> tuple[list[str], dict]:
     _, name, alias, buchstabe, anfang, ende, anzahl = spec
     if (block["path"], block["name"], block["start_line"], block["end_line"]) != (
             "test/stage01_tests.apl", name, anfang, ende):
@@ -58,6 +64,10 @@ def _definition(block: dict, spec: tuple, kopf: str) -> tuple[list[str], dict]:
             if start != "Y002S" or zeile != "  anchor←Year5000 FOUNDATION_DAY":
                 raise ValueError("ANKER_JAHR")
             ausgabe = "  anchor←QAS01Jahr FOUNDATION_DAY"
+        elif jahr and anfang + i in JAHRESRUFE:
+            erwartet, ausgabe = JAHRESRUFE[anfang+i]
+            if zeile != erwartet:
+                raise ValueError("JAHRESAUFRUF")
         zeilen.extend((ausgabe, f"  QAS01T '{schluss}'"))
         zuordnung.append(dict(ordinal=n, source_line=anfang+i, statement=zeile.strip(),
                               start_token=start, end_token=schluss))
@@ -69,6 +79,11 @@ def _definition(block: dict, spec: tuple, kopf: str) -> tuple[list[str], dict]:
         if treffer:
             ist.append(treffer[1])
         elif zeile != "  QAS01Form←⍴sauceB":
+            if jahr and anfang + len(rueck) in JAHRESRUFE:
+                erwartet, aliasruf = JAHRESRUFE[anfang+len(rueck)]
+                if zeile != aliasruf:
+                    raise ValueError("RUECKVERGLEICH_JAHRESAUFRUF")
+                zeile = erwartet
             rueck.append(zeile.replace("(⊂(,2)≡⍴sauceB)", "(⊂2=⍴sauceB)", 1)
                          .replace("anchor←QAS01Jahr FOUNDATION_DAY", "anchor←Year5000 FOUNDATION_DAY", 1))
     if rueck != original or ist != tokens or len(tokens) != 2 * anzahl:
@@ -90,6 +105,70 @@ def _pruefe(bedingung: str) -> str:
     # Der vorhandene Wächter fordert den tatsächlichen Zähler 95. Bei
     # Widerspruch wird die laufende Phase mit einem Fehler abgebrochen.
     return f"(95×({bedingung})) Stage01ChunkAssert 0"
+
+
+def _fx_teile(alias: str, zeilen: list[str]) -> list[str]:
+    teile = [zeilen[i:i+12] for i in range(0, len(zeilen), 12)]
+    if len(teile[-1]) == 1:
+        teile[-1].insert(0, teile[-2].pop())
+    namen = [f"{alias}Part{i:02d}" for i in range(len(teile))]
+    setup = [v + "←" + nested_fx_expression(t) for v, t in zip(namen, teile)]
+    return setup + [alias + "Def←" + ",".join(namen),
+                    _pruefe(f"(,{len(zeilen)})≡⍴{alias}Def"),
+                    f"{alias}Name←⎕FX {alias}Def",
+                    _pruefe(f"'{alias}'≡{alias}Name")]
+
+
+def _jahresvergleich(funktionen: dict) -> list[str]:
+    """Je Aufruf nur die Form des Zählarguments variieren. Beide Auswahlen belegen."""
+    setup = []
+    for name, alias, anfang, ende, stelle in (
+            ("Year5000", "QAS01Jahr", 532, 566, 563),
+            ("NextYear", "QAS01Weiter", 586, 606, 603),
+            ("PreviousYear", "QAS01Zurueck", 608, 628, 625)):
+        block = funktionen[name]
+        if (block["path"], block["start_line"], block["end_line"]) != (
+                "src/normative_oracle.apl", anfang, ende):
+            raise ValueError("QUELLANKER_JAHRESVERGLEICH")
+        original = fx_definition_lines(block)
+        rang = "  rank←stream ChooseRank 1↑⍴candidates"
+        wahl = "  chosen←candidates[rank;]" if stelle == 563 else "  chosen←candidates[rank;1]"
+        if (len(original) != ende - anfang or any("QAS01" in z for z in original)
+                or original[stelle-anfang:stelle-anfang+2] != [rang, wahl]):
+            raise ValueError("ANKER_RANGWAHL")
+        # Jeder Wert erhält seinen Rang, die Achsenlängen und die flachen Daten.
+        # Die Vorzeichen der Auswahl getrennt belegen, um negative Gate-Tage
+        # ohne zeichensatzabhängige Darstellung zu übertragen.
+        rangprobe = [
+            rang.replace("rank←", "QAS01Alt←", 1),
+            rang.replace("1↑", "↑", 1),
+            f"  QAS01Formen←QAS01Formen,{stelle}",
+            *(f"  QAS01Formen←QAS01Formen,(≢⍴{v}),(⍴{v}),(,{v})"
+              for v in ("(1↑⍴candidates)", "(↑⍴candidates)", "QAS01Alt", "rank")),
+            "  :If ~(,QAS01Alt)≡,rank ⋄ ⎕ERROR 'QA Rang' ⋄ :EndIf",
+        ]
+        wahlprobe = [
+            wahl.replace("chosen←", "QAS01Wahl←", 1).replace("[rank;", "[QAS01Alt;", 1),
+            wahl,
+            *(f"  QAS01Formen←QAS01Formen,(≢⍴{v}),(⍴{v}),(0>,{v}),(|,{v})"
+              for v in ("QAS01Wahl", "chosen")),
+            "  :If ~(,QAS01Wahl)≡,chosen ⋄ ⎕ERROR 'QA Auswahl' ⋄ :EndIf",
+        ]
+        zeilen = [original[0].replace(name, alias, 1)]
+        for nr, z in enumerate(original[1:], anfang+1):
+            if z.strip() and not z.lstrip().startswith(("⍝", ":End")):
+                zeilen.append(f"  QAS01Ort←{nr}")
+            zeilen.extend({stelle: rangprobe, stelle+1: wahlprobe}.get(nr, [z]))
+        rueck = [z for z in zeilen if not z.startswith("  QAS01Ort←")]
+        rueck[0] = rueck[0].replace(alias, name, 1)
+        pos = stelle-anfang
+        if rueck[pos:pos+len(rangprobe)+len(wahlprobe)] != rangprobe + wahlprobe:
+            raise ValueError("REIHENFOLGE_RANGWAHL")
+        rueck[pos:pos+len(rangprobe)+len(wahlprobe)] = [rang, wahl]
+        if rueck != original:
+            raise ValueError("RUECKVERGLEICH_RANGWAHL")
+        setup.extend(_fx_teile(alias, zeilen))
+    return setup
 
 
 def _innen(funktionen: dict) -> list[str]:
@@ -136,15 +215,7 @@ def _innen(funktionen: dict) -> list[str]:
             rueck.append(z.replace("QAS01Sort candidates", "SortYear5000 candidates", 1))
         if rueck != original:
             raise ValueError("INNERE_RUECKREKONSTRUKTION")
-        teile = [zeilen[i:i+12] for i in range(0, len(zeilen), 12)]
-        if len(teile[-1]) == 1:
-            teile[-1].insert(0, teile[-2].pop())
-        namen = [f"{alias}Part{i:02d}" for i in range(len(teile))]
-        setup.extend(v + "←" + nested_fx_expression(t) for v, t in zip(namen, teile))
-        setup.extend((alias + "Def←" + ",".join(namen),
-                      _pruefe(f"(,{len(zeilen)})≡⍴{alias}Def"),
-                      f"{alias}Name←⎕FX {alias}Def",
-                      _pruefe(f"'{alias}'≡{alias}Name")))
+        setup.extend(_fx_teile(alias, zeilen))
     return setup
 
 
@@ -209,7 +280,7 @@ def _ladeprogramme(kandidat: bytes, meta: dict) -> tuple[list[str], int, str, st
 
 
 def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
-                    qa_commit: str) -> tuple[bytes, dict]:
+                    qa_commit: str, jahr: bool = False) -> tuple[bytes, dict]:
     if not re.fullmatch(r"[0-9a-f]{40}", qa_commit):
         raise ValueError("QA_COMMIT_UNGUELTIG")
     vorlage, meta = base.build_stage01_ownership_line39_candidate(raw_workspace, root, marker, qa_commit)
@@ -220,12 +291,16 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
             or list(funktionen) != meta["function_names"] or meta["chunk_count"] != 23
             or meta["source_manifest_sha256"] != quelle["manifest"]["manifest_sha256"]):
         raise ValueError("QUELLSPERRE")
-    kopf = f"{SCHEMA}|SOURCE={SOURCE_COMMIT}|QA={qa_commit}|"
+    schema = JAHR_SCHEMA if jahr else SCHEMA
+    auswahl = TESTS[1:] if jahr else TESTS
+    kopf = f"{schema}|SOURCE={SOURCE_COMMIT}|QA={qa_commit}|"
     ziel = pathlib.PureWindowsPath(marker)
     felder = ("trace", "fx", "def_count", "ec", "et", "structure", "payload", "format_ucs",
               "full", "full_format_ucs")
     namen = ["load_count", "load_gate", "setup_ec", "done", "trace_helper_fx", "oracle_form", "year_ort"]
-    namen.extend(spec[0]+"_"+feld for spec in TESTS for feld in felder)
+    if jahr:
+        namen.remove("oracle_form")
+    namen.extend(spec[0]+"_"+feld for spec in auswahl for feld in felder)
     pfade = {k: str(ziel.with_name(ziel.stem + "_" + k + ".txt")) for k in namen}
     # Ein Fehler beim Schreiben der Spur darf nicht wie ein Testfehler zum
     # nächsten Alias führen. Der ursprüngliche Schreibbefehl bleibt erhalten.
@@ -237,12 +312,12 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
         "QAS01TraceHelperName←⎕FX " + nested_fx_expression(helfer),
         base._write_expr("QAS01TraceHelperName", pfade["trace_helper_fx"]),
         _pruefe("'QAS01T'≡QAS01TraceHelperName"),
-        *_innen(funktionen),
+        *(_jahresvergleich(funktionen) if jahr else _innen(funktionen)),
     ]
     tests = {}
-    for spec in TESTS:
+    for spec in auswahl:
         key, name = spec[:2]
-        teile, tests[key] = _definition(funktionen[name], spec, kopf)
+        teile, tests[key] = _definition(funktionen[name], spec, kopf, jahr)
         setup.extend(_teiltest(key, tests[key], teile, pfade))
     programm = SEP.join(setup)
     if "Ownership" in programm or "RunStage01" in programm or base.STAGE01_MARKER in programm:
@@ -266,14 +341,16 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
         "a_b_probes_reexecuted", "helper_diagnostics_reexecuted", "final_113_byte_marker_generated",
         "per_chunk_checkpoint_receipts_generated",
     )}
-    belege.update(schema=SCHEMA, status="GENERATED_NOT_NATIVE_VALIDATED", stage01="NOT_ACCEPTED",
+    if jahr:
+        belege["jahr"] = True
+    belege.update(schema=schema, status="GENERATED_NOT_NATIVE_VALIDATED", stage01="NOT_ACCEPTED",
                   native_executed=False, ownership_invoked=False, tests=tests, evidence_paths=pfade,
                   load_gate_token=kopf+"FX=95|", done_token=kopf+"ERFASST|",
                   setup_program_sha256=_sha(programm))
     roh, transport = split_setup_transport("".join(zeilen).encode("cp1252"), belege)
     belege.update(transport)
     alle = belege["evidence_paths"]
-    if len(alle) != 27 + 9 * len(belege["setup_transport_phases"]) or len(alle) != len({
+    if len(alle) != (16 if jahr else 27) + 9 * len(belege["setup_transport_phases"]) or len(alle) != len({
             pathlib.PureWindowsPath(v) for v in alle.values()}):
         raise ValueError("BELEGPFADE")
     return roh, belege
@@ -285,16 +362,19 @@ def main() -> int:
         parser.add_argument("--"+name, type=pathlib.Path, required=True)
     parser.add_argument("--marker", required=True)
     parser.add_argument("--qa-commit", required=True)
+    parser.add_argument("--jahr", action="store_true", help="Nur Jahresauswahl und Rangformen prüfen")
     args = parser.parse_args()
     try:
         kandidat, belege = build_candidate(args.source.read_bytes(), args.repo_root.resolve(),
-                                           args.marker, args.qa_commit)
+                                           args.marker, args.qa_commit, args.jahr)
         args.candidate.write_bytes(kandidat)
         code = 0
     except Exception as exc:
-        belege = dict(schema=SCHEMA, status="GENERATION_FAILED", stage01="NOT_ACCEPTED",
+        belege = dict(schema=JAHR_SCHEMA if args.jahr else SCHEMA, status="GENERATION_FAILED", stage01="NOT_ACCEPTED",
                       native_executed=False, source_commit=SOURCE_COMMIT, qa_commit=args.qa_commit,
                       error=f"{type(exc).__name__}: {exc}")
+        if args.jahr:
+            belege["jahr"] = True
         print(belege["error"], file=sys.stderr)
         code = 2
     args.receipt.write_bytes((json.dumps(belege, indent=2, ensure_ascii=False)+"\n").encode())

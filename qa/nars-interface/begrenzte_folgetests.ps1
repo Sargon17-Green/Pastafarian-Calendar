@@ -1,4 +1,7 @@
-# Ein isolierter NARS-Prozess für zwei Diagnosekopien. Keine Stufenabnahme.
+# Ein isolierter NARS-Prozess für die ausgewählte Diagnose. Keine Stufenabnahme.
+param([switch]$Jahr)
+$auswahl = @()
+if ($Jahr) { $auswahl = @('--jahr') }
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $quelle = 'b93ba0b9e4e15ba8fa7903b8bff827763b39507c'
@@ -40,7 +43,7 @@ try {
     $datei = $prefix + '.ws.nars'
     $meta = Join-Path $ordner 'kandidat.json'
     $marker = Join-Path $temp 'nachweis.txt'
-    python qa/nars-interface/stage01_folgetests.py --repo-root . --qa-commit $env:GITHUB_SHA --source $ws --marker $marker --candidate $datei --receipt $meta
+    python qa/nars-interface/stage01_folgetests.py --repo-root . --qa-commit $env:GITHUB_SHA --source $ws --marker $marker --candidate $datei --receipt $meta @auswahl
     if ($LASTEXITCODE -ne 0) { throw 'ERZEUGUNG' }
     $m = Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json
     $protokoll.candidate_sha256 = (Get-FileHash -LiteralPath $datei -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -48,8 +51,12 @@ try {
         $m.qa_commit -cne $env:GITHUB_SHA -or $m.stage01 -cne 'NOT_ACCEPTED' -or $m.function_count -ne 95 -or
         $m.unique_function_count -ne 95 -or $m.chunk_count -ne 23 -or $m.original_suite_invoked -ne $false -or
         $m.ownership_invoked -ne $false -or $m.final_113_byte_marker_generated -ne $false) { throw 'KANDIDATENSPERRE' }
+    if ($Jahr -and ($m.jahr -ne $true -or $m.schema -cne 'APL_GERMAN_STAGE01_JAHR_V1' -or
+        ($m.tests.PSObject.Properties.Name -join ',') -cne 'year' -or $m.tests.year.tokens.Count -ne 42)) {
+        throw 'JAHRESUMFANG'
+    }
     Copy-Item -LiteralPath $datei -Destination (Join-Path $ordner 'candidate.ws.nars')
-    python qa/nars-interface/pruefe_folgetests.py $ordner $env:GITHUB_SHA --statisch
+    python qa/nars-interface/pruefe_folgetests.py $ordner $env:GITHUB_SHA --statisch @auswahl
     if ($LASTEXITCODE -ne 0) { throw 'STATISCHE_GEGENPRUEFUNG' }
     foreach ($k in $m.evidence_paths.PSObject.Properties.Name) {
         $pfad = [IO.Path]::GetFullPath([string]$m.evidence_paths.$k)

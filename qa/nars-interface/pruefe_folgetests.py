@@ -12,6 +12,7 @@ from stage01_authorized_source import load_locked_sources
 
 QUELLE = "b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
 SCHEMA = "APL_GERMAN_STAGE01_FOLGETESTS_V1"
+JAHR_SCHEMA = "APL_GERMAN_STAGE01_JAHR_V1"
 TESTS = {"oracle": ("RunStage01OracleStateTests", "R", 36, 117),
          "year": ("RunStage01YearTests", "Y", 21, 66)}
 TRENNER = " ⋄ "
@@ -74,7 +75,7 @@ def programme(raw, k, sperre):
     return teile[23:]
 
 
-def aliasdaten(name, block, kopf):
+def aliasdaten(name, block, kopf, jahr=False):
     original, buchstabe, anzahl, laenge = TESTS[name]
     alias = "QAS01" + name.title() + "TraceMain"
     zeilen = block["lines"]
@@ -96,6 +97,11 @@ def aliasdaten(name, block, kopf):
         elif nr == 147:
             fordere(s == "Y002S" and zeile == "  anchor←Year5000 FOUNDATION_DAY", "Quellanker für das Ankerjahr")
             zeile = "  anchor←QAS01Jahr FOUNDATION_DAY"
+        elif jahr and nr in (153, 156, 162):
+            alt, neu = {153: ("Year5000", "QAS01Jahr"), 156: ("NextYear", "QAS01Weiter"),
+                        162: ("PreviousYear", "QAS01Zurueck")}[nr]
+            fordere(zeile.count(alt) == 1, f"Jahresaufruf in Zeile {nr}")
+            zeile = zeile.replace(alt, neu, 1)
         soll.extend([zeile, f"  QAS01T '{e}'"])
     fordere(len(karte) == anzahl and len(soll) == laenge, f"{name} Quellumfang")
     teile = [soll[i:i+12] for i in range(0, len(soll), 12)]
@@ -163,13 +169,33 @@ def pruefaufruf(formel):
     return f"(95×({formel})) Stage01ChunkAssert 0"
 
 
-def jahreskopien(funktionen):
+def rangzeilen(nr, zeile):
+    if nr in (563, 603, 625):
+        fordere(zeile == "  rank←stream ChooseRank 1↑⍴candidates", "Quellanker Rang")
+        return ["  QAS01Alt←stream ChooseRank 1↑⍴candidates", "  rank←stream ChooseRank ↑⍴candidates",
+                f"  QAS01Formen←QAS01Formen,{nr}",
+                *(f"  QAS01Formen←QAS01Formen,(≢⍴{v}),(⍴{v}),(,{v})"
+                  for v in ("(1↑⍴candidates)", "(↑⍴candidates)", "QAS01Alt", "rank")),
+                "  :If ~(,QAS01Alt)≡,rank ⋄ ⎕ERROR 'QA Rang' ⋄ :EndIf"]
+    if nr in (564, 604, 626):
+        index = "" if nr == 564 else "1"
+        fordere(zeile == f"  chosen←candidates[rank;{index}]", "Quellanker Auswahl")
+        return [f"  QAS01Wahl←candidates[QAS01Alt;{index}]", zeile,
+                *(f"  QAS01Formen←QAS01Formen,(≢⍴{v}),(⍴{v}),(0>,{v}),(|,{v})"
+                  for v in ("QAS01Wahl", "chosen")),
+                "  :If ~(,QAS01Wahl)≡,chosen ⋄ ⎕ERROR 'QA Auswahl' ⋄ :EndIf"]
+    return [zeile]
+
+
+def jahreskopien(funktionen, jahr=False):
     """Erwartete innere Definitionen direkt aus den gesperrten Quellzeilen aufbauen."""
     variablen = {517: ("n",), 518: ("p",), 520: ("q",), 541: ("a",), 552: ("a", "b"),
                  560: ("candidates",), 563: ("stream", "(1↑⍴candidates)"), 564: ("rank",), 565: ("chosen",)}
     aufbau = []
-    for original, alias, anfang, ende in (("SortYear5000", "QAS01Sort", 513, 530),
-                                          ("Year5000", "QAS01Jahr", 532, 566)):
+    anker = ("Year5000", "QAS01Jahr", 532, 566)
+    kopien = ((anker, ("NextYear", "QAS01Weiter", 586, 606), ("PreviousYear", "QAS01Zurueck", 608, 628))
+              if jahr else (("SortYear5000", "QAS01Sort", 513, 530), anker))
+    for original, alias, anfang, ende in kopien:
         block = funktionen[original]
         fordere((block["path"], block["start_line"], block["end_line"]) ==
                 ("src/normative_oracle.apl", anfang, ende), "Quellgrenzen der Jahresfunktion")
@@ -178,6 +204,9 @@ def jahreskopien(funktionen):
         for nr, zeile in enumerate(zeilen[1:-1], anfang+1):
             if zeile.strip() and not zeile.lstrip().startswith(("⍝", ":End")):
                 fx.append(f"  QAS01Ort←{nr}")
+            if jahr:
+                fx.extend(rangzeilen(nr, zeile))
+                continue
             if nr in variablen:
                 formen = "".join(f",(≢⍴{v}),(⍴{v})" for v in variablen[nr])
                 protokoll = f"  QAS01Formen←QAS01Formen,{nr}" + formen
@@ -202,10 +231,13 @@ def jahreskopien(funktionen):
     return aufbau
 
 
-def statische_pruefung(k, raw, qa):
+def statische_pruefung(k, raw, qa, jahr=False):
     sperre = load_locked_sources(pathlib.Path.cwd())
     manifest = sperre["manifest"]
-    fordere(re.fullmatch("[a-f0-9]{40}", qa) and k["schema"] == SCHEMA
+    schema = JAHR_SCHEMA if jahr else SCHEMA
+    tests = {"year": TESTS["year"]} if jahr else TESTS
+    fordere(k.get("jahr", False) is jahr, "Unpassender Jahresmodus")
+    fordere(re.fullmatch("[a-f0-9]{40}", qa) and k["schema"] == schema
             and k["source_commit"] == manifest["source_commit"] == QUELLE and k["qa_commit"] == qa
             and k["source_manifest_sha256"] == manifest["manifest_sha256"] and k["source_file_count"] == 5
             and k["function_names"] == manifest["ordered_function_names"]
@@ -215,17 +247,19 @@ def statische_pruefung(k, raw, qa):
             and k["per_chunk_checkpoint_receipts_generated"] == 0 and all(k[f] is False for f in
             ("native_executed", "original_suite_invoked", "ownership_invoked", "a_b_probes_reexecuted",
              "helper_diagnostics_reexecuted", "final_113_byte_marker_generated")), "Diagnoseumfang")
-    kopf = f"{SCHEMA}|SOURCE={QUELLE}|QA={qa}|"
+    kopf = f"{schema}|SOURCE={QUELLE}|QA={qa}|"
     fordere(k["load_gate_token"] == kopf+"FX=95|" and k["done_token"] == kopf+"ERFASST|", "Kopfbindung")
     p = programme(raw, k, sperre)
     n = len(k["setup_transport_phases"])
     pfade = k["evidence_paths"]
-    schluessel = ["load_count", "load_gate", "trace_helper_fx", "setup_ec", "done", "oracle_form", "year_ort"]
-    schluessel += [t+"_"+f for t in TESTS for f in ["trace", "fx", "def_count", *BELEGE]]
+    schluessel = ["load_count", "load_gate", "trace_helper_fx", "setup_ec", "done", "year_ort"]
+    if not jahr:
+        schluessel.append("oracle_form")
+    schluessel += [t+"_"+f for t in tests for f in ["trace", "fx", "def_count", *BELEGE]]
     schluessel += [f"setup_phase_{i:02d}_{f}" for i in range(1, n+1) for f in ["pre", "post", *BELEGE]]
     basis = pfade["done"].removesuffix("_done.txt")
     fordere(pfade == {f: basis+("_setup_ec_" if f.startswith("setup_phase_") else "_")+f+".txt"
-                      for f in schluessel} and len(set(map(pathlib.PureWindowsPath, pfade.values()))) == 27+9*n,
+                      for f in schluessel} and len(set(map(pathlib.PureWindowsPath, pfade.values()))) == (16 if jahr else 27)+9*n,
             "Pfadvertrag")
     helfer = ["QAS01T token;unused", "  QAS01TraceOK←0", "  unused←token ⎕NAPPEND QAS01TraceTie",
               "  QAS01TraceOK←1"]
@@ -234,11 +268,11 @@ def statische_pruefung(k, raw, qa):
              "QAS01TraceHelperName←⎕FX " + vektor(helfer),
              formatiere("QAS01TraceHelperName", pfade["trace_helper_fx"]),
              pruefaufruf("'QAS01T'≡QAS01TraceHelperName")]
-    fordere(k["tests"].keys() == TESTS.keys(), "Umfang der Teiltests")
-    setup.extend(jahreskopien({b["name"]: b for b in sperre["blocks"]}))
-    for name, (original, _, _, laenge) in TESTS.items():
+    fordere(k["tests"].keys() == tests.keys(), "Umfang der Teiltests")
+    setup.extend(jahreskopien({b["name"]: b for b in sperre["blocks"]}, jahr))
+    for name, (original, _, _, laenge) in tests.items():
         [block] = [x for x in sperre["blocks"] if x["name"] == original]
-        daten, teile = aliasdaten(name, block, kopf)
+        daten, teile = aliasdaten(name, block, kopf, jahr)
         fordere(k["tests"][name] == daten, f"{name} Quellzuordnung oder Marken")
         stamm = "QAS01" + name.title() + "Trace"
         ec = "QAS01" + name.title() + "DiagEC"
@@ -316,18 +350,58 @@ def spur(lese, name, test, daten):
     fordere(text == "".join(tokens), "Unvollständige oder abweichende Spur")
 
 
-def zusatzbeleg(lese, name, daten):
+def rangbelege(zahlen, daten):
+    """Die erwarteten Formen bestimmen die Feldgrenzen, auch bei beschädigten Rohdaten."""
+    fordere(zahlen, "Ort der Jahresdiagnose fehlt")
+    belege = daten["rangbelege"] = []
+    pos = 1
+
+    def nimm(umfang):
+        nonlocal pos
+        werte = zahlen[pos:pos+umfang]
+        fordere(len(werte) == umfang, f"Unvollständiger Rangbeleg ab Zahl {pos+1}")
+        pos += umfang
+        return werte
+
+    def feld(form, mit_vorzeichen=False):
+        fordere(nimm(1+len(form)) == [len(form), *form], f"Rang oder Form abweichend, erwartet {form}")
+        anzahl = math.prod(form)
+        if not mit_vorzeichen:
+            return nimm(anzahl)
+        vorzeichen, betraege = nimm(anzahl), nimm(anzahl)
+        fordere(all(v in (0, 1) and (not v or b > 0) for v, b in zip(vorzeichen, betraege)),
+                "Ungültiges Vorzeichen der Auswahl")
+        return [-b if v else b for v, b in zip(vorzeichen, betraege)]
+
+    for nr in (563, 563, 603, 625):
+        fordere(nimm(1) == [nr], f"Fehlende Aufrufgrenze in Zeile {nr}")
+        anzahl = feld([1])[0]
+        fordere(feld([]) == [anzahl], f"Abweichende Anzahl in Zeile {nr}")
+        rang = feld([1])[0]
+        fordere(feld([]) == [rang] and 1 <= rang <= anzahl, f"Abweichender Auswahlrang in Zeile {nr}")
+        form = [4] if nr == 563 else []
+        auswahl = feld([1, *form], True)
+        fordere(feld(form, True) == auswahl, f"Abweichende Auswahl in Zeile {nr+1}")
+        belege.append(dict(zeile=nr, anzahl=anzahl, rang=rang, auswahl=auswahl))
+    fordere(belege[0] == belege[1], "Die beiden Ankerjahresauswahlen weichen voneinander ab")
+    fordere(pos == len(zahlen) and zahlen[0] == 627, "Unvollständiger Abschluss der Rangdiagnose")
+
+
+def zusatzbeleg(lese, name, daten, jahr=False):
     feld = "oracle_form" if name == "oracle" else "year_ort"
     roh = lese(feld)
     zahlen = daten[feld] = list(map(int, roh.replace("¯", "-").split()))
     if name == "oracle":
         fordere(roh == "1 1 2", "Abweichende Form von sauceB")
+    elif jahr:
+        fordere(all(re.fullmatch(r"[0-9]+", x) for x in roh.split()), "Ungültige Rangdaten")
+        rangbelege(zahlen, daten)
     else:
         fordere(zahlen and zahlen[0] == 565 and all(z >= 0 for z in zahlen)
                 and all(re.fullmatch(r"[0-9]+", x) for x in roh.split()), "Jahresdiagnose unvollständig")
 
 
-def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
+def pruefe(ordner: pathlib.Path, qa: str, statisch: bool, jahr=False):
     ergebnis = dict(stage01="NOT_ACCEPTED", source_commit=QUELLE, qa_commit=qa, statisch=statisch,
                     fehler=[], tests={}, phasen=[])
     fehler = ergebnis["fehler"]
@@ -351,7 +425,9 @@ def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
                 ("deadline_elapsed", "original_suite_invoked", "final_113_byte_marker_generated")), "Laufvertrag")
     try:
         k = json.loads((ordner/"kandidat.json").read_bytes())
-        statische_pruefung(k, (ordner/"candidate.ws.nars").read_bytes(), qa)
+        statische_pruefung(k, (ordner/"candidate.ws.nars").read_bytes(), qa, jahr)
+        if jahr:
+            ergebnis["jahr"] = True
         ergebnis.update(ladeprogramme=23, funktionen=95, phasenzahl=len(k["setup_transport_phases"]),
                         pfade=len(k["evidence_paths"]), kandidat_sha256=k["candidate_sha256"])
         if statisch:
@@ -375,7 +451,7 @@ def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
                 pruefpunkt(teil, f, exakt, name+"_"+f, soll)
             pruefpunkt(teil, "Spur", spur, lese, name, test, daten)
             pruefpunkt(teil, "Rückgabe", rueckgabe, lese, name, daten)
-            pruefpunkt(teil, "Zusatzbeleg", zusatzbeleg, lese, name, daten)
+            pruefpunkt(teil, "Zusatzbeleg", zusatzbeleg, lese, name, daten, jahr)
             daten["vollstaendig"] = not teil
             fehler.extend(name+" – "+eintrag for eintrag in teil)
     except Exception as exc:
@@ -392,9 +468,10 @@ if __name__ == "__main__":
     parser.add_argument("ordner", type=pathlib.Path)
     parser.add_argument("qa")
     parser.add_argument("--statisch", action="store_true")
+    parser.add_argument("--jahr", action="store_true", help="Nur die vier Rangzeugnisse des Jahrestests prüfen")
     args = parser.parse_args()
     try:
-        print(json.dumps(pruefe(args.ordner, args.qa, args.statisch), indent=2, ensure_ascii=False))
+        print(json.dumps(pruefe(args.ordner, args.qa, args.statisch, args.jahr), indent=2, ensure_ascii=False))
     except (OSError, ValueError) as exc:
         print(exc, file=sys.stderr)
         sys.exit(1)

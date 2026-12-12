@@ -1,4 +1,4 @@
-name: APL Stufe 1 – Referenzzustand und Jahresauswahl prüfen
+name: APL Stufe 1 – Jahresauswahl mit skalarem Index prüfen
 on:
   push:
     branches:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   folgetests:
     if: github.run_attempt == 1
-    name: Zwei Diagnosekopien nach 95 Funktionen, keine Abnahme
+    name: Vier Jahresaufrufe nach 95 Funktionen, keine Abnahme
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -87,14 +87,14 @@ jobs:
         run: |
           python -m unittest discover -s qa/nars-interface -p 'test_stage01_folgetests.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'KOMPONENTENTESTS' }
-      - name: Führe beide Diagnosekopien innerhalb von insgesamt 120 Sekunden aus
+      - name: Prüfe ausschließlich die Jahreskopie innerhalb von 120 Sekunden
         shell: pwsh
-        run: ./qa/nars-interface/begrenzte_folgetests.ps1
-      - name: Prüfe beide Rohspuren und Rückgaben getrennt
+        run: ./qa/nars-interface/begrenzte_folgetests.ps1 -Jahr
+      - name: Prüfe Auswahlindizes, Rohspur und Rückgabe
         if: always() && hashFiles('folgebelege/kandidat.json') != ''
         shell: pwsh
         run: |
-          python qa/nars-interface/pruefe_folgetests.py folgebelege $env:GITHUB_SHA
+          python qa/nars-interface/pruefe_folgetests.py folgebelege $env:GITHUB_SHA --jahr
           if ($LASTEXITCODE -ne 0) { throw 'FOLGETESTS_NICHT_VOLLSTAENDIG' }
       - name: Erstelle das SHA256-Manifest
         if: always()

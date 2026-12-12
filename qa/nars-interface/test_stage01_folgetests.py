@@ -97,11 +97,23 @@ class Folgetests(unittest.TestCase):
             self.pruefen(dict(self.meta, candidate_sha256=hashlib.sha256(raw).hexdigest()), raw=raw)
 
     def test_synthetische_belege_und_unabhaengige_fehler(self):
+        self._simulation(self.raw, self.meta, False)
+
+    def test_jahresauswahl_und_abweichungen(self):
+        raw, m = build_candidate(VORLAGE, ROOT, MARKER, QA, jahr=True)
+        self.assertEqual(set(m["tests"]), {"year"})
+        self.assertEqual(m["schema"], "APL_GERMAN_STAGE01_JAHR_V1")
+        self.assertEqual(len(m["evidence_paths"]), 16 + 9*len(m["setup_transport_phases"]))
+        self.assertFalse(any(k.startswith("oracle_") for k in m["evidence_paths"]))
+        with self.assertRaises(ValueError):
+            self.pruefen(m, raw)
+        self._simulation(raw, m, True)
+
+    def _simulation(self, raw, m, jahr):
         # Ausschließlich simulierte Belege in einem temporären Verzeichnis.
-        m = self.meta
         with TemporaryDirectory() as temp:
             p = Path(temp)
-            (p / "candidate.ws.nars").write_bytes(self.raw)
+            (p / "candidate.ws.nars").write_bytes(raw)
             (p / "kandidat.json").write_text(json.dumps(m), encoding="utf-8")
             lauf = dict(source_commit=m["source_commit"], qa_commit=QA, stage01="NOT_ACCEPTED",
                         vorlage_sha256=m["workspace_source_sha256"], candidate_sha256=m["candidate_sha256"],
@@ -134,18 +146,35 @@ class Folgetests(unittest.TestCase):
                 werte[name+"_trace"] = test["trace_header"]+"".join(test["tokens"])
                 antwort(name, 3, "", "2 110 0 0 0")
 
+            if jahr:
+                del werte["oracle_form"]
+                anker = "563 1 1 43 0 43 1 1 2 0 2 2 1 4 1 0 0 0 2 5 252 12 1 4 1 0 0 0 2 5 252 12"
+                vor = "603 1 1 4 0 4 1 1 2 0 2 1 1 0 9 0 0 9"
+                zurueck = "625 1 1 3 0 3 1 1 1 0 1 1 1 1 7 0 1 7"
+                protokoll = " ".join(("627", anker, anker, vor, zurueck))
+                werte["year_ort"] = protokoll
             self.assertEqual(werte.keys(), m["evidence_paths"].keys())
             for key, wert in werte.items():
                 (p / (key+".txt")).write_text(wert, encoding="utf-8")
-            bericht = pruefe(p, QA, False)
-            self.assertEqual([bericht["tests"][n]["abgeschlossen"] for n in ("oracle", "year")], [36, 21])
-            for key, falsch in (("oracle_trace", werte["oracle_trace"][:-5]), ("year_ec", "0"),
-                                ("oracle_form", "1 1 3"), ("year_ort", "560 1 4"), ("load_count", "94"), ("setup_phase_01_post", "0"),
-                                ("year_full_format_ucs", "0"), ("oracle_structure", "2 110 1 0 0")):
+            bericht = pruefe(p, QA, False, jahr=jahr)
+            self.assertEqual(bericht["tests"]["year"]["abgeschlossen"], 21)
+            if jahr:
+                fehler = [("year_ort", x) for x in (
+                    protokoll[:-2], protokoll+" 0", protokoll.replace("627", "625", 1),
+                    protokoll.replace("43 0 43", "43 0 44", 1), protokoll.replace("2 0 2", "2 0 1", 1),
+                    protokoll.replace("0 1 7", "0 0 7"), protokoll.replace("0 0 9", "0 0 8"),
+                )] + [("year_trace", werte["year_trace"][:-5])]
+            else:
+                self.assertEqual(bericht["tests"]["oracle"]["abgeschlossen"], 36)
+                fehler = [("oracle_trace", werte["oracle_trace"][:-5]), ("year_ec", "0"),
+                          ("oracle_form", "1 1 3"), ("year_ort", "560 1 4"), ("load_count", "94"),
+                          ("setup_phase_01_post", "0"), ("year_full_format_ucs", "0"), ("oracle_structure", "2 110 1 0 0")]
+            for key, falsch in fehler:
+                self.assertNotEqual(falsch, werte[key])
                 datei = p / (key+".txt")
                 datei.write_text(falsch, encoding="utf-8")
                 with self.subTest(key=key), self.assertRaises(ValueError):
-                    pruefe(p, QA, False)
+                    pruefe(p, QA, False, jahr=jahr)
                 if key == "oracle_trace":
                     tests = json.loads((p / "ergebnis.json").read_bytes())["tests"]
                     self.assertEqual(tests["oracle"]["naechste_marke"], "R036E")
