@@ -15,7 +15,7 @@ type
   TDiagnosticoCalendario = record
     IndiceCosteleta, IndiceMes, Palpite, Recuperacoes: Integer;
     DaCache, MolhoAntigoExecutado, CorrigiuAno: Boolean;
-    Percurso, Resumo: string;
+    Percurso, Resumo, EstimativaIgnorada: string;
   end;
   ERecuperacaoCalendario = class(Exception);
 
@@ -47,11 +47,15 @@ type
     Registar:Boolean;
     procedure Evento(const Nome:string);
   end;
+  TSeletorComHistorico = class(TSelecaoAnosPatch16)
+    PerguntaAntiga, PerguntaCorrigida:TBigInt;
+    function Portao(K:Int64):TBigInt; override;
+  end;
   TGestorPrincipal = class
     Arranque:TMonsterManager;
     Validacao:TValidationManager;
     Metricas:TMetricsManager;
-    Seletor:TSelecaoAnosPatch16;
+    Seletor:TSeletorComHistorico;
     constructor Create;
     destructor Destroy; override;
     procedure Preparar(X:TContextoPrincipal);
@@ -62,6 +66,35 @@ type
   end;
 
 const ModosFixos:TModos=[moPortaoExclusivo..moDiaPorOcorrencias];
+
+function PerguntaPositivaAntiga(N:Int64):TBigInt;
+begin
+  Result:=BigAddInt64(BigFromInt64(FOUNDATION),N);
+end;
+
+function TSeletorComHistorico.Portao(K:Int64):TBigInt;
+begin
+  if (K < -MAX_GATE_INDEX) or (K > MAX_GATE_INDEX) then
+    raise ERangeError.Create('Portão fora da janela autorizada.');
+  PerguntaAntiga:=PerguntaPositivaAntiga(Abs(K));
+  if K<0 then PerguntaCorrigida:=BigSubtractInt64(BigFromInt64(FOUNDATION),Abs(K))
+  else PerguntaCorrigida:=PerguntaAntiga;
+  { A cache da etapa 33 usa a pergunta com sinal para cada intervalo
+    materializado. Manter o argumento antigo apenas para o diagnóstico. }
+  Result:=inherited Portao(K);
+end;
+
+function EstimativaPorSaltoAntigo(const Ancora:TAnoSelecionado; const Alvo:TBigInt):TBigInt;
+var Delta,Q,R:TBigInt;
+begin
+  Delta:=BigSubtract(Alvo,BigAddInt64(Ancora.Par.Abertura,1));
+  BigDivModPositive(BigAbs(Delta),BigFromInt64(365),Q,R);
+  if Delta.Sign<0 then begin
+    Q:=BigNegate(Q);
+    if not BigIsZero(R) then Q:=BigSubtractInt64(Q,1);
+  end;
+  Result:=BigAdd(Ancora.Numero,Q);
+end;
 
 procedure TContextoPrincipal.Evento(const Nome:string);
 begin
@@ -77,7 +110,7 @@ begin
   Arranque:=TMonsterManager.Create;
   Validacao:=TValidationManager.Create;
   Metricas:=TMetricsManager.Create;
-  Seletor:=TSelecaoAnosPatch16.Create;
+  Seletor:=TSeletorComHistorico.Create;
 end;
 
 destructor TGestorPrincipal.Destroy;
@@ -179,7 +212,7 @@ var
   Gestor:TGestorPrincipal;
   Guardado:IYearStructureCacheValue;
   Anterior:ICalendarioAno;
-  Marca:string;
+  Marca:string; Ancora:TSelecaoAno;
   I:Integer;
   procedure PontoDeControlo;
   begin
@@ -209,6 +242,8 @@ Despachar:
           X.Etapa:=10;
         end;
         10:begin
+          Ancora:=Gestor.Seletor.Year5000(C);
+          X.Diagnostico.EstimativaIgnorada:=BigToDecimal(EstimativaPorSaltoAntigo(Ancora.Ano,T));
           X.Selecao.Ano:=ProcurarAnoCorrigido(Gestor.Seletor,C,T,X.AnoHistorico);
           Gestor.ValidarAno(X);
           X.Etapa:=20;

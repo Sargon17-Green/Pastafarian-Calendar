@@ -11,3 +11,9 @@ Matriz de nove pares em torno de FOUNDATION, incluindo igualdade, vizinhos, aber
 Mantêm-se as guardas ±4096 e 1024 passos do ramo. Esta integração não basta para provar suporte a todos os anos nem substitui a auditoria da etapa 55.
 
 Regressões 43–53 e catálogo preservados. FPC 3.2.2 -Cr -Co, 2 GiB de espaço de endereços, 120 s para compilar, 120 s para a sonda e 30 s para cada oráculo. Adjudicar a execução automática pelo SHA, tarefa, registo, recibos, ZIP, CRC, manifestos e resultados. Sem alegação de equivalência integral, fusão, alteração de main ou publicação.
+
+## Complemento de compatibilidade antes da aceitação
+
+O primeiro candidato 613753b7ce97ede9abd46174abdba02886076a37 passou a matriz de nove consultas e 45 campos em 42,23 s e 189404 KiB. Execução 48990284476, tarefa 150682996215, onze fluxos com sucesso. ZIP 16622839777 de 966326 bytes, SHA256 396e86c4968a282ee1317c2b6e4b63af1f588de89dc07a84e09ecec5fd801dd7 recalculado, CRC 88/88, 12 manifestos e 76 entradas. TSV igual à previsão.
+
+A revisão manual das secções 1–4, 8 e 12 do anexo B identificou caminhos historicamente exigidos que as funções antigas do ramo já calculavam em forma simplificada. Para integrar o percurso físico, acrescentar Stage54LegacySauce, incluindo o cálculo sequencial das pedras numa cópia descartável, a tabela de moagem com sentinela, o histórico inverso e as contagens antigas corrigidas. Registar o vizinho fixo, a pergunta antiga dos portões e o salto por 365 como dados sem autoridade sobre a resposta. Não alterar os módulos aceites. Exigir que a estimativa 5005 continue a dar 5000 na âncora e que o salto negativo use o piso. Mesmo oráculo, mesmo TSV exigido e nova execução apenas no SHA alterado.

@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   etapa54:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == '7ba228f713a836c3ccc60e9e48cb4a740a5dfe14'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == '613753b7ce97ede9abd46174abdba02886076a37'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -30,8 +30,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD 'HEAD^{tree}' HEAD^ > evidence/stage45/source-receipt.txt
           cp evidence/stage45/source-receipt.txt evidence/stage46/source-receipt.txt
-          test "$(git rev-parse HEAD^)" = 7ba228f713a836c3ccc60e9e48cb4a740a5dfe14
-          test "$(git diff --name-only HEAD^ HEAD -- src | LC_ALL=C sort | paste -sd, -)" = src/Stage54Calendar.pas,src/Stage54Sauce.pas,src/Stage54YearBuilder.pas
+          test "$(git rev-parse HEAD^)" = 613753b7ce97ede9abd46174abdba02886076a37
+          test "$(git diff --name-only 7ba228f713a836c3ccc60e9e48cb4a740a5dfe14 HEAD -- src | LC_ALL=C sort | paste -sd, -)" = src/Stage54Calendar.pas,src/Stage54LegacySauce.pas,src/Stage54Sauce.pas,src/Stage54YearBuilder.pas
+          git diff --exit-code HEAD^ HEAD -- docs/stage54_integracao_oracle.py
           git diff --exit-code HEAD^ HEAD -- 'test/stage53_*' 'docs/stage53_*' '.github/workflows/stage53-patch26-object-pascal.yml' CANONICAL_NAMES_LOCK.sha256
           git diff --exit-code ee4ceea13fc97d340488b7ff13ea66ae2b5ed281 HEAD -- 'src/Stage53*' 'test/stage53_*' 'docs/stage53_*' '.github/workflows/stage53-patch26-object-pascal.yml'
           git diff --exit-code HEAD^ HEAD -- 'test/stage52_*' 'docs/stage52_*' '.github/workflows/stage52-discovery26-object-pascal.yml' CANONICAL_NAMES_LOCK.sha256

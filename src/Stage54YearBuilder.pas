@@ -31,6 +31,7 @@ type
     FFins,FTecedura:TComprimentosLegados;
     FNomesCosteletas,FNomesMeses:TIndicesNomesPatch22;
     FCabecalho:string;
+    FVizinhosAntigos:array[20..33] of Integer;
     FFluxos:array[20..33] of TPastafariAnswerStream;
     FParticao:TComposicaoLegada;
     FComprimentos:TComprimentosLegados;
@@ -53,10 +54,16 @@ begin
   FEstado:=Novo;
 end;
 
+function VizinhoFixoAntigo(Id:Integer):Integer;
+begin
+  if Id=6 then Result:=1 else Result:=Id+1;
+end;
+
 procedure TCalendarioAno.RegistarFluxo(const Molho:TPastafariSauceState; Taca,Selo:Integer);
 begin
   if FFluxos[Selo].DirectionStep<>0 then
     raise Exception.Create('Selo estrutural já consultado.');
+  FVizinhosAntigos[Selo]:=VizinhoFixoAntigo(Taca);
   FFluxos[Selo]:=AskBowlInSauceState(Molho,Taca,Selo);
 end;
 

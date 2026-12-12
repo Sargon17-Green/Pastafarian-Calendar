@@ -38,7 +38,10 @@ begin
     WriteLn('DATA',#9,I,#9,BigToDecimal(C),#9,BigToDecimal(T),#9,BigToDecimal(Data.Ano),
       #9,D.IndiceCosteleta,#9,Data.DiaCosteleta,#9,D.IndiceMes,#9,Data.DiaMes,#9,
       Ord(D.DaCache),#9,D.Palpite);
+    if I=5 then Exigir(D.EstimativaIgnorada='4999','Divisão inferior no salto negativo.');
     if I=1 then begin
+      Exigir((D.EstimativaIgnorada='5005') and (BigToInt64Exact(Data.Ano)=5000),
+        'O salto antigo não pode decidir o ano.');
       Inicial:=Data;
       Verificacao:=CalendarDateSpaghetti(C,T);
       Exigir(Igual(Verificacao,Inicial),'A entrada pública alterou a resposta.');

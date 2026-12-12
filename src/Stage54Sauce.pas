@@ -14,7 +14,7 @@ function SauceWithScarsQA(const CalculationDay, TargetDay: TBigInt;
 
 implementation
 
-uses SysUtils, Stage02WorkCounts;
+uses SysUtils, Stage02WorkCounts, Stage54LegacySauce;
 
 type
   TFase = (fPreparar, fSemear, fGota, fMoer, fMexida, fGuardar,
@@ -99,7 +99,6 @@ var
   Contas: TWorkCounts;
   Pedras: TStoneSnapshotTable;
   Ocultas: THiddenDropHistory;
-  Rasto: THiddenDropTrace;
   Visiveis: TCompletedVisibleHistory;
   Atual, Imagem, Sombra: TPastafariSauceState;
   Ordem: TPastafariBowlOrder;
@@ -108,7 +107,7 @@ var
   Escritas: set of 1..6;
   Limite, P1, P3, P7, GotaMoida, Valor, X, Soma, Cruzado: TBigInt;
   Gota, Passo, Mexida, P, Id, Anterior, Seguinte, Indice: Integer;
-  Ordinal, Tentativa: Integer;
+  Ordinal, Tentativa, PosicaoUm: Integer;
   Valido: Boolean;
 begin
   Recuperacoes := 0;
@@ -117,9 +116,9 @@ Despachar:
   case Fase of
     fPreparar:
       begin
-        Contas := ComputeWorkCounts(CalculationDay, TargetDay);
-        Pedras := StoneSnapshot;
-        Ocultas := HiddenDropHistory(CalculationDay, TargetDay, Rasto);
+        Contas := ContasComRemendos(CalculationDay, TargetDay);
+        Pedras := PedrasComRemendo;
+        Ocultas := OcultasComRemendo(Contas,Pedras);
         Limite := BigFromDecimal('170141183460469231731687303715884105727');
         P := 1;
         Fase := fSemear;
@@ -130,7 +129,7 @@ SemearTaca:
         X := BigAdd(Contas.Action, BigMultiplyInt64(Contas.Target, P));
         X := BigAdd(BigAdd(X, Contas.Distance), Contas.Connection);
         X := BigAddInt64(X, Contas.Direction + Primos[P]*Primos[P]);
-        Atual.Bowls[P] := BigSave(BigAddInt64(BigSquare(X), P));
+        Atual.Bowls[P] := GuardarComRemendo(BigAddInt64(BigSquare(X), P));
         Atual.OrderAtDrop46[P] := 0;
         Inc(P);
         if P <= 6 then goto SemearTaca;
@@ -160,10 +159,11 @@ SomarTaca:
           Soma := BigAdd(Soma, Imagem.Bowls[P]);
           Inc(P);
           if P <= 6 then goto SomarTaca;
-          Valor := BigSave(BigAddInt64(Soma, 149*Mexida));
+          Valor := GuardarComRemendo(BigAddInt64(Soma, 149*Mexida));
         end;
-        Ordinal := Integer(BigToInt64Exact(BigRegularModPositive(
+        PosicaoUm := 1 + Integer(BigToInt64Exact(BigRegularModPositive(
           BigSubtractInt64(Valor, 1), BigFromInt64(720))));
+        Ordinal := PosicaoUm-1;
         Ordem := Permutar(Ordinal);
         P := 1;
         if not OrdemValida(Ordem, Ordinal) then Fase := fRestaurar
@@ -179,7 +179,7 @@ Distribuir:
         if P <= 3 then begin
           X := BigMultiply(Pedras[Gota][P], Imagem.Bowls[Ordem[P]]);
           X := BigAdd(BigSquare(Valor), X);
-          PorPosicao[P]^ := BigSave(BigAddInt64(X, (2*P+1)*Gota));
+          PorPosicao[P]^ := GuardarComRemendo(BigAddInt64(X, (2*P+1)*Gota));
         end else PorPosicao[P]^ := BigZero;
         Inc(P);
         if P <= 6 then goto Distribuir;
@@ -207,7 +207,7 @@ Atualizar:
           Soma := BigAddInt64(Soma, Mexida + P*P);
           X := BigAdd(BigSquare(Soma), BigMultiplyInt64(Cruzado, 7));
         end;
-        Sombra.Bowls[Id] := BigSave(X);
+        Sombra.Bowls[Id] := GuardarComRemendo(X);
         Include(Escritas, Id);
         Inc(P);
         if P <= 6 then goto Atualizar;
@@ -264,9 +264,9 @@ Conferir:
 
 ProximaGota:
   Inc(Gota);
-  P1 := PriorHistoryRead(Ocultas, Visiveis, Gota, 1);
-  P3 := PriorHistoryRead(Ocultas, Visiveis, Gota, 3);
-  P7 := PriorHistoryRead(Ocultas, Visiveis, Gota, 7);
+  P1 := AnteriorComRemendo(Ocultas, Visiveis, Gota, 1);
+  P3 := AnteriorComRemendo(Ocultas, Visiveis, Gota, 3);
+  P7 := AnteriorComRemendo(Ocultas, Visiveis, Gota, 7);
   X := BigMultiply(Pedras[Gota][1], Contas.Action);
   X := BigAdd(X, BigMultiply(Pedras[Gota][2], Contas.Target));
   X := BigAdd(X, BigMultiply(Pedras[Gota][3], Contas.Distance));
@@ -275,13 +275,13 @@ ProximaGota:
   X := BigAdd(X, P1);
   X := BigAdd(X, BigMultiplyInt64(P3, 3));
   X := BigAdd(X, BigMultiplyInt64(P7, 5));
-  X := BigSave(BigAddInt64(X, Gota));
+  X := GuardarComRemendo(BigAddInt64(X, Gota));
   Passo := 1;
   Fase := fMoer;
   goto Despachar;
 
 PassoMoagem:
-  X := VisibleGrindStep(X, P1, P3, P7, Pedras[Gota], Passo);
+  X := MoagemComRemendo(X, P1, P3, P7, Pedras[Gota], Passo);
   Inc(Passo);
   if Passo <= 11 then goto PassoMoagem;
   GotaMoida := X;
