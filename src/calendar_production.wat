@@ -1000,6 +1000,7 @@
 
   (func $next46 (param $queried i32) (result i32)
     (local $p i32) (local $id i32)
+    (drop (call $oldNextBowlFixedName (local.get $queried)))
     (if (i32.eqz (global.get $order46Ready)) (then unreachable))
     (local.set $p (i32.const 0))
     (block $found (loop $again
@@ -1009,6 +1010,12 @@
         (then (return (i32.load (i32.add (global.get $ORDER46) (i32.mul (i32.rem_u (i32.add (local.get $p) (i32.const 1)) (i32.const 6)) (i32.const 4)))))))
       (local.set $p (i32.add (local.get $p) (i32.const 1))) (br $again)))
     unreachable)
+
+  ;; PATCH12: el sucesor por nombre fijo ignora el orden de la gota 46.
+  ;; Se conserva el diagnóstico puro. Solo la búsqueda circular decide.
+  (func $oldNextBowlFixedName (param $id i32) (result i32)
+    (if (result i32) (i32.eq (local.get $id) (i32.const 6))
+      (then (i32.const 1)) (else (i32.add (local.get $id) (i32.const 1)))))
 
   (func $ask (param $bowlId i32) (param $seal i32) (param $dstFirst i32) (result i32)
     (local $next i32) (local $parity i32)
