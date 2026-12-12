@@ -23,7 +23,7 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = aab16636d6240f53c195a7aea543b9b07caa9859
+test "$(git rev-parse HEAD^)" = f7707c3bd4670f436471c62be217c786699b0d34
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 test ! -s "$out/worktree-status.txt"
 git diff --quiet 944f6f0935343e0d81fa533a9f5494db1205fcc5 HEAD -- src test CANONICAL_NAMES_LOCK.sha256 \

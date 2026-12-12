@@ -37,22 +37,22 @@ module Patch18YearWalk {
       beginLedger();
       if direction != 1 && direction != -1 then halt("Неприпустимий напрямок воріт.");
       const edge = if direction == 1 then high else low;
-      const index = edge + direction;
-      const receipt = patch15GateRequest(new bigint(index));
+      const gateIndex = edge + direction;
+      const receipt = patch15GateRequest(new bigint(gateIndex));
       if !receipt.queried || receipt.gap < 42 || receipt.gap > 963 then
         halt("Неприпустимий проміжок історичного маршруту.");
       const day = days.get(edge, new bigint(0)) + direction * receipt.gap;
-      days.add(index, day);
-      if direction == 1 then high = index;
-      else low = index;
+      days.add(gateIndex, day);
+      if direction == 1 then high = gateIndex;
+      else low = gateIndex;
     }
 
-    proc ref at(index: int): bigint {
+    proc ref at(gateIndex: int): bigint {
       beginLedger();
-      while index < low do extend(-1);
-      while index > high do extend(1);
-      if !days.contains(index) then halt("Відсутні обчислені ворота.");
-      return days.get(index, new bigint(0));
+      while gateIndex < low do extend(-1);
+      while gateIndex > high do extend(1);
+      if !days.contains(gateIndex) then halt("Відсутні обчислені ворота.");
+      return days.get(gateIndex, new bigint(0));
     }
 
     proc ref cover(const ref left: bigint, const ref right: bigint) {
@@ -115,17 +115,17 @@ module Patch18YearWalk {
   proc adjacentYear(ref gates: HistoricalGateLedger, const ref calculationDay: bigint,
                     const ref prior: HistoricalYear, direction: int): HistoricalYear {
     if direction != 1 && direction != -1 then halt("Неприпустимий напрямок року.");
-    const shared = if direction == 1 then prior.closeGateIndex else prior.openGateIndex;
-    const sharedDay = gates.at(shared);
+    const sharedGateIndex = if direction == 1 then prior.closeGateIndex else prior.openGateIndex;
+    const sharedDay = gates.at(sharedGateIndex);
     if sharedDay != (if direction == 1 then prior.closeGateDay else prior.openGateDay) then
       halt("Спільні ворота не збігаються.");
     var family = new list(int);
     var distance = 1;
     while true {
-      const index = shared + direction * distance;
-      const span = direction * (gates.at(index) - sharedDay);
+      const gateIndex = sharedGateIndex + direction * distance;
+      const span = direction * (gates.at(gateIndex) - sharedDay);
       if span > REAL_YEAR_MAX_PATCH then break;
-      if distance >= 6 && span >= LEGACY_YEAR_MIN_DAYS then family.pushBack(index);
+      if distance >= 6 && span >= LEGACY_YEAR_MIN_DAYS then family.pushBack(gateIndex);
       distance += 1;
     }
     if family.size == 0 then halt("Порожня родина суміжного року.");
@@ -137,8 +137,8 @@ module Patch18YearWalk {
     const other = family[rank:int - 1];
     const otherDay = gates.at(other);
     const y = if direction == 1
-      then new HistoricalYear(prior.number + 1, shared, other, sharedDay, otherDay)
-      else new HistoricalYear(prior.number - 1, other, shared, otherDay, sharedDay);
+      then new HistoricalYear(prior.number + 1, sharedGateIndex, other, sharedDay, otherDay)
+      else new HistoricalYear(prior.number - 1, other, sharedGateIndex, otherDay, sharedDay);
     checkInterval(y);
     return y;
   }
