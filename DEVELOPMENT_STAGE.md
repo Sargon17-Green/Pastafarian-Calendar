@@ -3,15 +3,16 @@ CURRENT_STAGE=42
 CURRENT_KIND=DISCOVERY
 CURRENT_DISCOVERY=21
 CURRENT_PATCH=20
-LAST_COMPLETED_DISCOVERY=20
+LAST_COMPLETED_DISCOVERY=21
 LAST_COMPLETED_PATCH=20
-LAST_COMPLETED_STAGE=41
+LAST_COMPLETED_STAGE=42
 EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE40_DISCOVERY20_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE41_PATCH20_ACCEPTANCE=ACCEPTED
+CANONICAL_STAGE42_DISCOVERY21_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -1298,3 +1299,20 @@ CANONICAL_STAGE42_CONTRACT=docs/STAGE42_DISCOVERY21_CONTRACT.md
 CANONICAL_STAGE42_ACCEPTANCE=NOT_ACCEPTED
 
 Запроваджено вибір із усіх додатних розбиттів. Прогноз на дев’яти реальних входах дає п’ять відхилень, три пропуски обов’язкової межі, чотири контролі. Перевірка арифметичної моделі старого лексикографічного вибору до 15 проміжків дала 32767 збігів. Нативного підтвердження ще немає.
+
+## 2026-12-12 — Канонічний Stage42 DISCOVERY21 прийнято
+
+CANONICAL_STAGE42_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+TEST_HEAD=0f35935d85fcd78e6010e12b3e8c3bd7d9145aec
+TREE=8e583e3625b4211fa37f81b46ee7ea7648ad048f
+PARENT=27e70ed7119d0a9f2a3b45ccb8a82d4059b82d2b
+RUN=48989089806
+JOB=150679225727
+ARTIFACT=16623116295
+ZIP_SHA256=b3b091fb65893b01e822a9dfab058d0ed894c05e392684045678a6440d8dbf7e
+ZIP_BYTES=6589
+NATIVE_LOG_SHA256=003a6a17a2a7b0ecaf2fce9be87b39b3de913cdac9da93a5393d44822eda2c04
+PRODUCTION_GATE=NOT_ACCEPTED
+CANONICAL_NEXT=STAGE43_PATCH21
+
+Підтверджено припущення, що спричиняло дефект. Усі розбиття дозволені старим маршрутом, а для внутрішніх воріт день дії має завершувати котлету. На входах 2, 3, 7 стара відповідь пропустила межу, на 1 і 6 розбиття лишалося допустимим, але не відповідало рангу в законній родині. Чотири контролі збіглися. Незалежні перебори за розрізами та рекурсією дали ті самі 1164 байти. Усі 27 рядків і маркер, CRC 16/16, маніфест 13/13, журнал, чотири нульові коди та самотест 9/9 перевірено. Тепер окремий PATCH21.

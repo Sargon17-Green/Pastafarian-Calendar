@@ -69,6 +69,12 @@ on:
       - 'test/run_stage42_discovery21_tests.sh'
       - 'docs/STAGE42_DISCOVERY21_CONTRACT.md'
       - '.github/workflows/chapel-stage42-discovery21.yml'
+      - 'src/Patch21GatePartition.chpl'
+      - 'test/stage43_patch21_tests.chpl'
+      - 'test/stage43_patch21_audit.py'
+      - 'test/run_stage43_patch21_tests.sh'
+      - 'docs/STAGE43_PATCH21_CONTRACT.md'
+      - '.github/workflows/chapel-stage43-patch21.yml'
   pull_request:
 
 permissions:
