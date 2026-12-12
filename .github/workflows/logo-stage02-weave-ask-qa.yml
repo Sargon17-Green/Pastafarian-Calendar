@@ -155,31 +155,7 @@ jobs:
           test "$code" = 0
           grep -Fxq 'WX_ASK_CHECKS 24' "$d/native.log"
           grep -Fxq 'WX_ASK_NATIVE_PASIS' "$d/native.log"
-          grep -Eq '^WX_ASK_CRT_CACHE_HITS [1-9][0-9]*
-          ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
-      - name: Diferencialar la reala teksado per BigInt-oraklo
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/wx-ask"
-          timeout 600s node qa/logo_weave_ask_gate.js verify "$d/native.log" | tee "$d/host-verify.log"
-          grep -Fxq 'WX_ASK_HOST_VERIFY_PASS' "$d/host-verify.log"
-      - name: Konservar e manifestar la pruvi
-        if: always()
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/wx-ask"
-          mkdir -p "$d"
-          cd "$d"
-          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
-          sha256sum -c manifest.sha256
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: logo-weave-ask-${{ github.sha }}
-          path: ${{ runner.temp }}/wx-ask/
-          if-no-files-found: error
-          retention-days: 30
- "$d/native.log"
+          grep -Eq '^WX_ASK_CRT_CACHE_HITS [1-9][0-9]*$' "$d/native.log"
           ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
       - name: Diferencialar la reala teksado per BigInt-oraklo
         run: |
