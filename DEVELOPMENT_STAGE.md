@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=52
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=53
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=26
-CURRENT_PATCH=25
+CURRENT_PATCH=26
 LAST_COMPLETED_DISCOVERY=26
 LAST_COMPLETED_PATCH=25
 LAST_COMPLETED_STAGE=52
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1576,3 +1576,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE53_PATCH26
 
 Відтворено десять помилок у 48 обходах. Усі десять припадають на рівність із відкриттям при русі з правого боку або з самого року відкриття. Збіглися 38 контрольних обходів. Незалежно відтворено весь журнал у 3044 байти та кількість кроків. Chapel 2.10.0, чотири нульові коди, відхилено 9/9 спотворень. ZIP перевірено за журналом завдання, CRC 16/16, маніфест 13/13. Прийнято доказ дефекту ізольованої моделі. Попередні модулі незмінні.
+
+## Канонічний Stage53 PATCH26 відкрито
+
+CANONICAL_STAGE53_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE53_CONTRACT=docs/STAGE53_PATCH26_CONTRACT.md
+CANONICAL_STAGE53_ACCEPTANCE=NOT_ACCEPTED
+
+Адаптер переходить до попереднього року на рівності з відкриттям. Перевіряємо обидва маршрути та всі поля року на чотирьох спільних межах.
