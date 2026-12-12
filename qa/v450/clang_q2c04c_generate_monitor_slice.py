@@ -94,7 +94,7 @@ def main():
   "design":{"backend_rebound_to_clang_supervisor":True,"supervisor_contains_only_Created_Snapshot_contracts":True,"debug_adapter_fixture_runner_removed":True,"debug_adapter_path_admission_delegated_to_explicit_ClangModuleGate":True,"legacy_compile_policy_transitive_dependency_removed":True,"os_enforced_active_process_limit":True,"inner_limit":1,"outer_limit":2}}
  for name,source in generated.items():
   ast.parse(source,filename=name)
-  target=out/"generated"/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(source,encoding="utf-8")
+  target=out/"generated"/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.encode("utf-8"))
   report["generated"][name]={"bytes":len(source.encode()),"lines":len(source.splitlines()),"sha256":sha(source.encode())}
  (out/"clang_q2c04c_monitor_component_generation.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
  print(json.dumps({"status":report["status"],"generated":report["generated"]},indent=2))

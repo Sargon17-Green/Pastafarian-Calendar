@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_AND_QUERY_FIXTURES_ACCEPTED_MONITOR_COMPONENT_GENERATION_WITH_JOB_LIMITS_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_AND_QUERY_FIXTURES_ACCEPTED_MONITOR_GENERATION_HASH_FIX_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -183,7 +183,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Run the monitor-component generator. Inspect the generated backend and verify OS-enforced inner=1/outer=2 Job limits before porting worker and outer. Candidate execution gate remains closed.",
+  "next": "Rerun monitor component generation and verify the artifact file bytes match the report hashes exactly. Then port full worker/outer. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,

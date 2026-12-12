@@ -116,7 +116,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Run the monitor-component generator. Inspect the generated backend and verify OS-enforced inner=1/outer=2 Job limits before porting worker and outer.",
+  "next": "Rerun monitor component generation and verify the artifact file bytes match the report hashes exactly. Then port full worker/outer.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -476,7 +476,7 @@
     "scope": "AST/source transforms only; no source import, backend instantiation, process creation or compiler invocation."
   },
   "monitor_generation": {
-    "status": "PREPARED_NOT_RUN",
+    "status": "GENERATOR_FIXED_CRLF_HASH_DRIFT_RERUN_PENDING",
     "script": "qa/v450/clang_q2c04c_generate_monitor_slice.py",
     "script_blob": "bd20456b36e87afa780be5230a53a1762880d3f3",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04c-monitor-generation.yml",
@@ -485,6 +485,7 @@
       "backend": "requires active_process_limit 1 or 2; sets JOB_OBJECT_LIMIT_ACTIVE_PROCESS and verifies limit before and after process creation",
       "debug_adapter": "unchanged except it imports the Clang backend"
     },
-    "scope": "Static generation only; no backend instantiation or process creation."
+    "scope": "Static generation only; no backend instantiation or process creation.",
+    "line_ending_fix": "Generated files are now written as exact UTF-8 bytes with LF line endings; this prevents Windows text-mode CRLF translation from invalidating the report's per-file SHA-256 and byte counts."
   }
 }
