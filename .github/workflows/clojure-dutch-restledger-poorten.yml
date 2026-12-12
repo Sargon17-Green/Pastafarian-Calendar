@@ -1,0 +1,102 @@
+name: Clojure Nederlands — negatieve poorten restledger-v3
+on:
+  push:
+    branches: ['qa/clojure-dutch-restledger-poorten-20261212']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: clojure-dutch-restledger-poorten
+  cancel-in-progress: false
+jobs:
+  poorten:
+    if: github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      MODE: poorten
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exacte ouder en behoud oude bronnen
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p restledger-evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '39783ed59f396bb77b370bfea537a7b314b34bd1'
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$(printf '%s\n' '.github/workflows/clojure-dutch-restledger-poorten.yml' 'qa/clojure-dutch/restledger-poorten/pastafari/restledger_poorten.clj' | LC_ALL=C sort)"
+          git diff --exit-code HEAD^ HEAD -- src test deps.edn DEVELOPMENT_STAGE.md qa/clojure-dutch/restledger-v3
+          test "$(git hash-object qa/clojure-dutch/restledger-v3/pastafari/restledger_v3_datum.clj)" = 4468f311bf0b7c9442ac67f43fe04a338e6b3886
+          test "$(git hash-object qa/clojure-dutch/restledger-v3/pastafari/restledger_v3_prefix.clj)" = 4aef0f8e15e13cc7d51813b7b40dc87ebf7033d0
+          test "$(git hash-object qa/clojure-dutch/p2122_native_service.sh)" = 47671fc9d63980de197d3a7110b48e8a1dbcb02b
+          test "$(git hash-object src/pastafari/alternatieve_prefix.clj)" = 67d453a73fb6156f77d4d331269b7757d4b7e04e
+          test "$(git hash-object src/pastafari/alternatieve_datumprojectie.clj)" = 812970b9b03699b52ce87a05e0de666bb62b0513
+          test "$(git hash-object test/pastafari/alternatieve_p520_v2_test.clj)" = 8384c4c2341f7f1fba276fa1930d5b1d95457849
+          test "$(git hash-object test/pastafari/normative_oracle.clj)" = 5b2f486a12aeb8ff3cea0d762ba26882d67fb4cc
+          { printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$MODE"; sha256sum '.github/workflows/clojure-dutch-restledger-poorten.yml' 'qa/clojure-dutch/restledger-poorten/pastafari/restledger_poorten.clj' qa/clojure-dutch/restledger-v3/pastafari/restledger_v3_{datum,prefix}.clj qa/clojure-dutch/p2122_native_service.sh; } > restledger-evidence/identiteit.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: 1.12.5.1664
+      - name: Vast historisch prefix- en datumbewijs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          e=restledger-evidence
+          curl --fail --silent --show-error --location --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15427597263/zip" -o "$e/historisch.zip"
+          test "$(stat -c %s "$e/historisch.zip")" = 8686
+          echo 'd20f9b49ab6f1b109a3fbd938a183dacdb54eaaf21a0abeb67d78e5f9f105e7d  restledger-evidence/historisch.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,zipfile
+          p=pathlib.Path("restledger-evidence")
+          with zipfile.ZipFile(p/"historisch.zip") as z:
+              assert z.testzip() is None and len(z.namelist())==3
+              x=z.read("discovery24_canonical_dp_input.json")
+              y=z.read("discovery24_p520_v2_oracle.edn")
+              n=z.read("discovery24_p520_v2_native.edn")
+          assert hashlib.sha256(x).hexdigest()=="3c23ca964deaf3986f4a00fae711c3cb1281800902456bb132ebc700ad81259a"
+          assert hashlib.sha256(y).hexdigest()=="b34fba84efcd44e5597309cb4ff32f01b0d623142170e2e9eed77df592deab47"
+          assert hashlib.sha256(n).hexdigest()=="4f6fe6e48d9411b7a5ac9f3970e40945098f6e89844d45201507756333b3badc"
+          d=json.loads(x)
+          assert d["project_id"]=="PC-BRANCH-CLOJURE-DUTCH"
+          profile=d["profile"]; total=str(d["weaving_total"]); rank=str(d["weaving_rank"])
+          assert len(profile)==33 and sum(profile)==3569 and all(type(v)==int and 4<=v<=123 for v in profile)
+          assert re.fullmatch("[1-9][0-9]*",total) and re.fullmatch("[1-9][0-9]*",rank)
+          (p/"oracle.edn").write_bytes(y)
+          (p/"oracle-input.edn").write_text('{:profile ['+" ".join(map(str,profile))+'] :total "'+total+'" :rank "'+rank+'"}\n')
+          PY
+      - name: Begrensde Clojure Native-vergelijking
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$PWD/restledger-evidence"
+          test "$(ps -p 1 -o comm=)" = systemd
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          timeout --kill-after=5s 90s clojure -Sdeps '{:paths ["src" "test" "qa/clojure-dutch/restledger-v3" "qa/clojure-dutch/restledger-poorten"]}' -Spath > "$e/classpath.txt"
+          cp="$(cat "$e/classpath.txt")"
+          unit="restledger-v3-$GITHUB_RUN_ID-$MODE"
+          sudo systemd-run --wait --pipe --uid="$(id -u)" --gid="$(id -g)" --working-directory="$PWD" --property=MemorySwapMax=0 --property=CPUQuota=200% --property=TasksMax=128 --property=TimeoutStopSec=5s --property=MemoryMax=768M --property=RuntimeMaxSec=300s --setenv="GITHUB_SHA=$GITHUB_SHA" --setenv="GITHUB_RUN_ID=$GITHUB_RUN_ID" --setenv="GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT" --unit="$unit" /bin/bash "$PWD/qa/clojure-dutch/p2122_native_service.sh" oracle "$e" "$JAVA_HOME/bin/java" -Xmx512m -XX:ActiveProcessorCount=2 -cp "$cp" clojure.main -m pastafari.restledger-poorten "$e"
+          grep -Fx "PASS_RESTLEDGER_POORTEN_QA_ONLY" "$e/oracle.log"
+          test -s "$e/resultaat.edn"
+      - name: Bewaar bewijs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p restledger-evidence
+          (cd restledger-evidence && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: restledger-poorten-${{ github.run_id }}
+          path: restledger-evidence/
+          if-no-files-found: error
+          retention-days: 90
