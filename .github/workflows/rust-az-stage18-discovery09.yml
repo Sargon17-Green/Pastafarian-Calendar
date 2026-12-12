@@ -19,13 +19,18 @@ permissions:
   contents: read
 
 jobs:
+  varis28:
+    if: github.event_name == 'push' && github.event.before == 'c0f4951e5c60318f523728e800282c0c3ade057f'
+    uses: ./.github/workflows/rust-az-stage28-inherit.yml
+    with:
+      stage: '18'
   varis27:
     if: github.event_name == 'push' && github.event.before == '87eb97157f157a447a55d94426d520bea68b8b2f'
     uses: ./.github/workflows/rust-az-stage27-inherit.yml
     with:
       stage: '18'
   stage18-discovery09:
-    if: github.event_name != 'push' || github.event.before != '87eb97157f157a447a55d94426d520bea68b8b2f'
+    if: github.event_name != 'push' || github.event.before != '87eb97157f157a447a55d94426d520bea68b8b2f' && github.event.before != 'c0f4951e5c60318f523728e800282c0c3ade057f'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

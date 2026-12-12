@@ -1,0 +1,30 @@
+{
+  "base": "99bfcbd0eb673b7d585dba0596ee04f1639c203f",
+  "candidate": "c0f4951e5c60318f523728e800282c0c3ade057f",
+  "project": "PC-BRANCH-RUST-AZERBAIJANI",
+  "sha256": {
+    ".github/workflows/rust-az-reconstructed-discovery08.yml": "8049d63c846f3b5dcca37cab63c74779612fcbd8c33500b04cf6e21ef072388c",
+    ".github/workflows/rust-az-stage04-discovery02.yml": "f0a5b9ccb19975239637fb90452cf784fc120d08c24d1c62bc5371263cb94c1b",
+    ".github/workflows/rust-az-stage05-patch02.yml": "030b7826af3f07709593976d06731d6a4db7a8a937806c4a3579fdb4c72a4e79",
+    ".github/workflows/rust-az-stage06-discovery03.yml": "7cc0424e364cd793db76571c8bffc568f390c500ba6a9c31f1c5ded250e4f26f",
+    ".github/workflows/rust-az-stage07-patch03.yml": "dccd7201e52963fcaebe373a9533a8bd20f10f90f5a1acdbabf560249c18a3d8",
+    ".github/workflows/rust-az-stage08-discovery04.yml": "bdee9e949307f57e66205f43c95e3910a4e68dcf9c7a5f32008209400b339c03",
+    ".github/workflows/rust-az-stage09-patch04.yml": "a71da7aaea113b6f89cab2b2a3dbc1b52a38da4f53f51ce5d282acdd29439471",
+    ".github/workflows/rust-az-stage10-discovery05.yml": "40e9ef6419d154471eb9fc468cbd50d5a7bccbe21b266fa49a58628ec25c8052",
+    ".github/workflows/rust-az-stage11-patch05.yml": "34df6c5770c0c1d27b416fcebaa498a945f5b556c64b28475c7435e770ffee40",
+    ".github/workflows/rust-az-stage12-discovery06.yml": "f8302dffd123ede1c4f87516d98d9044af7a13e8ac539f5114aa09e0201e0387",
+    ".github/workflows/rust-az-stage13-patch06.yml": "bd1ec7f0b4d4b06a3680c344382d14ab5eced1efbc147f205ac0b9845b7b4d24",
+    ".github/workflows/rust-az-stage14-discovery07.yml": "6b73643f12aa336a2cb81565aef6d82f6948244b47e3bbf78e8bed75b3630333",
+    ".github/workflows/rust-az-stage15-patch07.yml": "af1bc44af9e41edf8dfe2efee8d265e7b7a7a541d2465ccb691a3f6088abc12f",
+    ".github/workflows/rust-az-stage16-patch08.yml": "dcad5f7c0e7e30217d5ce7fe76451010ff86f6b63f05796c6cb8964a18b66116",
+    ".github/workflows/rust-az-stage18-discovery09.yml": "bee5d4e9d99f8fb142ed3b2404c54f083083aeb39105527795f946d3bba02cde",
+    ".github/workflows/rust-az-stage19-patch09.yml": "38d31263c7ac58bd979f42f78a785de8404fe2c6194bf4225e666e2429afbf15",
+    ".github/workflows/rust-az-stage20-discovery10.yml": "d1dc593a0740d4a28a73662c8e9eed3f414a6fa089437147eec38f991ddbd165",
+    ".github/workflows/rust-az-stage21-patch10.yml": "106878b1748d150eff5c3a1f4646268690b2d1e6b3963b482fc6e73e05411137",
+    ".github/workflows/rust-az-stage23-patch11.yml": "e6e8b40bef8aed0c220f0994863f8408c8d7475255ed33c716759226d41d2c98",
+    ".github/workflows/rust-az-stage24-discovery12.yml": "88abd1d98b25fa5410743bd188db0e4d6f8736d769ba5b268f8f733264ef1b31",
+    ".github/workflows/rust-az-stage25-patch12.yml": "50bb0eebca92729474fde24035d9f1515c9db4a3a47adf60789453f8c12721dd",
+    ".github/workflows/rust-az-stage26-discovery13.yml": "ad44364a5f2f106c3c7b15b6f17d7a7f2ae40e21860507d1571f4bbfa8e36cfd",
+    "DEVELOPMENT_STAGE.md": "2f6b9033e9aeca5b558181578b15fa70fbe4a09dc4a43ad478ed542c57e6be91"
+  }
+}
