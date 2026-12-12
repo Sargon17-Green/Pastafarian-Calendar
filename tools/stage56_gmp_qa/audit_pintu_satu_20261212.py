@@ -10,17 +10,27 @@ from zipfile import ZipFile
 
 from audit_sempadan_20261212 import baca, masa, sah, tepat
 
+SELEPAS = sys.argv[4:] == ['selepas']
 KOMIT = "b6b45ec4479fce281fbe19196741be066d7fd533"
 PHP = "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd"
 SUMBER = "cc2cf0b422757a5e7c33218ce30cffa8f99c6786"
 CALON = "6049794adbc4785a0c5b5495ed04048f9d6262fe9c3c1f8e761d8ef9835971f8"
-HARI = -13333901
+HARI = -13333900 if SELEPAS else -13333901
 SKOP = {
     "tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php": "71da6a64a54026636c4e07548a44daea449ca99e",
     "tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs": "0686dc82cb9ddedbf18cdcf6279381ffa7057fe0",
     ".github/workflows/php-malay-stage56-pintu-satu-20261212.yml": "72ee826495daa493ffd1af2cf2fcbbac79813eac",
     "qa/STAGE56_PHP_PINTU_SATU_KONTRAK_20261212.md": "4eb68826ec7e263a521a5d4f7387290710c838de",
 }
+
+if SELEPAS:
+    KOMIT = "9b4634f3d26e21f057754f856b84d7b0362b3482"
+    SKOP = {
+        "tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php": "e34226d25184abc57b5e345763be5b10ea1febcd",
+        ".github/workflows/php-malay-stage56-pintu-satu-20261212.yml": "48b658414d6a5be41819e162e11d739987fabc32",
+        "qa/STAGE56_PHP_SELEPAS_PINTU_DIAGNOSIS_20261212.md": "d545af31b673d9344bdfd2b02300431f3b607f3d",
+        "qa/bukti/selepas_pintu_20261212/gagal.zip": "da4bf317b7ba671fae2020d68a6b0d20103025a7",
+    }
 
 
 def cap(b):
@@ -93,7 +103,8 @@ def audit_tahun(d, n, y, g):
         i = akhir
     sah(i == b and len(baris) == k and len(potongan) == panjang, "Liputan potongan")
     tepat(t["cutlets"], baris, "Jadual potongan")
-    sah(any(x["lastDay"] == HARI for x in baris) == (n == 5000), "Potongan wajib")
+    wajib = n == 5000 and not SELEPAS
+    sah(any(x["lastDay"] == HARI for x in baris) == wajib, "Potongan wajib")
     tenun, saiz = t["monthWeaving"], t["monthLengths"]
     sah(len(saiz) == m and all(4 <= x <= 123 for x in saiz) and sum(saiz) == panjang, "Panjang bulan")
     sah(len(tenun) == panjang and set(tenun) == set(range(1, m+1)), "Liputan bulan")
@@ -105,7 +116,7 @@ def audit_tahun(d, n, y, g):
         tepat(tuple_hari, [n, id_k, hari_k, bulan[nombor-1], kira[nombor]], "Tuple " + str(g[a]+1+h))
     tepat([kira[j] for j in range(1,m+1)], saiz, "Kekerapan bulan")
     butir = dict(year=n, days=panjang, first_day=g[a]+1, last_day=g[b], cutlets=k, months=m,
-                 mandatory_cut=6 if n == 5000 else None, structure_fields_checked=8,
+                 mandatory_cut=6 if wajib else None, structure_fields_checked=8,
                  tuples_checked=panjang, tuple_components_checked=5*panjang, source_commit=SUMBER,
                  status="STRUKTUR_TUPLE_QA_PASS", negative_controls=3)
     tepat({k: ref[k] for k in butir}, butir, "Laporan Scroll")
@@ -114,23 +125,30 @@ def audit_tahun(d, n, y, g):
 
 
 def utama():
-    sah(len(sys.argv) == 4, "Argumen ZIP SHA256 SAIZ")
-    d = arkib(*sys.argv[1:])
+    sah(len(sys.argv) == 4 or SELEPAS, "Argumen ZIP SHA256 SAIZ [selepas]")
+    d = arkib(*sys.argv[1:4])
     calon = (Path(__file__).resolve().parents[2] / "qa/bukti/sempadan_20261212/php.json").read_bytes()
     sah(cap(calon) == CALON, "Fail calon")
     awal = baca(calon)
+    if SELEPAS:
+        sah(cap(d["saksi.json"]) == "c26c28603a21688f64a572ba74a88cb1fc0ac01ae5157d201ca26c2c3aeeb12f", "Cap saksi selepas")
     saksi = baca(d["saksi.json"])
     sah(saksi["source_commit"] == SUMBER and saksi["calculation_jdn"] == HARI, "Saksi")
-    g = {i: awal["gate_positions"][str(i)] for i in range(-11, 11)}
+    indeks = range(-14, 13) if SELEPAS else range(-11, 11)
+    g = {i: awal["gate_positions"][str(i)] for i in indeks}
+    kes = awal["contexts"][5 if SELEPAS else 4]
+    sah(kes["calculation_jdn"] == HARI == g[1] + int(SELEPAS), "Hari pintu")
+    sah(kes["interval"] == int(SELEPAS), "Selang pintu")
     tepat(saksi["gate_positions"], {str(i):v for i,v in g.items()}, "Peta")
-    tahun = [s["year"] for s in awal["contexts"][4]["selection"]]
+    tahun = [s["year"] for s in kes["selection"]]
     tepat(saksi["years"], tahun, "Tahun saksi")
     for a, b in zip(tahun, tahun[1:]):
         sah(a["closeGateDay"] == b["openGateDay"] and a["closeGateIndex"] == b["openGateIndex"], "Jahitan")
     hasil = [audit_tahun(d,n,y,g) for n,y in enumerate(tahun,4999)]
-    tepat([h["hari"] for h in hasil], [2947,4677,3693], "Liputan tiga tahun")
+    panjang = [4163,5349,4628] if SELEPAS else [2947,4677,3693]
+    tepat([h["hari"] for h in hasil], panjang, "Liputan tiga tahun")
     print(json.dumps(dict(CRC=len(d)+1, manifes=len(d), saksi=proses(d,"saksi",180), tahun=hasil,
-                          tuple=11317, komponen=56585, jahitan=2, kawalan=9, stage56_accepted=False)))
+                          tuple=sum(panjang), komponen=5*sum(panjang), jahitan=2, kawalan=9, stage56_accepted=False)))
 
 
 if __name__ == "__main__":
