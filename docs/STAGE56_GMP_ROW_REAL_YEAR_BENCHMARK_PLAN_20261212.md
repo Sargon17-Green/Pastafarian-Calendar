@@ -3,7 +3,7 @@
 PROJECT_ID: PC-BRANCH-PHP-MALAY  
 Cawangan QA: qa/php-malay-stage56-production-candidate-20261210  
 Asas kod QA yang disemak: f4f81c60e96adb2fb426169f4ebc3f552bd3a8ed  
-Status: **CAMPAIGN_BOOTSTRAP_FAILED_BEFORE_PROVENANCE — Stage56 NOT_ACCEPTED**
+Status: **CAMPAIGN_PROVENANCE_BLOCKED_BEFORE_BENCHMARK — Stage56 NOT_ACCEPTED**
 
 ## 1. Tujuan dan skop
 

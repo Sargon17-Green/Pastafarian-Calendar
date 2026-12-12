@@ -81,6 +81,6 @@ The one owner-approved campaign attempt has ended before provenance completion. 
 Evidence:
 - Run: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48903939129
 - Trigger commit: https://github.com/Sargon17-Green/Pastafarian-Calendar/commit/fc40c7ef12893bb05cc761e2828a330cadab156a
-- Corrected workflow commit will be recorded after readback.
+- Corrected workflow commit: https://github.com/Sargon17-Green/Pastafarian-Calendar/commit/4e8b3a419bb4fe11da9811d8203f62815301767a
 
 Stage56 remains NOT_ACCEPTED. No PHP benchmark process has run.
