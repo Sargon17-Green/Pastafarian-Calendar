@@ -243,6 +243,20 @@ jobs:
           } else {
             throw 'Stage 22 has neither an awaiting native test nor a verified seal'
           }
+      - name: Patunayan ang tuwirang G4 at ang 39 na pagtanggi sa Windows PowerShell 5.1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/PowerShell+Tagalog'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
+          $head46 = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $head46 -cne $env:GITHUB_SHA -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Maling SHA o pagtatangka sa G4' }
+          . .\tests\TestHarness.ps1
+          . .\tests\StrictUtf8StageMetadata.Tests.ps1
+          if (-not (Complete-StageTestRun)) { throw 'Nabigo ang pagsusuri ng mahigpit na UTF-8' }
+          if ((Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cne 'SEAL_PENDING_CANDIDATE' -or $g4Rejected -ne 39 -or -not $g4Compat.Success) { throw 'Kulang ang patunay ng G4' }
+          Write-Host ('STAGE46_STRICT_NATIVE_SHA=' + $head46)
+          Write-Host 'STAGE46_STRICT_NATIVE=PASS'
       - name: Verify sealed Stage 23 finalizer idempotency twice
         if: github.ref == 'refs/heads/PowerShell+Tagalog'
         shell: powershell
