@@ -30,7 +30,7 @@ class Folgetests(unittest.TestCase):
     def test_vollstaendige_gegenpruefung(self):
         self.pruefen(self.meta)
         self.assertEqual(self.meta["stage01"], "NOT_ACCEPTED")
-        self.assertEqual(len(self.meta["evidence_paths"]), 25 + 9*len(self.meta["setup_transport_phases"]))
+        self.assertEqual(len(self.meta["evidence_paths"]), 27 + 9*len(self.meta["setup_transport_phases"]))
         self.assertEqual(self.meta["chunk_boundaries"], [*range(5, 91, 5), *range(91, 96)])
         self.assertEqual(self.meta["function_count"], 95)
 
@@ -45,6 +45,21 @@ class Folgetests(unittest.TestCase):
         oracle = self.meta["tests"]["oracle"]["source_map"]
         self.assertEqual([a["source_line"] for a in oracle if a["statement"] == "EnsureGate 1"], [108, 120])
         self.assertEqual([a["source_line"] for a in oracle if "ec←⎕EC" in a["statement"]], [103, 111, 132, 137])
+
+    def test_gezielte_diagnose(self):
+        oracle = self.meta["tests"]["oracle"]
+        jahr = self.meta["tests"]["year"]
+        self.assertEqual((oracle["definition_lines"], jahr["definition_lines"]), (117, 66))
+        self.assertIn("(⊂2=⍴sauceB)", oracle["source_map"][26]["statement"])
+        self.assertEqual(jahr["source_map"][1]["statement"], "anchor←Year5000 FOUNDATION_DAY")
+        setup = " ⋄ ".join(p["expression"] for p in self.meta["setup_transport_phases"])
+        self.assertEqual(setup.count("QAS01Form←⍬"), 1)
+        self.assertEqual(setup.count("QAS01Ort←0"), 1)
+        self.assertLess(setup.index("QAS01Ort←0"), setup.index("⎕EC 'QAS01YearTraceMain'"))
+        self.assertLess(setup.index("⎕EC 'QAS01YearTraceMain'"), setup.index("QAS01Ort,QAS01Formen"))
+        for name in ("QAS01Form←⍴sauceB", "anchor←QAS01Jahr FOUNDATION_DAY", "QAS01Ort←565"):
+            text = "(⎕UCS " + " ".join(map(str,map(ord,"  "+name))) + ")"
+            self.assertEqual(setup.count(text), 1, name)
 
     def test_fremder_stand(self):
         with self.assertRaises(ValueError):
@@ -94,7 +109,7 @@ class Folgetests(unittest.TestCase):
                         done_marker_exact=True, deadline_elapsed=False, original_suite_invoked=False,
                         final_113_byte_marker_generated=False, fehler=[])
             (p / "lauf.json").write_text(json.dumps(lauf), encoding="utf-8")
-            werte = dict(load_count="95", load_gate=m["load_gate_token"], trace_helper_fx="QAS01T",
+            werte = dict(oracle_form="1 1 2", year_ort="565 1 4", load_count="95", load_gate=m["load_gate_token"], trace_helper_fx="QAS01T",
                          done=m["done_token"])
 
             def antwort(key, code, text, struktur):
@@ -125,7 +140,7 @@ class Folgetests(unittest.TestCase):
             bericht = pruefe(p, QA, False)
             self.assertEqual([bericht["tests"][n]["abgeschlossen"] for n in ("oracle", "year")], [36, 21])
             for key, falsch in (("oracle_trace", werte["oracle_trace"][:-5]), ("year_ec", "0"),
-                                ("load_count", "94"), ("setup_phase_01_post", "0"),
+                                ("oracle_form", "1 1 3"), ("year_ort", "560 1 4"), ("load_count", "94"), ("setup_phase_01_post", "0"),
                                 ("year_full_format_ucs", "0"), ("oracle_structure", "2 110 1 0 0")):
                 datei = p / (key+".txt")
                 datei.write_text(falsch, encoding="utf-8")

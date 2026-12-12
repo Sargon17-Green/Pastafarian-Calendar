@@ -47,7 +47,18 @@ def _definition(block: dict, spec: tuple, kopf: str) -> tuple[list[str], dict]:
         n = len(zuordnung) + 1
         start, schluss = (f"{buchstabe}{n:03d}{s}" for s in "SE")
         tokens.extend((start, schluss))
-        zeilen.extend((f"  QAS01T '{start}'", zeile, f"  QAS01T '{schluss}'"))
+        zeilen.append(f"  QAS01T '{start}'")
+        ausgabe = zeile
+        if anfang + i == 130:
+            if start != "R027S" or not zeile.startswith("  AssertTrue (⊂2=⍴sauceB) "):
+                raise ValueError("FORMANKER_ORAKEL")
+            zeilen.append("  QAS01Form←⍴sauceB")
+            ausgabe = zeile.replace("(⊂2=⍴sauceB)", "(⊂(,2)≡⍴sauceB)", 1)
+        elif anfang + i == 147:
+            if start != "Y002S" or zeile != "  anchor←Year5000 FOUNDATION_DAY":
+                raise ValueError("ANKER_JAHR")
+            ausgabe = "  anchor←QAS01Jahr FOUNDATION_DAY"
+        zeilen.extend((ausgabe, f"  QAS01T '{schluss}'"))
         zuordnung.append(dict(ordinal=n, source_line=anfang+i, statement=zeile.strip(),
                               start_token=start, end_token=schluss))
     muster = re.compile(r"  QAS01T '([RY][0-9]{3}[SE])'")
@@ -57,8 +68,9 @@ def _definition(block: dict, spec: tuple, kopf: str) -> tuple[list[str], dict]:
         treffer = muster.fullmatch(zeile)
         if treffer:
             ist.append(treffer[1])
-        else:
-            rueck.append(zeile)
+        elif zeile != "  QAS01Form←⍴sauceB":
+            rueck.append(zeile.replace("(⊂(,2)≡⍴sauceB)", "(⊂2=⍴sauceB)", 1)
+                         .replace("anchor←QAS01Jahr FOUNDATION_DAY", "anchor←Year5000 FOUNDATION_DAY", 1))
     if rueck != original or ist != tokens or len(tokens) != 2 * anzahl:
         raise ValueError("RUECKREKONSTRUKTION")
     teile = [zeilen[i:i+12] for i in range(0, len(zeilen), 12)]
@@ -80,12 +92,74 @@ def _pruefe(bedingung: str) -> str:
     return f"(95×({bedingung})) Stage01ChunkAssert 0"
 
 
+def _innen(funktionen: dict) -> list[str]:
+    """Beide Kopien behalten die Quellformeln. Pro Messpunkt nur Rang und Achsenlängen."""
+    messungen = {
+        517: ("n",), 518: ("p",), 520: ("q",), 541: ("a",), 552: ("a", "b"),
+        560: ("candidates",), 563: ("stream", "(1↑⍴candidates)"),
+        564: ("rank",), 565: ("chosen",),
+    }
+    setup = []
+    for name, alias, anfang, ende in (("SortYear5000", "QAS01Sort", 513, 530),
+                                      ("Year5000", "QAS01Jahr", 532, 566)):
+        block = funktionen[name]
+        if (block["path"], block["start_line"], block["end_line"]) != (
+                "src/normative_oracle.apl", anfang, ende):
+            raise ValueError("INNERER_QUELLANKER")
+        original = fx_definition_lines(block)
+        if len(original) != ende - anfang or any("QAS01" in z for z in original):
+            raise ValueError("INNERE_QUELLE")
+        zeilen = [original[0].replace(name, alias, 1)]
+        for nr, z in enumerate(original[1:], anfang + 1):
+            if z.strip() and not z.lstrip().startswith(("⍝", ":End")):
+                zeilen.append(f"  QAS01Ort←{nr}")
+            if nr in messungen:
+                formen = "".join(f",(≢⍴{v}),(⍴{v})" for v in messungen[nr])
+                eintrag = f"  QAS01Formen←QAS01Formen,{nr}" + formen
+                if nr in (518, 520, 541, 552):
+                    zeilen.extend((f"  :If ~{nr}∊QAS01Formen", eintrag, "  :EndIf"))
+                else:
+                    zeilen.append(eintrag)
+            if nr == 560:
+                if z != "  candidates←SortYear5000 candidates":
+                    raise ValueError("SORTIERANKER")
+                z = "  candidates←QAS01Sort candidates"
+            zeilen.append(z)
+        rueck = [zeilen[0].replace(alias, name, 1)]
+        for z in zeilen[1:]:
+            if z.startswith(("  QAS01Ort←", "  QAS01Formen←")):
+                continue
+            if z.startswith("  :If ~") and z.endswith("∊QAS01Formen"):
+                continue
+            if z == "  :EndIf":
+                continue
+            rueck.append(z.replace("QAS01Sort candidates", "SortYear5000 candidates", 1))
+        if rueck != original:
+            raise ValueError("INNERE_RUECKREKONSTRUKTION")
+        teile = [zeilen[i:i+12] for i in range(0, len(zeilen), 12)]
+        if len(teile[-1]) == 1:
+            teile[-1].insert(0, teile[-2].pop())
+        namen = [f"{alias}Part{i:02d}" for i in range(len(teile))]
+        setup.extend(v + "←" + nested_fx_expression(t) for v, t in zip(namen, teile))
+        setup.extend((alias + "Def←" + ",".join(namen),
+                      _pruefe(f"(,{len(zeilen)})≡⍴{alias}Def"),
+                      f"{alias}Name←⎕FX {alias}Def",
+                      _pruefe(f"'{alias}'≡{alias}Name")))
+    return setup
+
+
 def _teiltest(key: str, info: dict, teile: list[str], pfade: dict) -> list[str]:
     alias = info["alias"]
     stamm = alias.removesuffix("Main")
     ec = alias.removesuffix("TraceMain") + "DiagEC"
     wert = f"(⊃{ec}[⎕IO+2])"
     p = lambda feld: pfade[key + "_" + feld]
+    if key == "oracle":
+        start = ["QAS01Form←⍬"]
+        befund = base._write_expr("(≢⍴QAS01Form),(⍴QAS01Form),QAS01Form", p("form"))
+    else:
+        start = ["QAS01Ort←0", "QAS01Formen←⍬"]
+        befund = base._write_expr("QAS01Ort,QAS01Formen", p("ort"))
     return [
         *INIT,
         f"QAS01TraceTie←(⎕UCS {_codes(p('trace'))}) ⎕NCREATE 0",
@@ -96,6 +170,7 @@ def _teiltest(key: str, info: dict, teile: list[str], pfade: dict) -> list[str]:
         f"{stamm}Name←⎕FX {stamm}Def",
         base._write_expr(stamm+"Name", p("fx")),
         _pruefe(f"'{alias}'≡{stamm}Name"),
+        *start,
         "QAS01TraceOK←1",
         f"{ec}←⎕EC '{alias}'",
         _pruefe(f"(,3)≡⍴{ec}"),
@@ -107,6 +182,7 @@ def _teiltest(key: str, info: dict, teile: list[str], pfade: dict) -> list[str]:
         base._write_payload_expr("⍕"+ec, p("full")),
         base._write_expr(f"(≢,⍕{ec}),⎕UCS ,⍕{ec}", p("full_format_ucs")),
         _pruefe("1≡QAS01TraceOK"),
+        befund,
     ]
 
 
@@ -148,7 +224,7 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
     ziel = pathlib.PureWindowsPath(marker)
     felder = ("trace", "fx", "def_count", "ec", "et", "structure", "payload", "format_ucs",
               "full", "full_format_ucs")
-    namen = ["load_count", "load_gate", "setup_ec", "done", "trace_helper_fx"]
+    namen = ["load_count", "load_gate", "setup_ec", "done", "trace_helper_fx", "oracle_form", "year_ort"]
     namen.extend(spec[0]+"_"+feld for spec in TESTS for feld in felder)
     pfade = {k: str(ziel.with_name(ziel.stem + "_" + k + ".txt")) for k in namen}
     # Ein Fehler beim Schreiben der Spur darf nicht wie ein Testfehler zum
@@ -161,6 +237,7 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
         "QAS01TraceHelperName←⎕FX " + nested_fx_expression(helfer),
         base._write_expr("QAS01TraceHelperName", pfade["trace_helper_fx"]),
         _pruefe("'QAS01T'≡QAS01TraceHelperName"),
+        *_innen(funktionen),
     ]
     tests = {}
     for spec in TESTS:
@@ -196,7 +273,7 @@ def build_candidate(raw_workspace: bytes, root: pathlib.Path, marker: str,
     roh, transport = split_setup_transport("".join(zeilen).encode("cp1252"), belege)
     belege.update(transport)
     alle = belege["evidence_paths"]
-    if len(alle) != 25 + 9 * len(belege["setup_transport_phases"]) or len(alle) != len({
+    if len(alle) != 27 + 9 * len(belege["setup_transport_phases"]) or len(alle) != len({
             pathlib.PureWindowsPath(v) for v in alle.values()}):
         raise ValueError("BELEGPFADE")
     return roh, belege

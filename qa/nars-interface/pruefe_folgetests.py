@@ -12,7 +12,7 @@ from stage01_authorized_source import load_locked_sources
 
 QUELLE = "b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
 SCHEMA = "APL_GERMAN_STAGE01_FOLGETESTS_V1"
-TESTS = {"oracle": ("RunStage01OracleStateTests", "R", 36, 116),
+TESTS = {"oracle": ("RunStage01OracleStateTests", "R", 36, 117),
          "year": ("RunStage01YearTests", "Y", 21, 66)}
 TRENNER = " ⋄ "
 BELEGE = "ec et payload full structure format_ucs full_format_ucs".split()
@@ -88,7 +88,15 @@ def aliasdaten(name, block, kopf):
         s, e = (f"{buchstabe}{i:03d}{ende}" for ende in "SE")
         marken.extend([s, e])
         karte.append(dict(ordinal=i, source_line=nr, statement=zeile.strip(), start_token=s, end_token=e))
-        soll.extend([f"  QAS01T '{s}'", zeile, f"  QAS01T '{e}'"])
+        soll.append(f"  QAS01T '{s}'")
+        if nr == 130:
+            fordere(s == "R027S" and zeile.count("(⊂2=⍴sauceB)") == 1, "Quellanker für die Sauce-Form")
+            soll.append("  QAS01Form←⍴sauceB")
+            zeile = zeile.replace("(⊂2=⍴sauceB)", "(⊂(,2)≡⍴sauceB)")
+        elif nr == 147:
+            fordere(s == "Y002S" and zeile == "  anchor←Year5000 FOUNDATION_DAY", "Quellanker für das Ankerjahr")
+            zeile = "  anchor←QAS01Jahr FOUNDATION_DAY"
+        soll.extend([zeile, f"  QAS01T '{e}'"])
     fordere(len(karte) == anzahl and len(soll) == laenge, f"{name} Quellumfang")
     teile = [soll[i:i+12] for i in range(0, len(soll), 12)]
     daten = dict(name=original, alias=alias, trace_header=kopf + "ALIAS=" + alias + "|",
@@ -155,6 +163,45 @@ def pruefaufruf(formel):
     return f"(95×({formel})) Stage01ChunkAssert 0"
 
 
+def jahreskopien(funktionen):
+    """Erwartete innere Definitionen direkt aus den gesperrten Quellzeilen aufbauen."""
+    variablen = {517: ("n",), 518: ("p",), 520: ("q",), 541: ("a",), 552: ("a", "b"),
+                 560: ("candidates",), 563: ("stream", "(1↑⍴candidates)"), 564: ("rank",), 565: ("chosen",)}
+    aufbau = []
+    for original, alias, anfang, ende in (("SortYear5000", "QAS01Sort", 513, 530),
+                                          ("Year5000", "QAS01Jahr", 532, 566)):
+        block = funktionen[original]
+        fordere((block["path"], block["start_line"], block["end_line"]) ==
+                ("src/normative_oracle.apl", anfang, ende), "Quellgrenzen der Jahresfunktion")
+        zeilen = block["lines"]
+        fx = [zeilen[0][1:].strip().replace(original, alias, 1)]
+        for nr, zeile in enumerate(zeilen[1:-1], anfang+1):
+            if zeile.strip() and not zeile.lstrip().startswith(("⍝", ":End")):
+                fx.append(f"  QAS01Ort←{nr}")
+            if nr in variablen:
+                formen = "".join(f",(≢⍴{v}),(⍴{v})" for v in variablen[nr])
+                protokoll = f"  QAS01Formen←QAS01Formen,{nr}" + formen
+                if nr in (518, 520, 541, 552):
+                    fx.extend([f"  :If ~{nr}∊QAS01Formen", protokoll, "  :EndIf"])
+                else:
+                    fx.append(protokoll)
+            if nr == 560:
+                fordere(zeile == "  candidates←SortYear5000 candidates", "Sortieraufruf")
+                zeile = "  candidates←QAS01Sort candidates"
+            fx.append(zeile)
+        teile = []
+        start = 0
+        while start < len(fx):
+            schritt = 11 if len(fx)-start == 13 else 12
+            teil = alias+f"Part{len(teile):02d}"
+            teile.append(teil)
+            aufbau.append(teil+"←"+vektor(fx[start:start+schritt]))
+            start += schritt
+        aufbau.extend([alias+"Def←"+",".join(teile), pruefaufruf(f"(,{len(fx)})≡⍴{alias}Def"),
+                       f"{alias}Name←⎕FX {alias}Def", pruefaufruf(f"'{alias}'≡{alias}Name")])
+    return aufbau
+
+
 def statische_pruefung(k, raw, qa):
     sperre = load_locked_sources(pathlib.Path.cwd())
     manifest = sperre["manifest"]
@@ -173,12 +220,12 @@ def statische_pruefung(k, raw, qa):
     p = programme(raw, k, sperre)
     n = len(k["setup_transport_phases"])
     pfade = k["evidence_paths"]
-    schluessel = ["load_count", "load_gate", "trace_helper_fx", "setup_ec", "done"]
+    schluessel = ["load_count", "load_gate", "trace_helper_fx", "setup_ec", "done", "oracle_form", "year_ort"]
     schluessel += [t+"_"+f for t in TESTS for f in ["trace", "fx", "def_count", *BELEGE]]
     schluessel += [f"setup_phase_{i:02d}_{f}" for i in range(1, n+1) for f in ["pre", "post", *BELEGE]]
     basis = pfade["done"].removesuffix("_done.txt")
     fordere(pfade == {f: basis+("_setup_ec_" if f.startswith("setup_phase_") else "_")+f+".txt"
-                      for f in schluessel} and len(set(map(pathlib.PureWindowsPath, pfade.values()))) == 25+9*n,
+                      for f in schluessel} and len(set(map(pathlib.PureWindowsPath, pfade.values()))) == 27+9*n,
             "Pfadvertrag")
     helfer = ["QAS01T token;unused", "  QAS01TraceOK←0", "  unused←token ⎕NAPPEND QAS01TraceTie",
               "  QAS01TraceOK←1"]
@@ -188,6 +235,7 @@ def statische_pruefung(k, raw, qa):
              formatiere("QAS01TraceHelperName", pfade["trace_helper_fx"]),
              pruefaufruf("'QAS01T'≡QAS01TraceHelperName")]
     fordere(k["tests"].keys() == TESTS.keys(), "Umfang der Teiltests")
+    setup.extend(jahreskopien({b["name"]: b for b in sperre["blocks"]}))
     for name, (original, _, _, laenge) in TESTS.items():
         [block] = [x for x in sperre["blocks"] if x["name"] == original]
         daten, teile = aliasdaten(name, block, kopf)
@@ -198,14 +246,20 @@ def statische_pruefung(k, raw, qa):
         def pfad(f):
             return pfade[name+"_"+f]
         belege = ec_programm(ec, pfad)
+        if name == "oracle":
+            start = ["QAS01Form←⍬"]
+            zusatz = formatiere("(≢⍴QAS01Form),(⍴QAS01Form),QAS01Form", pfad("form"))
+        else:
+            start = ["QAS01Ort←0", "QAS01Formen←⍬"]
+            zusatz = formatiere("QAS01Ort,QAS01Formen", pfad("ort"))
         setup.extend([*manifest["test_initializers"], "QAS01TraceTie←"+ucs(pfad("trace"))+" ⎕NCREATE 0",
                       ucs(daten["trace_header"])+" ⎕NAPPEND QAS01TraceTie",
                       *(v+"←"+vektor(t) for v, t in zip(variablen, teile)),
                       stamm+"Def←"+",".join(variablen), formatiere("⍴"+stamm+"Def", pfad("def_count")),
                       pruefaufruf(f"(,{laenge})≡⍴{stamm}Def"), f"{stamm}Name←⎕FX {stamm}Def",
                       formatiere(stamm+"Name", pfad("fx")), pruefaufruf(f"'{stamm}Main'≡{stamm}Name"),
-                      "QAS01TraceOK←1", f"{ec}←⎕EC '{stamm}Main'", pruefaufruf(f"(,3)≡⍴{ec}"),
-                      *(belege[i] for i in (0, 1, 4, 2, 5, 3, 6)), pruefaufruf("1≡QAS01TraceOK")])
+                      *start, "QAS01TraceOK←1", f"{ec}←⎕EC '{stamm}Main'", pruefaufruf(f"(,3)≡⍴{ec}"),
+                      *(belege[i] for i in (0, 1, 4, 2, 5, 3, 6)), pruefaufruf("1≡QAS01TraceOK"), zusatz])
     schluss = transport(p, k, setup)
     gesamt = "8000001 , (⍴(⍕QAS01OwnershipSetupEC)) , 8000002 , (⎕UCS , (⍕QAS01OwnershipSetupEC))"
     fordere(schluss == [f"QAS01OwnershipSetupEC←QAS01SetupPhaseEC{n:02d}",
@@ -262,6 +316,17 @@ def spur(lese, name, test, daten):
     fordere(text == "".join(tokens), "Unvollständige oder abweichende Spur")
 
 
+def zusatzbeleg(lese, name, daten):
+    feld = "oracle_form" if name == "oracle" else "year_ort"
+    roh = lese(feld)
+    zahlen = daten[feld] = list(map(int, roh.replace("¯", "-").split()))
+    if name == "oracle":
+        fordere(roh == "1 1 2", "Abweichende Form von sauceB")
+    else:
+        fordere(zahlen and zahlen[0] == 565 and all(z >= 0 for z in zahlen)
+                and all(re.fullmatch(r"[0-9]+", x) for x in roh.split()), "Jahresdiagnose unvollständig")
+
+
 def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
     ergebnis = dict(stage01="NOT_ACCEPTED", source_commit=QUELLE, qa_commit=qa, statisch=statisch,
                     fehler=[], tests={}, phasen=[])
@@ -310,6 +375,7 @@ def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
                 pruefpunkt(teil, f, exakt, name+"_"+f, soll)
             pruefpunkt(teil, "Spur", spur, lese, name, test, daten)
             pruefpunkt(teil, "Rückgabe", rueckgabe, lese, name, daten)
+            pruefpunkt(teil, "Zusatzbeleg", zusatzbeleg, lese, name, daten)
             daten["vollstaendig"] = not teil
             fehler.extend(name+" – "+eintrag for eintrag in teil)
     except Exception as exc:
