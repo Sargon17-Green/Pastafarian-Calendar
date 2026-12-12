@@ -1,0 +1,50 @@
+name: Chapel — канонічний Stage54 INTEGRATION
+on:
+  push:
+    paths:
+      - 'src/CalendarSpaghetti.chpl'
+      - 'test/stage54_integration_tests.chpl'
+      - 'test/stage54_integration_audit.py'
+      - 'test/run_stage54_integration_tests.sh'
+      - 'src/SauceWithScars.chpl'
+      - '.github/workflows/chapel-stage54-integration.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/Chapel+Українська-мова'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Встановити точну версію Chapel 2.10.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chapel-stage54-integration-setup"
+          exec > >(tee "$RUNNER_TEMP/chapel-stage54-integration-setup/install.log") 2>&1
+          package=chapel-2.10.0-1.ubuntu24.amd64.deb
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 "https://github.com/chapel-lang/chapel/releases/download/2.10.0/$package" -o "$RUNNER_TEMP/$package"
+          printf '%s  %s\n' 8e2c0179f553bbb86eb3b5a064ca16253ea00f939e1371cb5502e35861aba30f "$RUNNER_TEMP/$package" | sha256sum -c -
+          sudo timeout --kill-after=10s 300s apt-get update -qq
+          sudo timeout --kill-after=10s 1800s apt-get install -y "$RUNNER_TEMP/$package"
+          rm -- "$RUNNER_TEMP/$package"
+      - name: Перевірити канонічний Stage54 INTEGRATION
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/run_stage54_integration_tests.sh 2>&1 | tee "$RUNNER_TEMP/chapel-stage54-integration-native.log"
+          grep -Fxq 'STAGE_54_INTEGRATION_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage54-integration-native.log"
+      - name: Зберегти докази навіть у разі помилки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage54-integration-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage54-integration-native.log
+            ${{ runner.temp }}/chapel-stage54-integration-evidence/
+            ${{ runner.temp }}/chapel-stage54-integration-setup/
+          if-no-files-found: error
+          retention-days: 30
