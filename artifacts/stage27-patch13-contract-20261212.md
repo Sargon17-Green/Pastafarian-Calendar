@@ -1,0 +1,7 @@
+# Etapa 27 · PATCH13
+
+Base aceptada `007045ddfb0fcb7ba55db446c14a556855b3dd59`. PATCH13 y anexo §9. Conservar el candidato en TMP5 y el límite en TMP6 durante ambos sentidos del rechazo. La conversión directa de la unidad no llama a SAVE. Los tres selectores solo acceden a biasedLegacyPick o su versión de 32 bits al salir por x≤L. Comprobar mediante sustituciones reversibles sobre el blob admitido, sin cambios en las demás funciones.
+
+Exigir los 156 casos fijados en DISCOVERY13, incluidos los 58 rechazos, en la ruta de celdas amplias y todas las entradas representables de la matriz en la ruta pequeña, además del selector especializado para N=922. Comparar respuesta, límite, candidato aceptado, entradas y centinelas. Las dos exportaciones que produjeron las trampas se recuperan literalmente de DISCOVERY13 y deben devolver 922 sin error. Comprobar la matriz 56+56 y las regresiones de sucesores, captura, rondas, vertidos, orden, molienda, gotas y controles básicos sobre el candidato. Mantener separadas las tres ejecuciones históricas ancladas. La prueba no presupone aleatoriedad ni habilita la vía de rangos superiores a M como parte de esta etapa.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

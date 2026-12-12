@@ -1276,20 +1276,27 @@
       (else (local.set $dst (call $w_mag_sub (local.get $b) (local.get $a))) (call $w_set_sign (local.get $dst) (local.get $sb))))
     (local.get $dst))
 
+  ;; PATCH13. La unidad cabe directamente. SAVE reutilizaría TMP5 y TMP6.
   (func $ring_step_residue (param $x i32) (param $step i32)
     (if (i32.eq (local.get $step) (i32.const 1))
       (then
         (if (i32.eqz (call $cmp (local.get $x) (global.get $M)))
-          (then (call $r_from_u64 (local.get $x) (i64.const 1)))
+          (then (call $from_u64 (local.get $x) (i64.const 1)))
           (else (call $r_add_small (local.get $x) (local.get $x) (i32.const 1)))))
       (else
-        (call $r_from_u64 (global.get $TMP7) (i64.const 1))
+        (call $from_u64 (global.get $TMP7) (i64.const 1))
         (if (i32.eqz (call $cmp (local.get $x) (global.get $TMP7)))
           (then (call $copy_r (local.get $x) (global.get $M)))
           (else (call $sub (local.get $x) (local.get $x) (global.get $TMP7)))))))
 
+  ;; Solo se llega aquí con x aceptado. Si x mod n es cero, el rango es n.
+  (func $biasedLegacyPick32 (param $x i32) (param $n i32) (result i32)
+    (local $rr i32)
+    (local.set $rr (call $r_mod_small (local.get $x) (local.get $n)))
+    (if (result i32) (i32.eqz (local.get $rr)) (then (local.get $n)) (else (local.get $rr))))
+
   (func $choose_922 (param $first i32) (param $step i32) (result i32)
-    (local $rem i32) (local $rr i32)
+    (local $rem i32)
     ;; limit = M - (M mod 922).
     (local.set $rem (call $r_mod_small (global.get $M) (i32.const 922)))
     (call $from_u64 (global.get $TMP7) (i64.extend_i32_u (local.get $rem)))
@@ -1299,9 +1306,7 @@
       (br_if $accept (i32.le_s (call $cmp (global.get $TMP5) (global.get $TMP6)) (i32.const 0)))
       (call $ring_step_residue (global.get $TMP5) (local.get $step))
       (br $again)))
-    ;; ((x-1) mod 922)+1 equivale a x mod 922, sustituyendo 0 por 922.
-    (local.set $rr (call $r_mod_small (global.get $TMP5) (i32.const 922)))
-    (if (result i32) (i32.eqz (local.get $rr)) (then (i32.const 922)) (else (local.get $rr))))
+    (call $biasedLegacyPick32 (global.get $TMP5) (i32.const 922)))
 
   (func $gate_gap_wide (param $magnitude i32) (param $signStep i32) (result i32)
     (local $f i32) (local $signedMag i32) (local $q i32) (local $dir i32) (local $rank i32)
@@ -1424,7 +1429,7 @@
     (local.get $gap))
 
   (func $choose_small_n (param $first i32) (param $step i32) (param $n i32) (result i32)
-    (local $rem i32) (local $rr i32)
+    (local $rem i32)
     (if (i32.le_u (local.get $n) (i32.const 0)) (then unreachable))
     (local.set $rem (call $r_mod_small (global.get $M) (local.get $n)))
     (call $copy_r (global.get $TMP6) (global.get $M))
@@ -1437,8 +1442,7 @@
       (br_if $accept (i32.le_s (call $cmp (global.get $TMP5) (global.get $TMP6)) (i32.const 0)))
       (call $ring_step_residue (global.get $TMP5) (local.get $step))
       (br $again)))
-    (local.set $rr (call $r_mod_small (global.get $TMP5) (local.get $n)))
-    (if (result i32) (i32.eqz (local.get $rr)) (then (local.get $n)) (else (local.get $rr))))
+    (call $biasedLegacyPick32 (global.get $TMP5) (local.get $n)))
 
   (func $year_new (param $number i32) (param $openIdx i32) (param $closeIdx i32) (param $openDay i32) (param $closeDay i32) (result i32)
     (local $r i32)
@@ -2070,6 +2074,12 @@
       (then (if (i32.eqz (call $s_cmp (local.get $s_x) (local.get $s_space))) (then (call $s_copy (local.get $s_x) (global.get $s_ONE))) (else (call $s_add_small (local.get $s_x) (local.get $s_x) (i32.const 1)))))
       (else (if (i32.eqz (call $s_cmp (local.get $s_x) (global.get $s_ONE))) (then (call $s_copy (local.get $s_x) (local.get $s_space))) (else (call $s_sub_small (local.get $s_x) (local.get $s_x) (i32.const 1)))))))
 
+  ;; PATCH13. El módulo de legado recibe la primera respuesta admitida.
+  (func $biasedLegacyPick (param $s_x i32) (param $s_n i32) (param $s_dst i32)
+    (call $s_sub_small (global.get $s_TMP0) (local.get $s_x) (i32.const 1))
+    (call $s_divmod_q_lt_m (global.get $s_Q) (global.get $s_R) (global.get $s_TMP0) (local.get $s_n))
+    (call $s_add_small (local.get $s_dst) (global.get $s_R) (i32.const 1)))
+
   (func $s_choose_short (param $s_first i32) (param $s_step i32) (param $s_n i32) (param $s_dst i32)
     ;; q=floor(M/N), limit=q*N. Como M < N*M, divmod_q_lt_m es válido.
     (call $s_divmod_q_lt_m (global.get $s_Q) (global.get $s_R) (global.get $s_M) (local.get $s_n))
@@ -2079,10 +2089,7 @@
       (br_if $s_accept (i32.le_s (call $s_cmp (global.get $s_CUR) (global.get $s_LIMIT)) (i32.const 0)))
       (call $s_ring_step (global.get $s_CUR) (local.get $s_step))
       (br $s_again)))
-    ;; rango = ((x-1) mod N)+1.
-    (call $s_sub_small (global.get $s_TMP0) (global.get $s_CUR) (i32.const 1))
-    (call $s_divmod_q_lt_m (global.get $s_Q) (global.get $s_R) (global.get $s_TMP0) (local.get $s_n))
-    (call $s_add_small (local.get $s_dst) (global.get $s_R) (i32.const 1)))
+    (call $biasedLegacyPick (global.get $s_CUR) (local.get $s_n) (local.get $s_dst)))
 
   (func $s_choose_wide (param $s_first i32) (param $s_step i32) (param $s_n i32) (param $s_dst i32)
     (local $s_places i32) (local $s_j i32)
