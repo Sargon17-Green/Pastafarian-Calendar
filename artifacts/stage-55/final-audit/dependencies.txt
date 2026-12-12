@@ -1,0 +1,9 @@
+stage38_legacy artifacts/stage-38/year-cache/legacy19.sql
+stage39_patch artifacts/stage-39/guarded-year-cache/patch19.sql
+stage44_legacy artifacts/stage-44/canonical-discovery22/legacy22.sql
+stage45_patch artifacts/stage-45/canonical-patch22/patch22.sql
+stage47_patch artifacts/stage-47/canonical-patch23/patch23.sql
+stage48_legacy artifacts/stage-48/canonical-discovery24/legacy24.sql
+stage49_patch artifacts/stage-49/canonical-patch24/patch24.sql
+stage50_legacy artifacts/stage-50/canonical-discovery25/legacy25.sql
+stage51_patch artifacts/stage-51/canonical-patch25/patch25.sql

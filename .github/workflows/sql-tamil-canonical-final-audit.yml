@@ -1,0 +1,111 @@
+name: SQL தமிழ் — கட்டம் 55 FINAL-AUDIT
+on:
+  push:
+    branches: ['SQL\+தமிழ்']
+    paths:
+      - '.github/workflows/sql-tamil-canonical-final-audit.yml'
+      - 'artifacts/stage-55/final-audit/**'
+permissions:
+  contents: read
+concurrency:
+  group: sql-tamil-stage55-final-audit
+  cancel-in-progress: false
+jobs:
+  isolated-final-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      D: artifacts/stage-55/final-audit
+      BOX: sql-tamil-stage55
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONOPTIMIZE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: கிளை அடையாளம் மற்றும் முந்தைய மூலப் பூட்டுகள்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage55-evidence"
+          mkdir "$out"
+          base=84ea0bb5012800dded5a1674d4ea90d32cc8a89f
+          test "$(git branch --show-current)" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git merge-base --is-ancestor "$base" HEAD
+          git diff --exit-code c039d00098538316fe2c439587032256151fcefb HEAD -- sql/
+          git diff --exit-code "$base" HEAD -- . ":(exclude)$D/**" ':(exclude).github/workflows/sql-tamil-canonical-final-audit.yml'
+          git diff --check "$base" HEAD
+          git diff --name-status "$base" HEAD > "$out/changed-paths.txt"
+          grep -Fxq CURRENT_STAGE=55 DEVELOPMENT_STAGE.md
+          grep -Fxq STAGE54_STATUS=ACCEPTED_GREEN DEVELOPMENT_STAGE.md
+          grep -Fxq STAGE55_STATUS=OPEN_NOT_ACCEPTED DEVELOPMENT_STAGE.md
+          test "$(git hash-object "$D/locks.txt")" = 4eaca48936ffa23b216635ae98b0367bfa3094bf
+          test "$(git hash-object "$D/CONTRACT.md")" = 2ae78cc8361d1063b7ce3aa56b55b0d02280a0dc
+          while read -r expected path; do
+            test "$(git hash-object "$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/checked-locks.txt"
+          done < "$D/locks.txt"
+          test "$(wc -l < "$out/checked-locks.txt")" -eq 86
+          cmp "$out/checked-locks.txt" "$D/locks.txt"
+          git ls-tree -r HEAD -- "$D" .github/workflows/sql-tamil-canonical-final-audit.yml > "$out/test-tree.txt"
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nTESTED_SHA=%s\nRUN_ID=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | tee "$out/versions.txt"
+          python3 --version | tee -a "$out/versions.txt"
+          python3 artifacts/stage-42/canonical-discovery21/derive_inputs.py | cmp - artifacts/stage-42/canonical-discovery21/fixtures.json
+      - name: வலையற்ற தனிமைப்படுத்தப்பட்ட தரவுத்தளம்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage55-evidence"
+          timeout 120s docker run -d --name "$BOX" --network none --cpus=2 --memory=2g --memory-swap=2g -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.12
+          docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$BOX" | tee "$out/limits.txt"
+          grep -Fxq 'none 2000000000 2147483648 2147483648' "$out/limits.txt"
+          docker inspect -f '{{.Image}}' "$BOX" >> "$out/versions.txt"
+          for n in $(seq 1 60); do
+            if docker exec "$BOX" pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          timeout 125s docker exec -u postgres -e PGOPTIONS='-c statement_timeout=120000' "$BOX" createdb candidate_prod
+          timeout 125s docker exec -u postgres "$BOX" psql -XAt -d candidate_prod -c 'SHOW server_version;' | tee -a "$out/versions.txt"
+          grep -q '^17\.12 ' "$out/versions.txt"
+      - name: உண்மை உள்ளீடுகள், நியமன வழிகள் மற்றும் தனிமைச் சோதனை
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 3200s python3 -u "$D/run.py" | tee "$RUNNER_TEMP/stage55-evidence/runtime.txt"
+      - name: சுயாதீனக் கணக்கீடும் முழுத் தணிக்கையும்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage55-evidence"
+          timeout 120s python3 "$D/audit55.py" "$out/fixtures.json" "$out/ranks.csv" "$out/actual.jsonl" | tee "$out/audit.json"
+          for db in candidate_prod isolated_qa; do
+            for phase in before after; do
+              cmp "$out/candidate_prod-before-pastafari_sql_tamil.sql" "$out/$db-$phase-pastafari_sql_tamil.sql"
+            done
+          done
+          echo STAGE55_SQL_AUDIT=PASS | tee "$out/summary.txt"
+      - name: தரவுத்தளப் பதிவும் அகற்றலும்
+        if: always()
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/stage55-evidence"
+          mkdir -p "$out"
+          docker logs "$BOX" > "$out/postgres.log" 2>&1 || true
+          docker rm -f "$BOX" || true
+      - name: சான்றுப் பட்டியல்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage55-evidence"
+          find . -maxdepth 1 -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 -r sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage55-final-audit
+          path: ${{ runner.temp }}/stage55-evidence/*
+          if-no-files-found: error
+          retention-days: 90

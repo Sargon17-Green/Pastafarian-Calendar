@@ -1,0 +1,202 @@
+{
+  "answers": {
+    "across": {
+      "answer": {
+        "cutlet_name": "அக்காத்",
+        "day_in_cutlet": 1,
+        "day_in_month": 15,
+        "month_name": "கிணறு",
+        "year_number": 5000
+      },
+      "c": -15055672,
+      "steps": 0,
+      "structure": "27f7503c04fa158f3c4dc90ba3b107022ee046c6a33561f18b91de73fef3fd37",
+      "t": -15055670,
+      "weaving_count_sha256": "e767811df9c14909a3ed2961e63b8ed36d52787e1c807175785be4921c02c76e",
+      "weaving_rank_sha256": "29401b9188a0f47341aa66a5884143eb1f9e979d19adbd996e167cc61b53c802"
+    },
+    "back": {
+      "answer": {
+        "cutlet_name": "தேள்",
+        "day_in_cutlet": 502,
+        "day_in_month": 106,
+        "month_name": "குங்கிலியம்",
+        "year_number": 5000
+      },
+      "c": -15055670,
+      "steps": 0,
+      "structure": "06fd84b81ce2372d167e372c85d6b5979f2718a448db8179a8ede49cbae26a50",
+      "t": -15055672,
+      "weaving_count_sha256": "b3473116a825dcb8b7ec09441b30f64974263a9f9e0d4e01513c3cea951acc55",
+      "weaving_rank_sha256": "c48b97d710cc1e51f7ce429c615443ae4d020a622e098bbc448a902d3fcdd485"
+    },
+    "close": {
+      "answer": {
+        "cutlet_name": "ஆறு",
+        "day_in_cutlet": 218,
+        "day_in_month": 105,
+        "month_name": "மகிழ்ச்சி",
+        "year_number": 5000
+      },
+      "c": -15055671,
+      "steps": 0,
+      "structure": "f2aa4922bc0cb2b62a1146ff82de3fbfd6682682b2380afd142409c24560d63b",
+      "t": -15053459,
+      "weaving_count_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+      "weaving_rank_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+    },
+    "first": {
+      "answer": {
+        "cutlet_name": "அக்காத்",
+        "day_in_cutlet": 1,
+        "day_in_month": 1,
+        "month_name": "ஒட்டகம்",
+        "year_number": 5000
+      },
+      "c": -15055671,
+      "steps": 0,
+      "structure": "f2aa4922bc0cb2b62a1146ff82de3fbfd6682682b2380afd142409c24560d63b",
+      "t": -15057702,
+      "weaving_count_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+      "weaving_rank_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+    },
+    "inside": {
+      "answer": {
+        "cutlet_name": "அக்காத்",
+        "day_in_cutlet": 759,
+        "day_in_month": 20,
+        "month_name": "உருக்",
+        "year_number": 5000
+      },
+      "c": -15055671,
+      "steps": 0,
+      "structure": "f2aa4922bc0cb2b62a1146ff82de3fbfd6682682b2380afd142409c24560d63b",
+      "t": -15056944,
+      "weaving_count_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+      "weaving_rank_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+    },
+    "left": {
+      "answer": {
+        "cutlet_name": "கொத்து",
+        "day_in_cutlet": 502,
+        "day_in_month": 14,
+        "month_name": "எள்",
+        "year_number": 5000
+      },
+      "c": -15055672,
+      "steps": 0,
+      "structure": "27f7503c04fa158f3c4dc90ba3b107022ee046c6a33561f18b91de73fef3fd37",
+      "t": -15055672,
+      "weaving_count_sha256": "e767811df9c14909a3ed2961e63b8ed36d52787e1c807175785be4921c02c76e",
+      "weaving_rank_sha256": "29401b9188a0f47341aa66a5884143eb1f9e979d19adbd996e167cc61b53c802"
+    },
+    "negative": {
+      "answer": {
+        "cutlet_name": "சாம்பல்",
+        "day_in_cutlet": 1,
+        "day_in_month": 1,
+        "month_name": "உப்பு",
+        "year_number": -1
+      },
+      "c": -15055671,
+      "steps": 5001,
+      "structure": "2b96847ee3e8c95245834fb7b0df3d46da660946aa9ca9f8af23773cf7ef2edf",
+      "t": -36387500,
+      "weaving_count_sha256": "c4a6e6e7d1662ca12cd685540083457b82caa7046faccffc964fe2a493444cf2",
+      "weaving_rank_sha256": "e3b3c329dc4db14552a91904182abec7c5c730660d4204dfc00038da129ca8da"
+    },
+    "next": {
+      "answer": {
+        "cutlet_name": "கொத்து",
+        "day_in_cutlet": 1,
+        "day_in_month": 1,
+        "month_name": "பாபிலோன்",
+        "year_number": 5001
+      },
+      "c": -15055671,
+      "steps": 1,
+      "structure": "5f783858ccfd914badc5888774cc19bb7dee7c3c2e8846f0ef2c3eacc1a7bbb0",
+      "t": -15053458,
+      "weaving_count_sha256": "82cf8a2d71f09f203438bd2abc70e30234c2b2ef0a045e1e45fca8151d6e6cb5",
+      "weaving_rank_sha256": "ac8a4fb52a71feaeb71ace720fdd011ae740750cccd13e7a9d3c27582daa6da3"
+    },
+    "one": {
+      "answer": {
+        "cutlet_name": "கொத்து",
+        "day_in_cutlet": 14,
+        "day_in_month": 71,
+        "month_name": "மாவு",
+        "year_number": 1
+      },
+      "c": -15055671,
+      "steps": 4999,
+      "structure": "9a3161fb2d2b8a6c10d8963de2e9d6bca9ed3054fe0b92aeb41a837b95407400",
+      "t": -36375945,
+      "weaving_count_sha256": "91dc1ccbe5ed7070e82869169ee914eb6beed8d7da37598ccbea88bef32d65a6",
+      "weaving_rank_sha256": "991eda7d9ab62e74bddac95cd48acdeb725950f10c95b9aca567792ce9556627"
+    },
+    "prior": {
+      "answer": {
+        "cutlet_name": "அக்காத்",
+        "day_in_cutlet": 433,
+        "day_in_month": 121,
+        "month_name": "மூடிய கதவு",
+        "year_number": 4999
+      },
+      "c": -15055671,
+      "steps": 1,
+      "structure": "d69882775099862e9cfcaa5771789c24a7a8db1d834fd115c3c2a6ff193f473d",
+      "t": -15057703,
+      "weaving_count_sha256": "f2a32f7fdf645f6cff53665d1e257eb5053b2e461c1ddbb693e048183bcd7749",
+      "weaving_rank_sha256": "bd0f91fedd1a221f8643398973fbc0eab6283528e825c8901dae08718dca640f"
+    },
+    "right": {
+      "answer": {
+        "cutlet_name": "தேள்",
+        "day_in_cutlet": 504,
+        "day_in_month": 112,
+        "month_name": "கிணறு",
+        "year_number": 5000
+      },
+      "c": -15055670,
+      "steps": 0,
+      "structure": "06fd84b81ce2372d167e372c85d6b5979f2718a448db8179a8ede49cbae26a50",
+      "t": -15055670,
+      "weaving_count_sha256": "b3473116a825dcb8b7ec09441b30f64974263a9f9e0d4e01513c3cea951acc55",
+      "weaving_rank_sha256": "c48b97d710cc1e51f7ce429c615443ae4d020a622e098bbc448a902d3fcdd485"
+    },
+    "self": {
+      "answer": {
+        "cutlet_name": "தேள்",
+        "day_in_cutlet": 503,
+        "day_in_month": 56,
+        "month_name": "கிணறு",
+        "year_number": 5000
+      },
+      "c": -15055671,
+      "steps": 0,
+      "structure": "f2aa4922bc0cb2b62a1146ff82de3fbfd6682682b2380afd142409c24560d63b",
+      "t": -15055671,
+      "weaving_count_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8",
+      "weaving_rank_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3"
+    },
+    "zero": {
+      "answer": {
+        "cutlet_name": "வெண்கலம்",
+        "day_in_cutlet": 1284,
+        "day_in_month": 117,
+        "month_name": "மாதுளை",
+        "year_number": 0
+      },
+      "c": -15055671,
+      "steps": 5000,
+      "structure": "1ed59319a75984ec0d2ab5fbe53ff9eb59b762cfa030f37304eb04f33d035cf4",
+      "t": -36378305,
+      "weaving_count_sha256": "96d5e8950c0eb8a0b92008c0ba35fbd8913ee37cac02fc21a8ef0d361ab77ee6",
+      "weaving_rank_sha256": "f25b5cf248fd664f68179824cc5901d91f121eedf96ec19e851ec9995f31cdc9"
+    }
+  },
+  "gaps": "51b864d612f603c98946d3d8ed850cbc23c6a41a5bd2f5f8ad675f5d40a0d889",
+  "ordered_gaps": "240c628d72b58f902a0b5a68ef7c071d013b196982f85ef79afd2eded7848d83",
+  "years": "38378624c1678187d4b46a7ce4367edb081d38d60616ef65cdd1bc3f7c13d69a"
+}
