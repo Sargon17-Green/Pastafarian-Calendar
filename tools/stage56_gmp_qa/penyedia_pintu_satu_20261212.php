@@ -6,6 +6,7 @@ use Pastafari\Stage01\SourceLanguageCatalog;
 use Pastafari\Stage01\Patches\DateTuplePatch23;
 use Pastafari\Stage01\Patches\YearStructureProvider56;
 use Pastafari\Stage01\Patches\MonthWeavingRanker56;
+use Pastafari\Stage01\Patches\Stage56YearStructureValidator56;
 
 const PROJEK = 'PC-BRANCH-PHP-MALAY';
 const SUMBER = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786';
@@ -45,6 +46,7 @@ function kaji(array $args): array {
     if (OFSET_QA === 1) {
         require_once __DIR__.'/../../src/Patches/Stage56YearStructureValidator56.php';
         require_once __DIR__.'/SampulPintuQa56.php';
+        sah(is_callable([Stage56YearStructureValidator56::class, 'validate']), 'PENGESAH_TIADA');
         $batas = array_column($tahun, null, 'number');
         $lo = $batas[4999]['openGateIndex'];
         $hi = $batas[5001]['closeGateIndex'];
