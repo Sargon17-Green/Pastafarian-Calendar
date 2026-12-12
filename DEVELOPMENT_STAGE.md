@@ -4,10 +4,10 @@ CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=18
 CURRENT_PATCH=18
 LAST_COMPLETED_DISCOVERY=18
-LAST_COMPLETED_PATCH=17
-LAST_COMPLETED_STAGE=36
+LAST_COMPLETED_PATCH=18
+LAST_COMPLETED_STAGE=37
 EXPECTED_REPOSITORY_STATE=GREEN
-CANONICAL_STAGE37_PATCH18_ACCEPTANCE=NOT_ACCEPTED
+CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=NOT_ACCEPTED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
 FOREIGN_LANGUAGE_USAGE=NONE
@@ -1152,3 +1152,28 @@ CANONICAL_STAGE37_ACCEPTANCE=NOT_ACCEPTED
 CANONICAL_STAGE38_ACCEPTANCE=NOT_CLAIMED
 
 Історичні записи Stage37 DISCOVERY19 і Stage38 INTERNAL BOUNDARIES є додатковими дослідженнями; їхні фактичні прийняття, назви та докази збережено. Вони не замінюють канонічних Stage37 PATCH18 і Stage38 DISCOVERY19. Перед відкриттям перевірити повноту передумови Stage36; адміністративний дозвіл більше не потрібний. Цей актуальний запис замінює попередні вказівки щодо паузи або позапослідовного NEXT, не змінюючи історичних маркерів. PRODUCTION_GATE=NOT_ACCEPTED; STAGE6_NOT_CLAIMED.
+
+## 2026-12-12 — прийняття канонічного Stage37 PATCH18
+
+CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
+CANONICAL_STAGE37_TEST_HEAD=26d2b7a91249067a5b0db1f360c7edc1430a3544
+CANONICAL_STAGE37_TEST_TREE=ec37e5c56671572d7e8facb4408d2ed7c5ef90d7
+CANONICAL_STAGE37_TEST_PARENT=f7707c3bd4670f436471c62be217c786699b0d34
+CANONICAL_STAGE37_RUN=48979030683
+CANONICAL_STAGE37_JOB=150647151761
+CANONICAL_STAGE37_ARTIFACT=16618383481
+CANONICAL_STAGE37_ARTIFACT_BYTES=6570
+CANONICAL_STAGE37_ARTIFACT_SHA256=ca144285c304f63ac3b034d9ddecd6b643e42493358edc2b7cd1565fa1e0e2f1
+CANONICAL_STAGE37_CRC=16/16
+CANONICAL_STAGE37_MANIFEST=13/13
+CANONICAL_STAGE37_NATIVE=PASS
+CANONICAL_STAGE37_DIFFERENTIAL=PASS;boundaries=9;wrong_guesses=6;controls=3;next=4;previous=4;estimates=8
+CANONICAL_STAGE37_EXITS=compile0;native0;audit0;runner0
+CANONICAL_STAGE37_ORACLE_IN_ACTUAL_IMPORT_CLOSURE=ABSENT
+CANONICAL_STAGE37_PRIOR_SOURCE_AND_TESTS=UNCHANGED
+CANONICAL_NEXT=STAGE38_DISCOVERY19_YEAR_NUMBER_CACHE
+CANONICAL_STAGE38_ACCEPTANCE=NOT_ACCEPTED
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
+
+Завершені CI та кроки встановлення, перевірки, завантаження SUCCESS. Архів завантажено й повторно перевірено побайтно; усі 17 рядків незалежно перераховано зі знімка Stage36. Самотест аудитора відхилив 9/9 пошкоджень. Перевірено замкнений ланцюг імпортів фактичного модуля (36 власних модулів, без нормативного оракула); попередні джерела й тести незмінні, канонічні назви заблоковані. Прийнято тільки Stage37, не весь конвертер. Попередній дослід з прямим оракулом і невдала компіляція збережені за первісними SHA та артефактами. Канонічний Stage38 досліджує кеш за одним номером року; попередні позапослідовні дослідження не замінюють його. Адміністративної паузи немає.

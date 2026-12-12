@@ -37,6 +37,12 @@ on:
       - 'docs/STAGE36_OLD_JUMP_AUDIT_20261212.md'
       - 'docs/STAGE37_PATCH18_CONTRACT.md'
       - '.github/workflows/chapel-stage37-patch18.yml'
+      - 'src/Discovery19YearNumberCache.chpl'
+      - 'test/stage38_canonical_discovery19_tests.chpl'
+      - 'test/stage38_canonical_discovery19_audit.py'
+      - 'test/run_stage38_canonical_discovery19_tests.sh'
+      - 'docs/STAGE38_CANONICAL_DISCOVERY19_CONTRACT.md'
+      - '.github/workflows/chapel-stage38-canonical-discovery19.yml'
   pull_request:
 
 permissions:

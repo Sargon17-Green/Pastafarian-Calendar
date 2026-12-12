@@ -27,3 +27,28 @@ PRODUCTION_GATE=NOT_ACCEPTED
 Новий фактичний маршрут не імпортує нормативного оракула: власний реєстр воріт через PATCH15, якір через PATCH17/16, суміжний рік через PATCH14 (печатки 11/12), старий oldJumpGuess незмінний за формулою і виконується тільки після обходу. Нормативні процедури не викликаються; незмінний заморожений знімок є виключно тестовим еталоном. Контракт меж, диференціал 9+8 проб, бюджети та критерії не послаблено. Новий код не є підтвердженим до завершення окремого точного Native і перевірки артефакту. Не додається кеш років: канонічні DISCOVERY19/PATCH19 стосуються помилкового ключа кешу лише за номером року та трьох перевірок його значення. Позапослідовні календарні дослідження залишаються окремими.
 
 Перший незалежний кандидат f7707c3bd4670f436471c62be217c786699b0d34: запуск 48978894628, завдання 150646715187, артефакт 16617929326, 5460 байтів, SHA256 6c1efe47585e1f3c8b56d5c0cf728224118e76c170441e3f5bb8cbb7ed847803, CRC12/12, маніфест9/9. Ізоляція джерел, відсутність прямого імпорту нормативного оракула, заморожений еталон і самотест аудитора PASS; compile.exit=1, runner.exit=1: зарезервовані типи Chapel index та shared. Native і диференціал не запускалися. Виправлення обмежене перейменуванням цих ідентифікаторів і перевіркою точного батьківського SHA; алгоритм, аудитор, еталон, тести й бюджети незмінні. Прийняття очікує нового доказу.
+
+## 2026-12-12 — прийняття канонічного Stage37 PATCH18
+
+CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
+CANONICAL_STAGE37_TEST_HEAD=26d2b7a91249067a5b0db1f360c7edc1430a3544
+CANONICAL_STAGE37_TEST_TREE=ec37e5c56671572d7e8facb4408d2ed7c5ef90d7
+CANONICAL_STAGE37_TEST_PARENT=f7707c3bd4670f436471c62be217c786699b0d34
+CANONICAL_STAGE37_RUN=48979030683
+CANONICAL_STAGE37_JOB=150647151761
+CANONICAL_STAGE37_ARTIFACT=16618383481
+CANONICAL_STAGE37_ARTIFACT_BYTES=6570
+CANONICAL_STAGE37_ARTIFACT_SHA256=ca144285c304f63ac3b034d9ddecd6b643e42493358edc2b7cd1565fa1e0e2f1
+CANONICAL_STAGE37_CRC=16/16
+CANONICAL_STAGE37_MANIFEST=13/13
+CANONICAL_STAGE37_NATIVE=PASS
+CANONICAL_STAGE37_DIFFERENTIAL=PASS;boundaries=9;wrong_guesses=6;controls=3;next=4;previous=4;estimates=8
+CANONICAL_STAGE37_EXITS=compile0;native0;audit0;runner0
+CANONICAL_STAGE37_ORACLE_IN_ACTUAL_IMPORT_CLOSURE=ABSENT
+CANONICAL_STAGE37_PRIOR_SOURCE_AND_TESTS=UNCHANGED
+CANONICAL_NEXT=STAGE38_DISCOVERY19_YEAR_NUMBER_CACHE
+CANONICAL_STAGE38_ACCEPTANCE=NOT_ACCEPTED
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
+
+Завершені CI та кроки встановлення, перевірки, завантаження SUCCESS. Архів завантажено й повторно перевірено побайтно; усі 17 рядків незалежно перераховано зі знімка Stage36. Самотест аудитора відхилив 9/9 пошкоджень. Перевірено замкнений ланцюг імпортів фактичного модуля (36 власних модулів, без нормативного оракула); попередні джерела й тести незмінні, канонічні назви заблоковані. Прийнято тільки Stage37, не весь конвертер. Попередній дослід з прямим оракулом і невдала компіляція збережені за первісними SHA та артефактами. Канонічний Stage38 досліджує кеш за одним номером року; попередні позапослідовні дослідження не замінюють його. Адміністративної паузи немає.
