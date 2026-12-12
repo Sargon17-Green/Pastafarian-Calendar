@@ -28,9 +28,16 @@ jobs:
           test "$GITHUB_EVENT_NAME" = push
           test "$GITHUB_REF" = 'refs/heads/Fortran+English'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 'cab53cae00ab92f3908b1996f36d25140bca3f2f'
-          test "$(git rev-parse HEAD^^)" = '81b4291e8f9a7bf8f4c0484cc76152b28320e037'
-          test "$(git rev-parse HEAD^^{tree})" = '6e4e395dfc5fa3dae19baa7970d01281941a99ba'
+          # This follow-up changes only the two lifecycle workflows.
+          test "$(git show -s --format=%P HEAD)" = '194452a1be8c30e3c0dea24eaf657e9899592ecb'
+          test "$(git rev-parse 194452a1be8c30e3c0dea24eaf657e9899592ecb^{tree})" = '4469af8dbefbf1190dc5a0425d57b6123e1de1ef'
+          test "$(git show -s --format=%P 194452a1be8c30e3c0dea24eaf657e9899592ecb)" = 'cab53cae00ab92f3908b1996f36d25140bca3f2f'
+          git diff --check 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD
+          printf '%s\n' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' > evidence/expected-repair-paths.txt
+          git diff --name-only 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD | LC_ALL=C sort > evidence/actual-repair-paths.txt
+          diff -u evidence/expected-repair-paths.txt evidence/actual-repair-paths.txt
+          test "$(git show -s --format=%P cab53cae00ab92f3908b1996f36d25140bca3f2f)" = '81b4291e8f9a7bf8f4c0484cc76152b28320e037'
+          test "$(git rev-parse 81b4291e8f9a7bf8f4c0484cc76152b28320e037^{tree})" = '6e4e395dfc5fa3dae19baa7970d01281941a99ba'
           test "$(git rev-parse cab53cae00ab92f3908b1996f36d25140bca3f2f^{tree})" = '4b489d189328d79eb5382f6fdd01d5b33fdd9260'
           grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
@@ -60,10 +67,13 @@ jobs:
           test "$(git rev-parse HEAD:test/stage26_discovery13.f90)" = 'ba947b1a9a4ea9b8704764f30d5e70d1a59ddf98'
           test "$(git rev-parse HEAD:test/stage26_discovery13_oracle.py)" = '96fcc71535ce8bb2cebd58cde538ac5a3cc0f9b0'
           git diff --exit-code 81b4291e8f9a7bf8f4c0484cc76152b28320e037 HEAD -- src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 src/patch12_latched_successor.f90 test/stage25_patch12.f90 test/stage25_patch12_oracle.py test/STAGE25_PATCH12_CONTRACT.md test/STAGE24_DISCOVERY12_ACCEPTANCE.md
-          git diff --check HEAD^ HEAD
+          git diff --check cab53cae00ab92f3908b1996f36d25140bca3f2f 194452a1be8c30e3c0dea24eaf657e9899592ecb
+          git diff --check cab53cae00ab92f3908b1996f36d25140bca3f2f HEAD
           printf '%s\n' '.github/workflows/fortran-stage16-discovery08.yml' '.github/workflows/fortran-stage17-patch08.yml' '.github/workflows/fortran-stage21-patch10.yml' '.github/workflows/fortran-stage22-discovery11.yml' '.github/workflows/fortran-stage23-patch11.yml' '.github/workflows/fortran-stage24-discovery12.yml' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' '.github/workflows/stage01-canonical-scroll-stir.yml' 'DEVELOPMENT_STAGE.md' 'src/discovery13_biased_selector.f90' 'test/STAGE26_DISCOVERY13_CONTRACT.md' 'test/stage26_discovery13.f90' 'test/stage26_discovery13_oracle.py' > evidence/expected-paths.txt
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          git diff --name-only cab53cae00ab92f3908b1996f36d25140bca3f2f HEAD | LC_ALL=C sort > evidence/actual-paths.txt
           diff -u evidence/expected-paths.txt evidence/actual-paths.txt
+          git diff --name-only cab53cae00ab92f3908b1996f36d25140bca3f2f 194452a1be8c30e3c0dea24eaf657e9899592ecb | LC_ALL=C sort > evidence/integration-paths.txt
+          diff -u evidence/expected-paths.txt evidence/integration-paths.txt
           sha256sum .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/discovery11_order_memory.f90 src/discovery12_fixed_successor.f90 src/discovery13_biased_selector.f90 src/patch11_order46_latch.f90 src/patch12_latched_successor.f90 test/STAGE24_DISCOVERY12_ACCEPTANCE.md test/STAGE25_PATCH12_ACCEPTANCE.md test/STAGE25_PATCH12_CONTRACT.md test/STAGE26_DISCOVERY13_CONTRACT.md test/stage25_patch12.f90 test/stage25_patch12_oracle.py test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py > evidence/source-sha256.txt
           printf '%s\n' 'STAGE26_EXACT_PARENT_SOURCE_AND_PATH_PREFLIGHT_PASS' > evidence/preflight.txt
       - name: Install compiler
