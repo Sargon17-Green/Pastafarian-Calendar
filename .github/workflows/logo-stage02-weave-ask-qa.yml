@@ -69,7 +69,7 @@ jobs:
           test "$(git hash-object qa/logo_weave_ask_candidate.logo)" = b472c2ce9396751c427403928d9d245956baaf73
           test "$(git hash-object qa/logo_weave_ask_driver.logo)" = b71adacd9c3a79045d1e1941619ec1d6ed1d2c44
           test "$(git hash-object qa/logo_weave_ask_gate.js)" = 0cde59bc807585c02be97f7f5e993ee2becd8337
-          test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 31e6e548ad447864905fad2b4660293e85c74c2d
+          test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 189ca9b9cb4f7dcb9f3cedde7bdee2fe523c0965
           test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = c5f7e10feaccc1e5e3e8b5d37fd04551cda68070
 
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/47911425908" > "$d/month-run.json"
@@ -126,7 +126,10 @@ jobs:
           node --check qa/logo_weave_ask_gate.js
           timeout 180s node qa/logo_weave_lexicographic_extrema_v2.js --anchor | tee "$d/weave-host-anchor.log"
           grep -Fx '{"vectors":56,"words":285,"states":2090}' "$d/weave-host-anchor.log"
-          printf 'load "%s"\n' "$d/bi-optimized.logo" > "$d/driver.logo"
+          printf 'load "%s/bi-optimized.logo\n' "$d" > "$d/driver.logo"
+          expected_load="load \"$d/bi-optimized.logo"
+          test "$(head -n 1 "$d/driver.logo")" = "$expected_load"
+          test -s "$GITHUB_WORKSPACE/crt-cache.logo"
           cat qa/logo_weave_ask_driver.logo >> "$d/driver.logo"
       - name: Konstruktar UCBLogo 6.2.5
         run: |

@@ -36,6 +36,10 @@ La nova subpordego pasis ye SHA `c1b7a18e5bc2730f455efe26c481498d1809bdc2`, run 
 
 La ASK-workflow importas nur tiun artifakton post kontrolo di run, branch, source-SHA, digest, CRC e manifest; ol ne reuzas la timeout-artifakto.
 
+## Korekto di la Native-driver-wrapper (2026-12-12)
+
+La unua ASK-runo `48904709486` / job `150404501062` ne exekutis la test-kodon. La generita `driver.logo` havis superflua fina citilo en la unesma `load`-komando por `bi-optimized.logo`; UCBLogo do serchis dosiero kun citilo en lua nomo. La logu enhavas nur `I can't open file ...bi-optimized.logo"` e la normala ferm-mesajo; nula `WX_ASK_*` marko, nula aserto, nula Native PASS. La Native-exit 0 ne esas test-rezulto. La workflow korektas la komando-formo, kontrolas la unesma linio ante exekuto, e relansas nur la ASK-integration sur nova SHA.
+
 ## Limiti e acepto
 
 - UCBLogo 6.2.5, upstream SHA `a0215433f07384e4c42fe247525867f11e6f32f7`.
