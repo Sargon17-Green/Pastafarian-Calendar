@@ -129,6 +129,12 @@ on:
       - 'test/run_stage52_discovery26_tests.sh'
       - 'docs/STAGE52_DISCOVERY26_CONTRACT.md'
       - '.github/workflows/chapel-stage52-discovery26.yml'
+      - 'src/Patch26OpenClosedYear.chpl'
+      - 'test/stage53_patch26_tests.chpl'
+      - 'test/stage53_patch26_audit.py'
+      - 'test/run_stage53_patch26_tests.sh'
+      - 'docs/STAGE53_PATCH26_CONTRACT.md'
+      - '.github/workflows/chapel-stage53-patch26.yml'
   pull_request:
 
 permissions:
