@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=46
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=47
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=23
-CURRENT_PATCH=22
+CURRENT_PATCH=23
 LAST_COMPLETED_DISCOVERY=23
 LAST_COMPLETED_PATCH=22
 LAST_COMPLETED_STAGE=46
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1420,3 +1420,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE47_PATCH23
 
 Для 4244 днів і 45 місяців потужність має 274 біти й перевищує бюджет навіть за одного байта на рядок. Перевірено всі шість родин, 202 матеріалізовані рядки і три явні обмеження списку. Кожен ранг відновлено незалежно за симетрією й формулою включення та виключення. Журнал 25197 байтів, 209 записів і маркер, SHA256, CRC 16/16, маніфест 13/13, чотири коди 0, самотест 9/9, джерела і кроки підтверджено. Вичерпання пам’яті не спричиняли. Наступне завдання — точний віртуальний список.
+
+## Канонічний Stage47 PATCH23 відкрито
+
+CANONICAL_STAGE47_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE47_CONTRACT=docs/STAGE47_PATCH23_CONTRACT.md
+CANONICAL_STAGE47_ACCEPTANCE=NOT_ACCEPTED
+
+Віртуальний список обчислює блоки точним динамічним підрахунком і зберігає порядок попереднього переліку. 202 попередні рядки, 9 родин, 45 запитів та реальний широкий ранг очікують на перевірку.
