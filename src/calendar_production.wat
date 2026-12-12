@@ -69,7 +69,10 @@
 
   (data (i32.const 32500) "\01\00\00\00\02\00\00\00\03\00\00\00\04\00\00\00\05\00\00\00\01\00\00\00\02\00\00\00")
 
+  ;; PATCH07: el índice directo de legado desplazaría las once lecturas.
+  ;; Se mantiene ese índice y se reserva la fila 0. La antigua fila g-1 ocupa g.
   (data (i32.const 32600)
+    "\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00\00"
     "\03\00\00\00\05\00\00\00\07\00\00\00\0b\00\00\00\01\00\00\00"
     "\05\00\00\00\07\00\00\00\0b\00\00\00\0d\00\00\00\02\00\00\00"
     "\07\00\00\00\0b\00\00\00\0d\00\00\00\11\00\00\00\03\00\00\00"
@@ -750,7 +753,7 @@
       (local.set $g (i32.const 1))
       (block $gd (loop $grind
         (br_if $gd (i32.gt_u (local.get $g) (i32.const 11)))
-        (local.set $row (i32.add (i32.const 32600) (i32.mul (i32.sub (local.get $g) (i32.const 1)) (i32.const 20))))
+        (local.set $row (i32.add (i32.const 32600) (i32.mul (local.get $g) (i32.const 20))))
         (local.set $a (i32.load (local.get $row))) (local.set $b (i32.load offset=4 (local.get $row))) (local.set $c (i32.load offset=8 (local.get $row))) (local.set $d (i32.load offset=12 (local.get $row))) (local.set $kind (i32.load offset=16 (local.get $row)))
         (call $r_square (global.get $TMP1) (call $drop (local.get $i)))
         (call $copy_r (global.get $TMP2) (global.get $TMP1))
