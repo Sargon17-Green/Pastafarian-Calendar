@@ -1,8 +1,8 @@
-name: Gleam Stadio52 faktoritaj mueladoj kun 621 testoj
+name: Gleam Stadio52 monataj longoj kun 621 testoj
 on:
   push:
     branches:
-      - 'qa/stage52-visible-621-20261212'
+      - 'qa/stage52-lengths-621-20261212'
 permissions:
   contents: read
 jobs:
@@ -22,17 +22,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BASE=0c1eb381243d099529d756c1ce600f3be0efb864
+          BASE=c47d767f2e05ced87c9c5ff7353bb4f3a093bba4
           mkdir -p artifacts/pouring
           {
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
             git merge-base --is-ancestor "$BASE" HEAD
-            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-pouring-621.yml' 'src/pastafari/discovery_09_visible.gleam' | sort)"
+            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-pouring-621.yml' 'src/pastafari/calendar.gleam' 'src/pastafari/month_lengths.gleam' | sort)"
             test "$(git diff --name-only "$BASE" HEAD | sort)" = "$EXPECTED"
             test "$(git rev-parse HEAD:src/pastafari/discovery_11_pouring.gleam)" = "b3918b68b6e284be59e2b90c3bd9e9ef2227aa28"
             echo "BOVLOJ=b3918b68b6e284be59e2b90c3bd9e9ef2227aa28"
             test "$(git rev-parse HEAD:src/pastafari/discovery_09_visible.gleam)" = "55f04205b47f531cb5c3946221a67b1687848f0f"
             echo "GUTOJ=55f04205b47f531cb5c3946221a67b1687848f0f"
+            test "$(git rev-parse HEAD:src/pastafari/month_lengths.gleam)" = "8e35cdb38de3b12549ed72c075c5790365df7321"
+            test "$(git rev-parse HEAD:test)" = "c4e30e20bea5fde1891cd2ee85fe947259a304fe"
+            echo "LONGOJ=8e35cdb38de3b12549ed72c075c5790365df7321"
+            if git grep -En '^[[:space:]]*import[[:space:]]+(test|reference)/|@external' -- 'src/*.gleam'; then
+              echo "Nepermesita produkta dependeco"
+              exit 1
+            else
+              test "$?" -eq 1
+            fi
+            echo "IMPORTOJ_KONTROLITAJ=1"
             echo "TEST_ARBO=$(git rev-parse HEAD:test)"
             echo "BASE=$BASE"
             echo "HEAD=$GITHUB_SHA"
@@ -75,6 +85,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-visible-621
+          name: gleam-stage52-lengths-621
           path: artifacts/pouring/verification.log
           if-no-files-found: error

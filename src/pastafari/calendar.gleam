@@ -3,6 +3,7 @@ import gleam/list
 import gleam/option.{type Option, None, Some}
 import pastafari/calendar_sauce as sauce
 import pastafari/gregorian
+import pastafari/month_lengths as bounded
 import pastafari/month_weave_suffix
 import pastafari/source_language_catalog
 
@@ -1252,187 +1253,18 @@ fn choose_month_count(structure_sauce: sauce.SauceResult, year: Year) -> Int {
   at1(candidates, sauce.choose_rank(stream, list.length(candidates)))
 }
 
-type BoundedMemoKey =
-  #(Int, Int)
-
-fn count_bounded(
-  rem: Int,
-  slots: Int,
-  low: Int,
-  high: Int,
-  memo: Dict(BoundedMemoKey, Int),
-) -> #(Int, Dict(BoundedMemoKey, Int)) {
-  case slots == 0 {
-    True -> {
-      #(
-        case rem == 0 {
-          True -> {
-            1
-          }
-          False -> {
-            0
-          }
-        },
-        memo,
-      )
-    }
-    False ->
-      case rem < slots * low || rem > slots * high {
-        True -> {
-          #(0, memo)
-        }
-        False -> {
-          let key = #(rem, slots)
-          case dict.get(memo, key) {
-            Ok(value) -> #(value, memo)
-            Error(_) ->
-              count_bounded_choices(
-                low,
-                high,
-                rem,
-                slots,
-                low,
-                high,
-                memo,
-                0,
-                key,
-              )
-          }
-        }
-      }
-  }
-}
-
-fn count_bounded_choices(
-  x: Int,
-  max_x: Int,
-  rem: Int,
-  slots: Int,
-  low: Int,
-  high: Int,
-  memo: Dict(BoundedMemoKey, Int),
-  total: Int,
-  key: BoundedMemoKey,
-) -> #(Int, Dict(BoundedMemoKey, Int)) {
-  case x > max_x {
-    True -> {
-      #(total, dict.insert(memo, key, total))
-    }
-    False -> {
-      let #(block, next_memo) =
-        count_bounded(rem - x, slots - 1, low, high, memo)
-      count_bounded_choices(
-        x + 1,
-        max_x,
-        rem,
-        slots,
-        low,
-        high,
-        next_memo,
-        total + block,
-        key,
-      )
-    }
-  }
-}
-
-fn unrank_bounded(
-  total: Int,
-  slots: Int,
-  low: Int,
-  high: Int,
-  rank1: Int,
-  memo: Dict(BoundedMemoKey, Int),
-) -> List(Int) {
-  unrank_bounded_loop(total, slots, low, high, rank1, memo, [])
-}
-
-fn unrank_bounded_loop(
-  rem: Int,
-  slots: Int,
-  low: Int,
-  high: Int,
-  rank: Int,
-  memo: Dict(BoundedMemoKey, Int),
-  acc: List(Int),
-) -> List(Int) {
-  case slots == 0 {
-    True -> {
-      list.reverse(acc)
-    }
-    False -> {
-      unrank_bounded_choice(low, high, rem, slots, low, high, rank, memo, acc)
-    }
-  }
-}
-
-fn unrank_bounded_choice(
-  x: Int,
-  max_x: Int,
-  rem: Int,
-  slots: Int,
-  low: Int,
-  high: Int,
-  rank: Int,
-  memo: Dict(BoundedMemoKey, Int),
-  acc: List(Int),
-) -> List(Int) {
-  case x > max_x {
-    True -> {
-      panic as "Nevalida rango por monataj longoj"
-    }
-    False -> {
-      let #(block, next_memo) =
-        count_bounded(rem - x, slots - 1, low, high, memo)
-      case rank > block {
-        True -> {
-          unrank_bounded_choice(
-            x + 1,
-            max_x,
-            rem,
-            slots,
-            low,
-            high,
-            rank - block,
-            next_memo,
-            acc,
-          )
-        }
-        False -> {
-          unrank_bounded_loop(rem - x, slots - 1, low, high, rank, next_memo, [
-            x,
-            ..acc
-          ])
-        }
-      }
-    }
-  }
-}
-
 fn choose_month_lengths(
   structure_sauce: sauce.SauceResult,
   year: Year,
   month_count: Int,
 ) -> List(Int) {
   let length = year.close_gate_day - year.open_gate_day
-  let #(count, memo) =
-    count_bounded(
-      length,
-      month_count,
-      min_month_days,
-      max_month_days,
-      dict.new(),
-    )
+  let low = min_month_days
+  let high = max_month_days
+  let count = bounded.count(length, month_count, low, high)
   let stream = sauce.ask_bowl(structure_sauce, 3, seal_month_lengths)
   let rank = sauce.choose_rank(stream, count)
-  unrank_bounded(
-    length,
-    month_count,
-    min_month_days,
-    max_month_days,
-    rank,
-    memo,
-  )
+  bounded.unrank(length, month_count, low, high, rank)
 }
 
 // La memo estas loka al unu monata teksado; por fiksita originala
