@@ -1,0 +1,243 @@
+{
+  "proyecto": "PC-BRANCH-WAT-SPANISH",
+  "etapa": 14,
+  "base": "69e5514211605a561d809bfaed549b8f679b3754",
+  "blob": "c24c36b5a02e7d17e58ad943737d7d56c057e516",
+  "clasificacion": "RECONSTRUCCION_AISLADA_NO_HISTORICA",
+  "base_fisica": 32600,
+  "tamano_fila_bytes": 20,
+  "columnas": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "tipo_piedra_1_a_5"
+  ],
+  "casos": [
+    {
+      "g": 1,
+      "direccion_actual": 32600,
+      "esperado_actual": [
+        3,
+        5,
+        7,
+        11,
+        1
+      ],
+      "direccion_directa": 32620,
+      "esperado_directo": [
+        5,
+        7,
+        11,
+        13,
+        2
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 2,
+      "direccion_actual": 32620,
+      "esperado_actual": [
+        5,
+        7,
+        11,
+        13,
+        2
+      ],
+      "direccion_directa": 32640,
+      "esperado_directo": [
+        7,
+        11,
+        13,
+        17,
+        3
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 3,
+      "direccion_actual": 32640,
+      "esperado_actual": [
+        7,
+        11,
+        13,
+        17,
+        3
+      ],
+      "direccion_directa": 32660,
+      "esperado_directo": [
+        11,
+        13,
+        17,
+        19,
+        4
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 4,
+      "direccion_actual": 32660,
+      "esperado_actual": [
+        11,
+        13,
+        17,
+        19,
+        4
+      ],
+      "direccion_directa": 32680,
+      "esperado_directo": [
+        13,
+        17,
+        19,
+        23,
+        5
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 5,
+      "direccion_actual": 32680,
+      "esperado_actual": [
+        13,
+        17,
+        19,
+        23,
+        5
+      ],
+      "direccion_directa": 32700,
+      "esperado_directo": [
+        17,
+        19,
+        23,
+        29,
+        1
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 6,
+      "direccion_actual": 32700,
+      "esperado_actual": [
+        17,
+        19,
+        23,
+        29,
+        1
+      ],
+      "direccion_directa": 32720,
+      "esperado_directo": [
+        19,
+        23,
+        29,
+        31,
+        2
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 7,
+      "direccion_actual": 32720,
+      "esperado_actual": [
+        19,
+        23,
+        29,
+        31,
+        2
+      ],
+      "direccion_directa": 32740,
+      "esperado_directo": [
+        23,
+        29,
+        31,
+        37,
+        3
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 8,
+      "direccion_actual": 32740,
+      "esperado_actual": [
+        23,
+        29,
+        31,
+        37,
+        3
+      ],
+      "direccion_directa": 32760,
+      "esperado_directo": [
+        29,
+        31,
+        37,
+        41,
+        4
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 9,
+      "direccion_actual": 32760,
+      "esperado_actual": [
+        29,
+        31,
+        37,
+        41,
+        4
+      ],
+      "direccion_directa": 32780,
+      "esperado_directo": [
+        31,
+        37,
+        41,
+        43,
+        5
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 10,
+      "direccion_actual": 32780,
+      "esperado_actual": [
+        31,
+        37,
+        41,
+        43,
+        5
+      ],
+      "direccion_directa": 32800,
+      "esperado_directo": [
+        37,
+        41,
+        43,
+        47,
+        1
+      ],
+      "clasificacion": "FILA_DESPLAZADA"
+    },
+    {
+      "g": 11,
+      "direccion_actual": 32800,
+      "esperado_actual": [
+        37,
+        41,
+        43,
+        47,
+        1
+      ],
+      "direccion_directa": 32820,
+      "esperado_directo": null,
+      "clasificacion": "FUERA_DE_TABLA"
+    }
+  ],
+  "control_indice_cero": {
+    "direccion": 32600,
+    "fila": [
+      3,
+      5,
+      7,
+      11,
+      1
+    ],
+    "clasificacion": "CONTROL_FISICO_NO_MOLIENDA_VALIDA"
+  }
+}
