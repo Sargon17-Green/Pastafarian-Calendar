@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 24,
+  "source_verified": 30,
   "native_approved": 0,
   "entries": [
     {
@@ -3174,7 +3174,7 @@
       "normative_maltese_witness": "Lampa",
       "research_candidate": "qulleq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35738",
@@ -3220,6 +3220,15 @@
           "excerpt": "qulleq:tåre (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://glosbe.com/mt/en/lampa",
+          "title": "Lampa",
+          "publisher": "Glosbe",
+          "location": "lampa",
+          "excerpt": "lamp",
+          "assessment": "Maltese-mi qaammaqqutip taaguutaa.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3267,11 +3276,48 @@
           "excerpt": "qulleq:tåre (-n) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://sumut.dk/da/dagens-groenland/kalaallisut-groenlandsk/kalaallisut-mellemtrin/lydfiler-mellemtrin/",
+          "title": "Lydfiler mellemtrin",
+          "publisher": "Sumut",
+          "location": "Navneskilte; titarneq 155",
+          "excerpt": "Qulleq (lampe)",
+          "assessment": "Ilinniartitsinermi qaammaqqutitut allattaaseq uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://www.uni.gl/pisussat/2025/septembari/ilisimatusarfimmi-ukiumoortumik-nalliuttorsiorneq/",
+          "title": "Ilisimatusarfimmi ukiumoortumik nalliuttorsiorneq",
+          "publisher": "Ilisimatusarfik",
+          "location": "2025-09-26; najoqqutassaq",
+          "excerpt": "Qulleq ikillugu",
+          "assessment": "Qulleq ikinneqarsinnaasutut 2025-imi nalliuttorsiornermi taaneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Qulleq ordbogimi qulleq-mut aamma allanik isumaqarpoq; Maltese-mi isuma aamma atorneqarnera suli misissorneqassapput.",
+      "usage_evidence": [
+        {
+          "url": "https://sumut.dk/da/dagens-groenland/kalaallisut-groenlandsk/kalaallisut-mellemtrin/lydfiler-mellemtrin/",
+          "title": "Lydfiler mellemtrin",
+          "publisher": "Sumut",
+          "location": "Navneskilte; titarneq 155",
+          "excerpt": "Qulleq (lampe)",
+          "assessment": "Ilinniartitsinermi qaammaqqutitut allattaaseq uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://www.uni.gl/pisussat/2025/septembari/ilisimatusarfimmi-ukiumoortumik-nalliuttorsiorneq/",
+          "title": "Ilisimatusarfimmi ukiumoortumik nalliuttorsiorneq",
+          "publisher": "Ilisimatusarfik",
+          "location": "2025-09-26; najoqqutassaq",
+          "excerpt": "Qulleq ikillugu",
+          "assessment": "Qulleq ikinneqarsinnaasutut 2025-imi nalliuttorsiornermi taaneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Lampa qaamanermik pilersitsisumut taaguutaavoq. Qulleq ilinniarnermi atortuni lampe-mut taaguutitut erseqqissarneqarpoq, leksikonimilu taama nassuiarneqarluni. Isumai allat piupput, kisianni qaammaqqutip taaguutaatut ataasiakkaanut ilusaa uppernarsarneqarpoq.",
       "source_review_candidate": "qulleq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3286,18 +3332,38 @@
       "research_candidate": "matu matoqqasoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
       "source_review_status": "UNRESOLVED",
-      "semantic_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://sumut.dk/da/dagens-groenland/kalaallisut-groenlandsk/kalaallisut-mellemtrin/lydfiler-mellemtrin/",
+          "title": "Lydfiler mellemtrin",
+          "publisher": "Sumut",
+          "location": "Navneskilte; titarneq 113",
+          "excerpt": "Matu (dør)",
+          "assessment": "Oqaaseqatigiit ilaata isumaa kisimi uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Matu matoqqasoq oqaaseqatigiittut tamakkiisumik ordbogimi uani nassaarineqanngilaq; atorneqarnera immikkut uppernarsarneqassaaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Il-Bieb Magħluq matumut matusimasumut atavoq. Matu matoqqasoq pillugu oqaluttuap immikkoortuata qulequtaa taama allassimavoq, kisianni nittartagaq toqqaannartumik ammaqqinneqarsinnaanngilaq. Sumut-imi matu uppernarsarneqarpoq; oqaaseqatigiit tamakkiisut atorneqarnerat namminersortumik suli uppernarsarneqanngilaq.",
       "source_review_candidate": "matu matoqqasoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://www.aplib.org/kl/books/gsam/17/",
+          "title": "Kapitali 14 — Matu matoqqasoq",
+          "publisher": "Adventist Pioneer Library",
+          "location": "Kapitali 14",
+          "reason": "Ujarlinermi allakkat takuneqarput; toqqaannartumik ammaqqinneqarsinnaanngillat, taamaattumik kisimi naammattumik uppernarsaatitut atorneqanngillat.",
+          "access_date": "2026-12-12"
+        }
+      ]
     },
     {
       "key": "month:33",
@@ -3386,22 +3452,32 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Qilertat ordbogimi qilerlugit katersanut aamma naasussanut qilersukkanut tunngavoq; Kozz-ip isumaata killiliussaa suli misissorneqassaaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Qilertat leksikonimi qilersukkanut tunngavoq. Dildit qilersukkat nerisassiornermut allattukkami takuneqarput, kisianni pissarsiffik ammaqqinneqarsinnaanngilaq. Kozz-ip qilersugaq, katersugaq imaluunniit qilersugaanngitsoq pineqarnersoq suli immikkoortinneqanngilaq.",
       "source_review_candidate": "qilertat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://brugseni.gl/salaati-tunimik-pastamik-naatitanik-dilddressingimillu-akusaq/",
+          "title": "Salaati tunimik, pastamik, naatitanik dilddressingimillu akusaq",
+          "publisher": "Kalaallit Nunaanni Brugseni",
+          "location": "Akussai; Dilddressingi",
+          "reason": "Ujarlermi 'Dildit aggorluakkat Qilertat 1' takuneqarpoq, toqqaannartumik ammaqqinneqarsinnaanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ]
     },
     {
       "key": "month:35",
       "normative_maltese_witness": "Fidda",
       "research_candidate": "sølvi",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L41986",
@@ -3411,6 +3487,15 @@
           "excerpt": "sølvi:sølv (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://glosbe.com/en/mt/silver",
+          "title": "Silver",
+          "publisher": "Glosbe",
+          "location": "fidda",
+          "excerpt": "fidda — silver",
+          "assessment": "Maltese-mi saffiugassap taaguutaa.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3422,11 +3507,30 @@
           "excerpt": "sølvi:sølv (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2024-06/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2024-06; titarneq 3709; aamma 5065",
+          "excerpt": "sølvi sølvimik sanaassanut atorneqartussaq",
+          "assessment": "Saffiugassap taaguutaa aammalu uigui atorneqartut uppernarsarneqarput.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Sølvi ordbogimiippoq; ø-mik allattaaseq ullumikkut Kalaallisut-imi atorneqarnera suli uppernarsarneqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2024-06/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2024-06; titarneq 3709; aamma 5065",
+          "excerpt": "sølvi sølvimik sanaassanut atorneqartussaq",
+          "assessment": "Saffiugassap taaguutaa aammalu uigui atorneqartut uppernarsarneqarput.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Fidda saffiugassamut Ag-mut taaguutaavoq. Sølvi leksikonimi saffiugassatut nassuiarneqarpoq. Oqaasileriffiup 2024-mi oqaasertanik katersugaasiviani sølvi aammalu sølvimik saffiugassanik sananermut tunngasuni takuneqarput. Ø ilanngullugu allattaaseq uppernarsarneqarpoq; atsiutaavoq.",
       "source_review_candidate": "sølvi",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3480,7 +3584,7 @@
       "normative_maltese_witness": "Maltempata",
       "research_candidate": "anorersuaq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3564",
@@ -3490,6 +3594,15 @@
           "excerpt": "anorersuaq:storm (-en)%; orkan (-en)%; stærk storm # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://maltaweather.com/weather-vocabulary-in-maltese/",
+          "title": "Weather Vocabulary in Maltese",
+          "publisher": "Malta Weather",
+          "location": "2024-06-23; immikkoortoq 15; titarnerit 103–105",
+          "excerpt": "Storm – Maltempata",
+          "assessment": "Maltese-mi silap pissusaanut taaguut.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3501,11 +3614,30 @@
           "excerpt": "anorersuaq:storm (-en)%; orkan (-en)%; stærk storm # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/anorimut-uuttuutit/",
+          "title": "Anorimut uuttuutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 151; immikkoortoq 10",
+          "excerpt": "anorersuaq | storm | storm | 24,5 – 28,4",
+          "assessment": "Pisortat taaguusersuutaanni isumaa allattaasialu uppernarsarneqarput.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Anorersuaq ordbogimi anorersuarmut arlalinnut tunngavoq; Maltese-mi silap qanoq ittuunera suli sanilliunneqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/anorimut-uuttuutit/",
+          "title": "Anorimut uuttuutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 151; immikkoortoq 10",
+          "excerpt": "anorersuaq | storm | storm | 24,5 – 28,4",
+          "assessment": "Pisortat taaguusersuutaanni isumaa allattaasialu uppernarsarneqarput.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltempata silarlunnermut anorersuarnernullu atavoq. Oqaasileriffiup anorimut uuttuutaani anorersuaq storm-imut taaguutaavoq, 24,5–28,4 m/s. Oqaasertaq nalinginnaasumik sakkortuumik anorersuarneq pillugu atorneqarsinnaavoq; silarlunnerit tamarmik anorersuunngillat.",
       "source_review_candidate": "anorersuaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3519,7 +3651,7 @@
       "normative_maltese_witness": "Ħmar",
       "research_candidate": "siutitooq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L40358",
@@ -3538,6 +3670,15 @@
           "excerpt": "siutitooq:æsel (æslet) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/%C4%A7mar",
+          "title": "Ħmar",
+          "publisher": "Wiktionary",
+          "location": "Maltese; atsiut 1",
+          "excerpt": "donkey, ass",
+          "assessment": "Maltese-mi uumasumut taaguut.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3558,25 +3699,54 @@
           "excerpt": "siutitooq:æsel (æslet) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/nunani-allani-uumasunut-taaguutit/",
+          "title": "Nunani allani uumasunut taaguutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 241",
+          "excerpt": "siutitooq | æsel | DAKA",
+          "assessment": "Pisortat taaguusersuutaanni uumasumut atorneqartoq; uumasup isumaa allattaasialu uppernarsarneqarput.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Siutitooq ordbogimi uumasunut marlunnut atorneqartarpoq; siutitooq uumasup eqqortup taaguutaatut atorneqarnera suli uppernarsarneqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/nunani-allani-uumasunut-taaguutit/",
+          "title": "Nunani allani uumasunut taaguutit",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 241",
+          "excerpt": "siutitooq | æsel | DAKA",
+          "assessment": "Pisortat taaguusersuutaanni uumasumut atorneqartoq; uumasup isumaa allattaasialu uppernarsarneqarput.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Ħmar uumasumut siutituumut taaguutaavoq. Oqaasileriffiup maanna tamanut saqqummiussaani siutitooq æsel-imut immikkut taaguutaavoq, DAKA tunngavigalugu. Leksikonimi timmiamut isumaa alla aamma allassimavoq, kisianni uumasup taaguutaa ataasiakkaanut ilusilik erseqqissuuvoq. Biibilip nutaap oqaasertai aamma uumasumik isumaqarneranut tapersiipput, toqqaannartumilli ammaqqinneqarsinnaanngillat.",
       "source_review_candidate": "siutitooq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 2,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://www.jw.org/kl/biibililersaarutit/biibili/nwt/atuakkat/johannesi/12/",
+          "title": "Johannesi 12",
+          "publisher": "JW.org",
+          "location": "12:14–15",
+          "reason": "Ujarlermi versit takuneqarput; toqqaannartumik ammaqqinneqarsinnaanngillat. Naliliineq pisortat taaguusersuutaannut leksikonimullu tunngavoq.",
+          "access_date": "2026-12-12"
+        }
+      ]
     },
     {
       "key": "month:39",
       "normative_maltese_witness": "Dqiq",
       "research_candidate": "qajuusat",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L31932",
@@ -3595,6 +3765,15 @@
           "excerpt": "qajuusat:mel # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/dqiq",
+          "title": "Dqiq",
+          "publisher": "Wiktionary",
+          "location": "Maltese; atsiut",
+          "excerpt": "flour",
+          "assessment": "Maltese-mi seqummik taaguut.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3615,11 +3794,48 @@
           "excerpt": "qajuusat:mel # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/ikiuutit/nalunngiliuk/atuarneq/",
+          "title": "Atuarneq",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 142; -usaq/-usat",
+          "excerpt": "suaasat, qajuusat, kumaasat, inuusaq",
+          "assessment": "Oqaasip allattaasia, pilersinneqarnera aamma amerlassusilittut ilusaa.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2024-06/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2024-06; titarneq 1729",
+          "excerpt": "qajuusanik aseqqorissunik",
+          "assessment": "Nerisassatut atorneqarnera uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Qajuusat ordbogimi qajuusanut naapertuupput; qajuusiassat aamma Maltese-mi taaguutip killiliussaa suli sanilliunneqassapput.",
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/ikiuutit/nalunngiliuk/atuarneq/",
+          "title": "Atuarneq",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 142; -usaq/-usat",
+          "excerpt": "suaasat, qajuusat, kumaasat, inuusaq",
+          "assessment": "Oqaasip allattaasia, pilersinneqarnera aamma amerlassusilittut ilusaa.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/corp/stats/2024-06/09-biibili.html",
+          "title": "Token and Sentence Complexity Statistics",
+          "publisher": "Oqaasileriffik",
+          "location": "2024-06; titarneq 1729",
+          "excerpt": "qajuusanik aseqqorissunik",
+          "assessment": "Nerisassatut atorneqarnera uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Dqiq tassaavoq karrinit sequtserlugit sanaaq. Qajuusat leksikonimi mel aamma hvedemel; Oqaasileriffiup oqaasiliortarnermut nassuiaataani -usat atorlugu pilersitatut allassimavoq. Oqaasertaq amerlassusilittut iluseqarpoq, nerisassat annertussusaat ataatsimut pineqarlutik. 2024-mi katersugaasivimmi qajuusanik aseqqorissunik atorneqarpoq.",
       "source_review_candidate": "qajuusat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3657,15 +3873,33 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Aliasunneq ordbogimi aliasunnermut tunngavoq; Maltese-mi isuma, soorlu ugguarneq, suli immikkoortinneqassaaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Aliasunneq annaasaqarnermut aliasunnermullu tunngavoq. Dispjaċir aalajangiinermut peqqissiminermut imaluunniit pakatsinermut aamma atorneqarsinnaavoq. Isumaat tamakkiisumik imminnut naapertuunnersut uppernarsarneqanngilaq; siunnersuut allanngortinneqanngilaq.",
       "source_review_candidate": "aliasunneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 1,
         "related_hits": 0
-      }
+      },
+      "unavailable_sources": [
+        {
+          "url": "https://mio.gl/meeqqanut-inuusuttunullu/silarsuara/aliasunneq/",
+          "title": "Aliasunneq",
+          "publisher": "MIO",
+          "location": "Annaasaqarneq",
+          "reason": "Ujarlermi annaasaqarnermi aliasunneq pillugu allagaq takuneqarpoq, toqqaannartumik ammaqqinneqarsinnaanngilaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://inulerivik.gl/kl-gl/ilinniartut/aliasunneq",
+          "title": "Aliasunneq",
+          "publisher": "Inulerivik",
+          "location": "Annaasaqarsimaninni",
+          "reason": "Toqqaannartumik ammaqqinneqarsinnaanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ]
     },
     {
       "key": "month:41",
@@ -3854,7 +4088,7 @@
       "normative_maltese_witness": "Melħ",
       "research_candidate": "taratsut",
       "prior_research_status": "QUEUE_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L43469",
@@ -3864,6 +4098,15 @@
           "excerpt": "taratsut:salt (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/mel%C4%A7",
+          "title": "Melħ",
+          "publisher": "Wiktionary",
+          "location": "Maltese; atsiut",
+          "excerpt": "salt",
+          "assessment": "Maltese-mi taratsut taaguutaat.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3875,11 +4118,30 @@
           "excerpt": "taratsut:salt (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://knr.gl/da/nyheder/gr%C3%B8nlands-nye-forskningsskib-er-s%C3%B8sat-i-spanien",
+          "title": "Grønlands nye forskningsskib er søsat i Spanien",
+          "publisher": "KNR",
+          "location": "Titarneq 310",
+          "excerpt": "taratsut (flertal af tarajoq) for salt",
+          "assessment": "Ullumikkut taaguut aamma amerlassusilittut ilusaa erseqqissumik uppernarsarneqarput.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Taratsut ordbogimiippoq; amerlassusia aamma ataasiakkaanut isikkua suli misissorneqassapput.",
+      "usage_evidence": [
+        {
+          "url": "https://knr.gl/da/nyheder/gr%C3%B8nlands-nye-forskningsskib-er-s%C3%B8sat-i-spanien",
+          "title": "Grønlands nye forskningsskib er søsat i Spanien",
+          "publisher": "KNR",
+          "location": "Titarneq 310",
+          "excerpt": "taratsut (flertal af tarajoq) for salt",
+          "assessment": "Ullumikkut taaguut aamma amerlassusilittut ilusaa erseqqissumik uppernarsarneqarput.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Melħ taratsunut taaguutaavoq. KNR-ip 2020-mi Tarajoq pillugu allaaserisaani taratsut tassaavoq ullumikkut Kalaallit Nunaanni nerisassanik taratsut taaguutaat, tarajoq-p amerlassusilittut ilusaa. Leksikonimi salt-imut naapertuuppoq; atsiutitut ataatsimut annertussusilittut atorneqartarpoq.",
       "source_review_candidate": "taratsut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3903,6 +4165,15 @@
           "excerpt": "pære:pære (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/lan%C4%A1as",
+          "title": "Lanġas",
+          "publisher": "Wiktionary",
+          "location": "Maltese; titarnerit 125–131",
+          "excerpt": "lanġasa — singulative of lanġas",
+          "assessment": "Paarnaq ataasiinnaq pineqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -3917,8 +4188,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Pære ordbogimiippoq; æ-mik allattaaseq aamma naasup suussusia suli uppernarsarneqassapput.",
+      "review_date": "2026-12-12",
+      "assessment": "Lanġasa Maltese-mi lanġas-ip ataasiakkaanut ilusaa, paarnaq pære pineqarluni. Kalaallisut pære leksikonimiippoq. Kalaallit Nunaanni niuertarfimmi qallunaatut nioqqutissap aqqa kisimi takuneqarpoq; kalaallisut oqaaseqatigiinni pære-mik allattaaseq atorlugu atorneqarnera suli uppernarsarneqanngilaq.",
       "source_review_candidate": "pære",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -4352,7 +4623,7 @@
       "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order.",
       "correction_20261212": "Month:2 pillugu 2026-12-11-imi granatæble Kalaallisut-imi Danish loanword-itut atorneqartoq oqaatigineqartoq kukkusumik nassuiarneqarpoq. Kahn aamma Valijärvi (2019) granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Granatæble Kalaallisut-imi atorneqartutut uppernarsarneqanngilaq; UNRESOLVED pigiinnarneqarpoq."
     },
-    "next_action": "Key-it tulliit immikkut misissoqqillugit: month:31, month:32, month:34, month:35, month:37, month:38, month:39, month:40, month:44, month:45. Stage1 OPEN/NOT_ACCEPTED pigiinnaruk; APPROVED 0/64.",
+    "next_action": "Key-it suli misissorneqanngitsut qulingiluat: cutlet:4, cutlet:7, cutlet:15, month:5, month:8, month:16, month:28, month:36, month:41. Sumiiffiit aamma nammineq pilersitat pillugit malittarisassat aalajangersimasut misissukkit; APPROVED 0/64 pigiinnaruk.",
     "followup_batch_7_20261212": {
       "date": "2026-12-12",
       "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
@@ -4498,9 +4769,52 @@
         "APPROVED 0/64; SOURCE_VERIFIED akuersissutigineqarsimanerunngilaq."
       ],
       "next_action": "Unresolved key-it sinneruttut tulleriiaarlugit misissukkit: month:31, month:32, month:34, month:35, month:37, month:38, month:39, month:40, month:44, month:45."
+    },
+    "followup_batch_10b_20261212": {
+      "date": "2026-12-12",
+      "base_sha": "61146f1a7348b64ddb570ab13e37868a33091dda",
+      "reviewed_keys": [
+        "month:31",
+        "month:32",
+        "month:34",
+        "month:35",
+        "month:37",
+        "month:38",
+        "month:39",
+        "month:40",
+        "month:44",
+        "month:45"
+      ],
+      "source_verified_keys": [
+        "month:31",
+        "month:35",
+        "month:37",
+        "month:38",
+        "month:39",
+        "month:44"
+      ],
+      "still_unresolved_keys": [
+        "month:32",
+        "month:34",
+        "month:40",
+        "month:45"
+      ],
+      "status_counts": {
+        "SOURCE_VERIFIED": 30,
+        "UNRESOLVED": 25,
+        "RESEARCH_PENDING": 9,
+        "APPROVED": 0,
+        "SOURCE_UNAVAILABLE": 0
+      },
+      "limitations": [
+        "Pissarsiffiit ilaasa toqqaannartumik ammaqqinnissaat iluatsinngilaq; taakkua kisimi uppernarsaatiginngilavut.",
+        "Oqaasertat 64-it allanngortinneqanngillat; inummik suliffeqarfimmilluunniit saaffiginnittoqanngilaq.",
+        "SOURCE_VERIFIED inummit akuersissutigineqarsimanerunngilaq."
+      ],
+      "next_action": "Key-it suli misissorneqanngitsut qulingiluat: cutlet:4, cutlet:7, cutlet:15, month:5, month:8, month:16, month:28, month:36, month:41. Sumiiffiit aamma nammineq pilersitat pillugit malittarisassat aalajangersimasut misissukkit; APPROVED 0/64 pigiinnaruk."
     }
   },
-  "unresolved": 31,
+  "unresolved": 25,
   "research_pending": 9,
   "source_unavailable": 0
 }
