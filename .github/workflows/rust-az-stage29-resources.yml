@@ -1,0 +1,52 @@
+name: Rust Azərbaycan — Stage29 ölçü və məsafə yoxlaması
+on:
+  push:
+    branches: ['Rust\+Azərbaycan-dili']
+    paths:
+      - '.github/workflows/rust-az-stage29-resources.yml'
+      - 'audit/STAGE_29_PATCH14_RESOURCE_CONTRACT_2026-12-12.md'
+      - 'audit/STAGE_29_PATCH14_RESOURCE_COUNTS.json'
+      - 'tools/stage29_resource_audit.py'
+permissions:
+  contents: read
+jobs:
+  resources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Sələf, müstəqil saylar və sintetik məsafələr
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$BEFORE" = '6aaf03644715e20f5450d2618afe81977783b6bc'
+          test "$(git show -s --format=%P HEAD)" = "$BEFORE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD:tests/support/normative_oracle.rs)" = '8881f34deadecf43a2c897088b791f4892a160db'
+          grep -Fxq 'STAGE28_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -Fxq 'PATCH14_IMPLEMENTED=NO' DEVELOPMENT_STAGE.md
+          expected="$(printf '%s\n' '.github/workflows/rust-az-stage29-resources.yml' 'audit/STAGE_29_PATCH14_RESOURCE_CONTRACT_2026-12-12.md' 'audit/STAGE_29_PATCH14_RESOURCE_COUNTS.json' 'tools/stage29_resource_audit.py' | LC_ALL=C sort)"
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          printf '%s\n' 'PC-BRANCH-RUST-AZERBAIJANI' "$GITHUB_SHA" "$BEFORE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+          python3 -V > evidence/python.txt
+          ulimit -v 524288
+          ulimit -t 40
+          /usr/bin/time -v -o evidence/time.txt timeout -k 5s 55s python3 -IB tools/stage29_resource_audit.py > evidence/counts.json
+          cmp evidence/counts.json audit/STAGE_29_PATCH14_RESOURCE_COUNTS.json
+          echo '1149a1d815f79846b45d131ceb27ad2ea227e77fd5dc098d9a510ecc1a98c2ed  evidence/counts.json' | sha256sum -c -
+          printf '%s\n' 'STAGE29_RESOURCE_AUDIT=PASS' 'STAGE29_CLOSURE=NOT_ACCEPTED' 'STAGE29_NATIVE=NOT_RUN' 'WIDE_SELECTION_MODIFIED=NO' | tee evidence/status.txt
+          (cd evidence && sha256sum *.txt *.json > manifest.sha256 && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage29-resources
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
