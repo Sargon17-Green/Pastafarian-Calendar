@@ -1,0 +1,233 @@
+name: PHP Melayu Stage56 sambungan eksport terikat sumber
+
+on:
+  push:
+    branches:
+      - 'qa/php-malay-stage56-production-candidate-20261210'
+    paths:
+      - 'tools/stage56_gmp_qa/PHP_SOURCE_BOUND_EXPORT_CONTINUATION_20261212.txt'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  source-bound-export-continuation:
+    if: github.run_attempt == 1 && github.event.before == 'a7a67336495ad3d85399af7323a3fa9e01d9b927'
+    name: Export PHP-owned year structures against pinned external witnesses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout QA harness at triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Sahkan kebenaran keputusan 11 dan skop satu kali
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'a7a67336495ad3d85399af7323a3fa9e01d9b927'
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'tools/stage56_gmp_qa/PHP_SOURCE_BOUND_EXPORT_CONTINUATION_20261212.txt' '.github/workflows/php-malay-stage56-source-bound-export-continuation-20261212.yml' | sort)"
+          test "$(git hash-object tools/stage56_gmp_qa/verify_php_source_bound_tuple_samples.php)" = '5bcb4b71b300eabf6462067fcbab2201fc9f51e8'
+      - name: Checkout exact PHP production source
+        uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/Pastafarian-Calendar
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: php-production-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout exact external canonical source
+        uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up PHP 8.3.37
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+          ini-values: memory_limit=512M, opcache.enable_cli=0
+
+      - name: Muat turun ZIP percubaan asal yang dipinkan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p stage56-real-year-evidence/php prior-export
+          A="$RUNNER_TEMP/stage56-prior-export.zip"
+          curl --fail --silent --show-error --location --max-time 60 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16587979831/zip" -o "$A"
+          test "$(wc -c < "$A")" = 57851
+          echo "3475bec09e2109069e2799dc257f190cea3ca491b9f2d4cc2ac9b812d0e9e146  $A" | sha256sum -c -
+          python3 -m zipfile -t "$A"
+          python3 -m zipfile -e "$A" prior-export
+          (cd prior-export && sha256sum -c SHA256SUMS)
+          test "$(cat prior-export/php/year4999.exit.txt)" = 0
+          test ! -s prior-export/php/year4999.stderr.txt
+          echo "6ac60df9397f4e756246698cc1afe45c4964d86d19fa5cd0daecb326fdc649ba  prior-export/php/year4999.json" | sha256sum -c -
+          cp -a prior-export/provenance stage56-real-year-evidence/provenance
+          cp prior-export/php/year4999.json stage56-real-year-evidence/php/year4999.json
+          cp "$A" stage56-real-year-evidence/prior-export.zip
+
+      - name: Verify source identities, provenance manifest, and runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence
+          P=php-production-source
+          C=canonical-source
+          V="$E/provenance"
+          mkdir -p "$E/php"
+          test "$(php -r 'echo PHP_VERSION;')" = '8.3.37'
+          test "$(php -r 'echo PHP_INT_SIZE;')" = '8'
+          test "$(php -r 'echo ini_get("memory_limit");')" = '512M'
+          test "$(php -r 'echo ini_get("opcache.enable_cli");')" = '0'
+          test "$(git -C "$P" rev-parse HEAD)" = 'fcaf1674d2c4125b6794fd37312f68d11aa2a8dd'
+          test "$(git -C "$P" rev-parse 'HEAD^{tree}')" = '6b9556fbe418b7c51cc31eca8b03e9b036106ad3'
+          test "$(git -C "$P" rev-parse HEAD:src)" = 'd5cfb0dbe02187404829f6b8e5d9a5e2b97dc974'
+          test -z "$(git -C "$P" status --porcelain --untracked-files=all)"
+          test "$(git -C "$C" rev-parse HEAD)" = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786'
+          test -z "$(git -C "$C" status --porcelain --untracked-files=all)"
+          (cd "$V" && sha256sum -c SHA256SUMS)
+          test "$(cat "$V/provenance-gate-status.txt")" = 'PROVENANCE_GATE_PASS_NOT_PHP_PRODUCTION'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cp tools/stage56_gmp_qa/php_source_bundle_20261212.json "$E/php/php-source-bundle.json"
+          cp 'tools/stage56_gmp_qa/PHP_SOURCE_BOUND_EXPORT_CONTINUATION_20261212.txt' "$E/php/trigger.txt"
+          php -l tools/stage56_gmp_qa/verify_php_source_bound_tuple_samples.php
+          php -l "$P/tests/stage56_source_bound_php_year.php"
+          php -l "$P/tests/stage56_cutlet_semantic_oracle.php"
+          php -l "$P/src/Patches/YearStructureProvider56.php"
+          php -l "$P/src/Patches/ContextualYear5000Anchor56.php"
+          php -l "$P/src/Patches/CanonicalJdnBoundary56.php"
+          php -l "$P/src/Patches/DateTuplePatch23.php"
+          php -l "$P/src/BootstrapKernel.php"
+          php -l "$P/src/Patches/YearStructureSlices56.php"
+          php -l "$P/src/Patches/MonthWeavingRanker56.php"
+          php -l "$P/src/Patches/UnboundedUniformChoice56.php"
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          root = pathlib.Path("php-production-source")
+          manifest = json.loads(pathlib.Path("tools/stage56_gmp_qa/php_source_bundle_20261212.json").read_text(encoding="utf-8"))
+          commit = manifest["commit"]
+          for group in ("source_files", "test_support_files"):
+              for item in manifest[group]:
+                  path = item["path"]
+                  raw = (root / path).read_bytes()
+                  git_raw = subprocess.check_output(["git", "-C", str(root), "show", f"{commit}:{path}"])
+                  blob = subprocess.check_output(["git", "-C", str(root), "rev-parse", f"{commit}:{path}"], text=True).strip()
+                  assert raw == git_raw, f"worktree mismatch: {path}"
+                  assert blob == item["git_blob_sha1"], f"blob mismatch: {path}"
+                  assert hashlib.sha256(raw).hexdigest() == item["sha256"], f"sha256 mismatch: {path}"
+          print("PHP_SOURCE_BUNDLE_PASS")
+          PY
+
+      - name: Uji pembanding baharu pada eksport 4999 yang telah disimpan dan kawalan negatif
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence
+          P="$PWD/php-production-source"
+          V="$PWD/$E/provenance"
+          O="$PWD/$E/php"
+          Q=tools/stage56_gmp_qa/verify_php_source_bound_tuple_samples.php
+          timeout --signal=TERM --kill-after=5 60s php -d memory_limit=512M -d opcache.enable_cli=0 "$Q" "$P" "$V" "$O/year4999.json" 4999 "$O/year4999.tuples.json" > "$O/year4999.tuples.stdout.txt" 2> "$O/year4999.tuples.stderr.txt"
+          test ! -s "$O/year4999.tuples.stderr.txt"
+          python3 - <<'PY'
+          import copy,json,pathlib
+          p=pathlib.Path("stage56-real-year-evidence/php")
+          original=json.loads((p/"year4999.json").read_bytes())
+          result=json.loads((p/"year4999.tuples.json").read_bytes())
+          assert result["tuple_samples_checked"]==75 and result["tuple_samples_match"] is True and result["stage56_accepted"] is False
+          name=copy.deepcopy(original)
+          a,b=name["structure"]["cutlets"][:2]
+          a["canonicalIndex"],b["canonicalIndex"]=b["canonicalIndex"],a["canonicalIndex"]
+          (p/"negative-name.json").write_text(json.dumps(name),encoding="utf-8")
+          day=copy.deepcopy(original)
+          c=day["structure"]["cutlets"]
+          assert c[0]["lastDay"]-c[0]["firstDay"]>1
+          c[0]["lastDay"]-=1
+          c[1]["firstDay"]-=1
+          (p/"negative-day.json").write_text(json.dumps(day),encoding="utf-8")
+          PY
+          for variant in name day; do
+            set +e
+            timeout --signal=TERM --kill-after=5 60s php -d memory_limit=512M -d opcache.enable_cli=0 "$Q" "$P" "$V" "$O/negative-$variant.json" 4999 "$O/negative-$variant.result.json" > "$O/negative-$variant.stdout.txt" 2> "$O/negative-$variant.stderr.txt"
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$O/negative-$variant.exit.txt"
+            test "$rc" = 2
+            test ! -e "$O/negative-$variant.result.json"
+            grep -F 'PHP_TUPLE_EXPORT_TUPLE_IDENTITY_MISMATCH_' "$O/negative-$variant.stderr.txt"
+          done
+          printf '%s\n' 'SAVED_4999_75_AND_TWO_NEGATIVE_CONTROLS_PASS' > "$O/comparator-gate.txt"
+      - name: Eksport hanya tahun 5000 dan 5001 yang belum diuji
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence
+          P="$PWD/php-production-source"
+          C="$PWD/canonical-source"
+          V="$PWD/$E/provenance"
+          run_year() {
+            local year="$1"
+            local output="$E/php/year$year.json"
+            local tuple_output="$E/php/year$year.tuples.json"
+            local rc=0
+            if env GITHUB_SHA=fcaf1674d2c4125b6794fd37312f68d11aa2a8dd timeout --signal=TERM --kill-after=5 900s php \
+              -d memory_limit=512M -d opcache.enable_cli=0 \
+              "$P/tests/stage56_source_bound_php_year.php" \
+              "$C" "$V/external-reference.json" "$V/gate-witness.json" \
+              "$V/independent-scroll-gates.json" "$year" "$PWD/$output" \
+              > "$E/php/year$year.stdout.txt" 2> "$E/php/year$year.stderr.txt"; then
+              rc=0
+            else
+              rc=$?
+            fi
+            printf '%s\n' "$rc" > "$E/php/year$year.exit.txt"
+            if (( rc != 0 )); then
+              cat "$E/php/year$year.stderr.txt" >&2
+              return 1
+            fi
+            test -s "$output"
+            test ! -s "$E/php/year$year.stderr.txt"
+            timeout --signal=TERM --kill-after=5 60s php -d memory_limit=512M -d opcache.enable_cli=0 \
+              tools/stage56_gmp_qa/verify_php_source_bound_tuple_samples.php \
+              "$P" "$V" "$PWD/$output" "$year" "$PWD/$tuple_output" \
+              > "$E/php/year$year.tuples.stdout.txt" \
+              2> "$E/php/year$year.tuples.stderr.txt"
+            test -s "$tuple_output"
+            test ! -s "$E/php/year$year.tuples.stderr.txt"
+          }
+          test "$(cat "$E/php/comparator-gate.txt")" = SAVED_4999_75_AND_TWO_NEGATIVE_CONTROLS_PASS
+          run_year 5000
+          run_year 5001
+          printf '%s\n' 'PHP_SOURCE_BOUND_YEAR_EXPORT_AND_271_TUPLE_SAMPLES_PASS_NOT_STAGE56_ACCEPTANCE' > "$E/php/status.txt"
+          printf '%s\n' 'NO_PAIRED_BENCHMARK_NO_GMP_NO_PRODUCTION_INTEGRATION' > "$E/php/scope.txt"
+
+      - name: Create complete source-bound export manifest
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p stage56-real-year-evidence
+          cd stage56-real-year-evidence
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Retain source-bound PHP year exports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage56-php-source-bound-continuation-${{ github.sha }}
+          path: stage56-real-year-evidence/
+          if-no-files-found: warn
+          retention-days: 90
