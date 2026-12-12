@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "project_id": "PC-BRANCH-PHP-MALAY",
+  "role": "PRODUCTION_PHP_YEAR_STRUCTURE_SOURCE_BUNDLE",
+  "repository": "Sargon17-Green/Pastafarian-Calendar",
+  "branch": "PHP+Bahasa-Melayu",
+  "commit": "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd",
+  "commit_tree_sha": "6b9556fbe418b7c51cc31eca8b03e9b036106ad3",
+  "src_tree_sha": "d5cfb0dbe02187404829f6b8e5d9a5e2b97dc974",
+  "provider_path": "src/Patches/YearStructureProvider56.php",
+  "provider_git_blob_sha1": "8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d",
+  "provider_sha256": "248b140eb77bcbc771b8e9322f8b85403ed11fd0d1c4f47030295e1a68d8375f",
+  "contextual_anchor_binder_path": "src/Patches/ContextualYear5000Anchor56.php",
+  "contextual_anchor_binder_git_blob_sha1": "6c0169b5705f1a4b06f96001e1b48210e057d9b1",
+  "contextual_anchor_binder_sha256": "70e51b0a75623c6b2a7b8b3f58351b197a2f5cda01c5d19d70ce9662e93e1197",
+  "source_files": [
+    {
+      "path": "src/Patches/YearStructureProvider56.php",
+      "git_blob_sha1": "8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d",
+      "sha256": "248b140eb77bcbc771b8e9322f8b85403ed11fd0d1c4f47030295e1a68d8375f"
+    },
+    {
+      "path": "src/Patches/ContextualYear5000Anchor56.php",
+      "git_blob_sha1": "6c0169b5705f1a4b06f96001e1b48210e057d9b1",
+      "sha256": "70e51b0a75623c6b2a7b8b3f58351b197a2f5cda01c5d19d70ce9662e93e1197"
+    },
+    {
+      "path": "src/Patches/CanonicalJdnBoundary56.php",
+      "git_blob_sha1": "10104e21335e04f59255e779e0963e22e6c38a4d",
+      "sha256": "0b46dcfe1371195bfeff178ae084f0fb4d3a05042101bcb0e5e4fed1e3810018"
+    },
+    {
+      "path": "src/Patches/YearStructureSlices56.php",
+      "git_blob_sha1": "9435e8f17ceed7dbb3d49b4aa7f82e7e46735f79",
+      "sha256": "0e8dc7587966bf132815d0a5b26b70d547e231597dc13c871a817b46b65ff513"
+    },
+    {
+      "path": "src/Patches/MonthWeavingRanker56.php",
+      "git_blob_sha1": "154010f82a37afdfd5e6735899cafcff531c2bf1",
+      "sha256": "ed6725b0c1b62d7d70c91fd0cda1b0d9c3aa032f163c35f87460f7fa80331918"
+    },
+    {
+      "path": "src/Patches/MonthWeavingInterleaving56.php",
+      "git_blob_sha1": "05a348188f1752c8f10699ea7b76ecd24ad44238",
+      "sha256": "745b154ee12614138ee079a165945e8f68cf0b24a8a1d3c0b8ccc2c872dd956e"
+    },
+    {
+      "path": "src/Patches/MonthWeavingAdjoint56.php",
+      "git_blob_sha1": "3ef5161edc28e298b111c352548bac865f339694",
+      "sha256": "1d3a73b569ab2205ee2d22b2fe43e1adb6788b809e6c6024440b3b60a57c118a"
+    },
+    {
+      "path": "src/Patches/MonthWeavingFrontier56.php",
+      "git_blob_sha1": "8fe14e413581014d33fdd12a82041c095e7185c5",
+      "sha256": "bd60cc05b6785dec593eafd4bb1562e63298ddcd933c8396ca80a3447efa403a"
+    },
+    {
+      "path": "src/Patches/UnboundedUniformChoice56.php",
+      "git_blob_sha1": "394211b92351056d2449919970da81bb150b1f27",
+      "sha256": "182173d5f2dcca2929a20da226760255f165805fbd29776572cccf50fe615d29"
+    },
+    {
+      "path": "src/BootstrapKernel.php",
+      "git_blob_sha1": "c3941d94374369d0fa188346a894aa553b10ee2c",
+      "sha256": "c9ded7502ef4b7c2d31a5a1ad23d35a9fb73020a563f0750a42f0f43f08c2859"
+    },
+    {
+      "path": "src/BootstrapInfrastructure.php",
+      "git_blob_sha1": "98f03ac02dcabd3668e7f1de1c168d901ecd39df",
+      "sha256": "53af630fda120a94c8e330be20641b9f79a343991207b16c12a89ab8c0d4631b"
+    },
+    {
+      "path": "src/BigInt.php",
+      "git_blob_sha1": "3ec9a816ed2c704998018abab36efa5a8e98d20c",
+      "sha256": "85c94eda4bb3d046954ac7561a322da26191548d7deabb423b3b40e1e4c0cefe"
+    },
+    {
+      "path": "src/SourceLanguageCatalog.php",
+      "git_blob_sha1": "e01ddb69525e866bad46b943189c3f5050750a03",
+      "sha256": "7c7847530bad1a2f723792c067363bdbca470b81f507c1a7a27af6528210473b"
+    },
+    {
+      "path": "src/Patches/DateTuplePatch23.php",
+      "git_blob_sha1": "b64cba16043238edb9ea4df243506a0607899305",
+      "sha256": "55e288c415688a48cc31e324ad1ddc61fe87c4688487a86530f761d38054fbfd"
+    },
+    {
+      "path": "src/Patches/CanonicalAdjacentPatch22.php",
+      "git_blob_sha1": "5b597dd7b0ce79de09d16a2b242ccd8df728f5f7",
+      "sha256": "345a54a555b4ddcb468960475fee00ce64194c7cf21b7df3fc24c5308a96edf8"
+    },
+    {
+      "path": "src/Patches/SequentialYearWalkPatch18.php",
+      "git_blob_sha1": "5aacd34bc44cc47eb8d07bbeea25558890b326cd",
+      "sha256": "0e41b59a9cd7eb2932af55c31372eae743b9124e38a3463825c4e4458d6dc5b9"
+    },
+    {
+      "path": "src/Patches/GateDayCoherencePatch20.php",
+      "git_blob_sha1": "481be1656bdbd7190d141e0d009d2f124c9cbf63",
+      "sha256": "e8e95ca2409859830cc0bc6c56c92b2e019cc65dce80e31ed2c21c98e768af51"
+    },
+    {
+      "path": "src/Patches/GateIndexContinuityPatch19.php",
+      "git_blob_sha1": "22e738a26584b1667497963b591809a01678993c",
+      "sha256": "d15b989ec0b8438ed32ce4e24b1be35222a64af304d25754aad073bbb316f319"
+    },
+    {
+      "path": "src/Patches/AnchorIdentityPatch21.php",
+      "git_blob_sha1": "3deed47db5cfccdaf26f984802b5a9f1c7f75b46",
+      "sha256": "5e004f3de2699a56640055ba782393c70959e0a6e12cf6cf7da3d7675b3df727"
+    }
+  ],
+  "test_support_files": [
+    {
+      "path": "tests/bootstrap.php",
+      "git_blob_sha1": "19d5cacaf7ef01f8e3f4265c03462eb66b952d19",
+      "sha256": "f3e1a47d39e83957433e5ae99b06cb51bc1c2d65405b31d7577c0b75dc8871e0"
+    },
+    {
+      "path": "tests/stage56_cutlet_semantic_oracle.php",
+      "git_blob_sha1": "c71f49374539a7fccd35a85a25832d547cb65e52",
+      "sha256": "eaf9a2fcba1534fc4bc59cfb2c0dee647c0f0a884fd45b33589fb165f0343792"
+    },
+    {
+      "path": "tests/stage56_source_bound_php_year.php",
+      "git_blob_sha1": "020ee3cf81b4e7291bcb4b7ad4805eb385e08528",
+      "sha256": "6509be910a38897511cd7e05cad44570634a369cf972dd9e092d416e097e6211"
+    }
+  ],
+  "source_boundary": {
+    "provider_role": "PHP-owned cutlet/month structure construction using BootstrapKernel and production combinatorial components",
+    "year5000_anchor_role": "EXTERNAL_CONTEXTUAL_WITNESS_NOT_PHP_DERIVED",
+    "gate_day_map_role": "EXTERNAL_CANONICAL_GATE_WITNESS_NOT_PHP_DERIVED",
+    "date_tuple_patch23_role": "consumer adapter; injected provider; not auto-wired",
+    "callback_origin_attested_by_provider": false,
+    "stage56_accepted": false
+  },
+  "execution_limits": {
+    "php_version": "8.3.37",
+    "php_int_size": 8,
+    "memory_limit": "512M",
+    "process_timeout_seconds": 900,
+    "gmp_required": false,
+    "paired_benchmark": false
+  }
+}
