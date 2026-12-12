@@ -1,0 +1,9 @@
+# Etapa 49 · PATCH24
+
+Base aceptada `ee221344c9cad0fb25e67e68a0ddda68745302c2`. Conservar la consulta única al cuenco 4 con sello 32 y su respuesta inicial y dirección. Elegir el rango del tejido completo, ejecutar el legado diario, calcular la palabra lexicográfica íntegra por programación dinámica y comparar todas las posiciones antes de admitir una copia del legado. Al abrir el último mes, H[m,r]=1 y siguen r posiciones ya asignables. Los bloques de los meses activos, en orden de identificador, cubren el rango residual. El cierre anterior por subconjuntos queda sin llamadas. Mantener los controles finales de cupos, cierres y rango residual.
+
+Separar las filas de 5732 celdas de 4416 bytes, los metadatos, el vector antiguo y la arena empaquetada. A empieza en 1400000 y B en 57000000, con fin exclusivo máximo 82312512. La arena comienza en 83000000. Aun asignando 4404 bytes por celda empaquetada y 257 páginas adicionales, la cota queda por debajo de 768 MiB. Separar los 138 desplazamientos posibles del bloque de rangos. Probar la escritura sintética en los límites de la etapa 48 y su lectura posterior. No declarar una ejecución de tejido completo a 5778 días por este control.
+
+Exigir los 44 tejidos del oráculo de estados, incluidos los tres de 252 días, las 13 discrepancias de cierre corregidas, las 41 sustituciones del legado y sus tres coincidencias. Comprobar los 1316 días, centinelas, reservas, matriz 56+56, regresiones encadenadas, históricos y reversión exacta del cambio.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

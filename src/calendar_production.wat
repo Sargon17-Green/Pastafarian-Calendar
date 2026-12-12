@@ -2441,9 +2441,9 @@
 
   (global $s_WS_RMAX i32 (i32.const 190256))
 
-  (global $s_WS_ROW_A i32 (i32.const 1000000))
+  (global $s_WS_ROW_A i32 (i32.const 1400000))
 
-  (global $s_WS_ROW_B i32 (i32.const 22500000))
+  (global $s_WS_ROW_B i32 (i32.const 57000000))
 
   (global $s_WS_COEFF i32 (i32.const 190512))
 
@@ -2612,9 +2612,9 @@
 
   (global $s_WP_PTR_BASE i32 (i32.const 280000))
 
-  (global $s_WP_ARENA_START i32 (i32.const 50000000))
+  (global $s_WP_ARENA_START i32 (i32.const 83000000))
 
-  (global $s_WP_ARENA (mut i32) (i32.const 50000000))
+  (global $s_WP_ARENA (mut i32) (i32.const 83000000))
 
   (func $s_wp_prepare_offsets
     (local $s_a i32) (local $s_cells i32)
@@ -2822,6 +2822,71 @@
       (br $s_nl)))
     (i32.store (local.get $s_dst) (local.get $s_na)))
 
+  ;; Anexo B, §16. La rotación al agotar un mes siempre avanza.
+  (global $ghostWeave i32 (i32.const 49300000))
+  (global $ghostQuota i32 (i32.const 49330000))
+  (func $legacyChooseEachDaySeparately (param $direction i32)
+    (local $m i32) (local $t i32) (local $index i32) (local $tried i32)
+    (local $addr i32) (local $capacity i32) (local $total i32)
+    (local.set $m (global.get $s_MONTH_COUNT))
+    (if (i32.gt_u (i32.sub (local.get $m) (i32.const 1)) (i32.const 46)) (then unreachable))
+    (if (i32.gt_u (global.get $s_YEAR_LENGTH) (i32.const 5778)) (then unreachable))
+    (if (i32.and (i32.ne (local.get $direction) (i32.const 1))
+                 (i32.ne (local.get $direction) (i32.const -1))) (then unreachable))
+    (loop $init
+      (local.set $capacity (call $s_ws_len (local.get $index)))
+      (if (i32.gt_u (i32.sub (local.get $capacity) (i32.const 1)) (i32.const 122)) (then unreachable))
+      (local.set $total (i32.add (local.get $total) (local.get $capacity)))
+      (i32.store (i32.add (global.get $ghostQuota) (i32.shl (local.get $index) (i32.const 2))) (local.get $capacity))
+      (local.set $index (i32.add (local.get $index) (i32.const 1)))
+      (br_if $init (i32.lt_u (local.get $index) (local.get $m))))
+    (if (i32.ne (local.get $total) (global.get $s_YEAR_LENGTH)) (then unreachable))
+    (call $s_copy (global.get $s_CUR) (global.get $s_FIRST))
+    (loop $days
+      (local.set $index (call $r_mod_small (global.get $s_CUR) (local.get $m)))
+      (if (i32.eqz (local.get $index)) (then (local.set $index (local.get $m))))
+      (local.set $index (i32.sub (local.get $index) (i32.const 1)))
+      (local.set $tried (i32.const 0))
+      (block $found (loop $rotate
+        (local.set $addr (i32.add (global.get $ghostQuota) (i32.shl (local.get $index) (i32.const 2))))
+        (br_if $found (i32.load (local.get $addr)))
+        (local.set $tried (i32.add (local.get $tried) (i32.const 1)))
+        (if (i32.ge_u (local.get $tried) (local.get $m)) (then unreachable))
+        (local.set $index (i32.rem_u (i32.add (local.get $index) (i32.const 1)) (local.get $m)))
+        (br $rotate)))
+      (i32.store (i32.add (global.get $ghostWeave) (i32.shl (local.get $t) (i32.const 2)))
+                 (i32.add (local.get $index) (i32.const 1)))
+      (i32.store (local.get $addr) (i32.sub (i32.load (local.get $addr)) (i32.const 1)))
+      (call $s_ring_step (global.get $s_CUR) (local.get $direction))
+      (local.set $t (i32.add (local.get $t) (i32.const 1)))
+      (br_if $days (i32.lt_u (local.get $t) (local.get $total)))))
+
+  ;; PATCH24. Mantener el rango cronológico hasta la última posición.
+  (func $weavingPatch (param $direction i32) (result i32)
+    (local $pos i32) (local $same i32) (local $bytes i32)
+    (call $legacyChooseEachDaySeparately (local.get $direction))
+    (if (i32.ne (call $s_wf_unrank3 (global.get $s_RESULT)) (i32.const 1)) (then unreachable))
+    (local.set $same (i32.const 1))
+    (local.set $bytes (i32.shl (global.get $s_YEAR_LENGTH) (i32.const 2)))
+    (block $done (loop $compare
+      (br_if $done (i32.ge_u (local.get $pos) (local.get $bytes)))
+      (if (i32.ne (i32.load (i32.add (global.get $ghostWeave) (local.get $pos)))
+                  (i32.load (i32.add (global.get $s_WF_OUT) (local.get $pos))))
+        (then (local.set $same (i32.const 0))))
+      (local.set $pos (i32.add (local.get $pos) (i32.const 4)))
+      (br $compare)))
+    (if (local.get $same)
+      (then (memory.copy (global.get $s_WF_OUT) (global.get $ghostWeave) (local.get $bytes))))
+    (local.get $same))
+
+  (func $weaveBySeal32
+    (local $direction i32)
+    (if (i32.eqz (call $s_len (global.get $s_N))) (then unreachable))
+    (local.set $direction (call $ask (i32.const 4) (i32.const 32) (global.get $TMP4)))
+    (call $s_copy (global.get $s_FIRST) (global.get $TMP4))
+    (call $s_choose (global.get $s_FIRST) (local.get $direction) (global.get $s_N) (global.get $s_RESULT))
+    (drop (call $weavingPatch (local.get $direction))))
+
   (func $s_wf_unrank3 (param $s_rank i32) (result i32)
     (local $s_a i32) (local $s_b i32) (local $s_R i32) (local $s_pos i32)
     (local $s_j i32) (local $s_rj i32) (local $s_qv i32) (local $s_sum i32)
@@ -2844,8 +2909,8 @@
     (block $s_allDone
       (loop $s_positions
         (br_if $s_allDone (i32.ge_u (local.get $s_pos) (global.get $s_YEAR_LENGTH)))
-        (if (i32.eq (local.get $s_a) (global.get $s_MONTH_COUNT))
-          (then (return (call $s_ct_finish_closure (local.get $s_rank) (local.get $s_b) (local.get $s_R) (local.get $s_pos)))))
+        ;; H[m,r]=1. Una vez abiertos todos los meses solo quedan los bloques
+        ;; activos en orden de identificador. No reordenar por subconjuntos.
         (local.set $s_selected (i32.const -1))
 
         (if (i32.gt_u (local.get $s_R) (i32.const 0))
@@ -3179,7 +3244,7 @@
 
   (global $s_FI_PARTITION i32 (i32.const 46003000))
 
-  (global $s_GATE_OFFSETS i32 (i32.const 46003500))
+  (global $s_GATE_OFFSETS i32 (i32.const 46003400))
 
   (global $s_FI_BLOCK i32 (i32.const 46004000))
 
@@ -3469,7 +3534,7 @@
     (call $VirtualLegacyListCount (local.get $L) (local.get $monthCount) (global.get $s_N))
     (call $s_select_family (i32.const 3) (i32.const 31) (global.get $s_N) (global.get $s_BC_RANK))
     (call $VirtualLegacyListItemAt1 (local.get $L) (local.get $monthCount) (global.get $s_BC_RANK))
-    ;; Descartar la tabla antes de reutilizar la zona temporal para el tejido.
+    ;; Descartar la tabla antes de comenzar el tejido en reservas separadas.
     (call $vlRelease)
     (local.set $i (i32.const 0))
     (block $copyLengthsDone
@@ -3483,8 +3548,7 @@
 
     ;; Tejido completo: conteo empaquetado exacto y reconstrucción lexicográfica por rango, sello 32.
     (call $s_wp_build (global.get $s_N))
-    (call $s_select_family (i32.const 4) (i32.const 32) (global.get $s_N) (global.get $s_RESULT))
-    (drop (call $s_wf_unrank3 (global.get $s_RESULT)))
+    (call $weaveBySeal32)
 
     ;; Nombres distintos de meses, sello 33 en la vasija 5.
     (call $s_fi_falling_factorial (i32.const 47) (local.get $monthCount) (global.get $s_N))

@@ -791,3 +791,12 @@ jobs:
       fase: stage48-discovery24
     permissions:
       contents: read
+
+  wat-stage49-patch24:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage49-patch24]')"
+    needs: verify
+    uses: ./.github/workflows/wat-prueba-individual.yml
+    with:
+      fase: stage49-patch24
+    permissions:
+      contents: read
