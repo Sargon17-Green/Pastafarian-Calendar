@@ -1,0 +1,4 @@
+ZIP 175945 d2bccb35a97468c244a610bd50978ceee4ad60f23486c000cb11d8efb7e15515 CRC 37
+பட்டியல் 36
+{"crc": 31, "manifest": 30, "rank": {"control_cases": 84, "control_rows": 7530, "counterexample_removed": true, "internal_cases": 252, "internal_rows": 15322, "legacy_rows": 33554, "removed": 10702, "rows": 22852}, "selection": {"cases": 24, "legacy_differences": 2, "missing_boundary": 0, "production_matches": 24, "rejected_steps": 0}, "stage42_sha256": "60dc67c68711848df8c2d1a5f6b3219d20e3d07d75842e4ce60aa63d04449bd9"}
+67/67 39490.046 79fd886bccce455a9ebc15090ee9444365c888131e69d6d3031e4170755cbebd fc46d5f80ecb46da6ecb31338eca91c5064d17810c04ed2e306a71e2e2e1cc35
