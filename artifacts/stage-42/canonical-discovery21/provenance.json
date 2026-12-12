@@ -1,0 +1,94 @@
+{
+  "fixtures_sha256": "de621f0fb52ef3436d4d9b30f6c084a2b011c8e20fe45a687b3c720fa73c0e05",
+  "gates": {
+    "derived_days": 17,
+    "intervals": 12,
+    "overlap": [
+      [
+        -13,
+        -15062408
+      ],
+      [
+        -12,
+        -15061829
+      ],
+      [
+        -4,
+        -15057703
+      ],
+      [
+        -3,
+        -15056944
+      ],
+      [
+        3,
+        -15053677
+      ],
+      [
+        4,
+        -15053459
+      ]
+    ],
+    "stage39_finite_sha256": "bb15903abc1ec818ec621e9fb8a538eb9de3cce6c45559417f9f11910d5e42d7",
+    "stage39_raw_zip_rechecked": false
+  },
+  "input_sha256": {
+    "sql/test/142_stage02_year_structure_cases.sql": "9db4ab8c87393f2a2b052398b0be7f828c8c6c8c6ea01744eefbedc5e3797f2d",
+    "sql/test/152_stage25_selector_locked_years.jsonl": "6673c2a6a10c516e33d92613cf442cdf635c12447970df884fc7e23e6be6b058",
+    "sql/test/96_stage02_sauce_native.sql": "999272785a2a17a44d778357fc5c190dd029c0f89535da42b5094069ab040708"
+  },
+  "project_id": "PC-BRANCH-SQL-TAMIL",
+  "sauces": {
+    "bowls_per_file": 12,
+    "cases": {
+      "foundation": "foundation_equal",
+      "offset": "before_after"
+    },
+    "files": {
+      "patch11_actual.csv": "ef601a8e9ce824888a0a95d5bda1d3660c30fd429c0aec8026468dfcb90f811d",
+      "patch11_expected.csv": "ef601a8e9ce824888a0a95d5bda1d3660c30fd429c0aec8026468dfcb90f811d"
+    },
+    "order_elements_per_file": 12,
+    "trace_steps_per_file": 116
+  },
+  "stage23": {
+    "artifact": 15952436600,
+    "bytes": 2751363,
+    "crc": 74,
+    "job": 145819747684,
+    "manifest": 73,
+    "manifest_sha256": "a853d0cc41c56c44346b1052e71b10037a10e21dc25ea4b57f82126b16e64134",
+    "run": 47566628315,
+    "sha256": "386238b4520543b08e63abf37218cc52968c08e1ffa828e37ae8fc3407a3023b",
+    "source_locks": 7,
+    "tested_sha": "c4c477610bf46fdd464a3e23186e3f73aeff9205"
+  },
+  "stage40": {
+    "artifact": 16513548783,
+    "bytes": 13965,
+    "crc": 18,
+    "job": 149919095021,
+    "manifest": 17,
+    "manifest_sha256": "50935db4a936a0838a4c52d46a40546352c62a347d69bed42f941f6ec74e78d2",
+    "run": 48766395624,
+    "sha256": "dba3b1178594d0fe304c934de1623f20de01ce0d13ab221b1d254c0f39519855",
+    "source_locks": 22,
+    "tested_sha": "c039d00098538316fe2c439587032256151fcefb"
+  },
+  "years": {
+    "anchor": [
+      5000,
+      -4,
+      4,
+      -15057703,
+      -15053459
+    ],
+    "prev_2": [
+      4998,
+      -19,
+      -12,
+      -15064992,
+      -15061829
+    ]
+  }
+}
