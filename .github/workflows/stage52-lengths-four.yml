@@ -1,0 +1,100 @@
+name: Gleam Stadio52 kvar komparaj mezuroj post la faktorado
+on:
+  push:
+    branches:
+      - 'qa/stage52-lengths-four-20261212'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Kontrolu precizan SHA, formaton, la historian binaran rezulton
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=49797a38d3154ef2ea20971539902f34fddaadad
+          mkdir -p artifacts/pouring
+          {
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git merge-base --is-ancestor "$BASE" HEAD
+            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-lengths-four.yml' 'src/pastafari/calendar.gleam' 'test/stage52_four_probe.gleam' | sort)"
+            test "$(git diff --name-only "$BASE" HEAD | sort)" = "$EXPECTED"
+            git show "$BASE":src/pastafari/calendar.gleam > artifacts/pouring/originala
+            cmp -n "$(wc -c < artifacts/pouring/originala)" artifacts/pouring/originala src/pastafari/calendar.gleam
+            echo "BAZA_KALENDARO=$(git rev-parse "$BASE":src/pastafari/calendar.gleam)"
+            echo "KANDIDATO=$(git rev-parse HEAD:src/pastafari/calendar.gleam)"
+            echo "BASE=$BASE"
+            echo "HEAD=$GITHUB_SHA"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+            if ! gleam format --check src test; then
+              while IFS= read -r -d '' file; do
+                diff -u "$file" <(gleam format --stdin < "$file") || true
+              done < <(find src test -type f -name '*.gleam' -print0)
+              exit 1
+            fi
+          cat > artifacts/pouring/mezuru.sh <<'FINO'
+          set -euo pipefail
+          gleam run -m stage52_four_probe
+          erl -noshell -pa build/dev/erlang/*/ebin -eval '
+            M = stage52_four_probe,
+            D = M:modern_day(),
+            {U,A} = timer:tc(pastafari@calendar,calendar_date,[D,D]),
+            {V,B} = timer:tc(M,fixed,[]),
+            {X,C} = timer:tc(M,negative,[]),
+            {Y,{Mass,W}} = timer:tc(M,middle,[]),
+            4244 = length(W),
+            io:format("KVAR_US=~B,~B,~B,~B SUMO_US=~B~n", [U,V,X,Y,U+V+X+Y]),
+            Bin = term_to_binary({A,B,C,Mass,W}),
+            ok = file:write_file("artifacts/pouring/kandidato.bin",Bin),
+            halt().'
+          echo "530786e252e1867267376a492fdc1b86ca93913f0dcb4522fd3c0587cfb27bba  artifacts/pouring/kandidato.bin" | sha256sum -c -
+          sha256sum artifacts/pouring/kandidato.bin
+          FINO
+            setsid /usr/bin/time -f 'QA_WALL_S=%e MAX_RSS_KIB=%M EXIT=%x' timeout --foreground -k 10s 180s bash artifacts/pouring/mezuru.sh > artifacts/pouring/test.log 2>&1 &
+            pid=$!
+            peak=0
+            while kill -0 "$pid" 2>/dev/null; do
+              rss=$(ps -eo sid=,rss= | awk -v id="$pid" '$1==id {s+=$2} END {print s+0}')
+              if (( rss > peak )); then peak=$rss; fi
+              if (( rss >= 4194304 )); then
+                echo "RSS_LIMO_KIB=$rss"
+                kill -KILL -- "-$pid" || true
+                wait "$pid" || true
+                cat artifacts/pouring/test.log
+                exit 137
+              fi
+              sleep 0.5
+            done
+            rc=0
+            wait "$pid" || rc=$?
+            cat artifacts/pouring/test.log
+            echo "SESIA_PINTA_RSS_KIB=$peak"
+            test "$peak" -gt 0
+            test "$rc" -eq 0
+            grep -q '^KVAR_US=' artifacts/pouring/test.log
+            test "$(wc -c < artifacts/pouring/kandidato.bin)" -eq 7359
+            git diff --exit-code --
+            git diff --cached --exit-code --
+            test -z "$(git ls-files --others --exclude-standard -- src test)"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          } 2>&1 | tee artifacts/pouring/verification.log
+      - name: Konservu pruvon
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-lengths-four
+          path: |
+            artifacts/pouring/verification.log
+            artifacts/pouring/kandidato.bin
+          if-no-files-found: error

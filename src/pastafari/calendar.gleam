@@ -2040,3 +2040,11 @@ pub fn to_gregorian(
       }
   }
 }
+
+// Nur por la historia kvaropa komparo en la izolita branĉo.
+pub fn qa_middle(lengths: List(Int)) -> #(Int, List(Int)) {
+  let cache = month_weave_suffix.build_binomial_weight_cache(lengths)
+  let #(mass, memo) = count_weavings(lengths, 0, 0, lengths, dict.new(), cache)
+  let rank = { mass + 1 } / 2
+  #(mass, unrank_weaving(lengths, rank, mass, memo, cache))
+}
