@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   etapa50:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == '8085fbccd140ebe316a180aa75e249671b5aaae6'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == '7e04e3e711cf43c0e9c674ca0e3d89fff239475c'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -30,10 +30,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD 'HEAD^{tree}' HEAD^ > evidence/stage45/source-receipt.txt
           cp evidence/stage45/source-receipt.txt evidence/stage46/source-receipt.txt
-          test "$(git rev-parse HEAD^)" = 8085fbccd140ebe316a180aa75e249671b5aaae6
-          test "$(git diff --name-only HEAD^ HEAD -- src)" = src/Stage50MonthDayDiscovery.pas
+          test "$(git rev-parse HEAD^)" = 7e04e3e711cf43c0e9c674ca0e3d89fff239475c
+          test "$(git diff --name-only 8085fbccd140ebe316a180aa75e249671b5aaae6 HEAD -- src)" = src/Stage50MonthDayDiscovery.pas
           git diff --exit-code HEAD^ HEAD -- 'test/stage49_*' 'docs/stage49_*' '.github/workflows/stage49-patch24-object-pascal.yml' CANONICAL_NAMES_LOCK.sha256
-          git diff --exit-code 3c3d08f73f4919498936c53ef862e98df5bc8a6d HEAD -- 'src/Stage49*' 'test/stage49_*' 'docs/stage49_*' '.github/workflows/stage49-patch24-object-pascal.yml'
+          git diff --exit-code 7e04e3e711cf43c0e9c674ca0e3d89fff239475c HEAD -- src test docs/stage50_dia_oracle.py
+          git diff --exit-code 8085fbccd140ebe316a180aa75e249671b5aaae6 HEAD -- 'docs/stage49_*'
+          git diff --exit-code 3c3d08f73f4919498936c53ef862e98df5bc8a6d HEAD -- 'src/Stage49*' 'test/stage49_*' 'docs/stage49_tecedura_oracle.py' 'docs/stage49_insercao.py' 'docs/stage49_dp_feasibility.mjs' '.github/workflows/stage49-patch24-object-pascal.yml'
           git diff --exit-code HEAD^ HEAD -- 'test/stage48_*' 'docs/stage48_*' '.github/workflows/stage48-discovery24-object-pascal.yml' CANONICAL_NAMES_LOCK.sha256
           git diff --exit-code 76880ebc386eb256be54db53077f73d8dd015e7e HEAD -- src/Stage48DailyWeavingDiscovery.pas test/stage48_daily_weaving_probe.pas docs/stage48_daily_weaving_oracle.py .github/workflows/stage48-discovery24-object-pascal.yml
           git diff --exit-code 4199a57f7b0dcbd07676fdc66ccc96271986740b HEAD -- src/Stage47VirtualLegacyList.pas test/stage47_virtual_list_probe.pas docs/stage47_virtual_list_oracle.py .github/workflows/stage47-patch23-object-pascal.yml
