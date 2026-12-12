@@ -161,3 +161,7 @@ Run 48902830677 failed at the initial PHP-source checkout because a literal back
 ## Second workflow attempt — provenance blocked before benchmark (2026-12-12)
 
 Run 48903939129 passed both checkouts and Python/Node setup, then failed while creating the source SHA-256 manifest: the unquoted Unicode filename sources/מגילת העיתים.md was split at its space by Bash. The external reference export and all Scroll checks were skipped; benchmark job skipped; 0/18 PHP processes. Provenance artifact 16584674395 (3,193 bytes; SHA-256 a9ae3f627eb958edd73cacf21f2741aab7e192f8ef65b0ab797057c3fb198129) was retained. The workflow now quotes that path. The one owner-approved campaign attempt has ended; a new explicit owner decision is required before a new trigger. No automatic retry. See docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_ATTEMPT_20261212.md. Stage56 remains NOT_ACCEPTED.
+
+## Preventive provenance hardening before the authorized retry
+
+A code review identified that the external exporter and Python semantic-sample script load the pinned core.py through importlib. Python may otherwise create an untracked __pycache__ entry inside the canonical checkout, while the subsequent gate-witness script requires that checkout to remain clean. The provenance shell step now exports PYTHONDONTWRITEBYTECODE=1 before invoking all three Python tools. This is preventive hardening, not the observed cause of run 48903939129; that run failed earlier at the unquoted Unicode filename. The trigger file remains unchanged until the authorized retry commit.

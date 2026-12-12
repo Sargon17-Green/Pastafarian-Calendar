@@ -84,3 +84,7 @@ Evidence:
 - Corrected workflow commit: https://github.com/Sargon17-Green/Pastafarian-Calendar/commit/4e8b3a419bb4fe11da9811d8203f62815301767a
 
 Stage56 remains NOT_ACCEPTED. No PHP benchmark process has run.
+
+## Preventive provenance hardening before the authorized retry
+
+A code review identified that the external exporter and Python semantic-sample script load the pinned core.py through importlib. Python may otherwise create an untracked __pycache__ entry inside the canonical checkout, while the subsequent gate-witness script requires that checkout to remain clean. The provenance shell step now exports PYTHONDONTWRITEBYTECODE=1 before invoking all three Python tools. This is preventive hardening, not the observed cause of run 48903939129; that run failed earlier at the unquoted Unicode filename. The trigger file remains unchanged until the authorized retry commit.

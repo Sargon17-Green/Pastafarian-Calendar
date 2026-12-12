@@ -69,6 +69,7 @@ jobs:
           set -euo pipefail
           E=stage56-real-year-evidence/provenance
           mkdir -p "$E"
+          export PYTHONDONTWRITEBYTECODE=1
           run_logged() {
             local name="$1"; shift
             set +e
