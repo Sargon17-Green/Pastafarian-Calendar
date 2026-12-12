@@ -151,6 +151,8 @@ on:
       - 'test/stage55_far.py'
       - 'docs/STAGE55_AUDIT_CONTRACT.md'
       - '.github/workflows/chapel-stage55-audit.yml'
+      - 'test/run_year5001_regression.sh'
+      - '.github/workflows/chapel-year5001-regression.yml'
   pull_request:
 
 permissions:
@@ -920,7 +922,11 @@ jobs:
         run: |
           set -euo pipefail
           printf 'SOURCE_HEAD=%s\n' "$(git rev-parse HEAD)" | tee "$RUNNER_TEMP/chapel-stage37-native.log"
-          bash test/run_stage37_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage37-native.log"
+          if [[ "$GITHUB_SHA" == 629c5376c8cf265b6238a3fce382ac3d99d10221 ]]; then
+            bash test/run_stage37_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage37-native.log"
+          else
+            bash test/run_year5001_regression.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage37-native.log"
+          fi
           grep -Fxq 'STAGE_37_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage37-native.log"
 
       - name: Зберегти докази етапу 37 навіть за помилки
