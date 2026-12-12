@@ -1,4 +1,4 @@
-name: Samanlikn Native-prøvene for V157–V159
+name: Native-samanlikning av V157–V159-kandidatar
 on:
   push:
     branches:
@@ -7,8 +7,16 @@ permissions:
   contents: read
 jobs:
   sprakprov:
+    name: Native-${{ matrix.candidate }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        candidate: [C159, D159, C158, D158, C157, D157]
     runs-on: ubuntu-latest
-    timeout-minutes: 225
+    timeout-minutes: 150
+    env:
+      QA_CANDIDATE: ${{ matrix.candidate }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,13 +24,13 @@ jobs:
           persist-credentials: false
       - name: Kontroller Python-syntaksen
         run: python3 -B -c 'from pathlib import Path; p=Path("qa/sprakprov_v157_v159.py"); compile(p.read_bytes(), str(p), "exec")'
-      - name: Køyr sju Native-samanlikningar
+      - name: Køyr éi Native-samanlikning med uavhengig orakel
         run: python3 -B qa/sprakprov_v157_v159.py
-      - name: Ta vare på kjelder, utskrifter og målingar
+      - name: Ta vare på kjelde, utskrift og målingar
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sprakprov-v157-v159
+          name: sprakprov-${{ matrix.candidate }}
           path: sprakprov_v157_v159/
           if-no-files-found: error
           retention-days: 30

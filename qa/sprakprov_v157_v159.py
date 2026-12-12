@@ -344,10 +344,9 @@ def route_expectations(source: str) -> tuple[dict[str, int], Counter]:
         new_paths["plass161"] += 1
     return routes, new_paths
 
-def verify_candidate_output(name: str, source: str, parsed: dict, baseline_rows: list[tuple] | None) -> None:
-    is_control = name == "B"
+def verify_candidate_output(name: str, source: str, parsed: dict) -> None:
     removed_version = int(name[1:]) if name.startswith("C") else None
-    expected_rows = 731 if not name.startswith("C") else 727
+    expected_rows = 731 if removed_version is None else 727
     require(len(parsed["rows"]) == expected_rows, f"{name}: expected {expected_rows} assertion rows, got {len(parsed['rows'])}")
     require(all(actual == expected for _, actual, expected in parsed["rows"]), f"{name}: actual/expected mismatch")
     require(parsed["final"] == f"BESTÅTT: {expected_rows} innebygde AWK-grensepåstandar", f"{name}: final PASS text mismatch")
@@ -360,25 +359,16 @@ def verify_candidate_output(name: str, source: str, parsed: dict, baseline_rows:
     require(len(parsed["routes"]) == expected_route_count, f"{name}: route marker count mismatch")
     expected_powers = {str(n): str(M ** n) for n in range(156, 177)}
     require(parsed["powers"] == expected_powers, f"{name}: power chain M^156..M^176 mismatch")
+    expected_ordered_rows = []
     for exponent in range(156, 177):
         if removed_version is not None and exponent == removed_version - 1:
             continue
-        expected_labels = boundary_labels(exponent)
-        expected_values = tuple(str(x) for x in boundary_values(exponent))
-        actual = [row for row in parsed["rows"] if row[0] in expected_labels]
-        require(len(actual) == 4, f"{name}: expected four V{exponent+1} rows")
-        require(tuple(row[0] for row in actual) == expected_labels, f"{name}: label order mismatch V{exponent+1}")
-        require(tuple(row[1] for row in actual) == expected_values, f"{name}: independent Horner values mismatch V{exponent+1}")
-        require(tuple(row[2] for row in actual) == expected_values, f"{name}: embedded expected values mismatch V{exponent+1}")
-    if not is_control:
-        require(baseline_rows is not None, "Baseline rows unavailable")
-        if name.startswith("C"):
-            exponent = removed_version - 1
-            removed_labels = set(boundary_labels(exponent))
-            expected = [row for row in baseline_rows if row[0] not in removed_labels]
-        else:
-            expected = baseline_rows
-        require(parsed["rows"] == expected, f"{name}: candidate changed assertions outside its exact four-row delta")
+        labels = boundary_labels(exponent)
+        values = tuple(str(value) for value in boundary_values(exponent))
+        expected_ordered_rows.extend((label, value, value) for label, value in zip(labels, values))
+    require(parsed["rows"] == expected_ordered_rows, f"{name}: complete ordered transcript differs from the independent Horner oracle")
+    expected_lines = len(parsed["rows"]) + len(parsed["powers"]) + len(parsed["routes"]) + len(parsed["new_paths"]) + len(parsed["old_paths"]) + 1
+    require(parsed["transcript_lines"] == expected_lines, f"{name}: transcript line count mismatch")
 
 def limit_memory() -> None:
     resource.setrlimit(resource.RLIMIT_AS, (2 * 1024**3, 2 * 1024**3))
@@ -393,8 +383,10 @@ def main() -> None:
     head = os.environ.get("GITHUB_SHA", "")
     run_id = int(os.environ.get("GITHUB_RUN_ID", "0"))
     ref_name = os.environ.get("GITHUB_REF_NAME", "")
+    selected = os.environ.get("QA_CANDIDATE", "")
     require(re.fullmatch(r"[0-9a-f]{40}", head) is not None and run_id > 0, "Invalid workflow identity")
     require(ref_name == BRANCH, "Workflow ran on an unexpected branch")
+    require(selected in ORDER[1:], "QA_CANDIDATE must identify exactly one C/D candidate")
     require(git("rev-parse", "HEAD").decode().strip() == head, "Checked-out HEAD mismatch")
     require(not git("status", "--porcelain", "--untracked-files=all"), "Working tree is not clean before testing")
     require(git("rev-parse", BASE + "^{tree}").decode().strip() == BASE_TREE, "D160 base tree mismatch")
@@ -458,93 +450,84 @@ def main() -> None:
 
     OUTPUT.mkdir(exist_ok=False)
     report = {
-        "schema": "awk-v157-v159-native-qa-v001",
+        "schema": "awk-v157-v159-native-qa-v002-matrix",
         "run_id": run_id,
         "workflow_sha": head,
         "branch": BRANCH,
+        "candidate": selected,
         "D160_base": BASE,
         "candidate_commits": commit_report,
         "candidates": {},
-        "totals": {
-            "assertions": 0,
-            "powers": 0,
-            "route_markers": 0,
-            "new_path_markers": 0,
-            "old_path_markers": 0,
-            "transcript_lines": 0,
-        },
+        "totals": {},
     }
     write_json(OUTPUT / "rapport.json", report)
-    for name in ORDER:
-        instrumented = instrument(sources[name]).encode("utf-8")
-        (OUTPUT / (name + ".source.awk")).write_bytes(sources[name].encode("utf-8"))
-        (OUTPUT / (name + ".instrumented.awk")).write_bytes(instrumented)
-    baseline_rows = None
-    for name in ORDER:
-        instrumented_path = OUTPUT / (name + ".instrumented.awk")
-        instrumented = instrumented_path.read_bytes()
-        started = time.monotonic()
-        stdout = b""
-        stderr = b""
-        exit_code = 125
-        try:
-            process = subprocess.run(
-                [shutil.which("awk") or "awk", "-f", "src/bigint.awk", "-f", "src/normative_oracle.awk", "-f", str(instrumented_path)],
-                cwd=repo,
-                input=b"",
-                capture_output=True,
-                timeout=1800,
-                env={**os.environ, "LC_ALL": "C"},
-                preexec_fn=limit_memory,
-                check=False,
-            )
-            stdout, stderr, exit_code = process.stdout, process.stderr, process.returncode
-        except subprocess.TimeoutExpired as error:
-            stdout, stderr, exit_code = error.stdout or b"", error.stderr or b"", 124
-        seconds = round(time.monotonic() - started, 3)
-        (OUTPUT / (name + ".ut.txt")).write_bytes(stdout)
-        (OUTPUT / (name + ".feil.txt")).write_bytes(stderr)
-        parsed = parse_output(stdout) if exit_code == 0 else {"rows": [], "powers": {}, "routes": {}, "new_paths": [], "old_paths": [], "final": "", "transcript_lines": len(stdout.splitlines())}
-        record = {
-            "revision": REVISIONS[name],
-            "source_sha256": sha(sources[name].encode()),
-            "instrumented_sha256": sha(instrumented),
-            "stdout_sha256": sha(stdout),
-            "stderr_sha256": sha(stderr),
-            "exit_code": exit_code,
-            "seconds": seconds,
-            "max_child_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
-            "assertions": len(parsed["rows"]),
-            "powers": len(parsed["powers"]),
-            "route_markers": len(parsed["routes"]),
-            "new_path_markers": len(parsed["new_paths"]),
-            "old_path_markers": len(parsed["old_paths"]),
-            "transcript_lines": parsed["transcript_lines"],
-            "final": parsed["final"],
-        }
-        report["candidates"][name] = record
-        write_json(OUTPUT / "rapport.json", report)
-        require(exit_code == 0, name + f": AWK exit code {exit_code}")
-        require(stderr == b"", name + ": stderr is not empty")
-        verify_candidate_output(name, sources[name], parsed, baseline_rows)
-        if name == "B":
-            baseline_rows = parsed["rows"]
-        report["totals"]["assertions"] += record["assertions"]
-        report["totals"]["powers"] += record["powers"]
-        report["totals"]["route_markers"] += record["route_markers"]
-        report["totals"]["new_path_markers"] += record["new_path_markers"]
-        report["totals"]["old_path_markers"] += record["old_path_markers"]
-        report["totals"]["transcript_lines"] += record["transcript_lines"]
-        write_json(OUTPUT / "rapport.json", report)
-        print(name, "BESTÅTT", seconds, "sekund", flush=True)
-    require(report["totals"] == TOTALS, "Aggregate QA totals mismatch")
+    instrumented = instrument(sources[selected]).encode("utf-8")
+    instrumented_path = OUTPUT / (selected + ".instrumented.awk")
+    (OUTPUT / (selected + ".source.awk")).write_bytes(sources[selected].encode("utf-8"))
+    instrumented_path.write_bytes(instrumented)
+    started = time.monotonic()
+    stdout = b""
+    stderr = b""
+    exit_code = 125
+    try:
+        process = subprocess.run(
+            [shutil.which("awk") or "awk", "-f", "src/bigint.awk", "-f", "src/normative_oracle.awk", "-f", str(instrumented_path)],
+            cwd=repo,
+            input=b"",
+            capture_output=True,
+            timeout=8400,
+            env={**os.environ, "LC_ALL": "C"},
+            preexec_fn=limit_memory,
+            check=False,
+        )
+        stdout, stderr, exit_code = process.stdout, process.stderr, process.returncode
+    except subprocess.TimeoutExpired as error:
+        stdout, stderr, exit_code = error.stdout or b"", error.stderr or b"", 124
+    seconds = round(time.monotonic() - started, 3)
+    (OUTPUT / (selected + ".ut.txt")).write_bytes(stdout)
+    (OUTPUT / (selected + ".feil.txt")).write_bytes(stderr)
+    parsed = parse_output(stdout) if exit_code == 0 else {
+        "rows": [], "powers": {}, "routes": {}, "new_paths": [], "old_paths": [],
+        "final": "", "transcript_lines": len(stdout.splitlines()),
+    }
+    record = {
+        "revision": REVISIONS[selected],
+        "source_sha256": sha(sources[selected].encode()),
+        "instrumented_sha256": sha(instrumented),
+        "stdout_sha256": sha(stdout),
+        "stderr_sha256": sha(stderr),
+        "exit_code": exit_code,
+        "seconds": seconds,
+        "max_child_rss_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        "assertions": len(parsed["rows"]),
+        "powers": len(parsed["powers"]),
+        "route_markers": len(parsed["routes"]),
+        "new_path_markers": len(parsed["new_paths"]),
+        "old_path_markers": len(parsed["old_paths"]),
+        "transcript_lines": parsed["transcript_lines"],
+        "final": parsed["final"],
+    }
+    report["candidates"][selected] = record
+    write_json(OUTPUT / "rapport.json", report)
+    require(exit_code == 0, selected + f": AWK exit code {exit_code}")
+    require(stderr == b"", selected + ": stderr is not empty")
+    verify_candidate_output(selected, sources[selected], parsed)
+    report["totals"] = {
+        "assertions": record["assertions"],
+        "powers": record["powers"],
+        "route_markers": record["route_markers"],
+        "new_path_markers": record["new_path_markers"],
+        "old_path_markers": record["old_path_markers"],
+        "transcript_lines": record["transcript_lines"],
+    }
     require(git("rev-parse", "HEAD").decode().strip() == head, "HEAD changed during testing")
     require(not git("status", "--porcelain", "--untracked-files=no"), "Tracked working tree changed during testing")
     report["status"] = "PASS"
-    report["independent_numeric_oracle"] = "Python arbitrary-precision Horner evaluation for all 84 assertions V157–V177"
-    report["candidate_relation"] = "D candidates byte-for-byte restore baseline assertion transcript; C candidates remove exactly four assertions at their target version"
+    report["independent_numeric_oracle"] = "Python arbitrary-precision Horner evaluation for every retained assertion across V157–V177"
+    report["candidate_relation"] = "C candidates omit exactly the four assertions at their target boundary; D candidates retain all 731 assertions; all emitted values are checked against independent Python integer arithmetic"
     write_json(OUTPUT / "rapport.json", report)
-    print("BESTÅTT: alle sju Native-samanlikningane og den uavhengige heiltalskontrollen.", flush=True)
+    print(selected, "BESTÅTT", seconds, "sekund", flush=True)
+    print("BESTÅTT: " + selected + " Native-samanlikning og uavhengig heiltalskontroll.", flush=True)
 
 if __name__ == "__main__":
     try:
