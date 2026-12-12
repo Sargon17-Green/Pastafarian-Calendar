@@ -1,0 +1,117 @@
+; PC-BRANCH-LOGO-IDO | Izolita QA. Etiketi de 1, residui de 0.
+; :v esas la originala vektoro, :o la nombro di apertita etiketi.
+; Ne uzas rango, vorto, konocata rezulto o oraklo.
+; H_o(u) = u! G_o(u) prod (m-2)! por la ne-apertita m >= 2.
+; La skalo dependas nur de o. La arrayo havas origino 0.
+; Por m >= 2, u+m-1 > u. La skribo ne destruktas futura eniro.
+; p < 2^26, u <= 5778. La sumo di la du produkti esas < 2^53.
+
+to qa.wf.layer :a :n :m :p :inv :fact
+  localmake "h 0
+  if :m = 1 [
+    make "h item 0 :a
+    repeat :n [setitem repcount :a (remainder (:h * (item repcount :fact)) :p)]
+    stop
+  ]
+  localmake "b (:m - 1)
+  make "h remainder ((item :b :a) * (item :b :inv)) :p
+  setitem 0 :a :h
+  repeat :n [
+    make "h remainder ((repcount * :h) + ((item (:b + repcount) :a) * (item (:b + repcount) :inv))) :p
+    setitem repcount :a :h
+  ]
+end
+
+; Retenas G_o(d_o) por omna o, d_o = sum_{i<=o} (v_i-1).
+; Suficas un arrayo por omna strati. G_K(u) = 1.
+to qa.wf.corners :v :p :tables
+  localmake "inv first :tables
+  localmake "fact item 2 :tables
+  localmake "ivf item 3 :tables
+  localmake "n ((qa.wx.mod.total :v) - (count :v))
+  localmake "a (array (:n + 1) 0)
+  setitem 0 :a 1
+  repeat :n [setitem repcount :a (item repcount :fact)]
+  localmake "scale 1
+  localmake "out [1]
+  localmake "m 0
+  localmake "g 0
+  foreach (reverse :v) [
+    make "m ?
+    make "n (:n + 1 - :m)
+    qa.wf.layer :a :n :m :p :inv :fact
+    if :m > 1 [make "scale remainder (:scale * (item (:m - 2) :ivf)) :p]
+    make "g remainder ((item :n :a) * (item :n :ivf)) :p
+    make "out fput (remainder (:g * :scale) :p) :out
+  ]
+  output :out
+end
+
+to qa.wf.bin :n :k :p :tables
+  localmake "ivf last :tables
+  localmake "x remainder ((item :n (item 2 :tables)) * (item :k :ivf)) :p
+  output remainder (:x * (item (:n - :k) :ivf)) :p
+end
+
+; :g = G_o(R), :gn = G_(o+1)(R+m-1), o nul se o = K.
+; La resti :r havas nur komencala nuli. :o kontenas anke la fermiti.
+; Ekiro [totalo etiketo1 nombro1 ...] en ordino, kun nula residuo
+; konservita por legala bloko. Ne uzar residuo por selektar vorto.
+to qa.wf.blocks :r :o :g :gn :p :tables
+  localmake "w 1
+  localmake "s 0
+  localmake "x 0
+  localmake "j 0
+  localmake "labels []
+  repeat :o [
+    make "j repcount
+    make "x item :j :r
+    if :x > 0 [
+      make "w remainder (:w * (qa.wf.bin (:s + :x - 1) :s :p :tables)) :p
+      make "s (:s + :x)
+      make "labels fput :j :labels
+    ]
+  ]
+  localmake "total remainder (:w * :g) :p
+  localmake "out []
+  localmake "b 0
+  if :o < (count :r) [
+    make "x item (:o + 1) :r
+    if or (:s = 0) (:x > 1) [
+      make "b remainder (:w * :gn) :p
+      if :x > 1 [make "b remainder (:b * (qa.wf.bin (:s + :x - 2) :s :p :tables)) :p]
+      make "out (list (:o + 1) :b)
+    ]
+  ]
+  localmake "leftsum remainder (:total + :p - :b) :p
+  localmake "prev 0
+  localmake "inv first :tables
+  foreach :labels [
+    make "j ?
+    make "x item :j :r
+    make "prev 0
+    if :s > :x [
+      make "prev remainder (:leftsum * (:s - :x)) :p
+      make "prev remainder (:prev * (item (:s - 1) :inv)) :p
+    ]
+    if or (:s = :x) (:x > 1) [
+      make "b remainder (:leftsum + :p - :prev) :p
+      make "out fput :j (fput :b :out)
+    ]
+    make "leftsum :prev
+    make "s (:s - :x)
+  ]
+  if and (:leftsum <> 0) (not emptyp :out) [output []]
+  output fput :total :out
+end
+
+; Adaptoro por arbitrala reziduala stato. R+1 esas helpala longo,
+; do d_1=R. La lasta transformo por la helpala etiketo ne esas bezonata.
+to qa.wf.state :r :o :p :tables
+  localmake "s 0
+  localmake "rest :r
+  repeat :o [make "s (:s + (first :rest)) make "rest butfirst :rest]
+  if emptyp :rest [output qa.wf.blocks :r :o 1 0 :p :tables]
+  localmake "gs qa.wf.corners (fput (:s + 1) :rest) :p :tables
+  output qa.wf.blocks :r :o (item 2 :gs) (item 3 :gs) :p :tables
+end
