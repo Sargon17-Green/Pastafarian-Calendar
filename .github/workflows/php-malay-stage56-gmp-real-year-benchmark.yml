@@ -61,7 +61,7 @@ jobs:
           git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:implementations/python/pastafari_calendar/core.py' > "$E/python-provider-git-blob.txt"
           git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:browser/pastafari-calendar-fast.js' > "$E/js-engine-git-blob.txt"
           git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:verification/reference-oracle/reference.mjs' > "$E/scroll-oracle-git-blob.txt"
-          sha256sum canonical-source/implementations/python/pastafari_calendar/core.py canonical-source/browser/pastafari-calendar-fast.js canonical-source/verification/reference-oracle/reference.mjs canonical-source/sources/מגילת העיתים.md canonical-source/docs/authority/ORACLE-AUTHORITY.md > "$E/canonical-source-sha256.txt"
+          sha256sum -- canonical-source/implementations/python/pastafari_calendar/core.py canonical-source/browser/pastafari-calendar-fast.js canonical-source/verification/reference-oracle/reference.mjs "canonical-source/sources/מגילת העיתים.md" canonical-source/docs/authority/ORACLE-AUTHORITY.md > "$E/canonical-source-sha256.txt"
 
       - name: Export canonical reference years
         shell: bash

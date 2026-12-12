@@ -156,3 +156,8 @@ Pemilik meluluskan pelaksanaan satu kempen mengikut kontrak ini pada 2026-12-12.
 ## First workflow trigger — bootstrap failure (2026-12-12)
 
 Run 48902830677 failed at the initial PHP-source checkout because a literal backslash preceded the GitHub Actions SHA expression. The canonical checkout and provenance steps were skipped; the benchmark job was skipped; zero of 18 PHP processes ran and no year export was generated. The same escaping defect made the provenance artifact name invalid. A corrected workflow has been prepared with a dedicated one-shot trigger file; it is intentionally not created until a new owner approval. No automatic retry. See docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_ATTEMPT_20261212.md. Stage56 remains NOT_ACCEPTED.
+
+
+## Second workflow attempt — provenance blocked before benchmark (2026-12-12)
+
+Run 48903939129 passed both checkouts and Python/Node setup, then failed while creating the source SHA-256 manifest: the unquoted Unicode filename sources/מגילת העיתים.md was split at its space by Bash. The external reference export and all Scroll checks were skipped; benchmark job skipped; 0/18 PHP processes. Provenance artifact 16584674395 (3,193 bytes; SHA-256 a9ae3f627eb958edd73cacf21f2741aab7e192f8ef65b0ab797057c3fb198129) was retained. The workflow now quotes that path. The one owner-approved campaign attempt has ended; a new explicit owner decision is required before a new trigger. No automatic retry. See docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_ATTEMPT_20261212.md. Stage56 remains NOT_ACCEPTED.
