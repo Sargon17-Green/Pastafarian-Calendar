@@ -3088,6 +3088,14 @@
       (local.set $s_j (i32.add (local.get $s_j) (i32.const 1)))
       (br $s_again))))
 
+  ;; Partes positivas del legado sin imponer el paso por una puerta interior.
+  (func $legacyPositiveCompositions (param $g i32) (param $k i32) (param $dst i32)
+    (call $s_binomial (i32.sub (local.get $g) (i32.const 1))
+                      (i32.sub (local.get $k) (i32.const 1)) (local.get $dst)))
+
+  ;; PATCH21. El legado olvida el corte que exige el día de cálculo.
+  ;; Si falta un corte interior, fijarlo deja G−2 posiciones libres para
+  ;; K−2 cortes. Si ya se visitó o no se exige, se usa la familia completa.
   (func $s_fi_cutlet_suffix_count
     (param $s_rem i32) (param $s_slots i32) (param $s_cumulative i32)
     (param $s_hit i32) (param $s_required i32) (param $s_dst i32)
@@ -3104,14 +3112,14 @@
       (then (call $s_zero (local.get $s_dst)) (return)))
     (if (i32.or (i32.lt_s (local.get $s_required) (i32.const 0)) (local.get $s_hit))
       (then
-        (call $s_binomial (i32.sub (local.get $s_rem) (i32.const 1)) (i32.sub (local.get $s_slots) (i32.const 1)) (local.get $s_dst))
+        (call $legacyPositiveCompositions (local.get $s_rem) (local.get $s_slots) (local.get $s_dst))
         (return)))
     (local.set $s_offset (i32.sub (local.get $s_required) (local.get $s_cumulative)))
     (if (i32.or (i32.le_s (local.get $s_offset) (i32.const 0)) (i32.ge_s (local.get $s_offset) (local.get $s_rem)))
       (then (call $s_zero (local.get $s_dst)) (return)))
     (if (i32.lt_u (local.get $s_slots) (i32.const 2))
       (then (call $s_zero (local.get $s_dst)) (return)))
-    (call $s_binomial (i32.sub (local.get $s_rem) (i32.const 2)) (i32.sub (local.get $s_slots) (i32.const 2)) (local.get $s_dst)))
+    (call $legacyPositiveCompositions (i32.sub (local.get $s_rem) (i32.const 1)) (i32.sub (local.get $s_slots) (i32.const 1)) (local.get $s_dst)))
 
   (func $s_fi_unrank_names (param $s_master i32) (param $s_k i32) (param $s_rank i32) (param $s_out i32)
     (local $s_i i32) (local $s_pos i32) (local $s_remain i32) (local $s_suffix i32)
