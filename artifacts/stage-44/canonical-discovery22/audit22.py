@@ -63,7 +63,8 @@ def verify(n, k, q, legacy, prod, totals, direct=None):
     # பழைய இலக்கங்களை மீண்டும் ஒரே எண்ணாக இணைத்தால் q−1 வர வேண்டும்.
     # n=1, k=1 இல் ஒரே அனுமதிக்கப்பட்ட பெயர் 1.
     offset = 0
-    for v in legacy:
+    # முதல் பெயர்தான் குறைந்த இலக்கம். மீள்கணக்கீடு கடைசியிலிருந்து தொடங்கும்.
+    for v in reversed(legacy):
         offset = offset*n + v-1
     check(offset == q-1, ('பழைய தரவரிசை', n, k, q, legacy))
     if direct is not None:
