@@ -1,0 +1,7 @@
+# Etapa 42 · DISCOVERY21
+
+Base aceptada `5e376e134b230b0cd810ca8aed6283a22090a183`. PATCH21 y anexo §14. Reconstruir la familia completa de composiciones positivas de G intervalos en K partes sin imponer la puerta del día de cálculo. Si el día es una puerta interior debe existir una suma parcial igual al desplazamiento de esa puerta. El DUT ya aplica la restricción. Comparar el recuento libre y el filtrado y observar la partición de producción por rango, con centinelas y rango residual.
+
+El oráculo enumera cortes para G=6..9 y contrasta con una recurrencia por posiciones. Añade G=17 y 137, K hasta 17, rangos inicial, medio y final, con recuentos que superan 64 bits. Las 92 familias cubren 865 rangos y se esperan 50 diferencias de cardinalidad. En una copia de la búsqueda de puertas sustituir únicamente los intervalos por ocho valores no uniformes de 42 a 963. Probar 29 consultas en puertas, vecinos y exteriores, incluidos el índice y día cero, y verificar todos los desplazamientos. No se modifica el módulo de producción. Preservar matriz 56+56 y pruebas del parche anterior.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.
