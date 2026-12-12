@@ -1,0 +1,7 @@
+# Etapa 35 · PATCH17
+
+Base aceptada `894994cc6b651c7087b7fdc21b1fadf1e4b6dd4d`. PATCH17 y anexo §11. Mantener el orden estable de DISCOVERY17 por longitud solamente y recorrer cada tramo empatado para ordenar sus registros por la apertura. La tabla de puertas crece en orden cronológico. Guardar tras el filtro de PATCH16 la longitud y los dos índices en 13, 9 y 9 bits. Con 320 puertas el número de pares no supera 51040. Se acotan la escritura, la cantidad y el rango. Dos vectores temporales ocupan como máximo 408320 bytes, sujetos al límite existente del montón, y se liberan al extraer los índices. Se conserva la selección por el sello 10 después del desempate y el resto del año se construye con los días e índices originales.
+
+Exigir los dos órdenes, antes y después del desempate, en 720 permutaciones, los tres controles de índices altos y los 30 rangos de la ventana sintética. Comprobar la transformación inversa y el orden de llamadas. Comprobar los 34671 predicados de PATCH16 y toda la cadena con el controlador de acarreos sin duplicación. Mantener 56+56 y tres regresiones históricas independientes.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

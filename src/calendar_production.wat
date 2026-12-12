@@ -1701,26 +1701,94 @@
       (br $coverLoop)))
     (local.get $n))
 
+  ;; Cada registro guarda longitud, apertura y cierre en 13, 9 y 9 bits.
+  (func $yearEntry (param $base i32) (param $i i32) (result i32)
+    (i32.add (local.get $base) (i32.shl (local.get $i) (i32.const 2))))
+
+  (func $yearLengthAt (param $base i32) (param $i i32) (result i32)
+    (i32.shr_u (i32.load (call $yearEntry (local.get $base) (local.get $i))) (i32.const 18)))
+
+  ;; Mezcla estable por longitud. En caso de empate se conserva la entrada izquierda.
+  (func $oldStableLengthSort (param $src i32) (param $dst i32) (param $n i32) (result i32)
+    (local $span i32) (local $lo i32) (local $mid i32) (local $hi i32)
+    (local $i i32) (local $j i32) (local $k i32) (local $left i32) (local $tmp i32)
+    (if (i32.gt_u (local.get $n) (i32.const 51040)) (then unreachable))
+    (local.set $span (i32.const 1))
+    (block $done (loop $pass
+      (br_if $done (i32.ge_u (local.get $span) (local.get $n)))
+      (local.set $lo (i32.const 0))
+      (block $endPass (loop $pair
+        (br_if $endPass (i32.ge_u (local.get $lo) (local.get $n)))
+        (local.set $mid (i32.add (local.get $lo) (local.get $span)))
+        (if (i32.gt_u (local.get $mid) (local.get $n)) (then (local.set $mid (local.get $n))))
+        (local.set $hi (i32.add (local.get $mid) (local.get $span)))
+        (if (i32.gt_u (local.get $hi) (local.get $n)) (then (local.set $hi (local.get $n))))
+        (local.set $i (local.get $lo)) (local.set $j (local.get $mid)) (local.set $k (local.get $lo))
+        (block $merged (loop $merge
+          (br_if $merged (i32.ge_u (local.get $k) (local.get $hi)))
+          (local.set $left (i32.ge_u (local.get $j) (local.get $hi)))
+          (if (i32.and (i32.lt_u (local.get $i) (local.get $mid)) (i32.lt_u (local.get $j) (local.get $hi)))
+            (then (local.set $left (i32.le_u (call $yearLengthAt (local.get $src) (local.get $i))
+                                            (call $yearLengthAt (local.get $src) (local.get $j))))))
+          (if (local.get $left)
+            (then (local.set $tmp (local.get $i)) (local.set $i (i32.add (local.get $i) (i32.const 1))))
+            (else (local.set $tmp (local.get $j)) (local.set $j (i32.add (local.get $j) (i32.const 1)))))
+          (i32.store (call $yearEntry (local.get $dst) (local.get $k))
+                     (i32.load (call $yearEntry (local.get $src) (local.get $tmp))))
+          (local.set $k (i32.add (local.get $k) (i32.const 1))) (br $merge)))
+        (local.set $lo (local.get $hi)) (br $pair)))
+      (local.set $tmp (local.get $src)) (local.set $src (local.get $dst)) (local.set $dst (local.get $tmp))
+      (local.set $span (i32.shl (local.get $span) (i32.const 1))) (br $pass)))
+    (local.get $src))
+
+  ;; PATCH17. El orden estable anterior mantiene la llegada en cada empate.
+  ;; Reordenar solo cada tramo empatado por la puerta inicial, ya cronológica.
+  (func $yearOpening (param $word i32) (result i32)
+    (i32.and (i32.shr_u (local.get $word) (i32.const 9)) (i32.const 511)))
+
+  (func $patchOpeningRuns (param $base i32) (param $n i32)
+    (local $a i32) (local $b i32) (local $i i32) (local $j i32)
+    (local $len i32) (local $x i32) (local $prev i32)
+    (block $done (loop $runs
+      (br_if $done (i32.ge_u (local.get $a) (local.get $n)))
+      (local.set $len (call $yearLengthAt (local.get $base) (local.get $a)))
+      (local.set $b (i32.add (local.get $a) (i32.const 1)))
+      (block $end (loop $scan
+        (br_if $end (i32.ge_u (local.get $b) (local.get $n)))
+        (br_if $end (i32.ne (call $yearLengthAt (local.get $base) (local.get $b)) (local.get $len)))
+        (local.set $b (i32.add (local.get $b) (i32.const 1))) (br $scan)))
+      (local.set $i (i32.add (local.get $a) (i32.const 1)))
+      (block $sorted (loop $insert
+        (br_if $sorted (i32.ge_u (local.get $i) (local.get $b)))
+        (local.set $j (local.get $i))
+        (local.set $x (i32.load (call $yearEntry (local.get $base) (local.get $j))))
+        (block $found (loop $move
+          (br_if $found (i32.eq (local.get $j) (local.get $a)))
+          (local.set $prev (i32.load (call $yearEntry (local.get $base) (i32.sub (local.get $j) (i32.const 1)))))
+          (br_if $found (i32.le_u (call $yearOpening (local.get $prev)) (call $yearOpening (local.get $x))))
+          (i32.store (call $yearEntry (local.get $base) (local.get $j)) (local.get $prev))
+          (local.set $j (i32.sub (local.get $j) (i32.const 1))) (br $move)))
+        (i32.store (call $yearEntry (local.get $base) (local.get $j)) (local.get $x))
+        (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $insert)))
+      (local.set $a (local.get $b)) (br $runs))))
+
   (func $year5000_wide (param $cDay i32) (result i32)
     (local $low i32) (local $high i32) (local $pair i32) (local $idx i32) (local $day i32)
-    (local $table i32) (local $counts i32) (local $nGates i32) (local $offset i32) (local $gap i32)
+    (local $table i32) (local $entries i32) (local $aux i32) (local $cap i32) (local $nGates i32) (local $offset i32) (local $gap i32)
     (local $i i32) (local $j i32) (local $L i32) (local $total i32)
-    (local $dir i32) (local $rank i32) (local $bucket i32) (local $inside i32) (local $countAtLength i32)
-    (local $chosenI i32) (local $chosenJ i32) (local $number i32) (local $foundFlag i32)
+    (local $dir i32) (local $rank i32) (local $bucket i32) (local $mark i32) (local $chosen i32)
+    (local $chosenI i32) (local $chosenJ i32) (local $number i32)
     (local.set $low (call $w_copy (local.get $cDay)))
     (local.set $high (call $w_copy (local.get $cDay)))
     (call $w_add_small_signed_inplace (local.get $low) (i32.const -5778))
     (call $w_add_small_signed_inplace (local.get $high) (i32.const 5778))
     (local.set $table (call $w_alloc (i32.const 3840)))
-    (local.set $counts (call $w_alloc (i32.const 22108)))
-    (local.set $i (i32.const 0))
-    (block $zeroDone (loop $zeroLoop
-      (br_if $zeroDone (i32.ge_u (local.get $i) (i32.const 5527)))
-      (i32.store (i32.add (local.get $counts) (i32.mul (local.get $i) (i32.const 4))) (i32.const 0))
-      (local.set $i (i32.add (local.get $i) (i32.const 1)))
-      (br $zeroLoop)))
     (local.set $nGates (call $fill_gate_table_window (local.get $low) (local.get $high) (local.get $table)))
-    ;; Se cuenta cada candidato en el grupo de su longitud exacta.
+    ;; Tabla de 320 puertas como máximo. Dos vectores de 4 bytes por par.
+    (if (i32.or (i32.lt_u (local.get $nGates) (i32.const 7)) (i32.gt_u (local.get $nGates) (i32.const 320))) (then unreachable))
+    (local.set $mark (global.get $W_HEAP))
+    (local.set $cap (i32.shr_u (i32.mul (local.get $nGates) (i32.sub (local.get $nGates) (i32.const 1))) (i32.const 1)))
+    (local.set $entries (call $w_alloc (i32.shl (local.get $cap) (i32.const 2))))
     (local.set $total (i32.const 0))
     (local.set $i (i32.const 0))
     (block $countIDone (loop $countILoop
@@ -1738,59 +1806,28 @@
               (i32.ge_s (call $w_cmp (call $gate_table_day (local.get $table) (local.get $j)) (local.get $cDay)) (i32.const 0))))
           (then
             (local.set $bucket (i32.sub (local.get $L) (i32.const 252)))
-            (i32.store
-              (i32.add (local.get $counts) (i32.mul (local.get $bucket) (i32.const 4)))
-              (i32.add (i32.load (i32.add (local.get $counts) (i32.mul (local.get $bucket) (i32.const 4)))) (i32.const 1)))
+            (if (i32.ge_u (local.get $bucket) (i32.const 5527)) (then unreachable))
+            (if (i32.ge_u (local.get $total) (local.get $cap)) (then unreachable))
+            (i32.store (call $yearEntry (local.get $entries) (local.get $total))
+              (i32.or (i32.shl (local.get $L) (i32.const 18))
+                (i32.or (i32.shl (local.get $i) (i32.const 9)) (local.get $j))))
             (local.set $total (i32.add (local.get $total) (i32.const 1)))))
         (local.set $j (i32.add (local.get $j) (i32.const 1)))
         (br $countJLoop)))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
       (br $countILoop)))
     (if (i32.eqz (local.get $total)) (then unreachable))
+    (local.set $aux (call $w_alloc (i32.shl (local.get $total) (i32.const 2))))
+    (local.set $entries (call $oldStableLengthSort (local.get $entries) (local.get $aux) (local.get $total)))
+    (call $patchOpeningRuns (local.get $entries) (local.get $total))
     (call $sauce_wide (local.get $cDay) (local.get $cDay))
     (local.set $dir (call $ask (i32.const 1) (i32.const 10) (global.get $TMP4)))
     (local.set $rank (call $choose_small_n (global.get $TMP4) (local.get $dir) (local.get $total)))
-    ;; Los grupos producen el primer criterio de ordenación: longitud ascendente.
-    (local.set $bucket (i32.const 0))
-    (block $bucketDone (loop $bucketLoop
-      (local.set $countAtLength (i32.load (i32.add (local.get $counts) (i32.mul (local.get $bucket) (i32.const 4)))))
-      (br_if $bucketDone (i32.le_u (local.get $rank) (local.get $countAtLength)))
-      (local.set $rank (i32.sub (local.get $rank) (local.get $countAtLength)))
-      (local.set $bucket (i32.add (local.get $bucket) (i32.const 1)))
-      (if (i32.ge_u (local.get $bucket) (i32.const 5527)) (then unreachable))
-      (br $bucketLoop)))
-    (local.set $L (i32.add (local.get $bucket) (i32.const 252)))
-    ;; Dentro de una longitud fija, i ascendente equivale a puerta de apertura ascendente.
-    (local.set $inside (i32.const 0))
-    (local.set $foundFlag (i32.const 0))
-    (local.set $i (i32.const 0))
-    (block $findDone (loop $findILoop
-      (br_if $findDone (local.get $foundFlag))
-      (br_if $findDone (i32.ge_u (i32.add (local.get $i) (i32.const 6)) (local.get $nGates)))
-      (local.set $j (i32.add (local.get $i) (i32.const 6)))
-      (block $findJDone (loop $findJLoop
-        (br_if $findJDone (local.get $foundFlag))
-        (br_if $findJDone (i32.ge_u (local.get $j) (local.get $nGates)))
-        (local.set $countAtLength (i32.sub (call $gate_table_offset (local.get $table) (local.get $j)) (call $gate_table_offset (local.get $table) (local.get $i))))
-        (br_if $findJDone (i32.gt_u (local.get $countAtLength) (local.get $L)))
-        (if (i32.eq (local.get $countAtLength) (local.get $L))
-          (then
-            (if
-              (i32.and
-                (i32.lt_s (call $w_cmp (call $gate_table_day (local.get $table) (local.get $i)) (local.get $cDay)) (i32.const 0))
-                (i32.ge_s (call $w_cmp (call $gate_table_day (local.get $table) (local.get $j)) (local.get $cDay)) (i32.const 0)))
-              (then
-                (local.set $inside (i32.add (local.get $inside) (i32.const 1)))
-                (if (i32.eq (local.get $inside) (local.get $rank))
-                  (then
-                    (local.set $chosenI (local.get $i))
-                    (local.set $chosenJ (local.get $j))
-                    (local.set $foundFlag (i32.const 1))))))))
-        (local.set $j (i32.add (local.get $j) (i32.const 1)))
-        (br $findJLoop)))
-      (local.set $i (i32.add (local.get $i) (i32.const 1)))
-      (br $findILoop)))
-    (if (i32.eqz (local.get $foundFlag)) (then unreachable))
+    (if (i32.or (i32.eqz (local.get $rank)) (i32.gt_u (local.get $rank) (local.get $total))) (then unreachable))
+    (local.set $chosen (i32.load (call $yearEntry (local.get $entries) (i32.sub (local.get $rank) (i32.const 1)))))
+    (local.set $chosenI (call $yearOpening (local.get $chosen)))
+    (local.set $chosenJ (i32.and (local.get $chosen) (i32.const 511)))
+    (global.set $W_HEAP (local.get $mark))
     (local.set $number (call $w_from_i64 (i64.const 5000)))
     (call $year_new
       (local.get $number)
