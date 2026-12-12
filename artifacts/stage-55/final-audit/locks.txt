@@ -67,7 +67,7 @@ f24c83af62e4fee681852eea8f4529548e3e84a2 artifacts/stage-48/canonical-discovery2
 66ae965d369546e0571496172647e0ffa9f05e04 artifacts/stage-54/integration/10_sauce.sql
 480e6c58c2d6706c208cfec1b497bef771a4c8da artifacts/stage-54/integration/20_year.sql
 8aff99f615168010ddc472b6fc2a8b2819eda1e6 artifacts/stage-54/integration/30_structure.sql
-7288bd11c6a3f75c2265479d98395e5175969599 artifacts/stage-54/integration/40_calendar.sql
+f4068fbbefa737faccb1ed498401d42d7f7ef5f4 artifacts/stage-54/integration/40_calendar.sql
 96ceb8ed445c5276ae78ca39f006e184cf6e1ead artifacts/stage-54/integration/CONTRACT.md
 e5ca6beaef600a7420468896969aef3da854b1b8 artifacts/stage-54/integration/EQUIVALENCE.md
 21bb2ab2e9b620c17fe605c1742c6a5ab44817a9 artifacts/stage-54/integration/audit54.py

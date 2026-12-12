@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/stage55-evidence"
           mkdir "$out"
-          base=84ea0bb5012800dded5a1674d4ea90d32cc8a89f
+          base=40e515036bea4e9bbd174d7a3f879b3935a3a970
           test "$(git branch --show-current)" = 'SQL+தமிழ்'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_RUN_ATTEMPT" = 1
@@ -42,7 +42,7 @@ jobs:
           grep -Fxq CURRENT_STAGE=55 DEVELOPMENT_STAGE.md
           grep -Fxq STAGE54_STATUS=ACCEPTED_GREEN DEVELOPMENT_STAGE.md
           grep -Fxq STAGE55_STATUS=OPEN_NOT_ACCEPTED DEVELOPMENT_STAGE.md
-          test "$(git hash-object "$D/locks.txt")" = 4eaca48936ffa23b216635ae98b0367bfa3094bf
+          test "$(git hash-object "$D/locks.txt")" = 063684309210b53344b4a3142407c0667d458166
           test "$(git hash-object "$D/CONTRACT.md")" = 2ae78cc8361d1063b7ce3aa56b55b0d02280a0dc
           while read -r expected path; do
             test "$(git hash-object "$path")" = "$expected"

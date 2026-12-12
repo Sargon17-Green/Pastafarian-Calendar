@@ -40,6 +40,11 @@ $guard$;
                 'RETURNS stage54.outcome LANGUAGE plpgsql VOLATILE STRICT AS $probe$'
                 + changed + '$probe$;\n')
 
+    previous = once(body, "ctx.warnings := ctx.warnings || jsonb_build_array('CACHE_REJECT');",
+                    "ctx.warnings := array_append(ctx.warnings,'CACHE_REJECT');")
+    import hashlib
+    b=raw.replace(body,previous).encode()
+    check(hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='7288bd11c6a3f75c2265479d98395e5175969599','முந்தைய பிழை மூலத்தின் அடையாளம்')
     seeded = once(body, 'checkpoint := ctx;',
                   "ctx.metrics := jsonb_build_object('steps',999,'cache',true,'முன்',123); checkpoint := ctx;")
     order = once(body, "'latch',true,'alias',true,'shadow',true,\n    'virtual',true,'ghost',true,'strict',true",
@@ -50,7 +55,7 @@ $guard$;
                        "RAISE EXCEPTION 'எழுதியபின் சோதனைப் பிழை' USING ERRCODE='P5509';")
     check(body.count(':= pastafari_sql_tamil.source_name(') == 2, 'பெயர்த் தீர்வு')
     localized = body.replace(':= pastafari_sql_tamil.source_name(', ":= 'காட்சி ' || pastafari_sql_tamil.source_name(")
-    return (guard + clone('seeded', seeded) + clone('shuffled', order) + clone('different_copy', changed)
+    return (guard + clone('previous_dispatch',previous) + clone('seeded', seeded) + clone('shuffled', order) + clone('different_copy', changed)
             + clone('interrupted', interrupted) + clone('localized', localized))
 
 
@@ -109,6 +114,13 @@ BEGIN
  damaged := jsonb_set(baseline,'{4996,value,cutlet_count}','0'::jsonb,false);
  IF damaged=baseline THEN RAISE EXCEPTION 'சேதமடையாத பிரதி'; END IF;
  UPDATE pg_temp.sql_tamil_stage54_years SET entries=damaged WHERE slot;
+ BEGIN
+   PERFORM stage55.previous_dispatch(f,t,0,true);
+   RAISE EXCEPTION 'முந்தைய பிழை மீளவில்லை';
+ EXCEPTION WHEN undefined_function THEN
+   IF position('array_append(jsonb' in SQLERRM)=0 THEN RAISE; END IF;
+   report := report || jsonb_build_object('previous',SQLSTATE);
+ END;
  BEGIN
    PERFORM stage55.interrupted(f,t,0,true);
    RAISE EXCEPTION 'எழுத்துக்குப் பின் பிழை இல்லை';
@@ -222,7 +234,7 @@ def verify(read):
     core = json.loads(read('reliability-core.jsonl'))
     cases = json.loads(read('reliability-alternating.jsonl'))
     check(len(cases) == 4, 'மாறி மாறி அழைத்தல்')
-    check(core['exhaustion']=='P5401' and core['validation']=='பிரதி முரண்பாடு' and core['late_failure']=='P5509'
+    check(core['previous']=='42883' and core['exhaustion']=='P5401' and core['validation']=='பிரதி முரண்பாடு' and core['late_failure']=='P5509'
           and core['writes']==3 and core['restored'] is True, 'தோல்வி மீட்பு')
     flags = dict.fromkeys(('latch','alias','shadow','virtual','ghost','strict'),True)
 
@@ -256,5 +268,5 @@ def verify(read):
         expected = answer(c,5000,bounds,shape,book)
         for j in (index,index+2):
             inspect(cases[j],c,c,expected,False,j>=2)
-    return dict(answers=15,retries=[0,1,2],exhaustion='P5401',interleaved=4,
+    return dict(previous=core['previous'],answers=15,retries=[0,1,2],exhaustion='P5401',interleaved=4,
                 restored=True,names=len(rows),collation=catalog['collation'],guarded_writes=core['writes'])
