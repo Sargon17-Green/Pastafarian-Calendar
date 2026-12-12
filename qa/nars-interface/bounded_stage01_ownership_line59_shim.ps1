@@ -120,7 +120,11 @@ try {
         $meta.scalar_shim_trace_rewrite_exact -ne $true -or
         $meta.scalar_shim_trace_rewrite_count -ne 25 -or
         @($meta.setup_transport_phases).Count -ne 10 -or
-        @($meta.evidence_paths.PSObject.Properties.Name).Count -ne 108 -or
+        @($meta.evidence_paths.PSObject.Properties.Name).Count -ne 116 -or
+        $meta.terminal_reverse_diff_exact -ne $true -or
+        $meta.ownership_trace_definition_lines -ne 99 -or
+        ($meta.ownership_trace_part_sizes -join ',') -cne '12,12,12,12,12,12,12,12,3' -or
+        $meta.ownership_trace_tokens.Count -ne 130 -or
         $meta.scalar_shim_trace_probe_ravel_exact -ne $true -or
         $meta.scalar_shim_trace_probe_ravel_count -ne 19) {
         throw 'OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_METADATA_CONTRACT_FAILED'
@@ -292,7 +296,13 @@ try {
     $r['ownership_trace_failure_source_line'] = $failureLine
     $r['ownership_trace_failure_statement'] = $failureStatement
     $r['ownership_trace_next_expected'] = $nextExpected
-    $diagCompleteStatus = @('STOPPED_IN_STATEMENT', 'COMPLETED') -contains $traceStatus
+    $diagCompleteStatus = (
+        $traceStatus -ceq 'COMPLETED' -and $events.Count -eq 130 -and
+        $events[128] -ceq 'O065S' -and $events[129] -ceq 'O065E' -and
+        $r['ownership_trace_definition_count'] -ceq '99' -and
+        $r['ownership_trace_compile_ec'] -ceq '2' -and $r['ownership_trace_compile_et'] -ceq '0 0' -and
+        $r['ownership_diag_ec'] -ceq '3' -and $r['ownership_diag_et'] -ceq '0 0'
+    )
     $r['diagnostic_complete'] = (
         $r['runtime_verified'] -and $r['interpreter_executed'] -and $r['done_marker_exact'] -and
         -not $r['deadline_elapsed'] -and $r['load_gate_exact'] -and $r['trace_header_written_exact'] -and
@@ -305,7 +315,6 @@ try {
         $r['process_terminated_after_done'] -and $r['scalar_shim_header_exact'] -and
         $r['pending_shim_applied_exact'] -and $r['rollback_shim_applied_exact'] -and
         $r['pending_result_shape_probe_captured'] -and
-        ($traceStatus -ne 'STOPPED_IN_STATEMENT' -or $failureLine -gt 60) -and
         -not $r['original_suite_invoked'] -and -not $r['a_b_probes_reexecuted'] -and
         -not $r['helper_diagnostics_reexecuted'] -and $r['per_chunk_checkpoint_receipts_generated'] -eq 0 -and
         -not $r['final_113_byte_marker_generated']

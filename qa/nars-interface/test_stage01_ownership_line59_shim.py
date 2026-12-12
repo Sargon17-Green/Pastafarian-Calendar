@@ -22,13 +22,18 @@ from stage01_ownership_line59_shim import (
 import stage01_authorized_import as base
 
 
-def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tuple[bytes, dict]:
+def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR,
+                        ende: str = "O065E", anzahl: int = 1) -> tuple[bytes, dict]:
     setup_token = "OLD_SETUP_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
     done_token = "OLD_DONE_TOKEN|SOURCE=b93ba0b9e4e15ba8fa7903b8bff827763b39507c|"
     probe_line = "  QAS01TracePV 'A3_PENDING_EMPTY=' , ⍕MonsterBasePendingIsEmpty a3"
+    zeile = f"  QAS01T 'O065S' ⋄ ⎕←'BESITZTESTS PASS' ⋄ QAS01T '{ende}'"
+    teil = "QAS01OwnershipTracePart08←((⎕UCS " + _codes(zeile) + ")) ⋄ "
+    kette = "QAS01OwnershipTraceDef←" + ",".join(f"QAS01OwnershipTracePart{i:02d}" for i in range(9))
     setup_program = (
         "QAS01TracePV ⎕UCS " + _codes(setup_token) + " ⋄ "
         + "QAS01ProbeDef←⎕UCS " + _codes(probe_line) + " ⋄ "
+        + teil * anzahl + kette + " ⋄ "
         + SHIM_INSERTION_ANCHOR + " ⋄ "
         + trace_anchor
     )
@@ -44,6 +49,7 @@ def synthetic_candidate(trace_anchor: str = DIAGNOSTIC_INSERTION_ANCHOR) -> tupl
         "setup_success_token": setup_token,
         "done_token": done_token,
         "ownership_line59_probe_lines": [probe_line],
+        "evidence_paths": {"diag_ec": r"D:\Test\diag_ec.txt"},
     }
     return candidate, receipt
 
@@ -163,6 +169,9 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
         self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 25)
+        self.assertEqual(meta["ownership_trace_part_sizes"], [12]*8+[3])
+        self.assertEqual(meta["ownership_trace_definition_lines"], 99)
+        self.assertEqual(meta["ownership_trace_tokens"], [f"O{i:03d}{j}" for i in range(1,66) for j in "SE"])
         self.assertTrue(any("AssertTrue QAS01D59Args" in new for _, new in rewrites))
         self.assertTrue(any("AssertTrue QAS01D60Args" in new for _, new in rewrites))
         steps = meta["direct_args_capture_steps"]
@@ -251,6 +260,33 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertEqual([x["source_line"] for x in source_map if re.search(r"AssertTrue \(⊂MonsterBase(?:Pending|Rollback)IsEmpty ", x["statement"])], [59,60,73,74,79,80])
         self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
         self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
+
+    def test_schlusszeilen_und_rueckgabe(self):
+        roh, beleg = synthetic_candidate()
+        neu, meta = patch_workspace_candidate(roh, beleg, "qa-test")
+        _, setup = extract_outer_and_setup(neu)
+        teil = setup.split("QAS01OwnershipTracePart08←")[1].split(" ⋄ ")[0]
+        zeilen = ["".join(map(chr, map(int, x.split()))) for x in re.findall(r"\(⎕UCS ([0-9 ]+)\)", teil)]
+        self.assertEqual(zeilen, ["  QAS01T 'O065S'", "  ⎕←'BESITZTESTS PASS'", "  QAS01T 'O065E'"])
+        self.assertEqual(teil, "("+" ".join("(⎕UCS "+_codes(z)+")" for z in zeilen)+")")
+        self.assertTrue(meta["terminal_reverse_diff_exact"])
+        self.assertEqual(set(meta["evidence_paths"])-set(beleg["evidence_paths"]),
+                         {"trace_tail_97", "trace_tail_98", "trace_tail_99", "diag_structure",
+                          "diag_full", "diag_full_ucs", "diag_payload", "diag_payload_ucs"})
+        for i in (96,97,98):
+            self.assertLess(setup.index(f"⊃QAS01OwnershipTraceDef[⎕IO+{i}]"),setup.index(SHIM_INSERTION_ANCHOR))
+        self.assertEqual(setup.count(DIAGNOSTIC_INSERTION_ANCHOR), 1)
+        for name in ("diag_structure", "diag_full", "diag_payload", "diag_full_ucs", "diag_payload_ucs"):
+            self.assertIn(_codes(meta["evidence_paths"][name]), setup.split(DIAGNOSTIC_INSERTION_ANCHOR)[1])
+
+    def test_schlussanker_und_pfadfehler(self):
+        for fall in ({"ende":"O064E"}, {"anzahl":0}, {"anzahl":2}):
+            with self.subTest(fall=fall), self.assertRaisesRegex(ValueError, "SCHLUSSANKER"):
+                patch_workspace_candidate(*synthetic_candidate(**fall), "qa-test")
+        roh, beleg = synthetic_candidate()
+        beleg["evidence_paths"]["anderer"] = r"d:\test\DIAG_EC_TRACE_TAIL_98.txt"
+        with self.assertRaisesRegex(ValueError, "SCHLUSS_PFADKOLLISION"):
+            patch_workspace_candidate(roh, beleg, "qa-test")
 
     def test_missing_trace_anchor_fails_closed(self):
         candidate, receipt = synthetic_candidate("WRONG_ANCHOR")

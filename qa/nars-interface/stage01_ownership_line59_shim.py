@@ -150,6 +150,11 @@ LABEL_ISOLATION_LINES = [
 DIAGNOSTIC_INSERTION_ANCHOR = "QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
 SHIM_INSERTION_ANCHOR = "QAS01OwnershipTraceName←''"
 SETUP_PREFIX = "QAS01OwnershipSetupEC←⎕EC ⎕UCS "
+# Ein einzelner geklammerter Text bildet in APL keinen verschachtelten Strang.
+# Drei eigene Zeilen bewahren die Ausgabe und beide Aufrufgrenzen.
+SCHLUSS = ("  QAS01T 'O065S'", "  ⎕←'BESITZTESTS PASS'", "  QAS01T 'O065E'")
+SCHLUSS_ALT = "  " + " ⋄ ".join(zeile.strip() for zeile in SCHLUSS)
+VERKETTUNG = "QAS01OwnershipTraceDef←" + ",".join(f"QAS01OwnershipTracePart{i:02d}" for i in range(9))
 
 
 def _codes(value: str) -> str:
@@ -294,8 +299,39 @@ def patch_workspace_candidate(
     injected = scalar_shim_program(qa_commit) + " ⋄ " + SHIM_INSERTION_ANCHOR
     setup = setup.replace(SHIM_INSERTION_ANCHOR, injected, 1)
 
-    # Reversing both exact insertions must recover the original setup program byte-for-byte.
-    reversed_setup = setup.replace(injected, SHIM_INSERTION_ANCHOR, 1)
+    alt = "QAS01OwnershipTracePart08←" + nested_fx_expression([SCHLUSS_ALT]) + " ⋄ " + VERKETTUNG
+    if setup.count(alt) != 1 or setup.count("QAS01OwnershipTracePart08←") != 1 or setup.count(VERKETTUNG) != 1:
+        raise ValueError("SCHLUSSANKER_NICHT_EINDEUTIG")
+    if not setup.index(alt) < setup.index(injected) < setup.index(DIAGNOSTIC_INSERTION_ANCHOR):
+        raise ValueError("SCHLUSS_REIHENFOLGE")
+    pfade = dict(base_receipt["evidence_paths"])
+    anker = pathlib.PureWindowsPath(pfade["diag_ec"])
+    for name in ("trace_tail_97", "trace_tail_98", "trace_tail_99", "diag_structure",
+                 "diag_full", "diag_full_ucs", "diag_payload", "diag_payload_ucs"):
+        if name in pfade:
+            raise ValueError("SCHLUSS_PFADSCHLUESSEL")
+        pfade[name] = str(anker.with_name(anker.stem + "_" + name + ".txt"))
+    if len(set(map(pathlib.PureWindowsPath, pfade.values()))) != len(pfade):
+        raise ValueError("SCHLUSS_PFADKOLLISION")
+    neu = " ⋄ ".join([
+        "QAS01OwnershipTracePart08←" + nested_fx_expression(list(SCHLUSS)), VERKETTUNG,
+        *(base._write_payload_expr(f"⊃QAS01OwnershipTraceDef[⎕IO+{i-1}]", pfade[f"trace_tail_{i}"])
+          for i in (97, 98, 99)),
+    ])
+    # Rückgabe aus genau einem Aufruf, ohne erneute Auswertung des Tests.
+    ec = "QAS01OwnershipDiagEC"
+    wert = "(⊃" + ec + "[⎕IO+2])"
+    struktur = f"(⍴{ec}),(⊃{ec}[⎕IO]),(⊃{ec}[⎕IO+1]),(≢⍴{wert}),(⎕DR {wert}),(≢,{wert}),⍴{wert}"
+    belege = [DIAGNOSTIC_INSERTION_ANCHOR, base._write_expr(struktur, pfade["diag_structure"])]
+    for name, expr in (("diag_full", ec), ("diag_payload", wert)):
+        belege.append(base._write_payload_expr("⍕" + expr, pfade[name]))
+        belege.append(base._write_expr(f"(≢,⍕{expr}),⎕UCS ,⍕{expr}", pfade[name+"_ucs"]))
+    aufruf = " ⋄ ".join(belege)
+    setup = setup.replace(alt, neu, 1).replace(DIAGNOSTIC_INSERTION_ANCHOR, aufruf, 1)
+    if setup.count(neu) != 1 or setup.count(aufruf) != 1:
+        raise ValueError("SCHLUSS_BELEGE_NICHT_EINDEUTIG")
+    reversed_setup = setup.replace(aufruf, DIAGNOSTIC_INSERTION_ANCHOR, 1).replace(neu, alt, 1)
+    reversed_setup = reversed_setup.replace(injected, SHIM_INSERTION_ANCHOR, 1)
     for original_line, updated_line in reversed(trace_rewrites):
         updated_codes = _codes(updated_line)
         if reversed_setup.count(updated_codes) != 1:
@@ -342,6 +378,9 @@ def patch_workspace_candidate(
     )
     patched = "".join(lines).encode("cp1252")
     meta = {
+        "evidence_paths": pfade,
+        "terminal_reverse_diff_exact": True,
+        "terminal_trace_lines": list(SCHLUSS),
         "scalar_shim_header_token": scalar_shim_header(qa_commit),
         "scalar_shim_program_sha256": hashlib.sha256(
             scalar_shim_program(qa_commit).encode("utf-8")
@@ -617,6 +656,12 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
     if reverse != original_traced:
         raise ValueError("SCALAR_SHIM_TRACE_DEFINITION_REVERSE_DIFF_FAILED")
     part_size = int(base_receipt["ownership_trace_assembly_part_size"])
+    if (part_size != 12 or len(updated_traced) != 97 or updated_traced[-1] != SCHLUSS_ALT
+            or len(tokens) != 130 or source_map[-1] != {
+                "ordinal": 65, "source_line": 95, "statement": SCHLUSS[1].strip(),
+                "start_token": "O065S", "end_token": "O065E"}):
+        raise ValueError("SCHLUSS_QUELLSPERRE")
+    updated_traced[-1:] = SCHLUSS
     parts = [updated_traced[i:i + part_size] for i in range(0, len(updated_traced), part_size)]
     probe_ravel_count = sum(
         1 for old, new in rewrite_pairs

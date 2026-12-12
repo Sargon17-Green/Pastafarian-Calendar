@@ -106,7 +106,7 @@ jobs:
           assert c["stage01"]=="NOT_ACCEPTED" and c["setup_transport_reverse_diff_exact"]
           phases=c["setup_transport_phases"]
           assert len(phases)==10 and [x["index"] for x in phases]==list(range(1,11))
-          assert len(c["evidence_paths"])==108 and len({pathlib.PureWindowsPath(v) for v in c["evidence_paths"].values()})==108
+          assert len(c["evidence_paths"])==116 and len({pathlib.PureWindowsPath(v) for v in c["evidence_paths"].values()})==116
           setup=" ⋄ ".join(x["expression"] for x in phases)
           assert hashlib.sha256(setup.encode()).hexdigest()==c["setup_transport_original_sha256"]==c["setup_program_sha256"]
           assert phases[0]["expression"]=="95 Stage01ChunkAssert 0"
@@ -177,6 +177,48 @@ jobs:
           (p/"setup_transport_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw 'SETUP_TRANSPORT_RECEIPTS_INCOMPLETE' }
+      - name: Prüfe Schlusszeilen, Aufrufgrenzen und vollständige Diagnoserückgabe
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,math,os,pathlib,re,subprocess,sys
+          sys.path.insert(0,"qa/nars-interface")
+          from stage01_ownership_line59_shim import decode_transport_text
+          p=pathlib.Path("ownership_line59_shim_evidence")
+          c=json.loads((p/"ownership_candidate.json").read_bytes())
+          assert c["qa_commit"]==os.environ["GITHUB_SHA"] and c["source_commit"]=="b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
+          original=subprocess.check_output(["git","show",c["source_commit"]+":test/stage01_tests.apl"])
+          assert hashlib.sha1(b"blob "+str(len(original)).encode()+b"\0"+original).hexdigest()=="c5e8b55cece309b1e5096d0186760a704ac9803b"
+          ende=["  QAS01T 'O065S'",original.decode().splitlines()[94],"  QAS01T 'O065E'"]
+          assert ende[1]=="  ⎕←'BESITZTESTS PASS'" and ende==c["terminal_trace_lines"] and c["terminal_reverse_diff_exact"]
+          assert c["ownership_trace_part_sizes"]==[12]*8+[3] and c["ownership_trace_definition_lines"]==99
+          setup=" ⋄ ".join(x["expression"] for x in c["setup_transport_phases"])
+          teil="QAS01OwnershipTracePart08←("+" ".join("(⎕UCS "+" ".join(str(ord(ch)) for ch in z)+")" for z in ende)+")"
+          kette="QAS01OwnershipTraceDef←"+",".join(f"QAS01OwnershipTracePart{i:02d}" for i in range(9))
+          assert setup.count(teil+" ⋄ "+kette)==setup.count("QAS01OwnershipTracePart08←")==1
+          aufruf="QAS01OwnershipDiagEC←⎕EC 'QAS01OwnershipTraceMain'"
+          assert setup.count(aufruf)==1 and setup.index(kette)<setup.index("QAS01OwnershipTraceCompileEC←")<setup.index(aufruf)
+          def lese(name):
+              return (p/(name+".txt")).read_text(encoding="utf-8-sig")
+          for i,z in enumerate(ende,97):
+              assert setup.index(kette)<setup.index(f"⊃QAS01OwnershipTraceDef[⎕IO+{i-1}]")<setup.index("QAS01OwnershipTraceCompileEC←")
+              assert list(map(int,lese(f"trace_tail_{i}").split()))==[8000001,len(z),8000002,*map(ord,z)]
+          assert (lese("trace_def_count"),lese("trace_compile_ec"),lese("trace_compile_et"))==("99","2","0 0")
+          struktur=list(map(int,lese("diag_structure").split()))
+          n,ec,e1,e2,rang,dr,zahl,*form=struktur
+          assert n==3 and str(ec)==lese("diag_ec") and [e1,e2]==list(map(int,lese("diag_et").split()))
+          assert rang==len(form) and dr>=0 and min(form,default=0)>=0 and math.prod(form)==zahl
+          gesamt,g=decode_transport_text(lese("diag_full"),lese("diag_full_ucs"))
+          nutzform,v=decode_transport_text(lese("diag_payload"),lese("diag_payload_ucs"))
+          print("Diagnoserückgabe",struktur,gesamt,repr("".join(map(chr,g)))[:400],nutzform)
+          assert ec==3 and [e1,e2]==[0,0] and form==[0,0] and zahl==0 and not v and g
+          assert "".join(map(chr,g)).split()==["3","0","0"]
+          tokens=[f"O{i:03d}{grenze}" for i in range(1,66) for grenze in "SE"]
+          assert c["ownership_trace_tokens"]==tokens and lese("trace")==c["ownership_trace_header"]+"".join(tokens)
+          print("Zeile 95 unverändert, 99 Definitionszeilen, 130/130 Marken, reguläre Rückkehr ohne Ergebnis.")
+          '@ | python -
+          if($LASTEXITCODE -ne 0){throw 'SCHLUSSBELEG_UNVOLLSTAENDIG'}
       - name: Independently verify scalar-shim diagnostic receipts (NOT ACCEPTANCE)
         shell: pwsh
         run: |
@@ -200,7 +242,7 @@ jobs:
           if ($r.ownership_line39_alias_passed -ne $true -or $r.line59_assertion_passed -ne $true -or $r.line60_assertion_passed -ne $true) { throw 'LINE39_LINE59_OR_LINE60_DID_NOT_PASS_UNDER_SHIM' }
           if ($r.status -cne 'NATIVE_OWNERSHIP_LINE59_SCALAR_SHIM_DIAGNOSTIC_COMPLETE_NOT_ACCEPTED' -or $r.diagnostic_complete -ne $true -or $r.process_terminated_after_done -ne $true -or $r.deadline_elapsed -ne $false) { throw 'SCALAR_SHIM_DIAGNOSTIC_NOT_COMPLETE_OR_PROCESS_NOT_STOPPED' }
           if ($c.per_chunk_checkpoint_receipts_generated -ne 0 -or $c.original_suite_invoked -ne $false -or $c.a_b_probes_reexecuted -ne $false -or $c.helper_diagnostics_reexecuted -ne $false -or $c.final_113_byte_marker_generated -ne $false) { throw 'ACCEPTED_PROOFS_REPEATED_OR_STAGE1_MARKER_GENERATED' }
-          if ($r.ownership_trace_status -ceq 'STOPPED_IN_STATEMENT' -and $r.ownership_trace_failure_source_line -le 60) { throw 'SCALAR_SHIM_DID_NOT_ADVANCE_PAST_LINE60' }
+          if ($r.ownership_trace_status -cne 'COMPLETED' -or $r.ownership_trace_event_count -ne 130) { throw 'SCHLUSSMARKEN_FEHLEN' }
           Write-Output ('LINE59_ASSERTION_PASSED='+$r.line59_assertion_passed)
           Write-Output ('LINE60_ASSERTION_PASSED='+$r.line60_assertion_passed)
           Write-Output ('OWNERSHIP_TRACE_STATUS='+$r.ownership_trace_status)
