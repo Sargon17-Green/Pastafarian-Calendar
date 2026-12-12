@@ -28,8 +28,8 @@ def protect(db,phase):
     raw=query(db,db+'-'+phase+'-schemas',"""
        SELECT json_build_array(current_database(),current_setting('server_version_num'),
          (SELECT setting FROM pg_settings WHERE name='statement_timeout'),
-         ARRAY(SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg_%'
-               AND nspname NOT IN ('public','pastafari_sql_tamil') ORDER BY nspname));""")
+         ARRAY(SELECT nspname FROM pg_namespace WHERE nspname !~ '^pg_'
+               AND nspname NOT IN ('public','information_schema','pastafari_sql_tamil') ORDER BY nspname));""")
     return json.loads(raw)
 
 
