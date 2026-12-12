@@ -1138,3 +1138,14 @@ STAGE_37_RUNNER_EXIT=0
 Наступний контракт: docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md. Вісім внутрішніх дат, 40 очікуваних порівнянь; реалізація та Native ще не виконані.
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
+
+
+## Чинне рішення 13 (2026-12-12)
+
+OWNER_DECISION_13=CONTINUE_CANONICAL_SEQUENCE
+CANONICAL_RESUME_CONTRACT=docs/CANONICAL_SEQUENCE_RESUME_DECISION13_20261212.md
+CANONICAL_NEXT=STAGE37_PATCH18_PREPARATION
+CANONICAL_STAGE37_ACCEPTANCE=NOT_ACCEPTED
+CANONICAL_STAGE38_ACCEPTANCE=NOT_CLAIMED
+
+Історичні записи Stage37 DISCOVERY19 і Stage38 INTERNAL BOUNDARIES є додатковими дослідженнями; їхні фактичні прийняття, назви та докази збережено. Вони не замінюють канонічних Stage37 PATCH18 і Stage38 DISCOVERY19. Перед відкриттям перевірити повноту передумови Stage36; адміністративний дозвіл більше не потрібний. Цей актуальний запис замінює попередні вказівки щодо паузи або позапослідовного NEXT, не змінюючи історичних маркерів. PRODUCTION_GATE=NOT_ACCEPTED; STAGE6_NOT_CLAIMED.
