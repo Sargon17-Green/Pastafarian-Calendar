@@ -1,0 +1,257 @@
+name: Logo Stage02 — Diagnostiko di la reala ASK-rango ante desrango
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-weave-ask-rank-diagnostic-20261212.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verifikar antecedanta subpordegi e fonti
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask-diagnostic"
+          mkdir -p "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          git merge-base --is-ancestor 30053cdb06cf911af5bb91b4f13cc6e29ad5761a HEAD
+          git diff --exit-code 30053cdb06cf911af5bb91b4f13cc6e29ad5761a HEAD -- src/ test/ qa/ QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md
+          git merge-base --is-ancestor c1b7a18e5bc2730f455efe26c481498d1809bdc2 HEAD
+          test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
+          test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
+          test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
+          test "$(git hash-object src/stage02_context.logo)" = f8451359e6ddcf38bb823ff2b78c9acbfbcf7830
+          test "$(git hash-object src/stage02_counts.logo)" = 38a9f380ee62e39b31b9d247ff90a7111729e471
+          test "$(git hash-object src/stage02_stones.logo)" = ab569ef24d41cbe165fa743fdba4848943164c98
+          test "$(git hash-object src/stage02_hidden.logo)" = 54414e11b93869c649e617cfaaab017297bba25a
+          test "$(git hash-object src/stage02_visible_prefix.logo)" = 4f9cea70147722809e396e4e925e868834c848b1
+          test "$(git hash-object src/stage02_visible_ten.logo)" = 8ff5a4daba93e2c2fe2affcec28f563cf9adeb18
+          test "$(git hash-object src/stage02_visible_fifteen.logo)" = af57c76dc9e315c767c6ccb6097db35deeb2024c
+          test "$(git hash-object src/stage02_visible_twenty.logo)" = 5e1ff693d9563a3e5f56944eb8f72853a573d645
+          test "$(git hash-object src/stage02_visible_twentyfive.logo)" = 984dd38bb926a4c3244e3d105901939fcd0cc144
+          test "$(git hash-object src/stage02_visible_thirty.logo)" = 4fb8cb90411916927ca3547fc167b403ce2be1a1
+          test "$(git hash-object src/stage02_visible_thirtyfive.logo)" = 5c58c41abd5d63fb48dc9bcf11e7620dcf783f78
+          test "$(git hash-object src/stage02_visible_forty.logo)" = 08b473fcbc8d5890fdb90aaddf765808f9c555d7
+          test "$(git hash-object src/stage02_visible_fortyfive.logo)" = 5f21b5a5ac811e5ca15329e6717f24cfe9368a2b
+          test "$(git hash-object src/stage02_visible_fortysix.logo)" = 2864484f64234a17625045e16f3756eccc5db847
+          test "$(git hash-object src/stage02_sauce.logo)" = f74fd03fbccab378dfc5999f5d40ede0cc94fa88
+          test "$(git hash-object src/stage02_ask.logo)" = 8e15fa48c9e7f83d1df54aeb0929216945852e36
+          test "$(git hash-object src/stage02_choose_short.logo)" = a556145f52a6c59018b0ef216d7a4fc6813e0f23
+          test "$(git hash-object test/normative_reference.logo)" = 1c6665771bcb1b1ebec5ee0be0b861bb1c3cf376
+          test "$(git hash-object qa/logo_choose_rank_candidate.logo)" = b7d64f4ae8cc6a287f6bdb6b9fe9ac9a0d1fbed7
+          test "$(git hash-object qa/logo_choose_wide_limb_candidate_v3.logo)" = 34a952db7f3bb70a8258f37aee5bf97fc82a575e
+          test "$(git hash-object qa/logo_month_geometry_candidate_v2.logo)" = 99e8c1477500d997ab3f8885c54f699b96d04ac8
+          test "$(git hash-object qa/logo_month_geometry_ask_candidate.logo)" = 312eb2b863e9fb5b7ee38174c3bbcd888858b775
+          test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
+          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
+          test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
+          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 7985df14566f7a807e61f2c3522dcdbad0981662
+          test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
+          test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
+          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object qa/logo_weave_ask_candidate.logo)" = b472c2ce9396751c427403928d9d245956baaf73
+          test "$(git hash-object qa/logo_weave_ask_driver.logo)" = b71adacd9c3a79045d1e1941619ec1d6ed1d2c44
+          test "$(git hash-object qa/logo_weave_ask_gate.js)" = 0cde59bc807585c02be97f7f5e993ee2becd8337
+          test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 189ca9b9cb4f7dcb9f3cedde7bdee2fe523c0965
+          test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = c5f7e10feaccc1e5e3e8b5d37fd04551cda68070
+
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47911425908" > "$d/month-run.json"
+          jq -e '.status == "completed" and .conclusion == "success"' "$d/month-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47911425908/artifacts" > "$d/month-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 16101476521 and .digest == "sha256:51ec9605967a5e785cf07505d351d99a06f45147f7a781f8923182603b4d43af")' "$d/month-artifacts.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47529146198" > "$d/names-run.json"
+          jq -e '.status == "completed" and .conclusion == "success"' "$d/names-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47529146198/artifacts" > "$d/names-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15937751984 and .digest == "sha256:19baa83412e27fabc32e1a424e51ea2f3f5a2718029656d8ce7deb5c520bd5ef")' "$d/names-artifacts.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46175653941" > "$d/cutlet-run.json"
+          jq -e '.status == "completed" and .conclusion == "success"' "$d/cutlet-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46175653941/artifacts" > "$d/cutlet-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15275487519 and .digest == "sha256:ad847ae1e1d75979361a9886b2fcac75230c6615ea756b9ed87b5b1795a90457")' "$d/cutlet-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15275508254 and .digest == "sha256:d3e96b0271afd7d5251396a2d49c8656ab8e92176d302e486dbed13c77068df8")' "$d/cutlet-artifacts.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47435232436" > "$d/quintet-run.json"
+          jq -e '.status == "completed" and .conclusion == "success"' "$d/quintet-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47435232436/artifacts" > "$d/quintet-artifacts.json"
+          jq -e '.artifacts[] | select(.id == 15894678948 and .digest == "sha256:b4fe7bcd4de6d80b7c82b3db8431d963c15a0879001244862f2d757b2d626285")' "$d/quintet-artifacts.json"
+
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48868773226" > "$d/weave-run.json"
+          jq -e '.head_sha == "c1b7a18e5bc2730f455efe26c481498d1809bdc2" and .head_branch == "qa/logo-ido-stage2-final-date-audit-20261205" and .status == "completed" and .conclusion == "success"' "$d/weave-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48868773226/artifacts" > "$d/weave-artifacts.json"
+          artifact="$(jq -ce '.artifacts[] | select(.id == 16567086138 and .name == "logo-weave-extrema-crt-cache-c1b7a18e5bc2730f455efe26c481498d1809bdc2" and .digest == "sha256:6db22ea8a28ac7c71148bce90fce364c59d1230b054caeb7a01e872e12a58ad6" and .size_in_bytes == 284174 and .expired == false)' "$d/weave-artifacts.json")"
+          artifact_id="$(printf '%s' "$artifact" | jq -r '.id')"
+          artifact_digest="$(printf '%s' "$artifact" | jq -r '.digest' | sed 's/^sha256://')"
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "$d/weave.zip"
+          printf '%s  %s\n' "$artifact_digest" "$d/weave.zip" | sha256sum -c -
+          unzip -t "$d/weave.zip"
+          mkdir -p "$d/weave"
+          unzip -q "$d/weave.zip" -d "$d/weave"
+          (cd "$d/weave" && sha256sum -c manifest.sha256)
+          (cd "$d/weave/crt" && sha256sum -c manifest.sha256)
+          (cd "$d/weave/multipliko" && sha256sum -c manifest.sha256)
+          unzip -t "$d/weave/crt.zip"
+          unzip -t "$d/weave/multipliko.zip"
+          test "$(cat "$d/weave/source-sha.txt")" = c1b7a18e5bc2730f455efe26c481498d1809bdc2
+          test "$(cat "$d/weave/ucblogo-sha.txt")" = a0215433f07384e4c42fe247525867f11e6f32f7
+          test "$(cat "$d/weave/native-exit.txt")" = 0
+          test "$(cat "$d/weave/checks.txt")" = 749
+          grep -Fxq 'WX_NATIVE_CHECKS 749' "$d/weave/native.log"
+          grep -Fxq 'WX_NATIVE_PASIS' "$d/weave/native.log"
+          grep -Fxq 'WX_CRT_CACHE_HITS 7' "$d/weave/native.log"
+          cmp "$d/weave/bi-optimized.logo" "$d/weave/multipliko/bi-optimized.logo"
+          cp "$d/weave/bi-optimized.logo" "$d/bi-optimized.logo"
+          cp "$d/weave/crt-cache.logo" "$d/crt-cache.logo"
+          cp "$d/crt-cache.logo" "$GITHUB_WORKSPACE/crt-cache.logo"
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree HEAD src/exact_integer.logo src/monster_bootstrap.logo src/stage02_boundary.logo src/stage02_context.logo src/stage02_counts.logo src/stage02_stones.logo src/stage02_hidden.logo src/stage02_visible_prefix.logo src/stage02_visible_ten.logo src/stage02_visible_fifteen.logo src/stage02_visible_twenty.logo src/stage02_visible_twentyfive.logo src/stage02_visible_thirty.logo src/stage02_visible_thirtyfive.logo src/stage02_visible_forty.logo src/stage02_visible_fortyfive.logo src/stage02_visible_fortysix.logo src/stage02_sauce.logo src/stage02_ask.logo src/stage02_choose_short.logo test/normative_reference.logo qa/logo_choose_rank_candidate.logo qa/logo_choose_wide_limb_candidate_v3.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_month_geometry_ask_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_ask_candidate.logo qa/logo_weave_ask_driver.logo qa/logo_weave_ask_gate.js QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-ask-rank-diagnostic-20261212.yml .github/workflows/logo-stage02-weave-ask-qa.yml > "$d/source-blobs.txt"
+      - name: Kontrolar host-oraklo e konstruktar Native-driver
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask-diagnostic"
+          node --check qa/logo_weave_ask_gate.js
+          timeout 180s node qa/logo_weave_lexicographic_extrema_v2.js --anchor | tee "$d/weave-host-anchor.log"
+          grep -Fx '{"vectors":56,"words":285,"states":2090}' "$d/weave-host-anchor.log"
+          printf 'load "%s/bi-optimized.logo\n' "$d" > "$d/driver.logo"
+          expected_load="load \"$d/bi-optimized.logo"
+          test "$(head -n 1 "$d/driver.logo")" = "$expected_load"
+          test -s "$GITHUB_WORKSPACE/crt-cache.logo"
+          # Nur diagnostiko: la originala driver e la produktala fonti restas senchanja.
+          python3 - "$d" <<'PY'
+          import pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          source = pathlib.Path('qa/logo_weave_ask_driver.logo').read_text()
+          target = '  localmake "result qa.wx.choose.weaving :ctx :lengths\n'
+          assert source.count(target) == 1
+          prefix, rest = source.split(target)
+          assert rest.endswith('wx.ask.run\nbye\n')
+          probe = '''  localmake "stream monster.stage02.ask :ctx 4 32
+            wx.ask.require (equalp :stream :oracleStream) [diagnostika_stream]
+            localmake "N qa.wx.dual :lengths 0
+            wx.ask.require (bi.gt :N (bi.small 0)) [diagnostika_count]
+            localmake "rank monster.stage02.choose.rank :stream :N
+            wx.ask.require (monster.stage02.bi.canonical :rank) [diagnostika_rank_canonical]
+            wx.ask.require (and (bi.ge :rank (bi.small 1)) (bi.le :rank :N)) [diagnostika_rank_bounds]
+            print (sentence [WX_ASK_STREAM_FIRST] (first :stream))
+            print (sentence [WX_ASK_STREAM_STEP] (last :stream))
+            print (sentence [WX_ASK_MONTH_COUNT] :monthCount)
+            print (sentence [WX_ASK_LENGTHS] :lengths)
+            print (sentence [WX_ASK_TOTAL] :N)
+            print (sentence [WX_ASK_RANK] :rank)
+            print (sentence [WX_ASK_CRT_CACHE_HITS] :WX.CRT.HITS)
+            print (sentence [WX_ASK_DIAG_CHECKS] :WX.ASK.N)
+            if :WX.ASK.FAIL [print [WX_ASK_FAIL DIAGNOSTIKO] stop]
+            if :WX.ASK.N <> 14 [print [WX_ASK_FAIL DIAGNOSTIKO_NOMBRO] stop]
+            print [WX_ASK_DIAG_PASIS]
+          end
+          
+          wx.ask.run
+          bye
+          '''
+          assert 'qa.wx.unrank' not in probe
+          with (d / 'driver.logo').open('a') as f:
+              f.write(prefix + probe)
+          PY
+          grep -Fx '  localmake "rank monster.stage02.choose.rank :stream :N' "$d/driver.logo" || grep -Fx '  localmake "rank monster.stage02.choose.rank :stream :N' <(sed 's/^    /  /' "$d/driver.logo")
+          ! grep -F 'qa.wx.choose.weaving :ctx :lengths' "$d/driver.logo"
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/wx-ask-diagnostic/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Kaptar la reala ASK-stream, nombro e rango sen desrango
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask-diagnostic"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" "$d/driver.logo") > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          cat "$d/native.log" "$d/resource.log"
+          test "$code" = 0
+          grep -Fxq 'WX_ASK_DIAG_CHECKS 14' "$d/native.log"
+          grep -Fxq 'WX_ASK_DIAG_PASIS' "$d/native.log"
+          ! grep -Fxq 'WX_ASK_NATIVE_PASIS' "$d/native.log"
+          grep -Eq '^WX_ASK_CRT_CACHE_HITS [1-9][0-9]*$' "$d/native.log"
+          ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
+      - name: Independante verificar la rango e la tri unesma lexikografiala partisi
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask-diagnostic"
+          python3 - "$d" <<'PY'
+          import pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          src = pathlib.Path('qa/logo_weave_ask_gate.js').read_text()
+          needle = 'function verify(logPath) {'
+          assert src.count(needle) == 1
+          # La originala analizilo ne chanjesas; reuzar nur la host-funkcioni.
+          prefix = src.split(needle)[0]
+          suffix = """
+          const log = fs.readFileSync(process.argv[2], 'utf8');
+          phase(log, 'WX_ASK_DIAG_PASIS');
+          if (parseSmall(log, 'WX_ASK_DIAG_CHECKS') !== 14) throw Error('nombro');
+          const lengths = parseList(log, 'WX_ASK_LENGTHS');
+          if (!equal(lengths, ANCHOR) || parseSmall(log, 'WX_ASK_MONTH_COUNT') !== 45) throw Error('ankro');
+          const stream = {first:parseBI(marker(log,'WX_ASK_STREAM_FIRST'),'stream'),step:parseSmall(log,'WX_ASK_STREAM_STEP')};
+          const N = parseBI(marker(log,'WX_ASK_TOTAL'),'N');
+          let q = parseBI(marker(log,'WX_ASK_RANK'),'rank');
+          if (countResidual(lengths,0) !== N || chooseRank(stream,N) !== q) throw Error('diferencialo');
+          const digest = v => crypto.createHash('sha256').update(v.toString()).digest('hex');
+          console.log(JSON.stringify({tipo:'rango',streamFirst:stream.first.toString(),step:stream.step,Ndigits:N.toString().length,rankDigits:q.toString().length,rankSHA256:digest(q),extreme:q===1n?'min':q===N?'max':'interne'}));
+          let r=lengths.slice(), o=0, n=N, prefix=[];
+          for(let p=0;p<3;p++){
+            const c=r.findIndex(x=>x>0), cs=r.map((x,j)=>j).filter(j=>r[j]>0&&j<=o&&(r[j]>1||j===c));
+            const counts=cs.map(j=>{const rr=r.slice();rr[j]--;const t=process.hrtime.bigint();const b=countResidual(rr,Math.max(o,j+1));return {j,b,ms:Number(process.hrtime.bigint()-t)/1e6};});
+            if(counts.reduce((a,x)=>a+x.b,0n)!==n) throw Error('partiso');
+            let chosen;
+            for(const x of counts){if(q<=x.b){chosen=x;break;}q-=x.b;}
+            if(!chosen)throw Error('bloko');
+            console.log(JSON.stringify({tipo:'partiso',pos:p+1,bloki:counts.map(x=>({etiketo:x.j,sha256:digest(x.b),ms:x.ms})),selektita:chosen.j,residualRankSHA256:digest(q)}));
+            prefix.push(chosen.j);r[chosen.j]--;o=Math.max(o,chosen.j+1);n=chosen.b;
+          }
+          console.log('WX_ASK_DIAG_HOST_PASIS');
+          console.log('STAGE2_NE_ACEPTITA');
+          """
+          # Skribez en qa/ por ke la relativaj require-voii restas exakta.
+          pathlib.Path('qa/.wx-ask-diagnostic-runtime.js').write_text(prefix+suffix)
+          (d/'host-probe.js').write_text(prefix+suffix)
+          PY
+          node --check qa/.wx-ask-diagnostic-runtime.js
+          timeout 600s node qa/.wx-ask-diagnostic-runtime.js "$d/native.log" | tee "$d/host-diagnostic.log"
+          grep -Fxq 'WX_ASK_DIAG_HOST_PASIS' "$d/host-diagnostic.log"
+      - name: Konservar e manifestar la pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask-diagnostic"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-ask-rank-diagnostic-${{ github.sha }}
+          path: ${{ runner.temp }}/wx-ask-diagnostic/
+          if-no-files-found: error
+          retention-days: 30
