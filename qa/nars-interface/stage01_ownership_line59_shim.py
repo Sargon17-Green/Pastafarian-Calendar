@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import re
 import sys
@@ -124,6 +125,10 @@ LABEL_ISOLATION_LINES = [
     "      :If ~label≡'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück'",
     "          ⎕ERROR 'QA: Beschriftung 73 abweichend'",
     "      :EndIf",
+    "  :ElseIf prefix≡'DIRECT_L74'",
+    "      :If ~label≡'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück'",
+    "          ⎕ERROR 'QA: Beschriftung 74 abweichend'",
+    "      :EndIf",
     "  :Else",
     "      ⎕ERROR 'QA: Unbekannte Zeile'",
     "  :EndIf",
@@ -151,6 +156,23 @@ def _decode_codes(value: str) -> str:
         return "".join(chr(int(token)) for token in tokens)
     except (ValueError, OverflowError) as exc:
         raise ValueError("SCALAR_SHIM_UCS_CODEPOINT_INVALID") from exc
+
+
+def decode_transport_text(raw: str, witness: str) -> tuple[list[int], list[int]]:
+    """Unabhängige strikte Dekodierung der Rang-/Form-/UCS-Hülle."""
+    values = [int(token) for token in raw.split()]
+    proof = [int(token) for token in witness.split()]
+    if not values or values[0] != 8000001 or values.count(8000001) != 1 or values.count(8000002) != 1:
+        raise ValueError("TRANSPORT_ENVELOPE_MARKERS")
+    delimiter = values.index(8000002)
+    shape, codes = values[1:delimiter], values[delimiter+1:]
+    if any(n < 0 for n in shape) or math.prod(shape) != len(codes):
+        raise ValueError("TRANSPORT_ENVELOPE_SHAPE")
+    if any(not 0 <= n <= 0x10ffff or 0xd800 <= n <= 0xdfff for n in codes):
+        raise ValueError("TRANSPORT_ENVELOPE_UCS")
+    if not proof or proof[0] != len(codes) or proof[1:] != codes:
+        raise ValueError("TRANSPORT_ENVELOPE_WITNESS_MISMATCH")
+    return shape, codes
 
 
 def scalar_shim_header(qa_commit: str) -> str:
@@ -501,6 +523,29 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
                "AssertTrue QAS01D73Args",
                "QAS01TracePV 'DIRECT_L73_ASSERT_RETURNED'"]
     updated_traced[slots73[0]] = original_traced[slots73[0]].replace(statement73, " ⋄ ".join(steps73), 1)
+    entry74 = next(item for item in source_map if int(item["source_line"]) == 74)
+    statement74 = "AssertTrue (⊂MonsterBaseRollbackIsEmpty r2) (⊂'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück')"
+    if entry74["statement"] != statement74:
+        raise ValueError("DIRECT_L74_ANCHOR_CHANGED")
+    slots74 = [i for i,line in enumerate(original_traced) if statement74 in line and entry74["start_token"] in line and entry74["end_token"] in line]
+    if len(slots74) != 1 or updated_traced[slots74[0]] != original_traced[slots74[0]]:
+        raise ValueError("DIRECT_L74_SLOT_NOT_UNIQUE")
+    steps74 = ["QAS01D74Raw←MonsterBaseRollbackIsEmpty r2",
+               "QAS01TracePV 'DIRECT_L74_RAW_RANK=' , ,⍕≢⍴QAS01D74Raw",
+               "QAS01TracePV 'DIRECT_L74_RAW_DR=' , ,⍕⎕DR QAS01D74Raw",
+               "QAS01TracePV 'DIRECT_L74_RAW_COUNT=' , ,⍕≢,QAS01D74Raw",
+               "QAS01TracePV 'DIRECT_L74_RAW_SHAPE=' , ,⍕⍴QAS01D74Raw",
+               "QAS01TracePV 'DIRECT_L74_RAW_VALUE=' , ,⍕QAS01D74Raw",
+               "QAS01D74Value←QAS01RollbackScalarIsEmpty r2",
+               "QAS01TracePV 'DIRECT_L74_VALUE=' , ,⍕QAS01D74Value",
+               "QAS01TracePV 'DIRECT_L74_RANK=' , ,⍕≢⍴QAS01D74Value",
+               "QAS01TracePV 'DIRECT_L74_DR=' , ,⍕⎕DR QAS01D74Value",
+               "QAS01D74Args←(,⊂QAS01D74Value),(,⊂'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück')",
+               "'DIRECT_L74' QAS01LabelIsolation QAS01D74Args",
+               "QAS01TracePV 'DIRECT_L74_ASSERT_ABOUT_TO_INVOKE'",
+               "AssertTrue QAS01D74Args",
+               "QAS01TracePV 'DIRECT_L74_ASSERT_RETURNED'"]
+    updated_traced[slots74[0]] = original_traced[slots74[0]].replace(statement74, " ⋄ ".join(steps74), 1)
     for index, line in enumerate(original_traced):
         updated = updated_traced[index]
         if updated != line:
@@ -532,7 +577,7 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "ownership_trace_part_sizes": [len(part) for part in parts],
         "ownership_line59_probe_lines": updated_probe_lines,
         "ownership_line59_probe_reverse_diff_exact": True,
-        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count + 1,
+        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count + 2,
         "scalar_shim_trace_assertion_rewrite_exact": True,
         "scalar_shim_trace_probe_ravel_count": probe_ravel_count,
         "scalar_shim_trace_probe_ravel_exact": True,
@@ -541,12 +586,13 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "scalar_shim_trace_rewrites": rewrite_pairs,
         "direct_args_capture_steps": capture_steps,
         "line73_capture_steps": steps73,
+        "line74_capture_steps": steps74,
         "direct_args_capture_before_assertion": True,
         "direct_args_pass_same_value": True,
         "label_isolation_scope": "QA_ONLY_GUARDED_SINGLETON_FIRST_EXPLICIT_CAT",
         "label_isolation_helper_lines": LABEL_ISOLATION_LINES,
         "label_isolation_receipt_lines": GUARD_RECEIPT_LINES,
-        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60,73)},
+        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60,73,74)},
     }
 
 
@@ -652,8 +698,8 @@ def split_setup_transport(candidate: bytes, receipt: dict) -> tuple[bytes, dict]
         emitted.append(outer_expression(invocation))
         emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO]", status)))
         emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO+1]", et)))
-        emitted.append(outer_expression(base._write_expr("⊃"+ec+"[⎕IO+2]", payload)))
-        emitted.append(outer_expression(base._write_expr(ec, full)))
+        emitted.append(outer_expression(base._write_payload_expr("⍕(⊃"+ec+"[⎕IO+2])", payload)))
+        emitted.append(outer_expression(base._write_payload_expr("⍕"+ec, full)))
         # NARS2000: 0 Fehler, 1/2 Ergebnis, 3 kein ausdrückliches Ergebnis.
         # Match liefert Skalare; ein Auswertungsfehler lässt das Gate auf 0.
         rc = "(⊃"+ec+"[⎕IO])"
@@ -669,10 +715,12 @@ def split_setup_transport(candidate: bytes, receipt: dict) -> tuple[bytes, dict]
         # Numerische Strukturbelege; Textformatierung ist kein Array-Nachweis.
         structure = new_path(key+"_structure")
         formatted = new_path(key+"_format_ucs")
+        full_formatted = new_path(key+"_full_format_ucs")
         structural_expr = "(≢⍴"+value+"),(⎕DR "+value+"),(≢,"+value+"),⍴"+value
         formatted_expr = "(≢,⍕"+value+"),⎕UCS ,⍕"+value
         emitted.append(outer_expression(base._write_expr(structural_expr, structure)))
         emitted.append(outer_expression(base._write_expr(formatted_expr, formatted)))
+        emitted.append(outer_expression(base._write_expr("(≢,⍕"+ec+"),⎕UCS ,⍕"+ec, full_formatted)))
         phase_meta.append({"index": i, "chars": len(phase), "sha256": hashlib.sha256(phase.encode()).hexdigest(),
                            "statement_count": len(_setup_transport_parts(phase)),
                            "capture_chars": len(invocation), "expression": phase,

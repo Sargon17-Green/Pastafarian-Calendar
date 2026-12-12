@@ -14,6 +14,7 @@ from stage01_ownership_line59_shim import (
     ROLLBACK_SHIM_LINES,
     _codes,
     _decode_codes,
+    decode_transport_text,
     patch_workspace_candidate,
     scalar_shim_header,
     _ravel_trace_definition_metadata,
@@ -157,11 +158,11 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         }
         meta = _ravel_trace_definition_metadata(root, "qa-test", receipt)
         rewrites = meta["scalar_shim_trace_rewrites"]
-        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 3)
+        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 4)
         self.assertTrue(meta["scalar_shim_trace_assertion_rewrite_exact"])
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
-        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 22)
+        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 23)
         self.assertTrue(any("AssertTrue QAS01D59Args" in new for _, new in rewrites))
         self.assertTrue(any("AssertTrue QAS01D60Args" in new for _, new in rewrites))
         steps = meta["direct_args_capture_steps"]
@@ -213,6 +214,16 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertIn(" ⋄ ".join(steps73),matching[0])
         self.assertLess(matching[0].index("O046S"),matching[0].index(steps73[0]))
         self.assertLess(matching[0].index(steps73[-1]),matching[0].index("O046E"))
+        self.assertEqual(len(meta["label_isolation_locked_codepoints"]["74"]), 80)
+        steps74=meta["line74_capture_steps"]
+        self.assertEqual(len(steps74),15)
+        self.assertEqual(steps74[0],"QAS01D74Raw←MonsterBaseRollbackIsEmpty r2")
+        self.assertEqual(steps74[-2],"AssertTrue QAS01D74Args")
+        matching74=[new for _,new in rewrites if "AssertTrue QAS01D74Args" in new]
+        self.assertEqual(len(matching74),1)
+        self.assertIn(" ⋄ ".join(steps74),matching74[0])
+        self.assertLess(matching74[0].index("O047S"),matching74[0].index(steps74[0]))
+        self.assertLess(matching74[0].index(steps74[-1]),matching74[0].index("O047E"))
         self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
         self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
 
@@ -259,7 +270,7 @@ class SetupTransportTests(unittest.TestCase):
         new, meta = split_setup_transport(candidate, receipt)
         self.assertEqual(" ⋄ ".join(x["expression"] for x in meta["setup_transport_phases"]), setup)
         self.assertEqual(len(meta["setup_transport_phases"]),4)
-        # Unabhängiger Pfadvertrag: drei Grundpfade und acht Belege je Phase.
+        # Unabhängiger Pfadvertrag: drei Grundpfade und neun Belege je Phase.
         # Keine Ableitung aus dem Generator, den Phasenmetadaten oder der Istmenge.
         erwartet = {
             "load_count": r"C:\qa\count.txt",
@@ -268,16 +279,16 @@ class SetupTransportTests(unittest.TestCase):
         }
         for phase in (1, 2, 3, 4):
             for suffix in ("pre", "ec", "et", "payload", "full", "post",
-                           "structure", "format_ucs"):
+                           "structure", "format_ucs", "full_format_ucs"):
                 key = f"setup_phase_{phase:02d}_{suffix}"
                 erwartet[key] = r"C:\qa\setup_ec_" + key + ".txt"
         pfade = meta["evidence_paths"]
-        self.assertEqual(len(erwartet), 35)
-        self.assertEqual(len(pfade), 35)
+        self.assertEqual(len(erwartet), 39)
+        self.assertEqual(len(pfade), 39)
         self.assertEqual(set(pfade), set(erwartet))
         self.assertEqual(pfade, erwartet)
         # Windows-Pfade auch ohne Beachtung der Groß-/Kleinschreibung eindeutig.
-        self.assertEqual(len({pathlib.PureWindowsPath(p) for p in pfade.values()}), 35)
+        self.assertEqual(len({pathlib.PureWindowsPath(p) for p in pfade.values()}), 39)
         self.assertEqual(receipt["evidence_paths"], {
             "load_count": r"C:\qa\count.txt",
             "load_gate": r"C:\qa\gate.txt",
@@ -304,6 +315,11 @@ class SetupTransportTests(unittest.TestCase):
             self.assertIn("(⎕DR (⊃"+ec+"[⎕IO+2]))",programs[invocation+7])
             self.assertIn("(≢,(⊃"+ec+"[⎕IO+2]))",programs[invocation+7])
             self.assertIn("⎕UCS ,⍕(⊃"+ec+"[⎕IO+2])",programs[invocation+8])
+            self.assertIn("8000001",programs[invocation+3])
+            self.assertIn("8000002",programs[invocation+3])
+            self.assertIn("8000001",programs[invocation+4])
+            self.assertIn("8000002",programs[invocation+4])
+            self.assertIn("⎕UCS ,⍕"+ec,programs[invocation+9])
             if i == 1:
                 self.assertIn("(95≡(⊃"+ec+"[⎕IO+2]))",gate)
                 self.assertNotIn("(3≡",gate)
@@ -326,6 +342,23 @@ class SetupTransportTests(unittest.TestCase):
                 self.assertIs(got,expected)
         with self.assertRaises(ValueError):
             split_setup_transport(candidate,dict(receipt,load_gate_token="wrong"))
+
+    def test_transport_envelope_and_independent_witness(self):
+        self.assertEqual(decode_transport_text("8000001 2 2 8000002 65 32 66 32", "4 65 32 66 32"), ([2,2], [65,32,66,32]))
+        self.assertEqual(decode_transport_text("8000001 0 0 8000002", "0"), ([0,0], []))
+        for raw, witness in (
+            ("", "0"),
+            ("8000001 2 2 8000002 65", "1 65"),
+            ("8000001 1 8000002 65", "1 66"),
+            ("8000001 1 8000002 65", "2 65"),
+            ("8000001 1 8000002 8000002", "1 8000002"),
+            ("8000001 1 8000002 55296", "1 55296"),
+            ("8000001 -1 8000002", "0"),
+            ("8000001 1 8000002 1114112", "1 1114112"),
+        ):
+            with self.subTest(raw=raw, witness=witness):
+                with self.assertRaises(ValueError):
+                    decode_transport_text(raw, witness)
 
 
 if __name__ == "__main__":
