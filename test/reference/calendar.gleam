@@ -2351,3 +2351,14 @@ fn calendar_dates_loop(
     }
   }
 }
+
+// Nur por izolita QA. Reuzu la originan rekursion kaj ĝian lokan memoron.
+pub fn stage52_probe(total: Int, k: Int) -> #(Int, List(List(Int))) {
+  let #(n, memo) = count_bounded(total, k, 4, 123, dict.new())
+  let ranks = [1, { n + 1 } / 2, n]
+  let rows =
+    list.map(ranks, fn(rank) {
+      unrank_bounded_loop(total, k, 4, 123, rank, memo, [])
+    })
+  #(n, rows)
+}
