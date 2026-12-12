@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+export PYTHONDONTWRITEBYTECODE=1
+q=qa/int02-free-pool-pairs
+mkdir -p proof
+cp "$q"/{run.sh,generate_pairs.py} qa/int02-free-pool/generate.py qa/int02-free-semantics/check.py qa/int02-perf-diagnostic/profile.c qa/int02-cache-snapshot/allocation_probe_support.c proof/
+printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > proof/identity.txt
+test "$GITHUB_RUN_ATTEMPT" = 1
+test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+test "$(git rev-parse HEAD^)" = af3c835720c016ee726c4aaa755f626eb7e8b461
+git diff --exit-code HEAD^ HEAD -- src qa/int02-cache-snapshot qa/int02-max-legal qa/int02-perf-diagnostic qa/int02-free-forward qa/int02-free-semantics qa/int02-free-comparison qa/int02-free-pool .github/approvals
+limit() {
+    /usr/bin/prlimit --cpu=55:60 --as=805306368:805306368 -- timeout --kill-after=5s 85s "$@"
+}
+limit bash -c 'ulimit -St; ulimit -Ht; ulimit -Sv; ulimit -Hv' > proof/limits.txt
+printf '55\n60\n786432\n786432\n' | diff - proof/limits.txt
+limit python3 qa/int02-perf-diagnostic/generate.py | tee proof/diag.txt
+test "$(getconf LONG_BIT)" = 64
+limit python3 qa/int02-free-pool/generate.py | tee proof/pool.txt
+cp build/diag-bigint.cob build/diag-rank.cob proof/
+limit python3 "$q/generate_pairs.py" | tee proof/prepare.txt
+sha256sum --check <<'END'
+3d7139d414eeb25217b4c1b5eea705b5d7c06f1d1b6e2f8713f4e38d20814df1  proof/expected.json
+c4c1fd955efda4f99531894be66f19a6cac7bad771412a75e1e53b80ee8d392a  proof/same-host.cob
+aabaa5977f76f019defe1f36b15a0e5d784b67022c878e94fb661a0607999a59  proof/diag-rank.cob
+69f64e9d71fc74f13f9e305ba8185ab8ce120404e7daf59da665ad8552db5855  proof/check.py
+6d57c88f135fc34025dedc8f4378e98d64701c399be22f4b966a32e3d366a4da  proof/diag-bigint.cob
+741a6e9146ea1599775ad2eb8ad83b2f025f31a04199478470955d0383a67573  proof/pool.cob
+89737145aa4adfbacf69a8c558d5479485f86215c6554b16c43112533974281d  proof/cache.py
+a9f35004cff7f543b78a6c46459f97e6ca981922b21caca22f329b2bf9349427  proof/compare.py
+4e8b6bb1e3741e482ca630151c04ee4ea332e1299a5eefa5a5a54c3347d9a929  proof/profile.c
+899b294d51cc12fd11b67cfbc46590c33a35f9bd1f0bf5b4c7540997f8112688  proof/allocation_probe_support.c
+END
+cobc --version | tee proof/compiler.log
+grep -F 'cobc (GnuCOBOL) 3.1.2.0' proof/compiler.log
+limit gcc -std=c11 -Wall -Wextra -Werror -O2 -c proof/profile.c -o build/profile.o
+limit gcc -std=c11 -Wall -Wextra -Werror -O2 -c proof/allocation_probe_support.c -o build/support.o
+compile_service() {
+    limit cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o "proof/$1" proof/same-host.cob proof/diag-rank.cob "proof/$2" build/profile.o build/support.o 2>&1 | tee "proof/$1.compile"
+}
+compile_service baseline diag-bigint.cob
+compile_service pool pool.cob
+run_one() {
+    local key="$1-$2" rc=0
+    test ! -e "proof/$key.exit"
+    limit /usr/bin/time -v -o "proof/$key.time" "./proof/$2" "$1" > "proof/$key.log" 2> "proof/$key.err" || rc=$?
+    echo "$rc" > "proof/$key.exit"
+    test "$rc" = 0
+    limit python3 proof/compare.py "$1" "$2" | tee "proof/$key.verify"
+}
+run_one FIVE baseline
+run_one FIVE pool
+run_one EIGHT pool
+run_one EIGHT baseline
