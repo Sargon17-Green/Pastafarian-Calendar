@@ -1,0 +1,7 @@
+# Etapa 47 · PATCH23
+
+Base aceptada `6c9035424f50e17edbd64ab1f5b8c7722ce007a3`. Implementar la interfaz de lista virtual con recuento por programación dinámica y acceso lexicográfico desde uno. T[d,s] suma hasta 120 términos de la fila anterior. Se resta el mínimo 4 o se representa el déficit frente a 123. El coste de la parte cambia con esa representación, mientras que las longitudes se prueban siempre en orden 4..123. La mitad menor del exceso total no supera 2796. Los recuentos caben en once miembros de 30 bits porque 120^47 < 2^330. Rechazar dimensiones, rangos y acarreos no admisibles.
+
+El almacenamiento temporal ocupa 48×2797×48=6444288 bytes en [50100000,56544288). Se inicializa a cero y se descarta antes de que el tejido use su área. Se comprueban los dos extremos, la última celda, la invalidación y el borrado. No se amplía la memoria. Exigir los 56 recuentos y 172 rangos de DISCOVERY23 por comparación con inclusión y exclusión, otra DP e inversión. Comprobar el rango residual, centinelas, páginas y montón. Mantener el sello 31 y las regresiones de nombres, composiciones, salsa, caché y etapas anteriores. Matriz 56+56 y controles históricos independientes.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

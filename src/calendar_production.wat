@@ -2278,6 +2278,113 @@
       (call $s_div_small_exact (local.get $s_dst) (local.get $s_dst) (local.get $s_i))
       (local.set $s_i (i32.add (local.get $s_i) (i32.const 1))) (br $s_again))))
 
+  ;; La interfaz antigua pide todas las filas. Medir la carga sin reservarlas.
+  (func $legacyAllRowsBytes (param $count i32) (param $k i32) (param $bytes i32)
+    (call $s_mul_small (local.get $bytes) (local.get $count) (i32.shl (local.get $k) (i32.const 2))))
+
+  ;; PATCH23. Guardar solo recuentos de sufijos. Si el total reducido supera
+  ;; la mitad, contar los déficits respecto de 123 sin invertir la enumeración.
+  ;; 48 por 2797 celdas de 48 bytes. 120^47 < 2^330, bastan 11 miembros.
+  (global $vlBase i32 (i32.const 50100000))
+  (global $vlLength (mut i32) (i32.const 0))
+  (global $vlMonths (mut i32) (i32.const 0))
+  (global $vlWidth (mut i32) (i32.const 0))
+  (global $vlReverse (mut i32) (i32.const 0))
+
+  (func $vlCell (param $d i32) (param $s i32) (result i32)
+    (i32.add (global.get $vlBase)
+      (i32.mul (i32.add (i32.mul (local.get $d) (i32.const 2797)) (local.get $s)) (i32.const 48))))
+
+  (func $vlRelease
+    (global.set $vlLength (i32.const 0))
+    (global.set $vlMonths (i32.const 0))
+    (memory.fill (global.get $vlBase) (i32.const 0) (i32.const 6444288)))
+
+  (func $vlRead (param $d i32) (param $s i32) (param $dst i32)
+    (if (i32.or (i32.gt_u (local.get $d) (i32.const 47)) (i32.gt_u (local.get $s) (global.get $vlWidth))) (then unreachable))
+    (call $s_copy (local.get $dst) (call $vlCell (local.get $d) (local.get $s)))
+    (call $s_normalize (local.get $dst)))
+
+  (func $VirtualLegacyListCount (param $l i32) (param $k i32) (param $dst i32)
+    (local $u i32) (local $v i32) (local $d i32) (local $s i32)
+    (local $p i32) (local $prev i32) (local $minus i32) (local $j i32) (local $carry i64)
+    (if (i32.or (i32.lt_u (local.get $l) (i32.const 252)) (i32.gt_u (local.get $l) (i32.const 5778))) (then unreachable))
+    (if (i32.or (i32.lt_u (local.get $k) (i32.const 3)) (i32.gt_u (local.get $k) (i32.const 47))) (then unreachable))
+    (local.set $u (i32.sub (local.get $l) (i32.mul (local.get $k) (i32.const 4))))
+    (local.set $v (i32.sub (i32.mul (local.get $k) (i32.const 123)) (local.get $l)))
+    (if (i32.or (i32.lt_s (local.get $u) (i32.const 0)) (i32.lt_s (local.get $v) (i32.const 0))) (then unreachable))
+    (call $vlRelease)
+    (global.set $vlReverse (i32.lt_u (local.get $v) (local.get $u)))
+    (global.set $vlWidth (select (local.get $v) (local.get $u) (global.get $vlReverse)))
+    (if (i32.gt_u (global.get $vlWidth) (i32.const 2796)) (then unreachable))
+    (local.set $d (i32.const 0))
+    (loop $ones
+      (local.set $p (call $vlCell (local.get $d) (i32.const 0)))
+      (i32.store (local.get $p) (i32.const 11))
+      (i32.store offset=4 (local.get $p) (i32.const 1))
+      (local.set $d (i32.add (local.get $d) (i32.const 1)))
+      (br_if $ones (i32.le_u (local.get $d) (local.get $k))))
+    ;; T[d,s] = T[d,s−1] + T[d−1,s] − T[d−1,s−120].
+    (local.set $d (i32.const 1))
+    (loop $rows
+      (local.set $s (i32.const 1))
+      (block $done (loop $columns
+        (br_if $done (i32.gt_u (local.get $s) (global.get $vlWidth)))
+        (br_if $done (i32.gt_u (local.get $s) (i32.mul (local.get $d) (i32.const 119))))
+        (local.set $p (call $vlCell (local.get $d) (local.get $s)))
+        (local.set $prev (i32.sub (local.get $p) (i32.const 134256)))
+        ;; La celda [0,1] vale cero y sirve para columnas negativas.
+        (local.set $minus (select (i32.sub (local.get $prev) (i32.const 5760))
+          (i32.add (global.get $vlBase) (i32.const 48)) (i32.ge_u (local.get $s) (i32.const 120))))
+        (i32.store (local.get $p) (i32.const 11))
+        (local.set $carry (i64.const 0))
+        (local.set $j (i32.const 4))
+        (loop $limbs
+          (local.set $carry (i64.add (local.get $carry)
+            (i64.add (i64.load32_u (i32.sub (i32.add (local.get $p) (local.get $j)) (i32.const 48)))
+              (i64.sub (i64.load32_u (i32.add (local.get $prev) (local.get $j)))
+                       (i64.load32_u (i32.add (local.get $minus) (local.get $j)))))))
+          (i64.store32 (i32.add (local.get $p) (local.get $j)) (i64.and (local.get $carry) (i64.const 1073741823)))
+          (local.set $carry (i64.shr_s (local.get $carry) (i64.const 30)))
+          (local.set $j (i32.add (local.get $j) (i32.const 4)))
+          (br_if $limbs (i32.lt_u (local.get $j) (i32.const 48))))
+        (if (i64.ne (local.get $carry) (i64.const 0)) (then unreachable))
+        (local.set $s (i32.add (local.get $s) (i32.const 1))) (br $columns)))
+      (local.set $d (i32.add (local.get $d) (i32.const 1)))
+      (br_if $rows (i32.le_u (local.get $d) (local.get $k))))
+    (call $vlRead (local.get $k) (global.get $vlWidth) (local.get $dst))
+    (global.set $vlMonths (local.get $k))
+    (global.set $vlLength (local.get $l)))
+
+  (func $VirtualLegacyListItemAt1 (param $l i32) (param $k i32) (param $rank i32)
+    (local $s i32) (local $left i32) (local $x i32) (local $cost i32) (local $rest i32)
+    (if (i32.or (i32.eqz (global.get $vlLength)) (i32.ne (local.get $l) (global.get $vlLength))) (then unreachable))
+    (if (i32.ne (local.get $k) (global.get $vlMonths)) (then unreachable))
+    (local.set $s (global.get $vlWidth))
+    (call $vlRead (local.get $k) (local.get $s) (global.get $s_BC_COUNT))
+    (if (i32.or (i32.eqz (call $s_len (local.get $rank)))
+      (i32.gt_s (call $s_cmp (local.get $rank) (global.get $s_BC_COUNT)) (i32.const 0))) (then unreachable))
+    (local.set $left (local.get $k))
+    (loop $position
+      (local.set $left (i32.sub (local.get $left) (i32.const 1)))
+      (local.set $x (i32.const 4))
+      (block $chosen (loop $search
+        (if (i32.gt_u (local.get $x) (i32.const 123)) (then unreachable))
+        (local.set $cost (select (i32.sub (i32.const 123) (local.get $x))
+          (i32.sub (local.get $x) (i32.const 4)) (global.get $vlReverse)))
+        (local.set $rest (i32.sub (local.get $s) (local.get $cost)))
+        (if (i32.le_u (local.get $rest) (i32.mul (local.get $left) (i32.const 119)))
+          (then
+            (call $vlRead (local.get $left) (local.get $rest) (global.get $s_BC_COUNT))
+            (br_if $chosen (i32.le_s (call $s_cmp (local.get $rank) (global.get $s_BC_COUNT)) (i32.const 0)))
+            (call $s_sub (local.get $rank) (local.get $rank) (global.get $s_BC_COUNT))))
+        (local.set $x (i32.add (local.get $x) (i32.const 1))) (br $search)))
+      (i32.store (i32.add (global.get $s_LENGTHS) (i32.shl
+        (i32.sub (i32.sub (local.get $k) (local.get $left)) (i32.const 1)) (i32.const 2))) (local.get $x))
+      (local.set $s (local.get $rest))
+      (br_if $position (local.get $left)))
+    (if (i32.or (local.get $s) (i32.ne (call $s_rank_small (local.get $rank)) (i32.const 1))) (then unreachable)))
+
   (func $s_count_bounded (param $s_total i32) (param $s_slots i32) (param $s_lo i32) (param $s_hi i32) (param $s_dst i32)
     (local $s_s i32) (local $s_w i32) (local $s_j i32) (local $s_maxj i32) (local $s_n2 i32)
     (if (i32.eqz (local.get $s_slots))
@@ -3359,9 +3466,11 @@
     (global.set $s_MONTH_COUNT (local.get $monthCount))
     (global.set $s_YEAR_LENGTH (local.get $L))
 
-    (call $s_count_bounded (local.get $L) (local.get $monthCount) (i32.const 4) (i32.const 123) (global.get $s_N))
+    (call $VirtualLegacyListCount (local.get $L) (local.get $monthCount) (global.get $s_N))
     (call $s_select_family (i32.const 3) (i32.const 31) (global.get $s_N) (global.get $s_BC_RANK))
-    (call $s_unrank_bounded (local.get $L) (local.get $monthCount) (i32.const 4) (i32.const 123) (global.get $s_BC_RANK))
+    (call $VirtualLegacyListItemAt1 (local.get $L) (local.get $monthCount) (global.get $s_BC_RANK))
+    ;; Descartar la tabla antes de reutilizar la zona temporal para el tejido.
+    (call $vlRelease)
     (local.set $i (i32.const 0))
     (block $copyLengthsDone
       (loop $copyLengths
