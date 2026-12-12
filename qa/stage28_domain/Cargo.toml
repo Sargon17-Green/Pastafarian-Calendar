@@ -1,0 +1,16 @@
+[package]
+name = "rust-az-stage28-domain-qa"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+[dev-dependencies]
+num-bigint = "=0.4.8"
+num-integer = "=0.1.47"
+num-traits = "=0.2.19"
+rust-az-stage26-biased-modulo-qa = { path = "../stage26_biased_modulo" }
+rust-az-stage27-canonical-ring-qa = { path = "../stage27_canonical_ring" }

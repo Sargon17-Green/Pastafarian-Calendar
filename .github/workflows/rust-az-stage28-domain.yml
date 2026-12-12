@@ -1,0 +1,83 @@
+name: Rust Azərbaycan — Stage28 seçim sahəsi
+on:
+  push:
+    branches: ['Rust\+Azərbaycan-dili']
+    paths:
+      - '.github/workflows/rust-az-stage28-domain.yml'
+      - '.github/workflows/rust-az-stage28-inherit.yml'
+      - 'qa/stage28_domain/**'
+      - 'tools/stage28_domain.py'
+      - 'audit/STAGE_28_DISCOVERY14_DOMAIN_2026-12-12.md'
+      - 'audit/STAGE_28_DISCOVERY14_PLAN.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      BEFORE: ${{ github.event.before }}
+      CARGO_BUILD_JOBS: '1'
+      CARGO_INCREMENTAL: '0'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 32
+          persist-credentials: false
+      - name: Stage27 kilidi və Stage28 ağacı
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout -k 5s 240s python3 -IB tools/stage28_domain.py proof
+      - uses: dtolnay/rust-toolchain@1.100.1
+        if: github.event.before == '99bfcbd0eb673b7d585dba0596ee04f1639c203f'
+        with:
+          components: rustfmt
+      - name: Sabit matris, ayrıca RED və müstəqil nəticə
+        if: github.event.before == '99bfcbd0eb673b7d585dba0596ee04f1639c203f'
+        run: |
+          set -euo pipefail
+          file=qa/stage28_domain/Cargo.toml
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/stage28"
+          { rustc -V; cargo -V; python3 -V; } > evidence/toolchain.txt
+          grep -E '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          grep -E '^cargo 1\.100\.1 ' evidence/toolchain.txt
+          cp qa/stage28_domain/Cargo.lock evidence/Cargo.lock
+          timeout -k 5s 60s cargo fmt --manifest-path "$file" -- --check > evidence/format.txt 2>&1
+          timeout -k 5s 120s cargo fetch --locked --manifest-path "$file" > evidence/fetch.txt 2>&1
+          ulimit -v 3145728
+          ulimit -t 180
+          set +e
+          timeout -k 5s 180s cargo test --manifest-path "$file" --locked --offline --all-targets -- --nocapture --test-threads=1 > evidence/normal.txt 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/normal.exit
+          test "$rc" = 0
+          set +e
+          timeout -k 5s 45s cargo test --manifest-path "$file" --locked --offline --lib -- --ignored --exact strict_short_domain --nocapture --test-threads=1 > evidence/strict.txt 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > evidence/strict.exit
+          test "$rc" = 101
+          git diff --exit-code HEAD
+          timeout -k 5s 30s python3 -IB tools/stage28_domain.py oracle
+      - name: Sübut manifesti
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage28-domain
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21

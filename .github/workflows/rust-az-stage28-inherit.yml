@@ -1,0 +1,34 @@
+name: Rust Azərbaycan — Stage28 sələf kilidi
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  yoxla:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 32
+          persist-credentials: false
+      - name: Tarixi rejim, əvvəlki sübutlar və tam ağac
+        env:
+          BEFORE: ${{ github.event.before }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          set -euo pipefail
+          ulimit -v 1048576
+          ulimit -t 45
+          timeout -k 5s 90s python3 -IB tools/stage28_domain.py inherit "$STAGE"
+          (cd evidence && sha256sum report.json > manifest.sha256 && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage28-varis-${{ inputs.stage }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
