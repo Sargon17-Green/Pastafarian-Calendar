@@ -1836,9 +1836,41 @@
       (call $w_copy (call $gate_table_day (local.get $table) (local.get $chosenI)))
       (call $w_copy (call $gate_table_day (local.get $table) (local.get $chosenJ)))))
 
+  ;; Estimación histórica desde el primer día del año. La división redondea hacia abajo.
+  (func $oldJumpGuess (param $anchor i32) (param $target i32) (result i32)
+    (local $first i32) (local $d i32) (local $neg i32) (local $i i32) (local $v i64) (local $r i64)
+    (local.set $first (call $w_copy (call $year_open_day (local.get $anchor))))
+    (call $w_add_small_signed_inplace (local.get $first) (i32.const 1))
+    (local.set $neg (i32.lt_s (call $w_cmp (local.get $target) (local.get $first)) (i32.const 0)))
+    (local.set $d (call $w_abs_diff (local.get $target) (local.get $first)))
+    (local.set $i (call $w_len (local.get $d)))
+    (block $done (loop $divide
+      (br_if $done (i32.eqz (local.get $i)))
+      (local.set $i (i32.sub (local.get $i) (i32.const 1)))
+      (local.set $v (i64.add (i64.shl (local.get $r) (i64.const 30))
+                             (i64.extend_i32_u (call $w_limb (local.get $d) (local.get $i)))))
+      (call $w_set_limb_internal (local.get $d) (local.get $i)
+        (i32.wrap_i64 (i64.div_u (local.get $v) (i64.const 365))))
+      (local.set $r (i64.rem_u (local.get $v) (i64.const 365)))
+      (br $divide)))
+    (call $w_set_sign (local.get $d) (if (result i32) (local.get $neg) (then (i32.const -1)) (else (i32.const 1))))
+    (call $w_normalize (local.get $d))
+    (if (i32.and (local.get $neg) (i64.ne (local.get $r) (i64.const 0)))
+      (then (call $w_add_small_signed_inplace (local.get $d) (i32.const -1))))
+    (call $w_add_signed (call $year_number (local.get $anchor)) (local.get $d)))
+
+  ;; PATCH18. Los años no duran siempre 365 días. La estimación es solo
+  ;; diagnóstica y sus temporales se liberan antes de caminar año a año.
+  (func $ignoreJumpEstimate (param $anchor i32) (param $target i32)
+    (local $mark i32)
+    (local.set $mark (global.get $W_HEAP))
+    (drop (call $oldJumpGuess (local.get $anchor) (local.get $target)))
+    (global.set $W_HEAP (local.get $mark)))
+
   (func $find_target_year_wide (param $cDay i32) (param $tDay i32) (result i32)
     (local $y i32)
     (local.set $y (call $year5000_wide (local.get $cDay)))
+    (call $ignoreJumpEstimate (local.get $y) (local.get $tDay))
     (block $forwardDone (loop $forward
       (br_if $forwardDone (i32.le_s (call $w_cmp (local.get $tDay) (call $year_close_day (local.get $y))) (i32.const 0)))
       (local.set $y (call $next_year_wide (local.get $cDay) (local.get $y)))
