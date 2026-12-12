@@ -1,0 +1,50 @@
+name: Chapel — канонічний Stage37 PATCH18
+on:
+  push:
+    paths:
+      - 'src/Patch18YearWalk.chpl'
+      - 'test/stage37_patch18_tests.chpl'
+      - 'test/stage37_patch18_audit.py'
+      - 'test/run_stage37_patch18_tests.sh'
+      - 'test/fixtures/stage36_patch18_years.txt'
+      - '.github/workflows/chapel-stage37-patch18.yml'
+permissions:
+  contents: read
+jobs:
+  patch18:
+    if: github.ref == 'refs/heads/Chapel+Українська-мова'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Встановити точну версію Chapel 2.10.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chapel-stage37-patch18-setup"
+          exec > >(tee "$RUNNER_TEMP/chapel-stage37-patch18-setup/install.log") 2>&1
+          package=chapel-2.10.0-1.ubuntu24.amd64.deb
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 "https://github.com/chapel-lang/chapel/releases/download/2.10.0/$package" -o "$RUNNER_TEMP/$package"
+          printf '%s  %s\n' 8e2c0179f553bbb86eb3b5a064ca16253ea00f939e1371cb5502e35861aba30f "$RUNNER_TEMP/$package" | sha256sum -c -
+          sudo timeout --kill-after=10s 300s apt-get update -qq
+          sudo timeout --kill-after=10s 1800s apt-get install -y "$RUNNER_TEMP/$package"
+          rm -- "$RUNNER_TEMP/$package"
+      - name: Перевірити послідовний обхід і незалежну телеметрію
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/run_stage37_patch18_tests.sh 2>&1 | tee "$RUNNER_TEMP/chapel-stage37-patch18-native.log"
+          grep -Fxq 'STAGE_37_PATCH18_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage37-patch18-native.log"
+      - name: Зберегти докази навіть у разі помилки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage37-patch18-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage37-patch18-native.log
+            ${{ runner.temp }}/chapel-stage37-patch18-evidence/
+            ${{ runner.temp }}/chapel-stage37-patch18-setup/
+          if-no-files-found: warn
+          retention-days: 30
