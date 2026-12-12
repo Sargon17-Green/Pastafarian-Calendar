@@ -39,7 +39,7 @@ jobs:
           export PYTHONDONTWRITEBYTECODE=1
           # Stage10: ejecutar la regresión histórica sobre el ancla exacta, no sobre el DUT nuevo.
           blob_actual="$(git rev-parse HEAD:src/calendar_production.wat)"
-          if [[ "$blob_actual" = "8fab85ae4465902523aab72122e2116ad6f1aeea" || "$blob_actual" = "aca65954666695b0c028c8f0b322f47a38eb0503" || "$blob_actual" = "7da1cc7dadc220440c128c67f3a576a51467be28" ]]; then
+          if [[ "$blob_actual" = "8fab85ae4465902523aab72122e2116ad6f1aeea" || "$blob_actual" = "f6f074a6ccf7f3bcfbc83dc1ced761a0050a589a" || "$blob_actual" = "aca65954666695b0c028c8f0b322f47a38eb0503" || "$blob_actual" = "7da1cc7dadc220440c128c67f3a576a51467be28" ]]; then
             git merge-base --is-ancestor 2471be3a6c1475c8e8293eb93add7efc22c1d91c HEAD
             test "$(git rev-parse HEAD:tests/stage02_reconstructed_save_four.py)" = "42b77eba7bf37b9f07fb0b4bc3ab95b49bcc7627"
             test "$(git rev-parse HEAD:tests/stage03_patch01_save.py)" = "3cd00d2f42c2e3acc77220f3f73eda83353c703a"

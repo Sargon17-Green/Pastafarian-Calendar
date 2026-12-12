@@ -832,6 +832,28 @@
     (local $id i32) (local.set $id (i32.const 1))
     (block $done (loop $again (br_if $done (i32.gt_u (local.get $id) (i32.const 6))) (call $copy_r (call $bowl (local.get $id)) (call $next_bowl (local.get $id))) (local.set $id (i32.add (local.get $id) (i32.const 1))) (br $again))))
 
+  ;; PATCH09: el legado pide posiciones fijas. Para conservar ese contrato se
+  ;; instala una copia del orden y cada lectura de vertido resuelve el alias.
+  (global $BOWL_ALIAS i32 (i32.const 30912))
+
+  (func $aliasAddress (param $p i32) (result i32)
+    (if (i32.gt_u (i32.sub (local.get $p) (i32.const 1)) (i32.const 5)) (then unreachable))
+    (i32.add (global.get $BOWL_ALIAS) (i32.mul (i32.sub (local.get $p) (i32.const 1)) (i32.const 4))))
+
+  (func $installOrderAliases (local $p i32) (local $id i32) (local $seen i32)
+    (local.set $p (i32.const 1))
+    (block $done (loop $again
+      (br_if $done (i32.gt_u (local.get $p) (i32.const 6)))
+      (local.set $id (call $order_id (local.get $p)))
+      (if (i32.gt_u (i32.sub (local.get $id) (i32.const 1)) (i32.const 5)) (then unreachable))
+      (local.set $seen (i32.or (local.get $seen) (i32.shl (i32.const 1) (local.get $id))))
+      (i32.store (call $aliasAddress (local.get $p)) (local.get $id))
+      (local.set $p (i32.add (local.get $p) (i32.const 1))) (br $again)))
+    (if (i32.ne (local.get $seen) (i32.const 126)) (then unreachable)))
+
+  (func $bowlByLegacyPosition (param $p i32) (result i32)
+    (call $old_bowl (i32.load (call $aliasAddress (local.get $p)))))
+
   (func $apply_drops
     (local $i i32) (local $pos i32) (local $id i32) (local $prev i32) (local $next i32) (local $kind i32)
     (local.set $i (i32.const 1))
@@ -839,14 +861,15 @@
       (br_if $done (i32.gt_u (local.get $i) (i32.const 46)))
       (call $order_from_drop (call $drop (local.get $i)))
       (call $copy_bowls_to_old)
+      (call $installOrderAliases)
       ;; vertidos 1..3; 4..6 = 0 exacto, que se suma sin pasar por SAVE.
       (local.set $pos (i32.const 1))
       (block $pd (loop $pl
         (br_if $pd (i32.gt_u (local.get $pos) (i32.const 3)))
-        (local.set $id (call $order_id (local.get $pos)))
+        (local.set $id (local.get $pos))
         (call $r_square (global.get $TMP1) (call $drop (local.get $i)))
         (call $copy_r (global.get $TMP2) (global.get $TMP1))
-        (call $muladd (global.get $TMP2) (call $stone (local.get $i) (local.get $pos)) (call $old_bowl (local.get $id)))
+        (call $muladd (global.get $TMP2) (call $stone (local.get $i) (local.get $pos)) (call $bowlByLegacyPosition (local.get $id)))
         (call $r_add_small (call $pour (local.get $pos)) (global.get $TMP2) (i32.mul (if (result i32) (i32.eq (local.get $pos) (i32.const 1)) (then (i32.const 3)) (else (if (result i32) (i32.eq (local.get $pos) (i32.const 2)) (then (i32.const 5)) (else (i32.const 7))))) (local.get $i)))
         (local.set $pos (i32.add (local.get $pos) (i32.const 1))) (br $pl)))
       (local.set $pos (i32.const 4)) (block $zpd (loop $zpl (br_if $zpd (i32.gt_u (local.get $pos) (i32.const 6))) (call $zero (call $pour (local.get $pos))) (local.set $pos (i32.add (local.get $pos) (i32.const 1))) (br $zpl)))
