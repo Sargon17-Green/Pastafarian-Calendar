@@ -135,7 +135,7 @@ jobs:
               git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
             elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
               if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-                test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '6f4b6c0d51e4ac144e186a84d3f9cc985383c91a'
+                test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '4ee844ead39b3f1e21c4d9ce88bc8720f96c3ea3'
                 bash test/stage27_lifecycle.sh
                 acceptance26=9713125b040a0e99cd5d645b3130eb06a5d18001
               else
@@ -145,9 +145,13 @@ jobs:
                 grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
               fi
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
-                grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
                 if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+                  grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
+                else
+                  grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
+                fi
+                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                 else
                   grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                 fi
