@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 20,
+  "source_verified": 21,
   "native_approved": 0,
   "entries": [
     {
@@ -199,6 +199,15 @@
           "location": "Maltese noun; titarnerit 222–230",
           "excerpt": "volpi m (plural volpijiet) — fox.",
           "assessment": "Maltese-mi volpi tassaavoq terianniaq pillugu nalinginnaasumik taaguut; suussuseq Arctic Fox-imut killilerneqanngilaq."
+        },
+        {
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/26041/1/Ethno-linguistic%20Aspects%20of%20Animals%20in%20Malta%20by%20J.%20Cassar%20Pullicino.%20Journal%20of%20Maltese%20Studies.%204%281967%29%281-68%29.pdf#page=16",
+          "title": "Ethno-linguistic Aspects of Animals in Malta",
+          "publisher": "Journal of Maltese Studies / University of Malta",
+          "location": "1967, qupperneq 16",
+          "excerpt": "“il-Volpi, the fox” — Maltese proverbimi ræv pillugu.",
+          "assessment": "Maltese volpi ræv-imut atorneqartoq uppernarsarpaa; allagaq taanna rævip suussusaa immikkut aalajangersinngilaq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -227,13 +236,14 @@
           "url": "https://oqaasileriffik.gl/uumasunut-taaguutit/",
           "title": "Uumasunut taaguutit",
           "publisher": "Oqaasileriffik",
-          "location": "Titarneq 385",
-          "excerpt": "terianniaq — Arctic Fox.",
-          "assessment": "Ullumikkut pisortatigoortumik uumasut taaguutaanni atorneqartoq; suussuseq Arctic Fox-imut aalajangersimasoq."
+          "location": "Titarneq 385; terianniaq",
+          "excerpt": "terianniaq — polarræv — Arctic Fox.",
+          "assessment": "Kalaallisut terianniaq pisortatigoortumik Arctic Fox-imut aalajangersarneqarpoq; generic fox/red fox-imut assingunngilaq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-11",
-      "assessment": "Volpi Maltese-mi teriannianut nalinginnaasumik taaguutaavoq. Terianniaq Oqaasileriffiup uumasunut taaguutaani Arctic Fox-imik isumaqartinneqarpoq. Taamaattumik kalaallisut siunnersuutip suussuseq annikillisippaa; fox nalinginnaasoq aamma Arctic Fox imminnut naligiinngillat. SOURCE_VERIFIED-inngortinneqanngilaq; suussutsip assigiinnginnera suli aaqqinneqanngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese volpi ræv-imut nalinginnaasumik taaguutaavoq; Maltese-English dictionary-mi Vulpes vulpes/red fox aamma allassimavoq. Oqaasileriffiup uumasunut taaguutaani terianniaq Arctic Fox-imut aalajangersarneqarpoq. Taamaattumik suussuseq assigiinngissinnaavoq; candidate terianniaq generic fox-imut uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "terianniaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -645,6 +655,15 @@
           "location": "PDF qupperneq 20; taaguutit P-mi",
           "excerpt": "PAPIRU — T. papiro.",
           "assessment": "Maltese-mi allattaaseq Papiru aamma Italiami papiro-mut attuumassuteqarnera uppernarsarneqarpoq; naasup imaluunniit pappialap pineqarnersoq nammineq kisimi aalajangersinngilaq."
+        },
+        {
+          "url": "https://maltawildplants.com/CYPR/Cyperus_papyrus.php",
+          "title": "Cyperus papyrus — Common Papyrus",
+          "publisher": "MaltaWildPlants",
+          "location": "Naasup paasissutissartaa; Maltese name",
+          "excerpt": "Cyperus papyrus L.; Maltese name: Papiru.",
+          "assessment": "Papiru naasumut, tassalu Cyperus papyrus-imut, toqqaannartumik atavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -667,9 +686,19 @@
           "assessment": "Maltese-p witness-ip allattaasia pillugu uppernarsaat."
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese Papiru naasumut Cyperus papyrus-imut taaguutaavoq (MaltaWildPlants-ip paasissutissaani). Kalaallisut papyrusi GiellaLT-mi papyrus-imik taaguuserneqarpoq, Glosbe-milu pappialamut attuumassuteqartumik nassuiarneqarpoq. Il-Malti 1971-imi Papiru Italiami papiro-mut attuumassuteqarpoq. Naasup nammineq taaguutaa aamma naasumit sanaaq pappialaq immikkoortinneqanngillat; naasup taaguutaatut SOURCE_VERIFIED-inngortinneqanngilaq. MaltaWildPlants-ip paasissutissartaa full page-itut ammaqqinneqarsinnaanngimmat snippet kisiat uppernarsaatitut naatsorsuutigineqanngilaq.",
+      "usage_evidence": [
+        {
+          "url": "https://cfp2.jw-cdn.org/a/dab974c/1/o/wp_GL_201607.pdf#page=4",
+          "title": "wp16.4-GL",
+          "publisher": "Watchtower Bible and Tract Society",
+          "location": "PDF qupperneq 4, titarnerit 53–56",
+          "excerpt": "“Allaffissiaq papyrusi imermi naasumik papyrusimik taaneqartartumik sanaajuvoq.”",
+          "assessment": "Kalaallisut papyrusi allaffissiamut/material-imut atorneqarpoq; naasup nammineq taaguutaatut atorneqarnissaa suli uppernarsanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese Papiru naasumut Cyperus papyrus-imut toqqaannartumik taaguutaavoq. Kalaallisut lexicon-imi papyrusi = papyrus allassimavoq; kalaallisut allakkani atorneqartoq papyrusi-mik allaffissiamik, naasumit sanaamik, nassuiaavoq. Naasup nammineq taaguutaatut ullumikkut atorneqarnissaa uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "papyrusi",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -809,13 +838,14 @@
           "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
           "title": "Termer om dyr i andre lande",
           "publisher": "Oqaasileriffik",
-          "location": "Titarneq 236",
-          "excerpt": "Kjær & Rasmussen 1893.",
-          "assessment": "Uppernarsaat oqaluttuarisaanermut tunngavoq; ullumikkut atorneqartarneranik uppernarsaatinngilaq."
+          "location": "Titarneq 236; sukorpiuuni",
+          "excerpt": "sukorpiuuni — skorpion — Kjær & Rasmussen 1893.",
+          "assessment": "Taaguut allassimasoq uppernarsarneqarpoq, kisianni allattaatsimut tunngavik 1893-imeersuuvoq; ullumikkut atorneqartarnera uppernarsanngilaq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese skorpjun tassaavoq skorpion. Oqaasileriffiup nunani allani uumasunut taaguutaani sukorpiuuni skorpion-imut atavoq, kisianni allattorsimaffik allattaatsip tunngavianik Kjær & Rasmussen 1893-mik nalunaaqutsigaavoq. GiellaLT-mi maanna lexicon-imi exact hit soqanngilaq, ullumikkullu atorneqartarneranik corpus-imit uppernarsaat nassaarineqanngilaq. Taamaattumik oqaluttuarisaanermut uppernarsaatissaqarluni, SOURCE_VERIFIED-inngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese skorpjun skorpion-imut taaguutaavoq. Kalaallisut sukorpiuuni Oqaasileriffiup allattorsimaffianiippoq, kisianni allattaatsimut tunngaviusoq Kjær & Rasmussen 1893-imeersuuvoq. Ullumikkut oqaatsini atorneqartarnera imaluunniit allattaatsimi standarditut akuersissutigineqarsimanera uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "sukorpiuuni",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1308,12 +1338,40 @@
           "excerpt": "qummuattaq:krukke (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/%C4%A1arra",
+          "title": "ġarra",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun; lines 117–123",
+          "excerpt": "ġarra f (plural ġarar) — jar (container).",
+          "assessment": "Maltese ġarra arnamut taaguutaavoq; vojta arnamut isikkua Il-Ġarra Vojta-mi naapertuuppoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://nla.gov.mt/wp-content/uploads/2023/12/Glossarju_bilingwi_ta_termini_tal-matematika_is-snin_bikrin_u_tal-primarja_2022.pdf#page=64",
+          "title": "Glossarju bilingwi ta’ termini tal-matematika: is-snin bikrin u tal-primarja",
+          "publisher": "National Literacy Agency, Malta",
+          "location": "PDF qupperneq 62, titarneq 1746",
+          "excerpt": "empty — vojta (f), vojt (m).",
+          "assessment": "Maltese vojta arnamut isikkua uppernarsarpaa; witness-ip phrase-i oqaasertatigut katitigaavoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "orthography_evidence": [],
+      "orthography_evidence": [
+        {
+          "url": "https://nla.gov.mt/wp-content/uploads/2023/12/Glossarju_bilingwi_ta_termini_tal-matematika_is-snin_bikrin_u_tal-primarja_2022.pdf#page=64",
+          "title": "Glossarju bilingwi ta’ termini tal-matematika: is-snin bikrin u tal-primarja",
+          "publisher": "National Literacy Agency, Malta",
+          "location": "PDF qupperneq 62, titarneq 1746",
+          "excerpt": "vojta (f), vojt (m).",
+          "assessment": "Vojta arnamut isikkua ġarra (f) peqatigalugu eqqortumik atorneqarsimavoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese Il-Ġarra Vojta tassaavoq imaqanngitsumik imerfiup/jarrap taaguutaa. Kalaallisut qummuattaq 'jar' aamma imaqanngitsoq 'empty' pillugit immikkoortut ilisimaneqartutut takuneqarsinnaapput; imaqanngitsoq oqaatsip allanik atsiutinik peqatigalugu atorneqartarnera uppernarsarneqarsimavoq. Kisianni qummuattaq-ip ullumikkut atorneqartarnera aamma qummuattaq imaqanngitsoq-ip oqaaseqatigiittut atorneqarsinnaanera naammattumik uppernarsarneqanngilaq. Taamaattumik phrase-i compositional candidate-iuvoq, SOURCE_VERIFIED-inngilaq.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese Il-Ġarra Vojta oqaasertatigut 'imerfiup imaqanngitsup' isumaanik katitigaavoq: ġarra = jar (f), vojta = empty (f). Kalaallisut qummuattaq = krukke dictionary-miippoq, imaqanngitsoq-ip oqaaseqaatitut atorneqarsinnaanera ilisimaneqarpoq. Kisianni qummuattaq imaqanngitsoq phrase-itut ullumikkut atorneqartoq pillugu uppernarsaat amigaataavoq; candidate phrase suli UNRESOLVED.",
       "source_review_candidate": "qummuattaq imaqanngitsoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1394,13 +1452,41 @@
       "research_candidate": "granatæble",
       "prior_research_status": "RESEARCH_CANDIDATE",
       "source_review_status": "UNRESOLVED",
-      "semantic_evidence": [],
+      "semantic_evidence": [
+        {
+          "url": "https://maltawildplants.com/PUNC/Punica_granatum.php",
+          "title": "Punica granatum — Pomegranate",
+          "publisher": "MaltaWildPlants",
+          "location": "Naasup paasissutissartaa; Maltese name",
+          "excerpt": "Punica granatum L.; Maltese name: Rummiena.",
+          "assessment": "Maltese witness Rummiena pomegranate-mut toqqaannartumik atavoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://malteselivingabroad.gov.mt/wp-content/uploads/2023/04/NEWS362.pdf#page=21",
+          "title": "NEWS362",
+          "publisher": "Malta Ministry for Foreign and European Affairs and Trade",
+          "location": "PDF qupperneq 21",
+          "excerpt": "Rummien pillugu Maltese oqaasertaq pomegranate-imut atavoq.",
+          "assessment": "Maltese taaguutip pomegranate-mut attuumassuteqarnera allamik tamanut saqqummiunneqarsimasumik uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://discovery.ucl.ac.uk/id/eprint/10079019/3/Kahn%20Arctic%20Bible%20translations%20article%20REVISED.pdf",
+          "title": "The Translation of Hebrew Flora and Fauna Terminology in North Sámi and West Greenlandic fin-de-siècle Bibles",
+          "publisher": "Lily Kahn and Riitta-Liisa Valijärvi, The Bible Translator 70(2)",
+          "location": "2019, quppernerit 125–144; pomegranate pillugu immikkoortoq",
+          "excerpt": "Granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ, 'big lingonberry', atorneqarsimavoq.",
+          "assessment": "Allagaq siusinnerusukkut kukkusumik nassuiarneqarpoq: granatæbel North Sámi-mi loanword-iuvoq, Kalaallisut-mi atorneqartoq uppernarsarneqanngilaq. Kalaallit term-i oqaluttuarisaanermi kingmernarssuaĸ-uvoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
       "orthography_evidence": [],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese rummiena tassaavoq pomegranate. TIPs-imi allaatigisami Kalaallisut granatæble qallunaatut taaguummik tigusineq, ullumikkut atorneqartoq, oqaatigineqarpoq; kimmernarsuup tassaavoq oqaluttuarisaanermi atorneqarsimasoq. TIPs-ip nittartagaa immikkut misissuinermi ammaqqinneqarsinnaanngimmat aamma allanik ullumikkut atorneqarnermik uppernarsaatinik naammattunik nassaarineqanngimmat, granatæble suli UNRESOLVED-iuvoq. Search snippet kisimi uppernarsaatitut naatsorsuutigineqanngilaq.",
-      "source_review_candidate": "granatæble",
-      "source_review_candidate_nfc": true,
+      "review_date": "2026-12-12",
+      "assessment": "Maltese Rummiena = pomegranate. Kahn aamma Valijärvi (2019) erseqqissumik takutippaat granatæbel North Sámi-mi atorneqartoq, Kalaallisut-miunngitsoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Taamaattumik granatæble kalaallisut ullumikkut atorneqartutut uppernarsarneqanngilaq; siusinnerusukkut tamanna pillugu allassimasoq kukkusumik nassuiarneqarpoq. Source review candidate maannakkut null; UNRESOLVED.",
+      "source_review_candidate": null,
+      "source_review_candidate_nfc": null,
       "lexicon_scan": {
         "blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
         "exact_candidate_hits": 0,
@@ -1722,7 +1808,7 @@
       "normative_maltese_witness": "Landa",
       "research_candidate": "aqerloq manngertoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L3845",
@@ -1741,6 +1827,15 @@
           "location": "PDF qupperneq 31; naqitami qupperneq 50; immikkoortoq 17 04; code 17 04 06",
           "excerpt": "17 04 06 Tin.",
           "assessment": "Tin saffiugassanik akuukkanik immikkoortumi inissinneqarpoq; kisianni allattaaseq Danish/technical label-iusinnaavoq, Kalaallisut lexical lemma-tut uppernarsaatinngitsoq."
+        },
+        {
+          "url": "https://glosbe.com/en/mt/tin",
+          "title": "tin — English-Maltese dictionary",
+          "publisher": "Glosbe",
+          "location": "Entry tin; Maltese equivalent landa",
+          "excerpt": "tin — landa; example: ligi ta’ ram u ta’ landa.",
+          "assessment": "Maltese landa tin-imut, aamma copper–tin alloy-mi, atorneqartoq uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -1761,11 +1856,48 @@
           "location": "PDF qupperneq 31; code 17 04 06",
           "excerpt": "Tin",
           "assessment": "Allattaaseq Tin inatsisitigut immikkoortiterinermi atorneqartoq; Kalaallisut lexicon-imi nalinginnaasumik lemma-tut uppernarsarneqanngilaq."
+        },
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/ez/22b.htm",
+          "title": "Ezekiel 22:18",
+          "publisher": "Bibelselskabet",
+          "location": "Kalaallisut Bible text, Ezekiel 22:18",
+          "excerpt": "aqerloq manngertoq",
+          "assessment": "Oqaasertaq marlunnik immikkoortillugu allassimavoq; allattaaseq pineqartoq uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://avannaata.gl/-/media/avannaata/filer/borger/teknikogmiljoe/regulativ-erhverv---kal-210221.pdf#page=25",
+          "title": "Regulativ for erhvervsaffald",
+          "publisher": "Avannaata Kommunia",
+          "location": "PDF qupperneq 25",
+          "excerpt": "aqerloq manngertoq tin",
+          "assessment": "Allattaaseq modern Kalaallisut pisortatigoortumik allakkani takuneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese landa tassaavoq tin (metal), aamma tin-can sense-i peqarpoq. Kalaallisut siunnersuut aqerloq manngertoq lexicon-imi tinmalm (tin ore)-mik nassuiarneqarpoq; taamaattumik tin metal-imut toqqaannartumik naligiinngilaq. Inatsisitigut eqqakkanik immikkoortiterinermi Tin saffiugassanik akuukkanik immikkoortumi allassimavoq, kisianni taanna Danish/technical label-itut atorneqarsinnaavoq; Kalaallisut lexicon-imi imaluunniit oqaaseqatigiinni nalinginnaasuni tin-ip Kalaallisut taaguutaanera suli uppernarsanngilaq. Candidate allanngortinneqanngilaq; UNRESOLVED.",
+      "usage_evidence": [
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/ez/22b.htm",
+          "title": "Ezekiel 22:18",
+          "publisher": "Bibelselskabet",
+          "location": "Kalaallisut Bible text, Ezekiel 22:18",
+          "excerpt": "“sølvi, kanngussak, aqerloq manngertoq, savimineq aqerlorlu aqitsoq”.",
+          "assessment": "Aqerloq manngertoq saviminernik/metalinik allattorsimaffimmi atorneqartoq, tin-imut naapertuulluni.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://avannaata.gl/-/media/avannaata/filer/borger/teknikogmiljoe/regulativ-erhverv---kal-210221.pdf#page=25",
+          "title": "Regulativ for erhvervsaffald",
+          "publisher": "Avannaata Kommunia",
+          "location": "PDF qupperneq 25; metalit allattorsimaffiat",
+          "excerpt": "“aqerloq manngertoq tin” metalit akornanni allassimavoq.",
+          "assessment": "2021-imi kommunip malittarisassaani Kalaallisut aqerloq manngertoq tin-imut atorneqarpoq; teknikkikkut listimi atorneqartoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese landa = tin (metal). Kalaallisut aqerloq manngertoq marlunnik namminersortunik ullumikkut allakkani atorneqarpoq: Ezekiel 22:18-imi metalit allattorsimaffianni aamma Avannaata Kommuniata 2021 regulativ-iani tin-imut naapertuullugu. GiellaLT-mi aqerloq=manngertoq:tinmalm compound boundary-ilik tinmalm-imut tunngavoq; tamanna aqerloq manngertoq (space-ilik) metalitut atorneqartumik allanngortinngilaq. SOURCE_VERIFIED; piginnittup akuersissutiginninnera pinnagu.",
       "source_review_candidate": "aqerloq manngertoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2170,6 +2302,24 @@
           "excerpt": "qatigattooq:(marlunnik tinupanilik) kamel (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://glosbe.com/en/mt/camel",
+          "title": "camel — English-Maltese dictionary",
+          "publisher": "Glosbe",
+          "location": "Entry camel; Maltese equivalent ġemel",
+          "excerpt": "camel — ġemel.",
+          "assessment": "Maltese ġemel camel-imut nalinginnaasumut taaguutaavoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/26041/1/Ethno-linguistic%20Aspects%20of%20Animals%20in%20Malta%20by%20J.%20Cassar%20Pullicino.%20Journal%20of%20Maltese%20Studies.%204%281967%29%281-68%29.pdf#page=16",
+          "title": "Ethno-linguistic Aspects of Animals in Malta",
+          "publisher": "Journal of Maltese Studies / University of Malta",
+          "location": "1967, qupperneq 16",
+          "excerpt": "Maltese “ġemel” camel-imut atorneqarpoq.",
+          "assessment": "Maltese witness-ip generic camel-imut attuumassuteqarnera uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2183,9 +2333,28 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Maltese ġemel tassaavoq camel nalinginnaasoq. Oqaasileriffiup uumasunut taaguutaani qatigattooq = camel, aamma Bible translation-imi camel-imut atorneqarsimavoq. Kisianni GiellaLT lexicon-imi qatigattooq marlunnik tinupanilimmut (two-humped camel) immikkut nassuiarneqarpoq; Maltese witness-ip nammineq camel-ip suussusaa aalajangersanngilaa. Generic camel aamma Bactrian camel akornanni semantic scope assigiinngissinnaavoq; taamaattumillu UNRESOLVED pigiinnarneqarpoq.",
+      "usage_evidence": [
+        {
+          "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
+          "title": "Termer om dyr i andre lande",
+          "publisher": "Oqaasileriffik",
+          "location": "Titarneq 222; qatigattooq",
+          "excerpt": "qatigattooq — kamel — Oqaatsit 1990.",
+          "assessment": "Oqaasiliortut/Oqaatsit 1990 qatigattooq camel-imut atorlugu allassimavoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://discovery.ucl.ac.uk/id/eprint/10079019/3/Kahn%20Arctic%20Bible%20translations%20article%20REVISED.pdf",
+          "title": "The Translation of Hebrew Flora and Fauna Terminology in North Sámi and West Greenlandic fin-de-siècle Bibles",
+          "publisher": "Lily Kahn and Riitta-Liisa Valijärvi, The Bible Translator 70(2)",
+          "location": "2019, 1900-imi Kalaallisut Bible translation pillugu immikkoortoq",
+          "excerpt": "qatigattooq camel-imut atorneqarsimavoq; oqaaseq 'big-backed one' isumaqartoq nassuiarneqarpoq.",
+          "assessment": "Oqaluttuarisaanikkut translation-imi camel-imut atorneqarsimanera uppernarsarneqarpoq; ullumikkut generic camel-imut atorneqartarnera kisimi uppernarsarneqanngilaq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese ġemel camel-imut nalinginnaasumut taaguutaavoq. Oqaasiliortut/Oqaatsit 1990-imi qatigattooq = kamel allassimavoq, 1900-imi Kalaallisut Bible translation-imilu camel-imut atorneqarsimavoq. Kisianni GiellaLT lexicon-imi qatigattooq marlunnik tinupanilimmut (Bactrian/two-humped camel) immikkut nassuiarneqarpoq. Witness-ip suussuseq aalajangersanngilaa; generic camel-imut annertussusaa suli nalorninarpoq. UNRESOLVED.",
       "source_review_candidate": "qatigattooq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3672,9 +3841,9 @@
     }
   ],
   "last_review": {
-    "date": "2026-12-11",
-    "base_sha": "bba31bbb5c00b7d27aad7f0939bd5b56b6b9e84d",
-    "method": "Key-it qulit immikkut misissoqqinneqarput. Kuuk, marraq aamma oqaq ordbogip saniatigut namminersortunit uppernarsarneqarput. Tipigissaat aamma Ceratonia siliqua pillugit paasissutissat nutaat ilanngunneqarput. Key-it tallimat pillugit uppernarsaat nutaaq naammattoq nassaarineqanngilaq.",
+    "date": "2026-12-12",
+    "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
+    "method": "Key-it arfineq-marluk tamarmik immikkut misissorneqarput, tamanut saqqummiunneqarsimasunik allakkanik atuarneqartunik atorlugu. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq; snippet kisimi uppernarsaatitut atorneqanngilaq.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -3682,19 +3851,24 @@
     "entries_with_exact_or_related_hits": 46,
     "matching_rows": 62,
     "status_counts": {
-      "UNRESOLVED": 48,
+      "SOURCE_VERIFIED": 21,
+      "UNRESOLVED": 34,
       "RESEARCH_PENDING": 9,
-      "SOURCE_VERIFIED": 7
+      "SOURCE_UNAVAILABLE": 0,
+      "APPROVED": 0
     },
-    "limitations": "PDF 2023-ip allagartaa tamakkiisumik atuarneqarsinnaasoq atorneqartoq, quppernerup assinga pissarsiarineqarsinnaanngilaq. KNR aamma JW pillugit quppernerit toqqaannartumik atuarneqarsinnaanngillat; ujarlertarfimmi allagartat nutaat uppernarsaatitut ilanngunneqanngillat. 4/9 aamma 3/5, katersat, qissinermut sakkussaq aamma kittien suli naammattumik uppernarsarneqanngillat. T0-it qulingiluat suli utaqqipput. Inunnut suliffeqarfinnulluunniit saaffiginnittoqanngilaq.",
+    "limitations": "Papyrusi pillugu kalaallisut source-i pappialamut/material-imut tunngavoq, naasup nammineq taaguutaatut uppernarsaatanngilaq. Skorpjun-ip sukorpiuuni-mik ullumikkut atorneqarnera uppernarsarneqanngilaq. Quummuattaq imaqanngitsoq phrase-itut atorneqarnera uppernarsarneqanngilaq. Granatæbel pillugu 2019 article North Sámi-mut tunngavoq, Kalaallisut-miunngitsoq. Qatigattooq generic camel-imut atorneqartarnera marlunnik tinupanilik gloss-imit immikkoortinneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
     "followup_keys": [
-      "cutlet:2",
-      "cutlet:8",
-      "cutlet:10",
-      "cutlet:17",
-      "month:2",
-      "month:10",
-      "month:18"
+      "month:7",
+      "month:19",
+      "month:20",
+      "month:22",
+      "month:23",
+      "month:24",
+      "month:26",
+      "month:27",
+      "month:29",
+      "month:30"
     ],
     "supplemental_review": {
       "date": "2026-12-11",
@@ -3973,10 +4147,102 @@
         "No catalog candidate was approved; source verification does not equal owner approval.",
         "Stage1 remains OPEN/NOT_ACCEPTED."
       ],
-      "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order."
+      "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order.",
+      "correction_20261212": "Month:2 pillugu 2026-12-11-imi granatæble Kalaallisut-imi Danish loanword-itut atorneqartoq oqaatigineqartoq kukkusumik nassuiarneqarpoq. Kahn aamma Valijärvi (2019) granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Granatæble Kalaallisut-imi atorneqartutut uppernarsarneqanngilaq; UNRESOLVED pigiinnarneqarpoq."
+    },
+    "next_action": "Key-it tulliit immikkut misissoqqillugit: month:7, month:19, month:20, month:22, month:23, month:24, month:26, month:27, month:29, month:30. Stage1 OPEN/NOT_ACCEPTED pigiinnaruk; APPROVED 0/64.",
+    "followup_batch_7_20261212": {
+      "date": "2026-12-12",
+      "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
+      "reviewed_keys": [
+        "cutlet:2",
+        "cutlet:8",
+        "cutlet:10",
+        "cutlet:17",
+        "month:2",
+        "month:10",
+        "month:18"
+      ],
+      "source_verified_keys": [
+        "month:10"
+      ],
+      "still_unresolved_keys": [
+        "cutlet:2",
+        "cutlet:8",
+        "cutlet:10",
+        "cutlet:17",
+        "month:2",
+        "month:18"
+      ],
+      "status_counts": {
+        "SOURCE_VERIFIED": 21,
+        "UNRESOLVED": 34,
+        "RESEARCH_PENDING": 9,
+        "SOURCE_UNAVAILABLE": 0,
+        "APPROVED": 0
+      },
+      "findings": [
+        "cutlet:2: Volpi fox-imut atavoq; terianniaq pisortatigoortumik Arctic Fox-imut aalajangersarneqarpoq. Species-scope assigiinngissinnaavoq.",
+        "cutlet:8: Papiru Cyperus papyrus naasuuvoq; papyrusi kalaallisut allaffissiamut/material-imut atorneqarpoq, naasup nammineq taaguutaatut uppernarsarneqanngilaq.",
+        "cutlet:10: sukorpiuuni Oqaasileriffik-imiippoq, kisianni Kjær & Rasmussen 1893-imut tunngavoq; ullumikkut atorneqartarnera uppernarsanngilaq.",
+        "cutlet:17: ġarra = jar (f), vojta = empty (f); Kalaallisut phrase qummuattaq imaqanngitsoq usage evidence amigaateqarpoq.",
+        "month:2: 2019 scholarly source-imi granatæbel North Sámi-mut atavoq, Kalaallisut-mi kingmernarssuaĸ atorneqarsimavoq; granatæble candidate peerneqarpoq.",
+        "month:10: aqerloq manngertoq tin metal-imut marlunnik ullumikkut Kalaallisut source-ini atorneqartoq; SOURCE_VERIFIED.",
+        "month:18: qatigattooq camel-imut atorneqarsimavoq, kisianni lexicon-imi two-humped/Bactrian camel-imut killilerneqarpoq; UNRESOLVED."
+      ],
+      "source_set": [
+        {
+          "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/26041/1/Ethno-linguistic%20Aspects%20of%20Animals%20in%20Malta%20by%20J.%20Cassar%20Pullicino.%20Journal%20of%20Maltese%20Studies.%204%281967%29%281-68%29.pdf#page=16",
+          "title": "Ethno-linguistic Aspects of Animals in Malta",
+          "publisher": "University of Malta"
+        },
+        {
+          "url": "https://maltawildplants.com/CYPR/Cyperus_papyrus.php",
+          "title": "Cyperus papyrus — Common Papyrus",
+          "publisher": "MaltaWildPlants"
+        },
+        {
+          "url": "https://cfp2.jw-cdn.org/a/dab974c/1/o/wp_GL_201607.pdf#page=4",
+          "title": "wp16.4-GL",
+          "publisher": "Watchtower Bible and Tract Society"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/da/termer-om-dyr-i-andre-lande/",
+          "title": "Termer om dyr i andre lande",
+          "publisher": "Oqaasileriffik"
+        },
+        {
+          "url": "https://nla.gov.mt/wp-content/uploads/2023/12/Glossarju_bilingwi_ta_termini_tal-matematika_is-snin_bikrin_u_tal-primarja_2022.pdf#page=64",
+          "title": "Glossarju bilingwi ta’ termini tal-matematika",
+          "publisher": "National Literacy Agency, Malta"
+        },
+        {
+          "url": "https://discovery.ucl.ac.uk/id/eprint/10079019/3/Kahn%20Arctic%20Bible%20translations%20article%20REVISED.pdf",
+          "title": "The Translation of Hebrew Flora and Fauna Terminology in North Sámi and West Greenlandic fin-de-siècle Bibles",
+          "publisher": "University College London Discovery"
+        },
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/ez/22b.htm",
+          "title": "Ezekiel 22:18",
+          "publisher": "Bibelselskabet"
+        },
+        {
+          "url": "https://avannaata.gl/-/media/avannaata/filer/borger/teknikogmiljoe/regulativ-erhverv---kal-210221.pdf#page=25",
+          "title": "Regulativ for erhvervsaffald",
+          "publisher": "Avannaata Kommunia"
+        }
+      ],
+      "limitations": [
+        "Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
+        "Papyrusi pillugu source-imi usage allaffissiamut tunngavoq, naasup nammineq taaguutaa uppernarsarneqanngilaq.",
+        "Granatæble pillugu 2019 source North Sámi-mi term-imut tunngavoq; Kalaallisut candidate-ernagu peerneqarpoq.",
+        "Qatigattooq pillugu generic camel aamma Bactrian gloss akornanni nalornineq suli piinngilaq.",
+        "APPROVED 0/64; SOURCE_VERIFIED akuersissutigineqarsimanerunngilaq."
+      ],
+      "next_action": "Unresolved key-it sinneruttut tulleriiaarlugit misissukkit: month:7, month:19, month:20, month:22, month:23, month:24, month:26, month:27, month:29, month:30."
     }
   },
-  "unresolved": 35,
+  "unresolved": 34,
   "research_pending": 9,
   "source_unavailable": 0
 }
