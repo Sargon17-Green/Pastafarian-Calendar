@@ -2091,7 +2091,8 @@
       (br $s_again)))
     (call $biasedLegacyPick (global.get $s_CUR) (local.get $s_n) (local.get $s_dst)))
 
-  (func $s_choose_wide (param $s_first i32) (param $s_step i32) (param $s_n i32) (param $s_dst i32)
+  ;; PATCH14. Solo N>M. El rechazo mueve el entero amplio sin leer más respuestas.
+  (func $wideDetour (param $s_first i32) (param $s_step i32) (param $s_n i32) (param $s_dst i32)
     (local $s_places i32) (local $s_j i32)
     (call $s_copy (global.get $s_SPACE) (global.get $s_M))
     (local.set $s_places (i32.const 1))
@@ -2121,15 +2122,12 @@
       (br_if $s_acc (i32.le_s (call $s_cmp (global.get $s_WIDE) (global.get $s_LIMIT)) (i32.const 0)))
       (call $s_wide_ring_step (global.get $s_WIDE) (global.get $s_SPACE) (local.get $s_step))
       (br $s_rej)))
-    (call $s_sub_small (global.get $s_TMP0) (global.get $s_WIDE) (i32.const 1))
-    ;; valor amplio < espacio < N*M, por tanto floor((wide-1)/N)<M.
-    (call $s_divmod_q_lt_m (global.get $s_Q) (global.get $s_R) (global.get $s_TMP0) (local.get $s_n))
-    (call $s_add_small (local.get $s_dst) (global.get $s_R) (i32.const 1)))
+    (call $biasedLegacyPick (global.get $s_WIDE) (local.get $s_n) (local.get $s_dst)))
 
   (func $s_choose (param $s_first i32) (param $s_step i32) (param $s_n i32) (param $s_dst i32)
     (if (i32.le_s (call $s_cmp (local.get $s_n) (global.get $s_M)) (i32.const 0))
       (then (call $s_choose_short (local.get $s_first) (local.get $s_step) (local.get $s_n) (local.get $s_dst)))
-      (else (call $s_choose_wide (local.get $s_first) (local.get $s_step) (local.get $s_n) (local.get $s_dst)))))
+      (else (call $wideDetour (local.get $s_first) (local.get $s_step) (local.get $s_n) (local.get $s_dst)))))
 
   (global $s_BC_POS i32 (i32.const 149440))
 
