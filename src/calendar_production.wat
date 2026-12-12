@@ -3121,6 +3121,51 @@
       (then (call $s_zero (local.get $s_dst)) (return)))
     (call $legacyPositiveCompositions (i32.sub (local.get $s_rem) (i32.const 1)) (i32.sub (local.get $s_slots) (i32.const 1)) (local.get $s_dst)))
 
+  ;; El generador antiguo consume primero el dígito menos significativo.
+  ;; Permite repeticiones y no elimina los nombres que ya han aparecido.
+  (func $legacyNameRowWithRepeats (param $n i32) (param $k i32) (param $rank i32) (param $out i32)
+    (local $i i32) (local $j i32) (local $r i64) (local $v i64)
+    (if (i32.or (i32.eqz (local.get $n)) (i32.gt_u (local.get $k) (local.get $n))) (then unreachable))
+    (call $s_sub_small (global.get $s_Q) (local.get $rank) (i32.const 1))
+    (block $done (loop $digits
+      (br_if $done (i32.ge_u (local.get $i) (local.get $k)))
+      (local.set $r (i64.const 0))
+      (local.set $j (call $s_len (global.get $s_Q)))
+      (block $next (loop $divide
+        (br_if $next (i32.eqz (local.get $j)))
+        (local.set $j (i32.sub (local.get $j) (i32.const 1)))
+        (local.set $v (i64.add (i64.shl (local.get $r) (i64.const 30))
+          (i64.extend_i32_u (call $s_limb (global.get $s_Q) (local.get $j)))))
+        (local.set $r (i64.rem_u (local.get $v) (i64.extend_i32_u (local.get $n))))
+        (call $s_set_limb (global.get $s_Q) (local.get $j)
+          (i32.wrap_i64 (i64.div_u (local.get $v) (i64.extend_i32_u (local.get $n)))))
+        (br $divide)))
+      (call $s_normalize (global.get $s_Q))
+      (i32.store (i32.add (local.get $out) (i32.shl (local.get $i) (i32.const 2)))
+                 (i32.add (i32.wrap_i64 (local.get $r)) (i32.const 1)))
+      (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $digits))))
+
+  ;; PATCH22. Una fila sin duplicados también puede tener un orden falso.
+  ;; Comparar todos los índices antes de permitir la copia de la fila antigua.
+  (global $legacyNameBuffer i32 (i32.const 46110000))
+  (func $namesAfterComparison (param $n i32) (param $k i32) (param $rank i32) (param $out i32) (result i32)
+    (local $i i32) (local $same i32) (local $offset i32)
+    (if (i32.or (i32.gt_u (local.get $n) (i32.const 47)) (i32.gt_u (local.get $k) (local.get $n))) (then unreachable))
+    (call $legacyNameRowWithRepeats (local.get $n) (local.get $k) (local.get $rank) (global.get $legacyNameBuffer))
+    (call $s_fi_unrank_names (local.get $n) (local.get $k) (local.get $rank) (local.get $out))
+    (local.set $same (i32.const 1))
+    (block $checked (loop $check
+      (br_if $checked (i32.ge_u (local.get $i) (local.get $k)))
+      (local.set $offset (i32.shl (local.get $i) (i32.const 2)))
+      (if (i32.ne (i32.load (i32.add (global.get $legacyNameBuffer) (local.get $offset)))
+                  (i32.load (i32.add (local.get $out) (local.get $offset))))
+        (then (local.set $same (i32.const 0))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $check)))
+    (if (local.get $same)
+      (then
+        (memory.copy (local.get $out) (global.get $legacyNameBuffer) (i32.shl (local.get $k) (i32.const 2)))))
+    (local.get $same))
+
   (func $s_fi_unrank_names (param $s_master i32) (param $s_k i32) (param $s_rank i32) (param $s_out i32)
     (local $s_i i32) (local $s_pos i32) (local $s_remain i32) (local $s_suffix i32)
     (local $s_cand i32) (local $s_j i32)
@@ -3300,7 +3345,7 @@
     ;; Nombres distintos de chuletas, sello 22 en la vasija 5.
     (call $s_fi_falling_factorial (i32.const 17) (local.get $cutletCount) (global.get $s_N))
     (call $s_select_family (i32.const 5) (i32.const 22) (global.get $s_N) (global.get $s_FI_RANK))
-    (call $s_fi_unrank_names (i32.const 17) (local.get $cutletCount) (global.get $s_FI_RANK) (global.get $s_FI_CUTLET_NAMES))
+    (drop (call $namesAfterComparison (i32.const 17) (local.get $cutletCount) (global.get $s_FI_RANK) (global.get $s_FI_CUTLET_NAMES)))
 
     ;; Número de meses y longitudes, ambos con la misma salsa de estructura.
     (local.set $minMonths (i32.div_u (i32.add (local.get $L) (i32.const 122)) (i32.const 123)))
@@ -3335,7 +3380,7 @@
     ;; Nombres distintos de meses, sello 33 en la vasija 5.
     (call $s_fi_falling_factorial (i32.const 47) (local.get $monthCount) (global.get $s_N))
     (call $s_select_family (i32.const 5) (i32.const 33) (global.get $s_N) (global.get $s_FI_RANK))
-    (call $s_fi_unrank_names (i32.const 47) (local.get $monthCount) (global.get $s_FI_RANK) (global.get $s_FI_MONTH_NAMES))
+    (drop (call $namesAfterComparison (i32.const 47) (local.get $monthCount) (global.get $s_FI_RANK) (global.get $s_FI_MONTH_NAMES)))
 
     (i32.store (global.get $s_STRUCTURE) (local.get $cutletCount))
     (i32.store offset=4 (global.get $s_STRUCTURE) (global.get $s_FI_PARTITION))
