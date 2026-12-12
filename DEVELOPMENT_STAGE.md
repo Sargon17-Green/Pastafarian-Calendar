@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=38
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=39
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=19
-CURRENT_PATCH=18
+CURRENT_PATCH=19
 LAST_COMPLETED_DISCOVERY=19
 LAST_COMPLETED_PATCH=18
 LAST_COMPLETED_STAGE=38
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
@@ -1207,3 +1207,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
 
 Повторно перевірено весь архів та незалежно відтворено дев'ять операцій карти. Три справжні колізії номера 5000 у двох незалежних кешах; усі чотири базові фактичні роки збіглися з нормативним еталоном. Самотест аудитора 9/9; попередні джерела й тести незмінні. Прийняття означає підтвердження історичного дефекту, не правильність кешу. Наступний PATCH19 зберігає ключ лише year.number, але влучення дозволяє лише збіг трьох точних перевірок. Не потрібна нова адміністративна згода.
+
+
+## Канонічний Stage39 PATCH19 відкрито
+
+CANONICAL_STAGE39_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE39_CONTRACT=docs/STAGE39_PATCH19_CONTRACT.md
+CANONICAL_STAGE39_ACCEPTANCE=NOT_ACCEPTED
+CANONICAL_STAGE39_NEXT=Перевірити точний CI, дев'ять реальних операцій, сім незалежних проб сторожів та артефакт; після прийняття перейти до Stage40.
