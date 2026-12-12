@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-control]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -697,4 +697,78 @@ jobs:
         with:
           name: basic-punjabi-stage5-vba-error-ab
           path: ${{ runner.temp }}/vba-error-ab-evidence/
+          if-no-files-found: warn
+
+  stage5-vba-error-control:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == 'c0a77ca9ad78828e4437d18f1a625020cba73e98' && contains(github.event.head_commit.message, '[stage5-vba-error-control]')
+    needs: [verify]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ਮਨਜ਼ੂਰੀ ਅਤੇ ਸਟੀਕ ਸਰੋਤ ਪਿੰਨ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/vba-error-control-evidence"
+          mkdir -p "$E"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = c0a77ca9ad78828e4437d18f1a625020cba73e98
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/canonical-names-lock.yml' 'qa/STAGE5_VBA_ERROR_CONTROL_CONTRACT_20261212.md' 'qa/stage5_vba_error_control.py' | sort)"
+          test "$(git hash-object basic/Standard/BigInt.xba)" = b89dd817bb4f18fef6297d43ecfd04969e6cdca0
+          test "$(git hash-object qa/stage5_remainder_ab.py)" = ffd515d4e8a3eab51f34af1befc9a984cfdf13da
+          test "$(git hash-object qa/stage5_vba_error_control.py)" = "$(git rev-parse HEAD:qa/stage5_vba_error_control.py)"
+          /usr/bin/python3 -m py_compile qa/stage5_vba_error_control.py
+          /usr/bin/python3 qa/stage5_vba_error_control.py --self-test
+          printf '%s\n' "$GITHUB_SHA" > "$E/checked-head.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$E/run-id.txt"
+      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno'
+      - name: ਇੱਕੋ ਮਨਜ਼ੂਰ ਗਲਤੀ 91 ਨਿਯੰਤਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/vba-error-control-evidence"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          /usr/bin/python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"vba-error-control-authorization.json"
+          with p.open("x",encoding="utf-8") as f:
+              json.dump({"project_id":"PC-BRANCH-BASIC-PUNJABI","head":os.environ["GITHUB_SHA"],
+                         "scope":"ONE_VBA_ERROR_91_CONTROL_ONLY","run_id":os.environ["GITHUB_RUN_ID"],"attempt":1},f)
+          PY
+          ulimit -v 4194304
+          ulimit -t 120
+          set +e
+          timeout --kill-after=10s 180s /usr/bin/python3 qa/stage5_vba_error_control.py --output-dir "$E/result" --authorization "$RUNNER_TEMP/vba-error-control-authorization.json" --expected-head "$GITHUB_SHA" > "$E/stdout.txt" 2> "$E/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/exit.txt"
+          if [ -f "$RUNNER_TEMP/vba-error-control-authorization.json.consumed" ]; then
+            cp "$RUNNER_TEMP/vba-error-control-authorization.json.consumed" "$E/authorization-consumed.txt"
+          fi
+          test "$rc" = 0
+          cd "$E/result"
+          sha256sum -c SHA256SUMS
+          grep -Fx VBA_ERROR_91_CONTROL_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+          test -f ../authorization-consumed.txt
+          cat report.json
+      - name: ਕੱਚੇ ਸਬੂਤ ਸੁਰੱਖਿਅਤ ਕਰੋ
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-vba-error-control
+          path: ${{ runner.temp }}/vba-error-control-evidence/
           if-no-files-found: warn
