@@ -112,6 +112,17 @@ pub fn unrank(
   high: Int,
   rank: Int,
 ) -> List(Int) {
-  let assert True = rank >= 1 && rank <= count(total, slots, low, high)
-  decode(total - slots * low, slots, high - low + 1, low, rank, [])
+  let n = count(total, slots, low, high)
+  let assert True = rank >= 1 && rank <= n
+  let w = high - low + 1
+  let t = total - slots * low
+  let other = slots * high - total
+  // La komplemento de ĉiu cifero inversigas la leksikografian ordon.
+  case t > other {
+    False -> decode(t, slots, w, low, rank, [])
+    True -> {
+      let reversed = decode(other, slots, w, low, n + 1 - rank, [])
+      list.map(reversed, fn(x) { low + high - x })
+    }
+  }
 }
