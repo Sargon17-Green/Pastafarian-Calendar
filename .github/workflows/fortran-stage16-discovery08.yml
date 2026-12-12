@@ -244,13 +244,24 @@ jobs:
               test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
               git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
               git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
-            elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md; then
-              grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md
-              grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
-              grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
+            elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+                test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '6f4b6c0d51e4ac144e186a84d3f9cc985383c91a'
+                bash test/stage27_lifecycle.sh
+                acceptance26=9713125b040a0e99cd5d645b3130eb06a5d18001
+              else
+                acceptance26=HEAD
+                grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md
+                grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
+                grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
+              fi
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
                 grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
-                grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+                else
+                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                fi
                 grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
                 grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
                 grep -Fxq 'CANONICAL_STAGE26_TESTED_SHA=1f4e78127e8faaea5d1264c7c9559a1f9a077ff1' DEVELOPMENT_STAGE.md
@@ -260,7 +271,7 @@ jobs:
                 grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE_BLOB=dd433aaa56f185a8fa21235406698055a28739d9' DEVELOPMENT_STAGE.md
                 grep -Fxq 'CANONICAL_STAGE26_NATIVE=PASS' DEVELOPMENT_STAGE.md
                 grep -Fxq 'CANONICAL_STAGE26_STAGE01_FULL_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
-                test "$(git show -s --format=%P HEAD)" = '1f4e78127e8faaea5d1264c7c9559a1f9a077ff1'
+                test "$(git show -s --format=%P "$acceptance26")" = '1f4e78127e8faaea5d1264c7c9559a1f9a077ff1'
                 test "$(git rev-parse 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1^{tree})" = 'c0443fe4f13a45a0bc30fed42a03bab1a5c78817'
                 test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_ACCEPTANCE.md)" = 'dd433aaa56f185a8fa21235406698055a28739d9'
                 git diff --exit-code 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1 HEAD -- src/discovery13_biased_selector.f90 test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py test/STAGE26_DISCOVERY13_CONTRACT.md

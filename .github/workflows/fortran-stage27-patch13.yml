@@ -1,0 +1,98 @@
+name: Fortran Stage27 Patch13 directional rejection
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  stage27-patch13-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact push commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify Stage26 acceptance, Stage27 source and paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence build
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD^ > evidence/parent.txt
+          git rev-parse HEAD^{tree} > evidence/tree.txt
+          printf '%s\n' "$GITHUB_REF" > evidence/ref.txt
+          test "$(git rev-parse HEAD:src/patch13_directional_selector.f90)" = 'f83ad9eafe6785744f2f95781eab4a7766544430'
+          test "$(git rev-parse HEAD:test/stage27_patch13.f90)" = 'affd2ae0e15d90a77983f7a493d161e1132f8f7a'
+          test "$(git rev-parse HEAD:test/stage27_patch13_oracle.py)" = '6cfb4701f6579e028f8b09f74883e7cd2a826be2'
+          test "$(git rev-parse HEAD:test/STAGE27_PATCH13_CONTRACT.md)" = '1cb59a9a9f820c09789d769cd010718857827f1f'
+          test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '6f4b6c0d51e4ac144e186a84d3f9cc985383c91a'
+          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = '07433a53b555863151854ff6e6082ab1b219636f'
+          test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_ACCEPTANCE.md)" = 'dd433aaa56f185a8fa21235406698055a28739d9'
+          test "$(git rev-parse HEAD:.github/workflows/canonical-names-lock.yml)" = '2f0d86e223878d4799d50464139468fb9a8904e7'
+          test "$(git rev-parse HEAD:src/discovery13_biased_selector.f90)" = '6cc25a69bc4298920ed893c0e66df18d1e97cd5e'
+          test "$(git rev-parse HEAD:test/stage26_discovery13.f90)" = 'ba947b1a9a4ea9b8704764f30d5e70d1a59ddf98'
+          test "$(git rev-parse HEAD:test/stage26_discovery13_oracle.py)" = '96fcc71535ce8bb2cebd58cde538ac5a3cc0f9b0'
+          test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_CONTRACT.md)" = '79a197c86690dcbc80841965a7f3d57e869dd162'
+          bash test/stage27_lifecycle.sh
+          git diff --check 9713125b040a0e99cd5d645b3130eb06a5d18001 HEAD
+          printf '%s\n' .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/patch13_directional_selector.f90 test/STAGE27_PATCH13_CONTRACT.md test/stage27_lifecycle.sh test/stage27_patch13.f90 test/stage27_patch13_oracle.py > evidence/expected-paths.txt
+          git diff --name-only 9713125b040a0e99cd5d645b3130eb06a5d18001 HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          diff -u evidence/expected-paths.txt evidence/actual-paths.txt
+          sha256sum .github/workflows/canonical-names-lock.yml .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/discovery13_biased_selector.f90 src/patch13_directional_selector.f90 test/STAGE26_DISCOVERY13_ACCEPTANCE.md test/STAGE26_DISCOVERY13_CONTRACT.md test/STAGE27_PATCH13_CONTRACT.md test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py test/stage27_lifecycle.sh test/stage27_patch13.f90 test/stage27_patch13_oracle.py > evidence/source-sha256.txt
+          test "$(grep -ic 'biased_legacy_pick[[:space:]]*(' src/patch13_directional_selector.f90)" -eq 1
+          grep -Fxq '    pick = biased_legacy_pick(accepted_x, n)' src/patch13_directional_selector.f90
+          echo STAGE27_EXACT_SOURCE_AND_LIFECYCLE_PASS > evidence/preflight.txt
+      - name: Install compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gfortran
+          gfortran --version > evidence/compiler.txt
+          python3 --version > evidence/python-version.txt
+      - name: Bounded fixtures, checked compile, Native and independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          ulimit -v 524288
+          run() {
+            local name=$1; shift
+            set +e
+            /usr/bin/time -f 'elapsed_s=%e max_rss_kib=%M' -o "evidence/$name.resources.txt" timeout 60s "$@" > "evidence/$name.stdout.txt" 2> "evidence/$name.stderr.txt"
+            local status=$?
+            set -e
+            printf '%s\n' "$status" > "evidence/$name.exit.txt"
+            test "$status" -eq 0
+            test ! -s "evidence/$name.stderr.txt"
+          }
+          run fixtures python3 test/stage27_patch13_oracle.py fixtures
+          mv evidence/fixtures.stdout.txt evidence/fixtures.txt
+          run compile gfortran -std=f2008 -Wall -Wextra -Werror -fcheck=all -J build -o build/probe src/discovery13_biased_selector.f90 src/patch13_directional_selector.f90 test/stage27_patch13.f90
+          run native build/probe < evidence/fixtures.txt
+          run oracle python3 test/stage27_patch13_oracle.py audit evidence/native.stdout.txt
+          test "$(wc -l < evidence/native.stdout.txt)" -eq 7125
+          grep -Fxq 'END 7124' evidence/native.stdout.txt
+          printf '%s\n' 'b1f1becc3c8d3fd86b6ddf6fda0c83a5edccf2c8d94e7ee7587514781d68cd52  evidence/fixtures.txt' '4f4e393d8fb9d1527a55c0b5902d9e408ed2dc61c3f479de9afa2557ae67d6b7  evidence/native.stdout.txt' 'd5fcabae9a68c459b8d7033a78bd046dcecc7e02f9023088faa13330f06b0b1f  evidence/oracle.stdout.txt' > evidence/expected-output-sha256.txt
+          sha256sum -c evidence/expected-output-sha256.txt
+          cat evidence/oracle.stdout.txt
+          printf '%s\n' 'STAGE27_NATIVE_PATCH_GATE_PASS' | tee evidence/result.txt
+      - name: Verify and seal evidence manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd evidence && find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)
+      - name: Upload Stage27 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortran-stage27-patch13-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
