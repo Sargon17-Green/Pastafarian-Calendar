@@ -722,3 +722,16 @@ pub fn choose_rank(stream: AnswerStream, n: Int) -> Int {
     }
   }
 }
+
+// Nur por la izolita provo. Eksponu unu ordinaran paŝon de la orakolo.
+pub fn stage52_step(
+  old: List(Int),
+  drop: Int,
+  stone: Stone,
+  i: Int,
+) -> List(Int) {
+  let order = core.bowl_order_from_drop(drop)
+  let pours = build_pours(drop, i, stone, old, order)
+  stir_drop_positions(1, old, order, pours, stone, drop, i, [])
+  |> list.reverse
+}
