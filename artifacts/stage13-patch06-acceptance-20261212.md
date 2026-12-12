@@ -1,0 +1,13 @@
+# Stage13/PATCH06 — ACCEPTED_GREEN, 2026-12-12
+
+Fuente probada: 523f26433f9f4beffcf37c48d6a90567b07ed2d6; blob c24c36b5a02e7d17e58ad943737d7d56c057e516, SHA256 440bc997a80cb9a785c20b9188543b66f872bc1c0f182e0c0187e8459be77a7f. Los dos cambios de producción se revierten byte a byte al DUT aceptado de Stage12. La lectura directa legacyPrior permanece deliberadamente errónea para ranuras no positivas; el adaptador de producción delega únicamente las positivas. Las ocultas conservan PATCH05.
+
+Puerta específica: run 48978300526 / job 150644845641 SUCCESS; 33/33 comandos, 138/138 lecturas normativas, 11/11 divergencias legacy, 21/21 gotas ocultas, 28/28 coeficientes, 138/138 gotas visibles completas. Matriz Stage01 56 fuentes y 56 registros. Artefacto 16619050017: 195320 bytes, SHA256 4806c0504b3b3d1f3ec77daceddb4eabb401df6b05a932e42a8d60beb178078d, CRC 81/81, manifiesto 80/80; identidad, salidas brutas y oráculo independiente verificados.
+
+Regresión complementaria sobre el DUT actual idéntico, sin cambiar anclas ni pruebas históricas: SHA a8ecbc627797c94534c2fb8ba40f6ef0948679f9, run 48978959519, job 150646925516 SUCCESS. 96/96 resultados (SAVE 28, etiquetas de día 28, distancia y cuentas 40), 98/98 comandos. Artefacto 16618249120: 102761 bytes, SHA256 0428b743139bb411301e09b78b6c5bac7691aacbbbc0ec6c8690bfffbe9d6147; CRC 204/204, manifiesto 203/203. Identidad exacta y 96 stdout reanalizados independientemente. CI canónico 48978959448, verify 150646925631 y semántico 150646925910 SUCCESS; 111 Native y puerta de 83 oráculos BigInt. La evidencia previa de las pruebas históricas sobre sus instantáneas exactas permanece vigente; no se repiten pruebas ya aceptadas sobre el mismo SHA. Los tres runs históricos 48978300528, 48978300558, 48978300575 siguen registrados como fallos de preflight por ancla de fuente, no como PASS ni como fallos semánticos. Se verificaron sus funciones sobre el DUT actual con la nueva puerta, no se relajaron las anclas antiguas.
+
+Adjudicación: ACCEPTED_GREEN. Los fallos de preflight históricos no se convierten en resultados positivos: la combinación de anclas históricas aceptadas, delta reversible, pruebas Native del nuevo DUT y regresiones dirigidas verificadas justifica la aceptación sin falsear la procedencia. Última etapa aceptada 13; abrir DISCOVERY07 conforme a decisión 13. B09 independiente; sin main, fusión ni publicación.
+
+https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48978300526
+https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48978959519
+https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48978959519/artifacts/16618249120
