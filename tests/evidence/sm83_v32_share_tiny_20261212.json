@@ -1,0 +1,30 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-share-tiny-v1",
+  "result": "PASS",
+  "cases": 503,
+  "schedules": 2012,
+  "residues": 14224,
+  "zeroResidues": 1184,
+  "zeroPrimePowers": 648,
+  "blocks": {
+    "3": {
+      "schedules": 1006,
+      "cells": 17173,
+      "distinct": 13595,
+      "saved": 3578,
+      "separated": 707
+    },
+    "4": {
+      "schedules": 1006,
+      "cells": 17173,
+      "distinct": 12676,
+      "saved": 4497,
+      "separated": 1202
+    }
+  },
+  "requestSHA256": "c9fa54e908ccf1d3190977e6dbca0dba46071a6f5aefbfffaf7c77b276a98039",
+  "resultsSHA256": "8773402fe3c1d90f630e6c6af947b4a65f92451a4a0fb9bbd46f4a19009fa3c0",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

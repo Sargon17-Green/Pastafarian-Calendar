@@ -1,0 +1,46 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-share-setup-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "largePrimes": 5785,
+  "required": 1233,
+  "freeBits": 8598,
+  "small": 8,
+  "coefficients": 312019760,
+  "coeffT": 359380048,
+  "tablesAndCoeffT": 577738348,
+  "rows": [
+    {
+      "words": 1,
+      "withoutProducts": 11424915863,
+      "withCoeff": 11784295911,
+      "withCoeffAndTables": 12002654211,
+      "excessT": 3575774211
+    },
+    {
+      "words": 2,
+      "withoutProducts": 9243228386,
+      "withCoeff": 9602608434,
+      "withCoeffAndTables": 9820966734,
+      "excessT": 1394086734
+    },
+    {
+      "words": 3,
+      "withoutProducts": 8488397293,
+      "withCoeff": 8847777341,
+      "withCoeffAndTables": 9066135641,
+      "excessT": 639255641
+    },
+    {
+      "words": 4,
+      "withoutProducts": 8110600730,
+      "withCoeff": 8469980778,
+      "withCoeffAndTables": 8688339078,
+      "excessT": 261459078
+    }
+  ],
+  "traceSHA256": "b3f750105b853b9207706c4cdbe617cabef71e78a356fec8a8c7771746a3f4a6",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

@@ -1,0 +1,607 @@
+{
+  "schema": "sm83-v32-share-partition-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "tag": "S1252",
+  "budgetT": 8426880000,
+  "grid": 4096,
+  "crtLowerT": 149675488,
+  "partitionCount": 14075762303480,
+  "pairSHA256": "543452eded204c739161c74e24aecb67669ae314512dc4b9ce3578310ba316c9",
+  "direct": {
+    "cells": 184626,
+    "fill": 50282,
+    "withFGStores": 61746,
+    "indexedReads": 89084,
+    "traceSHA256": "84916c28a74feceb883b46754241d4d28d934c352881fc4816d7eb70e8f15505",
+    "zeroVectors": 798
+  },
+  "mirror": {
+    "cells": 80346,
+    "fill": 9403,
+    "withFGStores": 20867,
+    "indexedReads": 18788,
+    "traceSHA256": "403229bdc4ffb07fe0bc1c1343f6c3168815481022ccfd797b484b94cdcadd13",
+    "zeroVectors": 647
+  },
+  "small": {
+    "zeroChecks": 245,
+    "partitionChecks": 5184
+  },
+  "results": [
+    {
+      "accumulators": 0,
+      "retained": 0,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1742765,
+        "denominator": 16384,
+        "discount": 3680123474819,
+        "support": 115162607,
+        "lowerT": 12023738038,
+        "withCRT": 12173413526,
+        "excess": 3746533526
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1820223,
+        "denominator": 16384,
+        "discount": 3918238159610,
+        "support": 115192454,
+        "lowerT": 12553588496,
+        "withCRT": 12703263984,
+        "excess": 4276383984
+      }
+    },
+    {
+      "accumulators": 0,
+      "retained": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1742026,
+        "denominator": 16384,
+        "discount": 3678824172182,
+        "support": 115162607,
+        "lowerT": 12018623563,
+        "withCRT": 12168299051,
+        "excess": 3741419051
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1819484,
+        "denominator": 16384,
+        "discount": 3916963723816,
+        "support": 115192454,
+        "lowerT": 12548472504,
+        "withCRT": 12698147992,
+        "excess": 4271267992
+      }
+    },
+    {
+      "accumulators": 0,
+      "retained": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1741249,
+        "denominator": 16384,
+        "discount": 3677362393135,
+        "support": 115162607,
+        "lowerT": 12013251936,
+        "withCRT": 12162927424,
+        "excess": 3736047424
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1818707,
+        "denominator": 16384,
+        "discount": 3915528044028,
+        "support": 115128980,
+        "lowerT": 12543099284,
+        "withCRT": 12692774772,
+        "excess": 4265894772
+      }
+    },
+    {
+      "accumulators": 0,
+      "retained": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1740477,
+        "denominator": 16384,
+        "discount": 3676008237939,
+        "support": 115162607,
+        "lowerT": 12007908882,
+        "withCRT": 12157584370,
+        "excess": 3730704370
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1817935,
+        "denominator": 16384,
+        "discount": 3914199860570,
+        "support": 115192454,
+        "lowerT": 12537754644,
+        "withCRT": 12687430132,
+        "excess": 4260550132
+      }
+    },
+    {
+      "accumulators": 1,
+      "retained": 0,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1562968,
+        "denominator": 16384,
+        "discount": 3523101873144,
+        "support": 115151869,
+        "lowerT": 10769687665,
+        "withCRT": 10919363153,
+        "excess": 2492483153
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1640554,
+        "denominator": 16384,
+        "discount": 3779793015166,
+        "support": 115175331,
+        "lowerT": 11299303906,
+        "withCRT": 11448979394,
+        "excess": 3022099394
+      }
+    },
+    {
+      "accumulators": 1,
+      "retained": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1562225,
+        "denominator": 16384,
+        "discount": 3520851300525,
+        "support": 115151869,
+        "lowerT": 10764603139,
+        "withCRT": 10914278627,
+        "excess": 2487398627
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1639811,
+        "denominator": 16384,
+        "discount": 3777526845289,
+        "support": 115175331,
+        "lowerT": 11294220331,
+        "withCRT": 11443895819,
+        "excess": 3017015819
+      }
+    },
+    {
+      "accumulators": 1,
+      "retained": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1561440,
+        "denominator": 16384,
+        "discount": 3518392239584,
+        "support": 115151869,
+        "lowerT": 10759236157,
+        "withCRT": 10908911645,
+        "excess": 2482031645
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1639026,
+        "denominator": 16384,
+        "discount": 3775051463830,
+        "support": 115175331,
+        "lowerT": 11288854345,
+        "withCRT": 11438529833,
+        "excess": 3011649833
+      }
+    },
+    {
+      "accumulators": 1,
+      "retained": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1560664,
+        "denominator": 16384,
+        "discount": 3516027137784,
+        "support": 115151869,
+        "lowerT": 10753926693,
+        "withCRT": 10903602181,
+        "excess": 2476722181
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1638250,
+        "denominator": 16384,
+        "discount": 3772669990526,
+        "support": 115175331,
+        "lowerT": 11283545881,
+        "withCRT": 11433221369,
+        "excess": 3006341369
+      }
+    },
+    {
+      "accumulators": 2,
+      "retained": 0,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1245157,
+        "denominator": 16384,
+        "discount": 2856642961655,
+        "support": 115111851,
+        "lowerT": 8576752448,
+        "withCRT": 8726427936,
+        "excess": 299547936
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1322714,
+        "denominator": 16384,
+        "discount": 3111163962788,
+        "support": 115171546,
+        "lowerT": 9106297328,
+        "withCRT": 9255972816,
+        "excess": 829092816
+      }
+    },
+    {
+      "accumulators": 2,
+      "retained": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1243774,
+        "denominator": 16384,
+        "discount": 2854286270522,
+        "support": 115175331,
+        "lowerT": 8567176404,
+        "withCRT": 8716851892,
+        "excess": 289971892
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1321330,
+        "denominator": 16384,
+        "discount": 3108697344788,
+        "support": 115171546,
+        "lowerT": 9096720965,
+        "withCRT": 9246396453,
+        "excess": 819516453
+      }
+    },
+    {
+      "accumulators": 2,
+      "retained": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1242320,
+        "denominator": 16384,
+        "discount": 2851716216560,
+        "support": 115111851,
+        "lowerT": 8557114387,
+        "withCRT": 8706789875,
+        "excess": 279909875
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1319876,
+        "denominator": 16384,
+        "discount": 3106132789664,
+        "support": 115108072,
+        "lowerT": 9086658612,
+        "withCRT": 9236334100,
+        "excess": 809454100
+      }
+    },
+    {
+      "accumulators": 2,
+      "retained": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1240887,
+        "denominator": 16384,
+        "discount": 2849222580925,
+        "support": 115111851,
+        "lowerT": 8547195296,
+        "withCRT": 8696870784,
+        "excess": 269990784
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1318443,
+        "denominator": 16384,
+        "discount": 3103644569758,
+        "support": 115171546,
+        "lowerT": 9076739191,
+        "withCRT": 9226414679,
+        "excess": 799534679
+      }
+    },
+    {
+      "accumulators": 3,
+      "retained": 0,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1134619,
+        "denominator": 16384,
+        "discount": 2617359406155,
+        "support": 115175313,
+        "lowerT": 7814483247,
+        "withCRT": 7964158735,
+        "excess": -462721265
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1212192,
+        "denominator": 16384,
+        "discount": 2874231547200,
+        "support": 115195642,
+        "lowerT": 8343997075,
+        "withCRT": 8493672563,
+        "excess": 66792563
+      }
+    },
+    {
+      "accumulators": 3,
+      "retained": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1133661,
+        "denominator": 16384,
+        "discount": 2615702164397,
+        "support": 115175313,
+        "lowerT": 7807851462,
+        "withCRT": 7957526950,
+        "excess": -469353050
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1211234,
+        "denominator": 16384,
+        "discount": 2872585238964,
+        "support": 115195642,
+        "lowerT": 8337364622,
+        "withCRT": 8487040110,
+        "excess": 60160110
+      }
+    },
+    {
+      "accumulators": 3,
+      "retained": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1132661,
+        "denominator": 16384,
+        "discount": 2613892073767,
+        "support": 115111851,
+        "lowerT": 7800933825,
+        "withCRT": 7950609313,
+        "excess": -476270687
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1210234,
+        "denominator": 16384,
+        "discount": 2870786560464,
+        "support": 115132168,
+        "lowerT": 8330446289,
+        "withCRT": 8480121777,
+        "excess": 53241777
+      }
+    },
+    {
+      "accumulators": 3,
+      "retained": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1131682,
+        "denominator": 16384,
+        "discount": 2612158408246,
+        "support": 115111851,
+        "lowerT": 7794159114,
+        "withCRT": 7943834602,
+        "excess": -483045398
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1209256,
+        "denominator": 16384,
+        "discount": 2869179228688,
+        "support": 115195642,
+        "lowerT": 8323670895,
+        "withCRT": 8473346383,
+        "excess": 46466383
+      }
+    },
+    {
+      "accumulators": 4,
+      "retained": 0,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1079389,
+        "denominator": 16384,
+        "discount": 2498709791941,
+        "support": 115111817,
+        "lowerT": 7433562187,
+        "withCRT": 7583237675,
+        "excess": -843642325
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1156962,
+        "denominator": 16384,
+        "discount": 2756157073680,
+        "support": 115132168,
+        "lowerT": 7963040910,
+        "withCRT": 8112716398,
+        "excess": -314163602
+      }
+    },
+    {
+      "accumulators": 4,
+      "retained": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1078650,
+        "denominator": 16384,
+        "discount": 2497448023114,
+        "support": 115111817,
+        "lowerT": 7428445421,
+        "withCRT": 7578120909,
+        "excess": -848759091
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1156223,
+        "denominator": 16384,
+        "discount": 2754903729670,
+        "support": 115195642,
+        "lowerT": 7957923631,
+        "withCRT": 8107599119,
+        "excess": -319280881
+      }
+    },
+    {
+      "accumulators": 4,
+      "retained": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1077874,
+        "denominator": 16384,
+        "discount": 2496140820626,
+        "support": 115175313,
+        "lowerT": 7423071388,
+        "withCRT": 7572746876,
+        "excess": -854133124
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1155446,
+        "denominator": 16384,
+        "discount": 2753490240944,
+        "support": 115132168,
+        "lowerT": 7952549057,
+        "withCRT": 8102224545,
+        "excess": -324655455
+      }
+    },
+    {
+      "accumulators": 4,
+      "retained": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1077102,
+        "denominator": 16384,
+        "discount": 2494825877326,
+        "support": 115175313,
+        "lowerT": 7417725940,
+        "withCRT": 7567401428,
+        "excess": -859478572
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1154674,
+        "denominator": 16384,
+        "discount": 2752184095120,
+        "support": 115132168,
+        "lowerT": 7947203072,
+        "withCRT": 8096878560,
+        "excess": -330001440
+      }
+    },
+    {
+      "sharedWords": 1,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1562961,
+        "denominator": 16384,
+        "discount": 3911196039730,
+        "support": 115165842,
+        "lowerT": 10745951080,
+        "withCRT": 10895626568,
+        "excess": 2468746568
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1640554,
+        "denominator": 16384,
+        "discount": 4174049893668,
+        "support": 115229322,
+        "lowerT": 11275240375,
+        "withCRT": 11424915863,
+        "excess": 2998035863
+      }
+    },
+    {
+      "sharedWords": 2,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1245038,
+        "denominator": 16384,
+        "discount": 3046665386172,
+        "support": 115165842,
+        "lowerT": 8564318054,
+        "withCRT": 8713993542,
+        "excess": 287113542
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1322630,
+        "denominator": 16384,
+        "discount": 3310296209912,
+        "support": 115145044,
+        "lowerT": 9093552898,
+        "withCRT": 9243228386,
+        "excess": 816348386
+      }
+    },
+    {
+      "sharedWords": 3,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1134481,
+        "denominator": 16384,
+        "discount": 2684847126573,
+        "support": 115132637,
+        "lowerT": 7809394244,
+        "withCRT": 7959069732,
+        "excess": -467810268
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1212002,
+        "denominator": 16384,
+        "discount": 2938783330670,
+        "support": 115166311,
+        "lowerT": 8338721805,
+        "withCRT": 8488397293,
+        "excess": 61517293
+      }
+    },
+    {
+      "sharedWords": 4,
+      "withFG": {
+        "need": 115148656,
+        "numerator": 1079125,
+        "denominator": 16384,
+        "discount": 2502858273317,
+        "support": 115175313,
+        "lowerT": 7431453561,
+        "withCRT": 7581129049,
+        "excess": -845750951
+      },
+      "indexedFG": {
+        "need": 115148656,
+        "numerator": 1156692,
+        "denominator": 16384,
+        "discount": 2759730043904,
+        "support": 115149568,
+        "lowerT": 7960925242,
+        "withCRT": 8110600730,
+        "excess": -316279270
+      }
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

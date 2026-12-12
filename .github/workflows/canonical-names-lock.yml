@@ -675,6 +675,45 @@ jobs:
           name: sm83-v32-crt-${{ github.sha }}
           path: build/v32_crt_qa/
           if-no-files-found: error
+      - name: ሕብረ ሠለስቱ ወአርባዕቱ መስመራት ወዋጋ ዘዕቀተ ቍጽር
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 360
+          out=build/v32_share_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          prior=tests/evidence/sm83_v32_crt_pair_20261212.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_crt_qa/{SWEEP,PAIR}.txt "$out/"
+          timeout 30s g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/sm83_v32_share.cpp -o "$RUNNER_TEMP/share"
+          timeout 30s g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic tests/sm83_v32_share_setup.cpp -o "$RUNNER_TEMP/share_setup"
+          timeout 60s python3 -B tests/sm83_v32_share_tiny.py "$RUNNER_TEMP/share" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_share_tiny_20261212.json
+          timeout 60s python3 -B tests/sm83_v32_share_window.py "$base" "$prior" "$out/WINDOW.json" | tee -a "$out/run.log"
+          cmp "$out/WINDOW.json" tests/evidence/sm83_v32_share_window_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_share_weighted.py "$base" "$prior" "$out/PAIR.txt" "$out/WINDOW.json" "$out/WEIGHTED.json" | tee -a "$out/run.log"
+          cmp "$out/WEIGHTED.json" tests/evidence/sm83_v32_share_weighted_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_share_partition.py "$skew" "$prior" "$out/PAIR.txt" "$out/PARTITION.json" | tee -a "$out/run.log"
+          cmp "$out/PARTITION.json" tests/evidence/sm83_v32_share_partition_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_share_setup.py "$RUNNER_TEMP/share_setup" "$skew" "$out/PARTITION.json" "$out/FACTOR.txt" "$out/SETUP.json" | tee -a "$out/run.log"
+          cmp "$out/SETUP.json" tests/evidence/sm83_v32_share_setup_20261212.json
+          timeout 320s python3 -B tests/sm83_v32_share_sweep.py "$RUNNER_TEMP/share" "$base" "$skew" "$out/SWEEP.txt" "$out/PAIR.txt" "$out/SHARE.txt" | tee -a "$out/run.log"
+          timeout 90s python3 -B tests/sm83_v32_share_cost.py "$base" "$skew" "$out/SHARE.txt" "$out/COST.json" | tee -a "$out/run.log"
+          cmp "$out/COST.json" tests/evidence/sm83_v32_share_cost_20261212.json
+          cp tests/sm83_v32_share_{tiny,window,weighted,partition,setup,sweep,cost}.py tests/sm83_v32_share{,_setup}.cpp tests/sm83_v32_crt_{dual,sweep,profile}.py tests/sm83_v32_hierarchy_tiny.py "$base" "$skew" "$prior" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum TINY.json WINDOW.json WEIGHTED.json PARTITION.json SETUP.json COST.json SHARE.txt FACTOR.txt SWEEP.txt PAIR.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 28
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-share-${{ github.sha }}
+          path: build/v32_share_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest

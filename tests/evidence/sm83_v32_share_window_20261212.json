@@ -1,0 +1,542 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-share-window-v1",
+  "result": "PASS",
+  "sourceSHA256": [
+    "40f284f669928e0da9497762a1a97f6d7d4fa823daa3b3362b711abb9b039a94",
+    "8b9e4ce5b25a09a4e491ca897a873c65909dced1339884251ad32697caa3cc4e"
+  ],
+  "budgetT": 8426880000,
+  "noR": 10806491463,
+  "crtLowerT": 192713328,
+  "tiny": {
+    "cases": 6,
+    "orders": 390,
+    "subsets": 166202,
+    "checks": 3610
+  },
+  "modes": [
+    {
+      "mode": "direct",
+      "cells": 131929,
+      "fill": 16836,
+      "distinct": 11104,
+      "possibleHits": 120825,
+      "peakSlots": 5369,
+      "peakTwoBytePayload": 10738,
+      "spanSHA256": "49cfa4c292e428063cd1b3d4581d5bff1be3c172a5ad82b16e93cf42854669e2"
+    },
+    {
+      "mode": "mirror",
+      "cells": 131791,
+      "fill": 11343,
+      "distinct": 5611,
+      "possibleHits": 126180,
+      "peakSlots": 5488,
+      "peakTwoBytePayload": 10976,
+      "spanSHA256": "6953f90380488e9c1f7edbfae51b8d6fcd2e025feea1f4985bf2a8c4e1c30236"
+    }
+  ],
+  "lastExcludedSlots": {
+    "sweepLowerT": 808,
+    "anyOrderLowerT": 32
+  },
+  "samples": [
+    {
+      "slots": 0,
+      "sweepHits": [
+        0,
+        0
+      ],
+      "anyOrderMaxHits": [
+        0,
+        0
+      ],
+      "sweepLowerT": 10999204791,
+      "anyOrderLowerT": 10999204791
+    },
+    {
+      "slots": 1,
+      "sweepHits": [
+        45,
+        45
+      ],
+      "anyOrderMaxHits": [
+        991,
+        1035
+      ],
+      "sweepLowerT": 10995807331,
+      "anyOrderLowerT": 10921063199
+    },
+    {
+      "slots": 2,
+      "sweepHits": [
+        89,
+        90
+      ],
+      "anyOrderMaxHits": [
+        1981,
+        2070
+      ],
+      "sweepLowerT": 10992409870,
+      "anyOrderLowerT": 10842921607
+    },
+    {
+      "slots": 3,
+      "sweepHits": [
+        133,
+        135
+      ],
+      "anyOrderMaxHits": [
+        2971,
+        3105
+      ],
+      "sweepLowerT": 10989012410,
+      "anyOrderLowerT": 10764780015
+    },
+    {
+      "slots": 4,
+      "sweepHits": [
+        177,
+        180
+      ],
+      "anyOrderMaxHits": [
+        3961,
+        4140
+      ],
+      "sweepLowerT": 10985614949,
+      "anyOrderLowerT": 10686638423
+    },
+    {
+      "slots": 8,
+      "sweepHits": [
+        353,
+        360
+      ],
+      "anyOrderMaxHits": [
+        7921,
+        8280
+      ],
+      "sweepLowerT": 10972025107,
+      "anyOrderLowerT": 10374072054
+    },
+    {
+      "slots": 16,
+      "sweepHits": [
+        705,
+        720
+      ],
+      "anyOrderMaxHits": [
+        15841,
+        16560
+      ],
+      "sweepLowerT": 10944845423,
+      "anyOrderLowerT": 9748939316
+    },
+    {
+      "slots": 21,
+      "sweepHits": [
+        925,
+        945
+      ],
+      "anyOrderMaxHits": [
+        20791,
+        21735
+      ],
+      "sweepLowerT": 10927858120,
+      "anyOrderLowerT": 9358231354
+    },
+    {
+      "slots": 31,
+      "sweepHits": [
+        1365,
+        1395
+      ],
+      "anyOrderMaxHits": [
+        30691,
+        32085
+      ],
+      "sweepLowerT": 10893883515,
+      "anyOrderLowerT": 8576815432
+    },
+    {
+      "slots": 32,
+      "sweepHits": [
+        1409,
+        1440
+      ],
+      "anyOrderMaxHits": [
+        31681,
+        33120
+      ],
+      "sweepLowerT": 10890486054,
+      "anyOrderLowerT": 8498673840
+    },
+    {
+      "slots": 33,
+      "sweepHits": [
+        1453,
+        1485
+      ],
+      "anyOrderMaxHits": [
+        32671,
+        34155
+      ],
+      "sweepLowerT": 10887088594,
+      "anyOrderLowerT": 8420532247
+    },
+    {
+      "slots": 36,
+      "sweepHits": [
+        1585,
+        1620
+      ],
+      "anyOrderMaxHits": [
+        35641,
+        37260
+      ],
+      "sweepLowerT": 10876896212,
+      "anyOrderLowerT": 8186107471
+    },
+    {
+      "slots": 42,
+      "sweepHits": [
+        1849,
+        1890
+      ],
+      "anyOrderMaxHits": [
+        41581,
+        43470
+      ],
+      "sweepLowerT": 10856511449,
+      "anyOrderLowerT": 7717257917
+    },
+    {
+      "slots": 64,
+      "sweepHits": [
+        2817,
+        2880
+      ],
+      "anyOrderMaxHits": [
+        63361,
+        66240
+      ],
+      "sweepLowerT": 10781767317,
+      "anyOrderLowerT": 5998142888
+    },
+    {
+      "slots": 85,
+      "sweepHits": [
+        3741,
+        3825
+      ],
+      "anyOrderMaxHits": [
+        84136,
+        87930
+      ],
+      "sweepLowerT": 10710420646,
+      "anyOrderLowerT": 4360566911
+    },
+    {
+      "slots": 122,
+      "sweepHits": [
+        5369,
+        5488
+      ],
+      "anyOrderMaxHits": [
+        119878,
+        125190
+      ],
+      "sweepLowerT": 10584865605,
+      "anyOrderLowerT": 1547469591
+    },
+    {
+      "slots": 123,
+      "sweepHits": [
+        5413,
+        5532
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 10581543643,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 128,
+      "sweepHits": [
+        5628,
+        5752
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 10564933836,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 171,
+      "sweepHits": [
+        7477,
+        7644
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 10422089496,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 256,
+      "sweepHits": [
+        11121,
+        11370
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 10140779764,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 343,
+      "sweepHits": [
+        14775,
+        15111
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 9858337545,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 512,
+      "sweepHits": [
+        21705,
+        22204
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 9322822266,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 686,
+      "sweepHits": [
+        28590,
+        29260
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8790100454,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 771,
+      "sweepHits": [
+        31867,
+        32619
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8536498900,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 792,
+      "sweepHits": [
+        32665,
+        33438
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8474665119,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 803,
+      "sweepHits": [
+        33083,
+        33867
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8442275995,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 808,
+      "sweepHits": [
+        33273,
+        34062
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8427553666,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 809,
+      "sweepHits": [
+        33311,
+        34101
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8424609200,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 811,
+      "sweepHits": [
+        33387,
+        34179
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8418720269,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 814,
+      "sweepHits": [
+        33501,
+        34296
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8409886871,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 857,
+      "sweepHits": [
+        35133,
+        35968
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 8283652338,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 1024,
+      "sweepHits": [
+        41265,
+        42264
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 7808309860,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 1029,
+      "sweepHits": [
+        41445,
+        42449
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 7794342522,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 1372,
+      "sweepHits": [
+        53340,
+        54678
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 6871063747,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 2048,
+      "sweepHits": [
+        73953,
+        75952
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 5264895406,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 2744,
+      "sweepHits": [
+        91257,
+        93934
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 3907270177,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 4096,
+      "sweepHits": [
+        113532,
+        117528
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 2125943871,
+      "anyOrderLowerT": 1472725459
+    },
+    {
+      "slots": 5488,
+      "sweepHits": [
+        120825,
+        126180
+      ],
+      "anyOrderMaxHits": [
+        120825,
+        126180
+      ],
+      "sweepLowerT": 1472725459,
+      "anyOrderLowerT": 1472725459
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
