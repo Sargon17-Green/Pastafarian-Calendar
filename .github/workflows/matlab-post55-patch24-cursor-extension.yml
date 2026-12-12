@@ -45,7 +45,7 @@ jobs:
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/48962931858" -o prior/previous-native-run.json
           jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="3d1a2fab2657f403160f2b8b4dcc6dad70d93592" and .head_branch=="MATLAB+Polski"' prior/previous-native-run.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/48962931851" -o prior/previous-native-names-lock.json
-          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="644c919eaf2c42daae40a7d1cdb4bb76b030dc85" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="3d1a2fab2657f403160f2b8b4dcc6dad70d93592" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/150596079340" -o prior/previous-native-job.json
           jq -e '.run_id==48962931858 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/48962931858/artifacts" -o prior/previous-native-artifacts.json
@@ -98,7 +98,7 @@ jobs:
           assert prior_input['previousHeadSha']=='644c919eaf2c42daae40a7d1cdb4bb76b030dc85'
           assert prior_input['previousNativeRunId']==48903371797 and prior_input['previousNativeJobId']==150399856149
           assert prior_input['previousNativeArtifactId']==16586055751 and prior_input['previousNativeHeadSha']=='644c919eaf2c42daae40a7d1cdb4bb76b030dc85'
-          assert len(rows)==5
+          assert len(rows)==4
           expected_extension=[17,15,43,23]
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
@@ -106,7 +106,7 @@ jobs:
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
           assert len(prior_prefix)==229
-          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==4019
+          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==4015
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
