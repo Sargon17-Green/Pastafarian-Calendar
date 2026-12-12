@@ -1,0 +1,18 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-crt-tiny-v1",
+  "result": "PASS",
+  "cases": 611,
+  "reconstructions": 1222,
+  "largeCounts": 254,
+  "residues": 7366,
+  "zeroResidues": 734,
+  "zeroPrimePowers": 380,
+  "smallPrimePowers": 2468,
+  "largestBoundBits": 255,
+  "maxModuli": 20,
+  "requestSHA256": "9d0228d4240a8cea80357f8fd1b818761b03b7b50f0963cb9236a8c4fb3cb6f7",
+  "residuesSHA256": "043eaf17381b13a7bb6cb6cd71e2b16d07229767c0f09161911d12ee4f3ad20c",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

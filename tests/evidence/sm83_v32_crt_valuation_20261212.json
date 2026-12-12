@@ -1,0 +1,35 @@
+{
+  "schema": "sm83-v32-crt-valuation-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "maxModulus": 65535,
+  "maxTop": 5776,
+  "primes": 6542,
+  "primePowers": 6634,
+  "groups": {
+    "tiny": 537354,
+    "edge": 809348,
+    "witness": 7475,
+    "descending": 214985,
+    "terminal": 85120
+  },
+  "checks": 1654282,
+  "zero": 138098,
+  "zeroToNonzero": 6225,
+  "valuationOffsets": [
+    -1,
+    0,
+    1
+  ],
+  "reachable": [
+    6630,
+    801,
+    44
+  ],
+  "inputFormat": "p,e,x,k:<HBHH",
+  "inputSHA256": "f54996808a180040ff4c1cf9b1fc098387526918abdb6b680adb4da514a9a7f6",
+  "outputFormat": "t,u,r:<BHH",
+  "outputSHA256": "72f3f2a9f04fd01b8ff76946f7bfc82717cf506863504d53298cfe8555a61ce5",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

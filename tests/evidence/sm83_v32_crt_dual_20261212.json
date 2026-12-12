@@ -1,0 +1,71 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-crt-dual-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "grid": 4096,
+  "small": {
+    "subsets": 720,
+    "feasibleChecks": 5923
+  },
+  "rows": [
+    {
+      "tag": "S1252",
+      "freeMul": {
+        "need": 115148656,
+        "numerator": 1200252,
+        "denominator": 16384,
+        "discount": 2579437450632,
+        "support": 115140190,
+        "lowerT": 8278074171
+      },
+      "oneOp": {
+        "need": 115148656,
+        "numerator": 1283167,
+        "denominator": 16384,
+        "discount": 2776660697507,
+        "support": 115136829,
+        "lowerT": 8848772875
+      },
+      "crt": {
+        "moduliAtLeast": 1785,
+        "widthsSHA256": "7554b6c290e1af54e9aac1b98508eda510117190fdf4855f334dce4f4f112852",
+        "ioBytes": 18709436,
+        "lowerT": 149675488
+      },
+      "lowerWithFreeMulT": 8427749659,
+      "excessT": 869659,
+      "oneOpWithoutCRTexcessT": 421892875
+    },
+    {
+      "tag": "L5778",
+      "freeMul": {
+        "need": 130565935,
+        "numerator": 1962921,
+        "denominator": 16384,
+        "discount": 5565563556486,
+        "support": 130519574,
+        "lowerT": 15303042734
+      },
+      "oneOp": {
+        "need": 130565935,
+        "numerator": 2093892,
+        "denominator": 16384,
+        "discount": 5982380223320,
+        "support": 130542326,
+        "lowerT": 16321324863
+      },
+      "crt": {
+        "moduliAtLeast": 2028,
+        "widthsSHA256": "f9091bffd6f0a8e398feb354480214d3403db0ab3a722f8fa7fff96c6235ca7f",
+        "ioBytes": 24089166,
+        "lowerT": 192713328
+      },
+      "lowerWithFreeMulT": 15495756062,
+      "excessT": 7068876062,
+      "oneOpWithoutCRTexcessT": 7894444863
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

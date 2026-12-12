@@ -634,6 +634,48 @@ jobs:
           path: build/v32_cut_qa/
           if-no-files-found: error
 
+      - name: V32 ትራፈ ኃይለ ቀዳምያን ቍጽራት ወምምላሰ ቍጽር በክልኤቱ ተራ
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 240
+          out=build/v32_crt_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          for kernel in residue pair; do
+            timeout 45s g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic "tests/sm83_v32_crt_$kernel.cpp" -o "$RUNNER_TEMP/v32_crt_$kernel"
+          done
+          timeout 60s python3 -B tests/sm83_v32_crt_valuation.py "$out/VALUATION.json" | tee -a "$out/run.log"
+          cmp "$out/VALUATION.json" tests/evidence/sm83_v32_crt_valuation_20261212.json
+          timeout 60s python3 -B tests/sm83_v32_crt_floor.py "$base" "$skew" "$out/FLOOR.json" | tee -a "$out/run.log"
+          cmp "$out/FLOOR.json" tests/evidence/sm83_v32_crt_floor_20261212.json
+          timeout 50s python3 -B tests/sm83_v32_crt_tiny.py "$RUNNER_TEMP/v32_crt_residue" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_crt_tiny_20261212.json
+          timeout 220s python3 -B tests/sm83_v32_crt_sweep.py "$RUNNER_TEMP/v32_crt_residue" "$base" "$skew" "$out/SWEEP.txt" | tee -a "$out/run.log"
+          timeout 60s python3 -B tests/sm83_v32_crt_profile.py "$base" "$skew" "$out/FLOOR.json" "$out/SWEEP.txt" "$out/PROFILE.json" | tee -a "$out/run.log"
+          cmp "$out/PROFILE.json" tests/evidence/sm83_v32_crt_profile_20261212.json
+          timeout 60s python3 -B tests/sm83_v32_crt_bytes.py "$out/PROFILE.json" "$out/SWEEP.txt" "$out/BYTES.json" | tee -a "$out/run.log"
+          cmp "$out/BYTES.json" tests/evidence/sm83_v32_crt_bytes_20261212.json
+          timeout 60s python3 -B tests/sm83_v32_crt_dual.py "$base" "$skew" "$out/PROFILE.json" "$out/SWEEP.txt" "$out/DUAL.json" | tee -a "$out/run.log"
+          cmp "$out/DUAL.json" tests/evidence/sm83_v32_crt_dual_20261212.json
+          timeout 220s python3 -B tests/sm83_v32_crt_pair.py "$RUNNER_TEMP/v32_crt_pair" "$base" "$skew" "$out/SWEEP.txt" "$out/PAIR.txt" | tee -a "$out/run.log"
+          timeout 60s python3 -B tests/sm83_v32_crt_pair_cost.py "$base" "$skew" "$out/SWEEP.txt" "$out/PROFILE.json" "$out/PAIR.txt" "$out/PAIR.json" | tee -a "$out/run.log"
+          cmp "$out/PAIR.json" tests/evidence/sm83_v32_crt_pair_20261212.json
+          cp tests/sm83_v32_crt_{valuation,floor,tiny,sweep,profile,bytes,dual,pair,pair_cost}.py tests/sm83_v32_crt_{residue,pair}.cpp tests/sm83_v32_hierarchy_tiny.py "$base" "$skew" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum VALUATION.json FLOOR.json TINY.json PROFILE.json BYTES.json DUAL.json PAIR.json SWEEP.txt PAIR.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" = 25
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-crt-${{ github.sha }}
+          path: build/v32_crt_qa/
+          if-no-files-found: error
+
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
     steps:

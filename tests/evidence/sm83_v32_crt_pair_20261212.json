@@ -1,0 +1,122 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-crt-pair-v1",
+  "result": "PASS",
+  "grid": 4096,
+  "budgetT": 8426880000,
+  "matches": 26536,
+  "rows": [
+    {
+      "tag": "S1252",
+      "floors": {
+        "pairT": {
+          "need": 115148656,
+          "numerator": 1197827,
+          "denominator": 16384,
+          "discount": 2773378520065,
+          "support": 115111851,
+          "lowerT": 8249193766
+        },
+        "withFG": {
+          "need": 115148656,
+          "numerator": 1245178,
+          "denominator": 16384,
+          "discount": 2856718983726,
+          "support": 115175331,
+          "lowerT": 8576895398
+        },
+        "noR": {
+          "need": 115148656,
+          "numerator": 865966,
+          "denominator": 16384,
+          "discount": 2050910295684,
+          "support": 115132302,
+          "lowerT": 5960932053
+        }
+      },
+      "crtLowerT": 149675488,
+      "pairWithCRT": 8398869254,
+      "withFGandCRT": 8726570886,
+      "noRwithCRT": 6110607541,
+      "witness": {
+        "selected": 1811,
+        "mirror": 1811,
+        "powers": 7,
+        "arrayBytes": 68522,
+        "ioBytes": 606851316,
+        "denseT": 8251814560,
+        "denseWithCRT": 8401584656,
+        "crt": {
+          "Nbits": 27676,
+          "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+          "Mbits": 28119,
+          "modulusSHA256": "252e3b8759367c8377e3f6e8cbb4eb2b66a48d7653a55fde5b85b386864b2222",
+          "traceSHA256": "b9b9564c274239fee7740c673e1cbad9927e4d4c97a3d06350bee29c4e4f0733",
+          "scanned": 3119039,
+          "trafficBytes": 18721262,
+          "trafficT": 149770096,
+          "scalarPairs": 12267233,
+          "buffersBytes": 7030
+        }
+      }
+    },
+    {
+      "tag": "L5778",
+      "floors": {
+        "pairT": {
+          "need": 130565935,
+          "numerator": 1935935,
+          "denominator": 16384,
+          "discount": 5782223907742,
+          "support": 130556130,
+          "lowerT": 15074764372
+        },
+        "withFG": {
+          "need": 130565935,
+          "numerator": 1983552,
+          "denominator": 16384,
+          "discount": 5898320953472,
+          "support": 130556130,
+          "lowerT": 15447143589
+        },
+        "noR": {
+          "need": 130565935,
+          "numerator": 1388401,
+          "denominator": 16384,
+          "discount": 4224318600204,
+          "support": 130549452,
+          "lowerT": 10806491463
+        }
+      },
+      "crtLowerT": 192713328,
+      "pairWithCRT": 15267477700,
+      "withFGandCRT": 15639856917,
+      "noRwithCRT": 10999204791,
+      "witness": {
+        "selected": 2055,
+        "mirror": 2054,
+        "powers": 7,
+        "arrayBytes": 76978,
+        "ioBytes": 1114992325,
+        "denseT": 15081826788,
+        "denseWithCRT": 15274731284,
+        "crt": {
+          "Nbits": 31483,
+          "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+          "Mbits": 31890,
+          "modulusSHA256": "90950709c843d7a26835e4f0fdae948ef849b5a0df8e3bbc8a3704db7e2b0927",
+          "traceSHA256": "bb7a5111f93b2a279a8029a4b19f0f9d39a60eee3a71f43e3f5622a5a2b5e886",
+          "scanned": 4017515,
+          "trafficBytes": 24113062,
+          "trafficT": 192904496,
+          "scalarPairs": 15850507,
+          "buffersBytes": 7974
+        }
+      }
+    }
+  ],
+  "priorSHA256": "2e163e593eabdd2a43f88b4408b63658107f6781a8c7d8edad09c1f4ed330442",
+  "pairSHA256": "543452eded204c739161c74e24aecb67669ae314512dc4b9ce3578310ba316c9",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

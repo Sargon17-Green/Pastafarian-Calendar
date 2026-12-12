@@ -1,0 +1,191 @@
+{
+  "schema": "sm83-v32-crt-floor-v1",
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "result": "PASS",
+  "sourceSHA256": [
+    "40f284f669928e0da9497762a1a97f6d7d4fa823daa3b3362b711abb9b039a94",
+    "d37d71a14d7d9ee97d693eac1c04dc0352c3a3298b42ce1cf9fb07dd16fa7dd0"
+  ],
+  "grid": 64,
+  "budgetT": 8426880000,
+  "freeBits": 756,
+  "small": {
+    "subsets": 1024,
+    "bounds": 42
+  },
+  "rows": [
+    {
+      "S": 0,
+      "Bbits": 31877,
+      "n": 1979,
+      "q": 43801,
+      "Mbits": 31879,
+      "cases": {
+        "direct": {
+          "cells": 126225,
+          "savingPrimes": 684,
+          "traceSHA256": "9d608fbf4638f51c55d3d42309520bfca8d9e638b3a66c4c9f01b8ea1b767ea8",
+          "looseV": 244768806,
+          "c0": 146,
+          "c": 987,
+          "maxRatioPrime": 257,
+          "numerator": 57996,
+          "denominator": 474,
+          "tail": 4,
+          "netUpper": [
+            0,
+            -11608,
+            -25497,
+            -42024
+          ],
+          "replaceQBy": 43801,
+          "savedByWitness": 0,
+          "lowerV": 249799275,
+          "witnessV": 249799275,
+          "exact": true,
+          "lower40T": 9991971000,
+          "lower64T": 15987153600,
+          "firstIntegerTOverBudget": 34,
+          "zeroChecks": 16154
+        },
+        "mirror": {
+          "cells": 126090,
+          "savingPrimes": 684,
+          "traceSHA256": "1893260aa6498128f7be6a7b4899eafde6ca12034eac730e20870a3b6c9e33f0",
+          "looseV": 244508020,
+          "c0": 146,
+          "c": 987,
+          "maxRatioPrime": 257,
+          "numerator": 57933,
+          "denominator": 474,
+          "tail": 4,
+          "netUpper": [
+            0,
+            -11599,
+            -25474,
+            -41985
+          ],
+          "replaceQBy": 43801,
+          "savedByWitness": 0,
+          "lowerV": 249532110,
+          "witnessV": 249532110,
+          "exact": true,
+          "lower40T": 9981284400,
+          "lower64T": 15970055040,
+          "firstIntegerTOverBudget": 34,
+          "zeroChecks": 16143
+        },
+        "perPrime": {
+          "cells": 126090,
+          "savingPrimes": 684,
+          "traceSHA256": "1893260aa6498128f7be6a7b4899eafde6ca12034eac730e20870a3b6c9e33f0",
+          "looseV": 244508020,
+          "c0": 146,
+          "c": 987,
+          "maxRatioPrime": 257,
+          "numerator": 57933,
+          "denominator": 474,
+          "tail": 4,
+          "netUpper": [
+            0,
+            -11599,
+            -25474,
+            -41985
+          ],
+          "replaceQBy": 43801,
+          "savedByWitness": 0,
+          "lowerV": 249532110,
+          "witnessV": 249532110,
+          "exact": true,
+          "lower40T": 9981284400,
+          "lower64T": 15970055040,
+          "firstIntegerTOverBudget": 34
+        }
+      }
+    },
+    {
+      "S": 1252,
+      "Bbits": 28113,
+      "n": 1736,
+      "q": 46507,
+      "Mbits": 28122,
+      "cases": {
+        "direct": {
+          "cells": 177554,
+          "savingPrimes": 699,
+          "traceSHA256": "21cd678c587d0c3b23a272e54e8e84ace5c5653851bf539670f914d8edffd0b3",
+          "looseV": 303112504,
+          "c0": 575,
+          "c": 993,
+          "maxRatioPrime": 257,
+          "numerator": 57292,
+          "denominator": 479,
+          "tail": 1,
+          "netUpper": [
+            57292
+          ],
+          "replaceQBy": 257,
+          "savedByWitness": 57292,
+          "lowerV": 308176452,
+          "witnessV": 308176452,
+          "exact": true,
+          "lower40T": 12327058080,
+          "lower64T": 19723292928,
+          "firstIntegerTOverBudget": 28,
+          "zeroChecks": 22426
+        },
+        "mirror": {
+          "cells": 75897,
+          "savingPrimes": 540,
+          "traceSHA256": "5bfefa1e067f0ee4b374471a1a0494bd2dd0b8959802911628798f749d9894cb",
+          "looseV": 129015711,
+          "c0": 575,
+          "c": 993,
+          "maxRatioPrime": 257,
+          "numerator": 34466,
+          "denominator": 479,
+          "tail": 2,
+          "netUpper": [
+            34466,
+            25075
+          ],
+          "replaceQBy": 257,
+          "savedByWitness": 34466,
+          "lowerV": 131722726,
+          "witnessV": 131722726,
+          "exact": true,
+          "lower40T": 5268909040,
+          "lower64T": 8430254464,
+          "firstIntegerTOverBudget": 64,
+          "zeroChecks": 9794
+        },
+        "perPrime": {
+          "cells": 75897,
+          "savingPrimes": 540,
+          "traceSHA256": "5bfefa1e067f0ee4b374471a1a0494bd2dd0b8959802911628798f749d9894cb",
+          "looseV": 129015711,
+          "c0": 575,
+          "c": 993,
+          "maxRatioPrime": 257,
+          "numerator": 34466,
+          "denominator": 479,
+          "tail": 2,
+          "netUpper": [
+            34466,
+            25075
+          ],
+          "replaceQBy": 257,
+          "savedByWitness": 34466,
+          "lowerV": 131722726,
+          "witnessV": 131722726,
+          "exact": true,
+          "lower40T": 5268909040,
+          "lower64T": 8430254464,
+          "firstIntegerTOverBudget": 64
+        }
+      }
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
