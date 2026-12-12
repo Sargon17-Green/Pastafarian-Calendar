@@ -34,19 +34,14 @@ fn product_chain(
   }
 }
 
-fn compare_chains(
-  initial: List(Int),
-  offset: Int,
-  batch: Int,
-) -> Nil {
+fn compare_chains(initial: List(Int), offset: Int, batch: Int) -> Nil {
   case batch == 16 {
     True -> Nil
     False -> {
       let drops = drops_from(offset + 46 * batch + 1, 46)
       let stone = discovery_06_stones.Stone(17, 29, 43, 71, 101)
-      let reference_stones = list.map(drops, fn(_) {
-        core.Stone(17, 29, 43, 71, 101)
-      })
+      let reference_stones =
+        list.map(drops, fn(_) { core.Stone(17, 29, 43, 71, 101) })
       let expected =
         sauce.apply_visible_drops_to_bowls(initial, drops, reference_stones)
       let actual = product_chain(initial, drops, stone, 1, [])
@@ -59,9 +54,5 @@ fn compare_chains(
 pub fn stage52_pouring_all_orders_differential_test() {
   compare_chains([1, 2, 3, 4, 5, 6], 0, 0)
   compare_chains([0, -1, core.m, -core.m, 42, 999], -1440, 0)
-  compare_chains(
-    [core.m, core.m - 1, core.m + 1, 17, 29, 43],
-    720 * core.m,
-    0,
-  )
+  compare_chains([core.m, core.m - 1, core.m + 1, 17, 29, 43], 720 * core.m, 0)
 }

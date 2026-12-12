@@ -74,7 +74,7 @@ fn pour_with_order(
   index: Int,
   order: List(Int),
 ) -> List(Int) {
-  let assert [v1, v2, v3, v4, v5, v6, .._rest] = old
+  let assert [v1, v2, v3, v4, v5, v6, ..] = old
   let assert [i1, i2, i3, i4, i5, i6] = order
   let old_values = #(v1, v2, v3, v4, v5, v6)
   let ids = #(i1, i2, i3, i4, i5, i6)
