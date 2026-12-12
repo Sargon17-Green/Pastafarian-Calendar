@@ -1,0 +1,77 @@
+name: Rust Azərbaycan — Stage27 keçid qapısı
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - '.github/workflows/rust-az-stage27-transition.yml'
+      - 'tools/stage27_transition_evidence.py'
+      - 'audit/STAGE_27_PATCH13_TRANSITION_CONTRACT_2026-12-12.md'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rust-az-stage27-transition
+  cancel-in-progress: false
+jobs:
+  transition:
+    if: github.run_attempt == 1 && github.event.before == 'bd780caaed8c11d97619d166e9655901cf5082c2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Keçid sərhədi və dəyişməz regressiya kilidləri
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'bd780caaed8c11d97619d166e9655901cf5082c2'
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$(printf '%s\n' '.github/workflows/rust-az-stage27-transition.yml' 'audit/STAGE_27_PATCH13_TRANSITION_CONTRACT_2026-12-12.md' 'tools/stage27_transition_evidence.py' | LC_ALL=C sort)"
+          predecessor=f8d48491d92d8f0fe932eba6b336ce650cd3cf80
+          tested=ecb8071ac4603a5a0fe1c216f8a61909f0faaca2
+          git merge-base --is-ancestor "$predecessor" "$GITHUB_SHA"
+          git merge-base --is-ancestor "$tested" "$GITHUB_SHA"
+          git diff --exit-code "$predecessor" HEAD -- src tests Cargo.toml Cargo.lock DEVELOPMENT_STAGE.md CANONICAL_NAMES_LOCK.sha256 audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md
+          test "$(git diff --name-only "$predecessor" HEAD -- qa/stage26_biased_modulo)" = 'qa/stage26_biased_modulo/stage27_source_model_qa.mjs'
+          test "$(git diff --diff-filter=A --name-only "$predecessor" HEAD -- qa/stage26_biased_modulo)" = 'qa/stage26_biased_modulo/stage27_source_model_qa.mjs'
+          test "$(git diff --name-only "$predecessor" HEAD -- .github/workflows | LC_ALL=C sort)" = "$(printf '%s\n' '.github/workflows/rust-az-stage27-canonical-ring.yml' '.github/workflows/rust-az-stage27-transition.yml' | LC_ALL=C sort)"
+          git diff --exit-code "$tested" HEAD -- qa/stage27_canonical_ring .github/workflows/rust-az-stage27-canonical-ring.yml
+          test "$(git hash-object tests/support/normative_oracle.rs)" = 8881f34deadecf43a2c897088b791f4892a160db
+          test "$(git hash-object src/lib.rs)" = 062c31d94e12d71a29fe993f3c66f9d09a0325b7
+          grep -Fx 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
+          grep -Fx 'STAGE26_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -Fx 'STAGE27_CLOSURE=NOT_ACCEPTED' audit/STAGE_27_PATCH13_TRANSITION_CONTRACT_2026-12-12.md
+          while read -r expected path; do
+            [ -n "$expected" ] || continue
+            test "$(git cat-file blob "HEAD:$path" | sha256sum | cut -d' ' -f1)" = "$expected"
+          done < CANONICAL_NAMES_LOCK.sha256
+          printf '%s\n' "PROJECT_ID=PC-BRANCH-RUST-AZERBAIJANI" "HEAD=$GITHUB_SHA" "RUN=$GITHUB_RUN_ID" "ATTEMPT=$GITHUB_RUN_ATTEMPT" 'SOURCE_AND_PREDECESSOR_LOCKS=PASS' > evidence/identity.txt
+      - name: Arxivlər və əvvəlki Native sübutunun bütövlüyü
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 360s python3 tools/stage27_transition_evidence.py evidence "$GITHUB_REPOSITORY"
+          printf '%s\n' 'STAGE27_TRANSITION_EVIDENCE_GATE=PASS' 'STAGE27_CLOSURE=NOT_ACCEPTED' 'NATIVE_RERUN=NO' 'PATCH13_IMPLEMENTED=NO' > evidence/result.txt
+      - name: Sübut manifesti
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd evidence; find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256; sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage27-transition
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
