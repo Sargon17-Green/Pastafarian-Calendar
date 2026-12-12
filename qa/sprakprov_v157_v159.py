@@ -355,7 +355,9 @@ def verify_candidate_output(name: str, source: str, parsed: dict, baseline_rows:
     route_values, expected_new = route_expectations(source)
     require(parsed["routes"] == route_values, f"{name}: route values differ from source helpers")
     require(Counter(parsed["new_paths"]) == expected_new, f"{name}: executed helper paths differ")
-    require(len(parsed["routes"]) == (16 + (removed_version is not None and removed_version <= 159) + (removed_version is not None and removed_version <= 158) + (removed_version is not None and removed_version <= 157)), f"{name}: route marker count mismatch")
+    candidate_version = int(name[1:]) if name != "B" else None
+    expected_route_count = 16 if candidate_version is None else 16 + sum(candidate_version <= threshold for threshold in (159, 158, 157))
+    require(len(parsed["routes"]) == expected_route_count, f"{name}: route marker count mismatch")
     expected_powers = {str(n): str(M ** n) for n in range(156, 177)}
     require(parsed["powers"] == expected_powers, f"{name}: power chain M^156..M^176 mismatch")
     for exponent in range(156, 177):
