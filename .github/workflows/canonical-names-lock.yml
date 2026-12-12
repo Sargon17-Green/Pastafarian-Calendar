@@ -63,6 +63,12 @@ on:
       - 'test/run_stage41_patch20_tests.sh'
       - 'docs/STAGE41_PATCH20_CONTRACT.md'
       - '.github/workflows/chapel-stage41-patch20.yml'
+      - 'src/Discovery21AllPartitions.chpl'
+      - 'test/stage42_discovery21_tests.chpl'
+      - 'test/stage42_discovery21_audit.py'
+      - 'test/run_stage42_discovery21_tests.sh'
+      - 'docs/STAGE42_DISCOVERY21_CONTRACT.md'
+      - '.github/workflows/chapel-stage42-discovery21.yml'
   pull_request:
 
 permissions:
