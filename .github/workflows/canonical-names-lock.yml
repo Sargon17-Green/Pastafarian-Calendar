@@ -111,6 +111,12 @@ on:
       - 'test/run_stage49_patch24_tests.sh'
       - 'docs/STAGE49_PATCH24_CONTRACT.md'
       - '.github/workflows/chapel-stage49-patch24.yml'
+      - 'src/Discovery25ContiguousDay.chpl'
+      - 'test/stage50_discovery25_tests.chpl'
+      - 'test/stage50_discovery25_audit.py'
+      - 'test/run_stage50_discovery25_tests.sh'
+      - 'docs/STAGE50_DISCOVERY25_CONTRACT.md'
+      - '.github/workflows/chapel-stage50-discovery25.yml'
   pull_request:
 
 permissions:
