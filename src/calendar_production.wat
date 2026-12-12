@@ -775,10 +775,15 @@
     (if (i32.eq (local.get $n) (i32.const 5)) (then (return (i32.const 120))))
     (i32.const 720))
 
-  (func $order_from_rank (param $rank i32)
+  ;; PATCH08: el legado solo admite 0..719. Se conserva sin alterar su base.
+  ;; Dos celdas privadas entre TMP7 y las instantáneas de las piedras.
+  (global $ORDER_UNIT i32 (i32.const 4672))
+  (global $ORDER_MINUS1 i32 (i32.const 4736))
+
+  (func $oldPermutationUnrank0 (param $rank i32)
     (local $rank0 i32) (local $slots i32) (local $q i32) (local $block i32) (local $p i32) (local $j i32) (local $count i32)
     (local.set $j (i32.const 0)) (block $initd (loop $init (br_if $initd (i32.ge_u (local.get $j) (i32.const 6))) (i32.store (i32.add (global.get $REMAINING_ORDER) (i32.mul (local.get $j) (i32.const 4))) (i32.add (local.get $j) (i32.const 1))) (local.set $j (i32.add (local.get $j) (i32.const 1))) (br $init)))
-    (local.set $rank0 (i32.sub (local.get $rank) (i32.const 1))) (local.set $slots (i32.const 6)) (local.set $p (i32.const 0))
+    (local.set $rank0 (local.get $rank)) (local.set $slots (i32.const 6)) (local.set $p (i32.const 0))
     (block $done (loop $again
       (br_if $done (i32.eqz (local.get $slots)))
       (local.set $block (call $fact (i32.sub (local.get $slots) (i32.const 1))))
@@ -789,11 +794,14 @@
       (block $sd (loop $shift (br_if $sd (i32.ge_u (local.get $j) (local.get $count))) (i32.store (i32.add (global.get $REMAINING_ORDER) (i32.mul (local.get $j) (i32.const 4))) (i32.load (i32.add (global.get $REMAINING_ORDER) (i32.mul (i32.add (local.get $j) (i32.const 1)) (i32.const 4))))) (local.set $j (i32.add (local.get $j) (i32.const 1))) (br $shift)))
       (local.set $slots (i32.sub (local.get $slots) (i32.const 1))) (local.set $p (i32.add (local.get $p) (i32.const 1))) (br $again))))
 
+  ;; El ordinal normativo se convierte a base cero solo al llamar al legado.
   (func $order_from_drop (param $r i32)
-    (local $n i32)
-    (local.set $n (call $r_mod_small (local.get $r) (i32.const 720)))
-    (if (i32.eqz (local.get $n)) (then (local.set $n (i32.const 720))))
-    (call $order_from_rank (local.get $n)))
+    (local $oneBased i32) (local $legacyRank0 i32)
+    (call $from_u64 (global.get $ORDER_UNIT) (i64.const 1))
+    (call $sub (global.get $ORDER_MINUS1) (local.get $r) (global.get $ORDER_UNIT))
+    (local.set $oneBased (i32.add (call $r_mod_small (global.get $ORDER_MINUS1) (i32.const 720)) (i32.const 1)))
+    (local.set $legacyRank0 (i32.sub (local.get $oneBased) (i32.const 1)))
+    (call $oldPermutationUnrank0 (local.get $legacyRank0)))
 
   (func $wrap6 (param $p i32) (result i32)
     (i32.add (i32.rem_u (i32.add (local.get $p) (i32.const 5)) (i32.const 6)) (i32.const 1)))
@@ -869,7 +877,7 @@
       (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $again))))
 
   (func $post_stir12
-    (local $stir i32) (local $id i32) (local $pos i32) (local $prev i32) (local $next i32) (local $orderN i32)
+    (local $stir i32) (local $id i32) (local $pos i32) (local $prev i32) (local $next i32)
     (local.set $stir (i32.const 1))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $stir) (i32.const 12)))
@@ -877,8 +885,7 @@
       (call $copy_r (global.get $TMP2) (call $old_bowl (i32.const 1)))
       (local.set $id (i32.const 2)) (block $sumd (loop $suml (br_if $sumd (i32.gt_u (local.get $id) (i32.const 6))) (call $sum_into (global.get $TMP2) (call $old_bowl (local.get $id))) (local.set $id (i32.add (local.get $id) (i32.const 1))) (br $suml)))
       (call $r_add_small (global.get $TMP2) (global.get $TMP2) (i32.mul (i32.const 149) (local.get $stir)))
-      (local.set $orderN (call $r_mod_small (global.get $TMP2) (i32.const 720))) (if (i32.eqz (local.get $orderN)) (then (local.set $orderN (i32.const 720))))
-      (call $order_from_rank (local.get $orderN))
+      (call $order_from_drop (global.get $TMP2))
       ;; TMP2 debe conservar la suma guardada de las vasijas durante las seis vasijas; se copia a TMP4.
       (call $copy_r (global.get $TMP4) (global.get $TMP2))
       (local.set $pos (i32.const 1))
