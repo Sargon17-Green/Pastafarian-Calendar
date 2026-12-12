@@ -808,11 +808,52 @@ function sprakny_v159() {
 
 # Vegval for den språklege rettinga av V158 (3b6a0ef3aa253a5e2ed9176d5b27a3ac54d6061a).
 function sprakveg_v158() {
-    return 0
+    return 2
 }
 function sprakgrunnlag_v159(forrige, modulus) {
     if (sprakveg_v158() != 0) return WIDE_HUNDRED_FIFTY_SEVENTH
     return bi_mul(forrige,modulus)
+}
+
+# Ny gjennomføring av V158-prøvene med dei opphavlege kontrolluttrykka.
+function sprakny_v158() {
+        # Overgang frå 157 til 158 siffer ved M=2^127−1 (V158).
+        # Uavhengig kontroll med JS BigInt: omvend Horner-rekning mot vekta summar (4/4).
+        # Grense og bakoveraksept: 6003 desimalsiffer; avvisingsrang: 1; framoveromslag: 5967 siffer.
+        WIDE_HUNDRED_FIFTY_SEVENTH=bi_mul(WIDE_HUNDRED_FIFTY_SIXTH,M)
+        STREAM_FIRST=bi_sub(M,"157"); STREAM_STEP=1
+        choose_rank_wide(WIDE_HUNDRED_FIFTY_SEVENTH)
+        EXPECTED_HUNDRED_FIFTY_SEVENTH=WIDE_HUNDRED_FIFTY_SEVENTH
+        QA_POWER="1"
+        for (QA_I=0;QA_I<157;QA_I++) {
+            EXPECTED_HUNDRED_FIFTY_SEVENTH=bi_sub(EXPECTED_HUNDRED_FIFTY_SEVENTH,bi_mul_small(QA_POWER,157-QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei grense ved opphavleg M^157 (157 siffer)", CHOSEN_RANK, EXPECTED_HUNDRED_FIFTY_SEVENTH)
+
+        WIDE_N=bi_add(WIDE_HUNDRED_FIFTY_SEVENTH,"1")
+        choose_rank_wide(WIDE_N)
+        expect_exact("brei avvising framover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, "1")
+        STREAM_FIRST=M; STREAM_STEP=-1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_BACK=WIDE_HUNDRED_FIFTY_SEVENTH
+        QA_POWER=M
+        for (QA_I=1;QA_I<157;QA_I++) {
+            EXPECTED_BACK=bi_sub(EXPECTED_BACK,bi_mul_small(QA_POWER,QA_I))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        EXPECTED_BACK=bi_sub(EXPECTED_BACK,M)
+        EXPECTED_BACK=bi_add(EXPECTED_BACK,"158")
+        expect_exact("brei godkjenning bakover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, EXPECTED_BACK)
+        STREAM_STEP=1
+        choose_rank_wide(WIDE_N)
+        EXPECTED_WRAP=bi_sub(M,"156")
+        QA_POWER=bi_square(M)
+        for (QA_I=2;QA_I<157;QA_I++) {
+            EXPECTED_WRAP=bi_add(EXPECTED_WRAP,bi_mul_small(QA_POWER,QA_I-1))
+            QA_POWER=bi_mul(QA_POWER,M)
+        }
+        expect_exact("brei omslag framover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
 }
 
 BEGIN {
@@ -6906,6 +6947,8 @@ BEGIN {
             QA_POWER=bi_mul(QA_POWER,M)
         }
         expect_exact("brei omslag framover ved opphavleg M^157+1 (158 siffer)", CHOSEN_RANK, EXPECTED_WRAP)
+    } else if (sprakveg_v158() == 2) {
+        sprakny_v158()
     }
     WIDE_HUNDRED_FIFTY_SEVENTH=sprakgrunnlag_v159(WIDE_HUNDRED_FIFTY_SIXTH,M)
 
