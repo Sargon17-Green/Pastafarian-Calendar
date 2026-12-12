@@ -13,7 +13,7 @@ WITH seeds AS MATERIALIZED (
  SELECT id AS seed,c,y,(y).year_number AS yr,(y).open_gate_day+1 AS first_day,second_gate
  FROM seeds CROSS JOIN years
 ), targets AS MATERIALIZED (
- SELECT *,t FROM evidence CROSS JOIN LATERAL
+ SELECT * FROM evidence CROSS JOIN LATERAL
  unnest(ARRAY[first_day,first_day+1,second_gate,(y).close_gate_day]) v(t)
 ), comparison AS MATERIALIZED (
  SELECT seed,yr,pastafari_sql_tamil.sauce(c,first_day) AS correct FROM evidence
