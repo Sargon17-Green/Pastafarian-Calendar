@@ -34,10 +34,15 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = 'refs/heads/Fortran+English'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          if grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-            if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-              test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '4ee844ead39b3f1e21c4d9ce88bc8720f96c3ea3'
-              bash test/stage27_lifecycle.sh
+          if grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+            if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+              if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = '0f87836af577fb4daf01f93e316b86772316698d'
+                bash test/stage28_lifecycle.sh
+              else
+                test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '4ee844ead39b3f1e21c4d9ce88bc8720f96c3ea3'
+                bash test/stage27_lifecycle.sh
+              fi
               acceptance26=9713125b040a0e99cd5d645b3130eb06a5d18001
             else
               acceptance26=HEAD
@@ -46,13 +51,17 @@ jobs:
               grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
             fi
             if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
-              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                 grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
               else
                 grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
               fi
-              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-                grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+                else
+                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                fi
               else
                 grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
               fi
@@ -139,7 +148,7 @@ jobs:
           git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
           if grep -Fxq 'CANONICAL_STAGE24_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
             if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
-              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                 grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
               else
                 grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
@@ -150,12 +159,16 @@ jobs:
               grep -Fxq 'LAST_COMPLETED_STAGE=24' DEVELOPMENT_STAGE.md
             fi
             acceptance_head=HEAD
-            if grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
+            if grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
               acceptance_head=64e502cfe501caaf1de36539d25737b565be80d4
               git merge-base --is-ancestor "$acceptance_head" HEAD
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
-                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md; then
-                  grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                  if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+                  else
+                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+                  fi
                 else
                   grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                 fi
