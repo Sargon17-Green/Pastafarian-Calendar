@@ -718,11 +718,15 @@
         (local.set $g (i32.add (local.get $g) (i32.const 1))) (br $grind)))
       (local.set $k (i32.add (local.get $k) (i32.const 1))) (br $again))))
 
+  ;; PATCH06: conservar la lectura legacy directa, incluso su supuesto incorrecto.
+  (func $legacyPrior (param $i i32) (param $back i32) (result i32)
+    (call $drop (i32.sub (local.get $i) (local.get $back))))
+
   (func $prior (param $i i32) (param $back i32) (result i32)
     (local $slot i32)
     (local.set $slot (i32.sub (local.get $i) (local.get $back)))
     (if (result i32) (i32.ge_s (local.get $slot) (i32.const 1))
-      (then (call $drop (local.get $slot)))
+      (then (call $legacyPrior (local.get $i) (local.get $back)))
       (else (call $hidden_patch (i32.sub (i32.const 1) (local.get $slot))))))
 
   (func $build_visible
