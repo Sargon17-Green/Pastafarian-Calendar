@@ -68,6 +68,7 @@ try {
  }
  $csha=(Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant()
  if($csha -cne $meta.candidate_sha256){throw 'CANDIDATE_HASH_MISMATCH'}
+ $r['qa_commit']=$env:GITHUB_SHA
  $r['candidate_sha256']=$csha
  Copy-Item -LiteralPath $candidate -Destination (Join-Path $Evidence 'candidate.ws.nars')
  $r['checkpoint_manifest_sha256']=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()

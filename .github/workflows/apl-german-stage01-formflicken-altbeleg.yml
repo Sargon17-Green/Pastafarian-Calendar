@@ -1,0 +1,39 @@
+name: APL Stufe 1 – unveränderter Altbeleg, kein Native
+on:
+  push:
+    branches: ['qa/apl-de-stage01-formflicken-altbeleg-20261212']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  beleg:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prüfe den einmaligen Altbeleg
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = 'cc5cbad5a9b21a4ce401f56bd8aa3a6f64ea289d'
+          mkdir altbelege
+          base='https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions'
+          for pair in 'runs/48997422435 run.json' 'artifacts/16626047690 artifact.json' 'runs/48997422435/jobs jobs.json' 'jobs/150705839557/logs job.log' 'artifacts/16626047690/zip original.zip'; do
+            read -r endpoint file <<< "$pair"
+            curl --fail --silent --show-error --location --max-time 90 -H "Authorization: Bearer $GH_TOKEN" "$base/$endpoint" -o "altbelege/$file"
+          done
+          python3 -I 'qa/nars-interface/pruefe_formflicken_altbeleg.py' altbelege | tee altbelege/urteil.txt
+          (cd altbelege && sha256sum *.json job.log original.zip urteil.txt > manifest.sha256 && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-de-stage01-formflicken-altbeleg
+          path: altbelege/
+          retention-days: 21
