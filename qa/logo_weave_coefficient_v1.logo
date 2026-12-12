@@ -1,0 +1,46 @@
+; PC-BRANCH-LOGO-IDO | Binomiali por la neapertita etiketi.
+; La pozicioni esas la originala etiketi de 1. La kalkulo ne lektas
+; poziciono ante :o+1 o pos la fina ankore atingebla etiketo.
+to qa.fc.start :v
+  localmake "coeff (array (count :v))
+  localmake "s 0
+  localmake "i 0
+  foreach :v [
+    make "i (:i + 1)
+    setitem :i :coeff (qa.fw.bin :s ?)
+    make "s (:s + ? - 1)
+  ]
+  output :coeff
+end
+
+; Eniro s>=1. B(s-1,m)=B(s,m)*s/(s+m-2) por m>=2.
+; Se m=1, B(s-1,1) egalas 1 nur ye s=1.
+to qa.fc.previous :b :s :m
+  if :s < 1 [output []]
+  if :m = 1 [
+    if :s = 1 [output bi.small 1]
+    output bi.zero
+  ]
+  if :m = 2 [output :b]
+  output qa.fw.ratio :b :s (:s + :m - 2)
+end
+
+; Mutas nur la privata koeficienti, pos la uzo di la ANTEA valoro.
+to qa.fc.lower :gs :rest :s :coeff :o
+  localmake "out []
+  localmake "i :o
+  localmake "m 0
+  localmake "b []
+  localmake "x []
+  foreach :rest [
+    make "i (:i + 1)
+    make "m ?
+    make "b item :i :coeff
+    make "x qa.fx.mul :b (item 2 :gs)
+    make "out fput (bi.sub (first :gs) :x) :out
+    setitem :i :coeff (qa.fc.previous :b :s :m)
+    make "s (:s + :m - 1)
+    make "gs butfirst :gs
+  ]
+  output reverse (fput (first :gs) :out)
+end
