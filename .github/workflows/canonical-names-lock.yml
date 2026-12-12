@@ -75,6 +75,12 @@ on:
       - 'test/run_stage43_patch21_tests.sh'
       - 'docs/STAGE43_PATCH21_CONTRACT.md'
       - '.github/workflows/chapel-stage43-patch21.yml'
+      - 'src/Discovery22RepeatedNames.chpl'
+      - 'test/stage44_discovery22_tests.chpl'
+      - 'test/stage44_discovery22_audit.py'
+      - 'test/run_stage44_discovery22_tests.sh'
+      - 'docs/STAGE44_DISCOVERY22_CONTRACT.md'
+      - '.github/workflows/chapel-stage44-discovery22.yml'
   pull_request:
 
 permissions:
