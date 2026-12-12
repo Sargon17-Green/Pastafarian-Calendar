@@ -1478,6 +1478,16 @@
       (i32.lt_s (call $w_cmp (call $year_open_day (local.get $year)) (local.get $target)) (i32.const 0))
       (i32.ge_s (call $w_cmp (call $year_close_day (local.get $year)) (local.get $target)) (i32.const 0))))
 
+  ;; PATCH16. La regla antigua admite tres longitudes de más. Se mantiene
+  ;; intacta y el filtro posterior las rechaza antes de contar u ordenar.
+  (global $LEGACY_YEAR_MAX i32 (i32.const 5781))
+  (func $legacyYearTooLong (param $length i32) (result i32)
+    (i32.gt_u (local.get $length) (global.get $LEGACY_YEAR_MAX)))
+  (global $REAL_YEAR_MAX_PATCH i32 (i32.const 5778))
+  (func $rejectYearAfterLegacy (param $length i32) (result i32)
+    (if (call $legacyYearTooLong (local.get $length)) (then (return (i32.const 1))))
+    (i32.gt_u (local.get $length) (global.get $REAL_YEAR_MAX_PATCH)))
+
   (func $next_year_wide (param $cDay i32) (param $known i32) (result i32)
     (local $openIdx i32) (local $openDay i32) (local $idx i32) (local $day i32)
     (local $length i32) (local $steps i32) (local $gap i32) (local $countc i32)
@@ -1497,7 +1507,7 @@
       (call $w_add_small_signed_inplace (local.get $day) (local.get $gap))
       (local.set $length (i32.add (local.get $length) (local.get $gap)))
       (local.set $steps (i32.add (local.get $steps) (i32.const 1)))
-      (br_if $countDone (i32.gt_u (local.get $length) (i32.const 5778)))
+      (br_if $countDone (call $rejectYearAfterLegacy (local.get $length)))
       (if (i32.and (i32.ge_u (local.get $steps) (i32.const 6)) (i32.ge_u (local.get $length) (i32.const 252)))
         (then
           (if (i32.ge_u (local.get $countc) (i32.const 320)) (then unreachable))
@@ -1538,7 +1548,7 @@
       (call $w_add_small_signed_inplace (local.get $day) (i32.sub (i32.const 0) (local.get $gap)))
       (local.set $length (i32.add (local.get $length) (local.get $gap)))
       (local.set $steps (i32.add (local.get $steps) (i32.const 1)))
-      (br_if $countDone (i32.gt_u (local.get $length) (i32.const 5778)))
+      (br_if $countDone (call $rejectYearAfterLegacy (local.get $length)))
       (if (i32.and (i32.ge_u (local.get $steps) (i32.const 6)) (i32.ge_u (local.get $length) (i32.const 252)))
         (then
           (if (i32.ge_u (local.get $countc) (i32.const 320)) (then unreachable))
@@ -1719,7 +1729,7 @@
       (block $countJDone (loop $countJLoop
         (br_if $countJDone (i32.ge_u (local.get $j) (local.get $nGates)))
         (local.set $L (i32.sub (call $gate_table_offset (local.get $table) (local.get $j)) (call $gate_table_offset (local.get $table) (local.get $i))))
-        (br_if $countJDone (i32.gt_u (local.get $L) (i32.const 5778)))
+        (br_if $countJDone (call $rejectYearAfterLegacy (local.get $L)))
         (if
           (i32.and
             (i32.ge_u (local.get $L) (i32.const 252))

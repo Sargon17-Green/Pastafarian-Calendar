@@ -650,3 +650,10 @@ jobs:
     uses: ./.github/workflows/wat-stage32-discovery16.yml
     permissions:
       contents: read
+
+  wat-stage33-patch16:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage33-patch16]')"
+    needs: verify
+    uses: ./.github/workflows/wat-stage33-patch16.yml
+    permissions:
+      contents: read
