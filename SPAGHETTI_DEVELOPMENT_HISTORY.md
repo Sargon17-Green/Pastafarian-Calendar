@@ -554,3 +554,20 @@ CANONICAL_STAGE53_CONTRACT=docs/STAGE53_PATCH26_CONTRACT.md
 CANONICAL_STAGE53_ACCEPTANCE=NOT_ACCEPTED
 
 Адаптер переходить до попереднього року на рівності з відкриттям. Перевіряємо обидва маршрути та всі поля року на чотирьох спільних межах.
+
+## 2026-12-12 — Канонічний Stage53 PATCH26 прийнято
+
+CANONICAL_STAGE53_ACCEPTANCE=ACCEPTED
+TEST_HEAD=eb3082fe1342c95fe3b441719fd3ab27529bedee
+TREE=d08878c11fb816bfffa820981caa3a0c1ada59f8
+PARENT=2720d9c69adcabe8f3d4f94e2f8274ac87ad254c
+RUN=48992542349
+JOB=150690177038
+ARTIFACT=16623419467
+ZIP_SHA256=9aca29c09856cf3268474f7e351aa8b783bcbab478607240b66b070c3b510fbb
+ZIP_BYTES=6403
+NATIVE_LOG_SHA256=e0c5b3ff62503bf296b73f3241b5f9ead66273f69583fc4d8552c4813ffc1202
+PRODUCTION_GATE=NOT_ACCEPTED
+CANONICAL_NEXT=STAGE54_INTEGRATION
+
+Chapel 2.10.0 перевірив 48/48 років разом із воротами, кроками та старою оцінкою. Із десяти хибних відповідей лишилося нуль. Незалежно перевірено 3090 байтів журналу, 9/9 відхилень, чотири нульові коди, журнал завдання, SHA256, CRC 16/16 та маніфест 13/13. Усі попередні модулі збережено. Тепер пройдено всі 26 пар відкриттів і виправлень, наскрізна інтеграція ще не підтверджена.

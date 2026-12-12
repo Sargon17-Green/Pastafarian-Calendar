@@ -135,6 +135,13 @@ on:
       - 'test/run_stage53_patch26_tests.sh'
       - 'docs/STAGE53_PATCH26_CONTRACT.md'
       - '.github/workflows/chapel-stage53-patch26.yml'
+      - 'src/CalendarSpaghetti.chpl'
+      - 'test/stage54_integration_tests.chpl'
+      - 'test/stage54_integration_audit.py'
+      - 'test/run_stage54_integration_tests.sh'
+      - 'src/SauceWithScars.chpl'
+      - 'docs/STAGE54_INTEGRATION_CONTRACT.md'
+      - '.github/workflows/chapel-stage54-integration.yml'
   pull_request:
 
 permissions:
