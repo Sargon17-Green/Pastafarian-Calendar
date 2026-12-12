@@ -901,9 +901,35 @@
         (call $r_add_small (call $legacyBowlAt (local.get $pending) (local.get $id)) (global.get $TMP2) (i32.mul (local.get $i) (local.get $pos)))
   )
 
+  ;; PATCH11: el orden de trabajo se sobrescribe en cada removido posterior.
+  ;; Una sola captura por ciclo conserva los seis identificadores de la gota 46.
+  (global $order46Ready (mut i32) (i32.const 0))
+
+  (func $tryOrderAt46Latch (param $i i32) (result i32)
+    (local $pos i32) (local $id i32) (local $mask i32)
+    (if (global.get $order46Ready) (then (return (i32.const 0))))
+    (if (i32.ne (local.get $i) (i32.const 46)) (then (return (i32.const 0))))
+    (local.set $pos (i32.const 1))
+    (loop $check
+      (local.set $id (call $order_id (local.get $pos)))
+      (if (i32.gt_u (i32.sub (local.get $id) (i32.const 1)) (i32.const 5)) (then (return (i32.const 0))))
+      (local.set $mask (i32.or (local.get $mask) (i32.shl (i32.const 1) (local.get $id))))
+      (local.set $pos (i32.add (local.get $pos) (i32.const 1)))
+      (br_if $check (i32.le_u (local.get $pos) (i32.const 6))))
+    (if (i32.ne (local.get $mask) (i32.const 126)) (then (return (i32.const 0))))
+    (local.set $pos (i32.const 1))
+    (loop $capture
+      (i32.store (i32.add (global.get $ORDER46) (i32.mul (i32.sub (local.get $pos) (i32.const 1)) (i32.const 4)))
+                 (call $order_id (local.get $pos)))
+      (local.set $pos (i32.add (local.get $pos) (i32.const 1)))
+      (br_if $capture (i32.le_u (local.get $pos) (i32.const 6))))
+    (global.set $order46Ready (i32.const 1))
+    (i32.const 1))
+
   (func $apply_drops
     (local $written i32)
     (local $i i32) (local $pos i32) (local $id i32) (local $prev i32) (local $next i32) (local $kind i32)
+    (global.set $order46Ready (i32.const 0))
     (local.set $i (i32.const 1))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $i) (i32.const 46)))
@@ -936,13 +962,12 @@
       (if (i32.eqz (call $pendingComplete (local.get $written))) (then unreachable))
       (call $commit_next_bowls)
       (if (i32.eq (local.get $i) (i32.const 46))
-        (then
-          (local.set $pos (i32.const 1))
-          (block $ld (loop $ll (br_if $ld (i32.gt_u (local.get $pos) (i32.const 6))) (i32.store (i32.add (global.get $ORDER46) (i32.mul (i32.sub (local.get $pos) (i32.const 1)) (i32.const 4))) (call $order_id (local.get $pos))) (local.set $pos (i32.add (local.get $pos) (i32.const 1))) (br $ll)))))
+        (then (if (i32.eqz (call $tryOrderAt46Latch (local.get $i))) (then unreachable))))
       (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $again))))
 
   (func $post_stir12
     (local $stir i32) (local $id i32) (local $pos i32) (local $prev i32) (local $next i32)
+    (if (i32.eqz (global.get $order46Ready)) (then unreachable))
     (local.set $stir (i32.const 1))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $stir) (i32.const 12)))
@@ -975,6 +1000,7 @@
 
   (func $next46 (param $queried i32) (result i32)
     (local $p i32) (local $id i32)
+    (if (i32.eqz (global.get $order46Ready)) (then unreachable))
     (local.set $p (i32.const 0))
     (block $found (loop $again
       (br_if $found (i32.ge_u (local.get $p) (i32.const 6)))

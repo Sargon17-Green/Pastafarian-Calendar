@@ -1,0 +1,7 @@
+# Etapa 23 · PATCH11
+
+Base aceptada `ea4ea3dbc8cc88899fb52a039886e5320bf55e85`. El motor conserva el orden de trabajo que reutilizan los doce removidos. La copia de seis identificadores de la gota 46 se valida antes de escribir y se marca como lista. Durante ese ciclo de salsa se rechaza cualquier nueva captura. El estado de disponibilidad se reinicia solo al comenzar la aplicación de las 46 gotas. Las lecturas de $next46 y el inicio de los removidos posteriores exigen una copia válida. Los ciclos internos consecutivos no modifican la restricción de una sola consulta pública por instancia.
+
+Se exige reversibilidad exacta, una única instrucción de escritura en la copia, 48 lecturas estables, las 47 divergencias de la referencia al orden mutable y la coincidencia final de control. Comprobar diez intentos de captura con el estado y las seis palabras completas. Incluyen índices 0, 45 y 47, identificadores fuera de dominio, duplicación, primera captura, rechazo de la segunda y dos ciclos completos sucesivos. Mantener 46 rondas, 45 comprobaciones de los cuencos, 720 órdenes de vertido, 741 rangos, once filas, toda la batería básica y de gotas, matriz 56+56 y tres ejecuciones históricas en sus anclas.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.
