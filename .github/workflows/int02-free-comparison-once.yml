@@ -1,0 +1,37 @@
+name: INT02 正向释放两组有界性能比较
+on:
+  push:
+    branches: [qa/cobol-int02-cache-snapshot-native-smoke-20261207]
+    paths: [".github/workflows/int02-free-comparison-once.yml"]
+permissions:
+  contents: read
+jobs:
+  free-comparison:
+    if: github.run_attempt == 1 && github.event.before == 'b755cc781f9e9c1e7ebf3515f166ca4b6a5ffea3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 安装固定系列编译器
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y gnucobol3 time
+      - name: 固定模型和输入，严格编译并按两组相反顺序比较
+        run: bash qa/int02-free-comparison/run.sh
+      - name: 保留逐文件摘要
+        if: always()
+        run: |
+          set -euo pipefail
+          cd proof
+          find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-FREE-COMPARISON
+          path: proof/
+          if-no-files-found: error
