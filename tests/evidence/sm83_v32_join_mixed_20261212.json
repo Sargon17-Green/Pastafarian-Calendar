@@ -1,0 +1,558 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-join-mixed-v1",
+  "result": "PASS",
+  "tiny": {
+    "trees": 2080,
+    "groups": 1128
+  },
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "grid": 4096,
+  "budgetT": 8426880000,
+  "inputs": [
+    {
+      "tag": "S1252",
+      "profiles": [
+        {
+          "rowsAtMost": 1,
+          "dense": false,
+          "karaT": 7306288,
+          "karaCut": 37,
+          "frontT": 2744800,
+          "frontCut": 13,
+          "freeSmallBeforeCRT": 8861097696,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1867842,
+            "denominator": 16384,
+            "discount": 4736160635910,
+            "support": 115153315,
+            "lowerT": 12838338336
+          },
+          "withCRT": 12988013824,
+          "excessT": 4561133824
+        },
+        {
+          "rowsAtMost": 1,
+          "dense": true,
+          "karaT": 8032380,
+          "karaCut": 13,
+          "frontT": 3408684,
+          "frontCut": 13,
+          "freeSmallBeforeCRT": 9750708204,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2050778,
+            "denominator": 16384,
+            "discount": 10628166776384,
+            "support": 115184544,
+            "lowerT": 13764414287
+          },
+          "withCRT": 13914089775,
+          "excessT": 5487209775
+        },
+        {
+          "rowsAtMost": 2,
+          "dense": false,
+          "karaT": 5218128,
+          "karaCut": 38,
+          "frontT": 1838064,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 6393906000,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1347123,
+            "denominator": 16384,
+            "discount": 2881472519135,
+            "support": 115242917,
+            "lowerT": 9291865869
+          },
+          "withCRT": 9441541357,
+          "excessT": 1014661357
+        },
+        {
+          "rowsAtMost": 2,
+          "dense": true,
+          "karaT": 6772216,
+          "karaCut": 38,
+          "frontT": 2502752,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 8229161104,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1747064,
+            "denominator": 16384,
+            "discount": 4236547067464,
+            "support": 115157927,
+            "lowerT": 12019990508
+          },
+          "withCRT": 12169665996,
+          "excessT": 3742785996
+        },
+        {
+          "rowsAtMost": 3,
+          "dense": false,
+          "karaT": 4515952,
+          "karaCut": 39,
+          "frontT": 1537968,
+          "frontCut": 12,
+          "freeSmallBeforeCRT": 5564712272,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1165958,
+            "denominator": 16384,
+            "discount": 2378971458384,
+            "support": 115254584,
+            "lowerT": 8049287427
+          },
+          "withCRT": 8198962915,
+          "excessT": -227917085
+        },
+        {
+          "rowsAtMost": 3,
+          "dense": true,
+          "karaT": 6086360,
+          "karaCut": 38,
+          "frontT": 2203976,
+          "frontCut": 12,
+          "freeSmallBeforeCRT": 7418724936,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1570798,
+            "denominator": 16384,
+            "discount": 3580130936512,
+            "support": 115154848,
+            "lowerT": 10821237037
+          },
+          "withCRT": 10970912525,
+          "excessT": 2544032525
+        },
+        {
+          "rowsAtMost": 4,
+          "dense": false,
+          "karaT": 4161520,
+          "karaCut": 39,
+          "frontT": 1386416,
+          "frontCut": 12,
+          "freeSmallBeforeCRT": 5131154160,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1074465,
+            "denominator": 16384,
+            "discount": 2134628661464,
+            "support": 115115480,
+            "lowerT": 7421177491
+          },
+          "withCRT": 7570852979,
+          "excessT": -856027021
+        },
+        {
+          "rowsAtMost": 4,
+          "dense": true,
+          "karaT": 5743256,
+          "karaCut": 38,
+          "frontT": 2052424,
+          "frontCut": 12,
+          "freeSmallBeforeCRT": 7013108936,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1482458,
+            "denominator": 16384,
+            "discount": 3285200832848,
+            "support": 115172936,
+            "lowerT": 10218374356
+          },
+          "withCRT": 10368049844,
+          "excessT": 1941169844
+        },
+        {
+          "rowsAtMost": 8,
+          "dense": false,
+          "karaT": 3609360,
+          "karaCut": 39,
+          "frontT": 1169648,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 4450340880,
+          "dual": {
+            "need": 115148656,
+            "numerator": 932138,
+            "denominator": 16384,
+            "discount": 1827815964592,
+            "support": 115167864,
+            "lowerT": 6439613156
+          },
+          "withCRT": 6589288644,
+          "excessT": -1837591356
+        },
+        {
+          "rowsAtMost": 8,
+          "dense": true,
+          "karaT": 5210520,
+          "karaCut": 38,
+          "frontT": 1834336,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 6384878416,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1345159,
+            "denominator": 16384,
+            "discount": 2875640346115,
+            "support": 115242917,
+            "lowerT": 9278418617
+          },
+          "withCRT": 9428094105,
+          "excessT": 1001214105
+        },
+        {
+          "rowsAtMost": 16,
+          "dense": false,
+          "karaT": 3357392,
+          "karaCut": 39,
+          "frontT": 1055472,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 4139664336,
+          "dual": {
+            "need": 115148656,
+            "numerator": 867079,
+            "denominator": 16384,
+            "discount": 1701416563850,
+            "support": 115139238,
+            "lowerT": 5990085751
+          },
+          "withCRT": 6139761239,
+          "excessT": -2287118761
+        },
+        {
+          "rowsAtMost": 16,
+          "dense": true,
+          "karaT": 4966328,
+          "karaCut": 38,
+          "frontT": 1720160,
+          "frontCut": 14,
+          "freeSmallBeforeCRT": 6095621136,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1282138,
+            "denominator": 16384,
+            "discount": 2692981863000,
+            "support": 115207516,
+            "lowerT": 8846648294
+          },
+          "withCRT": 8996323782,
+          "excessT": 569443782
+        },
+        {
+          "rowsAtMost": 47,
+          "dense": false,
+          "karaT": 3137232,
+          "karaCut": 46,
+          "frontT": 1032032,
+          "frontCut": 13,
+          "freeSmallBeforeCRT": 3868207056,
+          "dual": {
+            "need": 115148656,
+            "numerator": 810220,
+            "denominator": 16384,
+            "discount": 1589783599368,
+            "support": 115139238,
+            "lowerT": 5597287627
+          },
+          "withCRT": 5746963115,
+          "excessT": -2679916885
+        },
+        {
+          "rowsAtMost": 47,
+          "dense": true,
+          "karaT": 4784632,
+          "karaCut": 38,
+          "frontT": 1695916,
+          "frontCut": 13,
+          "freeSmallBeforeCRT": 5885918100,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1235250,
+            "denominator": 16384,
+            "discount": 2562302893044,
+            "support": 115175434,
+            "lowerT": 8525089993
+          },
+          "withCRT": 8674765481,
+          "excessT": 247885481
+        }
+      ]
+    },
+    {
+      "tag": "L5778",
+      "profiles": [
+        {
+          "rowsAtMost": 1,
+          "dense": false,
+          "karaT": 6144528,
+          "karaCut": 1,
+          "frontT": 3008944,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 9039236128,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1595208,
+            "denominator": 16384,
+            "discount": 4483819811008,
+            "support": 130598488,
+            "lowerT": 12438720962
+          },
+          "withCRT": 12631434290,
+          "excessT": 4204554290
+        },
+        {
+          "rowsAtMost": 1,
+          "dense": true,
+          "karaT": 7614440,
+          "karaCut": 1,
+          "frontT": 3738864,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 11138547144,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1976192,
+            "denominator": 16384,
+            "discount": 5868950886144,
+            "support": 130577522,
+            "lowerT": 15390283529
+          },
+          "withCRT": 15582996857,
+          "excessT": 7156116857
+        },
+        {
+          "rowsAtMost": 2,
+          "dense": false,
+          "karaT": 4170480,
+          "karaCut": 1,
+          "frontT": 2021552,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 6147287520,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1083180,
+            "denominator": 16384,
+            "discount": 2865046606680,
+            "support": 130575298,
+            "lowerT": 8457114433
+          },
+          "withCRT": 8649827761,
+          "excessT": 222947761
+        },
+        {
+          "rowsAtMost": 2,
+          "dense": true,
+          "karaT": 5640392,
+          "karaCut": 1,
+          "frontT": 2751472,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 8313937808,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1464419,
+            "denominator": 16384,
+            "discount": 4027481635468,
+            "support": 130552580,
+            "lowerT": 11424301412
+          },
+          "withCRT": 11617014740,
+          "excessT": 3190134740
+        },
+        {
+          "rowsAtMost": 3,
+          "dense": false,
+          "karaT": 3511248,
+          "karaCut": 1,
+          "frontT": 1693744,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 5175579552,
+          "dual": {
+            "need": 130565935,
+            "numerator": 911961,
+            "denominator": 16384,
+            "discount": 2412212832882,
+            "support": 130575298,
+            "lowerT": 7120289784
+          },
+          "withCRT": 7313003112,
+          "excessT": -1113876888
+        },
+        {
+          "rowsAtMost": 3,
+          "dense": true,
+          "karaT": 4981160,
+          "karaCut": 1,
+          "frontT": 2423664,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 7342229840,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1293304,
+            "denominator": 16384,
+            "discount": 3453145231776,
+            "support": 130581452,
+            "lowerT": 10095721483
+          },
+          "withCRT": 10288434811,
+          "excessT": 1861554811
+        },
+        {
+          "rowsAtMost": 4,
+          "dense": false,
+          "karaT": 3183472,
+          "karaCut": 1,
+          "frontT": 1529840,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 4692437728,
+          "dual": {
+            "need": 130565935,
+            "numerator": 826829,
+            "denominator": 16384,
+            "discount": 2187008427098,
+            "support": 130575298,
+            "lowerT": 6455608707
+          },
+          "withCRT": 6648322035,
+          "excessT": -1778557965
+        },
+        {
+          "rowsAtMost": 4,
+          "dense": true,
+          "karaT": 4653384,
+          "karaCut": 1,
+          "frontT": 2259760,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 6859088016,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1208238,
+            "denominator": 16384,
+            "discount": 3173557222914,
+            "support": 130557159,
+            "lowerT": 9434885679
+          },
+          "withCRT": 9627599007,
+          "excessT": 1200719007
+        },
+        {
+          "rowsAtMost": 8,
+          "dense": false,
+          "karaT": 2691952,
+          "karaCut": 1,
+          "frontT": 1283984,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 3967937248,
+          "dual": {
+            "need": 130565935,
+            "numerator": 699169,
+            "denominator": 16384,
+            "discount": 1849379027458,
+            "support": 130575298,
+            "lowerT": 5458879101
+          },
+          "withCRT": 5651592429,
+          "excessT": -2775287571
+        },
+        {
+          "rowsAtMost": 8,
+          "dense": true,
+          "karaT": 4161864,
+          "karaCut": 1,
+          "frontT": 2013904,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 6134587536,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1080942,
+            "denominator": 16384,
+            "discount": 2859100784988,
+            "support": 130575298,
+            "lowerT": 8439642464
+          },
+          "withCRT": 8632355792,
+          "excessT": 205475792
+        },
+        {
+          "rowsAtMost": 16,
+          "dense": false,
+          "karaT": 2446192,
+          "karaCut": 1,
+          "frontT": 1170800,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 3605687008,
+          "dual": {
+            "need": 130565935,
+            "numerator": 635339,
+            "denominator": 16384,
+            "discount": 1680564327638,
+            "support": 130575298,
+            "lowerT": 4960514298
+          },
+          "withCRT": 5153227626,
+          "excessT": -3273652374
+        },
+        {
+          "rowsAtMost": 16,
+          "dense": true,
+          "karaT": 3916104,
+          "karaCut": 1,
+          "frontT": 1900720,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 5772337296,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1017112,
+            "denominator": 16384,
+            "discount": 2690286085168,
+            "support": 130575298,
+            "lowerT": 7941277661
+          },
+          "withCRT": 8133990989,
+          "excessT": -292889011
+        },
+        {
+          "rowsAtMost": 47,
+          "dense": false,
+          "karaT": 2282352,
+          "karaCut": 1,
+          "frontT": 1120080,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 3364186848,
+          "dual": {
+            "need": 130565935,
+            "numerator": 592785,
+            "denominator": 16384,
+            "discount": 1567934144226,
+            "support": 130575298,
+            "lowerT": 4628271096
+          },
+          "withCRT": 4820984424,
+          "excessT": -3605895576
+        },
+        {
+          "rowsAtMost": 47,
+          "dense": true,
+          "karaT": 3752264,
+          "karaCut": 1,
+          "frontT": 1850000,
+          "frontCut": 23,
+          "freeSmallBeforeCRT": 5530837136,
+          "dual": {
+            "need": 130565935,
+            "numerator": 974559,
+            "denominator": 16384,
+            "discount": 2577786477054,
+            "support": 130575298,
+            "lowerT": 7609034459
+          },
+          "withCRT": 7801747787,
+          "excessT": -625132213
+        }
+      ]
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

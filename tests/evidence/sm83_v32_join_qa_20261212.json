@@ -1,0 +1,108 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-join-qa-v1",
+  "result": "PASS",
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "oldJoinSHA256": "3505ff6564b3405a5612315173814b5659ed29508512b77557c2ac7885b53ae8",
+  "tiny": {
+    "inputs": 486,
+    "checks": 2636,
+    "coefficients": 17076,
+    "sha256": "d616286e43059d6b52489d307786b68f57259056d927307b8b86c1d529b8e44c"
+  },
+  "inputs": [
+    {
+      "tag": "S1252",
+      "checks": 1737,
+      "coefficients": 9558957,
+      "cuts": 46,
+      "sampledPrimes": [
+        5779,
+        5783,
+        6619,
+        12289,
+        15269,
+        18433,
+        25453,
+        40961,
+        47051,
+        61441,
+        65521
+      ],
+      "frontierPairs": 506,
+      "best": 13,
+      "fallback": 757,
+      "newPrimes": 1233,
+      "moduli": 1990,
+      "boundBits": 28113,
+      "crt": {
+        "Nbits": 27676,
+        "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+        "Mbits": 28124,
+        "modulusSHA256": "fee80ea60d3ec7d09ea3a63447508e7acdd44fb8588b45dd4933e73c38d4725f",
+        "traceSHA256": "fc7d7f7e6844ea7731f3d36f4d594b51a14144816f02323ba4319d29a85ade48",
+        "scanned": 3218406,
+        "trafficBytes": 19317466,
+        "trafficT": 154539728,
+        "scalarPairs": 12635719,
+        "buffersBytes": 7032
+      },
+      "rowsSHA256": "1f77f7529b841346148fd892cad8faeeae1561fb9872776e1915a00d87e29d8e"
+    },
+    {
+      "tag": "L5778",
+      "checks": 1978,
+      "coefficients": 10855297,
+      "cuts": 46,
+      "sampledPrimes": [
+        5779,
+        5783,
+        6619,
+        12289,
+        15269,
+        18433,
+        25453,
+        40961,
+        47051,
+        61441,
+        65521
+      ],
+      "frontierPairs": 506,
+      "best": 23,
+      "fallback": 757,
+      "newPrimes": 1474,
+      "moduli": 2231,
+      "boundBits": 31877,
+      "crt": {
+        "Nbits": 31483,
+        "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+        "Mbits": 31890,
+        "modulusSHA256": "db2967a07249e2834be280e16bf13b3230d2f637f0c56cfde063929e3acbc4bc",
+        "traceSHA256": "b87ed3e97257f94d6ffabf50d7de25bb4698c5c11644106a35777834def7d730",
+        "scanned": 4114450,
+        "trafficBytes": 24694672,
+        "trafficT": 197557376,
+        "scalarPairs": 16179084,
+        "buffersBytes": 7974
+      },
+      "rowsSHA256": "079d129a971c2b05eb96d3611d789664edffdedc19a3753620b94068d9c6e00c"
+    }
+  ],
+  "fields": [
+    "tag",
+    "p",
+    "cut",
+    "a",
+    "b",
+    "cells",
+    "reads",
+    "traffic",
+    "spare",
+    "rKara",
+    "rNTT",
+    "payloadSHA256"
+  ],
+  "transcriptSHA256": "a502a09a98200179398ad4f213b8ec5dcc54a802125ed9bd7b50cc1851845f2a",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

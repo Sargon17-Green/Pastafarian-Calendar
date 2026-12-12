@@ -748,6 +748,43 @@ jobs:
           name: sm83-v32-inverse-${{ github.sha }}
           path: build/v32_inverse_qa/
           if-no-files-found: error
+      - name: ዋጋ ዘምሕባረ ክልኤ ወገን ወፍትነተ ብዜት በበክፍል
+        timeout-minutes: 21
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 600
+          out=build/v32_join_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          prior=tests/evidence/sm83_v32_inverse_join_20261212.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_inverse_qa/INVERSE.txt "$out/"
+          timeout 60s python3 -B tests/sm83_v32_join_plan.py "$base" "$skew" "$out/PLAN.json" | tee -a "$out/run.log"
+          cmp "$out/PLAN.json" tests/evidence/sm83_v32_join_plan_20261212.json
+          timeout 70s python3 -B tests/sm83_v32_join_radix.py "$base" "$skew" "$out/RADIX.json" | tee -a "$out/run.log"
+          cmp "$out/RADIX.json" tests/evidence/sm83_v32_join_radix_20261212.json
+          timeout 50s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_join.cpp -o "$RUNNER_TEMP/join_qa"
+          timeout 40s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_join_front.cpp -o "$RUNNER_TEMP/join_front"
+          timeout 380s python3 -B tests/sm83_v32_join_qa.py "$RUNNER_TEMP/join_qa" "$base" "$skew" "$prior" "$out/INVERSE.txt" "$out/PLAN.json" "$out/JOIN.txt" "$out/QA.json" | tee -a "$out/run.log"
+          cmp "$out/QA.json" tests/evidence/sm83_v32_join_qa_20261212.json
+          timeout 100s python3 -B tests/sm83_v32_join_mixed.py "$base" "$skew" "$out/PLAN.json" "$out/RADIX.json" "$out/INVERSE.txt" "$out/MIXED.json" | tee -a "$out/run.log"
+          cmp "$out/MIXED.json" tests/evidence/sm83_v32_join_mixed_20261212.json
+          timeout 270s python3 -B tests/sm83_v32_join_front.py "$RUNNER_TEMP/join_front" "$base" "$skew" "$out/FRONT.txt" | tee -a "$out/run.log"
+          timeout 130s python3 -B tests/sm83_v32_join_active.py "$base" "$skew" "$out/PLAN.json" "$out/RADIX.json" "$out/QA.json" "$out/INVERSE.txt" "$out/FRONT.txt" "$out/ACTIVE.json" | tee -a "$out/run.log"
+          cmp "$out/ACTIVE.json" tests/evidence/sm83_v32_join_active_20261212.json
+          cp tests/sm83_v32_join{,_front}.cpp tests/sm83_v32_join_{kara,ntt}.hpp tests/sm83_v32_join_{plan,radix,qa,mixed,front,active}.py tests/sm83_v32_crt_{sweep,dual,profile}.py tests/sm83_v32_inverse_{join,cost,sweep}.py tests/sm83_v32_share_{partition,tiny}.py tests/sm83_v32_hierarchy_tiny.py "$base" "$skew" "$prior" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum PLAN.json RADIX.json QA.json MIXED.json ACTIVE.json INVERSE.txt JOIN.txt FRONT.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-join-${{ github.sha }}
+          path: build/v32_join_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest

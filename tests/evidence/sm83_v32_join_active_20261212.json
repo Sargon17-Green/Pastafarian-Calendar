@@ -1,0 +1,186 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-join-active-v1",
+  "result": "PASS",
+  "frontSHA256": "ed6585c47b44dbd6f0075b2c70fe8dff9260fa5ebbf0cc6ac0a3624ba6bf75f5",
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "budgetT": 8426880000,
+  "inputs": [
+    {
+      "tag": "S1252",
+      "verifiedRows": 1012,
+      "cuts": 46,
+      "primes": 5785,
+      "combinations": 266110,
+      "profiles": [
+        {
+          "readT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1060796,
+            "denominator": 16384,
+            "discount": 2046412732148,
+            "support": 115115283,
+            "lowerT": 7330494444
+          },
+          "withCRT": 7480169932,
+          "excessT": -946710068
+        },
+        {
+          "readT": 2,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1131840,
+            "denominator": 16384,
+            "discount": 2230063864768,
+            "support": 115165811,
+            "lowerT": 7818590756
+          },
+          "withCRT": 7968266244,
+          "excessT": -458613756
+        },
+        {
+          "readT": 3,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1167384,
+            "denominator": 16384,
+            "discount": 2326820103976,
+            "support": 115127543,
+            "lowerT": 8062492587
+          },
+          "withCRT": 8212168075,
+          "excessT": -214711925
+        },
+        {
+          "readT": 4,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1201883,
+            "denominator": 16384,
+            "discount": 2424622926751,
+            "support": 115175309,
+            "lowerT": 8298986157
+          },
+          "withCRT": 8448661645,
+          "excessT": 21781645
+        },
+        {
+          "readT": 8,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1338071,
+            "denominator": 16384,
+            "discount": 2798678998339,
+            "support": 115179381,
+            "lowerT": 9233300677
+          },
+          "withCRT": 9382976165,
+          "excessT": 956096165
+        },
+        {
+          "readT": 16,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1610062,
+            "denominator": 16384,
+            "discount": 3656454160642,
+            "support": 115149463,
+            "lowerT": 11092530592
+          },
+          "withCRT": 11242206080,
+          "excessT": 2815326080
+        }
+      ]
+    },
+    {
+      "tag": "L5778",
+      "verifiedRows": 1012,
+      "cuts": 46,
+      "primes": 5785,
+      "combinations": 266110,
+      "profiles": [
+        {
+          "readT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 816831,
+            "denominator": 16384,
+            "discount": 2094495207311,
+            "support": 130575153,
+            "lowerT": 6381580081
+          },
+          "withCRT": 6574293409,
+          "excessT": -1852586591
+        },
+        {
+          "readT": 4,
+          "dual": {
+            "need": 130565935,
+            "numerator": 947715,
+            "denominator": 16384,
+            "discount": 2437196181976,
+            "support": 130575176,
+            "lowerT": 7403692561
+          },
+          "withCRT": 7596405889,
+          "excessT": -830474111
+        },
+        {
+          "readT": 6,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1013204,
+            "denominator": 16384,
+            "discount": 2614686924704,
+            "support": 130575176,
+            "lowerT": 7914748577
+          },
+          "withCRT": 8107461905,
+          "excessT": -319418095
+        },
+        {
+          "readT": 7,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1045928,
+            "denominator": 16384,
+            "discount": 2700756798464,
+            "support": 130575232,
+            "lowerT": 8170276518
+          },
+          "withCRT": 8362989846,
+          "excessT": -63890154
+        },
+        {
+          "readT": 8,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1078662,
+            "denominator": 16384,
+            "discount": 2788132963584,
+            "support": 130575232,
+            "lowerT": 8425804420
+          },
+          "withCRT": 8618517748,
+          "excessT": 191637748
+        },
+        {
+          "readT": 16,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1339975,
+            "denominator": 16384,
+            "discount": 3537208286508,
+            "support": 130581364,
+            "lowerT": 10462517119
+          },
+          "withCRT": 10655230447,
+          "excessT": 2228350447
+        }
+      ]
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
