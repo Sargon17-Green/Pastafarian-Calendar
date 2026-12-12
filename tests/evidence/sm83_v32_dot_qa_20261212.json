@@ -1,0 +1,76 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-dot-qa-v1",
+  "result": "PASS",
+  "fields": [
+    "p",
+    "cut",
+    "reverse",
+    "x",
+    "y",
+    "residue",
+    "innerReads",
+    "factorialReads",
+    "inP",
+    "inQ",
+    "inA",
+    "outP",
+    "outQ",
+    "outA"
+  ],
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "joinSHA256": "a502a09a98200179398ad4f213b8ec5dcc54a802125ed9bd7b50cc1851845f2a",
+  "dotSHA256": "3123fd66dbcbdf02b43602dd9360bc26f8ec19e5a8e0ef3ee4346e84a522fbc0",
+  "inputs": [
+    {
+      "tag": "S1252",
+      "matchedCuts": 1737,
+      "terms": 11475587376,
+      "outerReads": 3963278,
+      "totals": {
+        "innerReads": 2872182445,
+        "factorialReads": 2875153807,
+        "inP": 11474808945,
+        "inQ": 45397339150,
+        "inA": 11471000123,
+        "outP": 3962857,
+        "outQ": 15687097,
+        "outA": 3961237
+      },
+      "rowsSHA256": "147c0c2fe5d371c2efe7610a4fc9486a002035c7426bf1cdf4aa4cdb43c793ca",
+      "smallPowers": 757,
+      "fromDot": 1233,
+      "allPowers": 6634,
+      "Bbits": 28113,
+      "Mbits": 28124,
+      "Nbits": 27676,
+      "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e"
+    },
+    {
+      "tag": "L5778",
+      "matchedCuts": 1978,
+      "terms": 13566426821,
+      "outerReads": 4631152,
+      "totals": {
+        "innerReads": 3395527126,
+        "factorialReads": 3398999188,
+        "inP": 13565464317,
+        "inQ": 53670375144,
+        "inA": 13561098450,
+        "outP": 4630645,
+        "outQ": 18328744,
+        "outA": 4628812
+      },
+      "rowsSHA256": "dd902a1e870e9eec293c361d6294efe8952bb48e6328a29373a02a9898c73d69",
+      "smallPowers": 757,
+      "fromDot": 1474,
+      "allPowers": 6634,
+      "Bbits": 31877,
+      "Mbits": 31890,
+      "Nbits": 31483,
+      "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0"
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

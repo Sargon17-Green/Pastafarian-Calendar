@@ -1,0 +1,345 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-dot-cost-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "grid": 4096,
+  "nzSHA256": "4bcb37e7c489f4573ad78a11ffc480adde9387efa5f27f0b1c6b82b70e3c84d9",
+  "countsSHA256": "abc486044d8b73f9e370dcc59b3cc84b7dadb6f0d227949aa848f00e97a4835f",
+  "extraSHA256": "1b3ce761c75c2ceda510f07ebc11ef32269da69ced6cf7adc6db72f5c6de46b9",
+  "pricesSHA256": "d1f90c8b3c8e31b35f45507476948a25072fdb87859db7fbb32b7eb1b7242115",
+  "countsFields": [
+    "nonzero",
+    "scaleP",
+    "scaleQ",
+    "innerP",
+    "innerQ"
+  ],
+  "priceFields": [
+    "tag",
+    "block",
+    "p",
+    "totalT",
+    "u",
+    "reverse",
+    "frontT",
+    "scaleT",
+    "innerT",
+    "outerT",
+    "outerReads",
+    "innerReads",
+    "factorialReads"
+  ],
+  "inputs": [
+    {
+      "tag": "S1252",
+      "primes": 5785,
+      "candidates": 532220,
+      "retained": 11570,
+      "extraChecks": 11559,
+      "fromCache": 11,
+      "pruned": 520650,
+      "matchedTotal": 13296,
+      "crtT": 149675488,
+      "profiles": [
+        {
+          "block": 1,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "081c644edab90478141a90f1065fa2e21e3e4c70ac2e15e3ed726ded9b164079"
+        },
+        {
+          "block": 2,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "a1ea876911e125d8d74c9a37186c4faf16bc3d4602ff545a8b70694e016577c5"
+        },
+        {
+          "block": 4,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "39cb58f59579c2bf31e08130f528a1564a90aecffb72d65a474b55635c1c1605"
+        },
+        {
+          "block": 8,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "92dcd180364bce45da02cf00d958df0eef4d4b76a3425aeb6c2be7486296490b"
+        },
+        {
+          "block": 16,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "f2a337ac73ad1a37ea5ebd02cceda43025eee46c8a21c40bf613e25bded7c284"
+        },
+        {
+          "block": 32,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1979553,
+            "denominator": 16384,
+            "discount": 7947886960504,
+            "support": 115111032,
+            "lowerT": 13427428008
+          },
+          "withCRT": 13577103496,
+          "excessT": 5150223496,
+          "histogram": [
+            [
+              46,
+              0,
+              5785
+            ]
+          ],
+          "pricesSHA256": "7cdfcaa89f334e1b33985e38d45157fc0b1cc97f5b7d96fbdee55bc81fabe663"
+        }
+      ]
+    },
+    {
+      "tag": "L5778",
+      "primes": 5785,
+      "candidates": 532220,
+      "retained": 23140,
+      "extraChecks": 23118,
+      "fromCache": 22,
+      "pruned": 509080,
+      "matchedTotal": 25096,
+      "crtT": 192713328,
+      "profiles": [
+        {
+          "block": 1,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "aec8b0b02fd47e14fbfe0f116e12cafd3eadd70eb5ad2e184b451bba586b3f12"
+        },
+        {
+          "block": 2,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "043f27a34dd92b0f15d055c5ef1feef65538092405fd7f239d5c380e91c4a62d"
+        },
+        {
+          "block": 4,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "43d72afe7d1d2aa9cffffafecbf0351c4ab9830bb1930d1e610a8ddb936623a2"
+        },
+        {
+          "block": 8,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "c5f4fdfedffb17bb3a5b5ec086794a85a5eff15ecdcf3a6a87e01caa3d568106"
+        },
+        {
+          "block": 16,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "6e2a9811a887d6c80babe10df35eb650772d67f01478c2d71b42c0fe5c73fb74"
+        },
+        {
+          "block": 32,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1360612,
+            "denominator": 16384,
+            "discount": 3521612982440,
+            "support": 130581114,
+            "lowerT": 10627927550
+          },
+          "withCRT": 10820640878,
+          "excessT": 2393760878,
+          "histogram": [
+            [
+              1,
+              1,
+              5656
+            ],
+            [
+              46,
+              0,
+              129
+            ]
+          ],
+          "pricesSHA256": "71bb761d059e05886a53f25b94bec3e75ebe5c6fa58d3604762f7de567605f2d"
+        }
+      ]
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

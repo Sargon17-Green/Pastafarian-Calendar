@@ -1,0 +1,31 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-dot-tiny-v1",
+  "result": "PASS",
+  "inputs": 490,
+  "joinInputs": 486,
+  "joinCutPrimePairs": 2636,
+  "cutPrimePairs": 2652,
+  "bothOrders": 5304,
+  "priceScans": 977,
+  "priceRows": 5304,
+  "priceFields": 26520,
+  "comparisons": 6281,
+  "coverage": {
+    "cancelled": 4,
+    "lowByteZero": 422,
+    "many": 153,
+    "tail0": 1130,
+    "tail1": 1869,
+    "tail2": 1160,
+    "tail3": 1145,
+    "terms": 62708,
+    "zeroCells": 1,
+    "zeroResidues": 4,
+    "zeroTerms": 3
+  },
+  "inputSHA256": "982b85629547443f457f94892644d4d7f361b9cde8e209cce4d81e186a94561a",
+  "outputSHA256": "ec26d0beca25468b003ac2cf05e63ed19fad75d661946b2d4baedb1c0c52ca8f",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

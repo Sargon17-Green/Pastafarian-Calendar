@@ -825,6 +825,46 @@ jobs:
           name: sm83-v32-reuse-${{ github.sha }}
           path: build/v32_reuse_qa/
           if-no-files-found: error
+      - name: ምልካዐ ዋጋ ዘአሐዱ ድምር በክፍል ወበክልኤቱ ተራ
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 500
+          out=build/v32_dot_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          plan=tests/evidence/sm83_v32_join_plan_20261212.json
+          qa=tests/evidence/sm83_v32_join_qa_20261212.json
+          radix=tests/evidence/sm83_v32_join_radix_20261212.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_reuse_qa/{INVERSE,JOIN,NZ}.txt "$out/"
+          timeout 50s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_dot.cpp -o "$RUNNER_TEMP/dot_qa"
+          timeout 45s python3 -B tests/sm83_v32_dot_plan.py "$base" "$skew" "$plan" "$out/PLAN.json" | tee -a "$out/run.log"
+          cmp "$out/PLAN.json" tests/evidence/sm83_v32_dot_plan_20261212.json
+          timeout 45s python3 -B tests/sm83_v32_dot_tiny.py "$RUNNER_TEMP/dot_qa" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_dot_tiny_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_dot_floor.py "$base" "$skew" "$out/INVERSE.txt" "$out/NZ.txt" "$out/FLOOR.json" | tee -a "$out/run.log"
+          cmp "$out/FLOOR.json" tests/evidence/sm83_v32_dot_floor_20261212.json
+          timeout 450s python3 -B tests/sm83_v32_dot_collect.py "$RUNNER_TEMP/dot_qa" "$base" "$skew" "$out/JOIN.txt" "$out/DOT.txt" "$out/COUNTS.txt" | tee -a "$out/run.log"
+          timeout 45s python3 -B tests/sm83_v32_dot_qa.py "$base" "$skew" "$qa" "$out/INVERSE.txt" "$out/JOIN.txt" "$out/DOT.txt" "$out/QA.json" | tee -a "$out/run.log"
+          cmp "$out/QA.json" tests/evidence/sm83_v32_dot_qa_20261212.json
+          timeout 210s python3 -B tests/sm83_v32_dot_cost.py "$RUNNER_TEMP/dot_qa" "$base" "$skew" "$out/INVERSE.txt" "$out/NZ.txt" "$out/QA.json" "$out/DOT.txt" "$out/COUNTS.txt" "$out/EXTRA.txt" "$out/PRICES.txt" "$out/COST.json" | tee -a "$out/run.log"
+          cmp "$out/COST.json" tests/evidence/sm83_v32_dot_cost_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_dot_mix.py "$base" "$skew" "$out/INVERSE.txt" "$out/NZ.txt" "$out/PRICES.txt" "$out/COST.json" "$radix" "$out/MIX.json" | tee -a "$out/run.log"
+          cmp "$out/MIX.json" tests/evidence/sm83_v32_dot_mix_20261212.json
+          cp tests/sm83_v32_dot.cpp tests/sm83_v32_dot_{plan,tiny,floor,collect,qa,cost,mix}.py tests/sm83_v32_crt_{sweep,dual}.py tests/sm83_v32_reuse_audit.py tests/sm83_v32_join_plan.py tests/sm83_v32_{hierarchy,share}_tiny.py "$base" "$skew" "$plan" "$qa" "$radix" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum PLAN.json TINY.json FLOOR.json QA.json COST.json MIX.json INVERSE.txt JOIN.txt NZ.txt DOT.txt COUNTS.txt EXTRA.txt PRICES.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 34
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-dot-${{ github.sha }}
+          path: build/v32_dot_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest
