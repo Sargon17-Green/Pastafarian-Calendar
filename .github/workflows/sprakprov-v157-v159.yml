@@ -1,0 +1,28 @@
+name: Samanlikn Native-prøvene for V157–V159
+on:
+  push:
+    branches:
+      - 'qa/awk-sprakrevisjon-v157-v159-20261212'
+permissions:
+  contents: read
+jobs:
+  sprakprov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 225
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kontroller Python-syntaksen
+        run: python3 -B -c 'from pathlib import Path; p=Path("qa/sprakprov_v157_v159.py"); compile(p.read_bytes(), str(p), "exec")'
+      - name: Køyr sju Native-samanlikningar
+        run: python3 -B qa/sprakprov_v157_v159.py
+      - name: Ta vare på kjelder, utskrifter og målingar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprakprov-v157-v159
+          path: sprakprov_v157_v159/
+          if-no-files-found: error
+          retention-days: 30
