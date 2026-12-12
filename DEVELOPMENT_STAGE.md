@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=49
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=24
+CURRENT_STAGE=50
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=25
 CURRENT_PATCH=24
 LAST_COMPLETED_DISCOVERY=24
 LAST_COMPLETED_PATCH=24
 LAST_COMPLETED_STAGE=49
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1498,3 +1498,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE50_DISCOVERY25
 
 Усі 4244 позиції реального року, 22470 бітів потужності та вибраний ранг відтворено за трьома хешами до створення латки. Шість малих плетінь збіглися з повним перебором. Усього сім обходів і один контроль повного збігу. Підтверджено 35 записів і маркер, 38257 байтів, завершене завдання та журнал, CRC 16/16, маніфест 13/13, коди 0, самотест 9/9. Далі перевірити старий спосіб визначення дня місяця від початку року.
+
+## Канонічний Stage50 DISCOVERY25 відкрито
+
+CANONICAL_STAGE50_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE50_CONTRACT=docs/STAGE50_DISCOVERY25_CONTRACT.md
+CANONICAL_STAGE50_ACCEPTANCE=NOT_ACCEPTED
+
+Історична оцінка дня місяця від початку року перевіряється на кожній позиції підтвердженого плетіння для 45 місяців. Контроль — перший день. Очікуємо точний архів.
