@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=44
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=45
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=22
-CURRENT_PATCH=21
+CURRENT_PATCH=22
 LAST_COMPLETED_DISCOVERY=22
 LAST_COMPLETED_PATCH=21
 LAST_COMPLETED_STAGE=44
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1368,3 +1368,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE45_PATCH22
 
 Усі 18 природних результатів відрізнялися, лише 17 містили повторення. На вході 3 для котлет ранг 4985710 дав 1,11,14,12,9,4 замість 10,9,3,15,12,14. Отже, тест на унікальність недостатній. Граничні проби 8/8 із чотирма збігами. Перевірено всі 78 рядків та маркер, 5729 байтів, відновлено ранг в обох системах числення для 26 пар. Завдання й журнал перевірено, CRC 16/16, маніфест 13/13, усі коди 0, самотест 9/9. Наступний крок — окремий PATCH22.
+
+## Канонічний Stage45 PATCH22 відкрито
+
+CANONICAL_STAGE45_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE45_CONTRACT=docs/STAGE45_PATCH22_CONTRACT.md
+CANONICAL_STAGE45_ACCEPTANCE=NOT_ACCEPTED
+
+Визначаємо часткову перестановку в змінних основах та дозволяємо вихід старого генератора лише за повного збігу індексів. Окрім регресії перевіряємо всі 2365 малих випадків.
