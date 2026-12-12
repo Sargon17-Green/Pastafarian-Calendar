@@ -1,0 +1,134 @@
+name: المرحلة 23 — حدود الأعداد والرفض على القفل الجديد
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-new-source-boundary-rejection.yml'
+permissions:
+  contents: read
+concurrency:
+  group: false-arabic-stage23-new-source-boundary-rejection
+  cancel-in-progress: false
+jobs:
+  stage23-signed64:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+          persist-credentials: false
+      - name: تثبيت المصدر وبناء المفسر الأصلي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_signed64 upstream
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          echo "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false" | sha256sum -c -
+          test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
+          test "$(git hash-object tools/stage23_measure.py)" = d1c0958e4b717c960c234817922b26df66d7f032
+          test "$(git hash-object tools/stage23_signed64_native.py)" = 8cc29a80adb0d423b2bd22431c1f4dd3398ec23e
+          git -C upstream init -q
+          git -C upstream remote add origin https://github.com/ianjray/false.git
+          git -C upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_signed64/runtime_fetch.log 2>&1
+          git -C upstream rev-parse FETCH_HEAD > evidence/stage23_signed64/runtime_observed.txt
+          test "$(cat evidence/stage23_signed64/runtime_observed.txt)" = "$RUNTIME_PIN"
+          git -C upstream checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream status --porcelain)"
+          gcc --version > evidence/stage23_signed64/compiler_version.txt
+          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream -Iupstream/src upstream/interpreter.c upstream/src/false.c upstream/utils/file.c upstream/src/stack.c upstream/src/slice.c upstream/src/storage.c upstream/src/token.c -o upstream/false_int > evidence/stage23_signed64/compiler_stdout.txt 2> evidence/stage23_signed64/compiler_stderr.txt
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+          cp upstream/false_int evidence/stage23_signed64/false_int
+          git rev-parse HEAD HEAD^{tree} > evidence/stage23_signed64/source_lock.txt
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/stage23_signed64/run_identity.txt
+          printf '%s' '4 7 1ø.%%' > evidence/stage23_signed64/unicode_pick.false
+          timeout 15s upstream/false_int -e evidence/stage23_signed64/unicode_pick.false > evidence/stage23_signed64/unicode_pick.stdout 2> evidence/stage23_signed64/unicode_pick.stderr
+          test "$(cat evidence/stage23_signed64/unicode_pick.stdout)" = '4'
+      - name: اختبار الحدود الثمانية دون تعديل التنظيف
+        run: |
+          python3 -m py_compile tools/stage23_measure.py tools/stage23_differential.py tools/stage23_signed64_native.py
+          python3 tools/stage23_signed64_native.py
+      - name: إنشاء بيان البصمات
+        if: always()
+        run: |
+          set -Eeuo pipefail
+          cd evidence/stage23_signed64
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+      - name: حفظ البرامج والتدفقات والإيصالات
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-signed64-${{ github.run_id }}
+          path: evidence/stage23_signed64/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+  stage23-malformed:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      SOURCE_PIN: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+          persist-credentials: false
+      - name: تثبيت المصدر وبناء المفسر الأصلي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_malformed upstream
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          echo "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false" | sha256sum -c -
+          test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
+          test "$(git hash-object tools/stage23_measure.py)" = d1c0958e4b717c960c234817922b26df66d7f032
+          test "$(git hash-object tools/stage23_malformed_native.py)" = 549bd5a564839ec8a9cb4860e909c97692ce0e87
+          git -C upstream init -q
+          git -C upstream remote add origin https://github.com/ianjray/false.git
+          git -C upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_malformed/runtime_fetch.log 2>&1
+          git -C upstream rev-parse FETCH_HEAD > evidence/stage23_malformed/runtime_observed.txt
+          test "$(cat evidence/stage23_malformed/runtime_observed.txt)" = "$RUNTIME_PIN"
+          git -C upstream checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream status --porcelain)"
+          gcc --version > evidence/stage23_malformed/compiler_version.txt
+          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream -Iupstream/src upstream/interpreter.c upstream/src/false.c upstream/utils/file.c upstream/src/stack.c upstream/src/slice.c upstream/src/storage.c upstream/src/token.c -o upstream/false_int > evidence/stage23_malformed/compiler_stdout.txt 2> evidence/stage23_malformed/compiler_stderr.txt
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+          cp upstream/false_int evidence/stage23_malformed/false_int
+          git rev-parse HEAD HEAD^{tree} > evidence/stage23_malformed/source_lock.txt
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/stage23_malformed/run_identity.txt
+          printf '%s' '4 7 1ø.%%' > evidence/stage23_malformed/unicode_pick.false
+          timeout 15s upstream/false_int -e evidence/stage23_malformed/unicode_pick.false > evidence/stage23_malformed/unicode_pick.stdout 2> evidence/stage23_malformed/unicode_pick.stderr
+          test "$(cat evidence/stage23_malformed/unicode_pick.stdout)" = '4'
+      - name: اختبار الرفض المقصود في الموضعين
+        run: |
+          python3 -m py_compile tools/stage23_measure.py tools/stage23_malformed_native.py
+          python3 tools/stage23_malformed_native.py
+      - name: إنشاء بيان البصمات
+        if: always()
+        run: |
+          set -Eeuo pipefail
+          cd evidence/stage23_malformed
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+      - name: حفظ البرامج والتدفقات والإيصالات
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-malformed-${{ github.run_id }}
+          path: evidence/stage23_malformed/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
