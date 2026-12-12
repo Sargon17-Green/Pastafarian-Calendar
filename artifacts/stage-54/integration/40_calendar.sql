@@ -97,7 +97,7 @@ BEGIN
              pc := 40;
            ELSE
              pending := NULL;
-             ctx.warnings := array_append(ctx.warnings,'CACHE_REJECT');
+             ctx.warnings := ctx.warnings || jsonb_build_array('CACHE_REJECT');
              pc := 30;
            END IF;
          ELSE
