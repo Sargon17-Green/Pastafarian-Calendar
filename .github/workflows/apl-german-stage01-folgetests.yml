@@ -1,0 +1,116 @@
+name: APL Stufe 1 – Referenzzustand und Jahresauswahl prüfen
+on:
+  push:
+    branches:
+      - qa/apl-german-nars-interface-20261116
+    paths:
+      - '.github/workflows/apl-german-stage01-folgetests.yml'
+      - 'qa/nars-interface/begrenzte_folgetests.ps1'
+      - 'qa/nars-interface/stage01_folgetests.py'
+      - 'qa/nars-interface/pruefe_folgetests.py'
+      - 'qa/nars-interface/test_stage01_folgetests.py'
+permissions:
+  contents: read
+jobs:
+  folgetests:
+    if: github.run_attempt == 1
+    name: Zwei Diagnosekopien nach 95 Funktionen, keine Abnahme
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prüfe die zugelassenen QA-Dateien
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $allowed=@(
+            '.github/workflows/apl-german-stage01-folgetests.yml',
+            'qa/nars-interface/begrenzte_folgetests.ps1',
+            'qa/nars-interface/stage01_folgetests.py',
+            'qa/nars-interface/pruefe_folgetests.py',
+            'qa/nars-interface/test_stage01_folgetests.py'
+          )
+          $changed=@(git diff --name-only HEAD^ HEAD)
+          if($LASTEXITCODE -ne 0 -or $changed.Count -lt 1 -or @($changed | Where-Object {$_ -notin $allowed}).Count -ne 0) {
+            throw 'FOLGETESTS_UNZULAESSIGE_DATEIEN'
+          }
+          Write-Output 'QA_UMFANG_BESTAETIGT'
+      - name: Lade und prüfe das gesperrte NARS-Installationsprogramm
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $uri='https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe'
+          $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          $expectedBytes=9430788
+          $expectedSHA='28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release','folgebelege','font_bootstrap_evidence' | Out-Null
+          $downloaded=$false
+          for($attempt=1;$attempt -le 4;$attempt++){
+            try {
+              Invoke-WebRequest -Uri $uri -OutFile $installer -MaximumRedirection 3 -TimeoutSec 90
+              $bytes=(Get-Item -LiteralPath $installer).Length
+              $sha=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+              if($bytes -ne $expectedBytes -or $sha -cne $expectedSHA){ throw 'INSTALLERSPERRE' }
+              $downloaded=$true
+              break
+            } catch {
+              Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+              if($attempt -eq 4){ throw }
+              Start-Sleep -Seconds (3*$attempt)
+            }
+          }
+          if(-not $downloaded){ throw 'NARS_NACH_VIER_VERSUCHEN_NICHT_VERFUEGBAR' }
+          Write-Output 'INSTALLER_GEPRUEFT'
+      - name: Stelle die gesperrte Laufzeit und die temporäre APL-Schrift bereit
+        shell: pwsh
+        run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
+      - name: Prüfe die PowerShell-Syntax
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path './qa/nars-interface/begrenzte_folgetests.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -gt 0) {
+            $errors | Format-List | Out-String | Write-Output
+            throw 'FOLGETESTS_POWERSHELL_SYNTAXFEHLER'
+          }
+          Write-Output 'FOLGETESTS_POWERSHELL_SYNTAX_GEPRUEFT'
+      - name: Prüfe Quellbindung, Rückrekonstruktion und Fehlerfälle
+        shell: pwsh
+        run: |
+          python -m unittest discover -s qa/nars-interface -p 'test_stage01_folgetests.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'KOMPONENTENTESTS' }
+      - name: Führe beide Diagnosekopien innerhalb von insgesamt 120 Sekunden aus
+        shell: pwsh
+        run: ./qa/nars-interface/begrenzte_folgetests.ps1
+      - name: Prüfe beide Rohspuren und Rückgaben getrennt
+        if: always() && hashFiles('folgebelege/kandidat.json') != ''
+        shell: pwsh
+        run: |
+          python qa/nars-interface/pruefe_folgetests.py folgebelege $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'FOLGETESTS_NICHT_VOLLSTAENDIG' }
+      - name: Erstelle das SHA256-Manifest
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force folgebelege,font_bootstrap_evidence | Out-Null
+          Get-ChildItem folgebelege,font_bootstrap_evidence -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.FullName)"
+          } | Set-Content -Encoding utf8 folgebelege.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-stufe01-folgetests-diagnose
+          path: |
+            font_bootstrap_evidence/
+            folgebelege/
+            folgebelege.sha256
+          retention-days: 21

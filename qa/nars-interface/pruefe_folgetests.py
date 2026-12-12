@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Unabhängige statische und native Belegprüfung für zwei isolierte Stufe-1-Diagnosen."""
+import argparse
+import hashlib
+import json
+import math
+import pathlib
+import re
+import sys
+
+from stage01_authorized_source import load_locked_sources
+
+QUELLE = "b93ba0b9e4e15ba8fa7903b8bff827763b39507c"
+SCHEMA = "APL_GERMAN_STAGE01_FOLGETESTS_V1"
+TESTS = {"oracle": ("RunStage01OracleStateTests", "R", 36, 116),
+         "year": ("RunStage01YearTests", "Y", 21, 66)}
+TRENNER = " ⋄ "
+BELEGE = "ec et payload full structure format_ucs full_format_ucs".split()
+
+
+def fordere(bedingung, meldung):
+    if not bedingung:
+        raise ValueError(meldung)
+
+
+def sha(wert):
+    return hashlib.sha256(wert if isinstance(wert, bytes) else wert.encode()).hexdigest()
+
+
+def ucs(text):
+    return "(⎕UCS " + " ".join(map(str, map(ord, text))) + ")" if text else "(0⍴⎕UCS 32)"
+
+
+def vektor(zeilen):
+    fordere(len(zeilen) >= 2, "Einzelzeile ohne Kapselung")
+    return "(" + " ".join(map(ucs, zeilen)) + ")"
+
+
+def auspacken(ausdruck, anfang):
+    fordere(ausdruck.startswith(anfang), "Falscher Aufruf im Transport")
+    zahlen = ausdruck[len(anfang):]
+    text = "".join(chr(int(x)) for x in zahlen.split())
+    fordere(ucs(text) == "(⎕UCS " + zahlen + ")", "Nicht umkehrbare Unicode-Kodierung")
+    return text
+
+
+def programme(raw, k, sperre):
+    zeilen = raw.decode("cp1252").splitlines()
+    [nummer] = [m[1] for z in zeilen if (m := re.fullmatch(r"\s*\d+\s*=\s*\{quad\}lx\s*=\s*:(\d+)\s*", z, re.I))]
+    [lx] = [z for z in zeilen if z.startswith(":" + nummer + "=")]
+    m = re.fullmatch(r":\d+=V C (\d+) 1 (\d+) '([^']+)'", lx)
+    fordere(m is not None, "Ungültiges LX-Format")
+    aussen = m[3].replace("{quad}", "⎕").replace("{diamond}", "⋄")
+    fordere(len(aussen) == int(m[1]) == int(m[2]) == k["outer_lx_chars"]
+            and sha(aussen) == k["outer_lx_sha256"], "LX-Länge oder SHA256")
+    teile = [auspacken(x, "⎕EC ⎕UCS ") for x in aussen.split(TRENNER)]
+    fordere(all(0 < len(x) <= 65000 for x in teile), "Transportlänge")
+    grenzen = [*range(5, 91, 5), *range(91, 96)]
+    fordere(k["chunk_boundaries"] == grenzen and k["chunk_count"] == 23
+            and k["chunk_inner_sha256"] == list(map(sha, teile[:23])), "Ladegrenzen oder Hashwerte")
+    # Unabhängig vom Kandidaten die ersten drei Anweisungen des belegten 95er-Imports sperren.
+    hilfen = TRENNER.join(teile[0].split(TRENNER)[:3])
+    fordere(sha(hilfen) == "77ca5767e5630d29e740316fc392c79d9b7856e60648379590270278bc76cd3b",
+            "Geänderte Ladehilfe")
+    start = 0
+    for i, ende in enumerate(grenzen):
+        soll = [hilfen] if not i else []
+        for block in sperre["blocks"][start:ende]:
+            zeilen = block["lines"]
+            fx = vektor([zeilen[0][1:].strip(), *zeilen[1:-1]])
+            soll.append(ucs(block["name"]) + " Stage01PrefixFix " + fx)
+        fordere(teile[i] == TRENNER.join(soll), f"Ladeprogramm {i+1} weicht von der Quelle ab")
+        start = ende
+    return teile[23:]
+
+
+def aliasdaten(name, block, kopf):
+    original, buchstabe, anzahl, laenge = TESTS[name]
+    alias = "QAS01" + name.title() + "TraceMain"
+    zeilen = block["lines"]
+    soll = [zeilen[0][1:].strip().replace(original, alias, 1)]
+    marken, karte = [], []
+    for nr, zeile in enumerate(zeilen[1:-1], block["start_line"] + 1):
+        if not zeile.strip():
+            soll.append(zeile)
+            continue
+        i = len(karte) + 1
+        s, e = (f"{buchstabe}{i:03d}{ende}" for ende in "SE")
+        marken.extend([s, e])
+        karte.append(dict(ordinal=i, source_line=nr, statement=zeile.strip(), start_token=s, end_token=e))
+        soll.extend([f"  QAS01T '{s}'", zeile, f"  QAS01T '{e}'"])
+    fordere(len(karte) == anzahl and len(soll) == laenge, f"{name} Quellumfang")
+    teile = [soll[i:i+12] for i in range(0, len(soll), 12)]
+    daten = dict(name=original, alias=alias, trace_header=kopf + "ALIAS=" + alias + "|",
+                 tokens=marken, source_map=karte, statement_count=anzahl, definition_lines=laenge,
+                 definition_sha256=sha("\n".join(soll)), part_sizes=list(map(len, teile)), reverse_diff_exact=True)
+    return daten, teile
+
+
+def schreibe(ausdruck, pfad):
+    return ausdruck + " ⎕NAPPEND (" + ucs(pfad) + " ⎕NCREATE 0)"
+
+
+def formatiere(ausdruck, pfad):
+    return schreibe("(⍕(" + ausdruck + "))", pfad)
+
+
+def ec_programm(ec, pfad):
+    wert = f"(⊃{ec}[⎕IO+2])"
+    def text(k, ausdruck):
+        return formatiere(ausdruck, pfad(k))
+    def huelle(k, x):
+        return text(k, f"8000001 , (⍴(⍕{x})) , 8000002 , (⎕UCS , (⍕{x}))")
+    return [text("ec", f"⊃{ec}[⎕IO]"), text("et", f"⊃{ec}[⎕IO+1]"),
+            huelle("payload", wert), huelle("full", ec),
+            text("structure", f"(≢⍴{wert}),(⎕DR {wert}),(≢,{wert}),⍴{wert}"),
+            text("format_ucs", f"(≢,⍕{wert}),⎕UCS ,⍕{wert}"),
+            text("full_format_ucs", f"(≢,⍕{ec}),⎕UCS ,⍕{ec}")]
+
+
+def transport(p, k, setup):
+    fordere(p[0] == "QAS01SetupPhaseOK←1", "Startzustand der Phasen")
+    phasen = k["setup_transport_phases"]
+    ausgabe = []
+    for i, meta in enumerate(phasen, 1):
+        schluessel, ec = f"setup_phase_{i:02d}", f"QAS01SetupPhaseEC{i:02d}"
+        gruppe = p[1+12*(i-1):1+12*i]
+        aufruf = gruppe[2]
+        inhalt = auspacken(aufruf, ec + "←⎕EC (QAS01SetupPhaseWasOK)/⎕UCS ")
+        ausgabe.append(inhalt)
+        fordere(0 < len(inhalt) <= 16000 and meta == dict(index=i, chars=len(inhalt), sha256=sha(inhalt),
+                statement_count=len(inhalt.split(TRENNER)), capture_chars=len(aufruf), expression=inhalt,
+                receipt_prefix=schluessel), f"Phase {i} Inhalt oder Grenze")
+        def pfad(feld):
+            return k["evidence_paths"][schluessel + "_" + feld]
+        rc, et, wert = [f"(⊃{ec}[⎕IO{offset}])" for offset in ("", "+1", "+2")]
+        regel = f"QAS01SetupPhaseOK←(1≡QAS01SetupPhaseWasOK)∧((,3)≡⍴{ec})∧(0 0≡{et})∧"
+        normal = f"((1≡{rc})∨(2≡{rc}))"
+        regel += (f"{normal}∧(95≡{wert})" if i == 1 else
+                  f"(({normal}∧0<≢,{wert})∨((3≡{rc})∧(0 0⍴0)≡{wert}))")
+        belege = ec_programm(ec, pfad)
+        fordere(gruppe == [formatiere("QAS01SetupPhaseOK", pfad("pre")),
+                "QAS01SetupPhaseWasOK←QAS01SetupPhaseOK ⋄ QAS01SetupPhaseOK←0", aufruf,
+                *belege[:4], regel, formatiere("QAS01SetupPhaseOK", pfad("post")), *belege[4:]],
+                f"Phase {i} Prüfbedingung oder Belegpfad")
+    gesamter_text = TRENNER.join(ausgabe)
+    fordere(len(phasen) >= 4 and ausgabe[:3] == setup[:3] and gesamter_text == TRENNER.join(setup)
+            and sha(gesamter_text) == k["setup_program_sha256"] == k["setup_transport_original_sha256"]
+            and k["setup_transport_original_statement_count"] == len(setup)
+            and k["setup_transport_reverse_diff_exact"] is True, "Rückvergleich des Aufbaus")
+    return p[1+12*len(phasen):]
+
+
+def pruefaufruf(formel):
+    return f"(95×({formel})) Stage01ChunkAssert 0"
+
+
+def statische_pruefung(k, raw, qa):
+    sperre = load_locked_sources(pathlib.Path.cwd())
+    manifest = sperre["manifest"]
+    fordere(re.fullmatch("[a-f0-9]{40}", qa) and k["schema"] == SCHEMA
+            and k["source_commit"] == manifest["source_commit"] == QUELLE and k["qa_commit"] == qa
+            and k["source_manifest_sha256"] == manifest["manifest_sha256"] and k["source_file_count"] == 5
+            and k["function_names"] == manifest["ordered_function_names"]
+            and k["function_count"] == k["unique_function_count"] == 95, "Quell- oder QA-Sperre")
+    fordere(k["candidate_bytes"] == len(raw) and k["candidate_sha256"] == sha(raw), "Kandidatenbindung")
+    fordere(k["stage01"] == "NOT_ACCEPTED" and k["status"] == "GENERATED_NOT_NATIVE_VALIDATED"
+            and k["per_chunk_checkpoint_receipts_generated"] == 0 and all(k[f] is False for f in
+            ("native_executed", "original_suite_invoked", "ownership_invoked", "a_b_probes_reexecuted",
+             "helper_diagnostics_reexecuted", "final_113_byte_marker_generated")), "Diagnoseumfang")
+    kopf = f"{SCHEMA}|SOURCE={QUELLE}|QA={qa}|"
+    fordere(k["load_gate_token"] == kopf+"FX=95|" and k["done_token"] == kopf+"ERFASST|", "Kopfbindung")
+    p = programme(raw, k, sperre)
+    n = len(k["setup_transport_phases"])
+    pfade = k["evidence_paths"]
+    schluessel = ["load_count", "load_gate", "trace_helper_fx", "setup_ec", "done"]
+    schluessel += [t+"_"+f for t in TESTS for f in ["trace", "fx", "def_count", *BELEGE]]
+    schluessel += [f"setup_phase_{i:02d}_{f}" for i in range(1, n+1) for f in ["pre", "post", *BELEGE]]
+    basis = pfade["done"].removesuffix("_done.txt")
+    fordere(pfade == {f: basis+("_setup_ec_" if f.startswith("setup_phase_") else "_")+f+".txt"
+                      for f in schluessel} and len(set(map(pathlib.PureWindowsPath, pfade.values()))) == 25+9*n,
+            "Pfadvertrag")
+    helfer = ["QAS01T token;unused", "  QAS01TraceOK←0", "  unused←token ⎕NAPPEND QAS01TraceTie",
+              "  QAS01TraceOK←1"]
+    setup = ["95 Stage01ChunkAssert 0", formatiere("Stage01PrefixCount", pfade["load_count"]),
+             schreibe(ucs(k["load_gate_token"]), pfade["load_gate"]),
+             "QAS01TraceHelperName←⎕FX " + vektor(helfer),
+             formatiere("QAS01TraceHelperName", pfade["trace_helper_fx"]),
+             pruefaufruf("'QAS01T'≡QAS01TraceHelperName")]
+    fordere(k["tests"].keys() == TESTS.keys(), "Umfang der Teiltests")
+    for name, (original, _, _, laenge) in TESTS.items():
+        [block] = [x for x in sperre["blocks"] if x["name"] == original]
+        daten, teile = aliasdaten(name, block, kopf)
+        fordere(k["tests"][name] == daten, f"{name} Quellzuordnung oder Marken")
+        stamm = "QAS01" + name.title() + "Trace"
+        ec = "QAS01" + name.title() + "DiagEC"
+        variablen = [f"{stamm}Part{i:02d}" for i in range(len(teile))]
+        def pfad(f):
+            return pfade[name+"_"+f]
+        belege = ec_programm(ec, pfad)
+        setup.extend([*manifest["test_initializers"], "QAS01TraceTie←"+ucs(pfad("trace"))+" ⎕NCREATE 0",
+                      ucs(daten["trace_header"])+" ⎕NAPPEND QAS01TraceTie",
+                      *(v+"←"+vektor(t) for v, t in zip(variablen, teile)),
+                      stamm+"Def←"+",".join(variablen), formatiere("⍴"+stamm+"Def", pfad("def_count")),
+                      pruefaufruf(f"(,{laenge})≡⍴{stamm}Def"), f"{stamm}Name←⎕FX {stamm}Def",
+                      formatiere(stamm+"Name", pfad("fx")), pruefaufruf(f"'{stamm}Main'≡{stamm}Name"),
+                      "QAS01TraceOK←1", f"{ec}←⎕EC '{stamm}Main'", pruefaufruf(f"(,3)≡⍴{ec}"),
+                      *(belege[i] for i in (0, 1, 4, 2, 5, 3, 6)), pruefaufruf("1≡QAS01TraceOK")])
+    schluss = transport(p, k, setup)
+    gesamt = "8000001 , (⍴(⍕QAS01OwnershipSetupEC)) , 8000002 , (⎕UCS , (⍕QAS01OwnershipSetupEC))"
+    fordere(schluss == [f"QAS01OwnershipSetupEC←QAS01SetupPhaseEC{n:02d}",
+                        TRENNER.join([pruefaufruf("1≡QAS01SetupPhaseOK"), formatiere(gesamt, pfade["setup_ec"]),
+                                      schreibe(ucs(k["done_token"]), pfade["done"])])], "Abschlussprogramm")
+
+
+def huelle(text, zeuge):
+    start, *v = map(int, text.split())
+    fordere(start == 8000001 and 8000001 not in v and v.count(8000002) == 1, "Hüllenmarken")
+    j = v.index(8000002)
+    form, codes = v[:j], v[j+1:]
+    fordere(all(n >= 0 for n in form) and math.prod(form) == len(codes)
+            and all(0 <= n <= 0x10ffff and not 0xd800 <= n <= 0xdfff for n in codes)
+            and list(map(int, zeuge.split())) == [len(codes), *codes], "Hüllenform oder Unicode-Zeuge")
+    return "".join(map(chr, codes))
+
+
+def rueckgabe(lese, prefix, daten, phase=None):
+    def feld(f):
+        return lese(prefix+"_"+f)
+    daten["ec"] = int(feld("ec"))
+    daten["et"] = list(map(int, feld("et").split()))
+    rang, dr, zahl, *form = map(int, feld("structure").split())
+    daten.update(rang=rang, dr=dr, anzahl=zahl, form=form)
+    fordere(rang == len(form) and dr >= 0 and all(n >= 0 for n in form) and zahl == math.prod(form),
+            "Widersprüchliche Struktur")
+    wert = huelle(feld("payload"), feld("format_ucs"))
+    voll = huelle(feld("full"), feld("full_format_ucs"))
+    daten.update(nutzzeichen=len(wert), gesamtzeichen=len(voll))
+    if daten["ec"] == 0:
+        daten["diagnose"] = wert[:500]
+    fordere(voll and daten["et"] == [0, 0], "Leere Gesamtrückgabe oder ET")
+    if phase is None or daten["ec"] == 3:
+        fordere(phase != 1 and daten["ec"] == 3 and form == [0, 0] and not wert
+                and voll.split() == ["3", "0", "0"], "Kein belegter Abschluss mit EC 3 und ET 0 0")
+    else:
+        fordere(daten["ec"] in (1, 2) and zahl > 0 and wert, "Phasenergebnis fehlt oder fehlerhaft")
+        if phase == 1:
+            fordere(rang == 0 and zahl == 1 and wert.strip() == "95", "Ladezähler ungleich 95")
+
+
+def spur(lese, name, test, daten):
+    inhalt = lese(name+"_trace")
+    fordere(inhalt.startswith(test["trace_header"]), "Spurkopf")
+    text = inhalt[len(test["trace_header"]):]
+    tokens = test["tokens"]
+    n = 0
+    while n < len(tokens) and text.startswith(tokens[n], n*5):
+        n += 1
+    daten.update(ereignisse=n, erwartet=len(tokens), abgeschlossen=n//2,
+                 naechste_marke=tokens[n] if n < len(tokens) else None,
+                 quellzeile=test["source_map"][n//2]["source_line"] if n < len(tokens) else None)
+    fordere(text == "".join(tokens), "Unvollständige oder abweichende Spur")
+
+
+def pruefe(ordner: pathlib.Path, qa: str, statisch: bool):
+    ergebnis = dict(stage01="NOT_ACCEPTED", source_commit=QUELLE, qa_commit=qa, statisch=statisch,
+                    fehler=[], tests={}, phasen=[])
+    fehler = ergebnis["fehler"]
+    def lese(f):
+        return (ordner/(f+".txt")).read_bytes().decode("utf-8")
+    def pruefpunkt(ziel, name, funktion, *args):
+        try:
+            funktion(*args)
+        except Exception as exc:
+            ziel.append(f"{name} – {type(exc).__name__} {exc}")
+    def exakt(f, soll):
+        fordere(lese(f) == soll, "Inhalt abweichend")
+    def laufdaten():
+        lauf = json.loads((ordner/"lauf.json").read_bytes())
+        fordere(lauf["qa_commit"] == qa and lauf["source_commit"] == QUELLE and lauf["stage01"] == "NOT_ACCEPTED"
+                and lauf["vorlage_sha256"] == k["workspace_source_sha256"]
+                and lauf["candidate_sha256"] == k["candidate_sha256"] and 0 <= lauf["dauer_ms"] < 120000
+                and lauf["fehler"] == [] and all(lauf[f] is True for f in
+                ("runtime_verified", "interpreter_executed", "process_terminated", "done_marker_exact"))
+                and all(lauf[f] is False for f in
+                ("deadline_elapsed", "original_suite_invoked", "final_113_byte_marker_generated")), "Laufvertrag")
+    try:
+        k = json.loads((ordner/"kandidat.json").read_bytes())
+        statische_pruefung(k, (ordner/"candidate.ws.nars").read_bytes(), qa)
+        ergebnis.update(ladeprogramme=23, funktionen=95, phasenzahl=len(k["setup_transport_phases"]),
+                        pfade=len(k["evidence_paths"]), kandidat_sha256=k["candidate_sha256"])
+        if statisch:
+            return ergebnis
+        pruefpunkt(fehler, "Lauf", laufdaten)
+        for f, soll in (("load_count", "95"), ("load_gate", k["load_gate_token"]),
+                        ("trace_helper_fx", "QAS01T"), ("done", k["done_token"])):
+            pruefpunkt(fehler, f, exakt, f, soll)
+        for phase in k["setup_transport_phases"]:
+            i, prefix = phase["index"], phase["receipt_prefix"]
+            daten = {"index": i}
+            ergebnis["phasen"].append(daten)
+            for f in ("pre", "post"):
+                pruefpunkt(fehler, prefix+"_"+f, exakt, prefix+"_"+f, "1")
+            pruefpunkt(fehler, prefix, rueckgabe, lese, prefix, daten, i)
+        pruefpunkt(fehler, "setup_ec", lambda: exakt("setup_ec", lese(prefix+"_full")))
+        for name, test in k["tests"].items():
+            teil = []
+            daten = ergebnis["tests"][name] = dict(fehler=teil)
+            for f, soll in (("fx", test["alias"]), ("def_count", str(test["definition_lines"]))):
+                pruefpunkt(teil, f, exakt, name+"_"+f, soll)
+            pruefpunkt(teil, "Spur", spur, lese, name, test, daten)
+            pruefpunkt(teil, "Rückgabe", rueckgabe, lese, name, daten)
+            daten["vollstaendig"] = not teil
+            fehler.extend(name+" – "+eintrag for eintrag in teil)
+    except Exception as exc:
+        fehler.append(f"Prüfung – {type(exc).__name__} {exc}")
+    if not statisch:
+        (ordner/"ergebnis.json").write_text(json.dumps(ergebnis, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+    if fehler:
+        raise ValueError(" | ".join(fehler))
+    return ergebnis
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ordner", type=pathlib.Path)
+    parser.add_argument("qa")
+    parser.add_argument("--statisch", action="store_true")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(pruefe(args.ordner, args.qa, args.statisch), indent=2, ensure_ascii=False))
+    except (OSError, ValueError) as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(1)
