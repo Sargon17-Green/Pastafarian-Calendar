@@ -1,0 +1,112 @@
+name: Etapa 49 Object Pascal — remendo 24 da tecedura legal
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage49-patch24-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  etapa49:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == 'effad1cc6349a7b5a080370446d3bdccfd664df9'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Executar etapa 49 e regressões 43–48
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/stage43/units build/stage44/units build/stage45/units build/stage46/units build/stage47/units build/stage48/units build/stage49/units
+          mkdir -p evidence/stage43 evidence/stage44 evidence/stage45 evidence/stage46 evidence/stage47 evidence/stage48 evidence/stage49
+          trap 'for ev in evidence/stage43 evidence/stage44 evidence/stage45 evidence/stage46 evidence/stage47 evidence/stage48 evidence/stage49; do (cd "$ev"; shopt -s nullglob; ficheiros=( *.txt *.log *.tsv ); if (( ${#ficheiros[@]} > 0 )); then sha256sum -- "${ficheiros[@]}" > manifest.sha256; fi); done' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > evidence/stage45/source-receipt.txt
+          cp evidence/stage45/source-receipt.txt evidence/stage46/source-receipt.txt
+          test "$(git rev-parse HEAD^)" = effad1cc6349a7b5a080370446d3bdccfd664df9
+          test "$(git diff --name-only HEAD^ HEAD -- src)" = src/Stage49LegalWeaving.pas
+          git diff --exit-code HEAD^ HEAD -- 'test/stage48_*' 'docs/stage48_*' '.github/workflows/stage48-discovery24-object-pascal.yml' CANONICAL_NAMES_LOCK.sha256
+          git diff --exit-code 76880ebc386eb256be54db53077f73d8dd015e7e HEAD -- src/Stage48DailyWeavingDiscovery.pas test/stage48_daily_weaving_probe.pas docs/stage48_daily_weaving_oracle.py .github/workflows/stage48-discovery24-object-pascal.yml
+          git diff --exit-code 4199a57f7b0dcbd07676fdc66ccc96271986740b HEAD -- src/Stage47VirtualLegacyList.pas test/stage47_virtual_list_probe.pas docs/stage47_virtual_list_oracle.py .github/workflows/stage47-patch23-object-pascal.yml
+          git diff --exit-code HEAD^ HEAD -- src/Stage46MonthLengthsDiscovery.pas test/stage46_month_lengths_probe.pas docs/stage46_month_lengths_oracle.py CANONICAL_NAMES_LOCK.sha256
+          git diff --exit-code bff0baf2b31f1c3f29b668e0d146f8f43f3923cb HEAD -- src/BigInt.pas src/PastafariCalendar.pas
+          test "$(git hash-object src/Stage46MonthLengthsDiscovery.pas)" = 2969e57713860c3cb6dee82d35f181a715ae0154
+          test "$(git hash-object test/stage46_month_lengths_probe.pas)" = ce0c691a0101dabfe6a6b2d23f8cb40cd7aeb4ac
+          test "$(git hash-object docs/stage46_month_lengths_oracle.py)" = 749894b43f253f0ffc2c442216ca3b0b27c05dff
+          git diff --exit-code bff0baf2b31f1c3f29b668e0d146f8f43f3923cb HEAD -- test/NormativeFamilies.pas test/NormativeCalendarOracle.pas test/stage43_cutlet_partition_probe.pas test/stage44_cutlet_names_probe.pas test/stage45_cutlet_names_probe.pas docs/stage43_cutlet_partition_oracle.py docs/stage44_cutlet_names_oracle.py docs/stage45_cutlet_names_oracle.py CANONICAL_NAMES_LOCK.sha256
+          fpc -iV > evidence/stage46/compilador.txt
+          git diff --exit-code c136e641b40e56e6e3914a2e4cddb83b8a1751fd HEAD -- src/BigInt.pas src/PastafariCalendar.pas src/Stage33YearSelection.pas src/Stage41StructureSaucePatch.pas src/Stage42CutletPartitionDiscovery.pas test/stage42_cutlet_partition_probe.pas docs/stage42_cutlet_partition_oracle.py .github/workflows/stage42-discovery21-object-pascal.yml
+          git diff --exit-code 0e090a0acf0d5f601f01ac1531d8970dedad7882 HEAD -- src/SourceLanguageCatalog.pas src/Stage44CutletNamesDiscovery.pas test/NormativeOracle.pas test/stage44_cutlet_names_probe.pas docs/stage44_cutlet_names_oracle.py CANONICAL_NAMES_LOCK.sha256
+          sha256sum -c CANONICAL_NAMES_LOCK.sha256
+          ulimit -v 2097152
+
+          ev=evidence/stage43
+          timeout 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage43/units -FE./build/stage43 test/stage43_cutlet_partition_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout 120s build/stage43/stage43_cutlet_partition_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          timeout 30s python3 docs/stage43_cutlet_partition_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+
+          ev=evidence/stage44
+          timeout 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage44/units -FE./build/stage44 test/stage44_cutlet_names_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout 120s build/stage44/stage44_cutlet_names_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          timeout 30s python3 docs/stage44_cutlet_names_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+
+          ev=evidence/stage45
+          timeout 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage45/units -FE./build/stage45 test/stage45_cutlet_names_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout 120s build/stage45/stage45_cutlet_names_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          timeout 30s python3 docs/stage45_cutlet_names_oracle.py "$ev/actual.tsv" "$ev/runtime.log" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          cat "$ev/runtime.log"
+
+          ev=evidence/stage46
+          python3 -m py_compile docs/stage46_month_lengths_oracle.py
+          timeout --kill-after=5s 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage46/units -FE./build/stage46 test/stage46_month_lengths_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout --kill-after=5s 120s /usr/bin/time -v -o "$ev/tempo.txt" build/stage46/stage46_month_lengths_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 30s python3 docs/stage46_month_lengths_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          grep -Fx ETAPA46_DISCOVERY23_EXPECTED_RED_DELIMITADO_PASS "$ev/oracle.txt"
+          ev=evidence/stage47
+          cp evidence/stage46/source-receipt.txt "$ev/source-receipt.txt"
+          fpc -iV > "$ev/compilador.txt"
+          python3 -m py_compile docs/stage47_virtual_list_oracle.py
+          timeout --kill-after=5s 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage47/units -FE./build/stage47 test/stage47_virtual_list_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout --kill-after=5s 120s /usr/bin/time -v -o "$ev/tempo.txt" build/stage47/stage47_virtual_list_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 30s python3 docs/stage47_virtual_list_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          grep -Fx ETAPA47_PATCH23_DELIMITADO_PASS "$ev/oracle.txt"
+          ev=evidence/stage48
+          cp evidence/stage47/source-receipt.txt "$ev/source-receipt.txt"
+          fpc -iV > "$ev/compilador.txt"
+          python3 -m py_compile docs/stage48_daily_weaving_oracle.py
+          timeout --kill-after=5s 120s fpc -Cr -Co -Fu./src -Fu./test -FU./build/stage48/units -FE./build/stage48 test/stage48_daily_weaving_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout --kill-after=5s 120s /usr/bin/time -v -o "$ev/tempo.txt" build/stage48/stage48_daily_weaving_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 30s python3 docs/stage48_daily_weaving_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          grep -Fx ETAPA48_DISCOVERY24_EXPECTED_RED_DELIMITADO_PASS "$ev/oracle.txt"
+          ev=evidence/stage49
+          cp evidence/stage48/source-receipt.txt "$ev/source-receipt.txt"
+          fpc -iV > "$ev/compilador.txt"
+          python3 -m py_compile docs/stage49_tecedura_oracle.py
+          timeout --kill-after=5s 120s fpc -O2 -Cr -Co -Fu./src -Fu./test -FU./build/stage49/units -FE./build/stage49 test/stage49_tecedura_probe.pas > "$ev/compile.log" 2>&1 || { cat "$ev/compile.log"; exit 1; }
+          timeout --kill-after=5s 120s /usr/bin/time -v -o "$ev/tempo.txt" build/stage49/stage49_tecedura_probe > "$ev/actual.tsv" 2> "$ev/runtime.log" || { cat "$ev/runtime.log"; exit 1; }
+          test ! -s "$ev/runtime.log"
+          timeout --kill-after=5s 30s python3 docs/stage49_tecedura_oracle.py "$ev/actual.tsv" > "$ev/oracle.txt"
+          cat "$ev/oracle.txt"
+          grep -Fx ETAPA49_PATCH24_DELIMITADO_PASS "$ev/oracle.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa49-provas
+          path: evidence/
+          if-no-files-found: error
