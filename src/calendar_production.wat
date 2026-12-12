@@ -3328,6 +3328,55 @@
     (i32.store offset=36 (global.get $s_STRUCTURE) (local.get $required))
     (global.get $s_STRUCTURE))
 
+  ;; La clave histórica de la única estructura residente es el número de año.
+  (global $legacyCacheNumber (mut i32) (i32.const 0))
+  (global $legacyCacheValue (mut i32) (i32.const 0))
+  (func $oldCacheGet (param $year i32) (result i32)
+    (if (i32.eqz (global.get $legacyCacheValue)) (then (return (i32.const 0))))
+    (if (call $w_cmp (global.get $legacyCacheNumber) (call $year_number (local.get $year)))
+      (then (return (i32.const 0))))
+    (global.get $legacyCacheValue))
+  (func $oldCacheSet (param $year i32) (param $value i32)
+    (global.set $legacyCacheNumber (call $w_copy (call $year_number (local.get $year))))
+    (global.set $legacyCacheValue (local.get $value)))
+
+  ;; PATCH19. La estructura y sus vectores tienen una sola residencia.
+  ;; La clave numérica heredada no identifica el cálculo ni las dos puertas.
+  (global $cacheCalculationDay (mut i32) (i32.const 0))
+  (global $cacheOpenDay (mut i32) (i32.const 0))
+  (global $cacheCloseDay (mut i32) (i32.const 0))
+  (func $cacheGetWithActionGuard (param $year i32) (param $c i32) (result i32)
+    (local $value i32)
+    (local.set $value (call $oldCacheGet (local.get $year)))
+    (if (i32.eqz (local.get $value)) (then (return (i32.const 0))))
+    (if (call $w_cmp (global.get $cacheCalculationDay) (local.get $c)) (then (return (i32.const 0))))
+    (if (call $w_cmp (global.get $cacheOpenDay) (call $year_open_day (local.get $year))) (then (return (i32.const 0))))
+    (if (call $w_cmp (global.get $cacheCloseDay) (call $year_close_day (local.get $year))) (then (return (i32.const 0))))
+    (local.get $value))
+
+  (func $cachePutWithGuard (param $year i32) (param $c i32) (param $value i32)
+    (local $day i32) (local $open i32) (local $close i32)
+    (if (i32.eqz (local.get $value)) (then unreachable))
+    (local.set $day (call $w_copy (local.get $c)))
+    (local.set $open (call $w_copy (call $year_open_day (local.get $year))))
+    (local.set $close (call $w_copy (call $year_close_day (local.get $year))))
+    (global.set $legacyCacheValue (i32.const 0))
+    (global.set $cacheCalculationDay (local.get $day))
+    (global.set $cacheOpenDay (local.get $open))
+    (global.set $cacheCloseDay (local.get $close))
+    (call $oldCacheSet (local.get $year) (local.get $value)))
+
+  (func $cachedYearStructure (param $cDay i32) (param $year i32) (result i32)
+    (local $entry i32)
+    (local.set $entry (call $cacheGetWithActionGuard (local.get $year) (local.get $cDay)))
+    (if (local.get $entry) (then (return (local.get $entry))))
+    ;; Invalidar antes de tocar los vectores compartidos y publicar solo tras validar.
+    (global.set $legacyCacheValue (i32.const 0))
+    (local.set $entry (call $build_year_structure_wide (local.get $cDay) (local.get $year)))
+    (if (i32.eqz (call $s_validate_structure (local.get $entry))) (then unreachable))
+    (call $cachePutWithGuard (local.get $year) (local.get $cDay) (local.get $entry))
+    (local.get $entry))
+
   (func $resolve_year_structure_wide
     (param $cDay i32) (param $tDay i32) (param $year i32) (result i32)
     (local $structure i32) (local $cutletCount i32) (local $k i32) (local $part i32)
@@ -3337,7 +3386,7 @@
     (local $monthName i32) (local $dayInMonth i32) (local $p i32)
 
     (if (i32.eqz (call $year_interval_contains (local.get $year) (local.get $tDay))) (then unreachable))
-    (local.set $structure (call $build_year_structure_wide (local.get $cDay) (local.get $year)))
+    (local.set $structure (call $cachedYearStructure (local.get $cDay) (local.get $year)))
     (local.set $cutletCount (i32.load (local.get $structure)))
     (local.set $offsetFromOpen (call $w_diff_small_owned (local.get $tDay) (call $year_open_day (local.get $year))))
     (if (i32.eqz (local.get $offsetFromOpen)) (then unreachable))
