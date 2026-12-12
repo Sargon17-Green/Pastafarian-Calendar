@@ -87,6 +87,12 @@ on:
       - 'test/run_stage45_patch22_tests.sh'
       - 'docs/STAGE45_PATCH22_CONTRACT.md'
       - '.github/workflows/chapel-stage45-patch22.yml'
+      - 'src/Discovery23MaterializedLengths.chpl'
+      - 'test/stage46_discovery23_tests.chpl'
+      - 'test/stage46_discovery23_audit.py'
+      - 'test/run_stage46_discovery23_tests.sh'
+      - 'docs/STAGE46_DISCOVERY23_CONTRACT.md'
+      - '.github/workflows/chapel-stage46-discovery23.yml'
   pull_request:
 
 permissions:
