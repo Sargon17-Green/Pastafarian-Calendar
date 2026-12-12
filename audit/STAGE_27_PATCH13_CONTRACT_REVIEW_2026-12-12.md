@@ -42,12 +42,12 @@ Giriş sahəsi: `1<=N<=M`, `1<=first<=M`, `step∈{-1,+1}`. İmtina zamanı eyni
 
 Aşağıdakı təhlil Stage26-da istifadə edilən eyni modelə əsaslanır: `first` qiymətləri `1..M` sahəsində bərabər ilkin çəkiyə malikdir.
 
-`1..L` intervalında hər `j∈1..N` nəticəsinin dəqiq `q` ilkin qiyməti var, çünki `L=qN) və köhnə seçici bu intervalda hər N qiymətdən bir dövr edir.
+`1..L` intervalında hər `j∈1..N` nəticəsinin dəqiq `q` ilkin qiyməti var, çünki `L=qN` və köhnə seçici bu intervalda hər N qiymətdən bir dövr edir.
 
 Rədd edilən quyruq `L+1..M` tam `r` qiymətdən ibarətdir.
 
 - `step=+1` olduqda quyruqdakı hər başlanğıc qiyməti ardıcıl artaraq M-dən sonra 1-ə sarılır. İlk qəbul edilən qiymət hamısı üçün 1-dir. Nəticə sayları `[q+r,q,...,q]` olur.
-- `step=-1` olduqda quyruqdakı hər başlanğıc qiyməti azalan istiqamətdə L-ə çatır. `biasedLegacyPick(L,N)=N). Nəticə sayları `[q,...,q,q+r]` olur.
+- `step=-1` olduqda quyruqdakı hər başlanğıc qiyməti azalan istiqamətdə L-ə çatır. `biasedLegacyPick(L,N)=N`. Nəticə sayları `[q,...,q,q+r]` olur.
 - `step` quyruqdakı `first` qiymətindən asılı olaraq dəyişirsə, `a` quyruq başlanğıcının müsbət, `r-a` başlanğıcın mənfi istiqamət seçdiyini götürək. Saylar `[q+a,q,...,q,q+(r-a)]` olur. `r>0` olduqda ən azı bir kənar nəticə artıq çəki alır.
 
 Deməli, `r>0` olduqda bu ardıcıl halqa rəddetməsi bərabər paylanma yaratmır. Yalnız `r=0` olduqda ilkin modulo qərəzi onsuz da yoxdur.
