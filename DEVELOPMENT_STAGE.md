@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=51
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=25
+CURRENT_STAGE=52
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=26
 CURRENT_PATCH=25
 LAST_COMPLETED_DISCOVERY=25
 LAST_COMPLETED_PATCH=25
 LAST_COMPLETED_STAGE=51
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1550,3 +1550,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE52_DISCOVERY26
 
 Збереження старої оцінки і заміна її підрахунком появ дали повну рівність усіх 4244 правильних днів місяця. Відтворено 4243 історичні розбіжності, хиб після виправлення 0. Додаткова перевірка побудована безпосередньо на слові Stage49. Журнал 136735 байтів, CRC 16/16, маніфест 13/13, 4 коди 0, самотест 9/9 та ізоляція підтверджені. Далі окремий історичний пошук з включеною нижньою межею.
+
+## Канонічний Stage52 DISCOVERY26 відкрито
+
+CANONICAL_STAGE52_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE52_CONTRACT=docs/STAGE52_DISCOVERY26_CONTRACT.md
+CANONICAL_STAGE52_ACCEPTANCE=NOT_ACCEPTED
+
+Перевіряємо, чи подвійне включення воріт робить рік залежним від початку обходу. Герметична модель користується раніше вибраними сусідами без зміни PATCH18.
