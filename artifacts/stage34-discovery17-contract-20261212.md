@@ -1,0 +1,7 @@
+# Etapa 34 · DISCOVERY17
+
+Base aceptada `c025c3ffa11e2b08efd3ac88fc04d8fa50f8e891`. PATCH17 y anexo §11. El orden estable por longitud conserva el orden de entrada cuando hay empate. La hipótesis reconstruida supone que eso siempre basta para elegir la primera puerta. Ensayar las 720 permutaciones de seis registros con grupos de tamaño 3, 2 y 1. Comprobar los 4320 rangos. Se esperan 660 listas distintas del desempate cronológico y 2160 diferencias de posición. Medir además listas de 3, 4 y 5 pares con índices de 9 bits y alternancia de los dos búferes. Centinelas alrededor de los búferes. No se ejecuta una corrección en el legado.
+
+En una segunda prueba conservar la función del año 5000 en copia, sustituyendo solo la tabla por 19 puertas sintéticas separadas 642 días y la fuente del rango por los 30 rangos sucesivos. Comprobar el total antes de imponer el rango. Se verifican los dos índices, días, intervalo, pertenencia y año 5000. La enumeración actual ya busca aperturas en orden ascendente. No atribuir el fallo de la hipótesis a una fecha histórica. Fuente sin cambios y matriz 56+56 fijada.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.
