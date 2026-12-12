@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=37
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=18
+CURRENT_STAGE=38
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=19
 CURRENT_PATCH=18
 LAST_COMPLETED_DISCOVERY=18
 LAST_COMPLETED_PATCH=18
 LAST_COMPLETED_STAGE=37
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=NOT_ACCEPTED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
@@ -1177,3 +1177,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
 
 Завершені CI та кроки встановлення, перевірки, завантаження SUCCESS. Архів завантажено й повторно перевірено побайтно; усі 17 рядків незалежно перераховано зі знімка Stage36. Самотест аудитора відхилив 9/9 пошкоджень. Перевірено замкнений ланцюг імпортів фактичного модуля (36 власних модулів, без нормативного оракула); попередні джерела й тести незмінні, канонічні назви заблоковані. Прийнято тільки Stage37, не весь конвертер. Попередній дослід з прямим оракулом і невдала компіляція збережені за первісними SHA та артефактами. Канонічний Stage38 досліджує кеш за одним номером року; попередні позапослідовні дослідження не замінюють його. Адміністративної паузи немає.
+
+
+## Канонічний Stage38 DISCOVERY19 відкрито
+
+CANONICAL_STAGE38_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE38_CONTRACT=docs/STAGE38_CANONICAL_DISCOVERY19_CONTRACT.md
+CANONICAL_STAGE38_ACCEPTANCE=NOT_ACCEPTED
+CANONICAL_STAGE38_NEXT=Перевірити точний CI, відтворення трьох колізій та контролів; після прийняття перейти до PATCH19.
