@@ -1308,17 +1308,26 @@
       (br $again)))
     (call $biasedLegacyPick32 (global.get $TMP5) (i32.const 922)))
 
+  ;; PATCH15. La consulta antigua siempre suma la magnitud. Se conserva para el lado positivo.
+  (func $oldGateQuestionDay (param $f i32) (param $magnitude i32) (result i32)
+    (local $n i32)
+    (local.set $n (call $w_copy (local.get $magnitude)))
+    (call $w_set_sign (local.get $n) (i32.const 1))
+    (call $w_add_signed (local.get $f) (local.get $n)))
+
   (func $gate_gap_wide (param $magnitude i32) (param $signStep i32) (result i32)
     (local $f i32) (local $signedMag i32) (local $q i32) (local $dir i32) (local $rank i32)
     (if (i32.le_s (local.get $signStep) (i32.const -2)) (then unreachable))
     (if (i32.ge_s (local.get $signStep) (i32.const 2)) (then unreachable))
     (if (i32.eqz (local.get $signStep)) (then unreachable))
     (local.set $f (call $w_from_i64 (i64.const -15055671)))
-    (local.set $signedMag (call $w_copy (local.get $magnitude)))
+    ;; Solo un paso negativo cambia de lado. F + (−|paso|) = F − |paso|.
     (if (i32.lt_s (local.get $signStep) (i32.const 0))
-      (then (call $w_set_sign (local.get $signedMag) (i32.const -1)))
-      (else (call $w_set_sign (local.get $signedMag) (i32.const 1))))
-    (local.set $q (call $w_add_signed (local.get $f) (local.get $signedMag)))
+      (then
+        (local.set $signedMag (call $w_copy (local.get $magnitude)))
+        (call $w_set_sign (local.get $signedMag) (i32.const -1))
+        (local.set $q (call $w_add_signed (local.get $f) (local.get $signedMag))))
+      (else (local.set $q (call $oldGateQuestionDay (local.get $f) (local.get $magnitude)))))
     (call $sauce_wide (local.get $f) (local.get $q))
     (local.set $dir (call $ask (i32.const 1) (i32.const 1) (global.get $TMP4)))
     (local.set $rank (call $choose_922 (global.get $TMP4) (local.get $dir)))
