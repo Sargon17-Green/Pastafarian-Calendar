@@ -18,3 +18,25 @@ PRODUCTION_GATE=NOT_ACCEPTED
 - Chapel 2.10.0; компіляція 240 с, Native 120 с, аудит 30 с; 2 потоки, 4 GiB, встановлення 1800 с. Цільовий CI, без повтору прийнятих запусків.
 - 4 незалежні базові еквівалентності, 9 операцій, 3 відтворені неправильні влучення, 6 правильних результатів, Python-аудитор незалежно відтворює історичну карту та перевіряє всі поля. Самотест аудитора 9/9 пошкоджень.
 - Усі exit0, архів/CRC/маніфест/SHA256, незалежний повторний аудит. Прийняття лише після перевірки завершеного запуску. Далі Stage39 PATCH19 з окремим контрактом; поки не виправляти кеш.
+
+## 2026-12-12 — прийняття канонічного Stage38 DISCOVERY19
+
+CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+CANONICAL_STAGE38_TEST_HEAD=47b42388e3033e33295ad029cff5f0a4e83d9440
+CANONICAL_STAGE38_TEST_TREE=211e7e394c22d908efb375df25d9f64644d16413
+CANONICAL_STAGE38_TEST_PARENT=63a32d12b0a107a8a6f37267586188096eba66dc
+CANONICAL_STAGE38_RUN=48979626996
+CANONICAL_STAGE38_JOB=150649152706
+CANONICAL_STAGE38_ARTIFACT=16618758175
+CANONICAL_STAGE38_ARTIFACT_BYTES=6369
+CANONICAL_STAGE38_ARTIFACT_SHA256=36bbc505002012d769ef625f40b745e263670fb4ad755f3669ac6c08e0cbf8a1
+CANONICAL_STAGE38_CRC=15/15
+CANONICAL_STAGE38_MANIFEST=12/12
+CANONICAL_STAGE38_NATIVE=PASS_EXPECTED_RED
+CANONICAL_STAGE38_DIFFERENTIAL=baselines4;misses3;hits6;wrong3
+CANONICAL_STAGE38_EXITS=compile0;native0;audit0;runner0
+CANONICAL_NEXT=STAGE39_PATCH19
+PRODUCTION_GATE=NOT_ACCEPTED
+STAGE6_NOT_CLAIMED
+
+Повторно перевірено весь архів та незалежно відтворено дев'ять операцій карти. Три справжні колізії номера 5000 у двох незалежних кешах; усі чотири базові фактичні роки збіглися з нормативним еталоном. Самотест аудитора 9/9; попередні джерела й тести незмінні. Прийняття означає підтвердження історичного дефекту, не правильність кешу. Наступний PATCH19 зберігає ключ лише year.number, але влучення дозволяє лише збіг трьох точних перевірок. Не потрібна нова адміністративна згода.

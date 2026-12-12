@@ -43,6 +43,13 @@ on:
       - 'test/run_stage38_canonical_discovery19_tests.sh'
       - 'docs/STAGE38_CANONICAL_DISCOVERY19_CONTRACT.md'
       - '.github/workflows/chapel-stage38-canonical-discovery19.yml'
+      - 'src/Patch19GuardedYearCache.chpl'
+      - 'test/stage39_patch19_tests.chpl'
+      - 'test/stage39_patch19_audit.py'
+      - 'test/run_stage39_patch19_tests.sh'
+      - 'test/fixtures/stage38_discovery19_baselines.txt'
+      - 'docs/STAGE39_PATCH19_CONTRACT.md'
+      - '.github/workflows/chapel-stage39-patch19.yml'
   pull_request:
 
 permissions:
