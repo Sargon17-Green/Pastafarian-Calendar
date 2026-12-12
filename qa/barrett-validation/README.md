@@ -1,22 +1,54 @@
-# Validasyon Barrett — preparasyon sèlman
+# Validasyon Barrett — rezilta regresyon, benchmark annatant
 
-Baz fikse: cc31044a71c63703af5e65dfeebcb8898e351f04. Kandida QA fikse: 20a18e0b327e88e81f2a392cde872dc7f599235f. Fichye `source_lock.json` fikse tout 394/395 blob nan src/test. Pa itilize HEAD k ap deplase. Pa gen rezo, CI oswa chanjman sous nan kourè a.
+Baz fiks: `cc31044a71c63703af5e65dfeebcb8898e351f04`. Kandida QA fiks: `20a18e0b327e88e81f2a392cde872dc7f599235f`. Fichye `source_lock.json` fikse tout 394/395 blob nan src/test. Pa itilize HEAD k ap deplase. Kourè a pa gen rezo, pa itilize CI, epi li pa chanje sous yo.
 
 ## Kanpay regresyon
 
-37 tès endividyèl Stage02/03/26–29 ak bigint; 74 pwosesis maksimòm. Tès odit wouj yo rele temwen orijinal yo; pa rele temwen yo yon dezyèm fwa. Suite rekirsif yo pa lanse pou evite repete Stage01–29. Konpare sòti, stderr ak exit egzak. Konfli ansyen tès scope Stage27/28/29 ki entèdi postStir12 sou facade ki pi resan pa konte kòm PASS menm si toude bò bay menm echèk. Nenpòt lòt echèk oswa timeout bloke. Sa se regresyon konplè nan lis fikse a, pa tout Stage01–55.
+37 tès endividyèl Stage02/03/26–29 ak bigint; 74 pwosesis maksimòm. Tès odit wouj yo rele temwen orijinal yo; pa rele temwen yo yon dezyèm fwa. Suite rekirsif yo pa lanse pou evite repete Stage01–29. Konpare sòti, stderr ak exit egzak.
 
-## Kanpay benchmark separe
+Twa konfli scope ki te deja konnen nan Stage27/28/29 yo entèdi `postStir12` sou facade ki pi resan an. Yo pa konte kòm PASS menm lè toude bò bay menm echèk. Nenpòt lòt echèk oswa timeout bloke. Sa se regresyon konplè pou lis fiks 37 tès la, pa tout Stage01–55.
 
-8 pè AB/BA pou chak travay, 48 pwosesis maksimòm. Chak pwosesis gen chofaj epi mezi CPU Lua; tan miray separe. 12 apèl postStir12 sou sis vektè 6 bowls, 512 rès modulo 720, 512 rès negatif modulo M. Oracle Python kalkile tout bowls ak rès endepandamman epi konpare chak liy. Pa gen FullDate, Soak oswa reklamasyon sou vitès tout kalandriye.
+### Rezilta egzekisyon 2026-12-11
 
-Kritè pwopoze (pa yon akseptasyon pwodiksyon): medyàn rapò CPU A/B >=1.10 pou stir, 7/8 pè pi rapid; medyàn A/B >=1/1.10 pou fallback; medyàn CPU chak bò chak klas >=0.1s, sinon TIMING_INCONCLUSIVE. Kenbe tout mezi, pa retire outliers, pa repete apre rezilta.
+Otorizasyon pwopriyetè: Issue #29, kòmantè 7563818716. Se te yon sèl kanpay; otorizasyon an konsome lè `native.started` te ekri.
 
-## Egzekisyon (NOT_RUN; mande nouvo otorizasyon)
+Premye tantativ 2026-12-09 te kanpe nan preflight: `FREE_KIB=1278016`, anba minimòm 1.5 GiB (`1572864 KiB`). Li sòti ak kòd 90 anvan Native; li pa t konsome otorizasyon an.
 
-Linux/WSL, Python3, binè egzak Lua5.3.6 SHA256 fikse nan kourè a. De kopi src/test ki gen egzak blob yo. Fè preflight resous lame ak pwovizyon tanporè anvan lansman; kourè a pa enstale anyen. Egzanp apre otorizasyon sèlman:
+Dezyèm tantativ 2026-12-11 te pase preflight ak `FREE_KIB=2550604`, verifye sous ak AST, epi kòmanse Native. Jounal la make `REGRESSION_START; NO BENCHMARK`.
 
-    python3 run_validation.py regression --base /path/A --qa /path/B --lua /path/lua5.3 --out /path/evidence-regression --authorize RUN_ONCE_AFTER_OWNER_APPROVAL
-    python3 run_validation.py benchmark --base /path/A --qa /path/B --lua /path/lua5.3 --out /path/evidence-benchmark --authorize RUN_ONCE_AFTER_OWNER_APPROVAL
+Rezilta:
+- Estati resi a: `MATCH_WITH_KNOWN_CONFLICTS_NOT_FULL_PASS`.
+- 37 tès; 34 `MATCH_PASS`; 3 `KNOWN_SCOPE_CONFLICT_NOT_PASS`.
+- 74 pwosesis: 68 exit 0, 6 exit 1, 0 timeout.
+- 37/37 pè A/B gen stdout idantik ak stderr idantik.
+- Tout 6 stderr ki pa vid yo se egzakteman twa konfli scope yo, yon sèl pou chak bò A/B.
+- `source_lock_before` ak `source_lock_after` rete A=394, B=395.
+- Lua 5.3.6; limit pa pwosesis: CPU 110 s, wall 120 s, AS 768 MiB, FSIZE 16 MiB; limit kanpay 900 s.
 
-Chak pwosesis: CPU110s, wall120s, AS768MiB, FSIZE16MiB; kanpay 900s. Pa konfonn AS ak RSS. Yon sèl pwosesis Lua alafwa. Dosye rezilta nouvo obligatwa; pa overwrite; manifest, stdout/stderr, receipts ak ZIP konsève. Pa gen ekzekisyon nan preparasyon sa a. 
+Prèv lokal:
+- `Downloads/P02_LUA_BARRETT_REGRESSION_20261209_V001.zip`
+- 24,570 bytes; SHA256 `04ee6cb7904cb5b35fa2610316206939b6391eb1fb38f0682d627b3d675d74ee`.
+- 151 antre ZIP te louvri/dekonprese; 150/150 liy manifest SHA256 matche.
+- Lansè lokal: `RUN_P02_LUA_BARRETT_REGRESSION_V001.cmd`, 10,488 bytes, SHA256 `630132e1b43de7592936f3c9f3341d910f8f07270567d35e6f66e7190e414ae2`.
+
+### Adjudication twa konfli scope yo
+
+Tès ki pa pase yo:
+- `test/stage27_scope_tests.lua`: `Stage 28+ antre twò bonè: postStir12`.
+- `test/stage28_scope_tests.lua`: `Stage 29+ antre twò bonè: postStir12`.
+- `test/stage29_scope_tests.lua`: `Fuit oracle/oswa Stage 30+: postStir12`.
+
+Verifikasyon endepandan sou lock fiks la:
+- `src/post_stir_12.lua` gen menm Git blob nan A ak B: `a2d6a01fa4cbec6763b0bdc69566e86da976fc83`.
+- Twa tès scope yo gen menm Git blob nan A ak B: Stage27 `c06b31175e707eb9b8e7ab0570f3ffd1f1ba4472`; Stage28 `464dcb63f75b417b9fecef515a09875159c22278`; Stage29 `a991c376b708bbfc21370dd99a81a55d99e8dfbe`.
+- Kòd tès yo entèdi prezans `postStir12`, men modil la deja egziste nan baz A epi li rete idantik nan B. Twa echèk yo se konfli ant ansyen tès scope yo ak facade ki pi resan an; yo pa yon diferans ant A ak B, men yo pa PASS.
+
+Konklizyon: rezilta a montre 34 tès regresyon ki matche ak twa konfli scope ki te deja konnen. Li pa yon PASS konplè, li pa prèv vitès, epi li pa akseptasyon P02 pou pwodiksyon.
+
+## Kanpay benchmark separe — PA EGZEKITE
+
+Benchmark la pa fè pati otorizasyon regresyon an. Li mande yon nouvo desizyon eksplisit pwopriyetè a. Dimansyon prepare a se 8 pè AB/BA pou chak travay, 48 pwosesis maksimòm: postStir12, fallback modulo 720, ak fallback negatif modulo M.
+
+Kritè pwopoze yo (pa yon akseptasyon pwodiksyon): medyàn rapò CPU A/B >=1.10 pou stir, omwen 7/8 pè pi rapid; medyàn A/B >=1/1.10 pou fallback; medyàn CPU chak bò chak klas >=0.1 s, sinon `TIMING_INCONCLUSIVE`. Kenbe tout mezi, pa retire outliers, pa repete apre rezilta.
+
+Pa lanse benchmark san nouvo otorizasyon. Pa gen FullDate, Soak, CI, P03, chanjman pwodiksyon, main, merge oswa release nan dimansyon sa a.
