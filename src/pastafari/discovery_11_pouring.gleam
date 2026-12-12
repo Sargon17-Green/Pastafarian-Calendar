@@ -1,6 +1,5 @@
 // Stadio 15 / DISCOVERY 11: sinkronaj transiroj de ses bovloj per 46 gutoj.
 // Ĉi tiu produktada efektivigo ne importas la testan referencan saŭcon.
-import gleam/list
 import pastafari/bootstrap
 import pastafari/discovery_06_stones
 import pastafari/discovery_07_bowls
@@ -25,91 +24,47 @@ fn save(value: Int) -> Int {
   }
 }
 
-fn value_at(items: List(Int), index: Int) -> Int {
-  case items {
-    [] -> panic as "Mankas bovla valoro"
-    [first, ..rest] ->
-      case index == 1 {
-        True -> first
-        False -> value_at(rest, index - 1)
-      }
+// Ses valoroj estas legataj unufoje; la ringo estas en pozicia ordo.
+fn value_at(items: #(Int, Int, Int, Int, Int, Int), id: Int) -> Int {
+  case id {
+    1 -> items.0
+    2 -> items.1
+    3 -> items.2
+    4 -> items.3
+    5 -> items.4
+    6 -> items.5
+    _ -> panic as "Mankas bovla valoro"
   }
 }
 
-fn position_of(order: List(Int), wanted: Int, position: Int) -> Int {
-  case order {
-    [] -> panic as "Mankas bovla identigilo"
-    [first, ..rest] ->
-      case first == wanted {
-        True -> position
-        False -> position_of(rest, wanted, position + 1)
-      }
+fn by_identifier(
+  ids: #(Int, Int, Int, Int, Int, Int),
+  values: #(Int, Int, Int, Int, Int, Int),
+  id: Int,
+) -> Int {
+  let #(a, b, c, d, e, f) = ids
+  case id {
+    x if x == a -> values.0
+    x if x == b -> values.1
+    x if x == c -> values.2
+    x if x == d -> values.3
+    x if x == e -> values.4
+    x if x == f -> values.5
+    _ -> panic as "Mankas bovla identigilo"
   }
 }
 
-fn stone_field(stone: discovery_06_stones.Stone, position: Int) -> Int {
-  case position {
-    1 -> stone.wheat
-    2 -> stone.barley
-    3 -> stone.salt
-    4 -> stone.bitter
-    5 -> stone.red
-    6 -> stone.wheat
-    _ -> panic as "Nevalida pozicio"
-  }
-}
-
-fn pour_at(position: Int, pours: #(Int, Int, Int)) -> Int {
-  let #(first, second, third) = pours
-  case position {
-    1 -> first
-    2 -> second
-    3 -> third
-    _ -> 0
-  }
-}
-
-fn next_values(
-  identifiers: List(Int),
-  old: List(Int),
-  order: List(Int),
+fn next_value(
+  value: Int,
+  previous: Int,
+  following: Int,
+  pour: Int,
+  field: Int,
   drop: Int,
-  stone: discovery_06_stones.Stone,
-  index: Int,
-  pours: #(Int, Int, Int),
-  reversed: List(Int),
-) -> List(Int) {
-  case identifiers {
-    [] -> list.reverse(reversed)
-    [identifier, ..remaining] -> {
-      let position = position_of(order, identifier, 1)
-      let prev_position = case position == 1 {
-        True -> 6
-        False -> position - 1
-      }
-      let next_position = case position == 6 {
-        True -> 1
-        False -> position + 1
-      }
-      let previous = value_at(old, value_at(order, prev_position))
-      let following = value_at(old, value_at(order, next_position))
-      let seed =
-        value_at(old, identifier)
-        + 2
-        * previous
-        + 3
-        * following
-        + pour_at(position, pours)
-        + drop
-        + stone_field(stone, position)
-      let updated =
-        save(seed * seed + 5 * previous * following + index * position)
-      next_values(remaining, old, order, drop, stone, index, pours, [
-        updated,
-        ..reversed
-      ])
-    }
-  }
+  index_position: Int,
+) -> Int {
+  let seed = value + 2 * previous + 3 * following + pour + drop + field
+  save(seed * seed + 5 * previous * following + index_position)
 }
 
 fn pour_with_order(
@@ -119,25 +74,36 @@ fn pour_with_order(
   index: Int,
   order: List(Int),
 ) -> List(Int) {
-  let first_id = value_at(order, 1)
-  let second_id = value_at(order, 2)
-  let third_id = value_at(order, 3)
-  let first =
-    save(drop * drop + stone.wheat * value_at(old, first_id) + 3 * index)
-  let second =
-    save(drop * drop + stone.barley * value_at(old, second_id) + 5 * index)
-  let third =
-    save(drop * drop + stone.salt * value_at(old, third_id) + 7 * index)
-  next_values(
-    [1, 2, 3, 4, 5, 6],
-    old,
-    order,
-    drop,
-    stone,
-    index,
-    #(first, second, third),
-    [],
+  let assert [v1, v2, v3, v4, v5, v6, ..] = old
+  let assert [i1, i2, i3, i4, i5, i6] = order
+  let old_values = #(v1, v2, v3, v4, v5, v6)
+  let ids = #(i1, i2, i3, i4, i5, i6)
+  let a = value_at(old_values, i1)
+  let b = value_at(old_values, i2)
+  let c = value_at(old_values, i3)
+  let d = value_at(old_values, i4)
+  let e = value_at(old_values, i5)
+  let f = value_at(old_values, i6)
+  let square = drop * drop
+  let first = save(square + stone.wheat * a + 3 * index)
+  let second = save(square + stone.barley * b + 5 * index)
+  let third = save(square + stone.salt * c + 7 * index)
+  let values = #(
+    next_value(a, f, b, first, stone.wheat, drop, index),
+    next_value(b, a, c, second, stone.barley, drop, 2 * index),
+    next_value(c, b, d, third, stone.salt, drop, 3 * index),
+    next_value(d, c, e, 0, stone.bitter, drop, 4 * index),
+    next_value(e, d, f, 0, stone.red, drop, 5 * index),
+    next_value(f, e, a, 0, stone.wheat, drop, 6 * index),
   )
+  [
+    by_identifier(ids, values, 1),
+    by_identifier(ids, values, 2),
+    by_identifier(ids, values, 3),
+    by_identifier(ids, values, 4),
+    by_identifier(ids, values, 5),
+    by_identifier(ids, values, 6),
+  ]
 }
 
 pub fn pour_single_drop(
