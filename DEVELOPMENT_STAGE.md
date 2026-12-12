@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=43
-CURRENT_KIND=PATCH
-CURRENT_DISCOVERY=21
+CURRENT_STAGE=44
+CURRENT_KIND=DISCOVERY
+CURRENT_DISCOVERY=22
 CURRENT_PATCH=21
 LAST_COMPLETED_DISCOVERY=21
 LAST_COMPLETED_PATCH=21
 LAST_COMPLETED_STAGE=43
-EXPECTED_REPOSITORY_STATE=GREEN
+EXPECTED_REPOSITORY_STATE=EXPECTED_RED
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1342,3 +1342,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE44_DISCOVERY22
 
 На дев’яти входах підтверджено 5 історичних відхилень і 0 нових. Усі 255 допустимих розбиттів у правильному порядку. Для 12 великих проб незалежно відновлено ранги за оберненою формулою для набору розрізів після вилучення фіксованого розрізу. Журнал збігається побайтно, 8273 байти, 303 записи і маркер. CRC 16/16, маніфест 13/13, чотири коди 0, самотест 9/9, ізоляцію й архів підтверджено. Результат стосується відбору розбиттів. Далі історичний генератор назв.
+
+## Канонічний Stage44 DISCOVERY22 відкрито
+
+CANONICAL_STAGE44_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE44_CONTRACT=docs/STAGE44_DISCOVERY22_CONTRACT.md
+CANONICAL_STAGE44_ACCEPTANCE=NOT_ACCEPTED
+
+Старий генератор читає цифри з молодшого кінця та повторно використовує весь каталог. Прогноз — 18 розбіжностей, зокрема одна без повторень. Додано вісім граничних проб. Native потребує перевірки.
