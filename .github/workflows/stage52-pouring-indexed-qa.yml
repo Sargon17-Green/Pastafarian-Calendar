@@ -1,0 +1,54 @@
+name: Gleam Stadio52 indeksita bovla QA
+on:
+  push:
+    branches:
+      - 'qa/stage52-pouring-indexed-20261212'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Kontrolu precizan SHA, formaton, diferencialon kaj tutan testaron
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=58353b41818cf58a7abca09ae6aa2f4a95365c32
+          mkdir -p artifacts/pouring
+          {
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git merge-base --is-ancestor "$BASE" HEAD
+            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-pouring-indexed-qa.yml' 'src/pastafari/discovery_11_pouring.gleam' 'test/stage52_pouring_indexed_qa_test.gleam' | sort)"
+            test "$(git diff --name-only "$BASE" HEAD | sort)" = "$EXPECTED"
+            echo "BASE=$BASE"
+            echo "HEAD=$GITHUB_SHA"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+            if ! gleam format --check src test; then
+              while IFS= read -r -d '' file; do
+                diff -u "$file" <(gleam format --stdin < "$file") || true
+              done < <(find src test -type f -name '*.gleam' -print0)
+              exit 1
+            fi
+            /usr/bin/time -f 'SUITE_WALL_S=%e MAX_RSS_KIB=%M EXIT=%x' timeout -k 10s 900s gleam test
+            git diff --exit-code --
+            git diff --cached --exit-code --
+            test -z "$(git ls-files --others --exclude-standard -- src test)"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          } 2>&1 | tee artifacts/pouring/verification.log
+      - name: Konservu pruvon
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-pouring-indexed-qa
+          path: artifacts/pouring/verification.log
+          if-no-files-found: error
