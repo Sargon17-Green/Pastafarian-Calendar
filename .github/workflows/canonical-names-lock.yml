@@ -865,6 +865,47 @@ jobs:
           name: sm83-v32-dot-${{ github.sha }}
           path: build/v32_dot_qa/
           if-no-files-found: error
+      - name: ምግዓዘ ሚዛን ወምልካዐ ዋጋ ለበበመፍለጢያ
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 420
+          out=build/v32_tx_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          qa=tests/evidence/sm83_v32_dot_qa_20261212.json
+          cost=tests/evidence/sm83_v32_dot_cost_20261212.json
+          radix=tests/evidence/sm83_v32_join_radix_20261212.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_dot_qa/{INVERSE,NZ,DOT,COUNTS,PRICES}.txt "$out/"
+          timeout 50s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_tx.cpp -o "$RUNNER_TEMP/tx_qa"
+          timeout 45s python3 -B tests/sm83_v32_tx_plan.py "$base" "$skew" "$out/PLAN.json" | tee -a "$out/run.log"
+          cmp "$out/PLAN.json" tests/evidence/sm83_v32_tx_plan_20261212.json
+          timeout 45s python3 -B tests/sm83_v32_tx_tiny.py "$RUNNER_TEMP/tx_qa" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_tx_tiny_20261212.json
+          timeout 390s python3 -B tests/sm83_v32_tx_qa.py "$RUNNER_TEMP/tx_qa" "$base" "$skew" "$qa" "$out/INVERSE.txt" "$out/DOT.txt" "$out/TX.txt" "$out/QA.json" | tee -a "$out/run.log"
+          cmp "$out/QA.json" tests/evidence/sm83_v32_tx_qa_20261212.json
+          timeout 210s python3 -B tests/sm83_v32_tx_cost.py "$RUNNER_TEMP/tx_qa" "$base" "$skew" "$cost" "$out/INVERSE.txt" "$out/NZ.txt" "$out/COUNTS.txt" "$out/PRICES.txt" "$out/TX.txt" "$out/EXTRA_TX.txt" "$out/MARGINS.txt" "$out/COST.json" | tee -a "$out/run.log"
+          cmp "$out/COST.json" tests/evidence/sm83_v32_tx_cost_20261212.json
+          timeout 100s python3 -B tests/sm83_v32_tx_relax.py "$base" "$skew" "$out/INVERSE.txt" "$out/NZ.txt" "$out/RELAX.json" | tee -a "$out/run.log"
+          cmp "$out/RELAX.json" tests/evidence/sm83_v32_tx_relax_20261212.json
+          timeout 120s python3 -B tests/sm83_v32_tx_audit.py "$base" "$skew" "$out/INVERSE.txt" "$out/NZ.txt" "$out/COUNTS.txt" "$out/TX.txt" "$out/EXTRA_TX.txt" "$out/MARGINS.txt" "$radix" "$out/COST.json" "$out/AUDIT.json" | tee -a "$out/run.log"
+          cmp "$out/AUDIT.json" tests/evidence/sm83_v32_tx_audit_20261212.json
+          timeout 115s python3 -B tests/sm83_v32_tx_zech.py "$base" "$skew" "$out/DOT.txt" "$out/ZECH.json" | tee -a "$out/run.log"
+          cmp "$out/ZECH.json" tests/evidence/sm83_v32_tx_zech_20261212.json
+          cp tests/sm83_v32_tx.cpp tests/sm83_v32_tx_{plan,tiny,qa,cost,relax,audit,zech}.py tests/sm83_v32_crt_{sweep,dual}.py tests/sm83_v32_dot_{collect,floor}.py tests/sm83_v32_reuse_audit.py tests/sm83_v32_join_plan.py tests/sm83_v32_{hierarchy,share}_tiny.py "$base" "$skew" "$qa" "$cost" "$radix" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum PLAN.json TINY.json QA.json COST.json RELAX.json AUDIT.json ZECH.json INVERSE.txt NZ.txt DOT.txt COUNTS.txt PRICES.txt TX.txt EXTRA_TX.txt MARGINS.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 38
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-tx-${{ github.sha }}
+          path: build/v32_tx_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest

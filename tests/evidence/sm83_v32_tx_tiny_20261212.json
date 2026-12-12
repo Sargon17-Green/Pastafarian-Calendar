@@ -1,0 +1,82 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-tx-tiny-v1",
+  "result": "PASS",
+  "inputs": 492,
+  "dotInputs": 490,
+  "cutPrimePairs": 2656,
+  "comparisons": 10624,
+  "profiles": {
+    "1": {
+      "P": 38076,
+      "Q": 136320,
+      "A": 53232,
+      "reads": 131084,
+      "writes": 35089,
+      "peakWords": 76,
+      "leaves": 16381,
+      "terms": 23720,
+      "weightDiffs": 18315,
+      "joinT": 4022880
+    },
+    "2": {
+      "P": 36590,
+      "Q": 128790,
+      "A": 40093,
+      "reads": 84074,
+      "writes": 17569,
+      "peakWords": 76,
+      "leaves": 6551,
+      "terms": 28100,
+      "weightDiffs": 9555,
+      "joinT": 2830992
+    },
+    "4": {
+      "P": 33784,
+      "Q": 115300,
+      "A": 29243,
+      "reads": 43288,
+      "writes": 2192,
+      "peakWords": 74,
+      "leaves": 2860,
+      "terms": 29928,
+      "weightDiffs": 1322,
+      "joinT": 1748888
+    },
+    "8": {
+      "P": 33869,
+      "Q": 115346,
+      "A": 28427,
+      "reads": 40587,
+      "writes": 812,
+      "peakWords": 70,
+      "leaves": 2696,
+      "terms": 30308,
+      "weightDiffs": 516,
+      "joinT": 1677092
+    }
+  },
+  "coverage": {
+    "checkedNodes": 38293,
+    "combineCancellation": 2,
+    "dotCancellation": 7,
+    "inputCancellation": 3,
+    "lowByteZero": 1261,
+    "multiBlock": 71,
+    "split2": 1746,
+    "split3": 8059,
+    "swaps": 4301,
+    "tail0": 836,
+    "tail1": 21490,
+    "tail2": 5064,
+    "tail3": 1098,
+    "unequal3": 1091,
+    "weightCancellation": 2,
+    "zeroProducts": 16,
+    "zeroResidues": 8
+  },
+  "inputSHA256": "b085f2ae0e52feea842b2a9a0c0fbf5f2b88c1bf33f1374bcbc195c552d4e4c9",
+  "outputSHA256": "83f7e16f8649f76c6eead8191c01ef9e6156ca66a857aac1a4d29edfd01037d1",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

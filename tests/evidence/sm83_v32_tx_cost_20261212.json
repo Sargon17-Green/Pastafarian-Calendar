@@ -1,0 +1,151 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-tx-cost-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "grid": 4096,
+  "thresholds": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "dotCostSHA256": "604750a556c0162e623ed6a4ad106ec674b04846c8a2af577fe2a25909f00874",
+  "fields": [
+    "tag",
+    "p",
+    "directCut",
+    "directT",
+    "splitCut",
+    "k",
+    "frontAndScaleT",
+    "ioT",
+    "arithmeticT",
+    "gapT"
+  ],
+  "extraSHA256": "d16b56d1bec49b30498a624ffbc5361bbd4f6aeab08317cc924d2b07d061ee81",
+  "marginsSHA256": "46f9b6fb6be6b702ca9ea36e62b685a149ad99c1c493c702a6e2a6a9c0e583a1",
+  "inputs": [
+    {
+      "tag": "S1252",
+      "primes": 5785,
+      "choices": 3459430,
+      "recursive": 2470195,
+      "direct": 989235,
+      "ioOnlyMin": [
+        -152656,
+        63361,
+        39,
+        16
+      ],
+      "extraChecks": 9855,
+      "fromCache": 2,
+      "retained": [
+        [
+          39,
+          16,
+          5785
+        ],
+        [
+          40,
+          16,
+          4072
+        ]
+      ],
+      "minGapT": 4,
+      "minGapPrime": 21569,
+      "minGapCut": 40,
+      "minGapK": 16,
+      "histogram": [
+        [
+          46,
+          0,
+          5785
+        ]
+      ],
+      "marginsSHA256": "03e0dd7feab829537ecd0e5bfe1c4e4cdf5398d02a52a588b3518d0f7e85c31d",
+      "crtT": 149675488,
+      "dual": {
+        "need": 115148656,
+        "numerator": 1979553,
+        "denominator": 16384,
+        "discount": 7947886960504,
+        "support": 115111032,
+        "lowerT": 13427428008
+      },
+      "withCRT": 13577103496,
+      "forceSplitDual": {
+        "need": 115148656,
+        "numerator": 2091581,
+        "denominator": 16384,
+        "discount": 11834536393257,
+        "support": 115149405,
+        "lowerT": 13977551555
+      },
+      "forceSplitWithCRT": 14127227043
+    },
+    {
+      "tag": "L5778",
+      "primes": 5785,
+      "choices": 3459430,
+      "recursive": 2695810,
+      "direct": 763620,
+      "ioOnlyMin": [
+        4737892,
+        64693,
+        45,
+        64
+      ],
+      "extraChecks": 0,
+      "fromCache": 0,
+      "retained": [],
+      "minGapT": 4737892,
+      "minGapPrime": 64693,
+      "minGapCut": 45,
+      "minGapK": 64,
+      "histogram": [
+        [
+          1,
+          1,
+          5656
+        ],
+        [
+          46,
+          0,
+          129
+        ]
+      ],
+      "marginsSHA256": "b7b503a9728932fefd6618b399acf4f7e4c8c7fa71fb2f39a9f06cf67cfbc277",
+      "crtT": 192713328,
+      "dual": {
+        "need": 130565935,
+        "numerator": 1360612,
+        "denominator": 16384,
+        "discount": 3521612982440,
+        "support": 130581114,
+        "lowerT": 10627927550
+      },
+      "withCRT": 10820640878,
+      "forceSplitDual": {
+        "need": 130565935,
+        "numerator": 2568636,
+        "denominator": 16384,
+        "discount": 8276706889964,
+        "support": 130556661,
+        "lowerT": 19964578499
+      },
+      "forceSplitWithCRT": 20157291827
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

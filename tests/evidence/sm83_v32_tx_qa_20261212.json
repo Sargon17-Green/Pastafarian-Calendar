@@ -1,0 +1,125 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-tx-qa-v1",
+  "result": "PASS",
+  "fields": [
+    "p",
+    "u",
+    "k",
+    "left",
+    "right",
+    "residue",
+    "P",
+    "Q",
+    "A",
+    "reads",
+    "writes",
+    "peakWords",
+    "leaves",
+    "terms",
+    "weightDiffs"
+  ],
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "dotSHA256": "3123fd66dbcbdf02b43602dd9360bc26f8ec19e5a8e0ef3ee4346e84a522fbc0",
+  "txSHA256": "9a91fd270fa8cac623dd54c6e2e52edfe82c2e785f513e66c2f3a78bc1f95808",
+  "inputs": [
+    {
+      "tag": "S1252",
+      "rows": 2289,
+      "directChecks": 1737,
+      "countsK4": {
+        "P": 1082471717,
+        "Q": 4279092422,
+        "A": 2213209548,
+        "reads": 3834924374,
+        "writes": 1447178496,
+        "leaves": 91345932,
+        "terms": 813054032,
+        "weightDiffs": 918735270,
+        "txT": 132122174812,
+        "dotT": 501209606128,
+        "cheaper": 1624,
+        "equal": 22,
+        "dearer": 91
+      },
+      "rowsSHA256": "02250307239744f63d161a1b3b5c7e3d5df9c46a6054119d10c12fa6b30f349e",
+      "gridPrime": 65521,
+      "bestK": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          16,
+          32
+        ],
+        [
+          32,
+          11
+        ]
+      ],
+      "fromTX": 1233,
+      "smallPowers": 757,
+      "moduli": 1990,
+      "allPowers": 6634,
+      "Bbits": 28113,
+      "Mbits": 28124,
+      "Nbits": 27676,
+      "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e"
+    },
+    {
+      "tag": "L5778",
+      "rows": 2530,
+      "directChecks": 1978,
+      "countsK4": {
+        "P": 1285184823,
+        "Q": 5080513462,
+        "A": 2636491044,
+        "reads": 4574754426,
+        "writes": 1726878534,
+        "leaves": 109089438,
+        "terms": 964342163,
+        "weightDiffs": 1096718426,
+        "txT": 157421424116,
+        "dotT": 592541588808,
+        "cheaper": 1956,
+        "equal": 22,
+        "dearer": 0
+      },
+      "rowsSHA256": "27a1b6702d85b96da6791d5f99fc2ffa4e9c260f0b7da35340f008c2d328992c",
+      "gridPrime": 65521,
+      "bestK": [
+        [
+          1,
+          2
+        ],
+        [
+          16,
+          30
+        ],
+        [
+          32,
+          14
+        ]
+      ],
+      "fromTX": 1474,
+      "smallPowers": 757,
+      "moduli": 2231,
+      "allPowers": 6634,
+      "Bbits": 31877,
+      "Mbits": 31890,
+      "Nbits": 31483,
+      "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0"
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
