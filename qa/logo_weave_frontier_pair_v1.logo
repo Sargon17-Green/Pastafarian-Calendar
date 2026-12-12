@@ -1,0 +1,48 @@
+; PC-BRANCH-LOGO-IDO | QA interna por la selekto inter jam apertita etiketi.
+; :n esas la sumo di ta bloki, :w lia pezo sen la komuna faktoro.
+; :q esas valida interna rango dum desrango. Dum rango uzez nur :target.
+; :a, :o, :c e :s venas de la kontrolita stato di qa.fj.walk.
+; Ekiro [j m anteaSumo novaW novaN]. La vektoro :a restas senchanja.
+to qa.fh.block :n :w :q :decode :target :a :o :c :s
+  if (or (:c > :o) (:s < 1) ((bi.sign :n) <> 1) ((bi.sign :w) <> 1)) [output []]
+  localmake "cap (int (((count (bi.digits :n)) + 2) / 3))
+  localmake "nn qa.ft.from :n :cap
+  localmake "ww qa.ft.from :w :cap
+  localmake "prevn qa.ft.from bi.zero :cap
+  localmake "prevw qa.ft.from bi.zero :cap
+  localmake "qq []
+  if :decode [
+    if or ((bi.sign :q) <> 1) (bi.gt :q :n) [output []]
+    make "qq qa.ft.from :q :cap
+  ]
+  localmake "j :o
+  localmake "m 0
+  localmake "done "false
+  localmake "tmp []
+  while [:j >= :c] [
+    make "m item :j :a
+    ifelse :j = :c [
+      setitem 0 :prevn 0
+      setitem 0 :prevw 0
+    ] [
+      if not (qa.ft.ratio :nn :prevn (:s - :m) (:s - 1)) [output []]
+      if not (qa.ft.ratio :ww :prevw (:s - :m) (:s - 1)) [output []]
+    ]
+    ifelse :decode [make "done qa.ft.gt :qq :prevn] [make "done (:target = :j)]
+    if :done [
+      if and (:m = 1) (:j <> :c) [output []]
+      if not (qa.ft.shift :nn :prevn -1) [output []]
+      if not (qa.ft.shift :ww :prevw -1) [output []]
+      output (list :j :m (qa.ft.to :prevn) (qa.ft.to :ww) (qa.ft.to :nn))
+    ]
+    make "tmp :nn
+    make "nn :prevn
+    make "prevn :tmp
+    make "tmp :ww
+    make "ww :prevw
+    make "prevw :tmp
+    make "s (:s - :m)
+    make "j (:j - 1)
+  ]
+  output []
+end
