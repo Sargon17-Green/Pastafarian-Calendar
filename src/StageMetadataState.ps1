@@ -426,7 +426,7 @@ function Get-Stage45AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     # Sa Stage46, i-project muna ang eksaktong Stage45 bytes bago kunin ang Stage44 view.
     # Pinananatili nito ang backward compatibility ng Stage24-30 predecessor tests.
-    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) {
+    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         return Get-Stage45AncestorMetadataBytes -Bytes $stage45Bytes
     }

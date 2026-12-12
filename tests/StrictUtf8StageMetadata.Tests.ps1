@@ -242,6 +242,9 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
     $g4Lf = [string][char]10
     [byte[]]$g4Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $strictMetadataBytes
     if ((Get-Stage45MetadataRoute -Bytes $g4Ancestor) -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Hindi eksakto ang G4 ancestor' }
+    [byte[]]$g4LegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $strictMetadataBytes
+    [byte[]]$g4ExpectedLegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $g4Ancestor
+    if ((Get-Stage45MetadataRoute -Bytes $g4ExpectedLegacyAncestor) -cne 'PRODUCTION_READINESS_CANDIDATE' -or [Convert]::ToBase64String($g4LegacyAncestor) -cne [Convert]::ToBase64String($g4ExpectedLegacyAncestor)) { throw 'Hindi eksakto ang tuwirang G4 projection para sa lumang regression' }
     $g4Compat = Get-Stage43PredecessorCompatibilityState -Bytes $strictMetadataBytes -RepositoryRoot $strictUtf8MetadataRoot
     if (-not $g4Compat.Success -or $g4Compat.Stage46Profile -cne 'SEAL_PENDING_CANDIDATE_ANCESTOR_ONLY') { throw 'Hindi eksakto ang G4 compatibility' }
     $g4Changes = @(
@@ -283,6 +286,9 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
         $rejected = $false
         try { $null = Get-Stage46AncestorMetadataBytes -Bytes $mutated } catch { $rejected = $true }
         if (-not $rejected) { throw ('Tinanggap ang G4 mutation projection: '+$g4Rejected) }
+        $legacyRejected = $false
+        try { $null = Get-Stage45AncestorMetadataBytes -Bytes $mutated } catch { $legacyRejected = $true }
+        if (-not $legacyRejected) { throw ('Tinanggap ng lumang bridge ang G4 mutation: '+$g4Rejected) }
         $g4Rejected++
     }
     if ($g4Rejected -ne 39) { throw 'Hindi eksaktong 39 ang tinanggihang G4 mutation' }
@@ -292,6 +298,9 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
     if ((Get-Stage46MetadataRoute -Bytes $g3Bytes) -cne 'EVIDENCE_ONLY_CANDIDATE') { throw 'Hindi napanatili ang eksaktong G3 route' }
     [byte[]]$g3Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $g3Bytes
     if ([Convert]::ToBase64String($g3Ancestor) -cne [Convert]::ToBase64String($g4Ancestor)) { throw 'Hindi magkapareho ang G3 at G4 ancestor' }
+    [byte[]]$g3LegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $g3Bytes
+    if ([Convert]::ToBase64String($g3LegacyAncestor) -cne [Convert]::ToBase64String($g4LegacyAncestor)) { throw 'Hindi magkapareho ang lumang G3 at G4 projection' }
+    Write-Host 'STAGE46_LEGACY_BRIDGE=G3_G4_EXACT_39_REJECTED'
     Write-Host 'STAGE46_SEAL_PENDING_CLASSIFIER=1_POSITIVE_39_REJECTED'
 }
 
