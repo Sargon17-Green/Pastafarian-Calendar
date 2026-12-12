@@ -10,9 +10,7 @@ fn words(k: Int, digits: List(Int)) -> List(List(Int)) {
     0 -> [[]]
     _ -> {
       let tails = words(k - 1, digits)
-      list.flat_map(digits, fn(x) {
-        list.map(tails, fn(tail) { [x, ..tail] })
-      })
+      list.flat_map(digits, fn(x) { list.map(tails, fn(tail) { [x, ..tail] }) })
     }
   }
 }
@@ -44,9 +42,7 @@ fn totals(
     True -> acc
     False -> {
       let wanted =
-        list.filter(rows, fn(row) {
-          list.fold(row, 0, fn(a, b) { a + b }) == t
-        })
+        list.filter(rows, fn(row) { list.fold(row, 0, fn(a, b) { a + b }) == t })
       let n = check_rows(wanted, t, k, high, 1)
       month_lengths.count(t, k, 4, high) |> should.equal(n)
       totals(t + 1, k, high, rows, #(acc.0 + 1, acc.1 + n))
