@@ -45,10 +45,12 @@ Verifikasyon endepandan sou lock fiks la:
 
 Konklizyon: rezilta a montre 34 tès regresyon ki matche ak twa konfli scope ki te deja konnen. Li pa yon PASS konplè, li pa prèv vitès, epi li pa akseptasyon P02 pou pwodiksyon.
 
-## Kanpay benchmark separe — PA EGZEKITE
+## Kanpay benchmark separe — OTORIZE YON SÈL FWA; EGZEKISYON ANNATANT
 
-Benchmark la pa fè pati otorizasyon regresyon an. Li mande yon nouvo desizyon eksplisit pwopriyetè a. Dimansyon prepare a se 8 pè AB/BA pou chak travay, 48 pwosesis maksimòm: postStir12, fallback modulo 720, ak fallback negatif modulo M.
+Pwopriyetè a apwouve yon sèl kanpay benchmark A/B nan konvèsasyon 2026-12-12 la; apwobasyon an anrejistre nan Issue #29. Dimansyon an rete egzakteman 8 pè AB/BA pou chak travay, 48 pwosesis maksimòm: 12 travay postStir12 sou sis vektè bowls, 512 rès modulo 720, ak 512 rès negatif modulo M. Chak pè altène lòd A/B pou diminye efè lòd.
 
-Kritè pwopoze yo (pa yon akseptasyon pwodiksyon): medyàn rapò CPU A/B >=1.10 pou stir, omwen 7/8 pè pi rapid; medyàn A/B >=1/1.10 pou fallback; medyàn CPU chak bò chak klas >=0.1 s, sinon `TIMING_INCONCLUSIVE`. Kenbe tout mezi, pa retire outliers, pa repete apre rezilta.
+Kritè pwopoze yo (pa yon akseptasyon pwodiksyon): medyàn rapò CPU A/B >=1.10 pou stir, omwen 7/8 pè pi rapid; medyàn A/B >=1/1.10 pou chak klas fallback; medyàn CPU chak bò chak klas >=0.1 s, sinon `TIMING_INCONCLUSIVE`. Tout 8 pè ak tout mezi dwe rete nan rapò a; pa retire outliers, pa repete, pa chanje vektè apre lansman. Rezilta `BENCHMARK_THRESHOLD_MET` se sèlman satisfaksyon papòt benchmark limite a, li pa akseptasyon pwodiksyon.
 
-Pa lanse benchmark san nouvo otorizasyon. Pa gen FullDate, Soak, CI, P03, chanjman pwodiksyon, main, merge oswa release nan dimansyon sa a.
+Limit chak pwosesis: CPU110s, wall120s, AS768MiB, FSIZE16MiB; limit kanpay 900s ak watchdog ekstèn 1500s+10s. Preflight la dwe verifye resous lame, hash pake Lua5.3.6, sous 394/395 blob, script, oracle, classifier ak chemen rezilta fre. Pa gen enstalasyon sistèm; pakè yo ekstrè nan espas tanporè. Yon sèl lansman; rezilta yo dwe konsève menm si papòt la pa satisfè.
+
+Pa repete regresyon 37 tès yo, pa egzekite CI, Soak, P03 oswa FullDate, pa chanje sous pwodiksyon, main, merge oswa release. P02 pwodiksyon rete NOT_ACCEPTED.
