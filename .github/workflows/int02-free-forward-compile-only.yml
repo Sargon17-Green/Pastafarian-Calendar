@@ -1,0 +1,59 @@
+name: INT02 正向释放候选（仅编译）
+on:
+  push:
+    branches:
+      - qa/cobol-int02-cache-snapshot-native-smoke-20261207
+    paths:
+      - "qa/int02-free-forward/**"
+      - ".github/workflows/int02-free-forward-compile-only.yml"
+permissions:
+  contents: read
+jobs:
+  compile-only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 固定基线、抽象语义模型与隔离生成
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "2854c47086d3928ab1c691210a616ad79010d3e2"
+          git diff --exit-code 2854c47086d3928ab1c691210a616ad79010d3e2 HEAD -- src qa/int02-cache-snapshot qa/int02-max-legal qa/int02-perf-diagnostic .github/approvals
+          python3 -m py_compile qa/int02-free-forward/generate.py
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- timeout --kill-after=5s 85s python3 qa/int02-perf-diagnostic/model.py | tee model.log
+          python3 qa/int02-perf-diagnostic/generate.py | tee generate.log
+          python3 qa/int02-free-forward/generate.py | tee candidate.log
+      - name: 安装固定系列编译器
+        run: |
+          set -euo pipefail
+          sudo timeout --kill-after=5s 90s apt-get update
+          sudo timeout --kill-after=5s 90s apt-get install -y gnucobol3
+          cobc --version | tee compiler.log
+      - name: 严格编译候选，不执行原生
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -c qa/int02-perf-diagnostic/profile.c -o build/profile.o
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -c qa/int02-cache-snapshot/allocation_probe_support.c -o build/support.o
+          /usr/bin/prlimit --cpu=55:60 --as=805306368 -- timeout --kill-after=5s 85s cobc -std=default -free -Wall -Wextra -Wno-terminator -Wstrict-typing -Wcall-params -Wlinkage -Wtruncate -Werror -x -o build/int02-free-forward build/diag-driver.cob build/diag-rank.cob build/free-forward-bigint.cob build/profile.o build/support.o 2>&1 | tee compile.log
+          test -s build/int02-free-forward
+          sha256sum qa/int02-free-forward/generate.py qa/int02-cache-snapshot/{calendar_weaving_rank.cob,big_integer.cob,allocation_probe_support.c} qa/int02-max-legal/max_legal_probe.cob qa/int02-perf-diagnostic/*.{py,c} build/diag-*.cob build/free-forward-bigint.cob build/int02-free-forward diagnostic-model.json > source-sha256.txt
+          echo NATIVE=NOT_RUN > native-state.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: INT02-FREE-FORWARD-COMPILE-ONLY
+          path: |
+            build/diag-*.cob
+            build/free-forward-bigint.cob
+            build/int02-free-forward
+            diagnostic-model.json
+            model.log
+            generate.log
+            candidate.log
+            compiler.log
+            compile.log
+            source-sha256.txt
+            native-state.txt
