@@ -23,7 +23,7 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = 16576f3411ae1da664fba391b4a3a73784ec108d
+test "$(git rev-parse HEAD^)" = 6b95f9fce7ee8745b94ffd453fcb974e3e50a891
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 test ! -s "$out/worktree-status.txt"
 git merge-base --is-ancestor dafade217526aaae814dcdfabc6fe35af5c0574b HEAD
@@ -45,7 +45,7 @@ grep -Fq '2.10.0' "$out/compiler.txt"
 timeout --kill-after=5s 30s python3 -B test/stage55_audit_audit.py --self-test > "$out/selftest.log" 2>&1
 grep -Fxq 'STAGE_55_AUDIT_AUDITOR_SELFTEST=PASS|rejected=9' "$out/selftest.log"
 set +e
-timeout --kill-after=10s 240s chpl --fast --checks -M src -M test test/stage55_audit_tests.chpl -o "$scratch/stage55" > "$out/compile.log" 2>&1
+timeout --kill-after=10s 240s chpl -M src -M test test/stage55_audit_tests.chpl -o "$scratch/stage55" > "$out/compile.log" 2>&1
 rc=$?
 set -e
 printf '%s\n' "$rc" > "$out/compile.exit"

@@ -93,8 +93,16 @@ module AuditPrimitives {
         const space = if width == 3 then m3 else m2;
         var wide = initial + (3+step)*M;
         if width == 3 then wide += (3+2*step)*m2;
+        const squareRef = new bigint("28948022309329048855892746252171976962977213799489202546401021394546514198529");
+        const requiredN = if probe == 1 then M+1 else squareRef+(probe-2);
+        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід до вибору.");
         const actual = patch14Pick(ctx,source,n);
+        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід після вибору.");
         const normative = NormativeOracle.chooseRank(reference,n);
+        checkAudit(n == requiredN && m2 == squareRef, "Змінився вхід після еталона.");
+        const direct = if probe == 1 then (if step == 1 then M+1 else new bigint(2))
+                       else if probe == 2 then 4+(3+step)*M
+                       else if step == 1 then 4*M-1 else 3+2*M;
         if actual.places != width || actual.space != space || actual.wide0 != wide ||
            actual.rejected != 0 || actual.accepted != wide || actual.selected != normative {
           writeln("PROBE|",probe,"|",step,"|",n,"|",source.first,"|",source.step,"|",initial,"|",reference.first);
@@ -103,7 +111,7 @@ module AuditPrimitives {
         }
         checkAudit(actual.places == width && actual.space == space && actual.wide0 == wide &&
                    actual.rejected == 0 && actual.accepted == wide &&
-                   actual.selected == NormativeOracle.chooseRank(reference,n),
+                   actual.selected == NormativeOracle.chooseRank(reference,n) && actual.selected == direct,
                    "Помилка розрядності чи рангу широкого вибору.");
       }
       // Останній елемент квадрата є єдиним відхиленням для M+1.
