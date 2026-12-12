@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=50
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=51
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=25
-CURRENT_PATCH=24
+CURRENT_PATCH=25
 LAST_COMPLETED_DISCOVERY=25
 LAST_COMPLETED_PATCH=24
 LAST_COMPLETED_STAGE=50
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1524,3 +1524,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE51_PATCH25
 
 На всіх 4244 днях відтворено історичну формулу. Єдиний збіг на першому дні. На позиції 8 повертається 8 замість 2, на останній — 4244 замість 105. Усі рядки відновлено з попереднього архіву за позиціями кожного місяця, журнал 124085 байтів. Перевірено завдання та журнал, CRC 16/16, маніфест 13/13, коди 0 та самотест 9/9. Далі точний підрахунок появ.
+
+## Канонічний Stage51 PATCH25 відкрито
+
+CANONICAL_STAGE51_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE51_CONTRACT=docs/STAGE51_PATCH25_CONTRACT.md
+CANONICAL_STAGE51_ACCEPTANCE=NOT_ACCEPTED
+
+Після обчислення старої оцінки рахуємо появи відповідного місяця до цільової позиції включно. Виправлення перевіряється окремо для кожного із 4244 днів. У локальному самотесті виправлено виклик відсутньої допоміжної функції перед запуском CI.
