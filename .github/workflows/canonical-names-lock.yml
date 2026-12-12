@@ -117,6 +117,12 @@ on:
       - 'test/run_stage50_discovery25_tests.sh'
       - 'docs/STAGE50_DISCOVERY25_CONTRACT.md'
       - '.github/workflows/chapel-stage50-discovery25.yml'
+      - 'src/Patch25OccurrenceDay.chpl'
+      - 'test/stage51_patch25_tests.chpl'
+      - 'test/stage51_patch25_audit.py'
+      - 'test/run_stage51_patch25_tests.sh'
+      - 'docs/STAGE51_PATCH25_CONTRACT.md'
+      - '.github/workflows/chapel-stage51-patch25.yml'
   pull_request:
 
 permissions:

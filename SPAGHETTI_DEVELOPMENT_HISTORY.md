@@ -479,3 +479,20 @@ CANONICAL_STAGE50_CONTRACT=docs/STAGE50_DISCOVERY25_CONTRACT.md
 CANONICAL_STAGE50_ACCEPTANCE=NOT_ACCEPTED
 
 Історична оцінка дня місяця від початку року перевіряється на кожній позиції підтвердженого плетіння для 45 місяців. Контроль — перший день. Очікуємо точний архів.
+
+## 2026-12-12 — Канонічний Stage50 DISCOVERY25 прийнято
+
+CANONICAL_STAGE50_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+TEST_HEAD=2601c057d695b689a6dcc0aab462f28dbf2c4c14
+TREE=7f5e4e8a3d0e562d2c598cc643e6cfba14c8380b
+PARENT=aecf63bd5f752b938de6c8ea9cd129077576f3e3
+RUN=48991559933
+JOB=150687077007
+ARTIFACT=16623897967
+ZIP_SHA256=86b2c466e6e2e5ad63b7733bf18930cfa7d44a136a2c707cd7113ab81a19efe1
+ZIP_BYTES=43288
+NATIVE_LOG_SHA256=96ec5b9ad3344df4dc04afc1280cb10b0793a9182ada8c21458cb65e446faa8e
+PRODUCTION_GATE=NOT_ACCEPTED
+CANONICAL_NEXT=STAGE51_PATCH25
+
+На всіх 4244 днях відтворено історичну формулу. Єдиний збіг на першому дні. На позиції 8 повертається 8 замість 2, на останній — 4244 замість 105. Усі рядки відновлено з попереднього архіву за позиціями кожного місяця, журнал 124085 байтів. Перевірено завдання та журнал, CRC 16/16, маніфест 13/13, коди 0 та самотест 9/9. Далі точний підрахунок появ.
