@@ -1,0 +1,45 @@
+{
+  "rank": {
+    "families": 28,
+    "internal_cases": 252,
+    "valid_rows": 15322,
+    "control_cases": 84,
+    "control_rows": 7530,
+    "invalid_rows": 10702,
+    "rows": 33554,
+    "first_invalid": {
+      "g": "7",
+      "k": "6",
+      "r": "1",
+      "family_rank": "6",
+      "parts": "2:1:1:1:1:1"
+    }
+  },
+  "selection": {
+    "cases": 24,
+    "differences": 2,
+    "missing_boundary": 0,
+    "changed_cases": [
+      [
+        "foundation",
+        7,
+        "r1"
+      ],
+      [
+        "foundation",
+        7,
+        "rmid"
+      ]
+    ],
+    "missing_cases": [],
+    "rejected_steps": 0
+  },
+  "bad_inputs_rejected": 15,
+  "max_runtime_ms": 18324.1,
+  "artifact_sha256": "60dc67c68711848df8c2d1a5f6b3219d20e3d07d75842e4ce60aa63d04449bd9",
+  "byte_size": 175651,
+  "crc_entries": 31,
+  "manifest_entries": 30,
+  "run_id": 48988266947,
+  "tested_sha": "26c4322f1de8ce67842b7957147bfc5d1524f4ae"
+}
