@@ -13,12 +13,17 @@ $head = ((& git -C $root rev-parse HEAD) -join '').Trim()
 if ($LASTEXITCODE -ne 0 -or $head -cne $ExpectedHead) { throw 'Hindi tugma ang eksaktong Stage46 checkout SHA' }
 [byte[]]$liveBytes = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
 $route = Get-Stage46MetadataRoute -Bytes $liveBytes
-if ($route -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) { throw 'Hindi wasto ang live Stage46 metadata route' }
-$candidate = $route -ceq 'EVIDENCE_ONLY_CANDIDATE'
+if ($route -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) { throw 'Hindi wasto ang live Stage46 metadata route' }
+$candidate = $route -cin @('EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')
+$sealPending = $route -ceq 'SEAL_PENDING_CANDIDATE'
 $result = 'BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
 if ($candidate) {
     if ($env:STAGE46_EXECUTION_ROUTE -cne $route -or $env:STAGE44_PREDECESSOR_RECHECK -cne 'success' -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Hindi wasto ang G3 same-run dependency' }
     $result = 'G3_CANDIDATE_MATRIX_PASS_NOT_ACCEPTED'
+}
+if ($sealPending) {
+    if ($ExpectedHead -ceq '7ffee844b7b7eec2eaceadf7ecf2e530ac90cd6a' -or $RunId -ceq '48824531013' -or $RunId -cne $env:GITHUB_RUN_ID) { throw 'Hindi bagong eksaktong G4 run ang ebidensya' }
+    $result = 'G4_SEAL_MATRIX_PASS_NOT_ACCEPTED'
 }
 if (@(& git -C $root status --porcelain --untracked-files=no).Count -ne 0) { throw 'May binagong tracked file pagkatapos ng Stage46' }
 $metadataPath = Join-Path $root 'stage46-third-neighbor-metadata.txt'
@@ -39,6 +44,7 @@ $required = @(
     'STAGE46_ACTIVATION','STAGE46_ACCEPTANCE'
 )
 if ($candidate) { $required += @('STAGE46_STAGE44_PREDECESSOR_RECHECK','STAGE46_RUN_ATTEMPT') }
+if ($sealPending) { $required += @('STAGE46_G3_RECEIPT_SHA256','STAGE46_METADATA_ACTIVATION','STAGE46_METADATA_NATIVE_ACCEPTANCE','STAGE46_SEAL_COMMIT_NATIVE_RECHECK') }
 $parsed = ConvertFrom-StrictStageMetadataBytes -Bytes $metadataBytes -RequiredKeys $required
 if (-not $parsed.Success -or $parsed.Values.Count -ne $required.Count) { throw 'Hindi eksakto ang Stage46 evidence inventory' }
 $expected = @{
@@ -76,6 +82,12 @@ if ($candidate) {
     $expected['STAGE46_SHORT_REJECTING_CASES']='480'
     $expected['STAGE46_WIDE_REJECTING_CASES']='480'
 }
+if ($sealPending) {
+    $expected['STAGE46_G3_RECEIPT_SHA256']='1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050'
+    $expected['STAGE46_METADATA_ACTIVATION']='EVIDENCE_ONLY_CONFIRMED'
+    $expected['STAGE46_METADATA_NATIVE_ACCEPTANCE']='IMPLEMENTING_SHA_ACCEPTED'
+    $expected['STAGE46_SEAL_COMMIT_NATIVE_RECHECK']='PENDING_NEW_SHA'
+}
 foreach ($key in $expected.Keys) {
     if (-not $parsed.Values.ContainsKey($key) -or $parsed.Values[$key] -cne $expected[$key]) {
         throw ('Hindi tugma ang Stage46 evidence field: ' + $key)
@@ -92,5 +104,6 @@ $transcriptLines = @(Get-Content -LiteralPath $transcriptPath)
 if (@($transcriptLines | Where-Object { $_ -ceq ('STAGE46_RESULT=' + $result) }).Count -ne 1) {
     throw 'Nawawala o nadoble ang terminal marker ng Stage46 transcript'
 }
-if ($candidate) { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_G3_MATRIX_ONLY_NOT_ACCEPTED' }
+if ($sealPending) { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_G4_MATRIX_ONLY_NOT_ACCEPTED' }
+elseif ($candidate) { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_G3_MATRIX_ONLY_NOT_ACCEPTED' }
 else { Write-Host 'STAGE46_EVIDENCE_VALIDATION=PASS_RESEARCH_ONLY_NOT_ACCEPTED' }

@@ -535,6 +535,52 @@ function Get-Stage46CandidateAncestorMetadataBytes {
     [byte[]]$ancestor = Get-Stage46ResearchAncestorMetadataBytes -Bytes $researchBytes
     return ,$ancestor
 }
+# Kandidato sa G4: eksaktong nakapirming resibo at profile, hindi pinal na pagtanggap.
+function Get-Stage46SealPendingAncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    if ($digest -cne 'e6ab09fbadd59af73902d0134b6992b541cfb1fcff6a73b168ef083f1a649502') {
+        throw 'STAGE46_SEAL_PENDING_FROZEN_DIGEST_MISMATCH'
+    }
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $text = $utf8.GetString($Bytes)
+    $lf = [string][char]10
+    $marker = 'STAGE46_G3_RECEIPT_SHA256=1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050' + $lf
+    $start = $text.IndexOf($marker,[StringComparison]::Ordinal)
+    if ($start -lt 1 -or $text[$start-1] -ne [char]10 -or $text.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $start) {
+        throw 'STAGE46_SEAL_PENDING_SUFFIX_MISMATCH'
+    }
+    $candidate = $text.Substring(0,$start)
+    $old = 'STAGE46_PLANNING_STATUS=IMPLEMENTED_PREFLIGHT_VERIFIED' + $lf
+    $new = 'STAGE46_PLANNING_STATUS=EVIDENCE_ONLY_CANDIDATE' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    $old = 'STAGE46_RUNTIME_VERIFICATION=EVIDENCE_ONLY_CONFIRMED' + $lf
+    $new = 'STAGE46_RUNTIME_VERIFICATION=RESEARCH_PREFLIGHT_VERIFIED' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    $old = 'STAGE46_G3_CANDIDATE_REGRESSION=PASS' + $lf
+    $new = 'STAGE46_G3_CANDIDATE_REGRESSION=PENDING_NEW_SHA' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    $old = 'STAGE46_ACTIVATION=EVIDENCE_ONLY_CONFIRMED' + $lf
+    $new = 'STAGE46_ACTIVATION=NOT_ACTIVATED' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    $old = 'STAGE46_NATIVE_ACCEPTANCE=IMPLEMENTING_SHA_ACCEPTED' + $lf
+    $new = 'STAGE46_NATIVE_ACCEPTANCE=NOT_CLAIMED' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    $old = 'STAGE46_SEAL_COMMIT_NATIVE_RECHECK=PENDING_NEW_SHA' + $lf
+    $new = 'STAGE46_SEAL_COMMIT_NATIVE_RECHECK=NOT_RUN' + $lf
+    if ($candidate.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $candidate.IndexOf($old,[StringComparison]::Ordinal) -ne $candidate.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'STAGE46_SEAL_PENDING_PROJECTION_MISMATCH' }
+    $candidate = $candidate.Replace($old,$new)
+    [byte[]]$candidateBytes = $utf8.GetBytes($candidate)
+    [byte[]]$ancestor = Get-Stage46CandidateAncestorMetadataBytes -Bytes $candidateBytes
+    return ,$ancestor
+}
 function Get-Stage46MetadataRoute {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     try {
@@ -544,6 +590,10 @@ function Get-Stage46MetadataRoute {
     try {
         $null = Get-Stage46CandidateAncestorMetadataBytes -Bytes $Bytes
         return 'EVIDENCE_ONLY_CANDIDATE'
+    } catch {}
+    try {
+        $null = Get-Stage46SealPendingAncestorMetadataBytes -Bytes $Bytes
+        return 'SEAL_PENDING_CANDIDATE'
     } catch {
         return 'REJECT_STATE'
     }
@@ -560,6 +610,10 @@ function Get-Stage46AncestorMetadataBytes {
             [byte[]]$result = Get-Stage46CandidateAncestorMetadataBytes -Bytes $Bytes
             return ,$result
         }
+        'SEAL_PENDING_CANDIDATE' {
+            [byte[]]$result = Get-Stage46SealPendingAncestorMetadataBytes -Bytes $Bytes
+            return ,$result
+        }
         default { throw 'STAGE46_PROJECTION_REQUIRES_EXACT_ROUTE' }
     }
 }
@@ -574,7 +628,7 @@ function Get-Stage43PredecessorCompatibilityState {
     # Unang i-project ang eksaktong Stage46 open-research state sa selyadong Stage45.
     $stage46Route = 'REJECT_STATE'
     if ($null -ne $Bytes) { $stage46Route = Get-Stage46MetadataRoute -Bytes $Bytes }
-    if ($stage46Route -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')) {
+    if ($stage46Route -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $stage45Bytes -RepositoryRoot $RepositoryRoot
         if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or

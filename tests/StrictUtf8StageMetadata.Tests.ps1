@@ -181,7 +181,7 @@ Assert-StageTrue -Condition ($strictMetadataResult.Values.Count -ge 728) -Name '
 Assert-StageEqual -Expected '55' -Actual $strictMetadataResult.Values['TOTAL_STAGES'] -Name 'Live total stage count'
 Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CURRENT_KIND'] -Name 'Live current kind'
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
-$strictStage46Exact = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE')
+$strictStage46Exact = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')
 $strictCurrentStage = $strictMetadataResult.Values['CURRENT_STAGE']
 $strictCurrentStageAllowed = (@('42','43','44','45') -ccontains $strictCurrentStage) -or ($strictCurrentStage -ceq '46' -and $strictStage46Exact)
 Assert-StageTrue -Condition $strictCurrentStageAllowed -Name 'Live current stage is Stage42-45 or exact Stage46 route'
@@ -232,6 +232,67 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
     $candidateRejected++
     if ($candidateRejected -ne 12) { throw 'Hindi eksakto ang bilang ng tinanggihang mutation' }
     Write-Host 'STAGE46_CANDIDATE_CLASSIFIER=1_POSITIVE_12_REJECTED'
+}
+
+
+# G4: eksaktong nakapirming seal-pending profile; hiwalay sa numerikal na matrix.
+if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'SEAL_PENDING_CANDIDATE') {
+    $g4Utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $g4Text = $g4Utf8.GetString($strictMetadataBytes)
+    $g4Lf = [string][char]10
+    [byte[]]$g4Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $strictMetadataBytes
+    if ((Get-Stage45MetadataRoute -Bytes $g4Ancestor) -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Hindi eksakto ang G4 ancestor' }
+    $g4Compat = Get-Stage43PredecessorCompatibilityState -Bytes $strictMetadataBytes -RepositoryRoot $strictUtf8MetadataRoot
+    if (-not $g4Compat.Success -or $g4Compat.Stage46Profile -cne 'SEAL_PENDING_CANDIDATE_ANCESTOR_ONLY') { throw 'Hindi eksakto ang G4 compatibility' }
+    $g4Changes = @(
+        @('STAGE46_PLANNING_STATUS','IMPLEMENTED_PREFLIGHT_VERIFIED','EVIDENCE_ONLY_CANDIDATE'),
+        @('STAGE46_RUNTIME_VERIFICATION','EVIDENCE_ONLY_CONFIRMED','RESEARCH_PREFLIGHT_VERIFIED'),
+        @('STAGE46_G3_CANDIDATE_REGRESSION','PASS','PENDING_NEW_SHA'),
+        @('STAGE46_ACTIVATION','EVIDENCE_ONLY_CONFIRMED','NOT_ACTIVATED'),
+        @('STAGE46_NATIVE_ACCEPTANCE','IMPLEMENTING_SHA_ACCEPTED','NOT_CLAIMED'),
+        @('STAGE46_SEAL_COMMIT_NATIVE_RECHECK','PENDING_NEW_SHA','NOT_RUN'),
+        @('LAST_COMPLETED_STAGE','45','46'),
+        @('STAGE46_RESEARCH_STAGE44_DEPENDENCY','NOT_RUN_QA_ISOLATED','SUCCESS')
+    )
+    $g4Mutations = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($change in $g4Changes) {
+        $old = $change[0]+'='+$change[1]+$g4Lf
+        if ($g4Text.IndexOf($old,[StringComparison]::Ordinal) -lt 0 -or $g4Text.IndexOf($old,[StringComparison]::Ordinal) -ne $g4Text.LastIndexOf($old,[StringComparison]::Ordinal)) { throw 'Hindi iisa ang G4 mutation anchor' }
+        $g4Mutations.Add($g4Text.Replace($old,($change[0]+'='+$change[2]+$g4Lf)))
+    }
+    $g4Marker = 'STAGE46_G3_RECEIPT_SHA256=1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050' + $g4Lf
+    $g4Start = $g4Text.IndexOf($g4Marker,[StringComparison]::Ordinal)
+    if ($g4Start -lt 1 -or $g4Start -ne $g4Text.LastIndexOf($g4Marker,[StringComparison]::Ordinal)) { throw 'Hindi eksakto ang G3 receipt marker' }
+    $g4ReceiptLines = $g4Text.Substring($g4Start).TrimEnd([char]10).Split([char]10)
+    if ($g4ReceiptLines.Count -ne 25) { throw 'Hindi eksakto ang G3 receipt inventory' }
+    foreach ($line in $g4ReceiptLines) {
+        $anchor = $line+$g4Lf
+        if ($g4Text.IndexOf($anchor,[StringComparison]::Ordinal) -ne $g4Text.LastIndexOf($anchor,[StringComparison]::Ordinal)) { throw 'Nadoble ang G3 receipt field' }
+        $g4Mutations.Add($g4Text.Replace($anchor,($line+'x'+$g4Lf)))
+    }
+    $g4Mutations.Add($g4Text+'EXTRA=1'+$g4Lf)
+    $g4Mutations.Add($g4Text+'STAGE46_G3_RESULT=G3_PASS'+$g4Lf)
+    $g4Mutations.Add($g4Text.Substring(0,$g4Text.Length-1))
+    $g4Mutations.Add(([string][char]0xFEFF)+$g4Text)
+    $g4Mutations.Add($g4Text.Replace($g4Lf,([string][char]13+$g4Lf)))
+    $g4Mutations.Add($g4Text.Replace(('STAGE46_G3_RESULT=G3_PASS'+$g4Lf),''))
+    $g4Rejected = 0
+    foreach ($mutation in $g4Mutations) {
+        [byte[]]$mutated = $g4Utf8.GetBytes($mutation)
+        if ((Get-Stage46MetadataRoute -Bytes $mutated) -cne 'REJECT_STATE') { throw ('Tinanggap ang G4 mutation: '+$g4Rejected) }
+        $rejected = $false
+        try { $null = Get-Stage46AncestorMetadataBytes -Bytes $mutated } catch { $rejected = $true }
+        if (-not $rejected) { throw ('Tinanggap ang G4 mutation projection: '+$g4Rejected) }
+        $g4Rejected++
+    }
+    if ($g4Rejected -ne 39) { throw 'Hindi eksaktong 39 ang tinanggihang G4 mutation' }
+    $g3Text = $g4Text.Substring(0,$g4Start)
+    foreach ($change in $g4Changes[0..5]) { $g3Text = $g3Text.Replace(($change[0]+'='+$change[1]+$g4Lf),($change[0]+'='+$change[2]+$g4Lf)) }
+    [byte[]]$g3Bytes = $g4Utf8.GetBytes($g3Text)
+    if ((Get-Stage46MetadataRoute -Bytes $g3Bytes) -cne 'EVIDENCE_ONLY_CANDIDATE') { throw 'Hindi napanatili ang eksaktong G3 route' }
+    [byte[]]$g3Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $g3Bytes
+    if ([Convert]::ToBase64String($g3Ancestor) -cne [Convert]::ToBase64String($g4Ancestor)) { throw 'Hindi magkapareho ang G3 at G4 ancestor' }
+    Write-Host 'STAGE46_SEAL_PENDING_CLASSIFIER=1_POSITIVE_39_REJECTED'
 }
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.
