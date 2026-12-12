@@ -5,7 +5,7 @@
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 21,
+  "source_verified": 24,
   "native_approved": 0,
   "entries": [
     {
@@ -1711,6 +1711,33 @@
           "excerpt": "tallimararterut:femtedel (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://oqaasileriffik.gl/2021/11/26/oqaasiliortut-2021-12/",
+          "title": "Oqaasiliortut 2021-12",
+          "publisher": "Oqaasileriffik / Oqaasiliortut",
+          "location": "Taaguusersuutit; kvart aamma nævner",
+          "excerpt": "kvart — sisamararterut; nævner — ataaniittortaq.",
+          "assessment": "Sisamararterut tassaavoq 1/4; denominator-imut ataaniittortaq aalajangiiffigineqarpoq. 3/5-ip oqaasertaa uppernarsarneqanngilaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/North%20American/Eskimo-Aleut/Greenlandic%20%28West%29%3B%20A%20Grammatical%20Outline%20of%20the%20Eskimo%20Language%20of%20West%20Greenland%20%28Bergsland%29.pdf#page=161",
+          "title": "A Grammatical Outline of the Eskimo Language of West Greenland",
+          "publisher": "Knud Bergsland",
+          "location": "1955, fractional numerals",
+          "excerpt": "pinayurartirut “third”; sisamarartirutaat pinasut “three-fourth of it”; tallimarartirut “fifth part”.",
+          "assessment": "Oqaluttuarisaanikkut fractional forms uppernarsarneqarput, kisianni 3/5-ip modern Kalaallisut phrase-i tassani allassimanngilaq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://tidsskrift.dk/NOMAD/article/download/148975/191878/327734#page=12",
+          "title": "En registeranalyse af grønlandske matematikopgaver",
+          "publisher": "Nordic Studies in Mathematics Education",
+          "location": "2018, fractional notation",
+          "excerpt": "3/5 aamma ¼ kisitsisitut notation-ikkut atorneqartut.",
+          "assessment": "Modern matematikkimi fraction notation uppernarsarneqarpoq; oqaasertaq tallimararterutit pingasut uppernarsarneqanngilaq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [],
@@ -1734,8 +1761,8 @@
           "access_date": "2026-12-11"
         }
       ],
-      "review_date": "2026-12-11",
-      "assessment": "Tallimararterut ataasiakkaatut GiellaLT-mi nassaarineqarpoq. Matematikimik atuarnermi 3/5 kisitsisitut allanneqarpoq; tallimararterutit pingasut oqaasertatut atorneqartoq uppernarsarneqanngilaq. Siunnersuut suli UNRESOLVED.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese Tliet Partijiet minn Ħamsa = 3/5. Oqaasiliortut 2021-imi sisamararterut (1/4) aamma ataaniittortaq (denominator) aalajangersimavaat; Bergsland 1955-imi tallimarartirut = fifth part oqaluttuarisaanikkut allassimavoq. 2018-imi matematikkimut allaaserisami 3/5 kisitsisitut allassimavoq, oqaasertaanngitsoq. Taamaattumik tallimararterutit pingasut phrase-itut modern usage uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "tallimararterutit pingasut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2368,7 +2395,7 @@
       "normative_maltese_witness": "Ram",
       "research_candidate": "kanngussak",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L14300",
@@ -2378,6 +2405,15 @@
           "excerpt": "kanngussak:kobber (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/r/",
+          "title": "Kliem u Storja — R",
+          "publisher": "Kliem u Storja",
+          "location": "RAM entry",
+          "excerpt": "ram — copper.",
+          "assessment": "Maltese ram copper-imut atavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2389,11 +2425,39 @@
           "excerpt": "kanngussak:kobber (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/ez/22b.htm",
+          "title": "Ezekiel 22:18",
+          "publisher": "Bibelselskabet",
+          "location": "Kalaallisut Bible text",
+          "excerpt": "kanngussak",
+          "assessment": "Kanngussak allattaaseq modern Kalaallisut text-imi takuneqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Kanngussak ordbogimi saffiugassamut naapertuuppoq; allamik aallaavimmik aamma ullumikkut atorneqarneranik misissuisoqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/ez/22b.htm",
+          "title": "Ezekiel 22:18",
+          "publisher": "Bibelselskabet",
+          "location": "Kalaallisut Bible text",
+          "excerpt": "sølvi, kanngussak, aqerloq manngertoq, savimineq aqerlorlu aqitsoq.",
+          "assessment": "Kanngussak metalit akornanni allassimavoq; copper-imut naapertuulluni.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://avannaata.gl/-/media/avannaata/filer/borger/teknikogmiljoe/regulativ-erhverv---kal-210221.pdf#page=25",
+          "title": "Regulativ for erhvervsaffald",
+          "publisher": "Avannaata Kommunia",
+          "location": "PDF qupperneq 25; metal waste list",
+          "excerpt": "kanngussak metalit immikkoortuani allassimavoq.",
+          "assessment": "2021-imi kommunip regulativ-iani kanngussak metalitut atorneqartoq uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese ram = copper. Kalaallisut kanngussak metalitut atorneqarnera marlunnik namminersortunik allakkani uppernarsarneqarpoq: Ezekiel 22:18-imi aamma Avannaata Kommuniata 2021 regulativ-iani. GiellaLT dictionary hit-imi kobber-imik gloss-eqarpoq; usage-mi aamma metalitut inissisimavoq. SOURCE_VERIFIED; piginnittup akuersissutiginninnera pinnagu.",
       "source_review_candidate": "kanngussak",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2417,6 +2481,15 @@
           "excerpt": "puilasuliaq:brønd (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/b/",
+          "title": "Kliem u Storja — B",
+          "publisher": "Kliem u Storja",
+          "location": "BIR entry",
+          "excerpt": "bir — well.",
+          "assessment": "Maltese bir imermik qalluisarfimmut/well-imut taaguutaavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2431,8 +2504,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Puilasuliaq ordbogimi puilasuliamut naapertuuppoq; puilasumit immikkoortitsineq aamma ullumikkut atorneqarnera suli uppernarsarneqassapput.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese bir = well. Kalaallisut puilasuliaq lexicon-imi brønd-imut gloss-eqarpoq. Kisianni puilasuliaq-ip well (qillerneq/kuussuaq) imaluunniit spring/source isumaa modern usage-mi immikkoortinneqanngilaq; public text-imi phrase atorneqartoq nassaarineqanngilaq. UNRESOLVED.",
       "source_review_candidate": "puilasuliaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2549,6 +2622,15 @@
           "excerpt": "ulloriaq:stjerne (-n) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/k/",
+          "title": "Kliem u Storja — K",
+          "publisher": "Kliem u Storja",
+          "location": "KEWKBA entry",
+          "excerpt": "kewkba — star.",
+          "assessment": "Maltese kewkba ulloriaq/star-imut taaguutaavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2563,8 +2645,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Ulloriaq ordbogimi ulloriamut naapertuuppoq; Maltese-mi isuma aamma ullumikkut atorneqarnera suli uppernarsarneqassapput.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese kewkba = star. Kalaallisut ulloriaq lexicon-imi stjerne-mut gloss-eqarpoq; allattaaseq NFC-uvoq. Kisianni key-mi pineqartoq ulloriarsuaq/astronomical star-imut modern Kalaallisut usage evidence immikkut nassaarineqanngilaq; dictionary hit kisiat naammanngilaq. UNRESOLVED.",
       "source_review_candidate": "ulloriaq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2578,7 +2660,7 @@
       "normative_maltese_witness": "Għasel",
       "research_candidate": "tungusunnitsuut",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L46055",
@@ -2588,6 +2670,15 @@
           "excerpt": "tungusunnitsuut:honning (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/g/",
+          "title": "Kliem u Storja — G",
+          "publisher": "Kliem u Storja",
+          "location": "GĦASEL entry",
+          "excerpt": "għasel — honey.",
+          "assessment": "Maltese għasel honey-imut taaguutaavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2599,11 +2690,30 @@
           "excerpt": "tungusunnitsuut:honning (-en) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://wol.jw.org/kl/wol/d/r140/lp-gl/202018279",
+          "title": "Matu 3:4",
+          "publisher": "Watchtower Online Library",
+          "location": "Kalaallisut Bible reference",
+          "excerpt": "tungusunnitsuut",
+          "assessment": "Tungusunnitsuut modern orthography-mi allassimavoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Tungusunnitsuut ordbogimi tungusunnitsuutimut naapertuuppoq; nerisassiap killiliussaa suli misissorneqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://wol.jw.org/kl/wol/d/r140/lp-gl/202018279",
+          "title": "Matu 3:4",
+          "publisher": "Watchtower Online Library",
+          "location": "Kalaallisut Bible reference; Matu 3:4",
+          "excerpt": "tungusunnitsuut — wild honey pillugu allassimasoq.",
+          "assessment": "Kalaallisut tungusunnitsuut Matu 3:4-mi honey-mut atorneqarpoq; modern religious text-imi usage uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese għasel = honey. Kalaallisut tungusunnitsuut lexicon-imi honey-mut gloss-eqarpoq, aamma Matu 3:4-mi 'wild honey' pillugu kalaallisut text-imi atorneqarluni. Sense, noun-form aamma modern usage naapertuupput. SOURCE_VERIFIED; piginnittup akuersissutiginninnera pinnagu.",
       "source_review_candidate": "tungusunnitsuut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2636,6 +2746,24 @@
           "excerpt": "massak:milten # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/m/",
+          "title": "Kliem u Storja — M",
+          "publisher": "Kliem u Storja",
+          "location": "MILSA entry",
+          "excerpt": "milsa — spleen.",
+          "assessment": "Maltese milsa timip spleen-organianut taaguutaavoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://ordnet.dk/ddo/ordbog?query=milt",
+          "title": "Den Danske Ordbog — milt",
+          "publisher": "Det Danske Sprog- og Litteraturselskab",
+          "location": "Entry milt",
+          "excerpt": "milt: spleen; also a separate fish-related sense.",
+          "assessment": "GiellaLT-mi massak-ip Danish gloss-i milt/milten-iuvoq; Danish word-ip sense-i immikkoortinneqartariaqarpoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2659,8 +2787,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Massak ordbogimi timip ilaanut naapertuuppoq; aalisakkap aamma inuup timaa immikkoortillugit misissuineq suli pisariaqarpoq.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese milsa = spleen-organ. Kalaallisut massak lexicon-imi milt (-en) aamma milten gloss-itut takuneqarsinnaavoq. Danish milt-ip sense-i allat (spleen aamma fish-related sense) immikkoortinneqartariaqarput; kalaallisut massak-ip timip spleen-organianut atorneqartarnera modern medical usage-mi uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "massak",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2777,6 +2905,15 @@
           "excerpt": "nuannaarneq:glæde (-n)%; fryd (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/f/",
+          "title": "Kliem u Storja — F",
+          "publisher": "Kliem u Storja",
+          "location": "FERĦ entry",
+          "excerpt": "ferħ — joy, happiness.",
+          "assessment": "Maltese ferħ nuannaarnerup/joy-ip isumaanut atavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2790,9 +2927,19 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Nuannaarneq ordbogimi nuannaarnerup misigissusiannut naapertuuppoq; Maltese-mi isuma suli sanilliunneqassaaq.",
+      "usage_evidence": [
+        {
+          "url": "https://manu.gl/",
+          "title": "MANU",
+          "publisher": "MANU — Meeraq, Angajoqqaat aamma Nuannaarneq",
+          "location": "Official programme name",
+          "excerpt": "Meeraq, Angajoqqaat aamma Nuannaarneq.",
+          "assessment": "Nuannaarneq modern Greenlandic public programme-mi joy/happiness-imut atorneqarpoq; kisianni acronym/name-imiippoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese ferħ = joy/happiness. Kalaallisut nuannaarneq lexicon-imi glæde-mut gloss-eqarpoq, aamma MANU pisortatigoortumik suliniutip aqqani 'Meeraq, Angajoqqaat aamma Nuannaarneq' allassimavoq. Taanna modern usage-mik takutitsivoq, kisianni programme name-imiippoq; oqaaseq nalinginnaasumik allakkani atorneqartarnera pillugu independent text suli amigaataavoq. UNRESOLVED.",
       "source_review_candidate": "nuannaarneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2816,6 +2963,15 @@
           "excerpt": "paarnarsuaq-qaqortoq:figen (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://maltawildplants.com/FICI/Ficus_carica.php",
+          "title": "Ficus carica — Common Fig",
+          "publisher": "MaltaWildPlants",
+          "location": "Plant profile; Maltese common name",
+          "excerpt": "Ficus carica L.; Maltese name: Tina.",
+          "assessment": "Maltese Tina fig plant-imut toqqaannartumik atavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2830,8 +2986,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Paarnarsuaq-qaqortoq ordbogimiippoq; naasup suussusia, paarnartaa aamma allattaaseq suli uppernarsarneqassapput.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese Tina naasumut Ficus carica (common fig)-imut taaguutaavoq. Kalaallisut paarnarsuaq-qaqortoq lexicon-imi fig-imut gloss-eqarpoq, kisianni oqaaseq compound/descriptive-uvoq; naasup imaluunniit inerititap taaguutaatut modern public usage uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "paarnarsuaq-qaqortoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2904,6 +3060,24 @@
           "excerpt": "naraseq:frø (-en) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/%C5%BCrin%C4%A1",
+          "title": "Żrinġ",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun entry",
+          "excerpt": "żrinġ — frog.",
+          "assessment": "Maltese witness amphibian-imut, frog-imut, toqqaannartumik atavoq.",
+          "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://ordnet.dk/ddo/ordbog?query=fr%C3%B8",
+          "title": "Den Danske Ordbog — frø",
+          "publisher": "Det Danske Sprog- og Litteraturselskab",
+          "location": "Entry frø; homonym senses",
+          "excerpt": "frø has separate senses for frog and seed.",
+          "assessment": "GiellaLT gloss naraseq:frø kisimiilluni homonym-ip sorliunera aalajangiisinnaanngilaq; frog aamma seed immikkoortinneqassapput.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2918,8 +3092,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Naraseq ordbogimi uumasumut naapertuuppoq; uumasup suussusia aamma atorneqarnera suli uppernarsarneqassapput.",
+      "review_date": "2026-12-12",
+      "assessment": "Maltese żrinġ = frog. Kalaallisut naraseq lexicon-imi Danish frø-mut gloss-eqarpoq; Danish frø-li frog aamma seed isumaqarsinnaavoq. Ledger-imi siusinnerusukkut uumasutut nalilerneqarsimavoq, kisianni pinned lexical line kisimi homonym-ip sorliunera uppernarsarsinnaanngilaq; modern kalaallisut usage evidence amigaataavoq. UNRESOLVED.",
       "source_review_candidate": "naraseq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2933,7 +3107,7 @@
       "normative_maltese_witness": "Żift",
       "research_candidate": "usserut",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L49650",
@@ -2943,6 +3117,15 @@
           "excerpt": "usserut:tjære (-n)%; beg (-et) # ;",
           "assessment": "Oqaasertaq katersorsimaffimmi aalajangersimasumi takuneqarpoq; nassuiaat kisimi akuersissutaanngilaq.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://kliemustorja.com/z/",
+          "title": "Kliem u Storja — Ż",
+          "publisher": "Kliem u Storja",
+          "location": "ŻIFT entry",
+          "excerpt": "żift — tar, pitch.",
+          "assessment": "Maltese żift tar/pitch-imut taaguutaavoq.",
+          "access_date": "2026-12-12"
         }
       ],
       "orthography_evidence": [
@@ -2954,11 +3137,30 @@
           "excerpt": "usserut:tjære (-n)%; beg (-et) # ;",
           "assessment": "Allattaaseq katersorsimaffimmi takuneqarpoq; ullumikkut malittarisassat suli immikkut uppernarsarneqassapput.",
           "access_date": "2026-12-11"
+        },
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/materialer/igasa/kal-igasa-instr-hfte-09062023.pdf#page=24",
+          "title": "Igasatigut paasissutissat",
+          "publisher": "Paarisa",
+          "location": "2023 PDF, qupperneq 24",
+          "excerpt": "usserut",
+          "assessment": "Usserut modern Kalaallisut orthography-mi allassimavoq.",
+          "access_date": "2026-12-12"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-11",
-      "assessment": "Usserut ordbogimi marlunnik attuumassuteqartunik isumaqarpoq; orsuut aamma sumiiffinni atorneqarnera suli sanilliunneqassapput.",
+      "usage_evidence": [
+        {
+          "url": "https://paarisa.gl/-/media/paarisa/materialer/igasa/kal-igasa-instr-hfte-09062023.pdf#page=24",
+          "title": "Igasatigut paasissutissat",
+          "publisher": "Paarisa",
+          "location": "2023 PDF, qupperneq 24; tupap pujuata ajoqusiineri",
+          "excerpt": "usserut tar-imut atorneqarpoq.",
+          "assessment": "2023-imi Paarisa-p kalaallisut paasissutissiissutaani usserut tar-imut atorneqarpoq; modern usage uppernarsarneqarpoq.",
+          "access_date": "2026-12-12"
+        }
+      ],
+      "review_date": "2026-12-12",
+      "assessment": "Maltese żift = tar/pitch. Kalaallisut usserut lexicon-imi tjære/beg-imut gloss-eqarpoq, aamma Paarisa-p 2023-imi kalaallisut paasissutissiissutaani tar pillugu immikkoortumi atorneqarluni. Sense aamma modern usage naapertuupput. SOURCE_VERIFIED; piginnittup akuersissutiginninnera pinnagu.",
       "source_review_candidate": "usserut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3842,8 +4044,8 @@
   ],
   "last_review": {
     "date": "2026-12-12",
-    "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
-    "method": "Key-it arfineq-marluk tamarmik immikkut misissorneqarput, tamanut saqqummiunneqarsimasunik allakkanik atuarneqartunik atorlugu. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq; snippet kisimi uppernarsaatitut atorneqanngilaq.",
+    "base_sha": "fa5ae05e8fd844c39b4066ac990f9f574541e369",
+    "method": "Key-it qulit arfineq-marluk tamarmik immikkut misissoqqissaarneqarput; Maltese witness-it, Kalaallisut lexicon hits aamma public usage sources sanilliunneqarput. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -3851,24 +4053,24 @@
     "entries_with_exact_or_related_hits": 46,
     "matching_rows": 62,
     "status_counts": {
-      "SOURCE_VERIFIED": 21,
-      "UNRESOLVED": 34,
+      "SOURCE_VERIFIED": 24,
+      "UNRESOLVED": 31,
       "RESEARCH_PENDING": 9,
       "SOURCE_UNAVAILABLE": 0,
       "APPROVED": 0
     },
-    "limitations": "Papyrusi pillugu kalaallisut source-i pappialamut/material-imut tunngavoq, naasup nammineq taaguutaatut uppernarsaatanngilaq. Skorpjun-ip sukorpiuuni-mik ullumikkut atorneqarnera uppernarsarneqanngilaq. Quummuattaq imaqanngitsoq phrase-itut atorneqarnera uppernarsarneqanngilaq. Granatæbel pillugu 2019 article North Sámi-mut tunngavoq, Kalaallisut-miunngitsoq. Qatigattooq generic camel-imut atorneqartarnera marlunnik tinupanilik gloss-imit immikkoortinneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq.",
+    "limitations": "Fraction 3/5-imut phrase exact atorneqartoq nassaarineqanngilaq. Puilasuliaq, ulloriaq, massak, paarnarsuaq-qaqortoq aamma naraseq pillugit modern usage imaluunniit sense disambiguation amigaataavoq. Nuannaarneq pisortatigoortumik suliniutip aqqaniippoq, nalinginnaasumik sentence-mi usage suli uppernarsarneqanngilaq. Inunnik suliffeqarfinnilluunniit saaffiginnittoqanngilaq; APPROVED 0/64.",
     "followup_keys": [
-      "month:7",
-      "month:19",
-      "month:20",
-      "month:22",
-      "month:23",
-      "month:24",
-      "month:26",
-      "month:27",
-      "month:29",
-      "month:30"
+      "month:31",
+      "month:32",
+      "month:34",
+      "month:35",
+      "month:37",
+      "month:38",
+      "month:39",
+      "month:40",
+      "month:44",
+      "month:45"
     ],
     "supplemental_review": {
       "date": "2026-12-11",
@@ -4150,7 +4352,7 @@
       "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order.",
       "correction_20261212": "Month:2 pillugu 2026-12-11-imi granatæble Kalaallisut-imi Danish loanword-itut atorneqartoq oqaatigineqartoq kukkusumik nassuiarneqarpoq. Kahn aamma Valijärvi (2019) granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Granatæble Kalaallisut-imi atorneqartutut uppernarsarneqanngilaq; UNRESOLVED pigiinnarneqarpoq."
     },
-    "next_action": "Key-it tulliit immikkut misissoqqillugit: month:7, month:19, month:20, month:22, month:23, month:24, month:26, month:27, month:29, month:30. Stage1 OPEN/NOT_ACCEPTED pigiinnaruk; APPROVED 0/64.",
+    "next_action": "Key-it tulliit immikkut misissoqqillugit: month:31, month:32, month:34, month:35, month:37, month:38, month:39, month:40, month:44, month:45. Stage1 OPEN/NOT_ACCEPTED pigiinnaruk; APPROVED 0/64.",
     "followup_batch_7_20261212": {
       "date": "2026-12-12",
       "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
@@ -4240,9 +4442,65 @@
         "APPROVED 0/64; SOURCE_VERIFIED akuersissutigineqarsimanerunngilaq."
       ],
       "next_action": "Unresolved key-it sinneruttut tulleriiaarlugit misissukkit: month:7, month:19, month:20, month:22, month:23, month:24, month:26, month:27, month:29, month:30."
+    },
+    "followup_batch_10_20261212": {
+      "date": "2026-12-12",
+      "base_sha": "fa5ae05e8fd844c39b4066ac990f9f574541e369",
+      "reviewed_keys": [
+        "month:7",
+        "month:19",
+        "month:20",
+        "month:22",
+        "month:23",
+        "month:24",
+        "month:26",
+        "month:27",
+        "month:29",
+        "month:30"
+      ],
+      "source_verified_keys": [
+        "month:19",
+        "month:23",
+        "month:30"
+      ],
+      "still_unresolved_keys": [
+        "month:7",
+        "month:20",
+        "month:22",
+        "month:24",
+        "month:26",
+        "month:27",
+        "month:29"
+      ],
+      "status_counts": {
+        "SOURCE_VERIFIED": 24,
+        "UNRESOLVED": 31,
+        "RESEARCH_PENDING": 9,
+        "SOURCE_UNAVAILABLE": 0,
+        "APPROVED": 0
+      },
+      "findings": [
+        "month:7: 3/5 fraction notation aamma fifth-part historical form uppernarsarneqarput; exact modern phrase uppernarsarneqanngilaq.",
+        "month:19: kanngussak copper-imut Bible-mi aamma kommunip metal list-iani atorneqartoq; SOURCE_VERIFIED.",
+        "month:20: puilasuliaq dictionary-imi brønd-iuvoq; modern well usage uppernarsarneqanngilaq.",
+        "month:22: ulloriaq dictionary-imi stjerne-uvoq; modern astronomical usage immikkut uppernarsarneqanngilaq.",
+        "month:23: tungusunnitsuut honey-imut Matu 3:4-mi atorneqartoq; SOURCE_VERIFIED.",
+        "month:24: massak spleen-imut candidate-iuvoq, kisianni Danish milt homonym/organ-sense immikkoortinneqassaaq; UNRESOLVED.",
+        "month:26: nuannaarneq joy-imut lexicon-imiippoq aamma MANU-mi atorneqarluni; program name-imiinnaq usage uppernarsarneqarpoq; UNRESOLVED.",
+        "month:27: Tina = Ficus carica; paarnarsuaq-qaqortoq lexicon-imi fig-imut gloss-eqarpoq, modern usage uppernarsarneqanngilaq.",
+        "month:29: żrinġ = frog; naraseq:frø Danish homonym-uvoq, frog/seed sense disambiguation suli amigaataavoq.",
+        "month:30: usserut tar/pitch-imut 2023 Paarisa material-imi atorneqartoq; SOURCE_VERIFIED."
+      ],
+      "limitations": [
+        "Fraction 3/5 phrase-itut exact usage nassaarineqanngilaq.",
+        "Puilasuliaq, ulloriaq, massak, paarnarsuaq-qaqortoq aamma naraseq pillugit modern public usage/sense disambiguation amigaataavoq.",
+        "Nuannaarneq pillugu modern usage program name-imiippoq; nalinginnaasumik sentence-mi usage suli amigaataavoq.",
+        "APPROVED 0/64; SOURCE_VERIFIED akuersissutigineqarsimanerunngilaq."
+      ],
+      "next_action": "Unresolved key-it sinneruttut tulleriiaarlugit misissukkit: month:31, month:32, month:34, month:35, month:37, month:38, month:39, month:40, month:44, month:45."
     }
   },
-  "unresolved": 34,
+  "unresolved": 31,
   "research_pending": 9,
   "source_unavailable": 0
 }
