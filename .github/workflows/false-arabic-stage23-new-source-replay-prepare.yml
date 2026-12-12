@@ -1,0 +1,106 @@
+name: المرحلة 23 — توليد الإعادة والتداخل والطفرات من القفل الجديد
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-new-source-replay-prepare.yml'
+permissions:
+  contents: read
+concurrency:
+  group: false-arabic-stage23-new-source-replay-prepare
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LC_ALL: C.UTF-8
+      SOURCE_PIN: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+          persist-credentials: false
+      - name: توليد خمسة برامج مثبتة دون تنفيذ أصلي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/stage23_replay_prepare_ci
+          exec > >(tee evidence/stage23_replay_prepare_ci/prepare.log) 2>&1
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          git rev-parse HEAD HEAD^{tree} > evidence/stage23_replay_prepare_ci/source.txt
+          python3 --version
+          node --version
+          python3 -m py_compile tools/stage23_measure.py tools/stage23_differential.py tools/stage23_replay_mutant_prepare.py
+          test "$(git rev-parse HEAD^{tree})" = fe70890b73d2f2e6a868413b1dc54b8bdadbeade
+          test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          echo "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false" | sha256sum -c -
+          test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
+          test "$(git hash-object tools/stage23_replay_mutant_prepare.py)" = 1866a2728a414aab87308351dfb9441cbfdbd9b3
+          test "$(git hash-object tools/stage23_measure.py)" = d1c0958e4b717c960c234817922b26df66d7f032
+          test "$(git hash-object tools/stage23_differential.py)" = 06a13e205d0f03844f4ddbe7c02d79905696fc00
+          test "$(git hash-object tools/preintegration_op57_design_oracle.mjs)" = c04b450b40ec6b093fbc48e5f4c4212c427a2eca
+          PYTHONPATH=tools timeout 60s python3 - <<'PY'
+          import stage23_replay_mutant_prepare as p
+          assert p.BIG_BLOB == "1e8de1147ba46cd0eb75a47f24673bbd9783946f"
+          p.BIG_BLOB = "46b57a6257ee5e38b2b47707b11894ca7db616a5"
+          p.main()
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          p = Path("evidence/stage23_replay_mutant_prepare")
+          r = json.loads((p/"receipt.json").read_text())
+          assert r["project_id"] == "PC-BRANCH-FALSE-ARABIC"
+          assert r["source_pin"] == os.environ["SOURCE_PIN"]
+          assert r["runtime_pin"] == "eb3135565a8670cced3f6bbca4dbf7b014c45634"
+          assert r["timeout_seconds"] == 600 and r["address_space_limit_bytes"] == 2*1024**3
+          assert r["fresh_replay_processes"] == 2
+          assert r["native_executed"] is False and r["stage_acceptance"] is False
+          assert r["retained_heap_double_full_assessed"] is False
+          expected = {"fresh_replay":None,"interleaving":None,
+            "mutant_swap":{"marker":"S23_BOWL_1_CELL_2","expected":332,"wrong":45},
+            "mutant_skip_batches_result":{"marker":"S23_BOWL_1_CELL_1","expected":15,"wrong":14},
+            "mutant_identity_order":{"marker":"S23_ORDER_1","expected":6,"wrong":1}}
+          assert len(r["entries"]) == 5
+          assert {e["name"] for e in r["entries"]} == set(expected)
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          for e in r["entries"]:
+              data = (p/(e["name"]+".false")).read_bytes()
+              assert sha(data) == e["program_sha256"]
+              assert e["native_executed"] is False
+              assert e["expected_first_numeric_mismatch"] == expected[e["name"]]
+              assert e["assertions_prepared"] == (183 if e["name"] == "interleaving" else 146)
+          for name, digest in r["source_sha256"].items():
+              assert sha((p/"source"/name).read_bytes()) == digest
+          assert len({e["program_sha256"] for e in r["entries"]}) == 5
+          fresh = next(e for e in r["entries"] if e["name"] == "fresh_replay")
+          assert fresh["program_sha256"] == "da5cc6b26f3d62aa8baab38af0d885d9a9e1b9d0b93eed156357f18f5410ebac"
+          r["generator_binding"] = {"original_blob":"1866a2728a414aab87308351dfb9441cbfdbd9b3","old_big_blob":"1e8de1147ba46cd0eb75a47f24673bbd9783946f","new_big_blob":"46b57a6257ee5e38b2b47707b11894ca7db616a5","override":"BIG_BLOB"}
+          r["workflow_head"] = os.environ["GITHUB_SHA"]
+          r["run_id"] = os.environ["GITHUB_RUN_ID"]
+          r["attempt"] = os.environ["GITHUB_RUN_ATTEMPT"]
+          (p/"receipt.json").write_text(json.dumps(r,indent=2)+"\n")
+          print("STAGE23_PREPARE_RECEIPT_CHECK_OK; NOT_NATIVE; NOT_ACCEPTED")
+          PY
+      - name: إنشاء بيان بصمات الأثر
+        if: always()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd evidence/stage23_replay_mutant_prepare
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+      - name: حفظ أدلة التوليد حتى عند الإخفاق
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-replay-prepare
+          path: |
+            evidence/stage23_replay_mutant_prepare/
+            evidence/stage23_replay_prepare_ci/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 90
