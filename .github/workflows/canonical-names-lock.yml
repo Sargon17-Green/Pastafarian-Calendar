@@ -503,3 +503,10 @@ jobs:
     uses: ./.github/workflows/wat-stage11-patch05.yml
     permissions:
       contents: read
+
+  wat-stage12-discovery06:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage12-discovery06]')"
+    needs: verify
+    uses: ./.github/workflows/wat-stage12-discovery06.yml
+    permissions:
+      contents: read
