@@ -1,0 +1,191 @@
+name: المرحلة 23 — الاحتفاظ بالخرج والشواهد التصميمية على القفل الجديد
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-stage23-new-source-witnesses.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: false-arabic-stage23-new-source-witnesses
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/FALSE+العربية' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      CASE_NAME: gate
+      SOURCE_PIN: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa_head
+      - uses: actions/checkout@v4
+        with:
+          ref: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+          persist-credentials: false
+          path: locked
+      - name: تثبيت هوية رأس الاختبار والقفل
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/native
+          test "$(git -C ../qa_head rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object ../qa_head/tools/stage23_design_programs.py)" = 03fa7902b64313442433fb9d17c3a7a5a3bdc45b
+          test "$(git hash-object ../qa_head/tools/stage23_design_witnesses.py)" = b5fc886015e6e556452bfdb61dddb86e8985e0e4
+          test "$(git hash-object ../qa_head/tools/stage23_guarded_checks.py)" = 6042da324c77a27a49800b7cd445ea6417b3f540
+          test "$(git hash-object ../qa_head/tools/stage23_guarded_programs.py)" = 3e6f671f10af6c71b9983e949e10b353a36fce00
+          test "$(git hash-object ../qa_head/tools/stage23_new_source_replay.py)" = 3b0d346b285820547e6bc0725185b03e831ac214
+          test "$(git hash-object ../qa_head/tools/stage23_new_source_witness_gate.py)" = 40cbc7ea509a2fc70c48fccd0c7330504b48867b
+          test "$(git hash-object ../qa_head/tools/stage23_retained_recheck.py)" = bdac23e994487b993a6d8bbdba89ee54340be41e
+          cp ../qa_head/tools/stage23_design_programs.py ../qa_head/tools/stage23_design_witnesses.py ../qa_head/tools/stage23_guarded_checks.py ../qa_head/tools/stage23_guarded_programs.py ../qa_head/tools/stage23_new_source_replay.py ../qa_head/tools/stage23_new_source_witness_gate.py ../qa_head/tools/stage23_retained_recheck.py ../qa_head/.github/workflows/false-arabic-stage23-new-source-witnesses.yml evidence/native/
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git rev-parse HEAD^{tree})" = fe70890b73d2f2e6a868413b1dc54b8bdadbeade
+          git rev-parse HEAD HEAD^{tree} > evidence/native/source_lock.txt
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/native/run_identity.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: false-arabic-stage23-new-source-interleaving-48988150782
+          run-id: 48988150782
+          github-token: ${{ github.token }}
+          path: locked/prior
+      - name: التحقق من الأثر وبناء المفسر المثبت
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          mkdir -p upstream upstream_src
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/native/runtime_fetch.log 2>&1
+          git -C upstream_src rev-parse FETCH_HEAD > evidence/native/runtime_observed.txt
+          test "$(cat evidence/native/runtime_observed.txt)" = "$RUNTIME_PIN"
+          git -C upstream_src checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          gcc --version > evidence/native/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c upstream_src/src/token.c -o upstream/false_int > evidence/native/compiler_stdout.txt 2> evidence/native/compiler_stderr.txt
+          cp upstream/false_int evidence/native/false_int
+          sha256sum upstream/false_int > evidence/native/runtime.sha256
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+      - name: تنفيذ البرنامج المعيّن وحفظ إيصالاته
+        working-directory: locked
+        run: python3 ../qa_head/tools/stage23_new_source_witness_gate.py
+      - name: إنشاء بيان الأدلة حتى عند الإخفاق
+        if: always()
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          cd evidence/native
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+      - name: حفظ الأدلة المستقلة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-witness-gate-${{ github.run_id }}
+          path: locked/evidence/native/
+          if-no-files-found: error
+          retention-days: 90
+  native:
+    needs: gate
+    if: github.ref == 'refs/heads/FALSE+العربية' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [retained, guarded, old_aux, old_offset, old_rank, truncated_rank, wrong_order]
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      CASE_NAME: ${{ matrix.case }}
+      SOURCE_PIN: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa_head
+      - uses: actions/checkout@v4
+        with:
+          ref: 09b43bec1afab26d2a9c42dedfd50d73063fa7d4
+          persist-credentials: false
+          path: locked
+      - name: تثبيت هوية رأس الاختبار والقفل
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          mkdir -p evidence/native
+          test "$(git -C ../qa_head rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object ../qa_head/tools/stage23_design_programs.py)" = 03fa7902b64313442433fb9d17c3a7a5a3bdc45b
+          test "$(git hash-object ../qa_head/tools/stage23_design_witnesses.py)" = b5fc886015e6e556452bfdb61dddb86e8985e0e4
+          test "$(git hash-object ../qa_head/tools/stage23_guarded_checks.py)" = 6042da324c77a27a49800b7cd445ea6417b3f540
+          test "$(git hash-object ../qa_head/tools/stage23_guarded_programs.py)" = 3e6f671f10af6c71b9983e949e10b353a36fce00
+          test "$(git hash-object ../qa_head/tools/stage23_new_source_replay.py)" = 3b0d346b285820547e6bc0725185b03e831ac214
+          test "$(git hash-object ../qa_head/tools/stage23_new_source_witness_gate.py)" = 40cbc7ea509a2fc70c48fccd0c7330504b48867b
+          test "$(git hash-object ../qa_head/tools/stage23_retained_recheck.py)" = bdac23e994487b993a6d8bbdba89ee54340be41e
+          cp ../qa_head/tools/stage23_design_programs.py ../qa_head/tools/stage23_design_witnesses.py ../qa_head/tools/stage23_guarded_checks.py ../qa_head/tools/stage23_guarded_programs.py ../qa_head/tools/stage23_new_source_replay.py ../qa_head/tools/stage23_new_source_witness_gate.py ../qa_head/tools/stage23_retained_recheck.py ../qa_head/.github/workflows/false-arabic-stage23-new-source-witnesses.yml evidence/native/
+          test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
+          test "$(git rev-parse HEAD^{tree})" = fe70890b73d2f2e6a868413b1dc54b8bdadbeade
+          git rev-parse HEAD HEAD^{tree} > evidence/native/source_lock.txt
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/native/run_identity.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: false-arabic-stage23-witness-gate-${{ github.run_id }}
+          path: locked/gate
+      - name: التحقق من الأثر وبناء المفسر المثبت
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          mkdir -p upstream upstream_src
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/native/runtime_fetch.log 2>&1
+          git -C upstream_src rev-parse FETCH_HEAD > evidence/native/runtime_observed.txt
+          test "$(cat evidence/native/runtime_observed.txt)" = "$RUNTIME_PIN"
+          git -C upstream_src checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
+          gcc --version > evidence/native/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c upstream_src/src/token.c -o upstream/false_int > evidence/native/compiler_stdout.txt 2> evidence/native/compiler_stderr.txt
+          cp upstream/false_int evidence/native/false_int
+          sha256sum upstream/false_int > evidence/native/runtime.sha256
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+          cat > evidence/native/token_size_probe.c <<'C'
+          #include <stdio.h>
+          #include "token.h"
+          #include "slice.h"
+          int main(void) {
+            printf("%zu %zu\n", sizeof(struct token), sizeof(struct slice));
+            return 0;
+          }
+          C
+          gcc -std=c99 -Iupstream_src/src \
+            evidence/native/token_size_probe.c \
+            -o evidence/native/token_size_probe
+          evidence/native/token_size_probe > evidence/native/token_size.txt
+          test "$(cat evidence/native/token_size.txt)" = '24 16'
+      - name: تنفيذ البرنامج المعيّن وحفظ إيصالاته
+        working-directory: locked
+        run: python3 ../qa_head/tools/stage23_new_source_witness_gate.py
+      - name: إنشاء بيان الأدلة حتى عند الإخفاق
+        if: always()
+        working-directory: locked
+        run: |
+          set -Eeuo pipefail
+          cd evidence/native
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+      - name: حفظ الأدلة المستقلة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-stage23-witness-${{ matrix.case }}-${{ github.run_id }}
+          path: locked/evidence/native/
+          if-no-files-found: error
+          retention-days: 90
