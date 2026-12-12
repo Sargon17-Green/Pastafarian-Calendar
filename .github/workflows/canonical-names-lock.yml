@@ -93,6 +93,12 @@ on:
       - 'test/run_stage46_discovery23_tests.sh'
       - 'docs/STAGE46_DISCOVERY23_CONTRACT.md'
       - '.github/workflows/chapel-stage46-discovery23.yml'
+      - 'src/Patch23VirtualLengths.chpl'
+      - 'test/stage47_patch23_tests.chpl'
+      - 'test/stage47_patch23_audit.py'
+      - 'test/run_stage47_patch23_tests.sh'
+      - 'docs/STAGE47_PATCH23_CONTRACT.md'
+      - '.github/workflows/chapel-stage47-patch23.yml'
   pull_request:
 
 permissions:
