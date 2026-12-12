@@ -1,0 +1,5 @@
+# Ajuste de fidelidad al anexo §10 tras PATCH16
+
+Base 377dd703db4bede31f29336ea180acca48752fe6. Última etapa aceptada 33. No se añade etapa ni se abre la siguiente. En el recorrido de producción de PATCH15 la consulta de legado se calculaba solo con signo positivo. El anexo §10 exige realizar esa consulta también antes de sustituir el resultado en los pasos negativos. El cambio localizado restablece el orden exigido sin alterar la fórmula, la firma, el control del signo ni la recuperación de memoria por los llamadores. Se exige igualdad por inversión de la sustitución.
+
+Comprobar el candidato eb41002b77d0dcccc64a89fcdb46467a192d7547 mediante la matriz 56+56 y las mismas pruebas de PATCH16. Corregir en el nuevo controlador la repetición de la serie de acarreos, sin tocar el controlador congelado ni sus resultados. Verificar 759 comandos, incluido cada acarreo una sola vez. Se exige cotejar de nuevo todos los resultados con el oráculo y las salidas del ZIP 16625003118. WABT 1.0.34, WasmKit 0.1.6, máximo 30 s y 1 GiB de espacio de direcciones por comando, sin doble envío. B09 independiente. Sin main, fusión ni publicación.

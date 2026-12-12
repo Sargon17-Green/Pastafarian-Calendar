@@ -1321,13 +1321,13 @@
     (if (i32.ge_s (local.get $signStep) (i32.const 2)) (then unreachable))
     (if (i32.eqz (local.get $signStep)) (then unreachable))
     (local.set $f (call $w_from_i64 (i64.const -15055671)))
-    ;; Solo un paso negativo cambia de lado. F + (−|paso|) = F − |paso|.
+    ;; Anexo §10. Calcular siempre la consulta antigua y sustituirla solo en el lado negativo.
+    (local.set $q (call $oldGateQuestionDay (local.get $f) (local.get $magnitude)))
     (if (i32.lt_s (local.get $signStep) (i32.const 0))
       (then
         (local.set $signedMag (call $w_copy (local.get $magnitude)))
         (call $w_set_sign (local.get $signedMag) (i32.const -1))
-        (local.set $q (call $w_add_signed (local.get $f) (local.get $signedMag))))
-      (else (local.set $q (call $oldGateQuestionDay (local.get $f) (local.get $magnitude)))))
+        (local.set $q (call $w_add_signed (local.get $f) (local.get $signedMag)))))
     (call $sauce_wide (local.get $f) (local.get $q))
     (local.set $dir (call $ask (i32.const 1) (i32.const 1) (global.get $TMP4)))
     (local.set $rank (call $choose_922 (global.get $TMP4) (local.get $dir)))
