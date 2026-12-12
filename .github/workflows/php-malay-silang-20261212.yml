@@ -1,0 +1,86 @@
+name: PHP Melayu pengasingan dua konteks beku
+on:
+  push:
+    branches: ['qa/php-malay-stage56-production-candidate-20261210']
+    paths: ['tools/stage56_gmp_qa/silang_20261212.php']
+permissions:
+  contents: read
+jobs:
+  silang:
+    if: github.run_attempt == 1 && github.event.before == 'f8b5b8444f49e79aa03f6be5c22fc74d0108a16e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Sahkan induk dan empat fail baharu
+        run: |
+          set -euo pipefail
+          mkdir bukti
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'f8b5b8444f49e79aa03f6be5c22fc74d0108a16e'
+          test "$(git diff --name-only --no-renames HEAD^ HEAD | sort)" = "$(printf '%s\n' tools/stage56_gmp_qa/silang_20261212.php tools/stage56_gmp_qa/audit_silang_20261212.py .github/workflows/php-malay-silang-20261212.yml qa/PHP_SILANG_KONTRAK_20261212.md | sort)"
+          test "$(git diff --name-only --diff-filter=A HEAD^ HEAD | wc -l)" -eq 4
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/SampulPintuQa56.php)" = f41b0f6d40b76caa5fa4af73f8d64e026bf89ec4
+          test "$(git rev-parse HEAD:src/Patches/Stage56YearStructureValidator56.php)" = 38e1e804c8ee54ac01487490193ee56b9a088ae3
+          git rev-parse HEAD > bukti/sha.txt
+          git ls-tree HEAD -- tools/stage56_gmp_qa/silang_20261212.php tools/stage56_gmp_qa/audit_silang_20261212.py .github/workflows/php-malay-silang-20261212.yml qa/PHP_SILANG_KONTRAK_20261212.md > bukti/skop.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/Pastafarian-Calendar
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: php-production-source
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+          ini-values: memory_limit=512M, opcache.enable_cli=0
+      - name: Sahkan PHP, sumber dan sintaks
+        run: |
+          set -euo pipefail
+          test "$(git -C php-production-source rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C php-production-source rev-parse HEAD:src)" = d5cfb0dbe02187404829f6b8e5d9a5e2b97dc974
+          test "$(git -C php-production-source rev-parse HEAD:tests/bootstrap.php)" = 19d5cacaf7ef01f8e3f4265c03462eb66b952d19
+          test -z "$(git -C php-production-source status --porcelain --untracked-files=all)"
+          git -C php-production-source rev-parse HEAD HEAD:src > bukti/sumber.txt
+          php -v > bukti/php.txt
+          python3 --version > bukti/python.txt
+          php -l tools/stage56_gmp_qa/silang_20261212.php | tee bukti/lint.txt
+      - name: Asingkan jawapan dan sahkan setiap pertukaran konteks
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          uji_terhad() {
+            local nama="$1" had="$2" fail="$3" rc=0
+            shift 3
+            /usr/bin/time -v -o "bukti/$nama.masa" timeout --signal=TERM --kill-after=5 "$had" "$@" > "bukti/$fail" 2> "bukti/$nama.stderr" || rc=$?
+            echo "$rc" > "bukti/$nama.exit"
+            if [ "$rc" != 0 ] || [ -s "bukti/$nama.stderr" ]; then
+              head -c 2000 "bukti/$nama.stderr"
+              exit 1
+            fi
+            test -s "bukti/$fail"
+            awk -F: '/Maximum resident set size/{if ($2+0>524288) exit 1; found=1} END{if(!found) exit 1}' "bukti/$nama.masa"
+            cat "bukti/$fail"
+          }
+          uji_terhad sedia 90s sedia.txt python3 -B tools/stage56_gmp_qa/audit_silang_20261212.py sedia
+          test "$(wc -c < input-silang.json)" -eq 81159
+          uji_terhad php 180s php.json php -d memory_limit=512M -d opcache.enable_cli=0 tools/stage56_gmp_qa/silang_20261212.php
+          uji_terhad audit 90s audit.json python3 -B tools/stage56_gmp_qa/audit_silang_20261212.py semak
+          test -z "$(git -C php-production-source status --porcelain --untracked-files=all)"
+          git diff --exit-code HEAD -- src/ tools/ qa/ .github/workflows/
+      - name: Catat manifes
+        if: always()
+        run: |
+          mkdir -p bukti
+          (cd bukti && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-melayu-silang-${{ github.sha }}
+          path: bukti/
+          if-no-files-found: error
+          retention-days: 90
