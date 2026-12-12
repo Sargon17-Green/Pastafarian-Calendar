@@ -66,3 +66,22 @@ Pa repete regresyon 37 tès yo, pa egzekite CI, Soak, P03 oswa FullDate, pa chan
 ### Koreksyon lansè V002 — 2026-12-12
 
 V001 pa dwe egzekite: liy `:PAYLOAD` te kole ak base64 a (0 separatè egzak, liy 10492 karaktè), epi sond `lua -e` ak non fichye kòm script te kapab egzekite kòd olye de sèlman analize li. Nouvo lansè lokal `RUN_P02_LUA_BARRETT_BENCHMARK_20261212_V002.cmd` (13577 bytes, SHA256 `79578021eccc5c0c8dc47d9f2fc121a56aa58fbb306259c0cc43b81f2a1bcfb5`) sèvi ak bootstrap `P02_LUA_BARRETT_BENCHMARK_BOOTSTRAP_V002.py` SHA256 `042f0654f87335b015f08ef4210e34261207b1348046be7e38c0a9fea5a213b9`. Twa koreksyon egzak bootstrap: gad kadna bonè, `luac5.3 -p` pou 5 fichye, epi konsèvasyon kòd sòti kourè a ak verifikasyon korespondans estati. Diferans ranvèse PASS; payload de seksyon, base64 egzak, liy maksimòm 2268, parser PowerShell ak AST/compile Python PASS. Sous A/B, commit preparasyon 6634d1260aa929bab6f3ca0485fc1d74157ccb56, vektè, limit ak chemen rezilta/kadna orijinal rete fiks. Pa gen egzekisyon WSL, luac oswa benchmark; kadna absan. RAM lib nan dènye mezi 547036 KiB, anba 1572864 KiB. Otorizasyon rete disponib. Sèl V002 ka lanse lè preflight resous pase.
+
+
+## 2026-12-12 — BENCHMARK SANDBOX TERMINE; ODIT ENDEPANDAN PASS
+
+**Dènye eta sa a ranplase tout enstriksyon istorik pou lanse V001/V002. Otorizasyon yon sèl fwa 7642812594 KONSOME. Pa relanse sou okenn machin.**
+
+Pwopriyetè a mande yon lòt solisyon san chanje eta de òdinatè yo. Benchmark egzekite yon sèl fwa sou sandbox Linux Debian 13 x86_64, pa sou 2024/2021, pa sou CI. OTR sèvi sèlman pou transfè antre piblik yo. Limit cgroup memwa 4 GiB; headroom preflight 3672223744 bytes; yon CPU fikse. Menm binè Lua 5.3.6 SHA256 fbad3fa661bdc5d8d2c71250ecb4689a398d9515d2059554db3bf4ccabfdcd92, menm kourè/oracle, menm 48 pwosesis, vektè, lòd AB/BA, papòt ak limit. Sous A/B 394/395 blob ak 4 blob preparasyon verifye; sous A/B verifye ankò apre egzekisyon.
+
+| Kategori | Medyàn CPU A (s) | Medyàn CPU B (s) | Medyàn rapò pè A/B | Pè B pi rapid |
+|---|---:|---:|---:|---:|
+| postStir12 | 0.627096 | 0.111012 | 5.7278082311814575 | 8/8 |
+| fallback_720 | 0.2557415 | 0.258775 | 0.9877749245905771 | 3/8 |
+| fallback_negative | 0.358164 | 0.35772 | 1.008806259064164 | 5/8 |
+
+48/48 pwosesis exit0, zewo timeout, 48 stderr vid, tan kanpay 35.189625896s, exit0. BENCHMARK_THRESHOLD_MET. Odit separe rekalkile vektè yo ak oracle factoradic/positive modulo: 16576/16576 liy ak 17536/17536 chan nimerik egzak; rekalkil metrik ak lòd pè yo pase; 102/102 CRC, 101/101 manifest; sous 394/395 reverifye. Pa retire okenn mezi.
+
+Prèv orijinal ZIP 174406 bytes SHA256 34965670e5fa0bdcfba8a534d51868f0435769ca852023f719ab6bf6f8a63d31. Antre ZIP 2820878 bytes SHA256 f49bb869e8ff07824c30c50ec3b69ac0b04f021ffd57416a8d0e539b84324304. Achiv prèv konplè PC_LUA_BARRETT_SANDBOX_BENCHMARK_EVIDENCE_20261212.zip 942669 bytes SHA256 55597ea1bbd3ee625016b70edff19106976cc749fec24758bcd406aa3835602a, 15 antre/14 manifest verifye, kopi Drive prive verifie pa SHA256. OTR transfè V001 te bloke (ADC); V002 transfè egzak pase men netwayaj tanporè Windows te bay PermissionError, exit90; pa gen prèv netwayaj konplè sou 2021. Pa gen Native sou 2021/2024.
+
+Konklizyon: papòt benchmark limite a pase sou òt sandbox sa a. Pa dedwi akselerasyon tout kalandriye a ni menm tan absoli sou Windows. Twa konfli scope Stage27/28/29 rete NOT_PASS, regresyon 34/37, P02 pwodiksyon NOT_ACCEPTED. Pa gen CI, Soak, P03, FullDate, pwomosyon, main, merge, release. Pwochen travay teknik: odit estatik separe sou twa kontra scope istorik yo; prezève RED orijinal yo ak prèv, pa chanje pwodiksyon ni repete benchmark.
