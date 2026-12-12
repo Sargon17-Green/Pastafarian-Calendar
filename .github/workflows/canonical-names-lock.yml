@@ -142,6 +142,15 @@ on:
       - 'src/SauceWithScars.chpl'
       - 'docs/STAGE54_INTEGRATION_CONTRACT.md'
       - '.github/workflows/chapel-stage54-integration.yml'
+      - 'test/AuditPrimitives.chpl'
+      - 'test/stage55_audit_tests.chpl'
+      - 'test/stage55_audit_audit.py'
+      - 'test/run_stage55_audit_tests.sh'
+      - 'test/AuditStructure.chpl'
+      - 'test/AuditReliability.chpl'
+      - 'test/stage55_far.py'
+      - 'docs/STAGE55_AUDIT_CONTRACT.md'
+      - '.github/workflows/chapel-stage55-audit.yml'
   pull_request:
 
 permissions:
