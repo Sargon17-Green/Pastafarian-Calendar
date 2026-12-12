@@ -53,4 +53,11 @@ Kritè pwopoze yo (pa yon akseptasyon pwodiksyon): medyàn rapò CPU A/B >=1.10 
 
 Limit chak pwosesis: CPU110s, wall120s, AS768MiB, FSIZE16MiB; limit kanpay 900s ak watchdog ekstèn 1500s+10s. Preflight la dwe verifye resous lame, hash pake Lua5.3.6, sous 394/395 blob, script, oracle, classifier ak chemen rezilta fre. Pa gen enstalasyon sistèm; pakè yo ekstrè nan espas tanporè. Yon sèl lansman; rezilta yo dwe konsève menm si papòt la pa satisfè.
 
+
+
+### Preflight RAM — 2026-12-12, 04:58 +02:00
+
+De mezi Windows anvan lansman: 1,555,732 KiB (1.48 GiB), epi 1,032,752 KiB (0.98 GiB). Minimòm obligatwa a se 1,572,864 KiB (1.50 GiB); dènye mezi a manke 540,112 KiB (~0.52 GiB). Disk lib: 24.72 GiB. Preflight la kanpe anvan WSL, anvan kreye kadna one-shot la, epi anvan premye pwosesis Lua a. Pa gen benchmark Native ki te kòmanse; otorizasyon pwopriyetè a rete disponib. Pa fèmen pwosesis oswa diminye limit pou kontoune kondisyon an.
+
+Lansè lokal prepare: `RUN_P02_LUA_BARRETT_BENCHMARK_20261212_V001.cmd`, SHA256 `f9fc27f1483b1a0442196b221aca855897683261988af1bb974e590207019891`. Bootstrap SHA256 `a1269c8065c7bddddf1442df712609f7624a837820f5a736ed2a3614cf9467d6`. Chemen rezilta a fikse epi pa t kreye. Pwochen etap: tann pou RAM lib la depase 1.50 GiB, reverifye, epi lanse menm pakè a yon sèl fwa sèlman.
 Pa repete regresyon 37 tès yo, pa egzekite CI, Soak, P03 oswa FullDate, pa chanje sous pwodiksyon, main, merge oswa release. P02 pwodiksyon rete NOT_ACCEPTED.
