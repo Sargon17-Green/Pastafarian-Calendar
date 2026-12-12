@@ -69,8 +69,8 @@ jobs:
           assert previous_input['previousRunId']==48977591287
           assert previous_input['previousArtifactId']==16618990077
           assert previous_input['previousArtifactSha256']=='de7df90b9c36cd1d976738240f1a617bc4e05b8bf4cd9272385d3e8c4816192e'
-          assert len(rows)==4
           expected=[34,9,4,42,3,2]
+          assert len(rows)==len(expected)==previous_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected[:i]
@@ -98,8 +98,8 @@ jobs:
           assert prior_input['previousHeadSha']=='95f2b1e036374dde5d4a8b08a54f9e9b4e183b5c'
           assert prior_input['previousNativeRunId']==48977591287 and prior_input['previousNativeJobId']==150642545423
           assert prior_input['previousNativeArtifactId']==16618990077 and prior_input['previousNativeHeadSha']=='95f2b1e036374dde5d4a8b08a54f9e9b4e183b5c'
-          assert len(rows)==4
           expected_extension=[34,9,4,42,3,2]
+          assert len(rows)==len(expected_extension)==prior_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
