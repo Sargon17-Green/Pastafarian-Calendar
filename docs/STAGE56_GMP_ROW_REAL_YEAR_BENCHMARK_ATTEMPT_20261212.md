@@ -88,3 +88,11 @@ Stage56 remains NOT_ACCEPTED. No PHP benchmark process has run.
 ## Preventive provenance hardening before the authorized retry
 
 A code review identified that the external exporter and Python semantic-sample script load the pinned core.py through importlib. Python may otherwise create an untracked __pycache__ entry inside the canonical checkout, while the subsequent gate-witness script requires that checkout to remain clean. The provenance shell step now exports PYTHONDONTWRITEBYTECODE=1 before invoking all three Python tools. This is preventive hardening, not the observed cause of run 48903939129; that run failed earlier at the unquoted Unicode filename. The trigger file remains unchanged until the authorized retry commit.
+
+## Third workflow attempt — provenance and paired benchmark PASS (2026-12-12)
+
+Run 48907203457, trigger SHA c0aabe6f543ead27eb323e95510d3c27e655b349. Provenance job150413092354 completed/success; benchmark job150413660512 completed/success. The corrected workflow quotes the Unicode source filename and sets PYTHONDONTWRITEBYTECODE=1 so the canonical checkout remains clean. Provenance exported years 4999/5000/5001 at calculation_jdn=-13334246; 27 Scroll gate positions and 271 Python/JS/Scroll tuple samples passed, with complete month_weaving equality. External JSON SHA256 46b2f316eb2b08c2dc99fd827d8e0a227061c9b97bbb708842318c08a7bf1880.
+
+All 18 PHP processes and all 9 paired comparisons passed. Median total times BigInt→GMP: 4999 70.512912→16.609976s (76.444%); 5000 70.125321→16.547619s (76.403%); 5001 70.359496→16.550745s (76.477%). Max RSS 218280KiB→74108KiB; PHP peak 190MiB→6MiB. Every process exit0, stderr empty, no fallback, limits met. Benchmark artifact16588140530, 378811 bytes, SHA256 4ac0e17096d43a2fa84a063b34c7e9bb160cc9b132707a009f4d97d564c9d973; 162 manifest entries verified.
+
+Full result: docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_RESULT_20261212.md. Scope remains external canonical reference, NOT PHP production provider. PHP_PRODUCTION_PROVIDER=NOT_AUTHENTICATED; Stage56 NOT_ACCEPTED; no production integration, PATCH22/PATCH23, main, merge or release. Next owner decision: authorize separate PHP production provider/contextual-anchor provenance work, or stop and retain the GMP candidate as QA-only.

@@ -69,8 +69,12 @@ Keputusan ini **bukan** penerimaan Stage56 atau kebenaran integrasi produksi. Ve
 
 Stage56 kekal NOT_ACCEPTED. Tiada perubahan kod pengeluaran, PATCH22/PATCH23, main, merge atau release.
 
-## NEXT — benchmark real-year GMP disediakan
+## NEXT — PHP production provider provenance
 
-Pelan dan kontrak terperinci tersedia dalam docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_PLAN_20261212.md. Ia menetapkan sumber kanonik luaran cc2cf0b422757a5e7c33218ce30cffa8f99c6786, calculation_jdn=-13334246, gerbang Scroll/JavaScript, tiga ulangan berpasangan bagi setiap tahun, 18 proses PHP maksimum, 900 saat/512 MiB, ambang median ≥10% setiap tahun dan syarat 5001 ≤810 saat. Input kekal EXTERNAL_REFERENCE_NOT_PHP_PROVIDER; penyedia PHP produksi belum disahkan.
+Benchmark berpasangan pada input tahun rujukan kanonik luaran lulus untuk ketiga-tiga tahun (76.4% lebih pantas setiap tahun), tetapi ini bukan eksport penyedia PHP produksi. Stage56 kekal NOT_ACCEPTED.
 
-A — luluskan satu kempen benchmark mengikut kontrak; pelaksanaan memerlukan kebenaran ini secara berasingan. B — jangan jalankan sehingga provenance penyedia PHP produksi disahkan atau hentikan pengoptimuman. Stage56 kekal NOT_ACCEPTED. Tiada eksport atau benchmark dijalankan dalam penyediaan pelan ini.
+A — benarkan kerja provenance berasingan untuk mengesahkan YearStructureProvider PHP sebenar dan sauh Year5000 kontekstual yang terikat pada calculation day; persediaan sahaja, tiada integrasi atau benchmark baharu tanpa kelulusan berasingan.
+
+B — hentikan dan kekalkan calon GMP sebagai QA-only tanpa promosi produksi.
+
+Rujuk docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_RESULT_20261212.md. Tiada perubahan produksi dibuat.

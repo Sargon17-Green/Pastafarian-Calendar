@@ -3,7 +3,7 @@
 PROJECT_ID: PC-BRANCH-PHP-MALAY  
 Cawangan QA: qa/php-malay-stage56-production-candidate-20261210  
 Asas kod QA yang disemak: f4f81c60e96adb2fb426169f4ebc3f552bd3a8ed  
-Status: **CAMPAIGN_PROVENANCE_BLOCKED_BEFORE_BENCHMARK — Stage56 NOT_ACCEPTED**
+Status: **BENCHMARK_PASS_QA_ONLY_NOT_ACCEPTED — Stage56 NOT_ACCEPTED**
 
 ## 1. Tujuan dan skop
 
@@ -165,3 +165,13 @@ Run 48903939129 passed both checkouts and Python/Node setup, then failed while c
 ## Preventive provenance hardening before the authorized retry
 
 A code review identified that the external exporter and Python semantic-sample script load the pinned core.py through importlib. Python may otherwise create an untracked __pycache__ entry inside the canonical checkout, while the subsequent gate-witness script requires that checkout to remain clean. The provenance shell step now exports PYTHONDONTWRITEBYTECODE=1 before invoking all three Python tools. This is preventive hardening, not the observed cause of run 48903939129; that run failed earlier at the unquoted Unicode filename. The trigger file remains unchanged until the authorized retry commit.
+
+## Hasil kempen berpasangan (2026-12-12) — PASS, QA sahaja
+
+Run 48907203457 pada trigger SHA c0aabe6f543ead27eb323e95510d3c27e655b349 berjaya: provenance PASS, 18/18 proses PHP, 9/9 pasangan semantik, runner exit0, stderr kosong. Input luaran commit cc2cf0b422757a5e7c33218ce30cffa8f99c6786, calculation_jdn=-13334246, JSON SHA256 46b2f316eb2b08c2dc99fd827d8e0a227061c9b97bbb708842318c08a7bf1880. Tahun 4999: 4126 hari/34 bulan; 5000: 4244/45; 5001: 5567/46. Scroll 27 gate positions PASS; 271 tuple samples dan complete month_weave equality PASS.
+
+Median BigInt→GMP: 4999 70.512912→16.609976s (76.444%); 5000 70.125321→16.547619s (76.403%); 5001 70.359496→16.550745s (76.477%). Semua operasi count/rank/unrank GMP lebih pantas; tiada regresi >5%. 5001 GMP median 16.551s (<810s). Max RSS BigInt 218280KiB→GMP 74108KiB; PHP peak 190MiB→6MiB. Kesemua proses exit0, stderr kosong, tiada fallback, had 512MiB/900s dipatuhi.
+
+Benchmark artifact16588140530, 378811 bait, SHA256 4ac0e17096d43a2fa84a063b34c7e9bb160cc9b132707a009f4d97d564c9d973; semua 162 entri manifest lulus. Laporan penuh: docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_RESULT_20261212.md.
+
+Had kesimpulan: input berasal daripada rujukan kanonik luaran, bukan penyedia PHP produksi. PHP_PRODUCTION_PROVIDER kekal NOT_AUTHENTICATED; Stage56 NOT_ACCEPTED, BigInt kekal default, GMP opt-in QA sahaja. NEXT: A — benarkan provenance PHP production YearStructureProvider/sauh kontekstual; atau B — hentikan dan kekalkan calon QA sahaja. Tiada promosi automatik.
