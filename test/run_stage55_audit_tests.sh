@@ -23,7 +23,7 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = 00a3e3576b4ac6dd22aba5b58ce49f2c3a484603
+test "$(git rev-parse HEAD^)" = 16576f3411ae1da664fba391b4a3a73784ec108d
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 test ! -s "$out/worktree-status.txt"
 git merge-base --is-ancestor dafade217526aaae814dcdfabc6fe35af5c0574b HEAD

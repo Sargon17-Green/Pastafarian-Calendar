@@ -94,6 +94,13 @@ module AuditPrimitives {
         var wide = initial + (3+step)*M;
         if width == 3 then wide += (3+2*step)*m2;
         const actual = patch14Pick(ctx,source,n);
+        const normative = NormativeOracle.chooseRank(reference,n);
+        if actual.places != width || actual.space != space || actual.wide0 != wide ||
+           actual.rejected != 0 || actual.accepted != wide || actual.selected != normative {
+          writeln("PROBE|",probe,"|",step,"|",n,"|",source.first,"|",source.step,"|",initial,"|",reference.first);
+          writeln("GOT|",actual.places,"|",actual.space,"|",actual.wide0,"|",actual.rejected,"|",actual.accepted,"|",actual.selected,"|",actual.limit);
+          writeln("WANT|",width,"|",space,"|",wide,"|0|",wide,"|",normative);
+        }
         checkAudit(actual.places == width && actual.space == space && actual.wide0 == wide &&
                    actual.rejected == 0 && actual.accepted == wide &&
                    actual.selected == NormativeOracle.chooseRank(reference,n),
