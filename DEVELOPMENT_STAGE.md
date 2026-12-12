@@ -1,12 +1,12 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=42
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=43
+CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=21
-CURRENT_PATCH=20
+CURRENT_PATCH=21
 LAST_COMPLETED_DISCOVERY=21
 LAST_COMPLETED_PATCH=20
 LAST_COMPLETED_STAGE=42
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
@@ -1316,3 +1316,11 @@ PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE43_PATCH21
 
 Підтверджено припущення, що спричиняло дефект. Усі розбиття дозволені старим маршрутом, а для внутрішніх воріт день дії має завершувати котлету. На входах 2, 3, 7 стара відповідь пропустила межу, на 1 і 6 розбиття лишалося допустимим, але не відповідало рангу в законній родині. Чотири контролі збіглися. Незалежні перебори за розрізами та рекурсією дали ті самі 1164 байти. Усі 27 рядків і маркер, CRC 16/16, маніфест 13/13, журнал, чотири нульові коди та самотест 9/9 перевірено. Тепер окремий PATCH21.
+
+## Канонічний Stage43 PATCH21 відкрито
+
+CANONICAL_STAGE43_STATE=IMPLEMENTED_CI_PENDING
+CANONICAL_STAGE43_CONTRACT=docs/STAGE43_PATCH21_CONTRACT.md
+CANONICAL_STAGE43_ACCEPTANCE=NOT_ACCEPTED
+
+Окрема латка обчислює точний розмір кожного блоку за обов’язковим розрізом. Дев’ять природних випадків, 255 рангів, 12 великих перевірок. До виконання Native та перевірки архіву статус відкритий.
