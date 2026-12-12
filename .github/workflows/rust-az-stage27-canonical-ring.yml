@@ -1,0 +1,91 @@
+name: Rust Azərbaycan — Stage27 normativ qısa halqa
+on:
+  push:
+    branches:
+      - 'Rust\+Azərbaycan-dili'
+    paths:
+      - '.github/workflows/rust-az-stage27-canonical-ring.yml'
+      - 'qa/stage27_canonical_ring/**'
+permissions:
+  contents: read
+concurrency:
+  group: rust-az-stage27-canonical-ring
+  cancel-in-progress: false
+jobs:
+  canonical-ring:
+    if: github.run_attempt == 1 && github.event.before == '5538120d4a0cb80d8c709f24896f02043673f92a'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CARGO_BUILD_JOBS: '1'
+      CARGO_INCREMENTAL: '0'
+      CARGO_NET_OFFLINE: 'true'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sahibin qərarı, sələf və mənbə kilidləri
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$GITHUB_REF_NAME" = 'Rust+Azərbaycan-dili'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '5538120d4a0cb80d8c709f24896f02043673f92a'
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$(printf '%s\n' '.github/workflows/rust-az-stage27-canonical-ring.yml' 'audit/STAGE_27_PATCH13_CANONICAL_RING_2026-12-12.md' 'qa/stage27_canonical_ring/Cargo.lock' 'qa/stage27_canonical_ring/Cargo.toml' 'qa/stage27_canonical_ring/oracle.py' 'qa/stage27_canonical_ring/src/lib.rs' 'qa/stage27_canonical_ring/src/main.rs' | LC_ALL=C sort)"
+          git diff --exit-code HEAD^ HEAD -- src tests Cargo.toml Cargo.lock DEVELOPMENT_STAGE.md qa/stage26_biased_modulo audit/STAGE_26_DISCOVERY13_BIASED_MODULO_2026-12-11.md
+          test "$(git hash-object tests/support/normative_oracle.rs)" = 8881f34deadecf43a2c897088b791f4892a160db
+          test "$(git hash-object qa/stage26_biased_modulo/src/lib.rs)" = 113989b8e0b376350617404493013fcc1fc3062a
+          grep -Fx 'STAGE26_CLOSURE=ACCEPTED' DEVELOPMENT_STAGE.md
+          grep -Fx 'OWNER_DECISION=KEEP_CANONICAL_RING_DOCUMENT_BIAS' 'audit/STAGE_27_PATCH13_CANONICAL_RING_2026-12-12.md'
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+      - name: Format, vahid sınaqlar və bağlı kompilyasiya
+        shell: bash
+        run: |
+          set -euo pipefail
+          { rustc --version; cargo --version; python3 --version; } > evidence/toolchain.txt
+          grep -Eq '^rustc 1\.100\.1 ' evidence/toolchain.txt
+          grep -Eq '^cargo 1\.100\.1 ' evidence/toolchain.txt
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/stage27-target"
+          timeout --kill-after=5s 60s cargo fmt --manifest-path 'qa/stage27_canonical_ring/Cargo.toml' -- --check
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 120s cargo test --manifest-path 'qa/stage27_canonical_ring/Cargo.toml' --locked --offline --all-targets -- --nocapture --test-threads=1 > evidence/unit.txt 2>&1
+          timeout --kill-after=5s 120s cargo build --manifest-path 'qa/stage27_canonical_ring/Cargo.toml' --locked --offline > evidence/build.txt 2>&1
+          test -x "$CARGO_TARGET_DIR/debug/rust-az-stage27-canonical-ring-qa"
+          git diff --exit-code HEAD -- 'qa/stage27_canonical_ring'
+      - name: Müstəqil oracle və bütün xam nəticələr
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout --kill-after=5s 60s python3 'qa/stage27_canonical_ring/oracle.py' generate evidence/input.tsv
+          set +e
+          /usr/bin/time -v -o evidence/time.txt timeout --kill-after=5s 60s "$RUNNER_TEMP/stage27-target/debug/rust-az-stage27-canonical-ring-qa" < evidence/input.tsv > evidence/output.tsv 2> evidence/native-stderr.txt
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > evidence/native-exit.txt
+          test "$rc" -eq 0
+          test ! -s evidence/native-stderr.txt
+          timeout --kill-after=5s 120s python3 'qa/stage27_canonical_ring/oracle.py' verify evidence/input.tsv evidence/output.tsv evidence/report.json
+          printf '%s\n' 'CANONICAL_RING_QA_PASS_NOT_STAGE27_ACCEPTANCE' > evidence/status.txt
+      - name: Sübutları saxla
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          (cd evidence; find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage27-canonical-ring
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
