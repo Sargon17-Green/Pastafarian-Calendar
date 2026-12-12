@@ -24,15 +24,25 @@ La wrapper `qa.wx.choose.weaving(ctx,lengths)` devas retornar `[stream,N,rank,we
 - `rank` devas esar la rezulto di la QA CHOOSE.RANK dispatcher sur `stream,N`.
 - `weave` devas esar la lexikografiala unrank-vorto por `rank`, kun omna etiketo uzata exakte segun sua month-length.
 - La retro-rango `qa.wx.rank(lengths,weave)` devas egalar `rank`.
+La Native-driver devas uzar `qa/logo_weave_dual_backward_candidate.logo` e la `crt-cache.logo` de la precize verifikita 749-aserta artifakto. La 24-a Native-aserto postulas almenaŭ un cache-hito por la fiksita ankro; la reala nombro devas aparar en `WX_ASK_CRT_CACHE_HITS`. Nula alia stato povas esar anstataŭigita per hardkodita nombro.
 
 La independanta oraklo komparas la ASK-stream kun `nr.ask(oracleSauce,4,32)`, la CHOOSE.RANK kun `nr.choose.rank`, e la tota nombro/unrank kun la aparta JavaScript BigInt residual-DP. Ol kontrolas anke la longeco, la nombro di omna etiketo, la ordino di unesma e lasta apari, e la retro-rango.
+
+## Antecedanta Weave-unrank subpordego (2026-12-11)
+
+La runo `48402998698` ye SHA `ff84895582d41ef0bc5668feff13396f97fbeeaa` ne pasis: la Native-exekuto atingis la 2400-sekunda timeout dum COUNT, post nur la unuaj kvin `WX_DUAL_LAYER` markoj; la exit-kodo estis 124. Ol ne esas PASS e ne esas uzata kom antecedanta rezulto.
+
+La nova subpordego pasis ye SHA `c1b7a18e5bc2730f455efe26c481498d1809bdc2`, run `48868773226`, job `150279242859`, artifact `16567086138`. La ZIP havis 284174 byte e SHA-256 `6db22ea8a28ac7c71148bce90fce364c59d1230b054caeb7a01e872e12a58ad6`; ZIP-CRC, la supra manifest e la internaj `crt/` e `multipliko/` manifesti pasis. Native: 749/749, exit 0, `WX_NATIVE_PASIS`, 7 cache-hiti, 16.12 s muro-tempo, RSS 12468 KiB. UCBLogo-SHA: `a0215433f07384e4c42fe247525867f11e6f32f7`.
+
+La ASK-workflow importas nur tiun artifakton post kontrolo di run, branch, source-SHA, digest, CRC e manifest; ol ne reuzas la timeout-artifakto.
 
 ## Limiti e acepto
 
 - UCBLogo 6.2.5, upstream SHA `a0215433f07384e4c42fe247525867f11e6f32f7`.
 - Virtuala memor-limito: 2 GiB.
 - Unu Native exekuto, timeout 2400 sekundi; nula relancho sur la sama SHA.
+- 24 Native-aserti, inkluzante la uzado di la verifikita ankro-cache.
 - Raw host/Native/resource logi, exit-kod, fonto-blob-listo e kompleta SHA256-manifesto.
-- PASS nur se omna stream-, count-, rank-, unrank-, strukturo- e roundtrip-kontroli konkordas.
+- PASS nur se omna stream-, count-, rank-, unrank-, strukturo-, cache- e roundtrip-kontroli konkordas.
 
 Ca subpordego ne aceptas nomi, cutlet materialization, la quineta Appendix-A dato, Stage 2, production source, kanonika brancho, merge od publikigo.

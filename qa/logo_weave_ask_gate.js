@@ -92,7 +92,8 @@ function verify(logPath) {
   }
   for (const name of ['WX_ASK_PHASE_STREAM','WX_ASK_PHASE_COUNT','WX_ASK_PHASE_RANK','WX_ASK_PHASE_UNRANK']) phase(log, name);
   if (!log.split(/\r?\n/).some(line => line.trim() === 'WX_ASK_NATIVE_PASIS')) throw new Error('Native PASS-marko mankas');
-  if (parseSmall(log, 'WX_ASK_CHECKS') !== 23) throw new Error('Native nombro di aserti ne konkordas');
+  if (parseSmall(log, 'WX_ASK_CHECKS') !== 24) throw new Error('Native nombro di aserti ne konkordas');
+  if (parseSmall(log, 'WX_ASK_CRT_CACHE_HITS') < 1) throw new Error('Native ne uzis la verifikita CRT-cache');
 
   const lengths = parseList(log, 'WX_ASK_LENGTHS');
   const weave1 = parseList(log, 'WX_ASK_WEAVE');

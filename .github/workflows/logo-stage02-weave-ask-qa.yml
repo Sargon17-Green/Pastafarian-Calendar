@@ -1,6 +1,17 @@
-name: Logo Stage02 — Native-kontrolo di ASK-teksado
+name: Logo Stage02 — Native-kontrolo di ASK-teksado kun CRT-cache
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - qa/logo-ido-stage2-final-date-audit-20261205
+    paths:
+      - .github/workflows/logo-stage02-weave-ask-qa.yml
+      - QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md
+      - QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md
+      - qa/logo_weave_ask_candidate.logo
+      - qa/logo_weave_ask_driver.logo
+      - qa/logo_weave_ask_gate.js
+      - qa/logo_weave_dual_backward_candidate.logo
 permissions:
   contents: read
   actions: read
@@ -22,6 +33,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          git merge-base --is-ancestor c1b7a18e5bc2730f455efe26c481498d1809bdc2 HEAD
           test "$(git hash-object src/exact_integer.logo)" = f2c1a8aa5822423402cd5825255891183f0fc83c
           test "$(git hash-object src/monster_bootstrap.logo)" = 817ff7323e1640decf4ee35147783f9875200f13
           test "$(git hash-object src/stage02_boundary.logo)" = 7445e52e422ceefd537067d2d3e09a4e723d75d5
@@ -50,13 +62,15 @@ jobs:
           test "$(git hash-object qa/logo_real_sauce_candidate.logo)" = d00b7507f3d36d56bde6e22209dfb3ee1688a874
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v1.logo)" = 0c8ee24cb04f9ac9528c8b01567538bca4a52792
           test "$(git hash-object qa/logo_weave_lexicographic_candidate_v2.logo)" = c7575557e0fbae15f65faec0c325e3e083ca2398
+          test "$(git hash-object qa/logo_weave_dual_backward_candidate.logo)" = 7985df14566f7a807e61f2c3522dcdbad0981662
           test "$(git hash-object qa/logo_weave_lexicographic_extrema_v2.js)" = 59589648799b46a7cb7c5c70a8bed88a16217906
           test "$(git hash-object qa/logo_weave_lexicographic_rank_v1.js)" = 77146728042836ecffa3168334fb072b09fc87a4
           test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
           test "$(git hash-object qa/logo_weave_ask_candidate.logo)" = b472c2ce9396751c427403928d9d245956baaf73
-          test "$(git hash-object qa/logo_weave_ask_driver.logo)" = 3198ff98f8100400698c9f99699f5cda899d1a70
-          test "$(git hash-object qa/logo_weave_ask_gate.js)" = c765daa4ae938da755f25765e73d49ab67250095
-          test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 0bbc08028e35475eae86931f37dc6bfe24d75dcd
+          test "$(git hash-object qa/logo_weave_ask_driver.logo)" = b71adacd9c3a79045d1e1941619ec1d6ed1d2c44
+          test "$(git hash-object qa/logo_weave_ask_gate.js)" = 0cde59bc807585c02be97f7f5e993ee2becd8337
+          test "$(git hash-object QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md)" = 31e6e548ad447864905fad2b4660293e85c74c2d
+          test "$(git hash-object QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md)" = c5f7e10feaccc1e5e3e8b5d37fd04551cda68070
 
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/47911425908" > "$d/month-run.json"
           jq -e '.status == "completed" and .conclusion == "success"' "$d/month-run.json"
@@ -76,10 +90,10 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/47435232436/artifacts" > "$d/quintet-artifacts.json"
           jq -e '.artifacts[] | select(.id == 15894678948 and .digest == "sha256:b4fe7bcd4de6d80b7c82b3db8431d963c15a0879001244862f2d757b2d626285")' "$d/quintet-artifacts.json"
 
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48402998698" > "$d/weave-run.json"
-          jq -e '.head_sha == "ff84895582d41ef0bc5668feff13396f97fbeeaa" and .status == "completed" and .conclusion == "success"' "$d/weave-run.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48402998698/artifacts" > "$d/weave-artifacts.json"
-          artifact="$(jq -ce '.artifacts[] | select(.name == "logo-weave-extrema-ff84895582d41ef0bc5668feff13396f97fbeeaa")' "$d/weave-artifacts.json")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48868773226" > "$d/weave-run.json"
+          jq -e '.head_sha == "c1b7a18e5bc2730f455efe26c481498d1809bdc2" and .head_branch == "qa/logo-ido-stage2-final-date-audit-20261205" and .status == "completed" and .conclusion == "success"' "$d/weave-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48868773226/artifacts" > "$d/weave-artifacts.json"
+          artifact="$(jq -ce '.artifacts[] | select(.id == 16567086138 and .name == "logo-weave-extrema-crt-cache-c1b7a18e5bc2730f455efe26c481498d1809bdc2" and .digest == "sha256:6db22ea8a28ac7c71148bce90fce364c59d1230b054caeb7a01e872e12a58ad6" and .size_in_bytes == 284174 and .expired == false)' "$d/weave-artifacts.json")"
           artifact_id="$(printf '%s' "$artifact" | jq -r '.id')"
           artifact_digest="$(printf '%s' "$artifact" | jq -r '.digest' | sed 's/^sha256://')"
           curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "$d/weave.zip"
@@ -88,16 +102,23 @@ jobs:
           mkdir -p "$d/weave"
           unzip -q "$d/weave.zip" -d "$d/weave"
           (cd "$d/weave" && sha256sum -c manifest.sha256)
-          test "$(cat "$d/weave/source-sha.txt")" = ff84895582d41ef0bc5668feff13396f97fbeeaa
+          (cd "$d/weave/crt" && sha256sum -c manifest.sha256)
+          (cd "$d/weave/multipliko" && sha256sum -c manifest.sha256)
+          unzip -t "$d/weave/crt.zip"
+          unzip -t "$d/weave/multipliko.zip"
+          test "$(cat "$d/weave/source-sha.txt")" = c1b7a18e5bc2730f455efe26c481498d1809bdc2
           test "$(cat "$d/weave/ucblogo-sha.txt")" = a0215433f07384e4c42fe247525867f11e6f32f7
           test "$(cat "$d/weave/native-exit.txt")" = 0
           test "$(cat "$d/weave/checks.txt")" = 749
           grep -Fxq 'WX_NATIVE_CHECKS 749' "$d/weave/native.log"
           grep -Fxq 'WX_NATIVE_PASIS' "$d/weave/native.log"
+          grep -Fxq 'WX_CRT_CACHE_HITS 7' "$d/weave/native.log"
           cmp "$d/weave/bi-optimized.logo" "$d/weave/multipliko/bi-optimized.logo"
           cp "$d/weave/bi-optimized.logo" "$d/bi-optimized.logo"
+          cp "$d/weave/crt-cache.logo" "$d/crt-cache.logo"
+          cp "$d/crt-cache.logo" "$GITHUB_WORKSPACE/crt-cache.logo"
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
-          git ls-tree HEAD src/exact_integer.logo src/monster_bootstrap.logo src/stage02_boundary.logo src/stage02_context.logo src/stage02_counts.logo src/stage02_stones.logo src/stage02_hidden.logo src/stage02_visible_prefix.logo src/stage02_visible_ten.logo src/stage02_visible_fifteen.logo src/stage02_visible_twenty.logo src/stage02_visible_twentyfive.logo src/stage02_visible_thirty.logo src/stage02_visible_thirtyfive.logo src/stage02_visible_forty.logo src/stage02_visible_fortyfive.logo src/stage02_visible_fortysix.logo src/stage02_sauce.logo src/stage02_ask.logo src/stage02_choose_short.logo test/normative_reference.logo qa/logo_choose_rank_candidate.logo qa/logo_choose_wide_limb_candidate_v3.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_month_geometry_ask_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_ask_candidate.logo qa/logo_weave_ask_driver.logo qa/logo_weave_ask_gate.js QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md > "$d/source-blobs.txt"
+          git ls-tree HEAD src/exact_integer.logo src/monster_bootstrap.logo src/stage02_boundary.logo src/stage02_context.logo src/stage02_counts.logo src/stage02_stones.logo src/stage02_hidden.logo src/stage02_visible_prefix.logo src/stage02_visible_ten.logo src/stage02_visible_fifteen.logo src/stage02_visible_twenty.logo src/stage02_visible_twentyfive.logo src/stage02_visible_thirty.logo src/stage02_visible_thirtyfive.logo src/stage02_visible_forty.logo src/stage02_visible_fortyfive.logo src/stage02_visible_fortysix.logo src/stage02_sauce.logo src/stage02_ask.logo src/stage02_choose_short.logo test/normative_reference.logo qa/logo_choose_rank_candidate.logo qa/logo_choose_wide_limb_candidate_v3.logo qa/logo_month_geometry_candidate_v2.logo qa/logo_month_geometry_ask_candidate.logo qa/logo_real_sauce_candidate.logo qa/logo_weave_lexicographic_candidate_v1.logo qa/logo_weave_lexicographic_candidate_v2.logo qa/logo_weave_lexicographic_extrema_v2.js qa/logo_weave_lexicographic_rank_v1.js qa/logo_weave_residual_rolling_count_v1.js qa/logo_weave_dual_backward_candidate.logo qa/logo_weave_ask_candidate.logo qa/logo_weave_ask_driver.logo qa/logo_weave_ask_gate.js QA_STAGE2_WEAVE_ASK_INTEGRATION_CONTRACT_20261209.md QA_STAGE2_WEAVE_UNRANK_CONTRACT_20261209.md .github/workflows/logo-stage02-weave-ask-qa.yml > "$d/source-blobs.txt"
       - name: Kontrolar host-oraklo e konstruktar Native-driver
         run: |
           set -euo pipefail
@@ -132,8 +153,33 @@ jobs:
           printf '%s\n' "$code" > "$d/native-exit.txt"
           cat "$d/native.log" "$d/resource.log"
           test "$code" = 0
-          grep -Fxq 'WX_ASK_CHECKS 23' "$d/native.log"
+          grep -Fxq 'WX_ASK_CHECKS 24' "$d/native.log"
           grep -Fxq 'WX_ASK_NATIVE_PASIS' "$d/native.log"
+          grep -Eq '^WX_ASK_CRT_CACHE_HITS [1-9][0-9]*
+          ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
+      - name: Diferencialar la reala teksado per BigInt-oraklo
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask"
+          timeout 600s node qa/logo_weave_ask_gate.js verify "$d/native.log" | tee "$d/host-verify.log"
+          grep -Fxq 'WX_ASK_HOST_VERIFY_PASS' "$d/host-verify.log"
+      - name: Konservar e manifestar la pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/wx-ask"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-ask-${{ github.sha }}
+          path: ${{ runner.temp }}/wx-ask/
+          if-no-files-found: error
+          retention-days: 30
+ "$d/native.log"
           ! grep -Ei "WX_ASK_FAIL|WX_ASK_NATIVE_FAIL|WX_ASK_NATIVE_COUNT_FAIL|You don.t say what to do with|I don.t know how to|not enough inputs|doesn.t like|too many inputs|ERORO:" "$d/native.log"
       - name: Diferencialar la reala teksado per BigInt-oraklo
         run: |
