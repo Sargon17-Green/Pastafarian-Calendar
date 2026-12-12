@@ -1,0 +1,67 @@
+name: Etapa 55 Object Pascal — prova inversa das estruturas anuais
+on:
+  push:
+    branches: ['Object-Pascal\+Português']
+    paths:
+      - '.github/workflows/stage55-inversao-object-pascal.yml'
+permissions:
+  contents: read
+jobs:
+  inversao:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/Object-Pascal+Português' && github.run_attempt == 1 && github.event.before == '0c59afe4f992f3d71d278922309b2277a4fe3df9'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar o compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Comparar a posição inversa e cada leitura diária
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/extracao build/inversao evidence
+          trap '(cd evidence && sha256sum -- *.txt *.log *.tsv > manifest.sha256)' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ > evidence/recibo.txt
+          test "$(git rev-parse HEAD^)" = 0c59afe4f992f3d71d278922309b2277a4fe3df9
+          git diff --exit-code 0af6850cd32bebc603b8f98f42ee8cc86acd0513 HEAD -- src test/NormativeOracle.pas test/NormativeFamilies.pas test/NormativeCalendarOracle.pas CANONICAL_NAMES_LOCK.sha256
+          git diff --exit-code HEAD^ HEAD -- test/stage55_auditoria_probe.pas test/Etapa55Fronteiras.pas test/Etapa55Rondas.pas docs/stage55_auditoria_oracle.py .github/workflows/stage55-audit-object-pascal.yml
+          ulimit -v 2097152
+          fpc -iV > evidence/compilador.txt
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -Fu./src -Fu./test -FU./build/extracao -FE./build/extracao test/stage55_extrair.pas > evidence/extrair.log 2>&1 || { cat evidence/extrair.log; exit 1; }
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -Fu./src -Fu./test -FU./build/inversao -FE./build/inversao test/stage55_inverter.pas > evidence/inverter.log 2>&1 || { cat evidence/inverter.log; exit 1; }
+          extrair_perfil_anual() {
+            timeout --kill-after=5s 120s /usr/bin/time -v -o "evidence/tempo-extracao-$1.txt" build/extracao/stage55_extrair "$1" > "evidence/dias-$1.tsv" 2> "evidence/extracao-$1.log" || { cat "evidence/extracao-$1.log"; exit 1; }
+            test ! -s "evidence/extracao-$1.log"
+          }
+          verificar_perfil_anual() {
+            timeout --kill-after=5s 30s /usr/bin/time -v -o "evidence/tempo-inversao-$1.txt" build/inversao/stage55_inverter "$1" < "evidence/dias-$1.tsv" > "evidence/prova-$1.tsv" 2> "evidence/inversao-$1.log" || { cat "evidence/inversao-$1.log"; exit 1; }
+            test ! -s "evidence/inversao-$1.log"
+            head -1 "evidence/prova-$1.tsv"
+            grep -Fx ETAPA55_INVERSAO_PASCAL_PARCIAL_PASS "evidence/prova-$1.tsv"
+          }
+          extrair_perfil_anual 1
+          verificar_perfil_anual 1
+          extrair_perfil_anual 2
+          verificar_perfil_anual 2
+          extrair_perfil_anual 3
+          verificar_perfil_anual 3
+          extrair_perfil_anual 4
+          verificar_perfil_anual 4
+          extrair_perfil_anual 5
+          verificar_perfil_anual 5
+          extrair_perfil_anual 6
+          verificar_perfil_anual 6
+          extrair_perfil_anual 7
+          verificar_perfil_anual 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa55-inversao-pascal
+          path: evidence/
+          if-no-files-found: error
