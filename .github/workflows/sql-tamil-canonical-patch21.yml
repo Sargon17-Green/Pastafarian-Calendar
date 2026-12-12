@@ -1,0 +1,125 @@
+name: SQL தமிழ் — கட்டம் 43 PATCH21
+on:
+  push:
+    branches: ['SQL\+தமிழ்']
+    paths:
+      - '.github/workflows/sql-tamil-canonical-patch21.yml'
+      - 'artifacts/stage-43/canonical-patch21/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sql-tamil-stage43-patch21
+  cancel-in-progress: false
+jobs:
+  isolated-patch21:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      D: artifacts/stage-43/canonical-patch21
+      BOX: sql-tamil-stage43
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONOPTIMIZE: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: கிளை அடையாளம் மற்றும் முந்தைய மூலப் பூட்டுகள்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage43-evidence"
+          mkdir "$out"
+          base=7ad5929f0bb4c8ba354bed5869b9870c319e3306
+          test "$(git branch --show-current)" = 'SQL+தமிழ்'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git merge-base --is-ancestor "$base" HEAD
+          git diff --exit-code c039d00098538316fe2c439587032256151fcefb HEAD -- sql/
+          git diff --exit-code "$base" HEAD -- . ":(exclude)DEVELOPMENT_STAGE.md" ":(exclude)$D/**" ':(exclude).github/workflows/sql-tamil-canonical-patch21.yml'
+          git diff --check "$base" HEAD
+          git diff --name-status "$base" HEAD > "$out/changed-paths.txt"
+          grep -Fxq CURRENT_STAGE=43 DEVELOPMENT_STAGE.md
+          grep -Fxq STAGE41_STATUS=ACCEPTED_GREEN DEVELOPMENT_STAGE.md
+          grep -Fxq STAGE42_STATUS=ACCEPTED_EXPECTED_RED DEVELOPMENT_STAGE.md
+          grep -Fxq STAGE43_STATUS=OPEN_NOT_ACCEPTED DEVELOPMENT_STAGE.md
+          test "$(git hash-object artifacts/stage-42/canonical-discovery21/source-locks.txt)" = 4fd42e4b378ae2cb44c782d8d6b9df402c6eced5
+          test "$(git hash-object "$D/CONTRACT.md")" = 8b5e1472c120226d356f92333fddaa6b1225e62c
+          echo "ee306b80630747ead5866261c37f012d64a674cdfa35fbba4ef2f1d00fb99110  artifacts/stage-42/canonical-discovery21/provenance.json" | sha256sum -c -
+          while read -r expected path; do
+            test "$(git hash-object "$path")" = "$expected"
+            printf '%s %s\n' "$expected" "$path" >> "$out/checked-locks.txt"
+          done < "artifacts/stage-42/canonical-discovery21/source-locks.txt"
+          test "$(wc -l < "$out/checked-locks.txt")" -eq 35
+          cmp "$out/checked-locks.txt" "artifacts/stage-42/canonical-discovery21/source-locks.txt"
+          git ls-tree -r HEAD -- "$D" .github/workflows/sql-tamil-canonical-patch21.yml > "$out/test-tree.txt"
+          printf 'PROJECT_ID=PC-BRANCH-SQL-TAMIL\nBRANCH=%s\nTESTED_SHA=%s\nRUN_ID=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | tee "$out/versions.txt"
+          python3 --version | tee -a "$out/versions.txt"
+      - name: ஏற்கப்பட்ட பழைய பகிர்வு வரிசையைக் காப்பகச் சுருக்கத்துடன் சரிபார்த்தல்
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          timeout 120s gh api repos/Sargon17-Green/Pastafarian-Calendar/actions/artifacts/16623035559/zip > "$RUNNER_TEMP/stage42.zip"
+          echo "60dc67c68711848df8c2d1a5f6b3219d20e3d07d75842e4ce60aa63d04449bd9  $RUNNER_TEMP/stage42.zip" | sha256sum -c -
+          timeout 60s python3 artifacts/stage-42/verification/postcheck.py "$RUNNER_TEMP/stage42.zip" 60dc67c68711848df8c2d1a5f6b3219d20e3d07d75842e4ce60aa63d04449bd9 26c4322f1de8ce67842b7957147bfc5d1524f4ae 48988266947 | tee "$RUNNER_TEMP/stage43-evidence/verified42.txt"
+          cmp verified42.json artifacts/stage-42/verification/verified42.json
+      - name: வலையற்ற தனிமைப்படுத்தப்பட்ட தரவுத்தளம்
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage43-evidence"
+          timeout 120s docker run -d --name "$BOX" --network none --cpus=2 --memory=2g --memory-swap=2g -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.12
+          docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}' "$BOX" | tee "$out/limits.txt"
+          grep -Fxq 'none 2000000000 2147483648 2147483648' "$out/limits.txt"
+          docker inspect -f '{{.Image}}' "$BOX" >> "$out/versions.txt"
+          for n in $(seq 1 60); do
+            if docker exec "$BOX" pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          timeout 125s docker exec -u postgres -e PGOPTIONS='-c statement_timeout=120000' "$BOX" createdb candidate_prod
+          timeout 125s docker exec -u postgres "$BOX" psql -XAt -d candidate_prod -c 'SHOW server_version;' | tee -a "$out/versions.txt"
+          grep -q '^17\.12 ' "$out/versions.txt"
+      - name: உண்மை உள்ளீடுகள், பகிர்வுகள், தேர்வுகள் மற்றும் தனிமைச் சோதனை
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=5s 3200s python3 -u "$D/run_patch21.py" | tee "$RUNNER_TEMP/stage43-evidence/runtime.txt"
+      - name: முழு வரிசை மற்றும் தனித்த தேர்வுத் தணிக்கை
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage43-evidence"
+          timeout 60s python3 "$D/audit_patch21.py" "$RUNNER_TEMP/stage42.zip" "$out/rank43.csv" "$out/choices43.jsonl" | tee "$out/audit43.json"
+          cmp "$out/legacy-before.sql" "$out/legacy-after.sql"
+          for db in candidate_prod isolated_qa; do
+            for phase in before after; do
+              cmp "$out/candidate_prod-before.sql" "$out/$db-$phase.sql"
+            done
+          done
+          test "$(wc -l < "$out/receipts.jsonl")" -eq 67
+          echo STAGE43_SQL_AUDIT=PASS | tee "$out/summary.txt"
+      - name: தரவுத்தளப் பதிவும் அகற்றலும்
+        if: always()
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/stage43-evidence"
+          mkdir -p "$out"
+          docker logs "$BOX" > "$out/postgres.log" 2>&1 || true
+          docker rm -f "$BOX" || true
+      - name: சான்றுப் பட்டியல்
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage43-evidence"
+          find . -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 -r sha256sum > artifact-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-tamil-stage43-patch21
+          path: ${{ runner.temp }}/stage43-evidence/*
+          if-no-files-found: error
+          retention-days: 90
