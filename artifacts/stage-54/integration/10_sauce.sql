@@ -30,6 +30,7 @@ DECLARE
  frozen numeric[];
  trial numeric[];
  pending numeric[];
+ recovered numeric[];
  book numeric[] := array_fill(NULL::numeric,ARRAY[46,5]);
  hidden numeric[] := array_fill(NULL::numeric,ARRAY[7]);
  drops numeric[] := array_fill(NULL::numeric,ARRAY[46]);
@@ -197,7 +198,7 @@ BEGIN
      sq := x*x;
      FOR j IN 1..3 LOOP
        pours[j] := stage54.scarSave(sq+stones[j]*frozen[aliases[j]]+(2*j+1)*i);
-       aliasReads := aliasReads+1;
+       IF recovered IS NULL THEN aliasReads := aliasReads+1; END IF;
      END LOOP;
      trial := frozen;
      programCounter := 42;
@@ -213,15 +214,19 @@ BEGIN
        mix := frozen[idx]+2*frozen[prv]+3*frozen[nxt]+y;
        pending[idx] := stage54.scarSave(mix*mix+5*frozen[prv]*frozen[nxt]+i*j);
      END LOOP;
-     IF trial<>pending THEN bowlDiff := bowlDiff+1; END IF;
+     IF recovered IS NULL AND trial<>pending THEN bowlDiff := bowlDiff+1; END IF;
      programCounter := 50;
    WHEN 50 THEN
+     IF recovered IS NOT NULL AND recovered IS DISTINCT FROM pending THEN
+       RAISE EXCEPTION 'மீட்ட கிண்ணங்கள் முதன்மை மீள்கணக்கீட்டுடன் பொருந்தவில்லை. துளி %, கலக்கம் %',i,stir;
+     END IF;
      IF cardinality(pending) IS DISTINCT FROM 6
         OR array_position(pending,NULL::numeric) IS NOT NULL
         OR NOT (1<=ALL(pending) AND m>=ALL(pending)) THEN
        programCounter := 90;
      ELSE
        bowls := pending;
+       recovered := NULL;
        commits := commits+1;
        IF stir>0 THEN
          programCounter := CASE WHEN stir=12 THEN 70 ELSE 60 END;
@@ -269,7 +274,16 @@ BEGIN
      IF stir=0 THEN pending := pastafari_sql_tamil.bowl_round(frozen,drops[i],i);
      ELSE pending := pastafari_sql_tamil.post_stir_round(frozen,stir);
      END IF;
-     programCounter := 50;
+     IF array_ndims(pending) IS DISTINCT FROM 1 OR array_lower(pending,1) IS DISTINCT FROM 1
+        OR cardinality(pending) IS DISTINCT FROM 6 OR array_position(pending,NULL::numeric) IS NOT NULL
+        OR NOT (1<=ALL(pending) AND m>=ALL(pending)) THEN
+       RAISE EXCEPTION 'மீட்ட கிண்ணங்களின் வடிவம் அல்லது மதிப்பு செல்லாது. துளி %, கலக்கம் %',i,stir;
+     END IF;
+     -- தனி வழியின் விடையை வைத்துவிட்டு அதே உறைந்த நிலையிலிருந்து
+     -- முதன்மை வழியில் புதிதாகக் கணக்கிடுக. ஒப்பீடு நிலை 50 இல் நடைபெறும்.
+     recovered := pending;
+     pending := array_fill(NULL::numeric,ARRAY[6]);
+     programCounter := CASE WHEN stir=0 THEN 41 ELSE 61 END;
    ELSE
      RAISE EXCEPTION 'அறியாத சாற்று நிலை %',programCounter;
    END CASE;
