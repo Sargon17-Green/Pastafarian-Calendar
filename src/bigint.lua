@@ -292,7 +292,7 @@ local function barrett_mod_m(a, b)
         or cmp_abs(b, BARRETT_M) ~= 0 then
         return nil
     end
-    if not is_canonical_nonnegative(a) or #a.d > BARRETT_MAX_LIMBS then
+    if not is_canonical_nonnegative(a) or #a.d > BARRETT_MAX_LIMBS or cmp_abs(a, BARRETT_M) < 0 then
         return nil
     end
 
