@@ -10,14 +10,16 @@ use Pastafari\Stage01\Patches\MonthWeavingRanker56;
 const PROJEK = 'PC-BRANCH-PHP-MALAY';
 const SUMBER = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786';
 const CAP_PHP = '6049794adbc4785a0c5b5495ed04048f9d6262fe9c3c1f8e761d8ef9835971f8';
-const HARI = -13333901;
+const SELEPAS = 'selepas';
+define('OFSET_QA', ($argv[5] ?? '') === SELEPAS ? 1 : 0);
+define('HARI', -13333901 + OFSET_QA);
 
 function sah(bool $ok, string $kod): void {
     if (!$ok) throw new RuntimeException($kod);
 }
 
 function kaji(array $args): array {
-    sah(count($args) === 5 && in_array($args[4], ['4999','5000','5001'], true), 'ARGUMEN');
+    sah(count($args) === 5 + OFSET_QA && in_array($args[4], ['4999','5000','5001'], true), 'ARGUMEN');
     sah(PHP_VERSION === '8.3.37' && PHP_INT_SIZE === 8 && ini_get('memory_limit') === '512M', 'RUNTIME');
     $lokasi = realpath($args[1]);
     sah(is_string($lokasi), 'LOKASI');
@@ -30,19 +32,32 @@ function kaji(array $args): array {
     $mentah = file_get_contents($args[2]);
     sah(is_string($mentah) && hash('sha256', $mentah) === CAP_PHP, 'CAP_CALON');
     $data = json_decode($mentah, true, 512, JSON_THROW_ON_ERROR);
-    $kes = $data['contexts'][4];
+    $kes = $data['contexts'][4 + OFSET_QA];
     $peta = $data['gate_positions'];
     sah($data['project_id'] === PROJEK && $data['stage56_accepted'] === false &&
-        $kes['gate_index'] === 1 && $kes['offset'] === 0 && $kes['calculation_jdn'] === HARI &&
-        $peta[1] === HARI, 'KONTEKS_CALON');
+        $kes['gate_index'] === 1 && $kes['offset'] === OFSET_QA && $kes['calculation_jdn'] === HARI &&
+        $peta[1] + OFSET_QA === HARI, 'KONTEKS_CALON');
     $tahun = array_column($kes['selection'], 'year');
     $saksi = json_decode(file_get_contents($args[3]), true, 512, JSON_THROW_ON_ERROR);
     sah($saksi['source_commit'] === SUMBER && $saksi['calculation_jdn'] === HARI &&
         array_column($saksi['years'], 'number') === [4999,5000,5001], 'KONTEKS_SAKSI');
     $rujukan = $saksi['years'];
-    sah(count($saksi['gate_positions']) === 22, 'BIL_PINTU');
-    for ($i = -11; $i <= 10; ++$i) {
-        sah($saksi['gate_positions'][$i] === $peta[$i], 'PINTU_TIDAK_SEPADAN');
+    if (OFSET_QA === 1) {
+        require_once __DIR__.'/../../src/Patches/Stage56YearStructureValidator56.php';
+        require_once __DIR__.'/SampulPintuQa56.php';
+        $batas = array_column($tahun, null, 'number');
+        $lo = $batas[4999]['openGateIndex'];
+        $hi = $batas[5001]['closeGateIndex'];
+        sah($lo === -14 && $hi === 12, 'JULAT_SELEPAS');
+        $peta = array_filter($peta, static fn(int $k): bool => $k >= $lo && $k <= $hi, ARRAY_FILTER_USE_KEY);
+        $saksiJulat = $saksi;
+        $saksiJulat['years'] = array_column($rujukan, null, 'number');
+        $peta = SampulPintuQa56::sahkan(HARI, $batas, $peta, $saksiJulat);
+    } else {
+        sah(count($saksi['gate_positions']) === 22, 'BIL_PINTU');
+        for ($i = -11; $i <= 10; ++$i) {
+            sah($saksi['gate_positions'][$i] === $peta[$i], 'PINTU_TIDAK_SEPADAN');
+        }
     }
     $n = (int)$args[4];
     $y = $tahun[$n - 4999];
@@ -63,6 +78,9 @@ function kaji(array $args): array {
     $kernel = new BootstrapKernel();
     $penyedia = new YearStructureProvider56($kernel, SUMBER);
     $struktur = $penyedia->buildVerified(HARI, $sampul($tahun[1]), $sauh, $y, $sahTahun, $pintu);
+    if (OFSET_QA === 1) {
+        Stage56YearStructureValidator56::validate($y, $struktur, $peta);
+    }
     unset($penyedia);
     $ranker = new MonthWeavingRanker56();
     $panjang = $struktur['monthLengths'];

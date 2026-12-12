@@ -4,9 +4,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [mod, akar, fail, pilihan] = process.argv.slice(2);
-assert((mod === 'saksi' && process.argv.length === 4) ||
-       (mod === 'semak' && process.argv.length === 6 && ['4999', '5000', '5001'].includes(pilihan)),
+const args = process.argv.slice(2);
+const selepas = args.at(-1) === 'selepas';
+if (selepas) args.pop();
+const [mod, akar, fail, pilihan] = args;
+assert((mod === 'saksi' && args.length === 2) ||
+       (mod === 'semak' && args.length === 4 && ['4999', '5000', '5001'].includes(pilihan)),
        'ARGUMEN_TIDAK_SAH');
 const sumber = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786';
 const laluan = resolve(akar, 'verification/reference-oracle/reference.mjs');
@@ -17,12 +20,12 @@ const { ReferenceCalendar, ReferenceGateTable, CUTLET_NAMES, MONTH_NAMES, materi
 
 // Kedua-dua mod mendapatkan hari dan sauh terus daripada Scroll.
 const gateTable = new ReferenceGateTable();
-const c = gateTable.position(1);
-assert.equal(c, -13333901n, 'HARI_PINTU_SATU');
+const c = gateTable.position(1) + (selepas ? 1n : 0n);
+assert.equal(c, selepas ? -13333900n : -13333901n, 'HARI_PINTU_SATU');
 const kalendar = new ReferenceCalendar(c, { gateTable });
 const sauh = kalendar.anchorEvidence.year;
-assert.equal(kalendar.anchorEvidence.containingGateIndex, 0, 'SELANG_PINTU');
-assert.equal(1 - sauh.openGateIndex, 6, 'JARAK_POTONGAN');
+assert.equal(kalendar.anchorEvidence.containingGateIndex, selepas ? 1 : 0, 'SELANG_PINTU');
+assert.equal(1 - sauh.openGateIndex, selepas ? 7 : 6, 'JARAK_POTONGAN');
 assert(sauh.closeGateIndex > 1, 'PINTU_DALAMAN');
 const nombor = nilai => {
   assert(Number.isSafeInteger(Number(nilai)), 'INTEGER_LUAR_JULAT');
@@ -65,7 +68,7 @@ function semakTahun(y) {
   const tahun = lima(y);
   assert.equal(tahun.number, Number(pilihan), 'TAHUN_DIPILIH');
   const s = kalendar.structure(y);
-  assert.equal(s.mandatoryCut, tahun.number === 5000 ? 6 : null, 'POTONGAN_WAJIB');
+  assert.equal(s.mandatoryCut, !selepas && tahun.number === 5000 ? 6 : null, 'POTONGAN_WAJIB');
   const struktur = strukturPhp(y, s);
   if (s.mandatoryCut !== null) {
     assert(struktur.cutlets.some(b => b.closeGateIndex === 1 && b.lastDay === nombor(c)),

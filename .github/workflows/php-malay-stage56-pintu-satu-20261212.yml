@@ -1,4 +1,4 @@
-name: PHP Melayu Stage56 struktur dan tuple pintu satu
+name: PHP Melayu Stage56 struktur dan tuple selepas pintu satu
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   penyedia:
-    if: github.run_attempt == 1 && github.event.before == 'c6dc2cbb89975de9347b717bad8ef3510ae64f04'
+    if: github.run_attempt == 1 && github.event.before == '3ffd4574f08aeb6be84add61363f25a4bf516184'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -21,11 +21,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 'c6dc2cbb89975de9347b717bad8ef3510ae64f04'
-          test "$(git diff --no-renames --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php' 'tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs' '.github/workflows/php-malay-stage56-pintu-satu-20261212.yml' 'qa/STAGE56_PHP_PINTU_SATU_KONTRAK_20261212.md' | sort)"
+          test "$(git rev-parse HEAD^)" = '3ffd4574f08aeb6be84add61363f25a4bf516184'
+          test "$(git rev-parse HEAD:tools/stage56_gmp_qa/SampulPintuQa56.php)" = f41b0f6d40b76caa5fa4af73f8d64e026bf89ec4
+          test "$(git rev-parse HEAD:src/Patches/Stage56YearStructureValidator56.php)" = 38e1e804c8ee54ac01487490193ee56b9a088ae3
+          test "$(git diff --no-renames --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php' 'tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs' '.github/workflows/php-malay-stage56-pintu-satu-20261212.yml' 'qa/STAGE56_PHP_SELEPAS_PINTU_KONTRAK_20261212.md' | sort)"
           mkdir bukti
           printf '%s\n' "$GITHUB_SHA" > bukti/sha.txt
-          git ls-tree HEAD -- tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs .github/workflows/php-malay-stage56-pintu-satu-20261212.yml qa/STAGE56_PHP_PINTU_SATU_KONTRAK_20261212.md > bukti/skop.txt
+          git ls-tree HEAD -- tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs .github/workflows/php-malay-stage56-pintu-satu-20261212.yml qa/STAGE56_PHP_SELEPAS_PINTU_KONTRAK_20261212.md > bukti/skop.txt
           sha256sum qa/bukti/sempadan_20261212/php.json > bukti/calon.sha256
           test "$(cut -d' ' -f1 bukti/calon.sha256)" = 6049794adbc4785a0c5b5495ed04048f9d6262fe9c3c1f8e761d8ef9835971f8
       - uses: actions/checkout@v4
@@ -73,7 +75,7 @@ jobs:
           test "$(node --version)" = v22.16.0
           node --check tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs
           rc=0
-          /usr/bin/time -v -o bukti/saksi.masa timeout --signal=TERM --kill-after=5 180s node --max-old-space-size=384 tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs saksi canonical-source > bukti/saksi.json 2> bukti/saksi.stderr || rc=$?
+          /usr/bin/time -v -o bukti/saksi.masa timeout --signal=TERM --kill-after=5 180s node --max-old-space-size=384 tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs saksi canonical-source selepas > bukti/saksi.json 2> bukti/saksi.stderr || rc=$?
           printf '%s\n' "$rc" > bukti/saksi.exit
           test "$rc" = 0 && test ! -s bukti/saksi.stderr || exit 1
           awk -F: '/Maximum resident set size/{if ($2+0>524288) exit 1; found=1} END{if(!found) exit 1}' bukti/saksi.masa
@@ -95,15 +97,15 @@ jobs:
           for tahun in 4999 5000 5001; do
             sha256sum -c bukti/calon.sha256 bukti/saksi.sha256
             echo "Mula tahun $tahun"
-            jalankan_terhad "php-$tahun" 900s php -d memory_limit=512M -d opcache.enable_cli=0 tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php php-production-source qa/bukti/sempadan_20261212/php.json bukti/saksi.json "$tahun"
+            jalankan_terhad "php-$tahun" 900s php -d memory_limit=512M -d opcache.enable_cli=0 tools/stage56_gmp_qa/penyedia_pintu_satu_20261212.php php-production-source qa/bukti/sempadan_20261212/php.json bukti/saksi.json "$tahun" selepas
             sha256sum "bukti/php-$tahun.json" | tee "bukti/php-$tahun.sha256"
-            jalankan_terhad "scroll-$tahun" 180s node --max-old-space-size=384 tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs semak canonical-source "bukti/php-$tahun.json" "$tahun"
+            jalankan_terhad "scroll-$tahun" 180s node --max-old-space-size=384 tools/stage56_gmp_qa/scroll_pintu_satu_20261212.mjs semak canonical-source "bukti/php-$tahun.json" "$tahun" selepas
             sha256sum -c "bukti/php-$tahun.sha256" bukti/calon.sha256 bukti/saksi.sha256
             cat "bukti/scroll-$tahun.json"
             test -z "$(git -C php-production-source status --porcelain --untracked-files=all)"
             test -z "$(git -C canonical-source status --porcelain --untracked-files=all)"
           done
-          git diff --exit-code HEAD -- tools/stage56_gmp_qa/ qa/
+          git diff --exit-code HEAD -- src/ tools/stage56_gmp_qa/ qa/
       - name: Manifes bukti
         if: always()
         run: |
@@ -112,7 +114,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: php-malay-pintu-satu-${{ github.sha }}
+          name: php-malay-selepas-pintu-${{ github.sha }}
           path: bukti/
           if-no-files-found: error
           retention-days: 90
