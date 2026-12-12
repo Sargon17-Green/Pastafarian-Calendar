@@ -129,6 +129,14 @@ LABEL_ISOLATION_LINES = [
     "      :If ~label≡'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück'",
     "          ⎕ERROR 'QA: Beschriftung 74 abweichend'",
     "      :EndIf",
+    "  :ElseIf prefix≡'DIRECT_L79'",
+    "      :If ~label≡'Ein fehlgeschlagener Wiederholungsversuch kann keinen ausstehenden Zustand in den Aufrufer lecken'",
+    "          ⎕ERROR 'QA: Beschriftung 79 abweichend'",
+    "      :EndIf",
+    "  :ElseIf prefix≡'DIRECT_L80'",
+    "      :If ~label≡'Ein fehlgeschlagener Wiederholungsversuch kann keine Wiederherstellungskopie in den Aufrufer lecken'",
+    "          ⎕ERROR 'QA: Beschriftung 80 abweichend'",
+    "      :EndIf",
     "  :Else",
     "      ⎕ERROR 'QA: Unbekannte Zeile'",
     "  :EndIf",
@@ -546,6 +554,53 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
                "AssertTrue QAS01D74Args",
                "QAS01TracePV 'DIRECT_L74_ASSERT_RETURNED'"]
     updated_traced[slots74[0]] = original_traced[slots74[0]].replace(statement74, " ⋄ ".join(steps74), 1)
+    # Nur die zwei übrigen gesperrten Prädikataufrufe im tatsächlichen retryBase-Zustand.
+    entry79 = next(item for item in source_map if int(item["source_line"]) == 79)
+    statement79 = "AssertTrue (⊂MonsterBasePendingIsEmpty retryBase) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keinen ausstehenden Zustand in den Aufrufer lecken')"
+    if entry79["statement"] != statement79:
+        raise ValueError("DIRECT_L79_ANCHOR_CHANGED")
+    slots79 = [i for i,line in enumerate(original_traced) if statement79 in line and entry79["start_token"] in line and entry79["end_token"] in line]
+    if len(slots79) != 1 or updated_traced[slots79[0]] != original_traced[slots79[0]]:
+        raise ValueError("DIRECT_L79_SLOT_NOT_UNIQUE")
+    steps79 = ["QAS01D79Raw←MonsterBasePendingIsEmpty retryBase",
+               "QAS01TracePV 'DIRECT_L79_RAW_RANK=' , ,⍕≢⍴QAS01D79Raw",
+               "QAS01TracePV 'DIRECT_L79_RAW_DR=' , ,⍕⎕DR QAS01D79Raw",
+               "QAS01TracePV 'DIRECT_L79_RAW_COUNT=' , ,⍕≢,QAS01D79Raw",
+               "QAS01TracePV 'DIRECT_L79_RAW_SHAPE=' , ,⍕⍴QAS01D79Raw",
+               "QAS01TracePV 'DIRECT_L79_RAW_VALUE=' , ,⍕QAS01D79Raw",
+               "QAS01D79Value←QAS01PendingScalarIsEmpty retryBase",
+               "QAS01TracePV 'DIRECT_L79_VALUE=' , ,⍕QAS01D79Value",
+               "QAS01TracePV 'DIRECT_L79_RANK=' , ,⍕≢⍴QAS01D79Value",
+               "QAS01TracePV 'DIRECT_L79_DR=' , ,⍕⎕DR QAS01D79Value",
+               "QAS01D79Args←(,⊂QAS01D79Value),(,⊂'Ein fehlgeschlagener Wiederholungsversuch kann keinen ausstehenden Zustand in den Aufrufer lecken')",
+               "'DIRECT_L79' QAS01LabelIsolation QAS01D79Args",
+               "QAS01TracePV 'DIRECT_L79_ASSERT_ABOUT_TO_INVOKE'",
+               "AssertTrue QAS01D79Args",
+               "QAS01TracePV 'DIRECT_L79_ASSERT_RETURNED'"]
+    updated_traced[slots79[0]] = original_traced[slots79[0]].replace(statement79, " ⋄ ".join(steps79), 1)
+    entry80 = next(item for item in source_map if int(item["source_line"]) == 80)
+    statement80 = "AssertTrue (⊂MonsterBaseRollbackIsEmpty retryBase) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keine Wiederherstellungskopie in den Aufrufer lecken')"
+    if entry80["statement"] != statement80:
+        raise ValueError("DIRECT_L80_ANCHOR_CHANGED")
+    slots80 = [i for i,line in enumerate(original_traced) if statement80 in line and entry80["start_token"] in line and entry80["end_token"] in line]
+    if len(slots80) != 1 or updated_traced[slots80[0]] != original_traced[slots80[0]]:
+        raise ValueError("DIRECT_L80_SLOT_NOT_UNIQUE")
+    steps80 = ["QAS01D80Raw←MonsterBaseRollbackIsEmpty retryBase",
+               "QAS01TracePV 'DIRECT_L80_RAW_RANK=' , ,⍕≢⍴QAS01D80Raw",
+               "QAS01TracePV 'DIRECT_L80_RAW_DR=' , ,⍕⎕DR QAS01D80Raw",
+               "QAS01TracePV 'DIRECT_L80_RAW_COUNT=' , ,⍕≢,QAS01D80Raw",
+               "QAS01TracePV 'DIRECT_L80_RAW_SHAPE=' , ,⍕⍴QAS01D80Raw",
+               "QAS01TracePV 'DIRECT_L80_RAW_VALUE=' , ,⍕QAS01D80Raw",
+               "QAS01D80Value←QAS01RollbackScalarIsEmpty retryBase",
+               "QAS01TracePV 'DIRECT_L80_VALUE=' , ,⍕QAS01D80Value",
+               "QAS01TracePV 'DIRECT_L80_RANK=' , ,⍕≢⍴QAS01D80Value",
+               "QAS01TracePV 'DIRECT_L80_DR=' , ,⍕⎕DR QAS01D80Value",
+               "QAS01D80Args←(,⊂QAS01D80Value),(,⊂'Ein fehlgeschlagener Wiederholungsversuch kann keine Wiederherstellungskopie in den Aufrufer lecken')",
+               "'DIRECT_L80' QAS01LabelIsolation QAS01D80Args",
+               "QAS01TracePV 'DIRECT_L80_ASSERT_ABOUT_TO_INVOKE'",
+               "AssertTrue QAS01D80Args",
+               "QAS01TracePV 'DIRECT_L80_ASSERT_RETURNED'"]
+    updated_traced[slots80[0]] = original_traced[slots80[0]].replace(statement80, " ⋄ ".join(steps80), 1)
     for index, line in enumerate(original_traced):
         updated = updated_traced[index]
         if updated != line:
@@ -577,7 +632,7 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "ownership_trace_part_sizes": [len(part) for part in parts],
         "ownership_line59_probe_lines": updated_probe_lines,
         "ownership_line59_probe_reverse_diff_exact": True,
-        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count + 2,
+        "scalar_shim_trace_assertion_rewrite_count": pending_assertion_count + rollback_assertion_count + 4,
         "scalar_shim_trace_assertion_rewrite_exact": True,
         "scalar_shim_trace_probe_ravel_count": probe_ravel_count,
         "scalar_shim_trace_probe_ravel_exact": True,
@@ -587,12 +642,14 @@ def _ravel_trace_definition_metadata(root: pathlib.Path, qa_commit: str, base_re
         "direct_args_capture_steps": capture_steps,
         "line73_capture_steps": steps73,
         "line74_capture_steps": steps74,
+        "line79_capture_steps": steps79,
+        "line80_capture_steps": steps80,
         "direct_args_capture_before_assertion": True,
         "direct_args_pass_same_value": True,
         "label_isolation_scope": "QA_ONLY_GUARDED_SINGLETON_FIRST_EXPLICIT_CAT",
         "label_isolation_helper_lines": LABEL_ISOLATION_LINES,
         "label_isolation_receipt_lines": GUARD_RECEIPT_LINES,
-        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60,73,74)},
+        "label_isolation_locked_codepoints": {str(n): [ord(ch) for ch in next(x["statement"] for x in source_map if int(x["source_line"]) == n).rsplit("\'", 2)[1]] for n in (59,60,73,74,79,80)},
     }
 
 

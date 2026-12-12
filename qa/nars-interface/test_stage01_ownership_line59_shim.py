@@ -158,11 +158,11 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         }
         meta = _ravel_trace_definition_metadata(root, "qa-test", receipt)
         rewrites = meta["scalar_shim_trace_rewrites"]
-        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 4)
+        self.assertEqual(meta["scalar_shim_trace_assertion_rewrite_count"], 6)
         self.assertTrue(meta["scalar_shim_trace_assertion_rewrite_exact"])
         self.assertEqual(meta["scalar_shim_trace_probe_ravel_count"], 19)
         self.assertTrue(meta["scalar_shim_trace_probe_ravel_exact"])
-        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 23)
+        self.assertEqual(meta["scalar_shim_trace_rewrite_count"], 25)
         self.assertTrue(any("AssertTrue QAS01D59Args" in new for _, new in rewrites))
         self.assertTrue(any("AssertTrue QAS01D60Args" in new for _, new in rewrites))
         steps = meta["direct_args_capture_steps"]
@@ -224,6 +224,31 @@ class OwnershipLine59ScalarShimTests(unittest.TestCase):
         self.assertIn(" ⋄ ".join(steps74),matching74[0])
         self.assertLess(matching74[0].index("O047S"),matching74[0].index(steps74[0]))
         self.assertLess(matching74[0].index(steps74[-1]),matching74[0].index("O047E"))
+        self.assertEqual(meta["label_isolation_locked_codepoints"]["79"], [ord(ch) for ch in next(x["statement"] for x in source_map if x["source_line"] == 79).rsplit("'", 2)[1]])
+        self.assertEqual(len(meta["label_isolation_locked_codepoints"]["79"]), 97)
+        steps79=meta["line79_capture_steps"]
+        self.assertEqual(len(steps79),15)
+        self.assertEqual(steps79[0],"QAS01D79Raw←MonsterBasePendingIsEmpty retryBase")
+        self.assertEqual(steps79[6],"QAS01D79Value←QAS01PendingScalarIsEmpty retryBase")
+        self.assertEqual(steps79[-2],"AssertTrue QAS01D79Args")
+        matching79=[new for _,new in rewrites if "AssertTrue QAS01D79Args" in new]
+        self.assertEqual(len(matching79),1)
+        self.assertIn(" ⋄ ".join(steps79),matching79[0])
+        self.assertLess(matching79[0].index("O051S"),matching79[0].index(steps79[0]))
+        self.assertLess(matching79[0].index(steps79[-1]),matching79[0].index("O051E"))
+        self.assertEqual(meta["label_isolation_locked_codepoints"]["80"], [ord(ch) for ch in next(x["statement"] for x in source_map if x["source_line"] == 80).rsplit("'", 2)[1]])
+        self.assertEqual(len(meta["label_isolation_locked_codepoints"]["80"]), 99)
+        steps80=meta["line80_capture_steps"]
+        self.assertEqual(len(steps80),15)
+        self.assertEqual(steps80[0],"QAS01D80Raw←MonsterBaseRollbackIsEmpty retryBase")
+        self.assertEqual(steps80[6],"QAS01D80Value←QAS01RollbackScalarIsEmpty retryBase")
+        self.assertEqual(steps80[-2],"AssertTrue QAS01D80Args")
+        matching80=[new for _,new in rewrites if "AssertTrue QAS01D80Args" in new]
+        self.assertEqual(len(matching80),1)
+        self.assertIn(" ⋄ ".join(steps80),matching80[0])
+        self.assertLess(matching80[0].index("O052S"),matching80[0].index(steps80[0]))
+        self.assertLess(matching80[0].index(steps80[-1]),matching80[0].index("O052E"))
+        self.assertEqual([x["source_line"] for x in source_map if re.search(r"AssertTrue \(⊂MonsterBase(?:Pending|Rollback)IsEmpty ", x["statement"])], [59,60,73,74,79,80])
         self.assertFalse(any("AssertTrue (⊂MonsterBasePendingIsEmpty" in new for _, new in rewrites))
         self.assertFalse(any("AssertTrue (⊂MonsterBaseRollbackIsEmpty" in new for _, new in rewrites))
 

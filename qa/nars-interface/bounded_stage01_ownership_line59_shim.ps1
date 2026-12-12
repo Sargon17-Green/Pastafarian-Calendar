@@ -116,9 +116,11 @@ try {
         $meta.scalar_shim_applied_after_95_fx -ne $true -or
         $meta.scalar_shim_insertion_anchor -cne "QAS01OwnershipTraceName←''" -or
         $meta.scalar_shim_trace_assertion_rewrite_exact -ne $true -or
-        $meta.scalar_shim_trace_assertion_rewrite_count -ne 4 -or
+        $meta.scalar_shim_trace_assertion_rewrite_count -ne 6 -or
         $meta.scalar_shim_trace_rewrite_exact -ne $true -or
-        $meta.scalar_shim_trace_rewrite_count -ne 23 -or
+        $meta.scalar_shim_trace_rewrite_count -ne 25 -or
+        @($meta.setup_transport_phases).Count -ne 10 -or
+        @($meta.evidence_paths.PSObject.Properties.Name).Count -ne 108 -or
         $meta.scalar_shim_trace_probe_ravel_exact -ne $true -or
         $meta.scalar_shim_trace_probe_ravel_count -ne 19) {
         throw 'OWNERSHIP_LINE59_SCALAR_SHIM_CANDIDATE_METADATA_CONTRACT_FAILED'
