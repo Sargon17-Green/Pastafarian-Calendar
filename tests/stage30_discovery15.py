@@ -8,7 +8,7 @@ import sys
 import stage29_patch14 as p
 from stage29_patch14 import q
 
-BASE="e85cfc8e326c057b3168822a35ddf81619338279"
+BASE="26e591e09a9ea398f718f042c44d12217b0486e7"
 PIN="12cce730aeb97c61f975d4bbf1c6b6db86cf1b91"
 PINS={**p.PINS,
       "tests/stage29_patch14.py":"e0108860112d49bfc0964e2f735a65b9a9a15b23",
@@ -67,7 +67,8 @@ def prepare(source,old):
             v=p.d.words(abs(x))
             body.extend([f"(local.set $a {expr})","(call $w_sign (local.get $a))","(call $w_len (local.get $a))"])
             body.extend(f"(call $w_limb (local.get $a) (i32.const {j}))" for j in range(v[0]))
-            values.extend([(x>0)-(x<0)]+v)
+            # WasmKit imprime el patrón i32 sin signo. Solo se codifica la palabra del signo.
+            values.extend([((x>0)-(x<0)) & 0xffffffff]+v)
         observe(f"(call {legacy} (local.get $f) (local.get $m))",bad)
         observe(f"(call $qa15_dia (local.get $m) (i32.const {sign}))",day)
         body+=["(local.set $mark (global.get $W_HEAP))",f"(call {caller} (local.get $i))",
