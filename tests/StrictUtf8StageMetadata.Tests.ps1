@@ -181,7 +181,8 @@ Assert-StageTrue -Condition ($strictMetadataResult.Values.Count -ge 728) -Name '
 Assert-StageEqual -Expected '55' -Actual $strictMetadataResult.Values['TOTAL_STAGES'] -Name 'Live total stage count'
 Assert-StageEqual -Expected 'DISCOVERY' -Actual $strictMetadataResult.Values['CURRENT_KIND'] -Name 'Live current kind'
 Assert-StageEqual -Expected 'EVIDENCE_ONLY_CONFIRMED' -Actual $strictMetadataResult.Values['STAGE42_RUNTIME_VERIFICATION'] -Name 'Live Stage42 predecessor state'
-$strictStage46Exact = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')
+$strictStage46Exact = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')
+$strictFinal46 = (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'SEALED_RECHECK_CANDIDATE'
 $strictCurrentStage = $strictMetadataResult.Values['CURRENT_STAGE']
 $strictCurrentStageAllowed = (@('42','43','44','45') -ccontains $strictCurrentStage) -or ($strictCurrentStage -ceq '46' -and $strictStage46Exact)
 Assert-StageTrue -Condition $strictCurrentStageAllowed -Name 'Live current stage is Stage42-45 or exact Stage46 route'
@@ -191,6 +192,7 @@ Assert-StageTrue -Condition $strictCurrentDiscoveryAllowed -Name 'Live discovery
 $strictLast45 = $strictMetadataResult.Values['LAST_COMPLETED_STAGE']
 $strictStage45AcceptedRoute = (Get-Stage45MetadataRoute -Bytes $strictMetadataBytes) -cin @('IMPLEMENTING_SEAL_CANDIDATE','SEALED_RECHECK_CANDIDATE')
 $strictLastAllowed45 = (@('42','43','44') -ccontains $strictLast45) -or ($strictLast45 -ceq '45' -and ($strictStage45AcceptedRoute -or ($strictCurrentStage -ceq '46' -and $strictStage46Exact)))
+$strictLastAllowed45 = $strictLastAllowed45 -or ($strictFinal46 -and $strictCurrentStage -ceq '46' -and $strictLast45 -ceq '46')
 Assert-StageTrue -Condition $strictLastAllowed45 -Name 'Pinananatili ang Stage45 seal o ang eksaktong Stage46 na ninuno'
 Assert-StageEqual -Expected $hebrewValue -Actual $strictMetadataResult.Values['NATURAL_LANGUAGE'] -Name 'Live non-ASCII language value'
 
@@ -236,16 +238,19 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
 
 
 # G4: eksaktong nakapirming seal-pending profile; hiwalay sa numerikal na matrix.
-if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -ceq 'SEAL_PENDING_CANDIDATE') {
+if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataBytes) -cin @('SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
+    [byte[]]$g4Bytes = $strictMetadataBytes
+    if ($strictFinal46) { $g4Bytes = Get-Stage46PendingBytesFromSeal -Bytes $strictMetadataBytes }
+    if ((Get-Stage46MetadataRoute -Bytes $g4Bytes) -cne 'SEAL_PENDING_CANDIDATE') { throw 'Hindi napanatili ang eksaktong G4' }
     $g4Utf8 = [Text.UTF8Encoding]::new($false,$true)
-    $g4Text = $g4Utf8.GetString($strictMetadataBytes)
+    $g4Text = $g4Utf8.GetString($g4Bytes)
     $g4Lf = [string][char]10
-    [byte[]]$g4Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $strictMetadataBytes
+    [byte[]]$g4Ancestor = Get-Stage46AncestorMetadataBytes -Bytes $g4Bytes
     if ((Get-Stage45MetadataRoute -Bytes $g4Ancestor) -cne 'SEALED_RECHECK_CANDIDATE') { throw 'Hindi eksakto ang G4 ancestor' }
-    [byte[]]$g4LegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $strictMetadataBytes
+    [byte[]]$g4LegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $g4Bytes
     [byte[]]$g4ExpectedLegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $g4Ancestor
     if ((Get-Stage45MetadataRoute -Bytes $g4ExpectedLegacyAncestor) -cne 'PRODUCTION_READINESS_CANDIDATE' -or [Convert]::ToBase64String($g4LegacyAncestor) -cne [Convert]::ToBase64String($g4ExpectedLegacyAncestor)) { throw 'Hindi eksakto ang tuwirang G4 projection para sa lumang regression' }
-    $g4Compat = Get-Stage43PredecessorCompatibilityState -Bytes $strictMetadataBytes -RepositoryRoot $strictUtf8MetadataRoot
+    $g4Compat = Get-Stage43PredecessorCompatibilityState -Bytes $g4Bytes -RepositoryRoot $strictUtf8MetadataRoot
     if (-not $g4Compat.Success -or $g4Compat.Stage46Profile -cne 'SEAL_PENDING_CANDIDATE_ANCESTOR_ONLY') { throw 'Hindi eksakto ang G4 compatibility' }
     $g4Changes = @(
         @('STAGE46_PLANNING_STATUS','IMPLEMENTED_PREFLIGHT_VERIFIED','EVIDENCE_ONLY_CANDIDATE'),
@@ -302,6 +307,84 @@ if ($strictStage46Exact -and (Get-Stage46MetadataRoute -Bytes $strictMetadataByt
     if ([Convert]::ToBase64String($g3LegacyAncestor) -cne [Convert]::ToBase64String($g4LegacyAncestor)) { throw 'Hindi magkapareho ang lumang G3 at G4 projection' }
     Write-Host 'STAGE46_LEGACY_BRIDGE=G3_G4_EXACT_39_REJECTED'
     Write-Host 'STAGE46_SEAL_PENDING_CLASSIFIER=1_POSITIVE_39_REJECTED'
+}
+
+# Ihambing ang dalawang tuwirang pagbabalik sa G3 at G4 at subukin ang bawat susi ng mga resibo.
+if ($strictFinal46) {
+    if ($strictMetadataResult.Values.Count -ne 1031) { throw 'Hindi eksaktong 1031 ang mga susi ng selyo' }
+    [byte[]]$finalAncestor = Get-Stage46AncestorMetadataBytes -Bytes $strictMetadataBytes
+    [byte[]]$finalLegacyAncestor = Get-Stage45AncestorMetadataBytes -Bytes $strictMetadataBytes
+    if ((Get-Stage45MetadataRoute -Bytes $finalAncestor) -cne 'SEALED_RECHECK_CANDIDATE' -or
+        [Convert]::ToBase64String($finalAncestor) -cne [Convert]::ToBase64String($g4Ancestor) -or
+        [Convert]::ToBase64String($finalLegacyAncestor) -cne [Convert]::ToBase64String($g4LegacyAncestor)) {
+        throw 'Hindi eksakto ang pagbabalik ng pinal na selyo sa mga ninuno'
+    }
+    $finalCompat = Get-Stage43PredecessorCompatibilityState -Bytes $strictMetadataBytes -RepositoryRoot $strictUtf8MetadataRoot
+    if (-not $finalCompat.Success -or $finalCompat.Stage46Profile -cne 'SEALED_RECHECK_CANDIDATE_ANCESTOR_ONLY') {
+        throw 'Hindi napanatili ng pinal na selyo ang mga ninuno'
+    }
+    $finalText = $g4Utf8.GetString($strictMetadataBytes)
+    $finalMutations = New-Object 'System.Collections.Generic.List[string]'
+    $finalChanges = @(
+        @('LAST_COMPLETED_STAGE','46','45'),
+        @('STAGE46_SEAL_COMMIT_NATIVE_RECHECK','PASS','PENDING_NEW_SHA'),
+        @('STAGE46_ACTIVATION','EVIDENCE_ONLY_CONFIRMED','NOT_ACTIVATED'),
+        @('STAGE46_NATIVE_ACCEPTANCE','IMPLEMENTING_SHA_ACCEPTED','NOT_CLAIMED'),
+        @('STAGE46_G3_CANDIDATE_REGRESSION','PASS','PENDING_NEW_SHA'),
+        @('STAGE46_RESEARCH_STAGE44_DEPENDENCY','NOT_RUN_QA_ISOLATED','SUCCESS'),
+        @('STAGE46_RUNTIME_VERIFICATION','EVIDENCE_ONLY_CONFIRMED','RESEARCH_PREFLIGHT_VERIFIED'),
+        @('CURRENT_PATCH','14','15')
+    )
+    foreach ($change in $finalChanges) {
+        $anchor = $change[0] + '=' + $change[1] + $g4Lf
+        if ($finalText.IndexOf($anchor,[StringComparison]::Ordinal) -lt 0 -or
+            $finalText.IndexOf($anchor,[StringComparison]::Ordinal) -ne $finalText.LastIndexOf($anchor,[StringComparison]::Ordinal)) {
+            throw 'Hindi iisa ang papalitang linya sa pinal na selyo'
+        }
+        $finalMutations.Add($finalText.Replace($anchor,($change[0] + '=' + $change[2] + $g4Lf)))
+    }
+    $finalStart = $finalText.IndexOf(('STAGE46_G4_RECEIPT_SHA256=ff2ece03761fdda8bd19bf8a72adcf134c1ef17ed911bc0dceb35e01ed8c22a7' + $g4Lf),[StringComparison]::Ordinal)
+    if ($finalStart -le $g4Start) { throw 'Hindi matagpuan ang resibo ng G4' }
+    $finalReceiptLines = $finalText.Substring($finalStart).TrimEnd([char]10).Split([char]10)
+    if ($finalReceiptLines.Count -ne 25) { throw 'Hindi eksaktong 25 ang linya sa selyo ng G4' }
+    $finalPayload = foreach ($line in $finalReceiptLines[1..24]) {
+        if (-not $line.StartsWith('STAGE46_G4_',[StringComparison]::Ordinal)) { throw 'Maling susi sa resibo ng G4' }
+        $line.Substring('STAGE46_G4_'.Length)
+    }
+    [byte[]]$finalReceiptBytes = $g4Utf8.GetBytes((($finalPayload -join $g4Lf) + $g4Lf))
+    $finalSha = [Security.Cryptography.SHA256]::Create()
+    try { $finalDigest = [BitConverter]::ToString($finalSha.ComputeHash($finalReceiptBytes)).Replace('-','').ToLowerInvariant() }
+    finally { $finalSha.Dispose() }
+    if ($finalDigest -cne 'ff2ece03761fdda8bd19bf8a72adcf134c1ef17ed911bc0dceb35e01ed8c22a7') { throw 'Hindi tugma ang SHA256 ng resibo ng G4' }
+    foreach ($line in ($g4ReceiptLines + $finalReceiptLines)) {
+        $anchor = $line + $g4Lf
+        if ($finalText.IndexOf($anchor,[StringComparison]::Ordinal) -lt 0 -or
+            $finalText.IndexOf($anchor,[StringComparison]::Ordinal) -ne $finalText.LastIndexOf($anchor,[StringComparison]::Ordinal)) {
+            throw 'Kulang o nadoble ang linya sa mga resibo ng G3 at G4'
+        }
+        $finalMutations.Add($finalText.Replace($anchor,($line + 'x' + $g4Lf)))
+    }
+    $finalMutations.Add($finalText + 'EXTRA=1' + $g4Lf)
+    $finalMutations.Add($finalText + 'STAGE46_G4_RESULT=G4_PASS' + $g4Lf)
+    $finalMutations.Add($finalText.Replace(('STAGE46_G4_RESULT=G4_PASS' + $g4Lf),''))
+    $finalMutations.Add($finalText.Substring(0,$finalText.Length-1))
+    $finalMutations.Add(([string][char]0xFEFF) + $finalText)
+    $finalMutations.Add($finalText.Replace($g4Lf,([string][char]13 + $g4Lf)))
+    $finalRejected = 0
+    foreach ($mutation in $finalMutations) {
+        [byte[]]$mutated = $g4Utf8.GetBytes($mutation)
+        if ((Get-Stage46MetadataRoute -Bytes $mutated) -cne 'REJECT_STATE') { throw ('Tinanggap ang pagbabago sa selyo ' + $finalRejected) }
+        $rejected = $false
+        try { $null = Get-Stage46AncestorMetadataBytes -Bytes $mutated } catch { $rejected = $true }
+        if (-not $rejected) { throw ('Tinanggap ng Stage46 ang binagong selyo ' + $finalRejected) }
+        $legacyRejected = $false
+        try { $null = Get-Stage45AncestorMetadataBytes -Bytes $mutated } catch { $legacyRejected = $true }
+        if (-not $legacyRejected) { throw ('Tinanggap ng Stage45 ang binagong selyo ' + $finalRejected) }
+        $finalRejected++
+    }
+    if ($finalRejected -ne 64) { throw 'Hindi eksaktong 64 ang tinanggihang pagbabago sa pinal na selyo' }
+    Write-Host 'STAGE46_FINAL_LEGACY_BRIDGE=G3_G4_FINAL_EXACT_64_REJECTED'
+    Write-Host 'STAGE46_FINAL_CLASSIFIER=1_POSITIVE_64_REJECTED'
 }
 
 # The Stage42 fixture is read from its immutable Git blob, never from the live worktree.

@@ -426,7 +426,7 @@ function Get-Stage45AncestorMetadataBytes {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     # Sa Stage46, i-project muna ang eksaktong Stage45 bytes bago kunin ang Stage44 view.
     # Pinananatili nito ang backward compatibility ng Stage24-30 predecessor tests.
-    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) {
+    if ((Get-Stage46MetadataRoute -Bytes $Bytes) -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         return Get-Stage45AncestorMetadataBytes -Bytes $stage45Bytes
     }
@@ -581,6 +581,33 @@ function Get-Stage46SealPendingAncestorMetadataBytes {
     [byte[]]$ancestor = Get-Stage46CandidateAncestorMetadataBytes -Bytes $candidateBytes
     return ,$ancestor
 }
+# Tanging ang mga byte ng pinal na selyo ang maaaring ibalik sa nakapirming G4.
+function Get-Stage46PendingBytesFromSeal {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    if ($digest -cne '62907b0c3f87910a0af46274d316b9e594b13f419c2856590780454aba6a3d2e') { throw 'STAGE46_SEALED_FROZEN_DIGEST_MISMATCH' }
+    $utf8 = [Text.UTF8Encoding]::new($false,$true)
+    $text = $utf8.GetString($Bytes)
+    $lf = [string][char]10
+    $marker = 'STAGE46_G4_RECEIPT_SHA256=ff2ece03761fdda8bd19bf8a72adcf134c1ef17ed911bc0dceb35e01ed8c22a7' + $lf
+    $start = $text.IndexOf($marker,[StringComparison]::Ordinal)
+    if ($start -lt 1 -or $text[$start-1] -ne [char]10 -or $text.LastIndexOf($marker,[StringComparison]::Ordinal) -ne $start) {
+        throw 'STAGE46_SEALED_SUFFIX_MISMATCH'
+    }
+    $pending = $text.Substring(0,$start)
+    $pending = $pending.Replace(('LAST_COMPLETED_STAGE=46' + $lf),('LAST_COMPLETED_STAGE=45' + $lf))
+    $pending = $pending.Replace(('STAGE46_SEAL_COMMIT_NATIVE_RECHECK=PASS' + $lf),('STAGE46_SEAL_COMMIT_NATIVE_RECHECK=PENDING_NEW_SHA' + $lf))
+    [byte[]]$pendingBytes = $utf8.GetBytes($pending)
+    return ,$pendingBytes
+}
+function Get-Stage46SealedAncestorMetadataBytes {
+    param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
+    [byte[]]$pending = Get-Stage46PendingBytesFromSeal -Bytes $Bytes
+    [byte[]]$ancestor = Get-Stage46SealPendingAncestorMetadataBytes -Bytes $pending
+    return ,$ancestor
+}
 function Get-Stage46MetadataRoute {
     param([Parameter(Mandatory=$true)][AllowEmptyCollection()][byte[]]$Bytes)
     try {
@@ -594,6 +621,10 @@ function Get-Stage46MetadataRoute {
     try {
         $null = Get-Stage46SealPendingAncestorMetadataBytes -Bytes $Bytes
         return 'SEAL_PENDING_CANDIDATE'
+    } catch {}
+    try {
+        $null = Get-Stage46SealedAncestorMetadataBytes -Bytes $Bytes
+        return 'SEALED_RECHECK_CANDIDATE'
     } catch {
         return 'REJECT_STATE'
     }
@@ -614,6 +645,10 @@ function Get-Stage46AncestorMetadataBytes {
             [byte[]]$result = Get-Stage46SealPendingAncestorMetadataBytes -Bytes $Bytes
             return ,$result
         }
+        'SEALED_RECHECK_CANDIDATE' {
+            [byte[]]$result = Get-Stage46SealedAncestorMetadataBytes -Bytes $Bytes
+            return ,$result
+        }
         default { throw 'STAGE46_PROJECTION_REQUIRES_EXACT_ROUTE' }
     }
 }
@@ -628,7 +663,7 @@ function Get-Stage43PredecessorCompatibilityState {
     # Unang i-project ang eksaktong Stage46 open-research state sa selyadong Stage45.
     $stage46Route = 'REJECT_STATE'
     if ($null -ne $Bytes) { $stage46Route = Get-Stage46MetadataRoute -Bytes $Bytes }
-    if ($stage46Route -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) {
+    if ($stage46Route -cin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')) {
         [byte[]]$stage45Bytes = Get-Stage46AncestorMetadataBytes -Bytes $Bytes
         $ancestor = Get-Stage43PredecessorCompatibilityState -Bytes $stage45Bytes -RepositoryRoot $RepositoryRoot
         if (-not $ancestor.Success -or $ancestor.Profile -cne 'SEALED_SHAPE_ONLY' -or

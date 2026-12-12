@@ -56,9 +56,11 @@ try {
     . (Join-Path $root 'src/StageMetadataState.ps1')
     [byte[]]$metadataBytes46 = [IO.File]::ReadAllBytes((Join-Path $root 'DEVELOPMENT_STAGE.md'))
     $route46 = Get-Stage46MetadataRoute -Bytes $metadataBytes46
-    if ($route46 -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')) { throw 'Hindi eksakto ang Stage46 metadata route' }
-    $candidate46 = $route46 -cin @('EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE')
+    if ($route46 -cnotin @('RESEARCH_PREFLIGHT','EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')) { throw 'Hindi eksakto ang Stage46 metadata route' }
+    $candidate46 = $route46 -cin @('EVIDENCE_ONLY_CANDIDATE','SEAL_PENDING_CANDIDATE','SEALED_RECHECK_CANDIDATE')
+    $final46 = $route46 -ceq 'SEALED_RECHECK_CANDIDATE'
     $sealPending46 = $route46 -ceq 'SEAL_PENDING_CANDIDATE'
+    $expectedLast46 = '45'
     $result46 = 'BOUNDED_ORACLE_PASS_NOT_ACCEPTED'
     $expectedPlanning46 = 'CONTRACT_OPEN'
     $expectedRuntime46 = 'NOT_RUN'
@@ -71,7 +73,7 @@ try {
         $expectedPlanning46 = 'EVIDENCE_ONLY_CANDIDATE'
         $expectedRuntime46 = 'RESEARCH_PREFLIGHT_VERIFIED'
     }
-    if ($sealPending46) {
+    if ($sealPending46 -or $final46) {
         if ($head46 -ceq '7ffee844b7b7eec2eaceadf7ecf2e530ac90cd6a' -or $env:GITHUB_RUN_ID -ceq '48824531013') { throw 'Kailangan ang bagong G4 SHA at run' }
         $result46 = 'G4_SEAL_MATRIX_PASS_NOT_ACCEPTED'
         $expectedPlanning46 = 'IMPLEMENTED_PREFLIGHT_VERIFIED'
@@ -79,6 +81,12 @@ try {
         $expectedActivation46 = 'EVIDENCE_ONLY_CONFIRMED'
         $expectedAcceptance46 = 'IMPLEMENTING_SHA_ACCEPTED'
         $expectedSeal46 = 'PENDING_NEW_SHA'
+    }
+    if ($final46) {
+        if ($head46 -ceq '0ea60fea8e75316eeec55a8481537c4d86587be6' -or $env:GITHUB_RUN_ID -ceq '48987703603') { throw 'Kailangan ang bagong SHA at takbo para sa pinal na pagsusuri' }
+        $expectedLast46 = '46'
+        $expectedSeal46 = 'PASS'
+        $result46 = 'FINAL_SEAL_MATRIX_PASS_NOT_ACCEPTED'
     }
     $strictUtf8Check46 = [Text.UTF8Encoding]::new($false,$true)
     $metadataTextCheck46 = $strictUtf8Check46.GetString($metadataBytes46)
@@ -117,7 +125,7 @@ try {
         'STAGE46_ACTIVATION','STAGE46_NATIVE_ACCEPTANCE','STAGE46_SEAL_COMMIT_NATIVE_RECHECK'
     )
     if (-not $parsed46.Success -or $parsed46.Values['CURRENT_STAGE'] -cne '46' -or
-        $parsed46.Values['CURRENT_DISCOVERY'] -cne '31' -or $parsed46.Values['LAST_COMPLETED_STAGE'] -cne '45' -or
+        $parsed46.Values['CURRENT_DISCOVERY'] -cne '31' -or $parsed46.Values['LAST_COMPLETED_STAGE'] -cne $expectedLast46 -or
         $parsed46.Values['STAGE46_DISCOVERY'] -cne 'THIRD_NEIGHBOR_YEAR5000_GATE_INTERACTION' -or
         $parsed46.Values['STAGE46_PLANNING_STATUS'] -cne $expectedPlanning46 -or
         $parsed46.Values['STAGE46_RUNTIME_VERIFICATION'] -cne $expectedRuntime46 -or
@@ -127,7 +135,11 @@ try {
         throw 'Hindi tugma ang mga pointer o lifecycle guard ng Stage46'
     }
 
-    if ($sealPending46 -and ($parsed46.Values['STAGE46_G3_RECEIPT_SHA256'] -cne '1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050' -or $parsed46.Values['STAGE46_G3_CANDIDATE_REGRESSION'] -cne 'PASS')) { throw 'Hindi eksakto ang nakapirming G3 resibo' }
+    if (($sealPending46 -or $final46) -and ($parsed46.Values['STAGE46_G3_RECEIPT_SHA256'] -cne '1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050' -or $parsed46.Values['STAGE46_G3_CANDIDATE_REGRESSION'] -cne 'PASS')) { throw 'Hindi eksakto ang nakapirming G3 resibo' }
+
+    if ($final46 -and ($parsed46.Values.Count -ne 1031 -or $parsed46.Values['STAGE46_G4_RECEIPT_SHA256'] -cne 'ff2ece03761fdda8bd19bf8a72adcf134c1ef17ed911bc0dceb35e01ed8c22a7' -or
+        $parsed46.Values['STAGE46_G4_HEAD_SHA'] -cne '0ea60fea8e75316eeec55a8481537c4d86587be6' -or $parsed46.Values['STAGE46_G4_RUN_ID'] -cne '48987703603' -or
+        $parsed46.Values['STAGE46_G4_RESULT'] -cne 'G4_PASS')) { throw 'Hindi eksakto ang nakapirming resibo ng G4' }
 
     . (Join-Path $root 'src/MonsterSkeleton.ps1')
     . (Join-Path $root 'oracle/NormativeScroll.ps1')
@@ -399,14 +411,15 @@ try {
         'STAGE46_ACCEPTANCE=NOT_CLAIMED'
     )
     if ($candidate46) { $evidenceLines46 += @('STAGE46_STAGE44_PREDECESSOR_RECHECK=SUCCESS','STAGE46_RUN_ATTEMPT=1') }
-    if ($sealPending46) {
+    if ($sealPending46 -or $final46) {
         $evidenceLines46 += @(
             'STAGE46_G3_RECEIPT_SHA256=1ea7b6b670f49b8d2dc6104dab6075f21e20cb700ead572abe08267bdf6ba050',
             'STAGE46_METADATA_ACTIVATION=EVIDENCE_ONLY_CONFIRMED',
             'STAGE46_METADATA_NATIVE_ACCEPTANCE=IMPLEMENTING_SHA_ACCEPTED',
-            'STAGE46_SEAL_COMMIT_NATIVE_RECHECK=PENDING_NEW_SHA'
+            ('STAGE46_SEAL_COMMIT_NATIVE_RECHECK=' + $expectedSeal46)
         )
     }
+    if ($final46) { $evidenceLines46 += 'STAGE46_G4_RECEIPT_SHA256=ff2ece03761fdda8bd19bf8a72adcf134c1ef17ed911bc0dceb35e01ed8c22a7' }
     [IO.File]::WriteAllLines($metadataPath46,[string[]]$evidenceLines46,[Text.Encoding]::ASCII)
     Write-Host ('STAGE46_RESULT=' + $result46)
 }
