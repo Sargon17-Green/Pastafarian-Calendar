@@ -1,14 +1,13 @@
 use BigInteger;
 use ExactMath only FOUNDATION_DAY;
-use NormativeOracle only GateOracle, Year;
 use Patch18YearWalk;
 
-proc emitEstimate(id: int, const ref anchor: Year, const ref target: bigint) {
+proc emitEstimate(id: int, const ref anchor: HistoricalYear, const ref target: bigint) {
   writeln("ESTIMATE|", id, "|", target, "|", oldJumpGuess(anchor, target));
 }
 
 proc main() {
-  var gates: GateOracle;
+  var gates: HistoricalGateLedger;
   const targets = [-15057704, -15057703, -15057702, -15053460, -15053459,
                    -15053458, -15047892, -15047891, -15061829];
   for (id, rawTarget) in zip(1..9, targets) {
