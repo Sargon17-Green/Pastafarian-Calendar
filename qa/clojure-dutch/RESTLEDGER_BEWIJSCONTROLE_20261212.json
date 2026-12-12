@@ -1,0 +1,167 @@
+{
+  "project": "PC-BRANCH-CLOJURE-DUTCH",
+  "archieven": [
+    {
+      "proef": "next-first",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16556535272,
+      "bytes": 3103,
+      "sha256": "60520047b83bdc66292785abd3c985e3852bcdf579a15d65bb2403c2dba03e58",
+      "crc": 8,
+      "manifest": 7,
+      "piek_bytes": 206708736
+    },
+    {
+      "proef": "base-middle",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16556430652,
+      "bytes": 59417,
+      "sha256": "0bd69a76437fd7f9e76f6c0b6a2dc65d9a580c1febb5d0ac757e820cd6b44da4",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 206372864
+    },
+    {
+      "proef": "shifted-minus-23",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16556216567,
+      "bytes": 26542,
+      "sha256": "893830e6a21625e6a067860a40776bafc4900208e01087460eec4e6371adc706",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 157040640
+    },
+    {
+      "proef": "base-first",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16556150755,
+      "bytes": 3055,
+      "sha256": "3818dd849d34eb574bb20cb34e2831793b52c6328714f73e034d0f3cba72ab5f",
+      "crc": 8,
+      "manifest": 7,
+      "piek_bytes": 111820800
+    },
+    {
+      "proef": "previous-last",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16556145918,
+      "bytes": 3071,
+      "sha256": "b9376790e0c4e1d8703509f4373724fd863afa26c4bc69ad32c683a7204220db",
+      "crc": 8,
+      "manifest": 7,
+      "piek_bytes": 106278912
+    },
+    {
+      "proef": "base-last",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16555486622,
+      "bytes": 3067,
+      "sha256": "0ab21cb910cdaa9c02286757881a9fd3639c7c20f0380a11ecb429a3f1cdbd21",
+      "crc": 8,
+      "manifest": 7,
+      "piek_bytes": 115224576
+    },
+    {
+      "proef": "shifted-plus-17",
+      "bron": "e6cbefed912e93877db151129c2bbc8dfa052d83",
+      "run": 48845088074,
+      "artefact": 16554964975,
+      "bytes": 19043,
+      "sha256": "674917681be13dbbf8c21835806134ce25898f55f8c65388773bbac29c288db5",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 149213184
+    },
+    {
+      "proef": "small",
+      "bron": "39783ed59f396bb77b370bfea537a7b314b34bd1",
+      "run": 48978584282,
+      "artefact": 16618845464,
+      "bytes": 3113,
+      "sha256": "4f46aefe49ec4d6c5f432636f6444449961c27b85ef8dc2fed20f1b2e13912a7",
+      "crc": 8,
+      "manifest": 7,
+      "piek_bytes": 138596352
+    },
+    {
+      "proef": "minus",
+      "bron": "39783ed59f396bb77b370bfea537a7b314b34bd1",
+      "run": 48978584282,
+      "artefact": 16618811056,
+      "bytes": 18807,
+      "sha256": "d0a610696ca2b410955f846d2a04ace6b800ac6410f83af43a62000dcca95857",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 160186368
+    },
+    {
+      "proef": "exact",
+      "bron": "39783ed59f396bb77b370bfea537a7b314b34bd1",
+      "run": 48978584282,
+      "artefact": 16618810835,
+      "bytes": 26716,
+      "sha256": "1431c62a19ce45139568291b88bba6461c2a3158ccd9fbf0820a6c0b6d04a03d",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 157351936
+    },
+    {
+      "proef": "poorten",
+      "bron": "ab594b00e02b15c76c9d91efa15f499604cde82b",
+      "run": 48988335933,
+      "artefact": 16622537355,
+      "bytes": 19676,
+      "sha256": "6e0afb12ababad7508977f8614538493d28c0ab0ab8eedad0df002fe223140da",
+      "crc": 11,
+      "manifest": 10,
+      "piek_bytes": 124760064,
+      "dag": 4,
+      "kader": 15,
+      "datum": 1,
+      "weigering": {
+        "full-frame-buffer-allocated?": false,
+        "next-charge": 114177,
+        "group": "ACTIVE",
+        "required-next": 114177,
+        "billed-before": 0,
+        "alternative-c-telemetry": {
+          "word-bits": 85722,
+          "bit-limit": 65000000000000000000000,
+          "live-payload-upper-bound-bits": 987726308,
+          "max-word-bits": 17565,
+          "scalar-primitives": 10614,
+          "heap-peak-used-bytes": 41433768,
+          "heap-baseline-bytes": 12517440,
+          "heap-delta-limit-bytes": 268435456,
+          "collection-requests": 0,
+          "payload-limit": 1000000000,
+          "wall-limit-nanos": 90000000000,
+          "elapsed-nanos": 806596301,
+          "arithmetic-ops": {
+            "add": 5323,
+            "sub": 0,
+            "mul": 5289,
+            "div": 0,
+            "mod": 0,
+            "compare": 2
+          },
+          "dp-cell-writes": 0,
+          "heap-delta-bytes": 28916328,
+          "scalar-limit": 550000000000,
+          "bit-work": 232174251,
+          "dp-cell-write-limit": 5000000
+        },
+        "code": "bounded-prefix-budget-unproven",
+        "budget": 100000,
+        "prefix-length": 1
+      }
+    }
+  ],
+  "fase2_aanvaard": false
+}
