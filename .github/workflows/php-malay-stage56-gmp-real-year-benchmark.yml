@@ -1,0 +1,239 @@
+name: PHP Malay Stage56 GMP real-year paired benchmark
+
+on:
+  push:
+    branches:
+      - 'qa/php-malay-stage56-production-candidate-20261210'
+    paths:
+      - '.github/workflows/php-malay-stage56-gmp-real-year-benchmark.yml'
+      - 'tests/stage56_gmp_real_year_benchmark.php'
+      - 'tools/stage56_gmp_qa/run_real_year_benchmark.py'
+      - 'docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_PLAN_20261212.md'
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    name: Verify pinned external canonical years and Scroll witnesses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PHP QA source at triggering SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout exact external canonical source
+        uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up pinned toolchain
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Record source identity and environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence/provenance
+          mkdir -p "$E"
+          printf '%s\n' 'PC-BRANCH-PHP-MALAY' > "$E/PROJECT_ID.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$E/php-benchmark-source-sha.txt"
+          printf '%s\n' 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786' > "$E/canonical-source-sha.txt"
+          printf '%s\n' '-13334246' > "$E/calculation-jdn.txt"
+          python --version > "$E/python-version.txt" 2>&1
+          node --version > "$E/node-version.txt" 2>&1
+          git -C canonical-source remote get-url origin > "$E/canonical-origin.txt"
+          git -C canonical-source rev-parse HEAD > "$E/canonical-head.txt"
+          git -C canonical-source status --porcelain --untracked-files=all > "$E/canonical-status.txt"
+          test "$(cat "$E/canonical-head.txt")" = 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786'
+          test ! -s "$E/canonical-status.txt"
+          test "$(cat "$E/canonical-origin.txt")" = 'https://github.com/Sargon17-Green/pastafari-calendar'
+          git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:implementations/python/pastafari_calendar/core.py' > "$E/python-provider-git-blob.txt"
+          git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:browser/pastafari-calendar-fast.js' > "$E/js-engine-git-blob.txt"
+          git -C canonical-source rev-parse 'cc2cf0b422757a5e7c33218ce30cffa8f99c6786:verification/reference-oracle/reference.mjs' > "$E/scroll-oracle-git-blob.txt"
+          sha256sum canonical-source/implementations/python/pastafari_calendar/core.py canonical-source/browser/pastafari-calendar-fast.js canonical-source/verification/reference-oracle/reference.mjs canonical-source/sources/מגילת העיתים.md canonical-source/docs/authority/ORACLE-AUTHORITY.md > "$E/canonical-source-sha256.txt"
+
+      - name: Export canonical reference years
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence/provenance
+          mkdir -p "$E"
+          run_logged() {
+            local name="$1"; shift
+            set +e
+            "$@" > "$E/$name.stdout" 2> "$E/$name.stderr"
+            local rc=$?
+            set -e
+            printf '%s\n' "$rc" > "$E/$name.exit"
+            cat "$E/$name.stdout"
+            if (( rc != 0 )) || [[ -s "$E/$name.stderr" ]]; then
+              cat "$E/$name.stderr" >&2
+              return 1
+            fi
+          }
+          run_logged export-reference python3 tools/stage56_export_external_canonical_reference.py \
+            --canonical-repo canonical-source \
+            --source-commit cc2cf0b422757a5e7c33218ce30cffa8f99c6786 \
+            --calculation-jdn=-13334246 \
+            --output "$E/external-reference.json"
+          test -s "$E/external-reference.json"
+          REF_SHA="$(sha256sum "$E/external-reference.json" | cut -d ' ' -f1)"
+          printf '%s\n' "$REF_SHA" > "$E/external-reference.sha256.value"
+
+          run_logged python-semantic-samples python3 tools/stage56_external_semantic_samples.py \
+            --canonical-repo canonical-source \
+            --input "$E/external-reference.json" \
+            --output "$E/python-samples.json"
+          run_logged export-gate-witness python3 tools/stage56_export_external_gate_witness.py \
+            --canonical-repo canonical-source \
+            --source-commit cc2cf0b422757a5e7c33218ce30cffa8f99c6786 \
+            --calculation-jdn=-13334246 \
+            --reference "$E/external-reference.json" \
+            --reference-sha256 "$REF_SHA" \
+            --output "$E/gate-witness.json"
+          run_logged verify-independent-scroll-gates node tools/stage56_verify_independent_gates.mjs \
+            --canonical-repo canonical-source \
+            --input "$E/gate-witness.json" \
+            --report "$E/independent-scroll-gates.json"
+          run_logged verify-external-semantic-differential node tools/stage56_verify_external_reference.mjs \
+            --canonical-repo canonical-source \
+            --calculation-jdn -13334246 \
+            --input "$E/external-reference.json" \
+            --python-samples "$E/python-samples.json" \
+            --report "$E/external-semantic-differential.json"
+          git -C canonical-source status --porcelain --untracked-files=all > "$E/canonical-status-after.txt"
+          test ! -s "$E/canonical-status-after.txt"
+          printf '%s\n' 'PROVENANCE_GATE_PASS_NOT_PHP_PRODUCTION' > "$E/provenance-gate-status.txt"
+
+      - name: Create provenance manifest
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p stage56-real-year-evidence/provenance
+          cd stage56-real-year-evidence/provenance
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Retain provenance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage56-gmp-real-year-provenance-\${{ github.sha }}
+          path: stage56-real-year-evidence/provenance/
+          if-no-files-found: warn
+          retention-days: 30
+
+  benchmark:
+    name: Run 18 bounded paired PHP BigInt/GMP processes
+    needs: provenance
+    if: needs.provenance.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Checkout exact PHP benchmark source
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up PHP 8.3.37 with GMP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          extensions: gmp
+          coverage: none
+          ini-values: memory_limit=512M, opcache.enable_cli=0
+
+      - name: Set up Python runner
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download verified provenance artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: stage56-gmp-real-year-provenance-\${{ github.sha }}
+          path: stage56-real-year-evidence/provenance
+
+      - name: Verify exact PHP source blobs and runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence/benchmark
+          mkdir -p "$E"
+          printf '%s\n' "$GITHUB_SHA" > "$E/benchmark-source-sha.txt"
+          php -v > "$E/php-version.txt"
+          php -m > "$E/php-modules.txt"
+          php -i > "$E/php-info.txt"
+          uname -a > "$E/uname.txt"
+          lscpu > "$E/lscpu.txt"
+          test "$(php -r 'echo PHP_VERSION;')" = '8.3.37'
+          test "$(php -r 'echo PHP_INT_SIZE;')" = '8'
+          php -r 'exit(extension_loaded("gmp") ? 0 : 1);'
+          test "$(php -r 'echo ini_get("memory_limit");')" = '512M'
+          test "$(php -r 'echo ini_get("opcache.enable_cli");')" = '0'
+          test "$(git rev-parse HEAD:src/BigInt.php)" = '049bdf73242b24a51357da1ab832df6c92c69d83'
+          test "$(git rev-parse HEAD:src/Patches/MonthWeavingInterleaving56.php)" = 'd544a15e58f88d882f8bbb7017d6f00b3b329bc8'
+          test "$(git rev-parse HEAD:src/Patches/MonthWeavingAdjoint56.php)" = '3ef5161edc28e298b111c352548bac865f339694'
+          test "$(git rev-parse HEAD:src/Patches/MonthWeavingRanker56.php)" = '3f7aecb69220ca15ab107d260c1bbc20e7707398'
+          php -l tests/stage56_gmp_real_year_benchmark.php > "$E/lint-benchmark.txt" 2>&1
+          python3 -m py_compile tools/stage56_gmp_qa/run_real_year_benchmark.py
+          cp tools/stage56_gmp_qa/run_real_year_benchmark.py "$E/run_real_year_benchmark.py"
+
+      - name: Run one fail-fast paired benchmark campaign
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=stage56-real-year-evidence
+          INPUT="$E/provenance/external-reference.json"
+          INPUT_SHA="$(cat "$E/provenance/external-reference.sha256.value")"
+          set +e
+          python3 tools/stage56_gmp_qa/run_real_year_benchmark.py \
+            --input "$INPUT" \
+            --input-sha256 "$INPUT_SHA" \
+            --output-dir "$E/benchmark" \
+            --benchmark-source-sha "$GITHUB_SHA" \
+            > "$E/benchmark/runner.stdout" \
+            2> "$E/benchmark/runner.stderr"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/benchmark/runner.exit"
+          cat "$E/benchmark/runner.stdout"
+          if (( rc != 0 )); then
+            cat "$E/benchmark/runner.stderr" >&2
+            exit "$rc"
+          fi
+          test ! -s "$E/benchmark/runner.stderr"
+
+      - name: Create complete campaign manifest
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p stage56-real-year-evidence/benchmark
+          cd stage56-real-year-evidence
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Retain paired benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage56-gmp-real-year-benchmark-\${{ github.sha }}
+          path: stage56-real-year-evidence/
+          if-no-files-found: warn
+          retention-days: 90
