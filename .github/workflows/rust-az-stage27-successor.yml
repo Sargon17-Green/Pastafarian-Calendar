@@ -1,0 +1,70 @@
+name: Rust Azərbaycan — Stage27 varis qapısı
+on:
+  push:
+    branches: ['Rust\+Azərbaycan-dili']
+    paths:
+      - '.github/workflows/rust-az-stage27-successor.yml'
+      - '.github/workflows/rust-az-stage27-inherit.yml'
+      - 'tools/stage27_successor.py'
+      - 'qa/stage27_successor.rs'
+      - 'audit/STAGE_27_PATCH13_SUCCESSOR_2026-12-12.md'
+      - 'audit/STAGE_27_PATCH13_PLAN.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  varis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BEFORE: ${{ github.event.before }}
+      CARGO_NET_OFFLINE: 'true'
+      RUST_TEST_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 32
+          persist-credentials: false
+      - name: Keçid arxivi və ya namizədin qəbul sübutu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout -k 5s 240s python3 -IB tools/stage27_successor.py proof
+      - uses: dtolnay/rust-toolchain@1.100.1
+        if: github.event.before == 'd0f444c504ed415093d34fee986605da48bb8f7c'
+        with:
+          components: rustfmt
+      - name: Köhnə seçicinin yeni çağırış sərhədi
+        if: github.event.before == 'd0f444c504ed415093d34fee986605da48bb8f7c'
+        run: |
+          set -euo pipefail
+          rustc --version > evidence/rustc.txt
+          grep -E '^rustc 1\.100\.1 ' evidence/rustc.txt
+          rustfmt --edition 2021 --check qa/stage27_successor.rs
+          ulimit -v 2097152
+          ulimit -t 120
+          t="$RUNNER_TEMP"
+          timeout -k 5s 60s rustc --edition=2021 --crate-type lib --crate-name legacy qa/stage26_biased_modulo/src/lib.rs -o "$t/liblegacy.rlib"
+          timeout -k 5s 60s rustc --edition=2021 --crate-type lib --crate-name ring qa/stage27_canonical_ring/src/lib.rs -o "$t/libring.rlib"
+          timeout -k 5s 60s rustc --edition=2021 --extern legacy="$t/liblegacy.rlib" --extern ring="$t/libring.rlib" qa/stage27_successor.rs -o "$t/check"
+          timeout -k 5s 30s "$t/check" < evidence/in.tsv > evidence/out.tsv 2> evidence/stderr.txt
+          test ! -s evidence/stderr.txt
+          timeout -k 5s 30s python3 -IB tools/stage27_successor.py compare
+      - name: Sübutun bütövlüyü
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-az-stage27-varis
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
