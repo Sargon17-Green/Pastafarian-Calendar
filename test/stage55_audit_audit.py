@@ -57,7 +57,7 @@ def check_evidence(folder):
         raise ValueError("Розбіжність переходів років")
     match((folder/"catalog-c.log").read_bytes(),(folder/"catalog-utf.log").read_bytes())
     statuses = (folder/"cases.log").read_text().splitlines()
-    probes = [1,2,3,4,4]+[5]*20+[101,102,103]
+    probes = [1,2,3,4,4,101]+[5]*20+[102,103]
     if len(statuses) != len(probes):
         raise ValueError("Не всі випробування завершено")
     for line,probe in zip(statuses,probes):

@@ -23,7 +23,7 @@ trap finish EXIT
 printf 'SOURCE_HEAD=%s\nSOURCE_TREE=%s\nSOURCE_PARENT=%s\n' \
   "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" > "$out/source.txt"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-test "$(git rev-parse HEAD^)" = 55c7af6a6e51ed44690cc2c698e95cf22b9bb144
+test "$(git rev-parse HEAD^)" = 6f11407b52e1b50bd59cde0b4cca812785691079
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 test ! -s "$out/worktree-status.txt"
 git merge-base --is-ancestor dafade217526aaae814dcdfabc6fe35af5c0574b HEAD
@@ -45,7 +45,7 @@ grep -Fq '2.10.0' "$out/compiler.txt"
 timeout --kill-after=5s 30s python3 -B test/stage55_audit_audit.py --self-test > "$out/selftest.log" 2>&1
 grep -Fxq 'STAGE_55_AUDIT_AUDITOR_SELFTEST=PASS|rejected=9' "$out/selftest.log"
 set +e
-timeout --kill-after=10s 240s chpl -M src -M test test/stage55_audit_tests.chpl -o "$scratch/stage55" > "$out/compile.log" 2>&1
+timeout --kill-after=10s 240s chpl --fast --checks -M src -M test test/stage55_audit_tests.chpl -o "$scratch/stage55" > "$out/compile.log" 2>&1
 rc=$?
 set -e
 printf '%s\n' "$rc" > "$out/compile.exit"
@@ -70,6 +70,7 @@ LC_ALL=C run_case 4 "$out/catalog-c.log"
 LC_ALL=C.UTF-8 run_case 4 "$out/catalog-utf.log"
 cmp "$out/catalog-c.log" "$out/catalog-utf.log"
 cat "$out/catalog-c.log" >> "$out/native.log"
+run_case 101 "$out/native.log"
 timeout --kill-after=5s 120s python3 -B test/stage55_far.py --generate > "$out/expected-years.log"
 for ((block=0;block<20;block++)); do
   steps=250
@@ -84,7 +85,7 @@ for ((block=0;block<20;block++)); do
   run_case 5 "$out/walk.log" "--steps=$steps" "${args[@]}"
 done
 cmp "$out/walk.log" "$out/expected-years.log"
-for probe in 101 102 103; do run_case "$probe" "$out/native.log"; done
+for probe in 102 103; do run_case "$probe" "$out/native.log"; done
 echo STAGE_55_AUDIT_GREEN >> "$out/native.log"
 echo 0 > "$out/native.exit"
 test "$(grep -Fxc 'STAGE_55_AUDIT_GREEN' "$out/native.log")" = 1
