@@ -1,0 +1,77 @@
+name: Full grenseprøve for den låste D154-kandidaten
+on:
+  push:
+    branches:
+      - 'qa/awk-nynorsk-full-regression-d154-20261212'
+permissions:
+  contents: read
+jobs:
+  grenseregresjon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '24597b68b6585c05adf825c0ecc8654f95d9de61'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stadfest den låste kjelda og namnelåsen
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/grenseprov"
+          {
+            git rev-parse HEAD
+            git rev-parse HEAD^{tree}
+            git status --porcelain
+          } | tee "$RUNNER_TEMP/grenseprov/kjelde.txt"
+          test "$(git rev-parse HEAD)" = '24597b68b6585c05adf825c0ecc8654f95d9de61'
+          test "$(git rev-parse HEAD^{tree})" = '520b399032b39c8770e31fd6885c6816dbbb22fd'
+          test "$(git rev-parse HEAD:src/bigint.awk)" = '8fe3803e6a2c4c6c7e9608bcb70db89b526e060f'
+          test "$(git rev-parse HEAD:src/normative_oracle.awk)" = 'aa8d40ecc1fb01bb12dba29850890ae479462458'
+          test "$(git rev-parse HEAD:CANONICAL_NAMES_LOCK.sha256)" = '84dd7a63cc4c4dfb6a2a2a44e735bc283ae52200'
+          test "$(git rev-parse HEAD^)" = 'e17c7b647a73639f39a1a90ef848f73caf89e633'
+          test "$(git rev-parse HEAD:tests/awk_boundary_regression.awk)" = '4b3029296f798e591bdc96107ce8af98a65ced36'
+          test "$(sha256sum tests/awk_boundary_regression.awk | cut -d' ' -f1)" = '3c2f321b626d74e80a61a4ceab9275cafc9b28d5c13f75651646ad65a9f75613'
+          test "$(wc -c < tests/awk_boundary_regression.awk | tr -d ' ')" = '368589'
+          git merge-base --is-ancestor '7161487944977cc4abeb952d5f238432cc672a36' HEAD
+          test "$(git diff --name-only 7161487944977cc4abeb952d5f238432cc672a36 HEAD)" = 'tests/awk_boundary_regression.awk'
+          expected_chain="$(printf '%s\n' \
+            '39aef8979df3fe702c3048c11fa269a594f0cd5c' \
+            'ec0b05f98b3fea8fb8bfd7df7e04ea2e4bd5aa2a' \
+            '906a66dd3b8496b0cb23b1216d05c1c227129b53' \
+            '890be57681d3e2e3886bd7eb544f99be2a69cd35' \
+            'e17c7b647a73639f39a1a90ef848f73caf89e633' \
+            '24597b68b6585c05adf825c0ecc8654f95d9de61')"
+          actual_chain="$(git rev-list --reverse 7161487944977cc4abeb952d5f238432cc672a36..HEAD)"
+          test "$actual_chain" = "$expected_chain"
+          test -z "$(git status --porcelain)"
+          while read -r expected path; do
+            [ -n "$expected" ] || continue
+            actual="$(git cat-file blob "HEAD:$path" | sha256sum | cut -d' ' -f1)"
+            test "$actual" = "$expected"
+          done < CANONICAL_NAMES_LOCK.sha256
+      - name: Køyr alle 731 grensepåstandane utan endring
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          set +e
+          /usr/bin/time -v -o "$RUNNER_TEMP/grenseprov/ressursar.txt" timeout --kill-after=15s 140m awk -f src/bigint.awk -f src/normative_oracle.awk -f tests/awk_boundary_regression.awk > "$RUNNER_TEMP/grenseprov/ut.txt" 2> "$RUNNER_TEMP/grenseprov/feil.txt"
+          kode=$?
+          set -e
+          printf '%s\n' "$kode" | tee "$RUNNER_TEMP/grenseprov/avsluttingskode.txt"
+          cat "$RUNNER_TEMP/grenseprov/ut.txt"
+          cat "$RUNNER_TEMP/grenseprov/feil.txt" >&2
+          cat "$RUNNER_TEMP/grenseprov/ressursar.txt"
+          test "$kode" -eq 0
+          test ! -s "$RUNNER_TEMP/grenseprov/feil.txt"
+          test "$(cat "$RUNNER_TEMP/grenseprov/ut.txt")" = 'BESTÅTT: 731 innebygde AWK-grensepåstandar'
+          test -z "$(git status --porcelain)"
+      - name: Ta vare på målingane
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-grenseprov-d154
+          path: ${{ runner.temp }}/grenseprov/
+          if-no-files-found: error
