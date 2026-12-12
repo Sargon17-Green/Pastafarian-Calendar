@@ -2,6 +2,9 @@ using System.Numerics;
 using PastafarianCalendar.Monster;
 using PastafarianCalendar.Stage01Tests.Normative;
 
+// تثبيت ترميز المخرج الموجّه دون الاعتماد على صفحة رموز وحدة التحكم.
+Console.SetOut(new System.IO.StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
+
 // الاكتشاف الأصلي 14: المسار القصير المقبول لا يغطي الأسر الواسعة.
 // هذا اختبار للفشل المقصود في المسار الفعلي السابق، لا تنفيذ للرقعة 14.
 var m = NormativeScroll.M;
