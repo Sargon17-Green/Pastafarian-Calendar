@@ -34,7 +34,13 @@ permissions:
   contents: read
 
 jobs:
+  varis27:
+    if: github.event_name == 'push' && github.event.before == '87eb97157f157a447a55d94426d520bea68b8b2f'
+    uses: ./.github/workflows/rust-az-stage27-inherit.yml
+    with:
+      stage: '24'
   discovery12:
+    if: github.event_name != 'push' || github.event.before != '87eb97157f157a447a55d94426d520bea68b8b2f'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
