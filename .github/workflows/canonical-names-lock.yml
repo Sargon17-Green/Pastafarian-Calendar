@@ -50,6 +50,13 @@ on:
       - 'test/fixtures/stage38_discovery19_baselines.txt'
       - 'docs/STAGE39_PATCH19_CONTRACT.md'
       - '.github/workflows/chapel-stage39-patch19.yml'
+      - 'src/Discovery20OriginalTarget.chpl'
+      - 'test/stage40_discovery20_tests.chpl'
+      - 'test/stage40_discovery20_audit.py'
+      - 'test/run_stage40_discovery20_tests.sh'
+      - 'test/structure_math20.py'
+      - 'docs/STAGE40_DISCOVERY20_CONTRACT.md'
+      - '.github/workflows/chapel-stage40-discovery20.yml'
   pull_request:
 
 permissions:

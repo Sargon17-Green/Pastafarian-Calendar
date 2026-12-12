@@ -4,11 +4,12 @@ CURRENT_KIND=PATCH
 CURRENT_DISCOVERY=19
 CURRENT_PATCH=19
 LAST_COMPLETED_DISCOVERY=19
-LAST_COMPLETED_PATCH=18
-LAST_COMPLETED_STAGE=38
+LAST_COMPLETED_PATCH=19
+LAST_COMPLETED_STAGE=39
 EXPECTED_REPOSITORY_STATE=GREEN
 CANONICAL_STAGE37_PATCH18_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE38_DISCOVERY19_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+CANONICAL_STAGE39_PATCH19_ACCEPTANCE=ACCEPTED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -1215,3 +1216,21 @@ CANONICAL_STAGE39_STATE=IMPLEMENTED_CI_PENDING
 CANONICAL_STAGE39_CONTRACT=docs/STAGE39_PATCH19_CONTRACT.md
 CANONICAL_STAGE39_ACCEPTANCE=NOT_ACCEPTED
 CANONICAL_STAGE39_NEXT=Перевірити точний CI, дев'ять реальних операцій, сім незалежних проб сторожів та артефакт; після прийняття перейти до Stage40.
+
+## 2026-12-12 — Канонічний Stage39 PATCH19 прийнято
+
+CANONICAL_STAGE39_ACCEPTANCE=ACCEPTED
+TEST_HEAD=619e3dafaffed9117f6b64b3465f3295896746de
+TREE=09352c142478727736ebcebcbe975f0d80dadc0a
+PARENT=94d7469b6de7a7ed21a76ee76459be55db857c3c
+RUN=48980050845
+JOB=150650533123
+ARTIFACT=16619218015
+ZIP_SHA256=671e32b6fb7e734faf143c4e044dab57c1d1a9563157e11bc910e89171dfbe4e
+NATIVE_LOG_SHA256=93d2e8c0dc45403e9516b88e3a56849e3d3d21e87f3be36a5a670af51ae5a9c4
+PRODUCTION_GATE=NOT_ACCEPTED
+CANONICAL_NEXT=STAGE40_DISCOVERY20
+
+Старий кеш вважав номер року достатнім. PATCH19 зберіг ключ і стару карту, але дозволяє використати запис лише за тотожності дня дії та обох пар індекс/день воріт. Інакше той самий ключ отримує поточний перевірений контекст. Це еквівалентно запиту без кешу в перевіреному обсязі мінімального контексту року.
+
+Звірено завершений запуск, усі кроки, журнал і архів 6534 байти, CRC 16/16, маніфест 13/13, Chapel 2.10.0, коди компіляції, Native, аудиту та виконавця 0. Незалежно відтворено побайтно 33 рядки й маркер. Базові пари 4/4, помилки старої карти на операціях 3, 4, 8, виправленої 0, холодні промахи 1, 5, 7, правильні влучення 2, 6, заміни 3, 4, 8, 9. Ізольовані проби 7/7, відхилено 9/9 пошкоджень. Статично окремо перевірено відсутність оракула в новому модулі 7bcd53b49c8cabcc2114f98ab603dfee3afc6d2b, бо заперечення grep саме по собі не зупиняє Bash. Регресійний захист — незмінність попередніх джерел і тестів та повторення дев’яти операцій з перевіреними еталонами. Повторного загального запуску не було. Підтверджено передумови Stage36–38 у межах їхніх контрактів. Для DISCOVERY20 додано лише точні шляхи до чинної схеми окремих перевірок. Результат не поширюється на весь календарний API.
