@@ -5,10 +5,7 @@ on:
     branches:
       - 'qa/php-malay-stage56-production-candidate-20261210'
     paths:
-      - '.github/workflows/php-malay-stage56-gmp-real-year-benchmark.yml'
-      - 'tests/stage56_gmp_real_year_benchmark.php'
-      - 'tools/stage56_gmp_qa/run_real_year_benchmark.py'
-      - 'docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_PLAN_20261212.md'
+      - 'tools/stage56_gmp_qa/REAL_YEAR_BENCHMARK_TRIGGER.txt'
 
 permissions:
   contents: read
@@ -22,7 +19,7 @@ jobs:
       - name: Checkout PHP QA source at triggering SHA
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -132,7 +129,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage56-gmp-real-year-provenance-\${{ github.sha }}
+          name: stage56-gmp-real-year-provenance-${{ github.sha }}
           path: stage56-real-year-evidence/provenance/
           if-no-files-found: warn
           retention-days: 30
@@ -147,7 +144,7 @@ jobs:
       - name: Checkout exact PHP benchmark source
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -167,7 +164,7 @@ jobs:
       - name: Download verified provenance artifact
         uses: actions/download-artifact@v4
         with:
-          name: stage56-gmp-real-year-provenance-\${{ github.sha }}
+          name: stage56-gmp-real-year-provenance-${{ github.sha }}
           path: stage56-real-year-evidence/provenance
 
       - name: Verify exact PHP source blobs and runtime
@@ -233,7 +230,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage56-gmp-real-year-benchmark-\${{ github.sha }}
+          name: stage56-gmp-real-year-benchmark-${{ github.sha }}
           path: stage56-real-year-evidence/
           if-no-files-found: warn
           retention-days: 90

@@ -3,7 +3,7 @@
 PROJECT_ID: PC-BRANCH-PHP-MALAY  
 Cawangan QA: qa/php-malay-stage56-production-candidate-20261210  
 Asas kod QA yang disemak: f4f81c60e96adb2fb426169f4ebc3f552bd3a8ed  
-Status: **OWNER_AUTHORIZED_CAMPAIGN_IMPLEMENTATION — Stage56 NOT_ACCEPTED**
+Status: **CAMPAIGN_BOOTSTRAP_FAILED_BEFORE_PROVENANCE — Stage56 NOT_ACCEPTED**
 
 ## 1. Tujuan dan skop
 
@@ -151,3 +151,8 @@ A — luluskan satu kempen benchmark berpasangan seperti kontrak ini: satu job p
 B — jangan jalankan benchmark ini. Tunggu sehingga penyedia PHP produksi dan sauh Year5000 kontekstual disahkan secara bebas, atau hentikan pengoptimuman Stage56.
 
 Pemilik meluluskan pelaksanaan satu kempen mengikut kontrak ini pada 2026-12-12. Implementasi harness/workflow QA sedang disediakan; tiada eksport atau proses benchmark dimulakan sebelum workflow kempen disemak dan dicetuskan pada SHA tepat. Stage56 kekal NOT_ACCEPTED.
+
+
+## First workflow trigger — bootstrap failure (2026-12-12)
+
+Run 48902830677 failed at the initial PHP-source checkout because a literal backslash preceded the GitHub Actions SHA expression. The canonical checkout and provenance steps were skipped; the benchmark job was skipped; zero of 18 PHP processes ran and no year export was generated. The same escaping defect made the provenance artifact name invalid. A corrected workflow has been prepared with a dedicated one-shot trigger file; it is intentionally not created until a new owner approval. No automatic retry. See docs/STAGE56_GMP_ROW_REAL_YEAR_BENCHMARK_ATTEMPT_20261212.md. Stage56 remains NOT_ACCEPTED.
