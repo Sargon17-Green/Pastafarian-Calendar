@@ -1,0 +1,109 @@
+name: PHP Melayu Stage56 sempadan pintu bukan asas
+on:
+  push:
+    branches:
+      - 'qa/php-malay-stage56-production-candidate-20261210'
+    paths:
+      - 'tools/stage56_gmp_qa/penjana_sempadan_20261212.php'
+permissions:
+  contents: read
+jobs:
+  sempadan:
+    if: github.run_attempt == 1 && github.event.before == 'fae606ccad088240312834d8a57cbc69069eb843'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Sahkan induk dan perubahan QA
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'fae606ccad088240312834d8a57cbc69069eb843'
+          test "$(git rev-parse HEAD^:tools/stage56_gmp_qa/penjana_pintu_sauh_20261212.php)" = 'f3f9297c6c115e154402b4b9d63c57606c6f9ba3'
+          test "$(git diff --no-renames --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'tools/stage56_gmp_qa/penjana_pintu_sauh_20261212.php' 'tools/stage56_gmp_qa/PetaPintuQa56.php' 'tools/stage56_gmp_qa/penjana_sempadan_20261212.php' 'tools/stage56_gmp_qa/semak_sempadan_20261212.mjs' '.github/workflows/php-malay-stage56-sempadan-20261212.yml' 'qa/STAGE56_PHP_SEMPADAN_KONTRAK_20261212.md' | sort)"
+          mkdir bukti
+          printf '%s\n' "$GITHUB_SHA" > bukti/sha.txt
+          git ls-tree HEAD -- tools/stage56_gmp_qa/penjana_pintu_sauh_20261212.php tools/stage56_gmp_qa/PetaPintuQa56.php tools/stage56_gmp_qa/penjana_sempadan_20261212.php tools/stage56_gmp_qa/semak_sempadan_20261212.mjs .github/workflows/php-malay-stage56-sempadan-20261212.yml qa/STAGE56_PHP_SEMPADAN_KONTRAK_20261212.md > bukti/skop.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/Pastafarian-Calendar
+          ref: fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          path: php-production-source
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+          ini-values: memory_limit=512M, opcache.enable_cli=0
+      - name: Sahkan sumber PHP dan sintaks
+        run: |
+          set -euo pipefail
+          test "$(git -C php-production-source rev-parse HEAD)" = fcaf1674d2c4125b6794fd37312f68d11aa2a8dd
+          test "$(git -C php-production-source rev-parse HEAD:src)" = d5cfb0dbe02187404829f6b8e5d9a5e2b97dc974
+          test -z "$(git -C php-production-source status --porcelain --untracked-files=all)"
+          git -C php-production-source rev-parse HEAD HEAD:src > bukti/sumber-php.txt
+          php -v > bukti/php-version.txt
+          test "$(php -r 'echo ini_get("memory_limit");')" = 512M
+          for f in tools/stage56_gmp_qa/PetaPintuQa56.php tools/stage56_gmp_qa/penjana_pintu_sauh_20261212.php tools/stage56_gmp_qa/penjana_sempadan_20261212.php; do php -l "$f" | tee -a bukti/php-lint.txt; done
+      - name: Jana enam konteks tanpa saksi
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          rc=0
+          /usr/bin/time -v -o bukti/masa-php.txt timeout --signal=TERM --kill-after=5 900s php -d memory_limit=512M -d opcache.enable_cli=0 tools/stage56_gmp_qa/penjana_sempadan_20261212.php php-production-source > bukti/php.json 2> bukti/php.stderr.txt || rc=$?
+          printf '%s\n' "$rc" > bukti/php.exit.txt
+          test "$rc" = 0
+          test ! -s bukti/php.stderr.txt
+          test -s bukti/php.json
+          awk -F: '/Maximum resident set size/{if ($2+0>524288) exit 1; found=1} END{if(!found) exit 1}' bukti/masa-php.txt
+          test -z "$(git -C php-production-source status --porcelain --untracked-files=all)"
+          (cd bukti && sha256sum php.json | tee hasil-php.sha256)
+      - uses: actions/checkout@v4
+        with:
+          repository: Sargon17-Green/pastafari-calendar
+          ref: cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          path: canonical-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Bandingkan dengan Scroll selepas penjanaan
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(git -C canonical-source rev-parse HEAD)" = cc2cf0b422757a5e7c33218ce30cffa8f99c6786
+          git -C canonical-source rev-parse HEAD > bukti/sumber-scroll.txt
+          test -z "$(git -C canonical-source status --porcelain --untracked-files=all)"
+          printf '%s\n' '21c103d3540eb5481445a190cef98f2628de7eb90b7240879fede0d519cf4a95  canonical-source/verification/reference-oracle/reference.mjs' | sha256sum -c -
+          sumber="canonical-source/sources/$(printf '\xd7\x9e\xd7\x92\xd7\x99\xd7\x9c\xd7\xaa\x20\xd7\x94\xd7\xa2\xd7\x99\xd7\xaa\xd7\x99\xd7\x9d').md"
+          printf '%s  %s\n' d36b0c944b4685d1aa1d89bb20a8dd530ee3167c897dcdf85161a7ec0dde9c96 "$sumber" | sha256sum -c -
+          node --version | tee bukti/node-version.txt
+          test "$(node --version)" = v22.16.0
+          node --check tools/stage56_gmp_qa/semak_sempadan_20261212.mjs
+          (cd bukti && sha256sum -c hasil-php.sha256)
+          rc=0
+          /usr/bin/time -v -o bukti/masa-node.txt timeout --signal=TERM --kill-after=5 180s node --max-old-space-size=384 tools/stage56_gmp_qa/semak_sempadan_20261212.mjs bukti/php.json canonical-source > bukti/semakan.json 2> bukti/semakan.stderr.txt || rc=$?
+          printf '%s\n' "$rc" > bukti/semakan.exit.txt
+          test "$rc" = 0
+          test ! -s bukti/semakan.stderr.txt
+          test -s bukti/semakan.json
+          awk -F: '/Maximum resident set size/{if ($2+0>524288) exit 1; found=1} END{if(!found) exit 1}' bukti/masa-node.txt
+          cat bukti/semakan.json
+          (cd bukti && sha256sum -c hasil-php.sha256)
+          test -z "$(git -C canonical-source status --porcelain --untracked-files=all)"
+          git diff --exit-code HEAD -- tools/stage56_gmp_qa/
+      - name: Manifes bukti
+        if: always()
+        run: |
+          mkdir -p bukti
+          (cd bukti && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-malay-sempadan-${{ github.sha }}
+          path: bukti/
+          if-no-files-found: error
+          retention-days: 90
