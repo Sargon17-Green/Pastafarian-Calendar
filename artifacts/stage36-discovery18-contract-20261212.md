@@ -1,0 +1,7 @@
+# Etapa 36 · DISCOVERY18
+
+Base aceptada `18bc5de880f832f1c8f871758381e578b6eaf3af`. PATCH18 y anexo §11. Reconstruir oldJumpGuess desde el primer día del año 5000 mediante floor((objetivo−primerDía)/365). Dividir las magnitudes en palabras y redondear hacia abajo para diferencias negativas. Contrastar con nueve años contiguos 4996..5004 calculados por el oráculo independiente de la rama para el día de cálculo −15055671. En una copia del recorrido de producción, sustituir exclusivamente los tres proveedores de registros de año. Estos entregan el ancla o el registro vecino por número, sin leer el objetivo. Comprobar la transformación inversa y contar los pasos.
+
+La matriz cubre 57 objetivos, incluidos los extremos de los años y los vecinos de múltiplos positivos y negativos de 365. Espera 50 discrepancias de la estimación y siete coincidencias. Comprobar los cinco campos del año, pertenencia, entradas, 50 avances y 56 retrocesos. Cinco controles separados del estimador incluyen los extremos i64 y el cruce por cero del resultado. La prueba del recorrido es acotada y no mide tiempos de una conversión completa a fechas remotas. Sin cambios en el DUT. Conservar 56+56 y las evidencias de PATCH17.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.
