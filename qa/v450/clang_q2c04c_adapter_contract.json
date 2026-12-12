@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04C_MONITOR_COMPONENT_GENERATION_WITH_OS_ACTIVE_PROCESS_LIMITS_PREPARED_NOT_RUN",
+  "status": "Q2C04C_MONITOR_COMPONENTS_GENERATED_OS_ACTIVE_PROCESS_LIMITS_VERIFIED_STATIC_NOT_RUNTIME_READY",
   "version": "1.0",
   "project": "Issue29 V450 Clang candidate",
   "inputs": {
@@ -116,7 +116,7 @@
     "explicit_runtime_module_pins_only": true,
     "acl_receipt_exact_hash_binding": true
   },
-  "next": "Rerun monitor component generation and verify the artifact file bytes match the report hashes exactly. Then port full worker/outer.",
+  "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes.",
   "static_review_script": "qa/v450/clang_q2c04c_static_review.py",
   "static_review_workflow": ".github/workflows/issue29-v450-clang-q2c04c-source-review.yml",
   "source_review_adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
@@ -476,7 +476,7 @@
     "scope": "AST/source transforms only; no source import, backend instantiation, process creation or compiler invocation."
   },
   "monitor_generation": {
-    "status": "GENERATOR_FIXED_CRLF_HASH_DRIFT_RERUN_PENDING",
+    "status": "PASS_STATIC_GENERATION",
     "script": "qa/v450/clang_q2c04c_generate_monitor_slice.py",
     "script_blob": "bd20456b36e87afa780be5230a53a1762880d3f3",
     "workflow": ".github/workflows/issue29-v450-clang-q2c04c-monitor-generation.yml",
@@ -485,7 +485,68 @@
       "backend": "requires active_process_limit 1 or 2; sets JOB_OBJECT_LIMIT_ACTIVE_PROCESS and verifies limit before and after process creation",
       "debug_adapter": "unchanged except it imports the Clang backend"
     },
-    "scope": "Static generation only; no backend instantiation or process creation.",
-    "line_ending_fix": "Generated files are now written as exact UTF-8 bytes with LF line endings; this prevents Windows text-mode CRLF translation from invalidating the report's per-file SHA-256 and byte counts."
+    "scope": {
+      "source_imported": false,
+      "source_executed": false,
+      "backend_instantiated": false,
+      "worker_launched": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "processes_created": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED"
+    },
+    "line_ending_fix": "Generated files are now written as exact UTF-8 bytes with LF line endings; this prevents Windows text-mode CRLF translation from invalidating the report's per-file SHA-256 and byte counts.",
+    "run": {
+      "id": 48908168159,
+      "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48908168159",
+      "job_id": 150416383052,
+      "conclusion": "success",
+      "commit": "cd5c53536da9877d8b0d0d5070cd9c168f82a76a",
+      "image": "20261207.389.1"
+    },
+    "artifact": {
+      "id": 16586229832,
+      "name": "v450-clang-q2c04c-monitor-generation-48908168159-1",
+      "bytes": 7694,
+      "sha256": "25f1b939d76dead3bdb4dea0e96648fc9100e7e8319bafea11cd8c7ac3d609e7",
+      "retention_until": "2027-01-11T00:46:21Z"
+    },
+    "generated": {
+      "supervisor": {
+        "path": "generated/clang_q2c04c_supervisor.py",
+        "bytes": 459,
+        "lines": 19,
+        "sha256": "b86d8292b74d32093351b349ebe4f36dfe8c41ea7a1ba980fd1a6853f333a473",
+        "artifact_bytes_and_hash_match_report": true
+      },
+      "backend": {
+        "path": "generated/clang_q2c04c_backend.py",
+        "bytes": 12472,
+        "lines": 190,
+        "sha256": "3bf48b73f27d60317b19ccf7aac19f49c8c018b6352fab8aedbf0eda642365ce",
+        "artifact_bytes_and_hash_match_report": true
+      },
+      "debug_adapter": {
+        "path": "generated/clang_q2c04c_debug_adapter.py",
+        "bytes": 4529,
+        "lines": 75,
+        "sha256": "ed631de9132aa233d01047c3561f978b2a1f726c068197ab378ec0b3468bdd30",
+        "artifact_bytes_and_hash_match_report": true
+      }
+    },
+    "job_limits": {
+      "constant": "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_ACTIVE_PROCESS",
+      "flags_hex": "0x00002008",
+      "inner_active_process_limit": 1,
+      "outer_active_process_limit": 2,
+      "backend_constructor_rejects_other_limits": true,
+      "active_limit_set_before_process_creation": true,
+      "active_limit_queried_before_process_creation": true,
+      "active_limit_queried_after_process_creation": true,
+      "creation_proof_field": "Created.active_process_limit_verified"
+    },
+    "limitation": "The generated monitor components are preserved as a reproducible artifact from the pinned source archives. They are not yet wired into a full Clang worker/outer. The debug adapter and backend have only AST-validated static generation; no native Windows API call has been executed."
   }
 }

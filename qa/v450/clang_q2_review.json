@@ -117,7 +117,7 @@
     "acl_changed": false,
     "compile_gate_reopened": false
   },
-  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
+  "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes.",
   "inventory": {
     "status": "Q2B_STATIC_INVENTORY_ACCEPTED_NOT_EXECUTION_QUALIFICATION",
     "adjudication": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -346,7 +346,7 @@
     }
   },
   "monitor_adapter_review": {
-    "status": "Q2C04C_GUARD_AND_QUERY_COPIES_FIXTURES_ACCEPTED_BACKEND_MONITOR_PORT_PENDING",
+    "status": "Q2C04C_MONITOR_COMPONENTS_GENERATED_STATIC_PASS_WORKER_OUTER_PORT_PENDING",
     "review": "qa/v450/clang_q2c04c_worker_outer_review.json",
     "contract": "qa/v450/clang_q2c04c_adapter_contract.json",
     "execution_gate": "qa/v450/clang_q2c04c_execution_gate.json",
@@ -395,7 +395,7 @@
       "runtime_module_admission": "NOT_AUTHORIZED"
     },
     "adjudication": "qa/v450/clang_q2c04c_48896689158_adjudication.json",
-    "run_id": 48896689158,
+    "run_id": 48908168159,
     "artifact": {
       "id": 16581130641,
       "name": "v450-clang-q2c04c-source-review-48896689158-1",
@@ -407,7 +407,7 @@
       "retention_until": "2027-01-10T23:18:34Z"
     },
     "critical_finding": "Neither legacy worker nor outer checks execution_gate_open/runtime_module_admission/owner_approval before its create_suspended call.",
-    "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
+    "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes.",
     "fixture_adjudication": "qa/v450/clang_q2c04c_48899852918_guard_fixture_adjudication.json",
     "fixture_run_id": 48899852918,
     "tests_run": 23,
@@ -416,6 +416,31 @@
     "worker_or_compiler_processes_created": 0,
     "execution_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED",
-    "missing_trace_handles_removed_from_clang_query_copy": true
+    "missing_trace_handles_removed_from_clang_query_copy": true,
+    "monitor_generation_adjudication": "qa/v450/clang_q2c04c_48908168159_monitor_generation_adjudication.json",
+    "artifact_id": 16586229832,
+    "job_limits": {
+      "constant": "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_ACTIVE_PROCESS",
+      "flags_hex": "0x00002008",
+      "inner_active_process_limit": 1,
+      "outer_active_process_limit": 2,
+      "backend_constructor_rejects_other_limits": true,
+      "active_limit_set_before_process_creation": true,
+      "active_limit_queried_before_process_creation": true,
+      "active_limit_queried_after_process_creation": true,
+      "creation_proof_field": "Created.active_process_limit_verified"
+    },
+    "scope": {
+      "source_imported": false,
+      "source_executed": false,
+      "backend_instantiated": false,
+      "worker_launched": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "processes_created": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED"
+    }
   }
 }

@@ -189,7 +189,7 @@
     "compile_gate_open": false,
     "runtime_module_admission": "NOT_AUTHORIZED"
   },
-  "next": "Port Clang-only supervisor/backend/debug monitor copies to remove the remaining transitive compile_policy_v430 dependency, then port full worker/outer monitor. Preserve all V448 Job/watchdog/COFF/handle-ledger limits. No worker/compiler process creation.",
+  "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes.",
   "static_review_automation": {
     "script": "qa/v450/clang_q2c04c_static_review.py",
     "script_git_blob_sha1": "b37f7bf9f63f1122d4fdf0913fbfea94aa913aac",
@@ -503,5 +503,86 @@
       }
     ],
     "next": "Create Clang-only copies of the generic Win32 backend/supervisor/debug monitor/handle observer, remove the missing trace_handles diagnostic import, and port COFF/output budgeting into Clang policy. Then run AST/fixture-only tests. Do not create worker/compiler processes."
+  },
+  "monitor_generation": {
+    "status": "Q2C04C_MONITOR_COMPONENTS_GENERATED_STATIC_PASS_OS_ACTIVE_PROCESS_LIMIT_ENFORCED_NOT_RUNTIME_READY",
+    "project": "Issue29 V450 Clang candidate",
+    "run": {
+      "id": 48908168159,
+      "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/48908168159",
+      "job_id": 150416383052,
+      "conclusion": "success",
+      "commit": "cd5c53536da9877d8b0d0d5070cd9c168f82a76a",
+      "image": "20261207.389.1"
+    },
+    "artifact": {
+      "id": 16586229832,
+      "name": "v450-clang-q2c04c-monitor-generation-48908168159-1",
+      "bytes": 7694,
+      "sha256": "25f1b939d76dead3bdb4dea0e96648fc9100e7e8319bafea11cd8c7ac3d609e7",
+      "retention_until": "2027-01-11T00:46:21Z"
+    },
+    "source_pins": {
+      "win32_backend_v433": {
+        "sha256": "6f564b5c790c73e1af31002ace739be49fc1d17a5f5bf11a519753ec128766a0",
+        "bytes": 11710
+      },
+      "compile_supervisor_v431": {
+        "sha256": "aa53081547d7b3b13a4d36b77e89533892cb73e3d5e54a1c6e4306c850a1e5d8",
+        "bytes": 4817
+      },
+      "debug_adapter_v446": {
+        "sha256": "cc87044e06daeec41a46f21ac327e9b5ecbf0693c6381bdc6d9592eae8731ebb",
+        "bytes": 9332
+      }
+    },
+    "generated": {
+      "supervisor": {
+        "path": "generated/clang_q2c04c_supervisor.py",
+        "bytes": 459,
+        "lines": 19,
+        "sha256": "b86d8292b74d32093351b349ebe4f36dfe8c41ea7a1ba980fd1a6853f333a473",
+        "artifact_bytes_and_hash_match_report": true
+      },
+      "backend": {
+        "path": "generated/clang_q2c04c_backend.py",
+        "bytes": 12472,
+        "lines": 190,
+        "sha256": "3bf48b73f27d60317b19ccf7aac19f49c8c018b6352fab8aedbf0eda642365ce",
+        "artifact_bytes_and_hash_match_report": true
+      },
+      "debug_adapter": {
+        "path": "generated/clang_q2c04c_debug_adapter.py",
+        "bytes": 4529,
+        "lines": 75,
+        "sha256": "ed631de9132aa233d01047c3561f978b2a1f726c068197ab378ec0b3468bdd30",
+        "artifact_bytes_and_hash_match_report": true
+      }
+    },
+    "job_limits": {
+      "constant": "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_ACTIVE_PROCESS",
+      "flags_hex": "0x00002008",
+      "inner_active_process_limit": 1,
+      "outer_active_process_limit": 2,
+      "backend_constructor_rejects_other_limits": true,
+      "active_limit_set_before_process_creation": true,
+      "active_limit_queried_before_process_creation": true,
+      "active_limit_queried_after_process_creation": true,
+      "creation_proof_field": "Created.active_process_limit_verified"
+    },
+    "scope": {
+      "source_imported": false,
+      "source_executed": false,
+      "backend_instantiated": false,
+      "worker_launched": false,
+      "compiler_executed": false,
+      "link_executed": false,
+      "native_executed": false,
+      "processes_created": false,
+      "execution_gate_open": false,
+      "runtime_module_admission": "NOT_AUTHORIZED"
+    },
+    "limitation": "The generated monitor components are preserved as a reproducible artifact from the pinned source archives. They are not yet wired into a full Clang worker/outer. The debug adapter and backend have only AST-validated static generation; no native Windows API call has been executed.",
+    "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes."
   }
 }

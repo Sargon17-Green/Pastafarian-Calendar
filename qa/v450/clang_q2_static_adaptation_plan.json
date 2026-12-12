@@ -1,5 +1,5 @@
 {
-  "status": "Q2C04A_Q2C04B_Q2C04C_GUARD_AND_QUERY_FIXTURES_ACCEPTED_MONITOR_GENERATION_HASH_FIX_PENDING_Q3_BLOCKED",
+  "status": "Q2C04A_Q2C04B_Q2C04C_SOURCE_REVIEW_GUARD_FIXTURES_AND_MONITOR_COMPONENT_GENERATION_ACCEPTED_WORKER_OUTER_PORT_PENDING_Q3_BLOCKED",
   "base": "1e5dbc9dae513028334403053d0d10d6016e1234",
   "evidence": {
     "inventory_record": "qa/v450/clang_q2b_48812557406_adjudication.json",
@@ -183,7 +183,7 @@
     "automatic_retry_allowed": false,
     "legacy_compile_gate_sha": "aa36a4524ae80ef17cd7c97982869bb55850adeb"
   },
-  "next": "Rerun monitor component generation and verify the artifact file bytes match the report hashes exactly. Then port full worker/outer. Candidate execution gate remains closed.",
+  "next": "Port the V448 worker and patched outer into Clang-specific generated sources, wire the candidate gate before each create_suspended call, bind the closed-manifest and fresh ACL preflight, and add AST/fixture checks. Keep gate closed and do not create worker/compiler processes. Candidate execution gate remains closed.",
   "hosted_attempts": [
     {
       "run_id": 48873462029,
