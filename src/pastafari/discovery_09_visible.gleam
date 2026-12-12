@@ -19,10 +19,11 @@ pub type Work {
 }
 
 fn save(value: Int) -> Int {
-  let rem = { value - 1 } % modulus
-  case rem < 0 {
-    True -> rem + modulus + 1
-    False -> rem + 1
+  // La sola reprezentanto de la nula klaso en 1..M estas M.
+  let rem = value % modulus
+  case rem <= 0 {
+    True -> rem + modulus
+    False -> rem
   }
 }
 
@@ -49,62 +50,26 @@ fn earlier(
   }
 }
 
-fn stone_field(stone: discovery_06_stones.Stone, kind: Int) -> Int {
-  case kind {
-    1 -> stone.wheat
-    2 -> stone.barley
-    3 -> stone.salt
-    4 -> stone.bitter
-    5 -> stone.red
-    _ -> panic as "Nevalida ŝtona speco"
-  }
-}
-
+// Ĉiu linio estas unu muelado kun x² + a·x = x·(x + a).
+// La redukto okazas post ĉiu paŝo, antaŭ la sekva kvadrato.
 fn grind(
-  coefficients: List(#(Int, Int, Int, Int, Int)),
-  value: Int,
+  x0: Int,
   p1: Int,
   p3: Int,
   p7: Int,
-  stone: discovery_06_stones.Stone,
+  s: discovery_06_stones.Stone,
 ) -> Int {
-  case coefficients {
-    [] -> value
-    [coefficient, ..rest] -> {
-      let #(a, b, c, d, kind) = coefficient
-      let next =
-        save(
-          value
-          * value
-          + a
-          * value
-          + b
-          * p1
-          + c
-          * p3
-          + d
-          * p7
-          + stone_field(stone, kind),
-        )
-      grind(rest, next, p1, p3, p7, stone)
-    }
-  }
-}
-
-fn eleven_grinds() -> List(#(Int, Int, Int, Int, Int)) {
-  [
-    #(3, 5, 7, 11, 1),
-    #(5, 7, 11, 13, 2),
-    #(7, 11, 13, 17, 3),
-    #(11, 13, 17, 19, 4),
-    #(13, 17, 19, 23, 5),
-    #(17, 19, 23, 29, 1),
-    #(19, 23, 29, 31, 2),
-    #(23, 29, 31, 37, 3),
-    #(29, 31, 37, 41, 4),
-    #(31, 37, 41, 43, 5),
-    #(37, 41, 43, 47, 1),
-  ]
+  let x1 = save(x0 * { x0 + 3 } + 5 * p1 + 7 * p3 + 11 * p7 + s.wheat)
+  let x2 = save(x1 * { x1 + 5 } + 7 * p1 + 11 * p3 + 13 * p7 + s.barley)
+  let x3 = save(x2 * { x2 + 7 } + 11 * p1 + 13 * p3 + 17 * p7 + s.salt)
+  let x4 = save(x3 * { x3 + 11 } + 13 * p1 + 17 * p3 + 19 * p7 + s.bitter)
+  let x5 = save(x4 * { x4 + 13 } + 17 * p1 + 19 * p3 + 23 * p7 + s.red)
+  let x6 = save(x5 * { x5 + 17 } + 19 * p1 + 23 * p3 + 29 * p7 + s.wheat)
+  let x7 = save(x6 * { x6 + 19 } + 23 * p1 + 29 * p3 + 31 * p7 + s.barley)
+  let x8 = save(x7 * { x7 + 23 } + 29 * p1 + 31 * p3 + 37 * p7 + s.salt)
+  let x9 = save(x8 * { x8 + 29 } + 31 * p1 + 37 * p3 + 41 * p7 + s.bitter)
+  let x10 = save(x9 * { x9 + 31 } + 37 * p1 + 41 * p3 + 43 * p7 + s.red)
+  save(x10 * { x10 + 37 } + 41 * p1 + 43 * p3 + 47 * p7 + s.wheat)
 }
 
 fn build_visible(
@@ -139,7 +104,7 @@ fn build_visible(
           * p7
           + index,
         )
-      let value = grind(eleven_grinds(), seed, p1, p3, p7, stone)
+      let value = grind(seed, p1, p3, p7, stone)
       build_visible(index + 1, rest, hidden, work, [value, ..reversed])
     }
   }
