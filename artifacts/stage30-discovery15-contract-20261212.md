@@ -1,0 +1,7 @@
+# Etapa 30 · DISCOVERY15
+
+Base aceptada `e85cfc8e326c057b3168822a35ddf81619338279`. PATCH15 de 06-implementation-prompt.md. Reconstruir oldGateQuestionDay(n)=F+n, F=−15055671 y n=|paso|. Comparar el día con F+paso. El DUT actual ya copia la magnitud y fija el signo. Observar el prefijo exacto hasta la llamada a la salsa en una función de sonda, y el intervalo real ejecutando los llamadores de avance y retroceso sin modificar. Reutilizar el oráculo Python de años de esta misma rama, fijado por blob, independiente de WAT. Sus coordenadas son relativas a F. El rango de base cero se convierte al intervalo sumando 42.
+
+Matriz de 26 recorridos con 13 discrepancias de día reconstruidas y 13 controles. Incluye índices a ambos lados de cero, cruce del día absoluto cero, fronteras de palabras de 30 bits y magnitud 2^63−1. Se verifica el signo y cada palabra significativa, el intervalo, la conservación de la entrada y del origen y la recuperación del puntero del montón. Los intervalos antiguos se calculan con el oráculo, sin ejecutar una ruta sintética como si fuera histórica. Matriz 56+56 y retirada de la sonda con igualdad exacta. Mantener PATCH14 intacto.
+
+WABT 1.0.34 y WasmKit 0.1.6. Cada comando de prueba tiene un límite de 30 s y 1 GiB de espacio de direcciones. Verificar en el SHA probado la ejecución, los trabajos, los registros, la identidad del ZIP, el digest, los CRC, el manifiesto y las salidas brutas. Pendiente de adjudicación. B09 independiente. Sin cambios en main, fusión ni publicación.

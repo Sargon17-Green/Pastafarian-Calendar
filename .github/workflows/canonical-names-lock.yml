@@ -629,3 +629,10 @@ jobs:
     uses: ./.github/workflows/wat-stage29-patch14.yml
     permissions:
       contents: read
+
+  wat-stage30-discovery15:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage30-discovery15]')"
+    needs: verify
+    uses: ./.github/workflows/wat-stage30-discovery15.yml
+    permissions:
+      contents: read
