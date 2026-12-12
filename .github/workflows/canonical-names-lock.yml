@@ -57,6 +57,12 @@ on:
       - 'test/structure_math20.py'
       - 'docs/STAGE40_DISCOVERY20_CONTRACT.md'
       - '.github/workflows/chapel-stage40-discovery20.yml'
+      - 'src/Patch20FirstDaySauce.chpl'
+      - 'test/stage41_patch20_tests.chpl'
+      - 'test/stage41_patch20_audit.py'
+      - 'test/run_stage41_patch20_tests.sh'
+      - 'docs/STAGE41_PATCH20_CONTRACT.md'
+      - '.github/workflows/chapel-stage41-patch20.yml'
   pull_request:
 
 permissions:
