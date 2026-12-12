@@ -1,0 +1,38 @@
+name: Native-samanlikning av V154–V156-kandidatar
+on:
+  push:
+    branches:
+      - 'qa/awk-sprakrevisjon-v154-v156-20261212'
+    paths:
+      - '.github/workflows/sprakprov-v154-v156.yml'
+permissions:
+  contents: read
+jobs:
+  sprakprov:
+    name: Native-${{ matrix.kandidat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        kandidat: [C156, D156, C155, D155, C154, D154]
+    env:
+      QA_CANDIDATE: ${{ matrix.kandidat }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kontroller Python-syntaksen
+        run: python -c "compile(open('qa/sprakprov_v154_v156.py', encoding='utf-8').read(), 'qa/sprakprov_v154_v156.py', 'exec')"
+      - name: Køyr éi Native-samanlikning med uavhengig orakel
+        run: python qa/sprakprov_v154_v156.py
+      - name: Ta vare på kjelde, utskrift og målingar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprakprov-${{ matrix.kandidat }}
+          path: sprakprov_v154_v156/
+          if-no-files-found: error
