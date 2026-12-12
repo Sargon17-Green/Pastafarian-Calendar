@@ -714,6 +714,40 @@ jobs:
           name: sm83-v32-share-${{ github.sha }}
           path: build/v32_share_qa/
           if-no-files-found: error
+      - name: ስሌተ ተገላቢጦሽ ወዋጋ ዘክፍለት ወምሕባረ ክልኤ ወገን
+        timeout-minutes: 21
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 680
+          out=build/v32_inverse_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_share_qa/SHARE.txt "$out/"
+          timeout 40s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_inverse.cpp -o "$RUNNER_TEMP/inverse"
+          timeout 60s python3 -B tests/sm83_v32_inverse_tiny.py "$RUNNER_TEMP/inverse" "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_inverse_tiny_20261212.json
+          timeout 660s python3 -B tests/sm83_v32_inverse_sweep.py "$RUNNER_TEMP/inverse" "$base" "$skew" "$out/SHARE.txt" "$out/INVERSE.txt" "$out/SWEEP.json" | tee -a "$out/run.log"
+          cmp "$out/SWEEP.json" tests/evidence/sm83_v32_inverse_sweep_20261212.json
+          timeout 150s python3 -B tests/sm83_v32_inverse_cost.py "$base" "$skew" "$out/SWEEP.json" "$out/INVERSE.txt" "$out/COST.json" | tee -a "$out/run.log"
+          cmp "$out/COST.json" tests/evidence/sm83_v32_inverse_cost_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_inverse_check.py "$base" "$skew" "$out/INVERSE.txt" "$out/COST.json" "$out/CHECK.json" | tee -a "$out/run.log"
+          cmp "$out/CHECK.json" tests/evidence/sm83_v32_inverse_check_20261212.json
+          timeout 70s python3 -B tests/sm83_v32_inverse_join.py "$base" "$skew" "$out/SWEEP.json" "$out/INVERSE.txt" "$out/JOIN.json" | tee -a "$out/run.log"
+          cmp "$out/JOIN.json" tests/evidence/sm83_v32_inverse_join_20261212.json
+          cp tests/sm83_v32_inverse.cpp tests/sm83_v32_inverse_{tiny,sweep,cost,check,join}.py tests/sm83_v32_crt_{sweep,dual,profile}.py tests/sm83_v32_share_{partition,tiny}.py tests/sm83_v32_hierarchy_tiny.py "$base" "$skew" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum TINY.json SWEEP.json COST.json CHECK.json JOIN.json SHARE.txt INVERSE.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 23
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-inverse-${{ github.sha }}
+          path: build/v32_inverse_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest

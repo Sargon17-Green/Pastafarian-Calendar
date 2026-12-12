@@ -1,0 +1,97 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-inverse-check-v1",
+  "result": "PASS",
+  "traceSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "samples": [
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      2,
+      15
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      251,
+      2
+    ],
+    [
+      257,
+      1
+    ],
+    [
+      5749,
+      1
+    ],
+    [
+      5779,
+      1
+    ],
+    [
+      65521,
+      1
+    ]
+  ],
+  "fields": [
+    "fill",
+    "peak",
+    "initPairs",
+    "initRed",
+    "initBytes",
+    "tablePairs",
+    "tableRed",
+    "tableBytes",
+    "stepPairs",
+    "stepRed",
+    "stepBytes"
+  ],
+  "records": 80,
+  "checks": 880,
+  "oracleSHA256": "12fa055c6bc884b2a4721119f897aeef521f08adb92b9635f063a3ac2f532b78",
+  "budgetT": 8426880000,
+  "rows": [
+    {
+      "tag": "S1252",
+      "largeAtLeast": 1233,
+      "last": [
+        5728,
+        4479
+      ],
+      "divmodAtLeast": 5521374,
+      "coreT": 8389809748,
+      "perDivisionToExcludeT": 7,
+      "withDivmodT": 8411895244,
+      "withDivmodSubT": 8433980740,
+      "excessT": 7100740
+    },
+    {
+      "tag": "L5778",
+      "largeAtLeast": 1474,
+      "last": [
+        5612,
+        5609
+      ],
+      "divmodAtLeast": 8266192,
+      "coreT": 14149210498,
+      "perDivisionToExcludeT": 0,
+      "withDivmodT": 14182275266,
+      "withDivmodSubT": 14215340034,
+      "excessT": 5788460034
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

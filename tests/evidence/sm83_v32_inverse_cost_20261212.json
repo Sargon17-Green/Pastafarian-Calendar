@@ -1,0 +1,971 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-inverse-cost-v1",
+  "result": "PASS",
+  "traceSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "grid": 4096,
+  "budgetT": 8426880000,
+  "budgetB": 98134,
+  "rows": [
+    {
+      "tag": "S1252",
+      "crt": {
+        "moduliAtLeast": 1785,
+        "widthsSHA256": "7554b6c290e1af54e9aac1b98508eda510117190fdf4855f334dce4f4f112852",
+        "ioBytes": 18709436,
+        "lowerT": 149675488
+      },
+      "results": {
+        "table": {
+          "sizes": {
+            "3": {
+              "need": 115148656,
+              "numerator": 1248909,
+              "denominator": 16384,
+              "discount": 2530183339616,
+              "support": 115175392,
+              "lowerT": 8623047454,
+              "withCRT": 8772722942,
+              "excessT": 345842942
+            },
+            "4": {
+              "need": 115148656,
+              "numerator": 1193676,
+              "denominator": 16384,
+              "discount": 2411213230356,
+              "support": 115153447,
+              "lowerT": 8242124870,
+              "withCRT": 8391800358,
+              "excessT": -35079642
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 1193676,
+                "denominator": 16384,
+                "discount": 2411213230356,
+                "support": 115153447,
+                "lowerT": 8242124870,
+                "withCRT": 8391800358,
+                "excessT": -35079642
+              },
+              "witness": {
+                "totalT": 8392845148,
+                "componentsT": {
+                  "setupIO": 258941648,
+                  "setupMul": 67305428,
+                  "coefficientIO": 2844588928,
+                  "coefficientMul": 522013140,
+                  "boundaryIO": 1145042704,
+                  "mainMul": 2265051840,
+                  "mainAdd": 1140201396,
+                  "distinctOps": 0,
+                  "crtIO": 149700064
+                },
+                "moduli": 1799,
+                "small": 28,
+                "mirror": 1799,
+                "blocks4": 1799,
+                "table": 1799,
+                "arraysB": 60016,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28114,
+                  "modulusSHA256": "07a864f446369c45788687a564cc67cd2c2b4feb0a98f44f2bdc90e3f68aa4cf",
+                  "traceSHA256": "572cb9b17b1105fc1963a2436cbd7def4984e696c70b201acde5a6103bddb639",
+                  "scanned": 3117580,
+                  "trafficBytes": 18712508,
+                  "trafficT": 149700064,
+                  "scalarPairs": 12269076,
+                  "buffersBytes": 7030
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 1350939,
+                "denominator": 16384,
+                "discount": 2757246145871,
+                "support": 115175389,
+                "lowerT": 9326267337,
+                "withCRT": 9475942825,
+                "excessT": 1049062825
+              },
+              "witness": {
+                "totalT": 9478898884,
+                "componentsT": {
+                  "setupIO": 259125080,
+                  "setupMul": 67348848,
+                  "coefficientIO": 2845782840,
+                  "coefficientMul": 522021640,
+                  "boundaryIO": 1145199152,
+                  "mainMul": 2265061500,
+                  "mainAdd": 1140212092,
+                  "distinctOps": 1084391796,
+                  "crtIO": 149755936
+                },
+                "moduli": 1800,
+                "small": 29,
+                "mirror": 1800,
+                "blocks4": 1800,
+                "table": 1800,
+                "arraysB": 60016,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28119,
+                  "modulusSHA256": "e4cdcc6274da59053e35e78fb1365d368e049c07347619778cc574fdb56b512e",
+                  "traceSHA256": "860810e7e83c504473a3914c9fbe0b387faccb1b9f035541d87e61e35d6ce3e8",
+                  "scanned": 3118744,
+                  "trafficBytes": 18719492,
+                  "trafficT": 149755936,
+                  "scalarPairs": 12277839,
+                  "buffersBytes": 7030
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 115148656,
+              "numerator": 1192924,
+              "denominator": 16384,
+              "discount": 2861865692140,
+              "support": 115168541,
+              "lowerT": 8209334084,
+              "withCRT": 8359009572,
+              "excessT": -67870428
+            },
+            "termsOnly": {
+              "need": 115148656,
+              "numerator": 1275793,
+              "denominator": 16384,
+              "discount": 3045611467469,
+              "support": 115147133,
+              "lowerT": 8780532094,
+              "withCRT": 8930207582,
+              "excessT": 503327582
+            },
+            "core": {
+              "need": 115148656,
+              "numerator": 1193411,
+              "denominator": 16384,
+              "discount": 2413312999093,
+              "support": 115153447,
+              "lowerT": 8240134260,
+              "withCRT": 8389809748,
+              "excessT": -37070252
+            },
+            "split": {
+              "need": 115148656,
+              "numerator": 1350675,
+              "denominator": 16384,
+              "discount": 2759558953319,
+              "support": 115175389,
+              "lowerT": 9324270752,
+              "withCRT": 9473946240,
+              "excessT": 1047066240
+            }
+          }
+        },
+        "stream": {
+          "sizes": {
+            "3": {
+              "need": 115148656,
+              "numerator": 1819266,
+              "denominator": 16384,
+              "discount": 3473817173782,
+              "support": 115139019,
+              "lowerT": 12573987893,
+              "withCRT": 12723663381,
+              "excessT": 4296783381
+            },
+            "4": {
+              "need": 115148656,
+              "numerator": 1764016,
+              "denominator": 16384,
+              "discount": 3366469028240,
+              "support": 115139019,
+              "lowerT": 12192236483,
+              "withCRT": 12341911971,
+              "excessT": 3915031971
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 1764016,
+                "denominator": 16384,
+                "discount": 3366469028240,
+                "support": 115139019,
+                "lowerT": 12192236483,
+                "withCRT": 12341911971,
+                "excessT": 3915031971
+              },
+              "witness": {
+                "totalT": 12348518644,
+                "componentsT": {
+                  "setupIO": 255811920,
+                  "setupMul": 66557508,
+                  "coefficientIO": 2549208480,
+                  "coefficientMul": 4750357548,
+                  "boundaryIO": 1148340480,
+                  "mainMul": 2281103980,
+                  "mainAdd": 1147321720,
+                  "distinctOps": 0,
+                  "crtIO": 149817008
+                },
+                "moduli": 1785,
+                "small": 0,
+                "mirror": 1785,
+                "blocks4": 1785,
+                "table": 0,
+                "arraysB": 25158,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28126,
+                  "modulusSHA256": "c8a53332c5b7dc624d35c9d5e0081c4d91c64c6f406fb07e4d8c536a935dd011",
+                  "traceSHA256": "2355c709d78de7f857e2a953161f5e846aebf5823e8fb5702cda5e74b16d4e10",
+                  "scanned": 3120016,
+                  "trafficBytes": 18727126,
+                  "trafficT": 149817008,
+                  "scalarPairs": 12275304,
+                  "buffersBytes": 7032
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 2076945,
+                "denominator": 16384,
+                "discount": 3981950875477,
+                "support": 115139077,
+                "lowerT": 14353971830,
+                "withCRT": 14503647318,
+                "excessT": 6076767318
+              },
+              "witness": {
+                "totalT": 14511281820,
+                "componentsT": {
+                  "setupIO": 255811920,
+                  "setupMul": 66557508,
+                  "coefficientIO": 2549208480,
+                  "coefficientMul": 4750357548,
+                  "boundaryIO": 1148340480,
+                  "mainMul": 2281103980,
+                  "mainAdd": 1147321720,
+                  "distinctOps": 2162763176,
+                  "crtIO": 149817008
+                },
+                "moduli": 1785,
+                "small": 0,
+                "mirror": 1785,
+                "blocks4": 1785,
+                "table": 0,
+                "arraysB": 25158,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28126,
+                  "modulusSHA256": "c8a53332c5b7dc624d35c9d5e0081c4d91c64c6f406fb07e4d8c536a935dd011",
+                  "traceSHA256": "2355c709d78de7f857e2a953161f5e846aebf5823e8fb5702cda5e74b16d4e10",
+                  "scanned": 3120016,
+                  "trafficBytes": 18727126,
+                  "trafficT": 149817008,
+                  "scalarPairs": 12275304,
+                  "buffersBytes": 7032
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 115148656,
+              "numerator": 1580489,
+              "denominator": 16384,
+              "discount": 33919209121717,
+              "support": 115130509,
+              "lowerT": 9037596134,
+              "withCRT": 9187271622,
+              "excessT": 760391622
+            },
+            "termsOnly": {
+              "need": 115148656,
+              "numerator": 1662540,
+              "denominator": 16384,
+              "discount": 33298880486160,
+              "support": 115130540,
+              "lowerT": 9652121952,
+              "withCRT": 9801797440,
+              "excessT": 1374917440
+            },
+            "core": {
+              "need": 115148656,
+              "numerator": 1597899,
+              "denominator": 16384,
+              "discount": 3043795044832,
+              "support": 115138976,
+              "lowerT": 11044441360,
+              "withCRT": 11194116848,
+              "excessT": 2767236848
+            },
+            "split": {
+              "need": 115148656,
+              "numerator": 1910742,
+              "denominator": 16384,
+              "discount": 3649365190356,
+              "support": 115139006,
+              "lowerT": 13206177251,
+              "withCRT": 13355852739,
+              "excessT": 4928972739
+            }
+          }
+        },
+        "either": {
+          "sizes": {
+            "3": {
+              "need": 115148656,
+              "numerator": 1248909,
+              "denominator": 16384,
+              "discount": 2530183339616,
+              "support": 115175392,
+              "lowerT": 8623047454,
+              "withCRT": 8772722942,
+              "excessT": 345842942
+            },
+            "4": {
+              "need": 115148656,
+              "numerator": 1193676,
+              "denominator": 16384,
+              "discount": 2411213230356,
+              "support": 115153447,
+              "lowerT": 8242124870,
+              "withCRT": 8391800358,
+              "excessT": -35079642
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 1193676,
+                "denominator": 16384,
+                "discount": 2411213230356,
+                "support": 115153447,
+                "lowerT": 8242124870,
+                "withCRT": 8391800358,
+                "excessT": -35079642
+              },
+              "witness": {
+                "totalT": 8392845148,
+                "componentsT": {
+                  "setupIO": 258941648,
+                  "setupMul": 67305428,
+                  "coefficientIO": 2844588928,
+                  "coefficientMul": 522013140,
+                  "boundaryIO": 1145042704,
+                  "mainMul": 2265051840,
+                  "mainAdd": 1140201396,
+                  "distinctOps": 0,
+                  "crtIO": 149700064
+                },
+                "moduli": 1799,
+                "small": 28,
+                "mirror": 1799,
+                "blocks4": 1799,
+                "table": 1799,
+                "arraysB": 60016,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28114,
+                  "modulusSHA256": "07a864f446369c45788687a564cc67cd2c2b4feb0a98f44f2bdc90e3f68aa4cf",
+                  "traceSHA256": "572cb9b17b1105fc1963a2436cbd7def4984e696c70b201acde5a6103bddb639",
+                  "scanned": 3117580,
+                  "trafficBytes": 18712508,
+                  "trafficT": 149700064,
+                  "scalarPairs": 12269076,
+                  "buffersBytes": 7030
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 115148656,
+                "numerator": 1350939,
+                "denominator": 16384,
+                "discount": 2757246145871,
+                "support": 115175389,
+                "lowerT": 9326267337,
+                "withCRT": 9475942825,
+                "excessT": 1049062825
+              },
+              "witness": {
+                "totalT": 9478898884,
+                "componentsT": {
+                  "setupIO": 259125080,
+                  "setupMul": 67348848,
+                  "coefficientIO": 2845782840,
+                  "coefficientMul": 522021640,
+                  "boundaryIO": 1145199152,
+                  "mainMul": 2265061500,
+                  "mainAdd": 1140212092,
+                  "distinctOps": 1084391796,
+                  "crtIO": 149755936
+                },
+                "moduli": 1800,
+                "small": 29,
+                "mirror": 1800,
+                "blocks4": 1800,
+                "table": 1800,
+                "arraysB": 60016,
+                "crt": {
+                  "Nbits": 27676,
+                  "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+                  "Mbits": 28119,
+                  "modulusSHA256": "e4cdcc6274da59053e35e78fb1365d368e049c07347619778cc574fdb56b512e",
+                  "traceSHA256": "860810e7e83c504473a3914c9fbe0b387faccb1b9f035541d87e61e35d6ce3e8",
+                  "scanned": 3118744,
+                  "trafficBytes": 18719492,
+                  "trafficT": 149755936,
+                  "scalarPairs": 12277839,
+                  "buffersBytes": 7030
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 115148656,
+              "numerator": 1180642,
+              "denominator": 16384,
+              "discount": 19518275261996,
+              "support": 115148406,
+              "lowerT": 7106388200,
+              "withCRT": 7256063688,
+              "excessT": -1170816312
+            },
+            "termsOnly": {
+              "need": 115148656,
+              "numerator": 1262678,
+              "denominator": 16384,
+              "discount": 18907563008170,
+              "support": 115152767,
+              "lowerT": 7720221659,
+              "withCRT": 7869897147,
+              "excessT": -556982853
+            },
+            "core": {
+              "need": 115148656,
+              "numerator": 1193411,
+              "denominator": 16384,
+              "discount": 2413312999093,
+              "support": 115153447,
+              "lowerT": 8240134260,
+              "withCRT": 8389809748,
+              "excessT": -37070252
+            },
+            "split": {
+              "need": 115148656,
+              "numerator": 1350675,
+              "denominator": 16384,
+              "discount": 2759558953319,
+              "support": 115175389,
+              "lowerT": 9324270752,
+              "withCRT": 9473946240,
+              "excessT": 1047066240
+            }
+          }
+        }
+      }
+    },
+    {
+      "tag": "L5778",
+      "crt": {
+        "moduliAtLeast": 2028,
+        "widthsSHA256": "f9091bffd6f0a8e398feb354480214d3403db0ab3a722f8fa7fff96c6235ca7f",
+        "ioBytes": 24089166,
+        "lowerT": 192713328
+      },
+      "results": {
+        "table": {
+          "sizes": {
+            "3": {
+              "need": 130565935,
+              "numerator": 1881767,
+              "denominator": 16384,
+              "discount": 5348366660273,
+              "support": 130567911,
+              "lowerT": 14669574045,
+              "withCRT": 14862287373,
+              "excessT": 6435407373
+            },
+            "4": {
+              "need": 130565935,
+              "numerator": 1790610,
+              "denominator": 16384,
+              "discount": 5086345756094,
+              "support": 130567911,
+              "lowerT": 13959126167,
+              "withCRT": 14151839495,
+              "excessT": 5724959495
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 1790610,
+                "denominator": 16384,
+                "discount": 5086345756094,
+                "support": 130567911,
+                "lowerT": 13959126167,
+                "withCRT": 14151839495,
+                "excessT": 5724959495
+              },
+              "witness": {
+                "totalT": 14152847872,
+                "componentsT": {
+                  "setupIO": 367892680,
+                  "setupMul": 94743424,
+                  "coefficientIO": 4840782344,
+                  "coefficientMul": 357984268,
+                  "boundaryIO": 2134849136,
+                  "mainMul": 4040616560,
+                  "mainAdd": 2123236804,
+                  "distinctOps": 0,
+                  "crtIO": 192742656
+                },
+                "moduli": 2049,
+                "small": 39,
+                "mirror": 2049,
+                "blocks4": 2049,
+                "table": 2049,
+                "arraysB": 65262,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31877,
+                  "modulusSHA256": "e78253dbfc355038c04f84ebe7f85a1e6b861151b0fbadf15bd55a5634780890",
+                  "traceSHA256": "a22c1cea01c8f8c7fa9b698c3bc6b933b1f502176cd3cc860a4ac385f22857a2",
+                  "scanned": 4014144,
+                  "trafficBytes": 24092832,
+                  "trafficT": 192742656,
+                  "scalarPairs": 15855398,
+                  "buffersBytes": 7970
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 2018775,
+                "denominator": 16384,
+                "discount": 5797177574628,
+                "support": 130604476,
+                "lowerT": 15734012931,
+                "withCRT": 15926726259,
+                "excessT": 7499846259
+              },
+              "witness": {
+                "totalT": 15932375232,
+                "componentsT": {
+                  "setupIO": 367888720,
+                  "setupMul": 94744484,
+                  "coefficientIO": 4841661696,
+                  "coefficientMul": 358133340,
+                  "boundaryIO": 2135476728,
+                  "mainMul": 4042314576,
+                  "mainAdd": 2123963128,
+                  "distinctOps": 1775342416,
+                  "crtIO": 192850144
+                },
+                "moduli": 2049,
+                "small": 38,
+                "mirror": 2049,
+                "blocks4": 2049,
+                "table": 2049,
+                "arraysB": 65264,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31886,
+                  "modulusSHA256": "36df24c3b76ee42adaabc583af853ef311cabafbe20900e18268c27279d3fca0",
+                  "traceSHA256": "713ace81bde7b4613343568539662ab050a83537a854d4fe205d4779305e931c",
+                  "scanned": 4016383,
+                  "trafficBytes": 24106268,
+                  "trafficT": 192850144,
+                  "scalarPairs": 15849994,
+                  "buffersBytes": 7972
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 130565935,
+              "numerator": 1790156,
+              "denominator": 16384,
+              "discount": 5442951489176,
+              "support": 130529730,
+              "lowerT": 13933742704,
+              "withCRT": 14126456032,
+              "excessT": 5699576032
+            },
+            "termsOnly": {
+              "need": 130565935,
+              "numerator": 1920815,
+              "denominator": 16384,
+              "discount": 5814684523455,
+              "support": 130603121,
+              "lowerT": 14952290156,
+              "withCRT": 15145003484,
+              "excessT": 6718123484
+            },
+            "core": {
+              "need": 130565935,
+              "numerator": 1790319,
+              "denominator": 16384,
+              "discount": 5091424554281,
+              "support": 130567911,
+              "lowerT": 13956497170,
+              "withCRT": 14149210498,
+              "excessT": 5722330498
+            },
+            "split": {
+              "need": 130565935,
+              "numerator": 2018484,
+              "denominator": 16384,
+              "discount": 5802105354288,
+              "support": 130604476,
+              "lowerT": 15731393152,
+              "withCRT": 15924106480,
+              "excessT": 7497226480
+            }
+          }
+        },
+        "stream": {
+          "sizes": {
+            "3": {
+              "need": 130565935,
+              "numerator": 2867147,
+              "denominator": 16384,
+              "discount": 7409502625643,
+              "support": 130575073,
+              "lowerT": 22396376112,
+              "withCRT": 22589089440,
+              "excessT": 14162209440
+            },
+            "4": {
+              "need": 130565935,
+              "numerator": 2775949,
+              "denominator": 16384,
+              "discount": 7167363296893,
+              "support": 130575025,
+              "lowerT": 21684388025,
+              "withCRT": 21877101353,
+              "excessT": 13450221353
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 2775949,
+                "denominator": 16384,
+                "discount": 7167363296893,
+                "support": 130575025,
+                "lowerT": 21684388025,
+                "withCRT": 21877101353,
+                "excessT": 13450221353
+              },
+              "witness": {
+                "totalT": 21879438276,
+                "componentsT": {
+                  "setupIO": 363969216,
+                  "setupMul": 93814280,
+                  "coefficientIO": 4460821248,
+                  "coefficientMul": 8417359152,
+                  "boundaryIO": 2140172736,
+                  "mainMul": 4072414460,
+                  "mainAdd": 2138139584,
+                  "distinctOps": 0,
+                  "crtIO": 192747600
+                },
+                "moduli": 2028,
+                "small": 0,
+                "mirror": 2028,
+                "blocks4": 2028,
+                "table": 0,
+                "arraysB": 30860,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31879,
+                  "modulusSHA256": "f447431a4ee3501ef08c0014e8753ab09a2ae26903b3b9473d76e98d9399b113",
+                  "traceSHA256": "19385722c8e6e2319f7d8c07b2a32d7c1cabe5f96e9f5c79786bfc43e2b308d0",
+                  "scanned": 4014247,
+                  "trafficBytes": 24093450,
+                  "trafficT": 192747600,
+                  "scalarPairs": 15852169,
+                  "buffersBytes": 7970
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 3265894,
+                "denominator": 16384,
+                "discount": 8452411117748,
+                "support": 130575166,
+                "lowerT": 25510381629,
+                "withCRT": 25703094957,
+                "excessT": 17276214957
+              },
+              "witness": {
+                "totalT": 25705732388,
+                "componentsT": {
+                  "setupIO": 363969216,
+                  "setupMul": 93814300,
+                  "coefficientIO": 4460821248,
+                  "coefficientMul": 8417381224,
+                  "boundaryIO": 2140172736,
+                  "mainMul": 4072417020,
+                  "mainAdd": 2138139568,
+                  "distinctOps": 3826268900,
+                  "crtIO": 192748176
+                },
+                "moduli": 2028,
+                "small": 0,
+                "mirror": 2028,
+                "blocks4": 2028,
+                "table": 0,
+                "arraysB": 30860,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31879,
+                  "modulusSHA256": "1fe7aa9f5ab5457c700d501d2ae8a505f78d189b27c0d95bf5996038aa665b4a",
+                  "traceSHA256": "4625913eb741210c9a3aa331fbceb0807b376c650e729e3dc6834d9bc9b5520c",
+                  "scanned": 4014259,
+                  "trafficBytes": 24093522,
+                  "trafficT": 192748176,
+                  "scalarPairs": 15844529,
+                  "buffersBytes": 7970
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 130565935,
+              "numerator": 2472349,
+              "denominator": 16384,
+              "discount": 55027634555464,
+              "support": 130557160,
+              "lowerT": 16343806414,
+              "withCRT": 16536519742,
+              "excessT": 8109639742
+            },
+            "termsOnly": {
+              "need": 130565935,
+              "numerator": 2601751,
+              "denominator": 16384,
+              "discount": 54120806516952,
+              "support": 130557160,
+              "lowerT": 17430373867,
+              "withCRT": 17623087195,
+              "excessT": 9196207195
+            },
+            "core": {
+              "need": 130565935,
+              "numerator": 2501732,
+              "denominator": 16384,
+              "discount": 6426061773092,
+              "support": 130575025,
+              "lowerT": 19544367428,
+              "withCRT": 19737080756,
+              "excessT": 11310200756
+            },
+            "split": {
+              "need": 130565935,
+              "numerator": 2991781,
+              "denominator": 16384,
+              "discount": 7724657330437,
+              "support": 130575073,
+              "lowerT": 23370362931,
+              "withCRT": 23563076259,
+              "excessT": 15136196259
+            }
+          }
+        },
+        "either": {
+          "sizes": {
+            "3": {
+              "need": 130565935,
+              "numerator": 1881767,
+              "denominator": 16384,
+              "discount": 5348366660273,
+              "support": 130567911,
+              "lowerT": 14669574045,
+              "withCRT": 14862287373,
+              "excessT": 6435407373
+            },
+            "4": {
+              "need": 130565935,
+              "numerator": 1790610,
+              "denominator": 16384,
+              "discount": 5086345756094,
+              "support": 130567911,
+              "lowerT": 13959126167,
+              "withCRT": 14151839495,
+              "excessT": 5724959495
+            }
+          },
+          "fixed": {
+            "core": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 1790610,
+                "denominator": 16384,
+                "discount": 5086345756094,
+                "support": 130567911,
+                "lowerT": 13959126167,
+                "withCRT": 14151839495,
+                "excessT": 5724959495
+              },
+              "witness": {
+                "totalT": 14152847872,
+                "componentsT": {
+                  "setupIO": 367892680,
+                  "setupMul": 94743424,
+                  "coefficientIO": 4840782344,
+                  "coefficientMul": 357984268,
+                  "boundaryIO": 2134849136,
+                  "mainMul": 4040616560,
+                  "mainAdd": 2123236804,
+                  "distinctOps": 0,
+                  "crtIO": 192742656
+                },
+                "moduli": 2049,
+                "small": 39,
+                "mirror": 2049,
+                "blocks4": 2049,
+                "table": 2049,
+                "arraysB": 65262,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31877,
+                  "modulusSHA256": "e78253dbfc355038c04f84ebe7f85a1e6b861151b0fbadf15bd55a5634780890",
+                  "traceSHA256": "a22c1cea01c8f8c7fa9b698c3bc6b933b1f502176cd3cc860a4ac385f22857a2",
+                  "scanned": 4014144,
+                  "trafficBytes": 24092832,
+                  "trafficT": 192742656,
+                  "scalarPairs": 15855398,
+                  "buffersBytes": 7970
+                }
+              }
+            },
+            "split": {
+              "bound": {
+                "need": 130565935,
+                "numerator": 2018775,
+                "denominator": 16384,
+                "discount": 5797177574628,
+                "support": 130604476,
+                "lowerT": 15734012931,
+                "withCRT": 15926726259,
+                "excessT": 7499846259
+              },
+              "witness": {
+                "totalT": 15932375232,
+                "componentsT": {
+                  "setupIO": 367888720,
+                  "setupMul": 94744484,
+                  "coefficientIO": 4841661696,
+                  "coefficientMul": 358133340,
+                  "boundaryIO": 2135476728,
+                  "mainMul": 4042314576,
+                  "mainAdd": 2123963128,
+                  "distinctOps": 1775342416,
+                  "crtIO": 192850144
+                },
+                "moduli": 2049,
+                "small": 38,
+                "mirror": 2049,
+                "blocks4": 2049,
+                "table": 2049,
+                "arraysB": 65264,
+                "crt": {
+                  "Nbits": 31483,
+                  "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+                  "Mbits": 31886,
+                  "modulusSHA256": "36df24c3b76ee42adaabc583af853ef311cabafbe20900e18268c27279d3fca0",
+                  "traceSHA256": "713ace81bde7b4613343568539662ab050a83537a854d4fe205d4779305e931c",
+                  "scanned": 4016383,
+                  "trafficBytes": 24106268,
+                  "trafficT": 192850144,
+                  "scalarPairs": 15849994,
+                  "buffersBytes": 7972
+                }
+              }
+            }
+          },
+          "flexible": {
+            "relaxed": {
+              "need": 130565935,
+              "numerator": 1769954,
+              "denominator": 16384,
+              "discount": 29439019465564,
+              "support": 130586766,
+              "lowerT": 12308146940,
+              "withCRT": 12500860268,
+              "excessT": 4073980268
+            },
+            "termsOnly": {
+              "need": 130565935,
+              "numerator": 1899484,
+              "denominator": 16384,
+              "discount": 28574508450016,
+              "support": 130620296,
+              "lowerT": 13393151614,
+              "withCRT": 13585864942,
+              "excessT": 5158984942
+            },
+            "core": {
+              "need": 130565935,
+              "numerator": 1790319,
+              "denominator": 16384,
+              "discount": 5091424554281,
+              "support": 130567911,
+              "lowerT": 13956497170,
+              "withCRT": 14149210498,
+              "excessT": 5722330498
+            },
+            "split": {
+              "need": 130565935,
+              "numerator": 2018484,
+              "denominator": 16384,
+              "discount": 5802105354288,
+              "support": 130604476,
+              "lowerT": 15731393152,
+              "withCRT": 15924106480,
+              "excessT": 7497226480
+            }
+          }
+        }
+      }
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

@@ -1,0 +1,114 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-inverse-sweep-v1",
+  "result": "PASS",
+  "columns": [
+    "r",
+    "stream",
+    "cells",
+    "zero",
+    "empty",
+    "unit",
+    "products",
+    "pairs",
+    "adds",
+    "reads",
+    "writes",
+    "invMax",
+    "termRed",
+    "wrap",
+    "div",
+    "fill",
+    "peak",
+    "initPairs",
+    "initRed",
+    "initBytes",
+    "tablePairs",
+    "tableRed",
+    "tableBytes",
+    "stepPairs",
+    "stepRed",
+    "stepBytes"
+  ],
+  "shareSHA256": "a16c7eed5f6853ad17a6500729baa41a8b1fab8c1a6e4178ac898b36b2fa43ec",
+  "requestSHA256": "859dfd89f3c77b6beed5efefb9efa98395670fa03c86f0a12436b18e5108fdbb",
+  "traceSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "groups": [
+    {
+      "tag": "S1252",
+      "reverse": 1,
+      "block": 3,
+      "large": 5785,
+      "small": 849,
+      "invMax": 4479,
+      "sha256": "a49e85b0eeb015c213e34844a66115f48e0db7fb1e36212e446077644dc9b7ff"
+    },
+    {
+      "tag": "S1252",
+      "reverse": 1,
+      "block": 4,
+      "large": 5785,
+      "small": 849,
+      "invMax": 4479,
+      "sha256": "be353c84236da620be559ba981a81e5c93ee5cd46e46982d3f0cda4243023bdc"
+    },
+    {
+      "tag": "S1252",
+      "reverse": 0,
+      "block": 3,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5728,
+      "sha256": "3301d4ff2c438799e88cdd905ecdce915c906bef4a3b70908c6b6c9a2958d536"
+    },
+    {
+      "tag": "S1252",
+      "reverse": 0,
+      "block": 4,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5728,
+      "sha256": "8bf074e9f3d8009124004a2dcc708ccce9910dc1c449b02942d684463a40768a"
+    },
+    {
+      "tag": "L5778",
+      "reverse": 1,
+      "block": 3,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5609,
+      "sha256": "340021e18f06db3cfb15b614586ed2e6171cc1bde98aa0d403e6c16b707407e0"
+    },
+    {
+      "tag": "L5778",
+      "reverse": 1,
+      "block": 4,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5609,
+      "sha256": "28b8254b0b5b6fff09664865ed09016cec15837ab4fba3196f4d448b88098492"
+    },
+    {
+      "tag": "L5778",
+      "reverse": 0,
+      "block": 3,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5612,
+      "sha256": "6d7cc977ce33f2ebd2c669d59dddcf6e34fc6f692636ef10ce5d6a2f9edc3ed1"
+    },
+    {
+      "tag": "L5778",
+      "reverse": 0,
+      "block": 4,
+      "large": 5785,
+      "small": 849,
+      "invMax": 5612,
+      "sha256": "a2317986fafa9d7d920458ac9a35c7c200c936116357851263ae117c2b236445"
+    }
+  ],
+  "cases": 53072,
+  "residues": 106144,
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

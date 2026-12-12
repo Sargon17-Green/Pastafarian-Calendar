@@ -1,0 +1,19 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-inverse-tiny-v1",
+  "result": "PASS",
+  "eventCases": 503,
+  "boundaryCases": 4,
+  "schedules": 2028,
+  "residuesPerMethod": 18588,
+  "zeroResidues": 1200,
+  "zeroPrimePowers": 656,
+  "largePrimeRequests": 4252,
+  "nonemptyInverse": 4032,
+  "invMax": 5775,
+  "fieldsCompared": 15,
+  "requestSHA256": "db154313070304ece3b7e02c77ca55303abdb749567bf82bf289b4e4cea1d680",
+  "resultsSHA256": "973eddee973741cd72f01814c0ccb2ad01d8cb908d135d17c5876f630485853c",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
