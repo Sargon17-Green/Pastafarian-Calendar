@@ -61,3 +61,8 @@ De mezi Windows anvan lansman: 1,555,732 KiB (1.48 GiB), epi 1,032,752 KiB (0.98
 
 Lansè lokal prepare: `RUN_P02_LUA_BARRETT_BENCHMARK_20261212_V001.cmd`, SHA256 `f9fc27f1483b1a0442196b221aca855897683261988af1bb974e590207019891`. Bootstrap SHA256 `a1269c8065c7bddddf1442df712609f7624a837820f5a736ed2a3614cf9467d6`. Chemen rezilta a fikse epi pa t kreye. Pwochen etap: tann pou RAM lib la depase 1.50 GiB, reverifye, epi lanse menm pakè a yon sèl fwa sèlman.
 Pa repete regresyon 37 tès yo, pa egzekite CI, Soak, P03 oswa FullDate, pa chanje sous pwodiksyon, main, merge oswa release. P02 pwodiksyon rete NOT_ACCEPTED.
+
+
+### Koreksyon lansè V002 — 2026-12-12
+
+V001 pa dwe egzekite: liy `:PAYLOAD` te kole ak base64 a (0 separatè egzak, liy 10492 karaktè), epi sond `lua -e` ak non fichye kòm script te kapab egzekite kòd olye de sèlman analize li. Nouvo lansè lokal `RUN_P02_LUA_BARRETT_BENCHMARK_20261212_V002.cmd` (13577 bytes, SHA256 `79578021eccc5c0c8dc47d9f2fc121a56aa58fbb306259c0cc43b81f2a1bcfb5`) sèvi ak bootstrap `P02_LUA_BARRETT_BENCHMARK_BOOTSTRAP_V002.py` SHA256 `042f0654f87335b015f08ef4210e34261207b1348046be7e38c0a9fea5a213b9`. Twa koreksyon egzak bootstrap: gad kadna bonè, `luac5.3 -p` pou 5 fichye, epi konsèvasyon kòd sòti kourè a ak verifikasyon korespondans estati. Diferans ranvèse PASS; payload de seksyon, base64 egzak, liy maksimòm 2268, parser PowerShell ak AST/compile Python PASS. Sous A/B, commit preparasyon 6634d1260aa929bab6f3ca0485fc1d74157ccb56, vektè, limit ak chemen rezilta/kadna orijinal rete fiks. Pa gen egzekisyon WSL, luac oswa benchmark; kadna absan. RAM lib nan dènye mezi 547036 KiB, anba 1572864 KiB. Otorizasyon rete disponib. Sèl V002 ka lanse lè preflight resous pase.
