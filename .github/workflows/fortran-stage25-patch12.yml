@@ -33,20 +33,40 @@ jobs:
             grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md
             grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
             grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
-            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
-            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
-            grep -Fxq 'CANONICAL_STAGE26_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
-            grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+            if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+              grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_TESTED_SHA=1f4e78127e8faaea5d1264c7c9559a1f9a077ff1' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_TESTED_TREE=c0443fe4f13a45a0bc30fed42a03bab1a5c78817' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_TESTED_PARENT=194452a1be8c30e3c0dea24eaf657e9899592ecb' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE_RECORD=test/STAGE26_DISCOVERY13_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE_BLOB=dd433aaa56f185a8fa21235406698055a28739d9' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_NATIVE=PASS' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_STAGE01_FULL_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+              test "$(git show -s --format=%P HEAD)" = '1f4e78127e8faaea5d1264c7c9559a1f9a077ff1'
+              test "$(git rev-parse 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1^{tree})" = 'c0443fe4f13a45a0bc30fed42a03bab1a5c78817'
+              test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_ACCEPTANCE.md)" = 'dd433aaa56f185a8fa21235406698055a28739d9'
+              git diff --exit-code 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1 HEAD -- src/discovery13_biased_selector.f90 test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py test/STAGE26_DISCOVERY13_CONTRACT.md
+              repair=1f4e78127e8faaea5d1264c7c9559a1f9a077ff1
+            else
+              grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+              grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+              grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+              repair=HEAD
+            fi
             grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_TESTED_SHA=81b4291e8f9a7bf8f4c0484cc76152b28320e037' DEVELOPMENT_STAGE.md
             grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_ACCEPTANCE_COMMIT=cab53cae00ab92f3908b1996f36d25140bca3f2f' DEVELOPMENT_STAGE.md
             grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_ACCEPTANCE_BLOB=dc9afd9bc4be2f62f2dfbfb0f15689e2ae3831db' DEVELOPMENT_STAGE.md
-            # This follow-up changes only the two lifecycle workflows.
-            test "$(git show -s --format=%P HEAD)" = '194452a1be8c30e3c0dea24eaf657e9899592ecb'
+            # Restrict the preflight repair to the tested workflow pair.
+            test "$(git show -s --format=%P "$repair")" = '194452a1be8c30e3c0dea24eaf657e9899592ecb'
             test "$(git rev-parse 194452a1be8c30e3c0dea24eaf657e9899592ecb^{tree})" = '4469af8dbefbf1190dc5a0425d57b6123e1de1ef'
             test "$(git show -s --format=%P 194452a1be8c30e3c0dea24eaf657e9899592ecb)" = 'cab53cae00ab92f3908b1996f36d25140bca3f2f'
-            git diff --check 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD
+            git diff --check 194452a1be8c30e3c0dea24eaf657e9899592ecb "$repair"
             printf '%s\n' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' > evidence/expected-repair-paths.txt
-            git diff --name-only 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD | LC_ALL=C sort > evidence/actual-repair-paths.txt
+            git diff --name-only 194452a1be8c30e3c0dea24eaf657e9899592ecb "$repair" | LC_ALL=C sort > evidence/actual-repair-paths.txt
             diff -u evidence/expected-repair-paths.txt evidence/actual-repair-paths.txt
             test "$(git rev-parse cab53cae00ab92f3908b1996f36d25140bca3f2f^)" = '81b4291e8f9a7bf8f4c0484cc76152b28320e037'
             test "$(git rev-parse cab53cae00ab92f3908b1996f36d25140bca3f2f^{tree})" = '4b489d189328d79eb5382f6fdd01d5b33fdd9260'

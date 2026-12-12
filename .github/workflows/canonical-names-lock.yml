@@ -1609,7 +1609,9 @@ jobs:
           mkdir -p build
           printf 'PROJECT_ID=PC-BRANCH-FORTRAN-ENGLISH\nGITHUB_SHA=%s\n' "$GITHUB_SHA" > build/stage01-reverse-endpoint-source.txt
           sha256sum test/stage01_scroll_weaving_reverse_endpoint.py test/stage01_foundation_candidate_probe.f90 .github/workflows/stage01-scroll-endpoint-dp.yml > build/stage01-reverse-endpoint-source-hashes.txt
-          find build -maxdepth 1 -type f -name 'stage01-*' -print | sort | xargs -r sha256sum > build/stage01-reverse-endpoint-artifact-hashes.txt
+          manifest=build/stage01-reverse-endpoint-artifact-hashes.txt
+          find build -maxdepth 1 -type f -name 'stage01-*' ! -path "$manifest" -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > "$manifest"
+          sha256sum -c "$manifest"
       - name: Preserve successful or failed full differential evidence
         if: always()
         uses: actions/upload-artifact@v4

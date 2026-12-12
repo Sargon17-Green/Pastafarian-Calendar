@@ -17,6 +17,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Exact parent, accepted prerequisite, source and path preflight
+        id: gate
         shell: bash
         run: |
           set -euo pipefail
@@ -28,13 +29,44 @@ jobs:
           test "$GITHUB_EVENT_NAME" = push
           test "$GITHUB_REF" = 'refs/heads/Fortran+English'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          # This follow-up changes only the two lifecycle workflows.
-          test "$(git show -s --format=%P HEAD)" = '194452a1be8c30e3c0dea24eaf657e9899592ecb'
+          if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
+            grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_TESTED_SHA=1f4e78127e8faaea5d1264c7c9559a1f9a077ff1' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_TESTED_TREE=c0443fe4f13a45a0bc30fed42a03bab1a5c78817' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_TESTED_PARENT=194452a1be8c30e3c0dea24eaf657e9899592ecb' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE_RECORD=test/STAGE26_DISCOVERY13_ACCEPTANCE.md' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE_BLOB=dd433aaa56f185a8fa21235406698055a28739d9' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_NATIVE=PASS' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_STAGE01_FULL_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+            test "$(git show -s --format=%P HEAD)" = '1f4e78127e8faaea5d1264c7c9559a1f9a077ff1'
+            test "$(git rev-parse 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1^{tree})" = 'c0443fe4f13a45a0bc30fed42a03bab1a5c78817'
+            test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_ACCEPTANCE.md)" = 'dd433aaa56f185a8fa21235406698055a28739d9'
+            git diff --exit-code 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1 HEAD -- src/discovery13_biased_selector.f90 test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py test/STAGE26_DISCOVERY13_CONTRACT.md
+            repair=1f4e78127e8faaea5d1264c7c9559a1f9a077ff1
+            git diff --check 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1 HEAD
+            printf '%s\n' '.github/workflows/canonical-names-lock.yml' '.github/workflows/fortran-stage16-discovery08.yml' '.github/workflows/fortran-stage17-patch08.yml' '.github/workflows/fortran-stage21-patch10.yml' '.github/workflows/fortran-stage22-discovery11.yml' '.github/workflows/fortran-stage23-patch11.yml' '.github/workflows/fortran-stage24-discovery12.yml' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' 'DEVELOPMENT_STAGE.md' 'test/STAGE26_DISCOVERY13_ACCEPTANCE.md' > evidence/expected-acceptance-paths.txt
+            git diff --name-only 1f4e78127e8faaea5d1264c7c9559a1f9a077ff1 HEAD | LC_ALL=C sort > evidence/actual-acceptance-paths.txt
+            diff -u evidence/expected-acceptance-paths.txt evidence/actual-acceptance-paths.txt
+            test "$(git rev-parse HEAD:.github/workflows/canonical-names-lock.yml)" = '2f0d86e223878d4799d50464139468fb9a8904e7'
+            echo 'skip_native=true' >> "$GITHUB_OUTPUT"
+          else
+            grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
+            grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+            grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
+            repair=HEAD
+            echo 'skip_native=false' >> "$GITHUB_OUTPUT"
+          fi
+          # Restrict the preflight repair to the tested workflow pair.
+          test "$(git show -s --format=%P "$repair")" = '194452a1be8c30e3c0dea24eaf657e9899592ecb'
           test "$(git rev-parse 194452a1be8c30e3c0dea24eaf657e9899592ecb^{tree})" = '4469af8dbefbf1190dc5a0425d57b6123e1de1ef'
           test "$(git show -s --format=%P 194452a1be8c30e3c0dea24eaf657e9899592ecb)" = 'cab53cae00ab92f3908b1996f36d25140bca3f2f'
-          git diff --check 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD
+          git diff --check 194452a1be8c30e3c0dea24eaf657e9899592ecb "$repair"
           printf '%s\n' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' > evidence/expected-repair-paths.txt
-          git diff --name-only 194452a1be8c30e3c0dea24eaf657e9899592ecb HEAD | LC_ALL=C sort > evidence/actual-repair-paths.txt
+          git diff --name-only 194452a1be8c30e3c0dea24eaf657e9899592ecb "$repair" | LC_ALL=C sort > evidence/actual-repair-paths.txt
           diff -u evidence/expected-repair-paths.txt evidence/actual-repair-paths.txt
           test "$(git show -s --format=%P cab53cae00ab92f3908b1996f36d25140bca3f2f)" = '81b4291e8f9a7bf8f4c0484cc76152b28320e037'
           test "$(git rev-parse 81b4291e8f9a7bf8f4c0484cc76152b28320e037^{tree})" = '6e4e395dfc5fa3dae19baa7970d01281941a99ba'
@@ -42,10 +74,6 @@ jobs:
           grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_KIND=DISCOVERY' DEVELOPMENT_STAGE.md
           grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
-          grep -Fxq 'LAST_COMPLETED_STAGE=25' DEVELOPMENT_STAGE.md
-          grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY13_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE26_STATUS=IMPLEMENTED_NATIVE_PENDING' DEVELOPMENT_STAGE.md
-          grep -Fxq 'CANONICAL_STAGE26_ACCEPTANCE=NOT_ACCEPTED' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_TESTED_SHA=81b4291e8f9a7bf8f4c0484cc76152b28320e037' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_ACCEPTANCE_COMMIT=cab53cae00ab92f3908b1996f36d25140bca3f2f' DEVELOPMENT_STAGE.md
           grep -Fxq 'CANONICAL_STAGE26_PREREQUISITE_ACCEPTANCE_BLOB=dc9afd9bc4be2f62f2dfbfb0f15689e2ae3831db' DEVELOPMENT_STAGE.md
@@ -68,15 +96,21 @@ jobs:
           test "$(git rev-parse HEAD:test/stage26_discovery13_oracle.py)" = '96fcc71535ce8bb2cebd58cde538ac5a3cc0f9b0'
           git diff --exit-code 81b4291e8f9a7bf8f4c0484cc76152b28320e037 HEAD -- src/discovery11_order_memory.f90 src/patch11_order46_latch.f90 src/discovery12_fixed_successor.f90 src/patch12_latched_successor.f90 test/stage25_patch12.f90 test/stage25_patch12_oracle.py test/STAGE25_PATCH12_CONTRACT.md test/STAGE24_DISCOVERY12_ACCEPTANCE.md
           git diff --check cab53cae00ab92f3908b1996f36d25140bca3f2f 194452a1be8c30e3c0dea24eaf657e9899592ecb
-          git diff --check cab53cae00ab92f3908b1996f36d25140bca3f2f HEAD
+          git diff --check cab53cae00ab92f3908b1996f36d25140bca3f2f "$repair"
           printf '%s\n' '.github/workflows/fortran-stage16-discovery08.yml' '.github/workflows/fortran-stage17-patch08.yml' '.github/workflows/fortran-stage21-patch10.yml' '.github/workflows/fortran-stage22-discovery11.yml' '.github/workflows/fortran-stage23-patch11.yml' '.github/workflows/fortran-stage24-discovery12.yml' '.github/workflows/fortran-stage25-patch12.yml' '.github/workflows/fortran-stage26-discovery13.yml' '.github/workflows/stage01-canonical-scroll-stir.yml' 'DEVELOPMENT_STAGE.md' 'src/discovery13_biased_selector.f90' 'test/STAGE26_DISCOVERY13_CONTRACT.md' 'test/stage26_discovery13.f90' 'test/stage26_discovery13_oracle.py' > evidence/expected-paths.txt
-          git diff --name-only cab53cae00ab92f3908b1996f36d25140bca3f2f HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          git diff --name-only cab53cae00ab92f3908b1996f36d25140bca3f2f "$repair" | LC_ALL=C sort > evidence/actual-paths.txt
           diff -u evidence/expected-paths.txt evidence/actual-paths.txt
           git diff --name-only cab53cae00ab92f3908b1996f36d25140bca3f2f 194452a1be8c30e3c0dea24eaf657e9899592ecb | LC_ALL=C sort > evidence/integration-paths.txt
           diff -u evidence/expected-paths.txt evidence/integration-paths.txt
           sha256sum .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/discovery11_order_memory.f90 src/discovery12_fixed_successor.f90 src/discovery13_biased_selector.f90 src/patch11_order46_latch.f90 src/patch12_latched_successor.f90 test/STAGE24_DISCOVERY12_ACCEPTANCE.md test/STAGE25_PATCH12_ACCEPTANCE.md test/STAGE25_PATCH12_CONTRACT.md test/STAGE26_DISCOVERY13_CONTRACT.md test/stage25_patch12.f90 test/stage25_patch12_oracle.py test/stage26_discovery13.f90 test/stage26_discovery13_oracle.py > evidence/source-sha256.txt
-          printf '%s\n' 'STAGE26_EXACT_PARENT_SOURCE_AND_PATH_PREFLIGHT_PASS' > evidence/preflight.txt
+          if [ "$repair" = HEAD ]; then
+            printf '%s\n' 'STAGE26_EXACT_PARENT_SOURCE_AND_PATH_PREFLIGHT_PASS' > evidence/preflight.txt
+          else
+            sha256sum test/STAGE26_DISCOVERY13_ACCEPTANCE.md .github/workflows/canonical-names-lock.yml >> evidence/source-sha256.txt
+            printf '%s\n' 'STAGE26_NATIVE_RERUN_SKIPPED_EXACT_ACCEPTED_SOURCE' > evidence/preflight.txt
+          fi
       - name: Install compiler
+        if: steps.gate.outputs.skip_native == 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -85,6 +119,7 @@ jobs:
           gfortran --version > evidence/compiler.txt
           python3 --version > evidence/python-version.txt
       - name: Bounded fixtures, checked compile, Native and independent oracle
+        if: steps.gate.outputs.skip_native == 'false'
         shell: bash
         run: |
           set -euo pipefail
