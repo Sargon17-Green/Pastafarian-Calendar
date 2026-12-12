@@ -28,24 +28,25 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mkdir -p evidence/stage23_signed64 upstream
+          mkdir -p evidence/stage23_signed64 upstream upstream_src
           test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
           test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
           echo "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false" | sha256sum -c -
           test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
           test "$(git hash-object tools/stage23_measure.py)" = d1c0958e4b717c960c234817922b26df66d7f032
           test "$(git hash-object tools/stage23_signed64_native.py)" = 8cc29a80adb0d423b2bd22431c1f4dd3398ec23e
-          git -C upstream init -q
-          git -C upstream remote add origin https://github.com/ianjray/false.git
-          git -C upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_signed64/runtime_fetch.log 2>&1
-          git -C upstream rev-parse FETCH_HEAD > evidence/stage23_signed64/runtime_observed.txt
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_signed64/runtime_fetch.log 2>&1
+          git -C upstream_src rev-parse FETCH_HEAD > evidence/stage23_signed64/runtime_observed.txt
           test "$(cat evidence/stage23_signed64/runtime_observed.txt)" = "$RUNTIME_PIN"
-          git -C upstream checkout -q --detach "$RUNTIME_PIN"
-          test -z "$(git -C upstream status --porcelain)"
+          git -C upstream_src checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
           gcc --version > evidence/stage23_signed64/compiler_version.txt
-          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream -Iupstream/src upstream/interpreter.c upstream/src/false.c upstream/utils/file.c upstream/src/stack.c upstream/src/slice.c upstream/src/storage.c upstream/src/token.c -o upstream/false_int > evidence/stage23_signed64/compiler_stdout.txt 2> evidence/stage23_signed64/compiler_stderr.txt
-          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c upstream_src/src/token.c -o upstream/false_int > evidence/stage23_signed64/compiler_stdout.txt 2> evidence/stage23_signed64/compiler_stderr.txt
           cp upstream/false_int evidence/stage23_signed64/false_int
+          sha256sum upstream/false_int > evidence/stage23_signed64/runtime.sha256
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
           git rev-parse HEAD HEAD^{tree} > evidence/stage23_signed64/source_lock.txt
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/stage23_signed64/run_identity.txt
           printf '%s' '4 7 1ø.%%' > evidence/stage23_signed64/unicode_pick.false
@@ -89,24 +90,25 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mkdir -p evidence/stage23_malformed upstream
+          mkdir -p evidence/stage23_malformed upstream upstream_src
           test "$(git rev-parse HEAD)" = "$SOURCE_PIN"
           test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
           echo "6f33aa5732ed20b5b783918b6910c83955684f531670ee7e692650ff588017f3  src/bigint.false" | sha256sum -c -
           test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
           test "$(git hash-object tools/stage23_measure.py)" = d1c0958e4b717c960c234817922b26df66d7f032
           test "$(git hash-object tools/stage23_malformed_native.py)" = 549bd5a564839ec8a9cb4860e909c97692ce0e87
-          git -C upstream init -q
-          git -C upstream remote add origin https://github.com/ianjray/false.git
-          git -C upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_malformed/runtime_fetch.log 2>&1
-          git -C upstream rev-parse FETCH_HEAD > evidence/stage23_malformed/runtime_observed.txt
+          git -C upstream_src init -q
+          git -C upstream_src remote add origin https://github.com/ianjray/false.git
+          git -C upstream_src fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > evidence/stage23_malformed/runtime_fetch.log 2>&1
+          git -C upstream_src rev-parse FETCH_HEAD > evidence/stage23_malformed/runtime_observed.txt
           test "$(cat evidence/stage23_malformed/runtime_observed.txt)" = "$RUNTIME_PIN"
-          git -C upstream checkout -q --detach "$RUNTIME_PIN"
-          test -z "$(git -C upstream status --porcelain)"
+          git -C upstream_src checkout -q --detach "$RUNTIME_PIN"
+          test -z "$(git -C upstream_src status --porcelain)"
           gcc --version > evidence/stage23_malformed/compiler_version.txt
-          gcc -Wall -Wextra -O2 -D_GNU_SOURCE -Iupstream -Iupstream/src upstream/interpreter.c upstream/src/false.c upstream/utils/file.c upstream/src/stack.c upstream/src/slice.c upstream/src/storage.c upstream/src/token.c -o upstream/false_int > evidence/stage23_malformed/compiler_stdout.txt 2> evidence/stage23_malformed/compiler_stderr.txt
-          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream_src -Iupstream_src/src upstream_src/interpreter.c upstream_src/src/false.c upstream_src/utils/file.c upstream_src/src/stack.c upstream_src/src/slice.c upstream_src/src/storage.c upstream_src/src/token.c -o upstream/false_int > evidence/stage23_malformed/compiler_stdout.txt 2> evidence/stage23_malformed/compiler_stderr.txt
           cp upstream/false_int evidence/stage23_malformed/false_int
+          sha256sum upstream/false_int > evidence/stage23_malformed/runtime.sha256
+          echo "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  upstream/false_int" | sha256sum -c -
           git rev-parse HEAD HEAD^{tree} > evidence/stage23_malformed/source_lock.txt
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/stage23_malformed/run_identity.txt
           printf '%s' '4 7 1ø.%%' > evidence/stage23_malformed/unicode_pick.false
