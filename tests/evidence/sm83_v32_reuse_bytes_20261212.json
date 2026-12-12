@@ -1,0 +1,259 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-reuse-bytes-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "fields": [
+    "products",
+    "pairs",
+    "adds",
+    "nonzeroPairs",
+    "fresh",
+    "links"
+  ],
+  "traceSHA256": "4bcb37e7c489f4573ad78a11ffc480adde9387efa5f27f0b1c6b82b70e3c84d9",
+  "inputs": [
+    {
+      "tag": "S1252",
+      "matchedRows": 532220,
+      "oracleRows": 1012,
+      "allPrefixProducts": 1466539771,
+      "nonzeroPairs": 5777727111,
+      "removedPairs": 22528700,
+      "profiles": {
+        "first": {
+          "dual": {
+            "need": 115148656,
+            "numerator": 1257434,
+            "denominator": 16384,
+            "discount": 2568472925924,
+            "support": 115173114,
+            "lowerT": 8680625134
+          },
+          "withCRT": 8830300622,
+          "excessT": 403420622,
+          "cuts": [
+            [
+              13,
+              4
+            ],
+            [
+              39,
+              5781
+            ]
+          ]
+        },
+        "free": {
+          "dual": {
+            "need": 115148656,
+            "numerator": 1120622,
+            "denominator": 16384,
+            "discount": 2204651104282,
+            "support": 115140955,
+            "lowerT": 7741300420
+          },
+          "withCRT": 7890975908,
+          "excessT": -535904092,
+          "cuts": [
+            [
+              13,
+              1
+            ],
+            [
+              39,
+              5784
+            ]
+          ]
+        },
+        "binary": {
+          "dual": {
+            "need": 115148656,
+            "numerator": 1540887,
+            "denominator": 16384,
+            "discount": 3378333251131,
+            "support": 115190909,
+            "lowerT": 10623335807
+          },
+          "withCRT": 10773011295,
+          "excessT": 2346131295,
+          "cuts": [
+            [
+              13,
+              18
+            ],
+            [
+              39,
+              5767
+            ]
+          ]
+        },
+        "binaryWeak": {
+          "dual": {
+            "need": 115148656,
+            "numerator": 1466726,
+            "denominator": 16384,
+            "discount": 3125794707048,
+            "support": 115145212,
+            "lowerT": 10117537410
+          },
+          "withCRT": 10267212898,
+          "excessT": 1840332898,
+          "cuts": [
+            [
+              13,
+              12
+            ],
+            [
+              38,
+              5773
+            ]
+          ]
+        },
+        "binaryFirst": {
+          "dual": {
+            "need": 115148656,
+            "numerator": 1666377,
+            "denominator": 16384,
+            "discount": 3849174304491,
+            "support": 115136147,
+            "lowerT": 11476556253
+          },
+          "withCRT": 11626231741,
+          "excessT": 3199351741,
+          "cuts": [
+            [
+              13,
+              33
+            ],
+            [
+              38,
+              5752
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "tag": "L5778",
+      "matchedRows": 532220,
+      "oracleRows": 1012,
+      "allPrefixProducts": 1458584878,
+      "nonzeroPairs": 5748154836,
+      "removedPairs": 22442272,
+      "profiles": {
+        "first": {
+          "dual": {
+            "need": 130565935,
+            "numerator": 837519,
+            "denominator": 16384,
+            "discount": 2138578839109,
+            "support": 130575083,
+            "lowerT": 6543754424
+          },
+          "withCRT": 6736467752,
+          "excessT": -1690412248,
+          "cuts": [
+            [
+              1,
+              5734
+            ],
+            [
+              46,
+              51
+            ]
+          ]
+        },
+        "free": {
+          "dual": {
+            "need": 130565935,
+            "numerator": 814726,
+            "denominator": 16384,
+            "discount": 2079374700802,
+            "support": 130575083,
+            "lowerT": 6365727983
+          },
+          "withCRT": 6558441311,
+          "excessT": -1868438689,
+          "cuts": [
+            [
+              1,
+              5731
+            ],
+            [
+              46,
+              54
+            ]
+          ]
+        },
+        "binary": {
+          "dual": {
+            "need": 130565935,
+            "numerator": 1201981,
+            "denominator": 16384,
+            "discount": 3013293986705,
+            "support": 130552549,
+            "lowerT": 9394804635
+          },
+          "withCRT": 9587517963,
+          "excessT": 1160637963,
+          "cuts": [
+            [
+              1,
+              5620
+            ],
+            [
+              46,
+              165
+            ]
+          ]
+        },
+        "binaryWeak": {
+          "dual": {
+            "need": 130565935,
+            "numerator": 1201981,
+            "denominator": 16384,
+            "discount": 3013293986705,
+            "support": 130552549,
+            "lowerT": 9394804635
+          },
+          "withCRT": 9587517963,
+          "excessT": 1160637963,
+          "cuts": [
+            [
+              1,
+              5620
+            ],
+            [
+              46,
+              165
+            ]
+          ]
+        },
+        "binaryFirst": {
+          "dual": {
+            "need": 130565935,
+            "numerator": 1224729,
+            "denominator": 16384,
+            "discount": 3083116310390,
+            "support": 130556390,
+            "lowerT": 9571824384
+          },
+          "withCRT": 9764537712,
+          "excessT": 1337657712,
+          "cuts": [
+            [
+              1,
+              5627
+            ],
+            [
+              46,
+              158
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

@@ -785,6 +785,46 @@ jobs:
           name: sm83-v32-join-${{ github.sha }}
           path: build/v32_join_qa/
           if-no-files-found: error
+      - name: ምልካዐ ዕቀተ ድምር ወቍጽረ ብዜት በአሐዱ ዝክር
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -t 360
+          out=build/v32_reuse_qa
+          base=tests/evidence/sm83_v32_event_poset_20261211.json
+          skew=tests/evidence/sm83_v32_boundary_skew_20261211.json
+          plan=tests/evidence/sm83_v32_join_plan_20261212.json
+          radix=tests/evidence/sm83_v32_join_radix_20261212.json
+          qa=tests/evidence/sm83_v32_join_qa_20261212.json
+          active=tests/evidence/sm83_v32_join_active_20261212.json
+          mkdir -p "$out"
+          : > "$out/run.log"
+          cp build/v32_join_qa/{INVERSE,JOIN,FRONT}.txt "$out/"
+          timeout 45s python3 -B tests/sm83_v32_reuse_tiny.py "$out/TINY.json" | tee -a "$out/run.log"
+          cmp "$out/TINY.json" tests/evidence/sm83_v32_reuse_tiny_20261212.json
+          timeout 45s python3 -B tests/sm83_v32_reuse_proof.py "$out/PROOF.json" | tee -a "$out/run.log"
+          cmp "$out/PROOF.json" tests/evidence/sm83_v32_reuse_proof_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_reuse_check.py "$base" "$skew" "$qa" "$active" "$out/INVERSE.txt" "$out/JOIN.txt" "$out/FRONT.txt" "$out/CHECK.json" | tee -a "$out/run.log"
+          cmp "$out/CHECK.json" tests/evidence/sm83_v32_reuse_check_20261212.json
+          timeout 190s python3 -B tests/sm83_v32_reuse_sweep.py "$base" "$skew" "$plan" "$radix" "$active" "$out/INVERSE.txt" "$out/FRONT.txt" "$out/PRICES.txt" "$out/SWEEP.json" | tee -a "$out/run.log"
+          cmp "$out/SWEEP.json" tests/evidence/sm83_v32_reuse_sweep_20261212.json
+          timeout 45s g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic tests/sm83_v32_reuse_bytes.cpp -o "$RUNNER_TEMP/reuse_bytes"
+          timeout 220s python3 -B tests/sm83_v32_reuse_bytes.py "$RUNNER_TEMP/reuse_bytes" "$base" "$skew" "$qa" "$active" "$plan" "$radix" "$out/INVERSE.txt" "$out/FRONT.txt" "$out/NZ.txt" "$out/BYTES.json" | tee -a "$out/run.log"
+          cmp "$out/BYTES.json" tests/evidence/sm83_v32_reuse_bytes_20261212.json
+          timeout 90s python3 -B tests/sm83_v32_reuse_audit.py "$base" "$skew" "$out/INVERSE.txt" "$radix" "$out/SWEEP.json" "$out/BYTES.json" "$out/PRICES.txt" "$out/NZ.txt" "$out/AUDIT.json" | tee -a "$out/run.log"
+          cmp "$out/AUDIT.json" tests/evidence/sm83_v32_reuse_audit_20261212.json
+          cp tests/sm83_v32_reuse_{bound,flow,tiny,proof,check,sweep,bytes,audit}.py tests/sm83_v32_reuse_bytes.cpp tests/sm83_v32_crt_{sweep,dual,profile}.py tests/sm83_v32_join_{mixed,plan,qa}.py tests/sm83_v32_inverse_{cost,sweep,join}.py tests/sm83_v32_share_{tiny,partition}.py tests/sm83_v32_hierarchy_tiny.py "$base" "$skew" "$qa" "$active" "$plan" "$radix" "$out/"
+          printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_SHA"
+          cd "$out"
+          sha256sum TINY.json PROOF.json CHECK.json SWEEP.json BYTES.json AUDIT.json INVERSE.txt JOIN.txt FRONT.txt PRICES.txt NZ.txt SOURCE_SHA run.log sm83_v32_* > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sm83-v32-reuse-${{ github.sha }}
+          path: build/v32_reuse_qa/
+          if-no-files-found: error
 
   dmg-stone-i46-native:
     runs-on: ubuntu-latest

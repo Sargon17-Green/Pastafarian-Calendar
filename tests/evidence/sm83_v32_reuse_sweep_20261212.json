@@ -1,0 +1,1304 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-reuse-sweep-v1",
+  "result": "PASS",
+  "budgetT": 8426880000,
+  "budgetB": 98134,
+  "grid": 4096,
+  "inputs": [
+    {
+      "tag": "S1252",
+      "primes": 5785,
+      "cuts": 46,
+      "perProfile": 266110,
+      "largeAtLeast": 1233,
+      "crtT": 149675488,
+      "lastExcluded": 49067,
+      "firstUnresolved": null,
+      "profiles": [
+        {
+          "words": 0,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2516372,
+            "denominator": 16384,
+            "discount": 27919384033020,
+            "support": 115149395,
+            "lowerT": 15981290880
+          },
+          "withCRT": 16130966368,
+          "excessT": 7704086368,
+          "bestCuts": [
+            [
+              13,
+              5785
+            ]
+          ],
+          "pricesSHA256": "50d3931e78dc0770912160833af7d2f84e8291e956cda39a6e5c6c0e68dce31f"
+        },
+        {
+          "words": 1,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2473556,
+            "denominator": 16384,
+            "discount": 26384998510224,
+            "support": 115155988,
+            "lowerT": 15774026516
+          },
+          "withCRT": 15923702004,
+          "excessT": 7496822004,
+          "bestCuts": [
+            [
+              13,
+              5785
+            ]
+          ],
+          "pricesSHA256": "5431535ac5d1dbb4bb427be8980eee40b35abad5bcbb48bea49f9ff6a7e002ac"
+        },
+        {
+          "words": 2,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2432733,
+            "denominator": 16384,
+            "discount": 24924394156369,
+            "support": 115131141,
+            "lowerT": 15576265943
+          },
+          "withCRT": 15725941431,
+          "excessT": 7299061431,
+          "bestCuts": [
+            [
+              13,
+              5785
+            ]
+          ],
+          "pricesSHA256": "f8bf9a009e10b42421520d8498664761959c34e14a163cda2aaa4e743c99076a"
+        },
+        {
+          "words": 3,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2393994,
+            "denominator": 16384,
+            "discount": 23548739562596,
+            "support": 115144330,
+            "lowerT": 15387967042
+          },
+          "withCRT": 15537642530,
+          "excessT": 7110762530,
+          "bestCuts": [
+            [
+              13,
+              5785
+            ]
+          ],
+          "pricesSHA256": "7c9e69e795a14b364e90d53d7c8aee99947ee3054c0bbebad12e0fc73d388e59"
+        },
+        {
+          "words": 4,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2357020,
+            "denominator": 16384,
+            "discount": 22219474639872,
+            "support": 115171584,
+            "lowerT": 15209241366
+          },
+          "withCRT": 15358916854,
+          "excessT": 6932036854,
+          "bestCuts": [
+            [
+              13,
+              5785
+            ]
+          ],
+          "pricesSHA256": "66cd42dedf7269294b286c1941348c191ad555f4422c475af0b03433d9d88043"
+        },
+        {
+          "words": 16,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 2093955,
+            "denominator": 16384,
+            "discount": 12867242912464,
+            "support": 115171568,
+            "lowerT": 13931204899
+          },
+          "withCRT": 14080880387,
+          "excessT": 5654000387,
+          "bestCuts": [
+            [
+              15,
+              5544
+            ],
+            [
+              38,
+              241
+            ]
+          ],
+          "pricesSHA256": "89a95d9b793c2ead8d0b9e5dd51f9267dd3b8d94b779abf7248d3aa774a01af3"
+        },
+        {
+          "words": 46,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1686409,
+            "denominator": 16384,
+            "discount": 3977361642496,
+            "support": 115192832,
+            "lowerT": 11609519542
+          },
+          "withCRT": 11759195030,
+          "excessT": 3332315030,
+          "bestCuts": [
+            [
+              13,
+              31
+            ],
+            [
+              39,
+              5754
+            ]
+          ],
+          "pricesSHA256": "8f7c7b259b4219eeefb63fe9702e91edc3a353835a6f2d38637b3da547251512"
+        },
+        {
+          "words": 128,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1672102,
+            "denominator": 16384,
+            "discount": 3927136596154,
+            "support": 115199759,
+            "lowerT": 11512033777
+          },
+          "withCRT": 11661709265,
+          "excessT": 3234829265,
+          "bestCuts": [
+            [
+              13,
+              31
+            ],
+            [
+              39,
+              5754
+            ]
+          ],
+          "pricesSHA256": "0b0efed319c8e24e75a2297159c083de22b1497bbc562972f07321c4cbcd0629"
+        },
+        {
+          "words": 512,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1608448,
+            "denominator": 16384,
+            "discount": 3712369800704,
+            "support": 115117282,
+            "lowerT": 11077774393
+          },
+          "withCRT": 11227449881,
+          "excessT": 2800569881,
+          "bestCuts": [
+            [
+              13,
+              31
+            ],
+            [
+              39,
+              5754
+            ]
+          ],
+          "pricesSHA256": "258b5bc753e65fbe35879ce8357d9f692762a189c56b77a152b7a451308a3e55"
+        },
+        {
+          "words": 1024,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1531259,
+            "denominator": 16384,
+            "discount": 3455693254986,
+            "support": 115159230,
+            "lowerT": 10550947424
+          },
+          "withCRT": 10700622912,
+          "excessT": 2273742912,
+          "bestCuts": [
+            [
+              13,
+              28
+            ],
+            [
+              39,
+              5757
+            ]
+          ],
+          "pricesSHA256": "caae605ade1bc293074991d8a4e70442683aa14239d9b65c58ae4326911e2ad9"
+        },
+        {
+          "words": 2048,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1403450,
+            "denominator": 16384,
+            "discount": 3005934063290,
+            "support": 115156801,
+            "lowerT": 9680142042
+          },
+          "withCRT": 9829817530,
+          "excessT": 1402937530,
+          "bestCuts": [
+            [
+              15,
+              24
+            ],
+            [
+              39,
+              5761
+            ]
+          ],
+          "pricesSHA256": "2e3c07ed2c8672aa1b3c79ad14a80f52bade117f86601d7ba31f266021878c03"
+        },
+        {
+          "words": 4096,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1259682,
+            "denominator": 16384,
+            "discount": 2578995867252,
+            "support": 115173146,
+            "lowerT": 8695782070
+          },
+          "withCRT": 8845457558,
+          "excessT": 418577558,
+          "bestCuts": [
+            [
+              13,
+              4
+            ],
+            [
+              39,
+              5781
+            ]
+          ],
+          "pricesSHA256": "0598449881dcf3b68f638a7f6752fcb0f1d465d4b9c9d5bdf5792a1e61294b6d"
+        },
+        {
+          "words": 49067,
+          "extraT": 0,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1259682,
+            "denominator": 16384,
+            "discount": 2578995867252,
+            "support": 115173146,
+            "lowerT": 8695782070
+          },
+          "withCRT": 8845457558,
+          "excessT": 418577558,
+          "bestCuts": [
+            [
+              13,
+              4
+            ],
+            [
+              39,
+              5781
+            ]
+          ],
+          "pricesSHA256": "0f0d406eb75cfddde21e22f12a127f3335982cfd3f5e83773a3b03690c5c0802"
+        },
+        {
+          "words": 49067,
+          "extraT": 4,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1401546,
+            "denominator": 16384,
+            "discount": 2984034289346,
+            "support": 115107917,
+            "lowerT": 9668097164
+          },
+          "withCRT": 9817772652,
+          "excessT": 1390892652,
+          "bestCuts": [
+            [
+              13,
+              13
+            ],
+            [
+              39,
+              5772
+            ]
+          ],
+          "pricesSHA256": "ee9f674efb738155ad8910edd025f71479daed7c2c6f9203616d540c1197f2a2"
+        },
+        {
+          "words": 49067,
+          "extraT": 8,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1538274,
+            "denominator": 16384,
+            "discount": 3448282411636,
+            "support": 115118554,
+            "lowerT": 10600701981
+          },
+          "withCRT": 10750377469,
+          "excessT": 2323497469,
+          "bestCuts": [
+            [
+              13,
+              25
+            ],
+            [
+              38,
+              5760
+            ]
+          ],
+          "pricesSHA256": "aae2301cb17373703a1f245b8e5fabf7c6c025c4d709db7562a74ac0b442c89d"
+        },
+        {
+          "words": 49067,
+          "extraT": 12,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1674070,
+            "denominator": 16384,
+            "discount": 3961766194366,
+            "support": 115168797,
+            "lowerT": 11523751487
+          },
+          "withCRT": 11673426975,
+          "excessT": 3246546975,
+          "bestCuts": [
+            [
+              13,
+              33
+            ],
+            [
+              38,
+              5752
+            ]
+          ],
+          "pricesSHA256": "45ee043911052fd98df5415df1c2a75bddf9d6ce519d47ee853d2a01e25233b6"
+        },
+        {
+          "words": 49067,
+          "extraT": 16,
+          "dual": {
+            "need": 115148656,
+            "numerator": 1802671,
+            "denominator": 16384,
+            "discount": 3942418091424,
+            "support": 115168352,
+            "lowerT": 12428755174
+          },
+          "withCRT": 12578430662,
+          "excessT": 4151550662,
+          "bestCuts": [
+            [
+              13,
+              36
+            ],
+            [
+              38,
+              5749
+            ]
+          ],
+          "pricesSHA256": "b14811d155ea8fe0a1dda7bbd54a7870804119223b7102a1f071abd347d5dfdd"
+        }
+      ]
+    },
+    {
+      "tag": "L5778",
+      "primes": 5785,
+      "cuts": 46,
+      "perProfile": 266110,
+      "largeAtLeast": 1474,
+      "crtT": 192713328,
+      "lastExcluded": 1901,
+      "firstUnresolved": 1902,
+      "profiles": [
+        {
+          "words": 0,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 2339897,
+            "denominator": 16384,
+            "discount": 7426246078275,
+            "support": 130570075,
+            "lowerT": 18193639742
+          },
+          "withCRT": 18386353070,
+          "excessT": 9959473070,
+          "bestCuts": [
+            [
+              1,
+              5745
+            ],
+            [
+              23,
+              34
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              4
+            ]
+          ],
+          "pricesSHA256": "d261118588e4f8278f98b21935cfe5e0ac0b11ab45c68bb090ac3e88561b1b14"
+        },
+        {
+          "words": 1,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 2295384,
+            "denominator": 16384,
+            "discount": 7217043685136,
+            "support": 130598246,
+            "lowerT": 17851679350
+          },
+          "withCRT": 18044392678,
+          "excessT": 9617512678,
+          "bestCuts": [
+            [
+              1,
+              5745
+            ],
+            [
+              23,
+              33
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              5
+            ]
+          ],
+          "pricesSHA256": "101a9097e976598f28ebd1cba59ff4529e1fa1ffc892487fbe776996e9674f7e"
+        },
+        {
+          "words": 2,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 2251950,
+            "denominator": 16384,
+            "discount": 7021049424420,
+            "support": 130614334,
+            "lowerT": 17517511469
+          },
+          "withCRT": 17710224797,
+          "excessT": 9283344797,
+          "bestCuts": [
+            [
+              1,
+              5745
+            ],
+            [
+              23,
+              33
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              5
+            ]
+          ],
+          "pricesSHA256": "5d2eb6186d20da82e6c5735fb9c4052602efe12d4cd9373699439c667ad1b7d0"
+        },
+        {
+          "words": 3,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 2209622,
+            "denominator": 16384,
+            "discount": 6850418436084,
+            "support": 130593262,
+            "lowerT": 17190609375
+          },
+          "withCRT": 17383322703,
+          "excessT": 8956442703,
+          "bestCuts": [
+            [
+              1,
+              5745
+            ],
+            [
+              23,
+              33
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              5
+            ]
+          ],
+          "pricesSHA256": "dda1bc8723823743ad6ee4d5bd8f0a7cfd3c47be534b16d22d43ae4e4c5a5fb5"
+        },
+        {
+          "words": 4,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 2168470,
+            "denominator": 16384,
+            "discount": 6711298580644,
+            "support": 130571190,
+            "lowerT": 16871155670
+          },
+          "withCRT": 17063868998,
+          "excessT": 8636988998,
+          "bestCuts": [
+            [
+              1,
+              5745
+            ],
+            [
+              23,
+              33
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              5
+            ]
+          ],
+          "pricesSHA256": "06ae05b64abd7a1a0a25ac6b8ec80adf002165a00792d1690ad83d5d71a7a447"
+        },
+        {
+          "words": 16,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1749468,
+            "denominator": 16384,
+            "discount": 4981560671400,
+            "support": 130598566,
+            "lowerT": 13637656525
+          },
+          "withCRT": 13830369853,
+          "excessT": 5403489853,
+          "bestCuts": [
+            [
+              1,
+              5752
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              24,
+              2
+            ],
+            [
+              46,
+              8
+            ]
+          ],
+          "pricesSHA256": "fa5d22223d939af98b0a0e218941083b2baa286a19c23703f383a44731d0d4a3"
+        },
+        {
+          "words": 46,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1335637,
+            "denominator": 16384,
+            "discount": 3519687399812,
+            "support": 130581364,
+            "lowerT": 10429016500
+          },
+          "withCRT": 10621729828,
+          "excessT": 2194849828,
+          "bestCuts": [
+            [
+              1,
+              5774
+            ],
+            [
+              46,
+              11
+            ]
+          ],
+          "pricesSHA256": "89718e2aa78baf0c744420bf3374cbbf999856d79279f5daf0cab546f1ad4325"
+        },
+        {
+          "words": 128,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1320667,
+            "denominator": 16384,
+            "discount": 3469006122044,
+            "support": 130581364,
+            "lowerT": 10312812229
+          },
+          "withCRT": 10505525557,
+          "excessT": 2078645557,
+          "bestCuts": [
+            [
+              1,
+              5774
+            ],
+            [
+              46,
+              11
+            ]
+          ],
+          "pricesSHA256": "baba309c9954e756da606ea25a0760685bb1cd05761a5e31a1bb30730439b8ff"
+        },
+        {
+          "words": 512,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1253913,
+            "denominator": 16384,
+            "discount": 3252614369271,
+            "support": 130557071,
+            "lowerT": 9794049615
+          },
+          "withCRT": 9986762943,
+          "excessT": 1559882943,
+          "bestCuts": [
+            [
+              1,
+              5774
+            ],
+            [
+              46,
+              11
+            ]
+          ],
+          "pricesSHA256": "a3f29e327a2628c11a43ac48d1980fd972aabf55d7584835c4b27017fe4d10de"
+        },
+        {
+          "words": 1024,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1172857,
+            "denominator": 16384,
+            "discount": 3028998269242,
+            "support": 130557578,
+            "lowerT": 9161753697
+          },
+          "withCRT": 9354467025,
+          "excessT": 927587025,
+          "bestCuts": [
+            [
+              1,
+              5774
+            ],
+            [
+              46,
+              11
+            ]
+          ],
+          "pricesSHA256": "3616cda87ff5e34630b1f8f884d392f9d5c51af9dee897d7de0db9685101b277"
+        },
+        {
+          "words": 1533,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1100885,
+            "denominator": 16384,
+            "discount": 2848977404709,
+            "support": 130575249,
+            "lowerT": 8599188352
+          },
+          "withCRT": 8791901680,
+          "excessT": 365021680,
+          "bestCuts": [
+            [
+              1,
+              5774
+            ],
+            [
+              46,
+              11
+            ]
+          ],
+          "pricesSHA256": "8a33c92b9d2eb3d84f49ed3f9347cf00b7369df065057128c4f035b9ba0bb909"
+        },
+        {
+          "words": 1724,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1076045,
+            "denominator": 16384,
+            "discount": 2783031077089,
+            "support": 130638309,
+            "lowerT": 8405260648
+          },
+          "withCRT": 8597973976,
+          "excessT": 171093976,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "2baa42f3f14c9c324b9657073a04466a96fc378a303527fe66f4342f5e90cd14"
+        },
+        {
+          "words": 1820,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1064073,
+            "denominator": 16384,
+            "discount": 2750873110400,
+            "support": 130575232,
+            "lowerT": 8311817203
+          },
+          "withCRT": 8504530531,
+          "excessT": 77650531,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "032571ce03559b0b80636d8cbae948d9f700fc039bcf00ac951209bdd8cb6a63"
+        },
+        {
+          "words": 1868,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1058199,
+            "denominator": 16384,
+            "discount": 2735065655424,
+            "support": 130575232,
+            "lowerT": 8265971448
+          },
+          "withCRT": 8458684776,
+          "excessT": 31804776,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "4cb27b661b41f5805c186ed600adc7e914c9f93ff422a1e9c5084654748c0ece"
+        },
+        {
+          "words": 1892,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1055306,
+            "denominator": 16384,
+            "discount": 2727324619520,
+            "support": 130575232,
+            "lowerT": 8243389282
+          },
+          "withCRT": 8436102610,
+          "excessT": 9222610,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "cf5eb928a1b552d6e80d5e41ac6baaa235a92d6d051242eaa2dd1b3698d6f800"
+        },
+        {
+          "words": 1898,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1054582,
+            "denominator": 16384,
+            "discount": 2725291429120,
+            "support": 130575232,
+            "lowerT": 8237743740
+          },
+          "withCRT": 8430457068,
+          "excessT": 3577068,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "d064b9dd0eac886abd9e35988f86928578d6e50433b9191603b1572214258a0d"
+        },
+        {
+          "words": 1901,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1054221,
+            "denominator": 16384,
+            "discount": 2724405409152,
+            "support": 130575232,
+            "lowerT": 8234920969
+          },
+          "withCRT": 8427634297,
+          "excessT": 754297,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "2dd65799e6f803380dcd4f5cbe169af32a7ae5c668d1cb1a67b4a881a49894f1"
+        },
+        {
+          "words": 1902,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1054100,
+            "denominator": 16384,
+            "discount": 2724023019008,
+            "support": 130575232,
+            "lowerT": 8233980046
+          },
+          "withCRT": 8426693374,
+          "excessT": -186626,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "4ab5029efbfe6c06a3ec43f399110a413e4a351ab8839b958147ded1cc71234c"
+        },
+        {
+          "words": 1904,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1053859,
+            "denominator": 16384,
+            "discount": 2723388813952,
+            "support": 130575232,
+            "lowerT": 8232098199
+          },
+          "withCRT": 8424811527,
+          "excessT": -2068473,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "ad491c21a3fd2aa2aeac890ff8e94cd725151cc5cddaa163373c8c6b5e087759"
+        },
+        {
+          "words": 1916,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1052412,
+            "denominator": 16384,
+            "discount": 2719453008384,
+            "support": 130575232,
+            "lowerT": 8220807116
+          },
+          "withCRT": 8413520444,
+          "excessT": -13359556,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "74cd4373e657c2aca2d159ac51c6152e04e881b4398a4f895d09a68306a45725"
+        },
+        {
+          "words": 2048,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1036855,
+            "denominator": 16384,
+            "discount": 2678510524544,
+            "support": 130575232,
+            "lowerT": 8099330568
+          },
+          "withCRT": 8292043896,
+          "excessT": -134836104,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "984e1c77081509e0326a3b0fba60d4b6fd76f1d83fe748152336dad951c5955f"
+        },
+        {
+          "words": 2299,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1008902,
+            "denominator": 16384,
+            "discount": 2604805533260,
+            "support": 130575202,
+            "lowerT": 7881068569
+          },
+          "withCRT": 8073781897,
+          "excessT": -353098103,
+          "bestCuts": [
+            [
+              1,
+              5773
+            ],
+            [
+              46,
+              12
+            ]
+          ],
+          "pricesSHA256": "ca33a7b5fb12c43c68ca7a8407a44b489806bd8bf92fb170b0758fa5e0499836"
+        },
+        {
+          "words": 3066,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 936610,
+            "denominator": 16384,
+            "discount": 2409750705040,
+            "support": 130575176,
+            "lowerT": 7316870708
+          },
+          "withCRT": 7509584036,
+          "excessT": -917295964,
+          "bestCuts": [
+            [
+              1,
+              5767
+            ],
+            [
+              46,
+              18
+            ]
+          ],
+          "pricesSHA256": "ad6b81c6c0b2e0acac122f8d664c163f7ae8097d34da00a4801fe3e7ace38975"
+        },
+        {
+          "words": 4096,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 870919,
+            "denominator": 16384,
+            "discount": 2233464045304,
+            "support": 130575176,
+            "lowerT": 6804131440
+          },
+          "withCRT": 6996844768,
+          "excessT": -1430035232,
+          "bestCuts": [
+            [
+              1,
+              5760
+            ],
+            [
+              46,
+              25
+            ]
+          ],
+          "pricesSHA256": "570202e6cdb8c9fc94486460242289d27380662c5b236decb236b141280f2f25"
+        },
+        {
+          "words": 6133,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 839628,
+            "denominator": 16384,
+            "discount": 2154329847136,
+            "support": 130575176,
+            "lowerT": 6559599917
+          },
+          "withCRT": 6752313245,
+          "excessT": -1674566755,
+          "bestCuts": [
+            [
+              1,
+              5747
+            ],
+            [
+              46,
+              38
+            ]
+          ],
+          "pricesSHA256": "98b20484163e2db79e2919f930577a2edaf5d5e4f6ba608176aa68fd595f3ff4"
+        },
+        {
+          "words": 12266,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 839628,
+            "denominator": 16384,
+            "discount": 2154329847136,
+            "support": 130575176,
+            "lowerT": 6559599917
+          },
+          "withCRT": 6752313245,
+          "excessT": -1674566755,
+          "bestCuts": [
+            [
+              1,
+              5747
+            ],
+            [
+              46,
+              38
+            ]
+          ],
+          "pricesSHA256": "b7997077c077e59ad5574d3b91ed4857903628b0c46ff34bc845dd6e41dc95a7"
+        },
+        {
+          "words": 24533,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 839628,
+            "denominator": 16384,
+            "discount": 2154329847136,
+            "support": 130575176,
+            "lowerT": 6559599917
+          },
+          "withCRT": 6752313245,
+          "excessT": -1674566755,
+          "bestCuts": [
+            [
+              1,
+              5747
+            ],
+            [
+              46,
+              38
+            ]
+          ],
+          "pricesSHA256": "d4283f560d9cbc03b100fa5935da5930c89ea2955066577697293797f72c9390"
+        },
+        {
+          "words": 49067,
+          "extraT": 0,
+          "dual": {
+            "need": 130565935,
+            "numerator": 839628,
+            "denominator": 16384,
+            "discount": 2154329847136,
+            "support": 130575176,
+            "lowerT": 6559599917
+          },
+          "withCRT": 6752313245,
+          "excessT": -1674566755,
+          "bestCuts": [
+            [
+              1,
+              5747
+            ],
+            [
+              46,
+              38
+            ]
+          ],
+          "pricesSHA256": "8b277afe05681effdbf4fb9eb8f3fb41bfc35a4235a01f2aecdf643cd4f49bcf"
+        },
+        {
+          "words": 49067,
+          "extraT": 4,
+          "dual": {
+            "need": 130565935,
+            "numerator": 970528,
+            "denominator": 16384,
+            "discount": 2499120636160,
+            "support": 130575176,
+            "lowerT": 7581712350
+          },
+          "withCRT": 7774425678,
+          "excessT": -652454322,
+          "bestCuts": [
+            [
+              1,
+              5764
+            ],
+            [
+              46,
+              21
+            ]
+          ],
+          "pricesSHA256": "742030c95adf68b9a6e4945d328b848296b9b33f9f045afbfd5cef07bfcd2053"
+        },
+        {
+          "words": 49067,
+          "extraT": 8,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1101472,
+            "denominator": 16384,
+            "discount": 2849666969600,
+            "support": 130575232,
+            "lowerT": 8603824133
+          },
+          "withCRT": 8796537461,
+          "excessT": 369657461,
+          "bestCuts": [
+            [
+              1,
+              5772
+            ],
+            [
+              46,
+              13
+            ]
+          ],
+          "pricesSHA256": "0bda83979077c46b90db5d10af10ec5acaac327c9c9e91aa34a38ff2d87b9e7d"
+        },
+        {
+          "words": 49067,
+          "extraT": 12,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1231957,
+            "denominator": 16384,
+            "discount": 3182228556103,
+            "support": 130620203,
+            "lowerT": 9623375796
+          },
+          "withCRT": 9816089124,
+          "excessT": 1389209124,
+          "bestCuts": [
+            [
+              1,
+              5775
+            ],
+            [
+              46,
+              10
+            ]
+          ],
+          "pricesSHA256": "dd6f39eedb72c20f1ba6fa55876c6ecf3fb9cc5fdda22b4e4a827d2d8cb83d4b"
+        },
+        {
+          "words": 49067,
+          "extraT": 16,
+          "dual": {
+            "need": 130565935,
+            "numerator": 1362767,
+            "denominator": 16384,
+            "discount": 3613792528322,
+            "support": 130581406,
+            "lowerT": 10639474794
+          },
+          "withCRT": 10832188122,
+          "excessT": 2405308122,
+          "bestCuts": [
+            [
+              1,
+              5776
+            ],
+            [
+              46,
+              9
+            ]
+          ],
+          "pricesSHA256": "77bf548ba1e8f71fb55eb00c9cf3035454eb43f549c3aecb3baee65b5a5840b7"
+        }
+      ]
+    }
+  ],
+  "traceFields": [
+    "tag",
+    "R",
+    "extraT",
+    "p",
+    "cut",
+    "activeProducts",
+    "billedReads",
+    "spills",
+    "arithmeticT",
+    "joinT",
+    "totalT"
+  ],
+  "traceRows": 283465,
+  "traceSHA256": "9108a0f7de5a4a3bc92472e4e13a747fc4e6c0258b9b2971073a8da94353690a",
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

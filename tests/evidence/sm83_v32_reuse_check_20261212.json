@@ -1,0 +1,147 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-reuse-check-v1",
+  "result": "PASS",
+  "qaSHA256": "c92559af4439f03e32a7ed2275262f15b54852eab9461e15eec34e74c66b05da",
+  "activeSHA256": "3f1e3dc9bebdb44395564d212a9797481f2f638146e5208d95cd3a4e3f6ce35c",
+  "inverseSHA256": "7908736dde91268ad2e0d411990cf11a5dcbc501e8d8602af76238e3f8908bdd",
+  "joinSHA256": "a502a09a98200179398ad4f213b8ec5dcc54a802125ed9bd7b50cc1851845f2a",
+  "frontSHA256": "ed6585c47b44dbd6f0075b2c70fe8dff9260fa5ebbf0cc6ac0a3624ba6bf75f5",
+  "inputs": [
+    {
+      "tag": "S1252",
+      "front": {
+        "primes": [
+          5779,
+          5783,
+          6619,
+          12289,
+          15269,
+          18433,
+          25453,
+          40961,
+          47051,
+          61441,
+          65521
+        ],
+        "matchedTriples": 1012,
+        "left": {
+          "rows": 506,
+          "cells": 1967867,
+          "activeReads": 1953282,
+          "distinct": 489854,
+          "duplicates": 1463428,
+          "prefixLinks": 1904255,
+          "zeroLinksSkipped": 131
+        },
+        "right": {
+          "rows": 506,
+          "cells": 835868,
+          "activeReads": 835219,
+          "distinct": 52722,
+          "duplicates": 782497,
+          "prefixLinks": 788718,
+          "zeroLinksSkipped": 59
+        },
+        "readsSHA256": "0e626db87983ec23895056afa4654c3e46820b98c880c561e0f146855b41c7a8",
+        "linksSHA256": "f5f6577a9a805c8aa3cca042713a7cbad6facfc54ee2970e425f290a61034991"
+      },
+      "crt": {
+        "joinPairs": 1737,
+        "inverseGroups": 4,
+        "fallback": 757,
+        "fromJoin": 1233,
+        "widths": [
+          1990,
+          995,
+          498,
+          249,
+          125,
+          63,
+          32,
+          16,
+          8,
+          4,
+          2,
+          1
+        ],
+        "merges": 1989,
+        "matchedPowers": 6634,
+        "boundBits": 28113,
+        "Mbits": 28124,
+        "Nbits": 27676,
+        "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e",
+        "modulusSHA256": "fee80ea60d3ec7d09ea3a63447508e7acdd44fb8588b45dd4933e73c38d4725f"
+      }
+    },
+    {
+      "tag": "L5778",
+      "front": {
+        "primes": [
+          5779,
+          5783,
+          6619,
+          12289,
+          15269,
+          18433,
+          25453,
+          40961,
+          47051,
+          61441,
+          65521
+        ],
+        "matchedTriples": 1012,
+        "left": {
+          "rows": 506,
+          "cells": 1389476,
+          "activeReads": 1387314,
+          "distinct": 60388,
+          "duplicates": 1326926,
+          "prefixLinks": 1328492,
+          "zeroLinksSkipped": 88
+        },
+        "right": {
+          "rows": 506,
+          "cells": 1387991,
+          "activeReads": 1385978,
+          "distinct": 60353,
+          "duplicates": 1325625,
+          "prefixLinks": 1327036,
+          "zeroLinksSkipped": 92
+        },
+        "readsSHA256": "496653766d0fe67c82cb55a926dc6630bb5820f191b66d8439b4641d1bb7d74c",
+        "linksSHA256": "87bb466a4d1438141f89253feb814da515240c3bd9ccdf1c0f1b4889d94d5bbd"
+      },
+      "crt": {
+        "joinPairs": 1978,
+        "inverseGroups": 4,
+        "fallback": 757,
+        "fromJoin": 1474,
+        "widths": [
+          2231,
+          1116,
+          558,
+          279,
+          140,
+          70,
+          35,
+          18,
+          9,
+          5,
+          3,
+          2,
+          1
+        ],
+        "merges": 2230,
+        "matchedPowers": 6634,
+        "boundBits": 31877,
+        "Mbits": 31890,
+        "Nbits": 31483,
+        "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0",
+        "modulusSHA256": "db2967a07249e2834be280e16bf13b3230d2f637f0c56cfde063929e3acbc4bc"
+      }
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

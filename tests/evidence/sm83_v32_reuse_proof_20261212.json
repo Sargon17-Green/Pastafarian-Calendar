@@ -1,0 +1,39 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-reuse-proof-v1",
+  "result": "PASS",
+  "kara": {
+    "limit": 5778,
+    "denominator": 67108864,
+    "slopeChecks": 5778,
+    "doublingChecks": 5778,
+    "throughX": 128,
+    "shapes": 8256,
+    "equalToMinimum": 0,
+    "twoChildren": 262144,
+    "threeChildren": 89440
+  },
+  "synthetic": {
+    "shapes": 14,
+    "masks": 7,
+    "uniqueProfiles": 98,
+    "words": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "capacityChecks": 882,
+    "equal": 277,
+    "strict": 605,
+    "maxGapT": 576,
+    "comparisonsSHA256": "708e4322b57a581e81fe78f644f11318b0501c7a3321656f971a5ff59a000193"
+  },
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}

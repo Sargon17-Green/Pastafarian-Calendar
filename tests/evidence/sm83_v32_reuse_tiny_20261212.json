@@ -1,0 +1,47 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "schema": "sm83-v32-reuse-tiny-v1",
+  "result": "PASS",
+  "inputs": 488,
+  "cutPrimePairs": 2638,
+  "sides": 5276,
+  "cells": 33185,
+  "joinTinySHA256": "d616286e43059d6b52489d307786b68f57259056d927307b8b86c1d529b8e44c",
+  "profilesSHA256": "6e7b7da992d5ed724053841dd1eb0081b0bb3bcf94c67e607e062ca2f0aa10fd",
+  "uniqueSchedules": 186,
+  "comparisons": 930,
+  "sideCapacityPairs": 26380,
+  "activeReads": 8600,
+  "prefixLinks": 8258,
+  "zeroLinksSkipped": 1,
+  "unlimitedSavedT": 280768,
+  "profiles": [
+    {
+      "words": 0,
+      "savedT": 0,
+      "remainingT": 401856
+    },
+    {
+      "words": 1,
+      "savedT": 191552,
+      "remainingT": 210304
+    },
+    {
+      "words": 2,
+      "savedT": 247152,
+      "remainingT": 154704
+    },
+    {
+      "words": 3,
+      "savedT": 262896,
+      "remainingT": 138960
+    },
+    {
+      "words": 4,
+      "savedT": 271440,
+      "remainingT": 130416
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
