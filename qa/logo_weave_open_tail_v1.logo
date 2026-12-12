@@ -1,0 +1,211 @@
+; PC-BRANCH-LOGO-IDO | QA izolita. Omna etiketi ja apertita.
+; B = 10^12. Arrayo de 0, longo ye 0, minima cifero ye 1.
+; La kapacito inkluzas un helpala cifero. La funcciono bezonas
+; la vektoro di resti, lua exakta nombro N e la rango o prefixo.
+; QA privata por valida stati. Ekstera kontrolilo verifikas N.
+to qa.ft.from :x :cap
+  localmake "a (array (:cap + 2) 0)
+  setitem 0 :a 0
+  if (bi.sign :x) = 0 [output :a]
+  localmake "d bi.digits :x
+  localmake "u 0
+  localmake "i 0
+  while [not emptyp :d] [
+    make "i (:i + 1)
+    make "u first :d
+    make "d butfirst :d
+    if not emptyp :d [make "u (:u + 10000 * (first :d)) make "d butfirst :d]
+    if not emptyp :d [make "u (:u + 100000000 * (first :d)) make "d butfirst :d]
+    setitem :i :a :u
+  ]
+  setitem 0 :a :i
+  output :a
+end
+
+to qa.ft.to :a
+  localmake "d []
+  localmake "u 0
+  localmake "v 0
+  localmake "i item 0 :a
+  if :i = 0 [output bi.zero]
+  repeat :i [
+    make "u item :i :a
+    make "v remainder :u 100000000
+    make "d fput (int ((:u - :v) / 100000000)) :d
+    make "d fput (int (:v / 10000)) :d
+    make "d fput (remainder :v 10000) :d
+    make "i (:i - 1)
+  ]
+  output bi.make 1 :d
+end
+
+to qa.ft.gt :a :b
+  localmake "i item 0 :a
+  if :i <> (item 0 :b) [output :i > (item 0 :b)]
+  repeat :i [
+    if (item :i :a) <> (item :i :b) [output (item :i :a) > (item :i :b)]
+    make "i (:i - 1)
+  ]
+  output "false
+end
+
+; Y=X*a/b, 0<a<=b. X e Y esas diferanta arrayi.
+; En singla paso legante de la supra fino, z=resto*B+cifero*a.
+; Se a+b<=9000, z<9*10^15<2^53. Altrakaze dividez la du termi
+; aparte e sumigez la resti. La transporto pos divido esas 0 o 1.
+to qa.ft.ratio :x :y :a :b
+  if (or (:a < 1) (:a > :b) (:b > 5778)) [output "false]
+  localmake "i item 0 :x
+  localmake "n :i
+  localmake "r 0
+  localmake "v 0
+  localmake "u 0
+  localmake "z 0
+  localmake "j 0
+  localmake "big ((:a + :b) > 9000)
+  repeat :n [
+    ifelse :big [
+      make "u (:r * 1000000000000)
+      make "z ((item :i :x) * :a)
+      make "v ((int (:u / :b)) + (int (:z / :b)))
+      make "r ((remainder :u :b) + (remainder :z :b))
+      if :r >= :b [make "v (:v + 1) make "r (:r - :b)]
+    ] [
+      make "z (:r * 1000000000000 + (item :i :x) * :a)
+      make "r remainder :z :b
+      make "v ((:z - :r) / :b)
+    ]
+    if :v >= 1000000000000 [
+      make "v (:v - 1000000000000)
+      make "j (:i + 1)
+      while [(item :j :y) = 999999999999] [
+        setitem :j :y 0
+        make "j (:j + 1)
+      ]
+      setitem :j :y ((item :j :y) + 1)
+    ]
+    setitem :i :y :v
+    make "i (:i - 1)
+  ]
+  if :r <> 0 [output "false]
+  if :n > 0 [if (item :n :y) = 0 [make "n (:n - 1)]]
+  setitem 0 :y :n
+  output "true
+end
+
+; Modifikas nur la unesma arrayo. :sign=1 por adicio, -1 por sustraho.
+to qa.ft.shift :a :b :sign
+  localmake "u item 0 :a
+  localmake "v item 0 :b
+  localmake "n :u
+  if :v > :n [make "n :v]
+  localmake "z 0
+  repeat :n [
+    if repcount <= :u [make "z (:z + (item repcount :a))]
+    if repcount <= :v [make "z (:z + :sign * (item repcount :b))]
+    ifelse :z < 0 [
+      setitem repcount :a (:z + 1000000000000)
+      make "z -1
+    ] [
+      ifelse :z >= 1000000000000 [
+        setitem repcount :a (:z - 1000000000000)
+        make "z 1
+      ] [
+        setitem repcount :a :z
+        make "z 0
+      ]
+    ]
+  ]
+  if :z < 0 [output "false]
+  if :z = 1 [make "n (:n + 1) setitem :n :a 1]
+  while [:n > 0] [
+    if (item :n :a) > 0 [setitem 0 :a :n output "true]
+    make "n (:n - 1)
+  ]
+  setitem 0 :a 0
+  output "true
+end
+
+to qa.ft.walk :v :total :arg :decode :lim
+  if not (qa.fw.pos :total) [output []]
+  if not listp :v [output []]
+  if (or (emptyp :v) ((count :v) > 47)) [output []]
+  localmake "s 0
+  localmake "c 1
+  foreach :v [
+    if not numberp ? [output []]
+    if (or (? < 0) (? <> int ?) (? > 122)) [output []]
+    if ? = 0 [if :s > 0 [output []] make "c (:c + 1)]
+    make "s (:s + ?)
+  ]
+  if not numberp :lim [output []]
+  if (or (:lim <> int :lim) (:lim < 1) (:lim > :s) (:s > 5778)) [output []]
+  localmake "start bi.small 1
+  ifelse :decode [
+    if not qa.fw.pos :arg [output []]
+    if bi.gt :arg :total [output []]
+    make "start :arg
+  ] [
+    if not listp :arg [output []]
+    if (count :arg) <> :lim [output []]
+  ]
+  localmake "cap (int (((count (bi.digits :total)) + 2) / 3))
+  localmake "n qa.ft.from :total :cap
+  localmake "q qa.ft.from :start :cap
+  localmake "prev qa.ft.from bi.zero :cap
+  localmake "a listtoarray :v
+  localmake "k count :v
+  localmake "out []
+  localmake "j 0
+  localmake "m 0
+  localmake "t 0
+  localmake "swap []
+  localmake "target 0
+  localmake "done "false
+  repeat :lim [
+    if not :decode [
+      make "target first :arg
+      make "arg butfirst :arg
+      if not numberp :target [output []]
+      if (or (:target <> int :target) (:target < :c) (:target > :k)) [output []]
+      if and (:target <> :c) ((item :target :a) = 1) [output []]
+    ]
+    make "t :s
+    make "j :k
+    make "done "false
+    while [not :done] [
+      make "m item :j :a
+      ifelse :j = :c [
+        setitem 0 :prev 0
+      ] [
+        if not (qa.ft.ratio :n :prev (:t - :m) (:t - 1)) [output []]
+      ]
+      ifelse :decode [make "done qa.ft.gt :q :prev] [make "done (:target = :j)]
+      ifelse :done [
+        if not (qa.ft.shift :n :prev -1) [output []]
+        ifelse :decode [
+          if not (qa.ft.shift :q :prev -1) [output []]
+          if qa.ft.gt :q :n [output []]
+        ] [
+          if not (qa.ft.shift :q :prev 1) [output []]
+        ]
+      ] [
+        make "swap :n
+        make "n :prev
+        make "prev :swap
+        make "t (:t - :m)
+        make "j (:j - 1)
+        if :j < :c [output []]
+      ]
+    ]
+    make "out fput :j :out
+    make "s (:s - 1)
+    setitem :j :a (:m - 1)
+    if :m = 1 [if :j <> :c [output []] make "c (:c + 1)]
+  ]
+  if :s = 0 [
+    if :c <> (:k + 1) [output []]
+    if not (equalp (qa.ft.to :n) [1 [1]]) [output []]
+  ]
+  output (list (reverse :out) (qa.ft.to :q) (qa.ft.to :n))
+end

@@ -1,0 +1,19 @@
+; PC-BRANCH-LOGO-IDO | Izolita QA. Nula redefino di la BI o nr.*.
+; Antauregulo por kanonikala magnitudi little-endian en bazo 10000.
+; d ciferi en la pozitiva denominatoro. Se h<d, omna h-cifera
+; komencala parto di la numeratoro esas < 10000^(d-1) <= den.
+; La unesma d-1 quociento-ciferi do esas 0, e la resto esas
+; la sama komencala parto. La originala proceduro finas la divido.
+to qa.fq.divmod :num :den
+  if equalp :den [0] [output []]
+  localmake "d count :den
+  if (count :num) < :d [output (list [0] :num)]
+  if :d = 1 [output bi.mag.divmod :num :den]
+  localmake "msd reverse :num
+  localmake "rest []
+  repeat (:d - 1) [
+    make "rest fput (first :msd) :rest
+    make "msd butfirst :msd
+  ]
+  output bi.mag.divmod.walk :msd :den [] :rest
+end
