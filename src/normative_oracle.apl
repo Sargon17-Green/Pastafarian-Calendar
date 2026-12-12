@@ -560,7 +560,16 @@
   candidates←SortYear5000 candidates
   r←c Sauce c
   stream←r AskBowl 1 SEAL_YEAR_5000
-  rank←stream ChooseRank 1↑⍴candidates
+  ⍝ Historischer Formrest bleibt als Umweg erhalten; die Auswahlschleuse entpackt nur die eine Zeilenzahl.
+  rank←1↑⍴candidates
+  :If ~(,1)≡⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl ist kein Einerelementvektor'
+  :EndIf
+  rank←↑rank
+  :If 0≠≢⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl blieb nicht skalar'
+  :EndIf
+  rank←stream ChooseRank rank
   chosen←candidates[rank;]
   z←5000x chosen[1] chosen[2] (GateGet chosen[1]) (GateGet chosen[2])
 ∇
@@ -600,7 +609,16 @@
   candidates←SortByLength candidates
   r←c Sauce GateGet openIdx
   stream←r AskBowl 1 SEAL_NEXT_YEAR
-  rank←stream ChooseRank 1↑⍴candidates
+  ⍝ Historischer Formrest bleibt als Umweg erhalten; die Auswahlschleuse entpackt nur die eine Zeilenzahl.
+  rank←1↑⍴candidates
+  :If ~(,1)≡⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl ist kein Einerelementvektor'
+  :EndIf
+  rank←↑rank
+  :If 0≠≢⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl blieb nicht skalar'
+  :EndIf
+  rank←stream ChooseRank rank
   chosen←candidates[rank;1]
   z←(known[1]+1) openIdx chosen (GateGet openIdx) (GateGet chosen)
 ∇
@@ -622,7 +640,16 @@
   candidates←SortByLength candidates
   r←c Sauce GateGet closeIdx
   stream←r AskBowl 1 SEAL_PREVIOUS_YEAR
-  rank←stream ChooseRank 1↑⍴candidates
+  ⍝ Historischer Formrest bleibt als Umweg erhalten; die Auswahlschleuse entpackt nur die eine Zeilenzahl.
+  rank←1↑⍴candidates
+  :If ~(,1)≡⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl ist kein Einerelementvektor'
+  :EndIf
+  rank←↑rank
+  :If 0≠≢⍴rank
+      ⎕ERROR 'Formflicken: Zeilenzahl blieb nicht skalar'
+  :EndIf
+  rank←stream ChooseRank rank
   chosen←candidates[rank;1]
   z←(known[1]-1) chosen closeIdx (GateGet chosen) (GateGet closeIdx)
 ∇

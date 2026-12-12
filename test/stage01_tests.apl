@@ -18,7 +18,7 @@
   :EndIf
 ∇
 
-∇ RunStage01OwnershipTests;ctxA0;ctxB0;a1;a2;a3;b1;b2;b3;retryBase;r0;r1;r2;rAfterFailure;quiet;noisy;initialSemantic;ec;tampered;semanticCopy
+∇ RunStage01OwnershipTests;ctxA0;ctxB0;a1;a2;a3;b1;b2;b3;retryBase;r0;r1;r2;rAfterFailure;quiet;noisy;initialSemantic;ec;tampered;semanticCopy;formRoh;formSkalar
   ctxA0←FOUNDATION_DAY MonsterNewContext FOUNDATION_DAY+10
   ctxB0←(FOUNDATION_DAY+100) MonsterNewContext FOUNDATION_DAY+120
 
@@ -36,7 +36,7 @@
   AssertEqual (⊂MonsterBaseSemanticState b1) (⊂MonsterBaseSemanticState b3) (⊂'Auch die Reihenfolge B-A-B verändert den semantischen Zustand von B nicht')
   AssertEqual (⊂'NEW') (⊂⊃ctxA0[CTX_STATUS]) (⊂'Die Ausführung einer Kontextkopie verändert den ursprünglichen Kontext A nicht')
   AssertEqual (⊂'NEW') (⊂⊃ctxB0[CTX_STATUS]) (⊂'Die Ausführung von A verändert den noch nicht ausgeführten Kontext B nicht')
-  AssertEqual (⊂2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂'Ein fremder Aufruf kann den bestätigten Zustand eines anderen Kontexts nicht erweitern')
+  AssertEqual (⊂,2) (⊂⍴MonsterBaseSemanticState ctxB0) (⊂'Ein fremder Aufruf kann den bestätigten Zustand eines anderen Kontexts nicht erweitern')
   semanticCopy←MonsterBaseSemanticState a1
   semanticCopy[1]←semanticCopy[1]+999x
   AssertEqual (⊂FOUNDATION_DAY) (⊂(MonsterBaseSemanticState a1)[1]) (⊂'Eine veränderte Ergebniskopie kann nicht in den Kontext zurückschreiben')
@@ -56,8 +56,26 @@
 
   a3←MonsterBaseExecute a1
   AssertEqual (⊂MonsterBaseSemanticState a1) (⊂MonsterBaseSemanticState a3) (⊂'Eine erneute Ausführung eines bereits erfolgreichen Kontexts ändert dessen semantisches Ergebnis nicht')
-  AssertTrue (⊂MonsterBasePendingIsEmpty a3) (⊂'Nach erfolgreicher Bestätigung bleibt kein ausstehender Zustand zurück')
-  AssertTrue (⊂MonsterBaseRollbackIsEmpty a3) (⊂'Nach erfolgreicher Bestätigung bleibt keine Wiederherstellungskopie zurück')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBasePendingIsEmpty a3
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Nach erfolgreicher Bestätigung bleibt kein ausstehender Zustand zurück')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBaseRollbackIsEmpty a3
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Nach erfolgreicher Bestätigung bleibt keine Wiederherstellungskopie zurück')
 
   retryBase←(FOUNDATION_DAY-50) MonsterNewContext FOUNDATION_DAY+75
   initialSemantic←MonsterBaseSemanticState retryBase
@@ -70,14 +88,50 @@
   AssertEqual (⊂MonsterBaseSemanticState r0) (⊂MonsterBaseSemanticState r2) (⊂'Zwei injizierte, wiederherstellbare Fehler ändern das erfolgreiche semantische Ergebnis nicht')
   AssertEqual (⊂1) (⊂⊃r1[CTX_RECOVERY_DEPTH]) (⊂'Ein injizierter Fehler führt genau zu einer Wiederherstellung')
   AssertEqual (⊂2) (⊂⊃r2[CTX_RECOVERY_DEPTH]) (⊂'Zwei injizierte Fehler führen genau zu zwei Wiederherstellungen')
-  AssertTrue (⊂MonsterBasePendingIsEmpty r2) (⊂'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück')
-  AssertTrue (⊂MonsterBaseRollbackIsEmpty r2) (⊂'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBasePendingIsEmpty r2
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Auch nach erfolgreicher Wiederholung bleibt kein ausstehender Zustand zurück')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBaseRollbackIsEmpty r2
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Auch nach erfolgreicher Wiederholung bleibt keine Wiederherstellungskopie zurück')
 
   ec←⎕EC 'retryBase MonsterBaseRunTransaction 3'
   AssertEqual (⊂0) (⊂ec[1]) (⊂'Ein überschrittenes Wiederholungsbudget wirft einen Fehler statt eine Ersatzantwort zu liefern')
   AssertEqual (⊂initialSemantic) (⊂MonsterBaseSemanticState retryBase) (⊂'Nach erschöpftem Wiederholungsbudget bleibt der zuletzt bestätigte Zustand des Aufrufers unverändert')
-  AssertTrue (⊂MonsterBasePendingIsEmpty retryBase) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keinen ausstehenden Zustand in den Aufrufer lecken')
-  AssertTrue (⊂MonsterBaseRollbackIsEmpty retryBase) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keine Wiederherstellungskopie in den Aufrufer lecken')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBasePendingIsEmpty retryBase
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keinen ausstehenden Zustand in den Aufrufer lecken')
+  ⍝ Lokaler Altlastenflicken: alter Rückgabewert, strenge Formschleuse, danach dieselbe Assertion.
+  formRoh←MonsterBaseRollbackIsEmpty retryBase
+  :If 1≠≢⍴formRoh ⋄ ⎕ERROR 'Bool-Rangflicken' ⋄ :EndIf
+  :If ~(,1)≡⍴formRoh ⋄ ⎕ERROR 'Bool-Formflicken' ⋄ :EndIf
+  :If 110≠⎕DR formRoh ⋄ ⎕ERROR 'Bool-Typflicken' ⋄ :EndIf
+  :If ~∧/formRoh∊0 1 ⋄ ⎕ERROR 'Bool-Wertflicken' ⋄ :EndIf
+  formSkalar←↑formRoh
+  :If (0≠≢⍴formSkalar)∨110≠⎕DR formSkalar ⋄ ⎕ERROR 'Bool-Skalarflicken' ⋄ :EndIf
+  :If ~(,formSkalar)≡formRoh ⋄ ⎕ERROR 'Bool-Rückflicken' ⋄ :EndIf
+  AssertTrue (⊂formSkalar) (⊂'Ein fehlgeschlagener Wiederholungsversuch kann keine Wiederherstellungskopie in den Aufrufer lecken')
   rAfterFailure←MonsterBaseExecute retryBase
   AssertEqual (⊂MonsterBaseSemanticState r0) (⊂MonsterBaseSemanticState rAfterFailure) (⊂'Ein fehlgeschlagener Versuch vor einem erneuten Aufruf verändert das spätere erfolgreiche Ergebnis nicht')
 
@@ -127,7 +181,7 @@
   sauceB←(FOUNDATION_DAY+1) Sauce FOUNDATION_DAY-1
   sauceA2←FOUNDATION_DAY Sauce FOUNDATION_DAY
   AssertEqual (⊂sauceA1) (⊂sauceA2) (⊂'Ein anderer Sauce-Aufruf zwischen zwei gleichen Aufrufen verändert deren Ergebnis nicht')
-  AssertTrue (⊂2=⍴sauceB) (⊂'Auch ein abweichender Sauce-Aufruf besitzt genau die beiden normativen Ergebnisbestandteile')
+  AssertTrue (⊂(,2)≡⍴sauceB) (⊂'Auch ein abweichender Sauce-Aufruf besitzt genau die beiden normativen Ergebnisbestandteile')
 
   ec←⎕EC 'CutletFamilyUnrank 6 3 2 5'
   AssertEqual (⊂0) (⊂ec[1]) (⊂'Ein erwarteter Schnitzel-DP-Fehler wird kontrolliert signalisiert')
@@ -312,8 +366,8 @@
   s1←FOUNDATION_DAY Sauce FOUNDATION_DAY
   s2←FOUNDATION_DAY Sauce FOUNDATION_DAY
   AssertTrue (⊂s1≡s2) (⊂'Der normative Sauce-Lauf ist deterministisch')
-  AssertEqual (⊂6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')
-  AssertEqual (⊂6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')
+  AssertEqual (⊂,6) (⊂⍴⊃s1[1]) (⊂'Der Sauce-Lauf endet mit genau sechs Schüsseln')
+  AssertEqual (⊂,6) (⊂⍴⊃s1[2]) (⊂'Der Sauce-Lauf bewahrt genau die Ordnung von Tropfen 46')
 
   ctx←FOUNDATION_DAY MonsterNewContext FOUNDATION_DAY
   AssertTrue (⊂MonsterBaseValidate ctx) (⊂'Der neutrale Basiskontext ist gültig')
