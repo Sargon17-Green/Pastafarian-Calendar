@@ -429,3 +429,20 @@ CANONICAL_STAGE48_CONTRACT=docs/STAGE48_DISCOVERY24_CONTRACT.md
 CANONICAL_STAGE48_ACCEPTANCE=NOT_ACCEPTED
 
 Старий поденний маршрут підтримує кількість днів у місяці, не перевіряючи загальний порядок. Прогноз — шість хибних слів і перший ідентифікатор 18 у році 5000. До перевірки запуску прийняття немає.
+
+## 2026-12-12 — Канонічний Stage48 DISCOVERY24 прийнято
+
+CANONICAL_STAGE48_ACCEPTANCE=ACCEPTED_EXPECTED_RED
+TEST_HEAD=043211bb008dcdec36ab884a2bb4030023f73f8d
+TREE=43e01428fbbf1bcca122ab7466a5ec3fd9c79b7d
+PARENT=90fe207e4edaaa65be93b90485b7ab102f0ccb2e
+RUN=48990984975
+JOB=150685200286
+ARTIFACT=16624215773
+ZIP_SHA256=c06530dc46f603417ca5f6f48ac67be8bbb965c618492e6c6bd3ce7bb7e073fc
+ZIP_BYTES=6740
+NATIVE_LOG_SHA256=c8c6b1c246735c19f124e17c7944419d2b53585986ba3ef08db49390fb7eede3
+PRODUCTION_GATE=NOT_ACCEPTED
+CANONICAL_NEXT=STAGE49_PATCH24
+
+Доведено шість відхилень на малих входах незалежним повним перебором слів. На 1 та 3 порядок першої й останньої появи правильний, обраний ранг хибний. На 2, 4, 5, 6, 7 порушено порядок. У 4244 днях точні кратності для 45 місяців, перший ідентифікатор 18. Увесь журнал 12685 байтів, 27 рядків і маркер, CRC 16/16, маніфест 13/13, коди 0, самотест 9/9, кроки й архів звірено. Далі точний вибір цілого слова.

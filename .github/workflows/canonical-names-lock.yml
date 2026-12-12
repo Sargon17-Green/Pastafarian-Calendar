@@ -105,6 +105,12 @@ on:
       - 'test/run_stage48_discovery24_tests.sh'
       - 'docs/STAGE48_DISCOVERY24_CONTRACT.md'
       - '.github/workflows/chapel-stage48-discovery24.yml'
+      - 'src/Patch24LegalWeaving.chpl'
+      - 'test/stage49_patch24_tests.chpl'
+      - 'test/stage49_patch24_audit.py'
+      - 'test/run_stage49_patch24_tests.sh'
+      - 'docs/STAGE49_PATCH24_CONTRACT.md'
+      - '.github/workflows/chapel-stage49-patch24.yml'
   pull_request:
 
 permissions:
