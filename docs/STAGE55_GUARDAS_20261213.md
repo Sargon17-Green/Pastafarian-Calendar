@@ -1,0 +1,20 @@
+# Etapa 55 — guardas da procura e da integração pública
+
+Inspeção estática de `src/` em `d9e5399bf33aa47c57c3fd57eb9e523169e01638`. Não comprova execução dos casos 45–47.
+
+| Unidade Pascal e linhas | Consequência para a extensão |
+|---|---|
+| `Stage33YearSelection.pas` 22–33, 91–112, 164–210, 212–237 | Apenas `Portao` é virtual. A implementação antiga recusa índices fora de ±4096. `LocateYear` limita a 1024 transições e não é a procura pública da etapa 54. O seletor de prefixos pode herdar diretamente `Year5000`, `PreviousYear` e `NextYear`. |
+| `Stage33YearLimitPatch.pas` 8–10, 21–57 e `Stage33YearSelection.pas` 122–162 | A geração histórica examina até 5781. A família admissível exige pelo menos seis intervalos e 252–5778 dias. O filtro precede a ordenação estável por duração e o desempate local por abertura. |
+| `Stage52OpeningDiscovery.pas` 12–36 e `Stage53OpeningPatch.pas` 13–35 | A procura começa sempre em 5000, admite ambas as pontas e recusa o passo 1025. Na igualdade com a abertura, o remendo retrocede uma vez, verifica fecho e numeração e exige (abertura, fecho]. Reiniciar a mesma chamada a cada lote regressaria à âncora. |
+| `Stage54Calendar.pas` 50–84, 107–114, 150–159, 244–253 | O gestor instancia um seletor com guarda própria de ±4096 antes do acesso herdado. A fase 10 calcula a âncora, conserva o salto por 365 como diagnóstico, chama a procura corrigida e verifica os dois portões. A cache só é consultada na fase 20. |
+| `Stage42CutletPartitionDiscovery.pas` 21–24, 31–44 e `Stage43CutletPartitionPatch.pas` 14–28, 46–65, 75–82 | Ambas impõem ±4096 antes de subtrair índices. A segunda valida extremos e localiza o corte interior. Sem corte obrigatório, a seleção volta à primeira. Os dois ramos precisam de cobertura. |
+| `Stage54YearBuilder.pas` 192–225, 265–267 | O construtor usa o deslocamento obrigatório, escolhe a composição e relê cada fronteira pelo seletor. A assinatura inclui cálculo, número de ano, índices absolutos e dias dos portões. |
+| `Stage39YearStructureCache.pas` 91–132 e `Stage54Calendar.pas` 268–303 | A chave converte o ano para Int64, suficiente para 1, 0 e −1. Revalidar cálculo e extremos, mantendo a confirmação só após construção completa e a dupla leitura dos cinco campos. Não inferir alcance ilimitado nem capacidade global limitada. |
+
+## Proposta verificável
+
+1. Manter as guardas históricas nas entradas antigas. No percurso segmentado, só servir portões do prefixo comprovado desde a fundação. O último candidato válido não prova que a família terminou. O seletor pede também o primeiro portão exterior ao limite histórico. A partir de um portão fixo, 138 intervalos bastam para essa sentinela, pois 138 × 42 = 5796. Na âncora, cobrir os dois lados de C. Se faltar um portão, recusar a transição sem confirmar progresso.
+2. Na procura por trechos, conservar o estado no coordenador desde a âncora, com no máximo 1024 passos por chamada e os limites de cada processo. Preservar a procura inclusiva e a correção de abertura uma só vez. Confirmar ambos os índices e os dias adjacentes, número ±1, pergunta, selo, família integral ordenada, cardinalidade e posição. Não importar um cursor a partir de um recibo isolado.
+3. Na partição segmentada, autorizar índices absolutos distantes apenas depois de verificar a cobertura e os extremos. Calcular a diferença em BigInt antes de converter para inteiro e exigir 6–137 intervalos, 6–17 partes e número de partes até ao total de intervalos. Reutilizar as rotinas internas de composição do ramo legado e do filtrado. Preservar os índices absolutos na seleção, na leitura de portões e na assinatura.
+4. Ensaiar falta da sentinela, travessia de ±4096, passagem de 1024 para 1025, igualdade na abertura entre lotes, cálculo divergente, alteração do último candidato e falha antes da confirmação. Só depois provar pela função pública os cinco campos dos anos 1, 0 e −1, com cache fria e quente e comparação independente. A partir de 5000 são 4999, 5000 e 5001 retrocessos. A abertura do ano −1 pertence ao ano −2 e exige mais um passo se for consultada.
