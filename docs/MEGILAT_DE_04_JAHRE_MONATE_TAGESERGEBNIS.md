@@ -74,15 +74,15 @@ Nachdem alle Aufteilungen auf diese Weise geordnet wurden, befrage die zweite Sc
 
 Dies sind die siebzehn Namen der Koteletts, in der angegebenen Reihenfolge:
 
-- Arad
+- Bronze
 - Fuchs
 - Niere
 - Lagasch
 - Gedanke
-- Vier Teile von neun
+- Vier Teile von Neun
 - Palgurasch
-- Guma
-- Büschel
+- Zypergras
+- Cluster
 - Skorpion
 - Asche
 - Weizen
@@ -90,9 +90,9 @@ Dies sind die siebzehn Namen der Koteletts, in der angegebenen Reihenfolge:
 - Lachen
 - Akkad
 - Horn
-- Der leere Krug
+- Das leere Gefäß
 
-Der Name „Vier Teile von neun“ ist ein einziger Name. „Palgurasch“ ist lediglich eine Verbindung von Lauten. „Der leere Krug“ ist ein Name und bedeutet nicht, dass das Kotelett keine Tage enthält.
+Der Name „Vier Teile von Neun“ ist ein einziger Name. „Palgurasch“ ist lediglich eine Verbindung von Lauten. „Das leere Gefäß“ ist ein Name und bedeutet nicht, dass das Kotelett keine Tage enthält.
 
 Wähle aus den oben geschriebenen Namen so viele verschiedene Namen aus, wie es Koteletts im Jahr gibt, und ordne sie in einer Reihe an.
 
@@ -197,15 +197,15 @@ Wähle nicht jeden Tag einzeln aus. Die Auswahl betrifft das gesamte Gewebe.
 
 Dies sind die siebenundvierzig Namen der Monate, in der angegebenen Reihenfolge:
 
-- Lehm
+- Ton
 - Granatapfel
-- Ellbogen
+- Ellenbogen
 - Neid
 - Eridu
 - Zahnpasta
-- Drei Teile von fünf
-- Karshumab
-- Tiger
+- Drei Teile von Fünf
+- Karschumav
+- Leopard
 - Zinn
 - Nebel
 - Weihrauch
@@ -227,7 +227,7 @@ Dies sind die siebenundvierzig Namen der Monate, in der angegebenen Reihenfolge:
 - Ninive
 - Frosch
 - Pech
-- Kerze
+- Lampe
 - Die geschlossene Tür
 - Sesam
 - Nacken
@@ -245,9 +245,9 @@ Dies sind die siebenundvierzig Namen der Monate, in der angegebenen Reihenfolge:
 - Bogen
 - Sand
 
-Der Name „Drei Teile von fünf“ ist ein einziger Name. „Karshumab“ ist lediglich eine Verbindung von Lauten. Sowohl „Zahnpasta“ als auch „Die geschlossene Tür“ sind jeweils ein einzelner Name.
+Der Name „Drei Teile von Fünf“ ist ein einziger Name. „Karschumav“ ist lediglich eine Verbindung von Lauten. Sowohl „Zahnpasta“ als auch „Die geschlossene Tür“ sind jeweils ein einzelner Name.
 
-Aus dem Namen eines Monats lässt sich nichts über seine Länge, seine Lage, sein Wesen, sein Kotelett oder sein Jahr ableiten. Der Monat Lehm besteht nicht aus Lehm, und der Monat Tiger verschlingt nicht den Monat, der auf ihn folgt.
+Aus dem Namen eines Monats lässt sich nichts über seine Länge, seine Lage, sein Wesen, sein Kotelett oder sein Jahr ableiten. Der Monat Ton besteht nicht aus Ton, und der Monat Leopard verschlingt nicht den Monat, der auf ihn folgt.
 
 Wähle aus den oben geschriebenen Namen so viele verschiedene Namen aus, wie es Monate im Jahr gibt, und ordne sie in einer Reihe an.
 
