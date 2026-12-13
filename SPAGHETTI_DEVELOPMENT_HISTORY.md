@@ -375,3 +375,19 @@ Die unveränderte Gleichheitsprüfung der Stufe 20 läuft für alle 46 Tropfen o
 ### Ergebnis der nativen Prüfung
 
 Bei allen 46 Tropfen stimmen sowohl die 276 einzeln geprüften Schüsselinhalte als auch die 276 fortgesetzten Werte mit der Referenz überein. Die historische Folge bleibt vollständig reproduzierbar. [Prüfbericht der Stufe 21](audit_evidence/STAGE21_PATCH10_20261213.md).
+
+## Stufe 22 — DISCOVERY 11
+
+### Was zunächst angenommen wurde
+
+Nach dem letzten Tropfen enthält das Ordnungsfeld die Reihenfolge von Tropfen 46. Die alte Küche verwendet dasselbe Feld für die Rührfolge jeder weiteren Runde. Sie gibt am Schluss die zuletzt eingetragene Reihenfolge zusammen mit den sechs Endinhalten zurück.
+
+### Lesart A1
+
+In Runde r wird zur Summe der sechs alten Schüsselinhalte zuerst 149 × r addiert. Erst danach wird mit `SavePatch` einmal gespeichert. Dieser gespeicherte Wert bestimmt den Rang und geht in jede der sechs Mischungen derselben Runde ein. A1 legt diese Lesart fest, weil vor dem Zuschlag kein eigener Speicherschritt vorgesehen ist. Die Probe vergleicht den Wert in jeder Runde mit `PostStirSavedSum` und mit der ausdrücklich berechneten Summe samt Zuschlag.
+
+### Was untersucht wird
+
+Bei identischem Ausgangs- und Zieltag am Gründungstag gehört zu Tropfen 46 die Reihenfolge 4, 5, 2, 3, 6, 1. Schon die erste Nachrührrunde hat den Rang 491 und die Rührfolge 5, 1, 3, 6, 2, 4. Die zwölfte Runde hat den Rang 116 und die Rührfolge 1, 6, 5, 2, 4, 3.
+
+Für jede Runde prüft die Probe die Rührfolge und die sechs neuen Inhalte. Anschließend vergleicht sie die tatsächlich ausgegebene Reihenfolge mit der von Tropfen 46. Erwartet werden zwölf abweichende Folgen mit zehn passenden und 62 abweichenden Einzelkennungen. Alle 72 Schüsselinhalte sollen stimmen. Der vollständige Aufruf wird außerdem mit der unabhängigen Referenz `Sauce` verglichen.

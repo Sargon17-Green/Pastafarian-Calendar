@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 21 von 55](audit_evidence/STAGE21_PATCH10_20261213.md) ist abgenommen. Bei allen 46 Tropfen stimmen sowohl die 276 einzeln geprüften Schüsselinhalte als auch die 276 fortgesetzten Werte mit der Referenz überein. Die historische Folge bleibt vollständig reproduzierbar.
+[Stufe 21 von 55](audit_evidence/STAGE21_PATCH10_20261213.md) ist abgenommen. Stufe 22 untersucht, welche Reihenfolge die alte Küche nach den zwölf Nachrührrunden ausgibt. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -53,6 +53,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/stir_legacy.apl` — historischer Rührweg und Flicken mit getrennter Berechnung und Übernahme.
 - `test/stage20_tests.apl` — historische Rührfolge und ursprüngliche Gleichheitsprüfung.
 - `test/stage21_tests.apl` — 46 Einzelversuche und die vollständige aktive Rührfolge.
+- `src/post_stir_legacy.apl` — zwölf Nachrührrunden mit gemeinsamem Ordnungsfeld für Berechnung und Ausgabe.
+- `test/stage22_tests.apl` — Rundenwerte nach A1, Ränge, Schüsselinhalte und Vergleich der Reihenfolgen.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -63,6 +65,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Zuletzt `src/stir_legacy.apl`, `test/stage20_tests.apl` und `test/stage21_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Danach `src/stir_legacy.apl`, `test/stage20_tests.apl` und `test/stage21_tests.apl` laden. Zuletzt `src/post_stir_legacy.apl` und `test/stage22_tests.apl` laden.
 
-Einmal `RunStage21Tests` aufrufen. Über `RunStage20Tests` laufen alle früheren Tests einschließlich der historischen Rührfolge. Die aktive Probe vergleicht bei jedem der 46 Tropfen alle sechs Schüsselinhalte mit der Referenz. Die Einzelversuche beginnen mit dem korrekten Vorzustand. Die parallel geprüfte Folge verwendet jeweils das eigene Ergebnis der vorherigen Runde.
+Einmal `RunStage22Tests` aufrufen. Über `RunStage21Tests` laufen alle früheren Tests. Für den Gründungstag als Ausgangs- und Zieltag prüft die neue Probe den Zustand nach Tropfen 46 sowie alle zwölf Nachrührrunden. Sie vergleicht die sechs Endinhalte und die ausgegebene Reihenfolge getrennt mit der vollständigen Referenz.
