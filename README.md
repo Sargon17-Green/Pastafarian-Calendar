@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 16 von 55 (DISCOVERY 08) auf Basis der [abgenommenen Stufe 15](audit_evidence/STAGE15_PATCH07_20261213.md). Der historische Entpacker zählt die Schüsselreihenfolgen ab null. Der aktive Aufruf reicht die einbasierte Ordnungsnummer weiter. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 16 von 55](audit_evidence/STAGE16_DISCOVERY08_20261213.md) ist abgenommen. Alle 720 gültigen Altränge stimmen mit der unabhängigen Referenz überein. Der historische Aufruf liefert bei 1 bis 719 die jeweils nächste Ordnung. Bei 720 und 1440 erreicht er den unzulässigen Rang 720.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

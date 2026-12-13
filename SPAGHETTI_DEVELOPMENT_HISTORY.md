@@ -271,3 +271,7 @@ Die Nullzeile steht dauerhaft am Index 0. Alle elf Mahlzeilen und 138 sichtbaren
 Die Prüfung vergleicht die 720 zulässigen Altränge mit der unabhängigen Referenz. Jede Folge muss genau die sechs Kennungen enthalten und lexikografisch auf die vorherige folgen. Da es genau 6! = 720 Anordnungen gibt, belegt eine streng wachsende Folge von 720 solchen Permutationen die vollständige Ordnung.
 
 Beim Tropfenwert 1 wird die Folge 1, 2, 3, 4, 6, 5 erwartet, während die Referenz 1, 2, 3, 4, 5, 6 verlangt. Die Probe vergleicht für die Werte 1 bis 719 jede tatsächlich gelesene Folge mit der verlangten und der nächsten Folge. Beim Wert 720 erwartet sie denselben Fehler wie beim direkten Aufruf mit dem unzulässigen Altrang 720. Die Werte 721 und 1440 prüfen die Wiederholung nach einem weiteren Umlauf.
+
+### Ergebnis der nativen Prüfung
+
+Alle 720 gültigen Altränge stimmen mit der unabhängigen Referenz überein. Der historische Aufruf liefert bei 1 bis 719 die jeweils nächste Ordnung. Bei 720 und 1440 erreicht er den unzulässigen Rang 720. [Prüfbericht der Stufe 16](audit_evidence/STAGE16_DISCOVERY08_20261213.md).
