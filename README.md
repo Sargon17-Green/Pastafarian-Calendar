@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 2 von 55](audit_evidence/STAGE02_DISCOVERY01_20261213.md) ist abgenommen. Der Kandidat für Stufe 3 (PATCH 01) legt um den historischen Rest einen Flicken, der ausschließlich 0 durch M ersetzt. Der native Nachweis und die Abnahme stehen aus.
+[Stufe 3 von 55](audit_evidence/STAGE03_PATCH01_20261213.md) ist abgenommen. Der Altweg liefert für M, 2M, 3M und M+1 weiterhin 0, 0, 0 und 1. Der aktive Weg liefert M, M, M und 1. Alle vier Vergleiche, die 21 Grenzfälle und die ursprüngliche Suite bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

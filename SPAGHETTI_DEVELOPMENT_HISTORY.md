@@ -47,3 +47,7 @@ Am 13.12.2026 bestätigte NARS2000 die Vorhersage. Bei M, 2M und 3M lieferte der
 Für jede ganze Zahl x gilt x = qM + r mit 0 ≤ r < M. Ist r positiv, so hat x−1 den Rest r−1 und SAVE liefert r. Ist r gleich 0, so hat x−1 den Rest M−1 und SAVE liefert M. Das gilt auch für x = 0 und für negative Eingaben. Der Flicken nimmt genau diese Fallunterscheidung vor.
 
 Die bisherige Regression läuft jetzt für alle vier Eingaben ohne Fehlerfang. Der Test ruft den Altweg zusätzlich direkt auf und prüft die drei historischen Abweichungen und die Kontrolle. Die neue Suite prüft für k von −3 bis 3 die Eingaben kM−1, kM und kM+1 gegen feste Werte und die unabhängige Referenz.
+
+### Ergebnis der nativen Prüfung
+
+Der Altweg liefert für M, 2M, 3M und M+1 weiterhin 0, 0, 0 und 1. Der aktive Weg liefert M, M, M und 1. Alle vier Vergleiche, die 21 Grenzfälle und die ursprüngliche Suite bestanden. [Prüfbericht der Stufe 3](audit_evidence/STAGE03_PATCH01_20261213.md).
