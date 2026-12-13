@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 8 von 55 (DISCOVERY 04) auf Basis der [abgenommenen Stufe 7](audit_evidence/STAGE07_PATCH03_20261213.md). Der historische Produktionsweg überschreibt die fünf Steine nacheinander. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 8 von 55](audit_evidence/STAGE08_DISCOVERY04_20261213.md) ist abgenommen. Die erste Zeile und der erste Stein der zweiten Zeile stimmten überein. Die übrigen 224 Stellen wichen ab. Damit waren eine vollständige Zeile grün und 45 Zeilen erwartungsgemäß rot. Alle früheren Tests bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

@@ -141,3 +141,7 @@ Der erste Stein der zweiten Zeile ergibt sich auf beiden Wegen aus 17² + 3 × 2
 | Erwartete Referenz | 378 | 1073 | 2375 | 6195 | 10493 |
 
 Die Suite prüft diese beiden Zeilen gegen feste Vorgaben und vergleicht alle 46 Zeilen einzeln. Übereinstimmende Zeilen durchlaufen die Gleichheitsprüfung ohne Fehlerfang. Bei abweichenden Zeilen muss der Vergleich nach festgestellter Ungleichheit einen Fehler auslösen. Die Zahl der Abweichungen in den weiteren Zeilen wird im Lauf ermittelt.
+
+### Ergebnis der nativen Prüfung
+
+Die erste Zeile und der erste Stein der zweiten Zeile stimmten überein. Die übrigen 224 Stellen wichen ab. Damit waren eine vollständige Zeile grün und 45 Zeilen erwartungsgemäß rot. Alle früheren Tests bestanden. [Prüfbericht der Stufe 8](audit_evidence/STAGE08_DISCOVERY04_20261213.md).
