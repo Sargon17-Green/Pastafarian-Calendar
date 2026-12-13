@@ -47,7 +47,7 @@ jobs:
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49000706666" -o prior/previous-native-names-lock.json
           jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="22c92b8a895df0376321ac15c107a6087bf70c16" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/150716520493" -o prior/previous-native-job.json
-          jq -e '.run_id==48988009649 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
+          jq -e '.run_id==49000706660 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49000706660/artifacts" -o prior/previous-native-artifacts.json
           jq -e 'any(.artifacts[]; .id==16628517755 and .digest=="sha256:5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc" and .size_in_bytes==866324)' prior/previous-native-artifacts.json >/dev/null
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/artifacts/16628517755/zip" -o extension.zip
