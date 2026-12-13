@@ -10,8 +10,8 @@ module Discovery09Adapter {
     var order: [1..6] int;
   }
 
-  // Retained for the reverse-rank diagnostic on ea33da9.
-  // The production Discovery09 route is implemented by LegacyBowlPours.
+  // Збережено для діагностики оберненого рангу в коміті ea33da9.
+  // Виробничий маршрут Discovery09 реалізовано в LegacyBowlPours.
   proc legacyReverseLexicographicOrder(const ref rank0: bigint): Discovery09PermutationResult {
     var result: Discovery09PermutationResult;
     const lastRank: bigint = 719;
