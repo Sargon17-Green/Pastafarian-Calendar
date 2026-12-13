@@ -4,7 +4,7 @@ CURRENT_KIND=PATCH
 CURRENT_PATCH=05
 LAST_COMPLETED_STAGE=10
 EXPECTED_REPOSITORY_STATE=GREEN
-FOREIGN_LANGUAGE_USAGE=NONE
+FOREIGN_LANGUAGE_USAGE=PYTHON_EXTERNAL_DISCARDED
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
 CROSS_IMPLEMENTATION_HASH_CHECKS=NO
@@ -76,3 +76,13 @@ Decizia 13 permite continuarea după acceptarea verificată a etapei 8 (revizia 
 Baza acceptată este a9318d41c3a816e0db3d992dec62e1aebafc644f. Conform §5, §9, §§10–12 și anexei B, accesul la picătura k trece prin poziția 8−k. Modulul istoric, indicele 15, calculul picăturilor și referința de test rămân intacte. Se cer 1 442 de verificări anterioare cu 56 de citiri active corecte, 212 suplimentare, 17 seturi de date și zero marcaje RED. Starea la implementare este STAGE11_NATIVE=NOT_RUN, STAGE11_ACCEPTANCE=NO, LAST_COMPLETED_STAGE=10/55. Data publică rămâne NOT_INTEGRATED.
 
 Înainte de implementare, o verificare exploratorie separată în Python a încălcat restricția de limbaj din §2. Fișierele temporare au fost eliminate. Nicio valoare din acel calcul nu a fost preluată în sursă, teste sau criteriile de acceptare. Codul și oracolul din această ramură folosesc J.
+
+### Rezultatul nativ din 13 decembrie 2026
+
+STAGE11_NATIVE=PASSED
+STAGE11_ACCEPTANCE=PENDING_OWNER_DECISION
+LAST_COMPLETED_STAGE=10/55
+
+Sursa testată este 5190941d3dd11d023b8c6fbfdf71a2fbb36acbbb, arbore d7efa1180195225985275ee20ad52e0d83be630b. Verificarea automată a catalogului a reușit în rularea 49104295087. Pe Windows x64, J9.7.1 a trecut 1 654/1 654 de aserțiuni distincte și 17/17 seturi de date. Au trecut atât cele 56 de citiri publice, cât și verificarea celor opt egalități și 48 de divergențe istorice. Niciun marcaj RED. Chitanța v31 este PASSED, iar codurile de ieșire sunt zero.
+
+Am rectificat câmpul FOREIGN_LANGUAGE_USAGE pentru a reflecta calculul exploratoriu extern eliminat înaintea implementării. În sursa testată, valoarea NONE descria numai codul livrat. §2 se aplică și calculelor temporare. Rezultatele în J dovedesc funcționarea PATCH 05 în domeniul testat. Decizia privind abaterea de la §2 rămâne a proprietarului. Nu se repetă v31. Etapa 12 nu a început.

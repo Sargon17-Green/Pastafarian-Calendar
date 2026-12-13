@@ -86,3 +86,7 @@ Decizia 13 permite continuarea după acceptarea verificată a etapei 8 (revizia 
 Pentru o picătură ascunsă cu rangul de apropiere k de la 1 la 7, folosiți verbul diadic `k calendarAscunsaSpaghete ctx`. Prima picătură se află la sfârșitul depozitului, iar ultima la început. Contextul păstrează depozitul în ordinea istorică. Cititorul direct rămâne disponibil pentru testarea erorii inițiale.
 
 Pe lângă regresiile anterioare, `test/stage10_discovery05_tests.ijs` cere toate cele 56 de citiri corecte și `test/stage11_patch05_tests.ijs` verifică traseul fiecărei citiri. Pentru acceptare sunt necesare 1 654 de aserțiuni distincte și 17 seturi de date în J. Execuția nativă este în așteptare.
+
+### Rezultat din 13 decembrie 2026
+
+Execuția nativă v31 a trecut integral. Situația acceptării este consemnată în `DEVELOPMENT_STAGE.md`. Ultima etapă acceptată este 10. Data publică rămâne neintegrată.

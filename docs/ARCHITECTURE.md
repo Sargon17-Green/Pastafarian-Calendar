@@ -72,3 +72,7 @@ Decizia 13 permite continuarea după acceptarea verificată a etapei 8 (revizia 
 Încărcătorul adaugă `src/stage11_ascunse_patch.ijs` după modulul etapei 10. Cele două intrări publice folosesc același traducător, `pozitieAscunsaPatch05`. Pentru fiecare rang k se iau coeficienții de la poziția 8−k și pietrele din rândul k. Calculul vechi rămâne responsabil pentru cele șapte tocări și SAVE. Rezultatul se scrie local în poziția 8−k. Numai depozitul complet intră în context la indicele 15.
 
 La citire, `ascunsaDupaApropierePatch05` transmite poziția tradusă către `ascunsaVeche`, care face trecerea la indicele J cu baza zero. Depozitul nu se inversează și nu se reconstruiește la citire. Testul cu un depozit injectat separă citirea efectivă de calcul. Nici istoricul picăturilor vizibile, nici data publică nu fac parte din acest pas.
+
+### Verificarea rutei active
+
+La revizia 5190941d3dd11d023b8c6fbfdf71a2fbb36acbbb, cele 56 de citiri publice au coincis cu referința J. Înlocuirea depozitului la indicele 15 cu șapte valori distincte a confirmat citirea din context pentru toate pozițiile. Cele opt depozite au rămas identice cu rezultatele constructorului vechi. Nu s-au schimbat modulul istoric 9cbabdd16c2a23796153a569cf3986987e4a2024 și oracolul 4a8f4923a911cd85dac22a223c0239ad2ff43bad.
