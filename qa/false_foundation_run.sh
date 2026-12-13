@@ -11,15 +11,25 @@ input=/dev/null
 if [[ $# -eq 5 ]]; then input=$(realpath -- "$5"); fi
 [[ $out =~ ^[a-z][a-z0-9_]*$ ]]
 case "$name" in
-  year|crossing|full|segment|verified_year|verified_fields|verified_walk) limit=600 ;;
-  isolation|depth|fixed_isolation|catalog|old_shell|fixed_shell|small|io|roundtrip|proof) limit=60 ;;
+  year|crossing|full|segment|verified_year|verified_fields|verified_walk|prefix|counts|dp_rank|dp_choose|dp_inverse|weave_first|weave_order|names|connected) limit=600 ;;
+  isolation|depth|fixed_isolation|catalog|old_shell|fixed_shell|small|io|roundtrip|proof|structure|dp_small|weave) limit=60 ;;
   *) exit 96 ;;
 esac
 printf '%s  %s\n' a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f "$exe" | sha256sum -c -
 case "$name" in
-  verified_year|verified_fields|verified_walk)
+  verified_year|verified_fields|verified_walk|structure|prefix|counts|dp_rank|dp_small|connected)
     (cd "$root" && sha256sum -c qa/false_foundation_inputs.sha256 && sha256sum -c evidence/false_foundation_gaps_20261213.sha256)
     cmp "$input" "$root/evidence/false_foundation_gaps_20261213.in" ;;
+  dp_choose|dp_inverse|weave_first|names)
+    (cd "$root" && sha256sum -c qa/false_foundation_inputs.sha256 && sha256sum -c evidence/false_foundation_gaps_20261213.sha256 && sha256sum -c evidence/false_foundation_transfers_20261213.sha256)
+    gap="$root/evidence/false_foundation_gaps_20261213.in"
+    counts="$root/evidence/false_foundation_counts_20261213.in"
+    lengths="$root/evidence/false_foundation_lengths_20261213.in"
+    case "$name" in
+      dp_choose|names) cmp "$input" <(cat "$gap" "$counts") ;;
+      dp_inverse) cmp "$input" <(cat "$gap" "$lengths") ;;
+      weave_first) cmp "$input" "$lengths" ;;
+    esac ;;
 esac
 cd -- "$dir"
 cmp programs.sha256 "$root/qa/false_foundation_programs.sha256"
