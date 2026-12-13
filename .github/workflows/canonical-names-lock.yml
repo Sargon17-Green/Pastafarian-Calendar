@@ -1010,3 +1010,63 @@ jobs:
           path: ${{ runner.temp }}/${{ env.FASE }}/
           if-no-files-found: error
           retention-days: 30
+
+  wat-stage55-lengua:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage55-lengua]')"
+    needs: verify
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      FASE: stage55-lengua
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compilar y validar las dos fuentes con la misma versión de WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/$FASE"
+          mkdir -p "$out"
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD^)" = "93fde10e1804a5522806433a717a6bdeec8af51b"
+          test "$(git rev-parse HEAD^:src/calendar_production.wat)" = "99beef71d31d35dc0d4d815f127496e5c4da4f0f"
+          test "$(git rev-parse HEAD:src/calendar_production.wat)" = "b659260723e0848f23a2ef451211d5b178fb9a67"
+          git show HEAD^:src/calendar_production.wat > "$out/anterior.wat"
+          cp src/calendar_production.wat "$out/actual.wat"
+          sha256sum -c CANONICAL_NAMES_LOCK.sha256
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          test "$(wat2wasm --version)" = "1.0.34"
+          test "$(wasm-validate --version)" = "1.0.34"
+          cd "$out"
+          wat2wasm --debug-names anterior.wat -o anterior.wasm
+          wat2wasm --debug-names actual.wat -o actual.wasm
+          wasm-validate anterior.wasm
+          wasm-validate actual.wasm
+          cmp anterior.wasm actual.wasm
+          echo "b4e434f371d18d71786853e4514ef78b68f583a7c9ec15ed010b1d9daea2f63d  actual.wasm" | sha256sum -c -
+          sha256sum anterior.wat actual.wat anterior.wasm actual.wasm | tee cotejo.txt
+
+      - name: Conservar identidad y manifiesto
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/$FASE"
+          mkdir -p "$out"
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/identity-ci.txt"
+          cd "$out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Subir evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-${{ env.FASE }}
+          path: ${{ runner.temp }}/${{ env.FASE }}/
+          if-no-files-found: error
+          retention-days: 30

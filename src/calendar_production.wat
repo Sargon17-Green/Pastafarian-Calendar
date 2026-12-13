@@ -1,6 +1,6 @@
 (module
   ;; Motor de calendario de producción separado; integración inicial acotada.
-  ;; El bootstrap y el oráculo histórico permanecen inalterados.
+  ;; El arranque y el oráculo histórico permanecen inalterados.
   (memory (export "memory") 1024 12288)
 
   (global $BASE i64 (i64.const 1073741824))
@@ -29,7 +29,7 @@
 
   (global $TMP7 i32 (i32.const 4608))
 
-  ;; PATCH04: cinco celdas aisladas para preservar old antes de ejecutar el legado.
+  ;; PATCH04: cinco celdas aisladas para preservar los valores anteriores antes de ejecutar el legado.
   (global $STONE_SNAPSHOT_W i32 (i32.const 5056))
   (global $STONE_SNAPSHOT_B i32 (i32.const 5120))
   (global $STONE_SNAPSHOT_S i32 (i32.const 5184))
@@ -100,7 +100,7 @@
 
   (func $hidden (param $k i32) (result i32) (call $addr (global.get $HIDDEN) (i32.sub (local.get $k) (i32.const 1))))
 
-  ;; PATCH05: conserva el almacenamiento legacy invertido y traduce el índice lógico 8-k.
+  ;; PATCH05: conserva el almacenamiento heredado invertido y traduce el índice lógico 8-k.
   (func $hidden_patch (param $k i32) (result i32)
     (call $hidden (i32.sub (i32.const 8) (local.get $k))))
 
@@ -508,7 +508,7 @@
           (i32.gt_u (local.get $a4) (i32.const 127)))
       (then (return (i32.const 2))))
 
-    ;; Add delta in base 2^30. All source limbs are loaded before any write.
+    ;; Sumar el incremento en base 2^30. Se leen todos los miembros antes de escribir.
     (local.set $carry (i64.extend_i32_u (local.get $delta)))
 
     (local.set $sum
@@ -563,7 +563,7 @@
     (if (i64.ne (local.get $carry) (i64.const 0))
       (then (return (i32.const 3))))
 
-    ;; M = [B-1, B-1, B-1, B-1, 127]. At most one subtraction is needed.
+    ;; M = [B-1, B-1, B-1, B-1, 127]. Basta a lo sumo una resta.
     (if (i32.gt_u (local.get $v4) (i32.const 127))
       (then
         (local.set $borrow (i64.const 0))
@@ -638,7 +638,7 @@
     (if (i32.eqz (local.get $out_len))
       (then (return (i32.const 3))))
 
-    ;; Commit only after every check and arithmetic step has succeeded.
+    ;; Confirmar solo tras superar las comprobaciones y completar las operaciones aritméticas.
     (i32.store (local.get $dst) (local.get $out_len))
     (i32.store offset=4 (local.get $dst) (local.get $v0))
     (i32.store offset=8 (local.get $dst) (local.get $v1))
@@ -676,7 +676,7 @@
   (func $muladd (param $acc i32) (param $a i32) (param $b i32) (call $r_mul (global.get $TMP3) (local.get $a) (local.get $b)) (call $sum_into (local.get $acc) (global.get $TMP3)))
 
   (func $mutateStonesWrong (param $i i32)
-    ;; DISCOVERY04: legado secuencial e in-place; cada escritura alimenta la siguiente.
+    ;; DISCOVERY04: legado secuencial sobre los mismos datos; cada escritura alimenta la siguiente.
     ;; trigo = SAVE(trigo*trigo + 3*cebada + i)
     (call $r_square (global.get $TMP1) (call $stone (local.get $i) (i32.const 1)))
     (call $copy_r (global.get $TMP2) (global.get $TMP1))
@@ -708,17 +708,17 @@
     (call $copy_r (call $stone (local.get $i) (i32.const 5)) (global.get $TMP2)))
 
   (func $patch_stones (param $i i32)
-    ;; Snapshot simultáneo de los cinco valores old; no se reutiliza ningún TMP.
+    ;; Copia simultánea de los cinco valores anteriores; no se reutiliza ningún TMP.
     (call $copy_r (global.get $STONE_SNAPSHOT_W) (call $stone (local.get $i) (i32.const 1)))
     (call $copy_r (global.get $STONE_SNAPSHOT_B) (call $stone (local.get $i) (i32.const 2)))
     (call $copy_r (global.get $STONE_SNAPSHOT_S) (call $stone (local.get $i) (i32.const 3)))
     (call $copy_r (global.get $STONE_SNAPSHOT_M) (call $stone (local.get $i) (i32.const 4)))
     (call $copy_r (global.get $STONE_SNAPSHOT_R) (call $stone (local.get $i) (i32.const 5)))
 
-    ;; Ejecutar la función legacy real sobre la fila clonada; su resultado se sobrescribe.
+    ;; Ejecutar la función heredada real sobre la fila clonada; su resultado se sobrescribe.
     (call $mutateStonesWrong (local.get $i))
 
-    ;; PATCH04: cada fórmula lee exclusivamente el snapshot old.
+    ;; PATCH04: cada fórmula lee exclusivamente la copia anterior.
     ;; trigo = SAVE(old_trigo^2 + 3*old_cebada + i)
     (call $r_square (global.get $TMP1) (global.get $STONE_SNAPSHOT_W))
     (call $copy_r (global.get $TMP2) (global.get $TMP1))
@@ -811,7 +811,7 @@
         (local.set $g (i32.add (local.get $g) (i32.const 1))) (br $grind)))
       (local.set $k (i32.add (local.get $k) (i32.const 1))) (br $again))))
 
-  ;; PATCH06: conservar la lectura legacy directa, incluso su supuesto incorrecto.
+  ;; PATCH06: conservar la lectura heredada directa, incluso su supuesto incorrecto.
   (func $legacyPrior (param $i i32) (param $back i32) (result i32)
     (call $drop (i32.sub (local.get $i) (local.get $back))))
 
@@ -1305,14 +1305,14 @@
       (then (call $r_add_small (local.get $dst) (local.get $dst) (i32.const 1)))))
 
   ;; DISCOVERY03: distancia histórica entre las etiquetas ya corregidas.
-  ;; Los tags i64 caben en M; la resta de magnitudes conserva cero literal.
+  ;; Las etiquetas i64 caben en M; la resta de magnitudes conserva cero literal.
   (func $oldDistance (param $ctag i32) (param $ttag i32) (param $dst i32)
     (if (i32.ge_s (call $cmp (local.get $ctag) (local.get $ttag)) (i32.const 0))
       (then (call $sub (local.get $dst) (local.get $ctag) (local.get $ttag)))
       (else (call $sub (local.get $dst) (local.get $ttag) (local.get $ctag)))))
 
   ;; PATCH03: conservar oldDistance como legado invocable y validar su resultado.
-  ;; Se compara con |t-c|. COUNT(5) es scratch porque el sentido se escribe después.
+  ;; Se compara con |t-c|. COUNT(5) sirve de espacio temporal porque el sentido se escribe después.
   ;; No usar TMP7: SAVE/DIVMOD lo utiliza internamente.
   (func $patchedDistance (param $c i32) (param $t i32) (param $dst i32)
     (local $chronological i32)
@@ -1897,7 +1897,7 @@
           (local.set $prevDay (local.get $curDay))
           (local.set $n (i32.add (local.get $n) (i32.const 1)))
           (br $reverseLoop)))
-        ;; Reanudar desde Fundación sin volver a calcular los gaps negativos.
+        ;; Reanudar desde Fundación sin volver a calcular los intervalos negativos.
         (call $w_assign (local.get $idx) (call $gate_table_idx (local.get $back) (i32.const 0)))
         (call $w_assign (local.get $day) (call $gate_table_day (local.get $back) (i32.const 0)))
         (block $forwardDone (loop $forwardLoop
@@ -3949,7 +3949,7 @@
     (local.set $offsetFromOpen (call $w_diff_small_owned (local.get $tDay) (call $year_open_day (local.get $year))))
     (if (i32.eqz (local.get $offsetFromOpen)) (then unreachable))
 
-    ;; La partición está expresada en huecos de puerta. Los offsets materializados durante
+    ;; La partición está expresada en huecos de puerta. Los desplazamientos materializados durante
     ;; build_year_structure permiten resolver la chuleta sin recalcular salsa ni puertas.
     (local.set $k (i32.const 0))
     (local.set $gateCursor (i32.const 0))

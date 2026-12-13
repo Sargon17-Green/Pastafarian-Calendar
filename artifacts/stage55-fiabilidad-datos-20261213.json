@@ -1,0 +1,645 @@
+{
+  "resumen": {
+    "sha": "93fde10e1804a5522806433a717a6bdeec8af51b",
+    "blob": "99beef71d31d35dc0d4d815f127496e5c4da4f0f",
+    "consultas": 6,
+    "alternadas": 2,
+    "pruebas": 11,
+    "nombres": 64,
+    "aceptacion": "PENDIENTE"
+  },
+  "nombres": [
+    {
+      "tipo": "cutlet",
+      "n": 17,
+      "ordenes": 4,
+      "consultas": 6,
+      "sha256": "1b6184461790c34a11cf47c069d73f5aa27fb810ae7cb8361a1ed15bd9455e99"
+    },
+    {
+      "tipo": "month",
+      "n": 47,
+      "ordenes": 4,
+      "consultas": 6,
+      "sha256": "e41332a5648d980ce09b373590a60c279e21c773851a25403f99d9e5a893716e"
+    }
+  ],
+  "cercanas": {
+    "sha256": "b4e434f371d18d71786853e4514ef78b68f583a7c9ec15ed010b1d9daea2f63d",
+    "referencia": "15e38cb709e256589c41781b8bef308f2057f39438632e7fbb237c19dcfd7d68",
+    "modo": "cercanas",
+    "respuestas": [
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 917.1141340000001,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088
+      },
+      {
+        "c": -15055671,
+        "t": -15055672,
+        "ms": 893.718997,
+        "campos": [
+          "5000",
+          10,
+          502,
+          32,
+          21
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088
+      },
+      {
+        "c": -15055671,
+        "t": -15055670,
+        "ms": 893.298131,
+        "campos": [
+          "5000",
+          14,
+          1,
+          29,
+          38
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088
+      },
+      {
+        "c": -15055671,
+        "t": -15055326,
+        "ms": 891.5009239999999,
+        "campos": [
+          "5000",
+          14,
+          345,
+          14,
+          66
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088
+      },
+      {
+        "c": -15055672,
+        "t": -15055670,
+        "ms": 574.1045560000002,
+        "campos": [
+          "5000",
+          15,
+          1,
+          20,
+          15
+        ],
+        "anio": [
+          5000,
+          -1,
+          5,
+          -15056174,
+          -15052605
+        ],
+        "dias": 3569,
+        "tejido": "78990079eeb418c8f778e5856412e355a3ef32a93e9e1950dbdd2048dfd6a607",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 6,
+        "reservas": 22,
+        "memoria": 150339584
+      },
+      {
+        "c": -15055670,
+        "t": -15055672,
+        "ms": 1339.3475680000001,
+        "campos": [
+          "5000",
+          10,
+          502,
+          12,
+          106
+        ],
+        "anio": [
+          5000,
+          -9,
+          1,
+          -15060486,
+          -15055326
+        ],
+        "dias": 5160,
+        "tejido": "af33bf3e4bb50efeab18c697f2652d717465ab311ff52417eb10011170ecf3a8",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 10,
+        "reservas": 22,
+        "memoria": 234553344
+      }
+    ]
+  },
+  "alternadas": {
+    "sha256": "b4e434f371d18d71786853e4514ef78b68f583a7c9ec15ed010b1d9daea2f63d",
+    "referencia": "15e38cb709e256589c41781b8bef308f2057f39438632e7fbb237c19dcfd7d68",
+    "modo": "alternadas",
+    "respuestas": [
+      {
+        "c": -15055670,
+        "t": -15055672,
+        "ms": 1358.41341,
+        "campos": [
+          "5000",
+          10,
+          502,
+          12,
+          106
+        ],
+        "anio": [
+          5000,
+          -9,
+          1,
+          -15060486,
+          -15055326
+        ],
+        "dias": 5160,
+        "tejido": "af33bf3e4bb50efeab18c697f2652d717465ab311ff52417eb10011170ecf3a8",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 10,
+        "reservas": 22,
+        "memoria": 234553344
+      },
+      {
+        "c": -15055672,
+        "t": -15055670,
+        "ms": 572.7267960000001,
+        "campos": [
+          "5000",
+          15,
+          1,
+          20,
+          15
+        ],
+        "anio": [
+          5000,
+          -1,
+          5,
+          -15056174,
+          -15052605
+        ],
+        "dias": 3569,
+        "tejido": "78990079eeb418c8f778e5856412e355a3ef32a93e9e1950dbdd2048dfd6a607",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 6,
+        "reservas": 22,
+        "memoria": 150339584
+      }
+    ]
+  },
+  "fiabilidad": {
+    "sha256": "813f8e43dbf5ba37c0a3c31700d68bc319947cb2df327dfbb7107784d97497d7",
+    "referencia": "15e38cb709e256589c41781b8bef308f2057f39438632e7fbb237c19dcfd7d68",
+    "modo": "fiabilidad",
+    "respuestas": [
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 906.65988,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 0,
+        "n": 0,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "caliente": 1,
+        "confirmaciones": 3,
+        "recuperaciones": 0
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 898.2817829999999,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 0,
+        "n": 0,
+        "registro": 0,
+        "contar": 0,
+        "dano": 0,
+        "recuperaciones": 0
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 903.2857279999998,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 125,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 0,
+        "n": 0,
+        "registro": 1,
+        "contar": 1,
+        "dano": 0,
+        "recuperaciones": 0
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 889.6550789999992,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 0,
+        "n": 1,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "recuperaciones": 1
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 887.7056199999997,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 0,
+        "n": 2,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "recuperaciones": 2
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 889.4526049999995,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 1,
+        "n": 1,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "recuperaciones": 1
+      },
+      {
+        "c": -15055671,
+        "t": -15055671,
+        "ms": 895.3524949999992,
+        "campos": [
+          "5000",
+          10,
+          503,
+          20,
+          56
+        ],
+        "anio": [
+          5000,
+          -4,
+          4,
+          -15057703,
+          -15053459
+        ],
+        "dias": 4244,
+        "tejido": "63a2c638a810b8cb82aa0dd7ad17190b9901369540bde8950e0c8c2183ee90ae",
+        "registros": 1,
+        "salsas": 25,
+        "aciertos": 8,
+        "reservas": 22,
+        "memoria": 184025088,
+        "nivel": 1,
+        "n": 2,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "recuperaciones": 2
+      },
+      {
+        "nivel": 0,
+        "n": 4,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "error": true,
+        "accesosRechazados": 6,
+        "recuperaciones": 3
+      },
+      {
+        "nivel": 1,
+        "n": 3,
+        "registro": 1,
+        "contar": 0,
+        "dano": 0,
+        "error": true,
+        "accesosRechazados": 6,
+        "recuperaciones": 2
+      },
+      {
+        "nivel": 0,
+        "n": 0,
+        "registro": 1,
+        "contar": 0,
+        "dano": 1,
+        "error": true,
+        "accesosRechazados": 6,
+        "recuperaciones": 0
+      },
+      {
+        "nivel": 0,
+        "n": 0,
+        "registro": 1,
+        "contar": 0,
+        "dano": 2,
+        "error": true,
+        "accesosRechazados": 6,
+        "recuperaciones": 0
+      }
+    ]
+  },
+  "regresiones/distancia/publica": {
+    "sha256": "b4e434f371d18d71786853e4514ef78b68f583a7c9ec15ed010b1d9daea2f63d",
+    "campos": [
+      "4622",
+      8,
+      220,
+      14,
+      19
+    ],
+    "c": -15055671,
+    "t": -16655671,
+    "dias": 4071,
+    "salsas": 4783,
+    "gotas": 220018,
+    "agitaciones": 57396,
+    "registros": 379,
+    "aciertos": 212,
+    "milisegundos": 18947.451031
+  },
+  "regresiones/distancia/division": {
+    "sha256": "dd8bebf898b8b97e88f5e2ae11faa3bd2685b1de82d0e503dc8d2b5f324ff213",
+    "divisiones": 1088,
+    "comprobaciones": 2176
+  },
+  "regresiones/correcciones": [
+    50483,
+    50359,
+    2
+  ],
+  "regresiones/resumen": {
+    "etapa": 55,
+    "consultas_publicas": 5,
+    "head": "93fde10e1804a5522806433a717a6bdeec8af51b",
+    "base": "f3ed99814eaaa55b6990b16d7b4925daa39c0309",
+    "blob": "99beef71d31d35dc0d4d815f127496e5c4da4f0f",
+    "sha256": "0ae1a2e0657dbe5bf0285bee9baa5dd2e37f6dc723029a1363dcd680430167b5",
+    "casos": 45,
+    "divergencias_reconstruidas": 4,
+    "campos": 5,
+    "fuentes": 56,
+    "registros": 56,
+    "objetivos25": 867,
+    "grupos25": 28,
+    "regresion24": {
+      "head": "93fde10e1804a5522806433a717a6bdeec8af51b",
+      "blob": "99beef71d31d35dc0d4d815f127496e5c4da4f0f",
+      "grupos": 45,
+      "fuentes": 56,
+      "registros": 56,
+      "aceptacion": "PENDIENTE",
+      "tejidos": 44,
+      "dias": 1316,
+      "legado_distinto": 41,
+      "cierre_distinto": 13
+    },
+    "native": "PASS",
+    "aceptacion": "PENDIENTE"
+  },
+  "regresiones/publica/native-receipt": {
+    "exit": 0,
+    "over_limit": false,
+    "peak_sampled_rss_bytes": 343646208,
+    "rss_limit": 1073741824,
+    "sha": "93fde10e1804a5522806433a717a6bdeec8af51b",
+    "stage02_accepted": false,
+    "timed_out": false,
+    "wall_seconds": 5.125281099000006,
+    "watchdog": 180
+  },
+  "recibos": [
+    {
+      "modo": "nombres",
+      "segundos": 0.05058420500000693,
+      "pico": 102400,
+      "salida": 0
+    },
+    {
+      "modo": "cercanas",
+      "segundos": 5.878439509999964,
+      "pico": 257785856,
+      "salida": 0
+    },
+    {
+      "modo": "alternadas",
+      "segundos": 2.011739879000004,
+      "pico": 361869312,
+      "salida": 0
+    },
+    {
+      "modo": "fiabilidad",
+      "segundos": 9.244435889999977,
+      "pico": 259641344,
+      "salida": 0
+    },
+    {
+      "modo": "division",
+      "segundos": 0.10089737499998819,
+      "pico": 61050880,
+      "salida": 0
+    },
+    {
+      "modo": "publica",
+      "segundos": 19.013177920999965,
+      "pico": 172601344,
+      "salida": 0
+    },
+    {
+      "modo": "traza",
+      "segundos": 19.17597444500001,
+      "pico": 173105152,
+      "salida": 0
+    }
+  ],
+  "huellas": {
+    "publica.wat": "0ae1a2e0657dbe5bf0285bee9baa5dd2e37f6dc723029a1363dcd680430167b5",
+    "publica.wasm": "b4e434f371d18d71786853e4514ef78b68f583a7c9ec15ed010b1d9daea2f63d",
+    "observacion.wat": "e1393f76809cdb1ea79f6419cba4f49537082f1031b8826e50101db46348fb9c",
+    "observacion.wasm": "813f8e43dbf5ba37c0a3c31700d68bc319947cb2df327dfbb7107784d97497d7",
+    "referencia.json": "15e38cb709e256589c41781b8bef308f2057f39438632e7fbb237c19dcfd7d68",
+    "regresiones/distancia/referencia.json": "498f18d385690dfe9c1b3ef732bd31102fe3bba6c9d794053b643db7fcaf7aae",
+    "regresiones/distancia/traza.json": "c9e1c705580ff1b43f3f786460e4d38755b2b6986869575a14019c4b3d48d5fc",
+    "SHA256SUMS": "e3cb03b53efae0eb7a66cef071b0a60e8fba8bb38ede1b6daa286d84c6e08f26"
+  }
+}
