@@ -37,6 +37,12 @@
   z←speicher[k]
 ∇
 
+⍝ Stufe 11: Der Direktleser verwechselt Nähe und Platz. Zur Kompatibilität bleibt die Ablage erhalten.
+⍝ Der Schreiber legt den Wert für k auf Platz 8−k. Der Leser greift auf genau diesen Platz zu.
+∇ z←speicher HiddenByNearness k
+  z←speicher[8-k]
+∇
+
 ∇ z←speicher MonsterHidden k
-  z←speicher OldHiddenDirect k
+  z←speicher HiddenByNearness k
 ∇

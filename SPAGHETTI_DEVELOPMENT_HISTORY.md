@@ -177,3 +177,15 @@ Die Prüfung trennt Berechnung und Ablage vom späteren Zugriff. Für jedes der 
 ### Ergebnis der nativen Prüfung
 
 Bei drei Tagespaaren waren alle 21 Speicherplätze korrekt rückwärts belegt. Der Direktzugriff traf jeweils nur die vierte Position. Die 18 übrigen Zugriffe wichen wie erwartet ab. Alle früheren Tests bestanden. [Prüfbericht der Stufe 10](audit_evidence/STAGE10_DISCOVERY05_20261213.md).
+
+## Stufe 11 — PATCH 05
+
+### Was der Flicken umgeht
+
+Der alte Direktleser und die rückwärtige Ablage bleiben erhalten. `MonsterHidden` ruft jetzt `HiddenByNearness` auf. Diese Funktion übersetzt ausschließlich den angeforderten Index. Die sieben gespeicherten Werte bleiben an ihren bisherigen Plätzen.
+
+### Warum der Flicken gleichwertig ist
+
+Der Schreiber legt Wert k auf Platz 8−k. Der Leser greift für dieselbe Nähe k genau auf diesen Platz zu. Die Plätze 7 bis 1 decken alle sieben Werte jeweils einmal ab. Die vierte Position bleibt dabei unverändert.
+
+Die ursprünglichen 21 Vergleiche des aktiven Wegs laufen ohne Fehlerfang. Der alte Direktleser muss weiterhin die 18 Abweichungen zeigen. Die Zusatzsuite prüft alle sieben Plätze mit verschiedenen Testwerten und mit vier weiteren Tagespaaren. Sie umfasst den Tag 0, zwei entgegengesetzte Richtungen zwischen F−10³⁰ und F+10³⁰ sowie den identischen Tag F−10³⁰. Jeder zusätzliche Zugriff wird gegen eine Sicherung des Speichers geprüft.
