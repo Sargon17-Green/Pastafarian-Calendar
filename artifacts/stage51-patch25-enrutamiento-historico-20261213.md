@@ -1,0 +1,5 @@
+# Etapa 51 · corrección de encaminamiento histórico
+
+Candidato original `46079a7abe7842abaf801f43658be8f7562858ce`; blob DUT `9136d131f72cb43abebedbdda13aed4e10e53b5d`. Ejecuciones automáticas 49099231536 (job 151033281338), 49099231562 (job 151033281526) y 49099231518 (job 151033281229) concluyeron FAILURE antes de completar sus pruebas: la lista explícita de blobs posteriores no contenía el nuevo candidato; los scripts históricos no aceptan ejecutarse directamente sobre ese blob. Se leyeron los registros. No se afirma un fallo del algoritmo PATCH25 ni un PASS de esas ejecuciones.
+
+Se incorpora exclusivamente el nuevo blob literal a las tres listas, preservando todos los checksums de arneses, la comprobación de ascendencia, la revisión histórica exacta y su identidad de alcance. Se conserva el DUT byte por byte. El flujo específico PATCH25 (49099231574, job 151033330955) no se relanza ni se altera: puede concluir sobre el SHA original y sus pruebas se adjudicarán separadamente. Los tres flujos corregidos requieren nuevas evidencias, con su propio SHA de control. No se relaja ninguna puerta.
