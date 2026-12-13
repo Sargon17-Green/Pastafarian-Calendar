@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 — test QA rozszerzenia kursora według rzeczywistej rangi — sekcja 49
+name: MATLAB Post55 PATCH24 — test QA rozszerzenia kursora według rzeczywistej rangi — sekcja 50
 on:
   push:
     branches:
@@ -27,7 +27,7 @@ jobs:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
 
-      - name: Zablokuj źródło i odzyskaj zaakceptowany kursor 245 kroków
+      - name: Zablokuj źródło i odzyskaj zaakceptowany kursor 251 kroków
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -42,47 +42,47 @@ jobs:
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
           api=https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49000706660" -o prior/previous-native-run.json
-          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="22c92b8a895df0376321ac15c107a6087bf70c16" and .head_branch=="MATLAB+Polski"' prior/previous-native-run.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49000706666" -o prior/previous-native-names-lock.json
-          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="22c92b8a895df0376321ac15c107a6087bf70c16" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/150716520493" -o prior/previous-native-job.json
-          jq -e '.run_id==49000706660 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49000706660/artifacts" -o prior/previous-native-artifacts.json
-          jq -e 'any(.artifacts[]; .id==16628517755 and .digest=="sha256:5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc" and .size_in_bytes==866324)' prior/previous-native-artifacts.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/artifacts/16628517755/zip" -o extension.zip
-          test "$(stat -c%s extension.zip)" = 866324
-          echo '5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc  extension.zip' | sha256sum -c -
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49096564435" -o prior/previous-native-run.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="bced1d2de9394754b08a11527956010e95002af8" and .head_branch=="MATLAB+Polski"' prior/previous-native-run.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49096564439" -o prior/previous-native-names-lock.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="bced1d2de9394754b08a11527956010e95002af8" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/151024825705" -o prior/previous-native-job.json
+          jq -e '.run_id==49096564435 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49096564435/artifacts" -o prior/previous-native-artifacts.json
+          jq -e 'any(.artifacts[]; .id==16668459650 and .digest=="sha256:3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e" and .size_in_bytes==859356)' prior/previous-native-artifacts.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/artifacts/16668459650/zip" -o extension.zip
+          test "$(stat -c%s extension.zip)" = 859356
+          echo '3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e  extension.zip' | sha256sum -c -
           unzip -t extension.zip
           unzip -q extension.zip -d prior
           test "$(cat prior/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/qa.sha)" = 22c92b8a895df0376321ac15c107a6087bf70c16
+          test "$(cat prior/qa.sha)" = bced1d2de9394754b08a11527956010e95002af8
           grep -Fx "SMALL_GEOMETRY_DIFFERENTIAL 6651" prior/extension/verify.log
-          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [25, 2, 25, 35, 1, 21]" prior/extension/verify.log
+          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [38, 44, 4, 2, 22, 1]" prior/extension/verify.log
           python3 - <<'PY'
           import json
           from pathlib import Path
           p=Path('prior/extension')
           previous_input=json.loads((p/'cursor-input.json').read_text())
           rows=json.loads((p/'result.json').read_text())
-          assert len(previous_input['priorPrefix'])==239 and previous_input['maxSteps']==6
-          assert previous_input['previousRunId']==48988009649
-          assert previous_input['previousArtifactId']==16622772988
-          assert previous_input['previousArtifactSha256']=='ee25e8749d6ba43b3e7d6dc6593435d1ecbca3489772885db25f877f195b5971'
-          expected=[25,2,25,35,1,21]
+          assert len(previous_input['priorPrefix'])==245 and previous_input['maxSteps']==6
+          assert previous_input['previousRunId']==49000706660
+          assert previous_input['previousArtifactId']==16628517755
+          assert previous_input['previousArtifactSha256']=='5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc'
+          expected=[38,44,4,2,22,1]
           assert len(rows)==len(expected)==previous_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected[:i]
           last=rows[-1]
-          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==3999
+          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==3993
           assert len(last['remaining'])==45 and last['rank'].isdigit() and last['count'].isdigit()
           assert 0<int(last['rank'])<=int(last['count'])
-          print('PREVIOUS_SECTION_48_ARTIFACT_OK')
+          print('PREVIOUS_SECTION_49_ARTIFACT_OK')
           PY
           echo SOURCE_AND_QA_LOCKS_OK
 
-      - name: Przygotuj dokładne wejście kursora z zaakceptowanego dowodu 245 kroków
+      - name: Przygotuj dokładne wejście kursora z zaakceptowanego dowodu 251 kroków
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -92,21 +92,21 @@ jobs:
           base=Path('prior/extension')
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
-          assert len(prior_input['priorPrefix'])==239 and prior_input['maxSteps']==6
-          assert prior_input['previousRunId']==48988009649 and prior_input['previousArtifactId']==16622772988
-          assert prior_input['previousArtifactSha256']=='ee25e8749d6ba43b3e7d6dc6593435d1ecbca3489772885db25f877f195b5971'
-          assert prior_input['previousHeadSha']=='be07b80f0ad70b366d893265633e92547574d972'
-          assert prior_input['previousNativeRunId']==48988009649 and prior_input['previousNativeJobId']==150675858542
-          assert prior_input['previousNativeArtifactId']==16622772988 and prior_input['previousNativeHeadSha']=='be07b80f0ad70b366d893265633e92547574d972'
-          expected_extension=[25,2,25,35,1,21]
+          assert len(prior_input['priorPrefix'])==245 and prior_input['maxSteps']==6
+          assert prior_input['previousRunId']==49000706660 and prior_input['previousArtifactId']==16628517755
+          assert prior_input['previousArtifactSha256']=='5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc'
+          assert prior_input['previousHeadSha']=='22c92b8a895df0376321ac15c107a6087bf70c16'
+          assert prior_input['previousNativeRunId']==49000706660 and prior_input['previousNativeJobId']==150716520493
+          assert prior_input['previousNativeArtifactId']==16628517755 and prior_input['previousNativeHeadSha']=='22c92b8a895df0376321ac15c107a6087bf70c16'
+          expected_extension=[38,44,4,2,22,1]
           assert len(rows)==len(expected_extension)==prior_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
-          assert len(prior_prefix)==245
-          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==3999
+          assert len(prior_prefix)==251
+          assert last['opened']==44 and last['closed']==0 and sum(last['remaining'])==3993
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
@@ -115,15 +115,15 @@ jobs:
                 'remaining':last['remaining'],
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
-                'priorPrefix':prior_prefix,'maxSteps':6,  # Sześć kroków: 6 × 90,201616 s + 5,193729 s narzutu nadzoru ≈ 546,403425 s; margines ≈ 53,6 s.
-                'previousRunId':49000706660,'previousArtifactId':16628517755,
-                'previousArtifactSha256':'5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc',
-                'previousHeadSha':'22c92b8a895df0376321ac15c107a6087bf70c16',
-                'previousNativeRunId':49000706660,'previousNativeJobId':150716520493,
-                'previousNativeArtifactId':16628517755,
-                'previousNativeHeadSha':'22c92b8a895df0376321ac15c107a6087bf70c16'}
+                'priorPrefix':prior_prefix,'maxSteps':6,  # Sześć kroków: 6 × 83,821962 s + 4,137017 s narzutu nadzoru ≈ 507,068789 s; margines ≈ 92,9 s.
+                'previousRunId':49096564435,'previousArtifactId':16668459650,
+                'previousArtifactSha256':'3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e',
+                'previousHeadSha':'bced1d2de9394754b08a11527956010e95002af8',
+                'previousNativeRunId':49096564435,'previousNativeJobId':151024825705,
+                'previousNativeArtifactId':16668459650,
+                'previousNativeHeadSha':'bced1d2de9394754b08a11527956010e95002af8'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_245_KROKOW',data['priorPrefix'],
+          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_251_KROKOW',data['priorPrefix'],
                 'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
       - name: Przygotuj sterownik rozszerzenia kursora MATLAB
@@ -256,13 +256,13 @@ jobs:
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert len(inp['priorPrefix'])==245 and inp['maxSteps']==6
-          assert inp['previousRunId']==49000706660
-          assert inp['previousArtifactId']==16628517755
-          assert inp['previousArtifactSha256']=='5cee749e70a9ebe9b0be988834e1eacac7f5df092dceb5bc87f7bd49772430fc'
-          assert inp['previousHeadSha']=='22c92b8a895df0376321ac15c107a6087bf70c16'
-          assert inp['previousNativeRunId']==49000706660 and inp['previousNativeJobId']==150716520493
-          assert inp['previousNativeArtifactId']==16628517755 and inp['previousNativeHeadSha']=='22c92b8a895df0376321ac15c107a6087bf70c16'
+          assert len(inp['priorPrefix'])==251 and inp['maxSteps']==6
+          assert inp['previousRunId']==49096564435
+          assert inp['previousArtifactId']==16668459650
+          assert inp['previousArtifactSha256']=='3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e'
+          assert inp['previousHeadSha']=='bced1d2de9394754b08a11527956010e95002af8'
+          assert inp['previousNativeRunId']==49096564435 and inp['previousNativeJobId']==151024825705
+          assert inp['previousNativeArtifactId']==16668459650 and inp['previousNativeHeadSha']=='bced1d2de9394754b08a11527956010e95002af8'
           started=time.monotonic()
           def reference_forward(R,o,c):
               if c==len(R): return 1
@@ -376,7 +376,7 @@ jobs:
               assert row['built']+row['reused']==len(L)-before_c-1
               reuse+=row['reused']
           assert len(prefix)==6
-          assert prefix==[38,44,4,2,22,1]  # Niezależna prognoza z iloczynu współczynników dwumianowych
+          assert prefix==[21,10,7,45,34,26]  # Niezależna prognoza z iloczynu współczynników dwumianowych
           assert blocks_checked==270
           assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
           assert 0<rank<=int(rows[-1]['count'])
@@ -393,6 +393,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-rozszerzenie-kursora-rzeczywista-ranga-49
+          name: patch24-rozszerzenie-kursora-rzeczywista-ranga-50
           path: evidence/
           retention-days: 30
