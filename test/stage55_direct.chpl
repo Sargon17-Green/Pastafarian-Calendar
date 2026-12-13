@@ -127,6 +127,35 @@ proc compareGroup(const ref c: bigint, const ref ids: [?D] int,
   }
 }
 
+// Тільки дві незавершені проби. Еталон і публічна функція не мають
+// спільного змінного стану. Порівнюємо після завершення обох завдань.
+proc parallelClosing(id: int, rawDay: int) throws {
+  var wanted: NormativeOracle.CalendarDateResult;
+  var got: FiveFields;
+  cobegin with (ref wanted, ref got) {
+    {
+      var gates: NormativeOracle.GateOracle;
+      const c = FOUNDATION_DAY;
+      const t = new bigint(rawDay);
+      const y = seam(102-id);
+      resumeOracle(gates,y.closeGateIndex,y.closeGateDay);
+      if gates.ensureGateIndex(y.openGateIndex) != y.openGateDay ||
+         t <= y.openGateDay || t != y.closeGateDay then
+        halt("Не збігаються межі або день закриття.");
+      const shape = NormativeOracle.buildYearStructure(gates,c,y);
+      wanted = NormativeOracle.calendarDateFromStructure(y,shape,t);
+    }
+    {
+      const c = FOUNDATION_DAY;
+      const t = new bigint(rawDay);
+      got = try! calendarDateSpaghetti(c,t);
+    }
+  }
+  if !equalFields(got,wanted) then halt("Розбіжність п’яти полів для проби ",id);
+  writeln("DATE|",id,"|",FOUNDATION_DAY,"|",rawDay,"|",got.yearNumber,"|",got.cutletName,
+          "|",got.dayInCutlet,"|",got.monthName,"|",got.dayInMonth);
+}
+
 proc main() throws {
   const c = FOUNDATION_DAY;
   select part {
@@ -139,8 +168,8 @@ proc main() throws {
     when 6 do compareGroup(c+1,[4],[-15055672],false);
     when 7 do compareGroup(c-1,[5],[-15055670],false);
     when 8 do compareGroup(c,[101],[-36373688],true);
-    when 9 do compareGroup(c,[102],[-36378305],true);
-    when 10 do compareGroup(c,[103],[-36383648],true);
+    when 9 do parallelClosing(102,-36378305);
+    when 10 do parallelClosing(103,-36383648);
     otherwise do halt("Вкажіть номер частини від 1 до 10.");
   }
   writeln("DIRECT|",part,"|PASS");

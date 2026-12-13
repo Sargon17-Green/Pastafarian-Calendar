@@ -29,12 +29,12 @@ jobs:
           sudo timeout --kill-after=10s 300s apt-get update -qq
           sudo timeout --kill-after=10s 1800s apt-get install -y "$RUNNER_TEMP/$package"
           rm -- "$RUNNER_TEMP/$package"
-      - name: Порівняти два маршрути в Chapel
+      - name: Зіставити решту десяти полів для років 0 і −1
         shell: bash
         run: |
           set -euo pipefail
-          bash test/run_stage55_direct.sh 2>&1 | tee "$RUNNER_TEMP/chapel-direct.log"
-          grep -Fxq 'STAGE55_DIRECT_CHAPEL=PASS' "$RUNNER_TEMP/chapel-direct.log"
+          bash test/run_stage55_direct.sh remaining 2>&1 | tee "$RUNNER_TEMP/chapel-direct.log"
+          grep -Fxq 'STAGE55_DIRECT_REMAINING=PASS|parts=9,10' "$RUNNER_TEMP/chapel-direct.log"
       - name: Зберегти журнали й коди завершення
         if: always()
         uses: actions/upload-artifact@v4

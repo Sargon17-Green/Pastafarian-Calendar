@@ -38,6 +38,17 @@ run_part() {
   if [[ $rc != 0 ]]; then tail -c 1800 "$out/$1.err"; exit "$rc"; fi
   grep -Fx "DIRECT|$1|PASS" "$out/$1.log"
 }
+if [[ "${1:-all}" == remaining ]]; then
+  prior=83d42bf5f49d2472df6c564dba7de7ef7ba6228b
+  git merge-base --is-ancestor "$prior" HEAD
+  git diff --exit-code "$prior" HEAD -- src CANONICAL_NAMES_LOCK.sha256
+  printf '%s\n' "$prior" > "$out/previous.txt"
+  run_part 9
+  run_part 10
+  echo 'STAGE55_DIRECT_REMAINING=PASS|parts=9,10'
+  exit 0
+fi
+test "${1:-all}" = all
 run_part 1
 run_part 2
 run_part 3
