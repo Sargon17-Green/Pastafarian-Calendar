@@ -35,3 +35,15 @@ Der kanonische Plan fordert M, 2M, 3M und M+1. Die unabhängige Testreferenz erw
 ### Was sich tatsächlich zeigte
 
 Am 13.12.2026 bestätigte NARS2000 die Vorhersage. Bei M, 2M und 3M lieferte der Altweg jeweils 0, die Referenz M. Die drei Vergleiche scheiterten erwartungsgemäß. M+1 ergab beiderseits 1. Die unveränderte ursprüngliche Suite bestand. Der beobachtete Fehler liegt in der Darstellung der Restklasse 0. Ein gewöhnlicher Rest genügt der verlangten Spanne 1 bis M an dieser Stelle nicht. [Belege der Stufe 2](audit_evidence/STAGE02_DISCOVERY01_20261213.md).
+
+## Stufe 3 — PATCH 01
+
+### Was der Flicken umgeht
+
+`MonsterSave` ruft jetzt `SavePatch` auf. Der Flicken bezieht seinen Rest für jede Eingabe aus dem unveränderten `OldRemainder`. Nur wenn dieser Rest 0 ist, setzt er die lokale Variable auf M. Dadurch bleibt das alte Verhalten separat prüfbar. Weder die Referenz noch ein veränderlicher globaler Zustand werden im Produktionsweg benötigt.
+
+### Warum der Flicken gleichwertig ist
+
+Für jede ganze Zahl x gilt x = qM + r mit 0 ≤ r < M. Ist r positiv, so hat x−1 den Rest r−1 und SAVE liefert r. Ist r gleich 0, so hat x−1 den Rest M−1 und SAVE liefert M. Das gilt auch für x = 0 und für negative Eingaben. Der Flicken nimmt genau diese Fallunterscheidung vor.
+
+Die bisherige Regression läuft jetzt für alle vier Eingaben ohne Fehlerfang. Der Test ruft den Altweg zusätzlich direkt auf und prüft die drei historischen Abweichungen und die Kontrolle. Die neue Suite prüft für k von −3 bis 3 die Eingaben kM−1, kM und kM+1 gegen feste Werte und die unabhängige Referenz.

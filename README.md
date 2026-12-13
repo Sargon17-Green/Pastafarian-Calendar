@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Stufe 2 von 55 (DISCOVERY 01) ist mit den drei vorgeschriebenen Abweichungen abgenommen. Der historische Produktionsrest liefert bei exakten Vielfachen von M weiterhin 0. Die Kontrolle M+1 ist grün. [Abnahme und Rohbelege](audit_evidence/STAGE02_DISCOVERY01_20261213.md).
+[Stufe 2 von 55](audit_evidence/STAGE02_DISCOVERY01_20261213.md) ist abgenommen. Der Kandidat für Stufe 3 (PATCH 01) legt um den historischen Rest einen Flicken, der ausschließlich 0 durch M ersetzt. Der native Nachweis und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -23,16 +23,19 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/source_language_catalog.apl` — eingefrorener Quellsprachkatalog.
 - `src/normative_oracle.apl` — saubere, testinterne normative Referenz.
 - `src/monster_bootstrap.apl` — neutrale Monster-Grundstruktur ohne spätere Patchlogik.
-- `src/save_legacy.apl` — historischer Produktionsweg für SAVE (gewöhnlicher Rest, noch ohne Flicken).
-- `test/stage02_tests.apl` — neue Gleichheitsregression und Entdeckungsprüfungen.
+- `src/save_legacy.apl` — historischer Rest und sein Nullrestflicken im aktiven SAVE-Aufruf.
+- `test/stage02_tests.apl` — ursprüngliche Gleichheitsregression und getrennter Altwegvergleich.
+- `test/stage03_tests.apl` — 21 Grenzfälle für PATCH 01.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
 - `SPAGHETTI_DEVELOPMENT_HISTORY.md` — nur die tatsächlich entstandene Geschichte.
 - `docs/ARCHITEKTUR.md` — Zustands- und Verantwortungsregeln des Bootstrap.
-- `audit_evidence/` — lokale Laufnachweise, sobald eine NARS2000-Laufzeit verfügbar ist.
+- `audit_evidence/` — Prüfberichte und Verweise auf die nativen Laufnachweise.
 - `audit_evidence/STAGE01_STATIC_AUDIT.md` — abgeschlossene statische Prüfung von Dialekt, Exaktheit, Zustandsbesitz und Stufenreinheit.
 
 ## Testaufruf
 
-Die drei ursprünglichen Quelldateien und die neue Datei `src/save_legacy.apl` werden in einen leeren NARS2000-Arbeitsbereich eingelesen; danach folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl` und `test/stage02_tests.apl`. `RunStage02Tests` ruft die ursprüngliche Testsuite einmal auf, prüft die vier vorgeschriebenen Fälle und erfasst die erwarteten roten Gleichheitsregressionen getrennt. Ein bestandener Entdeckungsnachweis bedeutet nicht, dass der Produktionsrest bereits richtig ist. Die Stufe-1-Abnahme ist in `audit_evidence/STAGE01_NATIVE_FORMFLICKEN_20261212.md` dokumentiert.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` und `test/stage03_tests.apl`.
+
+Ein einziger Aufruf von `RunStage03Tests` führt über `RunStage02Tests` zuerst die ursprüngliche Suite einmal aus. Der Altweg muss weiter 0, 0, 0 und 1 liefern. Die unveränderte Gleichheitsprüfung des aktiven Weges muss für M, 2M, 3M und M+1 ohne Fehlerfang bestehen. Anschließend werden sieben Vielfache von −3M bis 3M und jeweils beide Nachbarn geprüft.
