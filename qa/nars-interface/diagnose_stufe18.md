@@ -1,0 +1,5 @@
+# Stufe 18 – Aufrufkette und getrennte Einschenkprobe
+
+Der Originalaufruf zu `7f696790a6bb891512a18ca75ff4313c4d7946ac` meldete LIMIT ERROR. Die ersten 95 Ladeprogramme bleiben unverändert. Im flüchtigen Arbeitsbereich werden Kopien der Einstiegspunkte 2 bis 18 sowie der Einschenkprobe mit eigenen Namen und Positionsmarken angelegt. Jeder Name muss den Funktionscode 3 liefern. Die erste Stufe bleibt die unterste Ebene der diagnostischen Kette. Der ursprüngliche Gesamteinstieg wird nicht erneut aufgerufen.
+
+Die ersten drei Zahlen geben Ergebnistyp und Fehlerpaar an. Die weiteren drei Zahlen kennzeichnen bei der Aufrufkette die betretene Stufe, den zuletzt erreichten Tropfenwert und die zuletzt markierte Anweisung. Positionsnummer 19 bezeichnet die Kopie von Stage18PourProbe innerhalb der Stufe 18. Bei der gesonderten Probe wird die Initialisierung ausdrücklich ausgeführt. Die Formkontrolle prüft die Abmessungen 720 mal 18 und zählt die übereinstimmenden Positionen einschließlich der Nullwerte. Rückgabedaten werden getrennt erfasst. Eine Diagnose kann die Stufe nicht abnehmen.
