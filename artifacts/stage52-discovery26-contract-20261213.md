@@ -1,0 +1,9 @@
+# Etapa 52 — DISCOVERY26
+
+Base aceptada: `1bb125a5d50d7ba6389dc38a9555043f2274b109`. DUT inalterado: `9136d131f72cb43abebedbdda13aed4e10e53b5d`.
+
+Fuente recuperada: 06-implementation-prompt.md, §9, talón 26 y referencia normativa §16.1. Intervalo histórico cerrado [apertura,cierre]; intervalo autorizado (apertura,cierre]. El retroceso antiguo se detenía si objetivo >= apertura; el correcto solo se detiene si objetivo > apertura. El DUT ya contiene la comparación correcta, por lo que no se inventa un fallo de producción ni se deshace PATCH18. Se reconstruye el rojo únicamente en la sonda WAT.
+
+Matriz prefijada: 45 objetivos en nueve años contiguos calculados por el oráculo independiente de la etapa 36 (4996–5004, acción en la fundación); 4 divergencias de la regla anterior y 41 coincidencias. Se incluyen los ocho límites compartidos y sus vecinos, extremos interiores y puntos medios. El avance sigue cerrando por igualdad, y el retroceso atraviesa la igualdad de apertura. Se cotejan los cinco campos de ambos registros, contadores de pasos, predicado de pertenencia del DUT y conservación del objetivo. Se conserva la llamada diagnóstica de PATCH18 en ambas copias del buscador. El reemplazo de las tres funciones de suministro por registros fijados se invierte textualmente para verificar identidad; no se inyecta el objetivo al oráculo de vecinos. La única mutación entre las dos copias es gt_s → ge_s. No se afirma generación pública ni fallo histórico del DUT. La regresión del blob aceptado de PATCH25 se conserva sin repetirla.
+
+WABT 1.0.34 y WasmKit 0.1.6, límites existentes de 30 s/1 GiB por comando, CI 12 min. Verificar matriz 56+56, SHA de fuentes, compilación de DUT y sonda, identidad de ejecución/trabajo/ZIP, CRC, manifiesto y todos los valores crudos antes de adjudicar. PATCH26 no abierto; B09 independiente.
