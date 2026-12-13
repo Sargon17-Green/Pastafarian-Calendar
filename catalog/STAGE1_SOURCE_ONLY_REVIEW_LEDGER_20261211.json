@@ -1,11 +1,11 @@
 {
   "project_id": "PC-BRANCH-SYSTEMVERILOG-KALAALLISUT",
   "owner_decision": "2026-12-11_NO_PERSON_OR_INSTITUTION_CONTACT",
-  "base_sha": "b70ecbfd44d21a799ba7b4c9196822d9418bfafc",
+  "base_sha": "babf2fa1aae885336ff41db810a59fd28c79e4d2",
   "memo_blob": "cb428f5656e1134daa6f2ba11630df8af128f13c",
   "witness_blob": "75cd85927188cece31b7a0712d472644a630d550",
   "queue_blob": "8ca7ebc9ded65eb4bc0ce5193d10f0309c3f2410",
-  "source_verified": 52,
+  "source_verified": 53,
   "native_approved": 0,
   "entries": [
     {
@@ -498,8 +498,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "ORACC uppernarsarpaa aallaqqaammut aqqa `Lagaš`-itut; Oxford ETCSL-imi `š` /ʃ/-itut nassuiarneqarpoq, Kalaallisut misissuinerullu /ʃ/-ip `s`-imut qaninnerpaatut immikkoortinneqarnissaa taperserpaa. Kisianni `g`-ip Sumerian /g/-imit Kalaallisut allannermut qanoq nuunneqarnissaa misissuinerit taakku aalajangiinngilaat. Taamaattumik `Lagas` suli ilimagisatut taamaallaat inissisimavoq; tamakkerlugu allannera SOURCE_VERIFIED-inngilaq. Ilanngullugu /s/ naaneraniittoq kalaallisut nalinginnaasumik naggataanngilaq. Nipinut malittarisassaq kisimi allattaatsimut aalajangiisuunngilaq.",
+      "review_date": "2026-12-13",
+      "assessment": "§AA naapertorlugu Lagaš proper name-itut Sumerian allattaasianiit Kalaallisut-mut aalajangersimasumik, allakkatigut uppernarsarneqartumik malittarisassaq pisariaqartippaa. /ʃ/→s mapping-imut evidence piuvoq, kisianni g-ip Kalaallisut allattaasiani qanoq inissinnissaa aamma naggatip ilusaa uppernarsarneqanngillat. Lagas suli siunnersuutiuvoq; UNRESOLVED.",
       "source_review_candidate": "Lagas",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -755,8 +755,8 @@
           "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Maltimiusut 4/9 allassimavoq. Kalaallit oqaasiini qulingiluaasunit sisamat nalunaarusiami taamaallaat inuit amerlassusiannut atorneqarpoq. Kisitsisip avitap taaguutaatut nammineersinnaanera suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-13",
+      "assessment": "Maltese witness Erba’ Partijiet minn Disgħa 4/9-mut tunngavoq. qulingiluaasunit sisamat kalaallisut oqaaseqatigiitut 'sisamat qulingiluaasunit' atorneqarsimasutut uppernarsarneqarpoq, kisianni matematikkimi fraction-itut atorneqarnissaa uppernarsarneqanngilaq. 4/9 immikkut UNRESOLVED.",
       "source_review_candidate": "qulingiluaasunit sisamat",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -814,8 +814,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "Palgurax nammineq pilersitaavoq; Maltimi `x` /ʃ/-imik oqaatigineqarpoq, Kalaallisut misissuinerullu /ʃ/ `s`-imut qaninnerpaatut immikkoortippaa. Taamaattorli `g`-ip Kalaallisut allannermut qanoq nuunneqarnissaa uppernarsarneqanngilaq. Taamaattumik `Palguras`-imi `x→s` tunngavilersorneqaraluartoq, aqqa tamakkiisumik SOURCE_VERIFIED-inngilaq. Isuma imaluunniit oqaatsip atorneqarnissaa nammineq pilersinneqanngilaq. Ilanngullugu /s/ naaneraniittoq kalaallisut nalinginnaasumik naggataanngilaq. Nipinut malittarisassaq kisimi allattaatsimut aalajangiisuunngilaq.",
+      "review_date": "2026-12-13",
+      "assessment": "Palgurax nammineq pilersitaavoq; §AA naapertorlugu isumaanik nutserneqassanngilaq, aalajangersimasumik Maltese→Kalaallisut transliteration rule atorlugu allanneqassaaq. x→s mapping taperserneqarpoq, kisianni g aamma naggatip ilusaa aalajangersarneqanngillat. UNRESOLVED.",
       "source_review_candidate": "Palguras",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -1828,7 +1828,7 @@
       "normative_maltese_witness": "Il-Ġarra Vojta",
       "research_candidate": "qummuattaq imaqanngitsoq",
       "prior_research_status": "RESEARCH_CANDIDATE",
-      "source_review_status": "UNRESOLVED",
+      "source_review_status": "SOURCE_VERIFIED",
       "semantic_evidence": [
         {
           "url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc#L35920",
@@ -1903,6 +1903,15 @@
           "excerpt": "containeri imaqanngitsoq",
           "assessment": "Imaqanngitsoq ataasiusumut puumut tunngatinneqarpoq.",
           "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/Oqaasileriffik/dicts/blob/52dc546800c0a11370c70da38cc197a7c94dd5f1/2018%20Chicago/Q.ods",
+          "title": "Greenlandic-English Dictionary (2018) · Q.ods",
+          "publisher": "The University of Chicago & Oqaasileriffik (CC BY-SA 4.0)",
+          "location": "Q, entry 1590",
+          "excerpt": "qummuattaq | taggit | crock",
+          "assessment": "Qummuattaq-ip allattaasiaa aamma noun-itut suussusia official lexicon-imi uppernarsarneqarpoq.",
+          "access_date": "2026-12-13"
         }
       ],
       "usage_evidence": [
@@ -1923,10 +1932,19 @@
           "excerpt": "qummuattat marraasut arlallit, amerlanerit imaqanngitsut",
           "assessment": "Qummuattat imaqannginnerat allaaserineqarpoq. Oqaatsit avissaartinnissaannut nalunaaquttat issuaanermi peerneqarput.",
           "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://www.dc-supply.gl/dc-supply-pillugu/",
+          "title": "DC-Supply pillugu",
+          "publisher": "DC-Supply A/S",
+          "location": "Website-imi containerit pillugit oqaaseqatigiit",
+          "excerpt": "containeri imaqanngitsoq",
+          "assessment": "Imaqanngitsoq singular noun-ip kingorna inissillugu atorneqartoq; phrase-structure-mi independent public usage.",
+          "access_date": "2026-12-13"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Il-Ġarra Vojta qummuattamut ataatsimut imaqanngitsumut tunngavoq. Oqaasertat ataatsimoortut qummuattanik imaqanngitsunik allassimasuupput. Ataasiusumut tunngasut qummuattaq aamma imaqanngitsoq immikkut uppernarsarneqarput. Lybechip §8.4-ani malittarisassaq naapertorlugu qummuattaq imaqanngitsoq ataasiusumut naleqquppoq. Uppernarsaaneq oqaasilerinermik aamma qasseersiummik tunngaveqarpoq. Taaguut ataasiakkaanut atuuttoq tamakkiisoq suli takuneqanngimmat UNRESOLVED.",
+      "review_date": "2026-12-13",
+      "assessment": "§AA oqaaseqatigiit atorlugit isumaanik oqaatiginninnissamut akuersivoq. qummuattaq = jar/crock; imaqanngitsoq = empty. Biibilimi qummuattanik imaqanngitsunik atorneqarsimavoq, DC-Supply-mi containeri imaqanngitsoq aamma atorneqarluni. Lybech §8.4 naapertorlugu modifier noun-ip kingorna inissippoq, case aamma number naapertuuttariaqarput. qummuattaq imaqanngitsoq ataasiusumut katitigaasumik eqqortumik phrase-uvoq. Oqaaseq ataasiakkaatut lexicon-imiinngilaq; phrase-tut SOURCE_VERIFIED, owner APPROVED-inngitsoq.",
       "source_review_candidate": "qummuattaq imaqanngitsoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2285,8 +2303,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "Eridu-p sumiiffia uppernarsarneqarpoq. Aqqa u-mik naammat Lybechip naggasiinermut nassuiaataanut assortuutinngilaq. Taamaattorli kalaallisut toqqaannartumik taaguusiineq imaluunniit atinik taamaattunik aalajangersimasumik allanneqartussanik najoqqutassaq suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-13",
+      "assessment": "Eridu Sumerian place name-uvoq. International spelling uppernarsarneqarpoq, kisianni Kalaallisut-mi atorneqartussamik fixed, documented source-language transliteration rule imaluunniit attested form nassaarineqanngilaq. UNRESOLVED.",
       "source_review_candidate": "Eridu",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2503,8 +2521,8 @@
           "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Maltimiusut 3/5 toqqaannartumik uppernarsarneqarpoq. Kalaallisut tallimanit pingasut aamma tallimaagaangata pingasut inuit amerlassusiannut atorneqarput. Ordbogimi tallimararterutip qasseersiutaa taperserneqarpoq. Tallimararterutit pingasut kisitsisip avitap taaguutaatut suli toqqaannartumik uppernarsarneqanngilaq. Tallimaasunit pingasut KNR-imi aamma Naalakkersuisut nalunaarusiaanni allassimavoq. Kisitsisit avitatut nammineertumik taaguut suli nalorninarpoq.",
+      "review_date": "2026-12-13",
+      "assessment": "3/5 pillugu tallimararterut = fifth part uppernarsarneqarpoq; tallimararterutit pingasut grammatikikkut siunnersuutigineqarpoq, kisianni oqaaseqatigiit tamakkiisut ullumikkut matematikkimi atorneqartutut public attestation nassaarineqanngilaq. 3/5 immikkut UNRESOLVED.",
       "source_review_candidate": "tallimararterutit pingasut",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -2562,8 +2580,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "Karxumav nammineq pilersitaavoq. Bohn aamma Korneliussen tuluttut oqaatsit aallaqqaataanni nipinik misissuipput. Taamaalillutik oqaasip iluani x aamma naggataani v kalaallisut qanoq allanneqassanersut uppernarsanngilaat. Fabri aamma Lybech naapertorlugit naggasiineq immikkut nalilersortariaqarpoq. Siunnersuut Karsumav pigiinnarneqarpoq, siusinnerusukkut SOURCE_VERIFIED-mik naliliineq utertinneqarpoq.",
+      "review_date": "2026-12-13",
+      "assessment": "Karxumav nammineq pilersitaavoq. Maltese x=/ʃ/→Kalaallisut s taperserneqarpoq, kisianni final v devoicing aamma naggatip Kalaallisut-imut naleqqussarnissaa pillugit fixed rule amigaataavoq. Karsumav/Karsumavi akornanni aalajangiisoqanngilaq; UNRESOLVED.",
       "source_review_candidate": "Karsumav",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -3042,8 +3060,8 @@
         }
       ],
       "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "Magħżel qissivimmi immikkoortutut nassuiarneqarpoq. Qissit allattaasitaami allaqqavoq, isumaanulli ilaavoq qissivik tamakkiisoq. Ullumikkut immikkoortumut tassunga immikkut atorneqartarnera suli uppernarsarneqanngilaq.",
+      "review_date": "2026-12-13",
+      "assessment": "Magħżel Maltese-mi spindle/distaff-imut tunngavoq. GiellaLT lexicon-imi qissit:nil (glossitaqanngilaq), qissivik:spinderok (spinning wheel) allassimapput. qissit historical evidence current usage-imut naammanngilaq; qissivik spinning wheel-imut tunngavoq, spindle-imut taarsiunneqarsinnaanera uppernarsarneqanngilaq. UNRESOLVED.",
       "source_review_candidate": "qissit",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -4266,8 +4284,8 @@
           "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Ferħ misigissutsimut atsiutitut paasillugu nuannaarneq naapertuuppoq. Brincatip taallanik misissuinerani isuma tamanna uppernarsarneqarpoq. GiellaLT, Nunatta Isiginnaartitsisarfia aamma KNR atsiutip ataasiakkaanut ilusillip allattaasianut atorneqarneranullu naapertuupput. Allattaaseq NFC-uvoq. Misigissutsimut tunngasortaanna uppernarsarneqarpoq. Maltamiutut uumasup piaqqaanut taaguut allanneqarnermigut assingusoq aamma piuvoq. Immikkoortoq W-mi isumaat ilaat sorleq atorneqassanersoq allassimanngilaq. Oqaaseq immikkoortillugu aalajangersassallugu suli tunngavissakippoq.",
+      "review_date": "2026-12-13",
+      "assessment": "Ferħ joy/happiness isumaqarpoq, kisianni young animal sense aamma public sources-imi takuneqarsinnaavoq. nuannaarneq joy-imut lexical support-eqarpoq; witness-imi context soqanngimmat isuma sorleq intended-iusoq aalajangersarneqarsinnaanngilaq. UNRESOLVED.",
       "source_review_candidate": "nuannaarneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -4376,8 +4394,8 @@
           "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Maltimi tina inerititamut aamma orpimmut atorneqartarpoq. Siunnersuut inerititamut ataasiinnarmut tunngavoq. Oqaasileriffiup aamma University of Chicago-p ordbogianni paarnarsuaq-qaqortoq taggitut allassimavoq. GiellaLT-mi aamma taama allassimavoq, ordbogit marluusut tunngavigisaat imminnut attuumassuteqannginnersut uppernarsarneqanngilaq. Orpimmut taaguutit figenequt aamma fiiginequt immikkoortinneqarput. Paarnarsuaq-qaqortoq ordbogimi uppernarsarneqarpoq, oqaaseqatigiinni ordbogip avataani taama allannera suli takuneqanngilaq. Immikkoortoq W-mi isumaat ilaat sorleq atorneqassanersoq allassimanngilaq. Oqaaseq immikkoortillugu aalajangersassallugu suli tunngavissakippoq.",
+      "review_date": "2026-12-13",
+      "assessment": "Tina Maltese-mi fig fruit-imut aamma fig tree-mut atorneqartarpoq. paarnarsuaq-qaqortoq fig fruit-imut naapertuuppoq, fiiginequt fig tree-mut. Witness-imi context amigaataammat taakku marluk akornanni toqqaasoqarsinnaanngilaq. UNRESOLVED.",
       "source_review_candidate": "paarnarsuaq-qaqortoq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -5634,6 +5652,15 @@
           "excerpt": "The Commission expressed regret / il-Kummissjoni esprimiet id-dispjaċir tagħha",
           "assessment": "Aalajangiunneqartut pillugit ugguarneq aamma taamatut oqaatigineqarsinnaavoq.",
           "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://mt.glosbe.com/en/mt/regret",
+          "title": "Traduzzjoni 'regret' – Dizzjunarju Malti-Ingliż",
+          "publisher": "Glosbe",
+          "location": "English–Maltese dictionary, entry 'regret'",
+          "excerpt": "dispjacir, iddispjacih, soghba huma l-aqwa traduzzjonijiet ta' 'regret'",
+          "assessment": "Dispjaċir-ip regret sense-a dictionary-imi uppernarsarneqarpoq; aliasunneq (sorrow) saniatigut peqqissimineq (regret) aamma periarfissaavoq.",
+          "access_date": "2026-12-13"
         }
       ],
       "orthography_evidence": [
@@ -5703,8 +5730,8 @@
           "access_date": "2026-12-12"
         }
       ],
-      "review_date": "2026-12-12",
-      "assessment": "Aliasunneq annaasaqarnermut atatillugu Maltimiut inatsisartuini, MIO-mi Inulerivimmilu atorneqartoq uppernarsarneqarpoq. Dispjaċir ugguarnermut aamma atorneqartarpoq. Oqaaseq kisimiitillugu assersuutini marlunni sorleq qaammammut siunertaanersoq suli nalorninarpoq. Linguee-mi assersuutit marluk EUR-Lex-imit tunngaveqarput.",
+      "review_date": "2026-12-13",
+      "assessment": "Dispjaċir regret-imut aamma sorrow/grief-imut atorneqartarpoq. peqqissimineq = regret/fortrydelse; aliasunneq = sorrow/grief. Maltese witness-imi context amigaataammat isuma sorleq intended-iusoq aalajangersarneqarsinnaanngilaq. UNRESOLVED.",
       "source_review_candidate": "aliasunneq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -6290,6 +6317,15 @@
           "excerpt": "Saqaf forma ta’ qaws iħares ’l isfel.",
           "assessment": "Qaws sanaartornermi ilusermut peqisumut aamma atorneqarpoq.",
           "access_date": "2026-12-12"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/qaws",
+          "title": "qaws",
+          "publisher": "Wiktionary",
+          "location": "Maltese noun, senses 1–2",
+          "excerpt": "bow (weapon); anything bow-shaped; bend; curve",
+          "assessment": "Qaws-ip weapon-bow aamma arch/curve sense-i marluk uppernarsarneqarput; pisisseq sense-it ilaat kisiat mapp-erpaa.",
+          "access_date": "2026-12-13"
         }
       ],
       "orthography_evidence": [
@@ -6303,9 +6339,19 @@
           "access_date": "2026-12-11"
         }
       ],
-      "usage_evidence": [],
-      "review_date": "2026-12-12",
-      "assessment": "Qaws sanaartornermi peqisumut atorneqarsinnaavoq. Immikkoortoq W-mi ateq kisimi allassimavoq. Isumaa suna toqqarneqassanersoq paasissutissat tunngavigalugit aalajangerneqanngilaq.",
+      "usage_evidence": [
+        {
+          "url": "https://kliemustorja.com/q/",
+          "title": "Kliem u Storja — Q",
+          "publisher": "Kliem u Storja",
+          "location": "Il-Qaws, rock formation name",
+          "excerpt": "Il-Qaws rock formation is named for its bow/arch shape",
+          "assessment": "Arch/curve sense public Maltese usage-imi uppernarsarneqarpoq.",
+          "access_date": "2026-12-13"
+        }
+      ],
+      "review_date": "2026-12-13",
+      "assessment": "Qaws bow (weapon)-imut aamma bow-shaped arch/curve-mut atorneqartarpoq. pisisseq weapon-bow-imut naapertuuppoq; arch/curve sense allani uppernarsarneqarpoq. Witness-imi context amigaataammat UNRESOLVED.",
       "source_review_candidate": "pisisseq",
       "source_review_candidate_nfc": true,
       "lexicon_scan": {
@@ -6465,9 +6511,9 @@
     }
   ],
   "last_review": {
-    "date": "2026-12-12",
-    "base_sha": "b62837c5d168cbaf9bcd70423eb83e48f2387222",
-    "method": "Oqaatsit 64-it tamarmik immikkut 2018-imi ordbogimi titarnerit aallaqqaataanni allassimasunut sanilliunneqarput. Siusinnerusukkut nalorninartut 31-it tamarmik aammalu siornatigut uppernarsarneqartut ilaat allaqqitanut, taaguusersuutinut, ordboginut aamma ilisimatusarnermi allakkanut sanilliunneqarput. Titarnerit nassaarineqartut kisimik akuersissutaasinnaanngillat.",
+    "date": "2026-12-13",
+    "base_sha": "babf2fa1aae885336ff41db810a59fd28c79e4d2",
+    "method": "Unresolved key-it 12 tamarmik §AA aammalu tamanut saqqummiunneqarsimasunik oqaatsit pillugit allakkanik, ordboginik, kalaallisut usage sources-inik misissorneqarput. Phrase cutlet:17 compositional expression-itut uppernarsarneqarpoq; proper/invented names, fractions aamma polysemous words context imaluunniit fixed transliteration rule amigaataammat unresolved pigiinnarneqarput. Signed64 gate-cursor bounds exact integer arithmetic atorlugu audit-erneqarput. Accepted QA runs uteqqinneqanngillat.",
     "lexicon_url": "https://github.com/giellalt/dict-kal-dan/blob/ebc1487bcba051a5f8e2941241dd64556fe0320e/src/kaldan.lexc",
     "lexicon_blob": "0bf34f10cdea854f1931a5679ec9fa1ab3739795",
     "lexicon_lines": 51245,
@@ -6475,17 +6521,16 @@
     "entries_with_exact_or_related_hits": 46,
     "matching_rows": 62,
     "status_counts": {
-      "SOURCE_VERIFIED": 52,
-      "UNRESOLVED": 12,
+      "SOURCE_VERIFIED": 53,
+      "UNRESOLVED": 11,
       "RESEARCH_PENDING": 0,
       "SOURCE_UNAVAILABLE": 0
     },
-    "limitations": "Titarnerit ordbogimeersut imminnut assingusinnaapput. Aallaavik ataaseq arlaleriarluni innersuunneqartoq ataasiinnartut isigineqarpoq. Naleqqiussinermi nassaassaqannginnera oqaatsip piunnginneranik isumaqanngilaq. Naliliineq SOURCE_VERIFIED inummit akuersissutigineqarsimanerunngilaq. Oqaatsit, pingaartumik atit aamma kisitsisit avitat, suli tamakkiisumik uppernarsarneqanngillat.",
+    "limitations": "SOURCE_VERIFIED inummit akuersissutigineqarsimanerunngilaq. APPROVED 0/64. §AA naapertorlugu proper/place/invented names-imut fixed documented source-language transliteration rule suli amigaataavoq. Fractions 4/9 aamma 3/5 full modern Kalaallisut phrase usage-mi uppernarsarneqanngillat. Ferħ, Tina, Dispjaċir aamma Qaws-imi source meaning polysemous-uvoq, witness context-ilik soqanngilaq. Signed64 cursor mathematical bound naammappoq, kisianni sequential iteration count practical acceleration-imik uppernarsaanngilaq; year/cutlet production bounds suli narrow-upput.",
     "followup_keys": [
       "cutlet:4",
       "cutlet:6",
       "cutlet:7",
-      "cutlet:17",
       "month:5",
       "month:7",
       "month:8",
@@ -6775,7 +6820,7 @@
       "next_action": "Continue the seven unresolved keys in followup_keys; afterward continue the remaining unresolved catalog entries in canonical order.",
       "correction_20261212": "Month:2 pillugu 2026-12-11-imi granatæble Kalaallisut-imi Danish loanword-itut atorneqartoq oqaatigineqartoq kukkusumik nassuiarneqarpoq. Kahn aamma Valijärvi (2019) granatæbel North Sámi-mut atavoq; Kalaallisut Bible translation-imi kingmernarssuaĸ ('big lingonberry') atorneqarsimavoq. Granatæble Kalaallisut-imi atorneqartutut uppernarsarneqanngilaq; UNRESOLVED pigiinnarneqarpoq."
     },
-    "next_action": "Nalorninartut followup_keys-imiittut tamaasa immikkoortillugit misissukkit. Sumiiffiit aqqi aamma atit nammineq pilersitat §AA naapertorlugu allanneqarnissaannut aalajangersimasumik najoqqutassaq suli pisariaqarpoq. Inummik suliffeqarfimmilluunniit saaffiginnittoqassanngilaq. APPROVED 0/64, Stage1 OPEN/NOT_ACCEPTED.",
+    "next_action": "Sumerian proper name-it (Lagaš, Eridu) aamma Maltese invented names (Palgurax, Karxumav) pillugit fixed, documented transliteration rule aalajangiunneqartariaqarpoq; fractions 4/9 aamma 3/5 phrase-level public evidence amigaataavoq. Signed64-imut exact prefix-sum/jump-ahead method imaluunniit proven periodicity pisariaqartinneqarpoq. Stage1 OPEN/NOT_ACCEPTED; APPROVED 0/64.",
     "followup_batch_7_20261212": {
       "date": "2026-12-12",
       "base_sha": "125d384bebc742f5eb5f46e33d600195974763eb",
@@ -7319,9 +7364,137 @@
         "asic_or_stage2_started": false,
         "merge_or_release": false
       }
+    },
+    "followup_20261213": {
+      "date": "2026-12-13",
+      "base_sha": "babf2fa1aae885336ff41db810a59fd28c79e4d2",
+      "reviewed_keys": [
+        "cutlet:4",
+        "cutlet:6",
+        "cutlet:7",
+        "cutlet:17",
+        "month:5",
+        "month:7",
+        "month:8",
+        "month:13",
+        "month:26",
+        "month:27",
+        "month:40",
+        "month:46"
+      ],
+      "source_verified_keys": [
+        "cutlet:17"
+      ],
+      "still_unresolved_keys": [
+        "cutlet:4",
+        "cutlet:6",
+        "cutlet:7",
+        "month:5",
+        "month:7",
+        "month:8",
+        "month:13",
+        "month:26",
+        "month:27",
+        "month:40",
+        "month:46"
+      ],
+      "status_counts": {
+        "SOURCE_VERIFIED": 53,
+        "UNRESOLVED": 11,
+        "RESEARCH_PENDING": 0,
+        "SOURCE_UNAVAILABLE": 0
+      },
+      "findings": [
+        "§AA: meaningful names natural word/expression atorlugu oqaatigineqassapput; proper names, place names, invented names aamma sound sequences fixed documented source-language transliteration rule atorlugu allanneqassapput.",
+        "cutlet:17: qummuattaq imaqanngitsoq phrase-tut source-verified; exact whole-string lexicon hit soqanngilaq, kisianni noun, modifier, word order, agreement aamma public usage sources tamarmik naapertuupput.",
+        "4/9: qulingiluaasunit sisamat 'four of nine' ordinary usage-miippoq, fraction name-itut attestationanngilaq.",
+        "3/5: tallimararterut 'fifth part' verified; tallimararterutit pingasut exact modern fraction phrase attestationanngilaq.",
+        "Proper/invented names: /ʃ/→s evidence piuvoq, kisianni g, final consonant adaptation aamma full source-specific rule naammassinngillat.",
+        "Magħżel: qissit glossitaqanngilaq, qissivik spinning wheel-imut tunngavoq; spindle-imut modern Kalaallisut usage evidence amigaataavoq.",
+        "Ferħ, Tina, Dispjaċir aamma Qaws polysemy/disambiguation pisariaqartippaat; witness context naammanngilaq."
+      ],
+      "source_set": [
+        {
+          "url": "https://github.com/Sargon17-Green/Pastafarian-Calendar/blob/56bc4173aae4975ded019ef5ab5a36249f1424df/README.md",
+          "title": "Canonical README §AA",
+          "publisher": "Pastafarian Calendar project"
+        },
+        {
+          "url": "https://old.bibelselskabet.dk/grobib/web/2kong/4b.htm",
+          "title": "Kunnginik allakkat aappaat 4:2–7",
+          "publisher": "Bibelselskabet"
+        },
+        {
+          "url": "https://www.dc-supply.gl/dc-supply-pillugu/",
+          "title": "DC-Supply pillugu",
+          "publisher": "DC-Supply A/S"
+        },
+        {
+          "url": "https://oqa.dk/assets/aitwg2ED.pdf#page=173",
+          "title": "An Introduction to West Greenlandic, §8.4",
+          "publisher": "Stian Lybech"
+        },
+        {
+          "url": "https://github.com/Oqaasileriffik/dicts/blob/52dc546800c0a11370c70da38cc197a7c94dd5f1/2018%20Chicago/Q.ods",
+          "title": "Greenlandic-English Dictionary (2018), Q.ods",
+          "publisher": "University of Chicago and Oqaasileriffik"
+        },
+        {
+          "url": "https://mt.glosbe.com/en/mt/regret",
+          "title": "Maltese-English dictionary: regret",
+          "publisher": "Glosbe"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/qaws",
+          "title": "qaws",
+          "publisher": "Wiktionary"
+        },
+        {
+          "url": "https://kliemustorja.com/q/",
+          "title": "Kliem u Storja — Q",
+          "publisher": "Kliem u Storja"
+        },
+        {
+          "url": "https://ordbog.gl/kl",
+          "title": "Greenlandic Dictionaries",
+          "publisher": "Oqaasileriffik"
+        }
+      ],
+      "signed64_audit": {
+        "foundation_day": -15055671,
+        "gap_definition": "gap(i)=41+rank(i), where 1<=rank<=922; therefore 42<=gap<=963.",
+        "int64_min": "-9223372036854775808",
+        "int64_max": "9223372036854775807",
+        "positive_distance": "9223372036869831478",
+        "negative_distance": "9223372036839720137",
+        "positive_best_case_min_steps": "9577748740259431",
+        "negative_best_case_min_steps": "9577748740228163",
+        "positive_worst_case_max_steps": "219604096115948369",
+        "negative_worst_case_max_steps": "219604096115231432",
+        "cursor_limit": "220000000000000000",
+        "positive_limit_headroom": "395903884051631",
+        "negative_limit_headroom": "395903884768568",
+        "max_day_displacement_at_limit": "211860000000000000000",
+        "signed69_max": "295147905179352825855",
+        "bounded_target_steps_at_42_days": "1329",
+        "bounded_gate_index_limit": 1400,
+        "conclusion": "LIMIT mathematically covers signed64 endpoints under the guaranteed 42-day minimum gap; it does not accelerate the sequential walk. Even the best-case bound requires at least 9.58e15 transitions. 963-day gap is a lower-bound divisor, not a safe jump size. The current year engine still restricts creation to F±50000 and target to F±55778, while cutlet checks gate indices within ±1400. Full signed64 production support and a practical exact jump-ahead method are not verified."
+      },
+      "constraints": {
+        "external_contact": false,
+        "reviewer_solicitation": false,
+        "contract_changed": false,
+        "witness_changed": false,
+        "queue_changed": false,
+        "catalog_frozen": false,
+        "production_rtl_changed": false,
+        "accepted_qa_rerun": false,
+        "asic_or_stage2_started": false,
+        "merge_or_release": false
+      }
     }
   },
-  "unresolved": 12,
+  "unresolved": 11,
   "research_pending": 0,
   "source_unavailable": 0
 }
