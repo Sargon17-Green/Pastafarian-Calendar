@@ -145,6 +145,13 @@ var
   Posicao,Dia:TBigInt;
 begin
   Exigir(Portoes<>nil,'cache de portões');
+  {$ifdef QA_ETAPA55_TRECHOS}
+  if Portoes.ReferenciaV4 then
+    Exigir((Y.OpenGateIndex>=Portoes.MinKnownIndex) and
+      (Y.CloseGateIndex<=Portoes.MaxKnownIndex) and
+      (Y.OpenGateIndex<Y.CloseGateIndex),'índices da referência V4')
+  else
+  {$endif}
   Exigir((Y.OpenGateIndex>=-4096) and (Y.CloseGateIndex<=4096) and
     (Y.OpenGateIndex<Y.CloseGateIndex),'índices anuais');
   Exigir((BigCompare(Portoes.Gate(Y.OpenGateIndex),Y.OpenGateDay)=0) and

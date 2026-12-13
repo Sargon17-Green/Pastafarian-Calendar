@@ -28,6 +28,9 @@ function ResolverComFalhas(const C,T:TBigInt; Fase,Falhas:Integer; Registar:Bool
 
 implementation
 uses MonsterBootstrap, PastafariCalendar, SourceLanguageCatalog, Stage33YearSelection,
+{$ifdef QA_ETAPA55_TRECHOS}
+  Etapa55Memoria, Stage52OpeningDiscovery,
+{$endif}
   Stage39YearStructureCache, Stage41StructureSaucePatch, Stage53OpeningPatch,
   Stage54Sauce, Stage54YearBuilder;
 
@@ -47,7 +50,23 @@ type
     Registar:Boolean;
     procedure Evento(const Nome:string);
   end;
+{$ifdef QA_ETAPA55_TRECHOS}
+  TSeletorComHistorico = class(TSeletorTrechosVerificados)
+  private
+    FMemoria:TMemoriaTrechos;
+    FConfirmado:TAnoSelecionado;
+    FTemAno:Boolean;
+  protected
+    function PosicaoAnual(const C,Q:TBigInt; Selo:Integer; const N:TBigInt):TBigInt; override;
+  public
+    destructor Destroy; override;
+    procedure AbrirTrechos(const C,T:TBigInt);
+    function Localizar(const C,T:TBigInt; out Antigo:TAnoSelecionado):TSelecaoAno;
+    procedure ConfirmarAno(const C:TBigInt; const Ano:TAnoSelecionado); override;
+  public
+{$else}
   TSeletorComHistorico = class(TSelecaoAnosPatch16)
+{$endif}
     PerguntaAntiga, PerguntaCorrigida:TBigInt;
     function Portao(K:Int64):TBigInt; override;
   end;
@@ -74,15 +93,98 @@ end;
 
 function TSeletorComHistorico.Portao(K:Int64):TBigInt;
 begin
+{$ifdef QA_ETAPA55_TRECHOS}
+  if FMemoria<>nil then begin
+    if (K < -LIMITE_NEGATIVO) or (K>LIMITE_POSITIVO) then
+      raise ERangeError.Create('Portão fora do prefixo recebido.');
+  end else if (K < -MAX_GATE_INDEX) or (K > MAX_GATE_INDEX) then
+    raise ERangeError.Create('Portão fora da janela autorizada.');
+{$else}
   if (K < -MAX_GATE_INDEX) or (K > MAX_GATE_INDEX) then
     raise ERangeError.Create('Portão fora da janela autorizada.');
+{$endif}
   PerguntaAntiga:=PerguntaPositivaAntiga(Abs(K));
   if K<0 then PerguntaCorrigida:=BigSubtractInt64(BigFromInt64(FOUNDATION),Abs(K))
   else PerguntaCorrigida:=PerguntaAntiga;
   { A cache da etapa 33 usa a pergunta com sinal para cada intervalo
     materializado. Manter o argumento antigo apenas para o diagnóstico. }
+{$ifdef QA_ETAPA55_TRECHOS}
+  if FMemoria<>nil then Exit(FMemoria.Dia(K));
+{$endif}
   Result:=inherited Portao(K);
 end;
+{$ifdef QA_ETAPA55_TRECHOS}
+
+destructor TSeletorComHistorico.Destroy;
+begin
+  FMemoria.Free;
+  inherited Destroy;
+end;
+
+procedure TSeletorComHistorico.AbrirTrechos(const C,T:TBigInt);
+begin
+  if (BigCompare(C,BigFromInt64(FOUNDATION))=0) and (BigCompare(T,C)<=0) then
+    FMemoria:=TMemoriaTrechos.Create;
+end;
+
+function TSeletorComHistorico.PosicaoAnual(const C,Q:TBigInt; Selo:Integer;
+  const N:TBigInt):TBigInt;
+begin
+  if FMemoria=nil then Exit(inherited PosicaoAnual(C,Q,Selo,N));
+  Result:=FMemoria.Escolher(C,Q,Selo,N);
+end;
+
+procedure TSeletorComHistorico.ConfirmarAno(const C:TBigInt; const Ano:TAnoSelecionado);
+begin
+  if (FMemoria=nil) or not FTemAno or (BigCompare(C,BigFromInt64(FOUNDATION))<>0) or
+     (BigCompare(Ano.Numero,FConfirmado.Numero)<>0) or
+     (Ano.Par.IndiceAbertura<>FConfirmado.Par.IndiceAbertura) or
+     (Ano.Par.IndiceFecho<>FConfirmado.Par.IndiceFecho) or
+     (BigCompare(Ano.Par.Abertura,FConfirmado.Par.Abertura)<>0) or
+     (BigCompare(Ano.Par.Fecho,FConfirmado.Par.Fecho)<>0) or
+     (BigCompare(Portao(Ano.Par.IndiceAbertura),Ano.Par.Abertura)<>0) or
+     (BigCompare(Portao(Ano.Par.IndiceFecho),Ano.Par.Fecho)<>0) then
+    raise ERangeError.Create('Ano sem confirmação no percurso.');
+end;
+
+function TSeletorComHistorico.Localizar(const C,T:TBigInt;
+  out Antigo:TAnoSelecionado):TSelecaoAno;
+var Passos,Parcela:Integer;
+  procedure Recuar;
+  var Outra:TSelecaoAno;
+  begin
+    if Passos>=MAXIMO_RECUOS then raise ERangeError.Create('Fim dos trechos confirmados.');
+    Outra:=PreviousYear(C,Result.Ano);
+    if (Outra.Ano.Par.IndiceFecho<>Result.Ano.Par.IndiceAbertura) or
+       (BigCompare(Outra.Ano.Par.Fecho,Result.Ano.Par.Abertura)<>0) or
+       (BigCompare(BigAddInt64(Outra.Ano.Numero,1),Result.Ano.Numero)<>0) then
+      raise ERangeError.Create('Falha de adjacência no percurso anual.');
+    Result:=Outra; Inc(Passos);
+  end;
+begin
+  FTemAno:=False;
+  if FMemoria=nil then begin
+    Result.Ano:=ProcurarAnoCorrigido(Self,C,T,Antigo);
+    Exit;
+  end;
+  Result:=Year5000(C); Passos:=0;
+  { A procura antiga inclui ambas as pontas. Retomar a mesma sequência
+    de passos em trechos de até 1024, mantendo a família de cada passo. }
+  while not AnoAntigoInclui(Result.Ano,T) do begin
+    Parcela:=0;
+    repeat
+      Recuar; Inc(Parcela);
+    until (Parcela=1024) or AnoAntigoInclui(Result.Ano,T);
+  end;
+  Antigo:=Result.Ano;
+  if BigCompare(T,Antigo.Par.Abertura)=0 then Recuar;
+  if not AnoInclui(Result.Ano,T) or
+     (BigCompare(Result.Ano.Numero,BigFromInt64(5000-Passos))<>0) then
+    raise ERangeError.Create('Falha na confirmação da pertença.');
+  FConfirmado:=Result.Ano; FTemAno:=True;
+  ConfirmarAno(C,Result.Ano);
+end;
+{$endif}
 
 function EstimativaPorSaltoAntigo(const Ancora:TAnoSelecionado; const Alvo:TBigInt):TBigInt;
 var Delta,Q,R:TBigInt;
@@ -242,9 +344,16 @@ Despachar:
           X.Etapa:=10;
         end;
         10:begin
+{$ifdef QA_ETAPA55_TRECHOS}
+          Gestor.Seletor.AbrirTrechos(C,T);
+{$endif}
           Ancora:=Gestor.Seletor.Year5000(C);
           X.Diagnostico.EstimativaIgnorada:=BigToDecimal(EstimativaPorSaltoAntigo(Ancora.Ano,T));
+{$ifdef QA_ETAPA55_TRECHOS}
+          X.Selecao:=Gestor.Seletor.Localizar(C,T,X.AnoHistorico);
+{$else}
           X.Selecao.Ano:=ProcurarAnoCorrigido(Gestor.Seletor,C,T,X.AnoHistorico);
+{$endif}
           Gestor.ValidarAno(X);
           X.Etapa:=20;
         end;

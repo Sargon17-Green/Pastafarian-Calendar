@@ -76,12 +76,19 @@ type
 
   TGateCache = class
   private
+    {$ifdef QA_ETAPA55_TRECHOS}
+    FReferenciaV4: Boolean;
+    {$endif}
     FPositive: array of TBigInt;
     FNegative: array of TBigInt;
     function PositiveGateGap(N: Int64): Integer;
     function NegativeGateGap(N: Int64): Integer;
   public
     constructor Create;
+    {$ifdef QA_ETAPA55_TRECHOS}
+    procedure FixarReferenciaV4(const Positivos, Negativos: TIntArray);
+    property ReferenciaV4: Boolean read FReferenciaV4;
+    {$endif}
     function MinKnownIndex: Int64;
     function MaxKnownIndex: Int64;
     procedure EnsureIndex(K: Int64);
@@ -97,9 +104,15 @@ type
     FGates: TGateCache;
     function YearLength(OpenIndex, CloseIndex: Int64): Integer;
     function ValidYearPair(OpenIndex, CloseIndex: Int64): Boolean;
+    {$ifdef QA_ETAPA55_TRECHOS}
+  public
+    {$endif}
     function Year5000(const CalculationDay: TBigInt): TYear;
     function NextYear(const CalculationDay: TBigInt; const KnownYear: TYear): TYear;
     function PreviousYear(const CalculationDay: TBigInt; const KnownYear: TYear): TYear;
+    {$ifdef QA_ETAPA55_TRECHOS}
+  private
+    {$endif}
     function FindTargetYear(const CalculationDay, TargetDay: TBigInt): TYear;
     function BuildYearStructure(const CalculationDay: TBigInt; const YearValue: TYear): TYearStructure;
   public
@@ -158,6 +171,34 @@ begin
   Result := Length(FPositive) - 1;
 end;
 
+{$ifdef QA_ETAPA55_TRECHOS}
+procedure TGateCache.FixarReferenciaV4(const Positivos, Negativos: TIntArray);
+type TPortoes = array of TBigInt;
+var P,N: TPortoes;
+  function Acumular(const Intervalos: TIntArray; Sinal: Integer): TPortoes;
+  var I: Integer;
+  begin
+    Result:=nil;
+    SetLength(Result,Length(Intervalos)+1);
+    Result[0]:=FoundationDay;
+    for I:=0 to High(Intervalos) do begin
+      if (Intervalos[I]<GATE_GAP_MIN) or (Intervalos[I]>GATE_GAP_MAX) then
+        raise ERangeError.Create('Intervalo de referência inválido.');
+      Result[I+1]:=BigAddInt64(Result[I],Sinal*Intervalos[I]);
+    end;
+  end;
+begin
+  if FReferenciaV4 or (Length(FPositive)<>1) or (Length(FNegative)<>1) or
+    (Length(Positivos)<>64) or (Length(Negativos)<>45361) then
+    raise ERangeError.Create('Cobertura da referência V4 inválida.');
+  P:=Acumular(Positivos,1);
+  N:=Acumular(Negativos,-1);
+  FPositive:=P;
+  FNegative:=N;
+  FReferenciaV4:=True;
+end;
+
+{$endif}
 function TGateCache.PositiveGateGap(N: Int64): Integer;
 var
   R: TSauceResult;
@@ -189,6 +230,10 @@ var
   N: Int64;
   Gap: Integer;
 begin
+  {$ifdef QA_ETAPA55_TRECHOS}
+  if FReferenciaV4 and ((K<MinKnownIndex) or (K>MaxKnownIndex)) then
+    raise ERangeError.Create('Portão ausente da referência V4.');
+  {$endif}
   if K >= 0 then
   begin
     if K > High(Integer) - 1 then

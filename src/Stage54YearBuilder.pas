@@ -6,6 +6,14 @@ interface
 uses BigInt, PastafariCalendar, Stage33YearSelection, Stage39YearStructureCache;
 
 type
+  {$ifdef QA_ETAPA55_TRECHOS}
+  { O gestor deve conferir o cálculo e o ano na cadeia já verificada.
+    Uma consulta sem essa correspondência deve levantar uma exceção. }
+  TSeletorTrechosVerificados = class(TSelecaoAnosPatch16)
+  public
+    procedure ConfirmarAno(const C:TBigInt; const Ano:TAnoSelecionado); virtual; abstract;
+  end;
+  {$endif}
   ICalendarioAno = interface(IYearStructureCacheValue)
     ['{914E5E1C-B9DA-4411-A2B2-D3F404CCDFB8}']
     procedure Ler(const Alvo:TBigInt;
@@ -177,9 +185,75 @@ begin
   end;
 end;
 
+{$ifdef QA_ETAPA55_TRECHOS}
+type
+  TVistaParticao = class(TSelecaoAnosPatch16)
+  private
+    FDias:array of TBigInt;
+  public
+    function Portao(K:Int64):TBigInt; override;
+  end;
+
+function TVistaParticao.Portao(K:Int64):TBigInt;
+begin
+  if (K<0) or (K>=Length(FDias)) then
+    raise ERangeError.Create('Portão fora da vista da partição.');
+  Result:=BigClone(FDias[K]);
+end;
+
+function PrepararParticao(const C:TBigInt; const Ano:TAnoSelecionado;
+  Seletor:TSelecaoAnosPatch16; out Obrigatorio:Integer):TAnoSelecionado;
+var
+  A,B:Int64;
+  Delta,Salto:TBigInt;
+  G,I:Integer;
+  Vista:TVistaParticao;
+begin
+  A:=Ano.Par.IndiceAbertura;
+  B:=Ano.Par.IndiceFecho;
+  Result:=Ano;
+  if (A>=-MAX_GATE_INDEX) and (A<=MAX_GATE_INDEX) and
+     (B>=-MAX_GATE_INDEX) and (B<=MAX_GATE_INDEX) then begin
+    Obrigatorio:=DeslocamentoObrigatorio(C,Ano,Seletor);
+    Exit;
+  end;
+
+  if not (Seletor is TSeletorTrechosVerificados) then
+    raise ERangeError.Create('Falta uma fonte de trechos verificados.');
+  Delta:=BigSubtract(BigFromInt64(B),BigFromInt64(A));
+  if (BigCompare(Delta,BigFromInt64(6))<0) or (BigCompare(Delta,BigFromInt64(137))>0) then
+    raise ERangeError.Create('Dimensão da partição fora dos limites.');
+  G:=Integer(BigToInt64Exact(Delta));
+  TSeletorTrechosVerificados(Seletor).ConfirmarAno(C,Ano);
+
+  { Verificar toda a janela em índices absolutos. A+I está entre A e B.
+    A tradução preserva os dias, o número do ano e todos os deslocamentos. }
+  Vista:=TVistaParticao.Create;
+  try
+    SetLength(Vista.FDias,G+1);
+    for I:=0 to G do begin
+      Vista.FDias[I]:=BigClone(Seletor.Portao(A+I));
+      if I=0 then Continue;
+      Salto:=BigSubtract(Vista.FDias[I],Vista.FDias[I-1]);
+      if (BigCompare(Salto,BigFromInt64(42))<0) or (BigCompare(Salto,BigFromInt64(963))>0) then
+        raise ERangeError.Create('Intervalo entre portões inválido.');
+    end;
+    { A etapa 43 confronta os dois extremos com os dias originais e
+      determina o corte em 0..G. Só a composição recebe estes índices. }
+    Result.Par.IndiceAbertura:=0;
+    Result.Par.IndiceFecho:=G;
+    Obrigatorio:=DeslocamentoObrigatorio(C,Result,Vista);
+  finally
+    Vista.Free;
+  end;
+end;
+{$endif}
 constructor TCalendarioAno.Create(const C:TBigInt; const Ano:TAnoSelecionado;
   Seletor:TSelecaoAnosPatch16; const Molho:TPastafariSauceState);
 var
+  {$ifdef QA_ETAPA55_TRECHOS}
+  AnoParticao:TAnoSelecionado;
+  {$endif}
   Obrigatorio,Lacunas,Maximo,KC,Minimo,KM,Dias,I,FimAnterior:Integer; Cumpriu:Boolean;
   Portao:Int64;
   Posicao:TBigInt;
@@ -192,7 +266,11 @@ begin
   if not CandidatoAnoPatch16(Ano.Par) then
     raise ERangeError.Create('Ano fora do domínio real.');
   { O seletor valida os índices e os dois portões antes da conversão. }
+  {$ifdef QA_ETAPA55_TRECHOS}
+  AnoParticao:=PrepararParticao(C,Ano,Seletor,Obrigatorio);
+  {$else}
   Obrigatorio:=DeslocamentoObrigatorio(C,Ano,Seletor);
+  {$endif}
   Lacunas:=Integer(Ano.Par.IndiceFecho-Ano.Par.IndiceAbertura);
   FAbertura:=BigClone(Ano.Par.Abertura);
   FPrimeiro:=BigAddInt64(FAbertura,1);
@@ -206,7 +284,11 @@ begin
   if Maximo>CUTLET_NAME_COUNT then Maximo:=CUTLET_NAME_COUNT;
   KC:=5+Integer(BigToInt64Exact(Escolha(FFluxos[20],BigFromInt64(Maximo-5))));
   Posicao:=Escolha(FFluxos[21],ContarComposicoesFiltradas(Lacunas,KC,Obrigatorio));
+  {$ifdef QA_ETAPA55_TRECHOS}
+  FParticao:=EscolherComposicaoFiltrada(AnoParticao,KC,Obrigatorio,Posicao);
+  {$else}
   FParticao:=EscolherComposicaoFiltrada(Ano,KC,Obrigatorio,Posicao);
+  {$endif}
   Posicao:=Escolha(FFluxos[22],ContarPosicoesNomesPatch22(KC));
   FNomesCosteletas:=EscolherIndicesNomesPatch22(KC,Posicao,UsouLegado);
   SetLength(FFins,KC);

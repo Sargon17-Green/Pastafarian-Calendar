@@ -22,6 +22,11 @@ type
   TSelecaoAnosPatch16 = class
   private
     FPos, FNeg: array of TBigInt;
+{$ifdef QA_ETAPA55_TRECHOS}
+  protected
+    function PosicaoAnual(const C,Q:TBigInt; Selo:Integer; const N:TBigInt):TBigInt; virtual;
+  private
+{$endif}
     function Selecionar(const C, Pergunta, Numero: TBigInt;
       Selo: Integer; const Entrada: TCandidatosAno): TSelecaoAno;
   public
@@ -82,6 +87,13 @@ begin
   Fluxo:=AskBowlInSauceState(Molho,1,Selo);
   Result:=ChooseRankShort(Fluxo,N);
 end;
+{$ifdef QA_ETAPA55_TRECHOS}
+function TSelecaoAnosPatch16.PosicaoAnual(const C,Q:TBigInt; Selo:Integer;
+  const N:TBigInt):TBigInt;
+begin
+  Result:=PerguntarRank(C,Q,Selo,N);
+end;
+{$endif}
 constructor TSelecaoAnosPatch16.Create;
 begin
   inherited Create;
@@ -156,7 +168,11 @@ begin
   end;
   Result.Contagem:=BigFromInt64(Length(Result.Candidatos));
   Result.Pergunta:=BigClone(Pergunta); Result.Selo:=Selo;
+{$ifdef QA_ETAPA55_TRECHOS}
+  Result.Rank:=PosicaoAnual(C,Pergunta,Selo,Result.Contagem);
+{$else}
   Result.Rank:=PerguntarRank(C,Pergunta,Selo,Result.Contagem);
+{$endif}
   R:=BigToInt64Exact(Result.Rank);
   if (R<1) or (R>Length(Result.Candidatos)) then raise ERangeError.Create('Rank fora da lista.');
   Result.Ano.Numero:=BigClone(Numero); Result.Ano.Par:=Result.Candidatos[R-1];
