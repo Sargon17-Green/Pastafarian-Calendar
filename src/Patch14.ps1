@@ -84,3 +84,128 @@ function Invoke-Patch14WideRank {
         Status = 'PATCH14_WIDE_DETERMINISTIC_COMPATIBILITY'
     }
 }
+
+# Hiwalay ang mga dating tungkulin sa itaas para sa makasaysayang dalawang digit.
+function Get-Patch14Digit {
+    param(
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$First,
+        [Parameter(Mandatory)][int]$Step,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$Index
+    )
+    # Ang digit ay ang sagot sa singsing na binawasan ng isa.
+    return Get-Discovery01RegularMod -X ($First - 1 + $Index * $Step)
+}
+
+function Get-Patch14MalawakNaRanggo {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$First,
+        [Parameter(Mandatory)][int]$Step,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$N
+    )
+    $batayan = $script:Discovery01M
+    if ($N -le $batayan) { throw 'Ang malawak na landas ay para sa N na higit sa M.' }
+    if ($First -lt 1 -or $First -gt $batayan) { throw 'Labas sa 1..M ang unang sagot.' }
+    if ($Step -ne 1 -and $Step -ne -1) { throw 'Ang hakbang ay dapat +1 o -1.' }
+
+    $saklaw = $batayan
+    $dami = [System.Numerics.BigInteger]::One
+    while ($saklaw -lt $N) {
+        $saklaw *= $batayan
+        $dami += 1
+    }
+    $salita = [System.Numerics.BigInteger]::One
+    $bigat = [System.Numerics.BigInteger]::One
+    $puwesto = [System.Numerics.BigInteger]::Zero
+    while ($puwesto -lt $dami) {
+        $digit = Get-Patch14Digit -First $First -Step $Step -Index $puwesto
+        $salita += $bigat * $digit
+        $bigat *= $batayan
+        $puwesto += 1
+    }
+    $hangganan = [System.Numerics.BigInteger]::Divide($saklaw,$N) * $N
+    $sagot = $salita
+    $bilang = [System.Numerics.BigInteger]::Zero
+    if ($salita -gt $hangganan) {
+        # Pagtitipid: iwasan ang napakahabang paglakad, walang bagong digit.
+        # Pagkakatumbas: lahat sa [L+1,P] ay tinatanggihan. Pababa, L ang una.
+        # Pataas, tanging pagkatapos ng P babalik sa 1. Kasama ang P sa bilang.
+        # Mga gilid: L, L+1, pagbalik sa 1, M^k at M^k+1 sa dalawang direksiyon.
+        # Kaligtasan: walang tinatanggap sa pagitan. Bilang lamang ang 4096
+        # para sa tuwirang paglakad, hindi hangganan ng N o ng mga pagtanggi.
+        $layo = if ($Step -eq 1) { $saklaw - $salita + 1 } else { $salita - $hangganan }
+        if ($layo -le 4096) {
+            while ($sagot -gt $hangganan) {
+                $sagot += $Step
+                if ($sagot -gt $saklaw) { $sagot = [System.Numerics.BigInteger]::One }
+                $bilang += 1
+            }
+        } else {
+            $bilang = $layo
+            $sagot = if ($Step -eq 1) { [System.Numerics.BigInteger]::One } else { $hangganan }
+        }
+    }
+    if ($sagot -lt 1 -or $sagot -gt $hangganan) { throw 'Hindi tinanggap ang sagot.' }
+    $ranggo = Get-Discovery13LumangModulo -First $sagot -N $N
+    return [pscustomobject]@{
+        Rank = $ranggo
+        Accepted = $sagot
+        RejectedCompositeWords = $bilang
+        Limit = $hangganan
+        Composite = $salita
+        Space = $saklaw
+        Places = $puwesto
+    }
+}
+
+function Get-Patch14Ranggo {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$First,
+        [Parameter(Mandatory)][int]$Step,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$N
+    )
+    if ($N -lt 1) { throw 'Kailangan ang positibong N.' }
+    if ($N -le $script:Discovery01M) {
+        return Get-Patch13AcceptedRank -First $First -Step $Step -N $N
+    }
+    return Get-Patch14MalawakNaRanggo -First $First -Step $Step -N $N
+}
+
+function Invoke-Patch14Ranggo {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$CalculationDay,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$TargetDay,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$N,
+        [Parameter(Mandatory)][int]$Seal
+    )
+    if ($N -lt 1 -or $Seal -lt 1 -or $Seal -gt 10) { throw 'Mali ang laki o selyo sa PATCH14.' }
+    if ($N -le $script:Discovery01M) {
+        return Invoke-Patch13RejectionRank -CalculationDay $CalculationDay -TargetDay $TargetDay -N $N -Seal $Seal
+    }
+    $konteksto = Invoke-CalendarDateSpaghetti -CalculationDay $CalculationDay -TargetDay $TargetDay
+    $daloy = Get-Discovery13AnswerStreamFromContext -Context $konteksto -QueriedBowlId 1 -Seal $Seal
+    $pili = Get-Patch14Ranggo -First $daloy.First -Step $daloy.Step -N $N
+    Add-BaseMetric -Context $konteksto -Name 'patch14.malawak'
+    Add-BaseLog -Context $konteksto -Code 'monster.patch14.malawak' -Data ([pscustomobject]@{
+        n = $N
+        first = $daloy.First
+        step = $daloy.Step
+        places = $pili.Places
+        composite = $pili.Composite
+        acceptedComposite = $pili.Accepted
+        rejectedCompositeWords = $pili.RejectedCompositeWords
+        patchedRank = $pili.Rank
+        statisticalUniformityClaimed = $false
+    })
+    return [pscustomobject]@{
+        Context = $konteksto
+        Stream = $daloy
+        Rank = $pili.Rank
+        Accepted = $pili.Accepted
+        RejectedCompositeWords = $pili.RejectedCompositeWords
+        Places = $pili.Places
+        Status = 'PATCH14_MALAWAK'
+    }
+}

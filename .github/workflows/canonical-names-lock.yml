@@ -1827,7 +1827,10 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $ulo -cne $env:GITHUB_SHA -or $ulo -ceq $selyo -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Hindi wasto ang SHA o pagtatangka' }
           & git merge-base --is-ancestor $selyo $ulo
           if ($LASTEXITCODE -ne 0) { throw 'Walang napatunayang ninunong Stage46' }
-          $binago = @(& git diff --no-renames --name-only $selyo $ulo)
+          $ninuno13 = 'd29e3e3d75ef92b2338a7327fe8e46ddd13f002f'
+          & git merge-base --is-ancestor $ninuno13 $ulo
+          if ($LASTEXITCODE -ne 0) { throw 'Walang napatunayang ninunong PATCH13' }
+          $binago = @(& git diff --no-renames --name-only $selyo $ninuno13)
           if ($LASTEXITCODE -ne 0) { throw 'Hindi nasuri ang mga landas' }
           $tala = [ordered]@{
             'src/Patch13.ps1' = 'd6a0b66fa81269074f0d360db8bb1c90a1d46a66'
@@ -1836,7 +1839,7 @@ jobs:
           }
           $dapat = @($tala.Keys) + @('docs/PATCH13_PAGKAKASUNOD_20261212.md','.github/workflows/canonical-names-lock.yml')
           if ($binago.Count -ne 5 -or @(Compare-Object -ReferenceObject $dapat -DifferenceObject $binago -CaseSensitive).Count -ne 0) { throw 'Hindi eksakto ang limang landas' }
-          $ulat = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('HEAD='+$ulo),('SELYO='+$selyo),('RUN_ID='+$env:GITHUB_RUN_ID),('ATTEMPT='+$env:GITHUB_RUN_ATTEMPT),('RUNTIME='+$PSVersionTable.PSVersion))
+          $ulat = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('HEAD='+$ulo),('SELYO='+$selyo),('PATCH13_SHA='+$ninuno13),('RUN_ID='+$env:GITHUB_RUN_ID),('ATTEMPT='+$env:GITHUB_RUN_ATTEMPT),('RUNTIME='+$PSVersionTable.PSVersion))
           foreach ($landas in $tala.Keys) {
             $id = ((& git rev-parse ('HEAD:'+$landas)) -join '').Trim()
             if ($LASTEXITCODE -ne 0 -or $id -cne $tala[$landas]) { throw ('Hindi tugma ang blob ng '+$landas) }
@@ -1862,4 +1865,71 @@ jobs:
           path: |
             patch13-ugnay.txt
             patch13-tala.txt
+          if-no-files-found: error
+
+  patch14-ranggo:
+    name: PATCH14 pagpili at pagtanggi sa malawak na singsing
+    needs: verify
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      needs.verify.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tiyakin ang mga landas at patakbuhin ang pagsusuri ng PATCH14
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
+          $batayan = 'd29e3e3d75ef92b2338a7327fe8e46ddd13f002f'
+          $ulo = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $ulo -cne $env:GITHUB_SHA -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Maling SHA o pagtatangka' }
+          $magulang = ((& git rev-list -1 --parents HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $magulang -cne "$ulo $batayan") { throw 'Maling ninuno ng PATCH14' }
+          $tala = [ordered]@{
+            'src/Discovery13.ps1' = '3d4b4a34abf6fb68c829910b455ac14604032b0c'
+            'src/Patch14.ps1' = 'c7a288ef0a5a977d712324be6dfc5f03f96449cf'
+            'tests/Patch14Ranggo.Tests.ps1' = '8aedca55b8e2fecb15d014d8664c237f98c1eb26'
+            'docs/PATCH14_PAGPILI_20261213.md' = '16c5358da52ff46b0100248fb2781f19cbf7a27e'
+          }
+          $dapat = @($tala.Keys) + @('.github/workflows/canonical-names-lock.yml')
+          $binago = @(& git diff --no-renames --name-only $batayan $ulo)
+          if ($LASTEXITCODE -ne 0 -or $binago.Count -ne 5 -or @(Compare-Object -ReferenceObject $dapat -DifferenceObject $binago -CaseSensitive).Count -ne 0) { throw 'Hindi eksakto ang limang landas ng PATCH14' }
+          $tala['oracle/NormativeCore.ps1'] = '5da6627a64c1198a93b4e5232e1906deb44ddbaf'
+          $tala['tests/Stage29.Tests.ps1'] = '14fabaf95ad419a5228680caa72684be6b48bfe2'
+          $ulat = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('HEAD='+$ulo),('BATAYAN='+$batayan),('RUN_ID='+$env:GITHUB_RUN_ID),('ATTEMPT='+$env:GITHUB_RUN_ATTEMPT),('RUNTIME='+$PSVersionTable.PSVersion))
+          foreach ($landas in $tala.Keys) {
+            $id = ((& git rev-parse ('HEAD:'+$landas)) -join '').Trim()
+            if ($LASTEXITCODE -ne 0 -or $id -cne $tala[$landas]) { throw ('Maling blob ng '+$landas) }
+            $ulat += ($landas+'='+$id)
+          }
+          $ulat | ForEach-Object { Write-Host $_ }
+          $ulat | Set-Content -LiteralPath .\patch14-ugnay.txt -Encoding Ascii
+          $sagot = @(& powershell.exe -NoProfile -NonInteractive -File .\tests\Patch14Ranggo.Tests.ps1 -Talaan patch14-ranggo.csv)
+          $kodigo = $LASTEXITCODE
+          $sagot | ForEach-Object { Write-Host $_ }
+          if ($kodigo -ne 0) { throw 'Nabigo ang pagsusuri ng PATCH14' }
+          foreach ($kailangan in @('KASO=160 MAIKLI=30 MALAWAK=130 LAMPAS_M2=90 DIGIT=490 MODULO=160','TUWIRANG_ORAKULO=146 MAHABA=14 PATAAS=13 PABABA=13','BANTAY=15','TUNAY=9','PATCH14=PUMASA')) {
+            if (@($sagot | Where-Object { $_ -ceq $kailangan }).Count -ne 1) { throw ('Hindi napatunayan ang '+$kailangan) }
+          }
+          if ($sagot.Count -ne 14 -or @($sagot | Where-Object { $_ -cmatch '^LAYO=' }).Count -ne 9) { throw 'Kulang o sobra ang mga tala' }
+          $hash = (Get-FileHash .\patch14-ranggo.csv -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -cne '06e439ddfd60a6b4000c5781540c610166e9a86704939ca36165f6093660f5e4') { throw 'Hindi tugma ang 160 resulta sa hiwalay na pagkuwenta' }
+          Write-Host ('PATCH14_SHA256='+$hash)
+          $sagot | Set-Content -LiteralPath .\patch14-tala.txt -Encoding Ascii
+          $pagbabago = @(& git status --porcelain --untracked-files=no)
+          if ($LASTEXITCODE -ne 0 -or $pagbabago.Count -ne 0) { throw 'May di-inaasahang pagbabago sa kodigo' }
+      - name: Itabi ang ugnayan sa takbo at mga sagot ng PATCH14
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-patch14-ranggo
+          path: |
+            patch14-ugnay.txt
+            patch14-tala.txt
+            patch14-ranggo.csv
           if-no-files-found: error

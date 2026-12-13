@@ -15,6 +15,16 @@ function oldFirstAnswerModuloRank {
     if ($First -lt 1 -or $First -gt $m) {
         throw 'Ang unang sagot ay dapat nasa 1..M.'
     }
+    return Get-Discovery13LumangModulo -First $First -N $N
+}
+
+# Ang dati mismong pagkukuwenta. Nananatili sa itaas ang bantay ng Discovery13.
+function Get-Discovery13LumangModulo {
+    param(
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$First,
+        [Parameter(Mandatory)][System.Numerics.BigInteger]$N
+    )
+    if ($First -lt 1 -or $N -lt 1) { throw 'Kailangan ng positibong sagot at laki.' }
     return [System.Numerics.BigInteger](1 + (($First - 1) % $N))
 }
 
