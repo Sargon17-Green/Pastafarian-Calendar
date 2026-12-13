@@ -1,0 +1,128 @@
+name: Logo Stadio 2 — Integra kontrolo di la kvin kampi por la yaro 5000
+on:
+  push:
+    branches: [qa/logo-ido-stage2-final-date-audit-20261205]
+    paths: [.github/workflows/logo-stage02-date-five-v1.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verifikar la fonti e la kompleta antecedanta ASK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/df-date"
+          mkdir "$d"
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 18cfd3f6f2be2c0759e16e168dbcfcb37be28ad5
+          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          git diff --exit-code 18cfd3f6f2be2c0759e16e168dbcfcb37be28ad5 HEAD -- 'qa/*.logo' 'qa/*.py' 'qa/*.js' qa/evidence/date-five-20261213/
+          git merge-base --is-ancestor e86561d935af1316cb5fd082fd316387a322ff0c HEAD
+          printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
+          git ls-tree -r HEAD -- qa/ src/ test/ .github/workflows/logo-stage02-date-five-v1.yml > "$d/source-blobs.txt"
+          base="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$base/runs/49107173898" > "$d/ask-run.json"
+          gh api "$base/jobs/151058346948" > "$d/ask-job.json"
+          gh api "$base/runs/49107173898/artifacts" > "$d/ask-artifacts.json"
+          jq -e '.id==49107173898 and .run_attempt==1 and .head_sha=="e86561d935af1316cb5fd082fd316387a322ff0c" and .head_branch=="qa/logo-ido-stage2-final-date-audit-20261205" and .status=="completed" and .conclusion=="success"' "$d/ask-run.json"
+          jq -e '.id==151058346948 and .run_id==49107173898 and .head_sha=="e86561d935af1316cb5fd082fd316387a322ff0c" and .status=="completed" and .conclusion=="success" and ([.steps[] | select(.conclusion!="success")] | length)==0' "$d/ask-job.json"
+          jq -e '[.artifacts[] | select(.name=="logo-weave-ask-counts-v1-e86561d935af1316cb5fd082fd316387a322ff0c" and .id==16674308267 and .expired==false and .size_in_bytes==736294 and .digest=="sha256:698510cf12decd94d89739e0cb63298bf648b58d6b9b93a427ed3ac7aeee512b")] | length==1' "$d/ask-artifacts.json"
+          gh api "$base/artifacts/16674308267/zip" > ask4.zip
+          printf '%s  ask4.zip\n' '698510cf12decd94d89739e0cb63298bf648b58d6b9b93a427ed3ac7aeee512b' > "$d/ask.sha256"
+          sha256sum -c "$d/ask.sha256"
+          unzip -tq ask4.zip
+          unzip -q ask4.zip -d ask4
+          (cd ask4 && test "$(wc -l < manifest.sha256)" -eq 44 && sha256sum -c manifest.sha256)
+          for sub in weave weave/crt weave/multipliko; do (cd "ask4/$sub" && sha256sum -c manifest.sha256); done
+          cp ask4/manifest.sha256 "$d/ask-manifest.sha256"
+          grep -Fxq 'WX_ASK_NATIVE_PASIS' ask4/native.log
+          grep -Fxq 'WX_ASK_CHECKS 24' ask4/native.log
+          grep -Fxq 'WX_ASK_HOST_VERIFY_PASS' ask4/host-verify.log
+          grep -Fxq 'WX_ASK_HOST_WEAVE_SHA256 b3447e63e36a9a66298c1b327a77f672a40127de1b57f2150992a27cfd07da5f' ask4/host-verify.log
+          grep -Fxq 'FZ_H 4244 0 4244' ask4/native.log
+      - name: Kontrolar la pordegi, la lokala diferenciali e la izolado
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/df-date"
+          p=qa/evidence/date-five-20261213
+          (cd "$p" && sha256sum -c manifest.sha256)
+          unzip -tq "$p/lokala.zip"
+          unzip -q "$p/lokala.zip" -d lokala
+          (cd lokala && test "$(wc -l < manifest.sha256)" -eq 22 && sha256sum -c manifest.sha256)
+          echo 'db3f58cca2ee88b272147ec6778b3ca7b48cefde94811e1d0439930e2d64bc3c  lokala/yr.zip' | sha256sum -c -
+          unzip -tq lokala/yr.zip
+          unzip -q lokala/yr.zip -d yr
+          (cd yr && test "$(wc -l < manifest.sha256)" -eq 7 && sha256sum -c manifest.sha256)
+          test "$(cat yr/native-exit.txt)" = 0
+          test "$(cat yr/source-sha.txt)" = 1e50d24edf7cf70d5841461fc19ceb08d2dbbc8a
+          timeout -k 5s 60s python3 qa/logo_date_prepare_v1.py | tee "$d/preti.log"
+          grep -Fxq 'DF_PRETA' "$d/preti.log"
+          grep -Fxq 'DF_REFUZI_PASIS 16' "$d/preti.log"
+          sha256sum -c "$p/fonti.sha256"
+          echo '7ff005d517397cc3c352f3b7dc4d899319ce9e9643fa25e7fce58e5ef4e8561b  df/driver.logo' | sha256sum -c -
+          echo 'd62acfdf644711dad675d5ef11f4b0fbd661d3c2bf629e03ef0beeac651c9cc1  df/oracle.logo' | sha256sum -c -
+          cp df/driver.logo df/oracle.logo "$p/fonti.sha256" "$d/"
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/df-date/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Exekutar la kalkulo di yaro, strukturo e dati en un sola procezo
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/df-date"
+          set +e
+          (ulimit -v 2097152; /usr/bin/time -v -o "$d/resource.log" timeout --signal=TERM --kill-after=5s 2400s stdbuf -oL -eL "$LOGO_BIN" df/driver.logo) > "$d/native.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$d/native-exit.txt"
+          grep -vE '^(DD_(DIO|LIMO|TEKSADO)|DF_TEKSADO_REZULTO) ' "$d/native.log" || true
+          cat "$d/resource.log"
+          test "$code" = 0
+          grep -Fxq 'DK_KONTROLI 52' "$d/native.log"
+          grep -Fxq 'DK_NOMI_PASIS' "$d/native.log"
+          test "$(grep -c '^DD_DIO ' "$d/native.log")" = 4244
+          test "$(grep -c '^DD_LIMO ' "$d/native.log")" = 151
+          grep -Fxq 'DD_SUMO 4244 151 216' "$d/native.log"
+          grep -Fxq 'DD_DATO_PASIS' "$d/native.log"
+      - name: Rekonstruktar la flui, la intervali e la 4244 kvin-kampa dati
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/df-date"
+          (ulimit -v 2097152; timeout -k 5s 120s python3 qa/logo_date_oracle_v1.py integra "$d/native.log" ask4/native.log) | tee "$d/host.log"
+          grep -Fxq 'DF_INTEGRA_PASIS' "$d/host.log"
+      - name: Konservar la kruda pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/df-date"
+          mkdir -p "$d"
+          cd "$d"
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-date-five-v1-${{ github.sha }}
+          path: ${{ runner.temp }}/df-date/
+          if-no-files-found: error
+          retention-days: 30
