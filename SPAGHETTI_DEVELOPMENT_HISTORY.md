@@ -331,3 +331,7 @@ Die ursprüngliche Gleichheitsprüfung läuft für alle 720 Anordnungen ohne Feh
 Drei Gesamtläufe des ersten Kandidaten brachen mit LIMIT ERROR ab. Die getrennte Diagnose mit Positionsmarken erreichte dagegen das Ende der Aufrufkette. Die beiden Testdateien halten jetzt unmittelbar vor den einzelnen Anweisungen die Nummer der Datei mal 1000 zuzüglich der ursprünglichen Zeilennummer und den laufenden Index fest. Die Marken werden ausschließlich von der Prüfung ausgelesen. Kein Ergebnis, keine Schleifengrenze und keine Bedingung werden daraus berechnet. Der Rechenweg und sämtliche Vergleiche bleiben erhalten. Die genaue Ursache der Grenzmeldung ist offen.
 
 Der Aufruf von RunStage17Tests am Punkt 18104 kehrte im Lauf 49116811423 mit LIMIT ERROR zurück. Die Testmarken werden daher auch in den drei vorhergehenden Testdateien gesetzt. Sie erlauben die Zuordnung zur ursprünglichen Anweisung und zur laufenden Schleife. Der Eingriff beschränkt sich auf die Protokollierung.
+
+### Ergebnis der nativen Prüfung
+
+Alle 720 Schüsselreihenfolgen liefern die richtigen Mengen. Die unabhängige Kontrolle bestätigt auch alle 46 Tropfen mit ihren Steinzeilen. Der historische Fehlweg bleibt nachweisbar. [Prüfbericht der Stufe 19](audit_evidence/STAGE19_PATCH09_20261213.md).

@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 18 von 55](audit_evidence/STAGE18_DISCOVERY09_20261213.md) ist abgenommen. In Stufe 19 ordnet PATCH09 jeder alten Positionsnummer die aktuelle Schüsselkennung zu. Die native Prüfung und die Abnahme der Stufe 19 stehen aus.
+[Stufe 19 von 55](audit_evidence/STAGE19_PATCH09_20261213.md) ist abgenommen. Alle 720 Schüsselreihenfolgen liefern die richtigen Mengen. Die unabhängige Kontrolle bestätigt auch alle 46 Tropfen mit ihren Steinzeilen. Der historische Fehlweg bleibt nachweisbar.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
