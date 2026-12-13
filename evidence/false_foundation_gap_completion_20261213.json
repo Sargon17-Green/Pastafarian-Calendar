@@ -1,0 +1,62 @@
+{
+  "project_id": "PC-BRANCH-FALSE-ARABIC",
+  "source_sha": "16e292d885206543c3a24dd7157f31a545a7f0a5",
+  "runtime_pin": "eb3135565a8670cced3f6bbca4dbf7b014c45634",
+  "runtime_sha256": "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f",
+  "archive": 16668813929,
+  "archive_sha256": "e3d4ce4ce2058b2376e711692bfea1f2dd20369518d02dd68c4ad6489c3b9cca",
+  "native_local": true,
+  "ci": false,
+  "as_bytes": 2147483648,
+  "core_bytes": 0,
+  "max_parallel": 2,
+  "timeout_kill_after_seconds": 5,
+  "stage_acceptance": false,
+  "runs": {
+    "pos2": {
+      "program": "segment",
+      "program_sha256": "27cd2318f8b81eaed7adac9e9e2d332624dd5c6ccffd107a64a161fb4f606b75",
+      "timeout_seconds": 600,
+      "start_utc": "2026-12-13T11:38:45.838508229Z",
+      "stop_utc": "2026-12-13T11:43:41.427893158Z",
+      "real_user_system": "295.587 281.269 12.181",
+      "exit_code": 0,
+      "stdout": "+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n007:713\n008:193\n009:651\n010:714\n011:431\n012:509\n!\n",
+      "stdout_sha256": "8d68ee757979275f5ed59df28e358c376ada3020d66e373c1b40d7531bec7e8f",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdin": "+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n!\n",
+      "stdin_sha256": "35bcdd0e4a549f9efcaef6c2fd09cd827758b88940cd2027b90f30003ef4b6d8"
+    },
+    "pos3": {
+      "program": "segment",
+      "program_sha256": "27cd2318f8b81eaed7adac9e9e2d332624dd5c6ccffd107a64a161fb4f606b75",
+      "timeout_seconds": 600,
+      "start_utc": "2026-12-13T11:43:48.390901913Z",
+      "stop_utc": "2026-12-13T11:45:23.177508432Z",
+      "real_user_system": "94.785 90.629 3.853",
+      "exit_code": 0,
+      "stdout": "+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n007:713\n008:193\n009:651\n010:714\n011:431\n012:509\n013:045\n014:200\n!\n",
+      "stdout_sha256": "8f86490e359f0f8e10df8f5132616b63b6ee8be9b663a175f14946dd2e7936b2",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdin": "+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n007:713\n008:193\n009:651\n010:714\n011:431\n012:509\n!\n",
+      "stdin_sha256": "8d68ee757979275f5ed59df28e358c376ada3020d66e373c1b40d7531bec7e8f"
+    },
+    "neg2": {
+      "program": "segment",
+      "program_sha256": "27cd2318f8b81eaed7adac9e9e2d332624dd5c6ccffd107a64a161fb4f606b75",
+      "timeout_seconds": 600,
+      "start_utc": "2026-12-13T11:42:34.876267123Z",
+      "stop_utc": "2026-12-13T11:45:07.674795571Z",
+      "real_user_system": "152.797 144.245 6.355",
+      "exit_code": 0,
+      "stdout": "-\n001:337\n002:837\n003:904\n004:456\n005:855\n006:912\n007:759\n008:138\n009:847\n!\n",
+      "stdout_sha256": "e4535c53c3fb8ffccede6f7b828de6dd92a8b1fca404e1872298245eea807a74",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdin": "-\n001:337\n002:837\n003:904\n004:456\n005:855\n006:912\n!\n",
+      "stdin_sha256": "23eb4cdec79e49a34402e39f786f851190aeb1896fd494875b4885b7181384b5"
+    }
+  }
+}

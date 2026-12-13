@@ -1,0 +1,47 @@
+{
+  "project_id": "PC-BRANCH-FALSE-ARABIC",
+  "source_sha": "16e292d885206543c3a24dd7157f31a545a7f0a5",
+  "runtime_pin": "eb3135565a8670cced3f6bbca4dbf7b014c45634",
+  "runtime_sha256": "a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f",
+  "archive": 16668813929,
+  "archive_sha256": "e3d4ce4ce2058b2376e711692bfea1f2dd20369518d02dd68c4ad6489c3b9cca",
+  "native_local": true,
+  "ci": false,
+  "as_bytes": 2147483648,
+  "core_bytes": 0,
+  "max_parallel": 2,
+  "timeout_kill_after_seconds": 5,
+  "stage_acceptance": false,
+  "runs": {
+    "verified_year": {
+      "program": "verified_year",
+      "program_sha256": "9bb2f8717e912bfbefd92806d494f4749b33d84e346a0ecd8d027a14f6de7e38",
+      "timeout_seconds": 600,
+      "start_utc": "2026-12-13T11:45:33.076609160Z",
+      "stop_utc": "2026-12-13T11:46:17.970857812Z",
+      "real_user_system": "44.893 42.741 1.806",
+      "exit_code": 0,
+      "stdout": "\nفحص بنية سنة 5000طول السنة مثبتتم الإفراغ",
+      "stdout_sha256": "bb433bad097ec7898273d1fdb5b5ee6e822e0c1c8f95b8dd60291ef9a051fba6",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdin": "-\n001:337\n002:837\n003:904\n004:456\n005:855\n006:912\n007:759\n008:138\n009:847\n!\n+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n007:713\n008:193\n009:651\n010:714\n011:431\n012:509\n013:045\n014:200\n!\n",
+      "stdin_sha256": "bfd299fae7e1fe65ec72f172e01bb5c5fc5c837b815a56ce1f467d36288fc0d1"
+    },
+    "verified_walk": {
+      "program": "verified_walk",
+      "program_sha256": "13815af3ab38e3e8a6e53035b2c6906d3dace23972327aa5c24d2fadf7431c05",
+      "timeout_seconds": 600,
+      "start_utc": "2026-12-13T11:46:55.365234439Z",
+      "stop_utc": "2026-12-13T11:46:55.727145755Z",
+      "real_user_system": "0.360 0.352 0.005",
+      "exit_code": 0,
+      "stdout": "ثبتت الانتقالات الستة والأربعونتم الإفراغ",
+      "stdout_sha256": "e91c6ed4ba743f4b8fe1316641a2a639d50e7c0ad9ad62c53592fd38783c1e56",
+      "stderr": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdin": "-\n001:337\n002:837\n003:904\n004:456\n005:855\n006:912\n007:759\n008:138\n009:847\n!\n+\n001:134\n002:606\n003:333\n004:070\n005:564\n006:739\n007:713\n008:193\n009:651\n010:714\n011:431\n012:509\n013:045\n014:200\n!\n",
+      "stdin_sha256": "bfd299fae7e1fe65ec72f172e01bb5c5fc5c837b815a56ce1f467d36288fc0d1"
+    }
+  }
+}

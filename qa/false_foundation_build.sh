@@ -72,4 +72,5 @@ cat "$out/preloaded" "$g/gap_proof.false" "$g/drain.false" > "$out/proof.false"
   sed -n '163p' "$t"
   cat "$g/drain.false"
 } > "$out/verified_fields.false"
+cat "$out/preloaded" "$g/gap_walk.false" "$g/drain.false" > "$out/verified_walk.false"
 (cd "$out" && sha256sum *.false > programs.sha256)
