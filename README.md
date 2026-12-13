@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 6 von 55 (DISCOVERY 03) auf Basis der [abgenommenen Stufe 5](audit_evidence/STAGE05_PATCH02_20261213.md). Der historische Produktionsweg berechnet den Abstand aus den beiden Tageszahlen. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 6 von 55](audit_evidence/STAGE06_DISCOVERY03_20261213.md) ist abgenommen. Bei acht Tagespaaren gab es fünf erwartete Abweichungen und drei Übereinstimmungen. Bei gleichen Tagen lieferte der Altweg 0 und die Referenz 1. Alle vorherigen Regressionen bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

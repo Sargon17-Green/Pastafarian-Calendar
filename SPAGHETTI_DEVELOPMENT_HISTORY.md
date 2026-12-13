@@ -104,3 +104,7 @@ Die Referenz zählt beide Randtage mit. Bei identischen Tagen verlangt sie Absta
 | 8 | 0 | 2 | 4 | 3 |
 
 Der Test prüft beide Werte in jedem Fall unabhängig gegen die Tabelle. Die Kontrollen laufen ohne Fehlerfang. Bei den fünf erwarteten Abweichungen prüft der Test die Ungleichheit noch vor dem abgefangenen Vergleich.
+
+### Ergebnis der nativen Prüfung
+
+Bei acht Tagespaaren gab es fünf erwartete Abweichungen und drei Übereinstimmungen. Bei gleichen Tagen lieferte der Altweg 0 und die Referenz 1. Alle vorherigen Regressionen bestanden. [Prüfbericht der Stufe 6](audit_evidence/STAGE06_DISCOVERY03_20261213.md).
