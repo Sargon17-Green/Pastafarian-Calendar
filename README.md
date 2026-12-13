@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 9 von 55](audit_evidence/STAGE09_PATCH04_20261213.md) ist abgenommen. Alle 230 Steine der 46 Zeilen stimmten mit der Referenz überein. Jeder der 45 Einzelübergänge bewahrte die Eingabe. Die separate Altkette zeigte erneut 224 Abweichungen. Alle bisherigen Regressionen bestanden.
+Kandidat für Stufe 10 von 55 (DISCOVERY 05) auf Basis der [abgenommenen Stufe 9](audit_evidence/STAGE09_PATCH04_20261213.md). Der Produktionsweg speichert die sieben verborgenen Tropfen in umgekehrter Reihenfolge und liest direkt am angeforderten Index. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -35,6 +35,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/stones_legacy.apl` — historische Aktualisierung, Flicken und Aufbau der Steintabelle.
 - `test/stage08_tests.apl` — Vergleich aller 46 Zeilen und feste Vorgaben für die ersten beiden Zeilen.
 - `test/stage09_tests.apl` — 45 Einzelübergänge und getrennte historische Kette.
+- `src/hidden_legacy.apl` — Berechnung, rückwärtige Ablage und direkter Zugriff auf die verborgenen Tropfen.
+- `test/stage10_tests.apl` — Vergleich der physischen Ablage und der sieben gelesenen Werte für drei Tagespaare.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -45,6 +47,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Zuletzt `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Zuletzt folgen `src/hidden_legacy.apl` und `test/stage10_tests.apl`.
 
-Einmal `RunStage09Tests` aufrufen. Über `RunStage08Tests` laufen alle früheren Tests. Die 46 aktiven Zeilen müssen ohne Fehlerfang mit der Referenz übereinstimmen. Die neue Suite prüft jeden der 45 Übergänge zusätzlich mit der jeweiligen Referenzzeile als Eingabe. Die Eingabe muss unverändert bleiben. Der getrennt ausgeführte Altweg muss wieder genau 224 Abweichungen zeigen.
+Einmal `RunStage10Tests` aufrufen. Über `RunStage09Tests` laufen alle früheren Tests. Für den Gründungstag F werden die Paare (F, F), (F−1, F+1) und (F+1, F−1) geprüft. Die sieben gespeicherten Werte müssen für jedes Paar genau der rückwärtigen Reihenfolge der Referenz entsprechen. Beim direkten Lesen wird nur an der vierten Position Übereinstimmung erwartet.

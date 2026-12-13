@@ -161,3 +161,15 @@ Der Test prüft die 46 aktiven Zeilen ohne Fehlerfang. Für jeden der 45 Überg�
 ### Ergebnis der nativen Prüfung
 
 Alle 230 Steine der 46 Zeilen stimmten mit der Referenz überein. Jeder der 45 Einzelübergänge bewahrte die Eingabe. Die separate Altkette zeigte erneut 224 Abweichungen. Alle bisherigen Regressionen bestanden. [Prüfbericht der Stufe 9](audit_evidence/STAGE09_PATCH04_20261213.md).
+
+## Stufe 10 — DISCOVERY 05
+
+### Was zunächst angenommen wurde
+
+`BuildHiddenWithBackwardStorage` liest die rückwärts angeordneten Koeffizienten passend zur jeweiligen Nähe. Er addiert die fünf Steine einzeln, speichert mit `SavePatch` und führt sieben Mahlgänge aus. Die Steinwahl behält den alten Platzhalter vor dem ersten Mahlgang. Der Speicher beginnt mit dem fernsten Tropfen und endet mit dem nächsten.
+
+Der historische Leser `OldHiddenDirect` behandelt die gewünschte Nähe als unmittelbare Platznummer. `MonsterHidden` ruft diesen Leser auf.
+
+### Was untersucht wird
+
+Die Prüfung trennt Berechnung und Ablage vom späteren Zugriff. Für jedes der drei Tagespaare vergleicht sie die vollständige physische Folge mit den Referenzwerten in der Reihenfolge 7, 6, 5, 4, 3, 2, 1. Danach vergleicht sie jeden direkt gelesenen Wert mit der Referenz für die angeforderte Nähe. Nur die Mitte hat in beiden Reihenfolgen dieselbe Platznummer. Erwartet werden pro Paar eine Übereinstimmung und sechs tatsächlich verschiedene Werte.
