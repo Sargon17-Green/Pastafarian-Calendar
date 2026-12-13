@@ -1,3 +1,13 @@
+# Calendario en WAT · Español
+
+**Etapa 55 en auditoría.** La [situación actual y las pruebas](artifacts/stage55-balance-20261213.md) incluyen el alcance de la verificación y la decisión de aceptación pendiente. El módulo de producción está en [src/calendar_production.wat](src/calendar_production.wat). El arranque neutral y el catálogo congelado se conservan por separado.
+
+La función `calendar_date(c,t)` admite dos días de tipo i64 con signo. Se debe crear una instancia por consulta y descartarla si se produce una trampa. Los cinco campos solo están disponibles tras confirmar el resultado. Los nombres se resuelven por índice canónico. La comprobación acotada de varios recorridos no garantiza una duración máxima para cualquier par de días.
+
+Con ambos días iguales a −15055671, la interfaz actual devuelve **[5000, 10, 503, 20, 56]**. El valor distinto que figura en el texto de la etapa 1 corresponde a su prueba histórica. Esa descripción se conserva a continuación con su alcance y sus instrucciones originales.
+
+---
+
 # WAT + español — etapa 1
 
 Esta línea es una implementación independiente iniciada desde cero para WebAssembly Text Format (WAT), con español como única lengua humana canónica. No se ha usado código, pruebas, casos fijos, salidas, resúmenes criptográficos ni artefactos de otra implementación.
