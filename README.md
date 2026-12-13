@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 11 von 55](audit_evidence/STAGE11_PATCH05_20261213.md) ist abgenommen. Für die drei Tagespaare stimmten sämtliche 21 aktiven Zugriffe. Der historische Leser zeigte weiterhin 18 Abweichungen. Sieben unterscheidbare Testwerte und 28 weitere reale Zugriffe bestätigten die Zuordnung bei unverändertem Speicher.
+Kandidat für Stufe 12 von 55 (DISCOVERY 06) auf Basis der [abgenommenen Stufe 11](audit_evidence/STAGE11_PATCH05_20261213.md). Der historische Rückgriff kennt nur den Speicher der sichtbaren Tropfen. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -38,6 +38,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/hidden_legacy.apl` — Berechnung, rückwärtige Ablage, Direktleser und Zugriff nach Nähe.
 - `test/stage10_tests.apl` — Vergleich der physischen Ablage und der sieben gelesenen Werte für drei Tagespaare.
 - `test/stage11_tests.apl` — sieben verschiedene Testwerte und vier zusätzliche Tagespaare.
+- `src/prior_legacy.apl` — direkter Rückgriff auf den Vektor der sichtbaren Tropfen.
+- `test/stage12_tests.apl` — unabhängige Zeitachse und Klassifikation aller 138 Zugriffe.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -48,6 +50,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Zuletzt folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Zuletzt `src/prior_legacy.apl` und `test/stage12_tests.apl` laden.
 
-Einmal `RunStage11Tests` aufrufen. Über `RunStage10Tests` laufen alle früheren Tests. Für die drei bisherigen Tagespaare müssen die 21 aktiven Vergleiche ohne Fehlerfang bestehen. Der Altweg bleibt separat prüfbar. Hinzu kommen sieben synthetische Testwerte und 28 Zugriffe für vier weitere Tagespaare. Bei jedem zusätzlichen Zugriff muss der Speicher unverändert bleiben.
+Einmal `RunStage12Tests` aufrufen. Über `RunStage11Tests` laufen alle früheren Tests. Die Probe untersucht für jede der 46 sichtbaren Positionen die Rückgriffe um einen, drei und sieben Schritte. Der Test erwartet 127 richtige sichtbare Zugriffe und elf Abweichungen an den Positionen 0 bis −6. Die Probe unterscheidet dabei Zugriffsfehler und tatsächlich gelesene falsche Werte.

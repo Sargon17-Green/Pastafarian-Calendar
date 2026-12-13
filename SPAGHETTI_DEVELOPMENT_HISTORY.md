@@ -193,3 +193,15 @@ Die ursprünglichen 21 Vergleiche des aktiven Wegs laufen ohne Fehlerfang. Der a
 ### Ergebnis der nativen Prüfung
 
 Für die drei Tagespaare stimmten sämtliche 21 aktiven Zugriffe. Der historische Leser zeigte weiterhin 18 Abweichungen. Sieben unterscheidbare Testwerte und 28 weitere reale Zugriffe bestätigten die Zuordnung bei unverändertem Speicher. [Prüfbericht der Stufe 11](audit_evidence/STAGE11_PATCH05_20261213.md).
+
+## Stufe 12 — DISCOVERY 06
+
+### Was zunächst angenommen wurde
+
+`MonsterPrior` reicht die gewünschte Position und Schrittzahl an `LegacyPrior` weiter. Dieser zieht die Schrittzahl von der Position ab und verwendet das Ergebnis unmittelbar als Index im Vektor der 46 sichtbaren Tropfen. Der Indexursprung bleibt eins.
+
+### Was untersucht wird
+
+Die unabhängige Testachse beginnt mit den verborgenen Tropfen 7 bis 1 und setzt sich mit den 46 sichtbaren Werten fort. Für das Tagespaar aus zweimal dem Gründungstag erzeugt die Referenz beide Folgen. Die Produktion erhält allein die sichtbaren Werte als Testeingabe. Bei einem, drei und sieben Schritten zurück liegen 45, 43 und 39 Zugriffe im sichtbaren Bereich. Die übrigen elf Zugriffe betreffen die Positionen 0 bis −6.
+
+Die Probe vergleicht bei diesen elf Fällen den Ergebniscode und den Fehlertyp mit einer unmittelbaren Indizierung desselben Speichers. Liefert der Interpreter einen Wert, wird dieser direkt mit der Referenz verglichen. Die Klassifikation verwendet 0 für den bestätigten Zugriffsfehler, 1 für Gleichheit und 2 für einen abweichenden Wert. Die tatsächliche Verteilung wird nativ ermittelt.
